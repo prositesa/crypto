@@ -14,9 +14,10 @@ import io
 import os
 import socket
 import struct
+import weakref
 from dataclasses import replace
 from types import SimpleNamespace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Protocol, cast, runtime_checkable
 
 import trader.adapters.base.sbox_client as client_module
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -104,6 +105,7 @@ class _HeldClose:
         self.original, self.entered, self.release = original, entered, release
         self.close_calls = self.wait_calls = 0
         self.finished = False
+        self.wait_task: weakref.ReferenceType[asyncio.Task[object]] | None = None
 
     def get_extra_info(self, name: str) -> object:
         return self.original.get_extra_info(name)
@@ -120,10 +122,24 @@ class _HeldClose:
 
     async def wait_closed(self) -> None:
         self.wait_calls += 1
+        current = asyncio.current_task()
+        assert current is not None
+        self.wait_task = weakref.ref(current)
+        del current
         self.entered.set()
         await self.release.wait()
         await self.original.wait_closed()
         self.finished = True
+
+
+@runtime_checkable
+class _CloseOwner(Protocol):
+    """Owner-lifetime API; no future handle, permission or physical proof escapes."""
+
+    async def close(self) -> None: ...
+
+    @property
+    def release_ready(self) -> bool: ...
 
 
 class _FramedTestGate:
@@ -172,10 +188,23 @@ def _check_fixture_peer(writer: asyncio.StreamWriter, _pin: ImagePeerPin) -> Non
     assert uid == os.geteuid()
 
 
+async def _join_original[T](
+    task: asyncio.Task[T], errors: list[BaseException], *, cancelled_expected: bool = False
+) -> None:
+    """Observe an original test task without cancelling its real cleanup on timeout."""
+    try:
+        await asyncio.wait_for(asyncio.shield(task), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    except asyncio.CancelledError as error:
+        if not cancelled_expected or not task.cancelled():
+            errors.append(error)
+    except BaseException as error:  # noqa: BLE001 -- Preserve independent original errors while cleanup continues.
+        errors.append(error)
+
+
 def test_original_reply_and_close_remain_owned_when_caller_is_cancelled(  # noqa: C901, PLR0915 -- One original service and RPC lifecycle, including independent cleanup.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The original close acknowledgment must finish before its caller retires."""
+    """A cancelled observer leaves the original close with a real drain owner."""
 
     async def scenario() -> None:  # noqa: C901, PLR0915 -- Keep service callback, real frame, cancellation and every independent cleanup in one witness.
         settings = settings_at(tmp_path / "service")
@@ -242,9 +271,13 @@ def test_original_reply_and_close_remain_owned_when_caller_is_cancelled(  # noqa
         callbacks: list[BaseException] = []
         listener: asyncio.AbstractServer | None = None
         operation: asyncio.Task[object] | None = None
+        draining: asyncio.Task[None] | None = None
+        lifetime: _CloseOwner | None = None
         failure: BaseException | None = None
         cleanup_errors: list[BaseException] = []
         retained_before_release = False
+        drain_waited = False
+        held_before_release = False
         callback_stopped_service = False
         native: NativeGateData | None = None
         gate: _FramedTestGate | None = None
@@ -345,21 +378,28 @@ def test_original_reply_and_close_remain_owned_when_caller_is_cancelled(  # noqa
             scheduled = asyncio.Event()
             asyncio.get_running_loop().call_soon(scheduled.set)
             await scheduled.wait()
-            retained_before_release = not operation.done()
+            assert len(writers) == 1
+            reference = writers[0].wait_task
+            continuation = None if reference is None else reference()
+            retained_before_release = continuation is not None and not continuation.done()
+            del continuation
+            if isinstance(client, _CloseOwner):
+                lifetime = client
+                draining = asyncio.create_task(lifetime.close())
+                scheduled = asyncio.Event()
+                asyncio.get_running_loop().call_soon(scheduled.set)
+                await scheduled.wait()
+                drain_waited = not draining.done()
+                held_before_release = not lifetime.release_ready
             callback_stopped_service = stop.is_set()
         except BaseException as error:  # noqa: BLE001 -- Preserve the original witness failure through independent cleanup.
             failure = error
         finally:
             release.set()
             if operation is not None:
-                try:
-                    await asyncio.wait_for(
-                        asyncio.shield(operation), FUNCTIONAL_JOURNAL_WAIT_MS / 1000
-                    )
-                except asyncio.CancelledError:
-                    pass  # The original caller cancellation is the expected outcome.
-                except BaseException as error:  # noqa: BLE001 -- Preserve original operation errors separately.
-                    cleanup_errors.append(error)
+                await _join_original(operation, cleanup_errors, cancelled_expected=True)
+            if draining is not None:
+                await _join_original(draining, cleanup_errors)
             if governor is not None:
                 rate_snapshot = governor.snapshot(VenueId.BINANCE)
             for held in (writer for writer in writers if not writer.finished):
@@ -405,9 +445,24 @@ def test_original_reply_and_close_remain_owned_when_caller_is_cancelled(  # noqa
         # Observe actual cancellation callback semantics without inventing a HALT.
         assert not callback_stopped_service
         assert all(isinstance(error, asyncio.CancelledError) for error in callbacks)
-        assert retained_before_release, (
-            "original close continuation retired before its acknowledgment"
+        print(  # noqa: T201 -- Finite original lifetime facts only; no request/reply or exception text.
+            "P6_ORIGINAL_CLOSE",
+            {
+                "drain_owner_present": lifetime is not None,
+                "original_continuation_retained": retained_before_release,
+                "drain_waited": drain_waited,
+                "held_before_release": held_before_release,
+                "close_finished": writers[0].finished,
+                "callback_count": len(callbacks),
+                "service_callback_stopped": callback_stopped_service,
+                "store_closed": store._closed,
+            },
         )
+        assert lifetime is not None, "client has no original RPC drain owner"
+        assert retained_before_release
+        assert drain_waited
+        assert held_before_release
         assert writers[0].finished
+        assert lifetime.release_ready
 
     asyncio.run(scenario())

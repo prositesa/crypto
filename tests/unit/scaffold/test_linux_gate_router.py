@@ -69,8 +69,16 @@ TARGETS = {
     "test": TARGET,
     "test2": RouterTarget("root@172.31.0.4", 22, "", "test2"),
     "test3": RouterTarget("root@172.31.0.5", 22, "", "test3"),
+    "test4": RouterTarget("root@172.31.0.6", 22, "", "test4"),
+    "test5": RouterTarget("root@172.31.0.7", 22, "", "test5"),
 }
-HOSTNAMES = {"test": "trader-test", "test2": "trader-test2", "test3": "trader-test3"}
+HOSTNAMES = {
+    "test": "trader-test",
+    "test2": "trader-test2",
+    "test3": "trader-test3",
+    "test4": "trader-test4",
+    "test5": "trader-test5",
+}
 TMP = "tmp"
 HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.3' (ED25519) to the list of known hosts."
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"  # its host name, a root login
@@ -2844,9 +2852,9 @@ def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
     assert gate.root_role_findings(result, inputs, metadata=True)
 
 
-# --- the closed target selector: three test containers, never another host ---------------------
-# Root's release of 2026-11-09: trader-test2 and trader-test3 join trader-test, all from the same
-# TEST-ONLY image trader-test 0.1.3. DATA orchestration only: no container is reached here.
+# --- the closed target selector: five test containers, never another host ----------------------
+# Root's release of 2026-11-09, extended by OFFICIAL-TARGETS-TEST4-TEST5-20261202. All five use
+# the TEST-ONLY image trader-test 0.1.3. DATA orchestration only: no container is reached here.
 NO_MANIFEST = "none.json"
 
 
@@ -2858,6 +2866,8 @@ def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
         "test": ("root@172.31.0.3", "trader-test"),
         "test2": ("root@172.31.0.4", "trader-test2"),
         "test3": ("root@172.31.0.5", "trader-test3"),
+        "test4": ("root@172.31.0.6", "trader-test4"),
+        "test5": ("root@172.31.0.7", "trader-test5"),
     }
     for name, target in TARGETS.items():
         assert gate.validate_target(name) == name
@@ -2871,7 +2881,7 @@ def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
 
 @pytest.mark.parametrize(
     "name",
-    ["", "test4", "test1", "TEST", "Test2", " test", "test2 ", "test2\n", "trader-test",
+    ["", "test6", "test1", "TEST", "Test2", " test", "test2 ", "test2\n", "trader-test",
      "trader-test2", "vps", "trader-vps", "root@172.31.0.4", "172.31.0.2", "test,test2", 2, None],
 )  # fmt: skip
 def test_a_target_outside_the_closed_selector_is_refused(tmp_path: Path, name: object) -> None:
@@ -2929,7 +2939,8 @@ def test_the_manifest_only_asserts_the_exact_default_and_moves_no_target(tmp_pat
             assert gate.router_target(manifest, home=tmp_path, name=name) == replace(
                 target, identity=key
             )
-    for host in ("trader@10.0.0.9", "root@172.31.0.4", "root@172.31.0.5", "root@172.31.0.2",
+    for host in ("trader@10.0.0.9", "root@172.31.0.4", "root@172.31.0.5", "root@172.31.0.6",
+                 "root@172.31.0.7", "root@172.31.0.2",
                  "root@trader-vps", "root@trader-test", "root@172.031.0.3", "ROOT@172.31.0.3",
                  "root@172.31.0.3 ", "trader@172.31.0.3"):  # fmt: skip
         write(test_host=host)
@@ -2960,7 +2971,10 @@ def test_every_target_is_exactly_its_literal_login_on_port_22(name: str) -> None
 
 
 @pytest.mark.parametrize("name", list(TARGETS))
-@pytest.mark.parametrize("answered", ["trader-test", "trader-test2", "trader-test3", "trader-vps"])
+@pytest.mark.parametrize(
+    "answered",
+    ["trader-test", "trader-test2", "trader-test3", "trader-test4", "trader-test5", "trader-vps"],
+)
 def test_each_target_accepts_only_its_own_host_name(name: str, answered: str) -> None:
     own = HOSTNAMES[name]
     expected = [] if answered == own else [f"its host name is {answered!r}, not {own!r}"]
@@ -3019,7 +3033,7 @@ def test_the_job_carries_its_target_only_when_it_is_not_the_default(
         (leg, RouterJob("pytest", leg, gate.LEG_SELECTIONS[leg], target=name)) for leg in gate.LEGS
     ]
     assert RouterJob("arm64", target=name).parts() == [("spot", RouterJob("arm64", target=name))]
-    for bad in ("test4", "trader-test2", "", ["test2"], None, 2):
+    for bad in ("test6", "trader-test2", "", ["test2"], None, 2):
         path.write_text(json.dumps({**document, "files": 1, "target": bad}), encoding="utf-8")
         with pytest.raises(UsageError):
             gate.load_job(path)
@@ -3031,6 +3045,8 @@ def test_distinct_targets_never_share_a_lock_while_one_target_always_does(tmp_pa
         "test": "root@172.31.0.3:/data/test-runs/.runner.lock",
         "test2": "root@172.31.0.4:/data/test-runs/.runner.lock",
         "test3": "root@172.31.0.5:/data/test-runs/.runner.lock",
+        "test4": "root@172.31.0.6:/data/test-runs/.runner.lock",
+        "test5": "root@172.31.0.7:/data/test-runs/.runner.lock",
     }
     for name, target in TARGETS.items():  # the same target, however it is reached: one lock
         assert (

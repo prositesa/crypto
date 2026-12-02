@@ -38,6 +38,7 @@ from trader.agent.brain.runtime import (
     Session,
     StatusIntent,
 )
+from trader.config.secret_scan import brain_output_has_secret
 from trader.sys.service import brain_account_context as context
 from trader.sys.service import brain_admin as admin
 from trader.sys.service import server as native
@@ -197,6 +198,7 @@ async def pipeline(
             specs,
             models,
             prompt_guard=lambda _text: False,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         publisher = context.AccountContextPublisher(journal, selected, IdentityData())

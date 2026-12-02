@@ -53,7 +53,7 @@ from trader.positions.manager import (
 from trader.positions.native_journal import ManagementJournalConflictError
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, InvalidCommit, RecheckRequest
-from trader.risk.native_paper import NativePaperSystemPhase
+from trader.risk.native_paper import NativePaperPublisher, NativePaperSystemPhase
 from trader.store.audit_db import AuditLog
 from trader.store.repos.events import MAX_EVENT_BATCH, read_events
 from trader.store.repos.paper_risk import (
@@ -532,6 +532,14 @@ def _record_original_collect(
         except BaseException as error:
             message = str(error)
             note["error_type"] = type(error).__name__
+            repository = preview._state.repository
+            works = tuple(repository._works.values())
+            note["native_source_lifetime"] = {
+                "closed": repository._closed,
+                "publisher_actual": type(repository._publisher) is NativePaperPublisher,
+                "work_kinds": [work.kind.value for work in works],
+                "work_tasks_done": [work.task.done() for work in works],
+            }
             note["source_trace"] = [
                 {
                     "file": frame.filename.removeprefix("/work/"),
@@ -549,6 +557,7 @@ def _record_original_collect(
                     "native PAPER collector owner changed",
                     "native PAPER book moved during source capture",
                     "native PAPER source lacks configured venue read ports",
+                    "native PAPER source publisher unavailable",
                 }
                 else None
             )

@@ -159,6 +159,15 @@ def _approved_bundle(patch: pytest.MonkeyPatch, archive: bytes, **changes: Any) 
     return builder._gzip(archive)
 
 
+@contextlib.contextmanager
+def _raises_code(code: str) -> Iterator[pytest.ExceptionInfo[install.CliInstallError]]:
+    """Check the original fixed refusal independently of legitimate cleanup notes."""
+    with pytest.raises(install.CliInstallError) as caught:
+        yield caught
+    assert caught.value.code == code
+    assert caught.value.args == (code,)
+
+
 def _refused(bundle: bytes, provider: str = PROVIDER, version: str = VERSION) -> str:
     with pytest.raises(install.CliInstallError) as caught:
         install.verify_bundle(bundle, provider, version)
@@ -275,9 +284,9 @@ def test_acceptance_does_not_depend_on_the_deflate_encoder(
 def test_request_and_input_types_are_closed(built: Built, monkeypatch: pytest.MonkeyPatch) -> None:
     assert _refused(built.bundle, version="2.1.293") == "BUNDLE_NOT_APPROVED"
     assert _refused(built.bundle, provider="agy_cli") == "BUNDLE_NOT_APPROVED"
-    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_NOT_APPROVED$"):
+    with _raises_code("BUNDLE_NOT_APPROVED"):
         install.verify_bundle(built.bundle, cast("str", None), VERSION)
-    with pytest.raises(install.CliInstallError, match=r"^BUNDLE_INPUT$"):
+    with _raises_code("BUNDLE_INPUT"):
         install.verify_bundle(cast("bytes", bytearray(built.bundle)), PROVIDER, VERSION)
     # Even a table row under a non-token version is never selected as a directory name.
     rows = {(PROVIDER, VERSION): _row(), (PROVIDER, "../2.1.292"): _row()}
@@ -590,7 +599,7 @@ def test_installer_measures_with_the_protected_policy_sibling(
     target = tmp_path / "tree"
     assert install._measure(target, row, code="INSTALL_TREE_DIGEST") == pin
     for _ in range(2):
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_DIFFERS$"):
+        with _raises_code("INSTALL_TARGET_DIFFERS"):
             install._measure(target, row, code="INSTALL_TARGET_DIFFERS")
     assert measured == [target, target, target]
     answers.extend([pin, ZERO_DIGEST, helper.HelperError("CLI tree is mutable or foreign-owned")])
@@ -688,7 +697,7 @@ def test_install_refuses_nonroot_before_any_filesystem_effect(built: Built, tmp_
         for name in _EFFECTS:
             patch.setattr(os, name, _recorder(calls, name, getattr(os, name)))
         patch.setattr(fcntl, "flock", _recorder(calls, "flock", fcntl.flock))
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_NOT_ROOT$") as caught:
+        with _raises_code("INSTALL_NOT_ROOT") as caught:
             install.install_tree(verified)
     assert calls == []
     assert caught.value.residue == ()
@@ -703,7 +712,7 @@ def test_publication_never_replaces_an_existing_name(tmp_path: Path) -> None:
     directory = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     try:
         # A plain rename(2) would silently replace this EMPTY directory.
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_RACE$"):
+        with _raises_code("INSTALL_TARGET_RACE"):
             install._rename_new(directory, "staged", "existing")
         assert list((tmp_path / "existing").iterdir()) == []
         assert (tmp_path / "staged/kept").read_bytes() == b"staged"
@@ -1000,7 +1009,7 @@ def test_listing_refuses_an_unprotected_bin_root(
     bin_root.mkdir()
     bin_root.chmod(0o755)
     monkeypatch.setattr(install, "_BIN_ROOT", Path("data/bin") if relative else bin_root)
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
+    with _raises_code("LIST_PARENT"):
         install.list_installed()
     assert list(bin_root.iterdir()) == []
 
@@ -1030,7 +1039,7 @@ def test_bin_root_walk_refuses_open_path_shapes(
         assert stat.S_IMODE(details.st_mode) in modes, system
     assert not os.path.lexists("/nonexistent-p07-cli-root")
     monkeypatch.setattr(install, "_BIN_ROOT", path)
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$") as caught:
+    with _raises_code("LIST_PARENT") as caught:
         install.list_installed()
     assert caught.value.__cause__ is None
 
@@ -1047,7 +1056,7 @@ def test_bin_root_walk_maps_an_unopenable_root(monkeypatch: pytest.MonkeyPatch) 
 
     monkeypatch.setattr(os, "open", refuse_root)
     # Mutant: drop the OSError mapping of os.open("/") in _walk: the raw OSError escapes.
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
+    with _raises_code("LIST_PARENT"):
         install.list_installed()
     assert opened == ["/"]
 
@@ -1284,7 +1293,7 @@ def test_intake_record_is_closed_canonical_and_bound_to_the_request(
     assert install._intake_record(canonical, PROVIDER, VERSION, _row()) == expected
     raw = mutate(dict(fields), bound)
     assert raw != canonical
-    with pytest.raises(install.CliInstallError, match=r"^INTAKE_RECORD$") as caught:
+    with _raises_code("INTAKE_RECORD") as caught:
         install._intake_record(raw, PROVIDER, VERSION, _row())
     assert caught.value.__cause__ is None
 
@@ -1295,11 +1304,11 @@ def test_intake_binding_refuses_other_bytes(built: Built) -> None:
     flipped = bytearray(built.bundle)
     flipped[-1] ^= 1
     # Mutant: drop the digest comparison: the flipped bundle of the same size is accepted.
-    with pytest.raises(install.CliInstallError, match=r"^INTAKE_DIGEST$"):
+    with _raises_code("INTAKE_DIGEST"):
         install._intake_binding(bytes(flipped), record)
     # Mutant: drop the size comparison: both rows then refuse INTAKE_DIGEST instead.
     for other in (built.bundle + b"\0", built.bundle[:-1]):
-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_BYTES$"):
+        with _raises_code("INTAKE_BYTES"):
             install._intake_binding(other, record)
 
 
@@ -1406,7 +1415,7 @@ def test_intake_directory_maps_open_and_owner_refusals(
     with monkeypatch.context() as patch:
         patch.setattr(os, "open", opening)
         patch.setattr(os, "fstat", lambda _descriptor: details)
-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_PARENT$") as caught:
+        with _raises_code("INTAKE_PARENT") as caught:
             install._intake_directory(31, VERSION, held)
     assert caught.value.__cause__ is None
     assert held == ([] if site == "open" else [41])
@@ -1430,7 +1439,7 @@ def test_intake_file_maps_open_and_owner_refusals(
         patch.setattr(os, "open", opening)
         patch.setattr(os, "fstat", lambda _descriptor: details)
         patch.setattr(os, "close", closed.append)
-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_FILE$") as caught:
+        with _raises_code("INTAKE_FILE") as caught:
             install._intake_file(31, install.CLI_RECORD, install._MAX_RECORD)
     assert caught.value.__cause__ is None
     assert closed == ([] if site == "open" else [41])
@@ -1471,7 +1480,7 @@ def test_read_intake_maps_parent_and_read_refusals(
         patch.setattr(install, "_intake_file", failing_read)
         patch.setattr(os, "fstat", lambda _descriptor: details)
         patch.setattr(os, "close", closed.append)
-        with pytest.raises(install.CliInstallError, match=f"^{expected}$") as caught:
+        with _raises_code(expected) as caught:
             install._read_intake(PROVIDER, VERSION, _row())
     assert caught.value.__cause__ is None
     assert closed == ([] if site == "walk" else [41])
@@ -1490,7 +1499,7 @@ def test_install_from_intake_refuses_nonroot_before_any_effect(tmp_path: Path) -
         # Mutant: call _root() after the intake read: os.open is recorded and the code is
         # INTAKE_PARENT; called after _approved, the second request refuses BUNDLE_NOT_APPROVED.
         for provider, version in ((PROVIDER, VERSION), ("agy_cli", VERSION)):
-            with pytest.raises(install.CliInstallError, match=r"^INSTALL_NOT_ROOT$") as caught:
+            with _raises_code("INSTALL_NOT_ROOT") as caught:
                 install.install_from_intake(provider, version)
             assert caught.value.residue == ()
     assert calls == []
@@ -1592,10 +1601,10 @@ def _native_exact_parent_mode(bin_root: Path, verified: install.VerifiedBundle) 
     bin_root.chmod(0o711)
     _assert_root_directory(bin_root, 0o711)
     unchanged = bin_root.lstat().st_mtime_ns
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
+    with _raises_code("INSTALL_PARENT") as caught:
         install.install_tree(verified)
     assert caught.value.residue == ()
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
+    with _raises_code("LIST_PARENT"):
         install.list_installed()
     # Zero effects: nothing was created, not even created and removed again.
     assert list(bin_root.iterdir()) == []
@@ -1604,7 +1613,7 @@ def _native_exact_parent_mode(bin_root: Path, verified: install.VerifiedBundle) 
     provider.mkdir()
     provider.chmod(0o711)
     _assert_root_directory(provider, 0o711)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
+    with _raises_code("INSTALL_PARENT") as caught:
         install.install_tree(verified)
     assert caught.value.residue == ()
     _assert_root_directory(provider, 0o711)
@@ -1629,10 +1638,10 @@ def _parent_refused(bin_root: Path, verified: install.VerifiedBundle) -> None:
     no entry created (not even created and removed again) and an empty residue."""
     entries = sorted(path.name for path in bin_root.iterdir())
     unchanged = bin_root.lstat().st_mtime_ns
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
+    with _raises_code("INSTALL_PARENT") as caught:
         install.install_tree(verified)
     assert caught.value.residue == ()
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
+    with _raises_code("LIST_PARENT"):
         install.list_installed()
     assert sorted(path.name for path in bin_root.iterdir()) == entries
     assert bin_root.lstat().st_mtime_ns == unchanged
@@ -1702,10 +1711,10 @@ def _native_regular_file_parents(
     assert stat.S_ISREG(details.st_mode)
     assert (details.st_uid, stat.S_IMODE(details.st_mode)) == (0, 0o755)
     patch.setattr(install, "_BIN_ROOT", plain)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
+    with _raises_code("INSTALL_PARENT") as caught:
         install.install_tree(verified)
     assert caught.value.residue == ()
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
+    with _raises_code("LIST_PARENT"):
         install.list_installed()
     assert plain.read_bytes() == b""
     patch.setattr(install, "_BIN_ROOT", bin_root)
@@ -1714,7 +1723,7 @@ def _native_regular_file_parents(
     provider.write_bytes(b"")
     provider.chmod(0o755)
     unchanged = bin_root.lstat().st_mtime_ns
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$") as caught:
+    with _raises_code("INSTALL_PARENT") as caught:
         install.install_tree(verified)
     assert caught.value.residue == ()
     assert [path.name for path in bin_root.iterdir()] == [PROVIDER]
@@ -1737,19 +1746,19 @@ def _native_parent_refusals(
     controls += _native_regular_file_parents(root, bin_root, verified, patch)
     bin_root.chmod(0o775)
     _assert_root_directory(bin_root, 0o775)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
+    with _raises_code("INSTALL_PARENT"):
         install.install_tree(verified)
     bin_root.chmod(0o755)
     assert list(bin_root.iterdir()) == []
     link = root / "bin-link"
     link.symlink_to(bin_root)
     patch.setattr(install, "_BIN_ROOT", link)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
+    with _raises_code("INSTALL_PARENT"):
         install.install_tree(verified)
-    with pytest.raises(install.CliInstallError, match=r"^LIST_PARENT$"):
+    with _raises_code("LIST_PARENT"):
         install.list_installed()
     patch.setattr(install, "_BIN_ROOT", root / "absent")
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
+    with _raises_code("INSTALL_PARENT"):
         install.install_tree(verified)
     assert not (root / "absent").exists()
     patch.setattr(install, "_BIN_ROOT", bin_root)
@@ -1757,7 +1766,7 @@ def _native_parent_refusals(
     provider.mkdir()
     provider.chmod(0o755)
     os.chown(provider, 1101, 1101)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
+    with _raises_code("INSTALL_PARENT"):
         install.install_tree(verified)
     assert list(provider.iterdir()) == []
     provider.rmdir()
@@ -1765,7 +1774,7 @@ def _native_parent_refusals(
     elsewhere.mkdir()
     elsewhere.chmod(0o755)
     provider.symlink_to(elsewhere)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_PARENT$"):
+    with _raises_code("INSTALL_PARENT"):
         install.install_tree(verified)
     assert list(elsewhere.iterdir()) == []
     provider.unlink()
@@ -1844,7 +1853,7 @@ def _native_existing_target(bin_root: Path, verified: install.VerifiedBundle) ->
         stream.write(b"\0")
     binary.chmod(0o555)
     tampered = binary.read_bytes()
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_DIFFERS$") as caught:
+    with _raises_code("INSTALL_TARGET_DIFFERS") as caught:
         install.install_tree(verified)
     assert caught.value.residue == ()
     assert binary.read_bytes() == tampered
@@ -1853,7 +1862,7 @@ def _native_existing_target(bin_root: Path, verified: install.VerifiedBundle) ->
     assert measured != pin
     assert install.list_installed()["rows"] == [_listing_row(bin_root, "DIFFERS", measured)]
     os.chown(binary, 1101, 1101)
-    with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_DIFFERS$"):
+    with _raises_code("INSTALL_TARGET_DIFFERS"):
         install.install_tree(verified)
     assert install.list_installed()["rows"] == [_listing_row(bin_root, "REFUSED", None)]
     assert [path.name for path in provider.iterdir()] == [VERSION]
@@ -1872,14 +1881,14 @@ def _native_busy_and_digest(bin_root: Path, verified: install.VerifiedBundle) ->
     holder = os.open(bin_root, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
     try:
         fcntl.flock(holder, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_BUSY$"):
+        with _raises_code("INSTALL_BUSY"):
             install.install_tree(verified)
     finally:
         os.close(holder)
     assert list(provider.iterdir()) == []
     with pytest.MonkeyPatch.context() as inner:
         _set_row(inner, installed_tree_sha256=ZERO_DIGEST)
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TREE_DIGEST$") as caught:
+        with _raises_code("INSTALL_TREE_DIGEST") as caught:
             install.install_tree(verified)
     assert caught.value.residue == ()
     assert list(provider.iterdir()) == []
@@ -1920,7 +1929,7 @@ def _native_race(bin_root: Path, verified: install.VerifiedBundle) -> list[str]:
 
     with pytest.MonkeyPatch.context() as inner:
         inner.setattr(policy, "tree_sha256", plant)
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_TARGET_RACE$") as caught:
+        with _raises_code("INSTALL_TARGET_RACE") as caught:
             install.install_tree(verified)
     assert caught.value.residue == ()
     planted = provider / VERSION
@@ -1988,7 +1997,7 @@ def _native_io_cleanup(bin_root: Path, verified: install.VerifiedBundle) -> list
 
     with pytest.MonkeyPatch.context() as inner:
         inner.setattr(install, "_write_all", failing_write)
-        with pytest.raises(install.CliInstallError, match=r"^INSTALL_IO$") as caught:
+        with _raises_code("INSTALL_IO") as caught:
             install.install_tree(verified)
     # Only the own staging directory is removed; the created provider is a durable parent.
     assert caught.value.residue == ()
@@ -2437,7 +2446,7 @@ def _native_intake_read_refusals(releases: Path, bin_root: Path, built: Built) -
     unchanged = bin_root.lstat().st_mtime_ns
     with pytest.MonkeyPatch.context() as inner:
         inner.setattr(install, "_read_held", grow)
-        with pytest.raises(install.CliInstallError, match=r"^INTAKE_CHANGED$") as caught:
+        with _raises_code("INTAKE_CHANGED") as caught:
             install.install_from_intake(PROVIDER, VERSION)
     assert caught.value.residue == ()
     assert list(bin_root.iterdir()) == []

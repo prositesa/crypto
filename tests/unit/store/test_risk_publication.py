@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.store import Store, core_database_settings
 from trader.store import migrate as migration_module
 from trader.store.audit_db import AuditContext, AuditLog
@@ -80,7 +81,7 @@ def test_forward_core3_keeps_original_migration_and_audit_bytes(tmp_path: Path) 
 
 def test_core7_upgrade_retains_original_audit_and_order_across_reopen(tmp_path: Path) -> None:
     clock = ManualClock(0)
-    settings = core_database_settings(tmp_path, busy_timeout_ms=500)
+    settings = core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     with Store(clock) as store:
         writer = store.open_writer(settings)
         history = legacy_core(writer, clock, through_version=7)

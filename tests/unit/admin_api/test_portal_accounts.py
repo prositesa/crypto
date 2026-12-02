@@ -42,7 +42,9 @@ def owner(tmp_path: Path) -> Iterator[WriterThread]:
     data = tmp_path / "data"
     data.mkdir()
     clock = ManualClock(1_800_000_000_000_000_000)
-    writer = WriterThread(core_database_settings(data, busy_timeout_ms=500), clock)
+    writer = WriterThread(
+        core_database_settings(data, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
     try:
         yield writer
     finally:

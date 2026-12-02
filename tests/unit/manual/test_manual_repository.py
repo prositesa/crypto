@@ -68,7 +68,8 @@ def outcome(record: ManualRequestRecord, status: str) -> bytes:
 @pytest.fixture
 def manual_owner(tmp_path: Path) -> Iterator[WriterThread]:
     owner = WriterThread(
-        core_database_settings(tmp_path, busy_timeout_ms=500), ManualClock(AT_UTC_NS)
+        core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
+        ManualClock(AT_UTC_NS),
     )
     try:
         yield owner

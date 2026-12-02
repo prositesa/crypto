@@ -171,8 +171,9 @@ def test_archive_validation_failure_keeps_gap_and_publishes_nothing(world: World
 def test_invalid_public_identity_refuses_before_reservation(world: World, sv: str) -> None:
     producer = _producer(world)
     with _ledger(world) as (ledger, path):
-        with pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_INPUT_REFUSED$"):
+        with pytest.raises(owner.ExportOwnerError) as refused:
             _result(ledger, producer, path, _input(sv))
+        assert refused.value.args == ("EXPORT_INPUT_REFUSED",)
         assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
 
 
@@ -215,8 +216,9 @@ def test_reserved_gap_survives_actual_ledger_close_and_existing_only_reopen(worl
     ],
 )
 def test_external_request_has_only_closed_correlation_fields(payload: dict[str, object]) -> None:
-    with pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_REQUEST_REFUSED$"):
+    with pytest.raises(owner.ExportOwnerError) as refused:
         owner._operation(payload)
+    assert refused.value.args == ("EXPORT_REQUEST_REFUSED",)
 
 
 class _HeldData:
@@ -246,10 +248,11 @@ def test_actual_operation_lock_refuses_another_job_and_releases_after_failure(wo
         component = owner.ExportOwner(ledger, _producer(world))
         with (
             component._job(),
-            pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_BUSY$"),
+            pytest.raises(owner.ExportOwnerError) as refused,
             component._job(),
         ):
             pytest.fail("a second operation entered the actual held lock")
+        assert refused.value.args == ("EXPORT_BUSY",)
         with component._job():
             assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
 
@@ -289,12 +292,11 @@ def test_default_missing_root_reader_cannot_sign_even_for_real_root_socket(world
         pool = Admission("root.sock", peer_auth="uid")
         with native_peer(0) as (raw, pid), pool.accept(raw) as lease:
             assert (lease.uid, lease.pid) == (0, pid)
-            with pytest.raises(
-                owner.ExportOwnerError, match=r"^EXPORT_CONFIRMATION_OWNER_UNAVAILABLE$"
-            ):
+            with pytest.raises(owner.ExportOwnerError) as refused:
                 component.handle(
                     lease, {"format": owner.REQUEST_FORMAT, "operation_id": _OPERATION}, ()
                 )
+            assert refused.value.args == ("EXPORT_CONFIRMATION_OWNER_UNAVAILABLE",)
         assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)
 
 
@@ -307,10 +309,11 @@ def test_real_root_peer_cannot_make_uid1000_the_native_safebox_signer(world: Wor
         with (
             native_peer(0) as (raw, _pid),
             pool.accept(raw) as lease,
-            pytest.raises(owner.ExportOwnerError, match=r"^EXPORT_NATIVE_PROCESS_REFUSED$"),
+            pytest.raises(owner.ExportOwnerError) as refused,
         ):
             component.handle(
                 lease, {"format": owner.REQUEST_FORMAT, "operation_id": _OPERATION}, ()
             )
+        assert refused.value.args == ("EXPORT_NATIVE_PROCESS_REFUSED",)
         assert reader.calls == 0
         assert not ledger.rows(LedgerKind.SBOX_EXPORT_RESERVED)

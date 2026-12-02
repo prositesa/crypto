@@ -247,7 +247,7 @@ def test_manifest_hash_sizes_unique_owner_and_schema_are_checked(
     if fault == "hash":
         rows[0]["sha256"] = "0" * 64
     elif fault == "bytes":
-        rows[0]["bytes"] = rm.MAX_MEMBER + 1
+        rows[0]["bytes"] = 134_217_729  # One byte beyond the independent 128 MiB member bound.
     elif fault == "bool_size":
         rows[0]["bytes"] = True
     elif fault == "duplicate":
@@ -259,7 +259,7 @@ def test_manifest_hash_sizes_unique_owner_and_schema_are_checked(
     elif fault == "unknown_schema":
         manifest["unknown"] = "not silently discarded"
     else:
-        manifest["files"] = [dict(rows[0]) for _ in range(rm.MAX_MEMBERS)]
+        manifest["files"] = [dict(rows[0]) for _ in range(256)]
     with pytest.raises(rm.BundleError):
         project_package_files(rewritten(held_source, manifest))
 

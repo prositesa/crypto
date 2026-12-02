@@ -188,7 +188,7 @@ match actual version/CallPort signatures without runtime-body/oracle changes.
 Historical closedP5 source pins remain historical; they are not refreshed to
 pretend new source ran its old GREEN receipts.
 
-The completed whole STATIC failure groups are being repaired from their measured
+The completed whole STATIC failure groups are repaired from their measured
 constructors: P7 ten type sites preserve runtime AST; P6 fifteen failed tests and
 one exact-return fake reader helper now pass affected mypy/Ruff/compile16. This
 is source/type verification only. Retired PartB IMAGE-only tests follow the
@@ -200,3 +200,14 @@ refusal/permit retirement, with no signing/network/grant or new timing claim.
 The historical P5 classifier repair is a reviewed child candidate of immutable
 P12a907/b45f, never a change to historical accepted receipts or a blanket docs
 exception; canonical workflow adoption/controls remain OPEN.
+
+The next twelve measured fixture/guard repairs pass affected static checks:
+P14's exact autopsy comments preserve executable AST, learning page/row and
+packaging bounds are independent literals, three database fixtures reuse the
+registered functional wait, and exception tests assert the original type/code/
+arguments while allowing legitimate notes. The original bounded subprocess
+helper replaces one unbounded captured probe without changing its lock or
+nonmutation assertions. Runtime tests remain UNRUN. Exact before/after source
+and RCA are retained in canonical guard-test-repair-source.json (fc641d13).
+The additive P17 browser selector is under paired-control review; canonical
+workflow adoption, Linux allocation and the complete product exits remain OPEN.

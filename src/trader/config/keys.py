@@ -61,6 +61,7 @@ from pydantic import BeforeValidator, Field
 
 from trader.config.bootstrap import HARNESS_ACCOUNT, HARNESS_HOME, check_directory
 from trader.config.brain_keys import BRAIN_KEYS
+from trader.config.promotion_keys import build_promotion_keys
 from trader.config.registry import (
     AnyKey,
     Key,
@@ -3081,6 +3082,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *SETTLEMENT_KEYS,
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
+    *build_promotion_keys(decimal_key=decimal_key, int_key=int_key, bool_key=bool_key),
     ADAPT_ACTIVE_SET_KEY,
 )
 

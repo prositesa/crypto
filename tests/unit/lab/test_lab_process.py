@@ -22,6 +22,7 @@ from pathlib import Path
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 from tests.unit.lab.test_lab_spool import make_spool, registered
 from trader.learn.lab.process import (
     AdmissionRequest,
@@ -914,7 +915,7 @@ def test_hard_core_exit_after_actual_pipe_open_is_held_on_reopen_without_second_
     job = batch.jobs[0]
     compile(CRASH_AFTER_OPEN, "<crash-after-real-pipe-open>", "exec")
     # Fixed test-only program at the test identity. No LAB isolation or worker reap proof.
-    stopped = subprocess.run(
+    stopped = run_owned(
         [
             sys.executable,
             "-I",
@@ -926,12 +927,7 @@ def test_hard_core_exit_after_actual_pipe_open_is_held_on_reopen_without_second_
             batch.batch_id,
             job.digest(),
         ],
-        stdin=subprocess.DEVNULL,
-        stdout=subprocess.DEVNULL,
-        stderr=subprocess.DEVNULL,
-        close_fds=True,
-        timeout=WAIT_SECONDS,
-        check=False,
+        timeout_s=WAIT_SECONDS,
         env={},
     )
     assert stopped.returncode == 91

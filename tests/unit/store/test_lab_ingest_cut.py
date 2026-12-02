@@ -125,6 +125,7 @@ def test_genesis_and_registered_but_uncommitted_batch_have_no_ingest_receipt(
     assert repository.ingest_at_cut(registered.batch_id, through_audit=cut) is None
     repository.ingest(registered.batch_id, outcomes())
     assert repository.ingest_at_cut(registered.batch_id, through_audit=cut) is None
+    assert GENESIS_HASH == "0000000000000000000000000000000000000000000000000000000000000000"
     assert (
         repository.ingest_at_cut(
             registered.batch_id, through_audit=AuditHead("core.db", 0, GENESIS_HASH)

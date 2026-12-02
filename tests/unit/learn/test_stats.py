@@ -262,4 +262,3 @@ def test_dl_worked_example_estimates_tau_and_n0_with_explicit_bounds() -> None:
     )
     assert missing.used_default is True
     assert missing.tau_squared is None
-

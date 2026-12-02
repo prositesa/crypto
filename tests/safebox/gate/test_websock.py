@@ -42,7 +42,7 @@ from tests.safebox.gate.loopback import (
 from trader_safebox.gate import websock
 from trader_safebox.gate.http import Connector, rehearsal_origins
 from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKeys
-from trader_safebox.gate.relay import Relay, Subscription
+from trader_safebox.gate.relay import Relay, SessionStatus, Subscription
 from trader_safebox.gate.senders import read_pool
 from trader_safebox.gate.websock import (
     BYBIT_TOPICS,
@@ -113,7 +113,7 @@ class Collected:
 
     def __init__(self, subscription: Subscription) -> None:
         self.subscription = subscription
-        self.items: list[str | None] = []
+        self.items: list[str | SessionStatus | None] = []
 
     def has(self, wanted: str | None) -> bool:
         self.items.extend(self.subscription.drain())
@@ -321,7 +321,7 @@ def test_bybit_authenticates_subscribes_pings_and_relays(
     assert json.loads(received[0])["op"] == "auth"
     assert json.loads(received[1]) == {"op": "subscribe", "args": list(BYBIT_TOPICS)}
     assert all(outbound_allowed(Venue.BYBIT, frame) for frame in received)
-    assert not [item for item in collected.items if item is not None and '"auth"' in item]
+    assert not [item for item in collected.items if isinstance(item, str) and '"auth"' in item]
 
 
 class TlsUse:
@@ -445,7 +445,7 @@ def test_kraken_answers_its_challenge_and_subscribes_every_feed(certs: Certs, re
     sent = [json.loads(frame) for frame in ws.received]
     assert sent[0] == {"event": "challenge", "api_key": kraken_key().api_key_id}
     assert [frame["feed"] for frame in sent[1:]] == list(KRAKEN_FEEDS)
-    relayed = [item for item in collected.items if item is not None]
+    relayed = [item for item in collected.items if isinstance(item, str)]
     for secret in (api_key, KRAKEN_CHALLENGE, signed, "challenge", "api_key"):
         assert not [item for item in relayed if secret in item], secret
 
@@ -523,7 +523,7 @@ def test_the_binance_user_stream_uses_sbox_own_listen_key_and_sends_no_frame(
         stop.set()
         thread.join(10)
     assert binance.ws.received == []
-    assert not [item for item in collected.items if item is not None and value in item]
+    assert not [item for item in collected.items if isinstance(item, str) and value in item]
 
 
 def test_listen_key_expired_is_never_relayed_and_ends_the_session(

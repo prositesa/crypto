@@ -49,6 +49,7 @@ from trader.sys.service.recovered_management import (
     recovered_management_job,
     submit_recovered_management,
 )
+from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_invocation import InvocationIntent, InvocationKind
 from trader_domain.brain_management import (
@@ -134,6 +135,8 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
         _actual_case(tmp_path) as case,
         closing(Journal(gate_path, boot_id=BOOT_A, clock=FakeClock())) as journal,
     ):
+        financial = case.bundle.financial
+        assert type(financial) is DurableRiskPublication
         transport = case.bundle._transport
         assert type(transport) is ScriptedTransport
         if kind == "clock-offset":
@@ -230,7 +233,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             async def exercise_original_horizon() -> None:
                 owner = NativeLocalStateSource(
                     case.store,
-                    case.bundle.financial,
+                    financial,
                     machine,
                     book=RiskBook.LIVE,
                     venue_id=VenueId.BINANCE,
@@ -284,7 +287,7 @@ def test_actual_account_clock_and_stop_build_the_native_management_pack(  # noqa
             async def exercise_retained_capture() -> None:  # noqa: PLR0915 -- One original request and its complete worker lifecycle.
                 owner = NativeLocalStateSource(
                     case.store,
-                    case.bundle.financial,
+                    financial,
                     machine,
                     book=RiskBook.LIVE,
                     venue_id=VenueId.BINANCE,

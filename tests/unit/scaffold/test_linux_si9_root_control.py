@@ -932,8 +932,12 @@ def test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effec
 
     monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", forbidden, raising=False)
     monkeypatch.setattr(control, "_RoleSignals", forbidden)
-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+    with pytest.raises(control.ControlError) as _refusal_935:
         control.run_installed_role(metadata=True, adv12=True)
+    assert (type(_refusal_935.value), _refusal_935.value.args) == (
+        control.ControlError,
+        ("SI9_ROOT_CONTROL_REFUSED",),
+    )
 
 
 def test_adv12_preabsence_names_the_closed_live_uid_set_and_the_default_stays_1010() -> None:
@@ -1099,8 +1103,12 @@ def test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_u
     parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
     layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
     try:
-        with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        with pytest.raises(control.ControlError) as _refusal_1102:
             control._adv12_layout_record(layout)
+        assert (type(_refusal_1102.value), _refusal_1102.value.args) == (
+            control.ControlError,
+            ("SI9_ROOT_CONTROL_REFUSED",),
+        )
         layout.create()
         assert layout.identity is not None
         named = (tmp_path / control.ADV12_LAYOUT).lstat()
@@ -1275,8 +1283,12 @@ def test_route_b_main_refuses_every_argv_but_exactly_one_closed_case(
     monkeypatch.setattr(control, "run", forbidden)
     monkeypatch.setattr(control, "run_route_b", forbidden)
     monkeypatch.setattr("scripts.linux_si9_root_control.sys.argv", ["control", *argv])
-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+    with pytest.raises(control.ControlError) as _refusal_1278:
         control.main()
+    assert (type(_refusal_1278.value), _refusal_1278.value.args) == (
+        control.ControlError,
+        ("SI9_ROOT_CONTROL_REFUSED",),
+    )
 
 
 @pytest.mark.parametrize("case", ["si9-fd3", "si9b-prepare", "si9b-observe", "si9b-retire"])
@@ -1318,8 +1330,12 @@ def test_route_b_refuses_an_unknown_case_or_foreign_uid_before_any_effect(
     for name in ("protected_hash", "_route_b_oracle", "_timer"):
         monkeypatch.setattr(control, name, forbidden)
     monkeypatch.setattr("scripts.linux_si9_root_control.os.fork", forbidden, raising=False)
-    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+    with pytest.raises(control.ControlError) as _refusal_1321:
         control.run_route_b(case)
+    assert (type(_refusal_1321.value), _refusal_1321.value.args) == (
+        control.ControlError,
+        ("SI9_ROOT_CONTROL_REFUSED",),
+    )
 
 
 def test_route_b_harness_reads_its_pinned_source_once_and_rechecks_every_input_after() -> None:

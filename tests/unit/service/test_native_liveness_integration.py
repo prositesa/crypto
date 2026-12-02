@@ -72,7 +72,7 @@ def test_native_s4_never_calls_a_local_attach_a_live_private_session(  # noqa: P
             return ScopedLoopbackLink(reader, writer)
 
     async def scenario() -> None:
-        hub = StreamHub(SocketOpener(), rig.clock)  # type: ignore[arg-type]
+        hub = StreamHub(SocketOpener(), rig.clock)
         probe = hub.subscribe(VenueId.BINANCE)
         scope = VenueScope(
             book=RiskBook.SIMULATION, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M

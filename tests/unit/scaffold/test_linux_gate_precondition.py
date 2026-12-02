@@ -994,7 +994,7 @@ def test_healthy_role_and_control_census_are_read_only_and_closed() -> None:
     assert inner["raw"]["container"] == census["raw"]["container"]
     raw = gate._role_canonical(inner)
     assert gate.precondition_census_problems("control", raw) == inner
-    assert len(raw) <= gate.PRECONDITION_CENSUS_LIMIT
+    assert len(raw) <= 4096
     _closed_once(linux)
 
 
@@ -1577,7 +1577,7 @@ def _record(s2: _S2) -> dict[str, Any]:
     raw = (s2.run_dir / gate.PRECONDITION_EVIDENCE).read_bytes()
     record = json.loads(raw)
     assert raw == gate._role_canonical(record) + b"\n"
-    assert len(raw) <= gate.PRECONDITION_RECORD_LIMIT
+    assert len(raw) <= 8192
     return dict(record)
 
 
@@ -2035,7 +2035,7 @@ def _printed(capsys: pytest.CaptureFixture[str]) -> dict[str, Any]:
     assert len(lines) == 1
     record = json.loads(lines[0])
     assert lines[0].encode("ascii") == gate._role_canonical(record)
-    assert len(lines[0]) <= gate.PRECONDITION_RECORD_LIMIT
+    assert len(lines[0]) <= 8192
     return dict(record)
 
 

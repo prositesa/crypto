@@ -20,7 +20,7 @@ Formal phase prerequisites: none (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
 
 The one integrated independent source review is CLOSED0 high/medium findings for the retained/new scanner, archive/byte/proc/SQLite repairs, diagnostic sink, scoped JsonLog/NativeVault custody wiring, card URL lint and audit helper. It does not accept unimplemented integration, Linux/native tests, the image or the phase. The canonical structured record is `.cache/integration/p18-resume-20261202/integrated-review.json`.
 
-The direct static pre-gate on frozen975d2bf845 was RED with five precise mypy issues: fwalk cleanup Iterator/Generator typing in source/test, SupportsIndex normalization in the archive observer, one redundant cast and a readonly-property flow-narrowing false unreachable test branch. These edits preserve behavior; syntax/ruff/format pass. Log: `.cache/integration/p18-resume-20261202/pregate-975d2bf845.txt`. Fresh exact-source full static pre-gate and Linux acceptance remain pending; no old RED is relabelled.
+The exact ce50691ee28e0cd6ce3e836142dab0648f142156 source passed the full official static pre-gate (EXIT0, derived B44/A10); `.cache/integration/p18-resume-20261202/static-current.json` pins its tree, scope and verified log. This follows the preserved975d2bf845 RED5 and repairs only its fwalk cleanup typing, archive-observer SupportsIndex normalization, redundant cast and readonly-property test narrowing. Linux/native acceptance remains UNRUN, with x86 capacity admission pending. New released successors require their own exact-source association; no old RED is relabelled.
 
 ## One remaining-work list
 

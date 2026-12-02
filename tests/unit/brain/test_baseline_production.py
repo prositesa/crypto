@@ -419,6 +419,60 @@ def test_physical_reopen_restores_frozen_policy_results_and_maintained_scoreboar
     asyncio.run(run())
 
 
+def test_pending_original_ranges_resume_after_physical_reopen_without_recapture(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        async with world(tmp_path) as w:
+            await w.engine.run_boundary(CUT)
+            original = tuple(
+                entry
+                for entry in w.journal.replay()
+                if isinstance(entry.record, BaselineCohortRecord)
+            )
+            assert len(original) == 1
+            assert isinstance(original[0].record, BaselineCohortRecord)
+            assert all(subject.target is not None for subject in original[0].record.subjects)
+            original_lines = tuple(entry.line() for entry in original)
+            w.source.missing = True
+            w.clock.advance_ns(6 * HOUR_MS * NS_PER_MS)
+            assert (await w.book.advance()).outcomes == ()
+            assert w.source.reads == len(original[0].record.subjects)
+            w.journal.close()
+            with BrainJournal.open(
+                tmp_path / "journal", w.clock, state_digest=provider_state_digest
+            ) as reopened:
+                restored = BaselineBook(
+                    reopened,
+                    w.clock,
+                    load_pack=w.packs.get,
+                    observe=w.source.timing,
+                    source=w.source,
+                )
+                w.source.missing = False
+                result = await restored.advance()
+                assert len(result.outcomes) == len(original[0].record.subjects)
+                assert restored.capture_count == 1
+                assert w.source.reads == 2 * len(original[0].record.subjects)
+                assert (
+                    tuple(
+                        entry.line()
+                        for entry in reopened.replay()
+                        if isinstance(entry.record, BaselineCohortRecord)
+                    )
+                    == original_lines
+                )
+                outcomes = [
+                    entry.record
+                    for entry in reopened.replay()
+                    if isinstance(entry.record, BaselineOutcomeRecord)
+                ]
+                assert all(row.cohort_record_hash == original[0].record_hash for row in outcomes)
+                assert all(row.label.status is LabelStatus.RESOLVED for row in outcomes)
+
+    asyncio.run(run())
+
+
 def test_shared_closed_baseline_codecs_and_scalar_strictness() -> None:
     assert RECORD_READER_REVISION == 10
     assert len(RECORD_PAIRS) == 44
@@ -448,9 +502,9 @@ def test_neutral_arithmetic_matches_the_existing_real_provider_cell_envelope() -
     neutral = forecast_metrics(
         rows, horizon_s=scoring.cell().horizon_s, as_of_ms=CUT + 6 * HOUR_MS, cadence_s=900
     )
-    assert all(
-        getattr(old, key) == value for key, value in neutral.model_dump(mode="python").items()
-    )
+    old_fields = old.model_dump(mode="python")
+    neutral_fields = neutral.model_dump(mode="python")
+    assert {key: old_fields[key] for key in neutral_fields} == neutral_fields
     assert old.n_forecast == len(rows)
 
 

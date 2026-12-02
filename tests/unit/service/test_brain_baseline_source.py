@@ -39,7 +39,8 @@ def test_actual_hub_without_original_publication_keeps_one_valid_pack_unknown(
                     builds.append(cut)
                     # Declared pack DATA: this test grants no Hub quality/readiness.
                     pack = EvidencePack.seal(
-                        as_of_exch_ms=cut, symbols=(pack_builders.symbol_facts("BTCUSDT"),)
+                        as_of_exch_ms=cut,
+                        symbols=(pack_builders.symbol_facts("BTCUSDT", bars=0),),
                     )
                     packs.put(pack)
                     return PackBuild(pack, ())

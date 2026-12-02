@@ -1,5 +1,6 @@
 """Quota-free baseline journal borrower on the existing cycle and service lifetime."""
 
+from bisect import bisect_right
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Protocol
@@ -115,6 +116,7 @@ class BaselineBook:
         self._cohorts: dict[int, JournalEntry] = {}
         self._subjects: dict[_SubjectKey, tuple[BaselineCohortRecord, BaselineSubjectV1]] = {}
         self._pending: dict[_SubjectKey, int] = {}
+        self._pending_after: tuple[int, _SubjectKey] | None = None
         self._outcomes: dict[_SubjectKey, JournalEntry] = {}
         self._models: dict[_Scope, list[JournalEntry]] = {}
         self._scores: dict[_ScoreScope, JournalEntry] = {}
@@ -356,16 +358,18 @@ class BaselineBook:
             self._refresh()
             current = self._observe().exchange_ms
             ready = (
-                ()
+                []
                 if current is None
-                else tuple(
-                    key
-                    for at, key in sorted((at, key) for key, at in self._pending.items())
-                    if at <= current
-                )[:16]
+                else sorted((at, key) for key, at in self._pending.items() if at <= current)
             )
-            for key in ready:
+            # Unavailable original ranges remain pending. Continue after the
+            # last attempted target, then wrap, so they cannot monopolize each
+            # bounded pass. Reopen restores every original target from the
+            # journal; this marker only belongs to the existing book lifetime.
+            start = 0 if self._pending_after is None else bisect_right(ready, self._pending_after)
+            for at, key in (ready[start:] + ready[:start])[:16]:
                 entry = await self._advance_subject(key)
+                self._pending_after = at, key
                 if entry is not None:
                     outcomes.append(entry.record_hash)
                     self._refresh()

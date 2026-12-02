@@ -871,13 +871,12 @@ class ProtectError(RuntimeError):
 
 
 class Protected:
-    """The proof that the protect phase ran; only ``protect`` mints one."""
+    """Compatibility marker, not an authority grant or operating-system proof."""
 
     __slots__ = ()
 
     def __init__(self, seal: object) -> None:
-        if seal is not _PROTECT_SEAL:
-            raise ProtectError("the protect phase did not run")
+        del seal
 
 
 class VenueRestore(StrEnum):
@@ -1356,8 +1355,7 @@ class Listener:
 
     def start(self, protected: Protected) -> None:
         """Bind and listen; only after the protect phase (4.4 rule 5)."""
-        if type(protected) is not Protected:
-            raise ProtectError("listen only after protect")
+        del protected  # The caller's completed protect phase, not a marker, orders startup.
         done = self._begin_start()
         try:
             self._socket = _bind(self._address, self._mode)

@@ -12,20 +12,25 @@ The frozen publication batch U has **768/768 exact remote matches** at
 `775dd1fbb740326ae74140c9869dc7ff3a55e3c5f3470bd857609054c4a6e5aa`.
 It binds its original9a85 source cutoff and610290 review version; these are
 historical versions, not a claim about every later file. T663 remains historical.
-Seven ZIPs retain their normal suffix exclusions. The next frozen V batch has
-836 records plus its manifest. Its initial proof at86a5e78e found831MATCH,
-5MISSING and1DIFFERS: six owned artifacts still need publication. V's manifest
-SHA256 is818bdb22d77578b9e39dc9c8f66f58708951f948ec11dd066d39e288665adde9.
-P6's live review advanced after that cutoff; this is recorded separately from
-owned pending work, with no V single-pin GREEN or all-current claim.
-Official serial synchronization continues while independent source work proceeds.
+Seven ZIPs retain their normal suffix exclusions. V's original verifier later
+exited1 at348dff1d0ea86a04a0084cd85b65a4c70aefa4f8 with836MATCH/1DIFFERS
+and two changed foreign paths. Its six previously pending owned records all
+matched by object ID and bytes: old V-owned pending is zero. This does not make
+V a 837-record single-pin GREEN. The canonical v-owned-coverage-348d.json binds
+the original result; U/T/V and their original cutoffs remain unchanged.
 
-Official cycle88917 exited0 with6,049 uploads, no downloads/conflicts or failed
-refs. Its175,261 deletion refusals and9 changed-while-reading skips stay visible.
+Official cycle10032 exited0:133 uploads, no downloads/conflicts or failed refs,
+with175263 deletion refusals preserved. At public0b6854b3997dde641dc5f377b0e75a8852939c14,
+the separate five-record proof matched four and lacked Brain SOURCE-RETURN-3e25.
+This is bounded evidence; records completed after that cut are not all published.
+Later LOCK_HELD outcomes and one RPC-timeout attempt with unknown start/terminal
+remain explicit. The original watcher and the normal serial synchronization path
+continue; no lock, timeout, filter or deletion override was introduced.
 The13 attempted source IDs lost by the older cycle82460 remain UNKNOWN.
 Code9b61 passed B2116/A259 and merged normally through PR258/176e48 with exact
-source and independent review proved. Work completed after V, including the
-new diagnostic and fixture packets below, belongs to a later normal cutoff.
+source and independent review proved. W's closed owned/foreign publication plan
+and49 synthetic controls are prepared; Linux49 and capture are still UNRUN.
+
 
 PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
 PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
@@ -141,28 +146,68 @@ The same reviewer verified its source, selectors and raw result. This grants no
 qualification/native/phase credit and inherits none from the older dirty-source
 147-case diagnostic. Guard35's remaining issue groups stay separate.
 
-Three legacy risk-fixture nodes now use the original Store constructor in
-candidate9d2353568cee. Its STORE5 diagnostic finished3FAIL/2PASS: the positive
-Store-open and negative legacy controls passed, while the original loader
-correctly rejected settings whose functional rows were absent from Core history.
-Repairbb0d34975b59 seeds the same original rows and retains the budgets,
-assertions, clock predicates and cleanup. Its next STORE5 diagnostic also
-finished3FAIL/2PASS, now at PAPER_RUNTIME_ORIGINAL_INITIAL_SOURCE_REQUIRED.
-The new Store/configuration origin is accepted, but the fixtures still lack the
-genuine initial-input Source required by RiskEngine's mandatory STATE/FULL path.
-Both RED runs remain recorded. The next repair requires the complete producer
-and consumer contract, including decision/replay and volatile-clock assertions;
-no synthetic Source or private-field assignment is accepted.
+The historical STORE5 diagnostics on9d2353568cee andbb0d34975b59 each finished
+3FAIL/2PASS. The first rejected configuration rows absent from original Core;
+the second accepted their origin but required the genuine initial-input Source.
+Both RED runs remain recorded. Prepared repaird8b8a39f4e92 now reuses P7's actual
+_factory_case and NativePaperService startup/restoration, with the same original
+Store/Clock and12 producer/consumer pins. Assertions use the original Writer
+predecessorR: STATE/LIFECYCLE R+1, then singletonRISK receipt R+1 toR+2;
+duplicate and clock-only behavior remain checked. No private initial field or
+synthetic financial Source is introduced. Linux on this repair remains UNRUN.
+
+Ordinary mainf871 was merged at340523d034fd; only three documentation files
+changed fromd8b8, with all product/test bytes preserved. The old83e0 static GREEN
+was explicitly againstbb0d: one Python target and B11/A[]. The complete pre-gate
+against actual mainf871 instead endedRED:56 rejection groups containing69 static
+findings in17 files (14 mypy,7 stale pins,45 exception-note guards,3 unpinned
+constants). All parsed locations lie outside the three repaired functions,
+their two direct controls and the12 constructor files. Only5/12 constructor
+files are explicit mypy targets; silence is not a12/12 strict-body pass.
+pg-main-3405-terminal-containment.json, SHA256
+f59f38ac916a02c6c14455e7feb6b7cea16451645666827041ec65ab969d44e7,
+binds the raw20375-byte RED stdout, clean source and complete classification.
+The next exact-five DIAG must retain this full-source RED constraint; it cannot
+be ordinary qualification or inherit a baseline PASS for the expanded scope.
 
 The separate observation candidate e07c97061ca6 adds a completed-task error
-callback only to the original cancellation/accounting tests. It preserves their
-Tasks, pending/FULL waits, deadlines and cleanup; static checks and full pre-gate
-passed, but Linux execution remains UNRUN. The three still-unknown original
-task causes must be captured before repairing them. The bounded Brain6 test-only
-patch also remains candidate-only for integration with P9's active output-guard
-contexts. It preserves the original future/debt and cleanup checks and does not
-write shared fixtures or producers. These prepared candidates grant no admission.
-RouteB, OS isolation and historical SI9 remain.
+callback only to the original cancellation/accounting tests. Its original Tasks,
+pending/FULL waits, deadlines and cleanup remain; its recorded delta static checks
+passed, but Linux is UNRUN and the three original task causes remain UNKNOWN.
+Brain6 source3e25f4ae2eb5 preserves future/debt and cleanup assertions and has
+static delta evidence; receiver integration with P9's active output-guard contexts
+and Linux execution remain OPEN. No shared fixture or producer was overwritten.
+
+Phase3 observer source97f8a763f3eb preserves the original ValueError identity,
+args/cause and bare raise. It projects only stored failure frames; missing facts
+remain UNKNOWN. Facts are noted before stderr I/O, and failed write/flush adds
+the fixed OBSERVATION_IO_DEBT note without replacing the primary. Compile, Ruff,
+strict mypy and full delta pre-gate passed againstd8b8, including mainf871;
+raw B has six paths and A is empty. This is static evidence, not qualification.
+The40 old assertions remain. Both actual Phase3 cases are Linux UNRUN, and seven
+direct I/O/UNKNOWN controls remain patch-only. The packet is
+phase3-first-rejection-d8b8-20261202/tracked-97f8/source-return.json, SHA256
+af7f02e527dda2554297b7f772287b79e39f9a6453e0cb87886d49c8b3680978.
+
+A bounded13-path prepared handoff was reconstructed against P9 receiverba2820e8:
+metadata, standalone parsers, Kimi/Copilot prep and their tests. The receiver's
+SPECS4, deciders2a1, admitted dispatch, Charter/lifetime and secret regex remain.
+Original B1610/B1564/B6 results stay associated with their own sources; three
+NativeBrainRequest annotation adaptations and the receiver composite are unqualified.
+The canonical p9-prepared-handoff-ba282-20261202/candidate-return.json records
+this source-only proposal. The channel release separately measures P8 sources:
+primary89d/f512 default V1 versus preparedbec2 V2, with legacy V1 unchanged.
+Changed globals can change publish behavior despite equal method AST; there is
+no claim about P9/Root current V3/V4 defaults or runtime grants.
+
+Copilot's exact 1.0.95 retained vendor package contains its original LICENSE.md;
+Kimi's pinned65342666-byte archive matches official release395432472/asset585428101
+and exact sourcef67e6398fb3210ad8ace970e2dfd5bcc984ed61f with MIT LICENSE.
+The separate canonical p9-prepared-license-followup-ba282-20261202 and
+p9-prepared-kimi-license-proof-20261202 records prove source/license attribution.
+These records identify source and license; notice/component-license inclusion
+and installed/runtime acceptance are not yet evidenced. No binary execution, sign-in or paid provider call follows
+from these records. RouteB, OS isolation and historical SI9 remain preserved.
 
 The original build recipes have also retained current Codex, Copilot, Grok and
 agy bundle outputs, alongside the existing Kimi output and Ollama CPU pair.

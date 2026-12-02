@@ -1541,12 +1541,16 @@ class PositionManager:
             raise ValueError("MANAGEMENT_EXTERNAL_FILL_BASELINE_UNAVAILABLE")
         if not self._new_external_cursor(previous, cursor):
             return deepcopy(record)
+        state = self._external_tp(record.state, record.trade.profile, take_profit)
+        if cursor == previous and state == record.state:
+            return deepcopy(record)
         with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
             delta = cursor.cumulative_quantity - previous.cumulative_quantity
             expected = record.remaining_quantity - delta
-        if expected < 0 or expected != cut.open_quantity:
+        if cursor.audit_sequence != previous.audit_sequence and (
+            expected < 0 or expected != cut.open_quantity
+        ):
             raise ValueError("MANAGEMENT_CURRENT_OWNED_QUANTITY_UNRECONCILED")
-        state = self._external_tp(record.state, record.trade.profile, take_profit)
         if record.closed:
             if delta:
                 raise ValueError("a closed managed trade cannot acquire another fill")

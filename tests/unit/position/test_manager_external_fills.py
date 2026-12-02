@@ -245,6 +245,11 @@ def test_original_management_progress_is_excluded_from_external_cumulative() -> 
         managed = await manager.progress(TRADE_ID, progress)
         assert managed.remaining_quantity == D(7)
         assert managed.external_fills == opened.external_fills
+        # A retained already-applied external cut precedes newer MGT progress;
+        # its collection is idempotent, not a fresh current-position assertion.
+        before = len(journal.writes)
+        assert await manager.observe_external_fills(TRADE_ID, _cut(1, "0", "10")) == managed
+        assert len(journal.writes) == before
         actual = await manager.observe_external_fills(TRADE_ID, _cut(3, "2", "5"))
         assert actual.remaining_quantity == D(5)
         assert actual.external_fills == _cut(3, "2", "5").cursor

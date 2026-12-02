@@ -945,6 +945,8 @@ def _grok_stage_data(install: ModuleType, base: Path, directory: int, data: byte
         require(measured == GROK_TREE_SHA256)
     except BaseException as error:  # Retain cancellation and original operation.
         primary = error
+        if measured is not None:
+            error.add_note("GROK_PRIVATE_TREE_MEASURED sha256=" + measured)
         raise
     finally:
         failures: list[BaseException] = []
@@ -1029,6 +1031,8 @@ def run_grok_private_tree() -> dict[str, object]:  # noqa: PLR0915 -- One owned 
         }
     except BaseException as error:  # First operation remains in failure group.
         primary = error
+        if measured is not None:
+            error.add_note("GROK_PRIVATE_TREE_MEASURED sha256=" + measured)
         raise
     finally:
         failures: list[BaseException] = []

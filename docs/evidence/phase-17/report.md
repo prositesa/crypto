@@ -299,3 +299,12 @@ same definitions. No second model/decoder, publisher or service is introduced.
 This permits a strict typed recovery wire without a Domain-to-Sys import.
 The shared native/API/HTTP proposal is recovery-native-v2-owner-seams.json;
 source factory/permission/serving changes remain unapplied.
+
+The closed recovery/PAPER V2 transport is source-reviewed CLOSED0 with affected
+compile/Ruff/mypy2 PASS. Its observation is the one original L0 P19 definition;
+untrusted nested fields use that original strict decoder, preserving native
+Decimal, large integers and null/known-empty distinctions. Both native cuts,
+outbox order, last-row cursor binding and the complete262144-byte frame are
+explicit. Sixteen direct test functions/parameters are authored, all UNRUN.
+Source proof: portal-recovery-wire/source-proof.json (6e0accd4); no producer,
+S11, epoch, permissions or serving acceptance follows from this wire.

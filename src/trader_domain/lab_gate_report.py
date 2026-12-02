@@ -47,6 +47,13 @@ class LabGateStatus(StrEnum):
     UNKNOWN = "UNKNOWN"
 
 
+class LabChampionState(StrEnum):
+    """Known niche occupancy, separate from missing champion metadata."""
+
+    ABSENT = "ABSENT"
+    PRESENT = "PRESENT"
+
+
 class LabGateBindings(LabModel):
     """Explicit original facts; None states that the producer has no such fact.
 
@@ -63,6 +70,9 @@ class LabGateBindings(LabModel):
     candidate_version: Ref | None = None
     candidate_spec_sha256: Sha256Hex | None = None
     niche_ref: Ref | None = None
+    champion_state: LabChampionState | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     champion_version: Ref | None = None
     champion_spec_sha256: Sha256Hex | None = None
     cost_profile: Profile | None = None
@@ -72,6 +82,17 @@ class LabGateBindings(LabModel):
     calendar_ref: Ref | None = None
     sampling_ref: Ref | None = None
     dataset_s8_ref: Ref | None = None
+
+    @model_validator(mode="after")
+    def _champion_binding(self) -> Self:
+        refs = (self.champion_version, self.champion_spec_sha256)
+        if self.champion_state is LabChampionState.ABSENT and any(ref is not None for ref in refs):
+            raise ValueError("an absent champion has no version or specification reference")
+        if self.champion_state is LabChampionState.PRESENT and any(ref is None for ref in refs):
+            raise ValueError("a present champion requires both original references")
+        # Before champion_state existed, complete references already described a known
+        # champion. Partial legacy metadata remains unknown; its original bytes stay valid.
+        return self
 
 
 class LabGatePolicySnapshot(LabModel):
@@ -161,12 +182,21 @@ def _policy_incomplete(policy: LabGatePolicySnapshot) -> bool:
 
 def _status(snapshot: LabGateInputV1, result: LabGateResult | None) -> LabGateStatus:
     bindings = snapshot.bindings
+    champion_fields = {"champion_state", "champion_version", "champion_spec_sha256"}
+    champion_known = bindings.champion_state is LabChampionState.ABSENT or (
+        bindings.champion_version is not None and bindings.champion_spec_sha256 is not None
+    )
     if (
         snapshot.core_report is None
         or snapshot.origin.seal is None
         or result is None
         or _policy_incomplete(snapshot.policy)
-        or any(getattr(bindings, field) is None for field in LabGateBindings.model_fields)
+        or any(
+            getattr(bindings, field) is None
+            for field in LabGateBindings.model_fields
+            if field not in champion_fields
+        )
+        or not champion_known
         or bindings.quality is LabGateQuality.UNKNOWN
     ):
         return LabGateStatus.UNKNOWN

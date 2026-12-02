@@ -5,7 +5,7 @@ P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
 
-## Current work and exit evidence, 2026-12-02
+## Current work and exit evidence, 2026-12-03
 
 The actual private-tree consumer is now source bfa2b5600872e26773e9117170f7692540608566.
 Its exact affected Linux diagnostics DIAG-P8-GROK-FIXTURE-BFA2-XB/XA each passed32,
@@ -14,11 +14,33 @@ remains23PASS/10FAIL; its successful workflow carrier1/12 was reused unchanged.
 The closed Grok native DATA case was adopted on current tools with atomic
 before-hash/readback and saved old bytes; canonical adoption SHA256
 632bf5cd4b74cc563697719f46552bbe34f2eb8af685fe9e9d74e9dfb631ad18.
-Native test3 stage/measurement has not yet run. The actual local Ollama backend
-consumer was built at c5bed125b7cbeee5fb9b2e94febfd8d2a92d73c3, with two close-lifetime
-findings under repair; actual readiness/version/limits production is still absent
-and startup remains HELD. Prepared Kimi/Copilot source91da00a8fe was returned and
-joined by P9 at6581880a9a; it grants no execution profile.
+Native test3 stage/measurement remains UNRUN. Its next period is coordinated after
+P6's current owned run retires; formal P6 closure is not a dependency. Prepared
+Kimi/Copilot source91da00a8fe was joined by P9 at6581880a9a, without an execution grant.
+
+The original private installer descriptor, owned Ollama process/socket/version
+observer, optional five-limit policy and independent CLI-version witness are now
+composed on published source1f0cb1469fd2b478fad08997e455b86eb000e745. Integrated
+source review25 closes the last VERSION-deadline finding and paired finite consumer.
+Official static pre-gate28771 passed the entire policy/CLI delta frombefc0143:
+13 affected B paths and14 A paths. Linux controls, CPU execution and operational
+installation remain UNRUN. Every prior static RED retains its original source.
+
+LOCAL_RENDER is built at8cbcb7f61c99c104b3626543c808de747799a01a: the original
+SafeBox renderer and protected context/Charter checks return typed inputs to the
+Runner, followed by one owned HTTP request. The later recipient review found a
+V1 DECISION branch still selecting the raw backend. Bounded repair2bdb3133dd1793b1335c28872ff8f819b3301219
+holds that branch before HTTP, preserving the original PROBE refusal and all
+V2/WORK paths. Final review26 is pending; current-producer or absent-profile
+assumptions do not substitute for protection of the legacy branch.
+
+Actual public profiles, Root publication/retirement and per-call protected-reader
+rechecks remain open. The canonical ollama-publication-proposal-b4df-20261202
+contains three compiled proposed modules, not an applied lifecycle. The original
+worker exec drops the required FD graph; its explicit owned handoff still needs
+implementation. P6 and P17 confirmed no authenticated HUMAN settings writer for
+the five Ollama H keys. These stay unset; the codec creates neither values nor an
+admission grant. Startup remains HELD, with no model/SPECS/ai_available promotion.
 
 Actual Linux build BUILD-P8-CLI5-E0DB completed on December 2 from clean
 e0db57c99f09c850bdffd0ef3c30c5639916803b, using the existing common builder

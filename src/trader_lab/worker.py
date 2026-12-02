@@ -12,7 +12,6 @@ import os
 import resource
 import stat
 from collections.abc import Callable
-from functools import partial
 
 from pydantic import TypeAdapter
 
@@ -211,6 +210,32 @@ def _execute_input(
     )
 
 
+def financial_worker_output(
+    output: WorkerOutput,
+    packet: GeneratedJobInput,
+    runner: BacktestRunner,
+    finance: tuple[ReferenceFinanceSnapshot, ...],
+    *,
+    max_bytes: int,
+) -> WorkerOutput:
+    """Keep the fixed real diagnostics and admit each financial prefix as a whole JSONL output."""
+    financial = GeneratedFinancialBundle(
+        packet, envelope=output, max_bytes=max_bytes, checkpoint=runner.checkpoint
+    )
+    try:
+        financial.build(finance)
+    except (RunnerCancelledError, RunnerDeadlineError) as error:
+        output = output.model_copy(
+            update={
+                "status": "CANCELLED" if isinstance(error, RunnerCancelledError) else "TIMED_OUT",
+                "error_type": type(error).__name__,
+            }
+        )
+    except Exception as error:  # noqa: BLE001 -- Actual output boundary; keep original diagnostic fields.
+        output = output.model_copy(update={"status": "ERROR", "error_type": type(error).__name__})
+    return financial.output(output)
+
+
 def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], bool]) -> WorkerOutput:
     """Execute real sibling kernels and retain actual completed observations on every outcome."""
     observed: ObservedResources | None = None
@@ -219,7 +244,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
     recorded: RecordedPlanReplay | None = None
     finance: tuple[ReferenceFinanceSnapshot, ...] = ()
     generated: GeneratedDriverSnapshot | None = None
-    financial: GeneratedFinancialBundle | None = None
+    value: ValidatedRecordedJob | GeneratedJobInput | None = None
     runner: BacktestRunner | None = None
     job_verified = recipe_verified = False
     status: WorkerStatus = "INCOMPLETE"
@@ -267,13 +292,6 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         completed = execution.replay.cases
         finance = execution.replay.financial
         runner.checkpoint(completed, recorded)
-        if isinstance(value, GeneratedJobInput):
-            financial = GeneratedFinancialBundle(
-                value,
-                max_bytes=request.max_output_bytes,
-                checkpoint=partial(runner.checkpoint, completed, recorded),
-            )
-            financial.build(finance)
     except (RunnerCancelledError, RunnerDeadlineError, RunnerExecutionError) as error:
         status = (
             "CANCELLED"
@@ -292,7 +310,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         status, error_type = "ERROR", type(error).__name__
         if runner is not None and runner.finance is not None:
             finance = runner.finance.snapshots()
-    return WorkerOutput(
+    output = WorkerOutput(
         job_sha256=request.job_sha256,
         recipe_sha256=request.recipe_sha256,
         deadline_utc_ns=request.deadline_utc_ns,
@@ -316,5 +334,13 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
         generated_wire=None
         if generated is None
         else recorded_wire(TypeAdapter(GeneratedDriverSnapshot), generated),
-        financial_bundle_wire=None if financial is None else financial.wire,
     )
+    if (
+        output.status == "INCOMPLETE"
+        and isinstance(value, GeneratedJobInput)
+        and runner is not None
+    ):
+        return financial_worker_output(
+            output, value, runner, finance, max_bytes=request.max_output_bytes
+        )
+    return output

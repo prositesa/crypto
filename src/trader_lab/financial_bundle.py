@@ -10,6 +10,7 @@ from typing import TYPE_CHECKING
 
 from trader_domain.lab_bundle import JobBundle
 from trader_domain.lab_input import GeneratedJobInput
+from trader_domain.lab_worker import WorkerOutput
 from trader_domain.latency_model import Profile
 from trader_lab.finance import ReferenceFinanceSnapshot
 from trader_lab.financial_document import (
@@ -31,6 +32,16 @@ class FinancialSourceBindingError(ValueError):
     """An original closed source cannot yet be bound to its required financial document."""
 
 
+class FinancialOutputBudgetError(ValueError):
+    """The next financial profile does not fit the actual complete output envelope."""
+
+
+def _fits(output: WorkerOutput, max_bytes: int) -> bool:
+    # This is the emitter's actual UTF-8 JSONL unit, including escaped embedded
+    # wire strings and the final LF. No raw-bundle/JSON size conversion is guessed.
+    return len(output.canonical_bytes()) + 1 <= max_bytes
+
+
 class GeneratedFinancialBundle:
     """Seal after each actual profile; retain that prefix if a later profile fails.
 
@@ -41,12 +52,19 @@ class GeneratedFinancialBundle:
     """
 
     def __init__(
-        self, packet: GeneratedJobInput, *, max_bytes: int, checkpoint: Callable[[], None]
+        self,
+        packet: GeneratedJobInput,
+        *,
+        envelope: WorkerOutput,
+        max_bytes: int,
+        checkpoint: Callable[[], None],
     ) -> None:
         if type(max_bytes) is not int or max_bytes <= 0:
             raise ValueError("financial DATA shares the original positive output byte allocation")
         self.packet, self._max_bytes, self._checkpoint = packet, max_bytes, checkpoint
+        self._envelope = envelope
         self._records: list[FinancialEpisodeRecord] = []
+        self._sealed: list[str] = []
         self.wire: str | None = None
         self._references = FinancialEpisodeReferences(
             registration_source=packet.strategy.registration,
@@ -89,10 +107,36 @@ class GeneratedFinancialBundle:
         for line in bundle.lines():
             self._checkpoint()
             if len(raw) + len(line) > self._max_bytes:
-                raise ValueError("financial DATA exceeded the original output byte allocation")
+                raise FinancialOutputBudgetError(
+                    "financial DATA exceeded the original output byte allocation"
+                )
             raw.extend(line)
         self._checkpoint()
-        self.wire = raw.decode("utf-8")
+        wire = raw.decode("utf-8")
+        candidate = self._envelope.model_copy(update={"financial_bundle_wire": wire})
+        overflow = candidate.model_copy(
+            update={"status": "ERROR", "error_type": FinancialOutputBudgetError.__name__}
+        )
+        if not _fits(candidate, self._max_bytes) or not _fits(overflow, self._max_bytes):
+            raise FinancialOutputBudgetError(
+                "financial DATA exceeded the original output byte allocation"
+            )
+        self._checkpoint()
+        self._sealed.append(wire)
+        self.wire = wire
+
+    def output(self, envelope: WorkerOutput) -> WorkerOutput:
+        """Select an already-sealed prefix for the actual final status, without new binding.
+
+        The original diagnostics remain fixed. Final delivery serialization is
+        allowed after a processing stop; it neither recomputes financial facts
+        nor makes a new seal. At most two previously encoded prefixes are tried.
+        """
+        for wire in reversed(self._sealed):
+            candidate = envelope.model_copy(update={"financial_bundle_wire": wire})
+            if _fits(candidate, self._max_bytes):
+                return candidate
+        return envelope.model_copy(update={"financial_bundle_wire": None})
 
     def build(self, finance: tuple[ReferenceFinanceSnapshot, ...]) -> None:
         """Use only actual closed prefixes, leaving missing metadata and tail issues explicit."""

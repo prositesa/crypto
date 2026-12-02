@@ -105,7 +105,9 @@ def _outcomes_digest(outcomes: tuple[TrialOutcome, ...]) -> str:
         else {"job": item.job.digest(), "outcome": item.outcome, "reason": item.reason}
         for item in outcomes
     )
-    return hashlib.sha256(canonical_bytes(plain_object(identity))).hexdigest()
+    return hashlib.sha256(
+        canonical_bytes(plain_object({"format": "lab-ingest-v1", "outcomes": identity}))
+    ).hexdigest()
 
 
 def _checked_outcomes(outcomes: tuple[TrialOutcome, ...]) -> tuple[TrialOutcome, ...]:

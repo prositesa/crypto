@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import dataclasses
 import hashlib
+import inspect
 import json
 import os
 import stat
@@ -14,6 +15,7 @@ from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 from deploy.router import brain_cli_install as install
+from deploy.router import brain_ollama_server as server
 from deploy.router import brain_root_policy as policy
 from deploy.router import brain_spawn_helper as helper
 
@@ -756,3 +758,288 @@ def test_private_cpu_mechanics_do_not_weaken_actual_unit_uid_custody(tmp_path: P
             policy.ollama_tree_sha256(target)
     finally:
         target.chmod(0o700)
+
+
+def test_public_verifier_refuses_missing_approval_before_shared_payload_codec(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    approved = install._APPROVED
+    called = False
+
+    def payload(
+        _data: bytes, _provider: str, _version: str, _row: install.ApprovedBundle
+    ) -> install.VerifiedBundle:
+        nonlocal called
+        called = True
+        raise AssertionError("unapproved public bytes must not reach the codec")
+
+    monkeypatch.setattr(install, "_verified_bundle_payload", payload)
+    with pytest.raises(install.CliInstallError, match="BUNDLE_NOT_APPROVED"):
+        install.verify_bundle(b"synthetic private bytes", "ollama", "0.40.3")
+    assert not called
+    assert install._APPROVED is approved
+
+
+def test_private_fixed_envelope_delegates_to_the_same_codec_without_public_approval(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = b"DOC synthetic codec delegation, never the retained vendor bundle"
+    approved = install._APPROVED
+    selected: list[tuple[bytes, str, str, install.ApprovedBundle]] = []
+    returned = _verified_stage()
+
+    def payload(
+        raw: bytes, provider: str, version: str, row: install.ApprovedBundle
+    ) -> install.VerifiedBundle:
+        selected.append((raw, provider, version, row))
+        return returned
+
+    monkeypatch.setattr(install, "_PRIVATE_OLLAMA_BUNDLE_BYTES", len(data))
+    monkeypatch.setattr(install, "_PRIVATE_OLLAMA_BUNDLE_SHA256", hashlib.sha256(data).hexdigest())
+    monkeypatch.setattr(install, "_verified_bundle_payload", payload)
+    assert install._private_ollama_bundle(data) is returned
+    assert selected == [(data, "ollama", "0.40.3", install._PRIVATE_OLLAMA_ROW)]
+    assert install._APPROVED is approved
+    assert ("ollama", "0.40.3") not in approved
+    selected.clear()
+    for changed in (data + b"different", data[:-1] + b"!"):
+        with pytest.raises(install.CliInstallError, match="BUNDLE_INPUT"):
+            install._private_ollama_bundle(changed)
+    assert selected == []
+
+
+def _unit_private_state(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> tuple[install.VerifiedBundle, install._Run, Path]:
+    """Reuse the existing explicit synthetic custody projection; never Root/native evidence."""
+    verified, row, target = private_cpu_tree
+    monkeypatch.setattr(install, "_root", lambda: None)
+    monkeypatch.setattr(install, "_APPROVED", {})
+    monkeypatch.setattr(
+        install, "_PRIVATE_OLLAMA_ROW", dataclasses.replace(row, tar_sha256=verified.tar_sha256)
+    )
+    return verified, install._Run(), target
+
+
+def test_private_descriptor_binds_the_original_stage_inode_after_actual_rename_and_measure(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, state, target = _unit_private_state(private_cpu_tree, monkeypatch)
+    descriptor: install._PrivateOllamaDescriptor | None = None
+    try:
+        result = install._private_ollama_publish(verified, state)
+        assert result[0] == "CLI_TREE_INSTALLED"
+        retained = state.retained_ollama_stage_fd
+        assert retained is not None
+        assert state.stage is None
+        assert state.ollama_publication == "DURABLE"
+        stage_info, target_info = os.fstat(retained), target.lstat()
+        assert (stage_info.st_dev, stage_info.st_ino) == (target_info.st_dev, target_info.st_ino)
+        descriptor = install._private_ollama_descriptor(state, verified)
+        compatible: server.InstalledDescriptor = descriptor
+        compatible.check()
+        assert compatible.command() == (str(target / "bin/ollama"), "serve")
+        assert compatible.tree_sha256 == result[1]
+        assert install._APPROVED == {}
+        assert tuple(inspect.signature(install._private_ollama_descriptor).parameters) == (
+            "state",
+            "verified",
+        )
+        assert tuple(inspect.signature(install._private_ollama_bundle).parameters) == ("data",)
+        assert tuple(inspect.signature(install._private_ollama_publish).parameters) == (
+            "verified",
+            "state",
+        )
+    finally:
+        if descriptor is None:
+            install._private_ollama_retire(state)
+        else:
+            descriptor.close()
+    assert state.retained_ollama_stage_fd is None
+    assert state.held == []
+    assert state.ollama_retirement_attempted
+
+
+def test_private_stage_birth_survives_interruption_before_held_append(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, state, _target = _unit_private_state(private_cpu_tree, monkeypatch)
+    cancellation, cause = KeyboardInterrupt("unit stage birth"), ValueError("unit birth cause")
+
+    class InterruptedHeld(list[int]):
+        __slots__ = ()
+
+        def append(self, descriptor: int) -> None:
+            if descriptor == state.retained_ollama_stage_fd:
+                raise cancellation from cause
+            super().append(descriptor)
+
+    state.held = InterruptedHeld()
+    with pytest.raises(KeyboardInterrupt) as caught:
+        install._private_ollama_publish(verified, state)
+    assert caught.value is cancellation
+    assert cancellation.args == ("unit stage birth",)
+    assert cancellation.__cause__ is cause
+    retained = state.retained_ollama_stage_fd
+    assert retained is not None
+    assert retained not in state.held
+    assert retained in state.ollama_fd_identities
+    os.fstat(retained)
+    install._private_ollama_retire(state, cancellation)
+    assert state.retained_ollama_stage_fd is None
+    assert state.held == []
+
+
+def test_private_descriptor_refuses_correct_existing_target_without_own_stage_birth(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, first, target = _unit_private_state(private_cpu_tree, monkeypatch)
+    try:
+        install._private_ollama_publish(verified, first)
+    finally:
+        install._private_ollama_retire(first)
+    identity = target.lstat().st_ino
+    second = install._Run()
+    try:
+        assert install._private_ollama_publish(verified, second)[0] == "CLI_TREE_ALREADY_INSTALLED"
+        assert second.retained_ollama_stage_fd is None
+        with pytest.raises(install.CliInstallError, match="INSTALL_TREE_DIGEST"):
+            install._private_ollama_descriptor(second, verified)
+    finally:
+        install._private_ollama_retire(second)
+    assert target.lstat().st_ino == identity
+
+
+def test_private_descriptor_recheck_rejects_replaced_target_and_preserves_foreign_inode(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, state, target = _unit_private_state(private_cpu_tree, monkeypatch)
+    install._private_ollama_publish(verified, state)
+    descriptor = install._private_ollama_descriptor(state, verified)
+    original = target.with_name("retained-original")
+    target.rename(original)
+    target.mkdir()
+    foreign = target.lstat().st_ino
+    try:
+        with pytest.raises(install.CliInstallError, match="INSTALL_TARGET_DIFFERS"):
+            descriptor.check()
+        assert target.lstat().st_ino == foreign
+        assert original.is_dir()
+    finally:
+        descriptor.close()
+
+
+def test_private_retirement_preserves_foreign_fd_added_after_the_original_run_capture(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, state, _target = _unit_private_state(private_cpu_tree, monkeypatch)
+    install._private_ollama_publish(verified, state)
+    descriptor = install._private_ollama_descriptor(state, verified)
+    reader, writer = os.pipe()
+    state.held.append(reader)
+    try:
+        with pytest.raises(install.CliInstallError, match="INSTALL_IO") as caught:
+            descriptor.close()
+        assert "OLLAMA_PRIVATE_RUN_DESCRIPTORS_UNCONFIRMED" in caught.value.__notes__
+        os.fstat(reader)
+        with pytest.raises(install.CliInstallError, match="INSTALL_IO") as repeated:
+            descriptor.close()
+        assert repeated.value is caught.value
+        os.fstat(reader)
+    finally:
+        os.close(reader)
+        os.close(writer)
+
+
+def test_private_stage_close_failure_keeps_exact_cancellation_and_never_retries_reused_fd(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, state, _target = _unit_private_state(private_cpu_tree, monkeypatch)
+    install._private_ollama_publish(verified, state)
+    descriptor = install._private_ollama_descriptor(state, verified)
+    retained = state.retained_ollama_stage_fd
+    assert retained is not None
+    close = install._close_all
+    original, cause = KeyboardInterrupt("unit stage close"), ValueError("unit close cause")
+    attempts: list[tuple[int, ...]] = []
+
+    def closing(
+        descriptors: tuple[int, ...],
+        *,
+        original: BaseException | None = None,
+        code: str = "INSTALL_IO",
+    ) -> None:
+        attempts.append(descriptors)
+        close(descriptors, original=original, code=code)
+        if descriptors == (retained,):
+            raise cancellation from cause
+
+    cancellation = original
+    monkeypatch.setattr(install, "_close_all", closing)
+    with pytest.raises(BaseExceptionGroup) as caught:
+        descriptor.close()
+    assert caught.value.exceptions[0] is cancellation
+    assert cancellation.args == ("unit stage close",)
+    assert cancellation.__cause__ is cause
+    assert state.retained_ollama_stage_fd == retained
+    assert attempts.count((retained,)) == 1
+    reader, writer = os.pipe()
+    os.dup2(reader, retained, inheritable=False)
+    before = tuple(attempts)
+    try:
+        with pytest.raises(BaseExceptionGroup) as repeated:
+            descriptor.close()
+        assert repeated.value is caught.value
+        assert tuple(attempts) == before
+        os.fstat(retained)
+    finally:
+        for owned in {reader, writer, retained}:
+            os.close(owned)
+
+
+def test_private_duplicate_close_failure_still_retires_all_original_run_fds(
+    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    verified, state, _target = _unit_private_state(private_cpu_tree, monkeypatch)
+    install._private_ollama_publish(verified, state)
+    descriptor = install._private_ollama_descriptor(state, verified)
+    duplicates = tuple(reversed(descriptor._owned))
+    close = install._close_all
+    cancellation, cause = (
+        KeyboardInterrupt("unit duplicate close"),
+        ValueError("unit duplicate cause"),
+    )
+    attempts: list[tuple[int, ...]] = []
+
+    def closing(
+        descriptors: tuple[int, ...],
+        *,
+        original: BaseException | None = None,
+        code: str = "INSTALL_IO",
+    ) -> None:
+        attempts.append(descriptors)
+        close(descriptors, original=original, code=code)
+        if descriptors == duplicates:
+            raise cancellation from cause
+
+    monkeypatch.setattr(install, "_close_all", closing)
+    with pytest.raises(KeyboardInterrupt) as caught:
+        descriptor.close()
+    assert caught.value is cancellation
+    assert cancellation.args == ("unit duplicate close",)
+    assert cancellation.__cause__ is cause
+    assert state.retained_ollama_stage_fd is None
+    assert state.held == []
+    before = tuple(attempts)
+    with pytest.raises(KeyboardInterrupt) as repeated:
+        descriptor.close()
+    assert repeated.value is cancellation
+    assert tuple(attempts) == before

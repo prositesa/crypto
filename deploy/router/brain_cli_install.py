@@ -482,6 +482,25 @@ _OLLAMA_MANIFEST_FIELDS: Final = frozenset(
 )
 
 
+# Static provenance of the two byte-identical CPU builds at 22787e650fd6.
+# This private codec input is deliberately absent from _APPROVED.
+_PRIVATE_OLLAMA_BUNDLE_BYTES: Final = 18_631_274
+_PRIVATE_OLLAMA_BUNDLE_SHA256: Final = (
+    "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce"
+)
+_PRIVATE_OLLAMA_ROW: Final = OllamaApprovedBundle(
+    artifact_member="artifact/ollama-linux-arm64-cpu.tar",
+    binary_name="ollama",
+    artifact_bytes=51_118_080,
+    artifact_sha256="3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a",
+    tar_bytes=51_138_560,
+    tar_sha256="bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef",
+    installed_tree_sha256="7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb",
+    vendor_archive_bytes=1_558_419_074,
+    vendor_archive_sha256="5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+)
+
+
 def _approved(provider: object, version: object) -> ApprovedBundle:
     if (
         type(provider) is not str
@@ -1029,6 +1048,12 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     if type(data) is not bytes:
         raise CliInstallError("BUNDLE_INPUT")
     row = _approved(provider, version)
+    return _verified_bundle_payload(data, provider, version, row)
+
+
+def _verified_bundle_payload(
+    data: bytes, provider: str, version: str, row: ApprovedBundle
+) -> VerifiedBundle:
     prepared = _PREPARED_LAYOUTS.get((provider, version))
     if prepared is not None:
         if row != prepared.bundle:
@@ -1049,6 +1074,17 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     _artifact(content, row)
     _binding(manifest, row, provider, version)
     return VerifiedBundle(provider, version, tar_sha256, content)
+
+
+def _private_ollama_bundle(data: bytes) -> VerifiedBundle:
+    """Fixed retained CPU bytes through the original codec, never public approval."""
+    if (
+        type(data) is not bytes
+        or len(data) != _PRIVATE_OLLAMA_BUNDLE_BYTES
+        or hashlib.sha256(data).hexdigest() != _PRIVATE_OLLAMA_BUNDLE_SHA256
+    ):
+        raise CliInstallError("BUNDLE_INPUT")
+    return _verified_bundle_payload(data, *_OLLAMA_KEY, _PRIVATE_OLLAMA_ROW)
 
 
 def _root() -> None:
@@ -1282,6 +1318,11 @@ class _Run:
     ollama_stage: bool = False
     ollama_publication: str = "NOT_PUBLISHED"
     ollama_result: dict[str, object] | None = None
+    retained_ollama_stage_fd: int | None = None
+    ollama_fd_identities: dict[int, tuple[int, int]] = field(default_factory=dict, repr=False)
+    ollama_retirement_attempted: bool = False
+    ollama_retirement_error: BaseException | None = field(default=None, repr=False)
+    ollama_descriptor: _PrivateOllamaDescriptor | None = field(default=None, repr=False)
 
 
 def _stage(
@@ -1340,6 +1381,7 @@ def _stage_ollama(provider: int, stage: str, verified: VerifiedBundle, state: _R
     except FileExistsError:
         state.stage = None
         raise
+    state.retained_ollama_stage_fd = stage_fd
     state.held.append(stage_fd)
     directories = {"": stage_fd}
     for path in policy.OLLAMA_CPU_DIRECTORIES:
@@ -1442,6 +1484,255 @@ def _ollama_failure_facts(error: BaseException, state: _Run) -> None:
             "CLI_INSTALL_COMPLETED_RESULT:"
             + json.dumps(state.ollama_result, sort_keys=True, separators=(",", ":"))
         )
+
+
+def _private_fd_identity(descriptor: int) -> tuple[int, int]:
+    info = os.fstat(descriptor)
+    return info.st_dev, info.st_ino
+
+
+def _private_capture(state: _Run) -> BaseException | None:
+    errors: list[BaseException] = []
+    descriptors = dict.fromkeys(state.held)
+    if state.retained_ollama_stage_fd is not None:
+        descriptors[state.retained_ollama_stage_fd] = None
+    for descriptor in descriptors:
+        try:
+            state.ollama_fd_identities[descriptor] = _private_fd_identity(descriptor)
+        except BaseException as error:  # noqa: BLE001 -- Preserve every owned capture failure.
+            errors.append(error)
+    return BaseExceptionGroup("Ollama private FD capture", errors) if errors else None
+
+
+def _private_ollama_publish(verified: VerifiedBundle, state: _Run) -> tuple[str, str]:
+    """Original fixed publication inside the separately proved caller mount namespace.
+
+    Neither this Run nor a successful publication proves mount isolation, cold DATA,
+    execution admission or public installation. Only the closed caller owns that proof.
+    """
+    _root()
+    if (
+        (verified.provider, verified.version) != _OLLAMA_KEY
+        or verified.tar_sha256 != _PRIVATE_OLLAMA_ROW.tar_sha256
+        or state.held
+        or state.provider != -1
+        or state.stage is not None
+        or state.ollama_retirement_attempted
+        or state.retained_ollama_stage_fd is not None
+        or state.ollama_fd_identities
+        or state.ollama_descriptor is not None
+    ):
+        raise CliInstallError("BUNDLE_INPUT")
+    primary: BaseException | None = None
+    try:
+        bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
+        state.held.append(bin_root)
+        result = _publish_ollama(bin_root, verified, _PRIVATE_OLLAMA_ROW, state)
+    except BaseException as error:
+        primary = error
+        raise
+    else:
+        return result
+    finally:
+        captured = _private_capture(state)
+        if captured is not None:
+            state.ollama_retirement_error = captured
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "Ollama private publication", [primary, captured]
+                ) from primary
+            raise captured
+
+
+def _private_retire_fd(state: _Run, descriptor: int, identity: tuple[int, int]) -> None:
+    if _private_fd_identity(descriptor) != identity:
+        error = CliInstallError("INSTALL_IO")
+        error.add_note("OLLAMA_PRIVATE_FOREIGN_DESCRIPTOR_PRESERVED")
+        raise error
+    # None forces the original closer to report failure. It never retries a numeric FD.
+    _close_all((descriptor,), original=None)
+    state.ollama_fd_identities.pop(descriptor)
+    if descriptor in state.held:
+        state.held.remove(descriptor)
+    if state.retained_ollama_stage_fd == descriptor:
+        state.retained_ollama_stage_fd = None
+
+
+def _private_run_close(state: _Run) -> None:
+    if state.ollama_retirement_attempted:
+        if state.ollama_retirement_error is not None:
+            raise state.ollama_retirement_error
+        return
+    state.ollama_retirement_attempted = True
+    errors = [] if state.ollama_retirement_error is None else [state.ollama_retirement_error]
+    for descriptor, identity in reversed(tuple(state.ollama_fd_identities.items())):
+        try:
+            _private_retire_fd(state, descriptor, identity)
+        except BaseException as error:  # noqa: BLE001 -- Attempt every independently owned close.
+            errors.append(error)
+    if state.held:
+        unconfirmed = CliInstallError("INSTALL_IO")
+        unconfirmed.add_note("OLLAMA_PRIVATE_RUN_DESCRIPTORS_UNCONFIRMED")
+        errors.append(unconfirmed)
+    if errors:
+        state.ollama_retirement_error = (
+            errors[0]
+            if len(errors) == 1
+            else BaseExceptionGroup("Ollama private Run retirement", errors)
+        )
+        raise state.ollama_retirement_error
+
+
+def _private_ollama_retire(state: _Run, original: BaseException | None = None) -> None:
+    """Only Run resources; the caller owns process/group retirement and mount teardown."""
+    try:
+        if state.ollama_descriptor is None:
+            _private_run_close(state)
+        else:
+            state.ollama_descriptor.close()
+    except BaseException as cleanup:
+        if original is not None:
+            raise BaseExceptionGroup("Ollama private operation", [original, cleanup]) from original
+        raise
+
+
+def _private_binary_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _private_stage_binding(state: _Run, verified: VerifiedBundle) -> tuple[Path, str]:
+    stage_fd = state.retained_ollama_stage_fd
+    if (
+        (verified.provider, verified.version) != _OLLAMA_KEY
+        or verified.tar_sha256 != _PRIVATE_OLLAMA_ROW.tar_sha256
+        or stage_fd is None
+        or stage_fd not in state.ollama_fd_identities
+        or state.ollama_retirement_attempted
+        or state.stage is not None
+        or state.ollama_publication != "DURABLE"
+    ):
+        raise CliInstallError("INSTALL_TREE_DIGEST")
+    target = _BIN_ROOT / _OLLAMA_KEY[0] / _OLLAMA_KEY[1]
+    before = _private_fd_identity(stage_fd)
+    info = target.lstat()
+    if before != state.ollama_fd_identities[stage_fd] or before != (info.st_dev, info.st_ino):
+        raise CliInstallError("INSTALL_TARGET_DIFFERS")
+    measured = _measure_ollama(target, _PRIVATE_OLLAMA_ROW, code="INSTALL_TREE_DIGEST")
+    after = target.lstat()
+    if _private_fd_identity(stage_fd) != before or (after.st_dev, after.st_ino) != before:
+        raise CliInstallError("INSTALL_TARGET_DIFFERS")
+    return target, measured
+
+
+class _PrivateOllamaDescriptor:
+    """Retained original staging inode, never an alternative public approval API."""
+
+    def __init__(self, state: _Run, verified: VerifiedBundle) -> None:
+        target, measured = _private_stage_binding(state, verified)
+        stage_fd = state.retained_ollama_stage_fd
+        if stage_fd is None:
+            raise CliInstallError("INSTALL_TREE_DIGEST")
+        self._state, self._verified = state, verified
+        self.binary, self.version, self.tree_sha256 = (
+            target / "bin/ollama",
+            _OLLAMA_KEY[1],
+            measured,
+        )
+        self.uid = helper._UIDS[_OLLAMA_KEY[0]]  # noqa: SLF001 -- Original fixed IMAGE identity.
+        self._owned: list[int] = []
+        self._attempted = False
+        self._error: BaseException | None = None
+        self._closed = False
+        namespace = Path("/proc/self/ns/mnt").stat()
+        self.namespace_identity = namespace.st_dev, namespace.st_ino
+        try:
+            self._directory = os.dup(stage_fd)
+            self._owned.append(self._directory)
+            self._directory_identity = _private_fd_identity(self._directory)
+            self._binary = os.open(self.binary, _INTAKE_FILE_FLAGS)
+            self._owned.append(self._binary)
+            self._binary_identity = _private_binary_identity(os.fstat(self._binary))
+            self.check()
+        except BaseException as primary:
+            try:
+                _close_all(tuple(reversed(self._owned)), original=None)
+            except BaseException as cleanup:  # noqa: BLE001 -- Keep construction and cleanup failures.
+                vars(cleanup)["retained_descriptors"] = tuple(self._owned)
+                raise BaseExceptionGroup(
+                    "Ollama private descriptor construction", [primary, cleanup]
+                ) from primary
+            raise
+
+    @property
+    def binary_identity(self) -> tuple[int, ...]:
+        return self._binary_identity
+
+    def check(self) -> None:
+        if self._error is not None:
+            raise self._error
+        if self._closed:
+            raise CliInstallError("INSTALL_TREE_DIGEST")
+        target, measured = _private_stage_binding(self._state, self._verified)
+        namespace = Path("/proc/self/ns/mnt").stat()
+        if (
+            (namespace.st_dev, namespace.st_ino) != self.namespace_identity
+            or measured != self.tree_sha256
+            or _private_fd_identity(self._directory) != self._directory_identity
+            or self._directory_identity != (target.lstat().st_dev, target.lstat().st_ino)
+            or _private_binary_identity(os.fstat(self._binary)) != self._binary_identity
+            or _private_binary_identity(self.binary.lstat()) != self._binary_identity
+        ):
+            raise CliInstallError("INSTALL_TARGET_DIFFERS")
+
+    def command(self) -> tuple[str, str]:
+        self.check()
+        return str(self.binary), "serve"
+
+    def close(self) -> None:
+        if self._attempted:
+            if self._error is not None:
+                raise self._error
+            return
+        self._attempted = True
+        errors: list[BaseException] = []
+        try:
+            _close_all(tuple(reversed(self._owned)), original=None)
+        except BaseException as error:  # noqa: BLE001 -- Still retire the original Run.
+            vars(error)["retained_descriptors"] = tuple(self._owned)
+            errors.append(error)
+        else:
+            self._owned.clear()
+        try:
+            _private_run_close(self._state)
+        except BaseException as error:  # noqa: BLE001 -- Preserve both independent retirements.
+            errors.append(error)
+        if errors:
+            self._error = (
+                errors[0]
+                if len(errors) == 1
+                else BaseExceptionGroup("Ollama private descriptor retirement", errors)
+            )
+            raise self._error
+        self._closed = True
+
+
+def _private_ollama_descriptor(state: _Run, verified: VerifiedBundle) -> _PrivateOllamaDescriptor:
+    _root()
+    if state.ollama_descriptor is not None:
+        raise CliInstallError("INSTALL_BUSY")
+    descriptor = _PrivateOllamaDescriptor(state, verified)
+    state.ollama_descriptor = descriptor
+    return descriptor
 
 
 def _publish(

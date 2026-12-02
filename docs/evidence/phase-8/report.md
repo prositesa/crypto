@@ -37,6 +37,25 @@ receipts, verified archives and owned frozen cleanup are recorded in
 prepared specs from execution and keep HOME variables bound to their explicit
 account home. They change no production, policy or runtime admission.
 
+The common builder's independent Linux Grok decode component is now on source
+`e0db57c99f09`, including main8fd885c3 by ordinary history. Source review is
+CLOSED0. Official x86 B passed1,940 selected architecture/common/Grok/Ollama
+builder controls and A passed36 decoder controls, with zero skips/deselections.
+The tests exercise the real Linux C-library path on an independently generated
+110-byte ELF vector compressed to99 bytes, plus error, bound and cleanup cases.
+Both receipts prove exact clean unchanged source and removed owned frozen trees;
+archives are SHA/CRC verified. B SHA256 is
+`adb4fe93d725f8d9b8dff245e8256680a3b55d443805f40bfad00561496c45d8`;
+A is `2ac2fd3834766132be4eea067f91ce84a6c682198ecd60df4f7e207d60a4f5e6`.
+`grok-linux-decode-93843-20261202/qualification-evidence.json`, SHA256
+`5ccf40c4beeca64652ef5b15b7643e4208241a67c51f942e5bfbbd9ce0aa76c6`,
+binds that component evidence. The optional builder action emits decode facts
+before publication; default bundle bytes, manifest provenance and runtime flags
+are preserved. The retained real wrapper/platform/decoded inputs total
+209,487,171 bytes; approved input delivery and actual vendor-payload decoding
+remain OPEN. Small-vector success grants no vendor execution, installed tree,
+public Grok approval or phase acceptance.
+
 The independent private-installer carrier `21e81f977279` composes the released
 f512 hunks, the closed review.v2 literal and current source pins. Its complete
 selected x86 B scope finished with 5,137 passed and 90 failed; its required A

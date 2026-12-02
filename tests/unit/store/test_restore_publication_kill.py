@@ -493,7 +493,8 @@ def test_original_stopped_restore_sigkill_prefix(  # noqa: PLR0915 -- Actual chi
                 "temporary_state": (
                     "HOLD_SAME_NAME_FILE_EXISTS" if not restored else "PRIOR_PRESERVED"
                 ),
-                "cleanup_convergence": "OPEN_ORIGINAL_OWNER_BINDING",
+                "attempt_outcome": "COMPLETED_SWAP" if restored else "ABORTED_RESTORE_HOLD",
+                "financial_convergence": "REQUIRES_ORIGINAL_P5_FIXTURES",
             },
             sort_keys=True,
         ),

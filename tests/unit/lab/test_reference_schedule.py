@@ -261,3 +261,27 @@ def test_resting_native_gtd_expires_at_original_request_time_before_later_public
         advance = next(row for row in snapshot.boundaries if row.kind == "ORDER_ADVANCE")
         assert advance.processed_ns == expiry
         assert advance.available_ns is None
+
+
+def test_resting_gtx_cancels_at_original_monotonic_ttl_before_later_print() -> None:
+    case = fast_case()
+    operands = replace(case.operands, execution=replace(case.operands.execution, gtx_ttl_s=1))
+    following = later_print(case.event, 2 * NS_PER_S)
+    result = runner(case.job, operands, case.original).replay(
+        ((case.event, following),),
+        (AddressedCase(event_order_key(case.event), operands),),
+    )
+    due_mono_ns = operands.execution.now_mono_ns + operands.execution.gtx_ttl_s * NS_PER_S
+    due_utc_ns = case.job.experiment.window.start_ns + due_mono_ns
+    assert case.event.available_ns < due_utc_ns < following.available_ns
+    for snapshot in result.financial:
+        order = snapshot.engine.orders[0]
+        assert order.status is OrderStatus.CANCELED
+        assert order.updated_ns == due_utc_ns
+        assert not snapshot.engine.fills
+        cancel = next(row for row in snapshot.boundaries if row.kind == "CANCEL")
+        assert cancel.processed_ns == due_utc_ns
+        assert cancel.source_ref == order.order_id
+        assert cancel.available_ns is None
+        assert cancel.source_event_key is None
+        assert cancel.source_event_kind is None

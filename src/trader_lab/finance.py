@@ -265,7 +265,7 @@ class ReferenceFinancialBoundary:
     An FM2 modeled match supplies match time and identity, but no receipt time;
     available_ns remains None. BOOK_BOUNDARY availability is its original bound
     replay event's availability, not a fabricated native book receipt. A native
-    ORDER_ADVANCE has its original order's ready/GTD time and reference, with no
+    ORDER_ADVANCE has its original order's ready/GTD/cancel time and reference, with no
     invented public event or capture timestamp.
     """
 
@@ -755,6 +755,13 @@ class ReferenceFinance:
                     None
                     if order.request.good_till_date_ms is None
                     else order.request.good_till_date_ms * NS_PER_MS,
+                    # ReplayClock.monotonic_ns is UTC elapsed from this exact
+                    # original seed instant. Keep the original policy deadline;
+                    # no incoming publication or new TTL supplies this mapping.
+                    None
+                    if order.order_id not in row.cancellations
+                    else self.original.initial_state.last_observed_ns
+                    + row.cancellations[order.order_id],
                 )
                 if stamp is not None and now < stamp < until_ns
             ]

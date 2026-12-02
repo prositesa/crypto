@@ -1867,7 +1867,9 @@ class NativeLocalStateSource:
         ):
             raise NativeReconHeldError("RECON_LOST_PRIMARY_NATIVE_STATUS_CHANNEL_REQUIRED")
         original_profile = actual._source
-        receipt = await gate.write_status(client, self._boot_id, deadline_ns=deadline)
+        receipt = await gate.write_status_scoped(
+            reader.scope, key, client, self._boot_id, deadline_ns=deadline
+        )
         self._check()
         if (
             reader._reader is not gate
@@ -2138,8 +2140,6 @@ class NativeLocalStateSource:
                     for row in fills
                 )
             )
-            # A status keyed only by a reused client id can describe another order.
-            original = original and not any(order.client_id == client for order in local.orders)
             body = (
                 await self._original_status(key, client, deadline)
                 if original

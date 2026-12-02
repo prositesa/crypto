@@ -45,7 +45,9 @@ from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObser
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.guard_wire import CeilingView, GateOutcome, GuardFacts, WireError, decode
-from trader_domain.venues import VenueId, venue_of
+from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_models import VenueScope
+from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 READ_VERB: Final = "gate.read"
 STREAM_VERB: Final = "stream.attach"
@@ -323,6 +325,20 @@ def _decode_write_status(body: bytes, client_id: str) -> WriteStatusReceipt:
     raise VerbRefusedError("SBOX_WRITE_STATUS_ANSWER_REFUSED")
 
 
+def _decode_scoped_write_status(
+    body: bytes, client_id: str, venue: str, segment: str, symbol: str
+) -> WriteStatusReceipt:
+    payload = _payload_of(body, STATUS_VERB) if type(body) is bytes else None
+    if (
+        payload is None
+        or set(payload) != {"body", "client_id", "kind", "status", "venue", "segment", "symbol"}
+        or (payload["venue"], payload["segment"], payload["symbol"]) != (venue, segment, symbol)
+    ):
+        raise VerbRefusedError("SBOX_SCOPED_WRITE_STATUS_ANSWER_REFUSED")
+    legacy = {name: payload[name] for name in ("body", "client_id", "kind", "status")}
+    return _decode_write_status(_outer(STATUS_VERB, legacy), client_id)
+
+
 def _decode_charter_digest(body: bytes) -> CharterDigest:
     payload = _payload_of(body, CHARTER_VERB)
     if (
@@ -586,6 +602,43 @@ class SboxGateReader:
             body,
             deadline_ns,
             lambda answer: _decode_write_status(answer, client_id),
+        )
+
+    async def write_status_scoped(
+        self,
+        scope: VenueScope,
+        key: InstrumentKey,
+        client_id: str,
+        tx2_boot_id: str,
+        *,
+        deadline_ns: int,
+    ) -> WriteStatusReceipt:
+        """Read the original journal placement using its exact venue instrument key."""
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        if type(scope) is not VenueScope or type(key) is not InstrumentKey:
+            raise VerbRefusedError("SBOX_SCOPED_WRITE_STATUS_REQUEST_REFUSED")
+        if scope.book is not RiskBook.LIVE or scope.segment is not key.segment:
+            raise VerbRefusedError("SBOX_SCOPED_WRITE_STATUS_REQUEST_REFUSED")
+        _write_status_body(client_id, tx2_boot_id)
+        venue, segment, symbol = scope.venue_id.value, key.segment.value, key.symbol
+        body = _outer(
+            STATUS_VERB,
+            {
+                "client_id": client_id,
+                "tx2_boot_id": tx2_boot_id,
+                "venue": venue,
+                "segment": segment,
+                "symbol": symbol,
+            },
+        )
+        if self._status_opener is None:
+            raise LinkFailureError(LinkPhase.CONNECT, "STATUS_UNAVAILABLE")
+        return await self._request(
+            self._status_opener,
+            body,
+            deadline_ns,
+            lambda answer: _decode_scoped_write_status(answer, client_id, venue, segment, symbol),
         )
 
     async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:

@@ -803,6 +803,25 @@ class Journal:
             return StatusAnswer(StatusKind.UNKNOWN)  # it left; its answer cannot be proven
         return StatusAnswer(StatusKind.SENT, last.status, body)
 
+    def status_scoped(self, key: WriteKey, tx2_boot_id: str) -> StatusAnswer:
+        """Read the original placement by its full existing key, without CID fallback."""
+        if type(key) is not WriteKey:
+            raise JournalError("invalid scoped write key")
+        if type(tx2_boot_id) is not str or BOOT_ID.fullmatch(tx2_boot_id) is None:
+            raise JournalError("invalid boot id")
+        last = self._by_key(key)
+        if last is None or last.state is WriteState.NOT_SENT:
+            return StatusAnswer(
+                StatusKind.NEVER_SENT if tx2_boot_id == self._boot_id else StatusKind.UNKNOWN
+            )
+        if last.state is not WriteState.SENT:
+            return StatusAnswer(StatusKind.UNKNOWN)
+        try:
+            body = self._body(last)
+        except JournalError:
+            return StatusAnswer(StatusKind.UNKNOWN)
+        return StatusAnswer(StatusKind.SENT, last.status, body)
+
     def may_be_live(self, key: WriteKey) -> bool:
         """True unless the journal never sent a placement under ``key`` (4.5 G13 CANCEL_UNKNOWN)."""
         last = self._by_key(key)

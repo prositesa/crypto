@@ -630,3 +630,12 @@ container removal were verified. This is tool-controller evidence, not product/p
 qualification; RootP6 canonical adoption remains pending. Completed43-file evidence wave
 plus its input manifest was byte-verified published at9706a962; newer18-file input wave
 is separate and still being synchronized.
+
+
+After current-main1ed70 documentation and common4e68 ordinary composition at648b30c511,
+the measured5 EXPORT_SOURCE rows are added (543→548), raw script
+4fc6bae11d3d94a4320674d3a29625ac2dc58bffc8d39fdcbaf9b98bcad66036. All other module AST
+is identical; Ruff/format/compile pass. Source19 compact pinf47c4be4 remains exact through
+both merges. Historical RootEngine/workflow/Source16/TLS/B6 inputs stay unchanged.
+The direct minimal-export import scaffold still requires actual Linux qualification;
+this static repair does not supply a runtime or phase result.

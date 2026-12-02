@@ -8,6 +8,7 @@ from contextlib import closing
 from dataclasses import replace
 from decimal import Decimal
 from pathlib import Path
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from pydantic import TypeAdapter
@@ -57,6 +58,10 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueFill, VenueReadClockReceipt, VenueScope
 from trader_domain.venues import VenueId
 from trader_safebox.gate.journal import Journal, WriteAction, WriteKey, WriteState
+from trader_safebox.gate.verbs import WriteStatus
+
+if TYPE_CHECKING:
+    from trader_safebox.gate.admission import AcceptedConnection
 
 
 def _clock_receipt_evidence(receipt: VenueReadClockReceipt) -> dict[str, object]:
@@ -111,13 +116,9 @@ class AccountFrame:
             payload = json.loads(encode(result))
         else:
             assert self.purpose == "write.status"
-            status = self.journal.status(payload["client_id"], payload["tx2_boot_id"])
-            payload = {
-                "client_id": payload["client_id"],
-                "kind": status.kind.value,
-                "status": status.status,
-                "body": status.body,
-            }
+            answer = WriteStatus(self.journal)(cast("AcceptedConnection", None), payload)
+            assert answer is not None
+            payload = answer
         self.answer = canonical_bytes({**envelope, "payload": payload})
 
     async def receive(self) -> bytes:
@@ -155,8 +156,9 @@ class ModeUnavailableGate(OneWayGate):
         return await super().read(request, deadline_ns=deadline_ns)
 
 
+@pytest.mark.parametrize("mode", ["account", "scoped-original"])
 def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  # noqa: PLR0915 -- One native TX1 and independent venue observations.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
 ) -> None:
     """A durable BTC dispatch cannot hide a different ETH order of the same account."""
     settings = settings_at(tmp_path / "settings")
@@ -178,7 +180,7 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
 
             monkeypatch.setattr(NativeReadOpener, "open", open_model)
 
-            async def run() -> None:
+            async def run() -> None:  # noqa: PLR0915 -- One native collision and FULL pass.
                 profile = NativeImageChannelProfile(settings, clock)
                 read = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
                 status = NativeReadOpener(clock, profile_source=profile, purpose="write.status")
@@ -218,6 +220,24 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
                             )
                         )
                         assert first.status == second.status == 200
+                        if mode == "scoped-original":
+                            for symbol, answer in (("ETHUSDT", second), ("BTCUSDT", first)):
+                                journal_key = WriteKey("BINANCE", "USD_M", symbol, client)
+                                journal.record(
+                                    journal_key,
+                                    client,
+                                    WriteState("INTENT"),
+                                    action=WriteAction("PLACE"),
+                                )
+                                journal.record(
+                                    journal_key,
+                                    client,
+                                    WriteState("SENT"),
+                                    action=WriteAction("PLACE"),
+                                    status=answer.status,
+                                    body=answer.body.decode("utf-8"),
+                                )
+                            assert journal.status(client, BOOT_B).body == first.body.decode("utf-8")
                         first_id = json.loads(first.body)["orderId"]
                         second_id = json.loads(second.body)["orderId"]
                         assert first_id != second_id
@@ -274,6 +294,14 @@ def test_account_recovery_keeps_distinct_venue_order_when_client_id_is_reused(  
                                 for batch in observed
                                 for item in batch
                             )
+                            if mode == "scoped-original":
+                                assert any(
+                                    item.order.order_id == str(second_id)
+                                    and item.origin == "ORIGINAL_PRIMARY"
+                                    and item.original_response == second.body.decode("utf-8")
+                                    for batch in observed
+                                    for item in batch
+                                )
                             assert report is not None, recon.incidents
                         finally:
                             await source.quiesce()

@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 IMAGE BUILD CANDIDATE 2026-12-02 (Codex 01a23026 review / win-naji): isolated original-context and owned-engine native IMAGE preparation; network scope and owned output transport require Root review before native execution. No phase acceptance.
+
 - P6 ENGINE CANDIDATE 2026-12-02 (Codex 01a23026 review / win-naji): private daemon cgroup-parent=/ and its direct control carried onto dbc0 plus current main; config BEFORE 1 FAIL and AFTER 22 PASS are diagnostic only. Root owns recovery, native execution and acceptance.
 
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.

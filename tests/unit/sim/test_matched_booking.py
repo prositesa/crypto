@@ -10,7 +10,13 @@ import pytest
 from tests.unit.sim import NOW, core, frame, order, profile
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venue_core import CoreMatchedFill, VenueCore, VenueRefusal
+from trader_domain.venue_core import (
+    CoreMarkObservation,
+    CoreMatchedEnd,
+    CoreMatchedFill,
+    VenueCore,
+    VenueRefusal,
+)
 from trader_domain.venue_models import OrderRequest
 from trader_domain.venue_profile import ExternalMatchPolicy, VenueProfile
 
@@ -259,3 +265,232 @@ def test_original_match_is_not_rebooked_under_a_new_request_or_dispatch_identity
     with pytest.raises(ValueError, match="identity changed"):
         engine.book_matched(other, replace(original, dispatch_key=other.dispatch_key))
     assert engine.export_state() == snapshot
+
+
+def ended(request: OrderRequest, *, now: int = NOW) -> CoreMatchedEnd:
+    original = matched(request)
+    return CoreMatchedEnd(
+        end_ref="original-terminal:1",
+        source_event_ref="recorded-window:end",
+        key=request.key,
+        side=request.side,
+        dispatch_key=request.dispatch_key,
+        decision_ns=original.decision_ns,
+        arrival_ns=original.arrival_ns,
+        end_ns=now,
+        status=OrderStatus.EXPIRED,
+        reason="IOC_NO_ELIGIBLE_FILL",
+        rejection_code=None,
+        decision_price=original.decision_price,
+        latency_model_version=original.latency_model_version,
+        latency_source=original.latency_source,
+        cost_model_version=original.cost_model_version,
+        paired_result_ref=original.paired_result_ref,
+    )
+
+
+def test_no_fill_ioc_is_durable_terminal_without_zero_fill_or_financial_booking() -> None:
+    p = external_profile()
+    engine, clock = core(p)
+    request = order(p, price="101", tif=TimeInForce.IOC)
+    outcome = ended(request)
+    row = engine.book_matched_terminal(request, outcome)
+    assert row.status is OrderStatus.EXPIRED
+    assert row.expiry_reason == "IOC_NO_ELIGIBLE_FILL"
+    assert row.ready_ns == NOW - 10
+    assert row.fills == ()
+    assert engine.wallet == 100000
+    assert engine.collateral == 10000
+    assert engine.quantity == 0
+    assert engine.fills == []
+    saved = engine.export_state()
+    assert saved.frame is None
+    assert saved.book_sequence is None
+    assert saved.matched_end_audits[0].ended == outcome
+    clock.advance_ns(20)
+    restored = VenueCore.restore_snapshot(
+        saved, clock, initial_wallet=D(100000), initial_collateral=D(10000), initial_leverage=10
+    )
+    assert restored.book_matched_terminal(request, outcome) == row
+    assert restored.export_state() == saved
+    with pytest.raises(ValueError, match="identity changed"):
+        restored.book_matched_terminal(request, replace(outcome, reason="CHANGED_REASON"))
+    assert restored.export_state() == saved
+    with pytest.raises(ValueError, match="original order decision/model facts"):
+        restored.book_matched(request, matched(request, now=clock.now_utc_ns()))
+    assert restored.export_state() == saved
+
+
+def test_original_partial_ioc_terminal_preserves_booked_financial_slice() -> None:
+    p = external_profile()
+    engine, clock = core(p)
+    request = order(p, quantity="2", price="101", tif=TimeInForce.IOC)
+    first = engine.book_matched(request, matched(request))
+    financial = engine.wallet, engine.collateral, engine.quantity, tuple(engine.fills)
+    clock.advance_ns(20)
+    row = engine.book_matched_terminal(request, ended(request, now=clock.now_utc_ns()))
+    assert row.status is OrderStatus.EXPIRED
+    assert row.fills == first.fills
+    assert row.executed_quantity == 1
+    assert (engine.wallet, engine.collateral, engine.quantity, tuple(engine.fills)) == financial
+    assert engine.export_state().matched_end_audits[0].order_id == row.order_id
+
+
+def test_terminal_original_rejection_retains_code_without_execution() -> None:
+    p = external_profile()
+    engine, _ = core(p)
+    request = order(p, price="101", tif=TimeInForce.GTX)
+    original = replace(
+        ended(request),
+        status=OrderStatus.REJECTED,
+        reason="ORIGINAL_POST_ONLY_REJECT",
+        rejection_code=-5022,
+    )
+    row = engine.book_matched_terminal(request, original)
+    assert row.status is OrderStatus.REJECTED
+    assert row.rejection_code == -5022
+    assert engine.quantity == 0
+    assert engine.fills == []
+    assert engine.export_state().matched_end_audits[0].ended.reason == "ORIGINAL_POST_ONLY_REJECT"
+
+
+def test_mark_only_uses_original_availability_and_no_book_or_fake_sequence() -> None:
+    p = external_profile()
+    engine, clock = core(p)
+    observation = CoreMarkObservation("mark-bar:original", p.key, NOW - 30, NOW + 10, D(100))
+    original = engine.export_state()
+    with pytest.raises(ValueError, match="not yet available"):
+        engine.observe_matched_mark(observation)
+    assert engine.export_state() == original
+    clock.advance_ns(20)
+    assert engine.observe_matched_mark(observation)
+    state = engine.export_state()
+    assert state.frame is None
+    assert state.budget == ()
+    assert state.book_sequence is state.trade_sequence is None
+    assert state.external_mark is not None
+    assert state.external_mark.observation == observation
+    assert state.external_mark.observation.source_sequence is None
+    assert state.external_mark.observation.event_utc_ns == NOW - 30
+    assert state.external_mark.observation.available_utc_ns == NOW + 10
+    assert state.external_mark.applied_utc_ns == NOW + 20
+    restored = VenueCore.restore_snapshot(
+        state, clock, initial_wallet=D(100000), initial_collateral=D(10000), initial_leverage=10
+    )
+    assert not restored.observe_matched_mark(observation)
+    assert restored.export_state() == state
+    with pytest.raises(ValueError, match="identity changed"):
+        restored.observe_matched_mark(replace(observation, mark_price=D(101)))
+    assert restored.export_state() == state
+
+
+def test_original_mark_only_liquidation_cancels_pending_and_reuses_native_financial_close() -> None:
+    p = external_profile()
+    engine, clock = core(p, collateral="21")
+    request = order(p, quantity="2", price="101")
+    pending = engine.book_matched(request, matched(request, price="100"))
+    clock.advance_ns(20)
+    observation = CoreMarkObservation("mark:adverse", p.key, NOW + 10, NOW + 20, D(50), 17)
+    assert engine.observe_matched_mark(observation)
+    assert engine.quantity == 0
+    assert engine.orders[pending.order_id].status is OrderStatus.CANCELED
+    closing = engine.fills[-1]
+    assert closing.liquidation
+    assert not closing.adl
+    assert closing.liquidation_reason == "SYNTHETIC_COMPUTED_BOUNDARY"
+    assert closing.liquidation_price_source == "COMPUTED_BOUNDARY"
+    assert closing.utc_ns == NOW + 20
+    saved = engine.export_state()
+    assert saved.frame is None
+    assert len(saved.matched_fill_audits) == 1
+    assert not engine.observe_matched_mark(observation)
+    assert engine.export_state() == saved
+
+
+@pytest.mark.parametrize("scenario", ["BASE", "STRESS"])
+def test_original_adverse_funding_window_needs_only_original_mark(
+    scenario: Literal["BASE", "STRESS"],
+) -> None:
+    original = external_profile()
+    p = VenueProfile.model_validate(
+        {**dict(original), "external_match": ExternalMatchPolicy(tier="T1", profile=scenario)},
+        strict=True,
+    )
+    engine, clock = core(p, collateral="11")
+    request = order(p, price="101")
+    engine.book_matched(request, matched(request, price="100", final=True))
+    clock.advance_ns(20)
+    assert engine.observe_matched_mark(
+        CoreMarkObservation("mark:funding", p.key, NOW + 10, NOW + 20, D(100))
+    )
+    income = engine.funding("funding:original-adverse", D("0.11"), utc_ns=NOW + 20)
+    assert income.amount == -11
+    assert engine.quantity == 0
+    assert engine.fills[-1].liquidation
+    assert engine.fills[-1].liquidation_reason == "SYNTHETIC_COMPUTED_BOUNDARY"
+    saved = engine.export_state()
+    with pytest.raises(ValueError, match="twice"):
+        engine.funding("funding:original-adverse", D("0.11"), utc_ns=NOW + 20)
+    assert engine.export_state() == saved
+
+
+def test_original_listing_rejection_does_not_invent_exchange_reject_code() -> None:
+    p = external_profile()
+    engine, _ = core(p)
+    request = order(p, price="101", tif=TimeInForce.IOC)
+    outcome = replace(ended(request), status=OrderStatus.REJECTED, reason="BEFORE_ONBOARD")
+    row = engine.book_matched_terminal(request, outcome)
+    assert row.status is OrderStatus.REJECTED
+    assert row.rejection_code is None
+    assert row.fills == ()
+    assert engine.export_state().matched_end_audits[0].ended == outcome
+
+
+def test_partial_gtd_mark_expiry_retains_original_terminal_without_reopening_order() -> None:
+    p = external_profile()
+    engine, clock = core(p)
+    request = order(p, quantity="2", price="101", tif=TimeInForce.GTD)
+    partial = engine.book_matched(request, matched(request))
+    clock.advance_ns(1_000_000)
+    assert engine.observe_matched_mark(
+        CoreMarkObservation("mark:gtd", p.key, NOW + 500_000, NOW + 1_000_000, D(100))
+    )
+    expired = engine.orders[partial.order_id]
+    assert expired.status is OrderStatus.CANCELED
+    assert expired.expiry_reason == "GTD"
+    financial = engine.wallet, engine.collateral, engine.quantity, tuple(engine.fills)
+    clock.advance_ns(10)
+    outcome = replace(ended(request, now=clock.now_utc_ns()), reason="GTD_WINDOW_EXPIRED")
+    row = engine.book_matched_terminal(request, outcome)
+    assert row == expired
+    assert (engine.wallet, engine.collateral, engine.quantity, tuple(engine.fills)) == financial
+    state = engine.export_state()
+    assert state.matched_end_audits[0].ended == outcome
+    restored = VenueCore.restore_snapshot(
+        state, clock, initial_wallet=D(100000), initial_collateral=D(10000), initial_leverage=10
+    )
+    assert restored.book_matched_terminal(request, outcome) == expired
+    assert restored.export_state() == state
+
+
+def test_causal_liquidation_mark_survives_later_mark_and_snapshot_restart() -> None:
+    p = external_profile()
+    engine, clock = core(p, collateral="11")
+    request = order(p, price="101")
+    engine.book_matched(request, matched(request, price="100", final=True))
+    clock.advance_ns(20)
+    causal = CoreMarkObservation("mark:liquidation-cause", p.key, NOW + 10, NOW + 20, D(50), 17)
+    assert engine.observe_matched_mark(causal)
+    clock.advance_ns(20)
+    later = CoreMarkObservation("mark:after-close", p.key, NOW + 30, NOW + 40, D(100), 18)
+    assert engine.observe_matched_mark(later)
+    state = engine.export_state()
+    assert state.external_mark is not None
+    assert state.external_mark.observation == later
+    assert state.fills[-1].mark_state is not None
+    assert state.fills[-1].mark_state.observation == causal
+    assert state.fills[-1].mark_state.applied_utc_ns == NOW + 20
+    restored = VenueCore.restore_snapshot(
+        state, clock, initial_wallet=D(100000), initial_collateral=D(11), initial_leverage=10
+    )
+    assert restored.export_state() == state

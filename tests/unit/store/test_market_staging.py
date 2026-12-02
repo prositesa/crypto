@@ -480,6 +480,7 @@ def test_actual_staging_wait_keeps_custody_through_timeout_and_completion_race(
     target = staging_settings(market_settings)
     entered, release = threading.Event(), threading.Event()
     original_open = Store.open_market_staging
+    native_writers: list[WriterConnection] = []
 
     def held(
         store: Store,
@@ -489,6 +490,7 @@ def test_actual_staging_wait_keeps_custody_through_timeout_and_completion_race(
         durability: DurabilitySignal,
     ) -> WriterConnection:
         writer = original_open(store, settings, check, durability=durability)
+        native_writers.append(writer)
         entered.set()
         assert release.wait(_WAIT_S)
         return writer
@@ -509,8 +511,8 @@ def test_actual_staging_wait_keeps_custody_through_timeout_and_completion_race(
         assert lock.verify_still_held()
         if not finish_before_handler:
             assert not future.done()
-            assert owner._staging_writer is not None
-            assert not owner._staging_writer.closed
+            assert bool(native_writers[0].closed) is False
+            assert native_writers[0].lock_still_held()
             with pytest.raises(MarketStagingWorkRetainedError):
                 owner.retire_staging()
     finally:
@@ -524,4 +526,5 @@ def test_actual_staging_wait_keeps_custody_through_timeout_and_completion_race(
     assert not owner._borrowed_jobs
     assert owner._staging_store is None
     assert owner._staging_writer is None
+    assert native_writers[0].closed
     assert not signal.failed

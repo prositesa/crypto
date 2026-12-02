@@ -366,7 +366,9 @@ class StrategyRepository:
                     parent_strategy_version_id=parent_strategy_version_id,
                     deadline_ns=deadline_ns,
                 )
-            self._deadline(deadline_ns)
+                self._deadline(deadline_ns)
+            # The original FULL completed. Later clock movement cannot turn
+            # this saved registration into a fabricated failed operation.
             return result
 
         return await self._run(operation)

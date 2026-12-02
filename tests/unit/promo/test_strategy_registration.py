@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from contextlib import contextmanager
 from decimal import Decimal
 from threading import Event
 from typing import TYPE_CHECKING
@@ -557,6 +558,35 @@ async def test_deadline_after_insert_rolls_back_audit_and_registration_together(
     with pytest.raises(TimeoutError, match="STRATEGY_ORIGINAL_DEADLINE_ENDED"):
         await _register(runtime, _definition(rule))
     assert _counts(runtime) == before
+
+
+async def test_completed_full_result_survives_clock_expiry_after_commit(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    rule = _rule()
+    _publish(runtime.core_writer, genesis(), (rule,))
+    definition = _definition(rule)
+    clock = runtime.clock
+    assert isinstance(clock, ManualClock)
+    original = WriterConnection.transaction
+    committed: list[bool] = []
+
+    @contextmanager
+    def expire_after_commit(writer: WriterConnection) -> Iterator[None]:
+        with original(writer):
+            yield
+        committed.append(True)
+        clock.advance_ns(max(0, _WAIT_NS - clock.monotonic_ns()))
+
+    with monkeypatch.context() as commit_clock:
+        commit_clock.setattr(WriterConnection, "transaction", expire_after_commit)
+        receipt = await _register(runtime, definition)
+    assert committed == [True]
+    assert clock.monotonic_ns() == _WAIT_NS
+    saved = await _repository(runtime).read(
+        receipt.registration.strategy_version_id, deadline_ns=clock.monotonic_ns() + _WAIT_NS
+    )
+    assert saved == receipt
 
 
 async def test_cancellation_drains_original_admitted_commit_and_recovers_saved_receipt(

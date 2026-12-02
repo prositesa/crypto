@@ -48,6 +48,12 @@ not establish installed code availability: AdaptBook stays unavailable until the
 P10/P16 strategy registration and runtime catalogue are joined. RuleVersionId is not a
 StrategyVersionId and no prefix conversion or substitute catalogue is created.
 
+LearningCenter now reads bounded original Gate rows at a stable table-specific audit cut.
+It reports current adaptation separately, with specific pointer and control-event audit
+references; a later unrelated audit cannot replace either source. Oversized rows retain
+metadata and an explicit reason, and missing exact Autopsy joins remain unknown. The corrected
+three-file implementation is source-reviewed C0; its nine actual-Store controls are UNRUN.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

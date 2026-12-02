@@ -2768,6 +2768,7 @@ def venv_build_commands(target: Path, locks: Path) -> list[list[str]]:
     python = str(target / "bin" / "python")
     install = [
         python, "-m", "pip", "install", "--isolated", "--no-cache-dir", "--no-deps",
+        "--find-links", "https://download.pytorch.org/whl/cpu/torch/",
         "--require-hashes", "--disable-pip-version-check", "--compile", "-r",
     ]  # fmt: skip
     commands = [[ROUTER_PYTHON, "-m", "venv", str(target)]]

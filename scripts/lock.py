@@ -80,6 +80,11 @@ from urllib.parse import urlsplit
 
 ROOT = Path(__file__).resolve().parent.parent
 
+# The named CPU-only torch wheel page supplements PyPI without making the rest
+# of the PyTorch package index a resolver for unrelated distributions. Installers
+# pass this same page explicitly because pip --isolated ignores environment config.
+LAB_CPU_WHEEL_LINKS = "https://download.pytorch.org/whl/cpu/torch/"
+
 
 @dataclass(frozen=True, slots=True)
 class Layout:
@@ -422,6 +427,7 @@ def resolve_command(
         cmd += ["-c", str(constraints_file)]
     if uploaded_prior_to is not None:
         cmd += ["--uploaded-prior-to", parse_cutoff(uploaded_prior_to)]
+    cmd += ["--find-links", LAB_CPU_WHEEL_LINKS]
     return cmd
 
 
@@ -660,6 +666,72 @@ def _pip_version(python: Path) -> str:
     return match[1]
 
 
+def _lab_extension_problems(
+    key: str,
+    pins: Mapping[str, Mapping[str, str]],
+    current: Path,
+    *,
+    lab_key: str,
+    lab_names: set[str],
+    held: Mapping[str, tuple[str, tuple[str, ...]]],
+) -> list[str]:
+    """Allow an additive LAB closure while keeping all existing wheels and groups.
+
+    A new LAB dependency may already be in the held runtime/dev closure. Its old
+    hash still applies. Packages outside LAB and the two unions cannot be added,
+    removed, bumped or replaced as a side effect of this extension.
+    """
+    old = parse_lock(current.read_text(encoding="utf-8"))
+    old = {name: row for name, row in old.items() if name not in WINDOWS_ONLY_NAMES}
+    problems = [
+        f"{key}: LAB extension removed existing pin {name}" for name in sorted(set(old) - set(pins))
+    ]
+    problems.extend(
+        f"{key}: LAB extension added {name} outside the LAB closure"
+        for name in sorted(set(pins) - set(old))
+        if key not in {RUNTIME_KEY, DEV_KEY, lab_key} or name not in lab_names
+    )
+    for name, row in pins.items():
+        previous = old.get(name, held.get(name))
+        if previous is not None and (
+            row["version"] != previous[0] or row["sha256"] not in previous[1]
+        ):
+            problems.append(f"{key}: LAB extension changed existing version/wheel for {name}")
+    return problems
+
+
+def _held_resolution_problems(
+    layout: Layout,
+    hold_from: Path,
+    resolutions: Mapping[str, Mapping[str, Any]],
+    change: PinChange | None,
+    extend_group: str | None,
+) -> list[str]:
+    found: list[str] = []
+    lab_key = layout.key_of(layout.group_lock_dir / "lab.lock")
+    held = parse_lock(hold_from.read_text(encoding="utf-8"))
+    for key, resolution in resolutions.items():
+        current = layout.root / key
+        if not current.is_file():
+            found.append(f"{key}: no current lock file to hold against")
+            continue
+        if extend_group == "lab":
+            found += _lab_extension_problems(
+                key,
+                resolution["pins"],
+                current,
+                lab_key=lab_key,
+                lab_names=set(resolutions[lab_key]["pins"]),
+                held=held,
+            )
+        elif change is None:
+            resolved = {name: row["version"] for name, row in resolution["pins"].items()}
+            found += expected_set_problems(key, resolved, _versions_of_lock(current))
+        else:
+            found += _maintenance_problems(key, resolution["pins"], current, change)
+    return found
+
+
 def _resolve_all(
     python: Path, layout: Layout, constraints: Mapping[str, str], cutoff: str | None
 ) -> dict[str, dict[str, Any]]:
@@ -693,7 +765,7 @@ def _resolve_all(
     return resolutions
 
 
-def resolve_arch(
+def resolve_arch(  # noqa: PLR0913 -- Preserve the existing resolver API and add one scoped LAB mode.
     arch: str,
     *,
     layout: Layout = DEFAULT_LAYOUT,
@@ -702,6 +774,7 @@ def resolve_arch(
     uploaded_prior_to: str | None = None,
     image: str = "",
     change_pin: PinChangeRequest | None = None,
+    extend_group: str | None = None,
 ) -> dict[str, Any]:
     """Resolve every lock of one architecture natively; return the resolution document."""
     if uploaded_prior_to is not None:
@@ -711,20 +784,14 @@ def resolve_arch(
         problems.append(f"resolve needs CPython 3.14, this is {platform.python_version()}")
     if problems:
         raise LockError("; ".join(problems))
+    if extend_group is not None and (
+        extend_group != "lab" or hold_from is None or change_pin is not None
+    ):
+        raise LockError("--extend-group lab requires --hold-from and excludes --change-pin")
     constraints, change = _held_constraints(hold_from, change_pin)
     resolutions = _resolve_all(python, layout, constraints, uploaded_prior_to)
     if hold_from is not None:
-        found: list[str] = []
-        for key, resolution in resolutions.items():
-            current = layout.root / key
-            if not current.is_file():
-                found.append(f"{key}: no current lock file to hold against")
-                continue
-            resolved = {name: row["version"] for name, row in resolution["pins"].items()}
-            if change is None:
-                found += expected_set_problems(key, resolved, _versions_of_lock(current))
-            else:
-                found += _maintenance_problems(key, resolution["pins"], current, change)
+        found = _held_resolution_problems(layout, hold_from, resolutions, change, extend_group)
         if found:
             raise LockError("STOP, the held resolution differs:\n" + "\n".join(found))
     document: dict[str, Any] = {
@@ -745,6 +812,9 @@ def resolve_arch(
             "to": change.version,
             "sha256": change.sha256,
         }
+    if extend_group is not None:
+        document["group_extension"] = {"group": extend_group}
+    document["wheel_sources"] = [LAB_CPU_WHEEL_LINKS]
     return document
 
 
@@ -870,6 +940,21 @@ def _pin_change_binding(document: object, locks: Mapping[str, object]) -> list[s
     return problems
 
 
+def _resolution_additions(documents: Mapping[str, Mapping[str, Any]]) -> dict[str, object]:
+    additions: dict[str, object] = {}
+    for field in ("group_extension", "wheel_sources"):
+        declarations = [documents[arch].get(field) for arch in ARCHES]
+        if any(value != declarations[0] for value in declarations[1:]):
+            raise LockError(f"the resolutions differ: {field}")
+        if declarations[0] is not None:
+            additions[field] = declarations[0]
+    if "group_extension" in additions and additions["group_extension"] != {"group": "lab"}:
+        raise LockError("unsupported dependency group extension")
+    if "wheel_sources" in additions and additions["wheel_sources"] != [LAB_CPU_WHEEL_LINKS]:
+        raise LockError("unsupported wheel source")
+    return additions
+
+
 def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
     """Write the lock files and the manifest from one resolution per architecture.
 
@@ -879,6 +964,7 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
     if set(resolution_paths) != set(ARCHES):
         raise LockError(f"merge needs one resolution per architecture {list(ARCHES)}")
     documents = {arch: _load_resolution(path, arch) for arch, path in resolution_paths.items()}
+    additions = _resolution_additions(documents)
     targets = _targets(documents)
     merged, groups = merge_resolutions(documents)
     rows = {key: _manifest_rows(packages) for key, packages in merged.items()}
@@ -895,7 +981,12 @@ def merge(layout: Layout, resolution_paths: Mapping[str, Path]) -> list[str]:
         (layout.root / key).write_text(
             render_lock(packages, groups[key]), encoding="utf-8", newline="\n"
         )
-    manifest: dict[str, Any] = {"tool": "scripts/lock.py", "installer": "pip", "targets": targets}
+    manifest: dict[str, Any] = {
+        "tool": "scripts/lock.py",
+        "installer": "pip",
+        "targets": targets,
+        **additions,
+    }
     if "pin_change" in documents[ARCHES[0]]:
         manifest["pin_change"] = documents[ARCHES[0]]["pin_change"]
     cutoff = documents[ARCHES[0]].get(UPLOADED_PRIOR_TO_KEY)
@@ -1180,6 +1271,7 @@ def _resolve_main(args: argparse.Namespace, layout: Layout) -> int:
         uploaded_prior_to=args.uploaded_prior_to,
         image=args.image,
         change_pin=change,
+        extend_group=args.extend_group,
     )
     text = json.dumps(document, indent=1, sort_keys=True) + "\n"
     if args.out == "-":
@@ -1208,6 +1300,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     resolve_parser.add_argument("--arch", required=True, choices=ARCHES)
     resolve_parser.add_argument("--python", type=Path, default=Path(sys.executable))
     resolve_parser.add_argument("--hold-from", type=Path, help="hold the versions of this lock")
+    resolve_parser.add_argument(
+        "--extend-group",
+        choices=("lab",),
+        help="add only the LAB dependency closure while preserving every existing pin/hash",
+    )
     resolve_parser.add_argument(
         "--change-pin",
         action="append",

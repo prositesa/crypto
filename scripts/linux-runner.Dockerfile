@@ -35,9 +35,11 @@ USER 1000:1000
 # runtime lock plus the test and analysis tools).
 RUN python -m venv /opt/venv \
  && /opt/venv/bin/python -m pip install --isolated --no-cache-dir --no-deps --require-hashes \
+      --find-links https://download.pytorch.org/whl/cpu/torch/ \
       --disable-pip-version-check ${PIP_COMPILE} -r /opt/locks/requirements.lock \
  && /opt/venv/bin/python -m pip check \
  && /opt/venv/bin/python -m pip install --isolated --no-cache-dir --no-deps --require-hashes \
+      --find-links https://download.pytorch.org/whl/cpu/torch/ \
       --disable-pip-version-check ${PIP_COMPILE} -r /opt/locks/requirements-dev.lock \
  && /opt/venv/bin/python -m pip check
 

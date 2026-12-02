@@ -45,10 +45,14 @@ from trader.marketdata.feeds import (
     sum_feed_counters,
 )
 from trader.marketdata.health import HubHealth
+from trader.marketdata.state import Receipt
 from trader.marketdata.universe import UniverseChange
-from trader_domain.market_models import SymbolSnapshot
+from trader_domain.clock import ClockOffsetSnapshot
+from trader_domain.market_models import BookTop, MarkPriceTick, StreamHost, SymbolSnapshot
+from trader_domain.market_ports import KlineEvent
 from trader_domain.market_quality import MAX_NAME_CHARS, GlobalVerdict, SymbolVerdict
-from trader_domain.trade_display import TradeDisplayChange
+from trader_domain.stream_seam import StreamFrame
+from trader_domain.trade_display import AggregateTrade, TradeDisplayChange
 
 MAX_SUBSCRIPTIONS: Final = 64
 """Engineering bound, no document id: event subscriptions open at the same time."""
@@ -68,6 +72,121 @@ class MarketEventKind(StrEnum):
     INVALIDATED = "INVALIDATED"
     HEALTH = "HEALTH"
     DISPLAY = "DISPLAY"
+    RAW_TICK = "RAW_TICK"
+    RAW_BAR = "RAW_BAR"
+    GAP = "GAP"
+
+
+class NativeDataKind(StrEnum):
+    """Original exchange series; a BAR gap invalidates every interval of that symbol."""
+
+    BOOK_TOP = "BOOK_TOP"
+    MARK = "MARK"
+    AGGREGATE_TRADE = "AGGREGATE_TRADE"
+    BAR = "BAR"
+
+
+@dataclass(frozen=True, slots=True)
+class NativeDataKey:
+    """Finite subscriber metadata key: one of four kinds and an explicitly subscribed symbol."""
+
+    kind: NativeDataKind
+    symbol: str
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.kind, NativeDataKind):
+            raise TypeError("native key needs a NativeDataKind")
+        if not isinstance(self.symbol, str):
+            raise TypeError("native symbol must be text")
+        if not self.symbol:
+            raise ValueError("native key needs a symbol")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativeFrameOrigin:
+    """Actual seam frame, receipt, serving source and owned clock snapshot captured at ingest.
+
+    None clock/host denotes unavailable provenance, never an estimated or healthy replacement.
+    Exchange E/T remain on the original payload, including mark T's funding-time meaning.
+    """
+
+    frame: StreamFrame
+    receipt: Receipt
+    connection: str
+    generation: int
+    host: StreamHost | None
+    clock: ClockOffsetSnapshot | None
+
+    def __post_init__(self) -> None:
+        if self.receipt != Receipt.from_frame(self.frame):
+            raise ValueError("native receipt must be the original seam receipt")
+        if not self.connection or type(self.generation) is not int or self.generation < 1:
+            raise ValueError("native origin needs its actual connection generation")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativeData:
+    """Unmodified original exchange value; no coalesced snapshot, corrected time or authority."""
+
+    key: NativeDataKey
+    stream: str
+    value: BookTop | MarkPriceTick | AggregateTrade | KlineEvent
+    origin: NativeFrameOrigin
+
+    def __post_init__(self) -> None:
+        expected = {
+            NativeDataKind.BOOK_TOP: BookTop,
+            NativeDataKind.MARK: MarkPriceTick,
+            NativeDataKind.AGGREGATE_TRADE: AggregateTrade,
+            NativeDataKind.BAR: KlineEvent,
+        }[self.key.kind]
+        if not isinstance(self.value, expected) or self.value.symbol != self.key.symbol:
+            raise ValueError("native value must match its series")
+
+
+class NativeGapReason(StrEnum):
+    """Observed loss, never silence, age or a price/clock movement."""
+
+    SUBSCRIBER_LOSS = "SUBSCRIBER_LOSS"
+    FRAME_SEQUENCE = "FRAME_SEQUENCE"
+    AGGREGATE_ID = "AGGREGATE_ID"
+    DECODE_DROP = "DECODE_DROP"
+    SOURCE_LOST = "SOURCE_LOST"
+    SOURCE_REPLACED = "SOURCE_REPLACED"
+    RESUBSCRIBED = "RESUBSCRIBED"
+    SINK_FAILURE = "SINK_FAILURE"
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class NativeGap:
+    """Continuity fault for one real series; unknown bounds remain None.
+
+    Aggregate-id gaps record endpoints, never an invented number of missing prints. A lifecycle
+    event has a real monotonic coordinate but no fabricated exchange E or receipt.
+    """
+
+    key: NativeDataKey
+    reason: NativeGapReason
+    at_mono_ns: int
+    connection: str | None = None
+    generation: int | None = None
+    origin: NativeFrameOrigin | None = None
+    previous_sequence: int | None = None
+    next_sequence: int | None = None
+    previous_aggregate_id: int | None = None
+    next_aggregate_id: int | None = None
+    outcome: PublishOutcome | None = None
+
+    def __post_init__(self) -> None:
+        if not isinstance(self.reason, NativeGapReason):
+            raise TypeError("gap reason must be NativeGapReason")
+        if type(self.at_mono_ns) is not int or self.at_mono_ns < 0:
+            raise ValueError("gap coordinate must be nonnegative")
+
+
+_NATIVE_KINDS: Final = frozenset(
+    {MarketEventKind.RAW_TICK, MarketEventKind.RAW_BAR, MarketEventKind.GAP}
+)
 
 
 MAX_DETAIL_CHARS: Final = 2 * MAX_NAME_CHARS
@@ -82,6 +201,9 @@ _PAYLOAD_FIELD: Final = MappingProxyType(
         MarketEventKind.UNIVERSE: "change",
         MarketEventKind.HEALTH: "health",
         MarketEventKind.DISPLAY: "display",
+        MarketEventKind.RAW_TICK: "native",
+        MarketEventKind.RAW_BAR: "native",
+        MarketEventKind.GAP: "gap",
         MarketEventKind.INVALIDATED: None,
     }
 )
@@ -92,6 +214,9 @@ _SYMBOL_KINDS: Final = frozenset(
         MarketEventKind.VERDICT,
         MarketEventKind.UNIVERSE,
         MarketEventKind.DISPLAY,
+        MarketEventKind.RAW_TICK,
+        MarketEventKind.RAW_BAR,
+        MarketEventKind.GAP,
     }
 )
 
@@ -114,6 +239,8 @@ class MarketEvent:
     change: UniverseChange | None = None
     health: HubHealth | None = None
     display: TradeDisplayChange | None = None
+    native: NativeData | None = None
+    gap: NativeGap | None = None
     detail: str = ""
 
     def __post_init__(self) -> None:
@@ -131,10 +258,20 @@ class MarketEvent:
             "change": self.change,
             "health": self.health,
             "display": self.display,
+            "native": self.native,
+            "gap": self.gap,
         }
         needed = _PAYLOAD_FIELD[self.kind]
         if any((value is not None) != (name == needed) for name, value in carried.items()):
             raise ValueError("an event carries the payload of its kind and nothing else")
+        if self.native is not None:
+            is_bar = self.native.key.kind is NativeDataKind.BAR
+            if self.symbol != self.native.key.symbol or is_bar != (
+                self.kind is MarketEventKind.RAW_BAR
+            ):
+                raise ValueError("native event kind and symbol must match its value")
+        if self.gap is not None and self.symbol != self.gap.key.symbol:
+            raise ValueError("gap symbol must match its series")
         if needed is None and not self.detail:
             raise ValueError("an INVALIDATED event names its reason")
         if len(self.detail) > MAX_DETAIL_CHARS or not self.detail.isprintable():
@@ -162,6 +299,7 @@ class EventSubscription:
         self._kinds = kinds
         self._symbols = symbols
         self._feed = feed
+        self._gaps: dict[NativeDataKey, NativeGap] = {}
 
     @property
     def kinds(self) -> frozenset[MarketEventKind]:
@@ -186,17 +324,67 @@ class EventSubscription:
     @property
     def pending(self) -> int:
         """How many events wait to be taken."""
-        return len(self._feed)
+        return len(self._feed) + len(self._gaps)
 
     def wants(self, event: MarketEvent) -> bool:
         """True when ``event`` passes the filter of this subscription."""
+        if event.gap is not None and self._kinds & _NATIVE_KINDS:
+            wanted_kind = (
+                MarketEventKind.RAW_BAR
+                if event.gap.key.kind is NativeDataKind.BAR
+                else MarketEventKind.RAW_TICK
+            )
+            return (
+                self._symbols is not None
+                and event.symbol in self._symbols
+                and (wanted_kind in self._kinds or MarketEventKind.GAP in self._kinds)
+            )
         if event.kind not in self._kinds:
             return False
         return self._symbols is None or event.symbol is None or event.symbol in self._symbols
 
     def deliver(self, event: MarketEvent) -> PublishOutcome:
         """Offer ``event`` to the queue (never blocks; a loss is counted by the queue)."""
-        return self._feed.publish(event, (event.kind, event.symbol))
+        if self.closed:
+            return self._feed.publish(event, _event_key(event))
+        if event.gap is not None:
+            self._mark_gap(event.gap)
+            return PublishOutcome.QUEUED
+        outcome = self._feed.publish(event, _event_key(event))
+        for key in self._feed.last_loss_keys:
+            if isinstance(key, NativeDataKey):
+                self._mark_gap(
+                    NativeGap(
+                        key=key,
+                        reason=NativeGapReason.SUBSCRIBER_LOSS,
+                        at_mono_ns=event.as_of_mono_ns,
+                        outcome=outcome,
+                    )
+                )
+        return outcome
+
+    def _mark_gap(self, gap: NativeGap) -> None:
+        self._feed.mark_incomplete(gap.key)
+        self._gaps[gap.key] = gap
+        self._feed.notify_control()
+
+    def _take_gap(self) -> MarketEvent | None:
+        if not self._gaps:
+            return None
+        gap = self._gaps.pop(next(iter(self._gaps)))
+        return MarketEvent(
+            kind=MarketEventKind.GAP, as_of_mono_ns=gap.at_mono_ns, symbol=gap.key.symbol, gap=gap
+        )
+
+    def incomplete_keys(self) -> frozenset[NativeDataKey]:
+        """Sticky continuity faults; reading GAP does not certify backfill."""
+        return frozenset(
+            key for key in self._feed.incomplete_keys() if isinstance(key, NativeDataKey)
+        )
+
+    def clear_incomplete(self, key: NativeDataKey) -> bool:
+        """Caller attests completed backfill of this actual series, not mere notification."""
+        return self._feed.clear_incomplete(key)
 
     async def get(self) -> MarketEvent:
         """Wait for the next event.
@@ -204,7 +392,7 @@ class EventSubscription:
         Raises:
             FeedClosedError: the subscription is closed and nothing is pending.
         """
-        return await self._feed.get()
+        return await self._feed.get(before=self._take_gap)
 
     def get_nowait(self) -> MarketEvent:
         """The next event, at once.
@@ -212,12 +400,16 @@ class EventSubscription:
         Raises:
             FeedEmptyError: nothing is pending.
         """
-        return self._feed.get_nowait()
+        return self._feed.get_nowait(before=self._take_gap)
 
     def close(self) -> None:
         """Close the subscription: pending events stay gettable, no new ones arrive."""
         self._feed.close()
         self._broker.release(self)
+
+
+def _event_key(event: MarketEvent) -> NativeDataKey | tuple[MarketEventKind, str | None]:
+    return event.native.key if event.native is not None else (event.kind, event.symbol)
 
 
 class EventBroker:
@@ -253,12 +445,14 @@ class EventBroker:
             not chosen or not all(type(item) is str and item for item in chosen)
         ):
             raise ValueError("symbols is None or a non-empty set of symbols")
+        if wanted & _NATIVE_KINDS and chosen is None:
+            raise ValueError("native subscriptions require a finite explicit symbol set")
         if type(maxlen) is not int or not 1 <= maxlen <= MAX_EVENT_QUEUE:
             raise ValueError(f"maxlen must be an int from 1 to {MAX_EVENT_QUEUE}")
         if len(self._subscriptions) >= self._max:
             raise ValueError("too many event subscriptions")
         subscription = EventSubscription(
-            self, wanted, chosen, BoundedFeed[MarketEvent](maxlen, policy)
+            self, wanted, chosen, BoundedFeed[MarketEvent](maxlen, policy, key_of=_event_key)
         )
         self._subscriptions.append(subscription)
         return subscription
@@ -272,6 +466,15 @@ class EventBroker:
     def wants_kind(self, kind: MarketEventKind) -> bool:
         """True when some open subscription wants events of ``kind``."""
         return any(kind in item.kinds for item in self._subscriptions)
+
+    def native_symbols(self) -> frozenset[str]:
+        """Finite current native interest; source continuity metadata is pruned to this set."""
+        return frozenset(
+            symbol
+            for sub in self._subscriptions
+            if sub.kinds & _NATIVE_KINDS
+            for symbol in (sub.symbols or ())
+        )
 
     def publish(self, event: MarketEvent) -> int:
         """Offer ``event`` to every subscription that wants it; return how many were offered."""

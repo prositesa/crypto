@@ -1,0 +1,298 @@
+"""Original serving-frame observations and continuity on the existing EventBroker.
+
+No queue, tape, clock estimator, subscription planner or trading authority is created here.
+Per-series state is pruned to the finite current native subscriber symbols and four data kinds.
+The snapshot is captured before the original keeper runs; publication follows its successful
+return. Silent markets and price/clock movement are not continuity faults.
+"""
+
+from collections.abc import Callable
+from typing import TYPE_CHECKING
+
+from trader.marketdata.events import (
+    EventBroker,
+    MarketEvent,
+    MarketEventKind,
+    NativeData,
+    NativeDataKey,
+    NativeDataKind,
+    NativeFrameOrigin,
+    NativeGap,
+    NativeGapReason,
+)
+from trader.marketdata.state import Receipt
+from trader_domain.clock import ClockOffsetSnapshot
+from trader_domain.market_ports import (
+    BookTopEvent,
+    DecodedFrame,
+    KlineEvent,
+    MalformedFrame,
+    MarkPriceEvents,
+)
+from trader_domain.stream_seam import StreamFrame
+from trader_domain.trade_display import AggregateTradeEvent
+
+if TYPE_CHECKING:
+    from trader.marketdata.ingest import IngestSource
+    from trader_domain.market_models import BookTop, MarkPriceTick
+    from trader_domain.trade_display import AggregateTrade
+
+
+class NativeEventPublisher:
+    """Read-only original RAW/GAP producer owned by the hub event-loop owner."""
+
+    def __init__(
+        self, broker: EventBroker, snapshot: Callable[[], ClockOffsetSnapshot | None]
+    ) -> None:
+        self._broker = broker
+        self._snapshot = snapshot
+        self._seen: dict[NativeDataKey, NativeData] = {}
+        self._aggregate_ids: dict[NativeDataKey, int] = {}
+
+    def _prune(self) -> frozenset[str]:
+        symbols = self._broker.native_symbols()
+        for key in tuple(self._seen):
+            if key.symbol not in symbols:
+                del self._seen[key]
+                self._aggregate_ids.pop(key, None)
+        return symbols
+
+    def capture(self, frame: StreamFrame, source: "IngestSource") -> NativeFrameOrigin | None:
+        """Capture the actual source and owned clock once, before the original state application."""
+        if not self._prune():
+            return None
+        return NativeFrameOrigin(
+            frame=frame,
+            receipt=Receipt.from_frame(frame),
+            connection=source.name,
+            generation=source.generation,
+            host=source.host,
+            clock=self._snapshot(),
+        )
+
+    def publish(
+        self,
+        event: DecodedFrame,
+        origin: NativeFrameOrigin,
+        previous_sequence: int,
+        source: "IngestSource",
+    ) -> None:
+        """Publish original values after the old state path returns, with causal GAP first."""
+        rows = self._rows(event, origin)
+        symbols = self._prune()
+        rows = [row for row in rows if row.key.symbol in symbols]
+        if origin.frame.sequence != previous_sequence + 1:
+            keys = self._source_keys(origin.connection, origin.generation) | {
+                row.key for row in rows
+            }
+            for key in keys:
+                self._gap(
+                    NativeGap(
+                        key=key,
+                        reason=NativeGapReason.FRAME_SEQUENCE,
+                        at_mono_ns=origin.receipt.mono_ns,
+                        connection=origin.connection,
+                        generation=origin.generation,
+                        origin=origin,
+                        previous_sequence=previous_sequence,
+                        next_sequence=origin.frame.sequence,
+                    )
+                )
+        if isinstance(event, MalformedFrame) or (
+            isinstance(event, MarkPriceEvents) and event.rejected
+        ):
+            source.native_decode_drop = origin
+            self._decode_gap(event, origin)
+        for row in rows:
+            previous = self._seen.get(row.key)
+            fault = source.native_decode_drop
+            if previous is None and fault is not None:
+                # A decoder fault before the first identifiable row cannot certify that row's
+                # history. Retain its actual unknown-scope source fault, never invent a symbol
+                # from broken JSON. Once a genuine series is identified, report the uncertainty.
+                self._gap(
+                    NativeGap(
+                        key=row.key,
+                        reason=NativeGapReason.DECODE_DROP,
+                        at_mono_ns=fault.receipt.mono_ns,
+                        connection=fault.connection,
+                        generation=fault.generation,
+                        origin=fault,
+                    )
+                )
+            if previous is not None and (
+                previous.origin.connection,
+                previous.origin.generation,
+            ) != (origin.connection, origin.generation):
+                self._gap(
+                    NativeGap(
+                        key=row.key,
+                        reason=NativeGapReason.SOURCE_REPLACED,
+                        at_mono_ns=origin.receipt.mono_ns,
+                        connection=origin.connection,
+                        generation=origin.generation,
+                        origin=origin,
+                    )
+                )
+                self._aggregate_ids.pop(row.key, None)
+            self._aggregate_gap(event, row)
+            self._seen[row.key] = row
+            self._broker.publish(
+                MarketEvent(
+                    kind=MarketEventKind.RAW_BAR
+                    if row.key.kind is NativeDataKind.BAR
+                    else MarketEventKind.RAW_TICK,
+                    as_of_mono_ns=origin.receipt.mono_ns,
+                    symbol=row.key.symbol,
+                    native=row,
+                )
+            )
+
+    def _decode_gap(self, event: DecodedFrame, origin: NativeFrameOrigin) -> None:
+        for key in self._source_keys(origin.connection, origin.generation):
+            row = self._seen[key]
+            affected = (
+                isinstance(event, MalformedFrame)
+                and (event.stream is None or row.stream == event.stream)
+            ) or (
+                isinstance(event, MarkPriceEvents)
+                and key.kind is NativeDataKind.MARK
+                and (event.is_array or row.stream == event.stream)
+            )
+            if affected:
+                self._gap(
+                    NativeGap(
+                        key=key,
+                        reason=NativeGapReason.DECODE_DROP,
+                        at_mono_ns=origin.receipt.mono_ns,
+                        connection=origin.connection,
+                        generation=origin.generation,
+                        origin=origin,
+                    )
+                )
+
+    def _rows(self, event: DecodedFrame, origin: NativeFrameOrigin) -> list[NativeData]:
+        rows: list[NativeData] = []
+        if isinstance(event, BookTopEvent):
+            rows.append(self._row(NativeDataKind.BOOK_TOP, event.top, event.stream, origin))
+        elif isinstance(event, MarkPriceEvents):
+            rows.extend(
+                self._row(NativeDataKind.MARK, tick, event.stream, origin) for tick in event.ticks
+            )
+        elif isinstance(event, AggregateTradeEvent):
+            rows.append(
+                self._row(NativeDataKind.AGGREGATE_TRADE, event.trade, event.stream, origin)
+            )
+        elif isinstance(event, KlineEvent):
+            rows.append(self._row(NativeDataKind.BAR, event, event.stream, origin))
+        return rows
+
+    def _aggregate_gap(self, event: DecodedFrame, row: NativeData) -> None:
+        origin = row.origin
+
+        if isinstance(event, AggregateTradeEvent):
+            before = self._aggregate_ids.get(row.key)
+            after = event.trade.aggregate_id
+            if before is not None and after > before + 1:
+                self._gap(
+                    NativeGap(
+                        key=row.key,
+                        reason=NativeGapReason.AGGREGATE_ID,
+                        at_mono_ns=origin.receipt.mono_ns,
+                        connection=origin.connection,
+                        generation=origin.generation,
+                        origin=origin,
+                        previous_aggregate_id=before,
+                        next_aggregate_id=after,
+                    )
+                )
+            self._aggregate_ids[row.key] = max(before, after) if before is not None else after
+
+    @staticmethod
+    def _row(
+        kind: NativeDataKind,
+        value: "BookTop | MarkPriceTick | AggregateTrade | KlineEvent",
+        stream: str,
+        origin: NativeFrameOrigin,
+    ) -> NativeData:
+        return NativeData(
+            key=NativeDataKey(kind, value.symbol), stream=stream, value=value, origin=origin
+        )
+
+    def _source_keys(self, connection: str, generation: int | None) -> set[NativeDataKey]:
+        return {
+            key
+            for key, row in self._seen.items()
+            if row.origin.connection == connection
+            and (generation is None or row.origin.generation == generation)
+        }
+
+    def _gap(self, gap: NativeGap) -> None:
+        self._broker.publish(
+            MarketEvent(
+                kind=MarketEventKind.GAP,
+                as_of_mono_ns=gap.at_mono_ns,
+                symbol=gap.key.symbol,
+                gap=gap,
+            )
+        )
+
+    def _source_gap(
+        self, connection: str, generation: int | None, at_mono_ns: int, reason: NativeGapReason
+    ) -> None:
+        self._prune()
+        for key in self._source_keys(connection, generation):
+            self._gap(
+                NativeGap(
+                    key=key,
+                    reason=reason,
+                    at_mono_ns=at_mono_ns,
+                    connection=connection,
+                    generation=generation,
+                )
+            )
+            self._aggregate_ids.pop(key, None)
+
+    def adopted(self, connection: str, generation: int, at_mono_ns: int) -> None:
+        """Resubscription/replacement invalidates only observed older generations."""
+        self._prune()
+        for key in self._source_keys(connection, None):
+            if self._seen[key].origin.generation != generation:
+                self._gap(
+                    NativeGap(
+                        key=key,
+                        reason=NativeGapReason.SOURCE_REPLACED,
+                        at_mono_ns=at_mono_ns,
+                        connection=connection,
+                        generation=generation,
+                    )
+                )
+                self._aggregate_ids.pop(key, None)
+
+    def resubscribed(self, symbol: str, at_mono_ns: int) -> None:
+        """The original reconciler has actually paused this symbol for UNSUBSCRIBE/SUBSCRIBE."""
+        self._prune()
+        for key, row in self._seen.items():
+            if key.symbol == symbol:
+                self._gap(
+                    NativeGap(
+                        key=key,
+                        reason=NativeGapReason.RESUBSCRIBED,
+                        at_mono_ns=at_mono_ns,
+                        connection=row.origin.connection,
+                        generation=row.origin.generation,
+                    )
+                )
+                self._aggregate_ids.pop(key, None)
+
+    def lost(self, connection: str, generation: int, at_mono_ns: int) -> None:
+        """Actual serving-source loss, without an invented exchange timestamp/receipt."""
+        self._source_gap(connection, generation, at_mono_ns, NativeGapReason.SOURCE_LOST)
+
+    def stopped(self, connection: str, at_mono_ns: int) -> None:
+        """Actual stopped connection; pending consumer data still follows its GAP."""
+        self._source_gap(connection, None, at_mono_ns, NativeGapReason.SOURCE_LOST)
+
+    def failed(self, source: "IngestSource", at_mono_ns: int) -> None:
+        """A visible failed RAW sink cannot silently certify continuity."""
+        self._source_gap(source.name, source.generation, at_mono_ns, NativeGapReason.SINK_FAILURE)

@@ -114,7 +114,7 @@ def test_pending_payload_survives_actual_full_and_a_new_store_owner(tmp_path: Pa
         )
         try:
             later.open_writer(
-                core_database_settings(tmp_path, busy_timeout_ms=500),
+                core_database_settings(tmp_path, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
                 wait_for_dead_holder=True,
             )
             restored = later.core_writer.call(

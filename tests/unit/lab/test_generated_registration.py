@@ -9,6 +9,7 @@ from decimal import Decimal
 from hashlib import sha256
 
 import pytest
+from pydantic import ValidationError
 
 from tests.unit.lab import make_job
 from tests.unit.lab.test_crp3_plan import composer_case
@@ -34,9 +35,12 @@ def candidate_job(definition: CodeRuleDefinition, family: bytes) -> JobSpec:
     )
 
 
-def test_two_original_selected_candidates_share_one_actual_family_without_forging_hashes() -> None:
-    baseline = composer_case().definition
-    family = family_bytes(baseline)
+@pytest.mark.parametrize("parameterized", [True, False])
+def test_two_original_selected_candidates_share_one_actual_family_without_forging_hashes(
+    parameterized: bool,
+) -> None:
+    baseline = composer_case(warm=False).definition
+    family = baseline.content_bytes() if parameterized else family_bytes(baseline)
     candidate = changed(
         baseline,
         param_values=tuple(
@@ -45,7 +49,7 @@ def test_two_original_selected_candidates_share_one_actual_family_without_forgin
         ),
     )
     assert candidate.content_sha256() != baseline.content_sha256()
-    assert family_bytes(candidate) == family
+    assert family_bytes(candidate) == family_bytes(baseline)
     for definition in (baseline, candidate):
         job = candidate_job(definition, family)
         namespace = declared_strategy(job, definition)
@@ -59,8 +63,8 @@ def test_two_original_selected_candidates_share_one_actual_family_without_forgin
 
 @pytest.mark.parametrize("fault", ["code", "spec", "values", "namespace", "source_sha"])
 def test_original_family_candidate_and_source_bindings_cannot_be_interchanged(fault: str) -> None:
-    definition = composer_case().definition
-    family = family_bytes(definition)
+    definition = composer_case(warm=False).definition
+    family = definition.content_bytes()
     job = candidate_job(definition, family)
     namespace = declared_strategy(job, definition)
     if fault == "code":
@@ -85,7 +89,7 @@ def test_original_family_candidate_and_source_bindings_cannot_be_interchanged(fa
 
 
 def test_opaque_or_changed_family_body_is_not_guessed_from_a_candidate() -> None:
-    definition = composer_case().definition
+    definition = composer_case(warm=False).definition
     opaque = canonical_bytes({"kind": "OTHER_OPAQUE_RULE", "source": "synthetic"})
     job = candidate_job(definition, opaque)
     with pytest.raises(ValueError, match="bindings"):
@@ -93,5 +97,23 @@ def test_opaque_or_changed_family_body_is_not_guessed_from_a_candidate() -> None
             job,
             definition,
             family_rule_spec=opaque,
+            strategy=declared_strategy(job, definition),
+        )
+
+
+@pytest.mark.parametrize("values", ["opaque", [], [{"name": "k_f", "value": "0.35"}]])
+def test_supplied_baseline_values_use_original_complete_registered_parameter_codec(
+    values: object,
+) -> None:
+    definition = composer_case(warm=False).definition
+    body = definition.content_record()
+    body["param_values"] = values
+    family = canonical_bytes(body)
+    job = candidate_job(definition, family)
+    with pytest.raises(ValidationError):
+        validate_generated_registration(
+            job,
+            definition,
+            family_rule_spec=family,
             strategy=declared_strategy(job, definition),
         )

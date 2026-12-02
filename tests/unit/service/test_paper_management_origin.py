@@ -1327,10 +1327,13 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
     cancel_observer: bool = False,
     read_shutdown_probe: list[dict[str, object]] | None = None,
 ) -> None:
+    # The existing binding witness imports this module; reuse it after collection.
+    from tests.unit.service import test_management_first_fill_binding as binding_cases  # noqa: PLC0415
+
     _observe_checkpoint_images(monkeypatch)
     script = _ScriptedAgent.original()
 
-    async def scenario() -> None:  # noqa: C901, PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
+    async def scenario() -> None:  # noqa: PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
         retained: list[
             tuple[
                 _ScriptedAgent,
@@ -1410,23 +1413,23 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                 setting_tx1 = await _actual_setting_tx1(owner, entry)
                 with capfd.disabled():
                     print("P11-NORMAL-SYSTEM-TX1 " + json.dumps(setting_tx1, sort_keys=True))  # noqa: T201 -- Actual saved-row/audit identity and hash, never a MODEL receipt.
-                submitted = await service.submit_tool(entry, deadline_ns=deadline)
-                assert submitted.report.status is ExecStatus.RECORDED, (
-                    "ORIGINAL_AI_PRIMARY_API",
-                    submitted.report,
-                    submitted.verdict,
-                )
-                await _cross_actual_entry(owner, crossing_peer)
-                async with owner._lock:
-                    _raise_actual_retained_native_errors(owner)
+                with binding_cases._observe_original_binding(owner) as factory_binding:
+                    submitted = await service.submit_tool(entry, deadline_ns=deadline)
+                    assert submitted.report.status is ExecStatus.RECORDED, (
+                        "ORIGINAL_AI_PRIMARY_API",
+                        submitted.report,
+                        submitted.verdict,
+                    )
+                    await _cross_actual_entry(owner, crossing_peer)
                     try:
-                        await owner._observe_market(
-                            owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                        await asyncio.wait_for(
+                            factory_binding.opened.wait(),
+                            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1_000,
                         )
-                    except RuntimeError as error:
-                        if str(error) == "PAPER_RUNTIME_LIFETIME_CHANGED":
-                            _raise_actual_retained_native_errors(owner, error)
+                    except TimeoutError:
+                        _raise_actual_retained_native_errors(owner)
                         raise
+                assert len(factory_binding.records) == 1
                 protection = owner._runtime.require_native_protection()
                 (cover,) = protection._owner.desk._covers.values()
                 assert cover.status is ProtectionStatus.VERIFIED
@@ -1437,6 +1440,8 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                 manager = owner._management
                 assert manager is not None
                 assert manager is service._management
+                assert factory_binding.records[0].runtime is manager
+                assert factory_binding.records[0].record.trade.trade_ref == cover.trade.trade_id
                 journal_owner = manager._owner
                 assert journal_owner._store is actual_store
                 assert manager._manager._risk is owner.risk

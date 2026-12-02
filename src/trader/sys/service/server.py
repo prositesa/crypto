@@ -19,6 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
+    from trader.sys.service.promotion_session import NativePeer, NativePromotionApproval
     from trader.sys.service.tool_intake import ToolIntake
 
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
@@ -30,6 +31,7 @@ from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
+from trader_domain import promotion_approval as pa
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
@@ -181,6 +183,7 @@ class CoreServer:
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
         self._brain_admin: BrainAdmin | None = None
+        self._promotion_approval: NativePromotionApproval | None = None
         self._hub = hub
         self._health = health
         self._path = path
@@ -210,6 +213,44 @@ class CoreServer:
         ):
             raise ValueError("native Core brain admin owner required")
         self._brain_admin = admin
+
+    def bind_promotion_approval(self, handler: "NativePromotionApproval") -> None:
+        """Bind the closed issuer before listening; no generic HUMAN admin grant."""
+        if self._promotion_approval is not None or self._start_attempted or self._closing:
+            raise ValueError("native promotion approval already bound or listening")
+        self._promotion_approval = handler
+
+    async def _promotion_frame(
+        self,
+        frame: bytes,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+    ) -> bool:
+        # This recognizes only the closed canonical family. Its decoder still
+        # validates the complete bounded frame once, after original peer checks.
+        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.approve.'):
+            return False
+        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+            return True
+        packet = pa.decode_packet(frame)
+        if packet.action != "promo.approve.start":
+            raise pa.ApprovalWireError
+        handler = self._promotion_approval
+        if handler is None:
+            writer.write(
+                pa.packet_bytes(
+                    pa.ApprovalUnavailable(
+                        action="promo.approve.unavailable", reason="ORIGINAL_OWNER_UNAVAILABLE"
+                    )
+                )
+            )
+            async with asyncio.timeout(WRITE_TIMEOUT_S):
+                await writer.drain()
+        else:
+            await handler.serve(cast("NativePeer", native), reader, writer, packet)
+        return True
 
     async def _admin_frame(
         self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
@@ -493,6 +534,8 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
+            if await self._promotion_frame(frame, identity, native, reader, writer):
+                return
             if await self._admin_frame(frame, identity, native, writer):
                 return
             try:

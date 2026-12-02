@@ -44,6 +44,7 @@ from trader_domain.admin_wire import (
     VerbKind,
     peer_may,
 )
+from trader_domain.promotion_approval import AdmittedPromotionRequest, ApprovalReceipt
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import ResumeRefusedError
@@ -104,6 +105,12 @@ class AuthorityAudit(Protocol):
         ...
 
 
+class PromotionApprovalPort(Protocol):
+    async def publish(self, source: AdmittedPromotionRequest) -> ApprovalReceipt | None:
+        """One live native admission and original assessment on the Core FULL writer."""
+        ...
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class AdminPorts:
     reads: AdminReads
@@ -116,6 +123,7 @@ class AdminPorts:
     """The limit keys his ceilings bound (P4 AMENDMENT 8 M1): edited on the safe-box page."""
     mono_ns: Callable[[], int]
     run_id: Callable[[], str] | None
+    promotion: PromotionApprovalPort | None = None
 
 
 def actor_of(uid: int) -> str:
@@ -131,6 +139,19 @@ class AdminApi:
         if type(ports.safebox_keys) is not frozenset or not ports.safebox_keys:
             raise AdminApiError("AdminApi needs the safe-box-owned limit keys")
         self._ports = ports
+
+    async def approve_promotion(self, source: AdmittedPromotionRequest) -> ApprovalReceipt | None:
+        """Closed native entry; the ordinary UID-based admin codec cannot call it.
+
+        The original repository re-enters this live issuer at its FULL effect
+        point and records the exact assessment. Missing composition is HOLD.
+        This DATA approval does not call an authority or trading effect.
+        """
+        source.recheck()
+        port = self._ports.promotion
+        if port is None:
+            return None
+        return await port.publish(source)
 
     async def handle(self, uid: int, request: AdminRequest) -> AdminReply:
         verb = AdminVerb(request.verb)

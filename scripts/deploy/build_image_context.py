@@ -63,6 +63,8 @@ ROUTER_FILES: Final = (
     "brain_startup_coordinator.py",
     "entrypoint.sh",
     "health.sh",
+    "lab_job.py",
+    "lab_sandbox.py",
     "portal_tls.py",
     "profile.sh",
     "release_manifest.py",

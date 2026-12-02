@@ -194,6 +194,10 @@ class AliveLoop:
         ]
         if primary is not None and failures:
             return BaseExceptionGroup("alive pause and cleanup failed", [primary, *failures])
+        if len(failures) == 1:
+            return failures[0]
+        if failures:
+            return BaseExceptionGroup("alive pause and cleanup failed", failures)
         return primary
 
     async def _pause(self, wake: asyncio.Event) -> None:

@@ -14,6 +14,7 @@ import sys
 from collections.abc import Awaitable, Callable, Iterator
 from pathlib import Path
 from types import ModuleType
+from typing import Never
 
 import pytest
 
@@ -416,6 +417,50 @@ def test_second_task_allocation_failure_retires_the_first_task(
         with pytest.raises(RuntimeError) as joined:
             await loop.wait_stopped()
         assert joined.value is original
+
+    asyncio.run(asyncio.wait_for(scenario(), BOUND_S))
+
+
+def test_failed_wake_and_cancelled_sleeper_cleanup_keep_both_errors() -> None:
+    wake_error = RuntimeError("wake wait failed")
+    cleanup_error = RuntimeError("sleeper cleanup failed")
+
+    async def scenario() -> None:
+        sleeping = asyncio.Event()
+        pending = asyncio.Event()
+
+        class FailedWake(asyncio.Event):
+            async def wait(self) -> Never:
+                await sleeping.wait()
+                raise wake_error
+
+        class FailedWakeLoop(alive_loop.AliveLoop):
+            async def _pause(self, _wake: asyncio.Event) -> None:
+                await super()._pause(FailedWake())
+
+        async def sleep(_seconds: int) -> None:
+            try:
+                sleeping.set()
+                await pending.wait()
+            finally:
+                raise cleanup_error
+
+        loop = FailedWakeLoop(
+            write=lambda _record: None,
+            boot_id=BOOT_A,
+            utc_ns=lambda: ALIVE_UTC_NS,
+            mono_ns=lambda: ALIVE_MONO_NS,
+            sleep=sleep,
+            interval_s=INTERVAL_S,
+        )
+        with pytest.raises(BaseExceptionGroup) as caught:
+            await loop.run()
+        assert caught.value.exceptions == (cleanup_error, wake_error)
+        assert loop.writes == 1
+        assert not loop.running
+        with pytest.raises(BaseExceptionGroup) as joined:
+            await loop.wait_stopped()
+        assert joined.value is caught.value
 
     asyncio.run(asyncio.wait_for(scenario(), BOUND_S))
 

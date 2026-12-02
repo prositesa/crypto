@@ -1053,12 +1053,23 @@ def test_the_evidence_is_closed_and_never_carries_zero_for_an_unknown_count() ->
 
 
 def test_the_reason_set_is_closed_and_partitioned_by_step() -> None:
-    groups = (subject.ALIVE_REASONS, subject.WINDOW_REASONS, subject.STOP_REASONS)
-    every = subject.ALIVE_REASONS | subject.WINDOW_REASONS | subject.STOP_REASONS
+    alive_reasons = frozenset({PowerUnknown.ALIVE_REFUSED, PowerUnknown.ALIVE_UNREADABLE})
+    window_reasons = frozenset({PowerUnknown.CLOCK_JUMP, PowerUnknown.OUTAGE_WINDOW_REFUSED})
+    stop_reasons = frozenset(
+        {
+            PowerUnknown.CRASH_LOG_REFUSED,
+            PowerUnknown.CRASH_LOG_FILE_REFUSED,
+            PowerUnknown.START_NOT_RECORDED,
+        }
+    )
+    assert alive_reasons == subject.ALIVE_REASONS
+    assert window_reasons == subject.WINDOW_REASONS
+    assert stop_reasons == subject.STOP_REASONS
+    assert stop_reasons - {PowerUnknown.START_NOT_RECORDED} == subject.RECORD_REASONS
+    groups = (alive_reasons, window_reasons, stop_reasons)
+    every = alive_reasons | window_reasons | stop_reasons
     assert every == frozenset(PowerUnknown)
     assert sum(len(group) for group in groups) == len(PowerUnknown)
-    stop_reasons = subject.STOP_REASONS
-    assert stop_reasons == subject.RECORD_REASONS | {PowerUnknown.START_NOT_RECORDED}
     assert all(reason.value == reason.name for reason in PowerUnknown)
 
 

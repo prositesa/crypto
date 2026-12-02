@@ -495,11 +495,14 @@ def test_the_pre_activation_answer_feeds_release_snapshot_required() -> None:
     assert begin_activation(started_facts).state is ReleaseState.ACTIVATING
 
 
-def test_a_request_ahead_of_wall_time_is_not_due_and_gains_no_completion_proof() -> None:
+def test_a_pending_request_remains_due_after_clock_correction_without_completion_proof() -> None:
     request = PreActivationRequest(PreActivationReason.MIGRATION, _DAY0 + 1)
     accepted = snapshot_due([], now_utc_ms=_DAY0 + 1, pre_activation=request)
     assert SnapshotKind.PRE_ACTIVATION in accepted
-    assert snapshot_due([], now_utc_ms=_DAY0, pre_activation=request) == (SnapshotKind.RECENT_6H,)
+    assert snapshot_due([], now_utc_ms=_DAY0, pre_activation=request) == (
+        SnapshotKind.RECENT_6H,
+        SnapshotKind.PRE_ACTIVATION,
+    )
     before = snapshot("copied-after-clock-step", SnapshotKind.PRE_ACTIVATION, _DAY0)
     assert not pre_activation_snapshot_complete([before], request)
     assert request.requested_utc_ms == _DAY0 + 1

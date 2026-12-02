@@ -181,8 +181,9 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   No IMAGE, production caller or final phase acceptance follows from these components.
   Reviewed read-only observation1ae/4bd of the original retained run proves VFS ARM container
   execution and removal, with namespace descendant retirement reported. It also measures
-  empty cgroup.procs/populated0 and the remaining docker child; no removal or final cleanup
-  is inferred. The original RED/UNQUALIFIED receipt remains unchanged.
+  empty cgroup.procs/populated0 and the then-remaining docker child. Reviewed cbadb later
+  completed actual fixed-owner recovery; bce then passed a fresh ARM engine/runtime component
+  with owned cleanup. The original RED/UNQUALIFIED receipt remains unchanged.
 - The c65 late-decision/scope-age production repair passed103 affected source/Risk/durable
   cases, then test-only physical-once strengthening passed4 on identical production
   (archives3a6dbfa1/e3724628). fbe FULL rollback passed37 after original four trace failures
@@ -222,7 +223,14 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   GUARD_ENTRY witness DIAG-P6-GUARD-TYPED-ENTRY-BEFORE-01A23026 measured one failure/two passes.
   Both unknown-type STOP duplicate controls passed; no missing record permits an invented price
   or automatic close. Keep these RED packets and qualify their actual repairs before native proof.
-- The native engine prerequisite remains RED before Docker. Original4c267 refused its root-membership assumption (archive86aae4ea);68 measured the actual writable cgroup2 /init parent (e88b1d44). Reviewed parent/fence ddfd passed41 x86, then actual ef81 failed fresh mount with EBUSY (9b0b1a78). Reviewed owned-subtree bind103ad passed24 x86 seams; actual9e63 failed bind mount with EINVAL (archive96806443ecd4b8fe9a98566a3b844fb403cc58cca0802b3a037acf8b3078526c). Each native source remained clean and owned namespace/cgroup/courier cleanup completed. The exact EINVAL cause is being resolved; no Docker or IMAGE success is inferred. Public Engine/Buildx inputs, bounds and owned cleanup remain. Full IMAGE/build egress is OPEN; the allocation is diagnostic only.
+- The native engine prerequisite is implemented and actual bce ARM runtime/cleanup passed
+  (archive fc35741113e5224b5f8e2f5a92344ee247ba013f3bdfdcf4e77cfe2bad124ff6).
+  The earlier membership, EBUSY, EINVAL and dbc0 cleanup failures retain their own identities;
+  cbadb recovery does not relabel them. Reviewed engine join1029 preserves the exact bce
+  runtime scripts; ef3 repairs only three measured annotation/test typing errors. Its full
+  static pre-gate is GREEN and direct Linux107 is diagnostic only. Official affected B/A
+  qualification is running on ef3 against988; no accepted whole train, IMAGE or build egress
+  follows from these results. Actual IMAGE source/output/lifetime wiring is still in progress.
 - Core ceiling decoder now accepts only the original legacy shape or that shape plus the actual brain_charter_max_bytes field, with its original strict bounds and complete numbers digest. The measured default-document READ_PROTOCOL failure is retained; upstream affected17 passed. Root bounded adoption and the identical ManagementTime alias move pass strict mypy4/Ruff/format. Actual composed Linux46 passed on clean8af73e8290, with no failures/skips/deselections and archive8cc0f920491f23ea4ba440bb7124cb66187246d21045d39ef6dd482639ad2456; this is diagnostic, not phase acceptance. No default or limit changed.
 - App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Root4053 small horizon/submission join passed143 actual Linux diagnostic cases with exact clean unchanged source (archive55051deacc5f2a0f942f8c716471f302c1ed3748f4103ef11917bd508e4017f8). This includes original deadline persistence, no renewed pacing cap, durable submission identity and current phase-dependency tests. Actual producer transfer and financial FULL/CAS/Risk/OMS remain OPEN.

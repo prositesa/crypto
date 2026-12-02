@@ -457,3 +457,28 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
 @given(st.sets(st.integers(min_value=-2, max_value=25)))
 def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
+
+
+def test_phase_11_registers_recorded_checks_without_accepting_missing_evidence() -> None:
+    names = (
+        "verify_deadline_breaches",
+        "campaign_runs",
+        "regression_green",
+        "docs_updated",
+        "user_approval",
+    )
+    assert exit_names(11) == names
+    absent = evaluate_phase_exit(11, {})
+    assert not absent.passed
+    assert absent.missing == names
+    assert evaluate_phase_exit(11, dict.fromkeys(names, True)).passed
+    for name in names:
+        results: dict[str, object] = dict.fromkeys(names, True)
+        del results[name]
+        assert evaluate_phase_exit(11, results).missing == (name,)
+        results[name] = False
+        assert evaluate_phase_exit(11, results).failed == (name,)
+    metrics = {**dict.fromkeys(names, True), "verify_deadline_breaches": 0, "campaign_runs": 1000}
+    verdict = evaluate_phase_exit(11, metrics)
+    assert not verdict.passed
+    assert verdict.failed == ("verify_deadline_breaches", "campaign_runs")

@@ -1299,16 +1299,12 @@ def _step_up(value: Decimal, digits: int) -> Decimal:
 
 
 def _frequency_at_cap(before: Decimal) -> Decimal:
-    """before x (1 + FREQUENCY_INCREASE_CAP), read from the module at call time, as a Decimal."""
-    exact = Fraction(before) * (1 + learn_admission.FREQUENCY_INCREASE_CAP)
+    """Independent exact oracle for the approved maximum frequency multiplier, 3/2."""
+    exact = Fraction(before) * Fraction(3, 2)
     with localcontext(LEARN_CTX):
         value = D(exact.numerator) / D(exact.denominator)
     assert Fraction(value) == exact
     return value
-
-
-def test_frequency_cap_fixture_has_an_independent_contract() -> None:
-    assert learn_admission.FREQUENCY_INCREASE_CAP == Fraction(1, 2)
 
 
 def _apply_outcome(after: Decimal) -> str:

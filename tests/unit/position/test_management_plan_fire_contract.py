@@ -15,7 +15,13 @@ from tests.unit.position.support import make_filters, make_profile
 from trader.positions.manager import ManagedTrade
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.manage_eval import management_intent, start_state
-from trader_domain.manage_vocab import STYLE_OF, ManageAction, ManageReason, ManageStep
+from trader_domain.manage_vocab import (
+    STYLE_OF,
+    ManageAction,
+    ManagementIntentState,
+    ManageReason,
+    ManageStep,
+)
 from trader_domain.risk_intent import IntentAction, TradeIntent
 from trader_domain.risk_money import FundingModel
 
@@ -87,6 +93,22 @@ def test_actual_fire_translates_after_its_entry_deadline_without_entry_authority
         trigger_ref="actual-review-after-original-entry-deadline",
         now_ns=now,
     )
+    view = ManagementIntentState(
+        quantity=state.quantity, stop=state.stop, state_ver=state.state_ver
+    )
+    from_view = management_intent(
+        entry,
+        trade_ref=trade.trade_ref,
+        entry_client_id=trade.entry_client_id,
+        state=view,
+        step=step,
+        trigger_ref="actual-review-after-original-entry-deadline",
+        now_ns=now,
+    )
+    assert canonical_bytes(from_view.model_dump(mode="json")) == canonical_bytes(
+        translated.model_dump(mode="json")
+    )
+    assert from_view.intent_id == translated.intent_id
     assert translated.action is expected
     assert translated.created_utc_ns == now
     assert translated.trade_ref == trade.trade_ref

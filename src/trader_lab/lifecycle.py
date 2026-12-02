@@ -7,7 +7,7 @@ quantity remains candidate data until Core supplies its verified job/batch and
 the actual trade binding. No report or TRADE_COMPLETED event is produced here.
 """
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from fractions import Fraction
 
 from trader_domain.exchange_models import OrderStatus
@@ -143,22 +143,14 @@ class _PrefixWalk:
     consumed: int = 0
     wallet: Fraction | None = None
 
-    def funding(self, boundary: ReferenceFinancialBoundary) -> Fraction:
-        incoming = self.snapshot.engine.income[self.incomes : boundary.income_count]
-        if incoming and not (
-            boundary.kind == "PUBLIC_EVENT" and boundary.source_event_kind == "FUNDING_SETTLED"
-        ):
-            raise _MissingBindingError("NATIVE_FUNDING_CALL_ORDER_MISSING")
-        # Original VenueCore.funding appends its native income before any
-        # funding-induced liquidation fills in the same public call.
-        total = Fraction(0)
-        for index, income in enumerate(incoming, self.incomes):
-            if income.income_type != "FUNDING_FEE" or (self.active is None and income.amount != 0):
-                raise _MissingBindingError("FUNDING_POSITION_JOIN_MISSING")
-            if self.active is not None:
-                self.active.funding.append(index)
-            total += Fraction(income.amount)
-        return total
+    def funding(self, index: int, boundary_index: int) -> Fraction:
+        income = self.snapshot.engine.income[index]
+        if income.income_type != "FUNDING_FEE" or (self.active is None and income.amount != 0):
+            raise _MissingBindingError("FUNDING_POSITION_JOIN_MISSING")
+        if self.active is not None:
+            self.active.funding.append(index)
+            self.active.last = boundary_index
+        return Fraction(income.amount)
 
     def fill(self, index: int, boundary_index: int, posted: Fraction) -> _Episode | None:
         fill = self.snapshot.engine.fills[index]
@@ -215,9 +207,51 @@ class _PrefixWalk:
             raise _MissingBindingError("FINANCIAL_PREFIX_COUNTS_MISSING")
         if self.wallet is not None and self.wallet != Fraction(boundary.wallet_before):
             raise _MissingBindingError("NATIVE_WALLET_PREFIX_GAP")
-        posted = Fraction(boundary.wallet_before) + self.funding(boundary)
+        incoming = self.snapshot.engine.income[self.incomes : boundary.income_count]
+        if incoming and not (
+            boundary.kind == "PUBLIC_EVENT" and boundary.source_event_kind == "FUNDING_SETTLED"
+        ):
+            raise _MissingBindingError("NATIVE_FUNDING_CALL_ORDER_MISSING")
+        prefixes = []
+        cursor = self.fills
+        for income in incoming:
+            prefix = income.fill_count_at_income
+            if prefix is None:
+                raise _MissingBindingError("NATIVE_FUNDING_FILL_PREFIX_MISSING")
+            if not cursor <= prefix <= boundary.fill_count:
+                raise _MissingBindingError("NATIVE_FUNDING_FILL_PREFIX_OUTSIDE_CALL")
+            prefixes.append(prefix)
+            cursor = prefix
+        previous = self.active
+        if previous is not None:
+            self.active = replace(
+                previous,
+                entries=list(previous.entries),
+                exits=list(previous.exits),
+                funding=list(previous.funding),
+            )
+        try:
+            self._consume_ordered(index, boundary, tuple(prefixes))
+        except _MissingBindingError:
+            self.active = previous
+            raise
+
+    def _consume_ordered(
+        self, index: int, boundary: ReferenceFinancialBoundary, prefixes: tuple[int, ...]
+    ) -> None:
+        posted, cursor = Fraction(boundary.wallet_before), self.fills
         completed = []
-        for fill_index in range(self.fills, boundary.fill_count):
+        for income_index, prefix in zip(
+            range(self.incomes, boundary.income_count), prefixes, strict=True
+        ):
+            for fill_index in range(cursor, prefix):
+                closed = self.fill(fill_index, index, posted)
+                posted += _posted_cash(self.snapshot.engine.fills[fill_index])
+                if closed is not None:
+                    completed.append(closed)
+            cursor = prefix
+            posted += self.funding(income_index, index)
+        for fill_index in range(cursor, boundary.fill_count):
             closed = self.fill(fill_index, index, posted)
             posted += _posted_cash(self.snapshot.engine.fills[fill_index])
             if closed is not None:

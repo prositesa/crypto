@@ -10,6 +10,7 @@ This owner grants no send authority and never closes its borrowed Store/Writer.
 from __future__ import annotations
 
 import asyncio
+import threading
 from copy import deepcopy
 from typing import TYPE_CHECKING, cast, overload
 
@@ -55,7 +56,9 @@ if TYPE_CHECKING:
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_ports import RiskGate
 
-type _JournalResult = bytes | tuple[AuditHead, bytes] | ContextIdentity | None
+type _JournalResult = (
+    bytes | tuple[AuditHead, bytes] | ContextIdentity | NativeManagementAdmission | None
+)
 
 
 def _observe[T](task: asyncio.Task[T]) -> None:
@@ -145,6 +148,96 @@ def _pending(command: ManagementRequest, record: ManagementRecord) -> None:
         raise ManagementJournalConflictError("MANAGEMENT_PENDING_STATE_CHANGED")
 
 
+class NativeManagementAdmission:
+    """One issued operation's revocable admission, never a second state view.
+
+    Only the original Core callback installs this object. Its row/command are
+    immutable origin DATA; currentness comes from the SAME owner's governing
+    writes revoking the object before their FULL can become visible.
+
+    ``claim`` linearizes acceptance of one already retained physical attempt,
+    under the same short metadata lock as issuance/revocation. It is not a FULL,
+    an ACK, a NOT_SENT proof or atomicity between Core and PAPER databases.
+    The physical owner must put it at its final pre-effect admission point and
+    retain the original task/result/debt after acceptance. No I/O may run while
+    this metadata lock is held. Existing status/outcome reads do not call it.
+    """
+
+    def __init__(  # noqa: PLR0913 -- Retain the actual issued origin and original task association, not a replacement DTO.
+        self,
+        owner: NativeManagementJournalOwner,
+        runtime: NativeManagementRuntime,
+        *,
+        parent: asyncio.Task[ManagementRecord],
+        child: asyncio.Task[object],
+        command: ManagementRequest,
+        reference: str,
+        document: bytes,
+        record: ManagementRecord,
+        measured: ContextIdentity,
+    ) -> None:
+        self._owner, self._runtime = owner, runtime
+        self._parent, self._child = parent, child
+        self._command, self._reference = command, reference
+        self._document, self._record = document, record
+        self._measured = measured
+        self._revoked = self._retired = False
+        self._operation: object | None = None
+
+    def _require_locked(self, caller: asyncio.Task[object]) -> None:
+        owner, runtime = self._owner, self._runtime
+        if (
+            owner._admission is not self
+            or self._revoked
+            or self._retired
+            or owner._closed
+            or runtime._closed
+            or runtime._owner is not owner
+            or runtime._job is not self._parent
+            or caller is not self._child
+            or self._parent.done()
+            or self._parent.cancelling()
+            or self._child.done()
+            or self._child.cancelling()
+        ):
+            raise ManagementJournalConflictError("MANAGEMENT_ADMISSION_UNAVAILABLE")
+        # measure() was done by this admission's original Core Writer callback,
+        # outside its transaction. No filesystem read occurs on Core/PAPER here.
+        owner._original_horizon(self._command, self._measured)
+
+    def require_current(self, *, caller: asyncio.Task[object]) -> None:
+        """Check NEW action admission without Task lookup, I/O or a renewed cap."""
+        with self._owner._admission_lock:
+            self._require_locked(caller)
+
+    def claim(self, operation: object, *, caller: asyncio.Task[object]) -> None:
+        """Accept only this one actual retained physical operation at its gate.
+
+        Revocation before this metadata point refuses admission. Revocation
+        afterward never supplies a fate: the physical owner still observes its
+        original task/FULL. Another operation cannot reuse this acceptance.
+        """
+        if operation is None:
+            raise ManagementJournalConflictError("MANAGEMENT_ACTUAL_OPERATION_REQUIRED")
+        with self._owner._admission_lock:
+            self._require_locked(caller)
+            if self._operation is not None and self._operation is not operation:
+                raise ManagementJournalConflictError("MANAGEMENT_OPERATION_ALREADY_CLAIMED")
+            self._operation = operation
+
+    def release(self) -> None:
+        """Retire this exact admission after original physical cleanup.
+
+        The original owner calls this after its actual retained operation is
+        terminal, including errors. It does not change command fate or either
+        ledger. A late finally cannot clear a later admission.
+        """
+        with self._owner._admission_lock:
+            self._retired = True
+            if self._owner._admission is self:
+                self._owner._admission = None
+
+
 class NativeManagementJournalOwner:
     """One retained async job over the original Core Writer's own executor.
 
@@ -180,6 +273,8 @@ class NativeManagementJournalOwner:
         self._caller: asyncio.Task[object] | None = None
         self._closed = False
         self._cleanup: asyncio.Task[None] | None = None
+        self._admission_lock = threading.Lock()
+        self._admission: NativeManagementAdmission | None = None
 
     def _same_loop(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -202,6 +297,14 @@ class NativeManagementJournalOwner:
     def _retire(self, job: asyncio.Task[_JournalResult], key: tuple[object, ...] | None) -> None:
         if self._job is job and self._key == key:
             self._job = self._key = self._caller = None
+
+    @overload
+    async def _run(
+        self,
+        key: tuple[object, ...],
+        operation: Callable[[WriterConnection], NativeManagementAdmission],
+        deadline_ns: int,
+    ) -> NativeManagementAdmission: ...
 
     @overload
     async def _run(
@@ -370,6 +473,129 @@ class NativeManagementJournalOwner:
             deadline_ns,
         )
 
+    async def admit_pending(
+        self,
+        command: ManagementRequest,
+        core_record_ref: str,
+        *,
+        runtime: NativeManagementRuntime,
+        financial_task: asyncio.Task[ManagementRecord],
+        journal_deadline_ns: int,
+    ) -> NativeManagementAdmission:
+        """Issue one admission inside the actual original-row validation job.
+
+        Call only for a new physical attempt after resolving existing status.
+        ``runtime`` is the adapter's actual bound runtime, not a boolean grant.
+        No PAPER/venue lock may span this existing Core Writer wait.
+        """
+        self._same_loop()
+        child, parent = asyncio.current_task(), financial_task
+        if (
+            runtime._owner is not self
+            or runtime._closed
+            or runtime._job is not parent
+            or parent.done()
+            or child is None
+        ):
+            raise ManagementJournalConflictError("MANAGEMENT_FINANCIAL_OPERATION_REQUIRED")
+        captured = deepcopy(command)
+        reference = TypeAdapter(EvidenceRef).validate_python(core_record_ref, strict=True)
+
+        def admit(writer: WriterConnection) -> NativeManagementAdmission:
+            measured = self._measured_identity()
+            with writer.transaction():
+                states = _states(writer, self._clock)
+                original = next(
+                    (item for item in states if management_record_ref(item[0]) == reference), None
+                )
+                current = next(
+                    (
+                        item
+                        for item in reversed(states)
+                        if item[2].trade.trade_ref == captured.intent.trade_ref
+                    ),
+                    None,
+                )
+                if original is None or current is None:
+                    raise ManagementJournalConflictError("MANAGEMENT_ORIGINAL_ROW_UNAVAILABLE")
+                _pending(captured, original[2])
+                _pending(captured, current[2])
+                if _governing(original[2]) != _governing(current[2]):
+                    raise ManagementJournalConflictError("MANAGEMENT_GOVERNING_FACTS_CHANGED")
+                self._original_horizon(captured, measured)
+                with self._admission_lock:
+                    if (
+                        self._closed
+                        or runtime._closed
+                        or runtime._job is not parent
+                        or parent.done()
+                        or parent.cancelling()
+                        or child.done()
+                        or child.cancelling()
+                    ):
+                        raise ManagementJournalConflictError(
+                            "MANAGEMENT_FINANCIAL_OPERATION_REQUIRED"
+                        )
+                    prior = self._admission
+                    if prior is not None:
+                        if (
+                            prior._parent is not parent
+                            or prior._child is not child
+                            or prior._command != captured
+                            or prior._reference != reference
+                        ):
+                            raise ManagementJournalConflictError("MANAGEMENT_ADMISSION_UNCOLLECTED")
+                        prior._require_locked(child)
+                        return prior
+                    issued = NativeManagementAdmission(
+                        self,
+                        runtime,
+                        parent=parent,
+                        child=child,
+                        command=captured,
+                        reference=reference,
+                        document=original[1],
+                        record=original[2],
+                        measured=measured,
+                    )
+                    # Publish BEFORE this callback returns/collection awaits.
+                    # The lock covers only metadata, never transaction I/O.
+                    self._admission = issued
+                    return issued
+
+        admission = await self._run(
+            ("admit", captured, reference, runtime, parent, child, journal_deadline_ns),
+            admit,
+            journal_deadline_ns,
+        )
+        admission.require_current(caller=child)
+        return admission
+
+    def _revoke_governing(self, supplied: ManagementRecord) -> None:
+        """One validated writer's metadata change, before its FULL visibility."""
+        with self._admission_lock:
+            admission = self._admission
+            if admission is None or admission._command.intent.trade_ref != supplied.trade.trade_ref:
+                return
+            try:
+                _pending(admission._command, supplied)
+            except ManagementJournalConflictError:
+                admission._revoked = True
+            else:
+                if _governing(admission._record) != _governing(supplied):
+                    admission._revoked = True
+
+    def _retire_financial(self, job: asyncio.Task[ManagementRecord]) -> None:
+        with self._admission_lock:
+            admission = self._admission
+            if admission is not None and admission._parent is job:
+                admission._revoked = True
+                # A claimed physical attempt retains its own terminal cleanup.
+                # Parent completion alone is not a NOT_SENT/physical-fate proof.
+                if admission._operation is None:
+                    admission._retired = True
+                    self._admission = None
+
     async def write_state(
         self, expected_revision: int | None, document: bytes, *, deadline_ns: int
     ) -> None:
@@ -396,6 +622,9 @@ class NativeManagementJournalOwner:
                     raise ManagementJournalConflictError("actual Core journal revision changed")
                 if previous is not None and previous.trade != supplied.trade:
                     raise ValueError("frozen normal-entry trade changed")
+                # A failed/uncertain FULL may leave this admission revoked. That
+                # is a visible held attempt, not a new fate or automatic retry.
+                self._revoke_governing(supplied)
                 AuditLog(writer, self._clock).append_pending(
                     MANAGEMENT_STATE_ACTION,
                     loads_strict(document),
@@ -446,11 +675,14 @@ class NativeManagementJournalOwner:
 
     @property
     def release_ready(self) -> bool:
+        with self._admission_lock:
+            physical_retired = self._admission is None
         return (
             self._closed
             and self._job is None
             and self._cleanup is not None
             and self._cleanup.done()
+            and physical_retired
         )
 
 
@@ -517,6 +749,7 @@ class NativeManagementRuntime:
             return result
 
     def _retire(self, job: asyncio.Task[ManagementRecord], key: tuple[object, ...] | None) -> None:
+        self._owner._retire_financial(job)
         if self._job is job and self._key == key:
             self._job = self._key = None
 
@@ -528,13 +761,27 @@ class NativeManagementRuntime:
 
     def original_journal_deadline_ns(self) -> int:
         """Actual active financial call metadata, without new timing authority."""
-        self._owner._same_loop()
-        if asyncio.current_task() is not self._job or self._key is None:
+        self.original_financial_task()
+        key = self._key
+        if key is None:
             raise RuntimeError("MANAGEMENT_ORIGINAL_CALL_CONTEXT_UNAVAILABLE")
-        deadline = self._key[2]
+        deadline = key[2]
         if type(deadline) is not int or deadline <= 0:
             raise ValueError("MANAGEMENT_ORIGINAL_JOURNAL_DEADLINE_REQUIRED")
         return deadline
+
+    def original_financial_task(self) -> asyncio.Task[ManagementRecord]:
+        """Capture the existing financial caller before its retained child starts."""
+        self._owner._same_loop()
+        job = self._job
+        caller = asyncio.current_task()
+        if caller is None:
+            raise RuntimeError("MANAGEMENT_ORIGINAL_CALL_CONTEXT_UNAVAILABLE")
+        if job is None:
+            raise RuntimeError("MANAGEMENT_ORIGINAL_CALL_CONTEXT_UNAVAILABLE")
+        if caller is not job or self._key is None:
+            raise RuntimeError("MANAGEMENT_ORIGINAL_CALL_CONTEXT_UNAVAILABLE")
+        return job
 
     async def _call(
         self,

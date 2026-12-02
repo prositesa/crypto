@@ -269,3 +269,13 @@ P18 display files, public fonts and licences remain unchanged. No navigation
 request occurs before the user's click, and no account data enters the URLs.
 Build/typecheck/contract compilation pass; tests remain UNRUN. Old58f64 browser/
 Node input associations do not cover this new bundle and must be refreshed.
+
+The original public PAPER read adapter is applied from reviewed offerb8f883e2:
+PaperReadOwner reuses the registered wait, original RetainedJob and one original
+Writer job. Unchanged financial_cut and result_batches calls run with sequential
+read budgets on the same Clock/deadline; cancellation and close retain physical
+completion and late errors. No PaperRepository method, Store, queue, financial
+calculation, atomic-cut/epoch or peer grant is introduced. Static compile/Ruff/
+mypy2 passes; ten actual native/public-DATA controls are authored, behavior UNRUN.
+Actual service factory, peer, HTTP and integrity-observer composition remain OPEN.
+The older foreign-method proposal864bed is preserved SUPERSEDED_UNAPPLIED.

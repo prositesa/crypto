@@ -21,6 +21,7 @@ from typing import TYPE_CHECKING, Final
 from trader_dash.security import PortalSecurity
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
+from trader_domain import promotion_approval as pa
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import BrainPortalView, PortalRead
 from trader_domain.brain_records import AdminVerb
@@ -188,6 +189,36 @@ async def _close_exchange(writer: asyncio.StreamWriter | None, endpoint: _Endpoi
         endpoint.close()
 
 
+async def _promotion_frame(reader: asyncio.StreamReader) -> pa.ApprovalPacket:
+    header = await reader.readexactly(FRAME_HEADER_BYTES)
+    body = await reader.readexactly(frame_length(header))
+    return pa.decode_packet(header + body)
+
+
+def _promotion_confirmation(
+    security: PortalSecurity,
+    facts: RequestFacts,
+    cookie: object,
+    challenge: pa.ApprovalChallenge,
+    intent: pa.ApprovalIntent,
+) -> bytes:
+    with security.paired_write(facts, cookie, WriteMethod.POST):
+        _require(condition=challenge.intent_sha256 == intent.body_sha256)
+        token = security._cookie(cookie)  # noqa: SLF001 -- Released original paired issuer; raw token never enters a frame.
+        device = security._custody.lookup(token)  # noqa: SLF001 -- Current original custody; only its existing digest is bound.
+        if type(device) is not DeviceRecord:
+            raise PortalCoreRefusedError
+        confirmation = pa.ApprovalConfirmation(
+            action="promo.approve.confirm",
+            session_id=challenge.session_id,
+            nonce=challenge.nonce,
+            intent_sha256=intent.body_sha256,
+            device_digest=device.token_digest,
+            method="POST",
+        )
+        return pa.packet_bytes(confirmation)
+
+
 class PortalCoreClient:
     """Single owned in-flight read; constructor path is configuration DATA only.
 
@@ -344,6 +375,91 @@ class PortalCoreClient:
                     _require(condition=await reader.read(1) == b"")
                     _require(condition=_peer(writer, endpoint) == original)
             except (OSError, TimeoutError, WireError, asyncio.IncompleteReadError):
+                raise PortalCoreRefusedError from None
+        except BaseException as primary:
+            try:
+                await self._finish(writer, endpoint)
+            except BaseException as secondary:
+                raise primary from secondary
+            raise
+        else:
+            await self._finish(writer, endpoint)
+            return reply
+        finally:
+            self._busy, self._operation = False, None
+
+    async def approve_promotion(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        intent: pa.ApprovalIntent,
+    ) -> pa.ApprovalReply | pa.ApprovalUnavailable:
+        """Issue one native confirmation from this actual paired HTTP POST.
+
+        The browser supplies only intent. Device identity, Core challenge and
+        connection binding are read here; no native admission DTO is a body field.
+        Pairing/revocation and the protected native peer are rechecked before
+        confirmation and before any private result is consumed. No grant escapes.
+        """
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and os.geteuid() == _PORTAL_UID
+        )
+        with security.paired_write(facts, cookie, WriteMethod.POST):
+            start_frame = pa.packet_bytes(
+                pa.ApprovalStart(action="promo.approve.start", intent=intent)
+            )
+        endpoint = _Endpoint(self._path)
+        writer: asyncio.StreamWriter | None = None
+        self._busy, self._operation = True, asyncio.current_task()
+
+        try:
+            try:
+                async with asyncio.timeout(_TIMEOUT_S):
+                    endpoint.open()
+                    reader, writer = await asyncio.open_unix_connection(self._path)
+                    original = _peer(writer, endpoint)
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+                        writer.write(start_frame)
+                    await writer.drain()
+                    challenge = await _promotion_frame(reader)
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+                        if isinstance(challenge, pa.ApprovalUnavailable):
+                            reply: pa.ApprovalReply | pa.ApprovalUnavailable = challenge
+                        elif isinstance(challenge, pa.ApprovalChallenge):
+                            writer.write(
+                                _promotion_confirmation(security, facts, cookie, challenge, intent)
+                            )
+                            # This original admission scope holds no custody lock.
+                            # Its exit rechecks revocation before consuming a reply.
+                            await writer.drain()
+                            received = await _promotion_frame(reader)
+                            _require(
+                                condition=not self._closed and _peer(writer, endpoint) == original
+                            )
+                            if (
+                                not isinstance(received, pa.ApprovalReply)
+                                or received.session_id != challenge.session_id
+                            ):
+                                raise PortalCoreRefusedError
+                            reply = received
+                        else:
+                            raise PortalCoreRefusedError
+                    _require(condition=await reader.read(1) == b"")
+                    with security.paired_write(facts, cookie, WriteMethod.POST):
+                        _require(condition=not self._closed and _peer(writer, endpoint) == original)
+            except (
+                OSError,
+                TimeoutError,
+                WireError,
+                pa.ApprovalWireError,
+                asyncio.IncompleteReadError,
+            ):
                 raise PortalCoreRefusedError from None
         except BaseException as primary:
             try:

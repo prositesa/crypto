@@ -26,7 +26,7 @@ runtime/deployment result is inferred from the work below.
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
 | FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status closed native V2 wire/API/peer row, CoreServer and original client/paired HTTP read are built/source-reviewed/static PASS; the original production lifetime binding e2af and actual readonly React consumer are also implemented/source-reviewed/static PASS; runtime qualification and remaining complete learning/lab sources remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
-| FN13 system/settings | P19's pure RecoveryObservation/power DATA contract is composed exactly at7095c0bf and passes affected static5; no power IO/service producer is adopted. Original bounded audit/outbox read and actual serving are being built. Other health/archive/security/audit/update/settings consumers remain OPEN. Manual audit.verify is not yet served by the actual owner request union/handler; cached completion is not fresh evidence. |
+| FN13 system/settings | P19 pure recovery DATA is composed7095/static5, without IO/service producer. The new original Core snapshot/audit/outbox read is source-CLOSED/static2, with dual cuts, exact source refs/bytes and settled cancellation; typed projection, native/API serving and producer adoption remain OPEN. Other health/archive/security/audit/update/settings consumers remain OPEN. Manual audit.verify is not yet served by the actual owner request union/handler; cached completion is not fresh evidence. |
 | FN14 visual/accessibility/performance | TypeScript/production asset builds pass. Actual browser/mobile/keyboard/reduced-motion/large-table/chart checks and measured router first-load/CPU/lag/budgets remain OPEN. |
 | External projects | Six direct allocations and three supplier-output seams are reconciled in external-components.md with pinned primary sources/useful reference comparisons. Actual chart adoption qualification and supplier-output consumption remain OPEN; HKUDS copying remains license-blocked. |
 | Qualification/mutations/review | One integrated reviewer has source-closed current manual/account/bundle/config/HTTP/statement/deadline repairs; runtime tests are UNRUN. Official clean-source affected x86 then test7, relevant safety/mutations and one initial whole final train remain required. |
@@ -279,3 +279,16 @@ calculation, atomic-cut/epoch or peer grant is introduced. Static compile/Ruff/
 mypy2 passes; ten actual native/public-DATA controls are authored, behavior UNRUN.
 Actual service factory, peer, HTTP and integrity-observer composition remain OPEN.
 The older foreign-method proposal864bed is preserved SUPERSEDED_UNAPPLIED.
+
+Recovery publications use the original Core read_snapshot, verify_new/native
+verified prefix and original read_events decoder. The actual a788 context is
+Core/recovery/PAPER; exact bytes, native hashes, event/audit/time associations
+remain source DATA. A cursor pins actual audit and outbox cuts and advances by
+outbox sequence, including audit ties; page size can be reduced at the same cut.
+Original per-row/page byte and absolute-deadline checks precede decoding. The
+owned snapshot task settles cancellation through the physical Reader finally,
+retaining the original late error. Source patch27e0d850/proof1dd3ba75 is CLOSED;
+compile/Ruff/mypy2 pass, fourteen direct controls are authored but UNRUN. No Sys
+decoder is imported into Store, and no empty publication list becomes flatness,
+S11, epoch or readiness. L2 decoding/full framing/permissions, actual publisher
+and serving still need composition and qualification.

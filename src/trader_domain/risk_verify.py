@@ -2099,6 +2099,7 @@ class _Check:
         approval.verify()
         _require(
             approval.verdict_hash == verdict.verdict_hash
+            and approval.used_risk_trace == verdict.used_risk_trace
             and verdict.inputs_hash == canonical_sha256(self.inputs.model_dump())
         )
         _require(

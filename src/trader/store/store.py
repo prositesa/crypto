@@ -48,10 +48,11 @@ from pydantic import ValidationError
 from trader.store.connection import (
     ReaderConnection,
     WriterConnection,
+    _MarketStagingOpen,
     _OwnedDurability,
     _poison_snapshot_io,
 )
-from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
+from trader.store.constants import MARKET_DB_FILENAME, MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
 from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
 from trader.store.grade import (
@@ -62,7 +63,7 @@ from trader.store.grade import (
     grade_release,
     parse_sqlite_version,
 )
-from trader.store.settings import DatabaseSettings
+from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.volume import (
     MountSource,
     SystemMounts,
@@ -74,6 +75,8 @@ from trader.store.writer_lock import LockWaiter, WriterLock
 from trader_domain.clock import Clock
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.reader_thread import DurabilitySignal
 
 _SW3_EVIDENCE = (
@@ -147,6 +150,8 @@ class Store:
         self._retirement_readers: set[ReaderConnection] = set()
         self._retirement_writers: set[WriterConnection] = set()
         self._retirement_reader_debt: list[tuple[ReaderConnection, sqlite3.Connection]] = []
+        self._market_open: _MarketStagingOpen | None = None
+        self._market_open_debt: list[_MarketStagingOpen] = []
 
     @property
     def latest_grade(self) -> SqliteGradeRecord | None:
@@ -188,7 +193,12 @@ class Store:
             StoreError: any other refusal (path, volume, pragmas, lock file).
         """
         self._require_open()
+        staging = self._market_open
+        if staging is not None:
+            staging.check()
         volume = self._precheck(settings)
+        if staging is not None:
+            staging.check()
         database = resolve_database_file(settings.path, create=True)
         key = database.key
         if key in self._writers:
@@ -199,23 +209,71 @@ class Store:
             )
         bound = _bound_settings(settings, database)
         lock = WriterLock(bound.path, self._clock, self._lock_waiter)
+        if staging is not None:
+            staging.lock = lock
+            staging.check()
         acquisition = lock.acquire(wait_for_dead_holder=wait_for_dead_holder)
         try:
             self._require_no_mounted_sqlite_file(bound.path)
-            writer = WriterConnection.open(bound, lock, acquisition)
+            if staging is None:
+                writer = WriterConnection.open(bound, lock, acquisition)
+            else:
+                writer = WriterConnection._open_market_staging(bound, lock, acquisition, staging)  # noqa: SLF001 -- The original Store owns this staging-only opener.
         except BaseException:
-            lock.release()
+            if staging is None:
+                lock.release()
             raise
         self._handle_owners[writer] = get_ident()
         self._writers[key] = writer
         try:
+            if staging is not None:
+                staging.check()
             self._enforce_grade()
         except BaseException:
-            del self._writers[key]
-            writer.close()
+            if staging is None:
+                del self._writers[key]
+                writer.close()
             raise
         self._volumes[key] = volume
         return writer
+
+    def open_market_staging(
+        self,
+        settings: DatabaseSettings,
+        check: "Callable[[], None]",
+        *,
+        durability: "DurabilitySignal",
+    ) -> WriterConnection:
+        """The original opener, FULL market only, with pre-wrapper failure custody."""
+        self._require_open()
+        if (
+            settings.path.name != MARKET_DB_FILENAME
+            or settings.synchronous is not SynchronousMode.FULL
+            or self._market_open is not None
+            or self._writers
+            or self._readers
+        ):
+            raise StoreError(
+                StoreRefusal.INVALID_ARGUMENT, "empty original FULL market Store required"
+            )
+        context = self._market_open = _MarketStagingOpen(check, durability)
+        self._retirement_signal = durability
+        try:
+            writer = self.open_writer(settings)
+            context.finish_progress()
+            context.check()
+        except BaseException as error:
+            context.record(error)
+            context.cleanup()
+            if context.has_custody:
+                self._market_open_debt.append(context)
+            context.raise_errors()
+            raise
+        else:
+            context.transfer()
+            return writer
+        finally:
+            self._market_open = None
 
     def open_reader(self, settings: DatabaseSettings) -> ReaderConnection:
         """Open an existing database read-only (``mode=ro``, ``query_only``, authorizer).
@@ -285,10 +343,15 @@ class Store:
             durability.poison()
         self._retirement_signal = durability
         self._closed = True
+        for context in self._market_open_debt:
+            for error in context.errors:
+                _poison_snapshot_io(error, durability)
+                if error not in self._retirement_errors:
+                    self._retirement_errors.append(error)
         self._retire_readers(durability)
         self._retire_writers(durability)
         errors = list(self._retirement_errors)
-        if self._readers or self._writers:
+        if self._readers or self._writers or self._market_open_debt:
             errors.append(
                 StoreError(StoreRefusal.HANDLE_CLOSED, "original Store retains close debt")
             )
@@ -312,7 +375,10 @@ class Store:
                 continue  # Actual SQLite metadata confirms this object physically closed.
             live.add(reader)
         current = get_ident()
-        if any(self._handle_owners.get(handle) != current for handle in live):
+        if any(self._handle_owners.get(handle) != current for handle in live) or any(
+            context.has_custody and context.native_owner != current
+            for context in self._market_open_debt
+        ):
             raise StoreError(
                 StoreRefusal.HANDLE_CLOSED, "Store retirement needs actual handle owners"
             )

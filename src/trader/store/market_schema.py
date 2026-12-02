@@ -9,6 +9,7 @@ before close succeeds. This module supplies no Root, financial or LIVE authority
 
 from __future__ import annotations
 
+import os
 from concurrent.futures import Future, ThreadPoolExecutor
 from threading import Event, Lock, RLock, get_ident
 from typing import TYPE_CHECKING, Self, cast
@@ -186,6 +187,12 @@ class MarketSchemaOwner:
         self._retirement_future: Future[None] | None = None
         self._retirement_durability: DurabilitySignal | None = None
         self._ordinary_durability = _OwnedDurability()
+        self._staging_future: Future[SchemaFact] | None = None
+        self._staging_settings: DatabaseSettings | None = None
+        self._staging_budget: OriginalOwnerBudget | None = None
+        self._staging_durability: DurabilitySignal | None = None
+        self._staging_store: Store | None = None
+        self._staging_writer: WriterConnection | None = None
         self._retirement_errors: list[BaseException] = []
         self._cleanup_debt: list[
             tuple[str, Store, ReaderConnection | WriterConnection | None, BaseException]
@@ -361,6 +368,143 @@ class MarketSchemaOwner:
             if self._closed or self._retiring or self._failed or self._schema is None:
                 return None
         return self._call("observe")
+
+    def provision_staging(
+        self,
+        settings: DatabaseSettings,
+        budget: OriginalOwnerBudget,
+        *,
+        durability: DurabilitySignal,
+    ) -> SchemaFact:
+        """Build one private cache with original Store/migrate on the same stopped owner.
+
+        The original absolute budget is borrowed, never renewed through _call.
+        A retained job/SQLite/kernel debt raises typed custody so the leaf keeps
+        every staging file until physical retirement; cancellation alone does
+        not become a storage-failure fact.
+        """
+        budget.check()
+        settings = validate_market_settings(settings)
+        database = self._database
+        if database is None:
+            raise OwnerRetirementError("ORIGINAL_MARKET_OWNER_MISSING")
+        self.verify_retired(database)
+        if (
+            settings.path.parent.parent != self.settings.path.parent
+            or settings.path == self.settings.path
+            or os.path.lexists(settings.path)
+        ):
+            raise MarketSchemaError("PRIVATE_NEW_MARKET_STAGING_REQUIRED")
+        budget.check()
+        with self._state:
+            if self._closed or self._shutdown_attempted or self._staging_future is not None:
+                raise OwnerRetirementError("ORIGINAL_MARKET_STAGING_UNAVAILABLE")
+            self._staging_settings, self._staging_budget = settings, budget
+            self._staging_durability = durability
+            if self._ordinary_durability.failed:
+                durability.poison()
+            future = self._executor.submit(self._provision_staging, settings, budget, durability)
+            self._staging_future = future
+            self._borrowed_jobs.add(future)
+        try:
+            result = wait_owner_job(future, budget)
+        except BaseException as error:
+            poison_storage_failure(error, durability)
+            observed = owner_job_error_observed(cast("Future[object]", future), error)
+            if observed:
+                with self._state:
+                    self._borrowed_jobs.discard(future)
+            if not observed or self._staging_store is not None or self._staging_writer is not None:
+                raise MarketStagingWorkRetainedError(self, future, settings, error) from error
+            raise
+        else:
+            with self._state:
+                self._borrowed_jobs.discard(future)
+            budget.check()
+            return result
+
+    def _provision_staging(
+        self,
+        settings: DatabaseSettings,
+        budget: OriginalOwnerBudget,
+        durability: DurabilitySignal,
+    ) -> SchemaFact:
+        self._thread()
+        budget.check()
+        full = DatabaseSettings(
+            path=settings.path,
+            synchronous=SynchronousMode.FULL,
+            busy_timeout_ms=settings.busy_timeout_ms,
+            wal_autocheckpoint_pages=settings.wal_autocheckpoint_pages,
+        )
+        store = self._staging_store = Store(budget.clock)
+        writer: WriterConnection | None = None
+        result: SchemaFact | None = None
+        errors: list[BaseException] = []
+        try:
+            budget.check()
+            writer = self._staging_writer = store.open_market_staging(
+                full, budget.check, durability=durability
+            )
+            with writer.market_migration(budget.check, durability=durability):
+                result = migrate(writer, budget.clock, check=budget.check)
+                self._validate_staging(writer, budget)
+        except BaseException as error:  # noqa: BLE001 -- Poison before any original Store cleanup.
+            poison_storage_failure(error, durability)
+            poison_storage_failure(error, self._ordinary_durability)
+            errors.append(error)
+        finally:
+            try:
+                store.close_for_retirement(durability=durability)
+            except BaseException as error:  # noqa: BLE001 -- Keep actual failed-open/close custody on this owner.
+                poison_storage_failure(error, durability)
+                poison_storage_failure(error, self._ordinary_durability)
+                self._cleanup_debt.append(("staging FULL store", store, writer, error))
+                errors.append(error)
+            else:
+                self._staging_store = self._staging_writer = None
+        raise_owner_errors(errors)
+        budget.check()
+        if result is None:
+            raise MarketSchemaError("MARKET_STAGING_SCHEMA_UNAVAILABLE")
+        return result
+
+    def _validate_staging(self, writer: WriterConnection, budget: OriginalOwnerBudget) -> None:
+        if writer.query("PRAGMA quick_check") != [("ok",)]:
+            raise MarketSchemaError("MARKET_STAGING_QUICK_CHECK_FAILED")
+        _metadata_layout(writer)
+        database = resolve_database_file(writer.settings.path, create=False)
+        if database.problems() or writer.file_problems() or not writer.lock_still_held():
+            raise MarketSchemaError("MARKET_STAGING_FILE_CHANGED")
+        budget.check()
+
+    def retire_staging(self) -> None:
+        """Nonblocking observation only, after the original completion event.
+
+        This supplies no wait, result publication or new deadline. The leaf may
+        retire files only after actual job/handle custody is gone, and still
+        observes the original operation/cleanup error.
+        """
+        future, settings = self._staging_future, self._staging_settings
+        if future is None or settings is None:
+            return
+        if not future.done():
+            pending = OwnerRetirementError("ORIGINAL_MARKET_STAGING_JOB_RETAINED")
+            raise MarketStagingWorkRetainedError(self, future, settings, pending) from pending
+        error: BaseException | None = None
+        try:
+            future.result()
+        except BaseException as actual:  # noqa: BLE001 -- Consume the actual completed result exactly once.
+            error = actual
+        finally:
+            with self._state:
+                self._borrowed_jobs.discard(future)
+        if self._staging_store is not None or self._staging_writer is not None:
+            if error is None:
+                error = OwnerRetirementError("ORIGINAL_MARKET_STAGING_HANDLES_RETAINED")
+            raise MarketStagingWorkRetainedError(self, future, settings, error) from error
+        if error is not None:
+            raise error
 
     def _close_store(
         self,
@@ -540,6 +684,7 @@ class MarketSchemaOwner:
             ("_reader_store", "_reader"),
             ("_store", "_writer"),
             ("_provision", "_provision_writer"),
+            ("_staging_store", "_staging_writer"),
         )
         for store_name, handle_name in resources:
             store = getattr(self, store_name)
@@ -672,19 +817,18 @@ class MarketSchemaOwner:
                 self._cancelled.set()
                 if self._active_cancel is not None:
                     self._active_cancel.set()
+                if (
+                    self._staging_future is not None
+                    and not self._staging_future.done()
+                    and self._staging_budget is not None
+                ):
+                    self._staging_budget.cancellation.set()
                 failures = _Failures()
                 if not self._close_submission_attempted:
                     self._close_submission_attempted = True
                     submission = failures.capture("retirement submission")
                     with submission:
-                        if self._retirement_future is not None:
-                            self._close_future = self._retirement_future
-                        elif self._retirement_durability is not None:
-                            self._close_future = self._executor.submit(
-                                self._retire_for_snapshot, self._retirement_durability
-                            )
-                        else:
-                            self._close_future = self._executor.submit(self._retire)
+                        self._close_future = self._submit_retirement()
                     self._close_submission_error = submission.error
                 elif self._close_submission_error is not None:
                     failures.record(
@@ -704,6 +848,15 @@ class MarketSchemaOwner:
             failures.finish()
             with self._state:
                 self._retired = True
+
+    def _submit_retirement(self) -> Future[None]:
+        if self._staging_future is not None and self._staging_durability is not None:
+            return self._executor.submit(self._retire_for_snapshot, self._staging_durability)
+        if self._retirement_future is not None:
+            return self._retirement_future
+        if self._retirement_durability is not None:
+            return self._executor.submit(self._retire_for_snapshot, self._retirement_durability)
+        return self._executor.submit(self._retire)
 
     def __enter__(self) -> Self:
         return self

@@ -34,9 +34,7 @@ type Inputs = tuple[RegisteredBatch, RetuneStudyResult, tuple[TrialOutcome, ...]
 
 def original_inputs(lineage_id: str) -> Inputs:
     axes = (
-        RetuneAxis(
-            "risk_fraction", Decimal("0.5"), Decimal("0.1"), Decimal("0.4"), Decimal("0.6")
-        ),
+        RetuneAxis("risk_fraction", Decimal("0.5"), Decimal("0.1"), Decimal("0.4"), Decimal("0.6")),
     )
     design = RetuneStudyDesign()
     grid_policy = RetuneGridPolicy()
@@ -93,8 +91,7 @@ def original_inputs(lineage_id: str) -> Inputs:
         ),
     )
     outcomes: tuple[TrialOutcome, ...] = tuple(
-        FailedTrial(job=job, outcome="FAILED", reason="P12_WORKER_INCOMPLETE")
-        for job in batch.jobs
+        FailedTrial(job=job, outcome="FAILED", reason="P12_WORKER_INCOMPLETE") for job in batch.jobs
     )
     return batch, result, outcomes
 
@@ -117,7 +114,9 @@ def test_original_result_bytes_and_all_failed_trials_are_bound_to_one_batch() ->
     assert document.document.sha256 == hashlib.sha256(raw).hexdigest()
     assert document.batch_id == batch.batch_id
     assert document.source_sha256 == batch.source.sha256
-    assert tuple(item.job for item in document.outcomes) == tuple(job.digest() for job in batch.jobs)
+    assert tuple(item.job for item in document.outcomes) == tuple(
+        job.digest() for job in batch.jobs
+    )
     assert all(
         isinstance(item, FailedOutcomeBinding)
         and item.outcome == "FAILED"
@@ -131,7 +130,8 @@ def test_original_result_bytes_and_all_failed_trials_are_bound_to_one_batch() ->
 def test_another_original_study_cannot_supply_the_registration_or_jobs() -> None:
     batch, result, outcomes = original_inputs("crp1_pump_follow")
     other, _, other_outcomes = original_inputs("crp1_other")
-    assert batch.source is not None and other.source is not None
+    assert batch.source is not None
+    assert other.source is not None
     with pytest.raises(ValueError, match="RETUNE_RESULT_SOURCE_MISMATCH"):
         build_retune_study_document(
             batch_id=batch.batch_id,

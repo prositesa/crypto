@@ -13,13 +13,13 @@ from pydantic import ValidationError
 
 from tests.unit.lab.test_lab_ledger import delivery, jobs
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, TrialDelivery, TrialOutcome
+from trader_domain.lab_ledger import FailedTrial, TrialDelivery, TrialOutcome
 from trader_domain.lab_result_document import (
     BatchResultDocument,
     FailedOutcomeBinding,
     SealedOutcomeBinding,
 )
-from trader_domain.lab_spec import MAX_REGISTRATION_SOURCE_BYTES, RegistrationSource
+from trader_domain.lab_spec import RegistrationSource
 
 BATCH_ID = hashlib.sha256(b"original registered batch").hexdigest()
 OTHER_BATCH_ID = hashlib.sha256(b"another registered batch").hexdigest()
@@ -137,17 +137,15 @@ def test_document_requires_the_original_batch_source_and_every_original_terminal
         )
     else:
         actual_outcomes = (outcomes[0],)
-    with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_INPUT_MISMATCH$"):
-        document.require_inputs(
-            batch_id=batch_id, source=actual_source, outcomes=actual_outcomes
-        )
+    with pytest.raises(ValueError, match=r"^LAB_RESULT_DOCUMENT_INPUT_MISMATCH$"):
+        document.require_inputs(batch_id=batch_id, source=actual_source, outcomes=actual_outcomes)
 
 
-@pytest.mark.parametrize("count", [0, MAX_GRID_POINTS + 1])
+@pytest.mark.parametrize("count", [0, 81 + 1])
 def test_factory_bounds_terminal_input_allocation_before_building_document(count: int) -> None:
     source, result, outcomes = original_inputs()
     boundary_input = (outcomes[0],) * count
-    with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
+    with pytest.raises(ValueError, match=r"^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
         BatchResultDocument.for_inputs(
             batch_id=BATCH_ID, source=source, outcomes=boundary_input, document=result
         )
@@ -155,16 +153,17 @@ def test_factory_bounds_terminal_input_allocation_before_building_document(count
 
 def test_factory_requires_an_immutable_original_terminal_input_tuple() -> None:
     source, result, outcomes = original_inputs()
-    with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
+    with pytest.raises(ValueError, match=r"^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
+        # Deliberately exercise the external mutable input at the runtime boundary.
         BatchResultDocument.for_inputs(
             batch_id=BATCH_ID,
             source=source,
-            outcomes=list(outcomes),  # type: ignore[arg-type] -- Actual external wrong-type input.
+            outcomes=list(outcomes),  # type: ignore[arg-type]
             document=result,
         )
 
 
-@pytest.mark.parametrize("count", [0, MAX_GRID_POINTS + 1])
+@pytest.mark.parametrize("count", [0, 81 + 1])
 def test_external_document_decoder_bounds_terminal_cell_allocation(count: int) -> None:
     source, result, outcomes = original_inputs()
     original = outcomes[0]
@@ -219,12 +218,12 @@ def test_external_document_decoder_uses_existing_canonical_and_hash_validation(
 
 def test_embedded_document_keeps_the_existing_registration_source_byte_bound() -> None:
     source, _, outcomes = original_inputs()
-    at_bound = b'"' + b"r" * (MAX_REGISTRATION_SOURCE_BYTES - 2) + b'"'
+    at_bound = b'"' + b"r" * (1_048_576 - 2) + b'"'
     result = original_document(at_bound, kind="EXTERNAL_RESULT", ref="allocated-result")
     document = BatchResultDocument.for_inputs(
         batch_id=BATCH_ID, source=source, outcomes=outcomes, document=result
     )
     assert document.document.document_json.encode("utf-8") == at_bound
-    beyond_bound = b'"' + b"r" * (MAX_REGISTRATION_SOURCE_BYTES - 1) + b'"'
+    beyond_bound = b'"' + b"r" * (1_048_576 - 1) + b'"'
     with pytest.raises(ValidationError):
         original_document(beyond_bound, kind="EXTERNAL_RESULT", ref="oversized-result")

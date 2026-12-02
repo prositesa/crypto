@@ -20,7 +20,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 |---|---|
 | P7-S1/S2: owned temporary staging; untrusted bundle bytes verified once | delivered at 5473b3f73b with three causal mutants and the quota control. PR217 carries the shared successor; its installer/intake/tests have since changed, so reuse is scoped to each unchanged subject and its consumers before final integration. |
 | B5 parser/spec, S01-S26 with CAPTURED S01, S02, S10/S11 | on main (9956bf270b; merge 9777d0c02) |
-| B10 "bundle builds twice with the same sha256" | Linux two-build proof on 0eb40fd6b4; rerun only if the builder or its inputs change (P7-CLOSURE/B10-TWOBUILD) |
+| B10 "bundle builds twice with the same sha256" | Fresh build-only source46f proof: both Root-verified bundles, 110318926 bytes / aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568; archive38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3 read back and owned cleanup verified. Retain old 0eb40fd6b4 proof for its unchanged subject; no native/install acceptance. |
 | Official native installer component (P7-CLOSURE/ITEM3) | 55 controls on test2 at e0c1066910; component evidence only |
 | Unused Claude prep retired and quota precedence verified | 532 affected checks on x86 and 532 on test3 at 4f93f6fbd8. The quota test caught the intended regression on x86. |
 | M68 password-prompt control after plural matching changed | x86 B baseline 132 passed at 18766041e4; one-line mutant 50799bf79d failed all 16 intended password-prompt assertions, including L25. Paired diagnostic and both archives verified. |
@@ -29,6 +29,7 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
 | M14/M60 and relay M63 controls | x86 B baseline3 passed at 77fc9db099. Stderr-drain and hard code-grammar faults were killed. The first partial M63 survived because the outer deadline remained effective; corrected 366ab0f5f8 removed both active-stream TTL guards and the existing bounded TTL test killed it. Native composed expiry remains open. |
 | Supplemental helper timeout retired | A89/B89 on x86 and A89/B89 on test2 at 9393dd7e65, exact-source receipts and archives verified, four frozen worktrees removed. Original helper and account controls retained. |
 | Official closed native-case entry point | qualify.py and run_with_receipt.py support the existing B/test2 cases with source/target/terminal/archive/cleanup binding. Linux workflow harness passed 61 assertions and integrated review closed0. Actual composed/vendor cases await the shared source. |
+| B11 password, Dash-to-runner and CSRF controls | x86 diagnostic baseline 4 passed on 7083; each isolated mutant ran once and was killed: password versus text semantic control, Dash-to-runner: two IMP-1/AR-R-01 findings, and write-without-CSRF returned 200 versus required 403. Non-qualifying diagnostics, no phase credit; exact source restoration is verified at never-merge commit1aee2d4b, with separate source/control/archive associations. |
 | OpenMausBot scoped reference (P7-CLOSURE/ITEM6) | COMPLETED, REFERENCE_ONLY on 6680ffb9fb (openmausbot-reference.md) |
 
 ## Implemented on the current component candidate; qualification open
@@ -47,13 +48,20 @@ A measured browser submit/resubscribe race is repaired by retaining the original
 A new-only code_submissions counter now advances at the original ordered runner
 CODE_SUBMITTED event after its actual PTY write. Local Core queue/APPLIED and an old in-flight
 WAITING_USER keep the previous counter; a coalesced genuine retry carries the next counter.
-Core source4d557 passed the full pre-gate for QUAL-P7-COMP-4D557-XB; selected B138 is
-running and required A38 is not yet run. Browser qualification remains open on the separate
-candidate. The P9-released legacy discussion kernel is now implemented with actual
-JournalEntry count/tip and original DecisionRecord/V2 facts; source/static review is C0,
-runtime unproved. RootP6 still owns tail_from and the optional original-journal binding.
-New private read DTO/transport/UI integration remains open; globalV3 admission stays held
-and is not required for this bounded legacy list.
+Core source 4d557 is TERMINAL RED: 29312 passed, 90 failed, 1 error, 1 skipped, 1 deselected;
+archive SHA e546c656289c609ea2ee05292773675d21f93bfaae41dc7a725c0852cfc41cbf preserves
+all 91 failed/error rows. It supplies no per-node TLS pass association. Current source 7083
+passed its full pre-gate; B62 is running and required A10 has not run. Seventy old failure/error
+rows outside that selected scope remain unresolved; its result cannot silently close them.
+OWN2 test repair 0ade is static PASS, not yet Linux-proven. The measured portal-tripwire
+repair is integrated C0 with Ruff/compile/strict-normal mypy PASS and actual socket/Unix
+capability protection preserved; its affected Linux proof remains pending.
+Browser qualification remains open on the separate candidate. The P9-released legacy
+kernel 386, original d116 journal tail/optional single binding and new-only private
+DTO/Core/paired-HTTP/UI consumers are implemented with source review C0 and strict
+normal-import mypy PASS. Real-journal V1/V2/verified-empty/append-tail controls are present;
+the current affected Linux result is pending. Physical JournalEntry count/tip/hash/order
+remain authoritative. GlobalV3 admission stays held and is not required for this bounded list.
 The closed SIGNIN_TTL test reuses the existing test-only clock-unit seam under UID1120, with real monotonic
 expiry/process termination and production 900000/600000 unchanged. Late attestd failures retain
 the original wait error and bounded metadata. These are source changes awaiting Linux checks,
@@ -61,40 +69,39 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
-1. Finish the frozen4d Linux B/A qualification and repair only measured failures. The first
-   B failure is GATE-SI5-05 BASELINE_RED: Sender.ready/control ACK timed out before accept or
-   Admission; the underlying broker/child cause is still UNKNOWN and no mutant ran.
-   Resolve the separate measured TLS child-retirement failure from DIAG-P7-REPAIRS-917D-XB through
-   its actual cleanup exception, keeping the custody latch and original deadlines. Check the
-   three released encoding arguments and P5 verifier assertion passed198 x86 diagnostic checks
-   on05817. The TLS observer passed1 alone and274 with its preceding cohort onf7f209; the
-   original917D RED cause remains UNKNOWN. The released, independently reviewed TLS metadata
-   repair now exposes only generated site/type/errno/fixed-reason facts on the actual caught
-   primary and failing assertions; it preserves all process/custody/deadline logic and updates
-   only its live SOURCE16 fixture pin. Qualify this measurement-only change with the original
-   failed nodes; no inferred cleanup repair. P6 released and the candidate adopted the exact
-   ea47347d type adaptation of56e96d7/9c99cc1 in four files; strict mypy with normal imports and
-   Ruff pass. This repairs the measured18 inherited type errors without adopting newer clock/
-   cancellation infrastructure. A second full pre-gate on eb785 found18 additional inherited
-   Guard errors plus one owned TLS test import; P6's exact ae34..1a150 two-file successor and
-   explicit SupervisorError import repair these, with strict normal-import mypy GREEN on the
-   three affected files. Only the two composed MANIFEST rows changed; the earlier shell relay
-   retirement stays intact. The two P7 export errors and inherited runner-format hunk are
-   already repaired. Neither RED pre-gate launched Linux. Then qualify
-   the current component integration through the official workflow, using baseline
-   a545b4b38b and exact clean source. Include affected importers plus actual assets, pins,
-   scripts and dynamic consumers. Then run `brain-cli-approved-installed`, `brain-b6-composed`
-   and `brain-b6-signin-ttl`, each on B/test2. The approved install requires same-head x86 B
-   and required A proofs through `--focused-proof`. Preserve genuine RED/UNKNOWN outcomes
-   and capture the late attestd terminal metadata; no component result supplies P6 acceptance.
+1. Reconcile the terminal Core4d RED archive and every one of its 91 failed/error rows with
+   actual successors and affected proof. Seventy old rows outside 7083 B62 remain unresolved.
+   Preserve the first GATE-SI5-05 BASELINE_RED: Sender.ready/control ACK header receive timed
+   out before accept or Admission, underlying broker/child cause UNKNOWN, mutant not run.
+   Its cache-only bounded metadata proposal is unapplied pending review and a new durable
+   source claim; terminal 4d alone grants no repair or retest. Finish held 7083 B62 and required
+   A10 after its full pre-gate GREEN; do not mutate that frozen source. Qualify OWN2 repair 0ade
+   and the static-GREEN/C0 portal-tripwire repair on the proper successor after the official
+   workflow adoption window; its frozen 7083 predecessor remains unchanged.
+   OWN2 preserves the original sole activation writer and duplicate-activation refusal;
+   fixture setup uses actual AccountBook current/waiting rather than reactivating the current
+   account. P6's offline-risk-alignment owner holds current CTL/offline two-file work;
+   financial source successors and their actual evidence remain open, with no formal Phase 6 wait.
+   Resolve the separate DIAG-P7-REPAIRS-917D-XB TLS child-retirement failure from actual cleanup
+   facts; historical cause remains UNKNOWN. Observer 1/274 passes and absence from the 4d failure
+   inventory are not per-node cure evidence. Keep the custody latch and original deadlines;
+   qualify the bounded metadata change with original failed nodes, not an inferred cleanup fix.
+   Reuse the reviewed four-file type adaptation, exact Guard successor and encoding/verifier
+   diagnostics only within their unchanged source/consumer association. Then qualify the
+   integrated component through the official workflow with affected importers, assets, pins,
+   scripts and dynamic consumers. Run `brain-cli-approved-installed`, `brain-b6-composed`
+   and `brain-b6-signin-ttl`, each on B/test2. Approved install requires same-head x86 B and
+   required A through `--focused-proof`. Keep genuine RED/UNKNOWN and late attestd metadata;
+   no component result supplies Phase 6 or Phase 7 acceptance.
 2. Qualify the implemented common-builder handover from released P8/P6 lane6851d620c1:
    the composed C1 attempt stopped before Linux on two immutable historical P5 venue hashes
-   misclassified as current pins. Preserve the old evidence and repair the official tool
-   through its existing provenance-bound historical path with RootP6; no bypass/repin.
+   misclassified as current pins. RootP6 adopted the reviewed c38 historical-provenance fix
+   after 16 Linux controls; current 7083 full pre-gate is GREEN. Preserve both old RED and
+   immutable P5 evidence, with no bypass/repin. Finish only the affected common-builder proof.
    Claude2.1.292 raw-ELF adapter, direct consumers and sole existing Root verifier are now wired;
    the two standalone tools are retired after the consumer search. Static/source review is C0. Official B on46 passed3742 with4 failures and1 approved skip
    (archive3c23012); the two stale Claude expectations are repaired, while measured VEN guards
-   and one export-closure row are being qualified through their actual affected consumers.
+   and measured export-closure rows are being qualified through their actual affected consumers.
    Fresh official build-only46 proof is COMPLETE: Root verifier passed twice, both110318926-byte
    bundles retained approved sha256 aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e785a3944f5a69568,
    archive38dd793c99f5a05e8340c8f60d7de484bf37390e5ba85ed011e4dd763879cfc3
@@ -124,7 +131,7 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    original provider-wide QUOTA fact. Qualify the runner-confirmed causal counter and
    coalesced retry control. The initial113PASS/4FAIL diagnostic measured immediate fixture
    disconnects before intended refusal; fresh keep-open negative fixtures repair that setup,
-   preserving real disconnect priority and all cleanup failures. Legacy kernel386, original
+   preserving real disconnect priority and all cleanup failures. Legacy kernel 386, original
    d116 journal tail/binding and new-only private packet3833152a/paired UI are implemented,
    integrated source C0 and strict normal-import mypy GREEN. Qualify their real-journal/Core/HTTP
    controls after the official historical-pin tool correction and measured5-row export repair.
@@ -136,8 +143,11 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    behavior and asset bytes, not execution of browser callbacks. The Arabic M80 recorded
    provider/account chips now use the original five-category display fact, original state time,
    QUOTA reset, terms source/date/stale warning and explicit unknown email; they add no
-   readiness inference. B11 still needs evidence association or one actual x86 kill each for
-   password input, Dash-to-runner bypass and write-without-CSRF controls.
+   readiness inference. B11's three isolated x86 mutants were each killed once after baseline 4
+   PASS: password input versus text, direct Dash-to-runner: two IMP-1/AR-R-01 findings, and missing
+   CSRF 200 versus required 403. These are non-qualifying diagnostics. Root verified every
+   owned product path restored exact7083 at 1aee2d4b; separate associations retain the actual
+   baseline, faulty source, causal failure and read-back archive, without phase credit.
 7. B12 as in deploy/router/README.md, section "B12 dress rehearsal and rollout runbook"; Phase 7
    acceptance covers Claude only (P7-CLOSURE/B12-GEMINI-HALF). Its discussion-room dependency
    is the existing Phase 9 B7/B8/B9 protocol (closing amendment, PLAN line 1976).
@@ -153,7 +163,9 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 9. Final train: ONE x86 whole gate plus ONE test2 router A/B run on the same frozen commit, ONE
    integrated review, verified merge, release and deploy; the registered exit names of
    exit-checks-proposed.md shown at closure (EXIT-NAMES-P7-P8-20261113); the single portal
-   sign-in session (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126).
+   sign-in session (BUILD-ALL-THEN-PORTAL-SIGNIN-20261126). Actual approved-browser/user portal
+   interaction, release/deploy and verified owned cleanup remain obligations;
+   no static check, mutation kill or component proof closes the whole phase.
 
 Dropped by the amendment and no longer next steps: per-step ZIP/parent verifications, per-packet
 SAME reviews, Root ONE decisions, cost pairs whose only subject is test runtime, the unknown-PID

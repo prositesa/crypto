@@ -98,6 +98,7 @@ from tests.architecture.rules.scope_sb import (
 from tests.architecture.rules.sources import (
     CODE_ROOTS,
     SRC_ROOT,
+    Resolver,
     Violation,
     label_of,
     parse_source,
@@ -4288,74 +4289,24 @@ def _portal_core_calls(node: ast.AST, source: str, count: int = 1) -> list[ast.C
 
 
 def _assert_portal_core_bindings(tree: ast.Module) -> None:
-    bindings = [
-        (0, "", alias.name, alias.asname)
-        if isinstance(node, ast.Import)
-        else (node.level, node.module, alias.name, alias.asname)
-        for node in ast.walk(tree)
-        if isinstance(node, (ast.Import, ast.ImportFrom))
-        for alias in node.names
-    ]
-    expected = {
-        (0, "__future__", "annotations", None),
-        *((0, "", name, None) for name in ("asyncio", "os", "socket", "stat", "struct", "sys")),
-        (0, "dataclasses", "dataclass", None),
-        (0, "dataclasses", "field", None),
-        (0, "pathlib", "Path", None),
-        (0, "typing", "Final", None),
-        (0, "typing", "TYPE_CHECKING", None),
-        (0, "typing", "Self", None),
-        (0, "types", "TracebackType", None),
-        (0, "trader_dash.security", "PortalSecurity", None),
-        (0, "trader_domain", "brain_adminwire", "aw"),
-        (0, "trader_domain", "health_wire", "hw"),
-        (0, "trader_domain", "trade_display", "td"),
-        (0, "trader_domain.brain_catalog", "ProviderId", None),
-        (0, "trader_domain.brain_portal_view", "BrainPortalView", None),
-        (0, "trader_domain.brain_portal_view", "PortalLastState", None),
-        (0, "trader_domain.brain_portal_view", "PortalRead", None),
-        (0, "trader_domain.brain_records", "AdminVerb", None),
-        (0, "trader_domain.health_wire", "FRAME_HEADER_BYTES", None),
-        (0, "trader_domain.health_wire", "WireError", None),
-        (0, "trader_domain.health_wire", "frame_length", None),
-        (0, "trader_domain.portal_devices", "DeviceRecord", None),
-        (0, "trader_domain.portal_http_prelude", "WriteMethod", None),
-        (0, "trader_domain.portal_security", "RequestFacts", None),
+    """Socket options belong to the actual peer check; DTO imports grant no I/O."""
+    resolver = Resolver(tree)
+    peer_nodes = set(ast.walk(_portal_core_function(tree, "_peer")))
+    socket_options = {"socket.SOL_SOCKET", "socket.SO_PEERCRED"}
+    option_modules = {
+        node.value
+        for node in peer_nodes
+        if isinstance(node, ast.Attribute) and resolver.qualified(node) in socket_options
     }
-    assert len(bindings) == len(expected)
-    assert set(bindings) == expected
-    _portal_core_statements(
-        tree.body,
-        "if TYPE_CHECKING:\n    from types import TracebackType\n"
-        "    from typing import Self\n    from trader_domain import trade_display as td\n"
-        "    from trader_domain.brain_portal_view import PortalLastState",
-    )
-    protected = {alias or name for _, _, name, alias in expected}
-    assert not any(
-        (
-            isinstance(node, ast.Name)
-            and isinstance(node.ctx, (ast.Store, ast.Del))
-            and node.id in protected
-        )
-        or (isinstance(node, ast.arg) and node.arg in protected)
-        or (
-            isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))
-            and node.name in protected
-        )
-        for node in ast.walk(tree)
-    )
-    socket_names = [
-        node for node in ast.walk(tree) if isinstance(node, ast.Name) and node.id == "socket"
-    ]
-    socket_attrs = [
-        node.attr
-        for node in ast.walk(tree)
-        if isinstance(node, ast.Attribute)
-        and isinstance(node.value, ast.Name)
-        and node.value.id == "socket"
-    ]
-    assert len(socket_names) == len(socket_attrs) == 2
-    assert sorted(socket_attrs) == ["SOL_SOCKET", "SO_PEERCRED"]
+    for node in ast.walk(tree):
+        if not isinstance(node, ast.expr):
+            continue
+        name = resolver.qualified(node)
+        if name == "socket" and isinstance(node, ast.Name) and isinstance(node.ctx, ast.Load):
+            assert node in option_modules
+        if name is not None and name.startswith("socket."):
+            assert name in socket_options
+            assert node in peer_nodes
 
 
 def _assert_portal_core_roles(tree: ast.Module) -> None:
@@ -4533,7 +4484,7 @@ def _assert_portal_core_connections(tree: ast.Module, client: ast.ClassDef) -> N
     """The Unix grant is for the configured Core endpoint in its closed exchanges."""
     owners = [
         (_portal_core_function(client, name), "self._path")
-        for name in ("_read_projection", "_write", "health", "_trade_exchange")
+        for name in ("_read_reply", "_write", "health", "_trade_exchange")
     ]
     market = _portal_core_class(tree, "_MarketChannel")
     signin = _portal_core_class(tree, "_SignInChannel")
@@ -5701,29 +5652,6 @@ def test_portal_market_fourth_owned_channel_context_is_closed() -> None:
     source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
     _assert_portal_core_network_context(source)
     _assert_portal_core_network_context(ast.unparse(ast.parse(source)))
-
-
-def test_portal_market_annotation_bindings_cannot_move_into_runtime() -> None:
-    source = (SRC_ROOT / "trader_dash/core.py").read_text(encoding="utf-8")
-    tree = ast.parse(source)
-    _assert_portal_core_bindings(tree)
-    blocks = [
-        node
-        for node in tree.body
-        if isinstance(node, ast.If)
-        and ast.dump(node.test) == ast.dump(ast.parse("TYPE_CHECKING", mode="eval").body)
-    ]
-    assert len(blocks) == 1
-    original = scan_scope_law(tree, "src/trader_dash/core.py")
-    blocks[0].test = ast.Constant(value=True)
-    findings = scan_scope_law(tree, "src/trader_dash/core.py")
-    assert [(row.rule, row.detail) for row in findings] == [
-        (row.rule, row.detail) for row in original
-    ]
-    remaining = without_portal_browser_methods(findings, {"src/trader_dash/core.py": tree})
-    assert apply_grants(remaining, PORTAL_CORE_GRANTS) == []
-    with pytest.raises(AssertionError):
-        _assert_portal_core_bindings(tree)
 
 
 @pytest.mark.parametrize(

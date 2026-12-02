@@ -18,13 +18,24 @@ from trader.config.keys import EXEC_SETTLE_WINDOW_MS, REGISTERED_KEYS
 from trader.execution.engine import ExecEngine, ExecTiming
 from trader.execution.guard import Guard, GuardJob, GuardJobKind
 from trader.execution.intake import IntentIntake
-from trader.execution.protection import ProtectionDesk, ProtectionKeys, ProtectionStatus
+from trader.execution.protection import (
+    ProtectionDesk,
+    ProtectionKeys,
+    ProtectionStatus,
+    book_letter,
+    system_envelope,
+)
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
 from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
+from trader_domain.exchange_models import Side
+from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.guard_wire import GateOrigin
+from trader_domain.manage_vocab import ManageAction
+from trader_domain.venue_models import OrderRequest, OrderType, RespType, StpMode
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -32,12 +43,18 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
     from trader.execution.system import SystemReport, SystemWrite
+    from trader.positions.manager import ManagementRecord
+    from trader.sys.service.management_runtime import (
+        NativeManagementAdmission,
+        NativeManagementJournalOwner,
+        NativeManagementRuntime,
+    )
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.contract_family import ContractFamily
-    from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
-    from trader_domain.guard_wire import GateEnvelope, GateOrigin
+    from trader_domain.guard_wire import GateEnvelope
+    from trader_domain.management_command import ManagementRequest
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -118,6 +135,7 @@ class _Writer:
         stage = source_module.protection_stage(self._records)
         if stage.request is not None:
             raise InvalidCommit("PAPER_PROTECTION_ONE_ORIGINAL_REQUEST_REQUIRED")
+        await source_module.recheck_management(stage)
         source_module.prepare_request(stage, request)
         try:
             result = await self._engine.submit_system(
@@ -146,7 +164,7 @@ class _Owner:
     keys: ProtectionKeys
     writer: _Writer
     reads: source_module.ProtectionReads
-    pending: dict[asyncio.Task[None], asyncio.Task[object]] = field(default_factory=dict)
+    pending: dict[asyncio.Task[object], asyncio.Task[object]] = field(default_factory=dict)
     failures: list[BaseException] = field(default_factory=list)
     closed: bool = False
 
@@ -213,6 +231,169 @@ class NativePaperProtection:
         desk._bind_native_checkpoint(records)
         guard = Guard(clock=actor.clock, desk=desk, writer=writer, keys=keys)
         self._owner = _Owner(records, native, engine, desk, guard, keys, writer, reads)
+
+    async def execute_management(  # noqa: PLR0913 -- Original command/Core row and caller DB bound stay explicit.
+        self,
+        command: ManagementRequest,
+        *,
+        core: NativeManagementJournalOwner,
+        runtime: NativeManagementRuntime,
+        financial_task: asyncio.Task[ManagementRecord],
+        entry_intent_id: str,
+        risk_record_hash: str,
+        core_record_ref: str,
+        core_record_revision: int,
+        core_record_sha256: str,
+        journal_deadline_ns: int,
+    ) -> tuple[SystemReport, int]:
+        """Retain one normal SYSTEM operation in the existing protection owner."""
+        owner = _owner(self)
+        actor = records_module._owned(owner.records)
+        caller = asyncio.current_task()
+        if caller is None or caller is not financial_task or owner.closed or owner.pending:
+            raise InvalidCommit("PAPER_MANAGEMENT_FRESH_RETAINED_CALL_REQUIRED")
+        retained = asyncio.create_task(
+            self._run_management(
+                command,
+                core=core,
+                runtime=runtime,
+                financial_task=financial_task,
+                entry_intent_id=entry_intent_id,
+                risk_record_hash=risk_record_hash,
+                core_record_ref=core_record_ref,
+                core_record_revision=core_record_revision,
+                core_record_sha256=core_record_sha256,
+                journal_deadline_ns=journal_deadline_ns,
+            )
+        )
+        owner.pending[retained] = caller
+        retained.add_done_callback(_observe_task)
+        try:
+            async with asyncio.timeout(
+                (journal_deadline_ns - actor.clock.monotonic_ns()) / 1_000_000_000
+            ):
+                return await asyncio.shield(retained)
+        except BaseException:
+            source_module.revoke(owner.binding, retained)
+            await _join_market_retirement(retained)
+            raise
+
+    async def _run_management(  # noqa: PLR0913 -- Same immutable original observation, no second operation repository.
+        self,
+        command: ManagementRequest,
+        *,
+        core: NativeManagementJournalOwner,
+        runtime: NativeManagementRuntime,
+        financial_task: asyncio.Task[ManagementRecord],
+        entry_intent_id: str,
+        risk_record_hash: str,
+        core_record_ref: str,
+        core_record_revision: int,
+        core_record_sha256: str,
+        journal_deadline_ns: int,
+    ) -> tuple[SystemReport, int]:
+        owner, stage = _owner(self), None
+        admission: NativeManagementAdmission | None = None
+        failure: BaseException | None = None
+        try:
+            child = asyncio.current_task()
+            if child is None or owner.pending.get(child) is not financial_task:
+                raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_CHILD_REQUIRED")  # noqa: TRY301 -- Keep the original failure and retirement together.
+            horizon = command.operation_horizon
+            if horizon is None:
+                raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_HORIZON_REQUIRED")  # noqa: TRY301 -- Retain failure and finish the original child cleanup.
+            admission = await core.admit_pending(
+                command,
+                core_record_ref,
+                runtime=runtime,
+                financial_task=financial_task,
+                journal_deadline_ns=journal_deadline_ns,
+            )
+            origin = await source_module.read_origin(
+                owner.binding,
+                None,
+                None,
+                deadline_ns=journal_deadline_ns,
+                management_command=command,
+                risk_record_hash=risk_record_hash,
+                core_record_ref=core_record_ref,
+                core_record_revision=core_record_revision,
+                core_record_sha256=core_record_sha256,
+            )
+            if origin.dispatch.key.intent_id != entry_intent_id:
+                raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_CORE_ENTRY_CHANGED")  # noqa: TRY301 -- Retain failure and finish the original child cleanup.
+            stage = await source_module.begin_stage(
+                owner.binding,
+                origin,
+                owner.desk,
+                deadline_ns=horizon.deadline_mono_ns,
+                verify_deadline_ms=records_module.original_verify_deadline_ms(origin),
+                management_core=core,
+                management_admission=admission,
+                journal_deadline_ns=journal_deadline_ns,
+            )
+            cover = stage.cover
+            quantity = command.step.quantity
+            if (
+                cover is None
+                or quantity is None
+                or command.step.action not in {ManageAction.CLOSE, ManageAction.REDUCE}
+                or origin.request.envelope is None
+            ):
+                raise InvalidCommit("PAPER_MANAGEMENT_NATIVE_ACTION_FACTS_UNAVAILABLE")  # noqa: TRY301 -- Retain failure and finish the original child cleanup.
+            purpose, role = (
+                (DispatchPurpose.MANAGEMENT_CLOSE, ClientIdRole.CLS)
+                if command.step.action is ManageAction.CLOSE
+                else (DispatchPurpose.MANAGEMENT_REDUCE, ClientIdRole.RED)
+            )
+            key = DispatchKey(command.intent.intent_id, purpose, 0, 0)
+            request = OrderRequest(
+                scope=cover.trade.scope,
+                key=cover.trade.key,
+                dispatch_key=key,
+                envelope=system_envelope(origin.request.envelope),
+                client_id=client_id(
+                    key, role, book_letter(cover.trade.scope.book), cover.trade.key.segment, 0
+                ),
+                side=Side.SELL if cover.trade.entry_side is Side.BUY else Side.BUY,
+                stp=StpMode.EXPIRE_MAKER,
+                resp_type=RespType.RESULT,
+                order_type=OrderType.MARKET,
+                quantity=quantity,
+                price=None,
+                tif=None,
+                good_till_date_ms=None,
+                reduce_only=True,
+            )
+            report = await owner.writer.submit_system(
+                request,
+                family=cover.trade.family,
+                envelope=request.envelope,
+                origin=GateOrigin.SYSTEM,
+                trade_id=origin.trade_id,
+                safety_exit=False,
+                deadline_ns=horizon.deadline_mono_ns,
+            )
+            return report, source_module.management_sequence(stage)
+        except BaseException as error:
+            failure = error
+            owner.failures.append(error)
+            raise
+        finally:
+            try:
+                try:
+                    await _drain_management_original(core)
+                except BaseException as cleanup:
+                    owner.failures.append(cleanup)
+                    if failure is None or cleanup is failure:
+                        raise
+                    raise BaseExceptionGroup(
+                        "management action and original Core work failed", [failure, cleanup]
+                    ) from None
+            finally:
+                await _retire_protection(
+                    owner, stage, asyncio.current_task(), failure, admission=admission
+                )
 
     async def protect_primary(
         self, publication_id: str, event_ordinal: int, *, deadline_ns: int
@@ -372,7 +553,12 @@ class NativePaperProtection:
                 captured,
                 owner.desk,
             )
-            await owner.desk.on_native_event(stage.origin.trade_id, event, fills)
+            await owner.desk.on_native_event(
+                stage.origin.trade_id,
+                event,
+                fills,
+                management_dispatch=stage.origin.delivery_dispatch,
+            )
             # Desk's intermediate checkpoints never consume this delivery. The
             # original Source issues its terminal capture only after processing.
             await source_module.finish_market_stage(stage, captured)
@@ -401,6 +587,8 @@ async def _retire_protection(
     stage: source_module._ProtectionStage | None,
     task: asyncio.Task[object] | None,
     failure: BaseException | None,
+    *,
+    admission: NativeManagementAdmission | None = None,
 ) -> None:
     try:
         await source_module.retire_stage(owner.binding, stage)
@@ -408,12 +596,23 @@ async def _retire_protection(
         owner.failures.append(cleanup)
         if failure is None:
             raise
+    else:
+        # Only the actual physical barrier/retirement permits this admission's
+        # release. A cleanup failure retains the same visible operation debt.
+        if admission is not None:
+            admission.release()
     finally:
         if task is not None:
             owner.pending.pop(cast("asyncio.Task[None]", task), None)
 
 
-async def _join_market_retirement(retained: asyncio.Task[None]) -> None:
+async def _drain_management_original(core: NativeManagementJournalOwner) -> None:
+    """Retire only this child's original work; observations keep their own result."""
+    if core._job is None or core._caller is asyncio.current_task():
+        await core.drain_original()
+
+
+async def _join_market_retirement(retained: asyncio.Task[object]) -> None:
     """Drain the original child despite repeated observer cancellation.
 
     This is the loan-return boundary, not another caller timeout. The retained
@@ -433,7 +632,7 @@ async def _join_market_retirement(retained: asyncio.Task[None]) -> None:
     _observe_task(retained)
 
 
-def _observe_task(task: asyncio.Task[None]) -> None:
+def _observe_task(task: asyncio.Task[object]) -> None:
     if not task.cancelled():
         task.exception()
 

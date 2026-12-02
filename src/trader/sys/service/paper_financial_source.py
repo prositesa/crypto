@@ -2714,6 +2714,12 @@ class NativePaperFinancialSource:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ENTRY_NOT_BOUND")
         operation = _economic_operation_current(self, economic.venue)
         record = cast("DispatchRecord", operation.record)
+        if operation.protection is not None:
+            management = _protection_operation("management_intent_context")(
+                operation.protection, key
+            )
+            if management is not None:
+                return cast("PaperIntentContext", management)
         if operation.setting is not None:
             held = _setting_parent(operation)
             approval = None if held.answer is None else held.answer.approval
@@ -2783,6 +2789,8 @@ class NativePaperFinancialSource:
         self.check_economic_operation(paper, actual.binding.venue, actual, writer)
         if actual.phase.physical is not None:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ALREADY_PHYSICAL")
+        if isinstance(actual, _EconomicOperation) and actual.protection is not None:
+            _protection_operation("claim_economic_stage")(self, actual)
         return actual.before, actual.previous_digest, actual.backend, actual.machine_before
 
     async def economic_operation(self, venue: PaperVenue, identity: str) -> PaperSaved | None:

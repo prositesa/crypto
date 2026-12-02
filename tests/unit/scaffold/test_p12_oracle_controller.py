@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parents[3]
 FIXTURES = ROOT / "tests" / "fixtures" / "p12_workflow_guards"
 GRID = "trader_domain.cost_table.BAND_EDGES_BPS"
 CAPACITY = "trader_domain.replay_facts.MAX_BAR_CAPACITY"
+RECORD_ALLOCATION = "trader_domain.lab_ledger.MAX_GRID_POINTS"
 COST_IMPORTS = (
     "from decimal import Decimal\n"
     "from trader_domain.cost_table import BAND_EDGES_BPS\n"
@@ -71,6 +72,7 @@ def test_primary_existing_selfcheck(oracle: Mapping[str, object]) -> None:
     [
         ("self_oracle_cost_a17.py.txt", GRID),
         ("self_oracle_replay_a17.py.txt", CAPACITY),
+        ("self_oracle_origin_122e.py.txt", RECORD_ALLOCATION),
     ],
 )
 def test_actual_a17_inputs_and_independent_collected_pin_are_accepted(
@@ -170,9 +172,39 @@ def test_bare_unpinned_limits_and_derived_expected_money_remain_rejected(
     assert scan(oracle, source)
 
 
+@pytest.mark.parametrize(
+    "values",
+    ["[subject.MAX_FEE]", "[subject.MAX_FEE * 2]"],
+)
+def test_parametrized_expected_values_are_not_operation_inputs(
+    oracle: Mapping[str, object], values: str
+) -> None:
+    source = (
+        "import pytest\nfrom scripts.deploy import example as subject\n"
+        f"@pytest.mark.parametrize('expected', {values})\n"
+        "def test_value(expected):\n    assert actual == expected\n"
+    )
+    assert scan(oracle, source)
+
+
 def test_only_direct_raw_generator_input_role_is_accepted(oracle: Mapping[str, object]) -> None:
     source = replay_source("actual = runner.replay((bars(),), ())")
     assert scan(oracle, source) == []
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "range = factory\nrows = range(MAX_BAR_CAPACITY)\n",
+        "def test_input():\n    range = factory\n    rows = range(MAX_BAR_CAPACITY)\n",
+        "def test_input(range):\n    rows = range(MAX_BAR_CAPACITY)\n",
+    ],
+)
+def test_shadowed_range_spelling_still_reaches_the_sizing_context(
+    oracle: Mapping[str, object], body: str
+) -> None:
+    source = "from trader_domain.replay_facts import MAX_BAR_CAPACITY\n" + body
+    assert any(CAPACITY in finding for finding in scan(oracle, source))
 
 
 @pytest.mark.parametrize(
@@ -183,6 +215,10 @@ def test_only_direct_raw_generator_input_role_is_accepted(oracle: Mapping[str, o
         replay_source("expected = len(bars())\nassert actual == expected"),
         replay_source("escaped = bars\nactual = runner.replay((escaped(),), ())"),
         replay_source("actual = runner.replay((bars(),), ())", prefix="range = factory"),
+        "range = factory\n" + replay_source("actual = runner.replay((bars(),), ())"),
+        replay_source("actual = runner.replay((bars(),), ())").replace(
+            "    def bars():\n", "    def bars():\n        range = factory\n"
+        ),
         replay_source("actual = runner.replay((bars(),), ())", prefix="BarClosed = factory"),
         replay_source("actual = runner.replay((bars(),), ())", emitted="make_bar"),
         replay_source("actual = runner.replay((bars(),), ())\nassert count == MAX_BAR_CAPACITY"),
@@ -193,3 +229,80 @@ def test_escaped_shadowed_or_expected_value_generator_use_stays_red(
     oracle: Mapping[str, object], source: str
 ) -> None:
     assert any(CAPACITY in finding for finding in scan(oracle, source))
+
+
+@pytest.mark.parametrize(
+    "shadow",
+    ["range", "tuple", "ExperimentRecord", "TrialDelivery", "RunSeal", "LabRepository"],
+)
+def test_original_record_input_requires_unshadowed_real_constructors(
+    oracle: Mapping[str, object], shadow: str
+) -> None:
+    source = (FIXTURES / "self_oracle_origin_122e.py.txt").read_text(encoding="utf-8")
+    source = source.replace(
+        "    original = delivery(registered.jobs[0])\n",
+        f"    {shadow} = factory\n    original = delivery(registered.jobs[0])\n",
+    )
+    assert any(RECORD_ALLOCATION in finding for finding in scan(oracle, source))
+
+
+@pytest.mark.parametrize(
+    ("before", "after"),
+    [
+        (
+            "    records = (*original.records, *extra)\n",
+            "    escaped = extra\n    records = (*original.records, *extra)\n",
+        ),
+        (
+            "    records = (*original.records, *extra)\n",
+            "    assert fee == len(extra)\n    records = (*original.records, *extra)\n",
+        ),
+        (
+            "    repository.register(registered)\n",
+            "    expected = [*records]\n    repository.register(registered)\n",
+        ),
+        (
+            "    repository.register(registered)\n",
+            (
+                "    pytest.mark.parametrize('expected', [len(records)])\n"
+                "    repository.register(registered)\n"
+            ),
+        ),
+        (
+            "    repository.register(registered)\n",
+            "    escaped = expanded\n    repository.register(registered)\n",
+        ),
+        (
+            "    repository.register(registered)\n",
+            "    repository.ingest = factory\n    repository.register(registered)\n",
+        ),
+        (
+            "    repository.ingest(registered.batch_id, (expanded, outcomes()[1]))\n",
+            (
+                "    if False:\n"
+                "        repository.ingest(registered.batch_id, (expanded, outcomes()[1]))\n"
+            ),
+        ),
+        ("    assert restored.outcome == expanded\n", ""),
+        ("def test_original_complete_envelope", "def helper_original_complete_envelope"),
+        (
+            "    original = delivery(registered.jobs[0])\n",
+            "    original = delivery(registered.jobs[0])\n    original = factory()\n",
+        ),
+        (
+            "sequence=len(original.records) + index,",
+            "sequence=len(original.records) + index * 2,",
+        ),
+        (
+            "    assert restored.outcome == expanded\n",
+            "    assert restored.outcome == expanded\n    assert fee == MAX_GRID_POINTS\n",
+        ),
+    ],
+)
+def test_raw_record_allocation_cannot_escape_into_expected_values_or_a_fake_roundtrip(
+    oracle: Mapping[str, object], before: str, after: str
+) -> None:
+    source = (FIXTURES / "self_oracle_origin_122e.py.txt").read_text(encoding="utf-8")
+    assert before in source
+    source = source.replace(before, after)
+    assert any(RECORD_ALLOCATION in finding for finding in scan(oracle, source))

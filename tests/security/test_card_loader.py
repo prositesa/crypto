@@ -9,8 +9,6 @@ from typing import Any, cast
 import pytest
 
 from trader.learn.memory.cards import (
-    MAX_CARD_BATCH_BYTES,
-    MAX_CARD_SOURCE_BYTES,
     CardBatchHoldCode,
     CardBatchHoldError,
     load_card_batch,
@@ -18,15 +16,22 @@ from trader.learn.memory.cards import (
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.learn_pack import (
     EMPTY_AFTER_STRIP,
-    MAX_CARDS,
-    MAX_CARDS_BYTES,
-    MAX_RAW_TEXT_CHARS,
     KnowledgeCard,
     cards_size,
     select_cards,
 )
 
 Code = CardBatchHoldCode
+
+# Independent fixture limits from LE11: five cards, 8 KiB packed JSON, and
+# 64 Ki characters of raw summary. The approved intake derivation allows up to
+# two six-byte JSON surrogate escapes per scalar; no subject limit builds an oracle.
+SPEC_CARDS = 5
+SPEC_PACKED_BYTES = 8192
+SPEC_RAW_TEXT_CHARS = 65536
+JSON_SCALAR_ESCAPE_BYTES = 12
+SPEC_BATCH_BYTES = SPEC_PACKED_BYTES + SPEC_CARDS * SPEC_RAW_TEXT_CHARS * JSON_SCALAR_ESCAPE_BYTES
+SPEC_SOURCE_BYTES = SPEC_PACKED_BYTES + SPEC_RAW_TEXT_CHARS * JSON_SCALAR_ESCAPE_BYTES
 
 
 def _sha(raw: bytes) -> str:
@@ -87,7 +92,7 @@ def test_original_models_and_selector_own_rows_order_and_fencing() -> None:
     assert tuple(card.card_id for card in result) == ("card-a", "card-c", "card-b")
     assert result[0].summary == rows[2]["summary"]
     assert result[0].packed().summary.text == "Closed candles only."
-    assert cards_size(selected) <= MAX_CARDS_BYTES
+    assert cards_size(selected) <= SPEC_PACKED_BYTES
 
 
 def test_hashes_cover_exact_batch_and_artifact_bytes_without_canonicalization() -> None:
@@ -123,9 +128,19 @@ def test_duplicate_ids_and_duplicate_original_artifacts_hold_the_whole_batch() -
     _held(_raw([first, second]), {"card-a": source, "card-b": source}, Code.DUPLICATE)
 
 
+def test_five_original_cards_are_a_supported_selected_batch() -> None:
+    sources = {
+        f"card-{index}": f"original artifact {index}".encode() for index in range(SPEC_CARDS)
+    }
+    rows = [_row(card_id, source=source) for card_id, source in sources.items()]
+    result = _load(_raw(rows), sources)
+    assert len(result) == SPEC_CARDS
+    assert tuple(card.card_id for card in result) == tuple(sources)
+
+
 def test_larger_candidate_sets_are_explicitly_unsupported_not_silently_dropped() -> None:
     sources = {
-        f"card-{index}": f"original artifact {index}".encode() for index in range(MAX_CARDS + 1)
+        f"card-{index}": f"original artifact {index}".encode() for index in range(SPEC_CARDS + 1)
     }
     rows = [_row(card_id, source=source) for card_id, source in sources.items()]
     _held(_raw(rows), sources, Code.ROWS_REFUSED)
@@ -208,25 +223,33 @@ def test_secret_shaped_text_never_reaches_a_returned_card_or_error(field: str) -
     assert marker not in str(error)
 
 
-@pytest.mark.parametrize("summary", ["ح" * MAX_RAW_TEXT_CHARS, " " * MAX_RAW_TEXT_CHARS])
+@pytest.mark.parametrize("summary", ["ح" * SPEC_RAW_TEXT_CHARS, " " * SPEC_RAW_TEXT_CHARS])
 def test_original_valid_raw_text_survives_the_derived_intake_budget(summary: str) -> None:
     raw = _raw([_row(summary=summary)])
-    assert len(raw) > MAX_CARDS_BYTES
+    assert len(raw) > SPEC_PACKED_BYTES
     result = _load(raw, {"card-a": b"original artifact a"})
     assert result[0].summary == summary
     assert result[0].packed().summary.text == EMPTY_AFTER_STRIP
 
 
 def test_summary_character_cap_is_enforced_before_linting_and_projection() -> None:
-    raw = _raw([_row(summary="ح" * (MAX_RAW_TEXT_CHARS + 1))])
-    assert len(raw) < MAX_CARD_BATCH_BYTES
+    raw = _raw([_row(summary="ح" * (SPEC_RAW_TEXT_CHARS + 1))])
+    assert len(raw) < SPEC_BATCH_BYTES
     _held(raw, {"card-a": b"original artifact a"}, Code.CARD_REFUSED)
 
 
+def test_exact_documented_intake_budgets_are_admitted() -> None:
+    raw = b"[]" + b" " * (SPEC_BATCH_BYTES - len(b"[]"))
+    assert _load(raw, {}) == ()
+    source = b"x" * SPEC_SOURCE_BYTES
+    result = _load(_raw([_row(source=source)]), {"card-a": source})
+    assert result[0].card_sha256 == _sha(source)
+
+
 def test_raw_batch_and_source_work_are_bounded_before_parsing_or_hashing() -> None:
-    raw = b" " * (MAX_CARD_BATCH_BYTES + 1)
+    raw = b" " * (SPEC_BATCH_BYTES + 1)
     _held(raw, {}, Code.TOO_LARGE)
-    source = b"x" * (MAX_CARD_SOURCE_BYTES + 1)
+    source = b"x" * (SPEC_SOURCE_BYTES + 1)
     _held(_raw([_row(source=source)]), {"card-a": source}, Code.SOURCE_TOO_LARGE)
 
 

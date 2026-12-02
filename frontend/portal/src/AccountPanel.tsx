@@ -9,6 +9,7 @@ import type { Locale } from "./i18n";
 import { expiryDelayMs, freshnessStatus } from "./freshness";
 import type { ReadTiming } from "./freshness";
 import { strip_untrusted } from "./untrusted_text";
+import { StatementLinks } from "./statement_links";
 
 const ar = {
   title: "سجلات الحساب الفعلي", balances: "الأرصدة حسب الأصل", income: "الدخل والرسوم", fills: "التنفيذات", orders: "ملاحظات الأوامر الحالية",
@@ -154,6 +155,7 @@ export function AccountPanel({ client, locale, now, available, compact = false }
       <details className="source-reference"><summary>{a.cut}</summary><code>{state.page.cut.sequence.toString()} · {state.page.cut.rowHash}</code></details>
     </>}
     <div className="pagination"><button type="button" onClick={previous} disabled={!available || history.length === 0 || state.status === "loading"}>{t.previous}</button><span>{t.page} <Data>{pageNumber}</Data></span><button type="button" onClick={next} disabled={!available || state.page?.next == null || state.status === "loading"}>{t.next}</button></div>
+    {!compact && <StatementLinks venue={venue} locale={locale} />}
     {compact && <a className="account-full-link" href="#accounts">{a.full}</a>}
   </section>;
 }

@@ -123,6 +123,21 @@ _BRAIN_RUNNER_FLAGS: Final = (
     "--control-queue-size",
     "--observation-max-age-ms",
 )
+_OLLAMA_RUNNER_FLAGS: Final = (
+    "--local-num-thread",
+    "--local-num-ctx",
+    "--local-num-predict",
+    "--local-timeout-s",
+    "--local-max-response-bytes",
+)
+_OLLAMA_RUNNER_BOUNDS: Final = (
+    (1, 16),
+    (1, 131_072),
+    (1, 32_768),
+    (60, 900),
+    (1, 4 * 1024 * 1024),
+)
+_OLLAMA_SERVER_ARGV: Final = ("/data/bin/ollama/0.40.3/bin/ollama", "serve")
 _BRAIN_SLOT: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}")
 _BRAIN_DEFAULT_NPROC: Final = 512
 _BRAIN_PRIVILEGED_NPROC: Final = 128
@@ -135,6 +150,7 @@ _UIDS: Final = {
     "portal": PORTAL_UID,
     "brain-helper": 0,
     "attestd": ATTESTD_UID,
+    "ollama": PROVIDER_UIDS["ollama"],
     **_RUNNER_UIDS,
 }
 _ENV: Final = {
@@ -281,12 +297,32 @@ class ServiceSpec:
             raise SupervisorError("runner groups refused")
         if self.name == "attestd" and self.supplementary_groups != (BRAINRUN_GID,):
             raise SupervisorError("attestd groups refused")
+        if self.name == "ollama" and (
+            self.argv != _OLLAMA_SERVER_ARGV
+            or self.cwd != Path("/")
+            or self.supplementary_groups
+            or self.nproc != _BRAIN_DEFAULT_NPROC
+            or self.listener_fd is not None
+        ):
+            raise SupervisorError("ollama service declaration refused")
         if self.listener_fd is not None and (
             self.name != "attestd" or type(self.listener_fd) is not int or self.listener_fd < KEY_FD
         ):
             raise SupervisorError("service listener refused")
 
     def environment(self) -> dict[str, str]:
+        if self.name == "ollama":
+            # Pinned v0.40.3 envconfig; no inherited cloud, proxy or provider settings.
+            return _ENV | {
+                "HOME": "/data/ollama",
+                "OLLAMA_HOST": "127.0.0.1:11434",
+                "OLLAMA_MODELS": "/data/ollama/models",
+                "OLLAMA_MAX_LOADED_MODELS": "3",
+                "OLLAMA_KEEP_ALIVE": "-1",
+                "OLLAMA_NUM_PARALLEL": "1",
+                "OLLAMA_NO_CLOUD": "true",
+                "OLLAMA_NOPRUNE": "true",
+            }
         if self.name in _RUNNER_UIDS:
             home = "/home/brn/" + self.name.partition("@")[2].removesuffix("_cli")
         elif self.name in {"sshd", "brain-helper", "sbox"}:
@@ -2181,10 +2217,19 @@ def _brain_runner_shape(spec: ServiceSpec) -> bool:
         provider,
     )
     tail = spec.argv[len(prefix) :]
+    transport_count = 2 * len(_BRAIN_RUNNER_FLAGS)
+    local = tail[transport_count:]
+    if local and (
+        provider != "ollama"
+        or len(local) != 2 * len(_OLLAMA_RUNNER_FLAGS)
+        or local[::2] != _OLLAMA_RUNNER_FLAGS
+    ):
+        return False
+    transport = tail[:transport_count]
     return (
         spec.argv[: len(prefix)] == prefix
-        and len(tail) == 2 * len(_BRAIN_RUNNER_FLAGS)
-        and tail[::2] == _BRAIN_RUNNER_FLAGS
+        and len(transport) == transport_count
+        and transport[::2] == _BRAIN_RUNNER_FLAGS
         and all(
             value.isascii()
             and value.isdecimal()
@@ -2192,6 +2237,13 @@ def _brain_runner_shape(spec: ServiceSpec) -> bool:
             and not value.startswith("0")
             and 1 <= int(value) <= 2**63 - 1
             for value in tail[1::2]
+        )
+        and (
+            not local
+            or all(
+                low <= int(value) <= high
+                for value, (low, high) in zip(local[1::2], _OLLAMA_RUNNER_BOUNDS, strict=True)
+            )
         )
     )
 
@@ -2207,6 +2259,14 @@ def _brain_role_shape(specs: tuple[ServiceSpec, ...]) -> bool:
     if release is None or not _brain_attestd_shape(specs[2], release):
         return False
     runners = specs[_BRAIN_PREFIX_SERVICES:]
+    if runners and runners[0].name == "ollama":
+        server, runners = runners[0], runners[1:]
+        if (
+            server.argv != _OLLAMA_SERVER_ARGV
+            or server.cwd != Path("/")
+            or not any(spec.name == "runner@ollama" for spec in runners)
+        ):
+            return False
     return (
         len({spec.name for spec in specs}) == len(specs)
         and len({spec.cwd for spec in runners}) <= 1
@@ -3292,7 +3352,11 @@ class Supervisor:
             if barrier_enabled and runtime.spec.name == "brain-helper":
                 child = self._start_helper(*arguments)
             else:
-                child = _fork_exec(*arguments)
+                child = (
+                    _fork_exec(*arguments, track_pidfd=True)
+                    if runtime.spec.name == "ollama"
+                    else _fork_exec(*arguments)
+                )
         finally:
             if incoming is not None and runtime.spec.name == "core":
                 os.close(incoming)
@@ -3305,7 +3369,9 @@ class Supervisor:
 
     def _helper_consumers(self) -> list[Runtime]:
         return [
-            row for name, row in self.services.items() if name == "attestd" or name in _RUNNER_UIDS
+            row
+            for name, row in self.services.items()
+            if name in {"attestd", "ollama"} or name in _RUNNER_UIDS
         ]
 
     def _generation(self, now: int) -> HelperGeneration | None:
@@ -3570,7 +3636,7 @@ class Supervisor:
             self._installation_retry_at = self._installation_retry(now)
 
     def _require_installation(self, name: str, now: int) -> None:
-        if name != "attestd" and name not in _RUNNER_UIDS:
+        if name not in {"attestd", "ollama"} and name not in _RUNNER_UIDS:
             return
         owner, lease = self._installation_owner, self._installation_lease
         if (
@@ -3644,7 +3710,7 @@ class Supervisor:
                 self._invalidate_helper(now)
 
     def _helper_allows(self, name: str, now: int) -> bool:
-        if name not in {"brain-helper", "attestd", *_RUNNER_UIDS}:
+        if name not in {"brain-helper", "attestd", "ollama", *_RUNNER_UIDS}:
             return True
         if self.helper_timeout_ns is not None:
             self._helper_tick(now)
@@ -3701,7 +3767,7 @@ class Supervisor:
         try:
             self.start(row, now)
         except (OSError, SupervisorError) as error:
-            if row.spec.name not in {"brain-helper", "attestd", *_RUNNER_UIDS}:
+            if row.spec.name not in {"brain-helper", "attestd", "ollama", *_RUNNER_UIDS}:
                 raise
             if row.spec.name == "brain-helper":
                 self._invalidate_helper(now)
@@ -4462,9 +4528,9 @@ class Supervisor:
             and _brain_role_shape(tuple(row.spec for row in self.services.values()))
         ):
             return 0
-        if any(name in {"brain-helper", "attestd", *_RUNNER_UIDS} for name in self.services) or (
-            self.services["sshd"].spec.argv == _BRAIN_SSH_ARGV
-        ):
+        if any(
+            name in {"brain-helper", "attestd", "ollama", *_RUNNER_UIDS} for name in self.services
+        ) or (self.services["sshd"].spec.argv == _BRAIN_SSH_ARGV):
             raise SupervisorError("IMAGE brain role graph refused")
         return CORE_UID
 

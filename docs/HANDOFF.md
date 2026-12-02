@@ -15,7 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- SHARED-INFRA CLAIM 2026-12-02, P8 Root Codex 01a2302b / e4de / win-naji: isolated codex/p8-ollama-services-9174-20261202 starts at exact Root9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d. Own only the released Ollama ServiceSpec UID/environment/owned-pidfd start slices in deploy/router/supervisor.py, corresponding named service/compiler hooks in supervisor_image.py and new direct tests. Preserve P10 Lab services, P7 calibration_serve_sbox, all other services, Root custody and frozen source. The independent owned-server leaf and explicit five-field Settings compiler are separate P8 candidates; no MODELS/SPECS4 activation, public installation, cold-DATA, runtime or phase acceptance is granted.
+- SHARED-INFRA BUILT 2026-12-02, P8 Root Codex 01a2302b / e4de / win-naji: isolated codex/p8-ollama-services-9174-20261202 from exact Root9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d now adds the closed Ollama ServiceSpec identity/environment, explicit local runner arguments, original helper/installation consumer guards and retained-pidfd start. Compile/Ruff/format/strict types for the two changed Python files pass; direct Linux cases remain UNRUN. Named supervisor_image compiler/lifetime wiring, the independent server leaf and five-field Settings compiler are being joined separately. Preserve P10 Lab services, P7 calibration_serve_sbox, all other services, Root custody and frozen source. No MODELS/SPECS4 activation, public installation, cold-DATA, actual server/runtime or phase acceptance is granted.
 
 
 

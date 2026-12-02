@@ -335,24 +335,27 @@ class CorePromotionDesk:
         evaluation = _Evaluation(
             request, snapshot, sources, owners, self.repository.clock.now_utc_ns(), operation
         )
-        required = (owners.registry, owners.policy, owners.family, owners.risk)
-        missing = tuple(sorted({item.name for item in required if isinstance(item, MissingOwner)}))
-        if missing:
-            return self._hold(evaluation, "PROMOTION_OWNERS_UNAVAILABLE", missing)
-        registry, policy_source, family, risk = (
+        required = (
             owners.registry,
             owners.policy,
             owners.family,
-            owners.risk,
+            owners.readiness if isinstance(request, ObserveStartInput) else owners.risk,
+        )
+        missing = tuple(sorted({item.name for item in required if isinstance(item, MissingOwner)}))
+        if missing:
+            return self._hold(evaluation, "PROMOTION_OWNERS_UNAVAILABLE", missing)
+        registry, policy_source, family = (
+            owners.registry,
+            owners.policy,
+            owners.family,
         )
         if (
             isinstance(registry, MissingOwner)
             or isinstance(policy_source, MissingOwner)
             or isinstance(family, MissingOwner)
-            or isinstance(risk, MissingOwner)
         ):
             raise CoreDeskSourceError("PROMOTION_REQUIRED_OWNER_UNAVAILABLE")
-        self._associate(evaluation, registry, policy_source, family, risk)
+        self._associate(evaluation, registry, policy_source, family)
         try:
             policy = self._policy(evaluation, policy_source)
         except (PromoGateError, CoreDeskSourceError) as error:
@@ -364,14 +367,13 @@ class CorePromotionDesk:
             if not incomplete:
                 raise
             return self._hold(evaluation, "SYS.POLICY_INCOMPLETE", ("EFFECTIVE_POLICY_OWNER",))
-        return self._qualified(replace(evaluation, policy=policy), registry, family, risk)
+        return self._qualified(replace(evaluation, policy=policy), registry, family)
 
     def _qualified(
         self,
         evaluation: _Evaluation,
         registry: RegisteredStrategy,
         family: ForwardFamily,
-        risk: RiskOwnerFacts,
     ) -> PromotionDecision | PromotionUnavailable:
         policy = evaluation.policy
         if policy is None:
@@ -382,14 +384,25 @@ class CorePromotionDesk:
                 evaluation, "EFFECTIVE_POLICY_EVIDENCE_REQUIRED", ("POLICY_PROJECTION",)
             )
         state, niche = self._initial(evaluation, registry, policy, family)
+        risk = evaluation.owners.risk
         if (
-            not _current(risk.receipt, SourceKind.RISK, evaluation)
-            or risk.status is not ReadinessStatus.PASS
+            isinstance(evaluation.request, PromotionInput)
+            and not isinstance(risk, MissingOwner)
+            and risk.niche_id != evaluation.request.niche_id
         ):
-            return self._hold(evaluation, "FRESH_RISK_EVIDENCE_REQUIRED", ("FRESH_P6_RISK_OWNER",))
+            raise CoreDeskSourceError("PROMOTION_OWNER_IDENTITIES_DIFFER")
         try:
             if isinstance(evaluation.request, ObserveStartInput):
                 return self._observe(evaluation, state, niche, policy)
+            if isinstance(risk, MissingOwner):
+                return self._hold(evaluation, "PROMOTION_OWNERS_UNAVAILABLE", (risk.name,))
+            if (
+                not _current(risk.receipt, SourceKind.RISK, evaluation)
+                or risk.status is not ReadinessStatus.PASS
+            ):
+                return self._hold(
+                    evaluation, "FRESH_RISK_EVIDENCE_REQUIRED", ("FRESH_P6_RISK_OWNER",)
+                )
             return self._gate(evaluation, state, niche, policy, registry, family, risk)
         except CoreDeskSourceError as error:
             if str(error) != "SYS.POLICY_INCOMPLETE":
@@ -402,7 +415,6 @@ class CorePromotionDesk:
         registry: RegisteredStrategy,
         policy: EffectivePolicy,
         family: ForwardFamily,
-        risk: RiskOwnerFacts,
     ) -> None:
         request = evaluation.request
         for receipt, kind in (
@@ -418,7 +430,6 @@ class CorePromotionDesk:
             or policy.producer_policy_ref != request.policy_ref
             or family.family_id != request.family_id
             or family.niche_id != request.niche_id
-            or risk.niche_id != request.niche_id
             or policy.receipt.reference.artifact_id != request.policy_ref
             or family.receipt.reference.artifact_id != request.family_id
         ):
@@ -682,6 +693,8 @@ class CorePromotionDesk:
             or request.readiness_ref != readiness.receipt.reference.artifact_id
         ):
             raise CoreDeskSourceError("PROMOTION_OBSERVE_OWNER_IDENTITIES_DIFFER")
+        if policy.native.require_user_approval and not self._approval(evaluation):
+            return self._hold(evaluation, "APPROVAL_PENDING", ("HUMAN_PROMOTION_APPROVAL_OWNER",))
         moved = state.model_copy(
             update={
                 "stage": Stage.OBSERVE,
@@ -968,6 +981,9 @@ class CorePromotionDesk:
             _receipt(registry.receipt, SourceKind.STRATEGY, evaluation)
             if registry.niche_id != request.niche_id:
                 raise CoreDeskSourceError("PROMOTION_FAMILY_NICHE_MISMATCH")
+            paper_reference = member.paper_reference
+            if paper_reference is None:
+                return None, frozenset()
             if registry.version_id == request.version_id:
                 state = evaluation.snapshot.state
             else:
@@ -985,7 +1001,7 @@ class CorePromotionDesk:
                 {**dict(request), "version_id": registry.version_id}, strict=True
             )
             paper = load_paper_gate(
-                _document(member.paper_reference, evaluation),
+                _document(paper_reference, evaluation),
                 member_request,
                 PaperSourceContext(
                     registry.lineage_ref,

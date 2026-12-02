@@ -16,12 +16,15 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.test_paper_report import native_artifact, report_facts, report_measurements
+from tests.unit.learn.runtime.test_adapt_runtime import genesis
+from tests.unit.learn.runtime.test_rule_version_custody import _publish as publish_rule_set
 from tests.unit.paper.test_report_publication import Reader, publisher
 from tests.unit.paper.test_report_publication import request as paper_publication
 from tests.unit.promo.test_lab_source import _publish
 from tests.unit.promo.test_paper_source import _document as paper_codec_document
 from tests.unit.promo.test_paper_source import _included_sources, _with_sources
 from tests.unit.promo.test_promo_desk import POLICY
+from tests.unit.promo.test_strategy_registration import _definition, _rule
 from trader.learn.promote import desk as desk_module
 from trader.learn.promote.desk import (
     CoreDeskSourceError,
@@ -37,7 +40,9 @@ from trader.learn.promote.desk_sources import (
     EffectivePolicy,
     ForwardFamily,
     ForwardMember,
+    ForwardStageEvidence,
     LiveAllocationPlan,
+    MissingOwner,
     OwnerReceipt,
     RegisteredStrategy,
     RiskOwnerFacts,
@@ -46,6 +51,7 @@ from trader.learn.promote.desk_sources import (
 from trader.learn.promote.models import (
     AllocationPolicy,
     CoreAuditOwnerSource,
+    CorePromotionUnavailable,
     CoreUninitializedPromotionResult,
     ObserveStartInput,
     PolicyEntry,
@@ -64,6 +70,7 @@ from trader.learn.promote.paper_source import PaperGateSource
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.repos.promotion import PromotionRepository
+from trader.store.repos.strategy import StrategyRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain import lab_gate, paper_gate
 from trader_domain.canonical_json import canonical_sha256
@@ -152,7 +159,7 @@ async def test_cold_observe_missing_owners_is_durable_without_an_invented_state(
         assert result.missing_owners == (
             "EFFECTIVE_POLICY_OWNER",
             "FORWARD_FAMILY_OWNER",
-            "FRESH_P6_RISK_OWNER",
+            "OBSERVE_READINESS_OWNER",
             "STRATEGY_REGISTRY_OWNER",
         )
         assert result.context.kind == "CORE_CONTEXT_V2"
@@ -635,6 +642,12 @@ async def test_original_ebh_receives_every_registered_failed_report_without_winn
     assert candidate.status.value == "FAIL"
     assert selected == frozenset()
     assert observed == [{"brk_vol@v1.2#9f3a1c22": Decimal(0), "brk_vol@v1.3#9f3a1c22": Decimal(0)}]
+    absent_report = replace(family, members=(members[0], replace(members[1], paper_reference=None)))
+    candidate, selected = CorePromotionDesk._cohort(evaluation, policy, absent_report)
+    assert candidate is None
+    assert selected == frozenset()
+    assert tuple(member.strategy.version_id for member in absent_report.members) == versions
+    assert observed == [{"brk_vol@v1.2#9f3a1c22": Decimal(0), "brk_vol@v1.3#9f3a1c22": Decimal(0)}]
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
@@ -1041,4 +1054,192 @@ def test_completion_consumes_original_paper_cohort_then_stops_before_activation(
     assert decision.niche == niche
     assert selected_inputs == [{"brk_vol@v1.2#9f3a1c22": Decimal(20)}]
     assert len(first_live_inputs) == first_live_calls
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+async def _bootstrap_component(
+    owner: WriterThread,
+) -> tuple[_Evaluation, RegisteredStrategy, ForwardFamily, desk_module._Policy]:
+    # Actual original P14 publication/registrar. Family/policy are component DATA;
+    # readiness, risk and HUMAN owners stay Missing, so this helper admits nothing.
+    rule, manifest = _rule(), genesis()
+    definition = _definition(rule)
+    publish_rule_set(owner, manifest, (rule,))
+    receipt = await StrategyRepository(owner, max_definition_bytes=262_144).register(
+        definition,
+        adapt_set_id=manifest.adapt_set_id,
+        parent_strategy_version_id=None,
+        deadline_ns=_deadline(owner),
+    )
+    original = receipt.registration
+    digest = owner.call(
+        lambda writer: writer.query(
+            "SELECT payload_hash FROM audit_log WHERE seq=?",
+            (original.audit_sequence,),
+        )[0][0],
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert type(digest) is str
+    registration = _audit_document(
+        owner,
+        SourceReference(
+            kind=SourceKind.STRATEGY,
+            artifact_id=original.strategy_version_id,
+            audit_sequence=original.audit_sequence,
+            payload_sha256=digest,
+        ),
+    )
+    policy_document = _owner_data(owner, SourceKind.POLICY, "policy:one")
+    family_document = _owner_data(owner, SourceKind.FAMILY, "family:unqualified")
+    registry = RegisteredStrategy(
+        OwnerReceipt(registration.reference, original.registered_utc_ns),
+        original.strategy_version_id,
+        "niche:one",
+        definition.lineage_id,
+        original.content_sha256,
+        Stage.LAB,
+        original.registered_utc_ns,
+        None,
+        None,
+        None,
+        None,
+    )
+    family = ForwardFamily(
+        OwnerReceipt(family_document.reference, 10_000),
+        "family:unqualified",
+        "niche:one",
+        None,
+        (ForwardMember(registry, None),),
+    )
+    request = ObserveStartInput(
+        version_id=original.strategy_version_id,
+        niche_id="niche:one",
+        policy_ref="policy:one",
+        recorded_ns=10_000,
+        family_id="family:unqualified",
+        candidate_ids=(original.strategy_version_id,),
+        registration_ref=original.strategy_version_id,
+        readiness_ref=None,
+        sources=(registration.reference, policy_document.reference, family_document.reference),
+    )
+    evaluation = replace(
+        _evaluation(owner, PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)),
+        request=request,
+        sources=(registration, policy_document, family_document),
+    )
+    policy_source = replace(
+        _policy_data(evaluation, POLICY, min_n_floor=30).source,
+        receipt=OwnerReceipt(policy_document.reference, 10_000),
+    )
+    policy = CorePromotionDesk._policy(evaluation, policy_source)
+    evaluation = replace(
+        evaluation,
+        policy=policy,
+        owners=replace(evaluation.owners, registry=registry, family=family, policy=policy_source),
+    )
+    return evaluation, registry, family, policy
+
+
+async def test_zero_order_bootstrap_reaches_missing_readiness_without_financial_risk(
+    owner: WriterThread,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    evaluation, registry, family, _policy = await _bootstrap_component(owner)
+
+    def no_financial_read(*_args: object) -> bool:
+        pytest.fail("zero-order OBSERVE start must not read current financial-risk evidence")
+
+    monkeypatch.setattr(desk_module, "_current", no_financial_read)
+    assert isinstance(evaluation.owners.risk, MissingOwner)
+    assert family.members[0].paper_reference is None
+    result = evaluation.operation.desk._qualified(evaluation, registry, family)
+    assert isinstance(result, CorePromotionUnavailable)
+    assert result.reason == "OBSERVE_READINESS_UNKNOWN"
+    assert result.missing_owners == ("OBSERVE_READINESS_OWNER",)
+    assert "FRESH_P6_RISK_OWNER" in result.context.missing_owners
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+async def test_live_gate_keeps_financial_owner_mandatory_even_before_missing_paper(
+    owner: WriterThread,
+) -> None:
+    evaluation, registry, family, _policy = await _bootstrap_component(owner)
+    start = evaluation.request
+    assert isinstance(start, ObserveStartInput)
+    request = PromotionInput(
+        version_id=start.version_id,
+        niche_id=start.niche_id,
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=Gate.SHADOW_TO_CONTROLLED_LIVE,
+        policy_ref=start.policy_ref,
+        recorded_ns=start.recorded_ns,
+        family_id="family:unqualified",
+        candidate_ids=start.candidate_ids,
+        sources=start.sources,
+    )
+    result = evaluation.operation.desk._qualified(
+        replace(evaluation, request=request), registry, family
+    )
+    assert isinstance(result, CorePromotionUnavailable)
+    assert result.reason == "PROMOTION_OWNERS_UNAVAILABLE"
+    assert result.missing_owners == ("FRESH_P6_RISK_OWNER",)
+    assert _counts(owner) == (0, 0, 0, 0, 0)
+
+
+async def test_observe_component_holds_for_actual_approval_switch_without_human_grant(
+    owner: WriterThread,
+) -> None:
+    evaluation, registry, family, _policy = await _bootstrap_component(owner)
+    # Controlled readiness DATA is used only to reach a negative approval control.
+    # No readiness producer/positive bootstrap acceptance or HUMAN approval is claimed.
+    source = _owner_data(owner, SourceKind.OBSERVE_READINESS, "readiness:controlled")
+    request = evaluation.request
+    assert isinstance(request, ObserveStartInput)
+    request = request.model_copy(
+        update={
+            "readiness_ref": source.reference.artifact_id,
+            "sources": (*request.sources, source.reference),
+        }
+    )
+    readiness = ForwardStageEvidence(
+        OwnerReceipt(source.reference, 10_000),
+        registry.version_id,
+        registry.lineage_ref,
+        registry.niche_id,
+        "policy:one",
+        "1" * 64,
+        ReadinessStatus.PASS,
+        ComparisonBasis(
+            0,
+            0,
+            "controlled:cost",
+            "controlled:fill",
+            "controlled:calibration",
+            "controlled:sampling",
+            "UTC",
+            "net-R",
+            None,
+        ),
+        None,
+        None,
+        None,
+        None,
+        None,
+    )
+    evaluation = replace(
+        evaluation,
+        request=request,
+        sources=(*evaluation.sources, source),
+        owners=replace(evaluation.owners, readiness=readiness),
+    )
+    policy = _policy_data(
+        evaluation, {**POLICY, "promo.require_user_approval": True}, min_n_floor=30
+    )
+    evaluation = replace(evaluation, policy=policy)
+    state, niche = CorePromotionDesk._initial(evaluation, registry, policy, family)
+    result = evaluation.operation.desk._observe(evaluation, state, niche, policy)
+    assert isinstance(result, CorePromotionUnavailable)
+    assert result.reason == "APPROVAL_PENDING"
+    assert result.missing_owners == ("HUMAN_PROMOTION_APPROVAL_OWNER",)
+    assert isinstance(evaluation.owners.approval, MissingOwner)
     assert _counts(owner) == (0, 0, 0, 0, 0)

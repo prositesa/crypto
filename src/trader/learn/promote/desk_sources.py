@@ -98,7 +98,7 @@ class EffectivePolicy:
 @dataclass(frozen=True, slots=True)
 class ForwardMember:
     strategy: RegisteredStrategy
-    paper_reference: SourceReference
+    paper_reference: SourceReference | None
 
 
 @dataclass(frozen=True, slots=True)

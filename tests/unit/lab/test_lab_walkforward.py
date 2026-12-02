@@ -455,7 +455,7 @@ def _degradation(wf: Any) -> None:
         D("0.5"),
     )
     negative = _result(wf, NEGATIVE)
-    assert _metrics(negative) == (1, ONE_THIRD, D("-0.25"), FOUR_THIRDS, -ONE_THIRD)
+    assert _metrics(negative) == (1, ONE_THIRD, D("-0.25"), FOUR_THIRDS, ONE_THIRD.copy_negate())
     no_edge = _result(wf, NO_EDGE)
     assert _status(no_edge) == ("SUFFICIENT", ("IN_SAMPLE_NOT_POSITIVE",), ())
     assert _metrics(no_edge) == (2, TWO_THIRDS, None, D(0), ONE_THIRD)

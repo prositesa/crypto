@@ -1,5 +1,7 @@
 # HANDOFF: where the work stands (read after AGENTS.md)
 
+- P18 RESUMED/CLAIM 2026-12-02 Root Codex 01a2376f-1d38 / win-naji, claude/p18-lane in phase18-closure/CRYPTO: continue saved bf9069ae6b through final closure under P18-RESUME-TEST6-20261202. Root owns trader/obs/** and direct tests/security/** P18 files, new audit verification/knowledge-card security helpers and direct tests, docs/evidence/phase-18/report.md. Preserve P6 service/Store/config/keys/image/MANIFEST and P7/P17 portal/frontend/assets ownership; bounded owner proposals only. Native test6 is shared with P16, after x86 and official capacity admission; actual jobs0. No source or phase acceptance is claimed. Current source integration and one remaining-work reconciliation follow the approved P17-P20 amendment; formal dependency is none under PHASE-EXIT-DEPENDENCY-ONLY-20261202.
+
 Keep this file current: the "Now" section and the work board change with the work, in the same
 commit. History stays in git; this file says only what is true now (finished, merged, superseded and
 historical entries are removed, user 2026-10-31).

@@ -16,7 +16,7 @@ import socket
 import stat
 import struct
 from dataclasses import dataclass, replace
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, Literal, Protocol
 
 from trader.intel.model_client import ModelClient
 from trader.intel.news_sentiment import (
@@ -26,6 +26,7 @@ from trader.intel.news_sentiment import (
 )
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, Clock
+from trader_domain.lab_worker import WorkerRequest
 from trader_domain.news_sentiment import (
     ClassificationRequest,
     NewsAnalystDelivery,
@@ -54,6 +55,29 @@ _OPEN_FIELDS = frozenset(
 )
 _PIPE_FDS: Final = 2
 _SHA256_HEX_LENGTH: Final = 64
+_JOB_UID: Final = 1006
+_JOB_FIELDS: Final = frozenset(
+    {
+        "op",
+        "generation",
+        "worker_pid",
+        "worker_uid",
+        "requested_uid",
+        "control_max_bytes",
+        "workload",
+        "input_verification",
+        "job_sha256",
+        "recipe_sha256",
+        "input_sizes",
+        "reply_fd_roles",
+        "max_output_bytes",
+        "max_stderr_bytes",
+        "deadline_utc_ns",
+        "deadline_ns",
+        "delivery_deadline_ns",
+        "cleanup_deadline_ns",
+    }
+)
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Callable, Sequence
@@ -84,6 +108,39 @@ class _Opened:
     max_request_bytes: int
     max_response_bytes: int
     retained_results: int
+
+
+class _ProcessIdentity(Protocol):
+    @property
+    def generation(self) -> int: ...
+
+    @property
+    def worker_pid(self) -> int: ...
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessBirth:
+    generation: int
+    worker_pid: int
+
+
+@dataclass(frozen=True, slots=True)
+class ProcessRetired:
+    generation: int
+    worker_pid: int | None
+
+
+@dataclass(frozen=True, slots=True)
+class JobStarted:
+    """Authenticated Root's process birth DATA; actual UID verification is still pending."""
+
+    generation: int
+    worker_pid: int
+    requested_uid: int
+    worker_uid: None
+    input_verification: Literal["WORKER_PENDING"]
+    input_sizes: tuple[int, int]
+    max_stderr_bytes: int
 
 
 def _positive(value: object) -> int:
@@ -169,6 +226,47 @@ class _Control:
             raise ModelChannelError("model control request exceeds its admitted bound")
         async with asyncio.timeout(_remaining(self.clock, deadline_ns)):
             await asyncio.get_running_loop().sock_sendall(self.connection, payload + b"\n")
+
+    async def send_rights(
+        self, record: dict[str, object], descriptors: Sequence[int], deadline_ns: int
+    ) -> None:
+        """Borrow two input FDs; attach rights exactly once to the first positive write."""
+        if (
+            len(descriptors) != _PIPE_FDS
+            or any(type(fd) is not int or fd < 0 for fd in descriptors)
+            or descriptors[0] == descriptors[1]
+        ):
+            raise ModelChannelError("two distinct original job input descriptors required")
+        payload = canonical_bytes(record)
+        if len(payload) > self.limit:
+            raise ModelChannelError("model control request exceeds its admitted bound")
+        data = payload + b"\n"
+        loop = asyncio.get_running_loop()
+        async with asyncio.timeout(_remaining(self.clock, deadline_ns)):
+            while True:
+                _remaining(self.clock, deadline_ns)
+                try:
+                    sent = self.connection.sendmsg(
+                        [data],
+                        [(socket.SOL_SOCKET, socket.SCM_RIGHTS, array.array("i", descriptors))],
+                    )
+                except BlockingIOError:
+                    ready: asyncio.Future[None] = loop.create_future()
+
+                    def writable(waiter: asyncio.Future[None] = ready) -> None:
+                        if not waiter.done():
+                            waiter.set_result(None)
+
+                    loop.add_writer(self.connection.fileno(), writable)
+                    try:
+                        await ready
+                    finally:
+                        loop.remove_writer(self.connection.fileno())
+                else:
+                    if sent <= 0:
+                        raise ModelChannelError("model control rights write made no progress")
+                    await loop.sock_sendall(self.connection, data[sent:])
+                    return
 
     def _read(self) -> bool:
         try:
@@ -294,15 +392,121 @@ class _ReadPipeProtocol(asyncio.StreamReaderProtocol):
                 self.closed.set_result(None)
 
 
-class _Session:
-    def __init__(self, control: _Control, opened: _Opened, cleanup_deadline_ns: int) -> None:
-        self.control, self.opened = control, opened
+class _ProcessSession:
+    def __init__(
+        self, control: _Control, opened: _ProcessIdentity, cleanup_deadline_ns: int
+    ) -> None:
+        self.control, self.identity = control, opened
         self.cleanup_deadline_ns = cleanup_deadline_ns
         self.client: ModelClient | None = None
         self.read_transport: asyncio.ReadTransport | None = None
         self._read_closed: asyncio.Future[None] | None = None
         self._local_cleanup: asyncio.Task[None] | None = None
         self.retired = False
+        self.terminal: ProcessRetired | None = None
+        self.raw_descriptors: list[int] = []
+
+    def _proof(self, frame: tuple[object, list[int]]) -> None:
+        value, descriptors = frame
+        try:
+            if (
+                descriptors
+                or type(value) is not dict
+                or value
+                != {
+                    "op": "retired",
+                    "generation": self.identity.generation,
+                    "worker_pid": self.identity.worker_pid,
+                    "complete": True,
+                }
+                or type(value.get("complete")) is not bool
+                or (
+                    type(value.get("generation")) is not int
+                    or type(value.get("worker_pid")) is not int
+                )
+            ):
+                raise ModelChannelError("Root model retirement proof differs")
+        finally:
+            _close_fds(descriptors)
+        self.retired = True
+        self.terminal = ProcessRetired(self.identity.generation, self.identity.worker_pid)
+
+    async def retire(self, deadline_ns: int) -> None:
+        if self.retired:
+            return
+        if deadline_ns > self.cleanup_deadline_ns:
+            raise ModelChannelError("model retirement cannot extend the original cleanup deadline")
+        frame = await self.control.terminal_if_ready(deadline_ns)
+        if frame is None:
+            try:
+                await self.control.send(
+                    {
+                        "op": "retire",
+                        "generation": self.identity.generation,
+                        "worker_pid": self.identity.worker_pid,
+                        "deadline_ns": deadline_ns,
+                    },
+                    deadline_ns,
+                )
+            except OSError:
+                # A valid unsolicited terminal can already precede the Root socket close.
+                frame = await self.control.receive(deadline_ns)
+            else:
+                frame = await self.control.receive(deadline_ns)
+        self._proof(frame)
+
+    @property
+    def disposal_ready(self) -> bool:
+        return (
+            self.retired
+            and not self.raw_descriptors
+            and self.control.connection.fileno() == -1
+            and (self._read_closed is None or self._read_closed.done())
+            and (self.client is None or self.client.local_closed)
+            and (self._local_cleanup is None or self._local_cleanup.done())
+        )
+
+    async def _dispose_local(self) -> None:
+        try:
+            if self.read_transport is not None:
+                self.read_transport.close()
+        finally:
+            try:
+                _close_fds(self.raw_descriptors)
+            finally:
+                self.control.close()
+        if self._read_closed is not None:
+            await asyncio.shield(self._read_closed)
+
+    async def close(self, deadline_ns: int) -> None:
+        failure: BaseException | None = None
+        try:
+            if self.client is None:
+                await self.retire(deadline_ns)
+            else:
+                await self.client.close(deadline_ns=deadline_ns)
+        except BaseException as error:  # noqa: BLE001 -- Keep the original retirement failure while closing independent local handles.
+            failure = error
+        finally:
+            if self._local_cleanup is None:
+                self._local_cleanup = asyncio.create_task(self._dispose_local())
+                self._local_cleanup.add_done_callback(_observe_cleanup)
+            try:
+                await _settle(self._local_cleanup, self.control.clock, deadline_ns)
+            except BaseException as cleanup:
+                if failure is None:
+                    raise
+                raise BaseExceptionGroup(
+                    "model session and local cleanup failed", [failure, cleanup]
+                ) from None
+        if failure is not None:
+            raise failure
+
+
+class _Session(_ProcessSession):
+    def __init__(self, control: _Control, opened: _Opened, cleanup_deadline_ns: int) -> None:
+        super().__init__(control, opened, cleanup_deadline_ns)
+        self.opened = opened
 
     async def attach(self, descriptors: list[int], clock: Clock) -> ModelClient:
         if len(descriptors) != _PIPE_FDS:
@@ -349,96 +553,258 @@ class _Session:
         self.client = client
         return client
 
-    def _proof(self, frame: tuple[object, list[int]]) -> None:
-        value, descriptors = frame
+
+def _job_birth(value: object) -> ProcessBirth:
+    if (
+        type(value) is not dict
+        or value.get("op") != "job_started"
+        or value.get("workload") != "BACKTEST_JOB"
+    ):
+        raise ModelChannelError("Root did not report a BACKTEST process birth")
+    return ProcessBirth(_positive(value.get("generation")), _positive(value.get("worker_pid")))
+
+
+def _job_started(
+    value: object,
+    request: WorkerRequest,
+    cleanup: int,
+    control_limit: int,
+    max_stderr: int,
+    sizes: tuple[int, int],
+    birth: ProcessBirth,
+) -> JobStarted:
+    if type(value) is not dict or set(value) != _JOB_FIELDS:
+        raise ModelChannelError("Root job_started fields differ")
+    if (
+        value["worker_uid"] is not None
+        or _positive(value["requested_uid"]) != _JOB_UID
+        or value["input_verification"] != "WORKER_PENDING"
+    ):
+        raise ModelChannelError(
+            "Root process birth is not an observed worker identity or readiness"
+        )
+    expected: dict[str, object] = {
+        "op": "job_started",
+        "workload": "BACKTEST_JOB",
+        "job_sha256": request.job_sha256,
+        "recipe_sha256": request.recipe_sha256,
+        "deadline_utc_ns": request.deadline_utc_ns,
+        "deadline_ns": request.deadline_mono_ns,
+        "delivery_deadline_ns": request.delivery_deadline_mono_ns,
+        "cleanup_deadline_ns": cleanup,
+        "max_output_bytes": request.max_output_bytes,
+        "max_stderr_bytes": max_stderr,
+        "control_max_bytes": control_limit,
+        "input_sizes": list(sizes),
+        "reply_fd_roles": ["WorkerOutputRead", "WorkerStderrRead"],
+    }
+    if any(
+        type(value[name]) is not type(item) or value[name] != item
+        for name, item in expected.items()
+    ):
+        raise ModelChannelError("Root job birth differs from the original request or bounds")
+    size_values = value["input_sizes"]
+    if type(size_values) is not list or any(type(size) is not int for size in size_values):
+        raise ModelChannelError("Root job input sizes must be actual integer observations")
+    return JobStarted(
+        birth.generation, birth.worker_pid, _JOB_UID, None, "WORKER_PENDING", sizes, max_stderr
+    )
+
+
+async def _abandon_process(
+    control: _Control,
+    deadline_ns: int,
+    *,
+    start_op: str,
+    validate_start: Callable[[object], object],
+) -> ProcessRetired:
+    # Original unaccepted-open path: EOF requests only this same authenticated owner's
+    # own child retirement; the read half remains for its genuine terminal proof.
+    control.connection.shutdown(socket.SHUT_WR)
+    while True:
+        value, descriptors = await control.receive(deadline_ns)
         try:
-            if (
-                descriptors
-                or type(value) is not dict
-                or value
-                != {
-                    "op": "retired",
-                    "generation": self.opened.generation,
-                    "worker_pid": self.opened.worker_pid,
-                    "complete": True,
-                }
-                or type(value.get("complete")) is not bool
-                or (
-                    type(value.get("generation")) is not int
-                    or type(value.get("worker_pid")) is not int
-                )
+            if type(value) is not dict:
+                raise ModelChannelError("Root open cleanup response is malformed")
+            if value.get("op") == start_op:
+                validate_start(value)
+                continue
+            if set(value) != {"op", "generation", "worker_pid", "complete"} or (
+                value["op"] != "retired" or value["complete"] is not True
             ):
-                raise ModelChannelError("Root model retirement proof differs")
+                raise ModelChannelError("Root open cleanup lacks physical terminal proof")
+            generation = _positive(value["generation"])
+            pid = None if value["worker_pid"] is None else _positive(value["worker_pid"])
+            return ProcessRetired(generation, pid)
         finally:
             _close_fds(descriptors)
-        self.retired = True
 
-    async def retire(self, deadline_ns: int) -> None:
-        if self.retired:
-            return
-        if deadline_ns > self.cleanup_deadline_ns:
-            raise ModelChannelError("model retirement cannot extend the original cleanup deadline")
-        frame = await self.control.terminal_if_ready(deadline_ns)
-        if frame is None:
-            try:
-                await self.control.send(
-                    {
-                        "op": "retire",
-                        "generation": self.opened.generation,
-                        "worker_pid": self.opened.worker_pid,
-                        "deadline_ns": deadline_ns,
-                    },
-                    deadline_ns,
-                )
-            except OSError:
-                # A valid unsolicited terminal can already precede the Root socket close.
-                frame = await self.control.receive(deadline_ns)
-            else:
-                frame = await self.control.receive(deadline_ns)
-        self._proof(frame)
+
+class BacktestChannelOwner:
+    """One closed job on the original Root control/retirement implementation.
+
+    This async facade retains a real birth separately from any later worker UID
+    observation. The caller takes both RO pipes and owns their bounded consumer;
+    untaken descriptors are disposed by the same original process session.
+    """
+
+    def __init__(
+        self,
+        path: Path,
+        clock: Clock,
+        *,
+        request: WorkerRequest,
+        cleanup_deadline_ns: int,
+        control_max_bytes: int,
+        max_stderr_bytes: int,
+    ) -> None:
+        self.request = WorkerRequest.model_validate(request)
+        if (
+            (request.job_fd, request.recipe_fd, request.output_fd) != (8, 9, 10)
+            or request.resources.uid != _JOB_UID
+            or request.resources.gid != _JOB_UID
+        ):
+            raise ModelChannelError(
+                "BACKTEST uses its original child FD coordinates and requested UID"
+            )
+        self.path, self.clock = path, clock
+        self.cleanup_deadline_ns = _positive(cleanup_deadline_ns)
+        if cleanup_deadline_ns < request.delivery_deadline_mono_ns:
+            raise ModelChannelError("job cleanup cannot precede original delivery")
+        self.control_max_bytes = _positive(control_max_bytes)
+        self.max_stderr_bytes = _positive(max_stderr_bytes)
+        self.started: JobStarted | None = None
+        self.birth: ProcessBirth | None = None
+        self._control: _Control | None = None
+        self._session: _ProcessSession | None = None
+        self._descriptors: list[int] = []
+        self._retirement: asyncio.Task[None] | None = None
+        self._cleanup: asyncio.Task[None] | None = None
+        self._terminal: ProcessRetired | None = None
+        self._unconfirmed = False
+        self._cleanup_failed = False
+
+    @property
+    def terminal(self) -> ProcessRetired | None:
+        return self._terminal if self._session is None else self._session.terminal
 
     @property
     def disposal_ready(self) -> bool:
         return (
-            self.retired
-            and self.control.connection.fileno() == -1
-            and (self._read_closed is None or self._read_closed.done())
-            and (self.client is None or self.client.local_closed)
-            and (self._local_cleanup is None or self._local_cleanup.done())
+            not self._unconfirmed
+            and not self._cleanup_failed
+            and not self._descriptors
+            and (self._control is None or self._control.connection.fileno() == -1)
+            and (self._session is None or self._session.disposal_ready)
+            and (self._cleanup is None or self._cleanup.done())
         )
 
-    async def _dispose_local(self) -> None:
+    async def open(self, input_fds: tuple[int, int]) -> JobStarted:
+        if self._control is not None or self._cleanup is not None:
+            raise ModelChannelError("one original job admission per channel owner")
+        sizes = os.fstat(input_fds[0]).st_size, os.fstat(input_fds[1]).st_size
+        deadline = self.request.deadline_mono_ns
         try:
-            if self.read_transport is not None:
-                self.read_transport.close()
-        finally:
-            self.control.close()
-        if self._read_closed is not None:
-            await asyncio.shield(self._read_closed)
-
-    async def close(self, deadline_ns: int) -> None:
-        failure: BaseException | None = None
-        try:
-            if self.client is None:
-                await self.retire(deadline_ns)
-            else:
-                await self.client.close(deadline_ns=deadline_ns)
-        except BaseException as error:  # noqa: BLE001 -- Keep the original retirement failure while closing independent local handles.
-            failure = error
-        finally:
-            if self._local_cleanup is None:
-                self._local_cleanup = asyncio.create_task(self._dispose_local())
-                self._local_cleanup.add_done_callback(_observe_cleanup)
+            control = await _Control.connect(
+                self.path, self.clock, self.control_max_bytes, deadline
+            )
+            self._control, self._unconfirmed = control, True
+            await control.send_rights(
+                {
+                    "op": "open_job",
+                    "workload": "BACKTEST_JOB",
+                    "worker_request_json": self.request.canonical_bytes().decode("ascii"),
+                    "cleanup_deadline_ns": self.cleanup_deadline_ns,
+                },
+                input_fds,
+                deadline,
+            )
+            value, self._descriptors = await control.receive(deadline)
+            self.birth = _job_birth(value)
+            self._session = _ProcessSession(control, self.birth, self.cleanup_deadline_ns)
+            self._session.raw_descriptors, self._descriptors = self._descriptors, []
+            self.started = _job_started(
+                value,
+                self.request,
+                self.cleanup_deadline_ns,
+                self.control_max_bytes,
+                self.max_stderr_bytes,
+                sizes,
+                self.birth,
+            )
+        except BaseException as error:
             try:
-                await _settle(self._local_cleanup, self.control.clock, deadline_ns)
-            except BaseException as cleanup:
-                if failure is None:
-                    raise
+                await self.close(deadline_ns=self.cleanup_deadline_ns)
+            except BaseException as cleanup:  # noqa: BLE001 -- Retain original admission and cleanup failures.
                 raise BaseExceptionGroup(
-                    "model session and local cleanup failed", [failure, cleanup]
+                    "job admission and original cleanup failed", [error, cleanup]
                 ) from None
-        if failure is not None:
-            raise failure
+            raise
+        return self.started
+
+    def take_pipes(self) -> tuple[int, int]:
+        session = self._session
+        if self.started is None or session is None or len(session.raw_descriptors) != _PIPE_FDS:
+            raise ModelChannelError("one confirmed job response with exactly two pipes required")
+        for descriptor in session.raw_descriptors:
+            _pipe(descriptor, os.O_RDONLY)
+        result = session.raw_descriptors[0], session.raw_descriptors[1]
+        session.raw_descriptors.clear()
+        return result
+
+    async def retire(self, *, deadline_ns: int) -> None:
+        if self._session is None:
+            raise ModelChannelError("no received job birth to retire")
+        if deadline_ns > self.cleanup_deadline_ns:
+            raise ModelChannelError("job retirement cannot extend original cleanup")
+        if self._retirement is None:
+            self._retirement = asyncio.create_task(self._session.retire(deadline_ns))
+        await _settle(self._retirement, self.clock, deadline_ns)
+
+    async def _dispose(self, deadline_ns: int) -> None:
+        failures: list[BaseException] = []
+        try:
+            _close_fds(self._descriptors)
+        except BaseException as error:  # noqa: BLE001 -- Preserve every independent owned cleanup failure.
+            failures.append(error)
+        try:
+            if self._session is not None:
+                if self._retirement is not None:
+                    try:
+                        await _settle(self._retirement, self.clock, deadline_ns)
+                    except BaseException as error:  # noqa: BLE001 -- Stop the original waiter before same-session disposal.
+                        failures.append(error)
+                        if not self._retirement.done():
+                            self._retirement.cancel()
+                            await asyncio.gather(self._retirement, return_exceptions=True)
+                await self._session.close(deadline_ns)
+                self._unconfirmed = not self._session.disposal_ready
+            elif self._control is not None:
+                try:
+                    if self._unconfirmed:
+                        self._terminal = await _abandon_process(
+                            self._control,
+                            deadline_ns,
+                            start_op="job_started",
+                            validate_start=_job_birth,
+                        )
+                        self._unconfirmed = False
+                finally:
+                    self._control.close()
+        except BaseException as error:  # noqa: BLE001 -- Retain terminal debt, without manufacturing proof.
+            failures.append(error)
+        if failures:
+            self._cleanup_failed = True
+            raise BaseExceptionGroup("job original lifecycle cleanup failed", failures)
+
+    async def close(self, *, deadline_ns: int) -> ProcessRetired | None:
+        if deadline_ns > self.cleanup_deadline_ns:
+            raise ModelChannelError("job close cannot extend original cleanup")
+        if self._cleanup is None:
+            self._cleanup = asyncio.create_task(self._dispose(deadline_ns))
+            self._cleanup.add_done_callback(_observe_cleanup)
+        await _settle(self._cleanup, self.clock, deadline_ns)
+        return self.terminal
 
 
 class ModelChannelOwner:
@@ -665,27 +1031,12 @@ class ModelChannelOwner:
             raise BaseExceptionGroup("model resource cleanup failed", failures)
 
     async def _abandon(self, control: _Control, deadline_ns: int) -> None:
-        # No generation has been accepted: EOF asks the same authenticated Root owner
-        # to retire its own child; Core keeps the read half for genuine terminal proof.
-        control.connection.shutdown(socket.SHUT_WR)
-        while True:
-            value, descriptors = await control.receive(deadline_ns)
-            try:
-                if type(value) is not dict:
-                    raise ModelChannelError("Root open cleanup response is malformed")
-                if value.get("op") == "opened":
-                    _opened(value, self._limit, self._uid)
-                    continue
-                if set(value) != {"op", "generation", "worker_pid", "complete"} or (
-                    value["op"] != "retired" or value["complete"] is not True
-                ):
-                    raise ModelChannelError("Root open cleanup lacks physical terminal proof")
-                _positive(value["generation"])
-                if value["worker_pid"] is not None:
-                    _positive(value["worker_pid"])
-                return
-            finally:
-                _close_fds(descriptors)
+        await _abandon_process(
+            control,
+            deadline_ns,
+            start_op="opened",
+            validate_start=lambda value: _opened(value, self._limit, self._uid),
+        )
 
     async def close(self, *, deadline_ns: int) -> None:
         """Stop new batches and observe the same owned task before service disposal."""

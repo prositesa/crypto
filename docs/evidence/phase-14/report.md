@@ -149,6 +149,15 @@ DATA contract does not provide observation custody or FULL effects. DecayWatch/R
 actual source/reference joins and equal-factor quality-throttle extension integration remain
 open; monitor state must resume from original durable custody before native acceptance.
 
+LearningService now owns the existing runtime borrower: startup replays original outbox
+cursors, actual post-COMMIT wakes coalesce without a new queue, and every continuation keeps
+one caller-owned admission/deadline. A physical same-owner cursor/row read decides bounded
+continuation; a held source waits for a genuine new wake. Retirement settles the active child
+and preserves original errors before returning the borrowed writers. The three-file source
+delta is reviewed C0 and passes Ruff/format/mypy; five actual-Store controls are Linux UNRUN.
+The actual app supervisor, owner budget factory and post-COMMIT attachment remain owner
+integrations; this service class alone does not claim native startup or PAPER completion.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

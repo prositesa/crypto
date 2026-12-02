@@ -207,12 +207,31 @@ PHASE_6_EXIT_NAMES: Final = (
     "final_train_integrated_acceptance_pass",  # P6-10
     "deployment_run_sync_pass",  # P6-11
 )
+# Approved Phase 19 closing scope; Boolean evidence results, never config defaults.
+# drill_pass_fraction passes only after all retained drills satisfy the 1.0 target.
+# A numeric measurement or registration alone never records acceptance.
+PHASE_19_EXIT_NAMES: Final = (
+    "data_volume_create_pass",
+    "durability_failure_pass",
+    "power_records_pass",
+    "resume_protocol_pass",
+    "supervisor_restart_pass",
+    "snapshot_restore_pass",
+    "guard_notice_pass",
+    "kill_restart_coverage_pass",
+    "portal_recovery_pass",
+    "drill_pass_fraction",
+    "selected_projects_reconciled",
+    "final_train_integrated_acceptance_pass",
+    "merge_release_sync_cleanup_pass",
+)
 PHASE_EXIT_NAMES: Final = MappingProxyType(
     {
         1: (*PHASE_1_EXIT_NAMES, *COMMON_EXIT_NAMES),
         4: (*PHASE_4_EXIT_NAMES, *COMMON_EXIT_NAMES),
         5: (*PHASE_5_EXIT_NAMES, *COMMON_EXIT_NAMES),
         6: (*PHASE_6_EXIT_NAMES, *COMMON_EXIT_NAMES),
+        19: (*PHASE_19_EXIT_NAMES, *COMMON_EXIT_NAMES),
     }
 )
 # The result an exit check must record for its phase to pass: "= true" in AR-P-01 and AR-P-00. A

@@ -15,8 +15,6 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P19 EXIT REGISTRATION SOURCE CLAIM 2026-12-03 (explicit P6 release relayed by Root P19 / Codex helper p19_volume_offer / win-naji): continue isolated codex/p19-exit-registration-offer-20261203 from ef2eab29673f618cc7579cc1c7ee21dca12d408b. Own ONLY PHASE_19_EXIT_NAMES plus the19 entry of PHASE_EXIT_NAMES in src/trader/config/keys.py, applying exact offered patch SHA256 1eb73b22461a02f150d742645b0077523ff724b42c456c50380af5a341b0820e; existing NEW tests/unit/config/test_phase19_exit_registration.py stays unchanged unless a real constructor issue is found. Preserve every other key/default/algorithm/LIVE behavior and foreign hunk. Candidate-only registration, no acceptance Boolean writes; static Ruff/format/mypy2/ASTcompile only, no product execution, tests, Linux/SSH/probes or sync. Frozen35b remains untouched; remove this finished row in the final source commit.
-
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

@@ -66,6 +66,7 @@ class SourceKind(StrEnum):
     LAB_GATE = "LAB_GATE"
     PAPER_GATE = "PAPER_GATE"
     OBSERVE = "OBSERVE"
+    OBSERVE_READINESS = "OBSERVE_READINESS"
     SHADOW = "SHADOW"
     RISK = "RISK"
     LIVE_AUTHORITY = "LIVE_AUTHORITY"
@@ -282,6 +283,60 @@ class PromotionInput(PromotionModel):
         return content_id("evs_", self.model_dump(mode="python"))
 
 
+class ObserveStartInput(PromotionModel):
+    """Request an actual zero-order OBSERVE start, never a statistical gate PASS.
+
+    Missing references remain explicit. The Core desk must load the original
+    registration, current policy, forward family and readiness DATA before a
+    positive assignment; a reference alone supplies none of those facts.
+    """
+
+    kind: Literal["START_OBSERVE"] = "START_OBSERVE"
+    version_id: StrategyVersionId
+    niche_id: Ref
+    policy_ref: Ref
+    recorded_ns: Count
+    family_id: Ref | None
+    candidate_ids: Annotated[
+        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_SOURCES)
+    ]
+    registration_ref: Ref | None
+    readiness_ref: Ref | None
+    sources: Annotated[tuple[SourceReference, ...], Field(max_length=MAX_SOURCES)]
+
+    @model_validator(mode="after")
+    def _references(self) -> Self:
+        if self.candidate_ids != tuple(sorted(set(self.candidate_ids))):
+            raise ValueError("PROMOTION_CANDIDATE_ROSTER_REFUSED")
+        if self.version_id not in self.candidate_ids:
+            raise ValueError("PROMOTION_CANDIDATE_NOT_REGISTERED")
+        references = tuple((source.kind, source.audit_sequence) for source in self.sources)
+        if len(set(references)) != len(references):
+            raise ValueError("PROMOTION_DUPLICATE_SOURCE")
+        for kind, expected in (
+            (SourceKind.STRATEGY, self.registration_ref),
+            (SourceKind.FAMILY, self.family_id),
+            (SourceKind.POLICY, self.policy_ref),
+            (SourceKind.OBSERVE_READINESS, self.readiness_ref),
+        ):
+            matches = tuple(source for source in self.sources if source.kind is kind)
+            if len(matches) > 1 or (matches and matches[0].artifact_id != expected):
+                raise ValueError("PROMOTION_BOOTSTRAP_SOURCE_REFERENCE_MISMATCH")
+        return self
+
+    @property
+    def trigger(self) -> EvaluationTrigger:
+        return EvaluationTrigger.STRATEGY_EVALUATION
+
+    @property
+    def input_id(self) -> str:
+        return content_id("pmi_", self.model_dump(mode="python"))
+
+    @property
+    def evidence_snapshot_id(self) -> str:
+        return content_id("evs_", self.model_dump(mode="python"))
+
+
 class CriterionRecord(PromotionModel):
     name: Ref
     required: StrictBool
@@ -323,7 +378,10 @@ class PromotionDecision(PromotionModel):
             self.record.version_id != self.state.version_id
             or self.niche.niche_id != self.state.niche_id
             or self.record.stage_after is not self.state.stage
-            or self.record.policy_ref != self.state.policy_ref
+            or (
+                self.record.policy_ref != self.state.policy_ref
+                and self.record.verdict not in (DeskVerdict.HOLD, DeskVerdict.REJECT)
+            )
         ):
             raise ValueError("PROMOTION_DECISION_IDENTITIES_DIFFER")
         return self
@@ -371,3 +429,83 @@ class PromotionResult(PromotionModel):
     niche_revision: Sequence
     decision: PromotionDecision
     audit_sequence: Sequence
+
+
+class ObserveStartResult(PromotionResult):
+    """The original stored result of START_OBSERVE, including a held LAB assignment."""
+
+    kind: Literal["START_OBSERVE"] = "START_OBSERVE"
+
+
+class PromotionUnavailable(PromotionModel):
+    """An evaluator cannot construct a real initial state from its actual owner facts."""
+
+    reason: Ref
+    missing_owners: Annotated[tuple[Ref, ...], Field(min_length=1, max_length=MAX_SOURCES)]
+
+    @model_validator(mode="after")
+    def _owners(self) -> Self:
+        if self.missing_owners != tuple(sorted(set(self.missing_owners))):
+            raise ValueError("PROMOTION_MISSING_OWNERS_REFUSED")
+        return self
+
+
+class UninitializedPromotionResult(PromotionModel):
+    """A durable unavailable result has no invented stage, allocation or niche effect."""
+
+    kind: Literal["UNINITIALIZED_HOLD"] = "UNINITIALIZED_HOLD"
+    operation_id: Ref
+    input_id: Ref
+    version_id: StrategyVersionId
+    niche_id: Ref
+    revision: Literal[0] = 0
+    niche_revision: Count
+    verdict: Literal[DeskVerdict.HOLD] = DeskVerdict.HOLD
+    reason: Ref
+    missing_owners: Annotated[tuple[Ref, ...], Field(min_length=1, max_length=MAX_SOURCES)]
+    observed_utc_ns: Count
+    audit_sequence: Sequence
+
+    @model_validator(mode="after")
+    def _owners(self) -> Self:
+        PromotionUnavailable(reason=self.reason, missing_owners=self.missing_owners)
+        return self
+
+    @property
+    def record_id(self) -> str:
+        return content_id("prm_", self.model_dump(mode="python"))
+
+
+type PromotionCommand = PromotionInput | ObserveStartInput
+type StoredPromotionResult = PromotionResult | ObserveStartResult | UninitializedPromotionResult
+
+
+def _stored_kind(raw: bytes) -> object:
+    if type(raw) is not bytes or not 0 < len(raw) <= MAX_DOCUMENT_BYTES:
+        raise ValueError("PROMOTION_DOCUMENT_BYTES_REFUSED")
+    decoded = loads_strict(raw)
+    if type(decoded) is not dict:
+        raise ValueError("PROMOTION_DOCUMENT_OBJECT_REQUIRED")
+    return decoded.get("kind")
+
+
+def decode_promotion_input(raw: bytes) -> PromotionCommand:
+    """Read historical gate inputs unchanged; bootstrap has its own explicit format."""
+    kind = _stored_kind(raw)
+    if kind is None:
+        return PromotionInput.from_bytes(raw)
+    if kind == "START_OBSERVE":
+        return ObserveStartInput.from_bytes(raw)
+    raise ValueError("PROMOTION_INPUT_KIND_REFUSED")
+
+
+def decode_promotion_result(raw: bytes) -> StoredPromotionResult:
+    """Keep the original canonical identity of every stored result format."""
+    kind = _stored_kind(raw)
+    if kind is None:
+        return PromotionResult.from_bytes(raw)
+    if kind == "START_OBSERVE":
+        return ObserveStartResult.from_bytes(raw)
+    if kind == "UNINITIALIZED_HOLD":
+        return UninitializedPromotionResult.from_bytes(raw)
+    raise ValueError("PROMOTION_RESULT_KIND_REFUSED")

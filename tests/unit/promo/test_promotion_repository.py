@@ -12,6 +12,8 @@ from pydantic import ValidationError
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.learn.promote.models import (
     AllocationPolicy,
+    ObserveStartInput,
+    ObserveStartResult,
     PromotionDecision,
     PromotionEvaluation,
     PromotionInput,
@@ -20,9 +22,13 @@ from trader.learn.promote.models import (
     PromotionSnapshot,
     PromotionStageAssignment,
     PromotionState,
+    PromotionUnavailable,
     SourceDocument,
     SourceKind,
     SourceReference,
+    UninitializedPromotionResult,
+    decode_promotion_input,
+    decode_promotion_result,
 )
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
@@ -131,7 +137,7 @@ async def _evaluate(
     request: PromotionInput,
     operation_id: str = "operation1",
 ) -> PromotionResult:
-    return await repository.evaluate(
+    result = await repository.evaluate(
         request,
         operation_id=operation_id,
         expected_revision=0,
@@ -139,6 +145,8 @@ async def _evaluate(
         evaluator=_hold,
         deadline_ns=repository.clock.monotonic_ns() + _WAIT_NS,
     )
+    assert isinstance(result, PromotionResult)
+    return result
 
 
 async def test_actual_full_commit_replay_and_new_repository_recovery(
@@ -486,6 +494,7 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
             evaluator=legacy,
             deadline_ns=_WAIT_NS,
         )
+        assert isinstance(first, PromotionResult)
         original_bytes = first.canonical_bytes()
     finally:
         await asyncio.to_thread(first_runtime.close)
@@ -493,7 +502,7 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
     try:
         repository = PromotionRepository(restarted.core_writer)
         recovered = await repository.operation("legacy", deadline_ns=_WAIT_NS)
-        assert recovered is not None
+        assert isinstance(recovered, PromotionResult)
         assert recovered.canonical_bytes() == original_bytes
         assert recovered.decision.state.stage is Stage.FULL_LIVE
         assignment = await repository.stage_assignment(
@@ -532,6 +541,7 @@ async def test_reopened_legacy_live_alias_keeps_original_bytes_and_has_no_extra_
             evaluator=normalized,
             deadline_ns=_WAIT_NS,
         )
+        assert isinstance(derived, PromotionResult)
         state = derived.decision.state
         assert derived.decision.record.verdict is DeskVerdict.HOLD
         assert state.stage is Stage.CONTROLLED_LIVE
@@ -575,7 +585,7 @@ async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
         )
 
     async def consume() -> PromotionResult:
-        return await repository.evaluate(
+        result = await repository.evaluate(
             request,
             operation_id="operation1",
             expected_revision=0,
@@ -583,6 +593,8 @@ async def test_typed_notice_is_bound_to_its_own_original_audit_and_emitted_once(
             evaluator=promoted,
             deadline_ns=_WAIT_NS,
         )
+        assert isinstance(result, PromotionResult)
+        return result
 
     result = await consume()
     assert await consume() == result
@@ -805,7 +817,7 @@ async def test_cancellation_drains_the_original_commit_and_recovery_keeps_its_re
     with pytest.raises(asyncio.CancelledError):
         await task
     result = await repository.operation("operation1", deadline_ns=_WAIT_NS)
-    assert result is not None
+    assert isinstance(result, PromotionResult)
     assert result.decision.record.verdict is DeskVerdict.HOLD
 
 
@@ -850,3 +862,276 @@ def test_promotion_niche_preserves_original_strategy_version_id_grammar() -> Non
     assert restored.challenger_ids == ("challenger@v2.1#abcdef01",)
     with pytest.raises(ValidationError, match="strategy version id"):
         PromotionNiche(niche_id="niche1", champion_id="version1")
+
+
+def _observe_request(runtime: ExecutionStoreRuntime, *, complete: bool) -> ObserveStartInput:
+    base = _source(runtime) if complete else None
+    sources = [] if base is None else list(base.sources)
+    if complete:
+        for kind, artifact_id in (
+            (SourceKind.STRATEGY, "registration1"),
+            (SourceKind.POLICY, "policy1"),
+            (SourceKind.OBSERVE_READINESS, "readiness1"),
+        ):
+            payload = {"synthetic_storage_source": kind.value, "artifact_id": artifact_id}
+            sequence = runtime.core_writer.call(
+                lambda writer, payload=payload: (
+                    AuditLog(writer, runtime.clock)
+                    .append(
+                        "PROMOTION_SYNTHETIC_SOURCE",
+                        payload,
+                        AuditContext("SYSTEM", "storage.fixture"),
+                    )
+                    .sequence
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            sources.append(
+                SourceReference(
+                    kind=kind,
+                    artifact_id=artifact_id,
+                    audit_sequence=sequence,
+                    payload_sha256=canonical_sha256(payload),
+                )
+            )
+    return ObserveStartInput(
+        version_id="strategy@v1.0#01234567",
+        niche_id="niche1",
+        policy_ref="policy1",
+        recorded_ns=runtime.clock.now_utc_ns(),
+        family_id="family1" if complete else None,
+        candidate_ids=("strategy@v1.0#01234567",),
+        registration_ref="registration1" if complete else None,
+        readiness_ref="readiness1" if complete else None,
+        sources=tuple(sources),
+    )
+
+
+def _start_observe(
+    _writer: WriterConnection,
+    snapshot: PromotionSnapshot,
+    request: ObserveStartInput,
+    sources: tuple[SourceDocument, ...],
+) -> PromotionDecision:
+    # Storage-only synthetic documents. The actual Core desk owns their real codecs/admission.
+    assert snapshot.state is None
+    assert {source.reference.kind for source in sources} == {
+        SourceKind.FAMILY,
+        SourceKind.STRATEGY,
+        SourceKind.POLICY,
+        SourceKind.OBSERVE_READINESS,
+    }
+    state = PromotionState(
+        version_id=request.version_id,
+        niche_id=request.niche_id,
+        stage=Stage.OBSERVE,
+        stage_entered_ns=request.recorded_ns,
+        policy_ref=request.policy_ref,
+        allocation_applied=Decimal(1),
+        alloc_policy_in_force=_POLICY,
+    )
+    return PromotionDecision(
+        state=state,
+        niche=PromotionNiche(niche_id=request.niche_id),
+        record=PromotionEvaluation(
+            version_id=request.version_id,
+            from_stage=Stage.LAB,
+            requested_stage=Stage.OBSERVE,
+            stage_after=Stage.OBSERVE,
+            trigger=request.trigger,
+            policy_ref=request.policy_ref,
+            evidence_snapshot_id=request.evidence_snapshot_id,
+            rows=(),
+            verdict=DeskVerdict.PROMOTE,
+            reason="SYNTHETIC_OBSERVE_STORAGE_CONTROL",
+        ),
+    )
+
+
+async def test_start_observe_persists_a_distinct_real_entry_cut_and_original_receipts(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _observe_request(runtime, complete=True)
+    repository = PromotionRepository(runtime.core_writer)
+    result = await repository.start_observe(
+        request,
+        operation_id="observe-start",
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=_start_observe,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(result, ObserveStartResult)
+    assert result.kind == "START_OBSERVE"
+    assert result.decision.state.stage is Stage.OBSERVE
+    assert result.decision.state.stage_entered_ns == _NOW
+    assert result.decision.record.rows == ()  # Bootstrap created no statistical gate PASS.
+    assert "gate" not in request.model_dump()
+    assert decode_promotion_input(request.canonical_bytes()).canonical_bytes() == (
+        request.canonical_bytes()
+    )
+    assert decode_promotion_result(result.canonical_bytes()).canonical_bytes() == (
+        result.canonical_bytes()
+    )
+    assert (
+        await repository.start_observe(
+            request,
+            operation_id="observe-start",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=_start_observe,
+            deadline_ns=_WAIT_NS,
+        )
+        == result
+    )
+    assignment = await repository.stage_assignment(
+        request.version_id, "niche1", deadline_ns=_WAIT_NS
+    )
+    assert assignment is not None
+    assert assignment.stage is Stage.OBSERVE
+    assert assignment.stage_entered_ns == _NOW
+    assert assignment.original_audit_sequence == result.audit_sequence
+    assert runtime.core_writer.call(
+        lambda writer: writer.query("SELECT from_stage,to_stage FROM stage_history"),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [("LAB", "OBSERVE")]
+
+
+async def test_uninitialized_hold_is_durable_without_any_invented_state_or_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _observe_request(runtime, complete=False)
+    repository = PromotionRepository(runtime.core_writer)
+
+    def unavailable(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        _request: ObserveStartInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionUnavailable:
+        assert snapshot.state is None and snapshot.niche is None and not sources
+        return PromotionUnavailable(
+            reason="ORIGINAL_OWNERS_UNAVAILABLE",
+            missing_owners=("family", "policy", "readiness", "registry"),
+        )
+
+    result = await repository.start_observe(
+        request,
+        operation_id="observe-unavailable",
+        expected_revision=0,
+        expected_niche_revision=0,
+        evaluator=unavailable,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(result, UninitializedPromotionResult)
+    assert result.revision == result.niche_revision == 0
+    assert result.verdict is DeskVerdict.HOLD
+    assert result.missing_owners == ("family", "policy", "readiness", "registry")
+    assert not {"stage", "state", "decision", "allocation_applied"} & result.model_dump().keys()
+    assert runtime.core_writer.call(
+        lambda writer: writer.query(
+            "SELECT (SELECT COUNT(*) FROM promotion_record),"
+            "(SELECT COUNT(*) FROM promotion_state),(SELECT COUNT(*) FROM promotion_niche),"
+            "(SELECT COUNT(*) FROM stage_history),(SELECT COUNT(*) FROM evidence_snapshot),"
+            "(SELECT COUNT(*) FROM demotion_pin),(SELECT COUNT(*) FROM event_outbox)"
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    ) == [(1, 0, 0, 0, 0, 0, 0)]
+    assert await repository.capture(request.version_id, "niche1", deadline_ns=_WAIT_NS) == (
+        PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)
+    )
+    assert (
+        await repository.stage_assignment(request.version_id, "niche1", deadline_ns=_WAIT_NS)
+        is None
+    )
+    recovered = PromotionRepository(runtime.core_writer)
+    assert await recovered.operation("observe-unavailable", deadline_ns=_WAIT_NS) == result
+    assert (
+        await recovered.start_observe(
+            request,
+            operation_id="observe-unavailable",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=unavailable,
+            deadline_ns=_WAIT_NS,
+        )
+        == result
+    )
+    assert decode_promotion_result(result.canonical_bytes()).canonical_bytes() == (
+        result.canonical_bytes()
+    )
+
+
+async def test_start_observe_refuses_a_backdated_assignment_without_partial_records(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _observe_request(runtime, complete=True)
+    repository = PromotionRepository(runtime.core_writer)
+
+    def backdated(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: ObserveStartInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        decision = _start_observe(writer, snapshot, original, sources)
+        return decision.model_copy(
+            update={"state": decision.state.model_copy(update={"stage_entered_ns": _NOW - 1})}
+        )
+
+    with pytest.raises(PromotionStoreError, match="OBSERVE_ENTRY_CUT_MUST_BE_ACTUAL"):
+        await repository.start_observe(
+            request,
+            operation_id="backdated-observe",
+            expected_revision=0,
+            expected_niche_revision=0,
+            evaluator=backdated,
+            deadline_ns=_WAIT_NS,
+        )
+    assert await repository.operation("backdated-observe", deadline_ns=_WAIT_NS) is None
+    assert (
+        await repository.stage_assignment(request.version_id, "niche1", deadline_ns=_WAIT_NS)
+        is None
+    )
+
+
+async def test_unavailable_new_policy_preserves_actual_old_state_and_only_resets_persistence(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    request = _source(runtime)
+    repository = PromotionRepository(runtime.core_writer)
+    first = await _evaluate(repository, request)
+    changed = request.model_copy(update={"policy_ref": "policy2"})
+
+    def held_new_policy(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        original: PromotionInput,
+        _sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        assert snapshot.state is not None and snapshot.niche is not None
+        return PromotionDecision(
+            state=snapshot.state.model_copy(update={"persistence_count": 0}),
+            niche=snapshot.niche,
+            record=first.decision.record.model_copy(
+                update={
+                    "policy_ref": original.policy_ref,
+                    "evidence_snapshot_id": original.evidence_snapshot_id,
+                    "reason": "CURRENT_POLICY_OWNER_UNAVAILABLE",
+                }
+            ),
+        )
+
+    held = await repository.evaluate(
+        changed,
+        operation_id="new-policy-unavailable",
+        expected_revision=1,
+        expected_niche_revision=1,
+        evaluator=held_new_policy,
+        deadline_ns=_WAIT_NS,
+    )
+    assert isinstance(held, PromotionResult)
+    assert held.decision.record.policy_ref == "policy2"
+    assert held.decision.state == first.decision.state
+    assert held.decision.state.policy_ref == "policy1"
+    assert held.decision.niche == first.decision.niche

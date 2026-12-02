@@ -253,9 +253,21 @@ copying, derivation or installation is authorized by an idea-level comparison.
 
 ## Consumed design findings and remaining acceptance
 
-The useful P16 delivery is the explicit boundary above, checked against actual
-kernel fields and existing controls. It identifies what the missing runtime
-loader must establish once, through the original evidence owners:
+The comparisons above retain their original source identity. Runtime consumers
+were subsequently implemented in09a16ef2de and6b4ff57e61 without importing an
+external engine or metric implementation. Their integrated source review is
+CLOSED0 and scoped static checks pass; the listed Linux controls remain UNRUN.
+
+| Finding used | Actual implementation and inspected control |
+|---|---|
+| VectorBT's reporting subset cannot supply the promotion denominator | `paper_source.py` retains the original full forward roster; `test_original_family_keeps_every_candidate_and_refuses_winner_only_roster`. `lab_source.py` separately retains all research trials in `test_actual_publisher_report_scope_and_all_research_trials_survive_consumption`; a research batch never defines the forward family. The Desk's original-family producer remains OPEN. |
+| QuantStats/Jesse metric names cannot replace the original verdict | Both source consumers preserve the original status and numerical result. `test_consumption_does_not_repeat_original_gate_or_statistics` and `test_consumption_never_repeats_original_gate_or_champion_vetoes` exercise that boundary. No duplicate veto calculation is added to the Desk. |
+| Hummingbot/TradingAgents/HKUDS exposure and reporting do not prove a mature outcome | PAPER inclusion uses original recorded UTC and outcome references, with `test_included_recording_at_or_before_demotion_is_refused`, `test_future_outcome_recording_is_refused_without_using_exchange_trigger_time` and the original FAIL/UNKNOWN controls. Actual settlement, independent sampling and source custody stay with the owning producers. |
+| NautilusTrader fill/cost identity cannot be inferred from scalar results | LAB binds the independent original job/S8 context, seal and particular ingest audit in `test_exact_original_batch_trial_event_and_ingest_anchor_are_required` and `test_original_job_source_context_cannot_be_replaced_by_another_data_manifest`. Matched forward family cost/window/fill bindings remain a Desk integration obligation. |
+| skfolio/AI Hedge Fund weights do not apply financial authority | The native promotion repository persists original decisions and audit before effects. Its scalar kernel controls are retained. Atomic participant handover, current account capital/risk admission and the actual Risk consumer are still being integrated; no returned portfolio is applied as an authority. |
+
+The remaining actual runtime must establish these facts once, through the
+original evidence owners:
 
 - Canonical LabGate/PaperGate artifact and producer identity, candidate/version
   identity, sample/population and ordered outcome association.

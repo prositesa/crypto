@@ -15,6 +15,9 @@ from typing import TYPE_CHECKING
 
 from trader.learn.promote.models import (
     MAX_DOCUMENT_BYTES,
+    ObserveStartInput,
+    ObserveStartResult,
+    PromotionCommand,
     PromotionDecision,
     PromotionInput,
     PromotionNiche,
@@ -22,7 +25,12 @@ from trader.learn.promote.models import (
     PromotionSnapshot,
     PromotionStageAssignment,
     PromotionState,
+    PromotionUnavailable,
     SourceDocument,
+    StoredPromotionResult,
+    UninitializedPromotionResult,
+    decode_promotion_input,
+    decode_promotion_result,
 )
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog, now
 from trader.store.migrate import require_full
@@ -31,14 +39,22 @@ from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, canonical_sha256
 from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
 from trader_domain.promo_desk import DeskVerdict
-from trader_domain.promo_stage import canonical_stage
+from trader_domain.promo_stage import Stage, canonical_stage
 
 if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
 
 type PromotionEvaluator = Callable[
     [WriterConnection, PromotionSnapshot, PromotionInput, tuple[SourceDocument, ...]],
-    PromotionDecision,
+    PromotionDecision | PromotionUnavailable,
+]
+type ObserveStartEvaluator = Callable[
+    [WriterConnection, PromotionSnapshot, ObserveStartInput, tuple[SourceDocument, ...]],
+    PromotionDecision | PromotionUnavailable,
+]
+type _CommandEvaluator = Callable[
+    [WriterConnection, PromotionSnapshot, PromotionCommand, tuple[SourceDocument, ...]],
+    PromotionDecision | PromotionUnavailable,
 ]
 _AUDIT_CONTEXT = AuditContext("SYSTEM", "PromotionDesk")
 _SHA256_HEX_CHARS = 64
@@ -121,7 +137,7 @@ class PromotionRepository:
 
     def _result(
         self, writer: WriterConnection, operation_id: str, deadline_ns: int
-    ) -> PromotionResult | None:
+    ) -> StoredPromotionResult | None:
         rows = writer.query(
             "SELECT result_json,audit_seq FROM promotion_record WHERE operation_id=? LIMIT 1",
             (operation_id,),
@@ -129,12 +145,21 @@ class PromotionRepository:
         if not rows:
             return None
         raw, sequence = rows[0]
-        result = PromotionResult.from_bytes(_text(raw).encode("ascii"))
+        result = decode_promotion_result(_text(raw).encode("ascii"))
         if result.audit_sequence != _sequence(sequence) or result.operation_id != operation_id:
             raise AuditIntegrityError("PROMOTION_OPERATION_IDENTITY_MISMATCH")
         original = self._audit(writer, deadline_ns).payload(result.audit_sequence)
         if canonical_bytes(original.get("promotion_result")) != result.canonical_bytes():
             raise AuditIntegrityError("PROMOTION_OPERATION_ORIGINAL_MISMATCH")
+        original_input = decode_promotion_input(canonical_bytes(original.get("promotion_input")))
+        if result.input_id != original_input.input_id or (
+            isinstance(result, UninitializedPromotionResult)
+            and (
+                result.version_id != original_input.version_id
+                or result.niche_id != original_input.niche_id
+            )
+        ):
+            raise AuditIntegrityError("PROMOTION_OPERATION_ORIGINAL_INPUT_MISMATCH")
         return result
 
     def _capture(
@@ -167,7 +192,9 @@ class PromotionRepository:
             original = audit.payload(_sequence(sequence)).get("promotion_result")
             if type(original) is not dict:
                 raise AuditIntegrityError("PROMOTION_STATE_ORIGINAL_UNAVAILABLE")
-            result = PromotionResult.from_bytes(canonical_bytes(original))
+            result = decode_promotion_result(canonical_bytes(original))
+            if isinstance(result, UninitializedPromotionResult):
+                raise AuditIntegrityError("PROMOTION_UNINITIALIZED_RESULT_HAS_STATE")
             if (
                 result.revision != revision
                 or result.audit_sequence != sequence
@@ -187,7 +214,9 @@ class PromotionRepository:
                 original = audit.payload(_sequence(sequence)).get("promotion_result")
                 if type(original) is not dict:
                     raise AuditIntegrityError("PROMOTION_NICHE_ORIGINAL_UNAVAILABLE")
-                result = PromotionResult.from_bytes(canonical_bytes(original))
+                result = decode_promotion_result(canonical_bytes(original))
+                if isinstance(result, UninitializedPromotionResult):
+                    raise AuditIntegrityError("PROMOTION_UNINITIALIZED_RESULT_HAS_NICHE")
             if (
                 result.niche_revision != niche_revision
                 or result.audit_sequence != sequence
@@ -283,8 +312,10 @@ class PromotionRepository:
 
         return await self._run(operation)
 
-    async def operation(self, operation_id: str, *, deadline_ns: int) -> PromotionResult | None:
-        def operation(writer: WriterConnection) -> PromotionResult | None:
+    async def operation(
+        self, operation_id: str, *, deadline_ns: int
+    ) -> StoredPromotionResult | None:
+        def operation(writer: WriterConnection) -> StoredPromotionResult | None:
             self._deadline(deadline_ns)
             self._owned(writer)
             with writer.transaction():
@@ -296,7 +327,7 @@ class PromotionRepository:
         return await self._run(operation)
 
     def _source_headers(
-        self, writer: WriterConnection, request: PromotionInput, deadline_ns: int
+        self, writer: WriterConnection, request: PromotionCommand, deadline_ns: int
     ) -> tuple[_SourceHeader, ...]:
         """Reject oversized selected sources before audit verification can decode them."""
         result: list[_SourceHeader] = []
@@ -321,7 +352,7 @@ class PromotionRepository:
     def _sources(
         self,
         writer: WriterConnection,
-        request: PromotionInput,
+        request: PromotionCommand,
         deadline_ns: int,
         headers: tuple[_SourceHeader, ...],
     ) -> tuple[SourceDocument, ...]:
@@ -352,7 +383,7 @@ class PromotionRepository:
 
     @staticmethod
     def _decision(
-        request: PromotionInput, snapshot: PromotionSnapshot, decision: PromotionDecision
+        request: PromotionCommand, snapshot: PromotionSnapshot, decision: PromotionDecision
     ) -> None:
         record, state = decision.record, decision.state
         if (
@@ -372,6 +403,26 @@ class PromotionRepository:
             and canonical_stage(state.stage) is not canonical_stage(snapshot.state.stage)
         ):
             raise PromotionStoreError("PROMOTION_HELD_STAGE_CHANGED")
+        if record.policy_ref != state.policy_ref and (
+            snapshot.state is None
+            or state
+            not in (
+                snapshot.state,
+                snapshot.state.model_copy(update={"persistence_count": 0}),
+            )
+            or decision.niche != snapshot.niche
+        ):
+            raise PromotionStoreError("PROMOTION_UNAPPLIED_POLICY_CHANGED_STATE")
+        if isinstance(request, ObserveStartInput):
+            if record.requested_stage is not Stage.OBSERVE:
+                raise PromotionStoreError("PROMOTION_BOOTSTRAP_TARGET_REFUSED")
+            if record.verdict is DeskVerdict.PROMOTE and (
+                canonical_stage(record.from_stage) is not Stage.LAB
+                or state.stage is not Stage.OBSERVE
+            ):
+                raise PromotionStoreError("PROMOTION_BOOTSTRAP_ROUTE_REFUSED")
+        elif canonical_stage(record.from_stage) is Stage.LAB and state.stage is Stage.PAPER:
+            raise PromotionStoreError("PROMOTION_OBSERVE_STAGE_REQUIRED")
 
     async def evaluate(
         self,
@@ -382,11 +433,79 @@ class PromotionRepository:
         expected_niche_revision: int,
         evaluator: PromotionEvaluator,
         deadline_ns: int,
-    ) -> PromotionResult:
+    ) -> StoredPromotionResult:
         if type(request) is not PromotionInput or not callable(evaluator):
             raise PromotionStoreError("PROMOTION_TYPED_LOCAL_EVALUATOR_REQUIRED")
         if inspect.iscoroutinefunction(evaluator):
             raise PromotionStoreError("PROMOTION_EVALUATOR_MUST_BE_SYNCHRONOUS")
+
+        def dispatch(
+            writer: WriterConnection,
+            snapshot: PromotionSnapshot,
+            command: PromotionCommand,
+            sources: tuple[SourceDocument, ...],
+        ) -> PromotionDecision | PromotionUnavailable:
+            if type(command) is not PromotionInput:
+                raise PromotionStoreError("PROMOTION_GATE_COMMAND_REQUIRED")
+            return evaluator(writer, snapshot, command, sources)
+
+        return await self._evaluate_command(
+            request,
+            operation_id=operation_id,
+            expected_revision=expected_revision,
+            expected_niche_revision=expected_niche_revision,
+            evaluator=dispatch,
+            deadline_ns=deadline_ns,
+        )
+
+    async def start_observe(
+        self,
+        request: ObserveStartInput,
+        *,
+        operation_id: str,
+        expected_revision: int,
+        expected_niche_revision: int,
+        evaluator: ObserveStartEvaluator,
+        deadline_ns: int,
+    ) -> ObserveStartResult | UninitializedPromotionResult:
+        """Persist a real LAB-to-OBSERVE assignment or an honest unavailable result."""
+        if type(request) is not ObserveStartInput or not callable(evaluator):
+            raise PromotionStoreError("PROMOTION_TYPED_OBSERVE_EVALUATOR_REQUIRED")
+        if inspect.iscoroutinefunction(evaluator):
+            raise PromotionStoreError("PROMOTION_EVALUATOR_MUST_BE_SYNCHRONOUS")
+
+        def dispatch(
+            writer: WriterConnection,
+            snapshot: PromotionSnapshot,
+            command: PromotionCommand,
+            sources: tuple[SourceDocument, ...],
+        ) -> PromotionDecision | PromotionUnavailable:
+            if type(command) is not ObserveStartInput:
+                raise PromotionStoreError("PROMOTION_OBSERVE_COMMAND_REQUIRED")
+            return evaluator(writer, snapshot, command, sources)
+
+        result = await self._evaluate_command(
+            request,
+            operation_id=operation_id,
+            expected_revision=expected_revision,
+            expected_niche_revision=expected_niche_revision,
+            evaluator=dispatch,
+            deadline_ns=deadline_ns,
+        )
+        if not isinstance(result, ObserveStartResult | UninitializedPromotionResult):
+            raise AuditIntegrityError("PROMOTION_OBSERVE_OPERATION_KIND_MISMATCH")
+        return result
+
+    async def _evaluate_command(
+        self,
+        request: PromotionCommand,
+        *,
+        operation_id: str,
+        expected_revision: int,
+        expected_niche_revision: int,
+        evaluator: _CommandEvaluator,
+        deadline_ns: int,
+    ) -> StoredPromotionResult:
         request.canonical_bytes()
         request_hash = canonical_sha256(
             {
@@ -396,7 +515,7 @@ class PromotionRepository:
             }
         )
 
-        def operation(writer: WriterConnection) -> PromotionResult:
+        def operation(writer: WriterConnection) -> StoredPromotionResult:
             self._deadline(deadline_ns)
             self._owned(writer)
             with writer.transaction():
@@ -420,11 +539,35 @@ class PromotionRepository:
                     snapshot, revision=expected_revision, niche_revision=expected_niche_revision
                 )
                 sources = self._sources(writer, request, deadline_ns, headers)
+                evaluated_utc_ns = self.clock.now_utc_ns()
                 decision = evaluator(writer, snapshot, request, sources)
+                if type(decision) is PromotionUnavailable:
+                    if snapshot.state is not None:
+                        raise PromotionStoreError("PROMOTION_EXISTING_STATE_REQUIRES_HELD_DECISION")
+                    unavailable = UninitializedPromotionResult(
+                        operation_id=operation_id,
+                        input_id=request.input_id,
+                        version_id=request.version_id,
+                        niche_id=request.niche_id,
+                        niche_revision=snapshot.niche_revision,
+                        reason=decision.reason,
+                        missing_owners=decision.missing_owners,
+                        observed_utc_ns=self.clock.now_utc_ns(),
+                        audit_sequence=audit.head().sequence + 1,
+                    )
+                    self._persist_unavailable(writer, request, request_hash, unavailable)
+                    self._deadline(deadline_ns)
+                    return unavailable
                 if type(decision) is not PromotionDecision:
                     raise PromotionStoreError("PROMOTION_TYPED_DECISION_REQUIRED")
                 self._decision(request, snapshot, decision)
                 observed = self.clock.now_utc_ns()
+                if (
+                    isinstance(request, ObserveStartInput)
+                    and decision.record.verdict is DeskVerdict.PROMOTE
+                    and decision.state.stage_entered_ns < evaluated_utc_ns
+                ):
+                    raise PromotionStoreError("PROMOTION_OBSERVE_ENTRY_CUT_MUST_BE_ACTUAL")
                 if any(
                     timestamp is not None and timestamp > observed
                     for timestamp in (
@@ -434,7 +577,12 @@ class PromotionRepository:
                     )
                 ):
                     raise PromotionStoreError("PROMOTION_STATE_IN_FUTURE")
-                result = PromotionResult(
+                result_class = (
+                    ObserveStartResult
+                    if isinstance(request, ObserveStartInput)
+                    else PromotionResult
+                )
+                result = result_class(
                     operation_id=operation_id,
                     input_id=request.input_id,
                     revision=snapshot.revision + 1,
@@ -448,10 +596,43 @@ class PromotionRepository:
 
         return await self._run(operation)
 
+    def _persist_unavailable(
+        self,
+        writer: WriterConnection,
+        request: PromotionCommand,
+        request_hash: str,
+        result: UninitializedPromotionResult,
+    ) -> None:
+        audit = AuditLog(writer, self.clock).append_pending(
+            "PROMOTION_EVALUATED",
+            {
+                "promotion_input": request.model_dump(mode="python"),
+                "promotion_result": result.model_dump(mode="python"),
+            },
+            _AUDIT_CONTEXT,
+            input_ref=request.input_id,
+            decision=DeskVerdict.HOLD.value,
+        )
+        if audit.sequence != result.audit_sequence:
+            raise AuditIntegrityError("PROMOTION_APPEND_SEQUENCE_CHANGED")
+        writer.execute(
+            "INSERT INTO promotion_record(operation_id,record_id,version_id,request_sha256,"
+            "input_json,result_json,audit_seq) VALUES(?,?,?,?,?,?,?)",
+            (
+                result.operation_id,
+                result.record_id,
+                request.version_id,
+                request_hash,
+                request.canonical_bytes().decode("ascii"),
+                result.canonical_bytes().decode("ascii"),
+                audit.sequence,
+            ),
+        )
+
     def _persist(
         self,
         writer: WriterConnection,
-        request: PromotionInput,
+        request: PromotionCommand,
         request_hash: str,
         result: PromotionResult,
         snapshot: PromotionSnapshot,

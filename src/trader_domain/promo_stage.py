@@ -12,8 +12,10 @@ risk inputs (LIVE-CAPITAL-LADDER-AUTO-20261126 and
 LIVE-PATH-PAPER-SHADOW-LADDER-20261201). They cannot skip a strategy's OBSERVE,
 PAPER or SHADOW evidence, nor replace the user's GO LIVE authorization.
 
-``upward_move`` permits only the next strategy rung, plus the existing LAB-to-PAPER
-entry. Both native boolean GO LIVE facts are validated on every request, and any
+``upward_move`` permits only the next strategy rung. FIRST-LIVE-EVIDENCE-20261113,
+reaffirmed on 2026-11-26 and 2026-12-01, supersedes the older LAB-to-PAPER shortcut.
+Historical records remain historical; they cannot supply a missing OBSERVE cut.
+Both native boolean GO LIVE facts are validated on every request, and any
 entry to the single live rung requires both. A permitted live entry starts one
 PROBATION. ``probation_status`` reads the passed policy without defaults: both its
 trade and day floors must hold before ACTIVE. Times are integer nanoseconds.
@@ -244,8 +246,6 @@ def next_rungs(stage: Stage | str) -> tuple[Stage, ...]:
         return ()
     index = STAGES.index(checked.value)
     allowed = [Stage(STAGES[index + 1])] if index + 1 < len(STAGES) else []
-    if checked is Stage.LAB:
-        allowed.append(Stage.PAPER)  # LR-26: LAB may enter PAPER directly
     return tuple(allowed)
 
 

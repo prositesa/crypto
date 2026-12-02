@@ -25,7 +25,7 @@ from collections.abc import Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Final, cast
+from typing import Final, Protocol, cast
 
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.web import Devices, LeaseWebHandler, require_web_lease
@@ -638,3 +638,33 @@ class CharterStore:
                 self._replay(transaction, row, _text(row[0], _HASH), _text(row[1], _HASH))
                 for row in rows
             )
+
+
+class CharterHistory(Protocol):
+    def history(self) -> tuple[CharterRevision, ...]: ...
+
+
+class CharterGet:
+    """Core/portal read-only digest from the actual verified SafeBox history."""
+
+    def __init__(self, store: CharterHistory | None) -> None:
+        self._store = store
+
+    def __call__(
+        self, lease: AcceptedConnection, payload: Mapping[str, object]
+    ) -> Mapping[str, object] | None:
+        lease.require_verb("charter.get")
+        if payload:
+            return None
+        if self._store is None:
+            return {"refused": "CHARTER_UNAVAILABLE"}
+        try:
+            head = self._store.history()[-1]
+        except (CharterError, IndexError):
+            return {"refused": "CHARTER_UNAVAILABLE"}
+        return {
+            "type": "charter.digest",
+            "format": 1,
+            "revision": head.revision,
+            "core_sha256": head.sha256,
+        }

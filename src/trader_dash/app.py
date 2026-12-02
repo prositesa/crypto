@@ -38,6 +38,11 @@ from trader_dash.portal_learning_http import (
     learning_http_query,
     learning_http_response,
 )
+from trader_dash.portal_recovery_http import (
+    RECOVERY_READ_PATH,
+    recovery_http_query,
+    recovery_http_response,
+)
 from trader_dash.security import (
     MAX_BODY_BYTES,
     PAIR_PATH,
@@ -522,6 +527,8 @@ class _HTTP:
             return _Reply(body, status=status)
 
     async def _request(self, value: _Input, receive: Receive) -> _Reply:  # noqa: PLR0911 -- One closed branch per original read/action family.
+        if value.path == RECOVERY_READ_PATH:
+            return await self._recovery_get(value, receive)
         if value.path == LEARNING_READ_PATH:
             return await self._learning_get(value, receive)
         if value.path in ACCOUNT_READ_ROUTES:
@@ -551,6 +558,21 @@ class _HTTP:
             response = await self._client.read_learning(request)
             self._check()
             status, body = learning_http_response(request, response)
+            return _Reply(body, status=status)
+
+    async def _recovery_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            request = recovery_http_query(value.query, request_id=os.urandom(16).hex())
+            self._check()
+            response = await self._client.read_recovery(request)
+            self._check()
+            status, body = recovery_http_response(request, response)
             return _Reply(body, status=status)
 
     def _static_metadata(self, value: _Input) -> None:

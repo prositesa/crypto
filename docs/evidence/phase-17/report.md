@@ -308,3 +308,15 @@ outbox order, last-row cursor binding and the complete262144-byte frame are
 explicit. Sixteen direct test functions/parameters are authored, all UNRUN.
 Source proof: portal-recovery-wire/source-proof.json (6e0accd4); no producer,
 S11, epoch, permissions or serving acceptance follows from this wire.
+
+The recovery read API now projects the original raw snapshot through that
+codec, checks the original registered peer policy and absolute Core deadline,
+and preserves original integrity/cancellation groups and observer failures.
+P7-released CoreClient/paired GET hunks use the existing peer/EOF/cleanup and
+paired before/after checks. The bounded HTTP wrapper preserves the original
+cursor, Decimal strings, large integers and nulls; explicit503/409/403/413
+responses never become an empty recovery page. Source review is CLOSED0 and
+affected static checks pass. Original repository/API controls plus nine HTTP
+control functions are authored but UNRUN. P6's permission row, optional server
+dispatcher and original lifetime factory remain unapplied; consequently there
+is no serving, native identity, producer or phase acceptance claim.

@@ -23,6 +23,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain import portal_account_wire as paw
 from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_recovery_wire as prw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import (
     BrainPortalView,
@@ -57,8 +58,18 @@ type _BrainReadRequest = (
 type _BrainReadReply = (
     aw.AdminPortalStateV2 | aw.AdminPortalSnapshotStateV2 | aw.AdminDiscussionStateV2
 )
-type _PrivateReadRequest = _BrainReadRequest | paw.AccountReadRequestV2 | plw.LearningReadRequestV2
-type _PrivateReadReply = _BrainReadReply | paw.AccountReadResponseV2 | plw.LearningReadResponseV2
+type _PrivateReadRequest = (
+    _BrainReadRequest
+    | paw.AccountReadRequestV2
+    | plw.LearningReadRequestV2
+    | prw.RecoveryReadRequestV2
+)
+type _PrivateReadReply = (
+    _BrainReadReply
+    | paw.AccountReadResponseV2
+    | plw.LearningReadResponseV2
+    | prw.RecoveryReadResponseV2
+)
 
 
 class PortalCoreRefusedError(ValueError):
@@ -277,6 +288,10 @@ def _read_response(message: _PrivateReadRequest, frame: bytes) -> _PrivateReadRe
         learning = plw.decode_learning_reply(frame)
         plw.validate_learning_response(message, learning)
         return learning
+    if isinstance(message, prw.RecoveryReadRequestV2):
+        recovery = prw.decode_recovery_reply(frame)
+        prw.validate_recovery_response(message, recovery)
+        return recovery
     reply = aw.decode_reply(frame)
     _require(condition=reply.request_id == message.request_id and reply.v == _VERSION)
     if (
@@ -412,6 +427,13 @@ class PortalCoreClient:
         _require(condition=not self._closed)
         return reply
 
+    async def read_recovery(self, query: prw.RecoveryReadRequestV2) -> prw.RecoveryReadResponseV2:
+        """One original private read; paired HTTP admission stays with its actual owner."""
+        _require(condition=type(query) is prw.RecoveryReadRequestV2)
+        reply = await self._read_reply(query)
+        _require(condition=not self._closed)
+        return reply
+
     @overload
     async def _read_reply(self, message: _BrainReadRequest) -> _BrainReadReply: ...
 
@@ -422,6 +444,11 @@ class PortalCoreClient:
     async def _read_reply(
         self, message: plw.LearningReadRequestV2
     ) -> plw.LearningReadResponseV2: ...
+
+    @overload
+    async def _read_reply(
+        self, message: prw.RecoveryReadRequestV2
+    ) -> prw.RecoveryReadResponseV2: ...
 
     async def _read_reply(
         self,
@@ -437,6 +464,8 @@ class PortalCoreClient:
             frame = paw.encode_account_request(message)
         elif isinstance(message, plw.LearningReadRequestV2):
             frame = plw.encode_learning_request(message)
+        elif isinstance(message, prw.RecoveryReadRequestV2):
+            frame = prw.encode_recovery_request(message)
         else:
             frame = aw.encode_request(message)
         endpoint = _Endpoint(self._path)

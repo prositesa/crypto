@@ -1381,7 +1381,12 @@ class Recon:
                 kind, keys, trigger, boot=boot, execute=execute, full_streams=full_streams
             )
             if kind is PassKind.FULL and result is not None:
-                self._completed_full_streams = full_streams
+                read_segments = {row.scope.segment for row in result.read.segments}
+                self._completed_full_streams = {
+                    segment: captured
+                    for segment, captured in full_streams.items()
+                    if segment in read_segments
+                }
             finished = True
         finally:
             self._position_receipt_read = None
@@ -1907,6 +1912,7 @@ class Recon:
                     and (captured := full_streams.get(segment)) is not None
                     and captured[0] is stream
                     and captured[1] == epoch
+                    and any(row.scope.segment is segment for row in result.read.segments)
                     and stream.release(epoch)
                 ):
                     # This FULL began in this exact stream epoch; buffered events may flow.

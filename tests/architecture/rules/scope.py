@@ -121,6 +121,7 @@ NETWORK_MODULES = frozenset(
         "websocket", "grpc", "h11", "h2", "ccxt", "binance", "anthropic", "openai", "ollama",
         "socket", "ssl", "socketserver", "ftplib", "smtplib", "imaplib", "poplib", "telnetlib",
         "xmlrpc", "http.client", "http.server", "urllib.request", "urllib.error", "wsgiref",
+        "urllib.robotparser",
         # the lower doors to the same network (Phase 3 review, scope finding F6): the C modules
         # behind socket and ssl, the async stacks that open sockets for their own sake, the other
         # WebSocket libraries, the selector loop and the stream layers of asyncio itself

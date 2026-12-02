@@ -164,6 +164,61 @@
           "end_line": 157
         }
       ]
+    },
+    {
+      "fixture": "self_oracle_origin_122e.py.txt",
+      "source_path": "tests/unit/store/test_lab_origin.py",
+      "source_head": "122e3695caec92757bd4487b2e6ab5fc852f05ca",
+      "selected_nodes": [
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 9,
+          "end_line": 9
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 11,
+          "end_line": 11
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 17,
+          "end_line": 17
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 18,
+          "end_line": 18
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 20,
+          "end_line": 20
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 21,
+          "end_line": 21
+        },
+        {
+          "kind": "Assign",
+          "name": null,
+          "line": 23,
+          "end_line": 23
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "test_original_complete_envelope_is_read_across_bounded_record_pages",
+          "line": 138,
+          "end_line": 170
+        }
+      ]
     }
   ],
   "purpose": "Actual failing source spans and lexical imports; tests parse these, never import product source. No subject constant was replaced with a literal."

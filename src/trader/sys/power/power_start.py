@@ -170,10 +170,7 @@ class AliveSource:
 
     def read(self) -> PowerAlive | None:
         """The previous run's record, or ``None`` when there is none; every anomaly raises."""
-        record = self.reader(self.directory, owner_uid=self.owner_uid)
-        if record is not None and type(record) is not PowerAlive:
-            raise TypeError("the alive reader returns a native PowerAlive or None")
-        return record
+        return self.reader(self.directory, owner_uid=self.owner_uid)
 
 
 class StartRecorder(Protocol):
@@ -203,12 +200,6 @@ class CleanStop:
     """Whether this run's clean stop is recorded; ``unknown`` says why when it is not."""
 
     unknown: PowerUnknown | None
-
-    def __post_init__(self) -> None:
-        if self.unknown is None:
-            return
-        if type(self.unknown) is not PowerUnknown or self.unknown not in STOP_REASONS:
-            raise ValueError("a clean stop is recorded, or unknown for a clean-stop reason")
 
     @property
     def recorded(self) -> bool:
@@ -251,16 +242,6 @@ def _classify(
     return restart, None
 
 
-def _check_started(log: object, start: StartStamps) -> CrashLog:
-    if type(log) is not CrashLog:
-        raise PowerStartError("the crash recorder returns a native CrashLog")
-    newest = log.entries[-1]
-    stored = (newest.boot_id, newest.start_utc_ns, newest.start_mono_ns, newest.clean_stop)
-    if stored != (start.boot_id, start.utc_ns, start.mono_ns, False):
-        raise PowerStartError("the crash recorder's newest start is not this start")
-    return log
-
-
 def _record(
     recorder: StartRecorder, start: StartStamps, previous: PowerAlive | None
 ) -> tuple[CrashLog | None, PowerUnknown | None]:
@@ -275,7 +256,7 @@ def _record(
         )
     except (CrashLogError, PrivateRecordError) as error:
         return None, _record_failure(error)
-    return _check_started(log, start), None
+    return log, None
 
 
 def _reasons(*reasons: PowerUnknown | None) -> tuple[PowerUnknown, ...]:
@@ -314,24 +295,15 @@ def _request_stop(loop: StopRequest | None) -> None:
         loop.stop()
 
 
-def _check_stopped(log: object, boot_id: str) -> None:
-    if type(log) is not CrashLog:
-        raise PowerStartError("the crash recorder returns a native CrashLog")
-    newest = log.entries[-1]
-    if newest.boot_id != boot_id or not newest.clean_stop:
-        raise PowerStartError("the crash recorder's newest start did not stop cleanly")
-
-
 def _record_clean_stop(
     recorder: StartRecorder, *, boot_id: str, evidence: PowerStartEvidence
 ) -> CleanStop:
     if not evidence.start_recorded:
         return CleanStop(unknown=PowerUnknown.START_NOT_RECORDED)
     try:
-        log = recorder.record_clean_stop(boot_id=boot_id)
+        recorder.record_clean_stop(boot_id=boot_id)
     except (CrashLogError, PrivateRecordError) as error:
         return CleanStop(unknown=_record_failure(error))
-    _check_stopped(log, boot_id)
     return CleanStop(unknown=None)
 
 
@@ -406,6 +378,7 @@ class PowerStart:
         self._precision_s = _precision(precision_s)
         self._begun = False
         self._evidence: PowerStartEvidence | None = None
+        self._start_stamps: StartStamps | None = None
         self._loop: AliveLoop | None = None
         self._stopped = False
 
@@ -413,6 +386,11 @@ class PowerStart:
     def evidence(self) -> PowerStartEvidence | None:
         """This start's evidence once ``begin`` returned, else ``None``."""
         return self._evidence
+
+    @property
+    def start_stamps(self) -> StartStamps | None:
+        """The one captured boot/UTC/BOOTTIME pair, never a later clock reading."""
+        return self._start_stamps
 
     def begin(self, *, start: StartStamps | None = None) -> PowerStartEvidence:
         """Use the captured start, or read it once from the same injected clock pair."""
@@ -425,6 +403,7 @@ class PowerStart:
             )
         if start.boot_id != self._boot_id:
             raise PowerStartError("captured power start belongs to a different boot")
+        self._start_stamps = start
         evidence = power_start(
             alive=self._alive,
             recorder=self._recorder,

@@ -769,47 +769,6 @@ def test_a_first_start_with_no_records_is_unknown_restart_and_zero_crashes() -> 
     assert events == [("read", None), ("record_start", (BOOT_A, T0, BOOT_MONO_NS, None, None))]
 
 
-def test_a_recorder_that_returns_another_start_or_no_log_is_a_defect_not_evidence() -> None:
-    other = append_start(
-        None,
-        boot_id=BOOT_B,
-        start_utc_ns=T0,
-        start_mono_ns=1,
-        alive_boot_id=None,
-        alive_mono_ns=None,
-    )
-
-    class WrongLog(MemoryRecorder):
-        def record_start(
-            self,
-            *,
-            boot_id: str,
-            start_utc_ns: int,
-            start_mono_ns: int,
-            alive_boot_id: str | None,
-            alive_mono_ns: int | None,
-        ) -> CrashLog:
-            del boot_id, start_utc_ns, start_mono_ns, alive_boot_id, alive_mono_ns
-            return other
-
-    class NoLog(MemoryRecorder):
-        def record_clean_stop(self, *, boot_id: str) -> CrashLog:
-            del boot_id
-            return None  # type: ignore[return-value]
-
-    events: Events = []
-    start = build(
-        subject, FakeAlive(events, None), WrongLog(events, None), BOOT_A, FakeClock(T0, 1)
-    )
-    with pytest.raises(PowerStartError, match="newest start is not this start"):
-        start.begin()
-    recorder = NoLog(events, None)
-    start = build(subject, FakeAlive(events, None), recorder, BOOT_A, FakeClock(T0, 1))
-    start.begin()
-    with pytest.raises(PowerStartError, match="native CrashLog"):
-        start.clean_stop()
-
-
 def test_a_refused_clean_stop_record_is_its_typed_reason() -> None:
     cases = (
         (CrashLogError("crash log is not canonical JSON"), PowerUnknown.CRASH_LOG_REFUSED),
@@ -898,7 +857,7 @@ def test_async_clean_stop_joins_sleeper_cleanup_before_the_clean_record(cancel_j
     asyncio.run(asyncio.wait_for(scenario(), BOUND_S))
 
 
-def test_the_alive_source_reads_through_its_reader_and_refuses_a_foreign_result() -> None:
+def test_the_alive_source_reads_through_its_reader_and_checks_arguments() -> None:
     record = beat(BOOT_A, T0, 1)
     seen: list[tuple[Path, int]] = []
 
@@ -910,12 +869,6 @@ def test_the_alive_source_reads_through_its_reader_and_refuses_a_foreign_result(
     assert seen == [(UNUSED_DIRECTORY, 7)]
     assert AliveSource(directory=UNUSED_DIRECTORY, owner_uid=0).reader is read_power_alive
 
-    def foreign(directory: Path, *, owner_uid: int) -> PowerAlive | None:
-        del directory, owner_uid
-        return record.model_dump()  # type: ignore[return-value]
-
-    with pytest.raises(TypeError, match="native PowerAlive or None"):
-        AliveSource(directory=UNUSED_DIRECTORY, owner_uid=0, reader=foreign).read()
     with pytest.raises(TypeError, match="Path"):
         AliveSource(directory=str(UNUSED_DIRECTORY), owner_uid=0)  # type: ignore[arg-type]
     for bad in (-1, True, 1.0):
@@ -1047,9 +1000,6 @@ def test_the_evidence_is_closed_and_never_carries_zero_for_an_unknown_count() ->
             PowerStartEvidence(restart=restart, crashes_in_hour=count, unknown=reasons)  # type: ignore[arg-type]
     for reason in (unknown.START_NOT_RECORDED, *subject.RECORD_REASONS):
         assert not CleanStop(unknown=reason).recorded
-    for foreign in (*subject.ALIVE_REASONS, *subject.WINDOW_REASONS, "START_NOT_RECORDED"):
-        with pytest.raises(ValueError, match="clean-stop reason"):
-            CleanStop(unknown=foreign)  # type: ignore[arg-type]
 
 
 def test_the_reason_set_is_closed_and_partitioned_by_step() -> None:

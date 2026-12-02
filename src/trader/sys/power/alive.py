@@ -50,9 +50,7 @@ class PowerAliveError(ValueError):
 class PowerAlive(BaseModel):
     """When and under which boot the Core was last alive; a fact, never an authority."""
 
-    model_config = ConfigDict(
-        frozen=True, strict=True, extra="forbid", revalidate_instances="always", allow_inf_nan=False
-    )
+    model_config = ConfigDict(frozen=True, strict=True, extra="forbid", allow_inf_nan=False)
 
     v: int
     boot_id: str

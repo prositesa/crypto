@@ -3,14 +3,21 @@
 import errno
 import os
 import sys
+from contextlib import closing
 from pathlib import Path
 
 import pytest
 
 from trader.sys.power import runtime
-from trader.sys.power.alive import ALIVE_JSON_NAME, read_power_alive
+from trader.sys.power.alive import (
+    ALIVE_JSON_NAME,
+    POWER_ALIVE_VERSION,
+    AliveRecorder,
+    PowerAlive,
+    read_power_alive,
+)
 from trader.sys.power.crash_log import CRASHES_JSON_NAME, CrashLogRecorder, read_crash_log
-from trader.sys.power.power_start import PowerClock, PowerStartError
+from trader.sys.power.power_start import PowerClock, PowerStartError, PowerUnknown, StartStamps
 from trader_domain.clock import NS_PER_S
 from trader_domain.outage_model import BootClass
 
@@ -209,3 +216,92 @@ def test_clean_stop_and_descriptor_cleanup_errors_remain_visible(
     assert caught.value.exceptions == (original, cleanup)
     assert records._alive is None
     assert records.close(clean_stop=False) is None
+
+
+@linux_only
+def test_previous_record_is_captured_once_before_this_runs_heartbeat(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    directory = _directory(tmp_path)
+    previous = PowerAlive(
+        v=POWER_ALIVE_VERSION, boot_id=BOOT, ts_utc_ns=UTC, ts_mono_ns=30 * NS_PER_S
+    )
+    with closing(AliveRecorder(directory)) as writer:
+        writer.write(previous)
+    native_read = read_power_alive
+    reads: list[tuple[Path, int]] = []
+
+    def read(directory: Path, *, owner_uid: int) -> PowerAlive | None:
+        reads.append((directory, owner_uid))
+        return native_read(directory, owner_uid=owner_uid)
+
+    monkeypatch.setattr(runtime, "read_power_alive", read)
+    start = StartStamps(boot_id=BOOT, utc_ns=UTC + 60 * NS_PER_S, mono_ns=90 * NS_PER_S)
+    records = runtime.PowerRecords(
+        directory,
+        owner_uid=os.geteuid(),
+        boot_id=BOOT,
+        clock=PowerClock(utc_ns=lambda: UTC + 70 * NS_PER_S, mono_ns=lambda: 100 * NS_PER_S),
+        precision_s=10,
+        start=start,
+    )
+    try:
+        assert reads == [(directory, os.geteuid())]
+        assert records.start_stamps == start
+        assert records.previous_alive == previous
+        current = records.heartbeat()
+        assert native_read(directory, owner_uid=os.geteuid()) == current
+        assert current != previous
+        assert records.previous_alive == previous
+        assert records.start_stamps == start
+        assert reads == [(directory, os.geteuid())]
+    finally:
+        records.close(clean_stop=False)
+
+
+@linux_only
+@pytest.mark.parametrize("refused", [False, True])
+def test_absent_and_refused_previous_records_keep_explicit_unknown(
+    tmp_path: Path, refused: bool
+) -> None:
+    directory = _directory(tmp_path)
+    if refused:
+        path = directory / ALIVE_JSON_NAME
+        path.write_bytes(b"not JSON")
+        path.chmod(0o600)
+    records = _open(directory)
+    try:
+        assert records.previous_alive is None
+        assert records.start_stamps == StartStamps(boot_id=BOOT, utc_ns=UTC, mono_ns=30 * NS_PER_S)
+        assert not records.evidence.restart.known
+        assert records.evidence.unknown == ((PowerUnknown.ALIVE_REFUSED,) if refused else ())
+    finally:
+        records.close(clean_stop=False)
+
+
+@linux_only
+@pytest.mark.parametrize("same_boot", [True, False])
+def test_raw_start_observations_do_not_turn_utc_or_cross_boot_into_a_gap(
+    tmp_path: Path, same_boot: bool
+) -> None:
+    directory = _directory(tmp_path)
+    previous = PowerAlive(
+        v=POWER_ALIVE_VERSION,
+        boot_id=BOOT if same_boot else "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+        ts_utc_ns=UTC + 10 * NS_PER_S if same_boot else UTC - 60 * NS_PER_S,
+        ts_mono_ns=20 * NS_PER_S if same_boot else 3600 * NS_PER_S,
+    )
+    with closing(AliveRecorder(directory)) as writer:
+        writer.write(previous)
+    records = _open(directory)
+    try:
+        assert records.previous_alive == previous
+        assert records.start_stamps == StartStamps(boot_id=BOOT, utc_ns=UTC, mono_ns=30 * NS_PER_S)
+        if same_boot:
+            assert records.evidence.unknown == (PowerUnknown.CLOCK_JUMP,)
+            assert not records.evidence.restart.known
+        else:
+            assert records.evidence.restart.boot_class is BootClass.HOST_REBOOT
+            assert records.start_stamps.boot_id != previous.boot_id
+    finally:
+        records.close(clean_stop=False)

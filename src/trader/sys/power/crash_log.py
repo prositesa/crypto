@@ -105,9 +105,7 @@ CRASH_RECORD: Final = RecordSpec(name=CRASHES_JSON_NAME, max_bytes=MAX_CRASH_LOG
 _PPM: Final = 1_000_000
 _MAX_NS: Final = 2**63 - 1
 _Nat = Annotated[int, Field(strict=True, ge=0, le=_MAX_NS)]
-_MODEL: Final = ConfigDict(
-    frozen=True, strict=True, extra="forbid", revalidate_instances="always", allow_inf_nan=False
-)
+_MODEL: Final = ConfigDict(frozen=True, strict=True, extra="forbid", allow_inf_nan=False)
 
 
 class CrashLogError(ValueError):

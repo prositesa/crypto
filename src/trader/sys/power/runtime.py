@@ -11,6 +11,7 @@ clock discontinuity or unknown observation decides LIVE resume or a human wait h
 """
 
 from pathlib import Path
+from typing import cast
 
 from trader.sys.power.alive import POWER_ALIVE_VERSION, AliveRecorder, PowerAlive, read_power_alive
 from trader.sys.power.boot import valid_boot_id
@@ -39,7 +40,15 @@ class PowerRecords:
         precision_s: int,
         start: StartStamps | None = None,
     ) -> None:
-        source = AliveSource(directory=directory, owner_uid=owner_uid, reader=read_power_alive)
+        self._previous_alive: PowerAlive | None = None
+
+        def read_previous(directory: Path, *, owner_uid: int) -> PowerAlive | None:
+            # Capture the original one read before this run opens its alive writer.
+            record = read_power_alive(directory, owner_uid=owner_uid)
+            self._previous_alive = record
+            return record
+
+        source = AliveSource(directory=directory, owner_uid=owner_uid, reader=read_previous)
         boot = valid_boot_id(boot_id)
         if type(clock) is not PowerClock:
             raise TypeError("clock must be a native PowerClock")
@@ -74,6 +83,16 @@ class PowerRecords:
     @property
     def evidence(self) -> PowerStartEvidence:
         return self._evidence
+
+    @property
+    def start_stamps(self) -> StartStamps:
+        """The captured start from the completed original begin; no reread or gap policy."""
+        return cast("StartStamps", self._start.start_stamps)
+
+    @property
+    def previous_alive(self) -> PowerAlive | None:
+        """The original validated previous read; None is absent/refused, as evidence explains."""
+        return self._previous_alive
 
     def heartbeat(self) -> PowerAlive:
         """Persist one tick on the start's clock pair; never retry after a write failure."""

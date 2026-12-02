@@ -7,6 +7,7 @@ the lab never needs access to the Core-private directory or the registration rec
 
 from __future__ import annotations
 
+import hashlib
 import os
 import stat
 from contextlib import contextmanager, suppress
@@ -50,6 +51,33 @@ def _private_directory(descriptor: int) -> None:
         or info.st_uid != os.geteuid()
     ):
         raise LabSpoolError("LAB_SPOOL_PRIVATE_DIRECTORY_REQUIRED")
+
+
+def _recipe_allocation(maximum: int) -> None:
+    if type(maximum) is not int or maximum <= 0:
+        raise ValueError("LAB_SPOOL_RECIPE_ALLOCATION_REQUIRED")
+
+
+def _recipe_content(data: bytes, expected_sha256: str, maximum: int) -> None:
+    if type(data) is not bytes:
+        raise ValueError("LAB_SPOOL_RECIPE_BYTES_REQUIRED")
+    if len(data) > maximum:
+        raise LabSpoolError("LAB_SPOOL_RECIPE_LIMIT")
+    if hashlib.sha256(data).hexdigest() != expected_sha256:
+        raise LabSpoolError("LAB_SPOOL_RECIPE_BINDING_REQUIRED")
+
+
+def _recipe_metadata(descriptor: int) -> None:
+    """Check only an owned retirement leaf; allocate and read no recipe content."""
+    info = os.fstat(descriptor)
+    if (
+        not stat.S_ISREG(info.st_mode)
+        or stat.S_IMODE(info.st_mode) != _FILE_MODE
+        or info.st_uid != os.geteuid()
+        or info.st_nlink != 1
+        or info.st_size < 0
+    ):
+        raise LabSpoolError("LAB_SPOOL_PRIVATE_REGULAR_INPUT_REQUIRED")
 
 
 def _read(descriptor: int, maximum: int) -> bytes:
@@ -230,7 +258,11 @@ class FileLabSpool:
     def _expected(batch: RegisteredBatch) -> set[str]:
         return {
             _READY,
-            *(job.digest() + suffix for job in batch.jobs for suffix in (".job", ".failed")),
+            *(
+                job.digest() + suffix
+                for job in batch.jobs
+                for suffix in (".job", ".failed", ".recipe")
+            ),
         }
 
     @staticmethod
@@ -291,6 +323,67 @@ class FileLabSpool:
             if descriptor is not None:
                 os.close(descriptor)
 
+    def publish_recipe(
+        self,
+        batch_id: str,
+        job_sha256: str,
+        data: bytes,
+        *,
+        expected_sha256: str,
+        max_recipe_bytes: int,
+    ) -> None:
+        """Durably publish original bytes before Core claims worker admission.
+
+        The expected digest and independent allocation come from the original
+        producer/caller. A ready registration names the job; its recipe is never
+        regenerated here. An identical retry repeats the directory barrier.
+        """
+        _digest(batch_id)
+        _digest(job_sha256)
+        _digest(expected_sha256)
+        _recipe_allocation(max_recipe_bytes)
+        _recipe_content(data, expected_sha256, max_recipe_bytes)
+        with self._root() as root, self._batch_directory(root, batch_id) as directory:
+            batch = self._registered_batch(directory, batch_id)
+            if not any(job.digest() == job_sha256 for job in batch.jobs):
+                raise LabSpoolError("LAB_SPOOL_JOB_NOT_REGISTERED")
+            _publish(directory, job_sha256 + ".recipe", data, max_recipe_bytes)
+
+    @contextmanager
+    def open_recipe(
+        self,
+        batch_id: str,
+        job_sha256: str,
+        *,
+        expected_sha256: str,
+        max_recipe_bytes: int,
+    ) -> Iterator[int]:
+        """Borrow checked original recipe bytes at offset zero on a read-only fd.
+
+        Core may copy these exact persisted bytes into the existing sealed
+        immutable_recipe transport before admission. A missing or changed file
+        is an explicit failure, never a request to recapture current facts.
+        """
+        _digest(batch_id)
+        _digest(job_sha256)
+        _digest(expected_sha256)
+        _recipe_allocation(max_recipe_bytes)
+        descriptor: int | None = None
+        try:
+            with self._root() as root, self._batch_directory(root, batch_id) as directory:
+                batch = self._registered_batch(directory, batch_id)
+                if not any(job.digest() == job_sha256 for job in batch.jobs):
+                    raise LabSpoolError("LAB_SPOOL_JOB_NOT_REGISTERED")
+                descriptor = os.open(job_sha256 + ".recipe", _READ, dir_fd=directory)
+                _recipe_content(
+                    _read(descriptor, max_recipe_bytes), expected_sha256, max_recipe_bytes
+                )
+                os.lseek(descriptor, 0, os.SEEK_SET)
+            yield descriptor
+        finally:
+            if descriptor is not None:
+                os.close(descriptor)
+
     def retire(self, batch_id: str) -> None:
         """Retire results first, then only this registration's exact known input files."""
         _digest(batch_id)
@@ -327,6 +420,13 @@ class FileLabSpool:
                 failure = self._failure(batch, _read_at(directory, name, self.max_failure_bytes))
                 if failure.job != job:
                     raise LabSpoolError("LAB_SPOOL_FAILURE_BINDING_REQUIRED")
+            recipe = job.digest() + ".recipe"
+            if recipe in remaining:
+                descriptor = os.open(recipe, _READ, dir_fd=directory)
+                try:
+                    _recipe_metadata(descriptor)
+                finally:
+                    os.close(descriptor)
         self.retire_results(batch)
         for name in sorted(remaining - {_READY}):
             with suppress(FileNotFoundError):

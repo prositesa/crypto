@@ -51,6 +51,9 @@ def registration(**changes: Any) -> dict[str, Any]:
         "change_class": "MAJOR",
         "lookback": 20,
         "frequency_proxy": {
+            "arm_bars": True,
+            "s_atr": False,
+            "hold_max_bars": False,
             "k_f": True,
             "m_v": False,
             "clv_min": True,
@@ -98,12 +101,15 @@ def test_registration_defaults_and_hash_have_an_independent_literal_golden() -> 
     versions, registrations, manifest = crp3_catalogue_genesis(**registration())
     (version,) = versions
     assert [(p.name, p.value) for p in version.params] == [
+        ("arm_bars", Decimal(2)),
         ("clv_min", Decimal("0.6")),
+        ("hold_max_bars", Decimal(60)),
         ("k_f", Decimal("0.25")),
         ("kappa", Decimal(3)),
         ("m_v", Decimal("1.5")),
         ("n", Decimal(20)),
         ("n_x", Decimal(10)),
+        ("s_atr", Decimal(2)),
     ]
     # Literal contract rows are independent of the product factory constants.
     rows = [
@@ -153,11 +159,52 @@ def test_registration_defaults_and_hash_have_an_independent_literal_golden() -> 
             "frequency_proxy": False,
         },
     ]
+    rows.extend(
+        [
+            {
+                "name": "arm_bars",
+                "lo": "1",
+                "hi": "3",
+                "grid_step": "1",
+                "default": "2",
+                "direction_when_raised": "LOOSEN",
+                "frequency_proxy": True,
+            },
+            {
+                "name": "s_atr",
+                "lo": "1.5",
+                "hi": "3",
+                "grid_step": "0.5",
+                "default": "2",
+                "direction_when_raised": "LOOSEN",
+                "frequency_proxy": False,
+            },
+            {
+                "name": "hold_max_bars",
+                "lo": "20",
+                "hi": "120",
+                "grid_step": "20",
+                "default": "60",
+                "direction_when_raised": "LOOSEN",
+                "frequency_proxy": False,
+            },
+        ]
+    )
+    rows.sort(key=lambda row: str(row["name"]))
     expected = hashlib.sha256(
         json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("ascii")
     ).hexdigest()
     assert version.spec_hash == expected
-    assert [p.name for p in registrations] == ["clv_min", "k_f", "kappa", "m_v", "n_x"]
+    assert [p.name for p in registrations] == [
+        "arm_bars",
+        "clv_min",
+        "hold_max_bars",
+        "k_f",
+        "kappa",
+        "m_v",
+        "n_x",
+        "s_atr",
+    ]
     assert "n" not in {p.name for p in registrations}
     assert version.rule_version_id == RV
     assert manifest.champions[0].rule_version_id == RV

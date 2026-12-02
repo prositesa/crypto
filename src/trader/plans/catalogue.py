@@ -1,7 +1,7 @@
 """Register the implemented CRP3 LONG clauses using original learning records.
 
-This factory covers only k_f, m_v, raw clv_min, n_x and shared kappa plus
-CRP3's existing discrete n choices. It is not the missing complete execution
+This factory covers CRP3's numeric registrations and shared kappa plus
+its existing discrete n choices. It is not the missing complete execution
 catalogue. It creates no execution strategy ID, evidence, activation or financial
 authority. Caller refs and regime/execution policies remain explicit originals.
 """
@@ -25,18 +25,24 @@ from trader_domain.learn_adapt import (
 )
 from trader_domain.plan_params import KAPPA, kappa_spec
 from trader_domain.rule_specs import (
+    ARM_BARS,
     CLV_MIN,
     CRP3_LINEAGE,
     CRP3_LOOKBACKS,
     CRP3_TIMEFRAMES,
     EXIT_LOOKBACK,
+    HOLD_MAX_BARS,
     K_F,
     LOOKBACK,
     M_V,
+    STOP_ATR,
+    crp3_arm_bars_spec,
     crp3_clv_min_spec,
+    crp3_hold_max_bars_spec,
     crp3_k_f_spec,
     crp3_m_v_spec,
     crp3_n_x_spec,
+    crp3_s_atr_spec,
 )
 from trader_domain.strategy_definition import CodeRuleDefinition, CodeSourcePin
 
@@ -60,16 +66,19 @@ def crp3_registrations(*, frequency_proxy: Mapping[str, bool]) -> tuple[ParamSpe
     n is discrete and intentionally has no fabricated ParamSpec grid.
     """
     frequency_proxy = dict(frequency_proxy)
-    names = {K_F, M_V, CLV_MIN, EXIT_LOOKBACK, KAPPA}
+    names = {K_F, M_V, CLV_MIN, EXIT_LOOKBACK, ARM_BARS, STOP_ATR, HOLD_MAX_BARS, KAPPA}
     if set(frequency_proxy) != names:
         raise ValueError(
-            "frequency facts must name exactly the five implemented numeric registrations"
+            "frequency facts must name exactly the eight approved numeric registrations"
         )
     result = (
         crp3_k_f_spec(frequency_proxy=frequency_proxy[K_F]),
         crp3_m_v_spec(frequency_proxy=frequency_proxy[M_V]),
         crp3_clv_min_spec(frequency_proxy=frequency_proxy[CLV_MIN]),
         crp3_n_x_spec(frequency_proxy=frequency_proxy[EXIT_LOOKBACK]),
+        crp3_arm_bars_spec(frequency_proxy=frequency_proxy[ARM_BARS]),
+        crp3_s_atr_spec(frequency_proxy=frequency_proxy[STOP_ATR]),
+        crp3_hold_max_bars_spec(frequency_proxy=frequency_proxy[HOLD_MAX_BARS]),
         kappa_spec(frequency_proxy=frequency_proxy[KAPPA]),
     )
     return tuple(sorted(result, key=lambda item: item.name))

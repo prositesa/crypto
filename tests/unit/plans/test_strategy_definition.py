@@ -86,6 +86,38 @@ def test_semantic_hash_has_an_independent_literal_full_body_golden() -> None:
             "frequency_proxy": False,
         },
     ]
+    rows.extend(
+        [
+            {
+                "name": "arm_bars",
+                "lo": "1",
+                "hi": "3",
+                "grid_step": "1",
+                "default": "2",
+                "direction_when_raised": "LOOSEN",
+                "frequency_proxy": True,
+            },
+            {
+                "name": "s_atr",
+                "lo": "1.5",
+                "hi": "3",
+                "grid_step": "0.5",
+                "default": "2",
+                "direction_when_raised": "LOOSEN",
+                "frequency_proxy": False,
+            },
+            {
+                "name": "hold_max_bars",
+                "lo": "20",
+                "hi": "120",
+                "grid_step": "20",
+                "default": "60",
+                "direction_when_raised": "LOOSEN",
+                "frequency_proxy": False,
+            },
+        ]
+    )
+    rows.sort(key=lambda row: str(row["name"]))
     expected = {
         "kind": "CODE_RULE",
         "llm_agent": None,
@@ -100,12 +132,15 @@ def test_semantic_hash_has_an_independent_literal_full_body_golden() -> None:
         "param_values": [
             {"name": n, "value": v}
             for n, v in (
+                ("arm_bars", "2"),
                 ("clv_min", "0.6"),
+                ("hold_max_bars", "60"),
                 ("k_f", "0.25"),
                 ("kappa", "3"),
                 ("m_v", "1.5"),
                 ("n", "20"),
                 ("n_x", "10"),
+                ("s_atr", "2"),
             )
         ],
         "n_choices": [10, 20, 30, 55],

@@ -21,6 +21,7 @@ import struct
 from typing import TYPE_CHECKING, Protocol
 
 from trader.admin.api.api import EFFECT_BUDGET_NS
+from trader.sys.service.promotion_revocation import PromotionEffectScope, PromotionRevocationFence
 from trader_domain.health_wire import FRAME_HEADER_BYTES, frame_length
 from trader_domain.promotion_approval import (
     AdmittedPromotionRequest,
@@ -113,6 +114,7 @@ class NativePromotionApproval:
         self, publisher: ApprovalPublisher, *, pairing: OriginalPairingSource | None
     ) -> None:
         self.publisher, self.pairing = publisher, pairing
+        self.revocations = PromotionRevocationFence(publisher.clock)
 
     async def serve(
         self,
@@ -141,6 +143,7 @@ class NativePromotionApproval:
         deadline_ns = clock.monotonic_ns() + EFFECT_BUDGET_NS
         session_id, nonce = os.urandom(16).hex(), os.urandom(32).hex()
         active = True
+        effect = PromotionEffectScope(self.revocations)
 
         def current() -> None:
             if (
@@ -151,6 +154,7 @@ class NativePromotionApproval:
                 or _credentials(peer) != credentials
             ):
                 raise ApprovalSessionRefusedError
+            effect.require_current()
 
         try:
             async with asyncio.timeout(EFFECT_BUDGET_NS / _NS_PER_SECOND):
@@ -178,6 +182,7 @@ class NativePromotionApproval:
                 # A second confirmation is never consumed or admitted. No capability
                 # is returned to the caller or retained after this invocation.
                 admitted_confirmation = confirmation
+                effect.admit(confirmation.device_digest)
                 admission_taken = False
 
                 class CurrentAdmission:
@@ -236,3 +241,4 @@ class NativePromotionApproval:
             raise ApprovalSessionRefusedError from None
         finally:
             active = False
+            effect.close()

@@ -28,10 +28,12 @@ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
 from trader.sys.service.brain_admin import BrainAdmin
 from trader.sys.service.brain_current_status import CurrentStatusOwner
+from trader.sys.service.promotion_revocation import PromotionDrainHeldError
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import promotion_approval as pa
+from trader_domain import promotion_revocation as pr
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
@@ -228,6 +230,8 @@ class CoreServer:
         reader: asyncio.StreamReader,
         writer: asyncio.StreamWriter,
     ) -> bool:
+        if frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
+            return await self._promotion_revocation_frame(frame, identity, native, writer)
         # This recognizes only the closed canonical family. Its decoder still
         # validates the complete bounded frame once, after original peer checks.
         if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.approve.'):
@@ -250,6 +254,42 @@ class CoreServer:
                 await writer.drain()
         else:
             await handler.serve(cast("NativePeer", native), reader, writer, packet)
+        return True
+
+    async def _promotion_revocation_frame(
+        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+    ) -> bool:
+        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
+            return False
+        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+            return True
+        request = pr.request_frame(frame)
+        status: Literal["DRAINED", "HOLD"] = "HOLD"
+        handler = self._promotion_approval
+        if handler is not None:
+            try:
+                await handler.revocations.drain(
+                    request.device_digest, deadline_ns=request.deadline_ns
+                )
+            except PromotionDrainHeldError:
+                pass  # Block/debt remain owned; never acknowledge unknown cleanup.
+            else:
+                status = "DRAINED"
+        if peer_identity(native) != identity:
+            return True
+        writer.write(
+            pr.frame(
+                pr.RevocationReply(
+                    action="promo.revoke.result",
+                    request_id=request.request_id,
+                    device_digest=request.device_digest,
+                    custody_revision=request.custody_revision,
+                    status=status,
+                )
+            )
+        )
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
         return True
 
     async def _admin_frame(
@@ -485,6 +525,8 @@ class CoreServer:
                 task.cancel()
             if tasks:
                 await asyncio.gather(*tasks, return_exceptions=True)
+            if self._promotion_approval is not None:
+                await self._promotion_approval.revocations.close()
             if self._writers:
                 await asyncio.gather(*(_close_writer(writer) for writer in tuple(self._writers)))
             self._writers.clear()

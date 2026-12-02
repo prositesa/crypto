@@ -31,10 +31,11 @@ from trader_domain.learn_realism import (
     ReferenceKind,
 )
 from trader_domain.learn_realism import (
+    calibration_exclusion as _exclusion,
+)
+from trader_domain.learn_realism import (
     calibration_reference as _ref,
 )
-from trader_domain.paper_results import PaperResultQuality
-from trader_domain.risk_intent import IntentOrigin, RiskBook
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
@@ -71,23 +72,6 @@ class CalibrationSink(Protocol):
     """
 
     async def exec_step(self, batch: CalibrationBatch, *, deadline_ns: int) -> None: ...
-
-
-def _exclusion(observation: CalibrationObservation) -> CalibrationReason | None:
-    if observation.origin is IntentOrigin.MANUAL:
-        return CalibrationReason.MANUAL
-    if observation.hypothetical:
-        return CalibrationReason.HYPOTHETICAL
-    if observation.quality is PaperResultQuality.UNKNOWN:
-        return CalibrationReason.UNKNOWN
-    if observation.quality is PaperResultQuality.INCOMPLETE:
-        return CalibrationReason.INCOMPLETE
-    expected = (
-        RiskBook.PAPER
-        if observation.reference_kind is ReferenceKind.PRELIVE_BOOK_WALK
-        else RiskBook.LIVE
-    )
-    return None if observation.book is expected else CalibrationReason.WRONG_BOOK
 
 
 def _same(left: CalibrationObservation, right: CalibrationObservation) -> bool:

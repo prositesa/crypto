@@ -9,7 +9,9 @@ import re
 from dataclasses import asdict, dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Self, cast
+from typing import Annotated, Final, Self, cast
+
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
 
 from trader_domain.brain_catalog import Role
 from trader_domain.canonical_json import content_id
@@ -19,6 +21,32 @@ _BOOT_ID: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
 _TIME_NAMESPACE: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
 CALL_EXPORT_MAX_LIFETIME_NS: Final = 300000 * 1_000_000
 _MAX_NS: Final = 2**63 - 1
+
+
+class OriginalCallWindowV1(BaseModel):
+    """Captured operation/call bounds DATA, never a successful publication claim."""
+
+    model_config = ConfigDict(
+        frozen=True,
+        strict=True,
+        extra="forbid",
+        revalidate_instances="always",
+        hide_input_in_errors=True,
+    )
+    issued_mono_ns: Annotated[StrictInt, Field(ge=0, le=_MAX_NS)]
+    expires_mono_ns: Annotated[StrictInt, Field(ge=0, le=_MAX_NS)]
+    boot_id: StrictStr
+    time_namespace: StrictStr
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (
+            self.issued_mono_ns >= self.expires_mono_ns
+            or _BOOT_ID.fullmatch(self.boot_id) is None
+            or _TIME_NAMESPACE.fullmatch(self.time_namespace) is None
+        ):
+            raise ValueError("ORIGINAL_CALL_WINDOW_REFUSED")
+        return self
 
 
 @dataclass(frozen=True, slots=True)

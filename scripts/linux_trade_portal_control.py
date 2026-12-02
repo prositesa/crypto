@@ -223,6 +223,7 @@ EXPORT_SOURCE = (
     "src/trader/agent/brain/accounts.py",
     "src/trader/agent/brain/baselines.py",
     "src/trader/agent/brain/budget.py",
+    "src/trader/agent/brain/call_timing.py",
     "src/trader/agent/brain/canary_history.py",
     "src/trader/agent/brain/canary_schedule_history.py",
     "src/trader/agent/brain/candidates.py",

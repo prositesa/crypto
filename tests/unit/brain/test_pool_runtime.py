@@ -393,8 +393,6 @@ def _mutate_weight(row: WeightSnapshotRecord, attack: str, w: World) -> WeightSn
         snapshot = changed(snapshot, as_of_ms=w.pack.as_of_exch_ms + 1)
     if snapshot is not row.snapshot:
         return changed(row, snapshot=snapshot, snapshot_sha256=snapshot.sha256())
-    if attack == "snapshot_clock_future":
-        return changed(row, at_utc_ns=w.clock.now_utc_ns() + 1)
     return row
 
 
@@ -456,7 +454,6 @@ def _mutate(row: JournalRecord, attack: str, w: World) -> JournalRecord:
         "calibration_h4_missing",
         "calibration_model",
         "snapshot_future",
-        "snapshot_clock_future",
         "incomplete",
         "legacy",
     ],

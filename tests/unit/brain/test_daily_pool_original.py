@@ -28,7 +28,11 @@ from tests.unit.service import brain_status_fixture as status_data
 from trader.agent.brain import pool as pool_kernel
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.cycle import BrainCycleEngine
-from trader.agent.brain.daily_snapshots import DailySnapshots, daily_batches
+from trader.agent.brain.daily_snapshots import (
+    DailySnapshots,
+    daily_batches,
+    eligible_snapshot_entries,
+)
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.pack import PackBuild
 from trader.agent.brain.pool import ForecastPool
@@ -57,6 +61,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
 
+    from trader.agent.brain.cycle import CycleRun
     from trader.agent.brain.runtime import BrainRuntime
     from trader.config.settings import Settings
     from trader.sys.service.brain_admin import BrainAdmin
@@ -157,6 +162,36 @@ async def connect_restarted(
     return status_data.CompletedData(session, account)
 
 
+async def cycle_frame(channel: Channel, running: asyncio.Task[CycleRun]) -> bw.LinkFrame:
+    """Observe the original cycle's terminal error before waiting for a frame."""
+    incoming = asyncio.create_task(channel.sent.get())
+    try:
+        ready, _pending = await asyncio.wait(
+            (incoming, running), timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
+        )
+        assert ready, "Neither original cycle nor call frame completed within functional wait"
+        if running in ready:
+            result = running.result()
+            pytest.fail(f"Original cycle ended before call frame: {result.state}")
+        return incoming.result()
+    finally:
+        incoming.cancel()
+        await asyncio.gather(incoming, return_exceptions=True)
+
+
+async def close_cycle(
+    engine: BrainCycleEngine, runtime: BrainRuntime, running: asyncio.Task[CycleRun] | None
+) -> None:
+    try:
+        await engine.close()
+    finally:
+        try:
+            if running is not None:
+                await asyncio.gather(running, return_exceptions=True)
+        finally:
+            await runtime.close()
+
+
 async def target_cycle(
     w: pool_data.World,
     directory: Path,
@@ -167,8 +202,10 @@ async def target_cycle(
 ) -> str:
     runtime = owner(w.journal, w.clock, charter=True)
     channel = Channel(w.journal)
+    frozen_policy = replace(policy(), horizons_s=horizons_s)
 
     def build(cut: int, symbols: tuple[str, ...]) -> PackBuild:
+        assert cut == due
         pack = pack_builders.evidence_pack(as_of_ms=cut)
         assert pack.symbol_names() == symbols
         w.store.put(pack)
@@ -179,10 +216,17 @@ async def target_cycle(
         w.clock,
         build_pack=build,
         exchange_ms=lambda: w.clock.now_utc_ns() // NS_PER_MS,
-        policy=lambda: replace(policy(), horizons_s=horizons_s),
+        policy=lambda: frozen_policy,
         prepare=compile_forecast_call,
         pool=w.pool,
     )
+    # Reuse the actual scheduler's validated offset/window. Align before fresh
+    # STATUS/probe capture so those original facts are at the same owned point.
+    due, boundary = engine._next_boundary(w.clock.now_utc_ns() // NS_PER_MS, frozen_policy)
+    advance = due * NS_PER_MS - w.clock.now_utc_ns()
+    assert advance >= 0
+    w.clock.advance_ns(advance)
+    running: asyncio.Task[CycleRun] | None = None
     prefix = tuple(entry.line() for entry in w.journal.replay())
     with (
         pytest.MonkeyPatch.context() as patch,
@@ -203,9 +247,8 @@ async def target_cycle(
             await asyncio.wait_for(channel.sent.get(), WAIT_S)
             assert runtime.receive(connected.session, connected.answer(w.clock, canary)) is not None
             await asyncio.wait_for(future, WAIT_S)
-            boundary = w.clock.now_utc_ns() // NS_PER_MS
             running = asyncio.create_task(engine.run_boundary(boundary))
-            frame = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+            frame = await cycle_frame(channel, running)
             assert isinstance(frame.body, BrainCallRequest)
             request = frame.body
             assert request.pack_sha256 is not None
@@ -231,9 +274,10 @@ async def target_cycle(
             assert result.state == "COMPLETE"
             return result.cycle_id
         finally:
-            await engine.close()
-            await runtime.close()
-            original.assert_preserved(files)
+            try:
+                await close_cycle(engine, runtime, running)
+            finally:
+                original.assert_preserved(files)
 
 
 def original_daily(
@@ -373,6 +417,16 @@ def test_daily_completion_after_actual_start_cannot_fill_its_partial_prefix(
         (partial,) = daily_batches(w.journal.replay())
         assert not partial.complete
         assert len(partial.outputs) == 1
+        eligible = eligible_snapshot_entries(
+            w.journal.replay(), as_of_ms=w.clock.now_utc_ns() // NS_PER_MS
+        )
+        # This fixture intentionally has no older weight fallback. Its existing
+        # GLOBAL calibration cannot make the partial V2 H1 weight eligible.
+        assert any(isinstance(entry.record, CalibrationSnapshotRecord) for entry in eligible)
+        assert not any(
+            isinstance(entry.record, (WeightSnapshotRecord, WeightSnapshotRecordV2))
+            for entry in eligible
+        )
         completed: list[str] = []
 
         def finish_original() -> None:

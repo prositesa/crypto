@@ -45,7 +45,7 @@ from typing import Final
 
 from pydantic import ValidationError
 
-from trader.adapters.base.sbox_verbs import StreamHub
+from trader.adapters.base.sbox_verbs import StreamHub, StreamItem, StreamItemKind
 from trader.adapters.base.user_stream import (
     BUFFER_CAP,
     DEDUPE_WINDOW,
@@ -542,6 +542,7 @@ class BinanceUserStream(RelayedUserStream):
         hub: StreamHub,
         clock: Clock,
         attribution: Attribution,
+        attribution_source: Callable[[], Attribution | None] | None = None,
     ) -> None:
         if type(scope) is not VenueScope:
             raise TypeError("BinanceUserStream needs a native VenueScope")
@@ -550,8 +551,76 @@ class BinanceUserStream(RelayedUserStream):
             raise TypeError("BinanceUserStream consumes the service's StreamHub")
         super().__init__(scope, hub=hub, clock=clock, venue=VenueId.BINANCE)
         self._attribution = attribution
+        self._attribution_source = attribution_source
+        self._listing_observed: Attribution | None = attribution
+        self._listing_pending = False
+        self._listing_gap_needed = False
+        self._listing_invalidated_epoch = self.epoch
+
+    def _observe_attribution(self, *, queue_gap: bool) -> tuple[Attribution | None, bool]:
+        source = self._attribution_source
+        if source is None:
+            return self._attribution, False
+        current = source()
+        previous = self._listing_observed
+        changed = current != previous
+        if changed:
+            self._listing_observed = current
+            if current is not None:
+                self._attribution = current
+            invalidated = (
+                current is None
+                or previous is None
+                or any(current.symbols.get(symbol) is not segment for symbol, segment in previous.symbols.items())
+            )
+            if invalidated:
+                self._listing_pending = True
+                self._listing_gap_needed = True
+            changed = invalidated
+        subscription = self._subscription
+        if queue_gap and self._listing_gap_needed and subscription is not None:
+            # Use the original subscription and its revision so queued deliveries
+            # become stale before the Recon consumer processes the real gap.
+            self._listing_invalidated_epoch = self.epoch
+            subscription.put(StreamItem(StreamItemKind.GAP))
+            subscription.request_session()
+            self._listing_gap_needed = False
+        return current, changed
+
+    def attribution_current(self, key: InstrumentKey | None = None) -> bool:
+        """Recheck current listing data and hold until its original gap is reconciled."""
+        if self._attribution_source is None:
+            return False  # Static attribution cannot prove a current native listing.
+        current, _ = self._observe_attribution(queue_gap=True)
+        return (
+            current is not None
+            and not self._listing_pending
+            and (key is None or current.symbols.get(key.symbol) is key.segment)
+        )
+
+    def release(self, epoch: int) -> bool:
+        if self._attribution_source is not None:
+            current, changed = self._observe_attribution(queue_gap=True)
+            if current is None or changed or self._listing_gap_needed:
+                return False
+            if self._listing_pending and epoch <= self._listing_invalidated_epoch:
+                return False
+        released = super().release(epoch)
+        if released:
+            self._listing_pending = False
+        return released
 
     def decode(self, text: str, *, received_mono_ns: int, received_utc_ns: int) -> FrameVerdict:
+        if self._attribution_source is not None:
+            current, changed = self._observe_attribution(queue_gap=False)
+            if current is None or changed:
+                if changed and self._subscription is not None:
+                    # The existing decoder path immediately emits its own GAP
+                    # and requests the same session snapshot for this frame.
+                    self._listing_invalidated_epoch = self.epoch
+                    self._listing_gap_needed = False
+                reason = "LISTING_UNKNOWN" if current is None else "LISTING_CHANGED"
+                return FrameVerdict(DecodedKind.UNATTRIBUTED, reason=reason)
         decoded = decode_user_frame(
             text,
             scope=self._scope,

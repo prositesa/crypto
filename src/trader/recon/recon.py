@@ -28,7 +28,7 @@ Nothing here reads the host wall clock: the read cut is the exchange-corrected t
 
 import asyncio
 from collections import deque
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from enum import StrEnum
@@ -775,6 +775,7 @@ class Recon:
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
         async_local: AsyncLocalObservation | None = None,
+        attribution_recheck: Callable[[InstrumentKey | None], bool] | None = None,
     ) -> None:
         if type(book) is not RiskBook or type(venue_id) is not VenueId:
             raise ReconError("RECON_SCOPE_REFUSED")
@@ -813,6 +814,7 @@ class Recon:
         self._sent_status = sent_status
         self._permissions = permissions
         self._streams = dict(streams or {})
+        self._attribution_recheck = attribution_recheck
         self._rate = rate
         self._projection = projection
         self._account = account
@@ -970,6 +972,8 @@ class Recon:
         no STALE stream, no outage or ban, the stable consistent reads, and the recover hold
         after any gap. Reductions, cancels and protection never wait for this."""
         last = self._last
+        if self._attribution_recheck is not None and not self._attribution_recheck(key):
+            return False
         if last is None or self.state() is not LinkState.RUNNING or not self.stable():
             return False
         if key is None and self._n13_pending:
@@ -1140,6 +1144,8 @@ class Recon:
 
     async def tick(self) -> tuple[ReconPass, ...]:  # noqa: C901, PLR0911, PLR0912, PLR0915 - loops
         """Run every due loop once (most protective first) and return the passes made."""
+        if self._attribution_recheck is not None:
+            self._attribution_recheck(None)
         now = self._now()
         if self._rate is not None and self._rate.banned():
             return ()  # RC-FT14: during a 418 ban zero requests leave, not even a probe

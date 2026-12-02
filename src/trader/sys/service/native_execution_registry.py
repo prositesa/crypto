@@ -5,7 +5,7 @@ entry authority, starts no worker and does not establish that restoration ran.
 """
 
 # ruff: noqa: SLF001 -- Check the actual borrowed actor and projection identities.
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 
 from trader.adapters.binance.recon_reads import BinanceReconReads
 from trader.config.settings import Settings
@@ -28,7 +28,7 @@ from trader.sys.service.runtime_inputs import NativeBinanceProjection
 from trader.sys.venues.registry import VenueFinished, VenueParts
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import RiskBook
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 
 
 class NativeVenueFinisher:
@@ -60,6 +60,7 @@ class NativeVenueFinisher:
         history_start_ms: int | None = None,
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
+        attribution_recheck: Callable[[InstrumentKey | None], bool] | None = None,
     ) -> None:
         self._settings = settings
         self._store = store
@@ -79,6 +80,7 @@ class NativeVenueFinisher:
         self._history_start_ms = history_start_ms
         self._live_void = live_void
         self._terms = terms
+        self._attribution_recheck = attribution_recheck
         self.runtime: NativeReconRuntime | None = None
 
     def __call__(self, parts: VenueParts) -> VenueFinished:
@@ -114,6 +116,7 @@ class NativeVenueFinisher:
             history_start_ms=self._history_start_ms,
             live_void=self._live_void,
             terms=self._terms,
+            attribution_recheck=self._attribution_recheck,
         )
         self.runtime = runtime
         return VenueFinished(lanes={self._book: runtime.lane}, guard=guard)

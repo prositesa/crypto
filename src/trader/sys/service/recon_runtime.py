@@ -2544,6 +2544,7 @@ class NativeReconRuntime:
         history_start_ms: int | None = None,
         live_void: LiveAuthorizationVoid | None = None,
         terms: TermsSink | None = None,
+        attribution_recheck: Callable[[InstrumentKey | None], bool] | None = None,
     ) -> None:
         desks = (desk,) if type(desk) is ProtectionDesk else desk
         if (
@@ -2606,6 +2607,7 @@ class NativeReconRuntime:
             live_void=live_void,
             terms=terms,
             async_local=self.local,
+            attribution_recheck=attribution_recheck,
         )
         self.local.bind_recon(self.recon, self.account, settings=settings)
         self.lane = ReconStartLane(self.recon, repairs)

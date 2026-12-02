@@ -49,7 +49,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable
     from pathlib import Path
 
-    from trader.positions.manager import ManagedTrade, ManagementRecord
+    from trader.positions.manager import ManagedTrade, ManagementOpeningFillCut, ManagementRecord
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader_domain.manage_vocab import TpSlice
     from trader_domain.venue_models import OrderRequest
@@ -421,39 +421,84 @@ def _optional_full_failure(monkeypatch: pytest.MonkeyPatch, physical_fails: bool
     return failure
 
 
-def _observe_original_joins(
+def _observe_original_joins[T](
     monkeypatch: pytest.MonkeyPatch,
-    original: asyncio.Task[ManagementRecord],
-    delivery: asyncio.Task[ManagementRecord],
-) -> tuple[asyncio.Event, asyncio.Event]:
+    original: asyncio.Task[T],
+    delivery: object,
+    shared: object | None = None,
+) -> tuple[asyncio.Event, asyncio.Event, asyncio.Event]:
     """Observe exact actual shielding calls without changing their original Futures."""
     shield = asyncio.shield
-    first_join, repeated_join = asyncio.Event(), asyncio.Event()
+    first_join, repeated_join, shared_join = asyncio.Event(), asyncio.Event(), asyncio.Event()
     joins = 0
 
-    def observed_shield[T](awaitable: Awaitable[T]) -> asyncio.Future[T]:
+    def observed_shield[U](awaitable: Awaitable[U]) -> asyncio.Future[U]:
         nonlocal joins
         result = shield(awaitable)
-        if awaitable is original and asyncio.current_task() is delivery:
-            joins += 1
-            if joins == 1:
-                first_join.set()
-            elif joins == 2:
-                repeated_join.set()
+        if awaitable is original:
+            if asyncio.current_task() is shared:
+                shared_join.set()
+            elif asyncio.current_task() is delivery:
+                joins += 1
+                if joins == 1:
+                    first_join.set()
+                elif joins == 2:
+                    repeated_join.set()
         return result
 
     monkeypatch.setattr(asyncio, "shield", observed_shield)
-    return first_join, repeated_join
+    return first_join, repeated_join, shared_join
+
+
+def _observe_external_starts(
+    monkeypatch: pytest.MonkeyPatch,
+    runtime: NativeManagementRuntime,
+) -> list[asyncio.Task[ManagementRecord] | None]:
+    original = runtime._manager.observe_external_fills
+    starts: list[asyncio.Task[ManagementRecord] | None] = []
+
+    async def observe(
+        trade_ref: str,
+        cut: ManagementOpeningFillCut,
+        *,
+        take_profit: TpSlice | None = None,
+        journal_deadline_ns: int | None = None,
+    ) -> ManagementRecord:
+        starts.append(asyncio.current_task())
+        return await original(
+            trade_ref, cut, take_profit=take_profit, journal_deadline_ns=journal_deadline_ns
+        )
+
+    monkeypatch.setattr(runtime._manager, "observe_external_fills", observe)
+    return starts
+
+
+def _observe_captured_retirements(
+    monkeypatch: pytest.MonkeyPatch,
+    runtime: NativeManagementRuntime,
+    captured: asyncio.Task[ManagementRecord],
+) -> list[asyncio.Task[ManagementRecord] | None]:
+    original = runtime._retire_observation
+    observers: list[asyncio.Task[ManagementRecord] | None] = []
+
+    def retire(job: asyncio.Task[ManagementRecord], key: tuple[object, ...] | None) -> None:
+        if job is captured:
+            observers.append(asyncio.current_task())
+        original(job, key)
+
+    monkeypatch.setattr(runtime, "_retire_observation", retire)
+    return observers
 
 
 @pytest.mark.parametrize("physical_fails", [False, True])
-def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_error(
+def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_error(  # noqa: PLR0915 -- Two actual observers, repeated cancellation and FULL/rollback share one lifetime.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, physical_fails: bool
 ) -> None:
-    async def scenario() -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Keep both real observers and the original physical outcome together.
         managed, captured, _target = _native_cut()
         baseline, _missing = replace(captured, take_profits=()).opening(managed)
-        async with owner_cases._runtime(tmp_path, ManualClock(managed.fill_ns)) as (
+        clock = ManualClock(managed.fill_ns)
+        async with owner_cases._runtime(tmp_path, clock) as (
             owner,
             _store,
             writer,
@@ -464,6 +509,8 @@ def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_err
                 managed, journal_deadline_ns=owner_cases.WAIT_NS, opening_fills=baseline
             )
             failure = _optional_full_failure(monkeypatch, physical_fails)
+            starts = _observe_external_starts(monkeypatch, runtime)
+            shared: asyncio.Task[ManagementRecord] | None = None
             # Snapshot/read precede the actual semantic/debt-only FULL callback.
             pause = owner_cases._Pause(monkeypatch, writer, "before", skip=2)
             delivery = asyncio.create_task(
@@ -475,7 +522,21 @@ def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_err
                 await pause.started()
                 original = runtime._observation_job
                 assert original is not None
-                first_join, repeated_join = _observe_original_joins(monkeypatch, original, delivery)
+                retirements = _observe_captured_retirements(monkeypatch, runtime, original)
+                actual_cut, target = captured.opening(managed)
+                shared = asyncio.create_task(
+                    runtime.observe_external_fills(
+                        managed.trade_ref,
+                        actual_cut,
+                        take_profit=target,
+                        journal_deadline_ns=owner_cases.WAIT_NS,
+                    )
+                )
+                first_join, repeated_join, shared_join = _observe_original_joins(
+                    monkeypatch, original, delivery, shared
+                )
+                # B has joined the SAME original child before A is cancelled.
+                await asyncio.wait_for(shared_join.wait(), owner_cases.WAIT_S)
                 delivery.cancel("first caller cancellation")
                 await asyncio.wait_for(first_join.wait(), owner_cases.WAIT_S)
                 delivery.cancel("second caller cancellation")
@@ -483,8 +544,15 @@ def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_err
                 assert not delivery.done()
                 assert not original.cancelled()
                 assert owner.pending
+                # Both observers joined while admitted. Completion collection must
+                # still use the original result after its DB wait bound expires.
+                clock.advance_ns(owner_cases.WAIT_NS)
+                assert clock.monotonic_ns() == owner_cases.WAIT_NS
                 pause.release.set()
                 if physical_fails:
+                    with pytest.raises(type(failure)) as shared_failure:
+                        await shared
+                    assert shared_failure.value is failure
                     with pytest.raises(BaseExceptionGroup) as observed:
                         await delivery
                     assert len(observed.value.exceptions) == 2
@@ -497,8 +565,12 @@ def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_err
                     )
                     assert saved == opened
                 else:
+                    shared_result = await shared
+                    assert shared_result.remaining_quantity == opened.remaining_quantity
                     with pytest.raises(asyncio.CancelledError, match="first caller"):
                         await delivery
+                assert starts == [original]
+                assert retirements == [shared, delivery]
                 assert not runtime.uncollected
                 assert not owner.uncollected
                 # A fresh observer has no foreign BUSY and cannot reapply quantity.
@@ -513,7 +585,8 @@ def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_err
                 assert actual.external_fills.unresolved_take_profits == ()
             finally:
                 pause.release.set()
-                await asyncio.gather(delivery, return_exceptions=True)
+                jobs = (delivery,) if shared is None else (delivery, shared)
+                await asyncio.gather(*jobs, return_exceptions=True)
                 await runtime.close()
 
     asyncio.run(scenario())

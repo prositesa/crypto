@@ -368,27 +368,29 @@ async def _collect_original_management_call(
 ) -> ManagementRecord:
     """Retain this call's actual child through timeout/cancellation cleanup.
 
-    Collection uses the same arguments and original READ bound after the child
-    is terminal. It never starts a replacement operation or renews a horizon.
-    A BUSY belonging to another caller is left with its actual owner.
+    Collection reads the captured child's original result, even if another
+    observer already retired its slot. It never re-enters the operation or
+    renews a horizon. A foreign BUSY stays with its actual owner.
     """
+    from trader.sys.service.management_runtime import join_management_original  # noqa: PLC0415 -- Keep pre-TX2 policy capture independent of the concrete Core runtime.
+
     previous = runtime._job  # noqa: SLF001 -- Same native composition, never a new task ledger.
     try:
         return await operation()
     except BaseException as original:
         job = runtime._job  # noqa: SLF001
-        if previous is None and job is not None and runtime._key == key:  # noqa: SLF001
-            # The second same-key call below observes the exact physical error;
-            # gather only lets the original child reach terminal before collection.
-            await asyncio.gather(asyncio.shield(job), return_exceptions=True)
+        captured_key = runtime._key  # noqa: SLF001 -- This original child's actual runtime key.
+        if previous is None and job is not None and captured_key == key:
             try:
-                await operation()
+                await join_management_original(job)
             except BaseException as physical:
                 if physical is original:
                     raise
                 raise BaseExceptionGroup(
                     "management observation and original operation failed", [original, physical]
                 ) from None
+            finally:
+                runtime._retire(job, captured_key)  # noqa: SLF001 -- Identity retirement cannot touch another current financial child.
         raise
 
 

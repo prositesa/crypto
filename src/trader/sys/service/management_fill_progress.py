@@ -5,7 +5,6 @@ Paper Writer cut after FULL, then call this leaf outside Exec/Writer locks. This
 leaf opens no database, owns no task/queue, and never treats an ACK as a fill.
 """
 
-import asyncio
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
@@ -21,7 +20,7 @@ from trader.positions.manager import (
     ManagementRecord,
 )
 from trader.sys.service.management_execution import NativePaperManagementExecution
-from trader.sys.service.management_runtime import NativeManagementRuntime
+from trader.sys.service.management_runtime import NativeManagementRuntime, join_management_original
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection, Side
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
@@ -110,26 +109,21 @@ async def _collect_fill_observation(
         return await operation()
     except BaseException as original:
         job = runtime._observation_job  # noqa: SLF001 -- Actual retained child, never a replacement operation.
-        if previous is None and job is not None and runtime._observation_key == key:  # noqa: SLF001 -- Exact original operation identity.
-            # Same repeated-cancel-safe join pattern as PAPER market retirement.
-            # This is collection of the original child, not another timeout or
-            # replacement call. Every await still shields that SAME Task.
-            while not job.done():
-                try:
-                    await asyncio.shield(job)
-                except asyncio.CancelledError:
-                    continue
-                except BaseException:
-                    if not job.done():
-                        raise
+        captured_key = runtime._observation_key  # noqa: SLF001 -- Capture this child's actual key before joining.
+        if previous is None and job is not None and captured_key == key:
             try:
-                await operation()
+                await join_management_original(job)
             except BaseException as physical:
                 if physical is original:
                     raise
                 raise BaseExceptionGroup(
                     "PAPER fill observer and original Core operation failed", [original, physical]
                 ) from None
+            finally:
+                # Another same-key observer may already have collected this
+                # child and retired its slot. Never look up/re-enter operation;
+                # this identity check cannot retire a later foreign child.
+                runtime._retire_observation(job, captured_key)  # noqa: SLF001 -- Same concrete runtime's existing identity retirement.
         raise
 
 

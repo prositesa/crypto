@@ -2707,7 +2707,11 @@ def _channel_bytes(
 
 _EXTENDED_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
 _STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
-_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True, session_liveness=True)
+# Recognize an existing exact v4 publication during the owned replacement.
+_SESSION_CHANNEL_BYTES: Final = _channel_bytes(
+    write_status=True, extended=True, session_liveness=True
+)
+_CHANNEL_BYTES: Final = _EXTENDED_CHANNEL_BYTES
 _LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
 
 
@@ -3083,7 +3087,7 @@ class _ImageChannelPolicy:
                 or raw
                 not in (
                     _CHANNEL_BYTES,
-                    _EXTENDED_CHANNEL_BYTES,
+                    _SESSION_CHANNEL_BYTES,
                     _STATUS_CHANNEL_BYTES,
                     _LEGACY_CHANNEL_BYTES,
                 )

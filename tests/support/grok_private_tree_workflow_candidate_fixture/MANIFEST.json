@@ -1,0 +1,53 @@
+{
+  "kind": "EPHEMERAL_GROK_PRIVATE_TREE_WORKFLOW_CONTROLLER_CARRIER",
+  "status": "STATIC_PREPARATION_ONLY_CONTROLLERS_UNRUN",
+  "base": "9136c5f572a4bbe6e75df2344861364e990bc5bf",
+  "patch": {
+    "bytes": 2255,
+    "sha256": "219ddbe0b30cd78ea929ab8abc6f7950f1a2aa9140975d52e49aa7c17ef95e2b"
+  },
+  "canonical_before": {
+    "qualify.py": "160fbf9df18252db09aeb8ea2bead9b6dc5c791a0afd23e17bb1e19c876f207a",
+    "run_with_receipt.py": "bf337abeb6d2767d0816a61c4df461a1034d7568279da21bf94ae482a3b02148"
+  },
+  "fixtures": [
+    {
+      "name": "qualify.py",
+      "source_relative_path": "candidate/qualify.py",
+      "fixture_path": "tests/support/grok_private_tree_workflow_candidate_fixture/qualify.py.txt",
+      "bytes": 105554,
+      "sha256": "5ee08454f0cb82a041738004d1575352e7c072b0678276e216048471a1db9d96"
+    },
+    {
+      "name": "run_with_receipt.py",
+      "source_relative_path": "candidate/run_with_receipt.py",
+      "fixture_path": "tests/support/grok_private_tree_workflow_candidate_fixture/run_with_receipt.py.txt",
+      "bytes": 44470,
+      "sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530"
+    },
+    {
+      "name": "test_grok_private_tree_workflow.py",
+      "source_relative_path": "test_grok_private_tree_workflow.py",
+      "fixture_path": "tests/support/grok_private_tree_workflow_candidate_fixture/test_grok_private_tree_workflow.py.txt",
+      "bytes": 6642,
+      "sha256": "a4e25ae04ecaf21d8c8c6f8ab7908b63552d252194f756af6fa21407194fe403"
+    }
+  ],
+  "outer_pytest_nodes": 1,
+  "inner_test_functions": 4,
+  "inner_parametrized_cases": 12,
+  "target_layout": "direct test at child root, candidate/qualify.py and candidate/run_with_receipt.py siblings; preserves exact _tools() contract",
+  "limits": [
+    "No shared/live tool change, adoption, Linux/Windows test, provider call, SSH or native execution.",
+    "Only the carrier is collected by outer pytest; three exact source fixtures remain .txt.",
+    "The child uses FUNCTIONAL_JOURNAL_WAIT_MS, read-only copies, closed stdin and bounded captured pipes.",
+    "Runtime outcome remains UNRUN; the P2 measured-result retention source finding on9136 is separate."
+  ],
+  "static_checks": {
+    "compile_without_import": "PASS4 carrier plus three fixtures",
+    "ruff_check": "PASS1 carrier",
+    "ruff_format_check": "PASS1 carrier",
+    "mypy": "PASS1 carrier; exact project venv -I -B -m mypy --strict --no-incremental --cache-dir=nul",
+    "tests": "UNRUN; no Windows/Linux test or direct controller import"
+  }
+}

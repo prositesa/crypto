@@ -443,7 +443,13 @@ def test_completed_receive_result_or_error_is_retained_without_skipping_work(
         await active
         receiver._receive = receive
         receiver._active = _Active(invocation(), active, (STARTED_NS, 0))
-        await receiver.aclose()
+        if failed:
+            with pytest.raises(ValueError, match="unit receive failure") as closed:
+                await receiver.aclose()
+            assert closed.value is original
+            assert closed.value.args == ("unit receive failure",)
+        else:
+            await receiver.aclose()
         assert receiver._close_results[receive] is (original if failed else frame)
         assert receiver._close_results[active] is None
         if failed:

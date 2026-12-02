@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Final
+from weakref import WeakKeyDictionary
 
 from trader_domain.brain_catalog import UID_OF, ProviderId, Role
 from trader_domain.brain_ids import MAX_INT64
@@ -340,6 +341,10 @@ class InvocationSession:
         self._close_task: asyncio.Task[None] | None = None
         self._close_tasks: tuple[asyncio.Task[object], ...] = ()
         self._close_results: dict[asyncio.Task[object], object] = {}
+        self._close_cancel_token = object()
+        self._cancel_requests: WeakKeyDictionary[
+            asyncio.Task[object], tuple[object | None, int]
+        ] = WeakKeyDictionary()
         self._close_error: BaseException | None = None
         self._connected = self._attempted = self._running = self._closed = False
         self.last_refusal: str | None = None
@@ -613,7 +618,13 @@ class InvocationSession:
 
     async def _stop(self, task: asyncio.Task[object]) -> None:
         if not task.done():
-            task.cancel()
+            pending = task.cancelling()
+            if asyncio.current_task() is self._close_task:
+                if not pending and task.cancel(self._close_cancel_token):
+                    self._cancel_requests[task] = (self._close_cancel_token, task.cancelling())
+            elif task.cancel() and not pending:
+                # Preserve Core cancellation's original no-message behavior.
+                self._cancel_requests[task] = (None, task.cancelling())
         done, _pending = await asyncio.wait({task}, timeout=self._transport.cancel_timeout_ms / _MS)
         if not done:
             raise InvocationSessionError("invocation cancellation did not finish")
@@ -638,6 +649,24 @@ class InvocationSession:
             self._close_task = asyncio.create_task(self._retire_owned())
         await self._join_close(self._close_task)
 
+    def _harvest_close_result(self, task: asyncio.Task[object]) -> BaseException | None:
+        try:
+            self._close_results[task] = task.result()
+        except BaseException as failure:  # noqa: BLE001 -- Every completed failure remains visible.
+            self._close_results[task] = failure
+            request = self._cancel_requests.get(task)
+            if isinstance(failure, asyncio.CancelledError) and request is not None:
+                message, count = request
+                expected = task.cancelling() == count and (
+                    not failure.args
+                    if message is None
+                    else len(failure.args) == 1 and failure.args[0] is message
+                )
+                if expected:
+                    return None
+            return failure
+        return None
+
     async def _retire_owned(self) -> None:
         errors: list[BaseException] = []
         for task in self._close_tasks:
@@ -646,9 +675,9 @@ class InvocationSession:
             except BaseException as error:  # noqa: BLE001 -- Raised after every owned join.
                 errors.append(error)
             if task.done():
-                if not task.cancelled():
-                    failure = task.exception()
-                    self._close_results[task] = task.result() if failure is None else failure
+                failure = self._harvest_close_result(task)
+                if failure is not None:
+                    errors.append(failure)
             else:
                 errors.append(InvocationSessionError("invocation retirement unconfirmed"))
         work_retired = self._active is None or self._active.task.done()
@@ -669,6 +698,7 @@ class InvocationSession:
         while not self._controls.empty():
             self._controls.get_nowait()
         self._controls.put_nowait(None)
+        errors = list({id(error): error for error in errors}.values())
         if errors:
             self._close_error = (
                 errors[0]

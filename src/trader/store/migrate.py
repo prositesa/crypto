@@ -20,6 +20,7 @@ from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader_domain.risk_records import canonical_json
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from trader_domain.clock import Clock
@@ -175,7 +176,44 @@ def require_full(writer: WriterConnection) -> None:
         raise MigrationError("WRITER_IDENTITY_REFUSED")
 
 
-def migrate(writer: WriterConnection, clock: Clock) -> SchemaFact:
+def _migration_check(check: Callable[[], None] | None) -> None:
+    if check is not None:
+        check()
+
+
+def _apply_migration(
+    writer: WriterConnection,
+    clock: Clock,
+    item: Migration,
+    check: Callable[[], None] | None,
+) -> None:
+    _migration_check(check)
+    with writer.transaction():
+        for statement in statements(item.text):
+            _migration_check(check)
+            writer.execute(statement)
+        _migration_check(check)
+        if writer.query("PRAGMA foreign_key_check"):
+            raise MigrationError("MIGRATION_FOREIGN_KEY_FAILURE")
+        applied = clock.now_utc_ns()
+        if type(applied) is not int or applied < 0:
+            raise MigrationError("MIGRATION_CLOCK_REFUSED")
+        digest = schema_digest(writer)
+        _migration_check(check)
+        writer.execute(
+            (
+                "INSERT INTO schema_migrations(version,name,checksum,schema_sha256"
+                ",applied_utc_ns) VALUES(?,?,?,?,?)"
+            ),
+            (item.version, item.name, item.checksum, digest, applied),
+        )
+        _migration_check(check)  # Fresh immediately before the original transaction's COMMIT.
+
+
+def migrate(
+    writer: WriterConnection, clock: Clock, *, check: Callable[[], None] | None = None
+) -> SchemaFact:
+    _migration_check(check)
     require_full(writer)
     kind = _file_kind(writer)
     if kind is None:
@@ -188,22 +226,10 @@ def migrate(writer: WriterConnection, clock: Clock) -> SchemaFact:
     for item in migrations(kind):
         if present is not None and item.version <= present.version:
             continue
-        with writer.transaction():
-            for statement in statements(item.text):
-                writer.execute(statement)
-            if writer.query("PRAGMA foreign_key_check"):
-                raise MigrationError("MIGRATION_FOREIGN_KEY_FAILURE")
-            applied = clock.now_utc_ns()
-            if type(applied) is not int or applied < 0:
-                raise MigrationError("MIGRATION_CLOCK_REFUSED")
-            writer.execute(
-                (
-                    "INSERT INTO schema_migrations(version,name,checksum,schema_sha256"
-                    ",applied_utc_ns) VALUES(?,?,?,?,?)"
-                ),
-                (item.version, item.name, item.checksum, schema_digest(writer), applied),
-            )
+        _apply_migration(writer, clock, item, check)
+        _migration_check(check)
         present = observe_schema(writer, clock)
     if present is None:
         raise MigrationError("MIGRATION_DID_NOT_PUBLISH")
+    _migration_check(check)
     return present

@@ -49,6 +49,20 @@ class MarketSchemaError(ValueError):
     """Closed metadata/lifetime refusals; never financial admission."""
 
 
+class MarketStagingWorkRetainedError(OwnerRetirementError):
+    """The leaf must HOLD staging files while this actual original job is retained."""
+
+    def __init__(
+        self,
+        owner: MarketSchemaOwner,
+        future: Future[SchemaFact],
+        settings: DatabaseSettings,
+        original: BaseException,
+    ) -> None:
+        super().__init__("original market staging work retains filesystem custody")
+        self.owner, self.future, self.settings, self.original = owner, future, settings, original
+
+
 class _Failures:
     """Keep the actual first cause through finite independent owned cleanup."""
 

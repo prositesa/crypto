@@ -37,6 +37,7 @@ from trader.store.authorizer import (
 from trader.store.constants import (
     FOREIGN_KEYS_ON,
     JOURNAL_MODE_WAL,
+    MARKET_DB_FILENAME,
     MS_PER_S,
     QUERY_ONLY_OFF,
     QUERY_ONLY_ON,
@@ -437,6 +438,57 @@ _CONFIG_WRITE_ACTIONS = frozenset(
 _CONFIG_TABLE = "config"
 
 
+class _MarketMigration:
+    """Only deadline/health observation on the original FULL market connection."""
+
+    def __init__(
+        self, conn: sqlite3.Connection, check: Callable[[], None], durability: "DurabilitySignal"
+    ) -> None:
+        self.conn, self._check, self.durability = conn, check, durability
+        self._progress_error: BaseException | None = None
+        self._install_attempted = self._retired = False
+
+    def check(self) -> None:
+        if self.durability.failed:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "market migration storage failure")
+        self._check()
+
+    def _progress(self) -> int:
+        try:
+            self.check()
+        except BaseException as error:  # noqa: BLE001 -- SQLite interrupts; preserve the actual caller error.
+            _poison_snapshot_io(error, self.durability)
+            if self._progress_error is None:
+                self._progress_error = error
+            return 1
+        return 0
+
+    def install(self) -> None:
+        self.check()
+        self._install_attempted = True
+        # The same original Store progress granularity; no authorizer/SQL permission change.
+        self.conn.set_progress_handler(self._progress, 1000)
+
+    def retire(self) -> None:
+        if self._install_attempted and not self._retired:
+            self._retired = True
+            self.conn.set_progress_handler(None, 0)
+
+    def failure(self, error: BaseException) -> BaseException:
+        _poison_snapshot_io(error, self.durability)
+        callback = self._progress_error
+        if callback is None or callback is error:
+            return error
+        if (
+            isinstance(error, sqlite3.Error)
+            and _sqlite_error_code(error) == sqlite3.SQLITE_INTERRUPT
+        ):
+            return callback
+        return BaseExceptionGroup(
+            "market migration callback and operation failed", [callback, error]
+        )
+
+
 class WriterConnection:
     """The single read-write connection of one database file, bound to its writer lock."""
 
@@ -476,6 +528,7 @@ class WriterConnection:
         self._retirement_lock_attempted = False
         self._retirement_errors: list[BaseException] = []
         self._native_owner = get_ident()
+        self._market_migration: _MarketMigration | None = None
 
     def _health_snapshot(self) -> tuple[bool | None, bool | None]:
         """Only this opened connection's observed outcomes; no future-write guarantee.
@@ -492,6 +545,8 @@ class WriterConnection:
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
             self._durability_error = error
             self._owned_durability.poison()
+            if self._market_migration is not None:
+                self._market_migration.durability.poison()
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
             with self._health_lock:
                 self._health_integrity = False
@@ -716,7 +771,49 @@ class WriterConnection:
             ) from self._durability_error
         if self._conn is None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
+        if self._market_migration is not None:
+            self._market_migration.check()
         return self._conn
+
+    @contextmanager
+    def market_migration(
+        self, check: Callable[[], None], *, durability: "DurabilitySignal"
+    ) -> Iterator[None]:
+        """Bind only the original market migration's immutable check and storage fact.
+
+        The existing writer authorizer stays installed. This adds no SQL or
+        filesystem authority, and grants no use of the financial writer.
+        """
+        conn = self._connection()
+        if (
+            get_ident() != self._native_owner
+            or self.settings.path.name != MARKET_DB_FILENAME
+            or self.settings.synchronous is not SynchronousMode.FULL
+            or self._market_migration is not None
+            or self._read_budget_token is not None
+            or _in_transaction(conn)
+        ):
+            raise StoreError(StoreRefusal.TRANSACTION_STATE, "original FULL market owner required")
+        scope = self._market_migration = _MarketMigration(conn, check, durability)
+        errors: list[BaseException] = []
+        try:
+            scope.install()
+            yield
+            scope.check()
+        except BaseException as error:  # noqa: BLE001 -- Preserve cancellation and actual storage failures.
+            errors.append(scope.failure(error))
+        finally:
+            try:
+                scope.retire()
+            except BaseException as error:  # noqa: BLE001 -- Keep original and independent cleanup failures.
+                _poison_snapshot_io(error, durability)
+                errors.append(error)
+            finally:
+                self._market_migration = None
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("market migration and progress retirement failed", errors)
 
     def pragma_problems(self) -> list[str]:
         """Differences between the wanted writer state and the connection's (empty when sound)."""
@@ -878,6 +975,8 @@ class WriterConnection:
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
         try:
+            if self._market_migration is not None:
+                self._market_migration.check()
             conn.execute("BEGIN IMMEDIATE").close()
         except sqlite3.Error as error:
             self._health_error(error)
@@ -890,6 +989,8 @@ class WriterConnection:
             if current_budget is not None:
                 self._restore_read_budget(current_budget, conn)
                 raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
+            if self._market_migration is not None:
+                self._market_migration.check()
             conn.execute("COMMIT").close()
             if self._health_audit_pending:
                 with self._health_lock:
@@ -904,16 +1005,38 @@ class WriterConnection:
             if self._health_audit_pending and isinstance(error, (sqlite3.Error, StoreError)):
                 with self._health_lock:
                     self._health_audit = False
-            try:
-                if _in_transaction(conn):
-                    conn.execute("ROLLBACK").close()
-            except sqlite3.Error as rollback_error:
-                self._health_error(rollback_error)
-                raise
+            self._rollback_transaction(conn, error)
             raise
         finally:
             self._in_transaction = False
             self._health_audit_pending = False
+
+    def _rollback_transaction(self, conn: sqlite3.Connection, original: BaseException) -> None:
+        scope = self._market_migration
+        if scope is not None:
+            _poison_snapshot_io(original, scope.durability)
+            if scope.durability.failed:
+                # No next application mutation, including ROLLBACK, after real storage failure.
+                return
+            try:
+                # Ordinary cancellation still rolls back through the original transaction,
+                # without an expired progress callback interrupting that cleanup.
+                scope.retire()
+            except BaseException as error:  # noqa: BLE001 -- Latch before any application rollback.
+                _poison_snapshot_io(error, scope.durability)
+                raise BaseExceptionGroup(
+                    "market transaction and progress retirement failed", [original, error]
+                ) from None
+        try:
+            if _in_transaction(conn):
+                conn.execute("ROLLBACK").close()
+        except sqlite3.Error as rollback_error:
+            self._health_error(rollback_error)
+            if scope is not None:
+                raise BaseExceptionGroup(
+                    "market transaction and rollback failed", [original, rollback_error]
+                ) from None
+            raise
 
     def checkpoint(self, mode: CheckpointMode = CheckpointMode.PASSIVE) -> CheckpointResult:
         """``PRAGMA wal_checkpoint(mode)``. The writer is the only handle that may do this."""

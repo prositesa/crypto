@@ -7,6 +7,7 @@ commands remain unavailable until the original native ingress is composed.
 
 from __future__ import annotations
 
+import asyncio
 import os
 import pwd
 from contextlib import nullcontext
@@ -75,6 +76,32 @@ class RuleVersionProvenance:
     audit_record_hash: str
     recorded_utc_ns: int
     database_name: str = "core.db"
+
+
+@dataclass(frozen=True, slots=True)
+class RuleDefinitionReceipt:
+    """Specific retained definition DATA; no activation or installed-code authority."""
+
+    adapt_set_id: str
+    manifest_sha256: str
+    rule_versions_sha256: str
+    source_ref: str
+    source_sha256: str
+    audit_sequence: int
+    audit_record_hash: str
+    recorded_utc_ns: int
+    database_name: str = "core.db"
+
+
+@dataclass(frozen=True, slots=True)
+class _RuleDefinitionRequest:
+    manifest: AdaptationSet
+    rules: tuple[RuleVersion, ...]
+    manifest_json: bytes
+    rule_json: bytes
+    source_ref: str
+    source_json: bytes
+    request_sha256: str
 
 
 def require_native_core() -> None:
@@ -352,6 +379,221 @@ class LearnAdaptRepository:
                 return result
 
         return await self.owner.run(operation)
+
+    @staticmethod
+    def _definition_request(
+        manifest: AdaptationSet,
+        rule_versions: tuple[RuleVersion, ...],
+        source_ref: str,
+        source_json: bytes,
+    ) -> _RuleDefinitionRequest:
+        # This is an intake allocation bound, not a statistical or trading default.
+        maximum_source_bytes, maximum_source_ref_chars = 1024 * 1024, 160
+        if type(source_ref) is not str or not 1 <= len(source_ref) <= maximum_source_ref_chars:
+            raise AdaptStoreError("ADAPT_DEFINITION_SOURCE_REF_REQUIRED")
+        if type(source_json) is not bytes or len(source_json) > maximum_source_bytes:
+            raise AdaptStoreError("ADAPT_DEFINITION_SOURCE_BYTES_REQUIRED")
+        source = _object(source_json)
+        if canonical_bytes(source) != source_json:
+            raise AdaptStoreError("ADAPT_DEFINITION_CANONICAL_SOURCE_REQUIRED")
+        rules = _ordered_rules(manifest, rule_versions)
+        manifest_json, rule_json = manifest.canonical_bytes(), _rule_bytes(rules)
+        request = {
+            "adapt_set_id": manifest.adapt_set_id,
+            "manifest_sha256": sha256(manifest_json).hexdigest(),
+            "rule_versions_sha256": sha256(rule_json).hexdigest(),
+            "source_ref": source_ref,
+            "source_sha256": sha256(source_json).hexdigest(),
+        }
+        return _RuleDefinitionRequest(
+            manifest,
+            rules,
+            manifest_json,
+            rule_json,
+            source_ref,
+            source_json,
+            sha256(canonical_bytes(request)).hexdigest(),
+        )
+
+    def _definition_completed(
+        self, writer: WriterConnection, request: _RuleDefinitionRequest
+    ) -> RuleDefinitionReceipt | None:
+        # Exact immutable set identity makes this receipt lookup indexed. A
+        # completed request is recoverable even after its operation horizon.
+        rows = writer.query(
+            "SELECT s.audit_seq,a.action,a.row_hash,a.ts_utc_ns FROM learn_adapt_set AS s "
+            "JOIN audit_log AS a ON a.seq=s.audit_seq WHERE s.adapt_set_id=?",
+            (request.manifest.adapt_set_id,),
+        )
+        if not rows:
+            return None
+        sequence, action, row_hash, recorded = rows[0]
+        if type(sequence) is not int or type(row_hash) is not str or type(recorded) is not int:
+            raise AuditIntegrityError("ADAPT_DEFINITION_ORIGINAL_AUDIT_INVALID")
+        audit = AuditLog(writer, self.clock)
+        audit.verify_new()
+        existing = self._set_record(writer, request.manifest.adapt_set_id)
+        if existing is None or (
+            existing[0].canonical_bytes() != request.manifest_json
+            or _rule_bytes(existing[1]) != request.rule_json
+        ):
+            raise AdaptConflictError("ADAPT_DEFINITION_SET_CONTENT_CONFLICT")
+        payload = audit.payload(sequence)
+        if (
+            action != "RULE_DEFINITIONS_RETAINED"
+            or payload.get("request_sha256") != request.request_sha256
+            or payload.get("source_ref") != request.source_ref
+            or payload.get("source_sha256") != sha256(request.source_json).hexdigest()
+            or canonical_bytes(payload.get("original_source")) != request.source_json
+        ):
+            raise AdaptConflictError("ADAPT_DEFINITION_SET_SOURCE_CONFLICT")
+        return RuleDefinitionReceipt(
+            adapt_set_id=request.manifest.adapt_set_id,
+            manifest_sha256=request.manifest.digest(),
+            rule_versions_sha256=sha256(request.rule_json).hexdigest(),
+            source_ref=request.source_ref,
+            source_sha256=sha256(request.source_json).hexdigest(),
+            audit_sequence=sequence,
+            audit_record_hash=row_hash,
+            recorded_utc_ns=recorded,
+        )
+
+    def _retain_definition_pending(
+        self,
+        writer: WriterConnection,
+        request: _RuleDefinitionRequest,
+        deadline_ns: int,
+    ) -> RuleDefinitionReceipt:
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise AdaptStoreError("ADAPT_DEFINITION_CALLER_TRANSACTION_REQUIRED")
+        completed = self._definition_completed(writer, request)
+        if completed is not None:
+            return completed
+        self._deadline(deadline_ns)
+        if writer._active_read_budget() is not None:  # noqa: SLF001 -- A DATA write cannot end or replace the caller's read-only lease.
+            raise AdaptStoreError("ADAPT_DEFINITION_WRITE_REQUIRES_READ_LEASE_END")
+
+        def check() -> None:
+            writer.check_read_budget()
+            self._deadline(deadline_ns)
+
+        # Restore this read-only lease before any INSERT or enclosing rollback.
+        with writer.read_budget(lambda: self._deadline(deadline_ns)):
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            self._immutable_rules(writer, request.rules)
+            check()
+        self._deadline(deadline_ns)
+        payload = plain_object(
+            {
+                "request_sha256": request.request_sha256,
+                "source_ref": request.source_ref,
+                "source_sha256": sha256(request.source_json).hexdigest(),
+                "original_source": _object(request.source_json),
+                "adaptation_set": _object(request.manifest_json),
+                "rule_versions": loads_strict(request.rule_json),
+                "rule_versions_sha256": sha256(request.rule_json).hexdigest(),
+            }
+        )
+        context = AuditContext("SYSTEM", "learn.rule_definitions")
+        audit = AuditLog(writer, self.clock).append_pending(
+            "RULE_DEFINITIONS_RETAINED", payload, context, input_ref=request.source_ref
+        )
+        writer.execute(
+            "INSERT INTO learn_adapt_set(adapt_set_id,manifest_hash,manifest_json,"
+            "rule_version_json,audit_seq) VALUES(?,?,?,?,?)",
+            (
+                request.manifest.adapt_set_id,
+                request.manifest.digest(),
+                request.manifest_json.decode("ascii"),
+                request.rule_json.decode("ascii"),
+                audit.sequence,
+            ),
+        )
+        outbox_pending(
+            writer, self.clock, context, "RULE_DEFINITIONS_RETAINED", payload, audit.sequence
+        )
+        # Specific original row metadata, never the later global audit head.
+        (recorded,) = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (audit.sequence,))
+        if type(recorded[0]) is not int:
+            raise AuditIntegrityError("ADAPT_DEFINITION_ORIGINAL_AUDIT_INVALID")
+        receipt = RuleDefinitionReceipt(
+            adapt_set_id=request.manifest.adapt_set_id,
+            manifest_sha256=request.manifest.digest(),
+            rule_versions_sha256=sha256(request.rule_json).hexdigest(),
+            source_ref=request.source_ref,
+            source_sha256=sha256(request.source_json).hexdigest(),
+            audit_sequence=audit.sequence,
+            audit_record_hash=audit.row_hash,
+            recorded_utc_ns=recorded[0],
+        )
+        self._deadline(deadline_ns)
+        return receipt
+
+    def retain_definition_set_pending(
+        self,
+        writer: WriterConnection,
+        manifest: AdaptationSet,
+        rule_versions: tuple[RuleVersion, ...],
+        *,
+        source_ref: str,
+        source_json: bytes,
+        deadline_ns: int,
+    ) -> RuleDefinitionReceipt:
+        """Append DATA in the caller's FULL; the caller must finish that commit.
+
+        The pending receipt is DATA until the caller's original Writer job
+        completes. No configuration pointer, control event or Book is changed.
+        """
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise AdaptStoreError("ADAPT_ORIGINAL_DEADLINE_REQUIRED")
+        request = self._definition_request(manifest, rule_versions, source_ref, source_json)
+        return self._retain_definition_pending(writer, request, deadline_ns)
+
+    async def retain_definition_set(
+        self,
+        manifest: AdaptationSet,
+        rule_versions: tuple[RuleVersion, ...],
+        *,
+        source_ref: str,
+        source_json: bytes,
+        deadline_ns: int,
+    ) -> RuleDefinitionReceipt:
+        """Retain original LAB definition DATA in one FULL, without activating it."""
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise AdaptStoreError("ADAPT_ORIGINAL_DEADLINE_REQUIRED")
+        request = self._definition_request(manifest, rule_versions, source_ref, source_json)
+
+        def operation(writer: WriterConnection) -> RuleDefinitionReceipt:
+            self._owned(writer)
+            # Completed immutable requests do not spend a renewed horizon.
+            completed = self._definition_completed(writer, request)
+            if completed is not None:
+                return completed
+            self._deadline(deadline_ns)
+            with writer.transaction():
+                return self._retain_definition_pending(writer, request, deadline_ns)
+
+        task = asyncio.create_task(self.owner.run(operation), name="retain-rule-definitions")
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError as cancelled:
+            while not task.done():
+                try:
+                    await asyncio.shield(task)
+                except asyncio.CancelledError:
+                    continue
+                except BaseException:  # noqa: BLE001 -- Retrieve the same original job's exact failure below.
+                    break
+            try:
+                task.result()
+            except asyncio.CancelledError:
+                raise cancelled from None
+            except BaseException as error:  # noqa: BLE001 -- Preserve original commit failure beside cancellation.
+                raise BaseExceptionGroup(
+                    "rule definition cancellation and durable write failure", [cancelled, error]
+                ) from None
+            raise
 
     def rule_version_provenance_pending(
         self,

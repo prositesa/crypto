@@ -72,7 +72,13 @@ from trader_domain.risk_state import RiskObservation, RiskState
 from trader_domain.risk_stats import BarClock, CoinSeries, StatsError
 from trader_domain.venue_models import Tif
 from trader_domain.venues import InstrumentKey, venue_of
-from trader_lab.finance import ReferenceFinance, ReferenceFinanceInput, ReferenceFinanceSnapshot
+from trader_lab.finance import (
+    ReferenceFinance,
+    ReferenceFinanceInput,
+    ReferenceFinanceSnapshot,
+    ReferenceMatchIdentity,
+    ReferenceMatchPlan,
+)
 
 __all__ = ("BacktestMode", "RunnerBinding")
 
@@ -87,6 +93,14 @@ class FillWindow:
     costs: ExecutionCosts
     policy: FillPolicy
     impact_bps: Decimal | None
+    match_identity: Annotated[
+        ReferenceMatchIdentity | None, Field(exclude_if=lambda value: value is None)
+    ] = None
+
+    def original_match_identity(self) -> ReferenceMatchIdentity:
+        if self.match_identity is None:
+            raise ValueError("original paired/per-profile match identities required")
+        return self.match_identity
 
 
 class ReplayStatisticsReference(LabModel):
@@ -318,8 +332,12 @@ class BacktestRunner:
         self._cancelled = cancelled
         if finance is not None and mode is not BacktestMode.REFERENCE:
             raise ValueError("actual portfolio/book ranking remains unbound outside R")
-        if finance is not None and job.context.data_tier is not DataTier.T2:
-            raise ValueError("the financial T2 route requires its actual registered book-data tier")
+        if finance is not None and job.context.data_tier.value != (
+            DataTier.T2.value
+            if finance.base.external_match is None
+            else finance.base.external_match.tier
+        ):
+            raise ValueError("the financial route retains its actual registered data tier")
         self.finance = (
             None if finance is None else ReferenceFinance(finance, job.experiment.window.start_ns)
         )
@@ -573,8 +591,19 @@ class BacktestRunner:
         if finance is None or operands.policy is None or operands.observation is None:
             raise ValueError("R finance requires original policy and operating observation")
         self._operands(event, operands)
-        if operands.fill is not None:
-            raise ValueError("T0/T1 finance awaits the original owner's matched-fill port")
+        external = finance.original.base.external_match
+        if external is None and operands.fill is not None:
+            raise ValueError("T2 finance uses its original public book/trade observations")
+        if (
+            external is not None
+            and operands.fill is not None
+            and operands.fill.match_identity is None
+        ):
+            raise ValueError("T0/T1 finance retains the original per-profile match identities")
+        if operands.fill is not None and any(
+            row.available_ns != row.exchange_ns for row in operands.fill.prints
+        ):
+            raise ValueError("lagged T1 receipt-to-financial clock binding remains explicit")
         inputs, state, policy = finance.prepare(
             selected, operands.inputs, operands.policy, operands.observation
         )
@@ -603,8 +632,22 @@ class BacktestRunner:
         result = replace(result, profile=selected, financial=snapshot)
         if isinstance(result.dispatch, DispatchPlan):
             try:
+                match = None
+                if operands.fill is not None and result.entry_match is not None:
+                    match = ReferenceMatchPlan(
+                        result.entry_match,
+                        operands.fill.policy,
+                        operands.fill.original_match_identity(),
+                        self.job.context.models.cost_model_version,
+                    )
                 finance.accept(
-                    selected, prepared.intent, inputs, policy, result.answer, result.dispatch
+                    selected,
+                    prepared.intent,
+                    inputs,
+                    policy,
+                    result.answer,
+                    result.dispatch,
+                    match=match,
                 )
             except Exception as error:
                 raise RunnerExecutionError(

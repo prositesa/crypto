@@ -25,7 +25,7 @@ from tests.unit.lab.test_recorded_job import packet
 from tests.unit.lab.test_reference_finance import financial_packet
 from trader.learn.lab.process import WorkerPipeConsumer
 from trader_domain.canonical_json import canonical_bytes
-from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
+from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.plan_eval import DecisionKind
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_ports import GateAnswer
@@ -256,14 +256,11 @@ def test_actual_financial_worker_output_crosses_the_bounded_production_pipe_deco
     wait_seconds = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
     wait_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     with descriptors(tmp_path, value) as (original, read_fd):
-        clock = SystemClock()
-        now = clock.monotonic_ns()
+        clock = ManualClock(0)
         request = WorkerRequest.model_validate(
             original.model_dump()
             | {
-                "deadline_utc_ns": clock.now_utc_ns() + wait_ns,
-                "deadline_mono_ns": now + wait_ns,
-                "delivery_deadline_mono_ns": now + 2 * wait_ns,
+                "delivery_deadline_mono_ns": max(original.delivery_deadline_mono_ns, wait_ns),
             }
         )
         output = run_worker(request, clock, lambda: False)

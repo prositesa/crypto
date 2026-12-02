@@ -1,4 +1,4 @@
-"""Bounded R/T2 ephemeral finance through the original P13 public VenueCore.
+"""Bounded R ephemeral finance through the original P13 public VenueCore.
 
 There is one engine per BASE/STRESS counterfactual, one explicitly selected seed
 per engine, and no shared capital between them. Matching, fees, realized PnL,
@@ -6,8 +6,11 @@ funding and liquidation remain VenueCore operations. This consumer only projects
 their actual state into the existing risk/account/virtual-guard records.
 
 No trd_ id, closed-trade R, protection acknowledgement, midnight opening mark or
-missing public book is invented. The initial route is one Binance USD-M USDT
-instrument and one active UTC day. T0/T1 needs the owner's matched-fill port.
+missing public book is invented. The route is one Binance USD-M USDT instrument
+and one active UTC day. T0/T1 uses original FM2 matches and the public matched
+booking port; T2 uses original frames and their independent book sequences.
+T0/T1 conditional selection, no-fill registration and mark-only funding/liquidation
+remain explicit owner bindings; these partial executions cannot produce reports.
 """
 
 from collections.abc import Callable
@@ -18,6 +21,7 @@ from fractions import Fraction
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, Side
 from trader_domain.exec_plan import DispatchPlan
+from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketable_arrival_ns
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.latency_model import Profile
 from trader_domain.paper_cash import scalar400_exact
@@ -59,7 +63,15 @@ from trader_domain.risk_state import (
     evaluate_trips,
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
-from trader_domain.venue_core import CoreOrder, CoreSnapshot, CoreTrade, MarketFrame, VenueCore
+from trader_domain.venue_core import (
+    CoreMatchedFill,
+    CoreOrder,
+    CoreSnapshot,
+    CoreTrade,
+    MarketFrame,
+    VenueCore,
+)
+from trader_domain.venue_models import OrderRequest
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
@@ -75,6 +87,32 @@ class ReferenceBook:
     before_event: OrderKey
     frame: MarketFrame
     book_sequence: int
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceMatchIdentity:
+    """Original recording identities; the adapter never manufactures match ids."""
+
+    paired_result_ref: str
+    base: tuple[str, ...]
+    stress: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if any(
+            type(ref) is not str or not ref
+            for ref in (self.paired_result_ref, *self.base, *self.stress)
+        ):
+            raise ValueError("original nonempty paired/per-profile match identities required")
+        if len(set(self.base)) != len(self.base) or len(set(self.stress)) != len(self.stress):
+            raise ValueError("one original match identity per recorded profile fill")
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceMatchPlan:
+    result: FillResult
+    policy: FillPolicy
+    identities: ReferenceMatchIdentity
+    cost_model_version: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -97,19 +135,32 @@ class ReferenceFinanceInput:
         if seed.book is not RiskBook.BACKTEST or seed.static_positions:
             raise ValueError("R finance starts from its original flat BACKTEST seed")
         for profile, selected in ((self.base, "BASE"), (self.stress, "STRESS")):
-            scope, queue = profile.capabilities.scope, profile.maker_queue
+            scope, queue, external = (
+                profile.capabilities.scope,
+                profile.maker_queue,
+                profile.external_match,
+            )
             if (
                 scope.book is not RiskBook.BACKTEST
                 or scope.segment is not ContractVenue.USD_M
                 or profile.family is not ContractFamily.CRYPTO_PERPETUAL
                 or profile.margin_asset != "USDT"
-                or queue is None
-                or queue.profile != selected
+                or (queue is None and external is None)
+                or (queue is not None and queue.profile != selected)
+                or (external is not None and external.profile != selected)
             ):
-                raise ValueError("bounded R/T2 requires its actual BASE/STRESS USD-M USDT profiles")
+                raise ValueError("bounded R requires its actual BASE/STRESS USD-M USDT profiles")
+        if (self.base.external_match is None) != (self.stress.external_match is None) or (
+            self.base.external_match is not None
+            and self.stress.external_match is not None
+            and self.base.external_match.tier != self.stress.external_match.tier
+        ):
+            raise ValueError("the two original counterfactuals use the same data tier")
         if self.base.model_dump(
-            exclude={"maker_queue", "profile_id", "latency_ns"}
-        ) != self.stress.model_dump(exclude={"maker_queue", "profile_id", "latency_ns"}):
+            exclude={"maker_queue", "external_match", "profile_id", "latency_ns"}
+        ) != self.stress.model_dump(
+            exclude={"maker_queue", "external_match", "profile_id", "latency_ns"}
+        ):
             raise ValueError("the two counterfactuals retain the same original instrument inputs")
         if self.stress.latency_ns < self.base.latency_ns:
             raise ValueError("original STRESS venue latency cannot be faster than BASE")
@@ -152,6 +203,15 @@ class AcceptedRiskOriginal:
 
 
 @dataclass(frozen=True, slots=True)
+class ReferencePendingMatch:
+    """Actual dispatched request and unapplied modeled fills, never booked capital."""
+
+    request: OrderRequest
+    source: AcceptedRiskOriginal
+    matches: tuple[CoreMatchedFill, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class ReferenceFinanceSnapshot:
     """Current engine plus the exact last decision's account/state/guard projection."""
 
@@ -163,6 +223,7 @@ class ReferenceFinanceSnapshot:
     commands: tuple[ScopedCommand, ...]
     guard: GuardFacts | None
     guard_origin: GuardOrigin | None
+    pending_matches: tuple[ReferencePendingMatch, ...] = ()
 
 
 @dataclass(slots=True)
@@ -182,6 +243,7 @@ class _Branch:
     protections: dict[str, DispatchPlan] = field(default_factory=dict)
     attached: set[str] = field(default_factory=set)
     cancellations: dict[str, int] = field(default_factory=dict)
+    pending_matches: list[ReferencePendingMatch] = field(default_factory=list)
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -239,6 +301,7 @@ class ReferenceFinance:
                 row.commands,
                 row.guard,
                 row.guard_origin,
+                tuple(row.pending_matches),
             )
             for selected, row in self._branches.items()
         )
@@ -247,8 +310,10 @@ class ReferenceFinance:
         for row in self._branches.values():
             if row.active_day is None or row.active_day == now // _DAY_NS:
                 continue
-            if row.engine.quantity or any(
-                order.status in _ACTIVE for order in row.engine.orders.values()
+            if (
+                row.pending_matches
+                or row.engine.quantity
+                or any(order.status in _ACTIVE for order in row.engine.orders.values())
             ):
                 raise ValueError("nonflat R midnight needs its actual opening source")
             row.active_day = now // _DAY_NS
@@ -260,6 +325,9 @@ class ReferenceFinance:
                 del row.cancellations[identity]
 
     def _attach_stops(self, row: _Branch) -> None:
+        if row.engine.profile.external_match is not None:
+            # Conditional selection/ACK remains the actual FM2 protection binding.
+            return
         for identity, plan in row.protections.items():
             if identity in row.attached or not row.engine.orders[identity].executed_quantity:
                 continue
@@ -284,6 +352,7 @@ class ReferenceFinance:
         while book is not None and book.before_event == key:
             if book.frame.utc_ns > event.available_ns:
                 raise ValueError("an original future book cannot enter the current finance state")
+            self._matched_until(book.frame.utc_ns, checkpoint)
             self.clock.advance_to(book.frame.utc_ns)
             for row in self._branches.values():
                 checkpoint()
@@ -296,6 +365,7 @@ class ReferenceFinance:
             self._next_book = book = next(self._books, None)
         if book is not None and book.before_event in self._seen_boundaries:
             raise ValueError("recorded book boundaries must retain their actual source order")
+        self._matched_until(event.available_ns, checkpoint)
         self.clock.advance_to(event.available_ns)
         if event.key != self.original.base.key:
             return
@@ -303,7 +373,7 @@ class ReferenceFinance:
             checkpoint()
             self._expire_entries(row)
             checkpoint()
-            if isinstance(event, AggTradePrint):
+            if isinstance(event, AggTradePrint) and row.engine.profile.external_match is None:
                 row.engine.observe_trade(
                     CoreTrade(
                         event.seq,
@@ -328,6 +398,28 @@ class ReferenceFinance:
     def finish(self) -> None:
         if self._next_book is not None:
             raise ValueError("an original financial book observation has no replay boundary")
+        if any(row.pending_matches for row in self._branches.values()):
+            raise ValueError("an original modeled financial match has not reached replay time")
+
+    def _matched_until(self, until_ns: int, checkpoint: Callable[[], None]) -> None:
+        while True:
+            due = [
+                (pending.matches[0].match_ns, index, row, pending)
+                for index, row in enumerate(self._branches.values())
+                for pending in row.pending_matches
+                if pending.matches and pending.matches[0].match_ns <= until_ns
+            ]
+            if not due:
+                return
+            _stamp, _index, row, pending = min(due, key=lambda item: item[:2])
+            matched = pending.matches[0]
+            checkpoint()
+            self.clock.advance_to(matched.match_ns)
+            row.engine.book_matched(pending.request, matched)
+            row.pending_matches.remove(pending)
+            if len(pending.matches) > 1:
+                row.pending_matches.append(replace(pending, matches=pending.matches[1:]))
+            checkpoint()
 
     def _source_order(self, row: _Branch, order: CoreOrder) -> AcceptedRiskOriginal:
         return next(
@@ -340,7 +432,7 @@ class ReferenceFinance:
         self, row: _Branch, original: AccountState, now: int, mark: Decimal
     ) -> AccountState:
         core = row.engine
-        if core.frame is None:
+        if core.frame is None and core.profile.external_match is None:
             raise ValueError("R/T2 finance requires the original actual mark and depth frame")
         _, liquidation = core.liquidation_result()
         positions = (
@@ -386,6 +478,23 @@ class ReferenceFinance:
             and not order.request.reduce_only
             and order.request.quantity > order.executed_quantity
         )
+        pending += tuple(
+            WorkingEntry(
+                symbol=item.request.key.symbol,
+                venue=item.request.key.segment,
+                direction=PositionDirection.LONG
+                if item.request.side is Side.BUY
+                else PositionDirection.SHORT,
+                quantity=item.request.quantity,
+                price=_required_price(item.request.price),
+                stop_price=item.source.approval.stop.trigger_price,
+                client_order_id=item.request.client_id,
+                trade_ref=None,
+                state=WorkingEntryState.WORKING,
+            )
+            for item in row.pending_matches
+            if not any(order.request == item.request for order in core.orders.values())
+        )
         posted = max(Decimal(0), core.collateral) if positions or pending else Decimal(0)
         margin = _amount(Fraction(core.wallet) + Fraction(core.unrealized(mark)))
         pool = PoolBalance(
@@ -413,7 +522,9 @@ class ReferenceFinance:
         mark: Decimal,
     ) -> PaperAccount:
         core, now = row.engine, account.as_of_utc_ns
-        if core.frame is None or not isinstance(policy.guard, GuardFacts):
+        if (core.frame is None and core.profile.external_match is None) or not isinstance(
+            policy.guard, GuardFacts
+        ):
             raise ValueError("R guard projection requires actual virtual guard and mark originals")
         pool = account.pools[0]
         equity = min(pool.wallet_balance, pool.margin_balance)
@@ -632,7 +743,9 @@ class ReferenceFinance:
         policy: EvaluationPolicy,
         answer: GateAnswer,
         dispatch: DispatchPlan,
-    ) -> CoreOrder:
+        *,
+        match: ReferenceMatchPlan | None = None,
+    ) -> CoreOrder | None:
         row = self._branches[selected]
         approval = answer.approval
         if approval is None or approval.target_leverage != row.engine.leverage:
@@ -646,9 +759,70 @@ class ReferenceFinance:
         )
         row.accepted.append(source)
         row.active_day = inputs.now_utc_ns // _DAY_NS
+        if row.engine.profile.external_match is not None:
+            self._schedule_match(row, source, dispatch, match)
+            return None
+        if match is not None:
+            raise ValueError("T2 matches only on its original public book/trade observations")
         order = row.engine.accept(dispatch.request)
         row.protections[order.order_id] = dispatch
         if dispatch.entry_cancel_due_mono_ns is not None:
             row.cancellations[order.order_id] = dispatch.entry_cancel_due_mono_ns
         self._attach_stops(row)
         return order
+
+    def _schedule_match(
+        self,
+        row: _Branch,
+        source: AcceptedRiskOriginal,
+        dispatch: DispatchPlan,
+        plan: ReferenceMatchPlan | None,
+    ) -> None:
+        external = row.engine.profile.external_match
+        if plan is None or external is None or plan.result.tier.value != external.tier:
+            raise ValueError("T0/T1 requires its actual FM2 result and registered profile tier")
+        selected = Profile(external.profile)
+        outcome, budget = plan.result.outcome(selected), plan.policy.budget(selected)
+        refs = plan.identities.base if selected is Profile.BASE else plan.identities.stress
+        if not outcome.fills or outcome.status not in {"FILLED", "PARTIAL"}:
+            raise ValueError("no-fill T0/T1 terminal registration awaits the public owner port")
+        if len(refs) != len(outcome.fills):
+            raise ValueError("every actual profile fill retains its original registered identity")
+        if any(
+            item.request.client_id == dispatch.request.client_id for item in row.pending_matches
+        ):
+            raise ValueError("an actual dispatched client identity is already pending")
+        arrival = marketable_arrival_ns(source.at_ns, budget)
+        matches = tuple(
+            CoreMatchedFill(
+                match_ref=refs[index],
+                source_event_ref=fill.source_event_ref,
+                key=dispatch.request.key,
+                side=dispatch.request.side,
+                dispatch_key=dispatch.request.dispatch_key,
+                decision_ns=source.at_ns,
+                arrival_ns=arrival,
+                match_ns=fill.match_ns,
+                price=fill.price,
+                quantity=fill.quantity,
+                maker=fill.liquidity is Liquidity.MAKER,
+                final=index == len(outcome.fills) - 1,
+                decision_price=plan.result.decision_price,
+                arrival_price=fill.reference_price,
+                latency_model_version=budget.model_version,
+                latency_source=budget.source,
+                cost_model_version=plan.cost_model_version,
+                paired_result_ref=plan.identities.paired_result_ref,
+                base_price=plan.result.base.fills[index].price
+                if index < len(plan.result.base.fills)
+                else None,
+                stress_price=plan.result.stress.fills[index].price
+                if index < len(plan.result.stress.fills)
+                else None,
+                labels=(*(label.value for label in plan.result.labels), budget.source),
+            )
+            for index, fill in enumerate(outcome.fills)
+        )
+        if any(matched.match_ns <= self.clock.now_utc_ns() for matched in matches):
+            raise ValueError("an actual new marketable match follows its decision instant")
+        row.pending_matches.append(ReferencePendingMatch(dispatch.request, source, matches))

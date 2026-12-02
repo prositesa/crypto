@@ -127,3 +127,12 @@ frame stays fixed, and the future closed learn.status projection must refuse
 oversized output explicitly. Its historical gate cut does not freeze the
 separately audited current adaptation pointer/control event; missing autopsy
 joins remain EXACT_AUTOPSY_JOIN_UNAVAILABLE.
+
+Final preservation inspection verified all91 supplier-only paths byte-for-byte,
+all33 existing import contracts and the current setuptools shipping map.
+PAPER's only changed existing methods are _sync, _rebuild and result_batches;
+current FULL methods, brain review.v2, manual10 bytes and the25 P17 settings
+remain intact. Current main2a84afa is included; its only additional delta is
+the preserved P13 HANDOFF row. Five absent learning/browser test paths are
+claimed on the current owner row for the next bounded implementation, with
+P6 CoreServer learning dispatch explicitly outside that pending release.

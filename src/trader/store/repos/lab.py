@@ -1,0 +1,562 @@
+"""BT8 durable preregistration and one-transaction boundary ingestion on core's Store writer.
+
+No database opener or second worker exists here. The existing WriterThread owns the handle,
+FULL transaction and audit. All lab tables expose insert/read only. Spool I/O is performed by
+the coordinator after these calls return, so no database transaction spans file/process I/O.
+"""
+
+from __future__ import annotations
+
+import hashlib
+from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
+
+from pydantic import Field, model_validator
+
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.migrate import require_full
+from trader.store.repos.base import RepositoryConflictError, RepositoryError
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.lab_ledger import (
+    MAX_GRID_POINTS,
+    CoreMetric,
+    FailedTrial,
+    IngestCode,
+    Registration,
+    ResearchImport,
+    RunEntry,
+    SharpeAccumulator,
+    StatisticalPolicy,
+    TrialDelivery,
+    TrialKey,
+    TrialOutcome,
+    TrialPopulation,
+    TrialStatistics,
+    core_metrics,
+    core_report,
+    counted_trial,
+    ingest_verdict,
+    trial_id,
+    trial_key,
+    trial_statistics,
+)
+from trader_domain.lab_records import ReportRecord  # noqa: TC001 -- Pydantic field type at runtime.
+from trader_domain.lab_spec import JobSpec  # noqa: TC001 -- Pydantic field type at runtime.
+from trader_domain.lab_stats import raw_moments
+from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import Sha256Hex, plain_object
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader.store.connection import WriterConnection
+    from trader.store.writer_thread import WriterThread
+
+
+_CONTEXT = AuditContext("SYSTEM", "lab.ingest", RiskBook.BACKTEST)
+
+
+class RegisteredBatch(LabModel):
+    registration: Registration
+    jobs: Annotated[tuple[JobSpec, ...], Field(min_length=1, max_length=MAX_GRID_POINTS)]
+    policy: StatisticalPolicy
+    deadline_utc_ns: Nanoseconds
+
+    @model_validator(mode="after")
+    def _registered_context(self) -> Self:
+        self.registration.require_jobs(self.jobs)
+        if tuple(sorted(self.jobs, key=lambda job: job.trial_ref)) != self.jobs:
+            raise ValueError("batch jobs are ordered by registered trial reference")
+        if any(job.context != self.jobs[0].context for job in self.jobs):
+            raise ValueError("comparative trials share data/code/models/limit set/seed context")
+        return self
+
+    @property
+    def batch_id(self) -> str:
+        return self.digest()
+
+
+class IngestResult(LabModel):
+    batch_id: Sha256Hex
+    metrics: tuple[CoreMetric, ...]
+    reports: tuple[ReportRecord, ...]
+    completed: Nanoseconds
+    failed: Nanoseconds
+    global_trial_count: Nanoseconds
+
+
+class BatchCursor(LabModel):
+    """Stable registration order; stage/ingest events never change this position."""
+
+    audit_sequence: Nanoseconds
+    batch_id: Sha256Hex
+
+
+class BatchProgress(LabModel):
+    batch: RegisteredBatch
+    cursor: BatchCursor
+    stages: tuple[Literal["SPOOLED", "DONE", "RETIRED"], ...]
+    result: IngestResult | None
+
+
+def _text(value: object) -> bytes:
+    if type(value) is not str:
+        raise RepositoryError("LAB_PERSISTED_TEXT_REQUIRED")
+    return value.encode("utf-8")
+
+
+def _outcomes_digest(outcomes: tuple[TrialOutcome, ...]) -> str:
+    # A completed outcome's original seal binds all its records. Failed outcomes bind the reason.
+    identity = tuple(
+        {"job": item.job.digest(), "seal": item.seal.sha256}
+        if isinstance(item, TrialDelivery)
+        else {"job": item.job.digest(), "outcome": item.outcome, "reason": item.reason}
+        for item in outcomes
+    )
+    return hashlib.sha256(
+        canonical_bytes(plain_object({"format": "lab-ingest-v1", "outcomes": identity}))
+    ).hexdigest()
+
+
+def _checked_outcomes(outcomes: tuple[TrialOutcome, ...]) -> tuple[TrialOutcome, ...]:
+    if type(outcomes) is not tuple or not 0 < len(outcomes) <= MAX_GRID_POINTS:
+        raise ValueError("a boundary delivery is a bounded immutable registered grid")
+    checked: list[TrialOutcome] = []
+    for item in outcomes:
+        if isinstance(item, TrialDelivery):
+            checked.append(TrialDelivery.model_validate(item))
+        elif isinstance(item, FailedTrial):
+            checked.append(FailedTrial.model_validate(item))
+        else:
+            raise TypeError("explicit sealed delivery or failed/aborted outcome required")
+    return tuple(sorted(checked, key=lambda item: item.job.trial_ref))
+
+
+def _count(writer: WriterConnection, family: str | None = None) -> int:
+    rows = (
+        writer.query("SELECT COUNT(*) FROM lab_trial")
+        if family is None
+        else writer.query("SELECT COUNT(*) FROM lab_trial WHERE family_sha256=?", (family,))
+    )
+    value = rows[0][0]
+    if type(value) is not int:
+        raise RepositoryError("LAB_TRIAL_COUNT_REQUIRED")
+    return value
+
+
+def _population(
+    writer: WriterConnection,
+    outcomes: tuple[TrialOutcome, ...],
+    check_budget: Callable[[], None],
+) -> TrialPopulation:
+    """Full N and full historical variance with bounded pages, no bulk return-series census."""
+    family = outcomes[0].job.experiment.rule_spec_sha256
+    missing: set[str] = set()
+    current = {
+        trial_id(trial_key(item.job)): trial_statistics(item)
+        for item in outcomes
+        if isinstance(item, TrialDelivery)
+    }
+    for item in outcomes:
+        identity = trial_id(trial_key(item.job))
+        if not writer.query("SELECT trial_id FROM lab_trial WHERE trial_id=?", (identity,)):
+            missing.add(identity)
+    total, grouped = SharpeAccumulator(), SharpeAccumulator()
+
+    def add(stats: TrialStatistics) -> None:
+        moments = raw_moments(stats.returns)
+        if moments is not None and moments.sharpe is not None:
+            total.add(moments.sharpe)
+            if stats.family_sha256 == family:
+                grouped.add(moments.sharpe)
+
+    cursor = ""
+    while True:
+        check_budget()
+        page = writer.query(
+            "SELECT ev.event_id,ev.statistics_json FROM lab_trial_event ev WHERE ev.event_id>? "
+            "AND ev.statistics_json IS NOT NULL AND NOT EXISTS(SELECT 1 FROM lab_trial_event newer "
+            "WHERE newer.trial_id=ev.trial_id AND newer.statistics_json IS NOT NULL AND "
+            "(newer.audit_seq>ev.audit_seq OR (newer.audit_seq=ev.audit_seq AND "
+            "newer.event_id>ev.event_id))) ORDER BY ev.event_id LIMIT ?",
+            (cursor, MAX_GRID_POINTS),
+        )
+        if not page:
+            break
+        for row in page:
+            stats = TrialStatistics.from_bytes(_text(row[1]))
+            if stats.trial_id not in current:
+                add(stats)
+        cursor = _text(page[-1][0]).decode("utf-8")
+    for stats in current.values():
+        add(stats)
+    return TrialPopulation(
+        family_sha256=family,
+        family_trials=_count(writer, family) + len(missing),
+        global_trials=_count(writer) + len(missing),
+        family_variance=grouped.variance(),
+        global_variance=total.variance(),
+    )
+
+
+def _batch(writer: WriterConnection, batch_id: str) -> RegisteredBatch:
+    rows = writer.query("SELECT batch_json FROM lab_batch WHERE batch_id=?", (batch_id,))
+    if not rows:
+        raise RepositoryError("LAB_UNREGISTERED_BATCH")
+    return RegisteredBatch.from_bytes(_text(rows[0][0]))
+
+
+def _result(writer: WriterConnection, batch_id: str) -> IngestResult | None:
+    rows = writer.query("SELECT result_json FROM lab_ingest WHERE batch_id=?", (batch_id,))
+    return None if not rows else IngestResult.from_bytes(_text(rows[0][0]))
+
+
+def _progress(writer: WriterConnection, batch_id: str) -> BatchProgress:
+    identity = writer.query("SELECT audit_seq FROM lab_batch WHERE batch_id=?", (batch_id,))
+    if not identity or type(identity[0][0]) is not int:
+        raise RepositoryError("LAB_UNREGISTERED_BATCH")
+    stage_rows = writer.query(
+        "SELECT stage FROM lab_batch_event WHERE batch_id=? ORDER BY audit_seq", (batch_id,)
+    )
+    if any(item[0] not in {"SPOOLED", "DONE", "RETIRED"} for item in stage_rows):
+        raise RepositoryError("LAB_STAGE_REFUSED")
+    stages = tuple(cast("Literal['SPOOLED', 'DONE', 'RETIRED']", item[0]) for item in stage_rows)
+    return BatchProgress(
+        batch=_batch(writer, batch_id),
+        cursor=BatchCursor(audit_sequence=identity[0][0], batch_id=batch_id),
+        stages=stages,
+        result=_result(writer, batch_id),
+    )
+
+
+def _require_cursor(writer: WriterConnection, cursor: BatchCursor | None) -> None:
+    if cursor is None:
+        return
+    rows = writer.query("SELECT audit_seq FROM lab_batch WHERE batch_id=?", (cursor.batch_id,))
+    if not rows or rows[0][0] != cursor.audit_sequence:
+        raise RepositoryError("LAB_BATCH_CURSOR_REFUSED")
+
+
+def _insert_trial(
+    writer: WriterConnection, entry: RunEntry | ResearchImport, audit_seq: int
+) -> None:
+    key = counted_trial(entry)
+    writer.execute(
+        "INSERT INTO lab_trial(trial_id,key_json,family_sha256,audit_seq) VALUES(?,?,?,?) "
+        "ON CONFLICT(trial_id) DO NOTHING",
+        (trial_id(key), key.canonical_bytes().decode("ascii"), key.rule_spec_sha256, audit_seq),
+    )
+
+
+def _run_entry(outcome: TrialOutcome) -> RunEntry:
+    if isinstance(outcome, TrialDelivery):
+        return RunEntry(kind="RUN_COMPLETED", job=outcome.job, seal_sha256=outcome.seal.sha256)
+    kind: Literal["RUN_FAILED", "RUN_ABORTED"] = (
+        "RUN_FAILED" if outcome.outcome == "FAILED" else "RUN_ABORTED"
+    )
+    return RunEntry(kind=kind, job=outcome.job, seal_sha256=None)
+
+
+class LabRepository:
+    """Core-owned append-only lab repository; no worker is handed this object."""
+
+    def __init__(
+        self, owner: WriterThread, *, check_budget: Callable[[], None] | None = None
+    ) -> None:
+        self.owner = owner
+        self._check_budget: Callable[[], None] = (
+            (lambda: None) if check_budget is None else check_budget
+        )
+
+    def register(self, batch: RegisteredBatch) -> RegisteredBatch:
+        batch = RegisteredBatch.model_validate(batch)
+        batch.registration.require_jobs(batch.jobs)
+        if any(
+            job.context.book not in {RiskBook.BACKTEST, RiskBook.SIMULATION} for job in batch.jobs
+        ):
+            raise RepositoryError("LAB_BACKTEST_SIMULATION_ONLY")
+
+        def operation(writer: WriterConnection) -> RegisteredBatch:
+            require_full(writer)
+            with writer.transaction():
+                existing = writer.query(
+                    "SELECT registration_json FROM lab_registration WHERE experiment_ref=?",
+                    (batch.registration.experiment.experiment_ref,),
+                )
+                registration_text = batch.registration.canonical_bytes().decode("ascii")
+                if existing and existing[0][0] != registration_text:
+                    raise RepositoryConflictError("LAB_REGISTRATION_ID_CONFLICT")
+                prior = writer.query(
+                    "SELECT batch_id FROM lab_batch WHERE batch_id=?", (batch.batch_id,)
+                )
+                if prior:
+                    return batch
+                audit = AuditLog(writer, self.owner.clock).append_pending(
+                    "LAB_REGISTERED",
+                    {"batch_id": batch.batch_id},
+                    _CONTEXT,
+                    input_ref=batch.registration.experiment.experiment_ref,
+                )
+                if not existing:
+                    writer.execute(
+                        "INSERT INTO lab_registration(experiment_ref,registration_json,audit_seq) "
+                        "VALUES(?,?,?)",
+                        (
+                            batch.registration.experiment.experiment_ref,
+                            registration_text,
+                            audit.sequence,
+                        ),
+                    )
+                writer.execute(
+                    "INSERT INTO lab_batch(batch_id,experiment_ref,batch_json,audit_seq) "
+                    "VALUES(?,?,?,?)",
+                    (
+                        batch.batch_id,
+                        batch.registration.experiment.experiment_ref,
+                        batch.canonical_bytes().decode("ascii"),
+                        audit.sequence,
+                    ),
+                )
+            return batch
+
+        return self.owner.call(operation)
+
+    def ingest(
+        self,
+        batch_id: str,
+        outcomes: tuple[TrialOutcome, ...],
+        *,
+        before_commit: Callable[[], None] | None = None,
+    ) -> IngestResult:
+        """One atomic result/audit/ledger transaction; replay returns the committed result."""
+        ordered = _checked_outcomes(outcomes)
+        digest = _outcomes_digest(ordered)
+
+        def operation(writer: WriterConnection) -> IngestResult:
+            require_full(writer)
+            with writer.transaction():
+                batch = _batch(writer, batch_id)
+                batch.registration.require_jobs(tuple(item.job for item in ordered))
+                if tuple(sorted(item.job.digest() for item in ordered)) != tuple(
+                    sorted(job.digest() for job in batch.jobs)
+                ):
+                    raise RepositoryConflictError("LAB_JOB_CONTEXT_MISMATCH")
+                for outcome in ordered:
+                    if isinstance(outcome, TrialDelivery):
+                        verdict = ingest_verdict(batch.registration, outcome)
+                        if verdict is not IngestCode.ACCEPT:
+                            raise RepositoryError("LAB_" + verdict.value)
+                prior = writer.query(
+                    "SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,)
+                )
+                if prior:
+                    if prior[0][0] != digest:
+                        raise RepositoryConflictError("LAB_COMMITTED_OUTCOME_CONFLICT")
+                    result = _result(writer, batch_id)
+                    if result is None:
+                        raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
+                    return result
+                entries = tuple(_run_entry(item) for item in ordered)
+                population = _population(writer, ordered, self._check_budget)
+                metrics = core_metrics(ordered, entries, (), batch.policy, population=population)
+                total = metrics[0].global_trials
+                result = IngestResult(
+                    batch_id=batch_id,
+                    metrics=metrics,
+                    reports=tuple(
+                        core_report(item, metric)
+                        for item, metric in zip(ordered, metrics, strict=True)
+                        if isinstance(item, TrialDelivery)
+                    ),
+                    completed=sum(isinstance(x, TrialDelivery) for x in ordered),
+                    failed=sum(not isinstance(x, TrialDelivery) for x in ordered),
+                    global_trial_count=total,
+                )
+                audit = AuditLog(writer, self.owner.clock).append_pending(
+                    "LAB_INGESTED",
+                    {"batch_id": batch_id, "outcomes_sha256": digest, "trial_count": total},
+                    _CONTEXT,
+                    input_ref=batch_id,
+                )
+                writer.execute(
+                    "INSERT INTO lab_ingest(batch_id,outcomes_sha256,result_json,audit_seq) "
+                    "VALUES(?,?,?,?)",
+                    (batch_id, digest, result.canonical_bytes().decode("ascii"), audit.sequence),
+                )
+                for outcome, entry in zip(ordered, entries, strict=True):
+                    _insert_trial(writer, entry, audit.sequence)
+                    stats = (
+                        trial_statistics(outcome) if isinstance(outcome, TrialDelivery) else None
+                    )
+                    writer.execute(
+                        "INSERT INTO lab_trial_event(event_id,trial_id,entry_json,outcome_json,"
+                        "statistics_json,audit_seq) VALUES(?,?,?,?,?,?)",
+                        (
+                            batch_id + ":" + outcome.job.digest(),
+                            trial_id(counted_trial(entry)),
+                            entry.canonical_bytes().decode("ascii"),
+                            None
+                            if isinstance(outcome, TrialDelivery)
+                            else outcome.canonical_bytes().decode("ascii"),
+                            None if stats is None else stats.canonical_bytes().decode("ascii"),
+                            audit.sequence,
+                        ),
+                    )
+                    if isinstance(outcome, TrialDelivery):
+                        writer.executemany(
+                            "INSERT INTO lab_result_record(batch_id,job_sha256,sequence,"
+                            "record_json) "
+                            "VALUES(?,?,?,?)",
+                            tuple(
+                                (
+                                    batch_id,
+                                    outcome.job.digest(),
+                                    row.sequence,
+                                    row.canonical_bytes().decode("ascii"),
+                                )
+                                for row in outcome.records
+                            ),
+                        )
+                if before_commit is not None:
+                    before_commit()
+            return result
+
+        return self.owner.call(operation)
+
+    def import_research(self, entry: ResearchImport) -> int:
+        checked = ResearchImport.model_validate(entry)
+
+        def operation(writer: WriterConnection) -> int:
+            require_full(writer)
+            with writer.transaction():
+                event_id = "research:" + checked.digest()
+                if not writer.query(
+                    "SELECT event_id FROM lab_trial_event WHERE event_id=?", (event_id,)
+                ):
+                    audit = AuditLog(writer, self.owner.clock).append_pending(
+                        "LAB_RESEARCH_IMPORTED",
+                        {"research": checked.research_ref},
+                        _CONTEXT,
+                    )
+                    _insert_trial(writer, checked, audit.sequence)
+                    writer.execute(
+                        "INSERT INTO lab_trial_event(event_id,trial_id,entry_json,outcome_json,"
+                        "statistics_json,audit_seq) VALUES(?,?,?,NULL,NULL,?)",
+                        (
+                            event_id,
+                            trial_id(checked.trial),
+                            checked.canonical_bytes().decode("ascii"),
+                            audit.sequence,
+                        ),
+                    )
+                return _count(writer)
+
+        return self.owner.call(operation)
+
+    def stage(self, batch_id: str, stage: Literal["SPOOLED", "DONE", "RETIRED"]) -> None:
+        if stage not in {"SPOOLED", "DONE", "RETIRED"}:
+            raise RepositoryError("LAB_STAGE_REFUSED")
+
+        def operation(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                _batch(writer, batch_id)
+                if stage in {"DONE", "RETIRED"} and _result(writer, batch_id) is None:
+                    raise RepositoryError("LAB_RESULT_REQUIRED_BEFORE_DONE")
+                if stage == "RETIRED" and not writer.query(
+                    "SELECT stage FROM lab_batch_event WHERE batch_id=? AND stage='DONE'",
+                    (batch_id,),
+                ):
+                    raise RepositoryError("LAB_DONE_REQUIRED_BEFORE_RETIRED")
+                if not writer.query(
+                    "SELECT stage FROM lab_batch_event WHERE batch_id=? AND stage=?",
+                    (batch_id, stage),
+                ):
+                    audit = AuditLog(writer, self.owner.clock).append_pending(
+                        "LAB_BATCH_STAGE",
+                        {"batch_id": batch_id, "stage": stage},
+                        _CONTEXT,
+                    )
+                    writer.execute(
+                        "INSERT INTO lab_batch_event(batch_id,stage,audit_seq) VALUES(?,?,?)",
+                        (batch_id, stage, audit.sequence),
+                    )
+
+        self.owner.call(operation)
+
+    def progress(
+        self,
+        *,
+        limit: int = MAX_GRID_POINTS,
+        pending_only: bool = False,
+        after: BatchCursor | None = None,
+        through: BatchCursor | None = None,
+    ) -> tuple[BatchProgress, ...]:
+        if type(limit) is not int or not 0 < limit <= MAX_GRID_POINTS:
+            raise ValueError("lab progress page lies within the grid allocation bound")
+        lower = None if after is None else BatchCursor.model_validate(after)
+        upper = None if through is None else BatchCursor.model_validate(through)
+
+        def operation(writer: WriterConnection) -> tuple[BatchProgress, ...]:
+            self.check_budget()
+            _require_cursor(writer, lower)
+            _require_cursor(writer, upper)
+            if (
+                lower is not None
+                and upper is not None
+                and (lower.audit_sequence, lower.batch_id) > (upper.audit_sequence, upper.batch_id)
+            ):
+                raise RepositoryError("LAB_BATCH_CURSOR_RANGE_REFUSED")
+            result = []
+            rows = writer.query(
+                "SELECT batch_id FROM lab_batch WHERE (audit_seq,batch_id)>(?,?) "
+                "AND (audit_seq,batch_id)<=(?,?) AND (?=0 OR NOT EXISTS(SELECT 1 FROM "
+                "lab_batch_event ev WHERE ev.batch_id=lab_batch.batch_id AND ev.stage='RETIRED')) "
+                "ORDER BY audit_seq,batch_id LIMIT ?",
+                (
+                    0 if lower is None else lower.audit_sequence,
+                    "" if lower is None else lower.batch_id,
+                    INT64_MAX if upper is None else upper.audit_sequence,
+                    "f" * 64 if upper is None else upper.batch_id,
+                    int(pending_only),
+                    limit,
+                ),
+            )
+            for row in rows:
+                batch_id = str(row[0])
+                result.append(_progress(writer, batch_id))
+            return tuple(result)
+
+        return self.owner.call(operation)
+
+    def recovery_boundary(self) -> BatchCursor | None:
+        """Fix the finite registration range before recovery does any spool I/O."""
+
+        def operation(writer: WriterConnection) -> BatchCursor | None:
+            self.check_budget()
+            rows = writer.query(
+                "SELECT audit_seq,batch_id FROM lab_batch "
+                "ORDER BY audit_seq DESC,batch_id DESC LIMIT 1"
+            )
+            if not rows:
+                return None
+            sequence, identity = rows[0]
+            if type(sequence) is not int or type(identity) is not str:
+                raise RepositoryError("LAB_BATCH_CURSOR_REQUIRED")
+            return BatchCursor(audit_sequence=sequence, batch_id=identity)
+
+        return self.owner.call(operation)
+
+    def check_budget(self) -> None:
+        self._check_budget()
+
+    def get(self, batch_id: str) -> BatchProgress:
+        return self.owner.call(lambda writer: _progress(writer, batch_id))
+
+    def trial_keys(self) -> tuple[TrialKey, ...]:
+        return self.owner.call(
+            lambda writer: tuple(
+                TrialKey.from_bytes(_text(row[0]))
+                for row in writer.query("SELECT key_json FROM lab_trial ORDER BY trial_id")
+            )
+        )

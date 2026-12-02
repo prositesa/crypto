@@ -740,11 +740,17 @@ PHASE_4_PACKAGES = frozenset({"trader.risk"})
 _PHASE_10 = "ARCHITECTURE AR-P-10"
 _PHASE_11 = "ARCHITECTURE AR-P-11"
 PHASE_10_PACKAGES = frozenset({"trader.intel", "trader.plans"})
-PHASE_11_PACKAGES: frozenset[str] = frozenset()
+PHASE_11_PACKAGES = frozenset({"trader.positions"})
 PHASE_10_GRANTS: tuple[Grant, ...] = ()
 PHASE_11_GRANTS: tuple[Grant, ...] = ()
 PHASE_19_PACKAGES = frozenset({"trader.sys.power"})
 PHASE_19_GRANTS: tuple[Grant, ...] = ()
+
+# BT5/BT8/BT11 open their actual Core orchestration and isolated lab code homes.
+# Process/network/database capabilities still require their existing boundary controls.
+_PHASE_12 = "ARCHITECTURE AR-P-12"
+PHASE_12_PACKAGES = frozenset({"trader.labdata", "trader.learn.lab", "trader_lab"})
+PHASE_12_GRANTS: tuple[Grant, ...] = ()
 
 # Phase 5 E0 opens only its named homes. A task must add each actual finding explicitly;
 # opening a package grants no trading, private-stream, credential or network operation.

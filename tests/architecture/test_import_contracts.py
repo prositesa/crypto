@@ -13,6 +13,8 @@ if the contracts were weakened:
 
 import hashlib
 import json
+import os
+import sys
 import tomllib
 from pathlib import Path
 from typing import Any
@@ -30,6 +32,9 @@ from tests.architecture.rules.contracts import (
     P5_TRADE_FACE_SOURCES,
     P10_ENGINE_PACKAGES,
     P10_ROOT_ONLY_SOURCES,
+    P11_FRONTIER_SOURCES,
+    P11_POSITIONS_FORBIDDEN,
+    P12_LABDATA_FORBIDDEN,
     RISK_PACKAGE,
     ROOT_PACKAGES,
     SATELLITES,
@@ -41,6 +46,7 @@ from tests.architecture.rules.linter import (
     KEPT,
     LinterRun,
     build_fixture_project,
+    parse_output,
     run_import_linter,
 )
 from tests.architecture.rules.sources import python_files
@@ -51,6 +57,7 @@ from tests.architecture.rules.vault_crypto import (
     scan_primitive_packages,
 )
 from tests.conftest import PROJECT_ROOT
+from tests.support.owned_subprocess import run_owned
 from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
 
 # The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
@@ -90,6 +97,8 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-10-INTEL",
         "AR-P-10-PLANS",
         "AR-P-10-ROOT-ONLY",
+        "AR-P-11-POSITIONS",
+        "AR-P-12-LABDATA",
     }
 )
 
@@ -431,9 +440,10 @@ def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
         module = ".".join(parts)
         if module == "trader.sys.service" or module.startswith("trader.sys.service."):
             continue
-        assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), (
-            module
-        )
+        assert any(
+            _phase_5_pattern_covers(module, pattern)
+            for pattern in P5_TRADE_FACE_SOURCES | P11_FRONTIER_SOURCES
+        ), module
 
 
 def test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets() -> None:
@@ -659,7 +669,7 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
     assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
     assert spec.options["forbidden_modules"] == frozenset(
-        core | satellites | {"trader.plans", "trader.obs"}
+        core | satellites | {"trader.plans", "trader.positions", "trader.obs", "trader.labdata"}
     )
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
@@ -695,6 +705,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.marketdata",
         "trader.intel",
         "trader.plans",
+        "trader.positions",
         "trader.risk",
         "trader.execution",
         "trader.recon",
@@ -990,11 +1001,13 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
         item = configured[f"AR-P-10-{leaf}"]
         assert item["type"] == "forbidden"
         assert set(item["source_modules"]) == {home}
-        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES
+        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES | {
+            "trader.positions"
+        }
         assert item["allow_indirect_imports"] is False
         assert not item.get("ignore_imports")
     item = configured["AR-P-10-ROOT-ONLY"]
-    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES
+    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
     assert set(item["forbidden_modules"]) == {
         "trader.intel",
         "trader.intel.**",
@@ -1020,7 +1033,167 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
             for home in ("trader.intel", "trader.plans", "trader.sys.service")
         ):
             continue
-        assert any(_phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES), module
+        assert any(
+            _phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+        ), module
+
+
+def test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions() -> None:
+    item = _configured_contracts()["AR-P-11-POSITIONS"]
+    assert item["type"] == "forbidden"
+    assert set(item["source_modules"]) == {"trader.positions"}
+    assert set(item["forbidden_modules"]) == P11_POSITIONS_FORBIDDEN
+    assert CORE_PACKAGES - {"trader.positions"} <= P11_POSITIONS_FORBIDDEN
+    assert SATELLITES <= P11_POSITIONS_FORBIDDEN
+    assert "trader_safebox" in P11_POSITIONS_FORBIDDEN
+    assert "trader_domain" not in P11_POSITIONS_FORBIDDEN
+    assert "trader.positions" not in P11_POSITIONS_FORBIDDEN
+    assert item["allow_indirect_imports"] is False
+    assert "ignore_imports" not in item
+    assert {"trader.positions", "trader.positions.**"} == P11_FRONTIER_SOURCES
+
+
+def test_positions_indirect_core_import_breaks_the_new_contract(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/leak.py": "from trader_domain import position_bridge\n",
+            "trader_domain/position_bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert _contract_name("AR-P-11-POSITIONS") in run.broken()
+    assert _contract_name("AR-D-01-L0") in run.broken()
+
+
+def test_positions_cannot_import_another_core_through_its_own_helper(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/leak.py": "from trader.positions import bridge\n",
+            "trader/positions/bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+def test_positions_http_root_forbids_the_native_http_client(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/leak.py": "import http.client\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
+    # One real selected contract before the wider fixture batch; malformed
+    # configuration must fail here before multiplying the same diagnostic.
+    done = run_owned(
+        [
+            str(Path(sys.executable).with_name("lint-imports")),
+            "--config",
+            str(PROJECT_ROOT / "pyproject.toml"),
+            "--contract",
+            "AR-P-11-POSITIONS",
+            "--cache-dir",
+            str(tmp_path / "cache"),
+        ],
+        cwd=PROJECT_ROOT,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join((str(PROJECT_ROOT / "src"), str(PROJECT_ROOT))),
+            "PYTHONIOENCODING": "utf-8",
+            "NO_COLOR": "1",
+            "COLUMNS": "1000",
+        },
+    )
+    run = parse_output(done.stdout + done.stderr, done.returncode)
+    assert run.returncode == 0, run.output
+    assert run.verdicts == {_contract_name("AR-P-11-POSITIONS"): KEPT}, run.output
+    assert run.files > 0
+    assert run.edges > 0
+
+
+def test_labdata_contract_is_own_l0_only_and_has_no_capability_exemptions() -> None:
+    item = _configured_contracts()["AR-P-12-LABDATA"]
+    assert item["type"] == "forbidden"
+    assert set(item["source_modules"]) == {"trader.labdata"}
+    assert set(item["forbidden_modules"]) == P12_LABDATA_FORBIDDEN
+    assert (CORE_PACKAGES - {"trader.labdata"}) | SATELLITES | {
+        "trader.positions",
+        "trader_safebox",
+    } <= P12_LABDATA_FORBIDDEN
+    assert {"trader_domain", "trader.labdata"}.isdisjoint(P12_LABDATA_FORBIDDEN)
+    assert {"http", "socket", "subprocess", "sqlite3", "cryptography"} <= P12_LABDATA_FORBIDDEN
+    assert item["allow_indirect_imports"] is False
+    assert "ignore_imports" not in item
+
+
+def test_labdata_cannot_import_core_through_its_own_helper(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/labdata/leak.py": "from trader.labdata import bridge\n",
+            "trader/labdata/bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-12-LABDATA")}
+
+
+def test_labdata_indirect_core_bridge_breaks_both_new_and_l0_contract(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/labdata/leak.py": "from trader_domain import tape_bridge\n",
+            "trader_domain/tape_bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-12-LABDATA"), _contract_name("AR-D-01-L0")}
+
+
+def test_labdata_cannot_import_the_native_http_client(tmp_path: Path) -> None:
+    project = build_fixture_project(tmp_path, {"trader/labdata/leak.py": "import http.client\n"})
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-12-LABDATA")}
+
+
+def test_labdata_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
+    done = run_owned(
+        [
+            str(Path(sys.executable).with_name("lint-imports")),
+            "--config",
+            str(PROJECT_ROOT / "pyproject.toml"),
+            "--contract",
+            "AR-P-12-LABDATA",
+            "--cache-dir",
+            str(tmp_path / "cache"),
+        ],
+        cwd=PROJECT_ROOT,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join((str(PROJECT_ROOT / "src"), str(PROJECT_ROOT))),
+            "PYTHONIOENCODING": "utf-8",
+            "NO_COLOR": "1",
+            "COLUMNS": "1000",
+        },
+    )
+    run = parse_output(done.stdout + done.stderr, done.returncode)
+    assert run.returncode == 0, run.output
+    assert run.verdicts == {_contract_name("AR-P-12-LABDATA"): KEPT}, run.output
+    assert run.files > 0
+    assert run.edges > 0
 
 
 # Review of PR #27, pinned by value (not derived from CORE_PACKAGES): trader.obs is bound by every

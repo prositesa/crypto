@@ -33,6 +33,8 @@ from tests.architecture.rules.scope import (
     PHASE_10_PACKAGES,
     PHASE_11_GRANTS,
     PHASE_11_PACKAGES,
+    PHASE_12_GRANTS,
+    PHASE_12_PACKAGES,
     PHASE_19_GRANTS,
     PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
@@ -165,6 +167,11 @@ ALL_GRANTS += PHASE_19_GRANTS
 # FN15 opens only trader.obs for the bounded secret-sink scanner (.cache/p17-design/PLAN.md).
 PHASE_18_PACKAGES = frozenset({"trader.obs"})
 CODE_PACKAGES |= PHASE_18_PACKAGES
+# BT3 adds its named Core data reader only.
+BEFORE_PHASE_12_PACKAGES = CODE_PACKAGES
+BEFORE_PHASE_12_GRANTS = ALL_GRANTS
+CODE_PACKAGES |= PHASE_12_PACKAGES
+ALL_GRANTS += PHASE_12_GRANTS
 PINNED_PHASE_5_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     (
         "src/trader/adapters/binance/trade_endpoints.py",
@@ -3181,15 +3188,20 @@ def test_relocated_marketcheck_keeps_the_phase_3_capability_boundary() -> None:
     assert "trader.sys.marketcheck" in PHASE_3_PACKAGES
 
 
-def test_phase_10_opens_exactly_its_pure_packages_and_phase_11_adds_none() -> None:
+def test_phase_10_and_11_open_exactly_their_pure_packages() -> None:
     assert {"trader.intel", "trader.plans"} == PHASE_10_PACKAGES
-    assert frozenset() == PHASE_11_PACKAGES
+    assert {"trader.positions"} == PHASE_11_PACKAGES
     assert not PHASE_10_PACKAGES & BEFORE_PHASE_10_PACKAGES
     assert not PHASE_11_PACKAGES & (BEFORE_PHASE_10_PACKAGES | PHASE_10_PACKAGES)
-    assert set(_packages()) >= PHASE_10_PACKAGES
+    assert set(_packages()) >= PHASE_10_PACKAGES | PHASE_11_PACKAGES
     for name in PHASE_10_PACKAGES:
         source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
         assert names_phase(source, 10), name
+        assert _may_hold_code(name), name
+    for name in PHASE_11_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 11), name
+        assert "AR-P-11" in source, name
         assert _may_hold_code(name), name
 
 
@@ -3211,6 +3223,25 @@ def test_phase_10_and_11_grants_name_their_existing_file_and_owner() -> None:
                 "SCOPE-URL",
                 "SCOPE-STREAM",
             }
+
+
+def test_phase_12_opens_only_its_actual_import_and_lab_code_homes() -> None:
+    assert {"trader.labdata", "trader.learn.lab", "trader_lab"} == PHASE_12_PACKAGES
+    assert not PHASE_12_PACKAGES & BEFORE_PHASE_12_PACKAGES
+    assert "trader.learn" not in PHASE_12_PACKAGES
+    assert "trader.simulation" not in PHASE_12_PACKAGES
+    for name in PHASE_12_PACKAGES:
+        source = (_packages()[name] / "__init__.py").read_text(encoding="utf-8")
+        assert names_phase(source, 12)
+        assert "AR-P-12" in source
+        assert _may_hold_code(name)
+    assert _may_hold_code("trader.labdata.tape_import")
+
+
+def test_phase_12_adds_no_restricted_grant_or_grant_identity() -> None:
+    assert PHASE_12_GRANTS == ()
+    assert ALL_GRANTS == BEFORE_PHASE_12_GRANTS
+    assert new_restricted_grants(BEFORE_PHASE_12_GRANTS, PHASE_12_GRANTS) == []
 
 
 @pytest.mark.parametrize("replacement", ["DurableAmendContext as unchecked", "native_request"])

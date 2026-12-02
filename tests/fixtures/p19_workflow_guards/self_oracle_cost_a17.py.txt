@@ -1,0 +1,62 @@
+from decimal import Decimal
+
+from trader_domain.cost_model import (
+    BUCKET_NS,
+    DAY_NS,
+    CostPolicy,
+    CostRequest,
+    CostSource,
+    estimate_cost,
+)
+
+from trader_domain.cost_table import (
+    BAND_EDGES_BPS,
+    MAX_OBSERVATIONS,
+    SOURCE_RANK,
+    AggTradePrint,
+    Bar,
+    CostRowSpec,
+    CostTableError,
+    CostTableRefusal,
+    CrossSectionSample,
+    DepthBandSample,
+    ObservationOrigin,
+    SpreadEvidence,
+    Tercile,
+    TercilePrior,
+    TercileTable,
+    TickerSample,
+    build_cost_row,
+    build_tercile_priors,
+    depth_bands_from_levels,
+    effective_spreads,
+)
+
+D = Decimal
+
+def test_source_rank_and_band_grid_are_the_planned_literals() -> None:
+    # sim-fidelity section 3 rank: recorder book, archive depth, archive ticker, tercile prior.
+    expected = ("RECORDED_BOOK", "ARCHIVE_DEPTH", "ARCHIVE_TICKER", "TERCILE_PRIOR")
+    assert tuple(x.value for x in SOURCE_RANK) == expected
+    assert tuple(x.value for x in CostSource) == expected
+    assert SOURCE_RANK[-1] is CostSource.TERCILE_PRIOR
+    assert (D("5"), D("10"), D("25"), D("50"), D("100"), D("200")) == BAND_EDGES_BPS
+
+def test_depth_p50_p10_curves_on_the_fixed_grid() -> None:
+    depths = tuple(_depth(k, _at(1, k)) for k in range(1, 11))
+    future = _depth(1000, _at(2, 1), lag=2 * BUCKET_NS)
+    built = build_cost_row(_spec(), tickers=(), depths=(*depths, future), prior=None, terciles=None)
+    assert built is not None
+    row = built.row
+    assert row.source is CostSource.RECORDED_BOOK
+    assert row.spread_p50_bps is None
+    assert row.spread_p90_bps is None
+    for curve in (row.bid_p50, row.ask_p50, row.bid_p10, row.ask_p10):
+        assert tuple(p.edge_bps for p in curve) == BAND_EDGES_BPS
+    # p50 -> k = 5, p10 -> k = 1 (nearest rank over k = 1..10).
+    assert tuple(p.cumulative_quote for p in row.bid_p50) == tuple(D(5 * i) for i in range(1, 7))
+    assert tuple(p.cumulative_quote for p in row.bid_p10) == tuple(D(i) for i in range(1, 7))
+    assert tuple(p.cumulative_quote for p in row.ask_p50) == tuple(D(50 * i) for i in range(1, 7))
+    assert tuple(p.cumulative_quote for p in row.ask_p10) == tuple(D(10 * i) for i in range(1, 7))
+    assert built.depth_samples == 10
+    assert (built.withheld_spread, built.withheld_depth) == ((), ())

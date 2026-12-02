@@ -1,0 +1,35 @@
+{
+  "authority": "P6/P12 candidate-only static-tool child; no canonical adoption",
+  "parent_sha256": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+  "candidate_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+  "vulnerable_child_sha256": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
+  "p12_controller_source": "fe18b0f4288838f8ad510a13a1db85b0871adcf2",
+  "controller_base": "cae25ccbf6",
+  "literal_controls": 74,
+  "p11_controls": 17,
+  "frozen_sources": {
+    "actual_power_test.py.txt": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "actual_sources.json": "bbfcab97658fc4e4c142c2f8d47c6aa761dabf94385735f78a895e89567da4ed",
+    "candidate_guard.py.txt": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+    "collection_controls.json": "4f0f5e02ecc4aa3826cd9d45efb8a114a0454b1541911ecca1d880d19d52e2bd",
+    "p11_controls.json": "c2d03f5461917c33bbb3fd476bc4bc724192da00b2854199ed8b94df239178aa",
+    "p12_controller.py.txt": "24d7083203caf82c0132eef8ba3316830fa8517546a2d3457ce9ca85a1465b3e",
+    "p12_sources.json": "c3daefe39960309af6d5300143c9d7d90e5229b923f6a77bddd314115f38ec4f",
+    "parent_guard.py.txt": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+    "self_oracle_cost_a17.py.txt": "7a693906ffe30e7c5c93813efe18943735559a345e02524e30e8d974e93bcbfd",
+    "self_oracle_replay_a17.py.txt": "5ce4883da6f395b205748e9695d06163bb803e7aeacf485078ec7eeb81d76c1a",
+    "vulnerable_guard.py.txt": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
+    "p12_cases.json": "cb08c9d55834fcea6ec130bb05f9d3471562beaf0d1b514410dd5eca864f2d0e"
+  },
+  "inherited_history": {
+    "old_parent_1fd3": "Windows AST selfcheck RED parametrize; actual Linux B54PASS/2FAIL; never relabeled",
+    "old_child_f951": "Reviewed numeric exemption holes retained as causal negatives"
+  },
+  "linux_controls": "UNRUN",
+  "product_tests": "UNRUN",
+  "p12_controls": 31,
+  "controller_path": "tests/unit/scaffold/test_p19_oracle_controller.py",
+  "controller_sha256": "3bc2ecd4bd546daf528d6b61be413b32e04104e9853ce500800347e6ce489844",
+  "p12_internal_selfcheck": "PASS155_STATIC_ONLY",
+  "candidate_internal_selfcheck": "PASS155_STATIC_ONLY"
+}

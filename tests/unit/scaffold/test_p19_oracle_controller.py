@@ -1,0 +1,165 @@
+"""Frozen orchestration-tool controls; all product modules remain unevaluated source strings."""
+
+import hashlib
+import json
+import runpy
+from collections.abc import Callable, Mapping
+from pathlib import Path
+from typing import NotRequired, TypedDict, cast
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[3]
+FIXTURES = ROOT / "tests" / "fixtures" / "p19_workflow_guards"
+PARENT_SHA256 = "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45"
+CHILD_SHA256 = "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba"
+VULNERABLE_SHA256 = "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66"
+P12_CONTROLLER_SHA256 = "24d7083203caf82c0132eef8ba3316830fa8517546a2d3457ce9ca85a1465b3e"
+
+
+class CollectionCase(TypedDict):
+    name: str
+    modules: dict[str, str]
+    test_source: str
+    expected_parent_red: bool
+    expected_candidate_red: bool
+    expected_vulnerable_red: NotRequired[bool]
+
+
+class P11Controls(TypedDict):
+    MODULES: dict[str, str]
+    PREFIX: str
+    CASES: list[tuple[str, str, bool, bool]]
+
+
+COLLECTION_CASES = cast(
+    "list[CollectionCase]",
+    json.loads((FIXTURES / "collection_controls.json").read_text(encoding="utf-8")),
+)
+P11 = cast("P11Controls", json.loads((FIXTURES / "p11_controls.json").read_text(encoding="utf-8")))
+P12_CASES = cast(
+    "list[tuple[str, int | None]]",
+    json.loads((FIXTURES / "p12_cases.json").read_text(encoding="utf-8")),
+)
+
+
+def load_guard(name: str, sha256: str) -> Mapping[str, object]:
+    path = FIXTURES / name
+    raw = path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == sha256
+    compile(raw.decode("utf-8"), str(path), "exec", dont_inherit=True)
+    return runpy.run_path(str(path), run_name="p19_isolated_oracle_tool")
+
+
+@pytest.fixture(scope="module")
+def oracles() -> tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]]:
+    return (
+        load_guard("parent_guard.py.txt", PARENT_SHA256),
+        load_guard("candidate_guard.py.txt", CHILD_SHA256),
+        load_guard("vulnerable_guard.py.txt", VULNERABLE_SHA256),
+    )
+
+
+def scan(
+    oracle: Mapping[str, object], source: str, modules: Mapping[str, str], *, path: str
+) -> list[str]:
+    compile(source, path, "exec", dont_inherit=True)
+    findings = cast("Callable[..., list[str]]", oracle["findings"])
+    return findings(source, path, read_module=modules.get)
+
+
+def test_new_parent_and_child_keep_existing_internal_selfchecks(
+    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+) -> None:
+    parent, child, _vulnerable = oracles
+    before = cast("Callable[[], int]", parent["selfcheck"])()
+    after = cast("Callable[[], int]", child["selfcheck"])()
+    assert before > 0
+    assert after == before
+
+
+@pytest.mark.parametrize("case", COLLECTION_CASES, ids=[case["name"] for case in COLLECTION_CASES])
+def test_finite_code_collections_and_numeric_escape_controls(
+    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    case: CollectionCase,
+) -> None:
+    parent, child, vulnerable = oracles
+    source, modules = case["test_source"], case["modules"]
+    assert bool(scan(parent, source, modules, path=case["name"])) is case["expected_parent_red"]
+    assert bool(scan(child, source, modules, path=case["name"])) is case["expected_candidate_red"]
+    if "expected_vulnerable_red" in case:
+        assert (
+            bool(scan(vulnerable, source, modules, path=case["name"]))
+            is case["expected_vulnerable_red"]
+        )
+
+
+@pytest.mark.parametrize(("name", "source", "_historical_scope", "expected"), P11["CASES"])
+def test_existing_symbolic_enum_and_financial_scope_controls_are_unchanged(
+    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    name: str,
+    source: str,
+    _historical_scope: bool,
+    expected: bool,
+) -> None:
+    parent, child, _vulnerable = oracles
+    text = P11["PREFIX"] + source
+    assert bool(scan(parent, text, P11["MODULES"], path=name)) is expected
+    assert bool(scan(child, text, P11["MODULES"], path=name)) is expected
+
+
+def test_actual_p19_independent_reason_assertion_is_not_an_amount(
+    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+) -> None:
+    parent, child, _vulnerable = oracles
+    source = (FIXTURES / "actual_power_test.py.txt").read_text(encoding="utf-8")
+    modules = cast(
+        "dict[str, str]", json.loads((FIXTURES / "actual_sources.json").read_text(encoding="utf-8"))
+    )
+    path = "tests/unit/sys/power/test_power_start.py"
+    assert scan(parent, source, modules, path=path) == [
+        path + ":1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS"
+        " in fixture/row/oracle"
+    ]
+    assert scan(child, source, modules, path=path) == []
+
+
+@pytest.fixture(scope="module")
+def p12_controller() -> Mapping[str, object]:
+    path = FIXTURES / "p12_controller.py.txt"
+    raw = path.read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == P12_CONTROLLER_SHA256
+    code = compile(raw.decode("utf-8"), str(path), "exec", dont_inherit=True)
+    namespace: dict[str, object] = {
+        "__name__": "p19_frozen_p12_tool_controls",
+        "__file__": str(path),
+    }
+    exec(code, namespace)  # noqa: S102 -- Frozen tool controls, never product source.
+    modules = cast(
+        "dict[str, str]", json.loads((FIXTURES / "p12_sources.json").read_text(encoding="utf-8"))
+    )
+    namespace["read_module"] = modules.get
+    namespace["FIXTURES"] = FIXTURES
+    return namespace
+
+
+@pytest.mark.parametrize(("name", "index"), P12_CASES)
+def test_frozen_p12_controls_also_hold_on_combined_child(
+    oracles: tuple[Mapping[str, object], Mapping[str, object], Mapping[str, object]],
+    p12_controller: Mapping[str, object],
+    name: str,
+    index: int | None,
+) -> None:
+    _parent, child, _vulnerable = oracles
+    function = cast("Callable[..., None]", p12_controller[name])
+    kwargs: dict[str, object] = {"oracle": child}
+    if index is not None:
+        mark = next(
+            mark for mark in getattr(function, "pytestmark", []) if mark.name == "parametrize"
+        )
+        names = cast("str | tuple[str, ...]", mark.args[0])
+        arguments = (names,) if isinstance(names, str) else names
+        values = mark.args[1][index]
+        row = (values,) if isinstance(names, str) else values
+        kwargs.update(zip(arguments, row, strict=True))
+    function(**kwargs)

@@ -1,0 +1,110 @@
+{
+  "MODULES": {
+    "trader_domain.risk_control": "from enum import Enum, StrEnum\nfrom decimal import Decimal\nMAX_LEVERAGE=3\nMAX_FEE_BPS=Decimal('5')\nclass RiskBook(StrEnum):\n    PAPER='PAPER'\n    LIVE='LIVE'\nclass ManageAction(StrEnum):\n    TIGHTEN_STOP='TIGHTEN_STOP'\n    CLOSE='CLOSE'\nclass Numeric(Enum):\n    MAX_LEVERAGE=3\nclass NumericText(StrEnum):\n    MAX_LEVERAGE='3'\n    MAX_FEE='1e3'\n    MAX_LOSS='NaN'\n    MAX_MARGIN='Infinity'\nclass DecimalValue(Enum):\n    MAX_LEVERAGE=Decimal('3')\nclass Custom(StrEnum):\n    TIGHTEN_STOP='TIGHTEN_STOP'\n    def __eq__(self, other):\n        return True\n"
+  },
+  "PREFIX": "from trader_domain.risk_control import RiskBook, ManageAction, Numeric, NumericText, DecimalValue, Custom, MAX_LEVERAGE, MAX_FEE_BPS\n",
+  "CASES": [
+    [
+      "book_row",
+      "rows=[RiskBook.PAPER]\n",
+      true,
+      false
+    ],
+    [
+      "book_equal",
+      "assert actual == RiskBook.PAPER\n",
+      true,
+      false
+    ],
+    [
+      "stop_membership",
+      "assert actual in (ManageAction.TIGHTEN_STOP, ManageAction.CLOSE)\n",
+      true,
+      false
+    ],
+    [
+      "stop_serialized",
+      "rows=[ManageAction.TIGHTEN_STOP.value, ManageAction.TIGHTEN_STOP.name]\n",
+      true,
+      false
+    ],
+    [
+      "book_param_value",
+      "@pytest.mark.parametrize('book', [RiskBook.PAPER])\ndef test_a(book):\n    assert actual == book.value\n",
+      true,
+      false
+    ],
+    [
+      "numeric_row",
+      "rows=[Numeric.MAX_LEVERAGE]\n",
+      true,
+      true
+    ],
+    [
+      "numeric_identity",
+      "assert actual is Numeric.MAX_LEVERAGE\n",
+      false,
+      true
+    ],
+    [
+      "numeric_value",
+      "rows=[Numeric.MAX_LEVERAGE.value]\n",
+      true,
+      true
+    ],
+    [
+      "numeric_string",
+      "rows=[NumericText.MAX_LEVERAGE]\n",
+      true,
+      true
+    ],
+    [
+      "exponent_string",
+      "rows=[NumericText.MAX_FEE.value]\n",
+      true,
+      true
+    ],
+    [
+      "nan_string",
+      "rows=[NumericText.MAX_LOSS.value]\n",
+      true,
+      true
+    ],
+    [
+      "infinity_string",
+      "rows=[NumericText.MAX_MARGIN.value]\n",
+      true,
+      true
+    ],
+    [
+      "decimal_enum",
+      "rows=[DecimalValue.MAX_LEVERAGE]\n",
+      true,
+      true
+    ],
+    [
+      "decimal_scalar",
+      "rows=[MAX_FEE_BPS]\n",
+      true,
+      true
+    ],
+    [
+      "custom_enum",
+      "rows=[Custom.TIGHTEN_STOP]\n",
+      true,
+      true
+    ],
+    [
+      "risk_limit",
+      "rows=[MAX_LEVERAGE]\n",
+      true,
+      true
+    ],
+    [
+      "risk_limit_independently_pinned",
+      "assert MAX_LEVERAGE == 3\nrows=[MAX_LEVERAGE]\n",
+      false,
+      false
+    ]
+  ]
+}

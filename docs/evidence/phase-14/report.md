@@ -1,6 +1,10 @@
 # Phase 14: learning engine
 
-Phase OPEN. P14-CONTINUE-TEST-20261202 authorizes continuation of the existing
+USER STOPPED under USER-STOP-P14-SAVE-SYNC-20261202: save/sync only. Helpers
+are finished, active P14 Linux/SSH/native jobs are zero, and the pending x86
+request is cancelled. No work or checks resume without the user's request.
+
+Phase remains OPEN. P14-CONTINUE-TEST-20261202 originally authorized the existing
 `claude/p14-lane`. Native checks use `test` only, sharing the official one-job
 lock with P6/P13. Formal dependency is closed P5, not formal P13 acceptance
 (PHASE-EXIT-DEPENDENCY-ONLY-20261202).
@@ -31,6 +35,34 @@ not qualified merely by containing them. External-input constructor checks
 remain; cancelled own-DATA self-tamper tests must not restore repeated object
 revalidation.
 
+## Saved stop checkpoint
+
+Kernel source `044117c638a75e6a58ad1b1df2b046db600d7198` is independently
+reviewed CLOSED0 for its limited source scope. Queue controls, all-stage
+variant binding, static ESTIMATE feature labels and doubled S1/S2 sample
+floors, unified OFF/ROLLBACK/DEMOTE strikes, and the approved removal of
+change-point/quarantine/native-budget fences are composed. Revised Linux
+checks are UNRUN. Source review and Windows static checks are not phase GREEN.
+
+The separate saved branch `codex/p14-autopsy-runtime-20261202` at
+`d72fe6390eaefc05f20f205ec74500fe048e9634` contains the typed-port AutopsyRunner
+and 16 passing Linux diagnostic controls. It is not merged into this carrier;
+actual Store/source/P9 adapters, package opening and native custody are absent.
+
+Original diagnostic results remain queue 527 PASS/18 FAIL, stage identity
+4 FAIL, amended policy 4 FAIL, and late kernels 1158 PASS/25 FAIL. Both official
+qualification attempts stopped at PREGATE_RED before tests. All are terminal
+and byte-archived; none is retagged as a run of the repaired source. Exact
+identities, archives and limitations are in canonical
+`.cache/integration/p14-evidence-20261202/STOP-STATE.json`.
+
+Six pinned REFERENCE_ONLY comparisons (DuckDB, QuantStats, APScheduler, Jesse,
+TradingAgents and HKUDS) are saved in that directory's
+`external-reference-comparisons.json`; no code/dependency was adopted, and
+HKUDS copying remains license-blocked. Observed source 5909b5f1 is preserved.
+Unapplied Class S and architecture offers remain under `owner-proposals/`;
+their requests are paused and their static checks confer no runtime authority.
+
 ## Measured source gaps
 
 Main has only the `trader.learn` placeholder. The L0 kernels deliberately do
@@ -47,8 +79,8 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
 
 ## One remaining-work list
 
-1. Qualify the composed kernels, reconcile current constructor semantics,
-   repair actual failures and the recorded queue/variant-identity findings.
+1. After explicit resumption, qualify the saved source-reviewed repairs and
+   every failed/affected check, preserving old/new evidence association.
    Include `test_learn_static.py`: its filesystem inputs are not import edges.
 2. Implement LE4 ingestion/storage and LE5 audited activation, freeze, undo,
    recovery through the existing Store writer. P6 retains Store registration,
@@ -57,13 +89,13 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
 3. Implement LE10 runtime proposal/preregistration/e-LOND/stage/probation/
    rollback custody above the existing kernels, retaining original variant,
    evidence, window, book and chronology bindings.
-4. Implement LE11 two-pass outcome-blind autopsy with durable budget skips,
+4. Wire the saved LE11 AutopsyRunner to real owners; finish durable budget skips,
    memory/lesson/pattern/hypothesis/report production, and capped brain-pack
    integration. Reuse P12's TrialLedger/sampling and P9's original brain ports;
    do not create another ledger, sampler or scheduler.
-5. Complete external-component rows for DuckDB, QuantStats, APScheduler,
-   Jesse, TradingAgents and HKUDS. REFERENCE_ONLY needs a concrete comparison;
-   ADOPTED needs license/path/tests; NOT_SELECTED needs the user's decision.
+5. Retain the six completed REFERENCE_ONLY comparisons. Any later adoption
+   needs license/path/tests; NOT_SELECTED needs the user's decision. Reference
+   findings do not replace actual ingestion, chronology and recovery checks.
 6. Prove applicable statistical controls and mutation kills, native start to
    PAPER order to durable result to restart/recovery, timing under recorded
    load, authority/no-look-ahead/incomplete-exclusion and failure isolation.

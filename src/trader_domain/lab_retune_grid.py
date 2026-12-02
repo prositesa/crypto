@@ -171,8 +171,18 @@ def _candidate_id(params: tuple[tuple[str, Decimal], ...]) -> str:
 
 
 def _sorted_axes(axes: Iterable[RetuneAxis], policy: RetuneGridPolicy) -> tuple[RetuneAxis, ...]:
-    if type(policy) is not RetuneGridPolicy or policy.radius != 1:
+    if type(policy) is not RetuneGridPolicy or type(policy.radius) is not int or policy.radius != 1:
         raise RetuneGridError("only a RetuneGridPolicy of radius 1 is implemented")
+    if (
+        type(policy.max_params) is not int
+        or not 1 <= policy.max_params <= RETUNE_GRID_POLICY.max_params
+    ):
+        raise RetuneGridError("max_params must be an integer in 1..4")
+    if (
+        type(policy.max_candidates) is not int
+        or not 1 <= policy.max_candidates <= RETUNE_GRID_POLICY.max_candidates
+    ):
+        raise RetuneGridError("max_candidates must be an integer in 1..81")
     given = tuple(axes)
     if any(type(axis) is not RetuneAxis for axis in given):
         raise RetuneGridError("every axis must be a RetuneAxis")
@@ -194,16 +204,23 @@ def retune_grid(
             that has no exact or canonical form.
     """
     ordered = _sorted_axes(axes, policy)
-    candidates: list[RetuneCandidate] = []
-    for offsets in product(GRID_OFFSETS, repeat=len(ordered)):
-        values = tuple(
-            _axis_value(axis, offset) for axis, offset in zip(ordered, offsets, strict=True)
+    options = tuple(
+        tuple(
+            (offset, value)
+            for offset in GRID_OFFSETS
+            if axis.lower <= (value := _axis_value(axis, offset)) <= axis.upper
         )
-        if any(
-            not axis.lower <= value <= axis.upper
-            for axis, value in zip(ordered, values, strict=True)
-        ):
-            continue
+        for axis in ordered
+    )
+    count = 1
+    for choices in options:
+        count *= len(choices)
+    if count > policy.max_candidates:
+        raise RetuneGridError(f"{count} candidates exceed the bound of {policy.max_candidates}")
+    candidates: list[RetuneCandidate] = []
+    for point in product(*options):
+        offsets = tuple(offset for offset, _ in point)
+        values = tuple(value for _, value in point)
         params = tuple((axis.name, value) for axis, value in zip(ordered, values, strict=True))
         candidates.append(
             RetuneCandidate(
@@ -212,10 +229,6 @@ def retune_grid(
                 offsets=offsets,
                 is_status_quo=not any(offsets),
             )
-        )
-    if len(candidates) > policy.max_candidates:
-        raise RetuneGridError(
-            f"{len(candidates)} candidates exceed the bound of {policy.max_candidates}"
         )
     if len({candidate.candidate_id for candidate in candidates}) != len(candidates):
         raise RetuneGridError("two candidates have the same id")

@@ -1232,7 +1232,8 @@ MODULE_MUTANTS: Final = (
     pytest.param(
         a_policy_that_is_not_the_cores_is_refused,
         _POLICY_CHECK + "    try:\n" + _REDUCTION_CALL,
-        "    try:\n        rebuilt = reduce_study(plan, grid, evaluations, study, written_policy)\n",
+        "    try:\n"
+        "        rebuilt = reduce_study(plan, grid, evaluations, study, written_policy)\n",
         id="policy-from_the_file",
     ),
     pytest.param(
@@ -1389,9 +1390,7 @@ def docstring_records_the_decisions(text: str) -> None:
         "inputs they state themselves" in flat
     )
     assert "it names the bytes and proves no origin." in flat
-    assert (
-        "the numbers the file states are Lab-reported DATA that are NOT recomputed here." in flat
-    )
+    assert "the numbers the file states are Lab-reported DATA that are NOT recomputed here." in flat
     assert (
         "each candidate's J, paired LCB, cost multiple and LAB (DSR) judgement, and the study's "
         "PBO, NO_EDGE and candidate_count." in flat

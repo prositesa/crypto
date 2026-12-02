@@ -207,15 +207,12 @@ def retune_due(
     Raises:
         TypeError: a number is not exactly an ``int`` (a ``bool`` is refused), ``throttle`` is
             not exactly a ``bool``, or ``policy`` is not the policy class.
-        ValueError: a negative or out-of-range instant, negative trades, or ``at_ns`` earlier
-            than ``last_run_ns``.
+        ValueError: a negative or out-of-range instant or negative trades.
     """
     _require_policy(policy)
     _require_int("at_ns", at_ns, 0, MAX_TS_UTC_NS)
     if last_run_ns is not None:
         _require_int("last_run_ns", last_run_ns, 0, MAX_TS_UTC_NS)
-        if at_ns < last_run_ns:
-            raise ValueError("at_ns is earlier than last_run_ns")
     _require_int("new_trades", new_trades, 0, MAX_NEW_TRADES)
     if type(throttle) is not bool:
         raise TypeError("throttle must be a bool")

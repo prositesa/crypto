@@ -802,7 +802,6 @@ PASSED_THROUGH: Final = (
     ({"at_ns": True}, Refused(TypeError, "at_ns must be an int, not bool")),
     ({"at_ns": float(SLOT_NS)}, Refused(TypeError, "at_ns must be an int, not float")),
     ({"last_run_ns": False}, Refused(TypeError, "last_run_ns must be an int, not bool")),
-    ({"last_run_ns": SLOT_NS + 1}, Refused(ValueError, "at_ns is earlier than last_run_ns")),
     ({"new_trades": True}, Refused(TypeError, "new_trades must be an int, not bool")),
     ({"throttle": 1}, Refused(TypeError, "throttle must be a bool")),
     ({"throttle": None}, Refused(TypeError, "throttle must be a bool")),
@@ -1473,3 +1472,12 @@ def test_a_plan_of_one_module_is_not_a_plan_of_its_copy(monkeypatch: pytest.Monk
     real = _built(lab_retune_plan)
     assert _roster(lab_retune_plan, real, GRID_IDS) == GRID_IDS
     assert _roster(copy, real, GRID_IDS) == Refused(TypeError, "plan must be a RetuneStudyPlan")
+
+
+def test_clock_backstep_keeps_slot_consumed_and_builds_throttle_plan() -> None:
+    calm = _plan(lab_retune_plan, last_run_ns=SLOT_NS + 1)
+    assert isinstance(calm, lab_retune_plan.RetuneNotDue)
+    assert calm.reason is SLOT_ALREADY_RUN
+    urgent = _built(lab_retune_plan, last_run_ns=SLOT_NS + 1, throttle=True)
+    assert urgent.reason is THROTTLE
+    assert urgent.window_end_ns == SLOT_NS

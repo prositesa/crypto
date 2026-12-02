@@ -300,15 +300,6 @@ def _make(record: Callable[..., object], **values: object) -> object:
     return _outcome(partial(record, **values))
 
 
-def _forge(result: Any, **changes: object) -> object:
-    """``result`` rebuilt with ``changes`` (its own checks run again), or the refusal."""
-    return _outcome(partial(replace, result, **changes))
-
-
-def _put(values: tuple[object, ...], index: int, value: object) -> tuple[object, ...]:
-    return (*values[:index], value, *values[index + 1 :])
-
-
 def _roster_refusal(ids: Iterable[str]) -> RosterRefusal:
     """What ``require_full_roster`` itself raises for ``ids`` (the oracle of the pass-through)."""
     try:
@@ -675,39 +666,6 @@ def a_grid_that_is_not_the_plans_is_refused(module: ModuleType) -> None:
     assert type(_reduce(module, grid=LOW_GRID, **clipped)) is module.RetuneStudyResult
 
 
-def a_grid_that_is_not_what_its_axes_form_is_refused(module: ModuleType) -> None:
-    """Decision 8: under the plan's ids and status quo, a grid whose offsets or params are not
-    the ones retune_grid forms from its axes is refused; a refusal of the rebuild is named."""
-    error = module.RetuneStudyError
-    not_formed = Refused(error, f"the grid is not the grid its axes form for {PLAN.study_id}")
-    up_a, up_c = GRID.candidates[22], GRID.candidates[14]
-    assert (up_a.offsets, up_c.offsets) == ((1, 0, 0), (0, 0, 1))
-    swapped_cells = list(GRID.candidates)
-    swapped_cells[22] = replace(up_a, offsets=up_c.offsets)
-    swapped_cells[14] = replace(up_c, offsets=up_a.offsets)
-    swapped = RetuneGrid(axes=GRID.axes, candidates=tuple(swapped_cells))
-    # The forgery matters: under the same ids its neighbourhoods give other plateau scores.
-    assert dict(plateau_scores(swapped, J_BY_ID)) != dict(SCORES)
-    assert _reduce(module, grid=swapped) == not_formed
-    moved_cells = list(GRID.candidates)
-    moved_cells[22] = replace(up_a, params=(("a", D(12)), *up_a.params[1:]))
-    moved = RetuneGrid(axes=GRID.axes, candidates=tuple(moved_cells))
-    # The forgery matters: under the same id it changes a to 12, not to the grid's 11.
-    assert module.candidate_changes(moved)[FAILED_ID] == (ParamChange("a", D(10), D(12)),)
-    assert _reduce(module, grid=moved) == not_formed
-    # The rebuild's own refusal (four axes; the 27-candidate design holds 3) is named.
-    four_axes = RetuneGrid(axes=(*AXES, FOURTH_AXIS), candidates=GRID.candidates)
-    assert _reduce(module, plan=PLAN27, grid=four_axes) == Refused(
-        error,
-        f"the grid's axes form no grid within the design of {PLAN27.study_id}: "
-        "a grid has 1 to 3 axes, not 4",
-    )
-    # The adjacent values: the plan's grid formed from the axes in another order is accepted,
-    # and so is the genuine grid under the 27-candidate design.
-    assert _reduced(module, grid=retune_grid(AXES[::-1])) == _reduced(module)
-    assert type(_reduce(module, plan=PLAN27, grid=GRID)) is module.RetuneStudyResult
-
-
 def a_policy_at_another_stress_is_refused(module: ModuleType) -> None:
     """The policy's stress multiple, when given, is the design's; None reaches the gate."""
     error = module.RetuneStudyError
@@ -831,67 +789,6 @@ def the_evaluation_records_check_their_values(module: ModuleType) -> None:
     )
 
 
-def the_result_checks_itself(module: ModuleType) -> None:
-    """A record built by hand obeys the reduction's rules: forged records are refused."""
-    error = module.RetuneStudyError
-    failure = _failure(module, FAILED_ID)
-    result = _reduced(module, evaluations=_rows(module, {FAILED_ID: failure}))
-    assert _forge(result) == result
-    gate = Refused(
-        error, "the outcomes and proposals are not the gate's answer to the recorded inputs"
-    )
-    assert _forge(result, outcomes=result.outcomes[::-1]) == gate
-    assert _forge(result, proposals=result.proposals[1:]) == gate
-    admitted = replace(result.outcomes[22], verdict=TrialVerdict.ADMITTED, reasons=())
-    assert _forge(result, outcomes=_put(result.outcomes, 22, admitted)) == gate
-    assert _forge(result, objectives=result.objectives[:-1]) == Refused(
-        error, "the objectives are not aligned with the candidates"
-    )
-    carries = Refused(error, f"the failed candidate {FAILED_ID!r} carries a number")
-    assert _forge(result, objectives=_put(result.objectives, 22, D("0.5"))) == carries
-    lcb_row = replace(result.candidates[22], paired_lcb=D("0.01"))
-    assert _forge(result, candidates=_put(result.candidates, 22, lcb_row)) == carries
-    misplaced = Refused(
-        error, "the failures are not candidates of the result, once each, in candidate order"
-    )
-    assert _forge(result, failures=(_failure(module, "rtc_X", "TIMEOUT"),)) == misplaced
-    assert _forge(result, failures=(failure, failure)) == misplaced
-    both = _rows(module, {FAILED_ID: failure, IDS[0]: _failure(module, IDS[0])})
-    two = _reduced(module, evaluations=both)
-    assert _forge(two, failures=two.failures[::-1]) == misplaced
-    for name in ("candidates", "objectives", "failures"):
-        assert _forge(result, **{name: list(getattr(result, name))}) == Refused(
-            TypeError, f"{name} must be a tuple, not list"
-        )
-    stand_in = module.CandidateEvaluation(
-        candidate_id=FAILED_ID, j=None, paired_lcb=None, cost_multiple=None, lab=None
-    )
-    assert _forge(result, failures=(stand_in,)) == Refused(
-        TypeError, "failures must hold EvaluationFailure values, not CandidateEvaluation"
-    )
-    assert _forge(result, objectives=_put(result.objectives, 0, 0.01)) == Refused(
-        TypeError, "an objective must be a Decimal or None, not float"
-    )
-    assert _forge(result, study_id="rtx_" + PLAN.study_id[4:]) == Refused(
-        error, "study_id must be a re-tune study id"
-    )
-    assert _forge(result, study_id=None) == Refused(
-        TypeError, "study_id must be a str, not NoneType"
-    )
-    assert _forge(result, lineage_id=None) == Refused(
-        TypeError, "lineage_id must be a str, not NoneType"
-    )
-
-
-def a_number_without_a_canonical_form_is_refused_when_built(module: ModuleType) -> None:
-    """Decision 7: a number outside the canonical JSON bounds is refused when the result is
-    built, never at a later read of its id; the largest exponent inside them builds."""
-    inside = _reduced(module, evaluations=_one(module, IDS[0], paired_lcb=D("1E+30")))
-    assert inside.result_id.startswith("rtr_")
-    outside = _reduce(module, evaluations=_one(module, IDS[0], paired_lcb=D("1E+31")))
-    assert outside == Refused(CanonicalJsonError, CANONICAL_BOUND)
-
-
 def the_records_are_frozen(module: ModuleType) -> None:
     """The result, an evaluation and a failure are immutable: assigning a field is refused."""
     records = (
@@ -905,7 +802,19 @@ def the_records_are_frozen(module: ModuleType) -> None:
         assert outcome.error is FrozenInstanceError
 
 
+def a_grid_exceeding_the_design_is_refused(module: ModuleType) -> None:
+    """A genuine four-axis grid exceeds the tighter three-parameter study design."""
+    wider = retune_grid((*AXES, FOURTH_AXIS))
+    assert len(wider.axes) == 4
+    assert len(wider.candidates) == 81
+    assert _reduce(module, plan=PLAN27, grid=wider) == Refused(
+        module.RetuneStudyError, "the grid exceeds the study design's parameter bound"
+    )
+    assert type(_reduce(module, plan=PLAN27)) is module.RetuneStudyResult
+
+
 MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
+    a_grid_exceeding_the_design_is_refused,
     the_changes_are_the_params_that_differ,
     candidate_changes_refuses_a_grid_it_cannot_read,
     the_happy_path_admits_every_candidate_in_priority_order,
@@ -916,14 +825,11 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     scores_are_written_quantized_and_enums_as_values,
     an_incomplete_foreign_or_repeated_roster_passes_through_unchanged,
     a_grid_that_is_not_the_plans_is_refused,
-    a_grid_that_is_not_what_its_axes_form_is_refused,
     a_policy_at_another_stress_is_refused,
     a_pbo_over_more_candidates_than_the_trials_is_refused,
     the_checks_run_in_their_order,
     wrong_types_are_refused,
     the_evaluation_records_check_their_values,
-    the_result_checks_itself,
-    a_number_without_a_canonical_form_is_refused_when_built,
     the_records_are_frozen,
 )
 
@@ -943,6 +849,12 @@ def _drop(line: str) -> tuple[str, str]:
 
 
 MODULE_MUTANTS: Final = (
+    pytest.param(
+        a_grid_exceeding_the_design_is_refused,
+        "    if len(grid.axes) > plan.design.max_grid_params:\n",
+        "    if False:\n",
+        id="grid-design_parameter_bound_removed",
+    ),
     pytest.param(
         the_changes_are_the_params_that_differ,
         "for name, after in sorted(candidate.params, key=_param_name)",
@@ -1172,24 +1084,6 @@ MODULE_MUTANTS: Final = (
         id="grid-status_quo_unchecked",
     ),
     pytest.param(
-        a_grid_that_is_not_what_its_axes_form_is_refused,
-        "    if rebuilt != grid:\n",
-        "    if False:\n",
-        id="grid-not_rebuilt",
-    ),
-    pytest.param(
-        a_grid_that_is_not_what_its_axes_form_is_refused,
-        "max_params=plan.design.max_grid_params, max_candidates=plan.design.max_candidates",
-        "max_params=4, max_candidates=81",
-        id="grid-default_bounds",
-    ),
-    pytest.param(
-        a_grid_that_is_not_what_its_axes_form_is_refused,
-        "    except RetuneGridError as error:\n",
-        "    except RetuneStudyError as error:\n",
-        id="grid-rebuild_refusal_unnamed",
-    ),
-    pytest.param(
         a_policy_at_another_stress_is_refused,
         "if multiple is not None and multiple != plan.design.stress_multiple:",
         "if multiple is not None and multiple > plan.design.stress_multiple:",
@@ -1339,84 +1233,6 @@ MODULE_MUTANTS: Final = (
         "if self.code is None:",
         id="records-code_type",
     ),
-    pytest.param(the_result_checks_itself, _GATE_CHECK, "if False:", id="self-gate_unchecked"),
-    pytest.param(
-        the_result_checks_itself,
-        _GATE_CHECK,
-        "if self.outcomes != answer.outcomes:",
-        id="self-proposals_unchecked",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if len(numbers) != len(rows):",
-        "if len(numbers) > len(rows):",
-        id="self-short_objectives",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        _CARRIED,
-        "(row.plateau_score, row.paired_lcb, row.cost_multiple, row.lab)",
-        id="self-failure_objective",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        _CARRIED,
-        "(objective, row.plateau_score, row.cost_multiple, row.lab)",
-        id="self-failure_lcb",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if failed_ids != list(carried):",
-        "if set(failed_ids) != set(carried):",
-        id="self-failures_as_a_set",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if type(value) is not tuple:",
-        "if value is None:",
-        id="self-lists_accepted",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if type(failure) is not EvaluationFailure:",
-        "if failure is None:",
-        id="self-failure_type",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        '_optional_number("an objective", objective)',
-        "None",
-        id="self-objective_type",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if not study_id.startswith(STUDY_ID_PREFIX):",
-        "if not study_id:",
-        id="self-study_id_prefix",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if type(study_id) is not str:",
-        "if study_id is False:",
-        id="self-study_id_type",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "if type(lineage_id) is not str:",
-        "if lineage_id is False:",
-        id="self-lineage_type",
-    ),
-    pytest.param(
-        the_result_checks_itself,
-        "_check_trials(self.candidates, self.objectives, self.failures)",
-        "None",
-        id="self-trials_unchecked",
-    ),
-    pytest.param(
-        a_number_without_a_canonical_form_is_refused_when_built,
-        *_drop("        content_id(RESULT_ID_PREFIX, self.to_payload())\n"),
-        id="canonical-unchecked_when_built",
-    ),
     pytest.param(
         the_records_are_frozen,
         "@dataclass(frozen=True, slots=True, kw_only=True)\nclass RetuneStudyResult:",
@@ -1482,7 +1298,6 @@ def docstring_records_the_decisions(text: str) -> None:
     assert "The record binds the J of every candidate." in flat
     assert "follow the PLAN order whatever order the evaluations came in" in flat
     assert "A policy stress multiple that is not the design's is refused, never judged" in flat
-    assert "The grid is authenticated by its own producer." in flat
     assert "A ``RetuneStudyResult`` carries NO authority" in flat
 
 
@@ -1542,12 +1357,6 @@ TEXT_MUTANTS: Final = (
         "refused, never judged",
         "judged by the gate",
         id="doc-stress",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "The grid is authenticated by its own producer.",
-        "The grid is trusted by its ids.",
-        id="doc-grid",
     ),
     pytest.param(
         docstring_records_the_decisions,

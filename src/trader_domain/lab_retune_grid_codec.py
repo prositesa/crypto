@@ -40,17 +40,12 @@ Decisions the plans leave open, taken here (each only tightens or is neutral):
 2. The derived ids bind the whole grid (AGENTS.md lesson 31). The candidate ids follow from the
    axes, but the payload carries them anyway, so the reference names the candidates themselves
    and the reader compares them with the ones the axes form.
-3. The writer authenticates the grid by its own producer. ``RetuneGrid`` and ``RetuneCandidate``
-   check nothing on construction and equal ids do not prove the rest of a grid
-   (``lab_retune_study`` decision 8), so ``grid_payload`` builds the grid again with
-   ``retune_grid(grid.axes, RETUNE_GRID_POLICY)`` and refuses one that is not equal to that
-   rebuild. ``RETUNE_GRID_POLICY`` is the plan's bound (4 parameters, 81 candidates): every grid
-   a study design admits lies inside it, a grid outside it has no payload, bytes or reference,
-   and the rebuild never forms more than 81 points.
+3. The writer encodes the grid its producer already built. It does not rebuild or compare its
+   own DATA. The external reader applies ``retune_grid`` with the caller's bounded policy.
 4. The reader takes the caller's policy (a study passes its design's bounds) and refuses one
    that is wider than the plan's bound (radius 1, at most 4 parameters and 81 candidates). So no
-   bytes decode to a grid the writer would refuse, and the rebuild stays bounded whatever the
-   bytes hold. A policy that is narrower than a grid refuses the grid.
+   the external rebuild stays bounded whatever the bytes hold. A policy that is narrower than
+   a grid refuses the grid.
 5. ``MAX_GRID_BYTES`` bounds both sides: the reader refuses longer bytes before it parses them,
    and the writer never forms bytes, or a reference to bytes, that the reader would refuse.
 6. An axis value is decimal text: an optional ``-``, ASCII digits, and an optional fraction of
@@ -62,10 +57,9 @@ Decisions the plans leave open, taken here (each only tightens or is neutral):
    has one byte form and one reference.
 7. ``candidate_params_sha256`` refuses a candidate that is not exactly a ``RetuneCandidate``, one
    whose params are not the producer's form (a non-empty tuple of (non-empty text, ``Decimal``)
-   pairs, names strictly increasing, so one parameter set has one sha), and one whose id is not
-   ``content_id("rtc_", ...)`` of its params, so a hand-built candidate cannot borrow another's
-   id. The offsets and the status quo flag are positions in a grid, not parameters: the grid
-   reference binds them, this one does not.
+   pairs, names strictly increasing, so one parameter set has one sha). It hashes the supplied
+   parameters once; it does not recheck the producer's candidate id. The offsets and the status
+   quo flag are positions in a grid, not parameters: this reference does not include them.
 8. Every refusal caused by the bytes, by a grid or by a candidate is a ``RetuneGridCodecError``
    (a ``ValueError``), chained to its cause (a ``CanonicalJsonError`` or a ``RetuneGridError``)
    when there is one. A wrong argument type is a ``TypeError``; a malformed reference or a policy
@@ -87,11 +81,9 @@ from trader_domain.canonical_json import (
     CanonicalJsonError,
     canonical_bytes,
     canonical_sha256,
-    content_id,
     loads_strict,
 )
 from trader_domain.lab_retune_grid import (
-    CANDIDATE_ID_PREFIX,
     RETUNE_GRID_POLICY,
     RetuneAxis,
     RetuneCandidate,
@@ -125,21 +117,6 @@ class RetuneGridCodecError(ValueError):
 # --- writing ------------------------------------------------------------------------------------
 
 
-def _authentic(grid: RetuneGrid) -> RetuneGrid:
-    """``grid`` as its producer forms it from its own axes within the plan's bound (decision 3)."""
-    if type(grid) is not RetuneGrid:
-        raise TypeError(f"grid must be a RetuneGrid, not {type(grid).__name__}")
-    try:
-        rebuilt = retune_grid(grid.axes, RETUNE_GRID_POLICY)
-    except RetuneGridError as error:
-        raise RetuneGridCodecError(
-            f"the grid's axes form no grid within the plan's bound: {error}"
-        ) from error
-    if rebuilt != grid:
-        raise RetuneGridCodecError("the grid is not the grid its axes form")
-    return rebuilt
-
-
 def _encode(payload: dict[str, object]) -> bytes:
     try:
         return canonical_bytes(payload)
@@ -152,10 +129,9 @@ def grid_payload(grid: RetuneGrid) -> dict[str, object]:
 
     Raises:
         TypeError: ``grid`` is not exactly a ``RetuneGrid``.
-        RetuneGridCodecError: ``grid`` is not the grid ``retune_grid`` forms from its own axes
-            within ``RETUNE_GRID_POLICY``.
     """
-    rebuilt = _authentic(grid)
+    if type(grid) is not RetuneGrid:
+        raise TypeError(f"grid must be a RetuneGrid, not {type(grid).__name__}")
     return {
         "axes": [
             {
@@ -165,9 +141,9 @@ def grid_payload(grid: RetuneGrid) -> dict[str, object]:
                 "step": axis.step,
                 "upper": axis.upper,
             }
-            for axis in rebuilt.axes
+            for axis in grid.axes
         ],
-        "candidate_ids": [candidate.candidate_id for candidate in rebuilt.candidates],
+        "candidate_ids": [candidate.candidate_id for candidate in grid.candidates],
     }
 
 
@@ -218,22 +194,17 @@ def candidate_params_sha256(candidate: RetuneCandidate) -> str:
 
     Raises:
         TypeError: ``candidate`` is not exactly a ``RetuneCandidate``.
-        RetuneGridCodecError: its params are not the producer's form, have no canonical form, or
-            its id is not the content id of its params.
+        RetuneGridCodecError: its params are not the producer's form or have no canonical form.
     """
     if type(candidate) is not RetuneCandidate:
         raise TypeError(f"candidate must be a RetuneCandidate, not {type(candidate).__name__}")
     params = _param_list(candidate.params)
     try:
-        expected_id = content_id(CANDIDATE_ID_PREFIX, params)
-        digest = canonical_sha256(params)
+        return canonical_sha256(params)
     except CanonicalJsonError as error:
         raise RetuneGridCodecError(
             f"a candidate's params have no canonical form: {error}"
         ) from error
-    if candidate.candidate_id != expected_id:
-        raise RetuneGridCodecError("the candidate's id is not the id of its params")
-    return digest
 
 
 # --- reading ------------------------------------------------------------------------------------

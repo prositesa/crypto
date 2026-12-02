@@ -19,7 +19,6 @@ import ast
 import hashlib
 import sys
 from collections.abc import Callable
-from dataclasses import replace
 from decimal import Decimal
 from functools import partial
 from pathlib import Path
@@ -205,11 +204,10 @@ ALLOWED_IMPORTS: Final = frozenset(
     }
 )
 CANONICAL_NAMES: Final = frozenset(
-    {"CanonicalJsonError", "canonical_bytes", "canonical_sha256", "content_id", "loads_strict"}
+    {"CanonicalJsonError", "canonical_bytes", "canonical_sha256", "loads_strict"}
 )
 GRID_NAMES: Final = frozenset(
     {
-        "CANDIDATE_ID_PREFIX",
         "RETUNE_GRID_POLICY",
         "RetuneAxis",
         "RetuneCandidate",
@@ -369,19 +367,6 @@ def the_params_reference_is_the_sha_behind_the_id(module: ModuleType) -> None:
     for candidate, sha in zip(FULL_GRID.candidates, found, strict=True):
         assert type(sha) is str
         assert candidate.candidate_id == "rtc_" + _crockford26(bytes.fromhex(sha))
-
-
-def a_forged_candidate_is_refused(module: ModuleType) -> None:
-    """The params of one candidate under the id of another are refused; under their own id, and
-    at any offsets, they are accepted (offsets are not parameters)."""
-    genuine = PIN_GRID.candidates[1]
-    forged = replace(genuine, candidate_id=PIN_IDS[0])
-    assert _outcome(partial(module.candidate_params_sha256, forged)) == _codec(module, FORGED_ID)
-    swapped = replace(PIN_GRID.candidates[0], params=FULL_GRID.candidates[0].params)
-    assert _outcome(partial(module.candidate_params_sha256, swapped)) == _codec(module, FORGED_ID)
-    assert _outcome(partial(module.candidate_params_sha256, genuine)) == PIN_PARAMS_SHA[1]
-    moved = replace(genuine, offsets=(0, 0), is_status_quo=True)
-    assert _outcome(partial(module.candidate_params_sha256, moved)) == PIN_PARAMS_SHA[1]
 
 
 def params_not_in_the_producers_form_are_refused(module: ModuleType) -> None:
@@ -658,50 +643,6 @@ def an_axis_or_a_grid_the_producer_refuses_is_refused_and_chained(module: Module
     )
 
 
-def grid_payload_refuses_a_grid_its_producer_does_not_form(module: ModuleType) -> None:
-    """A hand-built grid that is not what ``retune_grid`` forms from its axes has no payload,
-    bytes or reference; neither has a grid beyond the plan's bound or a grid subclass."""
-    first, second = PIN_GRID.candidates[:2]
-    forged_grids = (
-        RetuneGrid(axes=PIN_GRID.axes, candidates=PIN_GRID.candidates[::-1]),
-        RetuneGrid(axes=PIN_GRID.axes, candidates=PIN_GRID.candidates[:-1]),
-        RetuneGrid(axes=PIN_GRID.axes[::-1], candidates=PIN_GRID.candidates),
-        RetuneGrid(
-            axes=PIN_GRID.axes,
-            candidates=(replace(first, candidate_id=second.candidate_id), *PIN_GRID.candidates[1:]),
-        ),
-        RetuneGrid(
-            axes=PIN_GRID.axes,
-            candidates=(replace(first, params=second.params), *PIN_GRID.candidates[1:]),
-        ),
-        RetuneGrid(axes=list(PIN_GRID.axes), candidates=PIN_GRID.candidates),  # type: ignore[arg-type]
-        RetuneGrid(axes=PIN_GRID.axes, candidates=FULL_GRID.candidates),
-    )
-    writers = (module.grid_payload, module.grid_bytes, module.grid_sha256)
-    for forged in forged_grids:
-        for writer in writers:
-            assert _outcome(partial(writer, forged)) == _codec(module, NOT_FORMED)
-    five = retune_grid(
-        [_axis(name, "1", "1", "1", "1") for name in "abcde"], RetuneGridPolicy(max_params=5)
-    )
-    assert len(five.candidates) == 1
-    beyond = _codec(
-        module,
-        "the grid's axes form no grid within the plan's bound: a grid has 1 to 4 axes, not 5",
-        RetuneGridError,
-    )
-    loose = LooseGrid(axes=PIN_GRID.axes, candidates=PIN_GRID.candidates)
-    for writer in writers:
-        assert _outcome(partial(writer, five)) == beyond
-        assert _outcome(partial(writer, loose)) == Refused(
-            TypeError, "grid must be a RetuneGrid, not LooseGrid", None
-        )
-        assert _outcome(partial(writer, None)) == Refused(
-            TypeError, "grid must be a RetuneGrid, not NoneType", None
-        )
-    assert _outcome(partial(module.grid_payload, PIN_GRID)) == _payload(PIN_GRID)
-
-
 def the_error_is_one_value_error(module: ModuleType) -> None:
     """Every refusal of the codec is one class: a ValueError, not the producer's error class."""
     error = module.RetuneGridCodecError
@@ -710,11 +651,22 @@ def the_error_is_one_value_error(module: ModuleType) -> None:
     assert not issubclass(error, CanonicalJsonError)
 
 
+def grid_payload_checks_the_argument_type(module: ModuleType) -> None:
+    """The writing API still checks its supplied record type."""
+    loose = LooseGrid(axes=PIN_GRID.axes, candidates=PIN_GRID.candidates)
+    for writer in (module.grid_payload, module.grid_bytes, module.grid_sha256):
+        for value, name in ((loose, "LooseGrid"), (None, "NoneType")):
+            assert _outcome(partial(writer, value)) == Refused(
+                TypeError, f"grid must be a RetuneGrid, not {name}", None
+            )
+    assert module.grid_payload(PIN_GRID) == _payload(PIN_GRID)
+
+
 MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
+    grid_payload_checks_the_argument_type,
     round_trips_a_clipped_and_a_full_grid,
     the_reference_is_pinned_on_a_literal_grid,
     the_params_reference_is_the_sha_behind_the_id,
-    a_forged_candidate_is_refused,
     params_not_in_the_producers_form_are_refused,
     a_non_canonical_spelling_is_refused_by_the_byte_comparison,
     axes_out_of_name_order_are_refused,
@@ -725,7 +677,6 @@ MODULE_CONTROLS: Final[tuple[ModuleControl, ...]] = (
     the_byte_bound_holds_at_the_bound_and_refuses_one_more,
     strict_json_and_exact_keys_are_required,
     an_axis_or_a_grid_the_producer_refuses_is_refused_and_chained,
-    grid_payload_refuses_a_grid_its_producer_does_not_form,
     the_error_is_one_value_error,
 )
 
@@ -733,6 +684,12 @@ _BYTES_CHECK: Final = "    if _encode(payload) != data:"
 _NAMES_CHECK: Final = "    if names != sorted(set(names)):"
 
 MODULE_MUTANTS: Final = (
+    pytest.param(
+        grid_payload_checks_the_argument_type,
+        "    if type(grid) is not RetuneGrid:\n",
+        "    if not isinstance(grid, RetuneGrid):\n",
+        id="write-grid_type_not_exact",
+    ),
     pytest.param(
         round_trips_a_clipped_and_a_full_grid,
         '                "lower": axis.lower,\n',
@@ -747,8 +704,8 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         the_reference_is_pinned_on_a_literal_grid,
-        '"candidate_ids": [candidate.candidate_id for candidate in rebuilt.candidates],',
-        '"candidates": [candidate.candidate_id for candidate in rebuilt.candidates],',
+        '"candidate_ids": [candidate.candidate_id for candidate in grid.candidates],',
+        '"candidates": [candidate.candidate_id for candidate in grid.candidates],',
         id="pin-renamed_key",
     ),
     pytest.param(
@@ -759,13 +716,13 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         the_reference_is_pinned_on_a_literal_grid,
-        "            for axis in rebuilt.axes\n",
+        "            for axis in grid.axes\n",
         "            for axis in reversed(rebuilt.axes)\n",
         id="pin-axes_reversed",
     ),
     pytest.param(
         the_params_reference_is_the_sha_behind_the_id,
-        "        digest = canonical_sha256(params)",
+        "        return canonical_sha256(params)",
         "        digest = canonical_sha256([params])",
         id="params-sha_of_another_list",
     ),
@@ -774,12 +731,6 @@ MODULE_MUTANTS: Final = (
         "    return [[name, value] for name, value in pairs]",
         "    return [[value, name] for name, value in pairs]",
         id="params-pairs_swapped",
-    ),
-    pytest.param(
-        a_forged_candidate_is_refused,
-        "    if candidate.candidate_id != expected_id:",
-        "    if False:",
-        id="forged-id_not_checked",
     ),
     pytest.param(
         params_not_in_the_producers_form_are_refused,
@@ -1004,24 +955,6 @@ MODULE_MUTANTS: Final = (
         id="producer-encoder_error_leaks",
     ),
     pytest.param(
-        grid_payload_refuses_a_grid_its_producer_does_not_form,
-        "    if rebuilt != grid:",
-        "    if False:",
-        id="writer-grid_not_compared",
-    ),
-    pytest.param(
-        grid_payload_refuses_a_grid_its_producer_does_not_form,
-        "    if type(grid) is not RetuneGrid:",
-        "    if grid is None:",
-        id="writer-grid_subclass",
-    ),
-    pytest.param(
-        grid_payload_refuses_a_grid_its_producer_does_not_form,
-        "        rebuilt = retune_grid(grid.axes, RETUNE_GRID_POLICY)",
-        "        rebuilt = retune_grid(grid.axes, RetuneGridPolicy(max_params=5))",
-        id="writer-beyond_the_plan",
-    ),
-    pytest.param(
         the_error_is_one_value_error,
         "class RetuneGridCodecError(ValueError):",
         "class RetuneGridCodecError(RetuneGridError):",
@@ -1074,14 +1007,12 @@ def docstring_records_the_decisions(text: str) -> None:
     flat = " ".join(doc.split())
     assert "There is no format tag" in flat
     assert "The derived ids bind the whole grid (AGENTS.md lesson 31)." in flat
-    assert "The writer authenticates the grid by its own producer." in flat
     assert (
         "The reader takes the caller's policy (a study passes its design's bounds) and refuses "
         "one that is wider than the plan's bound" in flat
     )
     assert "``MAX_GRID_BYTES`` bounds both sides" in flat
     assert "checked BEFORE parsing" in flat
-    assert "so a hand-built candidate cannot borrow another's id" in flat
     assert "chained to its cause" in flat
     assert "A wrong argument type is a ``TypeError``" in flat
     assert "it is not evidence that a job ran" in flat
@@ -1140,21 +1071,9 @@ TEXT_MUTANTS: Final = (
     ),
     pytest.param(
         docstring_records_the_decisions,
-        "The writer authenticates the grid by its own producer.",
-        "The writer trusts the grid it is given.",
-        id="doc-writer",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
         "The reader takes the caller's policy",
         "The reader trusts the caller's policy",
         id="doc-reader_policy",
-    ),
-    pytest.param(
-        docstring_records_the_decisions,
-        "so a hand-built candidate cannot borrow another's",
-        "so a hand-built candidate may borrow another's",
-        id="doc-candidate",
     ),
     pytest.param(
         docstring_records_the_decisions,

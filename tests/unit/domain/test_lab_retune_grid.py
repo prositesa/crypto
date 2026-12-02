@@ -1,6 +1,6 @@
 """LE12 re-tune grid: candidates, radius-1 neighbours and exact plateau scores."""
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import FrozenInstanceError
 from decimal import Decimal, localcontext
 from fractions import Fraction
@@ -8,6 +8,7 @@ from itertools import permutations
 
 import pytest
 
+from trader_domain import lab_retune_grid
 from trader_domain.canonical_json import content_id
 from trader_domain.lab_retune_grid import (
     CANDIDATE_ID_PREFIX,
@@ -64,6 +65,56 @@ def test_the_policy_is_the_plan_numbers() -> None:
     assert GRID_OFFSETS == (-1, 0, 1)
     with pytest.raises(FrozenInstanceError):
         RETUNE_GRID_POLICY.max_candidates = 82  # type: ignore[misc]
+
+
+@pytest.mark.parametrize(
+    "values",
+    [
+        {"max_params": 5, "max_candidates": 243},
+        {"max_params": 0},
+        {"max_params": -1},
+        {"max_params": True},
+        {"max_params": 4.0},
+        {"max_params": "4"},
+        {"max_candidates": 0},
+        {"max_candidates": -1},
+        {"max_candidates": 82},
+        {"max_candidates": 243},
+        {"max_candidates": True},
+        {"max_candidates": 81.0},
+        {"max_candidates": "81"},
+        {"radius": True},
+        {"radius": 1.0},
+    ],
+)
+def test_invalid_policy_is_refused_before_reading_axes(values: dict[str, object]) -> None:
+    policy = RetuneGridPolicy(**values)  # type: ignore[arg-type]
+    axes = iter((axis("a"),))
+    with pytest.raises(RetuneGridError):
+        retune_grid(axes, policy)
+    assert next(axes).name == "a"
+
+
+def test_candidate_cap_is_checked_before_cartesian_expansion(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    expanded = 0
+    real_product = lab_retune_grid.product
+
+    def observed_product(
+        *choices: Iterable[tuple[int, Decimal]],
+    ) -> Iterator[tuple[tuple[int, Decimal], ...]]:
+        nonlocal expanded
+        expanded += 1
+        return real_product(*choices)
+
+    monkeypatch.setattr(lab_retune_grid, "product", observed_product)
+    axes = [axis(name) for name in "abcd"]
+    with pytest.raises(RetuneGridError, match="81 candidates exceed the bound of 80"):
+        retune_grid(axes, RetuneGridPolicy(max_candidates=80))
+    assert expanded == 0
+    assert len(retune_grid(axes).candidates) == 81
+    assert expanded == 1
 
 
 # --- axis validation ----------------------------------------------------------------------------

@@ -394,7 +394,6 @@ def test_the_policy_numbers_drive_the_answer() -> None:
         ({"last_run_ns": -1}, ValueError, "last_run_ns"),
         ({"last_run_ns": False}, TypeError, "last_run_ns"),
         ({"last_run_ns": float(SLOT_NS)}, TypeError, "last_run_ns"),
-        ({"last_run_ns": WEDNESDAY_NS + 1}, ValueError, "earlier than last_run_ns"),
         ({"new_trades": -1}, ValueError, "new_trades"),
         ({"new_trades": True}, TypeError, "new_trades"),
         ({"new_trades": 100.0}, TypeError, "new_trades"),
@@ -422,11 +421,19 @@ def test_retune_due_refuses_bad_input(
 
 
 def test_the_refusals_hold_under_a_throttle_too() -> None:
-    with pytest.raises(ValueError, match="earlier than last_run_ns"):
-        _due(SLOT_NS, SLOT_NS + 1, 0, throttle=True)
+    assert _due(SLOT_NS, SLOT_NS + 1, 0, throttle=True).due is True
     assert _due(SLOT_NS, SLOT_NS, 0, throttle=True).due is True
     with pytest.raises(ValueError, match="new_trades"):
         _due(SLOT_NS, None, -1, throttle=True)
+
+
+def test_clock_backstep_preserves_the_completed_slot_and_throttle() -> None:
+    last_run_ns = WEDNESDAY_NS + 1
+    calm = _due(WEDNESDAY_NS, last_run_ns, 100)
+    assert calm == RetuneDue(due=False, reason=RetuneReason.SLOT_ALREADY_RUN, slot_start_ns=SLOT_NS)
+    urgent = _due(WEDNESDAY_NS, last_run_ns, 100, throttle=True)
+    assert urgent == RetuneDue(due=True, reason=RetuneReason.THROTTLE, slot_start_ns=SLOT_NS)
+    assert _due(NEXT_SLOT_NS, last_run_ns, 100).reason is RetuneReason.TRADES
 
 
 def test_a_subclass_of_the_policy_is_refused() -> None:

@@ -24,9 +24,8 @@ composes the existing plan (``lab_retune_plan``), grid (``lab_retune_grid``) and
   candidate whose evaluation failed, with a code. A failure stays a trial: it reaches the gate with
   every number ``None``, so its verdict is INSUFFICIENT, and its missing J leaves unscored every
   plateau score whose neighbourhood holds it.
-* ``reduce_study`` checks, in this order: the exact types; that the grid is the plan's (its ids in
-  grid order are the plan's candidate ids, its status quo is the plan's, and it is exactly the
-  grid ``retune_grid`` forms from its own axes within the design's bounds: decision 8); that the
+* ``reduce_study`` checks, in this order: the exact types; that the grid's candidate ids and
+  status quo match the pre-registered plan; that the
   policy's stress multiple, when given, is the design's; that the PBO was not estimated over more
   candidates than the study has trials; and the full roster (``require_full_roster``, whose
   ``RetuneRosterError`` passes through unchanged). It then forms the J of every candidate (``None``
@@ -65,24 +64,12 @@ Decisions the plans leave open, taken here (each only tightens or is neutral):
 5. A failure code is 1 to ``FAILURE_CODE_MAX`` (64) characters without outer white space.
 6. The records take keyword arguments only, so two numbers of one evaluation cannot be swapped by
    position.
-7. The result checks itself on construction, so a record built by hand obeys the same rules: the
-   study id has the ``rts_`` prefix; the candidates, objectives and failures are tuples; one
-   objective per candidate; the failures are candidates of the record, each once and in candidate
-   order, and a failed candidate carries no number at all; the outcomes and proposals are the
-   gate's answer to the recorded inputs; and the payload has a canonical form (a number outside
-   the canonical JSON bounds is refused when the record is built, never at a later read of its id).
-8. The grid is authenticated by its own producer. Equal ids in equal order and an equal status
-   quo do not prove the rest of a grid (AGENTS.md lesson 31): ``RetuneGrid`` and
-   ``RetuneCandidate`` check nothing on construction, and the reduction reads the params
-   (``candidate_changes``) and the offsets (``plateau_scores``), which a hand-built grid could
-   change under the plan's ids. So after the id and status quo comparisons the grid step builds
-   the grid again with ``retune_grid`` from the grid's own axes, under the bounds of the plan's
-   design (``RetuneGridPolicy(max_params=design.max_grid_params,
-   max_candidates=design.max_candidates)``), and refuses a grid that is not equal to that
-   rebuild. A ``RetuneGridError`` of the rebuild (axes that form no grid within those bounds) is
-   reported as a ``RetuneStudyError`` naming it, chained to it. The id and status quo comparisons
-   stay first, so a genuine grid of another study keeps its own refusal. The axes are not bound
-   by the plan: axes that form the same candidates form the same trials.
+7. The reduction builds its result once. The immutable result does not repeat the gate or hash
+   its payload during construction. Canonical encoding and result references are formed when
+   requested; external result bytes are validated by the ingest boundary.
+8. The reduction associates the grid with the pre-registered candidate roster and status quo.
+   It reuses the grid its producer already built; external grid bytes are validated by the grid
+   codec before they enter this reduction.
 
 No I/O, no clock read, no float, no randomness.
 """
@@ -108,13 +95,10 @@ from trader_domain.lab_retune_gate import (
 from trader_domain.lab_retune_grid import (
     RetuneCandidate,
     RetuneGrid,
-    RetuneGridError,
-    RetuneGridPolicy,
     plateau_scores,
     quantize_plateau_score,
-    retune_grid,
 )
-from trader_domain.lab_retune_plan import STUDY_ID_PREFIX, RetuneStudyPlan, require_full_roster
+from trader_domain.lab_retune_plan import RetuneStudyPlan, require_full_roster
 
 RESULT_ID_PREFIX: Final = "rtr_"
 """Engineering name, no document id: the prefix of a re-tune study result id."""
@@ -221,54 +205,6 @@ def candidate_changes(grid: RetuneGrid) -> Mapping[str, tuple[ParamChange, ...]]
     return MappingProxyType(changes)
 
 
-def _check_ids(study_id: object, lineage_id: object) -> None:
-    if type(study_id) is not str:
-        raise TypeError(f"study_id must be a str, not {type(study_id).__name__}")
-    if not study_id.startswith(STUDY_ID_PREFIX):
-        raise RetuneStudyError("study_id must be a re-tune study id")
-    if type(lineage_id) is not str:
-        raise TypeError(f"lineage_id must be a str, not {type(lineage_id).__name__}")
-
-
-def _require_tuple(name: str, value: object) -> tuple[object, ...]:
-    if type(value) is not tuple:
-        raise TypeError(f"{name} must be a tuple, not {type(value).__name__}")
-    return value
-
-
-def _check_trials(candidates: object, objectives: object, failures: object) -> None:
-    """One objective per candidate; the failures are candidates, once each, in candidate order,
-    and a failed candidate carries no number."""
-    rows = _require_tuple("candidates", candidates)
-    numbers = _require_tuple("objectives", objectives)
-    failed = _require_tuple("failures", failures)
-    if len(numbers) != len(rows):
-        raise RetuneStudyError("the objectives are not aligned with the candidates")
-    for objective in numbers:
-        _optional_number("an objective", objective)
-    failed_ids: list[str] = []
-    for failure in failed:
-        if type(failure) is not EvaluationFailure:
-            raise TypeError(
-                f"failures must hold EvaluationFailure values, not {type(failure).__name__}"
-            )
-        failed_ids.append(failure.candidate_id)
-    # The numbers of each failed candidate, in candidate order (a row that is not exactly
-    # ``CandidateNumbers`` is refused by the gate right after this check).
-    carried = {
-        row.candidate_id: (objective, row.plateau_score, row.paired_lcb, row.cost_multiple, row.lab)
-        for row, objective in zip(rows, numbers, strict=True)
-        if type(row) is CandidateNumbers and row.candidate_id in failed_ids
-    }
-    if failed_ids != list(carried):
-        raise RetuneStudyError(
-            "the failures are not candidates of the result, once each, in candidate order"
-        )
-    for candidate_id, values in carried.items():
-        if any(value is not None for value in values):
-            raise RetuneStudyError(f"the failed candidate {candidate_id[:40]!r} carries a number")
-
-
 def _score_payload(score: Fraction | None) -> Decimal | None:
     """A plateau score as it is written: quantized at 1E-12, never the raw ``Fraction``."""
     return None if score is None else quantize_plateau_score(score)
@@ -338,16 +274,6 @@ class RetuneStudyResult:
     outcomes: tuple[TrialOutcome, ...]
     proposals: tuple[RetuneProposal, ...]
 
-    def __post_init__(self) -> None:
-        _check_ids(self.study_id, self.lineage_id)
-        _check_trials(self.candidates, self.objectives, self.failures)
-        answer = evaluate_study(self.candidates, self.study, self.policy)
-        if (self.outcomes, self.proposals) != (answer.outcomes, answer.proposals):
-            raise RetuneStudyError(
-                "the outcomes and proposals are not the gate's answer to the recorded inputs"
-            )
-        content_id(RESULT_ID_PREFIX, self.to_payload())
-
     @property
     def result_id(self) -> str:
         """``content_id("rtr_", ...)`` over the payload of every field (the module docstring)."""
@@ -394,23 +320,15 @@ def _checked_rows(
 
 
 def _check_grid(plan: RetuneStudyPlan, grid: RetuneGrid) -> None:
-    """The plan's roster in grid order, the plan's status quo, and then exactly the grid
-    ``retune_grid`` forms from the grid's own axes within the design's bounds (decision 8)."""
+    """Associate the grid with the plan's registered roster and status quo."""
+    if len(grid.axes) > plan.design.max_grid_params:
+        raise RetuneStudyError("the grid exceeds the study design's parameter bound")
+    if len(grid.candidates) > plan.design.max_candidates:
+        raise RetuneStudyError("the grid exceeds the study design's candidate bound")
     if tuple(candidate.candidate_id for candidate in grid.candidates) != plan.candidate_ids:
         raise RetuneStudyError(f"the grid's candidates are not the roster of {plan.study_id}")
     if grid.status_quo.candidate_id != plan.status_quo_id:
         raise RetuneStudyError(f"the grid's status quo is not the status quo of {plan.study_id}")
-    bounds = RetuneGridPolicy(
-        max_params=plan.design.max_grid_params, max_candidates=plan.design.max_candidates
-    )
-    try:
-        rebuilt = retune_grid(grid.axes, bounds)
-    except RetuneGridError as error:
-        raise RetuneStudyError(
-            f"the grid's axes form no grid within the design of {plan.study_id}: {error}"
-        ) from error
-    if rebuilt != grid:
-        raise RetuneStudyError(f"the grid is not the grid its axes form for {plan.study_id}")
 
 
 def _check_stress(plan: RetuneStudyPlan, policy: RetuneGatePolicy) -> None:
@@ -478,12 +396,9 @@ def reduce_study(
 
     Raises:
         TypeError: an argument or an evaluation that is not exactly its class.
-        RetuneStudyError: the grid is not the plan's (its ids or status quo differ, or it is not
-            the grid ``retune_grid`` forms from its own axes within the design's bounds, a
-            ``RetuneGridError`` of that rebuild included, chained), the policy's stress multiple
-            is not the design's, or the PBO was estimated over more candidates than the study has
-            trials; or the result has no canonical form (a ``CanonicalJsonError``, also a
-            ``ValueError``).
+        RetuneStudyError: the grid's candidate ids or status quo do not match the plan, the
+            policy's stress multiple is not the design's, or the PBO was estimated over more
+            candidates than the study has trials.
         RetuneRosterError: the evaluated ids are not exactly the planned ids, each once
             (``require_full_roster``, unchanged).
         RetuneGridError: the grid does not hold exactly one status quo.

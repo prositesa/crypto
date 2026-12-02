@@ -4,14 +4,57 @@ from __future__ import annotations
 
 import hashlib
 import os
+import select
 from typing import TYPE_CHECKING
 
 import pytest
 from scripts import linux_p6_image_subject as subject
 from scripts import linux_si9_root_control as control
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+
 if TYPE_CHECKING:
     from pathlib import Path
+
+
+def test_image_elapsed_uses_the_same_original_one_shot_timer() -> None:
+    timer = control._timer((FUNCTIONAL_JOURNAL_WAIT_MS + 999) // 1000)
+    try:
+        started = subject._remaining_ns(timer)
+        elapsed = subject._elapsed_ns(timer, started)
+        remaining, interval = os.timerfd_gettime_ns(timer)
+        assert interval == 0
+        assert 0 <= elapsed <= started - remaining
+        assert remaining > 0
+    finally:
+        os.close(timer)
+
+
+@pytest.mark.parametrize("mode", ["disarmed", "expired", "periodic", "renewed"])
+def test_image_measurement_refuses_an_inactive_or_changed_original_timer(mode: str) -> None:
+    timer = control._timer((FUNCTIONAL_JOURNAL_WAIT_MS + 999) // 1000)
+    try:
+        started = subject._remaining_ns(timer)
+        if mode == "disarmed":
+            os.timerfd_settime_ns(timer, initial=0)
+        elif mode == "expired":
+            os.timerfd_settime_ns(timer, initial=1)
+            ready, _write, _error = select.select(
+                [timer], [], [], FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+            )
+            assert ready == [timer]
+        elif mode == "periodic":
+            os.timerfd_settime_ns(timer, initial=1_000_000_000, interval=1_000_000_000)
+        elif mode == "renewed":
+            os.timerfd_settime_ns(timer, initial=started * 2)
+        if mode == "renewed":
+            with pytest.raises(RuntimeError, match="IMAGE original"):
+                subject._elapsed_ns(timer, started)
+        else:
+            with pytest.raises(RuntimeError, match="IMAGE original"):
+                subject._remaining_ns(timer)
+    finally:
+        os.close(timer)
 
 
 def test_archive_receipt_uses_actual_owned_file_and_original_timer(tmp_path: Path) -> None:

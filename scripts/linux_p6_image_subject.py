@@ -11,7 +11,6 @@ import os
 import re
 import stat
 import sys
-import time
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -93,6 +92,21 @@ def _measurement(base: Path) -> dict[str, object]:
         "disk_available_bytes": disk.f_bavail * disk.f_frsize,
         "disk_scope": "owned_scratch_statvfs",
     }
+
+
+def _remaining_ns(timer: int) -> int:
+    """Observe the original case timer without reading or renewing the host clock."""
+    remaining, interval = os.timerfd_gettime_ns(timer)
+    if remaining <= 0 or interval != 0:
+        raise RuntimeError("IMAGE original one-shot timer is not active")
+    return remaining
+
+
+def _elapsed_ns(timer: int, started_remaining: int) -> int:
+    remaining = _remaining_ns(timer)
+    if remaining > started_remaining:
+        raise RuntimeError("IMAGE original timer was renewed")
+    return started_remaining - remaining
 
 
 def _logged_command(
@@ -249,7 +263,7 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
     }
     client = path / "bin/docker"
     before_load = _measurement(base)
-    started = time.clock_gettime_ns(time.CLOCK_MONOTONIC)
+    started_remaining = _remaining_ns(timer)
     build_log = _logged_command(
         control,
         daemon,
@@ -276,7 +290,7 @@ def run(  # noqa: C901, PLR0912, PLR0915 -- One closed context, build and output
         env,
         "p6-image-build.log",
     )
-    elapsed_ns = time.clock_gettime_ns(time.CLOCK_MONOTONIC) - started
+    elapsed_ns = _elapsed_ns(timer, started_remaining)
     after_load = _measurement(base)
     image_id = (
         daemon.command(

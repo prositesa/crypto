@@ -6,6 +6,7 @@ import pytest
 
 from tests.unit.config.support import ANALYST, row, valid_bootstrap
 from trader.config import ConfigError, build_settings, default_registry
+from trader.config.errors import IssueKind
 from trader.config.ollama_settings import OLLAMA_KEYS, SettingsLocalLimits
 from trader.config.registry import DefaultKind
 from trader.config.vocab import KeyClass
@@ -20,12 +21,13 @@ def test_local_values_are_human_configuration_and_all_five_stay_unset() -> None:
         "provider.ollama.timeout_s",
         "provider.ollama.max_response_bytes",
     }
-    for key in OLLAMA_KEYS:
+    for key, value in zip(OLLAMA_KEYS, (2, 4096, 256, 60, 65536), strict=True):
         assert key.cls is KeyClass.H
         assert key.default.kind is DefaultKind.OPTIONAL_UNSET
         assert settings.get_optional(key) is None
-        with pytest.raises(ConfigError):
-            build_settings(valid_bootstrap(), [row(key, "1", actor=ANALYST)])
+        with pytest.raises(ConfigError) as refused_actor:
+            build_settings(valid_bootstrap(), [row(key, str(value), actor=ANALYST)])
+        assert {issue.kind for issue in refused_actor.value.issues} == {IssueKind.CLASS_VIOLATION}
     with pytest.raises(ConfigError):
         SettingsLocalLimits.from_settings(settings)
 

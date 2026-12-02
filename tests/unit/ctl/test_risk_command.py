@@ -2072,14 +2072,14 @@ def _r12_failure_evidence(results: Sequence[Any]) -> Iterator[_R12FailureEvidenc
     The original account bracket is not retained and is not reconstructed by a new reading.
     """
     from trader.risk import engine as native  # noqa: PLC0415
-    from trader.risk.memory_store import AdmissionStamp, MemoryRiskRepository  # noqa: PLC0415
+    from trader.risk.memory_store import AdmissionStamp, NativeRiskRepository  # noqa: PLC0415
     from trader_domain.risk_intent import TradeIntent  # noqa: PLC0415
 
     evidence = _R12FailureEvidence(results)
     held = native._increase_view
 
     def retain(
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         original: TradeIntent,
         packet: native.PreviewPacket,
         expected: AdmissionStamp,

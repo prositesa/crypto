@@ -17,7 +17,8 @@
 # trailing '/'), the four are siblings, and none lies in /home/trader, the home of the account
 # that runs the AI tools (they can write there).
 #
-# bootstrap.toml itself is git-ignored; only this example is tracked.
+# bootstrap.toml itself is git-ignored; only this example and the router image's no-secret
+# deploy/router/bootstrap.toml are tracked.
 
 [paths]
 # data_dir = ""      # core.db and market.db (a local disk: ext4, xfs or btrfs)
@@ -26,7 +27,8 @@
 # run_dir = ""       # single-instance lock, heartbeat, the control socket core.sock
 
 [dashboard]
-# port = 0           # local web UI on 127.0.0.1 only (RD-Q-40)
+# port = 0           # local web UI port
+# host = ""          # optional: 127.0.0.1 (the default, RD-Q-40) or 172.31.0.2 (router, L9)
 
 [ipc]
 # kind = ""          # unix_socket (run_dir/core.sock) or loopback_tcp with a token (SECURITY.md)

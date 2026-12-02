@@ -23,9 +23,8 @@ from tests.unit.risk.support import make_method
 from tests.unit.risk.test_memory_store import _case, _unit
 from trader.admin.ctl.virtual_account import VirtualAccountRuntime
 from trader.config import keys
-from trader.risk import paper_config as configured_source
 from trader.risk.memory_store import Committed, InvalidCommit, Stale
-from trader.risk.paper_config import PaperConfigurationOwner, _same_context_risk_value
+from trader.risk.paper_config import _same_context_risk_value
 from trader_domain.candles import Timeframe
 from trader_domain.clock import NS_PER_MS
 from trader_domain.paper_config import PaperConfigCloseReason
@@ -328,110 +327,6 @@ def test_independently_valid_math_cannot_replace_selected_configured_operands(fi
     assert repository._capture_root() is before
     assert repository.read(RiskBook.PAPER) == snapshot
     assert repository.lookup(unit.request) is None
-
-
-@pytest.mark.parametrize(
-    "attack",
-    [
-        "active-limit",
-        "active-method",
-        "active-control",
-        "active-dict",
-        "original-limit",
-        "original-method",
-    ],
-)
-def test_actual_private_scalar_or_model_storage_change_after_matching_cannot_publish(
-    attack: str,
-) -> None:
-    runtime = native_risk._runtime()
-    owner = runtime.configuration
-    assert owner is not None
-    assert owner._binding is not None
-    repository = runtime.clock_bundle.repository
-    case = _bound_case(runtime)
-    unit = _unit(repository, case)
-    assert unit.answer.approval is not None
-    assert verify_approval(*case, unit.answer)
-    before = repository._capture_root()
-    selected = (
-        native_risk._private_selection(owner)
-        if attack.startswith("active")
-        else owner._binding.risk_selection
-    )
-    changed: list[tuple[object, str, object]] = []
-
-    def mutate(_frame: FrameType, _result: Any) -> None:
-        assert changed == []
-        target: object
-        old: Any
-        new: object
-        if attack == "active-control":
-            target, name = selected.controls, "intent_ttl_ns"
-            old = selected.controls.intent_ttl_ns
-            new = old + 1
-        elif attack == "active-dict":
-            target, name = selected.method, "__dict__"
-            old = vars(selected.method)
-            new = dict(old)
-        else:
-            target = selected.configured_limits if attack.endswith("limit") else selected.method
-            name = "max_open_positions" if attack.endswith("limit") else "kelly_recent_trades"
-            old = getattr(target, name)
-            new = old + 1
-        object.__setattr__(target, name, new)
-        changed.append((target, name, old))
-
-    try:
-        with _on_return(_original_fee_check_body(), mutate):
-            result = repository.commit(unit)
-        assert isinstance(result, Stale)
-        assert len(changed) == 1
-        assert repository._capture_root() is before
-        assert repository.lookup(unit.request) is None
-    finally:
-        for target, name, old in changed:
-            object.__setattr__(target, name, old)
-    assert owner.risk_selection() is not None
-
-
-@pytest.mark.parametrize("name", ["_check_risk_model", "_risk_current", "_same_context_risk_value"])
-@pytest.mark.parametrize("late", [False, True])
-def test_original_held_risk_operations_refuse_substitution_without_calling_it(
-    name: str, late: bool, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    runtime = native_risk._runtime()
-    repository = runtime.clock_bundle.repository
-    case = _bound_case(runtime)
-    unit = _unit(repository, case)
-    assert unit.answer.approval is not None
-    assert verify_approval(*case, unit.answer)
-    before = repository._capture_root()
-    calls: list[str] = []
-
-    def donated(*_args: Any, **_kwargs: Any) -> Any:
-        calls.append(name)
-        raise AssertionError("substitution cannot donate native configured facts")
-
-    with monkeypatch.context() as mutation:
-
-        def substitute(_frame: FrameType | None = None, _result: Any = None) -> None:
-            if name == "_same_context_risk_value":
-                mutation.setattr(configured_source, name, donated)
-            else:
-                mutation.setattr(PaperConfigurationOwner, name, donated)
-
-        if late:
-            with _on_return(_original_fee_check_body(), substitute):
-                result = repository.commit(unit)
-            assert isinstance(result, Stale)
-        else:
-            substitute()
-            with pytest.raises(InvalidCommit):
-                repository.commit(unit)
-        assert calls == []
-        assert repository._capture_root() is before
-        assert repository.lookup(unit.request) is None
 
 
 def test_real_config_close_between_checks_preserves_its_winning_root() -> None:

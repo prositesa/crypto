@@ -39,6 +39,8 @@ def health() -> CoreHealth:
         store_state="UNVERIFIED",
         vault_state="KEY_MISSING",
         preflight_state="WARN",
+        non_flat=None,
+        last_protect_verified_ns=None,
     )
 
 
@@ -47,7 +49,13 @@ def raw_frame(payload: bytes) -> bytes:
 
 
 def test_the_public_verb_list_is_exact_and_contains_no_write_path() -> None:
-    assert READ_ONLY_VERBS == ("health", "market.snapshot", "market.subscribe")
+    assert READ_ONLY_VERBS == (
+        "health",
+        "market.snapshot",
+        "market.subscribe",
+        "trade.universe",
+        "trade.detail",
+    )
 
 
 @pytest.mark.parametrize(
@@ -169,6 +177,21 @@ def test_native_model_copy_cannot_smuggle_invalid_version_past_encoder() -> None
     corrupted = HealthRequest(v=1, request_id="a", verb="health").model_copy(update={"v": True})
     with pytest.raises(WireError):
         encode_request(cast("CoreRequest", corrupted))
+
+
+def test_e16_heartbeat_fields_are_required_strict_and_none_when_unknown() -> None:
+    fields = health().model_dump()
+    assert (fields["non_flat"], fields["last_protect_verified_ns"]) == (None, None)
+    known = CoreHealth.model_validate(fields | {"non_flat": True, "last_protect_verified_ns": 7})
+    assert (known.non_flat, known.last_protect_verified_ns) == (True, 7)
+    for name in ("non_flat", "last_protect_verified_ns"):
+        missing = {key: value for key, value in fields.items() if key != name}
+        with pytest.raises(ValidationError):
+            CoreHealth.model_validate(missing)
+    for bad in ({"non_flat": 1}, {"non_flat": "true"}, {"last_protect_verified_ns": -1},
+                {"last_protect_verified_ns": True}, {"last_protect_verified_ns": 1.5}):  # fmt: skip
+        with pytest.raises(ValidationError):
+            CoreHealth.model_validate(fields | bad)
 
 
 def test_health_schema_refuses_secret_extra_fields_and_boolean_clocks() -> None:

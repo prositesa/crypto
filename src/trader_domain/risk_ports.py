@@ -47,6 +47,8 @@ from trader_domain.risk_inputs import (
     FeeRates,
     InstrumentRiskSpec,
     IntegrityFact,
+    NativePaperDataSource,
+    PaperAccountState,
     SeriesCompleteness,
     SessionSegment,
     TradeOutcome,
@@ -123,7 +125,7 @@ class AccountReader(Protocol):
     """The account of a book on a venue: Phase 5's reconciled state, the lab's virtual account, or
     the EPHEMERAL virtual account of a Phase 4 dry run (hand-off H5-04)."""
 
-    def account(self, book: RiskBook, venue: VenueId) -> AccountState | None:
+    def account(self, book: RiskBook, venue: VenueId) -> AccountState | PaperAccountState | None:
         """The account of ``book`` on ``venue`` now, or None when it cannot be read (or the venue
         is not connected)."""
         ...
@@ -387,4 +389,13 @@ class RiskGate(Protocol):
 
     async def feasibility(self, intent: TradeIntent) -> FeasibilityAnswer:
         """Whether ``intent`` is feasible at the minimum size (a dry run)."""
+        ...
+
+
+@runtime_checkable
+class NativePaperReader(Protocol):
+    """One complete financial read; it grants no native runtime authority."""
+
+    def capture_source(self) -> NativePaperDataSource:
+        """Return one canonical same-cut source without restamping it."""
         ...

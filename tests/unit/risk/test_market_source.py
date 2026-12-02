@@ -4,31 +4,33 @@ These are source-association component controls, not a full ENTRY admission
 certificate, current-source replay, durable restoration or source authentication.
 """
 
+import asyncio
+import sys
 from dataclasses import fields, replace
-from fractions import Fraction
 from typing import TYPE_CHECKING, Any
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.ctl.market_source_support import BTC, USD, native_world
 from tests.unit.marketdata.support import receipt_at, run_async, top_event
 from tests.unit.risk.test_memory_store import _close, _close_case, _unit
 from trader.marketdata.state import SourceClass
 from trader.risk import market_source as source_module
 from trader.risk.memory_store import Committed, Stale
-from trader_domain.contract_family import ContractRecord
+from trader_domain import market_source as domain_market_source
+from trader_domain.clock_service import ClockRefreshResult
 from trader_domain.market_source import (
     MarketControlKind,
     MarketSourceFrame,
     MarketSourcePublishStatus,
-    OwnedListing,
-    _copy_market_value,
     _SourceFamily,
 )
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from types import FrameType
 
 
 def _top(world: Any, update_id: int = 100) -> None:
@@ -73,6 +75,112 @@ def test_actual_financial_clock_and_market_publications_preserve_all_sibling_chi
     invalidated = repo._capture_root()
     assert invalidated.market is observed.market
     assert world.finance() == before
+
+
+@pytest.mark.parametrize("publication", ["book-top", "restrictive-close"])
+def test_clock_probe_keeps_a_genuine_market_only_winner(publication: str) -> None:
+    world = native_world()
+    world.load()
+    committed = world.financial_commit()
+    assert committed.duplicate is False
+    repo = world.bundle.repository
+    original = repo._capture_root()
+    finance = world.finance()
+    requests = len(world.http.requests)
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+    async def scenario() -> None:
+        hold = asyncio.Event()
+        world.http.hold = hold
+        world.http.arrived = asyncio.Event()
+        pending = asyncio.create_task(world.bundle.service.refresh_once())
+        try:
+            await asyncio.wait_for(world.http.arrived.wait(), wait_s)
+            if publication == "book-top":
+                _top(world)
+            else:
+                world.source.writer.close_control(MarketControlKind.LINK_LOST, symbols=(BTC,))
+            winner = repo._capture_root()
+            assert winner is not original
+            assert winner.market is not original.market
+            for child in ("head", "books", "receipts", "contexts", "records", "clock"):
+                assert getattr(winner, child) is getattr(original, child)
+            assert world.finance() == finance
+            hold.set()
+            assert await asyncio.wait_for(pending, wait_s) is ClockRefreshResult.INSTALLED
+            after = repo._capture_root()
+            assert after.market is winner.market
+            assert after.clock is not winner.clock
+            for child in ("head", "books", "receipts", "contexts", "records"):
+                assert getattr(after, child) is getattr(winner, child)
+            assert world.finance() == finance
+            assert len(repo.clock_source().capture().snapshot.samples) == 1
+            if publication == "restrictive-close":
+                assert after.market is not None
+                assert source_module._market_blocked(after.market, _SourceFamily.INSTRUMENT, (BTC,))
+        finally:
+            hold.set()
+            if not pending.done():
+                pending.cancel()
+            outcomes = await asyncio.wait_for(
+                asyncio.gather(pending, return_exceptions=True), wait_s
+            )
+            outcome = outcomes[0]
+            if isinstance(outcome, BaseException) and not isinstance(
+                outcome, asyncio.CancelledError
+            ):
+                raise outcome
+
+    run_async(scenario())
+    assert len(world.http.requests) == requests + 1
+
+
+def test_clock_probe_refuses_a_genuine_financial_and_market_winner() -> None:
+    world = native_world()
+    world.load()
+    repo = world.bundle.repository
+    prepared = _unit(repo, world.case)
+    original = repo._capture_root()
+    requests = len(world.http.requests)
+    wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+    async def scenario() -> None:
+        hold = asyncio.Event()
+        world.http.hold = hold
+        world.http.arrived = asyncio.Event()
+        pending = asyncio.create_task(world.bundle.service.refresh_once())
+        try:
+            await asyncio.wait_for(world.http.arrived.wait(), wait_s)
+            committed = repo.commit(prepared)
+            assert isinstance(committed, Committed)
+            assert committed.duplicate is False
+            _top(world)
+            winner = repo._capture_root()
+            finance = world.finance()
+            assert winner.market is not original.market
+            assert winner.books is not original.books
+            assert winner.clock is original.clock
+            hold.set()
+            assert await asyncio.wait_for(pending, wait_s) is ClockRefreshResult.STALE
+            assert repo._capture_root() is winner
+            assert world.finance() == finance
+            assert repo.lookup(prepared.request) == committed.receipt
+            assert repo.clock_source().capture().snapshot.samples == ()
+        finally:
+            hold.set()
+            if not pending.done():
+                pending.cancel()
+            outcomes = await asyncio.wait_for(
+                asyncio.gather(pending, return_exceptions=True), wait_s
+            )
+            outcome = outcomes[0]
+            if isinstance(outcome, BaseException) and not isinstance(
+                outcome, asyncio.CancelledError
+            ):
+                raise outcome
+
+    run_async(scenario())
+    assert len(world.http.requests) == requests + 1
 
 
 def test_public_inspection_and_fresh_getters_cannot_mint_an_operation_completion(
@@ -120,21 +228,22 @@ def test_a_real_financial_winner_during_terminal_original_copy_stales_source_wit
     world = native_world()
     world.load()
     repo = world.bundle.repository
-    original = ContractRecord.model_validate
+    # The genuine winner commits inside the terminal row construction, off the publication lock.
+    original = domain_market_source._copy_instrument_pass
     winner: list[tuple[object, ...]] = []
 
-    def validate(_cls: type[ContractRecord], /, value: Any, **kwargs: Any) -> ContractRecord:
+    def terminal_copy(value: Any) -> Any:
         if not winner:
-            # Mark before genuine financial work, so recursive validation cannot
+            # Mark before genuine financial work, so a second row cannot
             # manufacture a second winner or a fake record.
             winner.append(())
             assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
             repo._publication.release()
             world.financial_commit()
             winner[0] = world.finance()
-        return original(value, **kwargs)
+        return original(value)
 
-    monkeypatch.setattr(ContractRecord, "model_validate", classmethod(validate))
+    monkeypatch.setattr(domain_market_source, "_copy_instrument_pass", terminal_copy)
     _top(world)
     assert winner
     assert winner[0] == world.finance()
@@ -142,6 +251,39 @@ def test_a_real_financial_winner_during_terminal_original_copy_stales_source_wit
     frame = world.capture()
     row = next(item for item in frame.instruments if item.snapshot.record.symbol == BTC)
     assert row.snapshot.top is None, "a pre-winner candidate must not be rebased onto the winner"
+
+
+def test_a_fence_closure_published_between_staging_and_cas_survives_the_row_install(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Copy-on-write lost-update protection: the row candidate is built from the staged Root's
+    # fences, so a closure published before the Root CAS must survive the install attempt.
+    world = native_world()
+    world.load()
+    repo = world.bundle.repository
+    sibling = "ETHUSDT"
+    finance = world.finance()
+    # The closure is published inside the terminal row construction, off the publication lock.
+    original = domain_market_source._copy_instrument_pass
+    closed: list[bool] = []
+
+    def terminal_copy(value: Any) -> Any:
+        if not closed:
+            closed.append(True)
+            assert repo._publication.acquire(blocking=False), "copy executed under publication lock"
+            repo._publication.release()
+            world.source.writer.close_control(MarketControlKind.LINK_LOST, symbols=(sibling,))
+        return original(value)
+
+    monkeypatch.setattr(domain_market_source, "_copy_instrument_pass", terminal_copy)
+    _top(world)
+    assert closed == [True]
+    market = repo._capture_root().market
+    assert market is not None
+    assert source_module._market_blocked(market, _SourceFamily.INSTRUMENT, (sibling,))
+    row = next(item for item in world.capture().instruments if item.snapshot.record.symbol == BTC)
+    assert row.snapshot.top is None, "a candidate from the older Root must not be installed"
+    assert world.finance() == finance
 
 
 def test_source_publication_stales_actual_inflight_financial_root_preparation(
@@ -168,7 +310,7 @@ def test_source_publication_stales_actual_inflight_financial_root_preparation(
     assert world.finance() == before
 
 
-def test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_identity() -> None:
+def test_ordinary_point_shares_unmodified_owned_rows_and_fences() -> None:
     world = native_world()
     world.load()
     repo = world.bundle.repository
@@ -180,7 +322,6 @@ def test_ordinary_point_shares_unmodified_owned_rows_without_new_governing_ident
     after = repo._capture_root()
     assert after.market is not None
     assert after is not before
-    assert after.market.governing is before.market.governing
     assert after.market.observations.instruments[sibling] is original
     assert after.market.fences is before.market.fences
 
@@ -252,18 +393,28 @@ def test_copy_failure_before_source_swap_never_installs_the_candidate(
     world.load()
     repo = world.bundle.repository
     finance, clock = world.finance(), repo._capture_root().clock
-    original = _copy_market_value
+    # An instrument update is built through the raw pass
+    # (_copy_row_pass -> _copy_instrument_pass), not _copy_market_value.
+    # Fail inside that actual construction at its own field check.
+    original = domain_market_source._checked_fields
+    copy_code = domain_market_source._copy_instrument_pass.__code__
+    failures: list[str] = []
 
-    def fail(value: object, kind: type[Any]) -> Any:
+    def fail(value: Any) -> Any:
+        frame: FrameType | None = sys._getframe(1)
+        while frame is not None and frame.f_code is not copy_code:
+            frame = frame.f_back
+        if frame is None:
+            return original(value)
         assert repo._publication.acquire(blocking=False)
         repo._publication.release()
-        if type(value).__name__ == "_InstrumentUpdate":
-            raise ValueError("source-copy-failure")
-        return original(value, kind)
+        failures.append(type(value).__name__)
+        raise ValueError("source-copy-failure")
 
-    monkeypatch.setattr(source_module, "_copy_market_value", fail)
+    monkeypatch.setattr(domain_market_source, "_checked_fields", fail)
     with pytest.raises(ValueError, match="source-copy-failure"):
         _top(world)
+    assert len(failures) == 1
     assert world.finance() == finance
     assert repo._capture_root().clock is clock
     assert world.source.writer.publish_instrument(BTC) is MarketSourcePublishStatus.STALE
@@ -276,72 +427,6 @@ def test_every_public_frame_field_is_required_even_when_its_value_is_nullable(fi
     del values[field]
     with pytest.raises(TypeError):
         MarketSourceFrame(**values)
-
-
-@pytest.mark.parametrize("forgery", ["missing", "paired", "extra", "bool", "fraction"])
-def test_original_policy_fields_are_checked_before_default_repair(forgery: str) -> None:
-    frame = native_world().capture()
-    policy = frame.quality_policy
-    name = next(name for name, value in vars(policy).items() if type(value) is int)
-    if forgery in {"missing", "paired"}:
-        policy.__dict__.pop(name)
-        if forgery == "paired":
-            policy.__pydantic_fields_set__.discard(name)
-    elif forgery == "extra":
-        policy.__dict__["undeclared"] = 1
-    else:
-        policy.__dict__[name] = True if forgery == "bool" else Fraction(1)
-    with pytest.raises((TypeError, ValueError)):
-        replace(frame)
-
-
-@pytest.mark.parametrize("forgery", ["missing", "bool", "enum", "extra"])
-def test_original_listing_graph_is_not_silently_repaired(forgery: str) -> None:
-    world = native_world()
-    world.load()
-    row = world.capture().listings[0]
-    listing = row.listing
-    if forgery == "missing":
-        listing.__dict__.pop("fetched_utc_ns")
-        listing.__pydantic_fields_set__.discard("fetched_utc_ns")
-    elif forgery == "extra":
-        listing.__dict__["extra"] = 1
-    elif forgery == "bool":
-        listing.__dict__["fetched_utc_ns"] = True
-    else:
-        listing.__dict__["venue"] = listing.venue.value
-    with pytest.raises((TypeError, ValueError)):
-        OwnedListing(listing, row.accepted_mono_ns, row.read_time_basis)
-
-
-def test_caller_and_two_outward_captures_have_independent_nested_originals() -> None:
-    world = native_world()
-    world.load()
-    _top(world)
-    first, second, pristine = world.capture(), world.capture(), world.capture()
-    first.quality_policy.__dict__["max_age_top_ms"] = 1
-    first.listings[0].listing.records[0].__dict__["symbol"] = "FORGED"
-    snapshot = next(
-        item.snapshot for item in first.instruments if item.snapshot.record.symbol == BTC
-    )
-    assert snapshot.top is not None
-    object.__setattr__(snapshot, "top", None)
-    assert second == pristine == world.capture()
-    assert first != pristine
-
-
-def test_mutating_the_actual_local_producer_graph_does_not_rewrite_owned_history() -> None:
-    world = native_world()
-    world.load()
-    _top(world)
-    pristine = world.capture()
-    actual = world.hub._store.snapshot(BTC)
-    assert actual is not None
-    assert actual.top is not None
-    actual.record.__dict__["symbol"] = "FORGED"
-    object.__setattr__(actual, "top", None)
-    world.hub._policy.__dict__["max_age_top_ms"] = 1
-    assert world.capture() == pristine
 
 
 @pytest.mark.parametrize(

@@ -1,5 +1,5 @@
 # trader-vps sshd configuration (deploy/router/sshd_config) for OpenSSH 10 of Debian trixie.
-# Public key only, one user (trader), no forwarding, modern algorithms only. sshd runs in the
+# Public key only: trader plus constrained deploy; no forwarding, modern algorithms. sshd runs in the
 # foreground with -e, so its log goes to stderr (the container log), through the entrypoint's
 # filter that drops the carriage return at the end of each line.
 
@@ -10,9 +10,9 @@ KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,sntrup761x25519-sha51
 Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com,aes128-gcm@openssh.com
 MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com
 
-# Who and how: trader only, by an ed25519 or ecdsa key. The key file is written by root from
-# AUTHORIZED_KEY on every start and lives outside the home, so trader cannot add keys himself.
-AllowUsers trader
+# Who and how: each key is ed25519 or ecdsa; root writes the public-key files from
+# AUTHORIZED_KEY/DEPLOY_KEY on each start, outside the homes; neither user can add keys.
+AllowUsers trader deploy
 PermitRootLogin no
 AuthenticationMethods publickey
 PubkeyAuthentication yes
@@ -55,3 +55,9 @@ DebianBanner no
 SetEnv LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 NPM_CONFIG_PREFIX=/home/trader/.local PATH=/home/trader/.local/bin:/usr/local/bin:/usr/bin:/bin
 
 Subsystem sftp internal-sftp
+
+# Deploy is a constrained release identity; L10 remains an explicit refusal today.
+Match User deploy
+    ForceCommand /usr/local/sbin/trader-release
+    PermitTTY no
+    DisableForwarding yes

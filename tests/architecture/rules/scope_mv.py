@@ -20,8 +20,9 @@ from tests.architecture.rules.scope import Grant
 MV_PLAN = ".cache/mv-design/PLAN.md"
 """The owner document every grant of this table cites."""
 
-MV_PACKAGES = frozenset({"trader.adapters.bybit", "trader.adapters.okx"})
-"""The packages whose docstring names the multi-venue plan and that may therefore hold code."""
+MV_PACKAGES = frozenset({"trader.adapters.bybit", "trader.adapters.okx", "trader.sys.venues"})
+"""The packages whose docstring names the multi-venue plan and that may therefore hold code (task
+MV21 opened trader.sys.venues: its plan section 4.2 row "trader/sys/venues/")."""
 
 _KEY_HELP_LINKS = "src/trader_domain/key_help_links.py"
 _MV3 = f"{MV_PLAN} task MV3 (VENUE_LINKS, U-15)"
@@ -99,7 +100,125 @@ MV_GRANTS: tuple[Grant, ...] = (
 )
 """The scope findings the multi-venue tasks own, one exact row each. Empty after task MV0; task MV3
 added the six SCOPE-URL rows of the pinned API-management and help pages, task MV7 the three
-production origins of the Bybit read adapter (no restricted rule)."""
+production origins of the Bybit read adapter (no restricted rule); tasks MV17 and MV18 the exact
+rows of the two keyless trade faces (``_TRADE_FACE_ROWS``)."""
 
-PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = ()
-"""The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail). Empty after task MV0."""
+_MV17 = (
+    f"{MV_PLAN} task MV17 (MV_GRANTS: SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM literals)"
+)
+_MV18 = f"{MV_PLAN} task MV18 (the OKX trade face, its write table; P5 AMENDMENT 5)"
+_FACE_REASON = (
+    "the keyless VenueWrites face: every verb mints VenueLicence(v) first (NOT_SENT VENUE_LOCKED "
+    "without it) and sends one structured gate.write frame through the shared base core; no HTTP, "
+    "signing, credential or default authority"
+)
+_TABLE_REASON = (
+    "exact builder vocabulary of one SI2 allow-list row (id, method, path); not an HTTP route, a "
+    "registry approval or a signing input: the SafeBox builds and signs the request itself"
+)
+_BYBIT_TABLE = "src/trader/adapters/bybit/trade_endpoints.py"
+_BYBIT_FACE = "src/trader/adapters/bybit/trade_face.py"
+_BYBIT_RECON = "src/trader/adapters/bybit/recon_reads.py"
+_RECON_REASON = (
+    "an exact signed READ path of the Bybit recon (DOC v5); the K5 rule catches v5/order/* and "
+    "the write tables share that prefix, so each read gets its own row; sent only as gate.read "
+    "(GET under a listed SafeBox prefix), never written"
+)
+_OKX_TABLE = "src/trader/adapters/okx/trade_endpoints.py"
+_OKX_FACE = "src/trader/adapters/okx/trade_face.py"
+_FACE_VERBS = ("submit_order", "cancel_order", "amend_order", "set_leverage", "set_margin_type")
+_TRADE_FACE_ROWS: tuple[Grant, ...] = (
+    Grant(_BYBIT_TABLE, "SCOPE-STREAM", "literal 'POST'", _MV17, _TABLE_REASON),
+    *(
+        Grant(_BYBIT_TABLE, "SCOPE-STREAM", f"literal '{path}'", _MV17, _TABLE_REASON)
+        for path in (
+            "/v5/order/create",
+            "/v5/order/cancel",
+            "/v5/position/trading-stop",
+            "/v5/position/set-leverage",
+        )
+    ),
+    *(
+        Grant(_BYBIT_RECON, "SCOPE-STREAM", f"literal '{path}'", _MV17, _RECON_REASON)
+        for path in ("/v5/order/realtime", "/v5/order/history", "/v5/execution/list")
+    ),
+    Grant(_BYBIT_FACE, "SCOPE-LATER", "class BybitTradeFace", _MV17, _FACE_REASON),
+    *(Grant(_BYBIT_FACE, "SCOPE-TRADE", f"defines {v}", _MV17, _FACE_REASON) for v in _FACE_VERBS),
+    Grant(_OKX_TABLE, "SCOPE-STREAM", "literal 'POST'", _MV18, _TABLE_REASON),
+    *(
+        Grant(_OKX_TABLE, "SCOPE-STREAM", f"literal '{path}'", _MV18, _TABLE_REASON)
+        for path in (
+            "/api/v5/trade/order",
+            "/api/v5/trade/cancel-order",
+            "/api/v5/trade/order-algo",
+            "/api/v5/trade/cancel-algos",
+            "/api/v5/account/set-leverage",
+        )
+    ),
+    Grant(_OKX_FACE, "SCOPE-LATER", "class OkxTradeFace", _MV18, _FACE_REASON),
+    *(Grant(_OKX_FACE, "SCOPE-TRADE", f"defines {v}", _MV18, _FACE_REASON) for v in _FACE_VERBS),
+)
+MV_GRANTS += _TRADE_FACE_ROWS
+
+_TWO_LEG = "src/trader/execution/two_leg.py"
+_MV23 = f"{MV_PLAN} task MV23 (the two-leg coordinator, section 4.7; public name TwoLegCoordinator)"
+_TWO_LEG_REASON = (
+    "the reserved MV23 class: it orders the legs of one approved pair through injected LegVenue "
+    "ports only (entries under the pair's approval, reduce-only SYSTEM closes); no HTTP, signing, "
+    "credential, risk arithmetic or default authority"
+)
+MV_GRANTS += (Grant(_TWO_LEG, "SCOPE-LATER", "class TwoLegCoordinator", _MV23, _TWO_LEG_REASON),)
+_REGISTRY = "src/trader/sys/venues/registry.py"
+_MV21 = f"{MV_PLAN} task MV21 (Public names: VenueRegistry, VenueBundle, build_registry)"
+_REGISTRY_REASON = (
+    "the reserved name of the per-venue composition: it holds the ports the service hands in "
+    "(one governor, clock gate, account reader, breaker and lanes per venue) and builds no "
+    "adapter, signer, request or stream"
+)
+MV_GRANTS += (Grant(_REGISTRY, "SCOPE-LATER", "class VenueRegistry", _MV21, _REGISTRY_REASON),)
+
+PINNED_MV_RESTRICTED: tuple[tuple[str, str, str], ...] = (
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal 'POST'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/order/create'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/order/cancel'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/position/trading-stop'"),
+    (_BYBIT_TABLE, "SCOPE-STREAM", "literal '/v5/position/set-leverage'"),
+    (_BYBIT_RECON, "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+    (_BYBIT_RECON, "SCOPE-STREAM", "literal '/v5/order/history'"),
+    (_BYBIT_RECON, "SCOPE-STREAM", "literal '/v5/execution/list'"),
+    (_BYBIT_FACE, "SCOPE-LATER", "class BybitTradeFace"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines submit_order"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines cancel_order"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines amend_order"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines set_leverage"),
+    (_BYBIT_FACE, "SCOPE-TRADE", "defines set_margin_type"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal 'POST'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-order'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/order-algo'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/trade/cancel-algos'"),
+    (_OKX_TABLE, "SCOPE-STREAM", "literal '/api/v5/account/set-leverage'"),
+    (_OKX_FACE, "SCOPE-LATER", "class OkxTradeFace"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines submit_order"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines cancel_order"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines amend_order"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines set_leverage"),
+    (_OKX_FACE, "SCOPE-TRADE", "defines set_margin_type"),
+    ("src/trader/execution/two_leg.py", "SCOPE-LATER", "class TwoLegCoordinator"),
+    ("src/trader/sys/venues/registry.py", "SCOPE-LATER", "class VenueRegistry"),
+)
+"""The restricted-rule rows of ``MV_GRANTS``, as (path, rule, detail): empty after task MV0; the
+exact rows of the MV17 and MV18 trade faces, MV23's coordinator class and task MV21's reserved
+class VenueRegistry, written out literally (not derived from the table)."""
+
+
+def pinned_mv_stream_grants() -> tuple[Grant, ...]:
+    """The SCOPE-STREAM rows of the two trade faces' write tables, BY IDENTITY (the objects in
+    ``MV_GRANTS``), and only while they equal the literal pins of ``PINNED_MV_RESTRICTED``."""
+    rows = tuple(grant for grant in _TRADE_FACE_ROWS if grant.rule == "SCOPE-STREAM")
+    pinned = [row for row in PINNED_MV_RESTRICTED if row[1] == "SCOPE-STREAM"]
+    if [(grant.path, grant.rule, grant.detail) for grant in rows] != pinned:
+        raise AssertionError("the MV17/MV18 stream rows differ from their pins")
+    if any(not grant.path.endswith(("/trade_endpoints.py", "/recon_reads.py")) for grant in rows):
+        raise AssertionError("an MV stream row outside a write table or the recon reads")
+    return rows

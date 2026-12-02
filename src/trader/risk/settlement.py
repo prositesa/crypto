@@ -14,9 +14,10 @@ from typing import Literal, Protocol
 from trader.risk.inputs import RiskCollector
 from trader.risk.memory_store import (
     BookSnapshot,
-    MemoryRiskRepository,
+    NativeRiskRepository,
     PreparedStateEvents,
     StateEventsCommitted,
+    is_native_repository,
 )
 from trader_domain.market_quality import GlobalState
 from trader_domain.risk_aggregate import (
@@ -29,7 +30,7 @@ from trader_domain.risk_aggregate import (
     settlement_reading,
 )
 from trader_domain.risk_book import BookTerms, RiskScope
-from trader_domain.risk_inputs import RiskInputs, SettlementPool
+from trader_domain.risk_inputs import RiskInputs, SettlementPool, pool_fraction
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import RecordKind, RiskEventRecord, RiskStateRecord
 from trader_domain.risk_state import (
@@ -213,13 +214,13 @@ class SettlementDriver:
 
     def __init__(
         self,
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         collector: RiskCollector,
         limits: SettlementLimits,
         policy: RiskPolicy,
         mail: SettlementMail,
     ) -> None:
-        if type(repository) is not MemoryRiskRepository or type(collector) is not RiskCollector:
+        if not is_native_repository(repository) or type(collector) is not RiskCollector:
             raise TypeError("settlement uses the exact native repository and collector")
         if collector._repository is not repository:  # noqa: SLF001 - retain one native composition root
             raise ValueError("settlement collector and publisher must own the same repository")
@@ -400,7 +401,7 @@ class SettlementDriver:
             else:
                 quantity = sum(
                     (
-                        Fraction(pool.wallet_balance)
+                        pool_fraction(pool, "wallet_balance")
                         for pool in account.pools
                         if pool.asset == "USDT"
                     ),

@@ -12,11 +12,13 @@ parts are here:
 * dash:    a read-only handle opened the way dash will open it cannot write or checkpoint.
 """
 
+import ast
 import sqlite3
 from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.opener_scan import (
     find_database_imports,
     find_openers,
@@ -39,7 +41,9 @@ from trader.store import (
     lock_path_for,
 )
 from trader.store import store as store_module
-from trader_domain.clock import ManualClock
+from trader.store.errors import StatementRefusedError, StoreError
+from trader_domain.canonical_json import loads_strict
+from trader_domain.clock import ManualClock, SystemClock
 
 PROJECT_ROOT = Path(__file__).resolve().parents[3]
 SRC = PROJECT_ROOT / "src"
@@ -48,6 +52,30 @@ STORE_PACKAGE = SRC / "trader" / "store"
 READ_ONLY_OPENER_PACKAGES = (SRC / "trader_dash",)
 # SW-4: these packages never open a database.
 NO_DATABASE_PACKAGES = ("trader_shim", "trader_harness", "trader_lab")
+# The safe box's OWN databases, never core's: SW-1 names core.db and market.db, which only
+# store/ opens. sbox is its own process in the trader-sbox container and imports no trader code
+# (tests/architecture/rules/scope_sb.py), so the Store is not its opener. Owner document
+# .cache/si-design/PLAN.md: 4.3 "ledger.py ... the sbox.db hash chain"; 4.4 web.sock "sbox
+# looks up sha256(cookie) in sbox.db.device itself"; 4.18 "sbox.db (/data/sb/state/sbox.db on
+# trader-sbox's private data mount (SF-P), sbox 0700, hash chain)" with its "journal index" and
+# "sbox journal"; task SI5 Perf "the sbox.db WAL commit included"; 4.18 table s_star "written
+# with synchronous=FULL in the backstop thread, off the gate.write path" (QR2-09, task SI6); 4.18
+# "device (sha256 of each device cookie), pair_request, phrase, approval" with 4.8 "Pairing" (task
+# SI8: sbox keeps the pending pairing requests beside sbox.db.device). Each file is pinned with its
+# exact number of openers, so a new opener anywhere in trader_safebox, or one more in these files,
+# is a violation.
+SAFE_BOX_OWN_DATABASE_OPENERS = {
+    SRC
+    / "trader_safebox"
+    / "ledger.py": 2,  # own ledger writer and read-only existing-state observer
+    SRC / "trader_safebox" / "gate" / "journal.py": 1,  # the sbox journal's placement index
+    SRC / "trader_safebox" / "gate" / "web.py": 1,  # sbox.db.device (web.sock's device check)
+    SRC / "trader_safebox" / "gate" / "attest.py": 1,  # SI6A existing owned sbox.db DATA receipts
+    SRC / "trader_safebox" / "gate" / "bench.py": 2,  # SI5 Perf: its sbox.db commit and 1 s tick
+    SRC / "trader_safebox" / "guard" / "backstops.py": 1,  # SI6: sbox.db s_star (QR2-09, 4.18)
+    SRC / "trader_safebox" / "approve" / "pairing.py": 1,  # SI8: sbox.db pair_request (4.8, 4.18)
+}
+CORE_DATABASE_NAMES = ("core.db", "market.db")
 
 
 def python_files(root: Path) -> list[Path]:
@@ -71,10 +99,120 @@ def test_only_the_store_opens_databases() -> None:
         in_read_only_package = any(package in path.parents for package in READ_ONLY_OPENER_PACKAGES)
         if in_read_only_package and is_read_only_opener_file(source):
             continue
+        if is_safe_box_own_database_file(path, source, len(openers)):
+            continue
         violations.extend(
             f"{path.relative_to(PROJECT_ROOT)}:{item.line} {item.what}" for item in openers
         )
     assert violations == []
+
+
+def is_safe_box_own_database_file(path: Path, source: str, openers: int) -> bool:
+    """A pinned safe-box file with exactly its pinned count, naming no core database and not
+    importing the Store."""
+    return (
+        SAFE_BOX_OWN_DATABASE_OPENERS.get(path) == openers
+        and not any(name in source for name in CORE_DATABASE_NAMES)
+        and not any(item.what.startswith("trader.store") for item in find_database_imports(source))
+        and (
+            path != SRC / "trader_safebox" / "gate" / "attest.py"
+            or attest_store_has_owned_open(source)
+        )
+    )
+
+
+def test_the_safe_box_opens_exactly_its_pinned_own_databases() -> None:
+    """Every pinned safe-box file exists and holds exactly its pinned openers (a stale or widened
+    pin fails), and the allowance is refused to a core file, another count, a core database name
+    or a Store import."""
+    for path, count in SAFE_BOX_OWN_DATABASE_OPENERS.items():
+        assert SRC / "trader_safebox" in path.parents
+        source = path.read_text(encoding="utf-8")
+        assert len(find_openers(source)) == count, path
+        assert is_safe_box_own_database_file(path, source, count), path
+    ledger = SRC / "trader_safebox" / "ledger.py"
+    planted = "import sqlite3\nsqlite3.connect('sbox.db')\nsqlite3.connect('sbox.db')\n"
+    assert is_safe_box_own_database_file(ledger, planted, 2)
+    assert not is_safe_box_own_database_file(ledger, planted, 3)
+    assert not is_safe_box_own_database_file(ledger, planted, 1)
+    extra = planted + "sqlite3.connect('sbox.db')\n"
+    assert len(find_openers(extra)) == 3
+    assert not is_safe_box_own_database_file(ledger, extra, len(find_openers(extra)))
+    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 2)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 2)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "market.db"), 2)
+    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 2)
+
+
+def ledger_observer_is_read_only(source: str) -> bool:
+    """Pin the native observer connection and its ordered read-only transaction controls."""
+    tree = ast.parse(source)
+    observers = [
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "observe_existing_ledger"
+    ]
+    if len(observers) != 1:
+        return False
+    observer = observers[0]
+    connection = ast.parse(
+        'closing(sqlite3.connect(path.as_uri() + "?mode=ro", uri=True, isolation_level=None))',
+        mode="eval",
+    ).body
+    wrappers = [
+        node
+        for node in ast.walk(observer)
+        if isinstance(node, ast.Call) and ast.dump(node) == ast.dump(connection)
+    ]
+    controls = [
+        ast.unparse(node.args[0])
+        for node in sorted(
+            (item for item in ast.walk(observer) if isinstance(item, ast.Call)),
+            key=lambda item: item.lineno,
+        )
+        if isinstance(node.func, ast.Attribute)
+        and ast.unparse(node.func) == "db.execute"
+        and node.args
+    ]
+    return len(wrappers) == 1 and controls == [
+        "'PRAGMA query_only=ON'",
+        "'PRAGMA query_only'",
+        "'PRAGMA journal_mode'",
+        "'BEGIN'",
+        "'ROLLBACK'",
+    ]
+
+
+def test_the_existing_ledger_observer_pins_native_read_only_controls() -> None:
+    source = (SRC / "trader_safebox" / "ledger.py").read_text(encoding="utf-8")
+    assert ledger_observer_is_read_only(source)
+
+
+@pytest.mark.parametrize(
+    ("original", "changed"),
+    [
+        ("?mode=ro", "?mode=rw"),
+        ("uri=True", "uri=False"),
+        ("isolation_level=None", 'isolation_level="DEFERRED"'),
+        ("PRAGMA query_only=ON", "PRAGMA query_only=OFF"),
+        ('db.execute("BEGIN")', 'db.execute("BEGIN IMMEDIATE")'),
+        ('db.execute("ROLLBACK")', 'db.execute("COMMIT")'),
+        ("with closing(", "with unowned("),
+    ],
+    ids=[
+        "writable-uri",
+        "uri-disabled",
+        "implicit-transaction",
+        "query-writes",
+        "write-transaction",
+        "commit",
+        "unowned-handle",
+    ],
+)
+def test_the_existing_ledger_observer_refuses_control_mutants(original: str, changed: str) -> None:
+    source = (SRC / "trader_safebox" / "ledger.py").read_text(encoding="utf-8")
+    assert original in source
+    assert not ledger_observer_is_read_only(source.replace(original, changed))
 
 
 def test_the_store_has_exactly_the_documented_openers() -> None:
@@ -335,3 +473,292 @@ def test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint(
             dash.close()
         assert (sha256_of(main), sha256_of(wal)) == before
         assert writer.query("SELECT count(*) FROM t") == [(1,)]
+
+
+def attest_store_has_owned_open(source: str) -> bool:
+    """Pin the real SI6A constructor's native fences, not a general SQLite allowance."""
+    tree = ast.parse(source)
+    stores = [
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "AttestStore"
+    ]
+    if len(stores) != 1:
+        return False
+    constructors = [
+        node
+        for node in stores[0].body
+        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
+    ]
+    if len(constructors) != 1:
+        return False
+    guards = [node for node in constructors[0].body if isinstance(node, ast.Try)]
+    constants = [
+        (node.target.id, ast.literal_eval(node.value))
+        for node in tree.body
+        if isinstance(node, ast.AnnAssign)
+        and node.value is not None
+        and isinstance(node.target, ast.Name)
+        and node.target.id in {"_STATE_MODE", "_SQLITE_HEADER"}
+    ]
+    if constants != [("_STATE_MODE", 0o700), ("_SQLITE_HEADER", b"SQLite format 3\x00")]:
+        return False
+    expected = ast.parse(PINNED_ATTEST_NATIVE_OPEN).body[0]
+    return bool(guards) and ast.dump(guards[0]) == ast.dump(expected)
+
+
+# This closed existing constructor fragment pins native path/FD/header/owner/mode/
+# single-link and before/after inode checks, rw/no-create URI and original cleanup.
+# It is explicit policy DATA, never generated from the candidate at test runtime.
+PINNED_ATTEST_NATIVE_OPEN = """\
+try:
+    parent, before = path.parent.lstat(), path.lstat()
+    if (
+        not path.is_absolute()
+        or path.name != "sbox.db"
+        or not stat.S_ISDIR(parent.st_mode)
+        or parent.st_uid != os.geteuid()
+        or stat.S_IMODE(parent.st_mode) != _STATE_MODE
+        or not stat.S_ISREG(before.st_mode)
+        or before.st_uid != os.geteuid()
+        or before.st_nlink != 1
+        or before.st_mode & 0o022
+    ):
+        raise AttestError("STORE_FAILED")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        opened = os.fstat(descriptor)
+        if (before.st_dev, before.st_ino) != (opened.st_dev, opened.st_ino) or os.read(
+            descriptor, len(_SQLITE_HEADER)
+        ) != _SQLITE_HEADER:
+            raise AttestError("STORE_FAILED")
+    finally:
+        os.close(descriptor)
+    opened_db = sqlite3.connect(
+        path.as_uri() + "?mode=rw",
+        uri=True,
+        timeout=0,
+        check_same_thread=False,
+        isolation_level=None,
+    )
+    after = path.lstat()
+    if (before.st_dev, before.st_ino) != (after.st_dev, after.st_ino):
+        raise AttestError("STORE_FAILED")
+except (OSError, sqlite3.Error, ValueError):
+    if opened_db is not None:
+        opened_db.close()
+    raise AttestError("STORE_FAILED") from None
+"""
+
+
+def test_the_attest_store_pin_requires_actual_existing_owned_native_open() -> None:
+    path = SRC / "trader_safebox" / "gate" / "attest.py"
+    source = path.read_text(encoding="utf-8")
+    assert len(find_openers(source)) == 1
+    assert attest_store_has_owned_open(source)
+    assert is_safe_box_own_database_file(path, source, 1)
+    extra = source + "\nsqlite3.connect('sbox.db')\n"
+    assert len(find_openers(extra)) == 2
+    assert not is_safe_box_own_database_file(path, extra, 2)
+    assert not is_safe_box_own_database_file(SRC / "trader_safebox" / "attest.py", source, 1)
+    assert not is_safe_box_own_database_file(path, source + "\n# core.db\n", 1)
+    assert not is_safe_box_own_database_file(path, source + "\n# market.db\n", 1)
+    assert not is_safe_box_own_database_file(path, source + "\nimport trader.store\n", 1)
+
+
+@pytest.mark.parametrize(
+    ("original", "changed"),
+    [
+        ("not path.is_absolute()", "False"),
+        ('path.name != "sbox.db"', 'path.name != "other.db"'),
+        ("parent.st_uid != os.geteuid()", "False"),
+        ("stat.S_IMODE(parent.st_mode) != _STATE_MODE", "False"),
+        ("before.st_uid != os.geteuid()", "False"),
+        ("before.st_nlink != 1", "False"),
+        ("before.st_mode & 0o022", "False"),
+        ("os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC", "os.O_RDONLY | os.O_CLOEXEC"),
+        ("os.fstat(descriptor)", "path.stat()"),
+        ("!= _SQLITE_HEADER", "== _SQLITE_HEADER"),
+        ("os.close(descriptor)", "pass"),
+        ("?mode=rw", "?mode=rwc"),
+        ("uri=True", "uri=False"),
+        ("timeout=0", "timeout=5"),
+        ("(after.st_dev, after.st_ino)", "(before.st_dev, before.st_ino)"),
+        ("opened_db.close()", "pass"),
+        ("_STATE_MODE: Final = 0o700", "_STATE_MODE: Final = 0o755"),
+        ('_SQLITE_HEADER: Final = b"SQLite format 3\\x00"', '_SQLITE_HEADER: Final = b"WRONG"'),
+    ],
+    ids=[
+        "absolute-path",
+        "fixed-db-name",
+        "parent-owner",
+        "parent-mode",
+        "db-owner",
+        "single-link",
+        "db-write-mode",
+        "nofollow",
+        "fd-metadata",
+        "sqlite-header",
+        "fd-close",
+        "no-create-uri",
+        "uri-enabled",
+        "bounded-existing-connect",
+        "post-identity",
+        "failed-open-close",
+        "parent-mode-constant",
+        "header-constant",
+    ],
+)
+def test_the_attest_store_pin_refuses_native_custody_mutants(original: str, changed: str) -> None:
+    path = SRC / "trader_safebox" / "gate" / "attest.py"
+    source = path.read_text(encoding="utf-8")
+    assert original in source
+    modified = source.replace(original, changed)
+    assert len(find_openers(modified)) == 1
+    assert not attest_store_has_owned_open(modified)
+    assert not is_safe_box_own_database_file(path, modified, 1)
+
+
+@pytest.mark.parametrize(
+    "operation", ["query", "execute", "executemany", "savepoint", "transaction"]
+)
+def test_writer_read_budget_reauthorizes_cached_sql_and_retains_owner(
+    core_settings: DatabaseSettings,
+    operation: str,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        sql = "INSERT INTO bounded_rows VALUES (?) RETURNING value"
+        assert writer.query(sql, (1,)) == [(1,)]  # Prime the actual writable statement cache.
+        before = writer._health_snapshot()
+        with writer.read_budget(lambda: None):
+            assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+            if operation == "transaction":
+                with (
+                    pytest.raises(StoreError, match="READ_BUDGET_TRANSACTION_REFUSED"),
+                    writer.transaction(),
+                ):
+                    pytest.fail("new transaction inside read budget")
+            elif operation == "savepoint":
+                with pytest.raises(StatementRefusedError):
+                    writer.execute("SAVEPOINT donated")
+            elif operation == "executemany":
+                with pytest.raises(StatementRefusedError):
+                    writer.executemany("INSERT INTO bounded_rows VALUES (?)", [(2,)])
+            else:
+                with pytest.raises(StatementRefusedError):
+                    getattr(writer, operation)(sql, (2,))
+        assert writer.audit_observer_owned
+        assert writer._health_snapshot() == before
+        assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+        assert writer.query(sql, (3,)) == [(3,)]  # Original authorization restored.
+
+
+def test_writer_read_budget_interrupts_production_size_sql_on_real_clock(
+    core_settings: DatabaseSettings,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        with writer.transaction():
+            writer.execute(
+                "WITH RECURSIVE n(x) AS (VALUES(1) UNION ALL SELECT x+1 FROM n "
+                "WHERE x<100000) INSERT INTO bounded_rows SELECT x FROM n"
+            )
+        assert writer.query("SELECT count(*) FROM bounded_rows") == [(100000,)]
+        before = writer._health_snapshot()
+        original = TimeoutError("physical writer SQL deadline")
+        started = clock.monotonic_ns()
+        deadline = started + 20_000_000
+        calls = 0
+
+        def check() -> None:
+            nonlocal calls
+            calls += 1
+            if clock.monotonic_ns() >= deadline:
+                raise original
+
+        with pytest.raises(TimeoutError) as refused, writer.read_budget(check):
+            writer.query(
+                "SELECT sum(a.value*b.value) FROM bounded_rows a CROSS JOIN bounded_rows b"
+            )
+        assert refused.value is original
+        assert calls > 2  # SQL progress actually consumed the physical budget.
+        assert clock.monotonic_ns() - started < 1_000_000_000
+        assert writer.audit_observer_owned
+        assert writer._health_snapshot() == before  # SQLITE_INTERRUPT is not fabricated corruption.
+        # Decode the same real production-size result with the same physical
+        # budget contract, checking between complete native JSON records.
+        rows = writer.query("SELECT value FROM bounded_rows ORDER BY value")
+        decoder_started = clock.monotonic_ns()
+        decoder_deadline = decoder_started + 20_000_000
+        decoded = 0
+
+        def decoder_check() -> None:
+            if clock.monotonic_ns() >= decoder_deadline:
+                raise original
+
+        with pytest.raises(TimeoutError) as decoder_refused, writer.read_budget(decoder_check):  # noqa: PT012 -- Actual original decoder/checkpoint loop is the subject.
+            for row in rows:
+                writer.check_read_budget()
+                assert loads_strict(('{"value":' + str(row[0]) + "}").encode("ascii")) == {
+                    "value": row[0]
+                }
+                decoded += 1
+        assert decoder_refused.value is original
+        assert 0 < decoded < len(rows)
+        assert clock.monotonic_ns() - decoder_started < 1_000_000_000
+        writer.execute("INSERT INTO bounded_rows VALUES (100001)")
+        assert writer.query("SELECT count(*) FROM bounded_rows") == [(100001,)]
+
+
+def test_writer_read_budget_checks_decoder_and_restores_before_outer_rollback(
+    core_settings: DatabaseSettings,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        original = TimeoutError("physical decoder deadline")
+        expired = False
+
+        def check() -> None:
+            if expired:
+                raise original
+
+        with pytest.raises(TimeoutError) as refused, writer.transaction():  # noqa: PT012 -- Actual outer write must roll back after the nested physical budget expires.
+            writer.execute("INSERT INTO bounded_rows VALUES (1)")
+            with writer.read_budget(check):
+                assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+                expired = True
+                writer.check_read_budget()  # Real decoder iteration checkpoint.
+        assert refused.value is original
+        assert not writer.transaction_active
+        assert writer.audit_observer_owned
+        assert writer.query("SELECT value FROM bounded_rows") == []
+        writer.execute("INSERT INTO bounded_rows VALUES (2)")
+
+
+def test_writer_read_budget_refuses_leaked_scope_before_full_commit(
+    core_settings: DatabaseSettings,
+) -> None:
+    clock = SystemClock()
+    settings = core_settings.model_copy(update={"busy_timeout_ms": FUNCTIONAL_JOURNAL_WAIT_MS})
+    with Store(clock) as store:
+        writer = store.open_writer(settings)
+        writer.execute("CREATE TABLE bounded_rows(value INTEGER NOT NULL)")
+        budget = writer.read_budget(lambda: None)
+        try:
+            with pytest.raises(StoreError, match="READ_BUDGET_NOT_RETIRED"), writer.transaction():  # noqa: PT012 -- Deliberately retain budget past original transaction exit.
+                writer.execute("INSERT INTO bounded_rows VALUES (1)")
+                budget.__enter__()
+                assert writer.query("SELECT value FROM bounded_rows") == [(1,)]
+        finally:
+            budget.__exit__(None, None, None)
+        assert not writer.transaction_active
+        assert writer.audit_observer_owned
+        assert writer.query("SELECT value FROM bounded_rows") == []

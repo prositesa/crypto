@@ -68,6 +68,16 @@ def _raw_body(name: str) -> bytes:
     return (_REST_DATA / name).read_bytes()
 
 
+async def _history_turn() -> None:
+    """Let already-due timers wake readers before returning a zero-latency history page."""
+    ready = asyncio.Event()
+    handle = asyncio.get_running_loop().call_later(0, ready.set)
+    try:
+        await ready.wait()
+    finally:
+        handle.cancel()
+
+
 @dataclass
 class PublicScenarioHttp:
     """Captured listings plus explicit synthetic public price/depth/bar wire observations."""
@@ -228,11 +238,10 @@ class PublicScenarioHttp:
                 }
             )
         assert path.endswith("/klines"), path
-        # History pages yield so the real stream readers can publish while bootstrap runs.
-        # Small captured catalog answers complete atomically in this zero-latency scenario:
-        # a forced yield there can correctly invalidate the native read's captured root when
-        # an unrelated producer publishes, leaving its RISK_LISTING fence closed.
-        await asyncio.sleep(0)
+        # Complete through a timer, like asynchronous I/O: a bare sleep(0) continuation
+        # runs ahead of due timer wakeups and can feed another costly native page first.
+        # Captured catalogs retain their existing atomic native read/root association.
+        await _history_turn()
         query = query_of(request)
         frame = Timeframe(query["interval"])
         step = frame.milliseconds
@@ -314,7 +323,11 @@ class MeasuredScenarioInputs(HubRiskInputs):
 
     def operating(self, venue: VenueId | None = None) -> OperatingFacts | VenueOperatingFacts:
         if venue is None:
-            return super().operating().model_copy(update={"ai_available": True})
+            return (
+                super()
+                .operating()
+                .model_copy(update={"ai_available": True, "malformed_ai_response": False})
+            )
         return (
             super()
             .operating(venue)

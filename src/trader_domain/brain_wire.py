@@ -53,12 +53,13 @@ Pure L0: no I/O, no clock, no randomness, no process.
 """
 
 import hashlib
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Annotated, Final, Self
+from typing import Annotated, Final, Literal, Self
 from urllib.parse import urlsplit
 
 from pydantic import (
@@ -71,15 +72,17 @@ from pydantic import (
     StrictInt,
     StrictStr,
     ValidationError,
+    field_validator,
     model_validator,
 )
 from pydantic_core import PydanticCustomError
 
-from trader_domain.brain_catalog import ProviderId, Role
+from trader_domain.brain_catalog import UID_OF, ProviderId, Role
 from trader_domain.brain_ids import (
     MAX_INT64,
     AccountId,
     CycleId,
+    EpisodeId,
     ModelId,
     PackRef,
     RequestId,
@@ -87,11 +90,25 @@ from trader_domain.brain_ids import (
     SignInSessionId,
     pack_ref_of,
 )
-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+from trader_domain.brain_invocation import (
+    INVOCATION_ROLES,
+    PROBE_INVOCATION_KINDS,
+    InvocationKind,
+    invocation_id_of,
+    invocation_schema_allowed,
+)
+from trader_domain.canonical_json import (
+    CanonicalJsonError,
+    canonical_bytes,
+    canonical_sha256,
+    loads_strict,
+)
 from trader_domain.exchange_models import to_decimal
 
 WIRE_VERSION: Final = 1
 """The ``v`` of every frame (brain plan section 5.3: "versioned (v: 1)")."""
+MAX_ACCOUNT_STATUS_BYTES: Final = 8 * 1024
+"""The canonical body cap for the closed post-sign-in STATUS operation metadata."""
 FRAME_HEADER_BYTES: Final = 4
 """Brain plan section 5.3: a 4-byte big-endian length before every payload."""
 MAX_FRAME_BYTES: Final = 512 * 1024
@@ -300,6 +317,7 @@ class LinkVerb(StrEnum):
     SIGNOUT = "signout"
     ACCOUNT_CHECK = "account.check"
     PROBE_CANARY = "probe.canary"
+    CALL_INVOKE = "call.invoke.v1"
 
 
 LINK_VERBS_TO_CORE: Final = frozenset(
@@ -322,6 +340,7 @@ LINK_VERBS_TO_RUNNER: Final = frozenset(
         LinkVerb.SIGNOUT,
         LinkVerb.ACCOUNT_CHECK,
         LinkVerb.PROBE_CANARY,
+        LinkVerb.CALL_INVOKE,
     }
 )
 """The verbs core sends and a runner accepts."""
@@ -591,6 +610,153 @@ class BrainCallRequest(WireModel):
         return self
 
 
+InvocationCallId = Annotated[StrictStr, Field(pattern=r"^cal_[0-9A-HJKMNP-TV-Z]{26}$")]
+
+
+def request_sha256(request: BrainCallRequest) -> str:
+    """Digest the exact native request, revalidating unsafe/mutated frozen models."""
+    if type(request) is not BrainCallRequest:
+        raise ValueError("native request required")
+    fields = {name: getattr(request, name) for name in BrainCallRequest.model_fields}
+    native = BrainCallRequest.model_validate(fields, strict=True)
+    return canonical_sha256(native.model_dump(mode="python", warnings="error"))
+
+
+class InvocationMetadataV1(WireModel):
+    """Durable dispatch identity, with no prompt or credential bytes.
+
+    These are data checks. Only the existing authenticated Core connection may
+    deliver this context; neither this model nor its probe flag proves a peer.
+    """
+
+    v: Literal[1]
+    provider_id: ProviderId
+    runner_uid: Annotated[StrictInt, Field(ge=0, le=2**32 - 1)]
+    start_nonce: StartNonce
+    call_id: InvocationCallId
+    episode_id: EpisodeId | None
+    kind: InvocationKind
+    probe_only: StrictBool
+    request_sha256: Sha256Hex
+    dispatch_record_hash: Sha256Hex
+    scope_record_hash: Sha256Hex | None
+    issued_utc_ns: UtcNs
+    deadline_utc_ns: UtcNs
+    output_schema_id: SchemaId
+    schema_sha256: Sha256Hex | None
+
+    @field_validator("v", mode="before")
+    @classmethod
+    def _native_version(cls, value: object) -> object:
+        if type(value) is not int or value != 1:
+            raise ValueError("native invocation version1 required")
+        return value
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if type(self.v) is not int or self.runner_uid != UID_OF[self.provider_id] + 30:
+            raise ValueError("invocation runner binding differs")
+        if self.call_id != invocation_id_of(
+            self.dispatch_record_hash, self.request_sha256, self.kind
+        ):
+            raise ValueError("invocation call identity differs")
+        probe = self.kind in PROBE_INVOCATION_KINDS
+        if self.probe_only != probe or (probe and self.episode_id is not None):
+            raise ValueError("probe scope differs")
+        discussion = self.kind not in PROBE_INVOCATION_KINDS | {InvocationKind.FORECASTER}
+        if discussion != (self.episode_id is not None):
+            raise ValueError("discussion episode required exactly for a discussion")
+        if not probe and self.scope_record_hash is None:
+            raise ValueError("durable decision scope required")
+        if probe and self.scope_record_hash is not None:
+            raise ValueError("a probe has no decision scope")
+        if not invocation_schema_allowed(self.kind, self.output_schema_id):
+            raise ValueError("invocation schema id differs")
+        without_schema = self.kind in {InvocationKind.STATUS, InvocationKind.VERSION}
+        if without_schema != (self.schema_sha256 is None):
+            raise ValueError("invocation schema presence differs")
+        if self.deadline_utc_ns < self.issued_utc_ns:
+            raise ValueError("invocation deadline elapsed")
+        return self
+
+
+class BrainInvocationV1(WireModel):
+    """One composite, versioned request/context frame; no pairing by arrival order.
+
+    Old readers refuse the new verb. Legacy request/result bodies keep exactly
+    their original fields. Schema bytes and every request field are digest-bound.
+    """
+
+    context: InvocationMetadataV1
+    request: BrainCallRequest = Field(repr=False)
+    output_schema_json: (
+        Annotated[StrictStr, AfterValidator(_utf8_capped(32 * 1024, non_empty=True))] | None
+    ) = Field(repr=False)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        context, request = self.context, self.request
+        if request_sha256(request) != context.request_sha256:
+            raise ValueError("invocation request digest differs")
+        if (
+            request.deadline_utc_ns != context.deadline_utc_ns
+            or request.output_schema_id != context.output_schema_id
+            or request.role not in INVOCATION_ROLES[context.kind]
+            or (request.purpose is CallPurpose.PROBE) != context.probe_only
+        ):
+            raise ValueError("invocation request context differs")
+        if (self.output_schema_json is None) != (context.schema_sha256 is None):
+            raise ValueError("invocation schema presence differs")
+        if self.output_schema_json is not None:
+            data = self.output_schema_json.encode("ascii")
+            parsed = loads_strict(data)
+            if type(parsed) is not dict or canonical_bytes(parsed) != data:
+                raise ValueError("invocation schema must be a canonical object")
+            if hashlib.sha256(data).hexdigest() != context.schema_sha256:
+                raise ValueError("invocation schema digest differs")
+        return self
+
+
+class InvocationReplayGuard:
+    """Deny-only pairing/replay checks AFTER native Core-link authentication.
+
+    A fresh guard belongs to one HELLO nonce. It grants no authentication and
+    cannot be used to bypass BrainLinkClient's kernel/connection/ACK checks.
+    """
+
+    def __init__(self, hello: RunnerHello, runner_uid: int) -> None:
+        if type(hello) is not RunnerHello or type(runner_uid) is not int:
+            raise ValueError("native runner context required")
+        self._hello = RunnerHello.model_validate(
+            {name: getattr(hello, name) for name in RunnerHello.model_fields}, strict=True
+        )
+        if runner_uid != UID_OF[hello.provider_id] + 30:
+            raise ValueError("runner uid differs")
+        self._uid = runner_uid
+        self._seen_calls: set[str] = set()
+        self._seen_requests: set[str] = set()
+        self._last: int | None = None
+
+    def take(self, invocation: BrainInvocationV1, now_utc_ns: int) -> BrainInvocationV1:
+        if type(invocation) is not BrainInvocationV1 or type(now_utc_ns) is not int:
+            raise ValueError("native invocation and clock required")
+        native = BrainInvocationV1.model_validate_json(invocation.model_dump_json(warnings="error"))
+        context = native.context
+        if (
+            (context.provider_id, context.runner_uid, context.start_nonce)
+            != (self._hello.provider_id, self._uid, self._hello.start_nonce)
+            or not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns
+            or (self._last is not None and now_utc_ns < self._last)
+            or context.call_id in self._seen_calls
+            or native.request.request_id in self._seen_requests
+        ):
+            raise ValueError("invocation binding, time or replay refused")
+        self._seen_calls.add(context.call_id)
+        self._seen_requests.add(native.request.request_id)
+        self._last = now_utc_ns
+        return native
+
+
 class CallCancel(WireModel):
     """``call.cancel``: stop that call; its result, if any, ends CANCELLED."""
 
@@ -632,6 +798,490 @@ class AccountCheck(WireModel):
     account_id: AccountId
 
 
+def _status_operation_version(value: object) -> int:
+    if type(value) is not int or value != 1:
+        raise ValueError("only native integer STATUS operation version1 is spoken")
+    return value
+
+
+StatusOperationVersion = Annotated[StrictInt, BeforeValidator(_status_operation_version)]
+
+
+class AccountStatusCheckV1(WireModel):
+    """Closed post-sign-in STATUS DATA under the existing ``account.check`` verb.
+
+    Identity comes from a separately owned Core intent, not from decoding this
+    message. No model, path, provider or execution permission is supplied here.
+    """
+
+    operation_version: StatusOperationVersion
+    account_id: AccountId
+    session_id: SignInSessionId
+    operation_id: Sha256Hex
+    context_sha256: Sha256Hex
+
+
+class AccountStatusReportV1(WireModel):
+    """Correlated STATUS DATA; deliberately separate from the legacy report type.
+
+    No Core receipt, native cleanup, signed-in admission or DONE_OK follows merely
+    from constructing or decoding this value. Those consumers are not this codec.
+    """
+
+    operation_version: StatusOperationVersion
+    session_id: SignInSessionId
+    operation_id: Sha256Hex
+    context_sha256: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    installed: StrictBool
+    cli_version: VersionText | None
+    tree_sha256: Sha256Hex | None
+    version_ok: StrictBool | None
+    signed_in: StrictBool | None
+    auth_method: WireCode | None
+    reason: BrainReason | None
+    observed_utc_ns: UtcNs
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        # Reuse the existing DATA consistency rule without inheriting its type:
+        # legacy isinstance handlers must never consume this operation report.
+        ProviderStatusReport.model_validate(
+            {name: getattr(self, name) for name in ProviderStatusReport.model_fields}, strict=True
+        )
+        return self
+
+
+# Distinct HUMAN account-operation DATA. Native producers own all authority.
+AccountOperationPurpose = Literal["LOGOUT", "REMOVE"]
+AccountOperationReason = Literal[
+    "OPERATION_NOT_CURRENT",
+    "ACCOUNT_BUSY",
+    "ACCOUNT_REFUSED",
+    "CONTEXT_REFUSED",
+    "REQUEST_REPLAYED",
+    "PROFILE_HELD",
+    "BUDGET_UNAVAILABLE",
+    "SIGNED_OUT_VERIFIER_UNAVAILABLE",
+    "OFFICIAL_LOGOUT_UNCAPTURED",
+    "NATIVE_IDENTITY_REFUSED",
+    "DEADLINE",
+    "CANCELLED",
+    "CLEANUP_UNCONFIRMED",
+    "EFFECT_UNKNOWN",
+    "ROOT_IO_REFUSED",
+    "JOURNAL_IO_REFUSED",
+]
+_OperationRequestId = Annotated[
+    str, Field(strict=True, pattern=r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+]
+_OperationNonce = Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")]
+_OperationMono = Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
+
+
+class _AccountOperationIdentity(WireModel):
+    provider_id: ProviderId
+    account_id: AccountId
+    request_id: _OperationRequestId
+    purpose: AccountOperationPurpose
+    operation_id: Sha256Hex
+    admin_record_hash: Sha256Hex
+    intent_record_hash: Sha256Hex
+    publication_record_hash: Sha256Hex
+    context_sha256: Sha256Hex
+    start_nonce: _OperationNonce
+
+
+class AccountOperationRequestV1(_AccountOperationIdentity):
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["RUN"]
+    boot_id: Annotated[
+        str, Field(strict=True, pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+    ]
+    time_namespace: Annotated[
+        str, Field(strict=True, pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
+    ]
+    issued_mono_ns: _OperationMono
+    expires_mono_ns: _OperationMono
+
+    @model_validator(mode="after")
+    def _deadline(self) -> Self:
+        if not self.issued_mono_ns < self.expires_mono_ns:
+            raise ValueError("original deadline required")
+        return self
+
+
+class AccountOperationCancelV1(_AccountOperationIdentity):
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["CANCEL"]
+    boot_id: Annotated[
+        str, Field(strict=True, pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+    ]
+    time_namespace: Annotated[
+        str, Field(strict=True, pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
+    ]
+    issued_mono_ns: _OperationMono
+    expires_mono_ns: _OperationMono
+
+    @model_validator(mode="after")
+    def _deadline(self) -> Self:
+        if not self.issued_mono_ns < self.expires_mono_ns:
+            raise ValueError("original deadline required")
+        return self
+
+    reason: Literal["CANCELLED", "DEADLINE", "SESSION_ENDED", "ACCOUNT_REVOKED"]
+
+
+class AccountOperationContextV1(WireModel):
+    """Protected-file DATA grammar; only native journal publishers provide custody."""
+
+    format: Literal["brain.account-operation.context.v1"]
+    provider_id: ProviderId
+    account_id: AccountId
+    request_id: _OperationRequestId
+    purpose: AccountOperationPurpose
+    operation_id: Sha256Hex
+    admin_record_hash: Sha256Hex
+    intent_record_hash: Sha256Hex
+    start_nonce: _OperationNonce
+    account_add_record_hash: Sha256Hex
+    human_device_id: Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,63}$")]
+    boot_id: Annotated[
+        str, Field(strict=True, pattern=r"^[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}$")
+    ]
+    time_namespace: Annotated[
+        str, Field(strict=True, pattern=r"^(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)$")
+    ]
+    issued_mono_ns: _OperationMono
+    expires_mono_ns: _OperationMono
+    cli_version: VersionText
+    tree_sha256: Sha256Hex
+    installation_sha256: Sha256Hex
+    budget_policy_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _deadline(self) -> Self:
+        if not self.issued_mono_ns < self.expires_mono_ns:
+            raise ValueError("original deadline required")
+        return self
+
+
+class AccountOperationHelperTerminalV1(WireModel):
+    type: Literal["helper.exit"]
+    version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    reason: Literal[
+        "EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"
+    ]
+    wait_status: Annotated[int, Field(strict=True, ge=0, le=65535)]
+    peak_rss_bytes: Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
+    cleanup: Literal["COMPLETE"]
+
+
+class AccountOperationPhaseReceiptV1(WireModel):
+    phase: Literal["LOGOUT", "POST_LOGOUT_STATUS"]
+    terminal: AccountOperationHelperTerminalV1
+    stdout_bytes: Annotated[int, Field(strict=True, ge=0, le=4 * 1024 * 1024)]
+    stderr_bytes: Annotated[int, Field(strict=True, ge=0, le=256 * 1024)]
+    stdout_sha256: Sha256Hex
+    stderr_sha256: Sha256Hex
+    detector_id: (
+        Literal["CLAUDE_AUTH_STATUS_JSON_V1", "CODEX_LOGIN_STATUS_TEXT_V1", "GROK_MODELS_TEXT_V1"]
+        | None
+    )
+    detector_sha256: Sha256Hex | None
+    verdict: Literal["LOGOUT_COMMAND_COMPLETE", "VERIFIED_SIGNED_OUT", "UNKNOWN"]
+
+    @model_validator(mode="after")
+    def _phase(self) -> Self:
+        if self.phase == "LOGOUT" and (
+            self.detector_id is not None or self.detector_sha256 is not None
+        ):
+            raise ValueError("logout detector forbidden")
+        if (
+            self.phase == "POST_LOGOUT_STATUS"
+            and self.verdict == "VERIFIED_SIGNED_OUT"
+            and (self.detector_id is None or self.detector_sha256 is None)
+        ):
+            raise ValueError("signed-out detector required")
+        if self.verdict != "UNKNOWN":
+            expected = (
+                "LOGOUT_COMMAND_COMPLETE" if self.phase == "LOGOUT" else "VERIFIED_SIGNED_OUT"
+            )
+            if (
+                self.verdict != expected
+                or self.terminal.reason != "EXITED"
+                or self.terminal.wait_status & 0xFF
+            ):
+                raise ValueError("positive phase requires normal native terminal")
+        return self
+
+
+class AccountOperationResultV1(_AccountOperationIdentity):
+    format: Literal["brain.account-operation.result.v1"]
+    core_dispatch_claim_sha256: Sha256Hex
+    root_claim_id: _OperationNonce | None
+    root_claim_sha256: Sha256Hex | None
+    disposition: Literal["COMPLETED", "REFUSED", "CANCELLED", "UNKNOWN"]
+    effect: Literal["NONE_PROVEN", "SIGNED_OUT", "REMOVED", "UNKNOWN"]
+    cleanup: Literal["NOT_STARTED", "COMPLETE", "UNCONFIRMED"]
+    reason: AccountOperationReason | None
+    phases: Annotated[tuple[AccountOperationPhaseReceiptV1, ...], Field(max_length=2)]
+    home_custody_sha256: Sha256Hex | None
+    home_outcome: Literal["UNCHANGED", "REMOVED_VERIFIED", "UNKNOWN"]
+    root_terminal_sha256: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _outcome(self) -> Self:
+        names = tuple(row.phase for row in self.phases)
+        if names not in {(), ("LOGOUT",), ("LOGOUT", "POST_LOGOUT_STATUS")}:
+            raise ValueError("phase order")
+        if (self.root_claim_id is None) != (self.root_claim_sha256 is None):
+            raise ValueError("claim pair")
+        claimed_not_started = (
+            self.disposition == "UNKNOWN"
+            and self.effect == "UNKNOWN"
+            and self.cleanup == "NOT_STARTED"
+            and not self.phases
+            and self.root_claim_id is not None
+            and self.root_claim_sha256 is not None
+            and self.home_custody_sha256 is not None
+            and self.root_terminal_sha256 is not None
+            and self.reason in {"EFFECT_UNKNOWN", "ROOT_IO_REFUSED"}
+            and self.home_outcome == ("UNCHANGED" if self.purpose == "LOGOUT" else "UNKNOWN")
+        )
+        if (
+            self.cleanup == "NOT_STARTED"
+            and not claimed_not_started
+            and (self.effect != "NONE_PROVEN" or self.phases or self.root_claim_id is not None)
+        ):
+            raise ValueError("not-started consistency")
+        if self.disposition == "COMPLETED":
+            expected = "SIGNED_OUT" if self.purpose == "LOGOUT" else "REMOVED"
+            if (
+                self.effect != expected
+                or self.cleanup != "COMPLETE"
+                or self.reason is not None
+                or names != ("LOGOUT", "POST_LOGOUT_STATUS")
+                or self.phases[0].verdict != "LOGOUT_COMMAND_COMPLETE"
+                or self.phases[1].verdict != "VERIFIED_SIGNED_OUT"
+                or self.root_claim_id is None
+                or self.root_terminal_sha256 is None
+                or self.home_custody_sha256 is None
+                or self.home_outcome
+                != ("UNCHANGED" if self.purpose == "LOGOUT" else "REMOVED_VERIFIED")
+            ):
+                raise ValueError("completion evidence required")
+        elif self.reason is None:
+            raise ValueError("noncompletion reason required")
+        return self
+
+
+class AccountOperationReportV1(WireModel):
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["RESULT"]
+    result: AccountOperationResultV1
+
+
+class AccountOperationLookupControlV1(WireModel):
+    """Read-only metadata request, not an effect dispatch or renewed operation permit."""
+
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["LOOKUP"]
+    operation_id: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    session_start_nonce: _OperationNonce
+    lookup_nonce: _OperationNonce
+
+
+class AccountOperationLookupReportV1(WireModel):
+    account_operation_version: Annotated[Literal[1], BeforeValidator(_status_operation_version)]
+    action: Literal["LOOKUP_RESULT"]
+    operation_id: Sha256Hex
+    provider_id: ProviderId
+    account_id: AccountId
+    session_start_nonce: _OperationNonce
+    lookup_nonce: _OperationNonce
+    record_hash: Sha256Hex
+    stage: Literal["UNKNOWN"]
+    result_sha256: Sha256Hex
+
+
+class AccountOperationHistoryV1(WireModel):
+    format: Literal["brain.account-operation.history.reply.v1"]
+    nonce: _OperationNonce
+    operation_id: Sha256Hex
+    request: AccountOperationRequestV1
+    request_sha256: Sha256Hex
+    core_dispatch_claim_sha256: Sha256Hex
+    record_hash: Sha256Hex
+    stage: Literal["UNKNOWN", "TERMINAL"]
+    result: AccountOperationResultV1 | None
+    result_sha256: Sha256Hex | None
+
+    @model_validator(mode="after")
+    def _history_binding(self) -> Self:
+        if (
+            self.operation_id != self.request.operation_id
+            or self.request_sha256 != canonical_sha256(self.request.model_dump(mode="json"))
+        ):
+            raise ValueError("history request correlation required")
+        if (self.result is None) != (self.result_sha256 is None):
+            raise ValueError("history result correlation required")
+        if self.stage == "TERMINAL" and self.result is None:
+            raise ValueError("terminal result required")
+        if self.result is not None and (
+            self.result.operation_id != self.operation_id
+            or self.result.core_dispatch_claim_sha256 != self.core_dispatch_claim_sha256
+            or canonical_sha256(self.result.model_dump(mode="json")) != self.result_sha256
+        ):
+            raise ValueError("history result digest required")
+        if self.result is not None:
+            for key in (
+                "provider_id",
+                "account_id",
+                "purpose",
+                "request_id",
+                "admin_record_hash",
+                "intent_record_hash",
+                "publication_record_hash",
+                "context_sha256",
+                "start_nonce",
+            ):
+                if getattr(self.result, key) != getattr(self.request, key):
+                    raise ValueError("history original identity required")
+        return self
+
+
+class AccountOperationLookupCompleteV1(WireModel):
+    format: Literal["brain.account-operation.lookup-complete.request.v1"]
+    nonce: _OperationNonce
+    request: AccountOperationRequestV1
+    core_dispatch_claim_sha256: Sha256Hex
+    expected_record_hash: Sha256Hex
+    root_claim_sha256: Sha256Hex | None
+    root_terminal_sha256: Sha256Hex
+    result: AccountOperationResultV1
+
+    @model_validator(mode="after")
+    def _lookup_result_binding(self) -> Self:
+        if (
+            self.result.operation_id != self.request.operation_id
+            or self.result.core_dispatch_claim_sha256 != self.core_dispatch_claim_sha256
+            or self.result.root_claim_sha256 != self.root_claim_sha256
+            or self.result.root_terminal_sha256 != self.root_terminal_sha256
+        ):
+            raise ValueError("lookup terminal correlation required")
+        for key in (
+            "provider_id",
+            "account_id",
+            "purpose",
+            "request_id",
+            "admin_record_hash",
+            "intent_record_hash",
+            "publication_record_hash",
+            "context_sha256",
+            "start_nonce",
+        ):
+            if getattr(self.result, key) != getattr(self.request, key):
+                raise ValueError("lookup original request required")
+        terminal = self.result.model_dump(mode="json")
+        terminal.pop("root_terminal_sha256")
+        terminal["format"] = "helper.account-operation.exit.v1"
+        if canonical_sha256(terminal) != self.root_terminal_sha256:
+            raise ValueError("lookup original terminal digest required")
+        return self
+
+
+class AccountOperationLookupAckV1(WireModel):
+    format: Literal["brain.account-operation.lookup-complete.reply.v1"]
+    nonce: _OperationNonce
+    operation_id: Sha256Hex
+    request_sha256: Sha256Hex
+    core_dispatch_claim_sha256: Sha256Hex
+    root_claim_sha256: Sha256Hex | None
+    root_terminal_sha256: Sha256Hex
+    result_sha256: Sha256Hex
+    previous_record_hash: Sha256Hex
+    record_hash: Sha256Hex
+    stage: Literal["UNKNOWN"]
+    state: Literal["COMMITTED", "RETAINED_IDENTICAL"]
+
+
+class AccountOperationCurrentV1(WireModel):
+    format: Literal["brain.account-operation.current.reply.v1"]
+    nonce: _OperationNonce
+    request: AccountOperationRequestV1
+    account_add_record_hash: Sha256Hex
+    boot_id: Annotated[str, Field(strict=True, min_length=36, max_length=36)]
+    time_namespace: Annotated[str, Field(strict=True, min_length=1, max_length=64)]
+    issued_mono_ns: _OperationMono
+    expires_mono_ns: _OperationMono
+    runner_uid: Annotated[int, Field(strict=True, ge=0)]
+    cli_uid: Annotated[int, Field(strict=True, ge=0)]
+    cli_version: VersionText
+    tree_sha256: Sha256Hex
+    installation_sha256: Sha256Hex
+    budget_policy_sha256: Sha256Hex
+    release: dict[str, StrictStr | StrictInt]
+    stage: Literal["PUBLISHED", "DISPATCH_CLAIMED"]
+
+    @model_validator(mode="after")
+    def _current_binding(self) -> Self:
+        if any(
+            getattr(self, key) != getattr(self.request, key)
+            for key in (
+                "boot_id",
+                "time_namespace",
+                "issued_mono_ns",
+                "expires_mono_ns",
+            )
+        ) or set(self.release) != {"sv", "seq", "bundle_sha256", "table_sha256", "receipt_sha256"}:
+            raise ValueError("current binding required")
+        sv, seq = self.release["sv"], self.release["seq"]
+        if (
+            type(sv) is not str
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", sv) is None
+            or type(seq) is not int
+            or not 0 < seq <= MAX_INT64
+            or self.cli_uid != UID_OF[self.request.provider_id]
+            or self.runner_uid != UID_OF[self.request.provider_id] + 30
+        ):
+            raise ValueError("native release and provider identity required")
+        for name in ("bundle_sha256", "table_sha256", "receipt_sha256"):
+            value = self.release[name]
+            if type(value) is not str or re.fullmatch(r"[0-9a-f]{64}", value) is None:
+                raise ValueError("native release digest required")
+        return self
+
+
+class AccountOperationClaimV1(WireModel):
+    format: Literal["brain.account-operation.claim.reply.v1"]
+    nonce: _OperationNonce
+    request: AccountOperationRequestV1
+    core_dispatch_claim_sha256: Sha256Hex
+    current: AccountOperationCurrentV1
+    claim_state: Literal["FRESH", "RETAINED_IDENTICAL", "UNKNOWN"]
+
+
+class AccountOperationCompletionAckV1(WireModel):
+    format: Literal["brain.account-operation.complete.reply.v1"]
+    nonce: _OperationNonce
+    operation_id: Sha256Hex
+    result_sha256: Sha256Hex
+    completion_record_hash: Sha256Hex
+    state: Literal["COMMITTED", "RETAINED_IDENTICAL", "UNKNOWN"]
+
+
+class AccountOperationCancelAckV1(WireModel):
+    format: Literal["brain.account-operation.cancel.reply.v1"]
+    nonce: _OperationNonce
+    operation_id: Sha256Hex
+    state: Literal["REVOKED", "RETAINED_REVOKED", "UNKNOWN"]
+    root_cleanup: Literal["NOT_ASSERTED"]
+
+
 LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
     {
         LinkVerb.HELLO: RunnerHello,
@@ -647,9 +1297,17 @@ LINK_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
         LinkVerb.SIGNOUT: SignOut,
         LinkVerb.ACCOUNT_CHECK: AccountCheck,
         LinkVerb.PROBE_CANARY: BrainCallRequest,
+        LinkVerb.CALL_INVOKE: BrainInvocationV1,
     }
 )
 """The body model of every verb."""
+_ACCOUNT_STATUS_BODY_MODELS: Final[Mapping[LinkVerb, type[WireModel]]] = MappingProxyType(
+    {
+        LinkVerb.ACCOUNT_CHECK: AccountStatusCheckV1,
+        LinkVerb.STATUS_REPORT: AccountStatusReportV1,
+    }
+)
+
 _PURPOSE_OF_VERB: Final[Mapping[LinkVerb, CallPurpose]] = MappingProxyType(
     {LinkVerb.CALL_REQUEST: CallPurpose.DECISION, LinkVerb.PROBE_CANARY: CallPurpose.PROBE}
 )
@@ -692,11 +1350,88 @@ class LinkFrame:
 
     def __post_init__(self) -> None:
         verb: object = self.verb
-        if not isinstance(verb, LinkVerb) or type(self.body) is not LINK_BODY_MODELS[verb]:
+        if not isinstance(verb, LinkVerb) or (
+            type(self.body) is not LINK_BODY_MODELS[verb]
+            and type(self.body) is not _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+            and not (
+                verb is LinkVerb.SIGNOUT
+                and type(self.body)
+                in {
+                    AccountOperationRequestV1,
+                    AccountOperationCancelV1,
+                    AccountOperationLookupControlV1,
+                }
+            )
+            and not (
+                verb is LinkVerb.STATUS_REPORT
+                and type(self.body) in {AccountOperationReportV1, AccountOperationLookupReportV1}
+            )
+        ):
             raise FrameError(FrameFault.BAD_BODY, "the body is not the model of the verb")
         purpose = _PURPOSE_OF_VERB.get(verb)
         if purpose is not None and getattr(self.body, "purpose", None) is not purpose:
             raise FrameError(FrameFault.BAD_BODY, f"{verb.value} carries a {purpose.value} call")
+
+
+def _status_body_bound(data: bytes) -> None:
+    if len(data) > MAX_ACCOUNT_STATUS_BYTES:
+        raise FrameError(FrameFault.TOO_LARGE, "STATUS operation metadata exceeds its body cap")
+
+
+def _status_encode_body(verb: LinkVerb, body: WireModel) -> dict[str, object]:
+    model = _ACCOUNT_STATUS_BODY_MODELS.get(verb)
+    if model is None or type(body) is not model:
+        raise FrameError(FrameFault.BAD_BODY, "the STATUS body is not the model of the verb")
+    data: dict[str, object] = dict(body.__dict__)
+    if body.__pydantic_extra__ is not None or set(data) != set(model.model_fields):
+        raise FrameError(FrameFault.BAD_BODY, "the STATUS body fields differ from its model")
+    try:
+        native = model.model_validate(data, strict=True)
+    except ValidationError as exc:
+        raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
+    result: dict[str, object] = native.model_dump(mode="python")
+    _status_body_bound(canonical_bytes(result))
+    return result
+
+
+def _account_operation_encode(body: WireModel) -> dict[str, object]:
+    """Re-enter every nested validator without silently dropping unsafe extra fields."""
+    allowed = {
+        AccountOperationRequestV1,
+        AccountOperationCancelV1,
+        AccountOperationReportV1,
+        AccountOperationLookupControlV1,
+        AccountOperationLookupReportV1,
+        AccountOperationResultV1,
+        AccountOperationPhaseReceiptV1,
+        AccountOperationHelperTerminalV1,
+    }
+    pending = [body]
+    seen: set[int] = set()
+    while pending:
+        model = pending.pop()
+        if id(model) in seen:
+            continue
+        seen.add(id(model))
+        if (
+            type(model) not in allowed
+            or model.__pydantic_extra__ is not None
+            or set(model.__dict__) != set(type(model).model_fields)
+        ):
+            raise FrameError(FrameFault.BAD_BODY, "account operation native model required")
+        for value in model.__dict__.values():
+            if isinstance(value, WireModel):
+                pending.append(value)
+            elif isinstance(value, tuple):
+                pending.extend(item for item in value if isinstance(item, WireModel))
+    try:
+        plain = body.model_dump(mode="python", warnings="error")
+        native = type(body).model_validate(plain, strict=True)
+        result: dict[str, object] = native.model_dump(mode="python", warnings="error")
+    except (ValueError, TypeError) as error:
+        raise FrameError(FrameFault.BAD_BODY, "account operation fields refused") from error
+    _status_body_bound(canonical_bytes(result))
+    return result
 
 
 def encode_frame(frame: LinkFrame) -> bytes:
@@ -705,11 +1440,21 @@ def encode_frame(frame: LinkFrame) -> bytes:
     Raises:
         FrameError: TOO_LARGE when the payload is longer than ``MAX_FRAME_BYTES``.
     """
-    envelope = {
-        "v": WIRE_VERSION,
-        "verb": frame.verb.value,
-        "body": frame.body.model_dump(mode="python"),
-    }
+    if type(frame.body) in {
+        AccountOperationRequestV1,
+        AccountOperationCancelV1,
+        AccountOperationReportV1,
+        AccountOperationLookupControlV1,
+        AccountOperationLookupReportV1,
+    }:
+        LinkFrame.__post_init__(frame)
+        body = _account_operation_encode(frame.body)
+    elif isinstance(frame.body, (AccountStatusCheckV1, AccountStatusReportV1)):
+        LinkFrame.__post_init__(frame)
+        body = _status_encode_body(frame.verb, frame.body)
+    else:
+        body = frame.body.model_dump(mode="python")
+    envelope = {"v": WIRE_VERSION, "verb": frame.verb.value, "body": body}
     payload = canonical_bytes(envelope)
     if len(payload) > MAX_FRAME_BYTES:
         raise FrameError(FrameFault.TOO_LARGE, f"{len(payload)} bytes > {MAX_FRAME_BYTES}")
@@ -760,8 +1505,32 @@ def _refusal(verb: LinkVerb, error: ValidationError) -> str:
 
 
 def _body_model(verb: LinkVerb, body: dict[str, object]) -> WireModel:
+    if "account_operation_version" in body:
+        operation_models: dict[tuple[LinkVerb, object], type[WireModel]] = {
+            (LinkVerb.SIGNOUT, "RUN"): AccountOperationRequestV1,
+            (LinkVerb.SIGNOUT, "CANCEL"): AccountOperationCancelV1,
+            (LinkVerb.SIGNOUT, "LOOKUP"): AccountOperationLookupControlV1,
+            (LinkVerb.STATUS_REPORT, "LOOKUP_RESULT"): AccountOperationLookupReportV1,
+            (LinkVerb.STATUS_REPORT, "RESULT"): AccountOperationReportV1,
+        }
+        action = body.get("action")
+        if type(action) is not str:
+            raise FrameError(FrameFault.BAD_BODY, "account operation discriminator")
+        operation_model = operation_models.get((verb, action))
+        if operation_model is None:
+            raise FrameError(FrameFault.BAD_BODY, "account operation discriminator")
+        _status_body_bound(canonical_bytes(body))
+        try:
+            return operation_model.model_validate_json(canonical_bytes(body))
+        except ValidationError as exc:
+            raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
+    operation = _ACCOUNT_STATUS_BODY_MODELS.get(verb) if "operation_version" in body else None
+    model = LINK_BODY_MODELS[verb] if operation is None else operation
+    data = canonical_bytes(body)
+    if operation is not None:
+        _status_body_bound(data)
     try:
-        return LINK_BODY_MODELS[verb].model_validate_json(canonical_bytes(body))
+        return model.model_validate_json(data)
     except ValidationError as exc:
         raise FrameError(FrameFault.BAD_BODY, _refusal(verb, exc)) from None
 

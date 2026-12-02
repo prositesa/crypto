@@ -375,6 +375,48 @@ def test_transcripts_are_refused_only_in_the_memory_folder() -> None:
     assert name_reason("t.jsonl") is None
 
 
+@pytest.mark.parametrize("name", [".git", ".GIT", "git~1", "GIT~12", "a:b", "a\\b"])
+def test_unsafe_file_and_directory_names_are_skipped(name: str) -> None:
+    assert name_reason(name) == "unsafe name"
+    # A ".git" directory keeps its older reason; every other unsafe directory name is skipped too.
+    expected = "excluded directory" if name.lower() == ".git" else "unsafe name"
+    assert sync.dir_reason(name, top_of_cache=False) == expected
+
+
+def test_a_copied_worktree_does_not_stop_the_state_round(world: World) -> None:
+    laptop, cloud = world.clone("laptop"), world.clone("cloud")
+    laptop.write(".cache/copy/.git", "gitdir: C:/elsewhere/.git/worktrees/x\n")
+    laptop.write(".cache/copy/git~1/inside.txt", "x")
+    laptop.write(".cache/copy/kept.txt", "kept\n")
+    laptop.sync()
+    assert "cache/copy/kept.txt" in world.state_files()
+    assert not [path for path in world.state_files() if ".git" in path or "git~" in path]
+    skipped = {item["path"]: item["reason"] for item in laptop.machine_doc()["skipped"]}
+    assert skipped["cache/copy/.git"] == "unsafe name"
+    assert skipped["cache/copy/git~1/"] == "unsafe name"
+    cloud.sync()
+    assert (cloud.path / ".cache" / "copy" / "kept.txt").read_text(encoding="utf-8") == "kept\n"
+
+
+def test_an_unsafe_path_left_in_the_base_is_dropped_without_touching_the_file(
+    world: World,
+) -> None:
+    """2026-10-29: an older filter took a copied worktree's ".git" file into base.json (git kept
+    it out of the state); every later round then failed with "refused an unsafe state path"."""
+    laptop = world.clone("laptop")
+    laptop.write(".cache/copy/kept.txt", "kept\n")
+    laptop.sync()
+    pointer = laptop.write(".cache/copy/.git", "gitdir: C:/elsewhere/.git/worktrees/x\n")
+    base_path = laptop.state_dir / "base.json"
+    document = json.loads(base_path.read_text(encoding="utf-8"))
+    document["entries"]["cache/copy/.git"] = document["entries"]["cache/copy/kept.txt"]
+    base_path.write_text(json.dumps(document), encoding="utf-8")
+    assert "conflicts 0" in laptop.sync()
+    assert "cache/copy/.git" not in json.loads(base_path.read_text(encoding="utf-8"))["entries"]
+    assert pointer.read_text(encoding="utf-8") == "gitdir: C:/elsewhere/.git/worktrees/x\n"
+    assert "cache/copy/kept.txt" in world.state_files()
+
+
 @pytest.mark.parametrize(("label", "text"), sorted(FAKE_SECRETS.items()))
 def test_every_content_pattern_is_found(label: str, text: str) -> None:
     assert (
@@ -801,6 +843,42 @@ def test_mass_local_deletion_is_refused_until_allowed(world: World) -> None:
     assert "cache/keep.txt" in world.state_files()
 
 
+def test_the_mass_deletion_guard_pins_its_threshold() -> None:
+    assert MAX_LOCAL_DELETIONS == 100
+
+
+def test_an_extracted_archive_copy_and_pytest_temp_trees_are_not_mirrored(world: World) -> None:
+    laptop, _ = _synced_pair(world, {"keep.txt": "k\n"})
+    laptop.write(".cache/arch/run/manifest.json", "{}\n")
+    laptop.write(".cache/arch/run/source.zip", b"PK\x05\x06" + bytes(18))
+    laptop.write(".cache/arch/run/source/a.txt", "a\n")
+    laptop.write(".cache/arch/plain/source/b.txt", "b\n")
+    laptop.write(".cache/arch/pt-tmp/t/c.txt", "c\n")
+    text = laptop.sync()
+    state = world.state_files()
+    assert "cache/arch/run/manifest.json" in state
+    assert "cache/arch/run/source/a.txt" not in state
+    assert "cache/arch/plain/source/b.txt" in state
+    assert "cache/arch/pt-tmp/t/c.txt" not in state
+    assert "extracted archive copy" in text
+
+
+def test_retire_propagates_only_the_named_mass_deletion(world: World) -> None:
+    named = {f"many/{number}/source/{number}.txt": f"{number}\n" for number in range(101)}
+    other = {f"other/{number}.txt": f"{number}\n" for number in range(101)}
+    laptop, _ = _synced_pair(world, {**named, **other, "keep.txt": "k\n"})
+    shutil.rmtree(laptop.cache("many"))
+    shutil.rmtree(laptop.cache("other"))
+    text = laptop.sync("--retire", "cache/many/*/source/*")
+    state = world.state_files()
+    assert "retired 101 local deletions named by --retire" in text
+    assert "refused 101 local deletions" in text
+    assert "cache/many/0/source/0.txt" not in state
+    assert "cache/many/100/source/100.txt" not in state
+    assert "cache/other/0.txt" in state
+    assert "cache/keep.txt" in state
+
+
 def test_concurrent_pushes_are_retried_and_merge_both(world: World) -> None:
     laptop, cloud = _synced_pair(world, {"shared.txt": "0\n"})
     laptop.write(".cache/from-laptop.txt", "L\n")
@@ -1141,6 +1219,38 @@ def test_watch_logs_every_round_and_goes_on_after_an_error(world: World) -> None
     code, text = laptop.run("watch", "--interval", "0", max_rounds=2)
     assert code == EXIT_OK
     assert text.count("error: SyncError: git fetch failed") == 2
+
+
+def test_a_second_watch_loop_ends_at_once_while_one_runs(world: World) -> None:
+    """WATCH-ONE-INSTANCE-20261127: two launchers once ran two loops that fought over the lock;
+    while one loop holds the guard a second one logs, ends with EXIT_OK and syncs nothing."""
+    laptop = world.clone("laptop")
+    with sync.single_watcher(laptop.state_dir) as alone:
+        assert alone is True
+        code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+        assert code == EXIT_OK
+        assert "another watch loop holds the guard; this one ends" in text
+        assert "[round 1]" not in text
+    code, text = laptop.run("watch", "--interval", "0", max_rounds=1)
+    assert code == EXIT_OK
+    assert "[round 1] sync laptop" in text
+
+
+def test_install_task_removes_a_leftover_startup_entry(world: World, tmp_path: Path) -> None:
+    """When the logon task installs, an earlier Startup folder entry is removed (one launcher)."""
+    laptop = world.clone("laptop")
+    laptop.write("scripts/sync_state.py", "# the script\n")
+    appdata = tmp_path / "AppData" / "Roaming"
+    laptop.env["APPDATA"] = str(appdata)
+    entry = appdata / "Microsoft" / "Windows" / "Start Menu" / "Programs" / "Startup"
+    entry.mkdir(parents=True)
+    entry /= "CRYPTO sync.cmd"
+    entry.write_bytes(b'@echo off\r\nstart "" old\r\n')
+    laptop.runner = FakeRunner(answers=lambda _argv: Done(0, b"SUCCESS"))
+    code, text = laptop.run("install-task", system="Windows")
+    assert code == EXIT_OK, text
+    assert not entry.exists()
+    assert "removed the earlier Startup folder entry" in text
 
 
 def test_watch_log_rotates(tmp_path: Path) -> None:
@@ -1696,7 +1806,8 @@ def test_a_failed_code_push_is_a_failure(world: World) -> None:
     """F8: a code push that fails (here: refused by a hook) exits 1; the other refs still go."""
     hook = world.origin / "hooks" / "update"
     hook.write_text(
-        '#!/bin/sh\ncase "$1" in refs/heads/sync-wip/*) echo no >&2; exit 1;; esac\nexit 0\n',
+        '#!/bin/sh\ncase "$1" in refs/heads/sync-wip/*) '
+        'printf "%s\\n" "$3" >> rejected-wip-oids.txt; echo no >&2; exit 1;; esac\nexit 0\n',
         encoding="utf-8",
     )
     hook.chmod(0o755)
@@ -1706,6 +1817,10 @@ def test_a_failed_code_push_is_a_failure(world: World) -> None:
     code, text = laptop.run("sync")
     assert code == EXIT_FAILED, text
     assert "failed: push of sync-wip/laptop/main failed" in text
+    attempted = (world.origin / "rejected-wip-oids.txt").read_text(encoding="utf-8").splitlines()
+    assert len(attempted) == 1
+    assert f"[source {attempted[0]}]" in text
+    assert attempted[0] != laptop.git("rev-parse", "HEAD")
     assert git(world.origin, "rev-parse", "main", env=world.env) == laptop.git("rev-parse", "HEAD")
 
 
@@ -1761,6 +1876,301 @@ def test_names_at_the_length_limit_round_trip_and_conflict(world: World) -> None
         copy = conflict_name(f"cache/{long}", "abcdef0123456789" * 3).removeprefix("cache/")
         assert len(copy.encode()) <= sync.NAME_MAX_BYTES
         assert CONFLICT_MARK in copy
+
+
+def _synthetic_push(
+    tmp_path: Path, done: Done, updates: Sequence[tuple[str, str]]
+) -> tuple[dict[str, sync.PushResult], FakeRunner]:
+    """Every git call is answered in memory; this helper never starts a process."""
+    runner = FakeRunner(instead=lambda _argv: done)
+    return sync.push_refs(sync.Git(tmp_path, runner, {}), updates), runner
+
+
+@pytest.mark.parametrize("prefix", ["remote: error:", "remote:error:", "error:", "fatal:"])
+def test_push_detail_keeps_precise_remote_error_before_generic_failure(prefix: str) -> None:
+    message = prefix + " synthetic object publication refused"
+    done = Done(1, b"", (message + "\nerror: failed to push some refs\n").encode())
+    assert sync.push_detail(done) == message
+
+
+def test_push_detail_prefers_actionable_error_over_remote_trace_and_support(
+    tmp_path: Path,
+) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (pre-receive hook declined)"
+    reason = "remote: error: synthetic publication rule refused this object"
+    err = (
+        "remote: Trace: synthetic standalone context\n"
+        "remote: See https://support.example.invalid for help\n"
+        "remote: error: Trace: synthetic prefixed context\n"
+        "remote:error: See https://support.example.invalid for help\n"
+        + reason
+        + "\nerror: failed to push some refs\n"
+    ).encode()
+    done = Done(1, f"!\ta:{destination}\t{summary}\n".encode(), err)
+    assert sync.push_detail(done) == reason
+    results, runner = _synthetic_push(tmp_path, done, [("a", destination)])
+    assert results[destination] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + reason)
+    assert "Trace:" not in results[destination].detail
+    assert "support.example.invalid" not in results[destination].detail
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_keeps_its_summary_and_precise_remote_error(tmp_path: Path) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (pre-receive hook declined)"
+    message = "remote: error: synthetic repository object limit exceeded"
+    done = Done(1, f"!\ta:{destination}\t{summary}\n".encode(), (message + "\n").encode())
+    result, runner = _synthetic_push(tmp_path, done, [("a", destination)])
+    assert result[destination] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + message)
+    assert len(runner.calls) == 1
+    assert runner.calls[0][-4:] == ["push", "--porcelain", sync.ORIGIN, "a:" + destination]
+    assert runner.timeouts == [sync.NETWORK_TIMEOUT_S]
+
+
+def test_push_refs_maps_errors_to_exact_rejected_refs_and_preserves_success(tmp_path: Path) -> None:
+    first, second, successful = "refs/heads/a", "refs/heads/a-more", "refs/heads/main"
+    first_summary, second_summary = "[rejected] (fetch first)", "[remote rejected] (hook declined)"
+    first_error = f"remote: error: ref '{first}' has synthetic stale ancestry"
+    second_error = f"remote: error: cannot lock ref '{second}': synthetic policy refusal"
+    out = (
+        f"!\ta:{first}\t{first_summary}\n"
+        f"!\tb:{second}\t{second_summary}\n"
+        f"=\tc:{successful}\t[up to date]\n"
+    ).encode()
+    done = Done(1, out, (second_error + "\n" + first_error + "\n").encode())
+    results, runner = _synthetic_push(
+        tmp_path, done, [("a", first), ("b", second), ("c", successful)]
+    )
+    assert results[first] == sync.PushResult(
+        sync.PushStatus.REJECTED, first_summary + "; " + first_error
+    )
+    assert results[second] == sync.PushResult(
+        sync.PushStatus.FAILED, second_summary + "; " + second_error
+    )
+    assert results[successful] == sync.PushResult(sync.PushStatus.OK, "[up to date]")
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("other_ref", [False, True])
+def test_push_refs_leaves_ambiguous_or_unrelated_errors_unassigned(
+    tmp_path: Path, other_ref: bool
+) -> None:
+    destinations = ["refs/heads/a"] if other_ref else ["refs/heads/a", "refs/heads/b"]
+    summary = "[remote rejected] (hook declined)"
+    out = "".join(f"!\ta:{ref}\t{summary}\n" for ref in destinations).encode()
+    error = (
+        "remote: error: ref 'refs/heads/not-requested' has a synthetic problem\n"
+        if other_ref
+        else "remote: error: ambiguous synthetic server diagnostic\n"
+    )
+    results, runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", ref) for ref in destinations]
+    )
+    assert results == {
+        ref: sync.PushResult(sync.PushStatus.FAILED, summary) for ref in destinations
+    }
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("punctuation", [";", ",", "(suffix)"])
+@pytest.mark.parametrize("quote", ["'", '"'])
+def test_push_refs_preserves_quoted_valid_ref_punctuation(
+    tmp_path: Path, punctuation: str, quote: str
+) -> None:
+    first = "refs/heads/a"
+    actual = first + punctuation
+    summary = "[remote rejected] (hook declined)"
+    error = f"remote: error: ref {quote}{actual}{quote}: synthetic publication refusal"
+    out = f"!\ta:{first}\t{summary}\n!\tb:{actual}\t{summary}\n".encode()
+    results, runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", first), ("b", actual)]
+    )
+    assert results[first] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert results[actual] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + error)
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("punctuation", [";", ",", "(suffix)"])
+def test_push_refs_quoted_other_ref_blocks_sole_ref_fallback(
+    tmp_path: Path, punctuation: str
+) -> None:
+    requested = "refs/heads/a"
+    actual = requested + punctuation
+    summary = "[remote rejected] (hook declined)"
+    error = f"remote: error: ref '{actual}' has a synthetic problem"
+    out = f"!\ta:{requested}\t{summary}\n".encode()
+    results, runner = _synthetic_push(tmp_path, Done(1, out, error.encode()), [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("punctuation", [";", ",", "(suffix)"])
+@pytest.mark.parametrize("both_requested", [False, True])
+def test_push_refs_leaves_unquoted_ambiguous_punctuation_unassigned(
+    tmp_path: Path, punctuation: str, both_requested: bool
+) -> None:
+    first = "refs/heads/a"
+    ambiguous = first + punctuation
+    destinations = [first, ambiguous] if both_requested else [first]
+    summary = "[remote rejected] (hook declined)"
+    out = "".join(f"!\ta:{ref}\t{summary}\n" for ref in destinations).encode()
+    error = f"remote: error: ref {ambiguous} has a synthetic problem"
+    results, runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", ref) for ref in destinations]
+    )
+    assert results == {
+        ref: sync.PushResult(sync.PushStatus.FAILED, summary) for ref in destinations
+    }
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_keeps_exact_unquoted_ref_with_external_colon(tmp_path: Path) -> None:
+    first, second = "refs/heads/a.b", "refs/heads/other"
+    summary = "[remote rejected] (hook declined)"
+    error = f"remote: error: ref {first}: synthetic publication refusal"
+    out = f"!\ta:{first}\t{summary}\n!\tb:{second}\t{summary}\n".encode()
+    results, _runner = _synthetic_push(
+        tmp_path, Done(1, out, error.encode()), [("a", first), ("b", second)]
+    )
+    assert results[first] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + error)
+    assert results[second] == sync.PushResult(sync.PushStatus.FAILED, summary)
+
+
+@pytest.mark.parametrize("separator", ["\u00a0", "\u2028", "\u0085"])
+@pytest.mark.parametrize("quote", ["", "'", '"'])
+def test_push_error_refs_preserves_unicode_inside_exact_tokens(separator: str, quote: str) -> None:
+    actual = "refs/heads/a" + separator + "b"
+    message = f"remote: error: ref {quote}{actual}{quote} has a synthetic problem"
+    assert sync._push_error_refs(message) == {actual}
+
+
+@pytest.mark.parametrize("separator", ["\u00a0", "\u2028", "\u0085"])
+@pytest.mark.parametrize("quote", ["", "'", '"'])
+def test_push_refs_unicode_other_ref_does_not_alias_ascii_sole_ref(
+    tmp_path: Path, separator: str, quote: str
+) -> None:
+    requested = "refs/heads/a"
+    actual = requested + separator + "b"
+    summary = "[remote rejected] (hook declined)"
+    message = f"remote: error: ref {quote}{actual}{quote} has a synthetic problem"
+    done = Done(1, f"!\ta:{requested}\t{summary}\n".encode(), (message + "\n").encode())
+    results, runner = _synthetic_push(tmp_path, done, [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert sync.push_detail(done) == message
+    assert len(runner.calls) == 1
+
+
+@pytest.mark.parametrize("separator", ["\u00a0", "\u2028", "\u0085"])
+def test_push_detail_ascii_edges_preserve_trailing_unicode_ref_character(
+    tmp_path: Path, separator: str
+) -> None:
+    requested = "refs/heads/a"
+    actual = requested + separator
+    summary = "[remote rejected] (hook declined)"
+    message = "remote: error: ref " + actual
+    err = (message + " \t\r\nerror: failed to push some refs\n").encode()
+    done = Done(1, f"!\ta:{requested}\t{summary}\n".encode(), err)
+    assert sync.push_detail(done) == message
+    assert sync._push_error_refs(message) == {actual}
+    results, _runner = _synthetic_push(tmp_path, done, [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+
+
+def test_push_refs_invalid_stderr_utf8_does_not_alias_literal_replacement_character(
+    tmp_path: Path,
+) -> None:
+    requested = "refs/heads/a\ufffdb"
+    summary = "[remote rejected] (hook declined)"
+    done = Done(
+        1,
+        f"!\ta:{requested}\t{summary}\n".encode(),
+        b"remote: error: ref refs/heads/a\x85b has a synthetic problem\n",
+    )
+    results, runner = _synthetic_push(tmp_path, done, [("a", requested)])
+    assert results[requested] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_scrubs_complete_diagnostics_before_bounding(tmp_path: Path) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (hook declined)"
+    prefix = "remote: error: https://synthetic-user:synthetic-password@example.invalid/denied "
+    padding = "x" * (sync.DETAIL_CHARS - len(summary + "; " + scrub(prefix)) - 12)
+    message = prefix + padding + FAKE_SECRETS["github token"] + " tail" * 100
+    done = Done(1, f"!\ta:{destination}\t{summary}\n".encode(), message.encode())
+    results, _runner = _synthetic_push(tmp_path, done, [("a", destination)])
+    detail = results[destination].detail
+    assert detail.startswith(summary + "; remote: error: https://***@example.invalid/denied ")
+    assert len(detail) == sync.DETAIL_CHARS
+    assert "[redacted]" in detail
+    assert FAKE_SECRETS["github token"] not in detail
+    assert fake("gh", "p_") not in detail
+    assert "synthetic-user" not in detail
+    assert "synthetic-password" not in detail
+
+
+@pytest.mark.parametrize(
+    ("done", "expected"),
+    [
+        (
+            Done(1, b"", b"remote: synthetic progress\nlast synthetic status\n"),
+            "last synthetic status",
+        ),
+        (Done(1, b"", b"error: failed to push some refs\n"), "error: failed to push some refs"),
+        (Done(1), "exit status 1"),
+    ],
+)
+def test_push_detail_preserves_existing_fallback(done: Done, expected: str) -> None:
+    assert sync.push_detail(done) == expected
+
+
+def test_push_refs_preserves_generic_summary_empty_and_success_results(tmp_path: Path) -> None:
+    destination = "refs/heads/synthetic-state"
+    summary = "[remote rejected] (hook declined)"
+    rejected = Done(
+        1,
+        f"!\ta:{destination}\t{summary}\n".encode(),
+        b"error: failed to push some refs\n",
+    )
+    results, runner = _synthetic_push(tmp_path, rejected, [("a", destination)])
+    assert results[destination] == sync.PushResult(sync.PushStatus.FAILED, summary)
+    assert len(runner.calls) == 1
+    results, runner = _synthetic_push(tmp_path, rejected, [])
+    assert results == {}
+    assert runner.calls == []
+    successful = Done(
+        0, f"=\ta:{destination}\t[up to date]\n".encode(), b"remote: error: unrelated warning\n"
+    )
+    results, runner = _synthetic_push(tmp_path, successful, [("a", destination)])
+    assert results[destination] == sync.PushResult(sync.PushStatus.OK, "[up to date]")
+    assert len(runner.calls) == 1
+
+
+def test_push_refs_preserves_batch_fallback_and_timeout_policy(tmp_path: Path) -> None:
+    first, second = "refs/heads/a", "refs/heads/b"
+    summary = "[remote rejected] (hook declined)"
+    error = "remote: error: synthetic publication rule rejected this object"
+    answers = iter(
+        [
+            Done(1, b"", b"fatal: synthetic batch transport failure\n"),
+            Done(0, f"=\ta:{first}\t[up to date]\n".encode()),
+            Done(1, f"!\tb:{second}\t{summary}\n".encode(), error.encode()),
+        ]
+    )
+    runner = FakeRunner(instead=lambda _argv: next(answers))
+    results = sync.push_refs(sync.Git(tmp_path, runner, {}), [("a", first), ("b", second)])
+    assert results[first] == sync.PushResult(sync.PushStatus.OK, "[up to date]")
+    assert results[second] == sync.PushResult(sync.PushStatus.FAILED, summary + "; " + error)
+    assert len(runner.calls) == 3
+    assert runner.timeouts == [sync.NETWORK_TIMEOUT_S] * 3
+    assert all("--force" not in call and "--force-with-lease" not in call for call in runner.calls)
+    timeout = Done(sync.TIMEOUT_CODE, b"", b"synthetic timeout\n")
+    results, runner = _synthetic_push(tmp_path, timeout, [("a", first), ("b", second)])
+    assert len(runner.calls) == 1
+    assert results == {
+        ref: sync.PushResult(sync.PushStatus.FAILED, "synthetic timeout") for ref in [first, second]
+    }
 
 
 def test_a_busy_remote_ref_is_retried_like_a_rejection(world: World) -> None:
@@ -2226,3 +2636,263 @@ def test_install_task_falls_back_to_the_startup_folder(world: World, tmp_path: P
     code, text = laptop.run("uninstall-task", system="Windows")
     assert code == EXIT_OK, text
     assert not entry.exists()
+
+
+# --- retirement between publication's list and initial status ------------------------------------
+def test_normally_retired_worktree_keeps_other_wip_state_and_previous_snapshot(
+    world: World,
+) -> None:
+    """A clean frozen checkout may be removed after publication captured its path."""
+    laptop = world.clone("laptop")
+    linked = world.root / "retired"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    (linked / "a.txt").write_text("saved before retirement\n", encoding="utf-8")
+    laptop.sync()
+    prior_ref = "sync-wip/laptop/retired"
+    prior = git(world.origin, "rev-parse", prior_ref, env=world.env)
+    git(linked, "restore", "a.txt", env=world.env)
+    laptop.write("a.txt", "other work remains dirty\n")
+    laptop.write(".cache/retirement.txt", "state still published\n")
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    laptop.runner.before = retire_before_status
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_OK, text
+    assert f"retired worktree {linked} after capture; status: git status failed:" in text
+    assert f"failed: wip of {linked}:" not in text
+    assert git(world.origin, "rev-parse", prior_ref, env=world.env) == prior
+    assert (
+        git(world.origin, "show", "sync-wip/laptop/main:a.txt", env=world.env)
+        == "other work remains dirty"
+    )
+    assert (
+        git(world.origin, "show", "sync-state:cache/retirement.txt", env=world.env)
+        == "state still published"
+    )
+
+
+def test_registered_missing_worktree_remains_a_failure(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "still-registered"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    laptop.write(".cache/retirement.txt", "state still published\n")
+    removed = False
+
+    def remove_only_directory(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            shutil.rmtree(linked)
+            removed = True
+
+    laptop.runner.before = remove_only_directory
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text
+    assert str(linked) in laptop.git("worktree", "list", "--porcelain")
+    assert (
+        git(world.origin, "show", "sync-state:cache/retirement.txt", env=world.env)
+        == "state still published"
+    )
+
+
+@pytest.mark.parametrize("replacement", ["directory", "dangling-symlink"])
+def test_existing_unregistered_worktree_path_remains_a_failure(
+    world: World, replacement: str
+) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "replaced"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+
+    def replace_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            if replacement == "directory":
+                linked.mkdir()
+            else:
+                linked.symlink_to(world.root / "no-target", target_is_directory=True)
+            removed = True
+
+    laptop.runner.before = replace_before_status
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text
+    linked.lstat()
+
+
+@pytest.mark.parametrize("error_number", [errno.EACCES, errno.ENOTDIR, errno.EIO])
+def test_worktree_retirement_lstat_error_preserves_status_failure(
+    world: World, monkeypatch: pytest.MonkeyPatch, error_number: int
+) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "denied"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    original_lstat = Path.lstat
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def failed_lstat(path: Path) -> os.stat_result:
+        if path == linked:
+            raise OSError(error_number, "synthetic lstat refusal", str(path))
+        return original_lstat(path)
+
+    def fail_status(argv: Sequence[str]) -> Done | None:
+        if "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            return Done(128, err=b"original status refusal")
+        return None
+
+    monkeypatch.setattr(Path, "lstat", failed_lstat)
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = fail_status
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed: original status refusal" in text
+    assert "retirement recheck failed:" in text
+    assert "synthetic lstat refusal" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_failed_worktree_registration_recheck_preserves_both_errors(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "recheck-failed"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def fail_recheck(argv: Sequence[str]) -> Done | None:
+        if removed and "worktree" in argv and "list" in argv:
+            return Done(128, err=b"registration unavailable")
+        return None
+
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = fail_recheck
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert "retirement recheck failed: git worktree failed: registration unavailable" in text
+    assert f"retired worktree {linked}" not in text
+
+
+@pytest.mark.parametrize(
+    "records",
+    [
+        b"",
+        b"HEAD abc\0\0",
+        b"worktree /a\0worktree /b\0\0",
+        b"worktree /a\0",
+        b"worktree /a\0\0HEAD abc\0",
+        b"worktree relative-name\0\0",
+        b"worktree /a\0\0worktree /a/../a\0\0",
+    ],
+)
+def test_ambiguous_worktree_registration_never_proves_retirement(
+    world: World, records: bytes
+) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "ambiguous"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def ambiguous_recheck(argv: Sequence[str]) -> Done | None:
+        if removed and "worktree" in argv and "list" in argv:
+            return Done(0, records)
+        return None
+
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = ambiguous_recheck
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_active_worktree_status_failure_is_not_retirement(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "active"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+
+    def fail_status(argv: Sequence[str]) -> Done | None:
+        if "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            return Done(128, err=b"active status refusal")
+        return None
+
+    laptop.runner.instead = fail_status
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed: active status refusal" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_later_worktree_snapshot_failure_is_not_retirement(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "later-error"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    (linked / "a.txt").write_text("dirty\n", encoding="utf-8")
+
+    def fail_tree_read(argv: Sequence[str]) -> Done | None:
+        if "ls-tree" in argv and argv[argv.index("-C") + 1] == str(linked):
+            return Done(128, err=b"later snapshot refusal")
+        return None
+
+    laptop.runner.instead = fail_tree_read
+    code, text = laptop.run("sync")
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git ls-tree failed: later snapshot refusal" in text
+    assert f"retired worktree {linked}" not in text
+
+
+def test_absolute_registration_alias_of_missing_worktree_remains_a_failure(world: World) -> None:
+    laptop = world.clone("laptop")
+    linked = world.root / "registered-alias"
+    laptop.git("worktree", "add", "-q", "--detach", str(linked))
+    removed = False
+    alias = linked / ".." / linked.name
+
+    def retire_before_status(argv: Sequence[str]) -> None:
+        nonlocal removed
+        if not removed and "status" in argv and argv[argv.index("-C") + 1] == str(linked):
+            laptop.git("worktree", "remove", str(linked))
+            removed = True
+
+    def alias_recheck(argv: Sequence[str]) -> Done | None:
+        if removed and "worktree" in argv and "list" in argv:
+            return Done(0, b"worktree " + sync.encode_path(str(alias)) + b"\0\0")
+        return None
+
+    laptop.runner.before = retire_before_status
+    laptop.runner.instead = alias_recheck
+    code, text = laptop.run("sync")
+    assert removed
+    assert code == EXIT_FAILED, text
+    assert f"failed: wip of {linked}: git status failed:" in text
+    assert f"retired worktree {linked}" not in text

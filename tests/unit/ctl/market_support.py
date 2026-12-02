@@ -105,6 +105,7 @@ class ScenarioMarketWiring:
                 clock=self.rig.clock,
                 waiter=self.rig.waiter,
                 policy=self.rig.policy,
+                exchange_time=self.rig.parts.clock_service.exchange_time,
             )
         finally:
             pump.cancel()

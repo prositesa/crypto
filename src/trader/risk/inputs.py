@@ -33,10 +33,16 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
 
 from trader.risk.market_source import OwnedMarketController, _market_blocked
-from trader.risk.memory_store import AdmissionStamp, BookSnapshot, MemoryRiskRepository
-from trader.risk.paper_config import PaperConfigurationUnavailable
+from trader.risk.memory_store import (
+    AdmissionStamp,
+    BookSnapshot,
+    NativeRiskRepository,
+    is_native_repository,
+)
+from trader.risk.paper_config import NativePaperConfigurationOwner, PaperConfigurationUnavailable
 from trader.risk.stage_a import DecisionBars, StageACapture, capture_stage_a_from_context
 from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading
+from trader_domain.ai_health import AiHealthFacts, AiHealthPort
 from trader_domain.candles import Timeframe
 from trader_domain.contract_family import ContractFamily, SessionGroup
 from trader_domain.exchange_models import MarginType
@@ -53,14 +59,24 @@ from trader_domain.guard_wire import (
 from trader_domain.market_quality import GlobalState
 from trader_domain.market_source import OwnedRiskListing, _copy_market_value, _SourceFamily
 from trader_domain.paper_config import (
+    NativePaperConfigActivation,
+    NativePaperConfigView,
     PaperConfigActivation,
     PaperConfigAvailability,
     PaperConfigView,
     PaperFeeSelection,
 )
+from trader_domain.paper_financial import PaperNativeProjection
 from trader_domain.risk_aggregate import AggregatePolicy, CoinHolding, FastBudget
 from trader_domain.risk_book import BookTerms, RiskScope
-from trader_domain.risk_ceilings import PaperAccount, PaperSteps, paper_guard_snapshot
+from trader_domain.risk_ceilings import (
+    PaperAccount,
+    PaperNativeGuardFacts,
+    PaperSteps,
+    native_guard_record,
+    native_paper_guard_facts,
+    paper_guard_snapshot,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import (
     AggregateContext,
@@ -89,7 +105,9 @@ from trader_domain.risk_inputs import (
     LiveAuthorization,
     MarketFacts,
     MarkSample,
+    NativePaperDataSource,
     OperatingFacts,
+    PaperAccountState,
     PriceImpact,
     ReservationView,
     RiskInputs,
@@ -125,10 +143,11 @@ from trader_domain.risk_ports import (
     GuardUnavailable,
     InstrumentSource,
     IntegritySource,
+    NativePaperReader,
     OutcomeReader,
     SessionCalendar,
 )
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import decode_decision_context
 from trader_domain.risk_reservations import reservation_views
 from trader_domain.risk_state import RiskState, WorkingLimits
 from trader_domain.risk_stats import BarClock, CoinSeries, clusters
@@ -166,7 +185,11 @@ class NativeStageA:
         expected_release_sha256: str,
         expected_record_bytes: bytes,
     ) -> StageACapture:
-        """Associate this same collection with a later real stored decision."""
+        """Associate this same collection with a later real stored decision; the stored
+        bytes are decoded once (DECODE-ONCE-AT-BOUNDARY-20261121)."""
+        context = decode_decision_context(
+            context_bytes, expected_context_hash=expected_context_hash
+        )
         captured = capture_stage_a_from_context(
             context_bytes,
             expected_context_hash=expected_context_hash,
@@ -178,10 +201,9 @@ class NativeStageA:
             bar_clock=self.bar_clock,
             method=self.method,
             instrument_references=dict(self.instrument_references),
+            decoded=context,
         )
-        stored = DecisionContextV2.from_bytes(
-            context_bytes, expected_context_hash=expected_context_hash
-        ).payload.decision.inputs
+        stored = context.payload.decision.inputs
         actual = {row.key: row for row in self.mappings}
         if stored.now_utc_ns != self.now_utc_ns or any(
             stored.coin_mapping(key) != value for key, value in actual.items()
@@ -210,6 +232,23 @@ _WHOLE_CEILINGS: Final = (
     (CeilingKey.OPEN_POSITIONS, "max_open_positions"),
 )
 _EXACT: Final = Context(prec=400, traps=[Inexact, InvalidOperation, Overflow])
+
+
+def ceiling_bound_limit_keys() -> frozenset[str]:
+    """Every risk.limits.* key his ceilings bound (M1): the keys ``_live_values`` bounds. Since
+    P5 AMENDMENT 5 they are edited on the safe-box page only, never through core.sock."""
+    names = [name for _, name in _DECIMAL_CEILINGS + _WHOLE_CEILINGS] + [
+        "allowed_margin_types",
+        "allowed_families",
+        "min_quote_volume_24h",
+        "max_notional_share_of_volume_24h",
+        "new_listing_cooldown_hours",
+    ]
+    keys = {LIMIT_PREFIX + name for name in names}
+    for family in LIMIT_FAMILIES:
+        keys.add(family_key(family, "max_leverage"))
+        keys.add(family_key(family, "max_spread_bps"))
+    return frozenset(keys)
 
 
 @runtime_checkable
@@ -269,7 +308,7 @@ class GuardSelection:
 
     book: RiskBook
     ceiling: CeilingView | None
-    guard: GuardFacts | None
+    guard: GuardFacts | PaperNativeGuardFacts | None
     origin: GuardOrigin | None
     leverage: LeverageBoundSource | None
     note: str
@@ -282,7 +321,10 @@ class GuardSelection:
         if (self.guard is None) != (self.origin is None):
             raise ValueError("guard facts and their origin are selected together")
         if self.guard is not None and (
-            type(self.guard) is not GuardFacts
+            (
+                type(self.guard) is not GuardFacts
+                and not (type(self.guard) is PaperNativeGuardFacts and self.book is RiskBook.PAPER)
+            )
             or type(self.origin) is not GuardOrigin
             or self.origin.book is not self.book
             or self.ceiling is None
@@ -372,7 +414,7 @@ class GuardRead:
 
     book: RiskBook
     ceiling: CeilingView | None
-    facts: GuardFacts | None
+    facts: GuardFacts | PaperNativeGuardFacts | None
     origin: GuardOrigin | None
     leverage: LeverageBoundSource | None
     note: str
@@ -440,7 +482,12 @@ def _read_ceiling(source: CeilingSource | VirtualGuardSource | None) -> CeilingV
     return view if type(view) is CeilingView else None
 
 
-def _current(facts: GuardFacts, ceiling: CeilingView, now_utc_ns: int, max_age_ns: int) -> str:
+def _current(
+    facts: GuardFacts | PaperNativeGuardFacts,
+    ceiling: CeilingView,
+    now_utc_ns: int,
+    max_age_ns: int,
+) -> str:
     """Why ``facts`` cannot be used with ``ceiling`` at ``now_utc_ns``, or '' when they can."""
     if not 0 <= now_utc_ns - facts.as_of_ns <= max_age_ns:
         return "stale"
@@ -1216,7 +1263,7 @@ class PolicyTerms:
         reference_equity: Decimal | None,
         gate_codes: tuple[RiskCode, ...],
         ceiling: CeilingView | None,
-        guard: GuardFacts | None,
+        guard: GuardFacts | PaperNativeGuardFacts | None,
         guard_origin: GuardOrigin | None,
         guard_leverage: GuardLeverageBound | None,
         paper_fee_selection: PaperFeeSelection | None = None,
@@ -1290,6 +1337,8 @@ class _Read:
     markets: tuple[MarketFacts, ...] = ()
     funding: tuple[FundingSample, ...] = ()
     operating: OperatingFacts | None = None
+    ai: AiHealthFacts | None = None
+    """The AI-health producer's facts, read only when ``operating`` is unknown."""
     quality: GlobalQuality | None = None
     outcomes: tuple[TradeOutcome, ...] = ()
     live_authorization: LiveAuthorization | None = None
@@ -1310,21 +1359,23 @@ def _of_key(value: object, kind: type, key: InstrumentKey) -> bool:
 def _inputs(
     book: RiskBook,
     now_utc_ns: int,
-    accounts: tuple[AccountState, ...],
+    accounts: tuple[AccountState | PaperAccountState, ...],
     reservations: tuple[ReservationView, ...],
     read: _Read,
     mappings: tuple[CoinMappingFacts, ...],
+    native_paper: NativePaperDataSource | None = None,
 ) -> RiskInputs:
     """The RiskInputs of one collection; a global fact that was not read is UNKNOWN at the
     moment (L0 reads None as failing), never a favorable default."""
     operating = read.operating
     if operating is None:
+        ai = read.ai
         operating = OperatingFacts(
             as_of_utc_ns=now_utc_ns,
-            ai_available=None,
+            ai_available=None if ai is None else ai.ai_available,
             db_ok=None,
             audit_ok=None,
-            malformed_ai_response=None,
+            malformed_ai_response=None if ai is None else ai.malformed_ai_response,
         )
     quality = read.quality
     if quality is None:
@@ -1355,6 +1406,7 @@ def _inputs(
         book=book,
         now_utc_ns=now_utc_ns,
         accounts=accounts,
+        native_paper=native_paper,
         operating=operating,
         venue_operating=read.venue_operating,
         venue_authorizations=read.authorizations,
@@ -1375,7 +1427,7 @@ def _inputs(
 
 
 def _book_keys(
-    accounts: tuple[AccountState, ...],
+    accounts: tuple[AccountState | PaperAccountState, ...],
     reservations: tuple[ReservationView, ...],
     candidate: InstrumentKey | None,
 ) -> tuple[InstrumentKey, ...]:
@@ -1435,7 +1487,7 @@ class RiskCollector:
 
     def __init__(  # noqa: PLR0913 - the injected read ports of one composition root
         self,
-        repository: MemoryRiskRepository,
+        repository: NativeRiskRepository,
         *,
         venues: Mapping[VenueId, VenueSources],
         operating: OperatingReader,
@@ -1450,11 +1502,17 @@ class RiskCollector:
         aggregate: AggregatePolicy | None = None,
         aggregate_facts: AggregateFactsReader | None = None,
         settlement: SettlementReader | None = None,
+        native_paper: NativePaperReader | None = None,
+        operating_guard: Callable[[OperatingReader], None] | None = None,
+        ai_health: AiHealthPort | None = None,
     ) -> None:
         """``book_stage_a`` retains the Stage A graph of a whole book (no candidate) for
         ``collect_book``; no producer is wired yet, so without one ``collect_book`` refuses.
-        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring)."""
-        if type(repository) is not MemoryRiskRepository:
+        ``aggregate`` and ``aggregate_facts`` form the AGGREGATE scope (class docstring).
+        ``ai_health`` is the service's AI-health producer: when ``operating`` answers unknown its
+        two AI facts still come from it (AI-HEALTH-PRODUCER-20261121); without one they stay
+        unknown."""
+        if not is_native_repository(repository):
             raise TypeError("the collector reads one exact memory repository")
         if not all(
             _exact(venue, VenueId) and _exact(sources, VenueSources)
@@ -1474,6 +1532,8 @@ class RiskCollector:
             and _optional(aggregate, AggregatePolicy)
             and (aggregate_facts is None or _serves(aggregate_facts, AggregateFactsReader))
             and (settlement is None or _serves(settlement, SettlementReader))
+            and (native_paper is None or _serves(native_paper, NativePaperReader))
+            and _callable_or_none(operating_guard)
         ):
             raise TypeError("the collector's ports are the read ports their slots name")
         self._repository = repository
@@ -1482,6 +1542,8 @@ class RiskCollector:
             {venue: venues[venue] for venue in VenueId if venue in venues}
         )
         self._operating = operating
+        self._operating_guard = operating_guard
+        self._ai_health = ai_health
         self._clock = clock
         self._terms = terms
         self._offline = offline_limits
@@ -1493,6 +1555,7 @@ class RiskCollector:
         self._aggregate = aggregate
         self._aggregate_facts = aggregate_facts
         self._settlement = settlement
+        self._native_paper_reader = native_paper
 
     def settlement_view(self, book: RiskBook) -> SettlementSourceView | None:
         """Original FX view for KR12 notices even without a USD account; never an input grant."""
@@ -1528,9 +1591,23 @@ class RiskCollector:
         book = intent.book
         # The intent's own venue first: classify_effect and a reduction read nothing else.
         venue = venue_of(intent.venue)
-        own = {venue: self._account(book, venue)}
+        projection = await self._capture_native_paper(book, expected)
+        native = None if projection is None else projection.source
+        native_accounts = None if projection is None else projection.accounts
+        native_reservations = (
+            () if projection is None else reservation_views(projection.reservation_ledger).views
+        )
+        own = (
+            {venue: self._account(book, venue)}
+            if native_accounts is None
+            else {row.venue_id: row for row in native_accounts}
+        )
         known = tuple(account for account in own.values() if account is not None)
-        view = _inputs(book, _UNREAD_MOMENT, known, (), _Read(), ())
+        _require(
+            native is None or offline_guard is None,
+            "native PAPER same-cut collection cannot mix an offline guard",
+        )
+        view = _inputs(book, _UNREAD_MOMENT, known, native_reservations, _Read(), (), native)
         if classify_effect(intent, view) is IntentEffect.RISK_REDUCING:
             # INV-20 (P4:268): the position and reduce-only validity only. No stored state,
             # ledger, entry source or other venue is read (the engine checks its stamp itself:
@@ -1538,7 +1615,9 @@ class RiskCollector:
             return PreviewPacket(
                 intent=intent,
                 expected=expected,
-                inputs=_inputs(book, self._reduction_moment(), known, (), _Read(), ()),
+                inputs=_inputs(
+                    book, self._reduction_moment(), known, native_reservations, _Read(), (), native
+                ),
                 limits=None,
                 policy=None,
                 derived=None,
@@ -1549,7 +1628,11 @@ class RiskCollector:
             None if offline_guard is None else _offline_preview_read(offline_guard, book)
         )
         reservations = reservation_views(snapshot.ledger).views
-        accounts = self._accounts(book, own)
+        _require(
+            native is None or reservations == native_reservations,
+            "native PAPER financial and risk reservation cuts differ",
+        )
+        accounts = self._accounts(book, own) if native_accounts is None else native_accounts
         terms, guards = self._terms, self._guards
         read = await self._read(
             book, _book_keys(accounts, reservations, intent.instrument_key), accounts
@@ -1561,6 +1644,8 @@ class RiskCollector:
         guard = (
             preview_guard
             if preview_guard is not None
+            else self._native_paper_guard(native, guards, terms, bounds)
+            if native is not None
             else read_guard(
                 book,
                 live_ceilings=guards.live_ceilings,
@@ -1607,7 +1692,7 @@ class RiskCollector:
         return PreviewPacket(
             intent=intent,
             expected=expected,
-            inputs=_inputs(book, now, accounts, reservations, read, mappings),
+            inputs=_inputs(book, now, accounts, reservations, read, mappings, native),
             limits=limits,
             policy=policy,
             derived=None,
@@ -1677,7 +1762,13 @@ class RiskCollector:
             raise CollectorUnavailable("no statistics source of the whole book")
         snapshot = self._snapshot(book, expected)
         reservations = reservation_views(snapshot.ledger).views
-        accounts = self._accounts(book, {})
+        native = await self._capture_native_paper(book, expected)
+        if native is not None:
+            _require(
+                reservations == reservation_views(native.reservation_ledger).views,
+                "native PAPER financial and risk reservation cuts differ",
+            )
+        accounts = self._accounts(book, {}) if native is None else native.accounts
         read = await self._read(book, _book_keys(accounts, reservations, None), accounts)
         try:
             stage_a = producer(book)
@@ -1694,8 +1785,81 @@ class RiskCollector:
             stage_a.derived.cvar_model.method == self._terms.method,
             "the statistics graph is of another method",
         )
-        inputs = _inputs(book, stage_a.now_utc_ns, accounts, reservations, read, stage_a.mappings)
+        inputs = _inputs(
+            book,
+            stage_a.now_utc_ns,
+            accounts,
+            reservations,
+            read,
+            stage_a.mappings,
+            None if native is None else native.source,
+        )
         return inputs, _collected_book_terms(self._terms, stage_a)
+
+    async def _capture_native_paper(
+        self, book: RiskBook, expected: AdmissionStamp
+    ) -> PaperNativeProjection | None:
+        if book is not RiskBook.PAPER:
+            return None
+        from trader.risk.native_paper import NativePaperRiskRepository  # noqa: PLC0415 -- Exact same original paper.db owner, no generic async reader.
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late source dependency
+            native_paper_projection,
+        )
+
+        if type(self._repository) is NativePaperRiskRepository:
+            repository = self._repository
+            source = await repository.capture_source_async(expected)
+            _require(self._repository is repository, "native PAPER collector owner changed")
+            current = repository.read(book)
+            _require(
+                current is not None and current.stamp == expected,
+                "native PAPER book moved during source capture",
+            )
+            projection = native_paper_projection(source)
+        else:
+            # Original V1 reader branch is synchronous and unchanged. It does
+            # not acquire the new native service worker or a donated cut.
+            if self._native_paper_reader is None:
+                return None
+            projection = native_paper_projection(self._native_paper_reader.capture_source())
+        _require(
+            {row.venue_id for row in projection.accounts} <= set(self._venues),
+            "native PAPER source lacks configured venue read ports",
+        )
+        return projection
+
+    @staticmethod
+    def _native_paper_guard(
+        native: NativePaperDataSource,
+        guards: GuardSources,
+        terms: PolicyTerms,
+        bounds: Mapping[RiskBook, LeverageBoundSource],
+    ) -> GuardRead:
+        from trader_domain.paper_financial import (  # noqa: PLC0415 - pure late source dependency
+            native_paper_projection,
+        )
+
+        projection = native_paper_projection(native)
+        canary = None if guards.live_facts is None else _last_canary(guards.live_facts)
+        native_facts = native_paper_guard_facts(native, canary)
+        native_guard_record(native_facts)
+        return GuardRead(
+            book=RiskBook.PAPER,
+            ceiling=projection.policy.ceilings,
+            facts=native_facts,
+            origin=GuardOrigin(
+                book=RiskBook.PAPER,
+                source=GuardSource.VIRTUAL_ACCOUNT,
+                virtual_account_hash=native_facts.virtual_account_hash,
+                canary_source=CanarySource.UNAVAILABLE
+                if canary is None
+                else CanarySource.SBOX_LAST,
+                canary_other_venues=None if canary is None else terms.canary_other_venues,
+            ),
+            leverage=bounds.get(RiskBook.PAPER),
+            note="native PAPER same-cut GR1",
+            reason="",
+        )
 
     def _snapshot(self, book: RiskBook, expected: AdmissionStamp) -> BookSnapshot:
         snapshot = self._repository.read(book)
@@ -1703,9 +1867,13 @@ class RiskCollector:
             raise CollectorUnavailable("the book moved since its stamp")
         return snapshot
 
-    def _account(self, book: RiskBook, venue: VenueId) -> AccountState | None:
-        """The account of ``book`` on ``venue``; None for a venue that is not connected or
-        whose account cannot be read (MV-0: unknown, never a synthesized zero account)."""
+    def _account(self, book: RiskBook, venue: VenueId) -> AccountState | PaperAccountState | None:
+        """The legacy per-venue account; native PAPER is captured once as a complete source.
+
+        None for a venue that is not connected or whose legacy account cannot be read
+        (MV-0: unknown, never a synthesized zero account). A native account cannot
+        enter through this legacy slot without its complete same-cut originals.
+        """
         sources = self._venues.get(venue)
         account = None if sources is None else sources.account.account(book, venue)
         _require(
@@ -1715,8 +1883,8 @@ class RiskCollector:
         return account
 
     def _accounts(
-        self, book: RiskBook, known: Mapping[VenueId, AccountState | None]
-    ) -> tuple[AccountState, ...]:
+        self, book: RiskBook, known: Mapping[VenueId, AccountState | PaperAccountState | None]
+    ) -> tuple[AccountState | PaperAccountState, ...]:
         """Every connected venue's account in VenueId order, reusing the reads in ``known``."""
         found = (
             known[venue] if venue in known else self._account(book, venue) for venue in self._venues
@@ -1736,7 +1904,7 @@ class RiskCollector:
         now = self._clock.now_utc_ns()
         return now if type(now) is int and now >= 0 else _UNREAD_MOMENT
 
-    def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:
+    def _fee_model(self, book: RiskBook) -> tuple[PaperFeeSelection, int] | None:  # noqa: PLR0911 -- Preserve the original legacy reader and add its explicit native branch.
         """The configured paper fee model of a virtual book (P4:1334): the selection its ACTIVE
         paper configuration activated and that activation's original time, which every
         configured FeeRates row carries (``PaperConfigurationOwner.fee_rates``). L0's
@@ -1748,6 +1916,17 @@ class RiskCollector:
         owner = self._repository.paper_configuration(book)
         if owner is None:
             return None
+        if type(owner) is NativePaperConfigurationOwner:
+            native = owner.capture()
+            native_activation = native.activation
+            if (
+                type(native) is not NativePaperConfigView
+                or native.book is not book
+                or native.availability is not PaperConfigAvailability.ACTIVE
+                or type(native_activation) is not NativePaperConfigActivation
+            ):
+                return None
+            return native_activation.selection, native_activation.final_time.activation_utc_ns
         try:
             view = owner.capture()
         except PaperConfigurationUnavailable:
@@ -1823,12 +2002,24 @@ class RiskCollector:
         return tuple(operating), tuple(activations), tuple(authorizations)
 
     async def _read(
-        self, book: RiskBook, keys: tuple[InstrumentKey, ...], accounts: tuple[AccountState, ...]
+        self,
+        book: RiskBook,
+        keys: tuple[InstrumentKey, ...],
+        accounts: tuple[AccountState | PaperAccountState, ...],
     ) -> _Read:
         live = book is RiskBook.LIVE
         operating, activations, authorizations = self._venue_facts(live)
         parts = [await self._instrument(key) for key in keys]
+        if self._operating_guard is not None:
+            self._operating_guard(self._operating)
         global_facts = self._operating.operating()
+        if self._operating_guard is not None:
+            self._operating_guard(self._operating)
+        ai = (
+            self._ai_health.facts()
+            if global_facts is None and self._ai_health is not None
+            else None
+        )
         quality = self._operating.global_quality()
         outcomes = () if self._outcomes is None else tuple(self._outcomes.outcomes(book))
         source = self._authorization
@@ -1863,6 +2054,7 @@ class RiskCollector:
             settlement=settlement,
             settlement_limits=self._terms.settlement_limits,
             operating=global_facts,
+            ai=ai,
             quality=quality,
             outcomes=outcomes,
             live_authorization=consent,
@@ -1988,8 +2180,8 @@ class RepositoryClock:
     account read is stamped with (DECISION D3). None when no stable corrected observation
     exists; uncorrected host time is never an answer."""
 
-    def __init__(self, repository: MemoryRiskRepository) -> None:
-        if type(repository) is not MemoryRiskRepository:
+    def __init__(self, repository: NativeRiskRepository) -> None:
+        if not is_native_repository(repository):
             raise TypeError("the repository's own clock is required")
         self._repository = repository
         self._clock = repository._clock_controller._clock  # noqa: SLF001 - fixed native owner
@@ -2001,3 +2193,8 @@ class RepositoryClock:
             return _owned_reading(root, self._clock)[3]
         except VirtualGenesisUnavailable:
             return None
+
+
+# Plain compatibility aliases for current profile/clock consumers.
+_PAPER_PROFILE_INSTRUMENT = OwnedInstruments.instrument
+_NATIVE_REPOSITORY_CLOCK_CLASS = RepositoryClock

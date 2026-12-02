@@ -154,6 +154,7 @@ MACHINE_FILE: Final = "machine"
 LOCK_FILE: Final = "lock"
 TRASH_DIR: Final = "trash"
 WATCH_LOG: Final = "watch.log"
+WATCH_GUARD: Final = "watch.guard"  # the one-watcher lock of the loop (WATCH-ONE-INSTANCE-20261127)
 TMP_SUFFIX: Final = ".sync-tmp"
 CONFLICT_MARK: Final = ".sync-conflict-"
 README_PATH: Final = "README.md"
@@ -249,8 +250,13 @@ EXCLUDED_DIRS: Final = frozenset(
         "venv", ".venv", "venv-private", "clean-venv", "private-runtime", "site-packages",
         "__pycache__", "node_modules", ".hypothesis", "hypothesis", ".mypy_cache", ".ruff_cache",
         ".pytest_cache", ".import_linter_cache", ".git", ".tox", ".nox",
+        "pt-tmp", "basetemp",
     }
 )  # fmt: skip
+# A directory beside an archive of the same name (``source/`` next to ``source.zip``) is an
+# extracted copy of that archive: the archive and its manifest already hold it, so the copy is
+# never mirrored.
+EXTRACTED_ARCHIVE_SUFFIX: Final = ".zip"
 # The secret directories of the project's .gitignore (``secrets/``, ``secret/``), at any depth.
 SECRET_DIRS: Final = frozenset({"secrets", "secret"})
 # Tool caches at the top of .cache/ (mypy, ruff, import-linter, hypothesis and their variants).
@@ -621,6 +627,8 @@ class Context:
     algo: str
     trailers: tuple[str, ...] = ()
     allow_deletions: bool = False
+    # fnmatch patterns of state paths whose local deletions this run propagates past the mass guard.
+    retire: tuple[str, ...] = ()
     # Set (by a timer) when the hook's time budget is used up; None outside the hook.
     budget: threading.Event | None = None
 
@@ -1008,7 +1016,11 @@ class Skip:
 
 
 def name_reason(name: str, *, memory: bool = False) -> str | None:
-    """Why a file name is not taken (secret name, suffix, transcript), or None."""
+    """Why a file name is not taken (unsafe, secret name, suffix, transcript), or None."""
+    # A copied worktree holds a regular FILE named ".git" (its gitdir pointer). Taken, its state
+    # path would fail ``Folder.local`` and stop the whole state round, so it is skipped here.
+    if UNSAFE_PART.search(name):
+        return "unsafe name"
     lower = name.lower()
     if any(fnmatch.fnmatchcase(lower, pattern) for pattern in SECRET_NAMES):
         return "secret name"
@@ -1046,12 +1058,15 @@ def content_reason(data: bytes, *, assignments: bool = False) -> str | None:
 
 
 def dir_reason(name: str, *, top_of_cache: bool) -> str | None:
-    """Why a directory is never mirrored (a secret directory, an excluded one), or None."""
+    """Why a directory is never mirrored (a secret directory, an excluded one, an unsafe name), or
+    None."""
     lower = name.lower()
     if lower in SECRET_DIRS:
         return "secret directory"
     if lower in EXCLUDED_DIRS or (top_of_cache and CACHE_TOP_EXCLUDED.match(lower) is not None):
         return "excluded directory"
+    if UNSAFE_PART.search(name):
+        return "unsafe name"
     return None
 
 
@@ -1123,10 +1138,22 @@ def _visit_directory(folder: Folder, name: str, relative: str, walk: Walk) -> st
     if folder.is_cache and top and name == ROUTER_DIR:
         return None
     reason = dir_reason(name, top_of_cache=folder.is_cache and top)
+    if reason is None and folder.is_cache and _beside_its_archive(folder, relative):
+        reason = "extracted archive copy"
     if reason is not None:
         walk.skipped.append(Skip(f"{folder.prefix}/{relative}/", 0, reason))
         return None
     return relative
+
+
+def _beside_its_archive(folder: Folder, relative: str) -> bool:
+    """Whether ``<relative>.zip`` exists as a regular file beside the directory ``relative``."""
+    parts = relative.split("/")
+    sibling = folder.root.joinpath(*parts[:-1], parts[-1] + EXTRACTED_ARCHIVE_SUFFIX)
+    try:
+        return sibling.is_file()
+    except OSError:
+        return False
 
 
 def _visit_file(folder: Folder, entry: os.DirEntry[str], state_path: str, walk: Walk) -> None:
@@ -1375,6 +1402,15 @@ def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushRes
             results[destination] = PushResult(PushStatus.OK, summary)
         else:
             results[destination] = PushResult(push_status(summary), scrub(summary))
+    rejected = {ref for ref, result in results.items() if result.status is not PushStatus.OK}
+    for destination in rejected:
+        for line in _push_error_lines(done):
+            refs = _push_error_refs(line)
+            if refs is not None and (refs == {destination} or (not refs and len(rejected) == 1)):
+                result = results[destination]
+                detail = scrub(f"{result.detail}; {line}")[:DETAIL_CHARS]
+                results[destination] = PushResult(result.status, detail)
+                break
     if not results and done.code not in {0, TIMEOUT_CODE} and len(updates) > 1:
         for update in updates:
             results.update(push_refs(git, [update]))
@@ -1384,11 +1420,49 @@ def push_refs(git: Git, updates: Sequence[tuple[str, str]]) -> dict[str, PushRes
     return results
 
 
+def _push_error_refs(line: str) -> set[str] | None:
+    """Exact refs with ASCII framing; unknown punctuation has no attribution."""
+    refs: set[str] = set()
+    for word in re.split(r"[ \t\r\n\v\f]+", line):
+        if "refs/" not in word:
+            continue
+        if word.startswith(("'refs/", '"refs/')):
+            ref, closing, suffix = word[1:].partition(word[0])
+            if not closing or any(mark not in ",:;()" for mark in suffix):
+                return None
+            refs.add(ref)
+        elif word.startswith("refs/"):
+            ref = word.removesuffix(":")
+            if re.fullmatch(r"refs/(?:[\w./-]|[^\x00-\x7f])+", ref) is None or ref.endswith("."):
+                return None
+            refs.add(ref)
+        else:
+            return None
+    return refs
+
+
+def _push_error_lines(done: Done) -> Iterator[str]:
+    """Precise errors before context; ASCII framing preserves Unicode ref text."""
+    lines = done.err.decode("utf-8", "surrogateescape").split("\n")
+    for context_only in (False, True):
+        for line in lines:
+            remote_message = line[7:].lstrip(" \t\r\n\v\f") if line.startswith("remote:") else ""
+            remote_error = remote_message.startswith("error:")
+            context = remote_error and remote_message[6:].lstrip(" \t\r\n\v\f").startswith(
+                ("Trace:", "See https://", "See http://")
+            )
+            if (
+                (line.startswith(("error:", "fatal:")) or remote_error)
+                and "failed to push some refs" not in line
+                and context == context_only
+            ):
+                yield line.strip(" \t\r\n\v\f")
+
+
 def push_detail(done: Done) -> str:
-    """Why a whole push failed: git's first error line (the last one only says it failed)."""
-    for line in done.err.decode("utf-8", "replace").splitlines():
-        if line.startswith(("error:", "fatal:")) and "failed to push some refs" not in line:
-            return scrub(line.strip())[:DETAIL_CHARS]
+    """Why a whole push failed: git's first precise error, including remote errors."""
+    for line in _push_error_lines(done):
+        return scrub(line)[:DETAIL_CHARS]
     return done.detail()
 
 
@@ -1771,6 +1845,7 @@ class Plan:
     items: list[Item] = field(default_factory=list)
     refused_deletions: int = 0
     refused_trash: int = 0
+    retired: int = 0
 
 
 def make_plan(
@@ -1806,19 +1881,31 @@ def make_plan(
         act = decide(local.versions.get(path), remote.get(path), base_version, on_disk=on_disk)
         plan.items.append(Item(path, act, local.versions.get(path), remote.get(path), base_version))
     if not ctx.allow_deletions:
-        plan.refused_deletions = _refuse_mass(plan, Act.DROP)
+        plan.retired = sum(
+            1 for item in plan.items if item.act is Act.DROP and _retired(ctx, item.path)
+        )
+        plan.refused_deletions = _refuse_mass(plan, Act.DROP, lambda path: _retired(ctx, path))
         plan.refused_trash = _refuse_mass(plan, Act.TRASH)
     plan.items = separate_names(plan.items, [*fixed, *(f"{path}/" for path in local_dirs)])
     return plan
 
 
-def _refuse_mass(plan: Plan, act: Act) -> int:
-    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many."""
-    count = sum(1 for item in plan.items if item.act is act)
+def _retired(ctx: Context, path: str) -> bool:
+    """Whether a local deletion of ``path`` was named by a ``--retire`` pattern of this run."""
+    return any(fnmatch.fnmatchcase(path, pattern) for pattern in ctx.retire)
+
+
+def _refuse_mass(plan: Plan, act: Act, exempt: Callable[[str], bool] = lambda _path: False) -> int:
+    """Turn more than MAX_LOCAL_DELETIONS items of ``act`` into KEEP; returns how many.
+
+    ``exempt`` paths (the local deletions a ``--retire`` pattern names) neither count nor turn."""
+    count = sum(1 for item in plan.items if item.act is act and not exempt(item.path))
     if count <= MAX_LOCAL_DELETIONS:
         return 0
     plan.items = [
-        Item(item.path, Act.KEEP, item.local, item.remote, item.base) if item.act is act else item
+        Item(item.path, Act.KEEP, item.local, item.remote, item.base)
+        if item.act is act and not exempt(item.path)
+        else item
         for item in plan.items
     ]
     return count
@@ -2263,7 +2350,13 @@ def scan_state(ctx: Context, base: Base, *, store: bool) -> Scan:
         if io_path(folder.root, windows=ctx.windows).is_dir():
             walk_folder(folder, walk, windows=ctx.windows)
     remote_versions = remote.versions(lambda path: owned(path) and path not in blocked)
-    unblocked = {key: value for key, value in base.entries.items() if key not in blocked}
+    # An unsafe base path (an older filter took a copied worktree's ".git" file; git never
+    # stored it in the state) is in neither side: it is dropped, so the next base forgets it.
+    unblocked = {
+        key: value
+        for key, value in base.entries.items()
+        if key not in blocked and not unsafe_path(key)
+    }
     # A base the remote history no longer holds is not a common ancestor: without one, a
     # difference is a conflict (both kept), never an overwrite or a trash move.
     in_history, extra_parent = base_in_history(ctx, base, remote)
@@ -2389,6 +2482,8 @@ def plan_notes(scan: Scan) -> list[str]:
         for count, what, verb in refusals
         if count
     ]
+    if scan.plan.retired:
+        notes.append(f"retired {scan.plan.retired} local deletions named by --retire")
     return notes
 
 
@@ -2594,12 +2689,16 @@ class Worktree:
     branch: str
 
 
+def _worktree_fields(git: Git) -> list[list[str]]:
+    """Every registration record, including bare and prunable worktrees."""
+    out = git.must("worktree", "list", "--porcelain", "-z")
+    return [split_z(block) for block in out.split(b"\0\0")]
+
+
 def list_worktrees(git: Git) -> list[Worktree]:
     """Every usable worktree (not bare, not prunable, with a commit)."""
-    out = git.must("worktree", "list", "--porcelain", "-z")
     found: list[Worktree] = []
-    for block in out.split(b"\0\0"):
-        fields = split_z(block)
+    for fields in _worktree_fields(git):
         values = {item.split(" ", 1)[0]: item.partition(" ")[2] for item in fields}
         if "worktree" not in values or "bare" in values or "prunable" in values:
             continue
@@ -2776,11 +2875,46 @@ def wip_names(ctx: Context, worktrees: Sequence[Worktree]) -> dict[Path, str]:
     return names
 
 
+def _worktree_retired(git: Git, path: Path) -> bool:
+    """A captured path is gone only when its registration is gone too."""
+    records = _worktree_fields(git)
+    registrations = records[:-1]
+    if not registrations or records[-1]:
+        return False
+    captured = os.path.normcase(os.path.normpath(path))
+    seen: set[str] = set()
+    for fields in registrations:
+        paths = [
+            field.removeprefix("worktree ") for field in fields if field.startswith("worktree ")
+        ]
+        if len(paths) != 1 or not Path(paths[0]).is_absolute():
+            return False
+        registered = os.path.normcase(os.path.normpath(paths[0]))
+        if registered == captured or registered in seen:
+            return False
+        seen.add(registered)
+    try:
+        path.lstat()
+    except FileNotFoundError:
+        return True
+    return False
+
+
 def snapshot_worktree(
     ctx: Context, worktree: Worktree, name: str, report: Report
 ) -> tuple[str, str] | None:
     """Record one worktree in the report; the WIP snapshot commit and ref when it is dirty."""
-    paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
+    try:
+        paths = changed_paths(Git(worktree.path, ctx.runner, ctx.env))
+    except SyncError as exc:
+        try:
+            retired = _worktree_retired(ctx.git, worktree.path)
+        except (OSError, SyncError) as recheck:
+            raise SyncError(f"{exc}; retirement recheck failed: {recheck}") from exc
+        if not retired:
+            raise
+        report.notes.append(f"retired worktree {worktree.path} after capture; status: {exc}")
+        return None
     report.worktrees.append(
         {
             "path": str(worktree.path),
@@ -2892,14 +3026,14 @@ def _push_code(ctx: Context, updates: Sequence[tuple[str, str]], report: Report)
         elif short.startswith(f"{BACKUP_PREFIX}/") and result.status is PushStatus.REJECTED:
             retry.append((sha, f"{destination}-{sha[:SHORT_SHA]}"))
         else:
-            _push_problem(report, short, result)
+            _push_problem(report, short, result, source_oid=sha)
     for sha, destination in retry:
         result = push_refs(ctx.git, [(sha, destination)])[destination]
         short = destination.removeprefix("refs/heads/")
         if result.status is PushStatus.OK:
             _record_push(report, short)
         else:
-            _push_problem(report, short, result)
+            _push_problem(report, short, result, source_oid=sha)
 
 
 def _record_push(report: Report, short: str) -> None:
@@ -2911,10 +3045,10 @@ def _record_push(report: Report, short: str) -> None:
         report.pushed.append(short)
 
 
-def _push_problem(report: Report, short: str, result: PushResult) -> None:
+def _push_problem(report: Report, short: str, result: PushResult, *, source_oid: str) -> None:
     """A push that failed is a failed step (exit 1); a rejected or busy one waits for the next
     round (the merge, or the other push, comes first)."""
-    line = f"push of {short} {result.status.value}: {result.detail}"
+    line = f"push of {short} {result.status.value}: {result.detail} [source {source_oid}]"
     if result.status is PushStatus.FAILED:
         report.failures.append(line)
     else:
@@ -3494,11 +3628,56 @@ class WatchLog:
             handle.write(line + "\n")
 
 
+def _lock_exclusive_nowait(fd: int) -> None:
+    """Take an OS-level exclusive lock on the first byte of ``fd`` without waiting; raises
+    OSError when another process holds it. The OS drops it when the process ends."""
+    if sys.platform == "win32":
+        import msvcrt  # noqa: PLC0415 - Windows-only module
+
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+    else:
+        import fcntl  # noqa: PLC0415 - POSIX-only module
+
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+
+@contextlib.contextmanager
+def single_watcher(state_dir: Path) -> Iterator[bool]:
+    """Hold the one-watcher guard (``watch.guard`` in the state directory) for the loop's whole
+    life; yields False when another live loop holds it. Two launchers (the logon task and a
+    leftover Startup folder entry) once started two loops that fought over the sync lock for
+    hours; a second loop now ends at once instead. No pid is recorded, so nothing goes stale."""
+    state_dir.mkdir(parents=True, exist_ok=True)
+    fd = os.open(state_dir / WATCH_GUARD, os.O_RDWR | os.O_CREAT, 0o644)
+    try:
+        try:
+            _lock_exclusive_nowait(fd)
+        except OSError:
+            yield False
+            return
+        yield True
+    finally:
+        os.close(fd)
+
+
 def watch(
     ctx: Context, interval: float, stop: threading.Event, max_rounds: int | None = None
 ) -> int:
-    """Loop: sync, deploy --yes when auto_deploy, wait. Errors are logged; the loop goes on."""
+    """Loop: sync, deploy --yes when auto_deploy, wait. Errors are logged; the loop goes on.
+    Only one loop runs per state directory (single_watcher); a second one logs and ends."""
     log = WatchLog(ctx.state_dir / WATCH_LOG)
+    with single_watcher(ctx.state_dir) as alone:
+        if not alone:
+            log.write("[round 0] another watch loop holds the guard; this one ends")
+            return EXIT_OK
+        return _watch_rounds(ctx, interval, stop, max_rounds, log)
+
+
+def _watch_rounds(
+    ctx: Context, interval: float, stop: threading.Event, max_rounds: int | None, log: WatchLog
+) -> int:
+    """The rounds of the one watch loop."""
     rounds = 0
     while not stop.is_set():
         rounds += 1
@@ -3616,10 +3795,17 @@ def install_task(ctx: Context, *, remove: bool) -> tuple[int, list[str]]:
     if not done.ok:
         return _install_startup(ctx, command, done.detail())
     started = ctx.runner(["schtasks", "/Run", "/TN", TASK_NAME], env=ctx.env)
-    return (EXIT_OK if started.ok else EXIT_FAILED), [
+    lines = [
         f"install-task: {TASK_NAME!r} runs {command}",
         f"install-task: start: {started.detail()}",
     ]
+    entry = startup_file(ctx)
+    if entry.exists():
+        # One launcher only: a Startup entry left from an earlier refused install would start a
+        # second loop at every logon beside the task.
+        entry.unlink()
+        lines.append(f"install-task: removed the earlier Startup folder entry {entry}")
+    return (EXIT_OK if started.ok else EXIT_FAILED), lines
 
 
 # --- the command line -----------------------------------------------------------------------------
@@ -3634,6 +3820,14 @@ def build_parser() -> argparse.ArgumentParser:
         "--allow-deletions",
         action="store_true",
         help=f"propagate more than {MAX_LOCAL_DELETIONS} local deletions",
+    )
+    common.add_argument(
+        "--retire",
+        action="append",
+        default=[],
+        metavar="PATTERN",
+        help="propagate the local deletions of state paths matching this fnmatch pattern"
+        " (e.g. 'cache/a/*/source/*') past the mass-deletion guard; other deletions stay guarded",
     )
     parser = argparse.ArgumentParser(
         prog="sync_state.py",
@@ -3686,6 +3880,7 @@ def dispatch(args: argparse.Namespace, host: Host) -> tuple[int, list[str]]:
         create=not read_only,
         allow_deletions=args.allow_deletions,
     )
+    ctx = dataclasses.replace(ctx, retire=tuple(args.retire))
     if args.command in {"install-task", "uninstall-task"}:
         return install_task(ctx, remove=args.command == "uninstall-task")
     if args.command == "hook":

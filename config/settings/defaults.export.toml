@@ -79,6 +79,11 @@
 # ai_outage.flatten_after_s: class H, AI reach NEVER; AI_AGENT.md: used only when position_policy is FLATTEN_AFTER
 "ai_outage.flatten_after_s" = 14400
 
+# ai.aal.recover_hold_s: class H, AI reach NEVER; AI_AGENT.md AG-14, GL O-01: a brain counts only after it was READY this long
+"ai.aal.recover_hold_s" = 300
+# ai.health.evidence_max_age_s: class H, AI reach NEVER; readme-answers AI-HEALTH-PRODUCER-20261121: age limit of a brain's last good answer
+"ai.health.evidence_max_age_s" = 90000
+
 # notify.toast.enabled: class H, AI reach NEVER; DP section 6, GL D-38
 "notify.toast.enabled" = true
 # notify.telegram.enabled: class H, AI reach NEVER; 20261021: required e-mail replaces Telegram
@@ -462,8 +467,8 @@
 "risk.inv.trip.ai_window_s" = 3600
 # risk.inv.trip.engine_window_s: class C, AI reach READ; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). The window of risk.limits.engine_fault_trip_count
 "risk.inv.trip.engine_window_s" = 600
-# risk.guard.facts_max_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Plan amendment 8: the oldest guard snapshot an entry may cite
-"risk.guard.facts_max_age_ms" = 3000
+# risk.guard.facts_max_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). User decision GUARD-AGE-10S-20261121: the oldest guard snapshot an entry may cite, 10 s (plan amendment 8 set 3000 ms); every hard limit, every other freshness bound, the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged
+"risk.guard.facts_max_age_ms" = 10000
 # risk.guard.fence_margin: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Plan amendment 8: the discount applied to every guard headroom figure
 "risk.guard.fence_margin" = "0.02"
 # risk.guard.authority_margin_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Plan amendment 8: stop relying on an authority this long before expiry
@@ -484,10 +489,156 @@
 # recon.account_max_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). An account state older than this gives CALC_FAILURE for an entry
 "recon.account_max_age_ms" = 10000
 
-# exec.risk.max_verdict_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, EX-03 (the report wait stays below the shim deadline); a risk verdict is valid this long
-"exec.risk.max_verdict_age_ms" = 5000
+# exec.risk.max_verdict_age_ms: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). User decision APPROVAL-VALIDITY-30S-20261122 (supersedes APPROVAL-VALIDITY-15S): a risk verdict (an approval) is valid this long, 30 s (it moved from the deferred table at 5000 ms, EX section 13, EX-03); every other freshness bound, the slippage cap and the current-state checks at commit, TX1 and TX2 are unchanged
+"exec.risk.max_verdict_age_ms" = 30000
 # exec.intent.ttl_s: class H, AI reach NEVER; proposed default, not financial advice, to be calibrated; SIMULATION and PAPER only (RULES-PRECEDENCE resolved 2). Moved unchanged from the deferred table: EX section 13, GL 2.11; an older intent is STALE_INTENT
 "exec.intent.ttl_s" = 60
+# exec.entry.resting_allowed: class H, AI reach NEVER; EXECUTION EX-34, RD-Q-33; P5 E2: resting entries allowed in every book
+"exec.entry.resting_allowed" = true
+# exec.entry.gtd_s: class H, AI reach NEVER; EXECUTION EX-34; P5 E2: goodTillDate must exceed now plus 600 seconds
+"exec.entry.gtd_s" = 900
+# exec.entry.gtx_ttl_s: class H, AI reach NEVER; P5 E2, C-12/C-13: GTX stays GTX; guard cancels by id after this positive TTL
+"exec.entry.gtx_ttl_s" = 900
+# exec.entry.remainder_policy: class H, AI reach NEVER; EXECUTION EX-32; P5 E2: KEEP_UNTIL_EXPIRY requires WHOLE_POSITION stop cover
+"exec.entry.remainder_policy" = "CANCEL_AFTER_FIRST_FILL"
+# exec.report_wait_ms: class H, AI reach NEVER; EXECUTION EX-03; P5 E11: report caller wait below shim deadline, not transaction rollback
+"exec.report_wait_ms" = 8000
+# exec.intake.ai_max_per_min: class H, AI reach NEVER; P5 E18: per-service AI intent intake per minute; HUMAN-owned, AI NEVER
+"exec.intake.ai_max_per_min" = 10
+# exec.intent.max_revisions: class H, AI reach NEVER; GL 2.11; P5 E11: proposed default, to be calibrated by evidence
+"exec.intent.max_revisions" = 3
+# exec.settle_window_ms: class H, AI reach NEVER; EXECUTION section 13 BX-CFG-04; P5 E11: proposed default, to be calibrated by evidence
+"exec.settle_window_ms" = 5000
+# exec.indeterminate.recheck_ms: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
+"exec.indeterminate.recheck_ms" = 1000
+# exec.indeterminate.max_wait_s: class H, AI reach NEVER; EXECUTION EX-44; P5 E11: proposed default, to be calibrated by evidence
+"exec.indeterminate.max_wait_s" = 60
+# exec.retry.entry_attempts: class H, AI reach NEVER; P5 E11/N3: entries never retry automatically; a new entry is a new decision
+"exec.retry.entry_attempts" = 0
+# exec.retry.reduce_only_attempts: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
+"exec.retry.reduce_only_attempts" = 3
+# exec.retry.backoff_ms: class H, AI reach NEVER; EXECUTION EX-42; P5 E11: proposed default, to be calibrated by evidence
+"exec.retry.backoff_ms" = [200, 400, 800]
+# exec.fault.unknown_trip_count: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
+"exec.fault.unknown_trip_count" = 3
+# exec.fault.unknown_trip_window_s: class H, AI reach NEVER; P5 E11: proposed default, to be calibrated by evidence; section 8.2(f)
+"exec.fault.unknown_trip_window_s" = 3600
+# exec.manual.symbol_lock: class H, AI reach NEVER; P5 E11: HUMAN rows only, AI reach NEVER
+"exec.manual.symbol_lock" = true
+# exec.gate.read_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
+"exec.gate.read_timeout_ms" = 6000
+# exec.gate.write_timeout_ms: class H, AI reach NEVER; P5 AMENDMENT 5 section 6: proposed default, to be calibrated by evidence
+"exec.gate.write_timeout_ms" = 6000
+# exec.recv_window_write_ms: class H, AI reach NEVER; P5 C-04/E3 section 13: write acceptance window, no longer than exec.recv_window_ms
+"exec.recv_window_write_ms" = 3000
+# exec.acceptance_margin_ms: class H, AI reach NEVER; P5 E3 section 6/13: proposed acceptance margin, to be calibrated by evidence
+"exec.acceptance_margin_ms" = 1000
+# exec.journal.db_timeout_ms: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: caller wait, not SQLite busy timeout
+"exec.journal.db_timeout_ms" = 500
+# exec.journal.db_retry_s: class H, AI reach NEVER; EXECUTION EX-16; P5 E5: sticky degraded safety routing
+"exec.journal.db_retry_s" = 30
+# exec.ejournal.prealloc_mb: class H, AI reach NEVER; EXECUTION EX-15; P5 E5: actual preallocated bytes
+"exec.ejournal.prealloc_mb" = 16
+# exec.ejournal.spare_files: class H, AI reach NEVER; EXECUTION EX-15; P5 E5: spare files
+"exec.ejournal.spare_files" = 1
+# exec.ejournal.retain_days: class H, AI reach NEVER; EXECUTION EX-18; P5 E5: archive retention
+"exec.ejournal.retain_days" = 90
+
+# protect.verify_deadline_ms: class H, AI reach NEVER; EXECUTION 9.2, C-02; P5 E12: verified within this of the first fill, else closed
+"protect.verify_deadline_ms" = 35000
+# protect.working_type: class H, AI reach NEVER; si-design E12; P5 E12: a frozen mirror of the safe-box pin, not a HUMAN setting
+"protect.working_type" = "MARK_PRICE"
+# protect.price_protect: class H, AI reach NEVER; si-design E12; P5 E12: a frozen mirror of the safe-box pin, not a HUMAN setting
+"protect.price_protect" = false
+# protect.trigger_stall_ms: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: a TRIGGERING stall this long escalates to the close
+"protect.trigger_stall_ms" = 3000
+# protect.backstop.enabled: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the local backstop supplements the exchange-side stop
+"protect.backstop.enabled" = true
+# protect.backstop.breach_hold_s: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the mark beyond the trigger this long with no progress
+"protect.backstop.breach_hold_s" = 5
+# protect.replace.max_gap_ms: class H, AI reach NEVER; EXECUTION 9.4; P5 E12: the verification window of a protection move
+"protect.replace.max_gap_ms" = 2000
+
+# exec.stop.loosen_policy: class H, AI reach NEVER; EXECUTION EX-50; P5 E12: a looser stop is refused or needs the full Risk chain
+"exec.stop.loosen_policy" = "REFUSE"
+# exec.tp.kind: class H, AI reach NEVER; EXECUTION 5.1; P5 E12: reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo
+"exec.tp.kind" = "REDUCE_ONLY_LIMIT"
+# exec.close.method_default: class H, AI reach NEVER; EXECUTION 13; P5 E12: a normal close; every safety close is a reduce-only MARKET
+"exec.close.method_default" = "MARKET"
+# exec.close.limit_ttl_s: class H, AI reach NEVER; EXECUTION 13; P5 E12: a normal LIMIT close falls back to MARKET after this TTL
+"exec.close.limit_ttl_s" = 30
+
+# protect.liq.reduce_fraction: class H, AI reach NEVER; RISK H5-07; P5 E12 (new): the reduce-only share of a LIQ_REDUCE job
+"protect.liq.reduce_fraction" = "0.5"
+
+# recon.poll_s.coinm_algo: class H, AI reach NEVER; BX-CFG-11; P5 E12 (new): COIN-M protection is polled, not trusted to the stream
+"recon.poll_s.coinm_algo" = 10
+
+# exec.twap.books: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The books whose capped IOC entries may be sliced; never LIVE
+"exec.twap.books" = ["SIMULATION", "PAPER"]
+# exec.twap.depth_fraction_trigger: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. An entry is sliced when its quantity exceeds this share of the visible depth inside its slippage cap; each slice takes at most this share
+"exec.twap.depth_fraction_trigger" = "0.10"
+# exec.twap.max_slices: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. The most slices of one entry
+"exec.twap.max_slices" = 10
+# exec.twap.interval_s: class H, AI reach NEVER; P5 E14, C-26: proposed default, to be calibrated by evidence. Seconds between two slices
+"exec.twap.interval_s" = 10
+
+# paper.latency.source: class H, AI reach NEVER; P5 E15, PLAN section 8: proposed default, to be calibrated by evidence. Actual per-host measured REST RTT; no zero latency fallback
+"paper.latency.source" = "MEASURED_REST_RTT"
+# paper.impact.coefficient: class H, AI reach NEVER; P5 E15, PLAN section 8: proposed default, to be calibrated by evidence. PaperSettings v1 implements only zero impact (pure book walk)
+"paper.impact.coefficient" = "0"
+# paper.queue.ahead_factor: class H, AI reach NEVER; P5 E15, PLAN section 8: proposed default, to be calibrated by evidence. PaperSettings v1 implements only the unit queue factor
+"paper.queue.ahead_factor" = "1.0"
+# paper.fault.rate: class H, AI reach NEVER; P5 E15, PLAN section 8: proposed default, to be calibrated by evidence. Probability of lost replies and duplicated or delayed events
+"paper.fault.rate" = "0.002"
+# paper.seed: class H, AI reach NEVER; P5 E15, PLAN section 8: proposed default, to be calibrated by evidence. Deterministic keyless fill-model seed
+"paper.seed" = 1
+
+# stream.user.keepalive_s: class H, AI reach NEVER; P5 E9, L-G: listenKey keepalive PUT period; the key lapses after 60 minutes
+"stream.user.keepalive_s" = 1500
+# stream.user.silence_s: class H, AI reach NEVER; P5 E9, L-F: no relayed message at all for this long is a stream gap
+"stream.user.silence_s" = 200
+
+# recon.max_resolve_s: class H, AI reach NEVER; PLAN 7.2 L-B: unresolved this long, the venue HALTS; P5 E13 (proposed default)
+"recon.max_resolve_s" = 120
+# recon.stable_reads_required: class H, AI reach NEVER; PLAN 7.3: agreeing reads that release a freeze; P5 E13 (proposed default)
+"recon.stable_reads_required" = 2
+# recon.flat_reads: class H, AI reach NEVER; PLAN 7.7: flat reads before leftover protection is cancelled; P5 E13 (proposed default)
+"recon.flat_reads" = 2
+# recon.absent.quarantine_s: class H, AI reach NEVER; N8, Q01: an ABSENT entry holds its symbol this long; P5 E13 (proposed default)
+"recon.absent.quarantine_s" = 60
+# recon.absent.recheck_s: class H, AI reach NEVER; PLAN 7.2 L-I: the quarantine recheck period; P5 E13 (proposed default)
+"recon.absent.recheck_s" = 10
+# recon.periodic_full_s: class H, AI reach NEVER; PLAN 7.2 L-E: the periodic FULL run; P5 E13 (proposed default)
+"recon.periodic_full_s" = 900
+# recon.poll_s.positions: class H, AI reach NEVER; PLAN 7.2 L-D: positions light poll; P5 E13 (proposed default)
+"recon.poll_s.positions" = 30
+# recon.poll_s.working_orders: class H, AI reach NEVER; PLAN 7.2 L-D: working orders light poll; P5 E13 (proposed default)
+"recon.poll_s.working_orders" = 30
+# recon.poll_s.algo_orders: class H, AI reach NEVER; PLAN 7.2 L-D: algo orders light poll; P5 E13 (proposed default)
+"recon.poll_s.algo_orders" = 30
+# recon.poll_s.balance: class H, AI reach NEVER; PLAN 7.2 L-D: balance light poll; P5 E13 (proposed default)
+"recon.poll_s.balance" = 60
+# recon.poll_s.symbol_config: class H, AI reach NEVER; PLAN 7.2 L-D: symbolConfig poll; P5 E13 (proposed default)
+"recon.poll_s.symbol_config" = 600
+# recon.poll_s.mode_flags: class H, AI reach NEVER; PLAN 7.2 L-D: account mode flags poll; P5 E13 (proposed default)
+"recon.poll_s.mode_flags" = 900
+# recon.poll_s.api_trading_status: class H, AI reach NEVER; PLAN 7.2 L-D: apiTradingStatus poll; P5 E13 (proposed default)
+"recon.poll_s.api_trading_status" = 300
+# recon.net.recover_hold_s: class H, AI reach NEVER; PLAN 7.2 L-F, M66: hold after a gap or outage; P5 E13 (proposed default)
+"recon.net.recover_hold_s" = 30
+# recon.tol.qty_steps: class H, AI reach NEVER; PLAN 7.5 D2: position tolerance in steps; P5 E13 (proposed default)
+"recon.tol.qty_steps" = 0
+# recon.tol.price_ticks: class H, AI reach NEVER; PLAN 7.5: price tolerance in ticks; P5 E13 (proposed default)
+"recon.tol.price_ticks" = 1
+# recon.tol.balance_fraction: class H, AI reach NEVER; PLAN 7.5 D5: of equity; P5 E13 (proposed default)
+"recon.tol.balance_fraction" = "0.0005"
+# recon.tol.balance_min_units: class H, AI reach NEVER; PLAN 7.5 D5: the balance tolerance floor in units; P5 E13 (proposed default)
+"recon.tol.balance_min_units" = "0.01"
+# recon.tol.liq_price_fraction: class H, AI reach NEVER; PLAN 7.5 D4: liquidation price; P5 E13 (proposed default)
+"recon.tol.liq_price_fraction" = "0.005"
+# recon.unfiltered_reads_above_symbols: class H, AI reach NEVER; PLAN E13: beyond this many held symbols one unfiltered read (weight 40) is cheaper; P5 E13 (proposed default)
+"recon.unfiltered_reads_above_symbols" = 8
 
 # map.max_price_dev: class C, AI reach NEVER; proposed default, not financial advice, to be calibrated (multi-venue task MV2). Two venues' prices per coin agree within this share before a name match or a multiplier counts; the alias check's distance to a power of ten
 "map.max_price_dev" = "0.02"
@@ -539,3 +690,179 @@
 
 # runtime.heartbeat.interval_s: class H, AI reach NEVER; .cache/linux-design/PLAN.md L8:407 (heartbeat every 5 s; existing key promoted)
 "runtime.heartbeat.interval_s" = 5
+
+# budget.claude_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.max_calls_hour" = 12
+# budget.claude_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.max_calls_5h" = 45
+# budget.claude_cli.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.max_calls_day" = 150
+# budget.claude_cli.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.max_calls_week" = 1050
+# budget.agy_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.max_calls_hour" = 12
+# budget.agy_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.max_calls_5h" = 45
+# budget.agy_cli.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.max_calls_day" = 150
+# budget.agy_cli.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.max_calls_week" = 1050
+# budget.codex_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.max_calls_hour" = 12
+# budget.codex_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.max_calls_5h" = 45
+# budget.codex_cli.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.max_calls_day" = 150
+# budget.codex_cli.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.max_calls_week" = 1050
+# budget.grok_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.max_calls_hour" = 6
+# budget.grok_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.max_calls_5h" = 20
+# budget.grok_cli.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.max_calls_day" = 60
+# budget.grok_cli.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.max_calls_week" = 300
+# budget.kimi_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.max_calls_hour" = 6
+# budget.kimi_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.max_calls_5h" = 20
+# budget.kimi_cli.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.max_calls_day" = 60
+# budget.kimi_cli.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.max_calls_week" = 300
+# budget.copilot_cli.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.max_calls_hour" = 2
+# budget.copilot_cli.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.max_calls_5h" = 6
+# budget.copilot_cli.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.max_calls_day" = 12
+# budget.copilot_cli.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.max_calls_week" = 80
+# budget.ollama.max_calls_hour: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.ollama.max_calls_hour" = 2
+# budget.ollama.max_calls_5h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.ollama.max_calls_5h" = 10
+# budget.ollama.max_calls_day: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.ollama.max_calls_day" = 24
+# budget.ollama.max_calls_week: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+# unset by default (no seed value): budget.ollama.max_calls_week
+# budget.claude_cli.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.min_gap_s" = 20
+# budget.agy_cli.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.min_gap_s" = 20
+# budget.codex_cli.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.min_gap_s" = 20
+# budget.grok_cli.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.min_gap_s" = 20
+# budget.kimi_cli.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.min_gap_s" = 20
+# budget.copilot_cli.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.min_gap_s" = 300
+# budget.ollama.min_gap_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.ollama.min_gap_s" = 0
+# budget.claude_cli.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.ramp" = true
+# budget.agy_cli.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.ramp" = true
+# budget.codex_cli.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.ramp" = true
+# budget.grok_cli.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.ramp" = true
+# budget.kimi_cli.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.ramp" = true
+# budget.copilot_cli.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.ramp" = true
+# budget.ollama.ramp: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.ollama.ramp" = true
+# budget.claude_cli.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.claude_cli.max_parallel" = 1
+# budget.agy_cli.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.agy_cli.max_parallel" = 1
+# budget.codex_cli.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.codex_cli.max_parallel" = 1
+# budget.grok_cli.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.grok_cli.max_parallel" = 1
+# budget.kimi_cli.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.kimi_cli.max_parallel" = 1
+# budget.copilot_cli.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.copilot_cli.max_parallel" = 1
+# budget.ollama.max_parallel: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"budget.ollama.max_parallel" = 1
+
+# provider.claude_cli.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.claude_cli.models.forecaster
+# provider.claude_cli.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.claude_cli.models.advisor
+# provider.claude_cli.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.claude_cli.models.final
+# provider.agy_cli.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.agy_cli.models.forecaster
+# provider.agy_cli.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.agy_cli.models.advisor
+# provider.agy_cli.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.agy_cli.models.final
+# provider.codex_cli.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.codex_cli.models.forecaster
+# provider.codex_cli.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.codex_cli.models.advisor
+# provider.codex_cli.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.codex_cli.models.final
+# provider.grok_cli.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.grok_cli.models.forecaster
+# provider.grok_cli.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.grok_cli.models.advisor
+# provider.grok_cli.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.grok_cli.models.final
+# provider.kimi_cli.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.kimi_cli.models.forecaster
+# provider.kimi_cli.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.kimi_cli.models.advisor
+# provider.kimi_cli.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.kimi_cli.models.final
+# provider.copilot_cli.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.copilot_cli.models.forecaster
+# provider.copilot_cli.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.copilot_cli.models.advisor
+# provider.copilot_cli.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.copilot_cli.models.final
+# provider.ollama.models.forecaster: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.ollama.models.forecaster
+# provider.ollama.models.advisor: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.ollama.models.advisor
+# provider.ollama.models.final: class H, AI reach NEVER; brain PLAN464: explicitly selected before enable; installed provider spec still validates model
+# unset by default (no seed value): provider.ollama.models.final
+
+# ai.early.enabled: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.early.enabled" = false
+# ai.early.cadence_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.early.cadence_s" = 900
+
+# episode.max_repair: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"episode.max_repair" = 1
+
+# ensemble.pool.min_ok: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ensemble.pool.min_ok" = 1
+
+# ai.early.symbols: class H, AI reach NEVER; brain PLAN467/B8; actual exchangeInfo membership required by runtime pack owner
+"ai.early.symbols" = ["BTCUSDT", "ETHUSDT", "XAUUSDT"]
+# ai.early.cycle_offset_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.early.cycle_offset_s" = 20
+# ai.early.forecast_deadline_s: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.early.forecast_deadline_s" = 300
+# ai.early.horizons_s: class H, AI reach NEVER; brain PLAN470/B8; horizon900 requires a later authoritative output capability
+"ai.early.horizons_s" = [3600, 14400]
+# ai.max_concurrent_calls: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.max_concurrent_calls" = 3
+# ai.journal.pack_retention_days: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.journal.pack_retention_days" = 365
+# ai.pack.bars.5m: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.pack.bars.5m" = 24
+# ai.pack.bars.15m: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.pack.bars.15m" = 32
+# ai.pack.bars.1h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.pack.bars.1h" = 48
+# ai.pack.bars.4h: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.pack.bars.4h" = 30
+# ai.pack.bars.1d: class H, AI reach NEVER; brain PLAN5.4 B7/B8 C8/C33; proposed defaults to be calibrated; HUMAN-owned call counts
+"ai.pack.bars.1d" = 30

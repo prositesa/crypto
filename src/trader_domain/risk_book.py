@@ -102,18 +102,23 @@ from trader_domain.contract_family import ContractFamily, ContractVenue, Quantit
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import (
-    AccountState,
     CoinMatch,
     HeldPosition,
     InstrumentRiskSpec,
+    NativeAccountState,
+    NativeWorkingEntry,
+    PaperPoolBalance,
+    PaperWorkingEntry,
     PoolBalance,
     ReservationView,
     RiskInputs,
-    WorkingEntry,
+    pool_fraction,
+    working_price,
 )
 from trader_domain.risk_intent import LiveStage, OrderKind, RiskBook
 from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import MONEY_QUANTUM, assumed_price, cost_to_open, opening_cost
+from trader_domain.risk_scope import ScopeKind as ScopeKind  # noqa: PLC0414
 from trader_domain.risk_stats import RATIO_QUANTUM, StressPosition, position_stress_loss
 from trader_domain.venues import (
     CoinKey,
@@ -229,13 +234,6 @@ def _ratio_up(value: Fraction) -> Decimal:
 # ---------------------------------------------------------------------------------------------
 # The scope
 # ---------------------------------------------------------------------------------------------
-
-
-class ScopeKind(StrEnum):
-    """The layer a metric is computed on (P4 AMENDMENT 5)."""
-
-    VENUE = "VENUE"
-    AGGREGATE = "AGGREGATE"
 
 
 @dataclass(frozen=True, slots=True)
@@ -416,7 +414,7 @@ class BookTerms:
         raise _unavailable(f"no cluster holds {coin}")
 
 
-def _fresh_account(account: AccountState, now_utc_ns: int, max_age_ns: int) -> bool:
+def _fresh_account(account: NativeAccountState, now_utc_ns: int, max_age_ns: int) -> bool:
     """Reconciled and no older than ``max_age_ns`` (a snapshot from the future is not fresh)."""
     return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns
 
@@ -457,14 +455,14 @@ def _asset_usd(
 
 def _scope_accounts(
     inputs: RiskInputs, scope: RiskScope, terms: BookTerms
-) -> tuple[list[AccountState], list[AccountState]]:
+) -> tuple[list[NativeAccountState], list[NativeAccountState]]:
     """The fresh and the stale accounts of the scope; a VENUE scope needs its account fresh.
 
     Raises:
         BookError: CALC_FAILURE for a VENUE scope whose account is missing or stale.
     """
-    fresh: list[AccountState] = []
-    stale: list[AccountState] = []
+    fresh: list[NativeAccountState] = []
+    stale: list[NativeAccountState] = []
     for venue in scope.venues:
         account = inputs.account(venue)
         if account is not None and _fresh_account(
@@ -478,9 +476,19 @@ def _scope_accounts(
     return fresh, stale
 
 
+def _paper_pool_usd(
+    inputs: RiskInputs, pool: PaperPoolBalance, amount: Fraction, terms: BookTerms
+) -> Fraction:
+    if inputs.book is not RiskBook.PAPER or inputs.native_paper is None:
+        raise _failure("native PAPER pool requires its complete same-cut source")
+    if pool.asset in STABLE_USD_ASSETS:
+        return amount
+    return amount * _coin_price(inputs, pool.asset, terms)
+
+
 def _pools_usd(
     inputs: RiskInputs,
-    accounts: Iterable[AccountState],
+    accounts: Iterable[NativeAccountState],
     terms: BookTerms,
     amount_of: Callable[[PoolBalance], Decimal],
 ) -> Fraction:
@@ -488,9 +496,22 @@ def _pools_usd(
     total = _ZERO
     for account in accounts:
         for pool in account.pools:
-            total += Fraction(
-                _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
-            )
+            if isinstance(pool, PaperPoolBalance):
+                if amount_of is _sizing_amount:
+                    amount = min(
+                        pool_fraction(pool, "wallet_balance"), pool_fraction(pool, "margin_balance")
+                    )
+                elif amount_of is _marked_amount:
+                    amount = pool_fraction(pool, "margin_balance")
+                else:
+                    raise _failure("unknown native PAPER pool projection")
+                total += Fraction(_down(_paper_pool_usd(inputs, pool, amount, terms)))
+            else:
+                if not isinstance(pool, PoolBalance):
+                    raise _failure("unknown native pool type")
+                total += Fraction(
+                    _down(_asset_usd(inputs, pool.asset, amount_of(pool), terms, venue=pool.venue))
+                )
     return total
 
 
@@ -827,15 +848,15 @@ def _position_row(inputs: RiskInputs, position: HeldPosition, terms: BookTerms) 
     )
 
 
-def _entry_row(inputs: RiskInputs, entry: WorkingEntry) -> _Row:
+def _entry_row(inputs: RiskInputs, entry: NativeWorkingEntry) -> _Row:
     spec = _spec_of(inputs, entry.key)
-    size = _size_usd(spec, Fraction(entry.quantity), Fraction(entry.price))
+    size = _size_usd(spec, Fraction(entry.quantity), Fraction(working_price(entry)))
     return _Row(
         kind=ExposureKind.WORKING_ENTRY,
         spec=spec,
         side=entry.direction,
         quantity=Fraction(entry.quantity),
-        reference=Fraction(entry.price),
+        reference=Fraction(working_price(entry)),
         stop=entry.stop_price,
         margin_type=MarginType.CROSSED,
         leverage=1,
@@ -859,7 +880,9 @@ def _reservation_row(inputs: RiskInputs, item: ReservationView, terms: BookTerms
     )
 
 
-def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> list[Exposure]:
+def _collateral(
+    inputs: RiskInputs, account: NativeAccountState, terms: BookTerms
+) -> list[Exposure]:
     """The COLLATERAL rows of an account.
 
     Raises:
@@ -884,7 +907,11 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
             continue  # native cash, never a USD coin exposure or a synthetic index
         if asset in STABLE_USD_ASSETS:
             continue
-        coins = Fraction(pool.wallet_balance)
+        coins = (
+            pool_fraction(pool, "wallet_balance")
+            if isinstance(pool, PaperPoolBalance)
+            else Fraction(pool.wallet_balance)
+        )
         for position in inverse:
             if position.venue is segment and position.margin_asset == asset:
                 spec = _spec_of(inputs, position.key)
@@ -919,7 +946,7 @@ def _collateral(inputs: RiskInputs, account: AccountState, terms: BookTerms) -> 
 
 
 def _matched(
-    entries: Sequence[WorkingEntry], reservations: Sequence[ReservationView]
+    entries: Sequence[NativeWorkingEntry], reservations: Sequence[ReservationView]
 ) -> tuple[set[str], set[str]]:
     """The working entries (client order ids) and the reservations (ids) left out because the
     other row of the same order counts: a dispatched reservation and a working entry of the same
@@ -938,16 +965,29 @@ def _matched(
     return skip_entries, skip_reservations
 
 
-def book_exposures(inputs: RiskInputs, terms: BookTerms) -> tuple[Exposure, ...]:
+def book_exposures(
+    inputs: RiskInputs, terms: BookTerms, *, native_scope: RiskScope | None = None
+) -> tuple[Exposure, ...]:
     """Every row of every venue of ``inputs`` (plan task R7): the positions, the COIN-M collateral,
     the working entries and the reservations, in a total order that does not depend on the order
     of the inputs. ``book_metrics`` keeps the rows of one scope.
+
+    ``native_scope`` limits only the refusal of unpriced native PAPER MARKET rows:
+    unrelated native MARKET rows are not valued; all other rows keep their original path.
+    None means every venue, as required for an AGGREGATE calculation.
 
     Raises:
         BookError: CALC_FAILURE for a row whose filters, fees, mark or coin index is missing or
             stale; STATS_UNAVAILABLE for a coin without its stress move or cluster.
     """
     entries = [entry for account in inputs.accounts for entry in account.working_entries]
+    if any(
+        type(entry) is PaperWorkingEntry
+        and entry.native_order_kind == "MARKET"
+        and (native_scope is None or native_scope.covers(venue_of(entry.venue)))
+        for entry in entries
+    ):
+        raise _failure("native PAPER MARKET has no original price for risk-increasing calculation")
     skip_entries, skip_reservations = _matched(entries, inputs.reservations)
     rows: list[Exposure] = []
     for account in inputs.accounts:
@@ -960,6 +1000,7 @@ def book_exposures(inputs: RiskInputs, terms: BookTerms) -> tuple[Exposure, ...]
             _row_exposure(inputs, _entry_row(inputs, entry), terms)
             for entry in account.working_entries
             if entry.client_order_id not in skip_entries
+            and not (type(entry) is PaperWorkingEntry and entry.native_order_kind == "MARKET")
         )
     rows.extend(
         _row_exposure(inputs, _reservation_row(inputs, item, terms), terms)
@@ -1064,6 +1105,10 @@ def pool_available_usd(
     pool = account.pool(spec.venue, spec.margin_asset)
     if pool is None:
         return None
+    if isinstance(pool, PaperPoolBalance):
+        return _down(_paper_pool_usd(inputs, pool, pool_fraction(pool, "available_balance"), terms))
+    if not isinstance(pool, PoolBalance):
+        raise _failure("unknown native pool type")
     return _down(_asset_usd(inputs, pool.asset, pool.available_balance, terms, venue=pool.venue))
 
 

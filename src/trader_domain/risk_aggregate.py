@@ -81,7 +81,12 @@ from trader_domain.risk_book import (
     instrument_coin,
 )
 from trader_domain.risk_codes import RiskCode, catalogue_order
-from trader_domain.risk_inputs import AccountState, RiskInputs, SettlementPool, VenueStateName
+from trader_domain.risk_inputs import (
+    NativeAccountState,
+    RiskInputs,
+    SettlementPool,
+    VenueStateName,
+)
 from trader_domain.risk_intent import IntentEffect, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     AGGREGATE_KEYS,
@@ -451,7 +456,7 @@ class VenueStanding:
             raise AggregateError("a stale venue contributes no equity (rule MV-0)")
 
 
-def _account_fresh(account: AccountState, now_utc_ns: int, max_age_ns: int) -> bool:
+def _account_fresh(account: NativeAccountState, now_utc_ns: int, max_age_ns: int) -> bool:
     """Reconciled and no older than ``max_age_ns``, never from the future (``risk_book``'s rule
     for an account, which ``test_risk_aggregate`` pins against ``equity_for_sizing``)."""
     return account.reconciled and 0 <= now_utc_ns - account.as_of_utc_ns <= max_age_ns

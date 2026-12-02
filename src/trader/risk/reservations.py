@@ -8,10 +8,13 @@ holds remain separate integration debt: ReservationView.margin is initial margin
 The lifecycle events are the ledger shell of P4 R11 (H-1): each names exactly
 one pure L0 transition and carries its original arguments. Producing them from
 real order facts, and auditing them, is Phase 5 (E8, H5-08); nothing here sends.
+Slice and End are the TWAP schedule's (P5 E14): one more slice order bound under its
+reservation, and the end of the schedule that releases its unsent remainder.
 """
 
 from dataclasses import dataclass
 from decimal import Decimal
+from typing import TYPE_CHECKING
 
 from trader_domain.contract_family import QuantityUnit
 from trader_domain.exchange_models import PositionDirection, Side
@@ -19,7 +22,7 @@ from trader_domain.risk_book import RiskScope
 from trader_domain.risk_inputs import InstrumentRiskSpec, ReservationView
 from trader_domain.risk_intent import ENTRY_ACTIONS, NEW_TRADE, IntentEffect
 from trader_domain.risk_money import contract_linear_notional, initial_margin
-from trader_domain.risk_replay import DecisionContextV2
+from trader_domain.risk_replay import _decode_replayed_context
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationInputError,
@@ -28,12 +31,17 @@ from trader_domain.risk_reservations import (
     ReservationTransition,
     apply_fill,
     confirm_terminal,
+    end_schedule,
     mark_dispatched,
+    mark_slice,
     mark_unknown,
     revoke,
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, VerdictDecision
 from trader_domain.venues import venue_of
+
+if TYPE_CHECKING:
+    from trader_domain.risk_replay import DecisionContextV2, DecisionContextV3, ReplayedDecision
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +84,23 @@ class Revoke:
     now_utc_ns: int
 
 
-type LifecycleEvent = Dispatch | Fill | Unknown | Terminal | Revoke
+@dataclass(frozen=True, slots=True)
+class Slice:
+    """L0 mark_slice: bind one TWAP slice order and its share BEFORE its write; sends nothing."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+@dataclass(frozen=True, slots=True)
+class End:
+    """L0 end_schedule: the schedule ended; its unsent remainder is released."""
+
+    reservation_id: str
+    event: ReservationEvent
+
+
+type LifecycleEvent = Dispatch | Fill | Unknown | Terminal | Revoke | Slice | End
 
 
 def lifecycle_transition(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
@@ -96,6 +120,14 @@ def lifecycle_transition(ledger: ReservationLedger, event: LifecycleEvent) -> Re
         return confirm_terminal(ledger, event.reservation_id, event.event)
     if type(event) is Revoke:
         return revoke(ledger, event.reservation_id, event.now_utc_ns)
+    return _schedule_transition(ledger, event)
+
+
+def _schedule_transition(ledger: ReservationLedger, event: LifecycleEvent) -> ReservationTransition:
+    if type(event) is Slice:
+        return mark_slice(ledger, event.reservation_id, event.event)
+    if type(event) is End:
+        return end_schedule(ledger, event.reservation_id, event.event)
     raise ReservationInputError("exact lifecycle event required")
 
 
@@ -133,7 +165,7 @@ def reservation_spec_from_context(
 ) -> ReservationSpec:
     """Map only fresh stored originals and the fully verified actual ENTRY answer.
 
-    All references are supplied unchanged to public v2 replay. Before an atomic
+    All references are supplied unchanged to the same checked replay stage. Before an atomic
     commit these may be prospective references; matching them is not durability
     or authenticated release/producer proof. This repeats pure Stage B and never
     allocates IDs, reads a clock/source, or changes a ledger.
@@ -144,14 +176,19 @@ def reservation_spec_from_context(
     """
     if type(context_bytes) is not bytes:
         raise ReservationInputError("reservation factory requires canonical context bytes")
-    context = DecisionContextV2.from_bytes(
-        context_bytes, expected_context_hash=expected_context_hash
-    )
-    result = context.replay(
+    context, result = _decode_replayed_context(
+        context_bytes,
         expected_context_hash=expected_context_hash,
         expected_release_sha256=expected_release_sha256,
         expected_record_bytes=expected_record_bytes,
     )
+    return _reservation_from_replayed(context, result)
+
+
+def _reservation_from_replayed(
+    context: "DecisionContextV2 | DecisionContextV3", result: "ReplayedDecision"
+) -> ReservationSpec:
+    """Pure derivation for a SAME-call byte-owned fully checked replay, never a public proof."""
     originals, answer = context.payload.decision, result.answer
     approval, verdict = answer.approval, answer.verdict
     if (

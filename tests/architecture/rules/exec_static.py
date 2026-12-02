@@ -36,6 +36,9 @@ EXECUTION_L0 = frozenset(
         "venue_models",
         "venue_ports",
         "venue_core",
+        "paper_financial",
+        "paper_cash",
+        "venue_gap",
         "recon_model",
     }
 )
@@ -54,7 +57,23 @@ VENUE_WRITES = frozenset(
         "set_margin_type",
     }
 )
-_SERVICE_CONSTRUCTORS = frozenset({"BinanceTradeFace", "BinanceReconReads", "BinanceUserStream"})
+_SERVICE_CONSTRUCTORS = frozenset(
+    {"BinanceTradeFace", "BinanceReconReads", "BinanceUserStream", "SignedVenueClient"}
+)
+# AMENDMENT 5 E8: the keyless gate client is core's only write path, so only the trade face
+# (its one .write caller) and the service (its one constructor) may import it, and its
+# live_lock comes only from the licence (no write is even requested without it).
+SBOX_CLIENT = "trader.adapters.base.sbox_client"
+# MV17/MV18 (.cache/mv-design/PLAN.md): the shared Bybit/OKX face core catches the same client
+# errors as the Binance face (NOT_SENT before the gate, unknown after); it never constructs it.
+SBOX_CLIENT_IMPORTERS = frozenset(
+    {
+        "src/trader/adapters/base/sbox_client.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/adapters/base/gate_face.py",
+    }
+)
+LICENCE_LOCK = "trader.adapters.binance.license.software_live_lock"
 _BROAD_EXCEPTIONS = frozenset({"BaseException", "builtins.BaseException"})
 _POSTURE_FIELDS = frozenset({"margin_type", "ceiling_at_start"})
 READ_ENDPOINTS_FILE = "src/trader/adapters/binance/endpoints.py"
@@ -66,6 +85,8 @@ READ_ONLY_PATHS = {
 REFUSED_ENDPOINT_NAMES = frozenset(
     {
         "batchorders",
+        "batch-orders",
+        "batchorder",
         "allopenorders",
         "algoopenorders",
         "countdowncancelall",
@@ -84,14 +105,11 @@ REFUSED_ENDPOINT_NAMES = frozenset(
 _FORBIDDEN_FINANCIAL_PART = re.compile(
     r"(?:^|[/_-])(?:withdraw(?:al)?|transfer|convert|sub-?account|asset|earn|lending|loan)(?:[/_-]|$)"
 )
-# Exact inherited READ-side debt, not a package exemption. These three pre-E7
+# Exact inherited READ-side debt, not a package exemption. These two pre-E7
 # transport holders stay frozen until their planned signing migration.
 LEGACY_SIGNING_AST = {
     "src/trader/adapters/base/transport/signing.py": (
-        "4466a4c7e648a8a18913a4764379d3ea3547b6b7ef59205d6ce762c68b9f0f1f"
-    ),
-    "src/trader/adapters/base/transport/hmac_key.py": (
-        "1b44aa7ad2fc8ca7f6bb87da3f1c3bc18f40ec341244bc902bfa6295abfb00de"
+        "1c09417e18247e5966a2c35cb8c4d2609581ed6c8c5918177709e3e26bbead84"
     ),
     "src/trader/adapters/binance/client.py": (
         "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
@@ -305,25 +323,78 @@ def scan_exec_boundaries(tree: ast.Module, label: str) -> list[Violation]:
             findings.append(
                 Violation(label, node.lineno, "EXC-6", "live_authorized is set only by authority")
             )
+        if _reaches_sbox_client(node, resolver, aliases) and not _may_import_sbox_client(label):
+            findings.append(
+                Violation(
+                    label,
+                    getattr(node, "lineno", 1),
+                    "EXC-6",
+                    f"{SBOX_CLIENT} belongs to the trade face and the service",
+                )
+            )
         if not isinstance(node, ast.Call):
             continue
-        name = _terminal(_qualified(node.func, resolver, aliases))
-        detail: str | None = None
-        if name in VENUE_WRITES and label != DISPATCH:
-            detail = f"{name} belongs to {DISPATCH}"
-        elif name == "DispatchToken" and label != DISPATCH:
-            detail = f"DispatchToken belongs to {DISPATCH}"
-        elif name in _SERVICE_CONSTRUCTORS and not label.startswith(SERVICE_ROOT):
-            detail = f"{name} is constructed only by the service"
-        elif name == "LiveLockOpen" and label != LICENSE:
-            detail = f"LiveLockOpen belongs to {LICENSE}"
-        elif name == "LiveLockOpen" and not _live_lock_from_gate(node, resolver, aliases):
-            detail = "LiveLockOpen needs the native phase_gate.live_lock_open result"
-        elif name == "LiveAuthorization" and label != AUTHORITY:
-            detail = f"LiveAuthorization belongs to {AUTHORITY}"
+        detail = _call_detail(node, label, resolver, aliases)
         if detail is not None:
             findings.append(Violation(label, node.lineno, "EXC-6", detail))
     return sorted(findings)
+
+
+def _call_detail(
+    node: ast.Call, label: str, resolver: Resolver, aliases: dict[str, str]
+) -> str | None:
+    name = _terminal(_qualified(node.func, resolver, aliases))
+    detail: str | None = None
+    if name in VENUE_WRITES and label != DISPATCH:
+        detail = f"{name} belongs to {DISPATCH}"
+    elif name == "DispatchToken" and label != DISPATCH:
+        detail = f"DispatchToken belongs to {DISPATCH}"
+    elif name in _SERVICE_CONSTRUCTORS and not label.startswith(SERVICE_ROOT):
+        detail = f"{name} is constructed only by the service"
+    elif name == "SignedVenueClient" and not _live_lock_from_licence(node, resolver, aliases):
+        detail = "SignedVenueClient needs live_lock=software_live_lock(...) of the licence"
+    elif name == "SoftwareLiveLock" and label != LICENSE:
+        detail = f"SoftwareLiveLock belongs to {LICENSE}"
+    elif name == "LiveLockOpen" and label != LICENSE:
+        detail = f"LiveLockOpen belongs to {LICENSE}"
+    elif name == "LiveLockOpen" and not _live_lock_from_gate(node, resolver, aliases):
+        detail = "LiveLockOpen needs the native phase_gate.live_lock_open result"
+    elif name == "LiveAuthorization" and label != AUTHORITY:
+        detail = f"LiveAuthorization belongs to {AUTHORITY}"
+    return detail
+
+
+def _may_import_sbox_client(label: str) -> bool:
+    return label in SBOX_CLIENT_IMPORTERS or label.startswith(SERVICE_ROOT)
+
+
+def _names_sbox_client(name: str | None) -> bool:
+    return name is not None and (name == SBOX_CLIENT or name.startswith(SBOX_CLIENT + "."))
+
+
+def _reaches_sbox_client(node: ast.AST, resolver: Resolver, aliases: dict[str, str]) -> bool:
+    """An import of the gate client module, an attribute chain into it, or its dotted name."""
+    if isinstance(node, ast.Import):
+        return any(_names_sbox_client(alias.name) for alias in node.names)
+    if isinstance(node, ast.ImportFrom):
+        module = node.module or ""
+        return _names_sbox_client(module) or (
+            module == SBOX_CLIENT.rsplit(".", 1)[0]
+            and any(alias.name == SBOX_CLIENT.rsplit(".", 1)[1] for alias in node.names)
+        )
+    if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Load):
+        return _names_sbox_client(_qualified(node, resolver, aliases))
+    return isinstance(node, ast.Constant) and _names_sbox_client(
+        node.value if isinstance(node.value, str) else None
+    )
+
+
+def _live_lock_from_licence(call: ast.Call, resolver: Resolver, aliases: dict[str, str]) -> bool:
+    """live_lock is passed by keyword as a direct call of the licence's software_live_lock."""
+    if any(keyword.arg is None for keyword in call.keywords):
+        return False
+    lock = next((keyword.value for keyword in call.keywords if keyword.arg == "live_lock"), None)
+    return isinstance(lock, ast.Call) and _qualified(lock.func, resolver, aliases) == LICENCE_LOCK
 
 
 def _sets_live_authorized(node: ast.AST) -> bool:

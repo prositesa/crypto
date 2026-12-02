@@ -42,6 +42,7 @@ from tests.unit.risk.test_engine_evaluate import (
     _world,
 )
 from tests.unit.risk.test_memory_store import _fact
+from trader.risk import cash as cash_module
 from trader.risk import engine as engine_module
 from trader.risk.engine import PreviewPacket, RiskEngine
 from trader.risk.inputs import RepositoryClock
@@ -49,6 +50,7 @@ from trader.risk.memory_store import (
     AdmissionStamp,
     CashBudgetRejected,
     Committed,
+    ContextBinding,
     DecisionReceipt,
     EvaluationRequest,
     InvalidCommit,
@@ -56,10 +58,18 @@ from trader.risk.memory_store import (
     PreparedDecision,
     RecheckRequest,
     Stale,
+    bound_decision_context,
 )
 from trader.risk.reservations import Dispatch, Fill, LifecycleEvent, Terminal, Unknown
+from trader_domain import risk_replay
 from trader_domain.clock import ManualClock
-from trader_domain.guard_wire import PermissionState, VenueGuardFacts, VenueSwitch, VenueSwitchState
+from trader_domain.guard_wire import (
+    GuardFacts,
+    PermissionState,
+    VenueGuardFacts,
+    VenueSwitch,
+    VenueSwitchState,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import EvaluationPolicy
 from trader_domain.risk_inputs import CanaryOtherVenues, RiskInputs
@@ -205,6 +215,7 @@ def _venue_with(policy: EvaluationPolicy, **update: Any) -> EvaluationPolicy:
     """``policy`` with the intent venue's (Binance's) guard facts updated."""
     guard = policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     facts = replace(guard.venues[VenueId.BINANCE], **update)
     return replace(policy, guard=replace(guard, venues={**guard.venues, VenueId.BINANCE: facts}))
 
@@ -212,6 +223,7 @@ def _venue_with(policy: EvaluationPolicy, **update: Any) -> EvaluationPolicy:
 def _venue_facts(policy: EvaluationPolicy) -> VenueGuardFacts:
     guard = policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     return guard.venues[VenueId.BINANCE]
 
 
@@ -365,6 +377,7 @@ def _guard_steps(rig: Rig, intent: TradeIntent, prior: GateAnswer) -> None:
     del intent, prior
     guard = rig.world.policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     venue = guard.venues[VenueId.BINANCE]
     lowered = replace(venue, steps=replace(venue.steps, risk_per_trade=D("0.004")))
     _policy(rig, guard=replace(guard, venues={VenueId.BINANCE: lowered}))
@@ -615,6 +628,7 @@ def test_the_guard_kill_state_is_read_at_its_moment_and_unknown_when_too_old() -
     intent, policy = world.intents[0], world.policy
     guard = policy.guard
     assert guard is not None
+    assert type(guard) is GuardFacts
     base = engine_module._guard_kill(policy, intent, NOW_UTC_NS)
     assert base is not None
 
@@ -831,6 +845,57 @@ def test_without_a_moved_input_the_identical_prior_returns_and_nothing_is_writte
     assert _successor(rig, intent, _evaluation(rig, intent)) is None
     assert _item(rig, _held(prior)).phase is ReservationPhase.RESERVED
     assert rig.source.calls[intent.intent_id] == 2  # the evaluation, then one collection
+
+
+def test_an_in_process_recheck_reads_the_judges_context_and_a_restored_one_decodes_once(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DECODE-ONCE-AT-BOUNDARY-20261121 (measured DIAG-NATIVE-WATCH-3d04dd4d-B: the recheck's
+    decode of the prior's context held the router's event loop 3.3 s). The recheck of a decision
+    judged in this process compares against the judge's own validated context and decodes
+    nothing; the same receipt read back from disk (no decoded object) is decoded once."""
+    rig, intent, prior = _approved()
+    decodes: list[str] = []
+    full = risk_replay._decode_decision_context_full
+
+    def counted(data: bytes, *, expected_context_hash: str) -> Any:
+        decodes.append(expected_context_hash)
+        return full(data, expected_context_hash=expected_context_hash)
+
+    monkeypatch.setattr(risk_replay, "_decode_decision_context_full", counted)
+    assert _recheck(rig, intent, prior) is prior
+    assert decodes == []
+    binding = _evaluation(rig, intent).context
+    assert binding is not None
+    assert binding.decoded is not None
+    restored = ContextBinding(
+        binding.context_bytes, binding.context_hash, binding.release_sha256, binding.record_hash
+    )
+    assert bound_decision_context(restored).to_bytes() == binding.context_bytes
+    assert decodes == [binding.context_hash]
+
+
+def test_a_receipt_lookup_shares_its_validated_cash_publication(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """CASH-ONCE-AT-BOUNDARY-20261121 (measured DIAG-NATIVE-RECHECK-70de31e4-B: the recheck's
+    lookup of its prior re-derived the opening cash requirement, a full decode and replay of the
+    decision context, 3.2 s on the router's loop). A lookup copy shares the frozen cash
+    publication its commit validated; it derives nothing again."""
+    rig, intent, _prior = _approved()
+    stored = _evaluation(rig, intent)
+    assert stored.cash is not None
+    derived: list[str] = []
+    original = cash_module._derive
+
+    def counted(data: bytes, **anchors: Any) -> Any:
+        derived.append("derived")
+        return original(data, **anchors)
+
+    monkeypatch.setattr(cash_module, "_derive", counted)
+    again = _evaluation(rig, intent)
+    assert derived == []
+    assert again.cash is stored.cash
 
 
 def test_without_a_moved_input_another_intents_due_reservation_is_left_for_the_next_write() -> None:

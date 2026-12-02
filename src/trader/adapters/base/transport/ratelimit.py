@@ -18,14 +18,15 @@ listed name is cut to ``MALFORMED_NAME_MAX_CHARS``: a response head may carry a 
 """
 
 import re
-from enum import StrEnum
+from collections.abc import Iterable
 from types import MappingProxyType
 from typing import Final
 
-from pydantic import BaseModel, ConfigDict, Field
-
 from trader.adapters.base.transport.constants import MAX_HEADER_NAME_CHARS
 from trader.adapters.base.transport.model import HttpResponse
+from trader_domain.rate_budget import RateLimitHeaders as RateLimitHeaders  # noqa: PLC0414
+from trader_domain.rate_budget import RateLimitKind as RateLimitKind  # noqa: PLC0414
+from trader_domain.rate_budget import RateLimitReading as RateLimitReading  # noqa: PLC0414
 
 INTERVAL_NUMBER_MAX_DIGITS: Final = 6
 """The ``(n)`` of ``X-MBX-USED-WEIGHT-(n)(letter)`` has at most this many digits (engineering bound;
@@ -43,46 +44,35 @@ _KIND_BY_NAME: Final = MappingProxyType(
 )
 
 
-class RateLimitKind(StrEnum):
-    """Which counter a header carries."""
-
-    USED_WEIGHT = "USED_WEIGHT"
-    ORDER_COUNT = "ORDER_COUNT"
-
-
-class RateLimitReading(BaseModel):
-    """One counter: ``value`` used in the window of ``interval_number`` ``interval_unit``."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
-
-    kind: RateLimitKind
-    interval_number: int = Field(gt=0)
-    interval_unit: str
-    window_s: int = Field(gt=0)
-    value: int = Field(ge=0)
-
-
-class RateLimitHeaders(BaseModel):
-    """Every counter of one response, in header order, and the names of unreadable ones."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid", strict=True)
-
-    readings: tuple[RateLimitReading, ...]
-    malformed: tuple[str, ...]
-
-    def value(self, kind: RateLimitKind, window_s: int) -> int | None:
-        """The counter of ``kind`` for a window of ``window_s`` seconds, or None if absent."""
-        for reading in self.readings:
-            if reading.kind is kind and reading.window_s == window_s:
-                return reading.value
-        return None
+RETRY_AFTER_MAX_DIGITS: Final = 9
+"""``Retry-After`` is read only as plain seconds of at most this many digits."""
 
 
 def extract_rate_limit_headers(response: HttpResponse) -> RateLimitHeaders:
     """Read the ``X-MBX-USED-WEIGHT-*`` and ``X-MBX-ORDER-COUNT-*`` headers of ``response``."""
+    return rate_limit_headers_from_pairs(response.headers)
+
+
+def retry_after_from_pairs(pairs: Iterable[tuple[str, str]]) -> int | None:
+    """The ``Retry-After`` seconds of a header list (the gate's SENT rate headers), or None.
+
+    Only plain ASCII digits are read; anything else is None, never a guessed wait.
+    """
+    for name, raw in pairs:
+        if type(name) is not str or type(raw) is not str or name.lower() != "retry-after":
+            continue
+        text = raw.strip()
+        if text.isascii() and text.isdigit() and len(text) <= RETRY_AFTER_MAX_DIGITS:
+            return int(text)
+        return None
+    return None
+
+
+def rate_limit_headers_from_pairs(pairs: Iterable[tuple[str, str]]) -> RateLimitHeaders:
+    """The same reading over plain (name, value) pairs, e.g. a gate SENT answer's headers."""
     readings: list[RateLimitReading] = []
     malformed: list[str] = []
-    for name, raw in response.headers:
+    for name, raw in pairs:
         match = _PATTERN.match(name)
         if match is None:
             continue

@@ -16,7 +16,7 @@ alone.
 
 from __future__ import annotations
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, fields, replace
 from decimal import Context, Decimal
 from fractions import Fraction
 from hashlib import sha256
@@ -41,9 +41,10 @@ from trader_domain.guard_wire import (
 )
 from trader_domain.market_models import SessionType
 from trader_domain.market_quality import DataState, GlobalState
+from trader_domain.paper_cash import PaperCashAmount
 from trader_domain.paper_config import PaperConfigKeyOrigin, PaperFeeSelection
+from trader_domain.risk_ceilings import PaperNativeGuardFacts
 from trader_domain.risk_inputs import (
-    AccountState,
     BracketBasis,
     BracketSource,
     BracketTable,
@@ -53,6 +54,9 @@ from trader_domain.risk_inputs import (
     CoinMatch,
     GuardSource,
     InstrumentRiskSpec,
+    NativeAccountState,
+    PaperPoolBalance,
+    PaperWorkingEntry,
     PoolBalance,
     ReconciliationStatus,
     RiskInputs,
@@ -78,6 +82,7 @@ if TYPE_CHECKING:
     from collections.abc import Collection, Mapping, Sequence
     from enum import Enum
 
+    from trader_domain.guard_wire import GuardFacts
     from trader_domain.risk_evaluate import DerivedInputs, EvaluationPolicy
     from trader_domain.risk_inputs import MarketFacts
     from trader_domain.risk_limits import RiskLimitSet
@@ -174,6 +179,37 @@ def _f(value: object) -> Fraction:
     return Fraction(value)
 
 
+def _amount(pool: PoolBalance | PaperPoolBalance, value: Decimal | PaperCashAmount) -> Fraction:
+    """One exact pool amount, read here: a native PAPER amount keeps its original cash graph."""
+    if type(pool) is PaperPoolBalance and type(value) is PaperCashAmount:
+        return value.fraction()
+    if type(pool) is PoolBalance:
+        return _f(value)
+    raise TypeError("an exact original native pool amount is required")
+
+
+def _guard_snapshot_sha256(guard: GuardFacts | PaperNativeGuardFacts) -> str:
+    """The guard snapshot hash, computed here: the wire bytes of a GuardFacts; for native PAPER
+    the explicit record (version 1, the original source, the per-venue canary), after the facts
+    are derived again from that source (a reflectively changed derived fact is refused)."""
+    if not isinstance(guard, PaperNativeGuardFacts):
+        return sha256(encode(guard)).hexdigest()
+    _require(type(guard) is PaperNativeGuardFacts)
+    fresh = PaperNativeGuardFacts(guard.source, guard.canary)
+    _require(all(getattr(guard, item.name) == getattr(fresh, item.name) for item in fields(guard)))
+    canary = (
+        None
+        if fresh.canary is None
+        else {
+            venue.value: {item.name: getattr(facts, item.name) for item in fields(facts)}
+            for venue, facts in fresh.canary.items()
+        }
+    )
+    return canonical_sha256(
+        {"version": fresh.source.version, "source": fresh.source.model_dump(), "canary": canary}
+    )
+
+
 def _up(value: Fraction) -> Fraction:
     return ceil(value / _MONEY) * _MONEY
 
@@ -265,7 +301,7 @@ def _settlement_state(inputs: RiskInputs, policy: EvaluationPolicy) -> BasisStat
 
 
 def _settlement_account_current(
-    account: AccountState, inputs: RiskInputs, policy: EvaluationPolicy
+    account: NativeAccountState, inputs: RiskInputs, policy: EvaluationPolicy
 ) -> bool:
     if (
         not account.reconciled
@@ -285,7 +321,7 @@ def _settlement_account_current(
 
 
 def _settlement_plain_equity(
-    account: AccountState, inputs: RiskInputs, policy: EvaluationPolicy
+    account: NativeAccountState, inputs: RiskInputs, policy: EvaluationPolicy
 ) -> Fraction:
     """Native stable/coin pools, independently resolving only original confirmed indexes."""
     indexes: dict[str, tuple[int, Fraction]] = {}
@@ -311,7 +347,7 @@ def _settlement_plain_equity(
             indexes[mapping.coin] = (at, price)
     equity = _ZERO
     for pool in account.pools:
-        amount = min(_f(pool.wallet_balance), _f(pool.margin_balance))
+        amount = min(_amount(pool, pool.wallet_balance), _amount(pool, pool.margin_balance))
         if pool.asset not in _STABLE:
             at, index = indexes[pool.asset]
             _require(0 <= inputs.now_utc_ns - at <= policy.book_terms.max_price_age_ns)
@@ -475,7 +511,10 @@ class _RawGates:
             and facts.withdrawal_permission_detected is False
             and not facts.position_unknown(self.intent.instrument_key)
         )
-        account = _known(self.inputs.account(self.venue))
+        account = self.inputs.account(self.venue)
+        _require(account is not None)
+        if account is None:
+            raise ValueError("missing independently required account")
         _require(self._fresh(account.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
         _require(account.reconciled is True)
         _require(
@@ -583,7 +622,10 @@ class _RawGates:
         _require(spec.status is SymbolStatus.TRADING)
         control = spec.position_control_side
         if control not in {None, "NONE"}:
-            account = _known(self.inputs.account(self.venue))
+            account = self.inputs.account(self.venue)
+            _require(account is not None)
+            if account is None:
+                raise ValueError("missing independently required account")
             direction = self.intent.entry_direction
             if direction is None:
                 direction = next(
@@ -689,8 +731,22 @@ class _RawGates:
         _require(covered > horizon)
 
     def _guard(self) -> None:
-        origin, guard = _known(self.policy.guard_origin), _known(self.policy.guard)
+        origin = _known(self.policy.guard_origin)
+        guard = self.policy.guard
+        _require(guard is not None)
+        if guard is None:
+            raise ValueError("missing independently required guard")
         _require(origin.book is self.intent.book)
+        if type(guard) is PaperNativeGuardFacts:
+            _require(
+                self.intent.book is RiskBook.PAPER
+                and self.inputs.native_paper is not None
+                and guard.source == self.inputs.native_paper
+                and origin.virtual_account_hash == guard.virtual_account_hash
+            )
+            _guard_snapshot_sha256(guard)
+        else:
+            _require(self.inputs.native_paper is None)
         facts = guard.venues[self.venue]
         if self.intent.book is RiskBook.LIVE:
             _require(
@@ -942,7 +998,12 @@ class _Check:
                 (
                     _down(
                         self._usd(
-                            p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue
+                            p.asset,
+                            min(
+                                _amount(p, p.wallet_balance),
+                                _amount(p, p.margin_balance),
+                            ),
+                            venue=p.venue,
                         )
                     )
                     for p in own.pools
@@ -953,7 +1014,9 @@ class _Check:
             (
                 _down(
                     self._usd(
-                        p.asset, min(_f(p.wallet_balance), _f(p.margin_balance)), venue=p.venue
+                        p.asset,
+                        min(_amount(p, p.wallet_balance), _amount(p, p.margin_balance)),
+                        venue=p.venue,
                     )
                 )
                 for p in account.pools
@@ -1037,7 +1100,7 @@ class _Check:
             and {frozenset(group) for group in declared} == components
         )
 
-    def _account(self) -> AccountState:
+    def _account(self) -> NativeAccountState:
         self.indexes: dict[str, tuple[int, Fraction]] = {}
         for market in self.inputs.markets:
             spec = self.specs.get(market.key)
@@ -1184,7 +1247,7 @@ class _Check:
                         skip_entries.add(entry.client_order_id)
         return skip_entries, skip_reservations
 
-    def _collateral(self, account: AccountState) -> dict[str, Fraction]:
+    def _collateral(self, account: NativeAccountState) -> dict[str, Fraction]:
         collateral: dict[str, Fraction] = {}
         for pool in account.pools:
             if (
@@ -1195,7 +1258,7 @@ class _Check:
                 continue
             if pool.asset in _STABLE:
                 continue
-            coin = _f(pool.wallet_balance)
+            coin = _amount(pool, pool.wallet_balance)
             for position in account.positions:
                 spec = self.specs[position.key]
                 if spec.quantity_unit is QuantityUnit.CONTRACT_INVERSE and (
@@ -1217,6 +1280,15 @@ class _Check:
         """The rows of ``venues`` (default: the venues of the decision's scope); the positions
         and working entries of a ``stale`` venue are unverified (``_RawRow.unverified``)."""
         scope = self.state.scope.venues if venues is None else venues
+        if any(
+            type(entry) is PaperWorkingEntry and entry.native_order_kind == "MARKET"
+            for account in self.inputs.accounts
+            if account.venue_id in scope
+            for entry in account.working_entries
+        ):
+            raise ValueError(
+                "native PAPER MARKET has no original price for risk-increasing calculation"
+            )
         skip_entries, skip_reservations = self._duplicates()
         rows: list[_Row] = []
         collateral: dict[str, Fraction] = {}
@@ -1262,7 +1334,7 @@ class _Check:
                         spec=self.specs[entry.key],
                         side=entry.direction,
                         quantity=entry.quantity,
-                        price=_f(entry.price),
+                        price=_f(_known(entry.price)),  # an original LIMIT price only
                         stop=entry.stop_price,
                         lever=1,
                         margin=None,
@@ -1746,7 +1818,7 @@ class _Check:
         if not self.management:
             self._pool()
 
-    def _venue_fresh(self, account: AccountState) -> bool:
+    def _venue_fresh(self, account: NativeAccountState) -> bool:
         """Rule MV-0: a venue is fresh when its account is reconciled and no older than the
         account age (never from the future) and, on a LIVE book, its activation facts are known,
         not UNKNOWN, and no older than the operating age."""
@@ -1824,7 +1896,10 @@ class _Check:
                         _down(
                             self._usd(
                                 p.asset,
-                                min(_f(p.wallet_balance), _f(p.margin_balance)),
+                                min(
+                                    _amount(p, p.wallet_balance),
+                                    _amount(p, p.margin_balance),
+                                ),
                                 venue=p.venue,
                             )
                         )
@@ -1876,7 +1951,7 @@ class _Check:
             for p in account.pools
             if p.venue is self.spec.venue and p.asset == self.spec.margin_asset
         )
-        available = self._usd(pool.asset, _f(pool.available_balance), venue=pool.venue)
+        available = self._usd(pool.asset, _amount(pool, pool.available_balance), venue=pool.venue)
         for reserve in self.inputs.reservations:
             if (
                 not reserve.dispatched
@@ -2246,8 +2321,13 @@ class _Check:
                 continue
             _require(not self._liquidation(table, quantity, entry, lever))
 
-    def _old_coin_stops(self, account: AccountState, pool: PoolBalance) -> list[Fraction]:
-        guard = _known(self.policy.guard)
+    def _old_coin_stops(
+        self, account: NativeAccountState, pool: PoolBalance | PaperPoolBalance
+    ) -> list[Fraction]:
+        guard = self.policy.guard
+        _require(guard is not None)
+        if guard is None:
+            raise ValueError("missing independently required guard")
         facts = guard.venues.get(account.venue_id)
         before: list[Fraction] = []
         for position in account.positions:
@@ -2315,7 +2395,7 @@ class _Check:
                 index = self._usd(pool.asset, Fraction(1), venue=pool.venue)
                 old = max(_ZERO, index - min(before)) if before else _ZERO
                 after = max(_ZERO, index - min([*before, *pending]))
-                wallet = _f(pool.wallet_balance)
+                wallet = _amount(pool, pool.wallet_balance)
                 _require(wallet >= 0)
                 result += _up(wallet * max(_ZERO, after - old) * (1 + allowance))
         return result
@@ -2351,7 +2431,7 @@ class _Check:
             and provenance.reference_symbol == self.intent.reference_symbol
         )
         _require(provenance.ceiling_set_sha256 == ceiling.sha256 == guard.ceiling_set_sha256)
-        _require(provenance.guard_snapshot_sha256 == sha256(encode(guard)).hexdigest())
+        _require(provenance.guard_snapshot_sha256 == _guard_snapshot_sha256(guard))
         _require(
             provenance.guard_facts_seq == guard.facts_seq
             and provenance.bracket_sha256 == bound.bracket_sha256

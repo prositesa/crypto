@@ -31,23 +31,29 @@ from tests.unit.brain.pack_builders import ACCOUNT, AS_OF_MS, CYCLE, forecast_an
 from trader_domain.brain_catalog import Role, TermsStatus
 from trader_domain.brain_ensemble import PoolResult, candidate_gate, discussion_outcome, pool
 from trader_domain.brain_ids import request_id_of
+from trader_domain.brain_invocation import InvocationKind, invocation_id_of
 from trader_domain.brain_pack import OutcomeClass, PackSession, pack_sha256
 from trader_domain.brain_records import (
     AbortReason,
+    AccountOperationRecordV1,
     AdminVerb,
     AiCallRecord,
+    AiDispatchRecord,
+    AiInvocationRecord,
     BrainAdminRecord,
-    BrainRecord,
     CalibrationSnapshotRecord,
     CandidateRecord,
     CheckpointRecord,
     CheckStatus,
     CycleAbortedRecord,
+    CycleFinishedRecord,
+    CycleFinishState,
     CycleSkippedRecord,
     CycleStartedRecord,
     DayAnchorRecord,
     DecisionRecord,
     ForecastCall,
+    JournalRecord,
     KindCount,
     OutcomeLabelRecord,
     PoolRecord,
@@ -61,7 +67,13 @@ from trader_domain.brain_records import (
     WeightSnapshotRecord,
 )
 from trader_domain.brain_targets import DirectionLabel, LabelStatus
-from trader_domain.brain_wire import BrainCallResult, CallOutcome, CallPurpose, CallUsage
+from trader_domain.brain_wire import (
+    BrainCallResult,
+    CallOutcome,
+    CallPurpose,
+    CallUsage,
+    InvocationMetadataV1,
+)
 from trader_domain.market_quality import VerdictStatus
 
 AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
@@ -176,7 +188,7 @@ def direction_label(status: LabelStatus = LabelStatus.RESOLVED) -> DirectionLabe
     )
 
 
-def sample_records() -> dict[RecordKind, BrainRecord]:
+def sample_records() -> dict[RecordKind, JournalRecord]:
     """One valid record of every kind, in the order of ``RecordKind``."""
     result = pooled()
     verdict = candidate_gate(result, VerdictStatus.PASS, PackSession.CONTINUOUS, NO_COUNTERS)
@@ -187,7 +199,7 @@ def sample_records() -> dict[RecordKind, BrainRecord]:
         horizon_s=3_600,
         at_utc_ns=AT_NS,
     )
-    records: list[BrainRecord] = [
+    records: list[JournalRecord] = [
         CycleStartedRecord(
             at_utc_ns=AT_NS,
             cycle_id=CYCLE,
@@ -269,4 +281,81 @@ def sample_records() -> dict[RecordKind, BrainRecord]:
             state_sha256=OTHER_SHA,
         ),
     ]
+    records.append(
+        AiDispatchRecord(
+            at_utc_ns=AT_NS,
+            request_id=FORECAST_REQUEST,
+            cycle_id=CYCLE,
+            episode_id=None,
+            symbol=None,
+            provider_id=P.CLAUDE_CLI,
+            account_id=ACCOUNT,
+            model_id=MODEL,
+            role=Role.FORECASTER,
+            purpose=CallPurpose.DECISION,
+            round_no=0,
+            attempt=0,
+            output_schema_id="brain.forecast.v1",
+            pack_sha256=PACK_SHA,
+            pack_ref=PACK_REF,
+            prompt_sha256=OTHER_SHA,
+            charter_sha256=EMPTY_SHA,
+            context_ref="core:fixture",
+            context_generation=1,
+            context_sha256=OTHER_SHA,
+            deadline_utc_ns=AT_NS + 100_000_000_000,
+        )
+    )
+    records.append(
+        CycleFinishedRecord(
+            at_utc_ns=AT_NS,
+            cycle_id=CYCLE,
+            started_record_hash=OTHER_SHA,
+            pack_sha256=PACK_SHA,
+            state=CycleFinishState.INCOMPLETE,
+            requests=(),
+            prediction_ids=(),
+        )
+    )
+    records.append(
+        AiInvocationRecord(
+            at_utc_ns=AT_NS,
+            request_id=FORECAST_REQUEST,
+            context=InvocationMetadataV1(
+                v=1,
+                provider_id=P.CLAUDE_CLI,
+                runner_uid=1131,
+                start_nonce="0" * 32,
+                call_id=invocation_id_of(EMPTY_SHA, OTHER_SHA, InvocationKind.FORECASTER),
+                episode_id=None,
+                kind=InvocationKind.FORECASTER,
+                probe_only=False,
+                request_sha256=OTHER_SHA,
+                dispatch_record_hash=EMPTY_SHA,
+                scope_record_hash=OTHER_SHA,
+                issued_utc_ns=AT_NS,
+                deadline_utc_ns=AT_NS + 100_000_000_000,
+                output_schema_id="brain.forecast.v1",
+                schema_sha256=OTHER_SHA,
+            ),
+        )
+    )
+    records.append(
+        AccountOperationRecordV1(
+            at_utc_ns=AT_NS,
+            stage="INTENT",
+            provider_id=P.CLAUDE_CLI,
+            account_id=ACCOUNT,
+            purpose="LOGOUT",
+            request_id="synthetic-record-operation",
+            operation_id=OTHER_SHA,
+            admin_record_hash=OTHER_SHA,
+            account_add_record_hash=EMPTY_SHA,
+            previous_operation_record_hash=None,
+            context_sha256=None,
+            start_nonce=None,
+            request=None,
+            result=None,
+        )
+    )
     return {record.kind: record for record in records}

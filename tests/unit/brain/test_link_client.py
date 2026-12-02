@@ -372,3 +372,60 @@ def test_an_invalid_constructed_hello_is_refused_without_echoing_its_value() -> 
         BrainLinkClient(poisoned, FixtureClock(), frame_timeout_ms=100)
     assert "CANARY" not in str(caught.value)
     assert not caught.value.__cause__
+
+
+def test_actual_unix_idle_before_first_byte_does_not_spend_the_frame_deadline(
+    tmp_path: Path,
+) -> None:
+    async def run() -> None:
+        # Framing DATA only: no authenticated uid1001 peer or acknowledged client.
+        raw = encode_frame(LinkFrame(LinkVerb.CALL_REQUEST, call_request()))
+        frame_seconds = 0.25
+        idle_seconds = 1.0
+        release = asyncio.Event()
+        reading = asyncio.Event()
+        done: asyncio.Future[None] = asyncio.get_running_loop().create_future()
+
+        async def accept(_reader: asyncio.StreamReader, peer: asyncio.StreamWriter) -> None:
+            try:
+                await release.wait()
+                peer.write(raw)
+                await peer.drain()
+            finally:
+                peer.close()
+                with suppress(ConnectionError):
+                    await asyncio.wait_for(peer.wait_closed(), 1)
+                done.set_result(None)
+
+        path = tmp_path / "idle"
+        server = await asyncio.start_unix_server(accept, path=str(path))
+        reader, writer = await asyncio.open_unix_connection(str(path))
+
+        async def read_started() -> bytes:
+            reading.set()
+            return await _read_frame(reader, frame_seconds)
+
+        task = asyncio.create_task(read_started())
+        try:
+            await asyncio.wait_for(reading.wait(), 2)
+            # A fixed real silence exceeds the explicit frame budget fourfold.
+            # There is no partial prefix until this interval has elapsed.
+            await asyncio.sleep(idle_seconds)
+            release.set()
+            received = await asyncio.wait_for(task, 2)
+            assert received == raw
+            frame = decode_frame(received, accept=LINK_VERBS_TO_RUNNER)
+            assert frame == LinkFrame(LinkVerb.CALL_REQUEST, call_request())
+        finally:
+            release.set()
+            if not task.done():
+                task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            writer.close()
+            with suppress(ConnectionError):
+                await asyncio.wait_for(writer.wait_closed(), 1)
+            server.close()
+            await server.wait_closed()
+            await asyncio.wait_for(done, 2)
+
+    asyncio.run(run())

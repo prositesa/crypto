@@ -76,6 +76,7 @@ from trader_domain.exchange_models import (
     PositionDirection,
     Symbol,
 )
+from trader_domain.exec_ids import OWN_CLIENT_ID_RE
 from trader_domain.venues import InstrumentKey
 
 # ---------------------------------------------------------------------------------------------
@@ -380,7 +381,11 @@ def _trade_ref(value: str) -> str:
 
 
 def _target_ref(value: str) -> str:
-    if value != NO_TARGET and _CLIENT_ORDER_RE.fullmatch(value) is None:
+    if (
+        value != NO_TARGET
+        and _CLIENT_ORDER_RE.fullmatch(value) is None
+        and OWN_CLIENT_ID_RE.fullmatch(value) is None
+    ):
         raise ValueError("target_ref is NONE or a client order id <role3>-<ULID>")
     return value
 
@@ -899,6 +904,11 @@ def parse_intent_json(text: str | bytes) -> TradeIntent:
         )
     except (ValueError, UnicodeDecodeError) as error:
         raise IntentSchemaError("the intent document is not valid JSON") from error
+    return parse_intent_value(document)
+
+
+def parse_intent_value(document: object) -> TradeIntent:
+    """The same strict semantic boundary for an already strict-JSON-decoded intent."""
     try:
         return TradeIntent.model_validate(document)
     except ValidationError as error:

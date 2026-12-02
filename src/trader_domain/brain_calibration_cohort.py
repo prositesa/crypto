@@ -23,11 +23,15 @@ from trader_domain.brain_records import (
     ChainError,
     ChainFault,
     CheckpointRecord,
+    CheckpointRecordV2,
     CheckStatus,
+    CycleFinishedRecord,
     CycleStartedRecord,
+    CycleStartedRecordV2,
     DayAnchorRecord,
     DecisionRecord,
     JournalEntry,
+    JournalRecord,
     LabelKind,
     OutcomeLabelRecord,
     PredictionRecord,
@@ -160,8 +164,8 @@ def _sha(value: object) -> bool:
     )
 
 
-def _logical(record: BrainRecord) -> str | None:
-    if type(record) is CycleStartedRecord:
+def _logical(record: JournalRecord) -> str | None:
+    if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
         return record.cycle_id
     if type(record) is AiCallRecord:
         return record.request_id
@@ -191,16 +195,16 @@ def _references(entries: tuple[JournalEntry, ...], cutoff: int) -> tuple[_Ref, .
 
 def _groups(
     entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]
-) -> tuple[tuple[_Group, ...], dict[str, BrainRecord]]:
-    pending: dict[tuple[str, str], list[tuple[bytes, _Ref, BrainRecord]]] = {}
+) -> tuple[tuple[_Group, ...], dict[str, JournalRecord]]:
+    pending: dict[tuple[str, str], list[tuple[bytes, _Ref, JournalRecord]]] = {}
     for entry, ref in zip(entries, refs, strict=True):
         logical = _logical(entry.record)
-        if logical is not None:
+        if logical is not None and isinstance(entry.record, (BrainRecord, CycleStartedRecordV2)):
             pending.setdefault((entry.record.kind.value, logical), []).append(
                 (canonical_bytes(entry.record.body()), ref, entry.record)
             )
     groups = []
-    unique: dict[str, BrainRecord] = {}
+    unique: dict[str, JournalRecord] = {}
     for (kind, logical), offered in sorted(pending.items()):
         bodies = {body for body, _, _ in offered}
         hashes = tuple(sorted({canonical_sha256(record.body()) for _, _, record in offered}))
@@ -284,8 +288,11 @@ class _Join:
 
 
 def _cycle(
-    record: PredictionRecord, work: _Join, groups: dict[str, _Group], unique: dict[str, BrainRecord]
-) -> CycleStartedRecord | None:
+    record: PredictionRecord,
+    work: _Join,
+    groups: dict[str, _Group],
+    unique: dict[str, JournalRecord],
+) -> CycleStartedRecord | CycleStartedRecordV2 | None:
     group = groups.get(record.cycle_id)
     if group is None:
         work.flags.add("MISSING_CYCLE")
@@ -293,7 +300,7 @@ def _cycle(
     work.cycle_refs = group.refs
     work.flags |= _flags(group.refs)
     cycle = unique.get(group.logical_id)
-    if type(cycle) is not CycleStartedRecord:
+    if not isinstance(cycle, (CycleStartedRecord, CycleStartedRecordV2)):
         work.flags.add("AMBIGUOUS_CYCLE")
         return None
     if record.provider not in cycle.providers or record.symbol not in cycle.symbols:
@@ -310,8 +317,8 @@ def _call(
     record: PredictionRecord,
     work: _Join,
     groups: dict[str, _Group],
-    unique: dict[str, BrainRecord],
-    cycle: CycleStartedRecord | None,
+    unique: dict[str, JournalRecord],
+    cycle: CycleStartedRecord | CycleStartedRecordV2 | None,
 ) -> None:
     group = groups.get(record.request_id)
     if group is None:
@@ -359,7 +366,7 @@ def _call(
 def _original_pack(
     record: PredictionRecord,
     work: _Join,
-    cycle: CycleStartedRecord | None,
+    cycle: CycleStartedRecord | CycleStartedRecordV2 | None,
     lookup: dict[tuple[str, str], tuple[EvidencePack, ...]],
     cell: ScoreCell,
 ) -> None:
@@ -394,7 +401,7 @@ def _labels(
     record: PredictionRecord,
     work: _Join,
     groups: tuple[_Group, ...],
-    unique: dict[str, BrainRecord],
+    unique: dict[str, JournalRecord],
     cell: ScoreCell,
     entries: dict[str, tuple[OutcomeLabelRecord, ...]],
 ) -> None:
@@ -451,7 +458,7 @@ def _labels(
 def _observation(
     group: _Group,
     groups: tuple[_Group, ...],
-    unique: dict[str, BrainRecord],
+    unique: dict[str, JournalRecord],
     lookup: dict[tuple[str, str], tuple[EvidencePack, ...]],
     cell: ScoreCell,
     label_entries: dict[str, tuple[OutcomeLabelRecord, ...]],
@@ -565,7 +572,7 @@ def _label_diagnostic(
 
 def _diagnostics(
     groups: tuple[_Group, ...],
-    unique: dict[str, BrainRecord],
+    unique: dict[str, JournalRecord],
     used_calls: set[str],
     predictions: set[str],
     decisions: set[str],
@@ -609,7 +616,7 @@ def _diagnostics(
             )
         elif group.kind == "CYCLE_STARTED":
             flags.add("REQUESTED_SCOPE_NOT_COMPLETION_PROOF")
-            if type(record) is CycleStartedRecord:
+            if isinstance(record, (CycleStartedRecord, CycleStartedRecordV2)):
                 facts.extend(
                     (
                         ("providers", tuple(p.value for p in record.providers)),
@@ -638,7 +645,7 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
                 ("previous_last_hash", record.previous_last_hash),
                 ("previous_records", record.previous_records),
             ]
-        elif type(record) is CheckpointRecord:
+        elif isinstance(record, (CheckpointRecord, CheckpointRecordV2)):
             facts = [
                 ("utc_day", record.utc_day),
                 ("records", record.records),
@@ -647,6 +654,31 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
                     "kind_counts",
                     tuple((item.kind.value, item.count) for item in record.kind_counts),
                 ),
+            ]
+        elif type(record) is CycleFinishedRecord:
+            # Submitted declarations, not verified completion/reference/clock facts.
+            # The cycle producer owns its actual prefix relation checks; this audit
+            # never derives observations, labels or authority from these fields.
+            facts = [
+                ("cycle_id", record.cycle_id),
+                ("declared_state", record.state.value),
+                ("started_record_hash", record.started_record_hash),
+                ("pack_sha256", record.pack_sha256),
+                (
+                    "declared_requests",
+                    tuple(
+                        (
+                            row.provider_id.value,
+                            row.request_id,
+                            row.attempt,
+                            row.state.value,
+                            row.result_record_hash,
+                            row.reason_code,
+                        )
+                        for row in record.requests
+                    ),
+                ),
+                ("declared_prediction_ids", record.prediction_ids),
             ]
         elif type(record) is DecisionRecord:
             facts = [

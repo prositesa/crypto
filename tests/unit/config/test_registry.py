@@ -1,6 +1,8 @@
 """The key registry: GL 2.14 classes and AI reach, unknown keys, defects of the registry itself."""
 
+import json
 import re
+from decimal import Decimal
 from typing import Annotated
 
 import pytest
@@ -503,9 +505,11 @@ def test_a_class_a_promotion_key_cannot_be_registered() -> None:
 def test_every_human_only_namespace_is_class_h_and_never_reached_by_an_ai() -> None:
     human_only = [rule for rule in NAMESPACE_RULES if rule.human_rows_only]
     assert "promo." in {rule.prefix for rule in human_only}
-    # The union of both plans, exactly (merge of 2026-10-16: one mechanism, one table).
-    assert {rule.prefix for rule in human_only} == set(HUMAN_ROWS_ONLY_NAMESPACES)
-    assert len(human_only) == len(HUMAN_ROWS_ONLY_NAMESPACES)
+    # The original families plus the exact P5 E11 manual switch (not another prefix family) and
+    # P5 AMENDMENT 5's HUMAN-only gate deadline namespace.
+    expected = set(HUMAN_ROWS_ONLY_NAMESPACES) | {"exec.manual.symbol_lock", "exec.gate."}
+    assert {rule.prefix for rule in human_only} == expected
+    assert len(human_only) == len(expected)
     for rule in human_only:
         assert (rule.cls, rule.ai_reach, rule.write_tool) == (H, NEVER, None), rule.prefix
         assert not rule.write_roles, rule.prefix
@@ -593,3 +597,61 @@ def test_the_phase_2_keys_are_class_h_that_no_ai_can_reach(registry: Registry) -
         assert rule is not None
         assert (rule.cls, rule.ai_reach) == (H, NEVER), name
         assert registry.resolve(name).cls is H
+
+
+@pytest.mark.parametrize(
+    ("name", "raw", "expected"),
+    [
+        ("paper.latency.source", "MEASURED_REST_RTT", "MEASURED_REST_RTT"),
+        ("paper.impact.coefficient", "0", Decimal(0)),
+        ("paper.queue.ahead_factor", "1.0", Decimal("1.0")),
+        ("paper.fault.rate", "0.002", Decimal("0.002")),
+        ("paper.seed", 1, 1),
+    ],
+)
+def test_paper_model_keys_keep_original_native_types_and_no_ai_reach(
+    name: str, raw: object, expected: object
+) -> None:
+    registry = default_registry()
+    key = registry.resolve(name)
+    assert key.cls is KeyClass.H
+    rule = registry.rule_for(name)
+    assert rule is not None
+    assert rule.ai_reach is AiReach.NEVER
+    actual = registry.parse_value(key, json.dumps(raw))
+    assert actual == expected
+    assert type(actual) is type(expected)
+    with pytest.raises(ConfigError) as read:
+        registry.check_ai_read(name)
+    assert read.value.kinds == {IssueKind.CLASS_VIOLATION}
+    with pytest.raises(ConfigError) as write:
+        registry.check_ai_write(name, tool="config.set", role="CONFIG")
+    assert write.value.kinds == {IssueKind.CLASS_VIOLATION}
+
+
+@pytest.mark.parametrize(
+    ("name", "raw"),
+    [
+        ("paper.latency.source", "ZERO"),
+        ("paper.latency.source", None),
+        ("paper.latency.source", 1),
+        ("paper.impact.coefficient", "1"),
+        ("paper.impact.coefficient", "-1"),
+        ("paper.impact.coefficient", 0),
+        ("paper.queue.ahead_factor", "0"),
+        ("paper.queue.ahead_factor", "2"),
+        ("paper.queue.ahead_factor", 1),
+        ("paper.fault.rate", "-0.001"),
+        ("paper.fault.rate", "1.001"),
+        ("paper.fault.rate", 0.002),
+        ("paper.fault.rate", True),
+        ("paper.seed", -1),
+        ("paper.seed", True),
+        ("paper.seed", "1"),
+        ("paper.seed", 1.0),
+    ],
+)
+def test_paper_model_refuses_coercion_or_unsupported_v1_settings(name: str, raw: object) -> None:
+    registry = default_registry()
+    with pytest.raises(ConfigError):
+        registry.parse_value(registry.resolve(name), json.dumps(raw))

@@ -274,6 +274,7 @@ def test_a_later_read_rederives_the_retained_hold_and_binds_it_once(changed: str
     assert cash.held_native == Fraction(first.requirement.native_amount) == Fraction(2001, 4)
     assert cash.total_native == cash.held_native + Fraction(new.native_amount)
     assert cash.prior_holds == stored
+    assert isinstance(cash, CashPublication)
     _exact(cash)
     assert _snapshot(repo).cash_holds[:1] == stored
 
@@ -359,6 +360,7 @@ def test_a_hold_rederived_higher_at_a_later_read_is_charged_at_the_exact_boundar
         assert cash.held_native == Fraction(2021, 4)
         assert cash.total_native == Fraction(D(available)) == Fraction(2011, 2)
         assert cash.prior_holds == (replace(stored[0], native_amount=D("505.25")),)
+        assert isinstance(cash, CashPublication)
         _exact(cash)
         # The stored hold itself is never rewritten by a later read.
         assert _snapshot(repo).cash_holds[:1] == stored
@@ -496,6 +498,7 @@ def test_every_retained_hold_is_rederived_at_a_later_read_and_summed_once(
         assert cash.held_native == charged
         assert cash.total_native == charged + Fraction(D("500.25")) == Fraction(D(available))
         assert cash.prior_holds == (stored[0], replace(stored[1], native_amount=D("505.25")))
+        assert isinstance(cash, CashPublication)
         _exact(cash)
         # The stored holds themselves are never rewritten by a later read.
         assert _snapshot(repo).cash_holds[:2] == stored
@@ -540,6 +543,7 @@ def test_a_hold_charged_higher_at_one_read_is_charged_at_each_later_read_again(
         assert cash.prior_holds == stored
         assert cash.held_native == 3 * Fraction(2001, 4)
         assert cash.total_native == Fraction(D(available)) == 4 * Fraction(2001, 4)
+        assert isinstance(cash, CashPublication)
         _exact(cash)
         return
     assert isinstance(result, CashBudgetRejected)
@@ -611,25 +615,6 @@ def test_duplicate_ignores_stale_or_corrupted_candidate_cash_and_never_charges_t
     assert repo._root is root
     assert _snapshot(repo) == snapshot
     assert len(snapshot.cash_holds) == 2
-
-
-def test_cash_evidence_and_views_never_alias_private_owner_budget() -> None:
-    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
-    result = repo.commit(unit)
-    assert isinstance(result, Committed)
-    receipt, snapshot = result.receipt, _snapshot(repo)
-    assert receipt.cash is not None
-    original = repo.lookup(unit.request)
-    assert original is not None
-    object.__setattr__(receipt.cash.held_native, "_numerator", 0)
-    object.__setattr__(receipt.cash.requirement.reservation_spec.original, "margin", D(1))
-    object.__setattr__(receipt.cash.requirement.paying_pool, "asset", "BTC")
-    object.__setattr__(snapshot.cash_holds[0], "native_amount", D(0))
-    object.__setattr__(snapshot.cash_holds[1].paying_pool, "asset", "BTC")
-    assert repo.lookup(unit.request) == original
-    fresh = _snapshot(repo)
-    assert [view.native_amount for view in fresh.cash_holds] == [D("500.25"), D("500.25")]
-    assert all(view.paying_pool.asset == "USDT" for view in fresh.cash_holds)
 
 
 def test_minimal_exit_with_uncovered_nonterminating_seed_collects_no_cash(

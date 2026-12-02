@@ -192,30 +192,58 @@ def test_the_kline_intervals_are_total_over_the_timeframes_and_invertible() -> N
 # --- scope pins ---------------------------------------------------------------------------------
 
 
-def test_the_only_scope_findings_of_the_package_are_the_three_production_origins() -> None:
-    """Plan MV7: MV_GRANTS gains exactly the settings.py SCOPE-URL rows. Anything else the scanner
-    finds here (a write path, a private topic, a host, a network import) fails this test."""
+_TABLE_LABEL = "src/trader/adapters/bybit/trade_endpoints.py"
+_FACE_LABEL = "src/trader/adapters/bybit/trade_face.py"
+_MV17_ROWS = [
+    (_TABLE_LABEL, "SCOPE-STREAM", "literal 'POST'"),
+    (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/order/create'"),
+    (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/order/cancel'"),
+    (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/position/trading-stop'"),
+    (_TABLE_LABEL, "SCOPE-STREAM", "literal '/v5/position/set-leverage'"),
+    ("src/trader/adapters/bybit/recon_reads.py", "SCOPE-STREAM", "literal '/v5/order/realtime'"),
+    ("src/trader/adapters/bybit/recon_reads.py", "SCOPE-STREAM", "literal '/v5/order/history'"),
+    ("src/trader/adapters/bybit/recon_reads.py", "SCOPE-STREAM", "literal '/v5/execution/list'"),
+    (_FACE_LABEL, "SCOPE-LATER", "class BybitTradeFace"),
+    (_FACE_LABEL, "SCOPE-TRADE", "defines submit_order"),
+    (_FACE_LABEL, "SCOPE-TRADE", "defines cancel_order"),
+    (_FACE_LABEL, "SCOPE-TRADE", "defines amend_order"),
+    (_FACE_LABEL, "SCOPE-TRADE", "defines set_leverage"),
+    (_FACE_LABEL, "SCOPE-TRADE", "defines set_margin_type"),
+]
+"""Task MV17's exact rows (the keyless trade face and its write table), written out literally."""
+
+
+def test_the_only_scope_findings_of_the_package_are_the_origins_and_the_mv17_face() -> None:
+    """Plan MV7: the settings.py SCOPE-URL rows; plan MV17: the trade face's exact rows. Anything
+    else the scanner finds here (another write path, a private topic, a host, a network import)
+    fails this test."""
     findings = []
     for path in python_files("src/trader/adapters/bybit"):
         findings += scan_scope_law(parse_source(path.read_bytes(), label_of(path)), label_of(path))
-    assert sorted((finding.path, finding.rule, finding.detail) for finding in findings) == [
-        (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bybit.com'"),
-        (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bytick.com'"),
-        (SETTINGS_LABEL, "SCOPE-URL", "literal 'wss://stream.bybit.com'"),
-    ]
+    # One row per distinct finding: a table literal (POST, a shared path) occurs on several rows.
+    assert sorted({(finding.path, finding.rule, finding.detail) for finding in findings}) == sorted(
+        [
+            (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bybit.com'"),
+            (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bytick.com'"),
+            (SETTINGS_LABEL, "SCOPE-URL", "literal 'wss://stream.bybit.com'"),
+            *_MV17_ROWS,
+        ]
+    )
 
 
-def test_mv_grants_gain_exactly_the_three_origin_rows_of_settings() -> None:
-    """Plan MV7 acceptance: "MV_GRANTS gains exactly the settings.py SCOPE-URL rows, pinned". The
-    rows of MV_GRANTS that name this package are these three SCOPE-URL rows (no restricted rule)
-    and cite task MV7 of the plan. A later task that grants this package a row adds it here."""
+def test_mv_grants_gain_exactly_the_origin_rows_and_the_mv17_rows() -> None:
+    """Plan MV7 acceptance: "MV_GRANTS gains exactly the settings.py SCOPE-URL rows, pinned"; plan
+    MV17 adds exactly the trade face's rows ("SCOPE-TRADE defines in trade_face.py; SCOPE-STREAM
+    literals ...; exact rows, pinned"). A later task that grants this package a row adds it here."""
     rows = [grant for grant in MV_GRANTS if grant.path.startswith("src/trader/adapters/bybit/")]
     assert [(grant.path, grant.rule, grant.detail) for grant in rows] == [
         (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bybit.com'"),
         (SETTINGS_LABEL, "SCOPE-URL", "literal 'https://api.bytick.com'"),
         (SETTINGS_LABEL, "SCOPE-URL", "literal 'wss://stream.bybit.com'"),
+        *_MV17_ROWS,
     ]
-    assert all(MV_PLAN in grant.document and "MV7" in grant.document for grant in rows)
+    assert all(MV_PLAN in grant.document and "MV7" in grant.document for grant in rows[:3])
+    assert all(MV_PLAN in grant.document and "MV17" in grant.document for grant in rows[3:])
 
 
 def test_the_package_never_imports_a_signer_a_vault_or_another_venue() -> None:
@@ -224,8 +252,6 @@ def test_the_package_never_imports_a_signer_a_vault_or_another_venue() -> None:
         "trader.adapters.okx",
         "trader.adapters.kraken",
         "trader.adapters.base.transport.signing",
-        "trader.adapters.base.transport.request_signer",
-        "trader.adapters.base.transport.hmac_key",
         "trader.adapters.base.transport.secret",
         "trader.admin",
         "trader_safebox",

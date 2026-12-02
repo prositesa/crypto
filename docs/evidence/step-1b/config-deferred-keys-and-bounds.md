@@ -8,6 +8,19 @@ Date: 2026-10-09. Owner: configuration area (`src/trader/config/`), review fixes
 
 ## 2. Deferred keys (key, owner phase, default, source id)
 
+Phase 5 E2 promoted `exec.entry.resting_allowed` (RD-Q-33: true), `exec.entry.gtd_s`
+(900 seconds, strictly above 600) and `exec.entry.remainder_policy`
+(`CANCEL_AFTER_FIRST_FILL`) into the single registry. It also registers `exec.entry.gtx_ttl_s`
+(900 positive seconds). All four remain class H with AI reach NEVER. KEEP_UNTIL_EXPIRY is
+accepted only with WHOLE_POSITION stop cover by the plan; MARKET entry capping is fixed true
+and has no adjustable key.
+
+Phase 5 E5 promotes the existing journal timeout/retry and preallocation/spare/retention
+keys with unchanged proposed defaults 500 ms, 30 seconds, 16 MiB, 1 file and 90 days.
+All five remain class H with AI reach NEVER. A zero spare count is explicit; timeout,
+retry, preallocation and retention remain positive. Registration is no durability,
+archive completion, authority or runtime-readiness proof.
+
 Source: `trader.config.deferred.DEFERRED_KEYS`. The table below is generated from it (`render_markdown_table()`); `test_the_evidence_table_is_the_rendering_of_the_code` fails if the two differ. To regenerate, run `.venv/Scripts/python.exe -c "from trader.config.deferred import render_markdown_table; print(render_markdown_table(), end='')"` and paste the output between the markers.
 
 What the tests (`tests/unit/config/test_deferred_keys.py`) hold true:
@@ -19,41 +32,13 @@ What the tests (`tests/unit/config/test_deferred_keys.py`) hold true:
 The owner phase is PROPOSED: it is the first phase whose deliverable column in ARCHITECTURE section 9 names the component that reads the key. That phase's Design step confirms or moves it. `Answer` names the user answer (`spec/readme-answers.md`) that fixes or limits the row (RD-Q-33 fixes the default of `exec.entry.resting_allowed`; RD-Q-29 makes `protect.preplace.enabled` inert; RD-Q-19 takes the second factor away from `runtime.dash.stepup_validity_s`); it is empty where only the document's own proposed default applies ("proposed default - to be calibrated by evidence", GL 0.1 rule 4).
 
 <!-- deferred-keys:start -->
-
 | Key | Owner phase | Default | Answer | Source |
 |---|---|---|---|---|
-| `exec.intent.max_revisions` | 5 | 3 |  | EX section 13, GL 2.11 |
-| `exec.report_wait_ms` | 5 | 8000 |  | EX section 13, EX-03 (the report wait stays below the shim deadline) |
 | `exec.http.write_timeout_ms` | 5 | 10000 |  | EX section 13, BX-CFG-02 |
-| `exec.settle_window_ms` | 5 | 5000 |  | EX section 13, BX-CFG-04 |
-| `exec.indeterminate.recheck_ms` | 5 | 1000 |  | EX section 13, BX-CFG-04 |
-| `exec.indeterminate.max_wait_s` | 5 | 60 |  | EX section 13, BX-CFG-04 |
-| `exec.retry.entry_attempts` | 5 | 0 |  | EX section 13, BX-CFG-06, BX-CFG-07 |
-| `exec.retry.reduce_only_attempts` | 5 | 3 |  | EX section 13, BX-CFG-06, BX-CFG-07 |
-| `exec.retry.backoff_ms` | 5 | [200, 400, 800] |  | EX section 13, BX-CFG-06, BX-CFG-07 |
 | `exec.resp_type.market_ioc_fok` | 5 | "RESULT" |  | EX section 13, BX-CFG-06, BX-CFG-07 |
-| `exec.entry.resting_allowed` | 5 | true | RD-Q-33 | EX section 13, EX-34; USER DEPARTURE 2026-10-09: resting limit entries are allowed from the start (the earlier default was false) |
-| `exec.entry.gtd_s` | 5 | 900 |  | EX section 13, EX-34 (GTD must exceed 600 s) |
-| `exec.entry.remainder_policy` | 5 | "CANCEL_AFTER_FIRST_FILL" |  | EX section 13, EX-34 (GTD must exceed 600 s) |
-| `exec.stop.loosen_policy` | 5 | "REFUSE" |  | EX section 13, EX-50 |
-| `exec.tp.kind` | 5 | "REDUCE_ONLY_LIMIT" |  | EX section 13, EX-50 |
-| `exec.close.method_default` | 5 | "MARKET" |  | EX section 13, EX-50 |
-| `exec.close.limit_ttl_s` | 5 | 30 |  | EX section 13, EX-50 |
-| `protect.verify_deadline_ms` | 5 | 3000 |  | EX section 13, BX-CFG-12 |
-| `protect.working_type` | 5 | "MARK_PRICE" |  | EX section 13, BX-CFG-12 |
-| `protect.price_protect` | 5 | false |  | EX section 13, BX-CFG-12 |
-| `protect.trigger_stall_ms` | 5 | 3000 |  | EX section 13, BX-CFG-12 |
-| `protect.backstop.enabled` | 5 | true |  | EX section 13, BX-CFG-12 |
-| `protect.backstop.breach_hold_s` | 5 | 5 |  | EX section 13, BX-CFG-12 |
-| `protect.replace.max_gap_ms` | 5 | 2000 |  | EX section 13, BX-CFG-12 |
 | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.heartbeat_s` | 5 | 30 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
-| `exec.journal.db_timeout_ms` | 5 | 500 |  | EX section 13, EX-16 (the timeout stays far below protect.verify_deadline_ms) |
-| `exec.journal.db_retry_s` | 5 | 30 |  | EX section 13, EX-16 (the timeout stays far below protect.verify_deadline_ms) |
-| `exec.ejournal.prealloc_mb` | 5 | 16 |  | EX section 13, EX-15, EX-18 |
-| `exec.ejournal.spare_files` | 5 | 1 |  | EX section 13, EX-15, EX-18 |
-| `exec.ejournal.retain_days` | 5 | 90 |  | EX section 13, EX-15, EX-18 |
 | `protect.preplace.enabled` | 5 | true | RD-Q-29 | EX section 13, EX-63, EX-64; inert: the armed stop cannot be proven without a demo account, so it stays UNPROVEN |
 | `protect.preplace.max_lead_ms` | 5 | 2000 |  | EX section 13, EX-63, EX-64 |
 | `protect.watch.emergency_after_s` | 19 | 120 |  | EX section 13, EX-66 (read by ctl watch) |
@@ -62,12 +47,7 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `recon.poll_s.api_permissions` | 5 | 900 |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |
 | `exec.perm.poll_enabled` | 5 | true |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |
 | `exec.perm.unknown_alert_s` | 5 | 3600 |  | EX section 13, EX-75, EX-76, BX-PROBE-15 (recon.* is requested of RC, section 15) |
-| `paper.latency.*` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.fee.*` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.impact.coefficient` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.queue.ahead_factor` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.fault.rate` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
-| `paper.seed` | 13 | none fixed |  | EX section 13, section 11; the document fixes no literal and marks it UNCALIBRATED (latency measured on this PC, fees read from the account, no seed for the rest) |
+| `paper.fee.*` | 13 | none fixed |  | EX section 13, section 11; open fee-family names beyond the Phase 4 registered PAPER maker/taker rates; P5 E15 promotes its five concrete model settings separately |
 | `sim.*` | 5 | none fixed |  | EX section 13, section 11 (SimExchange); the document fixes no literal and marks it UNCALIBRATED |
 | `runtime.autostart.enabled` | 19 | true |  | DP section 6, DP 8.1 |
 | `runtime.restart.interval_s` | 19 | 60 |  | DP section 6, DP 8.1 |
@@ -93,7 +73,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `notify.offpc.test_max_age_d` | 17 | 30 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |
 | `notify.alive.interval_h` | 17 | 0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |
 | `ui.default_book` | 17 | none fixed |  | DP section 6; the document's default is a rule, not a literal: the highest running book |
-
 <!-- deferred-keys:end -->
 
 Not listed (a stated limit, not a claim of completeness): the key tables of RISK_PORTFOLIO, AI_AGENT, AI_PROVIDERS, MARKET_INTELLIGENCE, LEARNING_RESEARCH, RECONCILIATION, TOOLS and ARCHITECTURE. Their names stay refused as unknown until the owning phase registers them; no test compares those documents with the registry. The table is not a second registry: it is documentation that the tests keep honest, and `Settings` never reads it.

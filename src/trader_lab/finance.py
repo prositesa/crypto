@@ -335,6 +335,7 @@ class ReferenceFinance:
         if boundary_limit is not None and (type(boundary_limit) is not int or boundary_limit <= 0):
             raise ValueError("financial trace allocation is an explicit positive caller bound")
         self.boundary_limit = boundary_limit
+        self._boundary_count = 0
         self.clock = ReplayClock(start_ns)
         self._books = iter(original.books)
         self._next_book = next(self._books, None)
@@ -401,7 +402,7 @@ class ReferenceFinance:
     ) -> T:
         if self.boundary_limit is None:
             return call()
-        if len(row.boundaries) >= self.boundary_limit:
+        if self._boundary_count >= self.boundary_limit:
             raise ValueError("actual financial prefix reached its caller-admitted allocation")
         event, error_type = row.current_event, None
         wallet_before = row.engine.wallet
@@ -433,6 +434,7 @@ class ReferenceFinance:
                     wallet_after=row.engine.wallet,
                 )
             )
+            self._boundary_count += 1
 
     def _lifetime(self, now: int) -> None:
         for row in self._branches.values():

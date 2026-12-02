@@ -168,7 +168,7 @@ def run_worker(request: WorkerRequest, clock: Clock, cancelled: Callable[[], boo
             deadline_utc_ns=request.deadline_utc_ns,
             cancelled=cancelled,
             finance=value.finance,
-            financial_boundary_limit=request.max_events,
+            financial_boundary_limit=request.max_financial_boundaries,
         )
         phase = "EXECUTE"
         execution = execute_recorded_job(value, runner)

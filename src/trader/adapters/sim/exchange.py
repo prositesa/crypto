@@ -247,6 +247,7 @@ class SimExchange:
             raise ValueError("script observations have native nondecreasing virtual time")
         if core.frame is not None and frame.sequence <= core.frame.sequence:
             raise ValueError("script frame sequence must advance before changing virtual time")
+        core.preflight_observation(frame, book_sequence=book_sequence)
         # Orders ready before the frame meet the book current at their ready time first; an
         # order ready exactly at the frame's instant meets the supplied current book.
         self._step_before(frame.utc_ns)
@@ -263,6 +264,7 @@ class SimExchange:
             or available_ns < trade.event_utc_ns
         ):
             raise ValueError("recorded trade availability retains its actual clock domain")
+        core.preflight_trade(trade)
         self._step_before(available_ns)
         self.clock.advance_ns(available_ns - self.clock.now_utc_ns())
         core.observe_trade(trade)

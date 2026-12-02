@@ -138,6 +138,8 @@ from trader_domain.plan_intent import (
     PlanAuthority,
     PlanIntentIds,
     PlanIntentInputs,
+    PlanIntentSeed,
+    check_plan_entry_economics,
     check_plan_intent,
     plan_authority_kind,
 )
@@ -163,6 +165,8 @@ from trader_domain.risk_intent import (
     NEW_TRADE,
     NO_TARGET,
     AuthorityKind,
+    IntentAction,
+    IntentOrigin,
     TradeIntent,
 )
 from trader_domain.scan_vocab import DonchianToken
@@ -1761,7 +1765,7 @@ def run_plans(
 def intent_of_plan(
     plan: AdmittedPlan,
     authority: "PlanAuthority",
-    inputs: "PlanIntentInputs",
+    inputs: "PlanIntentInputs | PlanIntentSeed",
     ids: "PlanIntentIds",
 ) -> "TradeIntent":
     """The single normal plan-to-intent DATA producer (PLN-5).
@@ -1772,7 +1776,26 @@ def intent_of_plan(
     service adapter still refuses dispatch without its actual joint TX1 binding.
     """
     check_plan_intent(plan, authority, inputs, ids)
-    fields = inputs.template.model_dump(mode="json")
+    source = inputs.template if isinstance(inputs, PlanIntentInputs) else inputs
+    kind = plan_authority_kind(plan, source)
+    if isinstance(inputs, PlanIntentInputs):
+        fields = inputs.template.model_dump(mode="json")
+    else:
+        fields = dict(inputs.economics)
+        fields.update(
+            book=inputs.book,
+            origin=IntentOrigin.AI,
+            venue=inputs.instrument.segment,
+            symbol=inputs.instrument.symbol,
+            reference_symbol=plan.spec.symbol,
+            action=IntentAction.ENTER_LONG
+            if plan.spec.side.value == "LONG"
+            else IntentAction.ENTER_SHORT,
+            authority_ref=authority.reference,
+            authority_kind=kind,
+            authority_valid_until_utc_ns=authority.registered.valid_until_utc_ns,
+            authority_scope=authority.scope,
+        )
     fields.update(
         trade_ref=NEW_TRADE,
         target_ref=NO_TARGET,
@@ -1784,10 +1807,12 @@ def intent_of_plan(
         created_utc_ns=inputs.now_utc_ns,
         lineage_id=plan.spec.lineage_id,
         plan_id=plan.plan_id,
-        budget_class=BUDGET_CLASS_OF[plan_authority_kind(plan, inputs.template)],
+        budget_class=BUDGET_CLASS_OF[kind],
         authority_size_factor=format(authority.factor, "f"),
         not_after_utc_ns=authority.not_after(plan),
         fire_ref_price=format(inputs.fire_ref_price, "f"),
         adapt_set_id=inputs.adapt_set_id,
     )
-    return TradeIntent(**fields)
+    intent = TradeIntent(**fields)
+    check_plan_entry_economics(intent)
+    return intent

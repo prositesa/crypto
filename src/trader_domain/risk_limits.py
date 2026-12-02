@@ -29,6 +29,23 @@ keeps the P4 goldens byte-identical with Binance alone. So ``from_values`` accep
 Kraken task KR1 (``risk.limits.settlement.*``, read by ``settlement.SettlementLimits``) are held
 outside the set in the same way, with ``settlement_looser_keys`` for the same law.
 
+The FAST hard limits ``risk.limits.fast.*`` (Phase 10 task OP2 item 2; brain plan AMENDMENT 4: risk
+per fast trade at most half the normal risk, at most two open fast trades, a daily fast-path loss
+cap; K25 makes them the user's hard limits, class H, AI reach NEVER, HUMAN rows only) are held
+OUTSIDE the set, as ``FastLimits``, for the reason above and as the settlement limits are: a field
+of ``RiskLimitSet`` would change every set's ``content_hash`` and the paper configuration's exact
+model copy. ``from_values`` accepts the ``FAST_LIMIT_KEYS`` among its values and leaves them alone;
+``FastLimits.from_values`` reads them; ``fast_limit_contradictions`` applies their two orderings
+against a set (rules 11 and 12: at most ``max_open_positions`` fast trades, a fast daily cap at
+most ``daily_loss_fraction``) and ``fast_looser_keys`` the P4 R2 law (smaller is tighter for all
+three). The engine reads them through its policy (``EvaluationPolicy.fast_limits``, hashed into
+the verdict's ``policy_hash``), and a FAST entry is refused while they are unknown. RECONCILED,
+NEVER DUPLICATED: ``risk.limits.fast.daily_loss_fraction`` is the R1 key of his ceiling
+``CeilingKey.FAST_DAILY_LOSS`` (P4 AMENDMENT 8 M1, which names it), so the engine caps the fast
+day with min(this key, the working ``fast`` limit, his ceiling), as it caps the normal day with
+min(``daily_loss_fraction``, the working daily limit); and the aggregate layer's ``FastBudget``
+(multi-venue MV14) counts the same two limits across venues and is never looser than them.
+
 The keys and their defaults are defined once, in the configuration registry (``trader.config.keys``,
 GL 4.1); the registry checks each value's type and range and the orderings between them
 (``trader.config.consistency``). This module holds NO default: ``RiskLimitSet.from_values`` takes
@@ -357,8 +374,9 @@ class RiskLimitSet(_Limits):
     @classmethod
     def from_values(cls, values: Mapping[str, object], *, status: LimitSetStatus) -> Self:
         """Build the set from registry values (key name -> value); other namespaces are ignored,
-        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14) and the
-        ``SETTLEMENT_LIMIT_KEYS`` (``settlement.SettlementLimits`` reads them, Kraken task KR1).
+        and so are the ``AGGREGATE_LIMIT_KEYS`` (the aggregate layer reads them, MV14), the
+        ``SETTLEMENT_LIMIT_KEYS`` (``settlement.SettlementLimits`` reads them, Kraken task KR1)
+        and the ``FAST_LIMIT_KEYS`` (``FastLimits`` reads them, Phase 10 task OP2).
 
         Raises:
             ValueError: a ``risk.limits.*`` key is missing or unknown, or a value is out of range
@@ -540,7 +558,18 @@ SETTLEMENT_DIRECTION_KEYS: Final = (
 )
 """The keys of the Kraken task KR1 that have a tighter direction: the two settlement limits, then
 the fee cap of each venue that has one."""
-_KNOWN_KEYS: Final = frozenset((*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS, *SETTLEMENT_LIMIT_KEYS))
+FAST_PREFIX: Final = "risk.limits.fast."
+FAST_RISK_FRACTION_KEY: Final = FAST_PREFIX + "risk_fraction_of_normal"
+FAST_MAX_OPEN_POSITIONS_KEY: Final = FAST_PREFIX + "max_open_positions"
+FAST_DAILY_LOSS_KEY: Final = FAST_PREFIX + "daily_loss_fraction"
+FAST_LIMIT_KEYS: Final = (FAST_RISK_FRACTION_KEY, FAST_MAX_OPEN_POSITIONS_KEY, FAST_DAILY_LOSS_KEY)
+"""The FAST hard limits (Phase 10 task OP2 item 2), held outside the set (module docstring)."""
+FAST_MAX_OPEN_POSITIONS_MAX: Final = 6
+"""The technical range of ``risk.limits.fast.max_open_positions`` is 0..6 (OP2 item 2; 0 closes
+the fast path); its ordering keeps it at most ``risk.limits.max_open_positions`` too."""
+_KNOWN_KEYS: Final = frozenset(
+    (*LIMIT_KEYS, *AGGREGATE_LIMIT_KEYS, *SETTLEMENT_LIMIT_KEYS, *FAST_LIMIT_KEYS)
+)
 _RECORD_MEMBERS: Final = frozenset(
     {"v", "status", "label", "limit_set_hash", "limits", LIMIT_SET_OBJECT_HASH}
 )
@@ -856,6 +885,92 @@ def settlement_looser_keys(
         key
         for key in SETTLEMENT_DIRECTION_KEYS
         if not _not_looser(SETTLEMENT_DIRECTIONS[key], candidate[key], reference[key])
+    )
+
+
+# ---------------------------------------------------------------------------------------------
+# The FAST hard limits (Phase 10 task OP2 item 2; held outside the set, module docstring)
+# ---------------------------------------------------------------------------------------------
+
+FastCount = Annotated[StrictInt, Field(ge=0, le=FAST_MAX_OPEN_POSITIONS_MAX)]
+"""The fast trade limit: an integer from 0 to 6 (0 closes the fast path)."""
+
+
+class FastLimits(_Limits):
+    """The user's FAST hard limits ``risk.limits.fast.*`` (K25; brain plan AMENDMENT 4), one field
+    per key without the prefix; no default (the registry owns the proposed ones: 0.5, 2 and
+    0.005, each labelled ``LIMIT_LABEL``).
+
+    ``risk_fraction_of_normal`` multiplies the effective risk fraction of a FAST entry (it can only
+    shrink it); ``max_open_positions`` is the most FAST trades open, working or reserved at once;
+    ``daily_loss_fraction`` is the realised FAST loss of the UTC day (exchange clock) as a share of
+    the day-start equity at which FAST entries stop until the next UTC day. Build it with
+    ``from_values``; its orderings against a set are ``fast_limit_contradictions``.
+    """
+
+    risk_fraction_of_normal: Share
+    max_open_positions: FastCount
+    daily_loss_fraction: Share
+
+    @classmethod
+    def from_values(cls, values: Mapping[str, object]) -> Self:
+        """Read the three ``FAST_LIMIT_KEYS`` (key name -> value); other keys are ignored.
+
+        Raises:
+            ValueError: a fast key is missing or unknown, or a value is out of range (the message
+                names the keys). Nothing is defaulted.
+        """
+        missing = [key for key in FAST_LIMIT_KEYS if key not in values]
+        unknown = sorted(
+            key for key in values if key.startswith(FAST_PREFIX) and key not in FAST_LIMIT_KEYS
+        )
+        if missing or unknown:
+            raise ValueError(
+                "fast limits missing: " + ", ".join(missing) + "; unknown: " + ", ".join(unknown)
+            )
+        return cls.model_validate(
+            {key.removeprefix(FAST_PREFIX): values[key] for key in FAST_LIMIT_KEYS}
+        )
+
+    def to_values(self) -> dict[str, object]:
+        """Every value under its key name (the inverse of ``from_values``)."""
+        return {key: getattr(self, key.removeprefix(FAST_PREFIX)) for key in FAST_LIMIT_KEYS}
+
+
+FAST_LIMIT_ORDERINGS: Final[tuple[LimitOrdering, ...]] = (
+    LimitOrdering(11, FAST_MAX_OPEN_POSITIONS_KEY, LIMIT_PREFIX + "max_open_positions"),
+    LimitOrdering(12, FAST_DAILY_LOSS_KEY, LIMIT_PREFIX + "daily_loss_fraction"),
+)
+"""OP2 item 2's two orderings of the FAST limits against the set: at most ``max_open_positions``
+fast trades and a fast daily cap in (0, ``daily_loss_fraction``]. Kept apart from
+``HARD_LIMIT_ORDERINGS`` (rules 1 to 9, which the registry pins), so the registry applies them
+when it registers the fast keys."""
+FAST_DIRECTIONS: Final = MappingProxyType(dict.fromkeys(FAST_LIMIT_KEYS, _LOWER))
+"""The tighter direction of the FAST keys: smaller is tighter for all three (OP2 item 2)."""
+
+
+def fast_limit_contradictions(
+    fast: FastLimits, limits: RiskLimitSet
+) -> tuple[LimitContradiction, ...]:
+    """The ``FAST_LIMIT_ORDERINGS`` that ``fast`` breaks against ``limits``, in their order."""
+    return ordering_contradictions({**limits.to_values(), **fast.to_values()}, FAST_LIMIT_ORDERINGS)
+
+
+def fast_looser_keys(candidate: FastLimits | None, reference: FastLimits | None) -> tuple[str, ...]:
+    """The FAST keys on which ``candidate`` allows more than ``reference``, in
+    ``FAST_LIMIT_KEYS`` order (the P4 R2 law of ``tighter_or_equal``). None is "no fast limits":
+    a FAST entry is then refused, so None is the tightest value of every key. No caller yet: the
+    fast limits are outside ``RiskLimitSet.content_hash``, so the LIVE confirmation binds them
+    when it binds the aggregate and settlement keys (the hand-off of D-MV14a-1)."""
+    if candidate is None:
+        return ()
+    if reference is None:
+        return FAST_LIMIT_KEYS
+    mine, theirs = candidate.to_values(), reference.to_values()
+    return tuple(
+        key
+        for key in FAST_LIMIT_KEYS
+        if not _not_looser(FAST_DIRECTIONS[key], mine[key], theirs[key])
     )
 
 

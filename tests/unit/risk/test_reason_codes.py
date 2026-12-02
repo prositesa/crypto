@@ -143,8 +143,11 @@ PINNED: Final = (
     "NTC.SAFEBOX_KEY_MISSING",
     "NTC.GUARD_BACKSTOP",
     "NTC.RELAY_PATH",
+    "RISK.FAST_POSITIONS_MAX",
+    "RISK.FAST_DAILY_LOSS",
 )
-"""The catalogue as of task R2 (2026-10-15) and the multi-venue task MV1 (2026-10-16).
+"""The catalogue as of task R2 (2026-10-15) and the multi-venue task MV1 (2026-10-16), with the
+later appends (P4 amendments 8 to 10, Phase 5 E1, Phase 10 OP2).
 Append-only: a later phase adds at the end."""
 MV1_CODES: Final = PINNED[
     PINNED.index("RISK.UNDERLYING_HELD_ON_OTHER_VENUE") : PINNED.index("NTC.GUARD_UNAVAILABLE")
@@ -333,10 +336,25 @@ def test_e1_codes_append_after_kr1_without_reinterpreting_prior_catalogues() -> 
         "NTC.RELAY_PATH",
     )
     assert codes[start - 1] is RiskCode.VENUE_POSITION_CAP
-    assert tuple(code.value for code in codes[start:]) == expected
-    for code in codes[start:]:
+    assert tuple(code.value for code in codes[start : start + len(expected)]) == expected
+    for code in codes[start : start + len(expected)]:
         assert CODE_KINDS[code] == REJECT
     assert tuple(domain.value for domain in CodeDomain) == ("NTC", "RISK", "MODE", "SYS", "EXCH")
+
+
+def test_op2_codes_append_after_e1_as_rejections_with_fixed_messages() -> None:
+    """Phase 10 task OP2 item 4: two codes appended after the Phase 5 E1 codes, in the order of
+    the plan, each a rejection; the older daily-loss and open-positions codes keep their kinds."""
+    codes = tuple(RiskCode)
+    start = codes.index(RiskCode.FAST_POSITIONS_MAX)
+    assert codes[start - 1] is RiskCode.RELAY_PATH
+    assert codes[start:] == (RiskCode.FAST_POSITIONS_MAX, RiskCode.FAST_DAILY_LOSS)
+    for code in codes[start:]:
+        assert CODE_KINDS[code] == REJECT
+        assert code.domain is CodeDomain.RISK
+    assert CODE_KINDS[RiskCode.LIMIT_DAILY_LOSS] == REJECT
+    assert CODE_KINDS[RiskCode.LIMIT_OPEN_POSITIONS] == REJECT
+    assert RiskCode.FAST_DAILY_LOSS.message != RiskCode.LIMIT_DAILY_LOSS.message
 
 
 # --- C6 to C8: GLOSSARY 2.12 in both directions --------------------------------------------------

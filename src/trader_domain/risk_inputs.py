@@ -31,6 +31,9 @@ out, so the inputs of every book without a native PAPER account hash and read ba
 before, and a native PAPER account requires its source (``_native_paper_originals``). The new
 ``PaperAccountState`` has no legacy bytes, so every field of it is required.
 
+Phase 10 OP2 appends optional, omitted-when-absent fast_use and per-side DepthFact inputs.
+Absent means UNKNOWN; existing native PAPER inputs and their validation remain unchanged.
+
 THE KEY (multi-venue task MV1): the USD-M segment and Bybit both list ``BTCUSDT``, so a symbol alone
 names no instrument. Every per-instrument input carries its listing segment (the field ``venue``,
 a ``ContractVenue``) beside its ``symbol``, its ``key`` is the ``InstrumentKey`` of the two, every
@@ -184,6 +187,8 @@ DEPTH_BAND_FRACTION: Final = Decimal("0.005")
 """Plan amendment 1: the visible depth of a side counts the levels within 0.5% of the mid price.
 The measure is part of the definition of ``risk.limits.max_notional_share_of_depth``; the
 composition root and the lab build ``DepthSample`` with it, so both see the same depth."""
+DEPTH_BAND_BPS: Final = 50
+"""``DEPTH_BAND_FRACTION`` in basis points: the widest coverage a ``DepthFact`` can report."""
 SYNTHETIC_PAPER_LABEL: Final = LIMIT_LABEL
 """The label of every number of ``SYNTHETIC_PAPER_BRACKETS`` (plan section 5: "same label")."""
 NO_POSITION_CONTROL: Final = "NONE"
@@ -1757,6 +1762,53 @@ def depth_sample(  # noqa: PLR0913 - the levels of both sides and how far each i
     )
 
 
+class DepthFact(_Input):
+    """The depth of ONE side of a book within the band of plan amendment 1, as the market view
+    reports it for a pair without a full local book (Phase 10 task OP2 item 5, K28, Q3).
+
+    ``value_usd`` is the side's notional within ``coverage_bps`` of the mid price, in the
+    contract's quote currency as ``DepthSample`` counts it ; ``coverage_bps``
+    (1 to ``DEPTH_BAND_BPS``) is how far from the mid the levels it saw reach; ``exact`` says the
+    value is the depth of the whole band (the levels reach its edge, or the book has no more).
+    With ``exact`` false the value is a LOWER BOUND of the true depth (a top-20 partial book): it
+    feeds the ``max_notional_share_of_depth`` cap unchanged, so the cap can only be smaller than
+    with the true depth, and it is used only while at most ``data.max_age_ms.partial_depth`` old
+    (older, or that age not known: ``RISK.LIQUIDITY_UNKNOWN``). An exact fact ages as a depth
+    snapshot does (``data.max_age_ms.depth_snapshot``).
+    """
+
+    value_usd: NotNegative
+    coverage_bps: Annotated[StrictInt, Field(ge=1, le=DEPTH_BAND_BPS)]
+    exact: StrictBool
+    as_of_utc_ns: TimeNs
+
+    @model_validator(mode="after")
+    def _exact_covers_the_band(self) -> Self:
+        if self.exact and self.coverage_bps != DEPTH_BAND_BPS:
+            raise ValueError("an exact depth covers the whole band")
+        return self
+
+
+class FastBookUse(_Input):
+    """What the FAST budget of the book holds now (Phase 10 task OP2 item 4), from Core's own
+    journal of FAST-class intents (every venue of the book together).
+
+    ``open_trades`` are the FAST trades open, working or reserved (an entry in flight counts, so
+    two fires in one second cannot both pass the limit); ``day_loss_usd`` is the realised FAST
+    loss of the UTC day of ``as_of_utc_ns`` (exchange clock), never below zero; and
+    ``day_start_equity_usd`` the book's equity at the start of that day. ``as_of_utc_ns`` is the
+    moment of the read. The engine sums the loss only over the day of its own decision moment: a
+    read of an earlier day is a day whose FAST loss is not today's (the cap holds until the next
+    UTC day, then releases), and a read from the future or older than the account age is not
+    known (a FAST entry is refused ``RISK.CALC_FAILURE``).
+    """
+
+    open_trades: Count
+    day_loss_usd: NotNegative
+    day_start_equity_usd: NotNegative
+    as_of_utc_ns: TimeNs
+
+
 class VolumeSample(_Input):
     """The traded quote volume of the last 24 hours, in the quote currency (COIN-M: USD)."""
 
@@ -1824,7 +1876,10 @@ class LiquidityFacts(_Input):
 
     Each part is None when it is not known; a missing or stale part refuses an entry
     (``RISK.LIQUIDITY_UNKNOWN``). The listing cooldown reads ``InstrumentRiskSpec.onboard_ms``
-    (the same ``onboardDate`` the hub's listing holds).
+    (the same ``onboardDate`` the hub's listing holds). ``bid_depth`` and ``ask_depth`` are the
+    market view's ``DepthFact`` of each side (Phase 10 task OP2 item 5; LEGACY BYTES, module
+    docstring): the engine reads them only when ``depth`` is missing or stale, so an input with
+    a fresh ``DepthSample`` decides exactly as before.
     """
 
     symbol: Symbol
@@ -1833,6 +1888,8 @@ class LiquidityFacts(_Input):
     top: TopSample | None
     depth: DepthSample | None
     impact: PriceImpact | None
+    bid_depth: DepthFact | None = Field(default=None, exclude_if=_absent)
+    ask_depth: DepthFact | None = Field(default=None, exclude_if=_absent)
 
     @model_validator(mode="after")
     def _one_symbol(self) -> Self:
@@ -2672,7 +2729,8 @@ class RiskInputs(_Input):
     composition root holds for it (``settlement.basis_state``; Kraken task KR1): both None on a
     book without a USD-settled venue (LEGACY BYTES, module docstring); without a quote the basis
     is UNKNOWN or None, and a quote comes with its basis. ``settlement_basis`` reads None as
-    UNKNOWN.
+    UNKNOWN. ``fast_use`` is what the book's FAST budget holds (Phase 10 task OP2; LEGACY BYTES):
+    None is not known, and a FAST entry is then refused.
     """
 
     book: RiskBook
@@ -2696,6 +2754,7 @@ class RiskInputs(_Input):
     settlement: SettlementQuote | None = Field(default=None, exclude_if=_absent)
     basis: BasisState | None = Field(default=None, exclude_if=_absent)
     settlement_history: SettlementHistory | None = Field(default=None, exclude_if=_absent)
+    fast_use: FastBookUse | None = Field(default=None, exclude_if=_absent)
 
     @field_serializer(
         "accounts",

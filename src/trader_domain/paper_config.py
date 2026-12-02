@@ -35,6 +35,7 @@ from trader_domain.market_models import MAX_INT64
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_limits import (
     FAMILY_LIMIT_NAMES,
+    FAST_LIMIT_KEYS,
     LIMIT_FAMILIES,
     LIMIT_KEYS,
     LIMIT_PREFIX,
@@ -42,10 +43,12 @@ from trader_domain.risk_limits import (
     SCALAR_LIMIT_FIELDS,
     DrawdownAction,
     FamilyLimits,
+    FastLimits,
     LimitSetStatus,
     RiskLimitSet,
     RiskMethod,
     family_key,
+    fast_limit_contradictions,
 )
 from trader_domain.risk_records import JsonObject, exact_decimal, plain_object
 from trader_domain.venues import VenueId
@@ -155,6 +158,18 @@ PAPER_RISK_CONTROL_KEYS: Final = (
     "exec.intent.ttl_s",
 )
 PAPER_RISK_KEYS: Final = (*LIMIT_KEYS, *METHOD_KEYS, *PAPER_RISK_CONTROL_KEYS)
+# Optional extension: old recorded selections retain their exact original values/hash.
+PAPER_OP2_KEYS: Final = (*FAST_LIMIT_KEYS, "data.max_age_ms.partial_depth")
+PAPER_RISK_OP2_KEYS: Final = (*PAPER_RISK_KEYS, *PAPER_OP2_KEYS)
+_FAST_MODEL_FIELDS: Final = ("risk_fraction_of_normal", "max_open_positions", "daily_loss_fraction")
+
+
+def _risk_selection_keys(values: Mapping[str, object]) -> tuple[str, ...]:
+    present = tuple(key for key in PAPER_OP2_KEYS if key in values)
+    if present and len(present) != len(PAPER_OP2_KEYS):
+        raise ValueError("OP2 configured selection requires the complete extension")
+    return PAPER_RISK_OP2_KEYS if present else PAPER_RISK_KEYS
+
 
 # I-JSON's exact integer range is a representation bound, never a configured default.
 _MAX_JSON_INTEGER: Final = (1 << 53) - 1
@@ -266,6 +281,7 @@ class PaperRiskControls:
     account_max_age_ns: int
     execution_verdict_max_age_ns: int
     intent_ttl_ns: int
+    partial_depth_max_age_ns: int | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -278,6 +294,7 @@ class PaperRiskSelection:
     method: RiskMethod
     controls: PaperRiskControls
     origins: tuple[PaperRiskKeyOrigin, ...]
+    fast_limits: FastLimits | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -602,6 +619,7 @@ def native_paper_risk_selection_record(original: PaperRiskSelection) -> JsonObje
         **limits,
         **_risk_method_values(selected.method),
         **_risk_control_values(selected.controls),
+        **({} if selected.fast_limits is None else selected.fast_limits.to_values()),
     }
     values = {key: str(value) if type(value) is Decimal else value for key, value in values.items()}
     origins = []
@@ -627,8 +645,12 @@ def native_paper_risk_selection_record(original: PaperRiskSelection) -> JsonObje
 
 def native_paper_risk_selection_from_record(value: object) -> PaperRiskSelection:
     record = _fee_record(value, ("book", "source_kind", "status", "values", "origins"))
-    raw_values = _fee_record(record["values"], PAPER_RISK_KEYS)
-    values = {key: _native_risk_value_from_record(key, raw_values[key]) for key in PAPER_RISK_KEYS}
+    if type(record["values"]) is not dict:
+        raise TypeError("native risk values require an object")
+    raw_values = cast("dict[str, object]", record["values"])
+    selected_keys = _risk_selection_keys(raw_values)
+    raw_values = _fee_record(raw_values, selected_keys)
+    values = {key: _native_risk_value_from_record(key, raw_values[key]) for key in selected_keys}
     origins = []
     for item in _fee_record_rows(record["origins"]):
         raw = _fee_record(item, tuple(field.name for field in fields(PaperRiskKeyOrigin)))
@@ -668,6 +690,7 @@ def native_paper_risk_selection_from_record(value: object) -> PaperRiskSelection
             method=_METHOD_FROM_VALUES(values),
             controls=_risk_controls_from_values(values),
             origins=tuple(origins),
+            fast_limits=FastLimits.from_values(values) if FAST_LIMIT_KEYS[0] in values else None,
         )
     )
 
@@ -1129,6 +1152,10 @@ def _risk_field_kind(name: str, *, method: bool = False) -> str:
 
 def _risk_key_shape(key: object) -> tuple[str, str]:
     name = _text(key)
+    if name in FAST_LIMIT_KEYS:
+        return "H", "int" if name.endswith("max_open_positions") else "decimal"
+    if name == "data.max_age_ms.partial_depth":
+        return "H", "int"
     if name in LIMIT_KEYS:
         return "H", _risk_field_kind(name.rsplit(".", 1)[-1])
     if name in METHOD_KEYS:
@@ -1168,7 +1195,7 @@ def _risk_model_storage(
     original: object, kind: type[BaseModel], names: tuple[str, ...]
 ) -> dict[str, object]:
     if (
-        kind not in (RiskLimitSet, RiskMethod, FamilyLimits)
+        kind not in (RiskLimitSet, RiskMethod, FamilyLimits, FastLimits)
         or type(original) is not kind
         or type(_BASE_MODEL_DICT_DESCRIPTOR) is not GetSetDescriptorType
     ):
@@ -1232,6 +1259,7 @@ def _same_risk_objects(left: object, right: object) -> bool:
         (RiskLimitSet, _LIMIT_MODEL_FIELDS),
         (RiskMethod, _METHOD_MODEL_FIELDS),
         (FamilyLimits, _FAMILY_MODEL_FIELDS),
+        (FastLimits, _FAST_MODEL_FIELDS),
     ):
         if type(left) is kind:
             mine = _risk_model_storage(left, kind, names)
@@ -1346,6 +1374,11 @@ def copy_paper_risk_controls(original: PaperRiskControls) -> PaperRiskControls:
         value = _integer(raw[name], minimum=minimum * unit)
         if value % unit or value // unit > _MAX_JSON_INTEGER:
             raise ValueError("paper risk durations retain whole original units within I-JSON")
+    partial = raw["partial_depth_max_age_ns"]
+    if partial is not None:
+        partial = _integer(partial, minimum=NS_PER_MS)
+        if partial % NS_PER_MS or partial // NS_PER_MS > _MAX_JSON_INTEGER:
+            raise ValueError("partial depth age retains whole original milliseconds")
     margin = _risk_decimal(raw["fence_margin"])
     if not Decimal(0) <= margin < Decimal(1):
         raise ValueError("paper risk fence margin is a fraction in [0,1)")
@@ -1362,11 +1395,12 @@ def copy_paper_risk_controls(original: PaperRiskControls) -> PaperRiskControls:
         account_max_age_ns=cast("int", raw["account_max_age_ns"]),
         execution_verdict_max_age_ns=cast("int", raw["execution_verdict_max_age_ns"]),
         intent_ttl_ns=cast("int", raw["intent_ttl_ns"]),
+        partial_depth_max_age_ns=partial,
     )
 
 
 def _risk_control_values(controls: PaperRiskControls) -> dict[str, object]:
-    return dict(
+    values: dict[str, object] = dict(
         zip(
             PAPER_RISK_CONTROL_KEYS,
             (
@@ -1382,6 +1416,10 @@ def _risk_control_values(controls: PaperRiskControls) -> dict[str, object]:
             strict=True,
         )
     )
+
+    if controls.partial_depth_max_age_ns is not None:
+        values["data.max_age_ms.partial_depth"] = controls.partial_depth_max_age_ns // NS_PER_MS
+    return values
 
 
 def _risk_controls_from_values(values: Mapping[str, object]) -> PaperRiskControls:
@@ -1399,6 +1437,11 @@ def _risk_controls_from_values(values: Mapping[str, object]) -> PaperRiskControl
             execution_verdict_max_age_ns=_integer(values["exec.risk.max_verdict_age_ms"], minimum=1)
             * NS_PER_MS,
             intent_ttl_ns=_integer(values["exec.intent.ttl_s"], minimum=1) * NS_PER_S,
+            partial_depth_max_age_ns=(
+                _integer(values["data.max_age_ms.partial_depth"], minimum=1) * NS_PER_MS
+                if "data.max_age_ms.partial_depth" in values
+                else None
+            ),
         )
     )
 
@@ -1432,9 +1475,15 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
         copy_paper_risk_key_origin(cast("PaperRiskKeyOrigin", item))
         for item in _tuple(raw["origins"])
     )
-    if tuple(origin.key for origin in origins) != PAPER_RISK_KEYS:
+    original_fast = cast("FastLimits | None", raw["fast_limits"])
+    fast_values = {} if original_fast is None else original_fast.to_values()
+    fast_limits = None if original_fast is None else FastLimits.from_values(fast_values)
+    if fast_limits is not None and fast_limit_contradictions(fast_limits, detached_limits):
+        raise ValueError("configured FAST limits cannot exceed the normal hard limits")
+    values = {**limit_values, **method_values, **_risk_control_values(controls), **fast_values}
+    selected_keys = _risk_selection_keys(values)
+    if tuple(origin.key for origin in origins) != selected_keys:
         raise ValueError("paper risk origins require the complete exact declared key order")
-    values = {**limit_values, **method_values, **_risk_control_values(controls)}
     for origin in origins:
         if origin.source == "REGISTRY_DEFAULT" and not _risk_default_matches(
             values[origin.key], origin.default_value
@@ -1450,6 +1499,8 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
     _LIMIT_FROM_VALUES(default_values, status=LimitSetStatus.REGISTRY_DEFAULT)
     _METHOD_FROM_VALUES(default_values)
     _risk_controls_from_values(default_values)
+    if fast_limits is not None:
+        FastLimits.from_values(default_values)
     return PaperRiskSelection(
         book=book,
         source_kind="PAPER_CONFIGURED_MODEL",
@@ -1457,6 +1508,7 @@ def copy_paper_risk_selection(original: PaperRiskSelection) -> PaperRiskSelectio
         method=detached_method,
         controls=controls,
         origins=origins,
+        fast_limits=fast_limits,
     )
 
 
@@ -1570,7 +1622,7 @@ def _make_retained_model_cloner() -> Callable[[object], BaseModel]:
     fields_slot = _BASE_MODEL_FIELDS_SET_DESCRIPTOR
     extra_slot = _BASE_MODEL_EXTRA_DESCRIPTOR
     private_slot = _BASE_MODEL_PRIVATE_DESCRIPTOR
-    model_types = (RiskLimitSet, RiskMethod, FamilyLimits)
+    model_types = (RiskLimitSet, RiskMethod, FamilyLimits, FastLimits)
     cast_native = cast
     getset_kind, member_kind = GetSetDescriptorType, MemberDescriptorType
     schemas = (
@@ -1602,6 +1654,13 @@ def _make_retained_model_cloner() -> Callable[[object], BaseModel]:
             (
                 ("family", "family"),
                 *((name, _risk_field_kind(name)) for name in FAMILY_LIMIT_NAMES),
+            ),
+        ),
+        (
+            model_types[3],
+            tuple(
+                (name, "int" if name == "max_open_positions" else "decimal")
+                for name in _FAST_MODEL_FIELDS
             ),
         ),
     )
@@ -1652,7 +1711,8 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
     clone_model = _clone_retained_risk_model
     storage, book, text, native_tuple = _storage, _book, _text, _tuple
     copy_controls, copy_origin = copy_paper_risk_controls, copy_paper_risk_key_origin
-    selection_kind, keys, cast_native = PaperRiskSelection, PAPER_RISK_KEYS, cast
+    selection_kind, cast_native = PaperRiskSelection, cast
+    legacy_keys, op2_keys, fast_kind = PAPER_RISK_KEYS, PAPER_RISK_OP2_KEYS, FastLimits
     limit_kind, method_kind = RiskLimitSet, RiskMethod
 
     def copy_retained(original: PaperRiskSelection) -> PaperRiskSelection:
@@ -1675,6 +1735,12 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
             copy_origin(cast_native("PaperRiskKeyOrigin", item))
             for item in native_tuple(raw["origins"])
         )
+        original_fast = raw["fast_limits"]
+        if original_fast is not None and type(original_fast) is not fast_kind:
+            raise TypeError("retained FAST limits require their original model role")
+        keys = legacy_keys if original_fast is None else op2_keys
+        if (controls.partial_depth_max_age_ns is None) != (original_fast is None):
+            raise ValueError("retained OP2 selection requires all original extension values")
         if tuple(origin.key for origin in origins) != keys:
             raise ValueError("retained risk selection keeps complete original key order")
         return selection_kind(
@@ -1684,6 +1750,11 @@ def _make_retained_paper_risk_copier() -> Callable[[PaperRiskSelection], PaperRi
             method=cast_native("RiskMethod", clone_model(raw["method"])),
             controls=controls,
             origins=origins,
+            fast_limits=(
+                None
+                if original_fast is None
+                else cast_native("FastLimits", clone_model(original_fast))
+            ),
         )
 
     return copy_retained

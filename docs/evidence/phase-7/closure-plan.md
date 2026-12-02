@@ -79,6 +79,16 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
 
 ## Remaining
 
+The merged repair carrier also contains the exact P8 original-Task completion witness
+7456/staticf355 and four independent input fixes c4cde/static2cc1 in three risk test files.
+Their Linux outcomes remain UNRUN; the overlapping day-hard proposal is held. R10 complete
+independent oraclea619/01e078 passed the same integrated independent review and Root review,
+including whole historical V1/V2 reconstruction. Author only its separate current edition
+4008/filec0aec070 and exact consumer, then compare on Linux with required readback A;
+never change the frozen expected to match an observed result. Native target selection remains
+held pending the existing user clarification; older target labels below are historical scope,
+not authority to choose or relabel a new run. P6 formal closure is not a dependency.
+
 1. With historical-tool row1612 aa32 adopted after20 Linux controls, repeat the closed
    browser component and qualify the current repairs through the ordinary exact-source
    workflow. Include original
@@ -103,8 +113,14 @@ not GREEN exits. Full pre-gate, affected B/required A, review and native compone
    Applied builder60c6f01f/profilea83632be permits local-file acquisition with empty owned
    repositories/lists/cache; both actual network-none boundaries and all151 public/parent/
    license/binary/installed-closure/sandbox checks remain. Embedded compile/integrated C0
-   passed; official affected B/required A from ee940 and actual build/browser are still required.
-   No current image or Chromium callback acceptance. See report.md
+   passed. Corrected official scope B511/A27 is GREEN on369d under adopted pregate5ff
+   (archives04b83c3a/69815b99); this includes all seven fixture repairs and the profile consumer.
+   The closed browser369D then built validated imagebe9cfc6734 with all151 locked packages,
+   but stopped RED1/archiveb77637bb before Chromium at the second idempotent ENABLE
+   returning CURRENT to a fixture that demanded APPLIED. The bounded fixture successor
+   e282c813/34c28f7f retains actual transition APPLIED and rejects runtime drift/stale digest;
+   it still needs source/static and official affected proof before another closed browser.
+   No Chromium callback acceptance. See report.md
    and the canonical repair/static/qualification packets for exact input pins and history.
    Measure the quality/probe failure at the actual first prepared original DECISION assertion,
    helper 2417, BEFORE metadata/FULL. Its held codes remain UNKNOWN. Correct-site diagnostic

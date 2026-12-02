@@ -230,10 +230,15 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   runtime scripts; ef3 repairs only three measured annotation/test typing errors. Its full
   static pre-gate is GREEN and direct Linux107 is diagnostic only. Official affected B on
   clean ef3 against988 ended3241PASS/39FAIL/one approved native-only skip, archive342ae73e0524c10047baa61deef64cd94d26991e02e2b3ae1f5a0314b8608599;
-  frozen cleanup completed and A is unrun. Fixture/case tables, TLS oracle and actual export
-  closure repairs are in progress; VEN and UID failures retain their measured/unknown causes.
-  No accepted whole train, IMAGE or build egress follows. Actual IMAGE source/output/lifetime
-  wiring is still in progress.
+  frozen cleanup completed and A is unrun. The bounded Git-batch/case/TLS/export repair a1b6
+  passed189 DIAG and Root review CLOSED0; current VEN repair14492 preserves original scope
+  guards and exact Fraction math, with qualifying affected B/A still pending. UID reply
+  content remains UNKNOWN. No accepted whole train follows. IMAGE6e63 source/output/lifetime
+  and test-container build-network wiring is reviewed CLOSED0 within the closed diagnostic:
+  259 x86 cases passed (archive394ae288), and its workflow controls passed7 plus27 subtests
+  (archive84e47fc2). Canonical20153/bf337 adds only that B/test diagnostic; actual ARM build,
+  output readback and current-source acceptance are still OPEN. The existing5400s ceiling is
+  for one bounded calibration, not a measured runtime recommendation.
 - Core ceiling decoder now accepts only the original legacy shape or that shape plus the actual brain_charter_max_bytes field, with its original strict bounds and complete numbers digest. The measured default-document READ_PROTOCOL failure is retained; upstream affected17 passed. Root bounded adoption and the identical ManagementTime alias move pass strict mypy4/Ruff/format. Actual composed Linux46 passed on clean8af73e8290, with no failures/skips/deselections and archive8cc0f920491f23ea4ba440bb7124cb66187246d21045d39ef6dd482639ad2456; this is diagnostic, not phase acceptance. No default or limit changed.
 - App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Root4053 small horizon/submission join passed143 actual Linux diagnostic cases with exact clean unchanged source (archive55051deacc5f2a0f942f8c716471f302c1ed3748f4103ef11917bd508e4017f8). This includes original deadline persistence, no renewed pacing cap, durable submission identity and current phase-dependency tests. Actual producer transfer and financial FULL/CAS/Risk/OMS remain OPEN.
@@ -245,8 +250,11 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   and the original Store clock-receipt restart control passed147 in x86 DIAG, archive
   e76f42c25a6ffab835b3280fe4c6d1a0f22950ddc7a9565e77ffe262a0f19aa0
   (2b9da3c plus source442f507b/testa3e90afe). The earlier validator workaround e94a81fe remains
-  superseded/RED. This is component evidence; app startup, native PAPER and final-source E2E
-  remain open.
+  superseded/RED. Separate app/bootstrap witnesses7baae122/e5dfcb7e keep actual PAPER alive
+  with the original Store while synthetic UNRESTORED LIVE stays uncomposed. The existing
+  MarketRuntime field now returns that same native_source in518efdbc; original missing-port
+  witnessb4614823 and affected3PASS11c121b0 retain separate identities. These are component
+  facts; native PAPER and final-source E2E remain open.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

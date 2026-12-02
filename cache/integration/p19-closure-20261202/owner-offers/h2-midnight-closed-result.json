@@ -1,0 +1,19 @@
+{
+  "scope": "P6-released test-only H2 midnight closed-result fixture repair",
+  "base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+  "head": "d31a54185d2e8f2d44ae89dc4bae0c52485ba8e8",
+  "branch": "codex/p19-h2-midnight-offer-20261202",
+  "path": "tests/hardening/h2/test_power_cut.py",
+  "source_sha256": "281d8f6d22d51c5189bd8a109532f8133c725815969d0b3650b562c89824dd95",
+  "patch_sha256": "be09ca4fc716428fe8bb872f2095baff4e34c9d2b63e919533b6d4c709966013",
+  "measured_failure": "Official P6 B at base: test_a_midnight_spanning_outage_takes_the_day_from_the_corrected_clock returned UNRESTORED instead of RESTORED",
+  "source_cause": "BookFacts.realized_results defaults None while income includes funding, realized PnL and commission; original _realized_restore deliberately refuses missing closed-quantity allocation facts",
+  "fixture_contract": "One declared quantity closes at 00:10; funding -2 at 23:55, realized PnL -30 at 00:00, commission -1 at 00:10 all belong to it. Immutable exit result is -33 at 00:10. Income still independently rebuilds the NAV baseline",
+  "preserved_assertions": ["corrected UTC day", "equity 957", "day-start NAV 1003", "loss 46/1003", "RUNNING only after original complete recovery"],
+  "added_assertions": ["daily realized net -33", "immutable event recorded once", "omitting only the closed result stays UNRESTORED and refuses entry"],
+  "static": {"ruff": "PASS", "format": "PASS", "mypy": "PASS one file", "AST_compile": "PASS without execution", "git_diff_check": "PASS", "apply_check_on_base": "PASS read-only"},
+  "product_tests": "UNRUN",
+  "linux_ssh_native": 0,
+  "adoption": "NOT_APPLIED to P6 carrier; Root P6 owns integration and affected qualification after frozen B terminal",
+  "non_claims": ["No recovery source/guard change", "No empty tuple or fabricated native readiness", "No qualification receipt or phase credit"]
+}

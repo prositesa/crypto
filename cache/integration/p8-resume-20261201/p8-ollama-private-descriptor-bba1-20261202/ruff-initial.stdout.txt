@@ -1,0 +1,12 @@
+blind-except: Do not catch blind exception: `BaseException`
+    --> deploy\router\brain_cli_install.py:1663:20
+     |
+1661 |             try:
+1662 |                 _close_all(tuple(reversed(self._owned)), original=None)
+1663 |             except BaseException as cleanup:
+     |                    ^^^^^^^^^^^^^
+1664 |                 vars(cleanup)["retained_descriptors"] = tuple(self._owned)
+1665 |                 raise BaseExceptionGroup(
+     |
+
+Found 1 error.

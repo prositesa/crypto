@@ -1,0 +1,13 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 2a84afa300f1d9b898b503c66a9e3b188581dfba merge-base 2a84afa30, HEAD e84daf93c, 45 changed files (34 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-e84daf93c0-kcm3mvt9
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=e84daf93c0
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\security\test_audit_public_anchor.py:183: error: Argument 2 to "replace" of "AnchorReceipt" has incompatible type "**dict[str, object]"; expected "str"  [arg-type]
+  tests\security\test_audit_public_anchor.py:183: error: Argument 2 to "replace" of "AnchorReceipt" has incompatible type "**dict[str, object]"; expected "int"  [arg-type]
+  Found 2 errors in 1 file (checked 34 source files)
+ - stale pin docs/evidence/phase-5/exit-evidence.json:1337: holds an earlier sha256 of deps/lock-manifest.json (51ad9e618b68...), committed is 961067bebf3b...

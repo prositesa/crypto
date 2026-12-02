@@ -1,0 +1,10 @@
+complex-structure: `_owned_job` is too complex (15 > 12)
+   --> deploy\router\sbox_release.py:651:5
+    |
+651 | def _owned_job(  # noqa: PLR0913 -- One actual bounded native owner/framing transaction retains its cleanup paths.
+    |     ^^^^^^^^^^
+652 |     kernel: object,
+653 |     argv: tuple[str, ...],
+    |
+
+Found 1 error.

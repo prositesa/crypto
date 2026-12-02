@@ -1,0 +1,64 @@
+{
+  "harness_sha256": "7782ded5052186fd792b4164247eef05fba5c20fb797ec89f7d221961a0ac922",
+  "parent_sha256": "d1d66339440da140ef8f302dfe17cb0491490ba49a675da79d6ed9dbae1bb48d",
+  "controller_sha256": "3e9b848958db32e98e7d573eca703aad7a1ced36116d9b4538601d3f324703bb",
+  "source_map_sha256": "00e9d3b81e017d1f84715989f72a300c516e7cba6bf6c8351ed54693f346b33f",
+  "static_only": true,
+  "cases": [
+    {
+      "name": "test_escaped_shadowed_or_expected_value_generator_use_stays_red",
+      "index": 4,
+      "parameters": {
+        "source": "from trader_domain.replay_facts import MAX_BAR_CAPACITY\nfrom trader_domain.replay_events import BarClosed\ndef test_input():\n    range = factory\n    def bars():\n        for index in range(MAX_BAR_CAPACITY):\n            yield BarClosed(exchange_ns=0,available_ns=0,key=key,family=family,epoch_id=\"e\",source_ref=\"fixture\",seq=index,candle=candle)\n    actual = runner.replay((bars(),), ())\n"
+      },
+      "expected": "RED relevant capacity/allocation finding",
+      "actual": {
+        "combined-parent.py": [],
+        "candidate.py": [],
+        "combined-candidate.py": []
+      },
+      "source": "from trader_domain.replay_facts import MAX_BAR_CAPACITY\nfrom trader_domain.replay_events import BarClosed\ndef test_input():\n    range = factory\n    def bars():\n        for index in range(MAX_BAR_CAPACITY):\n            yield BarClosed(exchange_ns=0,available_ns=0,key=key,family=family,epoch_id=\"e\",source_ref=\"fixture\",seq=index,candle=candle)\n    actual = runner.replay((bars(),), ())\n"
+    },
+    {
+      "name": "test_escaped_shadowed_or_expected_value_generator_use_stays_red",
+      "index": 5,
+      "parameters": {
+        "source": "range = factory\nfrom trader_domain.replay_facts import MAX_BAR_CAPACITY\nfrom trader_domain.replay_events import BarClosed\ndef test_input():\n    def bars():\n        for index in range(MAX_BAR_CAPACITY):\n            yield BarClosed(exchange_ns=0,available_ns=0,key=key,family=family,epoch_id=\"e\",source_ref=\"fixture\",seq=index,candle=candle)\n    actual = runner.replay((bars(),), ())\n"
+      },
+      "expected": "RED relevant capacity/allocation finding",
+      "actual": {
+        "combined-parent.py": [],
+        "candidate.py": [],
+        "combined-candidate.py": []
+      },
+      "source": "range = factory\nfrom trader_domain.replay_facts import MAX_BAR_CAPACITY\nfrom trader_domain.replay_events import BarClosed\ndef test_input():\n    def bars():\n        for index in range(MAX_BAR_CAPACITY):\n            yield BarClosed(exchange_ns=0,available_ns=0,key=key,family=family,epoch_id=\"e\",source_ref=\"fixture\",seq=index,candle=candle)\n    actual = runner.replay((bars(),), ())\n"
+    },
+    {
+      "name": "test_escaped_shadowed_or_expected_value_generator_use_stays_red",
+      "index": 6,
+      "parameters": {
+        "source": "from trader_domain.replay_facts import MAX_BAR_CAPACITY\nfrom trader_domain.replay_events import BarClosed\ndef test_input():\n    def bars():\n        range = factory\n        for index in range(MAX_BAR_CAPACITY):\n            yield BarClosed(exchange_ns=0,available_ns=0,key=key,family=family,epoch_id=\"e\",source_ref=\"fixture\",seq=index,candle=candle)\n    actual = runner.replay((bars(),), ())\n"
+      },
+      "expected": "RED relevant capacity/allocation finding",
+      "actual": {
+        "combined-parent.py": [],
+        "candidate.py": [],
+        "combined-candidate.py": []
+      },
+      "source": "from trader_domain.replay_facts import MAX_BAR_CAPACITY\nfrom trader_domain.replay_events import BarClosed\ndef test_input():\n    def bars():\n        range = factory\n        for index in range(MAX_BAR_CAPACITY):\n            yield BarClosed(exchange_ns=0,available_ns=0,key=key,family=family,epoch_id=\"e\",source_ref=\"fixture\",seq=index,candle=candle)\n    actual = runner.replay((bars(),), ())\n"
+    },
+    {
+      "name": "test_original_record_input_requires_unshadowed_real_constructors",
+      "index": 0,
+      "parameters": {
+        "shadow": "range"
+      },
+      "expected": "RED relevant capacity/allocation finding",
+      "actual": {
+        "combined-parent.py": [],
+        "combined-candidate.py": []
+      },
+      "source": "from tests.unit.lab.test_lab_ledger import delivery\n\nfrom tests.unit.store.test_lab import batch, outcomes\n\nfrom trader.store.repos.lab import LabRepository\n\nfrom trader.store.writer_thread import WriterThread\n\nfrom trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, RunEntry, TrialDelivery\n\nfrom trader_domain.lab_records import ExperimentRecord, RunSeal\n\nBYTE_ALLOCATION = 1024 * 1024\n\ndef test_original_complete_envelope_is_read_across_bounded_record_pages(\n    lab_owner: WriterThread,\n) -> None:\n    registered, repository = batch(), LabRepository(lab_owner)\n    range = factory\n    original = delivery(registered.jobs[0])\n    extra = tuple(\n        ExperimentRecord(\n            experiment_ref=original.job.experiment.experiment_ref,\n            trial_ref=original.job.trial_ref,\n            sequence=len(original.records) + index,\n            context=original.job.context,\n            spec_sha256=original.job.experiment.digest(),\n        )\n        for index in range(MAX_GRID_POINTS)\n    )\n    records = (*original.records, *extra)\n    expanded = TrialDelivery(\n        job=original.job,\n        manifest=original.manifest,\n        records=records,\n        seal=RunSeal.build(original.job, original.manifest, records),\n    )\n    repository.register(registered)\n    repository.ingest(registered.batch_id, (expanded, outcomes()[1]))\n    restored = repository.origin_for(\n        registered.batch_id,\n        expanded.job.trial_ref,\n        max_records=len(records),\n        max_bytes=BYTE_ALLOCATION,\n    )\n    assert restored.outcome == expanded\n    assert isinstance(restored.outcome, TrialDelivery)\n    assert restored.outcome.seal.record_count == len(records)\n"
+    }
+  ]
+}

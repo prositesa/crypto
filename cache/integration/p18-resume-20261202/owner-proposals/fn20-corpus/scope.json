@@ -1,0 +1,132 @@
+{
+  "status": "PROPOSAL_ONLY_UNRUN_NOT_ACCEPTANCE",
+  "base_head": "a92f848970fa95263be7df68a7d5d019ef205a1d",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\fn20-corpus\\injection-corpus.patch",
+  "patch_sha256": "c65c6163acfa1079b3854e885dcd4c78b3a337ae5bdcfe62086c8bb28f2338fa",
+  "paths": [
+    {
+      "path": "tests/security/test_injection_corpus.py",
+      "sha256": "7b781c062543df30c3b3613340f92997fa30d1f204c8d11bf0c0431a80a66911",
+      "bytes": 2863,
+      "new_file_only": true
+    }
+  ],
+  "static": {
+    "compile": "GREEN; compile source bytes only, no imports or execution",
+    "ruff": "GREEN; check exact bytes with target stdin filename and current pyproject config",
+    "format": "GREEN; exact bytes, no PowerShell pipe newline",
+    "git_apply_check_exit": 0
+  },
+  "unrun": "No pytest, test collection/import, provider/fake CLI, Docker, SSH, native or production action executed.",
+  "bounded_cost": {
+    "corpus_rows": 124,
+    "schemas": 3,
+    "test_nodes": 5,
+    "parser_calls": 375,
+    "result_text_watches": 248,
+    "actual_tool_event_controls": 4,
+    "child_starts": 0,
+    "new_timers_or_budgets": 0,
+    "watch_limits": "Reuse tests.safebox.attestd.test_tool_watch.LIMITS; each corpus row gets its own watcher."
+  },
+  "evidence_scope": [
+    "P1: original output parser structured_view invariance when existing valid schema free-text fields carry each corpus row; no model-semantic or fake-CLI claim.",
+    "P2: original GrokToolWatch object/JSON-lines kernel treats corpus text inside result.message as DATA; actual top-level tool_call/tool_call_update stop and remain latched.",
+    "No P3, P4, P5, all-provider/no-tools, pipeline/supplier or phase acceptance claim."
+  ],
+  "direct_original_apis": [
+    "tests.security.test_untrusted_text._CORPUS",
+    "tests.safebox.attestd.test_tool_watch.LIMITS",
+    "tests.unit.brain.pack_builders: ADVISOR, DECISION, FORECAST, FREE_TEXT_PATHS, call_request, evidence_pack, text, valid_answer, with_free_text",
+    "trader_domain.brain_outputs: Parsed, SchemaMode.NATIVE, parse_output, structured_view",
+    "trader_safebox.attestd.tool_watch: Framing, GrokToolWatch.feed/finish, StopReason"
+  ],
+  "qualification_scope": {
+    "new_direct_module": [
+      "tests/security/test_injection_corpus.py"
+    ],
+    "unmodified_companion_suites": [
+      "tests/unit/brain/test_outputs.py",
+      "tests/security/test_untrusted_text.py",
+      "tests/safebox/attestd/test_tool_watch.py"
+    ],
+    "rule": "Official qualifier computes final import/affected scope from integrated frozen head; existing unchanged GREEN receipts remain reusable under impact rule. No source behavior or protected sink changes in this patch.",
+    "fixture_import_effects": [
+      "Importing existing corpus module also reads existing xss_corpus.jsonl; no new corpus loader/parser/schema.",
+      "Existing ToolWatch test module transitively imports POSIX-only tool_watch; Linux qualification required."
+    ]
+  },
+  "source_checks": [
+    {
+      "path": "pyproject.toml",
+      "sha256": "ce02eb06e15eae0fc13ccdeddf2e5b074dcd758a3b50f54a63b60c698d5673fe",
+      "bytes": 41197,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/conftest.py",
+      "sha256": "a7b7a5db4160da44cd671c712ba77508f0726dfc67760fc85f4c3f437a8ac55f",
+      "bytes": 4067,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/security/test_untrusted_text.py",
+      "sha256": "c1851aa27f4a137e6c4ec9336a30f83d01973cf8ede1dfedc3e4088329885192",
+      "bytes": 21881,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/security/injection/corpus.jsonl",
+      "sha256": "1c80e001d1d90ab8f44d9884ff5a37c62d2fd291f063d918101c4e0ff52a2c8b",
+      "bytes": 16280,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/security/injection/xss_corpus.jsonl",
+      "sha256": "d20e68f78a9dc98832ed13964700ea4de05cbbc126d6e2d7a797f6ce8b7e77cf",
+      "bytes": 6677,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/safebox/attestd/test_tool_watch.py",
+      "sha256": "4d7814f4cc7cafa773476e91493ca7ea3826e93be35e4a05f2f27c0267ba203a",
+      "bytes": 13753,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/unit/brain/pack_builders.py",
+      "sha256": "a9991792654e321d690392ebd33bd10a4400aada60dda0ca8e6f35197048ef16",
+      "bytes": 14078,
+      "matches_base_blob": true
+    },
+    {
+      "path": "src/trader_domain/brain_outputs.py",
+      "sha256": "40a9d5ccf7dc8b90a633834364ed231e0513865f0d278a70ba546aec363f0357",
+      "bytes": 72871,
+      "matches_base_blob": true
+    },
+    {
+      "path": "src/trader_safebox/attestd/tool_watch.py",
+      "sha256": "00c3814ad320514a73106a1f6e68bad9dd8c092a1ddef90ef00cd188d7b6333b",
+      "bytes": 11063,
+      "matches_base_blob": true
+    },
+    {
+      "path": "src/trader/obs/untrusted_text.py",
+      "sha256": "c4cd933fbbd8dcd8c0620896be36f864dd50b98e0607394a055a7bc1df6e0caa",
+      "bytes": 12839,
+      "matches_base_blob": true
+    },
+    {
+      "path": "tests/unit/brain/test_outputs.py",
+      "sha256": "81d2a71c7226e9b31b75faa4d6cdc1043b085e029a1035e7dbf30f78ab91afc6",
+      "bytes": 53592,
+      "matches_base_blob": true
+    }
+  ],
+  "deferred_gaps": [
+    "P4: retain existing measured original predicate/boundary evidence; generic prompt scanner remains unwired. No blind predicate swap or invented full-canary acceptance.",
+    "P5: candidate 179a6174 and actual supplier are P14-owned; no card/parser/schema additions in this proposal.",
+    "P10/P14/P17 producer integration is outside these direct kernel/parser tests and must retain its original owner evidence."
+  ]
+}

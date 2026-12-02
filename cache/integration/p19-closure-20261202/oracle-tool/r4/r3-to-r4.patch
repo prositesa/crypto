@@ -1,0 +1,71 @@
+--- a/_wf/claude-85437152/self_oracle_guard.py
++++ b/_wf/claude-85437152/self_oracle_guard.py
+@@ -500,6 +500,49 @@
+         def tracked(expression):
+             return any(isinstance(value, ast.Name) and value.id in aliases | local_escapes for value in ast.walk(expression))
+ 
++        def identity_decorator(expression, seen=frozenset()):
++            # A finite syntactic identity proof, not arbitrary callable execution.
++            if not isinstance(expression, ast.Name) or expression.id in seen:
++                return False
++            declaration = sole_binding(module, expression.id)
++            if isinstance(declaration, (ast.Assign, ast.AnnAssign)) and declaration.value is not None:
++                return identity_decorator(declaration.value, seen | {expression.id})
++            if not isinstance(declaration, ast.FunctionDef) or declaration.decorator_list:
++                return False
++            args = declaration.args
++            parameters = [*args.posonlyargs, *args.args]
++            if (len(parameters) != 1 or args.defaults or args.kw_defaults or args.kwonlyargs
++                    or args.vararg or args.kwarg or parameters[0].annotation is not None
++                    or declaration.returns is not None):
++                return False
++            body = declaration.body
++            if body and isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant) and isinstance(body[0].value.value, str):
++                body = body[1:]
++            return (len(body) == 1 and isinstance(body[0], ast.Return)
++                    and isinstance(body[0].value, ast.Name) and body[0].value.id == parameters[0].arg)
++
++        def captured_values(definition):
++            # Concrete defaults/namespace values are passed to implicit callbacks;
++            # merely declaring an unrelated future function does not call it.
++            if isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                return [*definition.args.defaults, *(value for value in definition.args.kw_defaults if value is not None)]
++            values = []
++            for statement in definition.body:
++                for value in source_executed(statement):
++                    if isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
++                        values.append(value.value)
++                    if isinstance(value, (ast.FunctionDef, ast.AsyncFunctionDef)):
++                        values.extend(captured_values(value))
++            return values
++
++        def builtin_base(expression):
++            return (isinstance(expression, ast.Name) and expression.id in {"object", "type"}
++                    and not any(expression.id in bound_names(value) for value in executed)
++                    and not any(isinstance(value, (ast.Import, ast.ImportFrom))
++                                and (getattr(value, "module", None) == "builtins"
++                                     or any(item.name == "builtins" for item in value.names))
++                                for value in executed))
++
+         def plain_constructor(call):
+             if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
+                 return False
+@@ -537,6 +580,18 @@
+             if isinstance(child, (ast.Attribute, ast.Subscript)) and isinstance(child.ctx, (ast.Store, ast.Del)):
+                 if source_root(child) in aliases:
+                     return None
++            if isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
++                # Bare @decorator and class hooks execute without an ast.Call node.
++                # Refuse reachable mutators, and unknown callbacks receiving tracked
++                # concrete defaults/namespace values; pure identity syntax is proved.
++                captures = any(tracked(value) for value in captured_values(child))
++                if any(tracked(value) or captures and not identity_decorator(value)
++                       for value in child.decorator_list):
++                    return None
++                if isinstance(child, ast.ClassDef):
++                    hooks = [*child.bases, *(value.value for value in child.keywords)]
++                    if any(tracked(value) or captures and not builtin_base(value) for value in hooks):
++                        return None
+             if isinstance(child, ast.Call):
+                 escaped = [*child.args, *(keyword.value for keyword in child.keywords), child.func]
+                 if any(tracked(value) for value in escaped) and not plain_constructor(child):

@@ -1,0 +1,42 @@
+{
+  "schema": "p7-safebox-passive-timing-integrated-source-review.v1",
+  "review": "CLOSED0",
+  "reviewer": "official_path",
+  "base": "c7298c4f48600e2a32bee0c893076b3cd4813642",
+  "patch_sha256": "e1039b63c4f9f147e353ca8d404671831fd460794f8481071fbbc775c999b822",
+  "manifest_sha256": "1e897bb01a186e2f9b0215b37d6f82ed4f1f57b05c0d8df1fbfb02699f933b18",
+  "delta_from_reviewed_predecessor_sha256": "9ce2fb6293b384571bade9cfafbf0efe2b835b95ace7b2550c91b5e5772db7eb",
+  "predecessor_patch_sha256": "9c32f3dcb50ecb4e464355f2d45884cf322bd36ce4031a1f679a9e1d926cd941",
+  "independently_matching_full_and_delta_inputs": [
+    {
+      "path": "deploy/router/sbox_release.py",
+      "c729_sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+      "c729_bytes": 56689,
+      "candidate_sha256": "da9314fbc2d2ffdfadf0dce17a918350aa665780eca94607a908f3a1b7ea5e7e",
+      "candidate_bytes": 69162
+    },
+    {
+      "path": "tests/unit/deploy/test_sbox_release.py",
+      "c729_sha256": "8489d82c2391f64e385d4453565aa6d8f828c7c9f0c245f423a3b6097daa38d5",
+      "c729_bytes": 45578,
+      "candidate_sha256": "97eb87f16aa8421bc17ff4ea01ef83bd9817c07f007811df880a7a17cdb2571c",
+      "candidate_bytes": 51436,
+      "c729_test_prefix_byte_identical": true,
+      "delta_leaves_prior_test_bytes_unchanged": true
+    }
+  ],
+  "observations": [
+    "The append-only bounded capture distinguishes service completion from original owned retirement, preserves repeated stages with operation and ordinal, and exposes overflow and incomplete observations. The original service and retirement effects, error precedence, and budgets remain.",
+    "Owned internal observation storage uses init=False. The sole set update is protected and its failure falls back to the existing boolean slot. CAPTURE_LOST is reported in the existing faults field. Diagnostic failure cannot replace the original operation result or error.",
+    "The original four production timing values remain None. No production timing value or qualification is derived from the source review."
+  ],
+  "consumer_obligations": [
+    "The original authorized native IMAGE case must bind observations to its actual source, target, run, boot and measured router load, along with the same operation identifiers and owned cleanup receipts.",
+    "Check continuous ordinals, absence of drops and faults, and complete applicable startup, build, export and retirement stages. Include cold initial build where applicable, independent publish and owned retirement, and the standalone approval measure only where the existing case authorizes and reaches it. Retain missing or incomplete evidence and timeout lower bounds without granting calibration.",
+    "The approved case owns physical termination, report readback and any proposed production margin. No new runner or production deadline was introduced."
+  ],
+  "status": "SOURCE_CANDIDATE_ONLY",
+  "operational_status": "HELD",
+  "runtime": "UNRUN",
+  "calibration_or_phase_acceptance": false
+}

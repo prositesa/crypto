@@ -1,0 +1,43 @@
+{
+  "status": "ACTUAL_STATIC_PASS",
+  "base_head": "ffccab900dae3a9a8403bf91505be1419eaa33ab",
+  "source_patch_sha256": "843561132f927fa08e8224fab68dd88fd393a59903da1a9a3182f6f6e4f24534",
+  "compile": "PASS_5",
+  "checks": [
+    {
+      "check": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "format",
+      "exit": 0,
+      "stdout_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "strict-normal",
+      "exit": 0,
+      "stdout_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "previous_environment_refusal": {
+    "status": "ACTUAL_STATIC_RED",
+    "base_head": "ffccab900dae3a9a8403bf91505be1419eaa33ab",
+    "source_patch_sha256": "843561132f927fa08e8224fab68dd88fd393a59903da1a9a3182f6f6e4f24534",
+    "compile": "PASS_5",
+    "checks": [
+      {
+        "check": "ruff",
+        "exit": 2,
+        "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "stderr_sha256": "fd8c09b6f9c111e817a16d37cb60a2d708ecc419c7e32314f48acbe4a10f77a0"
+      }
+    ],
+    "runtime": "UNRUN"
+  },
+  "retry": "ruff cache path was denied; no-cache changes no checks; actual full dependency strict-normal still used",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,11 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base cae25ccbf64eeaa950fa920aa9db7fe0bb9657ef merge-base cae25ccbf, HEAD 0e1832293, 58 changed files (56 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-0e1832293a-8kxxi9pv
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=0e1832293a
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\shadow\test_runtime.py:601: error: Statement is unreachable  [unreachable]
+  Found 1 error in 1 file (checked 56 source files)

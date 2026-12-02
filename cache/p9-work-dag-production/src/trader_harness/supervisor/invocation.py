@@ -32,9 +32,13 @@ from trader_domain.brain_wire import (
     NativeBrainInvocation,
     NativeBrainRequest,
     RunnerHello,
+    WorkCallCancelV2,
+    WorkCallResultV2,
+    WorkInvocationV2,
     native_invocation,
 )
 from trader_domain.clock import NS_PER_S, Clock
+from trader_harness.supervisor.account_control import AccountOperationClient
 from trader_harness.supervisor.attest_client import (
     AttestCallClient,
     AuthenticatedCallFault,
@@ -151,8 +155,11 @@ def context_of(invocation: NativeBrainInvocation) -> CallContext:
         schema_json=native.output_schema_json,
         probe_only=metadata.probe_only,
         expected_charter_sha256=(
-            native.context.expected_charter_sha256 if type(native) is BrainInvocationV2 else None
+            native.context.expected_charter_sha256
+            if isinstance(native, BrainInvocationV2 | WorkInvocationV2)
+            else None
         ),
+        executed_metadata=native.context if isinstance(native, WorkInvocationV2) else None,
     )
 
 
@@ -177,33 +184,43 @@ def refusal_result(
     ):
         raise InvocationSessionError("local refusal clock regressed")
     native = invocation.request
-    return BrainCallResult(
-        request_id=native.request_id,
-        outcome=CallOutcome.ABSTAIN,
-        reason=refusal.reason,
-        detail_code=refusal.detail_code,
-        provider_id=hello.provider_id,
-        account_id=native.account_id,
-        model=native.model_id,
-        model_reported=None,
-        cli_version=hello.cli_version,
-        output_json=None,
-        output_sha256=None,
-        started_utc_ns=started[0],
-        received_utc_ns=now,
-        latency_ms=(mono - started[1]) // 1_000_000,
-        usage=CallUsage(
-            input_tokens=None,
-            cached_input_tokens=None,
-            output_tokens=None,
-            reasoning_tokens=None,
-            cost_usd_estimate=None,
+    result_type = WorkCallResultV2 if isinstance(invocation, WorkInvocationV2) else BrainCallResult
+    work_fields = (
+        {"scope_kind": "WORK", "context": invocation.context}
+        if isinstance(invocation, WorkInvocationV2)
+        else {}
+    )
+    return result_type.model_validate(
+        dict(
+            **work_fields,
+            request_id=native.request_id,
+            outcome=CallOutcome.ABSTAIN,
+            reason=refusal.reason,
+            detail_code=refusal.detail_code,
+            provider_id=hello.provider_id,
+            account_id=native.account_id,
+            model=native.model_id,
+            model_reported=None,
+            cli_version=hello.cli_version,
+            output_json=None,
+            output_sha256=None,
+            started_utc_ns=started[0],
+            received_utc_ns=now,
+            latency_ms=(mono - started[1]) // 1_000_000,
+            usage=CallUsage(
+                input_tokens=None,
+                cached_input_tokens=None,
+                output_tokens=None,
+                reasoning_tokens=None,
+                cost_usd_estimate=None,
+            ),
+            exit_code=None,
+            signal=None,
+            stderr_sha256=None,
+            quota_until_utc_ns=None,
+            lockdown_ok=refusal.reason is not BrainReason.LOCKDOWN_VIOLATION,
         ),
-        exit_code=None,
-        signal=None,
-        stderr_sha256=None,
-        quota_until_utc_ns=None,
-        lockdown_ok=refusal.reason is not BrainReason.LOCKDOWN_VIOLATION,
+        strict=True,
     )
 
 
@@ -346,8 +363,20 @@ class InvocationSession:
         if (frame.verb, type(frame.body)) in (
             (LinkVerb.CALL_INVOKE, BrainInvocationV1),
             (LinkVerb.CALL_INVOKE_V2, BrainInvocationV2),
+            (LinkVerb.WORK_INVOKE_V2, WorkInvocationV2),
         ):
-            invocation = self._guard.take(native_invocation(frame.body), self._clock.now_utc_ns())
+            native = native_invocation(frame.body)
+            if isinstance(native, WorkInvocationV2):
+                boot, namespace = AccountOperationClient._native_domain()  # noqa: SLF001 -- Existing native identity measurement, no operation/custody reuse.
+                invocation = self._guard.take(
+                    native,
+                    self._clock.now_utc_ns(),
+                    now_mono_ns=self._clock.monotonic_ns(),
+                    boot_id=boot,
+                    time_namespace=namespace,
+                )
+            else:
+                invocation = self._guard.take(native, self._clock.now_utc_ns())
             started = (self._clock.now_utc_ns(), self._clock.monotonic_ns())
             if self._active is not None:
                 await self._refuse(invocation, BrainReason.SLOT_BUSY, "runner_slot_busy", started)
@@ -356,6 +385,18 @@ class InvocationSession:
                 invocation, asyncio.create_task(self._work(invocation, started)), started
             )
         elif frame.verb is LinkVerb.CALL_CANCEL and type(frame.body) is CallCancel:
+            await self._cancel(frame.body.request_id)
+        elif frame.verb is LinkVerb.WORK_CANCEL_V2 and isinstance(frame.body, WorkCallCancelV2):
+            active = self._active
+            if (
+                active is None
+                or not isinstance(active.invocation, WorkInvocationV2)
+                or active.invocation.request.request_id != frame.body.request_id
+                or active.invocation.request.declaration_record_hash
+                != frame.body.declaration_record_hash
+                or active.invocation.context.call_id != frame.body.call_id
+            ):
+                raise InvocationSessionError("WORK cancellation binding refused")
             await self._cancel(frame.body.request_id)
         elif frame.verb in _CONTROL_TO_RUNNER:
             try:
@@ -376,7 +417,14 @@ class InvocationSession:
             invocation, self._hello, AdmissionRefusal(reason, code), self._clock, started
         )
         self._mark_reply(invocation)
-        await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
+        await self._link.send(
+            LinkFrame(
+                LinkVerb.WORK_RESULT_V2
+                if isinstance(invocation, WorkInvocationV2)
+                else LinkVerb.CALL_RESULT,
+                result,
+            )
+        )
 
     def _mark_reply(self, invocation: NativeBrainInvocation) -> None:
         active = self._active
@@ -394,7 +442,20 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DISABLED, code, started)
             return
         request = invocation.request
-        remaining = request.deadline_utc_ns - self._clock.now_utc_ns()
+        if isinstance(invocation, WorkInvocationV2):
+            boot, namespace = AccountOperationClient._native_domain()  # noqa: SLF001 -- Same actual native measurement before execution.
+            window = invocation.call_window
+            if (boot, namespace) != (
+                window.boot_id,
+                window.time_namespace,
+            ) or self._clock.monotonic_ns() < window.issued_mono_ns:
+                await self._refuse(
+                    invocation, BrainReason.STALE_RESPONSE, "work_domain_changed", started
+                )
+                return
+            remaining = window.expires_mono_ns - self._clock.monotonic_ns()
+        else:
+            remaining = request.deadline_utc_ns - self._clock.now_utc_ns()
         if remaining <= 0:
             await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
             return
@@ -406,7 +467,14 @@ class InvocationSession:
             frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
             cancel_timeout_ms=self._transport.cancel_timeout_ms,
         )
-        runner = BrainRunner(self._call_scope(invocation), self._clock, _WorkPort(client))
+        runner = BrainRunner(
+            self._call_scope(invocation),
+            self._clock,
+            _WorkPort(client),
+            work_window=invocation.call_window
+            if isinstance(invocation, WorkInvocationV2)
+            else None,
+        )
         try:
             async with asyncio.timeout(remaining / NS_PER_S):
                 result = await runner.run(
@@ -421,7 +489,14 @@ class InvocationSession:
         if isinstance(result, AdmissionRefusal):
             result = refusal_result(invocation, self._hello, result, self._clock, started)
         self._mark_reply(invocation)
-        await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
+        await self._link.send(
+            LinkFrame(
+                LinkVerb.WORK_RESULT_V2
+                if isinstance(invocation, WorkInvocationV2)
+                else LinkVerb.CALL_RESULT,
+                result,
+            )
+        )
 
     def _call_scope(self, invocation: NativeBrainInvocation) -> RunnerScope:
         """Internal DATA adapter reached only after native receive and the guard.

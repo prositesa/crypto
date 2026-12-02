@@ -1,0 +1,42 @@
+line-too-long: Line too long (104 > 100)
+  --> tests\unit\deploy\test_brain_ollama_server.py:50:101
+   |
+50 | def test_descriptor_accepts_only_original_policy_selection_and_owner_has_no_ready_uid_or_pid_flag() -> (
+   |                                                                                                     ^^^^
+51 |     None
+52 | ):
+   |
+
+explicit-string-concatenation: [*] Explicitly concatenated string should be implicitly concatenated
+   --> tests\unit\deploy\test_brain_ollama_server.py:99:9
+    |
+ 97 |   def _response(body: bytes = BODY, headers: bytes = b"") -> bytes:
+ 98 |       return (
+ 99 | /         b"HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n"
+100 | |         + b"Content-Length: "
+    | |_____________________________^
+101 |           + str(len(body)).encode("ascii")
+102 |           + b"\r\n"
+    |
+help: Remove redundant '+' operator to implicitly concatenate
+    |
+99  |         b"HTTP/1.1 200 OK\r\nContent-Type: application/json; charset=utf-8\r\n"
+    -         + b"Content-Length: "
+100 +          b"Content-Length: "
+101 |         + str(len(body)).encode("ascii")
+    |
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\deploy\test_brain_ollama_server.py:179:43
+    |
+177 |         assert vars(caught.value)["retained_descriptors"] == (first,)
+178 |         os.fstat(first)
+179 |         with pytest.raises(OSError, match=".*") as closed:
+    |                                           ^^^^
+180 |             os.fstat(second)
+181 |         assert closed.value.errno == errno.EBADF
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+Found 3 errors.
+[*] 1 fixable with the `--fix` option.

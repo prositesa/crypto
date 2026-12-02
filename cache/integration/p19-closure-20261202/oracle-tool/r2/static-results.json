@@ -1,0 +1,1044 @@
+{
+  "scope": "STATIC_TOOL_AST_ONLY_NOT_PRODUCT_OR_PHASE_QUALIFICATION",
+  "original_sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+  "parent_sha256": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+  "candidate_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+  "original_internal_controls": {
+    "state": "PASS",
+    "count": 155
+  },
+  "parent_internal_controls": {
+    "state": "PASS",
+    "count": 155
+  },
+  "candidate_internal_controls": {
+    "state": "PASS",
+    "count": 155
+  },
+  "unchanged_existing_functions": {
+    "_word_forms": true,
+    "financial_name": true,
+    "financial_module": true,
+    "financial_scope": true,
+    "every_constant": true,
+    "selfcheck": true,
+    "bind": true,
+    "names": true,
+    "index": true,
+    "binding": true,
+    "reference": true,
+    "parsed_module": true,
+    "declaration": true,
+    "enum_values": true,
+    "enum_ref": true,
+    "symbolic_enum": true,
+    "builtin": true,
+    "bound_names": true,
+    "sole_binding": true,
+    "class_identity": true,
+    "plain_default": true,
+    "validation_only": true,
+    "data_constructor": true,
+    "path_literal": true,
+    "unchanged_reference": true,
+    "decimal_literal": true,
+    "independent": true,
+    "unwrap": true,
+    "mapping_oracle": true,
+    "literal_selector": true,
+    "entry_key": true,
+    "entry_pin": true,
+    "paired": true,
+    "literal_value": true,
+    "collection_disabled": true,
+    "collected": true,
+    "reachable_direct": true,
+    "spread": true,
+    "is_pinned": true,
+    "ancestors": true,
+    "input_controlflow_proved": true,
+    "oracle_context": true,
+    "ordinary_input_call": true,
+    "arithmetic_input": true,
+    "replay_range_input": true,
+    "alias_binding": true,
+    "helper_calls": true,
+    "imported_ref": true,
+    "field_name": true,
+    "read": true
+  },
+  "literal_controls": [
+    {
+      "name": "direct_frozenset",
+      "parent": [
+        "direct_frozenset:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "direct_tuple",
+      "parent": [
+        "direct_tuple:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "tuple_builtin",
+      "parent": [
+        "tuple_builtin:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "actual_immutable_union",
+      "parent": [
+        "actual_immutable_union:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "frozenset_union",
+      "parent": [
+        "frozenset_union:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "immutable_aliases",
+      "parent": [
+        "immutable_aliases:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "member_alias",
+      "parent": [
+        "member_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "class_alias",
+      "parent": [
+        "class_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "serialized_value",
+      "parent": [
+        "serialized_value:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "serialized_name",
+      "parent": [
+        "serialized_name:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "deduplicated_nonempty",
+      "parent": [
+        "deduplicated_nonempty:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "imported_enum_alias",
+      "parent": [
+        "imported_enum_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "imported_immutable_alias",
+      "parent": [
+        "imported_immutable_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "numeric_enum",
+      "parent": [
+        "numeric_enum:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "numeric_enum:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_string_decimal",
+      "parent": [
+        "numeric_string_decimal:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "numeric_string_decimal:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_string_exponent",
+      "parent": [
+        "numeric_string_exponent:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "numeric_string_exponent:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_string_nan",
+      "parent": [
+        "numeric_string_nan:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "numeric_string_nan:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_string_infinity",
+      "parent": [
+        "numeric_string_infinity:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "numeric_string_infinity:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mixed_numeric",
+      "parent": [
+        "mixed_numeric:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "mixed_numeric:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mixed_numeric_enum",
+      "parent": [
+        "mixed_numeric_enum:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "mixed_numeric_enum:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_enum_name",
+      "parent": [
+        "numeric_enum_name:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "numeric_enum_name:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "bare_string_labels",
+      "parent": [
+        "bare_string_labels:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "bare_string_labels:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mutable_set",
+      "parent": [
+        "mutable_set:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "mutable_set:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mutable_list",
+      "parent": [
+        "mutable_list:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "mutable_list:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "named_mutable_set",
+      "parent": [
+        "named_mutable_set:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "named_mutable_set:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "named_mutable_list",
+      "parent": [
+        "named_mutable_list:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "named_mutable_list:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "mutable_union_result",
+      "parent": [
+        "mutable_union_result:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "mutable_union_result:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "empty_tuple",
+      "parent": [
+        "empty_tuple:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "empty_tuple:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "empty_frozenset",
+      "parent": [
+        "empty_frozenset:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "empty_frozenset:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "empty_frozenset_literal",
+      "parent": [
+        "empty_frozenset_literal:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "empty_frozenset_literal:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "dynamic_factory",
+      "parent": [
+        "dynamic_factory:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "dynamic_factory:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "dynamic_member",
+      "parent": [
+        "dynamic_member:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "dynamic_member:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "unknown_alias",
+      "parent": [
+        "unknown_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "unknown_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "missing_import_source",
+      "parent": [
+        "missing_import_source:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "missing_import_source:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "generator",
+      "parent": [
+        "generator:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "generator:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "set_comprehension",
+      "parent": [
+        "set_comprehension:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "set_comprehension:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "starred_items",
+      "parent": [
+        "starred_items:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "starred_items:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "keyword_constructor",
+      "parent": [
+        "keyword_constructor:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "keyword_constructor:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "custom_enum_equality",
+      "parent": [
+        "custom_enum_equality:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "custom_enum_equality:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "custom_enum_value",
+      "parent": [
+        "custom_enum_value:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "custom_enum_value:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "enum_reassignment",
+      "parent": [
+        "enum_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "enum_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "enum_member_write",
+      "parent": [
+        "enum_member_write:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "enum_member_write:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "builtin_function_shadow",
+      "parent": [
+        "builtin_function_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "builtin_function_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "builtin_class_shadow",
+      "parent": [
+        "builtin_class_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "builtin_class_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "builtin_import_shadow",
+      "parent": [
+        "builtin_import_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "builtin_import_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "builtin_conditional_shadow",
+      "parent": [
+        "builtin_conditional_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "builtin_conditional_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "target_reassignment",
+      "parent": [
+        "target_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "target_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "alias_reassignment",
+      "parent": [
+        "alias_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "alias_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "target_augassignment",
+      "parent": [
+        "target_augassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "target_augassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "conditional_alias",
+      "parent": [
+        "conditional_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "conditional_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "forward_alias",
+      "parent": [
+        "forward_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "forward_alias:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "alias_cycle",
+      "parent": [
+        "alias_cycle:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "alias_cycle:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "reflective_globals",
+      "parent": [
+        "reflective_globals:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "reflective_globals:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "reflective_enum_mutation",
+      "parent": [
+        "reflective_enum_mutation:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "reflective_enum_mutation:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "decimal_scalar",
+      "parent": [
+        "decimal_scalar:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "decimal_scalar:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "unknown_attribute",
+      "parent": [
+        "unknown_attribute:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "unknown_attribute:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "class_alias_member_mutation",
+      "parent": [
+        "class_alias_member_mutation:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "class_alias_member_mutation:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "member_alias_mutation",
+      "parent": [
+        "member_alias_mutation:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "member_alias_mutation:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "class_alias_reassignment",
+      "parent": [
+        "class_alias_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "class_alias_reassignment:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "star_import_shadow",
+      "parent": [
+        "star_import_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "star_import_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "builtins_module_shadow",
+      "parent": [
+        "builtins_module_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "builtins_module_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "builtins_dict_shadow",
+      "parent": [
+        "builtins_dict_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": null,
+      "candidate": [
+        "builtins_dict_shadow:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "alias_subscript_store",
+      "parent": [
+        "alias_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "alias_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "alias_subscript_delete",
+      "parent": [
+        "alias_subscript_delete:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "alias_subscript_delete:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "member_alias_subscript_store",
+      "parent": [
+        "member_alias_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "member_alias_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "direct_subscript_store",
+      "parent": [
+        "direct_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [
+        "direct_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "candidate": [
+        "direct_subscript_store:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "module_callee_member_escape",
+      "parent": [
+        "module_callee_member_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "module_callee_member_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "module_callee_class_escape",
+      "parent": [
+        "module_callee_class_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "module_callee_class_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "module_callee_collection_escape",
+      "parent": [
+        "module_callee_collection_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "module_callee_collection_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "module_callee_keyword_escape",
+      "parent": [
+        "module_callee_keyword_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "module_callee_keyword_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "module_callee_alias_escape",
+      "parent": [
+        "module_callee_alias_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [
+        "module_callee_alias_escape:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "future_unexecuted_function_body",
+      "parent": [
+        "future_unexecuted_function_body:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [
+        "future_unexecuted_function_body:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "future_unexecuted_member_mutator",
+      "parent": [
+        "future_unexecuted_member_mutator:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "finite_constructor_class_iteration",
+      "parent": [
+        "finite_constructor_class_iteration:2: unpinned subject constant trader_domain.risk_code_collection_control.STOP_CODES in fixture/row/oracle"
+      ],
+      "vulnerable_child": [],
+      "candidate": [],
+      "passed": true
+    }
+  ],
+  "unchanged_p11_literal_controls": [
+    {
+      "name": "book_row",
+      "expected_red": false,
+      "parent": [],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "book_equal",
+      "expected_red": false,
+      "parent": [],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "stop_membership",
+      "expected_red": false,
+      "parent": [],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "stop_serialized",
+      "expected_red": false,
+      "parent": [],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "book_param_value",
+      "expected_red": false,
+      "parent": [],
+      "candidate": [],
+      "passed": true
+    },
+    {
+      "name": "numeric_row",
+      "expected_red": true,
+      "parent": [
+        "numeric_row:2: unpinned subject constant trader_domain.risk_control.Numeric.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "candidate": [
+        "numeric_row:2: unpinned subject constant trader_domain.risk_control.Numeric.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_identity",
+      "expected_red": true,
+      "parent": [
+        "numeric_identity:2: unpinned subject constant trader_domain.risk_control.Numeric.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "candidate": [
+        "numeric_identity:2: unpinned subject constant trader_domain.risk_control.Numeric.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_value",
+      "expected_red": true,
+      "parent": [
+        "numeric_value:2: unpinned subject constant trader_domain.risk_control.Numeric.MAX_LEVERAGE.value in fixture/row/oracle"
+      ],
+      "candidate": [
+        "numeric_value:2: unpinned subject constant trader_domain.risk_control.Numeric.MAX_LEVERAGE.value in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "numeric_string",
+      "expected_red": true,
+      "parent": [
+        "numeric_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "candidate": [
+        "numeric_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "exponent_string",
+      "expected_red": true,
+      "parent": [
+        "exponent_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_FEE.value in fixture/row/oracle"
+      ],
+      "candidate": [
+        "exponent_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_FEE.value in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "nan_string",
+      "expected_red": true,
+      "parent": [
+        "nan_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_LOSS.value in fixture/row/oracle"
+      ],
+      "candidate": [
+        "nan_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_LOSS.value in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "infinity_string",
+      "expected_red": true,
+      "parent": [
+        "infinity_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_MARGIN.value in fixture/row/oracle"
+      ],
+      "candidate": [
+        "infinity_string:2: unpinned subject constant trader_domain.risk_control.NumericText.MAX_MARGIN.value in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "decimal_enum",
+      "expected_red": true,
+      "parent": [
+        "decimal_enum:2: unpinned subject constant trader_domain.risk_control.DecimalValue.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "candidate": [
+        "decimal_enum:2: unpinned subject constant trader_domain.risk_control.DecimalValue.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "decimal_scalar",
+      "expected_red": true,
+      "parent": [
+        "decimal_scalar:2: unpinned subject constant trader_domain.risk_control.MAX_FEE_BPS in fixture/row/oracle"
+      ],
+      "candidate": [
+        "decimal_scalar:2: unpinned subject constant trader_domain.risk_control.MAX_FEE_BPS in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "custom_enum",
+      "expected_red": true,
+      "parent": [
+        "custom_enum:2: unpinned subject constant trader_domain.risk_control.Custom.TIGHTEN_STOP in fixture/row/oracle"
+      ],
+      "candidate": [
+        "custom_enum:2: unpinned subject constant trader_domain.risk_control.Custom.TIGHTEN_STOP in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "risk_limit",
+      "expected_red": true,
+      "parent": [
+        "risk_limit:2: unpinned subject constant trader_domain.risk_control.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "candidate": [
+        "risk_limit:2: unpinned subject constant trader_domain.risk_control.MAX_LEVERAGE in fixture/row/oracle"
+      ],
+      "passed": true
+    },
+    {
+      "name": "risk_limit_independently_pinned",
+      "expected_red": false,
+      "parent": [],
+      "candidate": [],
+      "passed": true
+    }
+  ],
+  "actual_source_reproduction": {
+    "test_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\tests\\unit\\sys\\power\\test_power_start.py",
+    "test_sha256": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "producer_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\src\\trader\\sys\\power\\power_start.py",
+    "producer_sha256": "e828fec9c4ae21b7b1a6101c0a6d3aa88834e34c6c978b684fe1b4058b8bd930",
+    "original": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "parent": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "candidate": [],
+    "passed": true
+  },
+  "live_original_unchanged": true,
+  "p12_frozen_parent_unchanged": true,
+  "delta_static_passed": true,
+  "inherited_parent_selfcheck_red": false,
+  "linux_controls": "UNRUN",
+  "product_tests": "UNRUN",
+  "official_adoption": "UNAPPLIED"
+}

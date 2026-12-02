@@ -1,0 +1,29 @@
+{
+  "base": "bba1c7822327e53fcc32b59936fa7497cd9f2a8f",
+  "old_named_subjects": 82,
+  "changed_old_subjects": [
+    "verify_bundle",
+    "_Run",
+    "_stage_ollama"
+  ],
+  "payload_core_AST": "IDENTICAL",
+  "public_approval_order_prefix": "IDENTICAL",
+  "APPROVED_and_REFUSALS": "IDENTICAL",
+  "stage_delta": "one_native_retained_fd_assignment",
+  "old_test_subjects_preserved": 31,
+  "added_private_test_nodes": [
+    "test_public_verifier_refuses_missing_approval_before_shared_payload_codec",
+    "test_private_fixed_envelope_delegates_to_the_same_codec_without_public_approval",
+    "test_private_descriptor_binds_the_original_stage_inode_after_actual_rename_and_measure",
+    "test_private_stage_birth_survives_interruption_before_held_append",
+    "test_private_descriptor_refuses_correct_existing_target_without_own_stage_birth",
+    "test_private_descriptor_recheck_rejects_replaced_target_and_preserves_foreign_inode",
+    "test_private_retirement_preserves_foreign_fd_added_after_the_original_run_capture",
+    "test_private_stage_close_failure_keeps_exact_cancellation_and_never_retries_reused_fd",
+    "test_private_duplicate_close_failure_still_retires_all_original_run_fds"
+  ],
+  "new_leaf_delta_vs_a33": "InstalledDescriptor Protocol + init annotation only",
+  "firstleaf_test_bytes": "EXACT_A33",
+  "untracked": "deploy/router/brain_ollama_server.py\ntests/unit/deploy/test_brain_ollama_server.py\n",
+  "tracked_changes": "deploy/router/brain_cli_install.py\ndocs/HANDOFF.md\ntests/unit/deploy/test_brain_cli_install_ollama.py\n"
+}

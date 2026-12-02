@@ -1,0 +1,37 @@
+{
+  "kind": "PROPOSAL_ONLY_UNAPPLIED_UNTESTED",
+  "base_commit": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+  "source_paths": [
+    "src/trader/sys/service/app.py",
+    "tests/security/test_json_log_scanner.py"
+  ],
+  "constructor_change": "Original PatternScrubber extra callback uses original sink_scanner.redact_text; emit still applies the existing native mask first.",
+  "app_before_sha256": "bec9505488c611055b11965e4866a0aca5627d467c859bda99c914646edbee0e",
+  "app_proposed_sha256": "06616d9011a48ef59d46bc68e75ada60a7b8d75f688ef6a5911427386e3037d4",
+  "patch_sha256": "417ca0f0aa0eee98a75101b6779292143e97b004b1d5df59cc90e4b53ea73a30",
+  "test_proposal_sha256": "3b940309315cfaebacefc1338745abc9f30e83fc053355fbbd7262ac3a82b8c1",
+  "runtime_tests": "UNRUN",
+  "frozen_source_mutation": false,
+  "static_checks": [
+    {
+      "path": "src/trader/sys/service/app.py",
+      "kind": "check",
+      "exit_code": 0
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "kind": "format",
+      "exit_code": 0
+    },
+    {
+      "path": "tests/security/test_json_log_scanner.py",
+      "kind": "check",
+      "exit_code": 0
+    },
+    {
+      "path": "tests/security/test_json_log_scanner.py",
+      "kind": "format",
+      "exit_code": 0
+    }
+  ]
+}

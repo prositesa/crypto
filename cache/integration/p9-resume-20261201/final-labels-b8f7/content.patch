@@ -1,0 +1,1837 @@
+diff --git a/src/trader/agent/brain/final_labels.py b/src/trader/agent/brain/final_labels.py
+new file mode 100644
+index 0000000000..b5b5d3599b
+--- /dev/null
++++ b/src/trader/agent/brain/final_labels.py
+@@ -0,0 +1,629 @@
++"""Pure FINAL event subjects and matched score rows from the original journal prefix."""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from decimal import Decimal
++from fractions import Fraction
++from typing import TYPE_CHECKING
++
++from trader.agent.brain.labels import LabelRefusedError
++from trader.agent.brain.pool import original_call_plan
++from trader.agent.brain.scores import _major
++from trader_domain.brain_baseline_state import DirectionTargetPayloadV1
++from trader_domain.brain_calibration import CalibrationRow, CellCalibration, calibrate_cell
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_final_label_state import (
++    FinalBarrierTargetV1,
++    FinalLabelPolicyV1,
++    FinalLabelTargetV1,
++)
++from trader_domain.brain_ids import final_label_id_of, request_id_of
++from trader_domain.brain_outputs import (
++    DecisionAction,
++    DecisionV1,
++    DecisionV2,
++    EntryKind,
++    Parsed,
++    PlanSide,
++    parse_recorded_output,
++    structured_view,
++)
++from trader_domain.brain_records import (
++    AiCallRecordV3,
++    AiCallRecordV4,
++    AiDispatchRecordV3,
++    CandidateRecord,
++    CheckStatus,
++    CycleStartedRecordV3,
++    DecisionRecord,
++    DecisionRecordV2,
++    DecisionRecordV3,
++    EpisodeOpenedRecord,
++    JournalEntry,
++    LabelKind,
++    OutcomeLabelRecordV3,
++    PoolRecord,
++    PredictionRecord,
++)
++from trader_domain.brain_scoring import (
++    CellScore,
++    ScoreCell,
++    ScoredForecast,
++    ScoreKind,
++    brier3,
++    cell_score,
++    probs_of_counts,
++    probs_of_percents,
++)
++from trader_domain.brain_targets import (
++    CLIMATOLOGY_HORIZONS_S,
++    DEFAULT_LABEL_POLICY,
++    TARGET_VERSION,
++    DirectionTarget,
++    LabelPolicy,
++    reference_open_ms,
++)
++from trader_domain.brain_wire import CallOutcome, CallPurpose
++from trader_domain.canonical_json import canonical_sha256
++
++if TYPE_CHECKING:
++    from trader.agent.brain.labels import PackLoader
++    from trader_domain.brain_pack import EvidencePack, SymbolFacts
++    from trader_domain.contract_family import ContractFamily
++
++
++_HOUR = CLIMATOLOGY_HORIZONS_S[0]
++
++
++@dataclass(frozen=True, slots=True, repr=False)
++class FinalLabelSubject:
++    decision: DecisionRecordV3
++    decision_record_hash: str
++    call: AiCallRecordV3
++    final_call_record_hash: str
++    opening: EpisodeOpenedRecord
++    start: CycleStartedRecordV3
++    pack: EvidencePack
++    answer: DecisionV1 | DecisionV2
++    facts: SymbolFacts
++
++
++@dataclass(frozen=True, slots=True)
++class FinalUnavailable:
++    decision_id: str
++    reason: str
++
++
++@dataclass(frozen=True, slots=True)
++class FinalSubjects:
++    subjects: tuple[FinalLabelSubject, ...]
++    unavailable: tuple[FinalUnavailable, ...]
++
++
++def final_subjects(  # noqa: C901, PLR0912, PLR0915 -- One physical original-request/dispatch/receipt/decision join.
++    entries: tuple[JournalEntry, ...], load_pack: PackLoader
++) -> FinalSubjects:
++    """Original physical joins only; a refused/legacy/missing answer grants no forecast."""
++    by_hash = {
++        entry.record_hash: (position, entry.record) for position, entry in enumerate(entries)
++    }
++    subjects: list[FinalLabelSubject] = []
++    missing: list[FinalUnavailable] = []
++    decisions: dict[str, DecisionRecordV3] = {}
++    for position, entry in enumerate(entries):
++        decision = entry.record
++        if isinstance(decision, (DecisionRecord, DecisionRecordV2)):
++            missing.append(
++                FinalUnavailable(decision.decision_id, "FINAL_EXCHANGE_TIMING_UNAVAILABLE")
++            )
++            continue
++        if not isinstance(decision, DecisionRecordV3):
++            continue
++        previous = decisions.setdefault(decision.decision_id, decision)
++        if previous != decision:
++            raise LabelRefusedError("FINAL_DECISION_AMBIGUOUS")
++        if any(row.decision.decision_id == decision.decision_id for row in subjects):
++            continue
++        if decision.final_call_record_hash is None or decision.outcome.final is None:
++            missing.append(
++                FinalUnavailable(decision.decision_id, "FINAL_PARSED_ANSWER_UNAVAILABLE")
++            )
++            continue
++        try:
++            opened_pos, opened = by_hash[decision.episode_opened_record_hash]
++            call_pos, call = by_hash[decision.final_call_record_hash]
++            if isinstance(call, AiCallRecordV4):
++                missing.append(FinalUnavailable(decision.decision_id, "FINAL_CORE_REFUSAL"))
++                continue
++            if not isinstance(opened, EpisodeOpenedRecord) or not isinstance(call, AiCallRecordV3):
++                raise TypeError("original FINAL opening/call missing")  # noqa: TRY301 -- Retain original binding failure through the typed label boundary.
++            start_pos, start = by_hash[opened.started_record_hash]
++            candidate_pos, candidate = by_hash[opened.candidate_record_hash]
++            dispatch_pos, dispatch = by_hash[call.dispatch_record_hash]
++            if not isinstance(dispatch, AiDispatchRecordV3):
++                raise TypeError("original FINAL dispatch missing")  # noqa: TRY301 -- Same original native dispatch binding.
++            if isinstance(candidate, CandidateRecord):
++                original_pools = [
++                    (index, row.record)
++                    for index, row in enumerate(entries[:candidate_pos])
++                    if isinstance(row.record, PoolRecord)
++                    and (
++                        row.record.cycle_id,
++                        row.record.pool.symbol,
++                        row.record.pool.horizon_s,
++                        row.record.pool.pack_ref,
++                        row.record.pool_sha256,
++                    )
++                    == (
++                        candidate.cycle_id,
++                        candidate.symbol,
++                        candidate.horizon_s,
++                        candidate.pack_ref,
++                        candidate.pool_sha256,
++                    )
++                ]
++                if len(original_pools) != 1 or original_pools[0][0] <= start_pos:
++                    raise ValueError("original FINAL candidate pool differs")  # noqa: TRY301 -- Same immutable original source join.
++            plan_pos, _ = by_hash[dispatch.planned_record_hash]
++            entry_index = {row.record_hash: row for row in entries}
++            plan = original_call_plan(
++                call,
++                entry_index[call.dispatch_record_hash],
++                entry_index[dispatch.planned_record_hash],
++            )
++            if (
++                not isinstance(start, CycleStartedRecordV3)
++                or not isinstance(candidate, CandidateRecord)
++                or not start_pos
++                < candidate_pos
++                < opened_pos
++                < plan_pos
++                < dispatch_pos
++                < call_pos
++                < position
++                or (
++                    decision.cycle_id,
++                    decision.episode_id,
++                    decision.outcome.symbol,
++                    decision.outcome.pack_ref,
++                )
++                != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
++                or (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
++                != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
++                or (start.cycle_id, start.pack_sha256, start.pack_ref)
++                != (opened.cycle_id, opened.pack_sha256, opened.pack_ref)
++                or plan.episode_opened_record_hash != decision.episode_opened_record_hash
++                or plan.started_record_hash != opened.started_record_hash
++                or plan.original_deadline.deadline_exch_ms > opened.deadline.deadline_exch_ms
++                or plan.original_deadline.deadline_utc_ns > opened.deadline.deadline_utc_ns
++                or (
++                    call.cycle_id,
++                    call.episode_id,
++                    call.symbol,
++                    call.role,
++                    call.purpose,
++                    call.check,
++                )
++                != (
++                    decision.cycle_id,
++                    decision.episode_id,
++                    opened.symbol,
++                    Role.FINAL,
++                    CallPurpose.DECISION,
++                    CheckStatus.PARSED,
++                )
++                or call.result.outcome is not CallOutcome.OK
++                or call.pack_sha256 != opened.pack_sha256
++                or call.result.output_json is None
++            ):
++                raise ValueError("original FINAL scope differs")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            answer = parse_recorded_output(
++                call.result.output_json, call.output_schema_id, mode=plan.schema_mode
++            )
++            vote = decision.outcome.final
++            if (
++                not isinstance(answer, Parsed)
++                or not isinstance(answer.answer, (DecisionV1, DecisionV2))
++                or (vote.provider, vote.account_id, vote.request_id, vote.structured_sha256)
++                != (
++                    call.result.provider_id,
++                    call.result.account_id,
++                    request_id_of(
++                        decision.episode_id,
++                        Role.FINAL,
++                        call.result.provider_id,
++                        0,
++                        round_no=call.round_no,
++                    ),
++                    canonical_sha256(structured_view(answer.answer)),
++                )
++                or (answer.answer.pack_hash, answer.answer.symbol)
++                != (opened.pack_ref, opened.symbol)
++            ):
++                raise ValueError("original FINAL vote differs")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            pack = load_pack(opened.pack_sha256)
++            if pack is None or (pack.content_sha256(), pack.pack_ref) != (
++                opened.pack_sha256,
++                opened.pack_ref,
++            ):
++                raise ValueError("original FINAL pack missing")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            facts = pack.facts_of(opened.symbol)
++            if facts is None:
++                raise ValueError("original FINAL symbol missing")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            received, published = call.received.exchange_ms, decision.published.exchange_ms
++            if received is None or published is None:
++                missing.append(
++                    FinalUnavailable(decision.decision_id, "FINAL_EXCHANGE_TIMING_UNAVAILABLE")
++                )
++                continue
++            if (
++                not received <= published
++                or received > plan.original_deadline.deadline_exch_ms
++                or call.result.received_utc_ns > call.deadline_utc_ns
++            ):
++                raise ValueError("original FINAL timing differs")  # noqa: TRY301 -- One typed original subject refusal, never a fallback target.
++            subjects.append(
++                FinalLabelSubject(
++                    decision,
++                    entry.record_hash,
++                    call,
++                    decision.final_call_record_hash,
++                    opened,
++                    start,
++                    pack,
++                    answer.answer,
++                    facts,
++                )
++            )
++        except (KeyError, ValueError, TypeError) as error:
++            raise LabelRefusedError("FINAL_ORIGINAL_BINDING_REFUSED") from error
++    return FinalSubjects(tuple(subjects), tuple(missing))
++
++
++def final_targets(
++    subject: FinalLabelSubject,
++    *,
++    policy: LabelPolicy = DEFAULT_LABEL_POLICY,
++) -> tuple[tuple[FinalLabelTargetV1, ...], tuple[FinalUnavailable, ...]]:
++    """Declare events from actual structured fields; missing plan facts never become truth."""
++    received, published = subject.call.received.exchange_ms, subject.decision.published.exchange_ms
++    if received is None or published is None:
++        raise LabelRefusedError("FINAL_EXCHANGE_TIMING_UNAVAILABLE")
++    targets: list[FinalLabelTargetV1] = []
++    missing: list[FinalUnavailable] = []
++    stats = subject.facts.stats
++    if stats is not None:
++        for horizon in CLIMATOLOGY_HORIZONS_S:
++            target = DirectionTarget(
++                subject.pack.as_of_exch_ms,
++                received,
++                published,
++                horizon,
++                stats.theta_1h if horizon == _HOUR else stats.theta_4h,
++            )
++            targets.append(
++                FinalLabelTargetV1(
++                    label_kind="DIRECTION",
++                    policy=FinalLabelPolicyV1.of(policy),
++                    direction=DirectionTargetPayloadV1.of(target),
++                    barrier=None,
++                )
++            )
++    else:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_FROZEN_TARGET_UNAVAILABLE")
++        )
++    answer = subject.answer
++    if answer.action is DecisionAction.NO_TRADE:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_HYPOTHETICAL_PLAN_UNAVAILABLE")
++        )
++    elif answer.triggers:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_ACTIVATION_FACTS_UNAVAILABLE")
++        )
++    elif reference_open_ms(received) > subject.pack.as_of_exch_ms + answer.valid_for_min * 60000:
++        missing.append(
++            FinalUnavailable(subject.decision.decision_id, "FINAL_PLAN_EXPIRED_BEFORE_RECEIPT")
++        )
++    else:
++        plan = FinalBarrierTargetV1(
++            side=PlanSide.LONG if answer.action is DecisionAction.ENTER_LONG else PlanSide.SHORT,
++            entry_kind=answer.entry.order_kind,
++            entry=Decimal(answer.entry.price),
++            stop=Decimal(answer.stop.price),
++            take_profit=Decimal(answer.take_profits[0].price),
++            max_hold_s=answer.horizon.max_hold_min * 60,
++            fill_window_s=answer.entry.ttl_min * 60
++            if answer.entry.order_kind is EntryKind.LIMIT
++            else 0,
++            as_of_ms=subject.pack.as_of_exch_ms,
++            receipt_ms=received,
++            recorded_ms=published,
++            entry_low=Decimal(answer.entry.price_low),
++            entry_high=Decimal(answer.entry.price_high),
++        )
++        targets.append(
++            FinalLabelTargetV1(
++                label_kind="BARRIER",
++                policy=FinalLabelPolicyV1.of(policy),
++                direction=None,
++                barrier=plan,
++            )
++        )
++    return tuple(targets), tuple(missing)
++
++
++@dataclass(frozen=True, slots=True)
++class FinalScoredJoin:
++    """Structured source references only; no raw model answer or provider text."""
++
++    decision_id: str
++    cycle_id: str
++    decision_record_hash: str
++    final_call_record_hash: str
++    episode_opened_record_hash: str
++    pack_ref: str
++    account_id: str
++    family: ContractFamily
++    cadence_s: int | None
++    label: OutcomeLabelRecordV3
++    cell: ScoreCell
++    observation: ScoredForecast
++
++
++def final_scored_join(
++    entries: tuple[JournalEntry, ...], load_pack: PackLoader, *, as_of_ms: int
++) -> tuple[FinalScoredJoin, ...]:
++    subjects = {
++        row.decision_record_hash: row for row in final_subjects(entries, load_pack).subjects
++    }
++    rows: list[FinalScoredJoin] = []
++    labels: dict[str, OutcomeLabelRecordV3] = {}
++    for position, entry in enumerate(entries):
++        label = entry.record
++        if (
++            not isinstance(label, OutcomeLabelRecordV3)
++            or label.label_kind is not LabelKind.DIRECTION
++        ):
++            continue
++        original = labels.setdefault(label.label_id, label)
++        if original.model_copy(update={"at_utc_ns": label.at_utc_ns}) != label:
++            raise LabelRefusedError("FINAL_LABEL_CONFLICT_REFUSED")
++        if any(row.label.label_id == label.label_id for row in rows):
++            continue
++        known = label.available.exchange_ms
++        if known is None or known > as_of_ms:
++            continue
++        subject = subjects.get(label.decision_record_hash)
++        if subject is None or subject.decision_record_hash not in {
++            row.record_hash for row in entries[:position]
++        }:
++            raise LabelRefusedError("FINAL_SCORE_ORIGINAL_DECISION_UNAVAILABLE")
++        targets, _ = final_targets(subject, policy=label.target.policy.to_policy())
++        if (
++            label.target not in targets
++            or label.final_call_record_hash != subject.final_call_record_hash
++            or label.pack_sha256 != subject.pack.content_sha256()
++        ):
++            raise LabelRefusedError("FINAL_SCORE_LABEL_BINDING_REFUSED")
++        stats, direction = subject.facts.stats, label.direction
++        if stats is None or direction is None:
++            raise LabelRefusedError("FINAL_FROZEN_TARGET_UNAVAILABLE")
++        triplet = subject.answer.h1 if label.horizon_s == _HOUR else subject.answer.h4
++        probs = probs_of_percents(triplet.up_pct, triplet.flat_pct, triplet.down_pct)
++        cell = ScoreCell(
++            provider=subject.call.result.provider_id,
++            model_id=subject.call.result.model,
++            cli_major=_major(subject.call.result.cli_version),
++            role=Role.FINAL,
++            target_version=TARGET_VERSION,
++            horizon_s=label.horizon_s,
++        )
++        observation = ScoredForecast(
++            subject.pack.as_of_exch_ms,
++            subject.answer.symbol,
++            ScoreKind.FORECAST,
++            label.status,
++            known,
++            probs,
++            probs_of_counts(stats.clim_1h if label.horizon_s == _HOUR else stats.clim_4h),
++            direction.outcome,
++            subject.answer.confidence_pct,
++        )
++        rows.append(
++            FinalScoredJoin(
++                subject.decision.decision_id,
++                subject.decision.cycle_id,
++                subject.decision_record_hash,
++                subject.final_call_record_hash,
++                subject.decision.episode_opened_record_hash,
++                subject.pack.pack_ref,
++                subject.call.result.account_id,
++                subject.facts.family,
++                subject.start.original_cycle_policy.cadence_s,
++                label,
++                cell,
++                observation,
++            )
++        )
++    return tuple(rows)
++
++
++@dataclass(frozen=True, slots=True)
++class FinalPoolPair:
++    decision_id: str
++    horizon_s: int
++    label_record_hash: str
++    pool_record_hash: str | None
++    reason: str | None
++    final_brier: Fraction | None
++    pool_brier: Fraction | None
++
++
++def paired_final_pool(
++    entries: tuple[JournalEntry, ...], rows: tuple[FinalScoredJoin, ...]
++) -> tuple[FinalPoolPair, ...]:
++    """Compare only the same original direction event, never shifted retrospective truth."""
++    pairs: list[FinalPoolPair] = []
++    for joined in rows:
++        subject, label = joined, joined.label
++        opening_position = next(
++            index
++            for index, entry in enumerate(entries)
++            if entry.record_hash == subject.episode_opened_record_hash
++        )
++        pools = [
++            entry
++            for entry in entries[:opening_position]
++            if isinstance(entry.record, PoolRecord)
++            and (
++                entry.record.cycle_id,
++                entry.record.pool.symbol,
++                entry.record.pool.horizon_s,
++                entry.record.pool.pack_ref,
++            )
++            == (
++                subject.cycle_id,
++                subject.observation.symbol,
++                label.horizon_s,
++                subject.pack_ref,
++            )
++        ]
++        pool_entry = pools[0] if len(pools) == 1 else None
++        reason = "UNPAIRED_POOL_UNAVAILABLE" if pool_entry is None else None
++        pool = None if pool_entry is None else pool_entry.record
++        if pool is not None and not isinstance(pool, PoolRecord):
++            raise LabelRefusedError("FINAL_POOL_BINDING_REFUSED")
++        if pool is not None:
++            contributors = [
++                row.record
++                for row in entries
++                if isinstance(row.record, PredictionRecord)
++                and (row.record.cycle_id, row.record.symbol, row.record.pack_ref)
++                == (subject.cycle_id, subject.observation.symbol, subject.pack_ref)
++                and any(
++                    row.record.provider is member.provider
++                    and row.record.account_id in member.accounts
++                    and row.record.model_id in member.models
++                    for member in pool.pool.members
++                    if member.weight > 0
++                )
++            ]
++            for member in pool.pool.members:
++                if member.weight <= 0:
++                    continue
++                actual = [row for row in contributors if row.provider is member.provider]
++                if {row.account_id for row in actual} != set(member.accounts) or {
++                    row.model_id for row in actual
++                } != set(member.models):
++                    reason = "UNPAIRED_POOL_SOURCE_UNAVAILABLE"
++            if not contributors or any(
++                reference_open_ms(row.receipt_exch_ms) != label.target.start_ms
++                for row in contributors
++            ):
++                reason = "UNPAIRED_EVENT_REFERENCE"
++        outcome = joined.observation.outcome
++        if outcome is None:
++            reason = "FINAL_LABEL_NOT_RESOLVED"
++        final_loss, pool_loss = None, None
++        if reason is None and outcome is not None and pool is not None:
++            final_loss = brier3(joined.observation.effective_probs, outcome)
++            pool_loss = brier3(
++                (
++                    Fraction(pool.pool.probs[0]),
++                    Fraction(pool.pool.probs[1]),
++                    Fraction(pool.pool.probs[2]),
++                ),
++                outcome,
++            )
++        label_hash = next(entry.record_hash for entry in entries if entry.record == label)
++        pairs.append(
++            FinalPoolPair(
++                subject.decision_id,
++                label.horizon_s,
++                label_hash,
++                None if pool_entry is None else pool_entry.record_hash,
++                reason,
++                final_loss,
++                pool_loss,
++            )
++        )
++    return tuple(pairs)
++
++
++def final_target_id(subject: FinalLabelSubject, target: FinalLabelTargetV1) -> str:
++    return final_label_id_of(
++        subject.decision.decision_id, target.label_kind, target.horizon_s, TARGET_VERSION
++    )
++
++
++@dataclass(frozen=True, slots=True)
++class FinalCalibrationBooks:
++    scores: tuple[CellScore, ...]
++    maps: tuple[CellCalibration, ...]
++    unavailable: tuple[FinalUnavailable, ...]
++
++
++def final_score_cells(
++    entries: tuple[JournalEntry, ...],
++    load_pack: PackLoader,
++    *,
++    as_of_ms: int,
++    half_life_days: int,
++    min_n_eff: int,
++) -> FinalCalibrationBooks:
++    """Existing score/calibration kernels on a proven homogeneous FINAL population.
++
++    A missing cadence, mixed account or correlated multi-symbol candidate cycle
++    remains explicit insufficient applicability. No new HAC/clustering estimate
++    or weight update is invented here.
++    """
++    if not any(isinstance(entry.record, OutcomeLabelRecordV3) for entry in entries):
++        return FinalCalibrationBooks((), (), ())
++    groups: dict[ScoreCell, list[FinalScoredJoin]] = {}
++    for row in final_scored_join(entries, load_pack, as_of_ms=as_of_ms):
++        groups.setdefault(row.cell, []).append(row)
++    scores: list[CellScore] = []
++    maps: list[CellCalibration] = []
++    missing: list[FinalUnavailable] = []
++    for cell, rows in sorted(
++        groups.items(),
++        key=lambda item: (
++            item[0].provider.value,
++            item[0].model_id,
++            item[0].cli_major,
++            item[0].horizon_s,
++        ),
++    ):
++        cadences = {row.cadence_s for row in rows}
++        accounts = {row.account_id for row in rows}
++        clusters = {(row.cycle_id, row.family) for row in rows}
++        cadence = next(iter(cadences)) if len(cadences) == 1 else None
++        if cadence is None or len(accounts) != 1 or len(clusters) != len(rows):
++            missing.append(
++                FinalUnavailable(
++                    rows[-1].decision_id,
++                    "FINAL_CALIBRATION_POPULATION_UNAVAILABLE",
++                )
++            )
++            continue
++        observed = tuple(row.observation for row in rows)
++        score = cell_score(
++            cell, observed, as_of_ms=as_of_ms, cadence_s=cadence, half_life_days=half_life_days
++        )
++        scored = [
++            CalibrationRow(
++                row.cycle_ms, row.symbol, row.resolved_ms, row.effective_probs, row.outcome
++            )
++            for row in observed
++            if row.outcome is not None
++        ]
++        maps.append(
++            calibrate_cell(
++                cell, scored, n_eff=score.skill_all.n_eff, as_of_ms=as_of_ms, min_n_eff=min_n_eff
++            )
++        )
++        scores.append(score)
++    return FinalCalibrationBooks(tuple(scores), tuple(maps), tuple(missing))
+diff --git a/src/trader/agent/brain/scores.py b/src/trader/agent/brain/scores.py
+index a4393a71f6..f6abca3cc6 100644
+--- a/src/trader/agent/brain/scores.py
++++ b/src/trader/agent/brain/scores.py
+@@ -841,6 +841,8 @@ def score_books(
+         or any(kind not in _KINDS for kind in kinds)
+     ):
+         raise ScoreRefusedError("SCORE_KINDS_REQUIRED")
++    from trader.agent.brain.final_labels import final_score_cells  # noqa: PLC0415 -- FINAL sibling reuses the established score helpers after module initialization.
++
+     journal = _journal(entries, as_of_ms)
+     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
+     seen = _seen(journal, by_cell, as_of_ms)
+@@ -859,6 +861,17 @@ def score_books(
+         for key, score in scores.items()
+         if key in by_cell
+     )
++    final = final_score_cells(
++        tuple(entries),
++        load_pack,
++        as_of_ms=as_of_ms,
++        half_life_days=policy.weights.half_life_days,
++        min_n_eff=policy.weights.min_n_eff,
++    )
++    score_records += tuple(
++        ScoreRecord(at_utc_ns=at_utc_ns, score=score, score_sha256=score.sha256())
++        for score in final.scores
++    )
+     weight_records = tuple(
+         WeightSnapshotRecord(
+             at_utc_ns=at_utc_ns, snapshot=snapshot, snapshot_sha256=snapshot.sha256()
+@@ -866,9 +879,9 @@ def score_books(
+         for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy)
+     )
+     calibration = None
+-    if scores:
++    if scores or final.scores:
+         maps = calibration_snapshot(
+-            _calibrations(by_cell, seen, scores, as_of_ms, policy), as_of_ms
++            [*_calibrations(by_cell, seen, scores, as_of_ms, policy), *final.maps], as_of_ms
+         )
+         calibration = CalibrationSnapshotRecord(
+             at_utc_ns=at_utc_ns, snapshot=maps, snapshot_sha256=maps.sha256()
+diff --git a/src/trader/sys/service/brain_final_labels.py b/src/trader/sys/service/brain_final_labels.py
+new file mode 100644
+index 0000000000..8fe7426df3
+--- /dev/null
++++ b/src/trader/sys/service/brain_final_labels.py
+@@ -0,0 +1,333 @@
++"""Finite FINAL label pass borrowed by the existing service market-task owner."""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++from trader.agent.brain.final_labels import (
++    FinalLabelSubject,
++    FinalUnavailable,
++    final_scored_join,
++    final_subjects,
++    final_target_id,
++    final_targets,
++    paired_final_pool,
++)
++from trader.agent.brain.labels import LabelRefusedError, LabelRun
++from trader_domain.brain_baseline_state import BaselineScheduleV1
++from trader_domain.brain_final_label_state import (
++    FinalLabelEvidenceV1,
++    FinalLabelTargetV1,
++    FinalPageV1,
++)
++from trader_domain.brain_outputs import EntryKind
++from trader_domain.brain_pack import PackSession
++from trader_domain.brain_records import (
++    BarrierPart,
++    DirectionPart,
++    ExchangeTimingV1,
++    LabelKind,
++    OutcomeLabelRecordV3,
++)
++from trader_domain.brain_targets import (
++    DEFAULT_LABEL_POLICY,
++    LabelPolicy,
++    LabelStatus,
++    barrier_label,
++    direction_label,
++)
++from trader_domain.candles import KLINE_MAX_LIMIT
++from trader_domain.contract_family import ContractFamily, SessionGroup
++from trader_domain.market_ports import MarketRestError
++
++if TYPE_CHECKING:
++    from trader.agent.brain.final_labels import FinalPoolPair, FinalScoredJoin
++    from trader.agent.brain.journal import BrainJournal
++    from trader.agent.brain.labels import PackLoader
++    from trader.agent.brain.scores import BookRun, ScoreBook
++    from trader.marketdata.session import MarketHub
++    from trader_domain.brain_targets import SessionSpan
++    from trader_domain.clock import Clock
++    from trader_domain.clock_service import ObservedExchangeTime
++
++
++class FinalHubSource:
++    """Original metered Hub reads and owned observations; no second market cache."""
++
++    def __init__(self, hub: MarketHub, exchange_time: ObservedExchangeTime) -> None:
++        self._hub, self._exchange = hub, exchange_time
++
++    def observe(self) -> ExchangeTimingV1:
++        return ExchangeTimingV1.from_owned(self._exchange.observe())
++
++    async def read(
++        self, subject: FinalLabelSubject, target: FinalLabelTargetV1
++    ) -> tuple[FinalLabelEvidenceV1, ExchangeTimingV1] | None:
++        current = self._hub.view.symbol(subject.answer.symbol)
++        if current is None or (current.record.family, current.record.venue) != (
++            subject.facts.family,
++            subject.facts.venue,
++        ):
++            return None
++        pages: list[FinalPageV1] = []
++        completions: list[int] = []
++        cursor = target.start_ms
++        while cursor < target.end_ms:
++            end = min(target.end_ms, cursor + KLINE_MAX_LIMIT * 60000)
++            page, completed = await self._hub.label_klines_snapshot(
++                subject.answer.symbol, end_ms=end - 1, limit=(end - cursor) // 60000
++            )
++            pages.append(FinalPageV1.of(page))
++            completions.append(completed)
++            cursor = end
++        continuous = (
++            subject.facts.family.is_known
++            and subject.facts.family is not ContractFamily.TRADIFI_PERPETUAL
++            and subject.facts.session is PackSession.CONTINUOUS
++        )
++        schedule, schedule_mono = None, None
++        if not continuous:
++            original = self._hub.label_schedule_snapshot()
++            group = current.record.session_group
++            if original is None or group is SessionGroup.NONE:
++                return None
++            schedule = BaselineScheduleV1.of(original[0], group, target.start_ms, target.end_ms)
++            schedule_mono = original[1]
++            if schedule.spans(group, target.start_ms, target.end_ms) is None:
++                return None
++        evidence = FinalLabelEvidenceV1(
++            pages=tuple(pages),
++            completion_mono_ns=tuple(completions),
++            continuous=continuous,
++            schedule=schedule,
++            schedule_observed_mono_ns=schedule_mono,
++        )
++        available = self.observe()
++        return None if available.exchange_ms is None else (evidence, available)
++
++
++def _sessions(
++    evidence: FinalLabelEvidenceV1, target: FinalLabelTargetV1
++) -> tuple[SessionSpan, ...] | None:
++    if evidence.continuous:
++        return ()
++    if evidence.schedule is None:
++        return None
++    groups = {row.group for row in evidence.schedule.sessions}
++    if len(groups) != 1:
++        return None
++    return evidence.schedule.spans(next(iter(groups)), target.start_ms, target.end_ms)
++
++
++def final_label(
++    subject: FinalLabelSubject,
++    target: FinalLabelTargetV1,
++    evidence: FinalLabelEvidenceV1,
++    available: ExchangeTimingV1,
++    *,
++    policy: LabelPolicy,
++    at_utc_ns: int,
++) -> OutcomeLabelRecordV3 | None:
++    """Existing B3 truth kernels, independently of any hypothetical success probability."""
++    if target.policy.to_policy() != policy:
++        raise LabelRefusedError("FINAL_ORIGINAL_POLICY_REFUSED")
++    now = available.exchange_ms
++    spans = _sessions(evidence, target)
++    if (
++        now is None
++        or spans is None
++        or any(
++            (page.symbol, page.venue) != (subject.answer.symbol, subject.facts.venue)
++            for page in evidence.pages
++        )
++    ):
++        return None
++    bars = evidence.candles()
++    direction, barrier = None, None
++    if target.direction is not None:
++        resolved = direction_label(
++            target.direction.to_target(), bars, now, policy=policy, sessions=spans
++        )
++        status, void, ready = resolved.status, resolved.void_reason, resolved.ready_ms
++        direction = DirectionPart(
++            outcome=resolved.outcome,
++            log_return=resolved.log_return,
++            p_ref=resolved.p_ref,
++            p_end=resolved.p_end,
++            ref_open_ms=resolved.ref_open_ms,
++            end_ms=resolved.end_ms,
++        )
++    else:
++        if target.barrier is None:
++            raise LabelRefusedError("FINAL_ORIGINAL_TARGET_UNAVAILABLE")
++        original = target.barrier
++        if original.entry_kind is EntryKind.MARKET:
++            reference = next((bar for bar in bars if bar.open_time_ms == target.start_ms), None)
++            if (
++                reference is not None
++                and not original.entry_low <= reference.open <= original.entry_high
++            ):
++                return None  # Original activation bounds are not silently removed.
++        result = barrier_label(original.to_target(), bars, now, policy=policy, sessions=spans)
++        status, void, ready = result.status, result.void_reason, result.ready_ms
++        barrier = BarrierPart(
++            outcome=result.outcome,
++            scored_as=result.scored_as,
++            ambiguous=result.ambiguous,
++            fill_open_ms=result.fill_open_ms,
++            fill_price=result.fill_price,
++            exit_open_ms=result.exit_open_ms,
++            r_multiple=result.r_multiple,
++            mfe_r=result.mfe_r,
++            mae_r=result.mae_r,
++        )
++    if status is LabelStatus.PENDING:
++        return None
++    return OutcomeLabelRecordV3(
++        at_utc_ns=at_utc_ns,
++        label_id=final_target_id(subject, target),
++        subject_id=subject.decision.decision_id,
++        horizon_s=target.horizon_s,
++        label_kind=LabelKind(target.label_kind),
++        status=status,
++        void_reason=void,
++        ready_ms=ready,
++        direction=direction,
++        barrier=barrier,
++        decision_record_hash=subject.decision_record_hash,
++        episode_opened_record_hash=subject.decision.episode_opened_record_hash,
++        final_call_record_hash=subject.final_call_record_hash,
++        pack_sha256=subject.pack.content_sha256(),
++        target=target,
++        target_sha256=target.sha256(),
++        evidence=evidence,
++        available=available,
++    )
++
++
++class FinalLabelProducer:
++    """One caller-owned pass, with each append durable before the next await."""
++
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        load_pack: PackLoader,
++        source: FinalHubSource,
++        score_book: ScoreBook,
++        policy: LabelPolicy = DEFAULT_LABEL_POLICY,
++    ) -> None:
++        self._journal, self._clock, self._load = journal, clock, load_pack
++        self._source, self._policy = source, policy
++        self._scores = score_book
++        self.last_score: BookRun | None = None
++        self._closed = self._running = False
++        self.last_run = LabelRun((), (), None)
++        self.unavailable: tuple[FinalUnavailable, ...] = ()
++        self.scored: tuple[FinalScoredJoin, ...] = ()
++        self.paired: tuple[FinalPoolPair, ...] = ()
++
++    def close(self) -> None:
++        self._closed = True
++
++    def _existing(self, subject: FinalLabelSubject, target: FinalLabelTargetV1) -> bool:
++        matches = [
++            entry.record
++            for entry in self._journal.replay()
++            if isinstance(entry.record, OutcomeLabelRecordV3)
++            and entry.record.label_id == final_target_id(subject, target)
++        ]
++        if not matches:
++            return False
++        if (
++            any(
++                row.model_copy(update={"at_utc_ns": matches[0].at_utc_ns}) != matches[0]
++                for row in matches
++            )
++            or matches[0].decision_record_hash != subject.decision_record_hash
++            or matches[0].target != target
++        ):
++            raise LabelRefusedError("FINAL_LABEL_CONFLICT_REFUSED")
++        return True
++
++    async def advance(self) -> LabelRun:  # noqa: C901, PLR0912 -- One finite pass retains source refusals and completed durable appends across each awaited read.
++        if self._closed or self._running:
++            return LabelRun((), (), "FINAL_LABEL_CLOSED" if self._closed else "FINAL_LABEL_BUSY")
++        self._running = True
++        ids: list[str] = []
++        hashes: list[str] = []
++        missing: list[FinalUnavailable] = []
++        reason = None
++        try:
++            cut = self._source.observe()
++            if cut.exchange_ms is None:
++                raise LabelRefusedError("FINAL_LABEL_EXCHANGE_OBSERVATION_UNAVAILABLE")  # noqa: TRY301 -- Retain completed durable results in this finite caller-owned pass.
++            selected = final_subjects(self._journal.replay(), self._load)
++            missing.extend(selected.unavailable)
++            for subject in selected.subjects:
++                targets, unavailable = final_targets(subject, policy=self._policy)
++                missing.extend(unavailable)
++                for target in targets:
++                    if (
++                        self._existing(subject, target)
++                        or cut.exchange_ms < target.end_ms + self._policy.embargo_s * 1000
++                    ):
++                        continue
++                    read = await self._source.read(subject, target)
++                    if self._closed:
++                        raise LabelRefusedError("FINAL_LABEL_CLOSED")  # noqa: TRY301 -- Retain completed durable results in this finite caller-owned pass.
++                    if read is None:
++                        missing.append(
++                            FinalUnavailable(
++                                subject.decision.decision_id, "FINAL_LABEL_SOURCE_UNAVAILABLE"
++                            )
++                        )
++                        continue
++                    evidence, available = read
++                    label = final_label(
++                        subject,
++                        target,
++                        evidence,
++                        available,
++                        policy=self._policy,
++                        at_utc_ns=self._clock.now_utc_ns(),
++                    )
++                    if label is None:
++                        missing.append(
++                            FinalUnavailable(
++                                subject.decision.decision_id,
++                                "FINAL_LABEL_PENDING_OR_ACTIVATION_UNAVAILABLE",
++                            )
++                        )
++                    if label is not None and not self._existing(subject, target):
++                        entry = self._journal.append(label)
++                        ids.append(label.label_id)
++                        hashes.append(entry.record_hash)
++                    if target.barrier is not None:
++                        missing.append(
++                            FinalUnavailable(
++                                subject.decision.decision_id,
++                                "FINAL_BARRIER_PROBABILITY_SEMANTICS_UNAVAILABLE",
++                            )
++                        )
++            known = self._source.observe().exchange_ms
++            if known is not None:
++                prefix = self._journal.replay()
++                self.scored = final_scored_join(prefix, self._load, as_of_ms=known)
++                self.paired = paired_final_pool(prefix, self.scored)
++                if (ids or self.last_score is None) and self.scored:
++                    self.last_score = self._scores.publish(known)
++        except asyncio.CancelledError:
++            reason = "FINAL_LABEL_CANCELLED"
++            raise
++        except (LabelRefusedError, MarketRestError, ValueError) as error:
++            reason = (
++                error.code if isinstance(error, LabelRefusedError) else "FINAL_LABEL_SOURCE_REFUSED"
++            )
++        finally:
++            self._running = False
++            self.unavailable = tuple(missing)
++            self.last_run = LabelRun(tuple(ids), tuple(hashes), reason)
++        return self.last_run
+diff --git a/src/trader_domain/brain_calibration_cohort.py b/src/trader_domain/brain_calibration_cohort.py
+index 49b6f9eb21..cbda8dfaa0 100644
+--- a/src/trader_domain/brain_calibration_cohort.py
++++ b/src/trader_domain/brain_calibration_cohort.py
+@@ -30,12 +30,14 @@ from trader_domain.brain_records import (
+     CycleStartedRecordV2,
+     DayAnchorRecord,
+     DecisionRecord,
++    DecisionRecordV3,
+     JournalEntry,
+     JournalRecord,
+     LabelKind,
+     NativeOutcomeLabel,
+     OutcomeLabelRecord,
+     OutcomeLabelRecordV2,
++    OutcomeLabelRecordV3,
+     PredictionRecord,
+     verify_chain,
+ )
+@@ -173,7 +175,7 @@ def _logical(record: JournalRecord) -> str | None:
+         return record.request_id
+     if type(record) is PredictionRecord:
+         return record.prediction_id
+-    if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
++    if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2, OutcomeLabelRecordV3)):
+         return record.label_id
+     return None
+ 
+@@ -202,7 +204,8 @@ def _groups(
+     for entry, ref in zip(entries, refs, strict=True):
+         logical = _logical(entry.record)
+         if logical is not None and isinstance(
+-            entry.record, (BrainRecord, CycleStartedRecordV2, OutcomeLabelRecordV2)
++            entry.record,
++            (BrainRecord, CycleStartedRecordV2, OutcomeLabelRecordV2, OutcomeLabelRecordV3),
+         ):
+             pending.setdefault((entry.record.kind.value, logical), []).append(
+                 (canonical_bytes(entry.record.body()), ref, entry.record)
+@@ -424,7 +427,7 @@ def _labels(
+             work.flags.add("AMBIGUOUS_LABEL")
+             continue
+         label = unique.get(group.logical_id)
+-        if isinstance(label, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
++        if isinstance(label, (OutcomeLabelRecord, OutcomeLabelRecordV2, OutcomeLabelRecordV3)):
+             if label.label_kind is not LabelKind.DIRECTION:
+                 work.flags.add("WRONG_LABEL_KIND")
+             elif label.horizon_s != cell.horizon_s:
+@@ -523,7 +526,11 @@ def _observation(
+ 
+ def _label_available_ms(record: NativeOutcomeLabel) -> int | None:
+     """Recorded publication only; theoretical ready is never learned availability."""
+-    return record.available.exchange_ms if isinstance(record, OutcomeLabelRecordV2) else None
++    return (
++        record.available.exchange_ms
++        if isinstance(record, (OutcomeLabelRecordV2, OutcomeLabelRecordV3))
++        else None
++    )
+ 
+ 
+ def _label_facts(record: NativeOutcomeLabel) -> Facts:
+@@ -535,10 +542,25 @@ def _label_facts(record: NativeOutcomeLabel) -> Facts:
+         ("target_version", record.target_version),
+         ("ready_ms", record.ready_ms),
+         ("available_ms", _label_available_ms(record)),
+-        ("availability", "RECORDED" if isinstance(record, OutcomeLabelRecordV2) else "UNKNOWN"),
++        (
++            "availability",
++            "RECORDED"
++            if isinstance(record, (OutcomeLabelRecordV2, OutcomeLabelRecordV3))
++            else "UNKNOWN",
++        ),
+         ("at_utc_ns", record.at_utc_ns),
+         ("void_reason", None if record.void_reason is None else record.void_reason.value),
+     ]
++    if isinstance(record, OutcomeLabelRecordV3):
++        facts.extend(
++            (
++                ("interpretation", record.interpretation),
++                ("decision_record_hash", record.decision_record_hash),
++                ("final_call_record_hash", record.final_call_record_hash),
++                ("target_sha256", record.target_sha256),
++                ("completion_mono_ns", record.evidence.completion_mono_ns),
++            )
++        )
+     if record.direction is not None:
+         part = record.direction
+         facts.extend(
+@@ -568,6 +590,8 @@ def _label_diagnostic(
+     decisions: set[str],
+ ) -> _Diagnostic:
+     flags = _flags(group.refs)
++    if any(isinstance(record, OutcomeLabelRecordV3) for record in variants):
++        flags.add("FINAL_HYPOTHETICAL_RECORDED_ONLY")
+     if group.ambiguous:
+         flags.add("AMBIGUOUS_RECORD")
+     bodies = {canonical_bytes(record.body()): record for record in variants}
+@@ -694,7 +718,7 @@ def _markers(entries: tuple[JournalEntry, ...], refs: tuple[_Ref, ...]) -> tuple
+                 ),
+                 ("declared_prediction_ids", record.prediction_ids),
+             ]
+-        elif type(record) is DecisionRecord:
++        elif isinstance(record, (DecisionRecord, DecisionRecordV3)):
+             facts = [
+                 ("decision_id", record.decision_id),
+                 ("mode", record.mode.value),
+@@ -764,12 +788,12 @@ def _build(
+     used_calls, predictions, decisions = set(), set(), set()
+     for entry in entries:
+         record = entry.record
+-        if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2)):
++        if isinstance(record, (OutcomeLabelRecord, OutcomeLabelRecordV2, OutcomeLabelRecordV3)):
+             label_entries[record.label_id] = (*label_entries.get(record.label_id, ()), record)
+         elif type(record) is PredictionRecord:
+             used_calls.add(record.request_id)
+             predictions.add(record.prediction_id)
+-        elif type(record) is DecisionRecord:
++        elif isinstance(record, (DecisionRecord, DecisionRecordV3)):
+             decisions.add(record.decision_id)
+     observations = tuple(
+         _observation(g, groups, unique, lookup, cell, label_entries)
+diff --git a/src/trader_domain/brain_final_label_state.py b/src/trader_domain/brain_final_label_state.py
+new file mode 100644
+index 0000000000..6f3e42d144
+--- /dev/null
++++ b/src/trader_domain/brain_final_label_state.py
+@@ -0,0 +1,217 @@
++"""Closed hypothetical FINAL target/source DATA; no execution or source authority."""
++
++from decimal import Decimal
++from typing import Annotated, Final, Literal, Self
++
++from pydantic import Field, StrictBool, StrictInt, model_validator
++
++from trader_domain.brain_baseline_state import (
++    BaselineBarV1,
++    BaselineScheduleV1,
++    BaselineState,
++    DirectionTargetPayloadV1,
++)
++from trader_domain.brain_ids import MAX_INT64
++from trader_domain.brain_outputs import EntryKind, PlanSide
++from trader_domain.brain_pack import PackSymbol
++from trader_domain.brain_targets import (
++    MAX_FILL_WINDOW_S,
++    MAX_HOLD_S,
++    BarrierPlan,
++    BarrierTarget,
++    LabelPolicy,
++    reference_open_ms,
++)
++from trader_domain.candles import KLINE_MAX_LIMIT, Candle, CandleKind, CandleSource, Timeframe
++from trader_domain.contract_family import ContractVenue
++from trader_domain.market_models import KlinePage
++
++Time = Annotated[StrictInt, Field(ge=0, le=MAX_INT64)]
++Price = Annotated[Decimal, Field(gt=0, allow_inf_nan=False)]
++MINUTE_S: Final = 60
++FINAL_MAX_PAGE_COUNT: Final = (
++    (MAX_HOLD_S + MAX_FILL_WINDOW_S) // MINUTE_S + KLINE_MAX_LIMIT - 1
++) // KLINE_MAX_LIMIT
++
++
++class FinalBarrierTargetV1(BaselineState):
++    side: PlanSide
++    entry_kind: EntryKind
++    entry: Price
++    stop: Price
++    take_profit: Price
++    max_hold_s: Time
++    fill_window_s: Time
++    as_of_ms: Time
++    receipt_ms: Time
++    recorded_ms: Time
++    entry_low: Price
++    entry_high: Price
++
++    def to_target(self) -> BarrierTarget:
++        return BarrierTarget(
++            BarrierPlan(
++                self.side,
++                self.entry_kind,
++                self.entry,
++                self.stop,
++                self.take_profit,
++                self.max_hold_s,
++                self.fill_window_s,
++            ),
++            self.as_of_ms,
++            self.receipt_ms,
++            self.recorded_ms,
++        )
++
++    @model_validator(mode="after")
++    def _native(self) -> Self:
++        self.to_target()
++        if not self.entry_low <= self.entry <= self.entry_high:
++            raise ValueError("FINAL entry differs from its original price bounds")
++        return self
++
++
++class FinalLabelPolicyV1(BaselineState):
++    embargo_s: Time
++    void_after_s: Time
++    max_record_lag_s: Time
++
++    def to_policy(self) -> LabelPolicy:
++        return LabelPolicy(self.embargo_s, self.void_after_s, self.max_record_lag_s)
++
++    @model_validator(mode="after")
++    def _native(self) -> Self:
++        self.to_policy()
++        return self
++
++    @classmethod
++    def of(cls, policy: LabelPolicy) -> Self:
++        return cls(
++            embargo_s=policy.embargo_s,
++            void_after_s=policy.void_after_s,
++            max_record_lag_s=policy.max_record_lag_s,
++        )
++
++
++class FinalLabelTargetV1(BaselineState):
++    v: Literal[1] = 1
++    label_kind: Literal["DIRECTION", "BARRIER"]
++    price_basis: Literal["LAST_TRADE_1M"] = "LAST_TRADE_1M"
++    cost_basis: Literal["NOT_A_NET_PROFIT_EVENT"] = "NOT_A_NET_PROFIT_EVENT"
++    policy: FinalLabelPolicyV1
++    direction: DirectionTargetPayloadV1 | None
++    barrier: FinalBarrierTargetV1 | None
++
++    @model_validator(mode="after")
++    def _arm(self) -> Self:
++        direction = self.label_kind == "DIRECTION"
++        if direction != (self.direction is not None) or direction == (self.barrier is not None):
++            raise ValueError("FINAL target carries exactly its declared arm")
++        if self.direction is not None and self.direction.horizon_s not in (3600, 14400):
++            raise ValueError("FINAL direction uses its actual h1 or h4 event")
++        return self
++
++    @property
++    def horizon_s(self) -> int:
++        if self.direction is not None:
++            return self.direction.horizon_s
++        if self.barrier is None:
++            raise ValueError("FINAL barrier target is missing")
++        return self.barrier.max_hold_s
++
++    @property
++    def start_ms(self) -> int:
++        target = self.direction if self.direction is not None else self.barrier
++        if target is None:
++            raise ValueError("FINAL original target is missing")
++        return reference_open_ms(target.receipt_ms)
++
++    @property
++    def end_ms(self) -> int:
++        fill = 0 if self.barrier is None else self.barrier.fill_window_s
++        return self.start_ms + (self.horizon_s + fill) * 1000
++
++
++class FinalPageV1(BaselineState):
++    """The same public KlinePage with the endpoint's existing 1500-bar bound."""
++
++    venue: ContractVenue
++    symbol: PackSymbol
++    interval: Literal["1m"]
++    bars: Annotated[tuple[BaselineBarV1, ...], Field(max_length=KLINE_MAX_LIMIT)]
++    forming_dropped: StrictBool
++    requested_limit: Annotated[StrictInt, Field(ge=1, le=KLINE_MAX_LIMIT)]
++    end_ms: Time
++    fetched_utc_ns: Time
++
++    def to_page(self) -> KlinePage:
++        return KlinePage(
++            venue=self.venue,
++            symbol=self.symbol,
++            interval=self.interval,
++            bars=tuple(bar.to_bar() for bar in self.bars),
++            forming_dropped=self.forming_dropped,
++            requested_limit=self.requested_limit,
++            end_ms=self.end_ms,
++            fetched_utc_ns=self.fetched_utc_ns,
++        )
++
++    def candles(self) -> tuple[Candle, ...]:
++        return tuple(
++            Candle.from_bar(
++                symbol=self.symbol,
++                timeframe=Timeframe.M1,
++                kind=CandleKind.TRADE,
++                source=CandleSource.REST,
++                bar=bar,
++                closed=True,
++            )
++            for bar in self.to_page().bars
++        )
++
++    @model_validator(mode="after")
++    def _native(self) -> Self:
++        self.to_page()
++        self.candles()
++        return self
++
++    @classmethod
++    def of(cls, page: KlinePage) -> Self:
++        if page.end_ms is None:
++            raise ValueError("FINAL source requires its original bounded request end")
++        return cls(
++            venue=page.venue,
++            symbol=page.symbol,
++            interval="1m",
++            bars=tuple(BaselineBarV1.of(bar) for bar in page.bars),
++            forming_dropped=page.forming_dropped,
++            requested_limit=page.requested_limit,
++            end_ms=page.end_ms,
++            fetched_utc_ns=page.fetched_utc_ns,
++        )
++
++
++class FinalLabelEvidenceV1(BaselineState):
++    pages: Annotated[tuple[FinalPageV1, ...], Field(min_length=1, max_length=FINAL_MAX_PAGE_COUNT)]
++    completion_mono_ns: Annotated[
++        tuple[Time, ...], Field(min_length=1, max_length=FINAL_MAX_PAGE_COUNT)
++    ]
++    continuous: StrictBool
++    schedule: BaselineScheduleV1 | None
++    schedule_observed_mono_ns: Time | None
++
++    @model_validator(mode="after")
++    def _original_reads(self) -> Self:
++        if len(self.pages) != len(self.completion_mono_ns):
++            raise ValueError("each actual FINAL page retains its own completion")
++        if tuple(sorted(self.completion_mono_ns)) != self.completion_mono_ns:
++            raise ValueError("FINAL reads preserve their original monotonic order")
++        if (self.schedule is None) != (self.schedule_observed_mono_ns is None):
++            raise ValueError("FINAL schedule retains its actual observation")
++        if self.continuous and self.schedule is not None:
++            raise ValueError("continuous FINAL source does not invent a schedule")
++        return self
++
++    def candles(self) -> tuple[Candle, ...]:
++        return tuple(bar for page in self.pages for bar in page.candles())
+diff --git a/src/trader_domain/brain_ids.py b/src/trader_domain/brain_ids.py
+index f8e76101b5..c76a100ded 100644
+--- a/src/trader_domain/brain_ids.py
++++ b/src/trader_domain/brain_ids.py
+@@ -251,6 +251,23 @@ def label_id_of(subject_id: str, horizon_s: int, target_version: int) -> str:
+     return content_id(LABEL_PREFIX, fields)
+ 
+ 
++def final_label_id_of(subject_id: str, label_kind: str, horizon_s: int, target_version: int) -> str:
++    """A hypothetical FINAL event identity; direction and barrier never collide."""
++    if type(label_kind) is not str or label_kind not in {"DIRECTION", "BARRIER"}:
++        raise ValueError("FINAL label kind is DIRECTION or BARRIER")
++    return content_id(
++        LABEL_PREFIX,
++        {
++            "v": ID_SCHEME_VERSION,
++            "purpose": "FINAL_HYPOTHETICAL_LABEL",
++            "subject_id": _matching(subject_id, _DECISION, name="subject_id"),
++            "label_kind": label_kind,
++            "horizon_s": _whole(horizon_s, 1, MAX_INT64, "horizon_s"),
++            "target_version": _whole(target_version, 1, MAX_INT64, "target_version"),
++        },
++    )
++
++
+ def request_id_of(
+     scope_id: str, role: Role, provider: ProviderId, attempt: int, *, round_no: int = 0
+ ) -> str:
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index e5735455e8..b550250a8a 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -120,6 +120,7 @@ from trader_domain.brain_ensemble import (
+     grid_value,
+     pool_edge,
+ )
++from trader_domain.brain_final_label_state import FinalLabelEvidenceV1, FinalLabelTargetV1
+ from trader_domain.brain_ids import (
+     MAX_INT64,
+     SHA256_PATTERN,
+@@ -140,6 +141,7 @@ from trader_domain.brain_ids import (
+     cycle_id_of,
+     decision_id_of,
+     episode_id_of,
++    final_label_id_of,
+     label_id_of,
+     management_request_id_of,
+     pack_ref_of,
+@@ -2779,7 +2781,83 @@ class OutcomeLabelRecordV2(JournalRecord):
+         return self
+ 
+ 
+-type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2
++class OutcomeLabelRecordV3(JournalRecord):
++    """Actual FINAL event truth; always hypothetical and distinct from trade PnL."""
++
++    kind: Literal[RecordKind.OUTCOME_LABEL] = RecordKind.OUTCOME_LABEL
++    v: TimingVersion3 = 3
++    label_id: LabelId
++    subject_id: DecisionId
++    horizon_s: HorizonS
++    target_version: Literal[1] = 1
++    label_kind: LabelKind
++    interpretation: Literal["HYPOTHETICAL"] = "HYPOTHETICAL"
++    status: LabelStatus
++    void_reason: VoidReason | None
++    ready_ms: ExchMs
++    direction: DirectionPart | None
++    barrier: BarrierPart | None
++    decision_record_hash: Sha256Hex
++    episode_opened_record_hash: Sha256Hex
++    final_call_record_hash: Sha256Hex
++    pack_sha256: Sha256Hex
++    target: FinalLabelTargetV1
++    target_sha256: Sha256Hex
++    evidence: FinalLabelEvidenceV1
++    available: ExchangeTimingV1
++
++    @model_validator(mode="after")
++    def _final_event(self) -> Self:
++        if self.label_id != final_label_id_of(
++            self.subject_id, self.label_kind.value, self.horizon_s, self.target_version
++        ):
++            raise ValueError("FINAL label event identity differs")
++        if (self.label_kind.value, self.horizon_s) != (
++            self.target.label_kind,
++            self.target.horizon_s,
++        ) or self.target_sha256 != self.target.sha256():
++            raise ValueError("FINAL original target differs")
++        direction = self.label_kind is LabelKind.DIRECTION
++        if direction != (self.direction is not None) or direction == (self.barrier is not None):
++            raise ValueError("FINAL label carries exactly its declared part")
++        part = self.direction if self.direction is not None else self.barrier
++        if (
++            self.status is LabelStatus.PENDING
++            or (self.status is LabelStatus.VOID) != (self.void_reason is not None)
++            or (self.status is LabelStatus.RESOLVED)
++            != (part is not None and part.outcome is not None)
++        ):
++            raise ValueError("FINAL outcomes retain final status and missing facts")
++        if self.direction is not None and (self.direction.ref_open_ms, self.direction.end_ms) != (
++            self.target.start_ms,
++            self.target.end_ms,
++        ):
++            raise ValueError("FINAL direction reference differs")
++        if self.ready_ms != self.target.end_ms + self.target.policy.embargo_s * 1000:
++            raise ValueError("FINAL ready time differs from its original target policy")
++        point = self.available.observation
++        if (
++            point is None
++            or self.available.exchange_ms is None
++            or self.available.exchange_ms < self.ready_ms
++            or any(at > point.monotonic_ns for at in self.evidence.completion_mono_ns)
++            or (
++                self.evidence.schedule_observed_mono_ns is not None
++                and self.evidence.schedule_observed_mono_ns > point.monotonic_ns
++            )
++        ):
++            raise ValueError("FINAL label lacks actual observed availability")
++        cursor = self.target.start_ms
++        for page in self.evidence.pages:
++            if page.end_ms + 1 - page.requested_limit * 60000 != cursor:
++                raise ValueError("FINAL source pages differ from the declared original window")
++            cursor = page.end_ms + 1
++        if cursor != self.target.end_ms:
++            raise ValueError("FINAL source window is incomplete")
++        return self
++
++
++type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2 | OutcomeLabelRecordV3
+ 
+ 
+ class CycleStartedRecordV3(JournalRecord):
+@@ -3371,9 +3449,10 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
+ RECORD_READER_REVISION: Final = 10
+ """Closed-kind reader revision, not a native release/readiness fact.
+ 
+-Revision10 is the explicit48-pair union: original timing, Daily publication, Core output refusal,
++Revision10 is the explicit registered pair union: original timing, Daily publication,
++Core output refusal,
+ native expected charter binding, original MANAGEMENT operation horizon, four baseline records
+-and ordinary label evidence/publication.
++ordinary label evidence/publication and hypothetical FINAL event labels.
+ All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
+ Its exact closed pair capability must be combined with the released ordinary timing pairs.
+ Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
+@@ -3406,6 +3485,7 @@ RECORD_PAIRS: Final[Mapping[tuple[RecordKind, int], type[JournalRecord]]] = Mapp
+         (RecordKind.AI_CALL, 4): AiCallRecordV4,
+         (RecordKind.MANAGEMENT_REVIEW, 2): ManagementReviewRecordV2,
+         (RecordKind.OUTCOME_LABEL, 2): OutcomeLabelRecordV2,
++        (RecordKind.OUTCOME_LABEL, 3): OutcomeLabelRecordV3,
+     }
+ )
+ """Exact closed native pairs.
+diff --git a/tests/unit/service/test_brain_final_labels.py b/tests/unit/service/test_brain_final_labels.py
+new file mode 100644
+index 0000000000..4ac53ee80f
+--- /dev/null
++++ b/tests/unit/service/test_brain_final_labels.py
+@@ -0,0 +1,317 @@
++"""Actual issued FINAL → physical journal → native Hub reader → hypothetical truth.
++
++Providers, identity and model replies are declared public unit DATA from the
++existing production driver. No Decision/Candidate/Prediction is inserted here;
++no paid/native execution, protected credential or source authority is claimed.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.binance_read.scripted import query_of, response
++from tests.unit.brain import pack_builders as packs
++from tests.unit.brain import test_final_v2_production as ingress
++from tests.unit.brain.score_builders import flat_minute
++from tests.unit.brain.short_paths import tmp_path as tmp_path  # noqa: PLC0414 -- Same private short Unix-path fixture.
++from tests.unit.brain.test_candidate_discussion_production import production_world
++from tests.unit.ctl.market_source_support import native_world
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing explicitly synthetic STATUS profile.
++from trader.agent.brain.final_labels import final_subjects, final_targets
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.scores import ScoreBook, score_books
++from trader.sys.service.brain_final_labels import FinalHubSource, FinalLabelProducer
++from trader.sys.service.brain_packs import PackStore
++from trader.sys.service.brain_snapshots import daily_score_policy
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_final_label_state import FINAL_MAX_PAGE_COUNT
++from trader_domain.brain_ids import final_label_id_of, label_id_of
++from trader_domain.brain_records import LabelKind, OutcomeLabelRecordV3, ScoreRecord, read_entry
++from trader_domain.brain_targets import CLIMATOLOGY_HORIZONS_S, MINUTE_MS, LabelPolicy
++from trader_domain.clock import NS_PER_MS
++from trader_domain.clock_service import ObservedExchangeTime
++from trader_domain.contract_family import ContractVenue
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader.adapters.base.transport import HttpRequest, HttpResponse
++    from trader.agent.brain.final_labels import FinalLabelSubject
++    from trader_domain.brain_final_label_state import FinalLabelEvidenceV1, FinalLabelTargetV1
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import ExchangeTimingV1
++
++
++HOUR_S = 3600
++FOUR_HOURS_S = 14400
++
++
++@pytest.mark.parametrize(
++    ("mode", "delay", "conditional", "cancel"),
++    [
++        ("entry", False, False, False),
++        ("no_trade", False, False, False),
++        ("no_trade", True, False, False),
++        ("entry", False, True, False),
++        ("secret", False, False, False),
++        ("entry", False, False, True),
++    ],
++)
++def test_actual_final_is_labelled_after_real_source_arrival_and_reopens(  # noqa: C901, PLR0915 -- One original production/restart/market prefix supplies all source cases.
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    mode: ingress.FinalMode,
++    *,
++    delay: bool,
++    conditional: bool,
++    cancel: bool,
++) -> None:
++    async def run() -> None:  # noqa: C901, PLR0912, PLR0915 -- Same actual source and cleanup through cancellation and reopen, without a donated Decision.
++        original_answer = ingress.final_v2_answer
++        async with production_world(tmp_path, owned_status_files) as (given, cycle, pack, boundary):
++            delayed = False
++
++            def answer(pack: EvidencePack, mode: ingress.FinalMode) -> dict[str, object]:
++                nonlocal delayed
++                if delay and not delayed:
++                    given.clock.advance_ns(MINUTE_MS * NS_PER_MS)
++                    delayed = True
++                result = original_answer(pack, mode)
++                if conditional:
++                    result["triggers"] = [
++                        packs.trigger(
++                            "PRICE_CROSS",
++                            direction="ABOVE",
++                            level="67000",
++                            price_source="LAST",
++                            confirm="TOUCH",
++                        )
++                    ]
++                return result
++
++            monkeypatch.setattr(ingress, "final_v2_answer", answer)
++            produced = await ingress.drive(given, cycle, pack, boundary, mode=mode)
++            decision = ingress.actual_decision(given.journal.replay(), produced)
++            original = given.journal.replay()
++            before_bytes = tuple(entry.line() for entry in original)
++            selected = final_subjects(original, given.store.get)
++            policy = daily_score_policy(given.files)
++            if mode == "secret":
++                assert selected.subjects == ()
++                assert selected.unavailable
++                ready_ms = pack.as_of_exch_ms + FOUR_HOURS_S * 1000
++            else:
++                assert len(selected.subjects) == 1
++                subject = selected.subjects[0]
++                assert subject.decision == decision
++                targets, unavailable = final_targets(subject)
++                assert [target.horizon_s for target in targets if target.direction is not None] == [
++                    HOUR_S,
++                    FOUR_HOURS_S,
++                ]
++                if mode == "no_trade" or conditional:
++                    assert all(target.barrier is None for target in targets)
++                    assert unavailable
++                ready_ms = max(target.end_ms for target in targets) + LabelPolicy().embargo_s * 1000
++        # The original Runtime and file owners have really closed. Reopening with
++        # this market owner's clock is a restart, not a re-chained copied journal.
++        source = native_world()
++        owner = None
++        reads: list[tuple[int, int]] = []
++        try:
++            source.clock.advance_ns(ready_ms * NS_PER_MS - source.clock.now_utc_ns())
++            assert await source.hub._universe.read_once(ContractVenue.USD_M)
++            assert await source.hub._universe.read_once(ContractVenue.COIN_M)
++
++            def bars(request: HttpRequest) -> HttpResponse:
++                query = query_of(request)
++                assert query["symbol"] == "BTCUSDT"
++                assert query["interval"] == "1m"
++                end, count = int(query["endTime"]) + 1, int(query["limit"])
++                reads.append((end, count))
++                rows = tuple(
++                    flat_minute(at) for at in range(end - count * MINUTE_MS, end, MINUTE_MS)
++                )
++                return response(
++                    [
++                        [
++                            bar.open_time_ms,
++                            str(bar.open),
++                            str(bar.high),
++                            str(bar.low),
++                            str(bar.close),
++                            str(bar.volume),
++                            bar.close_time_ms,
++                            str(bar.quote_volume),
++                            bar.trades,
++                            str(bar.taker_buy_volume),
++                            str(bar.taker_buy_quote_volume),
++                            "0",
++                        ]
++                        for bar in rows
++                    ]
++                )
++
++            source.http.on("/fapi/v1/klines", bars)
++            report = await source.bundle.service.refresh_round()
++            assert report.installed == report.attempted == source.bundle.service.policy.sample_count
++            exchange = source.bundle.exchange_time
++            assert isinstance(exchange, ObservedExchangeTime)
++            with (
++                BrainJournal.open(
++                    tmp_path / "journal", source.clock, state_digest=provider_state_digest
++                ) as journal,
++                PackStore(tmp_path / "packs") as stored,
++            ):
++                assert tuple(entry.line() for entry in journal.replay()) == before_bytes
++                book = ScoreBook(journal, source.clock, load_pack=stored.get, policy=lambda: policy)
++                reader = FinalHubSource(source.hub, exchange)
++                owner = FinalLabelProducer(
++                    journal,
++                    source.clock,
++                    load_pack=stored.get,
++                    source=reader,
++                    score_book=book,
++                )
++                if cancel:
++                    read = reader.read
++                    entered, release = asyncio.Event(), asyncio.Event()
++                    attempts = 0
++
++                    async def held_read(
++                        subject: FinalLabelSubject, target: FinalLabelTargetV1
++                    ) -> tuple[FinalLabelEvidenceV1, ExchangeTimingV1] | None:
++                        nonlocal attempts
++                        attempts += 1
++                        if attempts == len(CLIMATOLOGY_HORIZONS_S):
++                            entered.set()
++                            await release.wait()
++                        return await read(subject, target)
++
++                    monkeypatch.setattr(reader, "read", held_read)
++                    running = asyncio.create_task(owner.advance())
++                    try:
++                        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++                            await entered.wait()
++                        running.cancel()
++                        with pytest.raises(asyncio.CancelledError):
++                            await running
++                    finally:
++                        release.set()
++                        if not running.done():
++                            running.cancel()
++                        await asyncio.gather(running, return_exceptions=True)
++                    assert owner.last_run.reason == "FINAL_LABEL_CANCELLED"
++                    assert len(owner.last_run.label_ids) == 1
++                    assert (
++                        len(
++                            tuple(
++                                entry
++                                for entry in journal.replay()
++                                if isinstance(entry.record, OutcomeLabelRecordV3)
++                            )
++                        )
++                        == 1
++                    )
++                result = await owner.advance()
++                assert result.reason is None
++                labels = tuple(
++                    entry.record
++                    for entry in journal.replay()
++                    if isinstance(entry.record, OutcomeLabelRecordV3)
++                )
++                assert all(label.subject_id == decision.decision_id for label in labels)
++                assert (
++                    tuple(entry.line() for entry in journal.replay()[: len(original)])
++                    == before_bytes
++                )
++                if mode == "secret":
++                    assert labels == ()
++                    assert reads == []
++                    assert owner.scored == ()
++                    assert owner.paired == ()
++                else:
++                    direction = tuple(
++                        label for label in labels if label.label_kind is LabelKind.DIRECTION
++                    )
++                    assert tuple(label.horizon_s for label in direction) == CLIMATOLOGY_HORIZONS_S
++                    assert len(owner.scored) == len(direction)
++                    assert all(row.cell.role is Role.FINAL for row in owner.scored)
++                    assert all(row.label.available.exchange_ms is not None for row in owner.scored)
++                    assert all(
++                        pair.reason == ("UNPAIRED_EVENT_REFERENCE" if delay else None)
++                        for pair in owner.paired
++                    )
++                    assert owner.last_score is not None
++                    assert owner.last_score.reason is None
++                    assert any(
++                        isinstance(entry.record, ScoreRecord)
++                        and entry.record.score.cell.role is Role.FINAL
++                        for entry in journal.replay()
++                    )
++                    actual_cut = reader.observe().exchange_ms
++                    assert actual_cut is not None
++                    computed = score_books(
++                        journal.replay(),
++                        load_pack=stored.get,
++                        as_of_ms=actual_cut,
++                        at_utc_ns=source.clock.now_utc_ns(),
++                        policy=policy,
++                    )
++                    assert computed.calibration is not None
++                    assert any(
++                        cell.cell.role is Role.FINAL for cell in computed.calibration.snapshot.cells
++                    )
++                    if mode == "entry" and not conditional:
++                        assert any(label.label_kind is LabelKind.BARRIER for label in labels)
++                        assert any(
++                            row.reason == "FINAL_BARRIER_PROBABILITY_SEMANTICS_UNAVAILABLE"
++                            for row in owner.unavailable
++                        )
++                    assert all(read_entry(entry.line()) == entry for entry in journal.replay())
++                    for label in labels:
++                        assert label.label_id != label_id_of(
++                            label.subject_id, label.horizon_s, label.target_version
++                        )
++                        assert label.interpretation == "HYPOTHETICAL"
++                before = journal.replay()
++                read_count = len(reads)
++                repeat = await owner.advance()
++                assert repeat.label_ids == repeat.record_hashes == ()
++                assert journal.replay() == before
++                assert len(reads) == read_count
++                owner.close()
++                again = await owner.advance()
++                assert again.reason == "FINAL_LABEL_CLOSED"
++            with BrainJournal.open(
++                tmp_path / "journal", source.clock, state_digest=provider_state_digest
++            ) as reopened:
++                assert reopened.replay() == before
++        finally:
++            if owner is not None:
++                owner.close()
++            try:
++                await source.hub.stop()
++            finally:
++                await source.streams.aclose()
++                await source.http.aclose()
++        assert source.hub.live_tasks == source.hub.leaked_tasks == 0
++
++    asyncio.run(run())
++
++
++def test_direction_and_barrier_ids_never_alias_legacy_at_the_same_horizon() -> None:
++    from trader_domain.brain_ids import decision_id_of, episode_id_of  # noqa: PLC0415 -- These are pure existing ID helpers, not an execution fixture.
++
++    subject = decision_id_of(episode_id_of(packs.CYCLE, "BTCUSDT"))
++    direction = final_label_id_of(subject, "DIRECTION", HOUR_S, 1)
++    barrier = final_label_id_of(subject, "BARRIER", HOUR_S, 1)
++    assert direction != barrier
++    assert direction != label_id_of(subject, HOUR_S, 1)
++    assert FINAL_MAX_PAGE_COUNT == 2

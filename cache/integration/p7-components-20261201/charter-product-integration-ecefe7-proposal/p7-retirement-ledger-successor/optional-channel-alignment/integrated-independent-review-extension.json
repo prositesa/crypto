@@ -1,0 +1,35 @@
+{
+  "schema": "p7-safebox-channel-integrated-review-extension.v1",
+  "review": "CLOSED0",
+  "reviewer": "official_path",
+  "receiver": "5e4618af1cfe857105cb1a56d5adf1824351bdc6",
+  "source_patch_sha256": "01d2c55a64699ccecb68bab0a45708cfadf00d9087e7d5861d802d32fb97aa44",
+  "manifest_sha256": "fd6a9453082253bc407e0e04bd1a074cbb7d724d718a01ee6a41442e81d07801",
+  "lifecycle_review_extension_sha256": "ec48af9b05591ba6be5df1336f984ae68abda87bc50a347b06d59dbf5b361c38",
+  "independently_matching_before_after_input_pins": 2,
+  "unchanged_consumer_and_peer_matrix_pins": 2,
+  "reviewed_source": [
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "80647ac6e2dbf4277cc2ad7da0c6c48cd4f4d102a807a5bd05d7378fc499ceac"
+    },
+    {
+      "path": "tests/unit/deploy/test_image_channel_profile.py",
+      "sha256": "a4d7678e2178e01a4f690f8fefd7f167226eba555414c7a0c0c52b17007095ef"
+    }
+  ],
+  "current_publication": {
+    "format": "trader.sbox-channel.policy.v3",
+    "canonical_bytes": 312,
+    "sha256": "9a3e0cde4071d2bfb9d8cf4ae2b0469b77fd7c22ab009aad0ede779cf0598aa1",
+    "exact_producer_core_consumer_and_independent_fixture": true
+  },
+  "observations": [
+    "The default producer emits the existing extended policy consumed by the actual P7 read, stream attach, write status and Charter channels. The P7 SafeBox serves the original stream attach request; this source lacks the historical scoped stream session consumer. The private brain sign-in stream uses its own admin contract.",
+    "The same historical canonical v4 bytes remain within the same protected read and identity check during owned replacement. The actual publication, withdrawal, descriptor cleanup, permissions and role logic are unchanged apart from binding the selected v3 bytes.",
+    "The direct test's independent literal now checks the supported current policy. All runtime authority, peer admission, limits and existing receipts are preserved."
+  ],
+  "status": "SOURCE_CANDIDATE_ONLY",
+  "runtime": "UNRUN",
+  "actual_applied_source_or_phase_acceptance": false
+}

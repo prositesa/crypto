@@ -1,0 +1,30 @@
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -3622,7 +3622,8 @@
+             raise ImageError("IMAGE role unavailable")
+ 
+ 
+-def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
++def _sbox_program() -> bytes:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
++    """Authenticate the installed bootstrap; return the exact authenticated source.json bytes."""
+     root = Path("/opt/sbox-bootstrap")
+     for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
+         info = directory.lstat()
+@@ -3634,7 +3635,8 @@
+         ):
+             raise ImageError("IMAGE sbox bootstrap ancestry refused")
+     _regular(root / "venv/bin/python", 0, 0o555, read=False)
+-    census = _object(_regular(root / "source.json", 0, 0o444))
++    source = _regular(root / "source.json", 0, 0o444)
++    census = _object(source)
+     if (
+         set(census) != {"format", "files", "source_files", "source_bytes"}
+         or census["format"] != "trader.sbox-bootstrap-source.v1"
+@@ -3698,6 +3700,7 @@
+         or "trader_safebox/bootstrap.py" not in expected
+     ):
+         raise ImageError("IMAGE sbox bootstrap census differs")
++    return source
+ 
+ 
+ class SboxInitModule(Protocol):

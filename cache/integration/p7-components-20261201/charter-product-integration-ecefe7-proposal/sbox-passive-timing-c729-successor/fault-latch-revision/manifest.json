@@ -1,0 +1,50 @@
+{
+  "status": "CACHE_ONLY_FAULT_LATCH_REVISION_READY_FOR_REVIEW_NOT_APPLIED",
+  "base": "c7298c4f48600e2a32bee0c893076b3cd4813642",
+  "preserved_prior_patch_sha256": "9c32f3dcb50ecb4e464355f2d45884cf322bd36ce4031a1f679a9e1d926cd941",
+  "preserved_prior_manifest_sha256": "98db2e60d4f1f507bc998f2aff86080225826e588c055e1d1ce58af3bf4e5d76",
+  "patch_sha256": "e1039b63c4f9f147e353ca8d404671831fd460794f8481071fbbc775c999b822",
+  "delta_patch_sha256": "9ce2fb6293b384571bade9cfafbf0efe2b835b95ace7b2550c91b5e5772db7eb",
+  "inputs": [
+    {
+      "path": "deploy/router/sbox_release.py",
+      "c729_old_sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+      "prior_9c32_sha256": "e682675158ee0d5804629f46ebf477bc2f21acf40ebe334c5c2da1c6d6b36da7",
+      "new_sha256": "da9314fbc2d2ffdfadf0dce17a918350aa665780eca94607a908f3a1b7ea5e7e",
+      "new_bytes": 69162
+    },
+    {
+      "path": "tests/unit/deploy/test_sbox_release.py",
+      "c729_old_sha256": "8489d82c2391f64e385d4453565aa6d8f828c7c9f0c245f423a3b6097daa38d5",
+      "prior_9c32_sha256": "97eb87f16aa8421bc17ff4ea01ef83bd9817c07f007811df880a7a17cdb2571c",
+      "new_sha256": "97eb87f16aa8421bc17ff4ea01ef83bd9817c07f007811df880a7a17cdb2571c",
+      "new_bytes": 51436
+    }
+  ],
+  "proof": {
+    "all_storage_init_false": true,
+    "only_fault_set_add_in_protected_helper": true,
+    "new_test_campaign": false,
+    "previous_test_bytes_and_all_c729_prefix_preserved": true,
+    "public_top_keys_unchanged": true,
+    "new_fixed_report_category": "CAPTURE_LOST",
+    "fallback": "owned singleton-bool slot assignment under final BaseException protection; no context-manager/set/list/int allocation on fallback path",
+    "ordinal_loss": "begin/end allocation failure sets capture fault; failed fault-set update latches CAPTURE_LOST. next_ordinal/records reveal consumed ordinal gaps; overflow remains explicit dropped+OVERFLOW."
+  },
+  "static": {
+    "compile": "PASS_2",
+    "ruff": "PASS_2",
+    "format": "PASS_2",
+    "strict_follow_imports_normal_no_incremental": "PASS_2_DRAFT_ONLY",
+    "apply_check": {
+      "delta": 0,
+      "full": 0
+    }
+  },
+  "dependency_source": "exact c729 public Python in previous unchanged owned projection",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\sbox-passive-timing-c729-successor\\fault-latch-revision\\.mypy_cache",
+  "runtime": "UNRUN",
+  "review": "PENDING_SAME_REVIEWER",
+  "qualification": "NONE",
+  "budgets_stages_lifecycle_refs_report9keys": "unchanged from9c32; no production values or own-DATA/type/census guards/tests added"
+}

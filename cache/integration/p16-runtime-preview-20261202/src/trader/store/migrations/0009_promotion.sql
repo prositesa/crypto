@@ -1,4 +1,17 @@
 -- P16 PromotionDesk. All effects belong to the existing Core FULL writer.
+CREATE TABLE strategy_version (
+    strategy_version_id TEXT PRIMARY KEY,
+    content_sha256 TEXT NOT NULL CHECK(length(content_sha256)=64),
+    definition_bytes BLOB NOT NULL CHECK(length(definition_bytes)>0),
+    registration_json TEXT NOT NULL,
+    audit_seq INTEGER NOT NULL UNIQUE REFERENCES audit_log(seq)
+) STRICT;
+CREATE TRIGGER strategy_version_no_update BEFORE UPDATE ON strategy_version BEGIN
+    SELECT RAISE(ABORT,'immutable strategy version');
+END;
+CREATE TRIGGER strategy_version_no_delete BEFORE DELETE ON strategy_version BEGIN
+    SELECT RAISE(ABORT,'immutable strategy version');
+END;
 CREATE TABLE promotion_state (
     version_id TEXT NOT NULL,
     revision INTEGER NOT NULL CHECK(revision>=1),
@@ -30,11 +43,12 @@ CREATE TABLE evidence_snapshot (
     audit_seq INTEGER NOT NULL REFERENCES audit_log(seq)
 ) STRICT;
 CREATE TABLE stage_history (
-    operation_id TEXT PRIMARY KEY REFERENCES promotion_record(operation_id),
+    operation_id TEXT NOT NULL REFERENCES promotion_record(operation_id),
     version_id TEXT NOT NULL,
     from_stage TEXT NOT NULL CHECK(from_stage IN ('LAB','OBSERVE','PAPER','SHADOW','CONTROLLED_LIVE','FULL_LIVE','RETIRED')),
     to_stage TEXT NOT NULL CHECK(to_stage IN ('LAB','OBSERVE','PAPER','SHADOW','CONTROLLED_LIVE','FULL_LIVE','RETIRED')),
-    audit_seq INTEGER NOT NULL REFERENCES audit_log(seq)
+    audit_seq INTEGER NOT NULL REFERENCES audit_log(seq),
+    PRIMARY KEY(operation_id,version_id)
 ) STRICT;
 CREATE TABLE demotion_pin (
     version_id TEXT NOT NULL,

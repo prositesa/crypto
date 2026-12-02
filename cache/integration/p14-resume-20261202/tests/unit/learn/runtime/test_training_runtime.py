@@ -173,8 +173,9 @@ class UnusedPaperSource:
         *,
         after: int,
         limit: int,
+        deadline_ns: int | None = None,
     ) -> tuple[PaperResultBatch, ...]:
-        del scope, after, limit
+        del scope, after, limit, deadline_ns
         raise AssertionError("missing context must hold before any quality lookup")
 
 

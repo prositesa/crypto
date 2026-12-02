@@ -1,0 +1,97 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-RECORDER-20261202-B2",
+ "label": "LIVE-RECORDER-20261202-B2",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "LIVE-RECORDER-20261202-B2",
+  "--",
+  "tests/architecture",
+  "tests/hardening/h3/test_gate_adversary.py",
+  "tests/hardening/h3/test_tripwire_mutations.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/security/test_live_unreachable.py",
+  "tests/unit/config/test_phase_exit_dependencies.py",
+  "tests/unit/config/test_posture_and_phase_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T16:23:37Z",
+  "head": "f29b2d3d36e5644ae8fccd13a657c130f8c3af3a",
+  "tree": "f4c1c25cadcf5188556e0ace1cb5a9b141ca12ad",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2768,
+  "tracked_index_sha256": "1f6f87cb495e300667359faaf2acb336c53641f532188684139f40a12b16250a"
+ },
+ "after": {
+  "utc": "2026-12-02T16:44:23Z",
+  "head": "f29b2d3d36e5644ae8fccd13a657c130f8c3af3a",
+  "tree": "f4c1c25cadcf5188556e0ace1cb5a9b141ca12ad",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2768,
+  "tracked_index_sha256": "1f6f87cb495e300667359faaf2acb336c53641f532188684139f40a12b16250a"
+ },
+ "scope": {
+  "base": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_tripwire_mutations.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/security/test_live_unreachable.py",
+   "tests/unit/config/test_phase_exit_dependencies.py",
+   "tests/unit/config/test_posture_and_phase_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/unit/config/test_phase_exit_dependencies.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/unit/config/test_phase_exit_dependencies.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "pregate_stdout_sha256": "8b7c4d0a42eb2e59b09638533d16e90a70d1e6b836a79dd9c2fbbb069c477b00",
+   "source_head": "f29b2d3d36e5644ae8fccd13a657c130f8c3af3a",
+   "source_tree": "f4c1c25cadcf5188556e0ace1cb5a9b141ca12ad",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 0,
+ "result_lines": [
+  "GREEN LIVE-RECORDER-20261202-B2: pytest-B"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 228728
+}

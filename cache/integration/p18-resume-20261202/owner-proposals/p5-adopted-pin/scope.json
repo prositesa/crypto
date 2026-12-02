@@ -1,0 +1,205 @@
+{
+  "status": "PROPOSAL_ONLY_UNRUN_NOT_ACCEPTANCE",
+  "source_checkout_head_at_read": "ab8083588b90c5909a1998c8eb1ed57b8affaab3",
+  "canonical_original_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+  "candidate_sha256": "dcbc35a48f15b06c51831888918843eca70dac2f4dac4ed5477f81cb2dc5ef6b",
+  "patch_sha256": "7a413a82d73caacec81b022b86e65b80f5805b6ad9ad6bbfc283631615fba74e",
+  "published_ledger_sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+  "original_json_pointer": "/current_closure_result/approved_anyio188_adoption",
+  "source_pr": 188,
+  "source_head": "8119dbe877d38fed758b2d083db196b6a8bbb43e",
+  "source_rows": [
+    {
+      "path": "deps/README.md",
+      "source_blob": "36a5549cb4f4168d9db0786d30a9da236773f9e2",
+      "source_sha256": "bb4f49c1b8e8f21ec9bd9e32ffdf43be16bc273441f92d6c6c80f54fe2ef7f1f"
+    },
+    {
+      "path": "deps/lock-manifest.json",
+      "source_blob": "397d14c60dfa207ac25dc50f0b548a0ddb6efac7",
+      "source_sha256": "51ad9e618b68d9e0a06427814ece3306960c625303ab14d52f77e732389f8074"
+    },
+    {
+      "path": "deps/locks/core.lock",
+      "source_blob": "e7f0fdd848a4b5dc1bd72ee795a5da304baa7a27",
+      "source_sha256": "e3d5eaa542291557f7114ed200d28d1e321290fc54a366906751f6d1e041b06b"
+    },
+    {
+      "path": "deps/locks/dash.lock",
+      "source_blob": "6ae31ac35b848d8d61417cfc3308068a5b465f54",
+      "source_sha256": "2477ec5309dba012eab4db8b4138afd7482759cf59dd5b2665d57eb6e11f39b2"
+    },
+    {
+      "path": "deps/locks/harness.lock",
+      "source_blob": "bf1ff4fb410bdbebcd592f640020098ce22ee21a",
+      "source_sha256": "13b9e9ee37e370c68de12d81d41154d522b55edf61f4cc441cd41f02384792f3"
+    },
+    {
+      "path": "deps/locks/shim.lock",
+      "source_blob": "129dd2308d2b19c03847c6f78b2cb0fd3595d7a1",
+      "source_sha256": "6d7c6ee54b6c2b18a3b6ab28da1da40913915a983d7b8c468176e3d9bbe93604"
+    },
+    {
+      "path": "deps/release-ages.json",
+      "source_blob": "07c6e1ccc73b972b0f1cc4450c64eb948357aadb",
+      "source_sha256": "71b52bd79cf72d67e5b85dc155bbdedad39eb8f92b22cfb69725f6cfdfbc4bde"
+    },
+    {
+      "path": "deps/release-policy.json",
+      "source_blob": "552cc5a70aedbed016a34c1fe2cf2993335af9fa",
+      "source_sha256": "7823534d00ad3b65b353bf5cf60a7990bfd0ed2aca8fed68006ca9512812a7b0"
+    },
+    {
+      "path": "requirements-dev.lock",
+      "source_blob": "0e877c6cad91d6a8543f366216632a7e29faf4d9",
+      "source_sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
+    },
+    {
+      "path": "requirements.lock",
+      "source_blob": "432d5f3f5b32317b86354f35bff7c482151ae2d0",
+      "source_sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98"
+    },
+    {
+      "path": "scripts/lock.py",
+      "source_blob": "0205b4da06e932bb7262dbe7c4d778173fd61f7d",
+      "source_sha256": "816ef17c33648bc88a07bda1223a1870e405262b004850881fda7b04e62d67df"
+    },
+    {
+      "path": "tests/contract/transport/test_lifecycle.py",
+      "source_blob": "18dc555102bcaa04719fa01bcaac36d65bcfcd44",
+      "source_sha256": "72bdb31bf44e68a80ae2b15ee6953f69c1cf097f56215e26908e76f1acc9cc25"
+    },
+    {
+      "path": "tests/unit/scaffold/test_lock.py",
+      "source_blob": "9b2995697b27bdba34d107fb783678ae1964254a",
+      "source_sha256": "66be2db6eaf67f3fb3181e51daeae47c3e7db797f7a2defd2cb44ae4ff7f6b32"
+    }
+  ],
+  "compile": "GREEN; bytes compiled only, no imports or classifier/control execution",
+  "canonical_unchanged_at_readback": true,
+  "unrun": "No controls, pregate, tests, Docker, SSH, Linux/native or production behavior executed.",
+  "patch_bytes": 2684,
+  "controls": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p5-adopted-pin\\p5_adopted_pin_controls.py",
+    "sha256": "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421",
+    "bytes": 6326,
+    "grade": "UNRUN; compile and static checks only",
+    "pairs": [
+      "Original 13 published adoption rows classify through actual Git bytes and exact original JSON lines",
+      "Wrong actual current source head, blob, path and SHA256 return no adopted mapping",
+      "Duplicate original paths return no adopted mapping",
+      "Protected bootstrap target is refused before the reader is called",
+      "Wrong Git bytes fail even when original metadata is unchanged",
+      "Altered published raw bytes and current/outside consumers receive no historical exception",
+      "Actual unchanged 5b AST loop accepts published historical row but refuses a changed source against the existing test_image_context.py current file pin; paired unchanged current input stays clean"
+    ],
+    "route": "Controls isolate the actual unchanged _main_with_oracle 5b loop AST; no full pregate or replacement predicates.",
+    "correction": "Static review corrected original loop owner from main wrapper to _main_with_oracle before any control execution."
+  },
+  "static": {
+    "compile": "GREEN candidate and controls; no imports/execution",
+    "candidate_ruff_E9_F_exit": 0,
+    "candidate_E4_baseline": "Existing unchanged E401 combined import at line32; not reformatted as unrelated workflow change.",
+    "controls_ruff_E4_E7_E9_F_exit": 0,
+    "controls_format_check_exit": 0,
+    "git_apply_check_exit": 0,
+    "original_scan_dependency_check": {
+      "grade": "STATIC_ONLY_UNRUN",
+      "actual_owner": "_main_with_oracle",
+      "loops_found": 1,
+      "loop_compile": "GREEN; original unchanged AST only",
+      "missing_external_names": [],
+      "provided_local_state": [
+        "archived_valid",
+        "blob",
+        "changed_sha",
+        "current",
+        "failures",
+        "hex64",
+        "notes",
+        "stale_of",
+        "tracked",
+        "wt"
+      ],
+      "actual_namespace_api_keys": [
+        "P5_PUBLICATION_HEAD",
+        "PIN",
+        "PROTECTED_NAME",
+        "git",
+        "verified_p5_adopted_sources",
+        "verified_p5_ledger_pins"
+      ],
+      "api_keys_all_present": true
+    }
+  },
+  "composition": "Apply content delta against canonical5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634 only. Do not replace canonical or P12 candidate with full candidate; P12 FENCE/ORACLE pin composition remains owner-controlled.",
+  "canonical_unchanged_at_final": true,
+  "p5_evidence_unchanged": "No P5 evidence file or tracked checkout path written; only public historical metadata/Git source bytes read.",
+  "static_original_scalar_locations": [
+    {
+      "path": "deps/README.md",
+      "scalar_occurrences": 1,
+      "line": 1330
+    },
+    {
+      "path": "deps/lock-manifest.json",
+      "scalar_occurrences": 1,
+      "line": 1337
+    },
+    {
+      "path": "deps/locks/core.lock",
+      "scalar_occurrences": 1,
+      "line": 1344
+    },
+    {
+      "path": "deps/locks/dash.lock",
+      "scalar_occurrences": 1,
+      "line": 1351
+    },
+    {
+      "path": "deps/locks/harness.lock",
+      "scalar_occurrences": 1,
+      "line": 1358
+    },
+    {
+      "path": "deps/locks/shim.lock",
+      "scalar_occurrences": 1,
+      "line": 1365
+    },
+    {
+      "path": "deps/release-ages.json",
+      "scalar_occurrences": 1,
+      "line": 1372
+    },
+    {
+      "path": "deps/release-policy.json",
+      "scalar_occurrences": 1,
+      "line": 1379
+    },
+    {
+      "path": "requirements-dev.lock",
+      "scalar_occurrences": 1,
+      "line": 1386
+    },
+    {
+      "path": "requirements.lock",
+      "scalar_occurrences": 1,
+      "line": 1393
+    },
+    {
+      "path": "scripts/lock.py",
+      "scalar_occurrences": 1,
+      "line": 1400
+    },
+    {
+      "path": "tests/contract/transport/test_lifecycle.py",
+      "scalar_occurrences": 1,
+      "line": 1407
+    },
+    {
+      "path": "tests/unit/scaffold/test_lock.py",
+      "scalar_occurrences": 1,
+      "line": 1414
+    }
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "status": "ACTUAL_STATIC_PASS",
+  "head_before": "992250bc86cd91f03d2782f0c1bbcec5139e7aa0",
+  "source_patches": [
+    "1fe9656124c175f86c888389a35243f41c7c952b113ce3e700a1d6b983373fc6",
+    "01d2c55a64699ccecb68bab0a45708cfadf00d9087e7d5861d802d32fb97aa44"
+  ],
+  "checks": [
+    {
+      "check": "ruff",
+      "exit": 0,
+      "stdout_sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "format",
+      "exit": 0,
+      "stdout_sha256": "f114d83b30c5c657ee43a847a45bafccaea255d82673feb87c26d252c61e29c1",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "check": "strict-normal",
+      "exit": 0,
+      "stdout_sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,802 @@
+[
+  {
+    "name": "direct_frozenset",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A,Code.B})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "direct_tuple",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=(Code.A,Code.B)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "tuple_builtin",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=tuple([Code.A,Code.B])\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "actual_immutable_union",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nRECORD_CODES=frozenset({Code.A,Code.B})\nSTOP_CODES=RECORD_CODES|{Code.C}\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "frozenset_union",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=frozenset({Code.A})\nSECOND=frozenset({Code.B})\nSTOP_CODES=FIRST|SECOND\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "immutable_aliases",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=frozenset({Code.A,Code.B})\nSECOND=FIRST\nSTOP_CODES=SECOND\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "member_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=Code.A\nSTOP_CODES=frozenset({FIRST,Code.B})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "class_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code\nSTOP_CODES=(Alias.A,Alias.B)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "serialized_value",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A.value,Code.B.value})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "serialized_name",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=(Code.A.name,Code.B.name)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "deduplicated_nonempty",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset([Code.A,Code.A])\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "imported_enum_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nfrom trader_domain.risk_other_code_control import Code as Other\nSTOP_CODES=frozenset({Other.A,Other.B})\n",
+      "trader_domain.risk_other_code_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "imported_immutable_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nfrom trader_domain.risk_other_code_control import CODES as BASE\nSTOP_CODES=BASE|{Code.C}\n",
+      "trader_domain.risk_other_code_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nCODES=frozenset({Code.A,Code.B})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false
+  },
+  {
+    "name": "numeric_enum",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(Enum):\n    MAX_LEVERAGE=3\nSTOP_CODES=frozenset({Number.MAX_LEVERAGE})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "numeric_string_decimal",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(StrEnum):\n    VALUE='3'\nSTOP_CODES=(Number.VALUE,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "numeric_string_exponent",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(StrEnum):\n    VALUE='1e3'\nSTOP_CODES=(Number.VALUE,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "numeric_string_nan",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(StrEnum):\n    VALUE='NaN'\nSTOP_CODES=(Number.VALUE,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "numeric_string_infinity",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(StrEnum):\n    VALUE='Infinity'\nSTOP_CODES=(Number.VALUE,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "mixed_numeric",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A,3})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "mixed_numeric_enum",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(Enum):\n    VALUE=3\nSTOP_CODES=(Code.A,Number.VALUE)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "numeric_enum_name",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Number(Enum):\n    VALUE=3\nSTOP_CODES=(Number.VALUE.name,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "bare_string_labels",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({'ALPHA','BETA'})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "mutable_set",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES={Code.A,Code.B}\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "mutable_list",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=[Code.A,Code.B]\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "named_mutable_set",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST={Code.A,Code.B}\nSTOP_CODES=frozenset(FIRST)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "named_mutable_list",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=[Code.A,Code.B]\nSTOP_CODES=tuple(FIRST)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "mutable_union_result",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=frozenset({Code.A})\nSTOP_CODES={Code.B}|FIRST\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "empty_tuple",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=()\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "empty_frozenset",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset()\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "empty_frozenset_literal",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset(set())\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "dynamic_factory",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=make_codes()\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "dynamic_member",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=(get_code(),)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "unknown_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=UNKNOWN\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "missing_import_source",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nfrom trader_domain.missing_codes import CODES\nSTOP_CODES=CODES\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "generator",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset(item for item in (Code.A,Code.B))\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "set_comprehension",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({item for item in (Code.A,Code.B)})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "starred_items",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=(Code.A,Code.B)\nSTOP_CODES=(*FIRST,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "keyword_constructor",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset(iterable=(Code.A,Code.B))\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "custom_enum_equality",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Custom(StrEnum):\n    A='ALPHA'\n    def __eq__(self,other):\n        return True\nSTOP_CODES=(Custom.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "custom_enum_value",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass Custom(StrEnum):\n    A='ALPHA'\n    @property\n    def value(self):\n        return 'ALPHA'\nSTOP_CODES=(Custom.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "enum_reassignment",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nCode=other_code\nSTOP_CODES=(Code.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "enum_member_write",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nCode.A='BETA'\nSTOP_CODES=(Code.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "builtin_function_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef frozenset(rows):\n    return rows\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "builtin_class_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nclass frozenset:\n    pass\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "builtin_import_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nfrom unknown import frozenset\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "builtin_conditional_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nif enabled:\n    frozenset=custom\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "target_reassignment",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A})\nSTOP_CODES=frozenset({Code.B})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "alias_reassignment",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=frozenset({Code.A})\nFIRST=dynamic()\nSTOP_CODES=FIRST\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "target_augassignment",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A})\nSTOP_CODES|=unknown\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "conditional_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nif enabled:\n    FIRST=frozenset({Code.A})\nSTOP_CODES=FIRST\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "forward_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=FIRST\nFIRST=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "alias_cycle",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nFIRST=SECOND\nSECOND=FIRST\nSTOP_CODES=FIRST\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "reflective_globals",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nglobals()['FIRST']=3\nFIRST=frozenset({Code.A})\nSTOP_CODES=FIRST\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "reflective_enum_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nsetattr(Code,'A',3)\nSTOP_CODES=(Code.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "decimal_scalar",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nfrom decimal import Decimal\nSTOP_CODES=frozenset({Decimal('3')})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "unknown_attribute",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=(other.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "class_alias_member_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code\nAlias.A._value_=3\nSTOP_CODES=(Code.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "member_alias_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code.A\nAlias._value_=3\nSTOP_CODES=(Code.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "class_alias_reassignment",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code\nAlias=unknown\nSTOP_CODES=(Alias.A,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "star_import_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nfrom unknown import *\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "builtins_module_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nimport builtins\nbuiltins.frozenset=custom\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "builtins_dict_shadow",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\n__builtins__['frozenset']=custom\nSTOP_CODES=frozenset({Code.A})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true
+  },
+  {
+    "name": "alias_subscript_store",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code\nAlias.A.__dict__['_value_']=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "alias_subscript_delete",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code\ndel Alias.A.__dict__['_value_']\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "member_alias_subscript_store",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nAlias=Code.A\nAlias.__dict__['_value_']=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "direct_subscript_store",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nCode.A.__dict__['_value_']=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": true
+  },
+  {
+    "name": "module_callee_member_escape",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef mutate(member):\n    member._value_=17\nmutate(Code.A)\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "module_callee_class_escape",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef mutate(cls):\n    cls.A._value_=17\nmutate(Code)\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "module_callee_collection_escape",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nBASE=frozenset({Code.A})\ndef mutate(members):\n    next(iter(members))._value_=17\nmutate(BASE)\nSTOP_CODES=tuple(BASE)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "module_callee_keyword_escape",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef mutate(member):\n    member._value_=17\nmutate(member=Code.A)\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "module_callee_alias_escape",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef mutate(member):\n    member._value_=17\ncall=mutate\ncall(Code.A)\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "future_unexecuted_function_body",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef future(member):\n    member.__dict__['_value_']=17\n    return globals()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_vulnerable_red": true
+  },
+  {
+    "name": "future_unexecuted_member_mutator",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\ndef mutate(member):\n    member._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "finite_constructor_class_iteration",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum, StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nORDER=tuple(Code)\nSTOP_CODES=frozenset({Code.A,Code.B})\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_vulnerable_red": false
+  },
+  {
+    "name": "called_local_global_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_local_default_member",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef mutate(member=Code.A):\n    member._value_=17\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "uncalled_local_global_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "uncalled_local_default_member",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef mutate(member=Code.A):\n    member._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_unrelated_local",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef unrelated():\n    return 17\nunrelated()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_shadowed_unrelated_parameter",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef unrelated(Alias):\n    Alias.value=17\nunrelated(other)\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  },
+  {
+    "name": "transitive_local_call",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\ndef outer():\n    mutate()\nouter()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "aliased_local_callable",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    Alias.A._value_=17\ncall=mutate\ncall()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "nested_called_local",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef outer():\n    def mutate():\n        Alias.A._value_=17\n    mutate()\nouter()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "called_local_lambda",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nmutate=lambda: setattr(Alias.A,'_value_',17)\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": true
+  },
+  {
+    "name": "called_local_reflective_globals",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    globals()['Alias'].A._value_=17\nmutate()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r2_red": false
+  },
+  {
+    "name": "uncalled_local_reflective_globals",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef mutate():\n    globals()['Alias'].A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r2_red": false
+  }
+]

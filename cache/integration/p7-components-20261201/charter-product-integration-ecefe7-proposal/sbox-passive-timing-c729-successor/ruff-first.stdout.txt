@@ -1,0 +1,96 @@
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\sbox_release.py:144:9
+    |
+142 |             observer.faults.add("CLOCK_INVALID")
+143 |             return None
+144 |         return value
+    |         ^^^^^^^^^^^^
+145 |     except BaseException:  # noqa: BLE001 -- Diagnostic clock cannot replace original result/cancellation.
+146 |         observer.faults.add("CLOCK_FAILED")
+    |
+
+complex-structure: `_owned_job` is too complex (14 > 12)
+   --> deploy\router\sbox_release.py:645:5
+    |
+645 | def _owned_job(  # noqa: PLR0913 -- One actual bounded native owner/framing transaction retains its cleanup paths.
+    |     ^^^^^^^^^^
+646 |     kernel: object,
+647 |     argv: tuple[str, ...],
+    |
+
+too-many-branches: Too many branches (14 > 12)
+   --> deploy\router\sbox_release.py:645:5
+    |
+645 | def _owned_job(  # noqa: PLR0913 -- One actual bounded native owner/framing transaction retains its cleanup paths.
+    |     ^^^^^^^^^^
+646 |     kernel: object,
+647 |     argv: tuple[str, ...],
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\sbox_release.py:694:17
+    |
+692 |             current = k.NativeClock.mono_ns()
+693 |             if cancelled():
+694 |                 raise SboxReleaseError("SBOX_ACTIVATION_CANCELLED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+695 |             if current < now or current >= deadline:
+696 |                 raise SboxReleaseError("SBOX_ACTIVATION_CHILD_DEADLINE")
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\sbox_release.py:696:17
+    |
+694 |                 raise SboxReleaseError("SBOX_ACTIVATION_CANCELLED")
+695 |             if current < now or current >= deadline:
+696 |                 raise SboxReleaseError("SBOX_ACTIVATION_CHILD_DEADLINE")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+697 |             now = current
+698 |             if group.pid is None:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\sbox_release.py:699:17
+    |
+697 |             now = current
+698 |             if group.pid is None:
+699 |                 raise SboxReleaseError("SBOX_ACTIVATION_CHILD_UNAVAILABLE")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+700 |             if k._proc_group_record(group.pid)[1:3] == (group.pid, group.pid):
+701 |                 group.bind()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\sbox_release.py:714:13
+    |
+712 |         )
+713 |         if observed is None or observed.si_code != os.CLD_EXITED or observed.si_status != 0:
+714 |             raise SboxReleaseError("SBOX_ACTIVATION_CHILD_REFUSED")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+715 |     except BaseException as error:
+716 |         _timing_end(k, measured, completed=False, error=error)
+    |
+
+complex-structure: `_prior_group_absent_operation` is too complex (14 > 12)
+    --> deploy\router\sbox_release.py:1097:9
+     |
+1095 |             _timing_end(self.kernel, measured, completed=measured is not None and measured.retired)
+1096 |
+1097 |     def _prior_group_absent_operation(self, old_pid: int, measured: _TimingSpan | None) -> None:
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1098 |         # Same retirement purpose, never a borrowed startup or provider deadline.
+1099 |         began = self.kernel.NativeClock.mono_ns()
+     |
+
+too-many-branches: Too many branches (14 > 12)
+    --> deploy\router\sbox_release.py:1097:9
+     |
+1095 |             _timing_end(self.kernel, measured, completed=measured is not None and measured.retired)
+1096 |
+1097 |     def _prior_group_absent_operation(self, old_pid: int, measured: _TimingSpan | None) -> None:
+     |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+1098 |         # Same retirement purpose, never a borrowed startup or provider deadline.
+1099 |         began = self.kernel.NativeClock.mono_ns()
+     |
+
+Found 9 errors.

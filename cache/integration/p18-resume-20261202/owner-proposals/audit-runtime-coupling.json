@@ -21,5 +21,72 @@
     "Do not relabel Core data as SBOX authority",
     "Use typed fixed-field public anchor output; do not create arbitrary-string scanner bypass",
     "No guessed timeout/calibration or fabricated anchor/native evidence"
-  ]
+  ],
+  "concrete_owner_proposal": {
+    "state": "PROPOSAL_ONLY_UNAPPLIED_UNTESTED_NO_WIRING_ACCEPTANCE",
+    "source": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+    "grounded_patch": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p6-audit-public-output-mail.patch",
+      "sha256": "25fbc92a396bdb06986c698196d6eac41b078f73bc1075c782428da3e4d80765",
+      "paths": [
+        "src/trader/sys/service/app.py",
+        "src/trader_safebox/mail/data/templates.toml",
+        "src/trader_safebox/data/MANIFEST.toml"
+      ],
+      "new_template_sha256": "123c79e08a356e710bf31b55d092219d28b897ed17055883a094f621b7a9b4da",
+      "scope": "typed public CHAIN_ANCHOR output and CORE-only fixed mail template; exact one template MANIFEST row; no scheduler/SMTP/transport added"
+    },
+    "daily_owner_bindings": [
+      {
+        "path": "src/trader/sys/service/execution_bootstrap.py",
+        "symbol": "ProductionExecutionBootstrap.prepare.original_preflight",
+        "hunk": "After the existing original core Store open/grade succeeds, capture that SAME core_writer and construct one AuditVerification on this retained native worker. Expose that cached verifier only after the actual preflight completes. Do not call ExecutionStoreRuntime.core_writer on the event loop: the property performs owner.call."
+      },
+      {
+        "path": "src/trader/sys/service/app.py",
+        "symbol": "_pulse",
+        "hunk": "Extend the existing heartbeat pulse with ONE nonblocking audit tick. The tick may admit one retained asyncio Task for await verifier.run_due(); do not await full audit work inline with heartbeat.write, start another periodic loop, or guess another timer interval. Keep one incomplete/completed task until result collection."
+      },
+      {
+        "path": "src/trader/sys/service/app.py",
+        "symbol": "_ResourceClose._run",
+        "hunk": "Revoke audit admission and join the exact pending audit/anchor/mail acknowledgement task BEFORE existing ports.store.close and vault.close. Keep the completed verification result separate from actual anchor and mail receipts; neither timeout nor cancellation proves delivery or disposal."
+      },
+      {
+        "path": "src/trader/admin/audit/anchor.py",
+        "symbol": "Anchor.save",
+        "hunk": "Use the separate p6-incremental-audit-anchor.patch proposal. After an actual daily verification result, call the SAME original Anchor.save(full=False) through an owned retained native job. Its own fresh verification and filesystem hash comparison remain authoritative; no reader receipt is substituted for its writer checkpoint."
+      }
+    ],
+    "manual_exact_api_additions": {
+      "wire": "src/trader_domain/admin_wire.py: AdminVerb.AUDIT_VERIFY; VERB_RULES entry _READ (uid0/1002, same existing PortalVerb row); strict AuditVerifyRequest(_Request) with verb Literal[audit.verify] and NO caller full/mode/checkpoint field; add only this request to AdminRequest and audit.verify to ReadReply. No new codec/frame/parser.",
+      "read": "src/trader/sys/service/admin_reads.py: add optional SAME AuditVerification owner to StoreAdminReads; AuditVerifyRequest always awaits verify(full=True), maps only validated head/database/UTC/elapsed/full fields into existing ReadResult rows; include the request in current checked read tuple. Do not construct another WriterThread.",
+      "composition": "src/trader/sys/service/admin_composition.py: compose_admin/_AdminLifetime pass the exact cached verifier from original ProductionExecutionBootstrap. Add audit.verify to existing integrity_failed restricted list so actual AuditIntegrityError follows current withdrawal/retirement, while absent source stays UNAVAILABLE.",
+      "ctl": "src/trader/admin/ctl/core.py: add audit verify subcommand to the existing ctl core parser and build AuditVerifyRequest before the effect --confirm branch; use existing exchange/frame/result rendering. Existing core root-wrapper route remains; no private-key CLI path."
+    },
+    "restore_reuse": {
+      "paths": [
+        "src/trader/store/writer_thread.py::_open",
+        "src/trader/store/audit_db.py::NativeAuditPrefix.__init__"
+      ],
+      "fact": "Original startup already invokes AuditLog.verify() before publishing the newly opened core writer. P19 reopens the restored original core.db; associate that genuine full checkpoint with restore, rather than adding another full replay/scheduler."
+    },
+    "mail_exact_api": {
+      "existing_sender": "src/trader_safebox/consent/acts.py::MailSend -> Outbox.submit(role=core) -> original Mailer/_consent_tick",
+      "request": {
+        "template_id": "CORE_AUDIT_ANCHOR",
+        "fields": "the exact closed mapping returned by the proposed JsonLog.emit_chain_anchor(actual_verification, actual_AnchorReceipt)"
+      },
+      "missing_source": "No Core mail.send client exists on this source. SignedVenueClient is pinned gate.write; NativeReadOpener permits gate.read/stream.attach. Owner must compose an authenticated core control-purpose channel using original admission/deadline/peer rules; do not repurpose a trade client, widen a read purpose, import SMTP into Core, or call SBOX DAILY_DIGEST with Core values.",
+      "sbox_digest": "DAILY_DIGEST and Consent.queue_digest remain untouched: they attest only actual sbox.db head/gap facts."
+    },
+    "unresolved_actual_inputs": [
+      "Actual calibrated audit read/full/manual/retained wait budget is missing; sec.audit.full_verify_interval_h is an obsolete interval, not a timeout. Do not copy the journal wait or invent a duration.",
+      "Canonical owned external anchor directory/install consumer is not present in current Core composition; do not create or guess a production path in a patch.",
+      "The single daily run_due marks verification completion before external anchor/mail. Retain distinct pending delivery/receipt state after verification and surface actual failures; do not relabel last_completed as durable anchor or mail acceptance.",
+      "Manual AdminRequest plumbing and authenticated Core mail.send client are genuine missing implementations, so no complete executable wiring patch can truthfully be supplied without those owner contracts."
+    ],
+    "supervisor": "No supervisor scheduler change proposed. Existing supervisor LogSink.clean redacts registered key patterns/tvk1 only, so exact typed public SHA256 fields survive; generic JsonLog.emit and diagnostic scanners would redact hashes and must not receive an arbitrary-string bypass.",
+    "tests": "No tests created for unknown wiring. Proposed output/template patch is Python/TOML syntax checked only; future owner qualification must cover actual callbacks, read peer matrix, exact headers/closure and genuine mail acknowledgement."
+  }
 }

@@ -1,0 +1,365 @@
+--- a/_wf/claude-85437152/self_oracle_guard.py
++++ b/_wf/claude-85437152/self_oracle_guard.py
+@@ -316,6 +316,353 @@
+             return True
+         return False
+ 
++    def source_executed(node):
++        # Definitions are not calls. Only their decorators/defaults/annotations execute
++        # now; ordinary future function bodies cannot invalidate unrelated declarations.
++        yield node
++        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
++            expressions = [*getattr(node, "decorator_list", []), *node.args.defaults,
++                           *(value for value in node.args.kw_defaults if value is not None)]
++            expressions += [arg.annotation for arg in [*node.args.posonlyargs, *node.args.args, *node.args.kwonlyargs]
++                            if arg.annotation is not None]
++            expressions += [node.returns] if getattr(node, "returns", None) is not None else []
++            for expression in expressions:
++                yield from source_executed(expression)
++            return
++        for child in ast.iter_child_nodes(node):
++            yield from source_executed(child)
++
++    def source_root(node):
++        while isinstance(node, (ast.Attribute, ast.Subscript)):
++            node = node.value
++        return node.id if isinstance(node, ast.Name) else None
++
++    def source_local_escapes(module, tracked):
++        # Finite lexical dependencies only: no function is imported or interpreted.
++        # Bodies matter only when a reachable local callable is executed/escaped;
++        # an uncalled future declaration does not itself invalidate the codes.
++        owners, rows, locations = {module: None}, {module: {}}, {}
++        captured, global_names, nonlocal_names = {}, {}, {}
++        module_names = {name for name, parsed in module_cache.items() if parsed is module}
++
++        def put(scope, name, kind, value):
++            rows[scope].setdefault(name, []).append((kind, value))
++
++        def index_source(node, scope):
++            locations[node] = scope
++            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
++                if not isinstance(node, ast.Lambda):
++                    put(scope, node.name, "callable", node)
++                owners[node], rows[node] = scope, {}
++                expressions = list(getattr(node, "decorator_list", []))
++                if isinstance(node, ast.ClassDef):
++                    expressions += [*node.bases, *(item.value for item in node.keywords)]
++                else:
++                    args = node.args
++                    parameters = [*args.posonlyargs, *args.args, *args.kwonlyargs]
++                    parameters += [arg for arg in (args.vararg, args.kwarg) if arg is not None]
++                    for arg in parameters:
++                        put(node, arg.arg, "other", None)
++                    expressions += [*args.defaults, *(value for value in args.kw_defaults if value is not None)]
++                    expressions += [arg.annotation for arg in parameters if arg.annotation is not None]
++                    expressions += [node.returns] if getattr(node, "returns", None) is not None else []
++                captured[node] = tuple(expressions)
++                for expression in expressions:
++                    index_source(expression, scope)
++                body = node.body if isinstance(node.body, list) else [node.body]
++                for statement in body:
++                    index_source(statement, node)
++                return
++            if isinstance(node, ast.Global):
++                global_names.setdefault(scope, set()).update(node.names)
++            elif isinstance(node, ast.Nonlocal):
++                nonlocal_names.setdefault(scope, set()).update(node.names)
++            elif isinstance(node, ast.ImportFrom):
++                for item in node.names:
++                    ref = node.module + "." + item.name if node.module and not node.level else None
++                    put(scope, item.asname or item.name, "import", ref)
++            elif isinstance(node, ast.Import):
++                for item in node.names:
++                    put(scope, item.asname or item.name.split(".")[0], "import", item.name if item.asname else item.name.split(".")[0])
++            elif not isinstance(node, ast.comprehension):
++                for name in bound_names(node):
++                    value = node.value if isinstance(node, (ast.Assign, ast.AnnAssign, ast.NamedExpr)) else None
++                    put(scope, name, "value" if value is not None else "other", value)
++            for child in ast.iter_child_nodes(node):
++                index_source(child, scope)
++
++        index_source(module, module)
++
++        def parent(scope):
++            outer_scope = owners[scope]
++            if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
++                while isinstance(outer_scope, ast.ClassDef):
++                    outer_scope = owners[outer_scope]
++            return outer_scope
++
++        def expression_refs(expression, seen):
++            direct, dependencies = False, set()
++            for value in ast.walk(expression):
++                if isinstance(value, ast.Lambda):
++                    dependencies.add(value)
++                if isinstance(value, ast.Name) and isinstance(value.ctx, ast.Load):
++                    found, callees = lookup(locations[value], value.id, seen)
++                    direct |= found
++                    dependencies.update(callees)
++            return direct, dependencies
++
++        def lookup(scope, name, seen=frozenset()):
++            if scope is None or (scope, name) in seen:
++                return False, set()
++            seen = seen | {(scope, name)}
++            if name in global_names.get(scope, ()) and scope is not module:
++                return lookup(module, name, seen)
++            if name in nonlocal_names.get(scope, ()):
++                return lookup(parent(scope), name, seen)
++            if scope is module and name in tracked:
++                return True, set()
++            bound = rows[scope].get(name)
++            if bound is None:
++                return lookup(parent(scope), name, seen)
++            direct, dependencies = False, set()
++            for kind, value in bound:
++                if kind == "callable":
++                    dependencies.add(value)
++                elif kind == "value":
++                    if isinstance(value, ast.Lambda):
++                        dependencies.add(value)
++                    else:
++                        found, callees = expression_refs(value, seen)
++                        direct |= found
++                        dependencies.update(callees)
++                elif kind == "import" and value:
++                    direct |= value in module_names or any(value == owner + "." + item for owner in module_names for item in tracked)
++            return direct, dependencies
++
++        links, unsafe = {}, set()
++        reflection = {"exec", "eval", "globals", "locals", "vars", "__import__"}
++        for scope in owners:
++            if scope is module:
++                continue
++            body = scope.body if isinstance(scope.body, list) else [scope.body]
++            nodes = tuple(value for statement in [*captured[scope], *body] for value in source_executed(statement))
++            dependencies = set()
++            for value in nodes:
++                if value is not scope and value in owners:
++                    dependencies.add(value)
++                if isinstance(value, ast.Name) and isinstance(value.ctx, ast.Load):
++                    found, callees = lookup(locations[value], value.id)
++                    if found:
++                        unsafe.add(scope)
++                    dependencies.update(callees)
++                if isinstance(value, ast.Call) and isinstance(value.func, ast.Name) and value.func.id in reflection:
++                    unsafe.add(scope)
++                if isinstance(value, ast.Attribute) and value.attr in {"__globals__", "__builtins__"}:
++                    unsafe.add(scope)
++            links[scope] = dependencies
++        # Each iteration adds an existing AST scope; cycles terminate without execution.
++        for _ in range(len(owners)):
++            previous = set(unsafe)
++            unsafe.update(scope for scope, dependencies in links.items() if dependencies & unsafe)
++            if previous == unsafe:
++                break
++        escaped = set()
++        for name in rows[module]:
++            direct, dependencies = lookup(module, name)
++            if direct or dependencies & unsafe:
++                escaped.add(name)
++        return escaped
++
++    def source_binding(module, name):
++        # Reuse the existing single-binding proof. Attribute writes and reflective
++        # mutation cannot establish an immutable source value or enum identity.
++        entry = sole_binding(module, name)
++        if entry is None:
++            return None
++        executed = tuple(source_executed(module))
++        aliases = {name}
++        for _ in range(len(executed)):
++            before = set(aliases)
++            for statement in executed:
++                if isinstance(statement, (ast.Assign, ast.AnnAssign)) and statement.value is not None:
++                    targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
++                    if any(isinstance(target, ast.Name) and target.id in aliases for target in targets):
++                        origin = source_root(statement.value)
++                        if origin is not None:
++                            aliases.add(origin)
++                    if any(isinstance(value, ast.Name) and value.id in aliases for value in ast.walk(statement.value)):
++                        aliases.update(target.id for target in targets if isinstance(target, ast.Name))
++            if aliases == before:
++                break
++
++        local_escapes = source_local_escapes(module, aliases)
++
++        def tracked(expression):
++            return any(isinstance(value, ast.Name) and value.id in aliases | local_escapes for value in ast.walk(expression))
++
++        def plain_constructor(call):
++            if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
++                return False
++            constructor = call.func.id
++            if constructor not in {"frozenset", "tuple"} or len(call.args) != 1 or call.keywords:
++                return False
++            if any(constructor in bound_names(value) for value in executed):
++                return False
++
++            def plain(value):
++                if isinstance(value, ast.Constant):
++                    return type(value.value) in {str, bytes, int, float, bool, type(None)}
++                if isinstance(value, ast.Name):
++                    return value.id in aliases
++                if isinstance(value, ast.Attribute):
++                    parts = []
++                    while isinstance(value, ast.Attribute):
++                        parts.append(value.attr)
++                        value = value.value
++                    parts.reverse()
++                    return (isinstance(value, ast.Name) and value.id in aliases
++                            and (len(parts) == 1 and (UPPER.fullmatch(parts[0]) or parts[0] in {"value", "name"})
++                                 or len(parts) == 2 and UPPER.fullmatch(parts[0]) and parts[1] in {"value", "name"}))
++                if isinstance(value, (ast.Tuple, ast.List, ast.Set)):
++                    return all(plain(item) for item in value.elts)
++                return plain_constructor(value) if isinstance(value, ast.Call) else False
++
++            return plain(call.args[0])
++
++        for child in executed:
++            if isinstance(child, ast.ImportFrom) and any(item.name == "*" for item in child.names):
++                return None
++            if isinstance(child, ast.Name) and child.id == "__builtins__":
++                return None
++            if isinstance(child, (ast.Attribute, ast.Subscript)) and isinstance(child.ctx, (ast.Store, ast.Del)):
++                if source_root(child) in aliases:
++                    return None
++            if isinstance(child, ast.Call):
++                escaped = [*child.args, *(keyword.value for keyword in child.keywords), child.func]
++                if any(tracked(value) for value in escaped) and not plain_constructor(child):
++                    return None
++            if isinstance(child, ast.Call) and isinstance(child.func, ast.Name):
++                if child.func.id in {"exec", "eval", "globals", "locals", "vars", "__import__"}:
++                    return None
++                if child.func.id in {"setattr", "delattr"} and child.args:
++                    root = child.args[0]
++                    while isinstance(root, ast.Attribute):
++                        root = root.value
++                    if isinstance(root, ast.Name) and root.id in aliases:
++                        return None
++        return entry
++
++    def source_reference(node, module_name, seen=frozenset()):
++        if isinstance(node, ast.Attribute):
++            prefix = source_reference(node.value, module_name, seen)
++            return prefix + "." + node.attr if prefix else None
++        if not isinstance(node, ast.Name):
++            return None
++        module = parsed_module(module_name)
++        if module is None:
++            return None
++        ref = module_name + "." + node.id
++        if ref in seen:
++            return None
++        entry = source_binding(module, node.id)
++        if entry is None or entry.lineno >= node.lineno:
++            return None
++        if isinstance(entry, ast.ClassDef):
++            return ref
++        if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
++            item = next((item for item in entry.names if (item.asname or item.name) == node.id), None)
++            return entry.module + "." + item.name if item else None
++        if isinstance(entry, ast.Import):
++            item = next((item for item in entry.names if (item.asname or item.name.split(".")[0]) == node.id), None)
++            return (item.name if item.asname else item.name.split(".")[0]) if item else None
++        if isinstance(entry, (ast.Assign, ast.AnnAssign)) and entry.value is not None:
++            targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
++            if len(targets) == 1 and isinstance(targets[0], ast.Name):
++                return source_reference(entry.value, module_name, seen | {ref})
++        return None
++
++    def source_code(node, module_name):
++        # Serialization is harmless only for an already proved symbolic member;
++        # the name of a numeric enum member is not a symbolic-code exemption.
++        if isinstance(node, ast.Attribute) and node.attr in {"value", "name"}:
++            node = node.value
++        ref = source_reference(node, module_name)
++        if not ref or "." not in ref:
++            return None
++        owner, member = ref.rsplit(".", 1)
++        values = enum_values(owner)
++        value = values.get(member) if values is not None else None
++        if not isinstance(value, str) or not re.fullmatch(
++            r"[A-Za-z][A-Za-z0-9_]*(?:[./:-][A-Za-z][A-Za-z0-9_]*)*", value
++        ):
++            return None
++        try:
++            Decimal(value)
++        except InvalidOperation:
++            return ref
++        return None
++
++    def source_codes(node, module_name, seen):
++        code = source_code(node, module_name)
++        if code is not None:
++            return "code", frozenset({code})
++        module = parsed_module(module_name)
++        if module is None:
++            return None
++        if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
++            items = [source_codes(item, module_name, seen) for item in node.elts]
++            if not items or any(item is None or item[0] != "code" for item in items):
++                return None
++            kind = "tuple" if isinstance(node, ast.Tuple) else "list" if isinstance(node, ast.List) else "set"
++            return kind, frozenset(code for item in items for code in item[1])
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
++            name = node.func.id
++            unshadowed = not any(name in bound_names(entry) for entry in ast.walk(module))
++            for entry in ast.walk(module):
++                # Do not infer an unmodified constructor through a mutable builtins namespace.
++                if isinstance(entry, ast.Import) and any(item.name == "builtins" for item in entry.names):
++                    unshadowed = False
++                if isinstance(entry, ast.ImportFrom) and entry.module == "builtins":
++                    unshadowed = False
++            if name not in {"frozenset", "tuple"} or not unshadowed or len(node.args) != 1 or node.keywords:
++                return None
++            items = source_codes(node.args[0], module_name, seen)
++            return (name, items[1]) if items is not None and items[0] != "code" else None
++        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
++            left = source_codes(node.left, module_name, seen)
++            right = source_codes(node.right, module_name, seen)
++            if left is not None and right is not None and left[0] == "frozenset" and right[0] in {"frozenset", "set"}:
++                return "frozenset", left[1] | right[1]
++            return None
++        if isinstance(node, (ast.Name, ast.Attribute)):
++            ref = source_reference(node, module_name)
++            if ref is None and isinstance(node, ast.Name):
++                ref = module_name + "." + node.id
++            return source_collection(ref, seen, node.lineno if ref and ref.rsplit(".", 1)[0] == module_name else None)
++        return None
++
++    def source_collection(ref, seen=frozenset(), before=None):
++        if not ref or ref in seen or "." not in ref:
++            return None
++        module_name, name = ref.rsplit(".", 1)
++        module = parsed_module(module_name)
++        if module is None:
++            return None
++        entry = source_binding(module, name)
++        if not isinstance(entry, (ast.Assign, ast.AnnAssign)) or entry.value is None:
++            return None
++        targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
++        if len(targets) != 1 or not isinstance(targets[0], ast.Name) or before is not None and entry.lineno >= before:
++            return None
++        result = source_codes(entry.value, module_name, seen | {ref})
++        # Named mutable intermediates can escape or mutate without rebinding.
++        return result if result is not None and result[0] in {"tuple", "frozenset", "code"} and result[1] else None
++
++    def symbolic_code_collection(ref):
++        """Finite nonempty immutable Enum-code data, proved from source only."""
++        result = source_collection(ref)
++        return result is not None and result[0] in {"tuple", "frozenset"}
++
+     def key(node):
+         if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+             return None
+@@ -335,6 +682,8 @@
+         if declaration(ref) is not None:
+             return None
+         if symbolic_enum(node):
++            return None
++        if symbolic_code_collection(ref):
+             return None
+         return ref
+ 

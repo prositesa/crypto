@@ -1,0 +1,96 @@
+{
+  "status": "UNAPPLIED_UNTESTED_OWNER_PROPOSAL",
+  "owner": "P6 original Risk/Store/source owner",
+  "base_pr": 239,
+  "base_head": "bb9a717de97538df24e4896fbdda63273d128bad",
+  "purpose": "Bind acknowledged SYSTEM capital ladder to the existing financial policy, inputs, independent verifier, versioned replay and original RiskState journal.",
+  "patch_sha256": "7e9dea179311faa56798a7a331e5eef71bbafff8df7afbf4a73a4032e95a5358",
+  "checks": {
+    "exact_original_clause_counts": "PASS",
+    "proposed_python_ast": "PASS",
+    "frozen_v1_Policy_byte_identity": "PASS",
+    "git_apply_check": "NOT_RUN_ON_FOREIGN_OWNER_WORKTREE",
+    "linux_tests": "UNRUN",
+    "native_tests": "UNRUN",
+    "git_patch_parse": "PASS: git apply --stat parsed all six file hunks; this is not an apply or execution claim",
+    "in_memory_exact_hunk_application": "PASS on exact PR239 base for all six files, followed by AST parse; no owner working tree/index used",
+    "same_state_allocation_and_native_reference_binding": "AST/source proposal in evaluate+verify; Linux behavior tests UNRUN."
+  },
+  "paths": [
+    {
+      "path": "src/trader_domain/risk_inputs.py",
+      "base_blob": "3d6d77a16d026b5d60acc2b12015ed1d6eac6390",
+      "base_sha256": "91fb7684ef6fa655223f50f83d424a4b3d84c7cefe7d477722ba90988becc81d",
+      "proposed_sha256": "bfc57c6aad5cb7cf26e9df617b39c8b3590f2237d00d61955a1da45a3e2450f5",
+      "ast_parse": "PASS",
+      "source_applied": false
+    },
+    {
+      "path": "src/trader_domain/risk_book.py",
+      "base_blob": "1e0af8b9fa00cd6aa56389832396da8b3c631d26",
+      "base_sha256": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073",
+      "proposed_sha256": "47acd535d9ce9d1bb65533501c96161e9670fb69d0493e56185f0a90d5a7b809",
+      "ast_parse": "PASS",
+      "source_applied": false
+    },
+    {
+      "path": "src/trader_domain/risk_evaluate.py",
+      "base_blob": "5906b5683398535906d8a4e5fa3650d52a6d90a6",
+      "base_sha256": "a5f4e6ef55a9e7bedcb72334dbf23c2b325fbc2a8c75d1778139cfd1610563a5",
+      "proposed_sha256": "63844813534046c181da7aba4181b83a2cb8971a79c11760dc0da04c2ad20998",
+      "ast_parse": "PASS",
+      "source_applied": false
+    },
+    {
+      "path": "src/trader_domain/risk_verify.py",
+      "base_blob": "56198918c2721f973f5897971a49f0feba09b8bc",
+      "base_sha256": "38018de383ee64ed13cfc9154031a3ae61a27969746d4fcec8ff3a1360616e70",
+      "proposed_sha256": "602d786d546480474be7e661668f84b8aa3cc3dab96dd4206e50d9a96a5ecb53",
+      "ast_parse": "PASS",
+      "source_applied": false
+    },
+    {
+      "path": "src/trader_domain/risk_replay.py",
+      "base_blob": "36c11ae2433bc696248bbc28b8dbc66afccf914d",
+      "base_sha256": "44f50efeb8a9f1ae094731799a328232e0b8e04f90653c3fab83d8b027add8a5",
+      "proposed_sha256": "c9c39904f85ccaa2b1fffc38d294647f437614bb19a1f4806b7eadf7340b237b",
+      "ast_parse": "PASS",
+      "source_applied": false
+    },
+    {
+      "path": "src/trader_domain/risk_state.py",
+      "base_blob": "440bb689d1ff56d331322d0ae98f3f839a620d90",
+      "base_sha256": "3056afba311fb7f72569380eaeb05b69130ced931cfbdb14534218e1ccd3ef51",
+      "proposed_sha256": "f49111a4146726ddc4cb2c2ff77530e243595aef36991fbf3a4d067a5fbfa79c",
+      "ast_parse": "PASS",
+      "source_applied": false
+    }
+  ],
+  "existing_code_reused": "RiskCode.LIMIT_STAGE_ALLOCATION already exists; original conservative paying-equity math and original state-record journal remain the only financial authorities.",
+  "owner_carrier_binding": "Implement OriginalLadderSource/OriginalLadderSink on the actual existing FULL source and single Risk/Store writer; consume actual restored per-venue ledger.reference_capital and original drawdown release. Commit state/journal and publish same ACK allocation into both EvaluationPolicy.live_ladder and RiskInputs.live_capital_allocations atomically. Fresh financial recheck and genuine ownership remain owner responsibilities; price/clock movement alone is not refusal. Both engines compare actual per-venue acknowledged RiskState, never policy/input equality alone. Missing/stale/wrong-venue/estimated state or mismatched original event-unit identity/revision refuses. LADDER policy reference binds to actual native ledger reference; no wallet/equity fallback.",
+  "legacy_wire": "New absent allocation fields are omitted; frozen v1 _Policy unchanged. Allocated decisions require outer v2/v3 and restore live_ladder before independent replay.",
+  "schema_owner_surface": {
+    "current_files": [
+      "src/trader/store/migrations/0001_core.sql",
+      "src/trader/store/migrations/0002_paper.sql",
+      "src/trader/store/repos/models.py",
+      "src/trader/store/repos/paper.py"
+    ],
+    "measured": "Existing order.live_stage is CONTROLLED/FULL only; order row models and current paper update carry that binary field. This proposal does not edit shipped migrations or assign a migration ordinal.",
+    "required_owner_contract": "On the actual carrier, allocate its real next compatible migration/manifest and propagate ladder mode/rung/AI share/ACK ref+revision through existing core/PAPER order metadata and original journal row codecs. No new table or writer, and no registration is acceptance."
+  },
+  "small_account_semantics": "SMALL without AI tightening returns original conservative E in full, even when E differs from reference. An AI share reduces that authorized E. LADDER uses min(E,reference*min(SYSTEM rung,AI share if supplied)).",
+  "scope": "Six exact named L0 owner hunks only; no existing financial algorithm/source/Store path was edited by this helper. The original source/sink and schema activation remain unimplemented owner bindings, not credited phase acceptance.",
+  "original_sink_callsite": {
+    "base_head": "bb9a717de97538df24e4896fbdda63273d128bad",
+    "prepared_unit": "trader.risk.memory_store.PreparedStateEvents(expected:AdmissionStamp,state_updates:tuple[RiskState,...],records:tuple[StateItem,...])",
+    "commit": "src/trader/risk/memory_store.py::MemoryRiskRepository.commit_state_events (current contract around line2105)",
+    "existing_caller": "src/trader/risk/resume.py::ResumeDriver._publish: constructs PreparedStateEvents(snapshot.stamp,transition states,_unit_records(...,snapshot.stamp.audit_head)), then _repository.commit_state_events(unit)",
+    "ack": "StateEventsCommitted binds the original immutable state-unit event ID and revision carried by LiveCapitalState. after.audit_head proves the enclosing journal externally, without a recursive same-payload hash. Return StoredLadder.event_ref/revision only after durable activation and mirror the same identity to policy+inputs.",
+    "materializer": "src/trader/store/repos/risk.py::DbRiskRepository.save requires the same already-sealed/audited state; it refuses DB_RISK_AUDITED_STATE_REQUIRED and cannot mint or replace an R8 record.",
+    "owner_binding": "Use the existing original audited state-unit route for the native RiskState.capital_ladder change and unchanged financial ledger/trips, with its actual installed durable audit writer, off-lock I/O and existing FULL/source/deadline controls. Publish the same committed allocation into Policy+RiskInputs. A bare memory commit or separate unaudited save is not the required durable Store/Risk activation ACK."
+  },
+  "preparation_correction": "P1 corrected: evaluate+verify bind policy+inputs to actual paying-venue RiskState.capital_ladder mode/rung/AI/original committed event identity+revision. An acknowledged ladder with missing rows refuses instead of legacy FULL. LADDER policy reference must equal actual native ledger.reference_capital, which sizing consumes. Prior e53f packet HOLD/SUPERSEDED.",
+  "superseded_patch_sha256": "e53f245e9b7fcc94b5275dfe966855531408ec4bab94bca6097408f1c279bffb",
+  "ack_identity_contract": "LiveCapitalState.source_ref is the original immutable journal event/unit ID known before sealing, never the recursive hash of its own state payload. revision is the owning state-unit revision committed with the same state. StoredLadder.event_ref/revision returns this exact identity only after original durable audit+FULL+Risk activation ACK; bare memory success is insufficient. Atomically mirror same committed identity/state into policy+inputs."
+}

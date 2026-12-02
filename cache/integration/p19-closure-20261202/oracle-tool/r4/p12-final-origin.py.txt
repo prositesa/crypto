@@ -1,0 +1,47 @@
+from tests.unit.lab.test_lab_ledger import delivery
+
+from tests.unit.store.test_lab import batch, outcomes
+
+from trader.store.repos.lab import LabRepository
+
+from trader.store.writer_thread import WriterThread
+
+from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, RunEntry, TrialDelivery
+
+from trader_domain.lab_records import ExperimentRecord, RunSeal
+
+BYTE_ALLOCATION = 1024 * 1024
+
+def test_original_complete_envelope_is_read_across_bounded_record_pages(
+    lab_owner: WriterThread,
+) -> None:
+    registered, repository = batch(), LabRepository(lab_owner)
+    original = delivery(registered.jobs[0])
+    extra = tuple(
+        ExperimentRecord(
+            experiment_ref=original.job.experiment.experiment_ref,
+            trial_ref=original.job.trial_ref,
+            sequence=len(original.records) + index,
+            context=original.job.context,
+            spec_sha256=original.job.experiment.digest(),
+        )
+        for index in range(MAX_GRID_POINTS)
+    )
+    records = (*original.records, *extra)
+    expanded = TrialDelivery(
+        job=original.job,
+        manifest=original.manifest,
+        records=records,
+        seal=RunSeal.build(original.job, original.manifest, records),
+    )
+    repository.register(registered)
+    repository.ingest(registered.batch_id, (expanded, outcomes()[1]))
+    restored = repository.origin_for(
+        registered.batch_id,
+        expanded.job.trial_ref,
+        max_records=len(records),
+        max_bytes=BYTE_ALLOCATION,
+    )
+    assert restored.outcome == expanded
+    assert isinstance(restored.outcome, TrialDelivery)
+    assert restored.outcome.seal.record_count == len(records)

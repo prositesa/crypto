@@ -1,0 +1,147 @@
+{
+  "actual_first_source_defects": {
+    "ledger": {
+      "opening_run_write": "src/trader_safebox/sbx.py:331-346",
+      "original_bootstrap_verify": "src/trader_safebox/bootstrap.py:77-87",
+      "prior_late_observation": "src/trader_safebox/attestd/start_health.py:96-98",
+      "proof": "native startup checks one existing ledger in bootstrap; serve reopens by pathname, mutating before bound genesis check."
+    },
+    "lifetime": {
+      "actual_condition_waits": [
+        "src/trader_safebox/vault/init_owner.py:460",
+        "src/trader_safebox/vault/tls_owner.py:84"
+      ],
+      "old_join_sites": "src/trader_safebox/gate/server.py:1376,1388,1393,1473,1478",
+      "outer_close_and_wipe": "src/trader_safebox/bootstrap.py:195-205",
+      "proof": "timed join without completion proof left allowed maintenance/bound Root handlers active, then outer owner waits or shared intake cleanup."
+    }
+  },
+  "direct_affected_home": [
+    "tests/safebox/test_bound_start.py",
+    "tests/safebox/test_root_initialization_transport.py",
+    "tests/safebox/test_unrestored_root_runtime.py",
+    "tests/safebox/gate/test_server.py",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/safebox/gate/test_peers.py for current source/manifest bindings where actual scope selects"
+  ],
+  "disjoint_original_source_blobs": {
+    "deploy/router/sbox_release.py": "7f7449d43a967cd22725102364e88ad43b4f47ee",
+    "deploy/router/supervisor_image.py": "81038a34d0ae8b1d033083473eb4ee55dd0ac9fb",
+    "src/trader/adapters/base/sbox_verbs.py": "b18b3a48817c2c10f1ebd74a01bac9c020a4f7f2",
+    "src/trader/agent/brain/runtime.py": "cda851cbdeda6c02dae92b00ab7386d5103b2c0c",
+    "src/trader/sys/service/app.py": "fc0a59994b3a83738aaebb9e0cb26b1e4847f207",
+    "src/trader/sys/service/brain.py": "864047c3fd75c79f0ae9296b1c37d21e8150be7a",
+    "src/trader/sys/service/execution_bootstrap.py": "457de32fc28a490e91e77eff8941169e527772e7",
+    "src/trader/sys/service/sbox_channel.py": "4d794bf4807de05b003b7c1242c3a1eb52fb9587",
+    "src/trader_domain/brain_wire.py": "76bb418909125478405f67db0a74affc1312f469",
+    "src/trader_harness/supervisor/invocation.py": "9409929b3b5dc764abd80d9b8f8635274cd8e1c1",
+    "src/trader_safebox/attestd/spawn_profile.py": "b4b6fa2669e1a0a7a6440a365f888e6103208092",
+    "src/trader_safebox/gate/rootsock.py": "1a6b0095be65568ef5fe128b10f16e70fa03259d"
+  },
+  "limits": "P9 review is design provenance; same independent reviewer must review the actual P7 delta, no acceptance carried forward.",
+  "projected_source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-retirement-ledger-5e4618-static\\raw-5e4618-verified",
+  "qualification": "Runtime, test jobs and IMAGE build UNRUN. Retain existing timing authority.",
+  "reviewed_reference_P9": {
+    "manifest": {
+      "bytes": 43488,
+      "git_blob": "b56b922508f5785982f9c8faf8990fef44498599",
+      "sha256": "08ec2419356df5241371531c1ea1a24c992945e35c23ac31778429dac3318e89"
+    },
+    "patch": {
+      "bytes": 458212,
+      "git_blob": "d2538613e8fdf265895ff2c431063228fa08130c",
+      "sha256": "40e9fe15a0b95baf8928babd69313736e6354c55a99f86b179cd5ad4093c6ade"
+    },
+    "review": {
+      "bytes": 3054,
+      "git_blob": "6caef640ab86049bd1447e6e3e94a8e15feb51cf",
+      "sha256": "8738254bc5906986ed35372a0bb8718a0f696f5f7e81d307111f065e0c64a5d7"
+    }
+  },
+  "scope": {
+    "src/trader_safebox/bootstrap.py": [
+      "main: preserve key intake and original actual owners on unconfirmed listener retirement only"
+    ],
+    "src/trader_safebox/data/MANIFEST.toml": [
+      "Only the three current FILE pin rows changed. No old pin, schema or plan changes."
+    ],
+    "src/trader_safebox/gate/server.py": [
+      "ListenerRetirementError and native SystemClock under existing fixed bounds",
+      "Listener: retain pending signed hellos and worker handoffs until proven retirement",
+      "Listener.start_root_maintenance: go through the same quiescence before owner close on exceptional start",
+      "Listener.stop: existing normal path custody/unlink after physical quiescence only",
+      "P7 start/local_health and P7 import requires init preserved"
+    ],
+    "src/trader_safebox/sbx.py": [
+      "serve: verify reopened existing bound ledger row 1 before journal creation and run writes",
+      "serve: rejected ledger closes without SBOX_STOP; ordinary attempted start preserves existing unclean accounting",
+      "serve_unrestored: same init-gated Root verbs with typed maintenance retirement debt and both errors",
+      "bootstrap_retirement_unconfirmed and _require_bound_ledger"
+    ]
+  },
+  "source_before": "5e4618af1cfe857105cb1a56d5adf1824351bdc6",
+  "source_before_candidate": {
+    "src/trader_safebox/bootstrap.py": {
+      "before": {
+        "bytes": 7043,
+        "git_blob": "3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce",
+        "sha256": "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
+      },
+      "candidate": {
+        "bytes": 7362,
+        "git_blob": "af5dba0f78e2711c0ba97b374924a7427d9d5ce1",
+        "sha256": "88bf1f93ce915c6f7a8bc0c7f56790d31b2cbe10c34a66672dbba25d64313a3d"
+      }
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before": {
+        "bytes": 56757,
+        "git_blob": "d456857072a8c0ecdaedc29b7c764f7c2141fa6f",
+        "sha256": "d2449da13bfc505a38a8faa302e21a9e4ab48c52c72028115fad1848a727488c"
+      },
+      "candidate": {
+        "bytes": 56757,
+        "git_blob": "b4b668d0731fd6b36ecb8e670ce9fcf5c8c92eac",
+        "sha256": "da5ab261bece9f8edda9e5810007274a19d8d47ccc5b755c1d588b40b69040ae"
+      }
+    },
+    "src/trader_safebox/gate/server.py": {
+      "before": {
+        "bytes": 60145,
+        "git_blob": "812d3e354dfacdc17ff109ff2ea59a006b5624dd",
+        "sha256": "ecb599b602fc344315a05ff144ea07f59c694b8ab7cc36e111ca8e2e211ba9e4"
+      },
+      "candidate": {
+        "bytes": 63210,
+        "git_blob": "cecb7e3be94c455257acf3fbece423bb4c6eda0c",
+        "sha256": "e412b68d122b830428c603c8088194e67301340f8c2ee4991723348ef4bfb964"
+      }
+    },
+    "src/trader_safebox/sbx.py": {
+      "before": {
+        "bytes": 49517,
+        "git_blob": "6be2f93dd274af4d801a33ef01f76a80f468c397",
+        "sha256": "bbd82f34d77f4a199ccd31b662a8d5969aa299910723a4bb1d782396b5b1af33"
+      },
+      "candidate": {
+        "bytes": 50940,
+        "git_blob": "1f4b5384bd573a95a432d172886267c66acdc3d4",
+        "sha256": "04a684a50279ea6b86e29278eda54fd6c9a1e11357cc423377200c36aee52489"
+      }
+    }
+  },
+  "source_only_status": "unapplied cache proposal, fresh exact preimage git apply and raw identity PASS",
+  "source_patch": {
+    "bytes": 16980,
+    "git_blob": "edf1274f431da612ff8d84761710646942ad6821",
+    "sha256": "cfe8ffd3a966b7c96f41292d63a58ed724306c360332c75eec2fd6c4faa4ece4"
+  },
+  "static": {
+    "exact_raw_patch_apply_check_and_byte_compare": "PASS",
+    "exact_three_MANIFEST_rows": true,
+    "only_named_AST_definitions_changed": true,
+    "ruff_check_and_format": "PASS",
+    "syntax_compile": "PASS"
+  },
+  "whole_module_or_policy_v3_import": false
+}

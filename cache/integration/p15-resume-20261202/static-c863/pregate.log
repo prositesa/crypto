@@ -1,0 +1,73 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base 4530ef943ee340b6d1ed03e83da6e75f36038966 merge-base 4530ef943, HEAD c863701ea, 235 changed files (222 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-c863701ea2-dquixy8c
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD RED net_new=1 files_red=1 shim=0 (base 0) real=0 head=c863701ea2
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1680: src/trader/config/keys.py sha256=ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1999: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2036: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - ruff check --no-cache:
+  321 +     assert committed.result_document is not None
+  322 |     assert source.result_data == committed.result_document.document.document_json.encode("utf-8")
+      |
+  
+  too-many-statements: Too many statements (58 > 50)
+     --> tests\unit\learn\test_retune_runtime.py:255:5
+      |
+  255 | def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
+      |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  256 |     lab_owner: WriterThread,
+  257 |     data_dir: Path,
+      |
+  
+  Found 12 errors.
+  [*] 3 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).
+ - ruff format --check --no-cache:
+  93  |     outcomes: tuple[TrialOutcome, ...] = tuple(
+      -         FailedTrial(job=job, outcome="FAILED", reason="P12_WORKER_INCOMPLETE")
+      -         for job in batch.jobs
+  94  +         FailedTrial(job=job, outcome="FAILED", reason="P12_WORKER_INCOMPLETE") for job in batch.jobs
+  95  |     )
+  --------------------------------------------------------------------------------
+  116 |     assert document.source_sha256 == batch.source.sha256
+      -     assert tuple(item.job for item in document.outcomes) == tuple(job.digest() for job in batch.jobs)
+  117 +     assert tuple(item.job for item in document.outcomes) == tuple(
+  118 +         job.digest() for job in batch.jobs
+  119 +     )
+  120 |     assert all(
+      |
+  
+  3 files would be reformatted, 219 files already formatted
+ - mypy --strict:
+  src\trader_domain\lab_retune_ingest.py:530: error: "object" has no attribute "is_status_quo"  [attr-defined]
+  src\trader_domain\lab_retune_ingest.py:530: error: "object" has no attribute "candidate_id"  [attr-defined]
+  tests\unit\domain\test_lab_retune_jobs.py:135: error: Dict entry 0 has incompatible type "str": "TimeWindow"; expected "str": "str"  [dict-item]
+  tests\unit\domain\test_lab_result_document.py:162: error: Argument "outcomes" to "for_inputs" of "BatchResultDocument" has incompatible type "list[LabModel]"; expected "tuple[TrialDelivery | FailedTrial, ...]"  [arg-type]
+  tests\unit\domain\test_lab_result_document.py:162: error: Invalid "type: ignore" comment  [syntax]
+  tests\unit\store\test_lab_result_document.py:140: error: Unsupported right operand type for in ("object")  [operator]
+  tests\unit\learn\runtime\test_retune_intake.py:288: error: Non-overlapping identity check (left operand type: "StudyVerdict | None", right operand type: "PaperVerdict | None")  [comparison-overlap]
+  tests\unit\learn\runtime\test_retune_intake.py:288: error: Non-overlapping identity check (left operand type: "PaperVerdict | None", right operand type: "AdmissionVerdict | None")  [comparison-overlap]
+  tests\unit\learn\runtime\test_retune_intake.py:315: error: Incompatible return value type (got "dict[str, JsonValue]", expected "dict[str, object]")  [return-value]
+  tests\unit\learn\runtime\test_retune_intake.py:315: note: "dict" is invariant -- see https://mypy.readthedocs.io/en/stable/common_issues.html#variance
+  tests\unit\learn\runtime\test_retune_intake.py:315: note: Consider using "Mapping" instead, which is covariant in the value type
+  tests\unit\learn\test_retune_runtime.py:317: error: Too many positional arguments for "EvaluationFailure"  [call-arg]
+  Found 10 errors in 6 files (checked 222 source files)
+ - tests/unit/domain/test_lab_result_document.py:146: unpinned subject constant trader_domain.lab_ledger.MAX_GRID_POINTS in fixture/row/oracle
+ - tests/unit/domain/test_lab_result_document.py:167: unpinned subject constant trader_domain.lab_ledger.MAX_GRID_POINTS in fixture/row/oracle
+ - tests/unit/domain/test_lab_result_document.py:222: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/domain/test_lab_result_document.py:228: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/lab/test_cost_table.py:185: unpinned subject constant trader_domain.cost_table.BAND_EDGES_BPS in fixture/row/oracle
+ - tests/unit/lab/test_cost_table.py:225: unpinned subject constant trader_domain.cost_table.BAND_EDGES_BPS in fixture/row/oracle
+ - tests/unit/lab/test_registration_source.py:68: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/lab/test_registration_source.py:70: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/lab/test_registration_source.py:77: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/lab/test_registration_source.py:78: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/lab/test_registration_source.py:79: unpinned subject constant trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES in fixture/row/oracle
+ - tests/unit/lab/test_replay_statistics.py:61: unpinned subject constant trader_domain.replay_facts.MAX_BAR_CAPACITY in fixture/row/oracle
+ - tests/unit/lab/test_replay_statistics.py:82: unpinned subject constant trader_domain.replay_facts.MAX_BAR_CAPACITY in fixture/row/oracle
+ - tests/unit/store/test_lab_origin.py:152: unpinned subject constant trader_domain.lab_ledger.MAX_GRID_POINTS in fixture/row/oracle
+ - fence_guard (no new self-tamper fence): FENCE-GUARD RED net_new=1 files_red=1 shim=0 (base 0) real=0 head=c863701ea2
+  - NET-NEW src/trader_lab/__main__.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 69

@@ -1,0 +1,40 @@
+{
+  "schema": "p7-final-v2-integrated-review-extension.v1",
+  "review": "CLOSED0",
+  "reviewer": "official_path",
+  "base": "5e4618af1cfe857105cb1a56d5adf1824351bdc6",
+  "donor": "5b7d5b7013b71e215f1f74bf26c8f4e489b9c083",
+  "patch_sha256": "843561132f927fa08e8224fab68dd88fd393a59903da1a9a3182f6f6e4f24534",
+  "manifest_sha256": "cc25a2917dda01296219876992adf85993959ab9755f08cb8366fe8313e67f4e",
+  "reviewed_input_paths": 7,
+  "independently_matching_raw_before_after_pins": 7,
+  "scope": {
+    "final_schema_ids": [
+      "brain.decision.v1",
+      "review.v2",
+      "brain.decision.v2"
+    ],
+    "deciders_profile_sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+    "profile_other_bytes_unchanged": true,
+    "brain_specs_only_literal_profile_pin": true,
+    "safebox_manifest_updates": 2,
+    "safebox_manifest_additions": 2,
+    "unaffected_manifest_entries_unchanged": true
+  },
+  "assurance": [
+    "Direct controls reconstruct original schema bytes through the shipped FINAL allowlist, strict decoded CALL and existing profile binder.",
+    "ADVISOR uses PORTFOLIO in the two negative controls. Both decoded requests reach bind_call's existing not-listed refusal; the donor BULL role would stop at the earlier role check. PROBE and all production protocol and provider definitions remain unchanged.",
+    "The signed active profile, real owner readiness, release and qualification remain governed by their existing requirements."
+  ],
+  "static": {
+    "author_report_sha256": "50dd3721d6efe6a37636789694e8bcaacf8b7e0c6515763e3837818a40e5ecc2",
+    "checked_python_paths": 5,
+    "compile": "PASS",
+    "ruff": "PASS",
+    "format": "PASS",
+    "strict_mypy_normal_imports_no_incremental": "PASS"
+  },
+  "status": "SOURCE_CANDIDATE_ONLY",
+  "runtime": "UNRUN",
+  "actual_signed_grant_or_phase_acceptance": false
+}

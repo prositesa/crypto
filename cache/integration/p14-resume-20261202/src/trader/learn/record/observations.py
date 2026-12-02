@@ -7,7 +7,7 @@ real PAPER result source for its current retained quality before a consumer acce
 
 from __future__ import annotations
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol, cast
 
 from trader_domain.learn_observations import (
     PaperObservation,
@@ -21,6 +21,15 @@ from trader_domain.venue_models import VenueScope
 if TYPE_CHECKING:
     from trader.learn.record.recorder import PaperResultSource
     from trader.store.repos.learn_training import LearnTrainingRepository, StoredTraining
+    from trader_domain.paper_results import PaperResultBatch
+
+
+class DeadlinePaperResultSource(Protocol):
+    """Actual result/gap reader must enforce this unchanged horizon while reading."""
+
+    def result_batches(
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int
+    ) -> tuple[PaperResultBatch, ...]: ...
 
 
 def stored_paper_observation(row: StoredTraining, *, as_of_ns: int) -> PaperObservation | None:
@@ -44,6 +53,13 @@ class PaperObservationReader:
         paper_results: PaperResultSource,
     ) -> None:
         self.repository, self.paper_results = repository, paper_results
+        self.clock = repository.clock
+
+    def _deadline(self, deadline_ns: int) -> None:
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ValueError("PAPER_OBSERVATION_ORIGINAL_DEADLINE_REQUIRED")
+        if self.clock.monotonic_ns() >= deadline_ns:
+            raise TimeoutError("PAPER_OBSERVATION_ORIGINAL_DEADLINE_ENDED")
 
     def paper_observations_as_of(
         self,
@@ -53,6 +69,7 @@ class PaperObservationReader:
         after_id: str = "",
         limit: int = 100,
     ) -> tuple[PaperObservation, ...]:
+        """Legacy tuple interface; bounded consumers use the paged original-deadline API."""
         rows = self.repository.training_as_of(
             book=book,
             as_of_ns=as_of_ns,
@@ -71,23 +88,34 @@ class PaperObservationReader:
         *,
         book: RiskBook,
         as_of_ns: int,
+        deadline_ns: int,
         after_id: str = "",
         limit: int = 100,
         training_audit_highwater: int | None = None,
     ) -> PaperObservationPage:
-        """Recheck each original row's current PAPER quality without losing raw progress."""
+        """Recheck raw progress and actual PAPER quality under the same original deadline.
+
+        The PAPER source must implement the bounded result reader; a legacy source
+        that lacks the keyword refuses rather than silently doing an unbounded read.
+        """
+        self._deadline(deadline_ns)
         page = self.repository.training_page_as_of(
             book=book,
             as_of_ns=as_of_ns,
+            deadline_ns=deadline_ns,
             after_id=after_id,
             limit=limit,
             training_audit_highwater=training_audit_highwater,
         )
         result = []
         for row in page.rows:
+            self._deadline(deadline_ns)
             observation = stored_paper_observation(row, as_of_ns=as_of_ns)
-            if observation is not None and self._current_quality(observation):
+            if observation is not None and self._current_quality(
+                observation, deadline_ns=deadline_ns
+            ):
                 result.append(observation)
+        self._deadline(deadline_ns)
         return PaperObservationPage(
             observations=tuple(result),
             next_cursor=page.next_cursor,
@@ -97,14 +125,24 @@ class PaperObservationReader:
             training_audit_highwater=page.training_audit_highwater,
         )
 
-    def _current_quality(self, observation: PaperObservation) -> bool:
+    def _current_quality(
+        self, observation: PaperObservation, *, deadline_ns: int | None = None
+    ) -> bool:
         scope = VenueScope(
             book=RiskBook.PAPER,
             venue_id=observation.venue,
             segment=observation.key.segment,
         )
         cut = observation.paper_cut
-        batches = self.paper_results.result_batches(scope, after=cut.sequence - 1, limit=1)
+        if deadline_ns is None:
+            batches = self.paper_results.result_batches(scope, after=cut.sequence - 1, limit=1)
+        else:
+            self._deadline(deadline_ns)
+            source = cast("DeadlinePaperResultSource", self.paper_results)
+            batches = source.result_batches(
+                scope, after=cut.sequence - 1, limit=1, deadline_ns=deadline_ns
+            )
+            self._deadline(deadline_ns)
         matched = tuple(
             batch
             for batch in batches
@@ -118,4 +156,7 @@ class PaperObservationReader:
                 for engine in batch.saved.transition.state.engines
             )
         )
-        return len(matched) == 1 and bool(eligible_paper_results(matched))
+        result = len(matched) == 1 and bool(eligible_paper_results(matched))
+        if deadline_ns is not None:
+            self._deadline(deadline_ns)
+        return result

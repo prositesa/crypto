@@ -1,0 +1,569 @@
+{
+  "status": "IMMUTABLE_SOURCE_STATIC_ONLY_UNRUN",
+  "base": "6581880a9a951655067d2e26e5217cb10b2bae5a",
+  "head": "a18be88041e87c8dcdd7c9f31ef0d72ea0ed1630",
+  "tree": "4e8112d9ae827b5177a9fd1609e15c1f6b75b1c4",
+  "src": "1b242c6b5d10aa9ea49f340094c32368664d91a0",
+  "branch": "codex/p9-work-dag-production",
+  "paths": [
+    {
+      "path": "docs/HANDOFF.md",
+      "blob": "7c2acb79dfe4c04770389cb20066560a9c7d9411",
+      "sha256": "45f5b39993947c25cbc174243f8005163ea0b1be4f21cdb727d3054fabb9fddb",
+      "bytes": 80207
+    },
+    {
+      "path": "src/trader/agent/brain/budget.py",
+      "blob": "570cbb7dcc7117863e0980a9514c0a8524040402",
+      "sha256": "7531df45c6814c8b070ee89a258929200f8ff83c50ed760ad9bfcffde3882522",
+      "bytes": 25100
+    },
+    {
+      "path": "src/trader/agent/brain/check.py",
+      "blob": "98c45d9e9aa8a5f5786fdb731a323edf6c28a07a",
+      "sha256": "45db507fbd52d1deeb133ce4fbe2e6619df468464972c99a582bcc587738beab",
+      "bytes": 11473
+    },
+    {
+      "path": "src/trader/agent/brain/health.py",
+      "blob": "eda8ca80dab74d8c1ae55247327a0894429c2982",
+      "sha256": "0a646833bbb3d07f2245f7d59e97e78bc67b5f604bf26cbf6bbb94af79e05259",
+      "bytes": 9308
+    },
+    {
+      "path": "src/trader/agent/brain/prompts.py",
+      "blob": "631bbe969ada4c029e01f1ead9c005acd47baaa6",
+      "sha256": "aeefb8f81a8ad6532e6b146063c30aab730d230fd520403c370a445bde5a25de",
+      "bytes": 26205
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "blob": "79bd5b0ed0b43e8ade2166f4742ba2ccbf3ac54b",
+      "sha256": "02c19e5a3f885b3840df6f4f6a9e78f6a9e59f7c3900ef14dc288acca7beaefe",
+      "bytes": 241997
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "blob": "03ae707ceab2671c2c1399fdf986a76d15cdd680",
+      "sha256": "2c54f3d33320af2e60b5d1e80232138ed4431f28063df5a94f35d2e167d8ffcd",
+      "bytes": 89560
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "blob": "1561c51f160185dd6512300fd97f096ad6009328",
+      "sha256": "122333ed1dcfaf878792f4a762c5ae63f0d2e8dd787da1c5ed68afe9721753d9",
+      "bytes": 56503
+    },
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "blob": "eb7b8570efcc268ba5ab82b89563161b3daf071f",
+      "sha256": "337790f3cf3a0ae72065761ed8dbae630abfae3861e6a0ecb4466112636f3e29",
+      "bytes": 20244
+    },
+    {
+      "path": "src/trader_domain/brain_ids.py",
+      "blob": "e3985ffc9390ccdb6b92d008fab69b129bbd57ef",
+      "sha256": "a6353bb40cff57e991c530de96b8bb999e6301eee59faecb1bb5acf6e9ad101e",
+      "bytes": 16750
+    },
+    {
+      "path": "src/trader_domain/brain_invocation.py",
+      "blob": "e6476acb5c5a17126d46be7b503f7faa11e5ba7f",
+      "sha256": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29",
+      "bytes": 12737
+    },
+    {
+      "path": "src/trader_domain/brain_outputs.py",
+      "blob": "ce9d7ca5673a51ff30edc1989daf55e48bdef6c4",
+      "sha256": "345e2a73b70ffc080a79726c6b1dfc4b8571c4ae75d01fe2631203e979aa0854",
+      "bytes": 77280
+    },
+    {
+      "path": "src/trader_domain/brain_records.py",
+      "blob": "ecd7b4b0d6f94083b83d42a4ccc15b044a6f91e7",
+      "sha256": "7c1ad099d226546543e2ea67c0801b07f4cdbe8d7f076c2a39b9262c05a47b13",
+      "bytes": 157800
+    },
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "blob": "7463c6cc4f4abdd7bf23cc6ca61b525ebe7a5818",
+      "sha256": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd",
+      "bytes": 74887
+    },
+    {
+      "path": "src/trader_domain/brain_work.py",
+      "blob": "5b6df35a213e788c09948f35383665087ad24f94",
+      "sha256": "2f15c35e565fac2537b7929016135d18bbc1afcd3ddc7bae40847e9f14a6f435",
+      "bytes": 10940
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "blob": "7b90ccb692fadf58bdb4f57dac9959f17e10bc3f",
+      "sha256": "001df5dffe38a1c2709308db4c177d0ec15c801a90d84919c06c0f25a4f15fa9",
+      "bytes": 35439
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_result.py",
+      "blob": "62e496e9ad198b1bce92f2b4149ad0dc58d904c2",
+      "sha256": "e4fb17d5e7cfb9b1edfd839f34717cd911b364997663f0af12a801de868d9101",
+      "bytes": 9464
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "blob": "cd4bdc4527ff844fbdd172e2ceebe36de383a84b",
+      "sha256": "b5332a7ce9549fa70386935a6fa322d8a8106f3dd26982d2b415453c7b5187c0",
+      "bytes": 22543
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "blob": "c2389dd000c7c9a15b4e05ae4d55ab0916bf9a3a",
+      "sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01",
+      "bytes": 15170
+    },
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "blob": "d50f7d141f701849f6ad342deeb9da58ed3918ae",
+      "sha256": "d51c5d70c06c173561cc662e20e6d22de8ba8d8a0dcb5246cfcd216fd1decebd",
+      "bytes": 27525
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "blob": "f1459dc3909122b68c3b127b60247ba26ed23c1a",
+      "sha256": "fc7408b49dfb99f91f9c745aa2f51dbee37083038354d29c8c2059bfbcdeb4ca",
+      "bytes": 48994
+    },
+    {
+      "path": "tests/unit/brain/record_builders.py",
+      "blob": "09a58fbbb452b8dd2f8cf2b261ebd3f3409ea240",
+      "sha256": "0b11fe8397a081ac27d0f93aafb9ba00f6bca635b31a54f9e294ea7a0b99a022",
+      "bytes": 39203
+    },
+    {
+      "path": "tests/unit/brain/test_work_coordinator.py",
+      "blob": "375261c33404091313f29de80304f9e0d0256db4",
+      "sha256": "0b0df0ab722b319f52c1ef9a03c8e9fb83d0af4d30c779e141b05c697d526234",
+      "bytes": 26830
+    },
+    {
+      "path": "tests/unit/brain/test_work_detach.py",
+      "blob": "2f7e6325c5de748b98e3b420eb0e7d3adafe45eb",
+      "sha256": "5db6066acfdd89e24bf3dcae06be9d03aa2e672ff11b2eacf683c5a442107efb",
+      "bytes": 3446
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "blob": "e15a9820535e1e6fc37b7062db8dc98b00bc155a",
+      "sha256": "6f63132c169224f205b130f72676ed7a9ead5e78b0f8f081cc8d2e892c6830f7",
+      "bytes": 16610
+    },
+    {
+      "path": "tests/unit/brain/test_work_pipeline.py",
+      "blob": "ed2587d6c2a6c983be33c55da0e70feacc9ddf05",
+      "sha256": "1ef227c040b186c8ecc5c2aaf7b400e06ff7a080fc5e23ccfbdef78db006d638",
+      "bytes": 37648
+    }
+  ],
+  "reader": {
+    "revision": 10,
+    "original48_pair_classes_preserved": true,
+    "closed53": [
+      [
+        "ACCOUNT_OPERATION",
+        1,
+        "AccountOperationRecordV1"
+      ],
+      [
+        "AI_CALL",
+        1,
+        "AiCallRecord"
+      ],
+      [
+        "AI_CALL",
+        2,
+        "AiCallRecordV2"
+      ],
+      [
+        "AI_CALL",
+        3,
+        "AiCallRecordV3"
+      ],
+      [
+        "AI_CALL",
+        4,
+        "AiCallRecordV4"
+      ],
+      [
+        "AI_CALL",
+        5,
+        "AiCallRecordV5"
+      ],
+      [
+        "AI_CALL_PLANNED",
+        1,
+        "AiCallPlannedRecord"
+      ],
+      [
+        "AI_CALL_PLANNED",
+        2,
+        "AiCallPlannedRecordV2"
+      ],
+      [
+        "AI_DISPATCH",
+        1,
+        "AiDispatchRecord"
+      ],
+      [
+        "AI_DISPATCH",
+        2,
+        "AiDispatchRecordV2"
+      ],
+      [
+        "AI_DISPATCH",
+        3,
+        "AiDispatchRecordV3"
+      ],
+      [
+        "AI_DISPATCH",
+        4,
+        "AiDispatchRecordV4"
+      ],
+      [
+        "AI_INVOCATION",
+        2,
+        "AiInvocationRecord"
+      ],
+      [
+        "AI_INVOCATION",
+        3,
+        "AiInvocationRecordV3"
+      ],
+      [
+        "AI_INVOCATION",
+        4,
+        "AiInvocationRecordV4"
+      ],
+      [
+        "BASELINE_COHORT",
+        1,
+        "BaselineCohortRecord"
+      ],
+      [
+        "BASELINE_MODEL",
+        1,
+        "BaselineModelRecord"
+      ],
+      [
+        "BASELINE_OUTCOME",
+        1,
+        "BaselineOutcomeRecord"
+      ],
+      [
+        "BASELINE_SCORE",
+        1,
+        "BaselineScoreRecord"
+      ],
+      [
+        "BRAIN_ADMIN",
+        1,
+        "BrainAdminRecord"
+      ],
+      [
+        "BRAIN_ADMIN",
+        2,
+        "BrainAdminRecordV2"
+      ],
+      [
+        "CALIBRATION_SNAPSHOT",
+        1,
+        "CalibrationSnapshotRecord"
+      ],
+      [
+        "CALIBRATION_SNAPSHOT",
+        2,
+        "CalibrationSnapshotRecordV2"
+      ],
+      [
+        "CANARY_VERDICT",
+        1,
+        "CanaryVerdictRecordV1"
+      ],
+      [
+        "CANDIDATE",
+        1,
+        "CandidateRecord"
+      ],
+      [
+        "CHECKPOINT",
+        1,
+        "CheckpointRecord"
+      ],
+      [
+        "CHECKPOINT",
+        2,
+        "CheckpointRecordV2"
+      ],
+      [
+        "CYCLE_ABORTED",
+        1,
+        "CycleAbortedRecord"
+      ],
+      [
+        "CYCLE_FINISHED",
+        2,
+        "CycleFinishedRecord"
+      ],
+      [
+        "CYCLE_SKIPPED",
+        1,
+        "CycleSkippedRecord"
+      ],
+      [
+        "CYCLE_STARTED",
+        1,
+        "CycleStartedRecord"
+      ],
+      [
+        "CYCLE_STARTED",
+        2,
+        "CycleStartedRecordV2"
+      ],
+      [
+        "CYCLE_STARTED",
+        3,
+        "CycleStartedRecordV3"
+      ],
+      [
+        "DAILY_SNAPSHOT_PLANNED",
+        1,
+        "DailySnapshotPlannedRecord"
+      ],
+      [
+        "DAY_ANCHOR",
+        1,
+        "DayAnchorRecord"
+      ],
+      [
+        "DECISION",
+        1,
+        "DecisionRecord"
+      ],
+      [
+        "DECISION",
+        2,
+        "DecisionRecordV2"
+      ],
+      [
+        "DECISION",
+        3,
+        "DecisionRecordV3"
+      ],
+      [
+        "EPISODE_OPENED",
+        1,
+        "EpisodeOpenedRecord"
+      ],
+      [
+        "INSTALLATION_OBSERVATION",
+        1,
+        "InstallationObservationRecordV1"
+      ],
+      [
+        "MANAGEMENT_REVIEW",
+        1,
+        "ManagementReviewRecord"
+      ],
+      [
+        "MANAGEMENT_REVIEW",
+        2,
+        "ManagementReviewRecordV2"
+      ],
+      [
+        "OUTCOME_LABEL",
+        1,
+        "OutcomeLabelRecord"
+      ],
+      [
+        "OUTCOME_LABEL",
+        2,
+        "OutcomeLabelRecordV2"
+      ],
+      [
+        "POOL",
+        1,
+        "PoolRecord"
+      ],
+      [
+        "PREDICTION",
+        1,
+        "PredictionRecord"
+      ],
+      [
+        "PROVIDER_STATE",
+        1,
+        "ProviderStateRecord"
+      ],
+      [
+        "SCORE",
+        1,
+        "ScoreRecord"
+      ],
+      [
+        "SECURITY_EVENT",
+        1,
+        "SecurityEventRecord"
+      ],
+      [
+        "VERSION_STATUS_CONSUMPTION",
+        1,
+        "VersionStatusConsumptionRecordV1"
+      ],
+      [
+        "WEIGHT_SNAPSHOT",
+        1,
+        "WeightSnapshotRecord"
+      ],
+      [
+        "WEIGHT_SNAPSHOT",
+        2,
+        "WeightSnapshotRecordV2"
+      ],
+      [
+        "WORK_DECLARED",
+        1,
+        "WorkDeclaredRecordV1"
+      ]
+    ],
+    "added5": [
+      [
+        "AI_CALL",
+        5,
+        "AiCallRecordV5"
+      ],
+      [
+        "AI_CALL_PLANNED",
+        2,
+        "AiCallPlannedRecordV2"
+      ],
+      [
+        "AI_DISPATCH",
+        4,
+        "AiDispatchRecordV4"
+      ],
+      [
+        "AI_INVOCATION",
+        4,
+        "AiInvocationRecordV4"
+      ],
+      [
+        "WORK_DECLARED",
+        1,
+        "WorkDeclaredRecordV1"
+      ]
+    ],
+    "Root_join": "OUTCOME_LABEL/3 yields54; content join, no table replacement"
+  },
+  "preservation": {
+    "budget_functions_ast_exact": {
+      "_now": true,
+      "_ledger": true,
+      "_windows": true,
+      "_admit": true
+    },
+    "CoreServer_ast_exact": true,
+    "accounts_old_functions_except_decode_ast_exact": true,
+    "old_builder_functions_ast_exact": true,
+    "sample_old_body_order_exact_except_work_append": true,
+    "meaning": "Read-only impact association, not product origin/census control; actual oldcodec tests still required"
+  },
+  "API": [
+    "One OriginalCallWindowV1(issued_mono_ns,expires_mono_ns,boot_id,time_namespace); graph operation predeclare without300s cap; actual perCALL min(operationexpiry,existing300s) predebit; Publication9 only postfsync",
+    "capture_work_scope actual START3/Opening+account/status/model/currentcontext; declare_work exactgraph beforeI/O; duplicate returns original before recapture",
+    "submit_v2 samequeue/Pending/Budget; run_work finite nonrootpostorder; work_evidence actual checked priorCall5 refs/structuredmaterial; noParsedrecovery",
+    "Originalcompiler evidence\u2192Planned1 coordinator_work\u2192ONE req_/Dispatch3/INV3/Call3; rootreq2 refused; children no votes/n_eff",
+    "Closed WorkRequest2/Invocation2/Result2/Cancel2 verbs; Meta2/CallRun2/outerwire1 retained",
+    "BrainServer._serve exact WORK_RESULT2 async same receive_completion; accounts._decode only WORK/WORK_COORDINATOR closed formats+oneMF; old custody/expiry/SHA checks retained"
+  ],
+  "static": {
+    "compile24": 0,
+    "ruff24": 0,
+    "format24": 0,
+    "strict_normal24_session25341": 0,
+    "final_affected_Runtime_detach2_session46848": 0,
+    "diffcheck": 0,
+    "association": "22 unchanged files reused;2 final affected GREEN; no imports/product/tests executed"
+  },
+  "new_tests": [
+    {
+      "path": "tests/unit/brain/test_work_pipeline.py",
+      "declared_cases": 12,
+      "selectors": [
+        "tests/unit/brain/test_work_pipeline.py::test_actual_declared_members_use_one_original_queue_debit_export_and_no_votes",
+        "tests/unit/brain/test_work_pipeline.py::test_work_member_dispatch_is_once_and_the_root_requires_its_ordinary_call",
+        "tests/unit/brain/test_work_pipeline.py::test_original_work_receipt_survives_core_wall_step_after_the_actual_call_frame",
+        "tests/unit/brain/test_work_pipeline.py::test_work_dispatch_crosses_original_utc_deadline_only_with_the_original_live_window",
+        "tests/unit/brain/test_work_pipeline.py::test_public_secret_work_completion_is_raw_free_and_does_not_recall",
+        "tests/unit/brain/test_work_pipeline.py::test_original_call_cap_expires_before_operation_and_late_result_is_terminal_only",
+        "tests/unit/brain/test_work_pipeline.py::test_reopened_original_export_is_a_terminal_refusal_without_reconstructed_semantics",
+        "tests/unit/brain/test_work_pipeline.py::test_work_cancel_binds_the_actual_call_and_completion_releases_only_its_slot",
+        "tests/unit/brain/test_work_pipeline.py::test_work_external_context_and_closed_verbs_preserve_original_pending_until_matching_result",
+        "tests/unit/brain/test_work_pipeline.py::test_missing_actual_bracket_holds_before_work_declaration_or_debit",
+        "tests/unit/brain/test_work_pipeline.py::test_real_prompt_guard_refuses_work_canary_before_raw_plan_and_debit"
+      ],
+      "Linux_native": "UNRUN"
+    },
+    {
+      "path": "tests/unit/brain/test_work_coordinator.py",
+      "declared_cases": 7,
+      "selectors": [
+        "tests/unit/brain/test_work_coordinator.py::test_actual_children_feed_one_original_coordinator_call_and_original_journal_reopens",
+        "tests/unit/brain/test_work_coordinator.py::test_reopened_completed_children_supply_only_evidence_without_recall_or_readiness",
+        "tests/unit/brain/test_work_coordinator.py::test_external_evidence_binding_is_refused_before_the_original_root_debit",
+        "tests/unit/brain/test_work_coordinator.py::test_an_unusable_actual_child_prevents_coordinator_evidence_and_any_root_call",
+        "tests/unit/brain/test_work_coordinator.py::test_one_hundred_declared_workers_have_distinct_ids_without_extra_execution_or_limits",
+        "tests/unit/brain/test_work_coordinator.py::test_omitted_work_fields_and_explicit_none_preserve_existing_record_and_frame_bytes"
+      ],
+      "Linux_native": "UNRUN"
+    },
+    {
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "declared_cases": 7,
+      "selectors": [
+        "tests/unit/brain/test_work_native_codec.py::test_exact_work_payload_and_native_protected_data_decoder_keep_original_binding",
+        "tests/unit/brain/test_work_native_codec.py::test_work_verified_output_uses_one_existing_parser_and_actual_executed_context",
+        "tests/unit/brain/test_work_native_codec.py::test_work_replay_gate_requires_original_native_domain_not_current_utc",
+        "tests/unit/brain/test_work_native_codec.py::test_legacy_metadata_default_bytes_and_closed_wrapper_are_unchanged",
+        "tests/unit/brain/test_work_native_codec.py::test_new_work_record_pairs_roundtrip_under_the_existing_reader",
+        "tests/unit/brain/test_work_native_codec.py::test_coordinator_protected_codec_keeps_the_original_request_namespace"
+      ],
+      "Linux_native": "UNRUN"
+    },
+    {
+      "path": "tests/unit/brain/test_work_detach.py",
+      "declared_cases": 1,
+      "selectors": [
+        "tests/unit/brain/test_work_detach.py::test_reconnected_original_nonce_records_terminal_data_without_reusing_old_semantic_owner"
+      ],
+      "Linux_native": "UNRUN"
+    }
+  ],
+  "declared_cases": 27,
+  "suggested_impact": [
+    "fourNEWfiles27",
+    "existing Work/wire/record/recordv2/domaininstallation codecs",
+    "actual originaltiming Runtime/publisher,MGTreceipt/slot,budget/health",
+    "native invocation/runner/attestclient/result/accounts byactualAPI",
+    "builders test_records SAMPLES fulliteration; test_original_timing_records dictassertions; other fixedoldkindlookups unchanged"
+  ],
+  "open": [
+    "NoLinux/native/Sourcecustody/PAPER/phase acceptance",
+    "P14 actualautopsy/automaticproductiongraphpolicy notinvented",
+    "ordinary/coordinatorUTC unchanged; nativeintracallUTCrollback open",
+    "preserveRoot newerP8localbackend content onjoin"
+  ],
+  "sync": {
+    "pre_source_attempt": 81587,
+    "post_push_attempt": 35806,
+    "status": "attempted/running atsourcehandoff;nosuccessasserted"
+  },
+  "immutable": "Futureactualreview/runresults goexistingassociation;donotrewrite"
+}

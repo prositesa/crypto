@@ -289,9 +289,9 @@ class MissingOriginalPaper:
         self.owner = owner
 
     def result_batches(
-        self, scope: VenueScope, *, after: int, limit: int
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
     ) -> tuple[PaperResultBatch, ...]:
-        del scope, after, limit
+        del scope, after, limit, deadline_ns
         return ()
 
 

@@ -1,0 +1,92 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\LIVE-RECORDER-20261202-NB2",
+ "label": "LIVE-RECORDER-20261202-NB2",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "LIVE-RECORDER-20261202-NB2",
+  "--target",
+  "test2",
+  "--",
+  "tests/architecture",
+  "tests/hardening/h3/test_gate_adversary.py",
+  "tests/hardening/h3/test_write_paths.py",
+  "tests/security/test_live_unreachable.py",
+  "tests/unit/config/test_phase_exit_dependencies.py",
+  "tests/unit/config/test_posture_and_phase_gate.py",
+  "tests/unit/scaffold/test_linux_gate_router.py",
+  "tests/unit/scaffold/test_sync_state.py"
+ ],
+ "before": {
+  "utc": "2026-12-02T17:45:05Z",
+  "head": "b1cb32e991f73893b6a2aab83f152e104dbbede2",
+  "tree": "d95f4306b0f193bebce7ed7b031937bc51a60bc4",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2768,
+  "tracked_index_sha256": "bc28ef4b0a20cb4b9f4ca0accf8deb5c119b6e6b45494d1b86674e68097150dd"
+ },
+ "after": null,
+ "scope": {
+  "base": "650601bfc3d9802470d26c2e12608ec69d299c3c",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/architecture",
+   "tests/hardening/h3/test_gate_adversary.py",
+   "tests/hardening/h3/test_write_paths.py",
+   "tests/security/test_live_unreachable.py",
+   "tests/unit/config/test_phase_exit_dependencies.py",
+   "tests/unit/config/test_posture_and_phase_gate.py",
+   "tests/unit/scaffold/test_linux_gate_router.py",
+   "tests/unit/scaffold/test_sync_state.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_tripwire_mutations.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/unit/config/test_phase_exit_dependencies.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "required": [
+    "tests/architecture",
+    "tests/hardening/h3/test_gate_adversary.py",
+    "tests/hardening/h3/test_write_paths.py",
+    "tests/security/test_live_unreachable.py",
+    "tests/unit/config/test_phase_exit_dependencies.py",
+    "tests/unit/config/test_posture_and_phase_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_sync_state.py"
+   ],
+   "pregate_stdout_sha256": "78107a03cbc9a85f3be516326e8c96dbbb2abde435b2f8e654f1b8ca59e3a113",
+   "source_head": "b1cb32e991f73893b6a2aab83f152e104dbbede2",
+   "source_tree": "d95f4306b0f193bebce7ed7b031937bc51a60bc4",
+   "expanded_parents": [],
+   "excluded": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ],
+   "discovery": null,
+   "x86_only_mutation_policy": [
+    "tests/hardening/h3/test_tripwire_mutations.py"
+   ]
+  },
+  "platform": "native",
+  "x86_only_mutation_policy": [
+   "tests/hardening/h3/test_tripwire_mutations.py"
+  ]
+ },
+ "state": "RUNNING",
+ "identity": "IDENTITY_UNPROVEN",
+ "exit": null,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 248280
+}

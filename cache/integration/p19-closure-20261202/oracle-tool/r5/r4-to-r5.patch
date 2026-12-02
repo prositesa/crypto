@@ -1,0 +1,27 @@
+--- a/_wf/claude-85437152/self_oracle_guard.py
++++ b/_wf/claude-85437152/self_oracle_guard.py
+@@ -524,13 +524,22 @@
+         def captured_values(definition):
+             # Concrete defaults/namespace values are passed to implicit callbacks;
+             # merely declaring an unrelated future function does not call it.
++            type_values = [value for parameter in getattr(definition, "type_params", ())
++                           for value in (getattr(parameter, "bound", None), getattr(parameter, "default_value", None))
++                           if value is not None]
+             if isinstance(definition, (ast.FunctionDef, ast.AsyncFunctionDef)):
+-                return [*definition.args.defaults, *(value for value in definition.args.kw_defaults if value is not None)]
+-            values = []
++                parameters = [*definition.args.posonlyargs, *definition.args.args, *definition.args.kwonlyargs]
++                parameters += [value for value in (definition.args.vararg, definition.args.kwarg) if value is not None]
++                return [*type_values, *definition.args.defaults, *(value for value in definition.args.kw_defaults if value is not None),
++                        *(value.annotation for value in parameters if value.annotation is not None),
++                        *([definition.returns] if definition.returns is not None else [])]
++            values = list(type_values)
+             for statement in definition.body:
+                 for value in source_executed(statement):
+                     if isinstance(value, (ast.Assign, ast.AnnAssign)) and value.value is not None:
+                         values.append(value.value)
++                    if isinstance(value, ast.AnnAssign):
++                        values.append(value.annotation)
+                     if isinstance(value, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                         values.extend(captured_values(value))
+             return values

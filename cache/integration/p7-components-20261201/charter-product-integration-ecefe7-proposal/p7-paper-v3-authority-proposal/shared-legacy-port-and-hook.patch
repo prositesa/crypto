@@ -1,0 +1,158 @@
+--- a/src/trader/sys/service/paper_brain_authority.py
++++ b/src/trader/sys/service/paper_brain_authority.py
+@@ -39,7 +39,7 @@
+ from trader_domain.risk_intent import RiskBook
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Mapping
++    from collections.abc import Iterator, Mapping
+ 
+     from trader.agent.brain.journal import BrainJournal
+     from trader.sys.service.brain_packs import PackStore
+@@ -156,6 +156,15 @@
+             # publication is retained here and makes every authority read unavailable.
+             self._failure = BrainAuthorityUnavailableError("BRAIN_DECISION_PUBLICATION_UNAVAILABLE")
+             self._failure.__cause__ = error
++
++    def observe_decision(self, entry: JournalEntry) -> None:
++        """Original owner notification after durable append/projection; no authority grant.
++
++        Notification DATA never replaces the complete actual journal/pack join.
++        The next read consumes the same owner prefix, including later failures.
++        """
++        del entry
++        self._tip = None
+ 
+     def _publish(self, episode_id: str) -> None:
+         entries = self._prefix()
+@@ -225,21 +234,14 @@
+             )
+         )
+ 
+-    def authorities(self, book: RiskBook) -> Mapping[str, RegisteredAuthority]:
+-        if self._closed or self._failure is not None:
+-            raise BrainAuthorityUnavailableError("BRAIN_AUTHORITY_SOURCE_UNAVAILABLE")
+-        tip = self._journal.tip
+-        if self._tip == tip and book in self._maps:
+-            return self._maps[book]
+-        entries = self._prefix()
++    def _accepted_sources(
++        self, entries: tuple[JournalEntry, ...]
++    ) -> Iterator[tuple[JournalEntry, JournalEntry, DecisionV2, RegisteredAuthority]]:
++        """One original legacy B2/FINAL/pack join shared by both read projections."""
+         calls = {
+-            entry.record.request_id: entry.record
++            entry.record.request_id: entry
+             for entry in entries
+             if isinstance(entry.record, AiCallRecord)
+-        }
+-        mapped: dict[RiskBook, dict[str, RegisteredAuthority]] = {
+-            RiskBook.PAPER: {},
+-            RiskBook.SIMULATION: {},
+         }
+         for entry in entries:
+             decision = entry.record
+@@ -253,8 +255,11 @@
+                 or outcome.final is None
+             ):
+                 continue
+-            final = calls.get(outcome.final.request_id)
+-            if final is None or (
++            final_entry = calls.get(outcome.final.request_id)
++            if final_entry is None:
++                raise BrainAuthorityUnavailableError("BRAIN_FINAL_RECORD_JOIN_CHANGED")
++            final = final_entry.record
++            if not isinstance(final, AiCallRecord) or (
+                 final.episode_id,
+                 final.cycle_id,
+                 final.symbol,
+@@ -288,8 +293,7 @@
+                 or canonical_sha256(structured_view(answer)) != outcome.final.structured_sha256
+             ):
+                 raise BrainAuthorityUnavailableError("BRAIN_ORDER_STATEMENT_JOIN_CHANGED")
+-            target = RiskBook(decision.book)
+-            mapped[target][decision.decision_id] = RegisteredAuthority(
++            authority = RegisteredAuthority(
+                 kind=statement.kind,
+                 symbols=statement.symbols,
+                 families=statement.families,
+@@ -299,10 +303,43 @@
+                 size_factor=Decimal(statement.size_factor),
+                 valid_until_utc_ns=statement.valid_until_utc_ms * 1_000_000,
+             )
++            yield entry, final_entry, answer, authority
++
++    def authorities(self, book: RiskBook) -> Mapping[str, RegisteredAuthority]:
++        if self._closed or self._failure is not None:
++            raise BrainAuthorityUnavailableError("BRAIN_AUTHORITY_SOURCE_UNAVAILABLE")
++        tip = self._journal.tip
++        if self._tip == tip and book in self._maps:
++            return self._maps[book]
++        entries = self._prefix()
++        mapped: dict[RiskBook, dict[str, RegisteredAuthority]] = {
++            RiskBook.PAPER: {},
++            RiskBook.SIMULATION: {},
++        }
++        for decision_entry, _final_entry, answer, authority in self._accepted_sources(entries):
++            decision = decision_entry.record
++            if isinstance(decision, DecisionRecordV2):
++                mapped[answer.book][decision.decision_id] = authority
+         self._maps = {key: MappingProxyType(value) for key, value in mapped.items()}
+         self._tip = tip
+         return self._maps[book]
+ 
++    def accepted_entry(
++        self, book: RiskBook, decision_id: str
++    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:
++        """Borrow original accepted DATA and physical refs; validate the complete prefix."""
++        entries = self._prefix()
++        found: tuple[DecisionV2, JournalEntry, JournalEntry] | None = None
++        for decision_entry, final_entry, answer, _authority in self._accepted_sources(entries):
++            decision = decision_entry.record
++            if (
++                isinstance(decision, DecisionRecordV2)
++                and answer.book is book
++                and decision.decision_id == decision_id
++            ):
++                found = answer, decision_entry, final_entry
++        return found
++
+ 
+ class BookBrainAuthorities:
+     def __init__(self, owner: BrainOrderAuthorities, book: RiskBook) -> None:
+@@ -310,3 +347,9 @@
+ 
+     def registered_authorities(self) -> Mapping[str, RegisteredAuthority]:
+         return self._owner.authorities(self._book)
++
++    def accepted_entry(
++        self, decision_id: str
++    ) -> tuple[DecisionV2, JournalEntry, JournalEntry] | None:
++        """Borrow the same committed entry under the original book/owner lifetime."""
++        return self._owner.accepted_entry(self._book, decision_id)
+--- a/tests/unit/service/test_paper_brain_authority.py
++++ b/tests/unit/service/test_paper_brain_authority.py
+@@ -324,3 +324,23 @@
+                 assert source.for_book(RiskBook.SIMULATION).registered_authorities() == {}
+             finally:
+                 source.close()
++
++
++def test_existing_accepted_entry_port_preserves_same_original_journal_refs_and_book(
++    tmp_path: Path,
++) -> None:
++    clock = ManualClock(1_800_000_000_000_000_000)
++    with published_authorities(tmp_path / "accepted-port", clock) as (owner, decision_id):
++        assert decision_id is not None
++        before = owner._journal.tip
++        accepted = owner.for_book(RiskBook.PAPER).accepted_entry(decision_id)
++        assert accepted is not None
++        answer, decision_entry, final_entry = accepted
++        assert isinstance(answer, DecisionV2)
++        assert isinstance(decision_entry.record, DecisionRecordV2)
++        assert decision_entry.record.decision_id == decision_id
++        assert answer.book is RiskBook.PAPER
++        assert decision_entry in owner._journal.replay()
++        assert final_entry in owner._journal.replay()
++        assert owner.for_book(RiskBook.SIMULATION).accepted_entry(decision_id) is None
++        assert owner._journal.tip == before

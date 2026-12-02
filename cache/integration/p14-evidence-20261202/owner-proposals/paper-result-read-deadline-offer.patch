@@ -1,0 +1,90 @@
+--- a/src/trader/store/repos/paper.py
++++ b/src/trader/store/repos/paper.py
+@@ -2760,7 +2760,7 @@
+                 trusted if incremental and self._protection_replay_trust is None else None
+             )
+             self._trust = None
+-            audit = AuditLog(writer, self.owner.clock)
++            audit = AuditLog(writer, self.owner.clock, abort_check=writer.check_read_budget)
+             if incremental:
+                 audit.verify_new()
+             else:
+@@ -3299,7 +3299,7 @@
+         while not chain.revisions[first].checkpoint:
+             writer.check_read_budget()
+             first -= 1
+-        audit = AuditLog(writer, self.owner.clock)
++        audit = AuditLog(writer, self.owner.clock, abort_check=writer.check_read_budget)
+         obj: JsonObject | None = None
+         result: list[PaperSaved] = []
+         for index in range(first, stop):
+@@ -3650,9 +3650,9 @@
+         self.owner.call(_in_job_scope(write))
+ 
+     def result_batches(
+-        self, scope: VenueScope, *, after: int, limit: int
++        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
+     ) -> tuple[PaperResultBatch, ...]:
+-        """The PAPER result export: quality always travels with the actual cuts."""
++        """Original result/gap export, optionally bounded by the unchanged read horizon."""
+         if (
+             type(after) is not int
+             or after < 0
+@@ -3662,25 +3662,38 @@
+             raise RepositoryError("PAPER_BATCH_BOUNDS_REFUSED")
+ 
+         def read(writer: WriterConnection) -> tuple[PaperResultBatch, ...]:
+-            self._sync(writer, self._scopes(scope))
+-            chain = self._chains.get(_scope(scope))
+-            if chain is None:
+-                return ()
+-            start = bisect_right(chain.sequences, after)
+-            stop = min(start + limit, len(chain.revisions))
+-            if start >= stop:
+-                return ()
+-            return tuple(
+-                result_batch(
+-                    saved,
+-                    from_utc_ns=chain.genesis.transition.utc_ns,
+-                    gaps=tuple(self._result_gaps),
+-                    coverage_complete=self._result_coverage_complete,
+-                )
+-                for saved in self._rebuild(writer, chain, start, stop)
+-            )
+-
+-        return self.owner.call(read)
++            with (
++                nullcontext()
++                if deadline_ns is None
++                else writer.read_budget(self._primary_read_check(writer, deadline_ns))
++            ):
++                writer.check_read_budget()
++                self._sync(writer, self._scopes(scope))
++                writer.check_read_budget()
++                chain = self._chains.get(_scope(scope))
++                if chain is None:
++                    return ()
++                start = bisect_right(chain.sequences, after)
++                stop = min(start + limit, len(chain.revisions))
++                if start >= stop:
++                    return ()
++                gaps = []
++                for gap in self._result_gaps:
++                    writer.check_read_budget()
++                    gaps.append(gap)
++                result = []
++                for saved in self._rebuild(writer, chain, start, stop):
++                    writer.check_read_budget()
++                    result.append(result_batch(
++                        saved,
++                        from_utc_ns=chain.genesis.transition.utc_ns,
++                        gaps=tuple(gaps),
++                        coverage_complete=self._result_coverage_complete,
++                    ))
++                    writer.check_read_budget()
++                return tuple(result)
++
++        return self.owner.call(_in_job_scope(read))
+ 
+     def learning_batches(
+         self, scope: VenueScope, *, after: int, limit: int

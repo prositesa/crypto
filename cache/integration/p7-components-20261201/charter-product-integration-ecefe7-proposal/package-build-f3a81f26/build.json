@@ -1,0 +1,240 @@
+{
+  "schema": "p7-owned-offline-wheel-build.v1",
+  "source_head": "f3a81f26bd61b1e5f6c7557ecc5dc5a90c9ab847",
+  "source_tree": "b0c6a44d30345b8cbfcd7ad5bd67ec6102859e57",
+  "source_detached": true,
+  "argv": [
+    "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+    "-m",
+    "pip",
+    "--isolated",
+    "wheel",
+    "--no-index",
+    "--no-build-isolation",
+    "--no-deps",
+    "--no-cache-dir",
+    "--wheel-dir",
+    "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\charter-product-integration-ecefe7-proposal\\package-build-f3a81f26",
+    "."
+  ],
+  "process_exit": 0,
+  "runtime": "UNRUN",
+  "deployment": "UNRUN",
+  "source_checkout": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7wbf3a",
+  "local_temp": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\f3temp",
+  "policy": "wheel excluded from sync by existing suffix policy; build record eligible",
+  "artifact": {
+    "wheel": "trader_desktop-0.0.0.dev0-py3-none-any.whl",
+    "bytes": 4747594,
+    "sha256": "f8fa5476cba6b8b8539803dc430b4e4eb245e81c36d118e5c3efe38d72114358",
+    "members": 841
+  },
+  "verified_changed_source_members": {
+    "src/trader/adapters/base/sbox_verbs.py": {
+      "bytes": 32920,
+      "sha256": "7c1b9ab3fb6fb1b456a7e263ef4ce9dd3eff7bd9fe45cef8f2d0c202efec4265",
+      "wheel_member": "trader/adapters/base/sbox_verbs.py"
+    },
+    "src/trader/agent/brain/management.py": {
+      "bytes": 8666,
+      "sha256": "4de1841250ecc41caf67d42e83b16305fa6a8c6a2ab9c7fbb64a17a95e63d22a",
+      "wheel_member": "trader/agent/brain/management.py"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "bytes": 158401,
+      "sha256": "a469c50ba725261468f6ff61193a6183bdfb8f1ae20bb796828bb53e3a27c475",
+      "wheel_member": "trader/agent/brain/runtime.py"
+    },
+    "src/trader/sys/service/app.py": {
+      "bytes": 41154,
+      "sha256": "2af852f2667d08ca5d2ee66ddd9e6c41ec9d765f7f32f4219879dfdbfa1a76cd",
+      "wheel_member": "trader/sys/service/app.py"
+    },
+    "src/trader/sys/service/brain.py": {
+      "bytes": 38752,
+      "sha256": "09f2c90e0839c8c1ac1c0591f1423af53505b45d5b6f3e3b774368502e2f1694",
+      "wheel_member": "trader/sys/service/brain.py"
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "bytes": 73141,
+      "sha256": "1ddc845ab8efc529aafe98c3dabbbce55ece06c4d51a46160a2ba442ae9f3e36",
+      "wheel_member": "trader/sys/service/brain_account_context.py"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "bytes": 47471,
+      "sha256": "52deb6b3a6d00c606ac1692e006db731d417a050a8aafb5b19535852f91f37fd",
+      "wheel_member": "trader/sys/service/execution_bootstrap.py"
+    },
+    "src/trader/sys/service/sbox_channel.py": {
+      "bytes": 37501,
+      "sha256": "764c86142f0669eb9c1a9a97dfc60242462ca4913e7b334a390081bce810c57f",
+      "wheel_member": "trader/sys/service/sbox_channel.py"
+    },
+    "src/trader_domain/brain_records.py": {
+      "bytes": 92455,
+      "sha256": "1c0125d2c5961189022172aa8dc8646c8c54984332d1df6d819cb3ff97858e47",
+      "wheel_member": "trader_domain/brain_records.py"
+    },
+    "src/trader_domain/brain_specs.py": {
+      "bytes": 37715,
+      "sha256": "92f2bd3496990a3d70e6d915d5f67f6b9e7259be73647d54f54dc8590ef04102",
+      "wheel_member": "trader_domain/brain_specs.py"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "bytes": 68851,
+      "sha256": "a66a20b9a5db5cad1b5a2fb35d14113036365753113eea9f5fc2255e57839d87",
+      "wheel_member": "trader_domain/brain_wire.py"
+    },
+    "src/trader_domain/charter.py": {
+      "bytes": 614,
+      "sha256": "ac3407f6e43767d18669932c85bea1cc36370df2558d91d63ff45ca508565258",
+      "wheel_member": "trader_domain/charter.py"
+    },
+    "src/trader_harness/supervisor/attest_client.py": {
+      "bytes": 33614,
+      "sha256": "6382db221b5b1205cb3a2daabfb1a1bf7a0999be2b92fde8815548cb38e2ced2",
+      "wheel_member": "trader_harness/supervisor/attest_client.py"
+    },
+    "src/trader_harness/supervisor/attest_output.py": {
+      "bytes": 15578,
+      "sha256": "566d3b825230c2f2a75db9360d3f810dc33c2260c4831b0f9a8c5595579153ca",
+      "wheel_member": "trader_harness/supervisor/attest_output.py"
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "bytes": 19359,
+      "sha256": "9ddd0447608b81439e322e9f6298612ffa5040727bc2fa72c8f4647cf0cee7ac",
+      "wheel_member": "trader_harness/supervisor/invocation.py"
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "bytes": 12894,
+      "sha256": "a25a6d03b9c36f7e582f11ff83417cbeb06f5e1bca1ba19a8f7a67df8d7b6782",
+      "wheel_member": "trader_harness/supervisor/runner.py"
+    },
+    "src/trader_safebox/approve/web.py": {
+      "bytes": 67166,
+      "sha256": "f843a0bdc7fe4770a7857e152cd0828325db359bcfb75eb447f83770da364c09",
+      "wheel_member": "trader_safebox/approve/web.py"
+    },
+    "src/trader_safebox/attestd/confirmed_slot.py": {
+      "bytes": 10969,
+      "sha256": "36d15135c8c30785322ea0f495920f4da600bf483e52a47abaf9a4a6a9f3f270",
+      "wheel_member": "trader_safebox/attestd/confirmed_slot.py"
+    },
+    "src/trader_safebox/attestd/data/deciders.toml": {
+      "bytes": 7504,
+      "sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+      "wheel_member": "trader_safebox/attestd/data/deciders.toml"
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "bytes": 14011,
+      "sha256": "a1cc0c19dd7871b8c43a47572e9b8990ee5c75fb0538ce68867c51926564edb7",
+      "wheel_member": "trader_safebox/attestd/execution.py"
+    },
+    "src/trader_safebox/attestd/protocol.py": {
+      "bytes": 25521,
+      "sha256": "429c394a3cfc3937da023436f676b20566400f620a0ee52a1b8de3312806fe72",
+      "wheel_member": "trader_safebox/attestd/protocol.py"
+    },
+    "src/trader_safebox/attestd/reply.py": {
+      "bytes": 15345,
+      "sha256": "73fc1c068a2f05278c72e95e830e96be531bddef969dca742f13b43ff61f32e5",
+      "wheel_member": "trader_safebox/attestd/reply.py"
+    },
+    "src/trader_safebox/attestd/server.py": {
+      "bytes": 38385,
+      "sha256": "03ed7d091f8d65dd94233465af5d39713e04dce663528736c3490ba05446c498",
+      "wheel_member": "trader_safebox/attestd/server.py"
+    },
+    "src/trader_safebox/bootstrap.py": {
+      "bytes": 7362,
+      "sha256": "88bf1f93ce915c6f7a8bc0c7f56790d31b2cbe10c34a66672dbba25d64313a3d",
+      "wheel_member": "trader_safebox/bootstrap.py"
+    },
+    "src/trader_safebox/consent/acts.py": {
+      "bytes": 11970,
+      "sha256": "0bacfaa8a6db77b969beb0d27a01c3d17e1582b4dd81ef40dc2226aedc843c77",
+      "wheel_member": "trader_safebox/consent/acts.py"
+    },
+    "src/trader_safebox/consent/ceilings.py": {
+      "bytes": 28989,
+      "sha256": "d591662461fb586b6eef642aa0fb660632d94b28122610fd3c674fc31581ced6",
+      "wheel_member": "trader_safebox/consent/ceilings.py"
+    },
+    "src/trader_safebox/consent/charter.py": {
+      "bytes": 29975,
+      "sha256": "2f2bcf2c5ea08987815da4540d20c09b89aa0e5283c2204a6d33192f9d9ba61b",
+      "wheel_member": "trader_safebox/consent/charter.py"
+    },
+    "src/trader_safebox/consent/confirmed_charter.py": {
+      "bytes": 5797,
+      "sha256": "f763ddd5d6670445baa9d06d0d1727c7a7f24fdb22f6805eda05952ce552d1bf",
+      "wheel_member": "trader_safebox/consent/confirmed_charter.py"
+    },
+    "src/trader_safebox/data/BRAIN_CHARTER_V1.txt": {
+      "bytes": 1710,
+      "sha256": "c4e1528cdb376dbd4e7a38babfde900193109b7e6a22e1bf2d6ed34b8bf01fd8",
+      "wheel_member": "trader_safebox/data/BRAIN_CHARTER_V1.txt"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "bytes": 57087,
+      "sha256": "08799c3f315ebe4025d071214e2e65ca072b2d70ca876619a97b3ddc967dc158",
+      "wheel_member": "trader_safebox/data/MANIFEST.toml"
+    },
+    "src/trader_safebox/data/numbers.default.json": {
+      "bytes": 1023,
+      "sha256": "4ab5df1a9ad7b19b6e477dd2e484dfc06488f8b9f9901272996e1601b9274dcd",
+      "wheel_member": "trader_safebox/data/numbers.default.json"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "bytes": 5343,
+      "sha256": "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33",
+      "wheel_member": "trader_safebox/data/peers.toml"
+    },
+    "src/trader_safebox/gate/admission.py": {
+      "bytes": 15744,
+      "sha256": "b2dd6ab5780d85eb808f794acc512b3aceaeb629e8d2b0d434840873b9aa96df",
+      "wheel_member": "trader_safebox/gate/admission.py"
+    },
+    "src/trader_safebox/gate/attest.py": {
+      "bytes": 28352,
+      "sha256": "b78986fb76f560f0aa11033b38c76dc4f64e8f31d0eeb7f0efded019f451e5b8",
+      "wheel_member": "trader_safebox/gate/attest.py"
+    },
+    "src/trader_safebox/gate/conn.py": {
+      "bytes": 17559,
+      "sha256": "521d73aefdd926e2f295bf0dfb943f400bc1bf30e536e77cb897133b7b16eed7",
+      "wheel_member": "trader_safebox/gate/conn.py"
+    },
+    "src/trader_safebox/gate/peers.py": {
+      "bytes": 4015,
+      "sha256": "939d562d51bba6598d120b064f643482602773d6596a0cf86a92a7b5d357f95c",
+      "wheel_member": "trader_safebox/gate/peers.py"
+    },
+    "src/trader_safebox/gate/rootsock.py": {
+      "bytes": 11946,
+      "sha256": "1a1b74c4913e4c2375f5bf59c5b4838567a1968fc8d9054cbec722788361f69e",
+      "wheel_member": "trader_safebox/gate/rootsock.py"
+    },
+    "src/trader_safebox/gate/server.py": {
+      "bytes": 63274,
+      "sha256": "38d9a0154f7a1261808404573df719736d77aee2744f8fb62522768acc6dda60",
+      "wheel_member": "trader_safebox/gate/server.py"
+    },
+    "src/trader_safebox/gate/verbs.py": {
+      "bytes": 31556,
+      "sha256": "4986751dd8667cb82a3d3c308c30fe4a036883a082e817ce84d70d0babbc9b08",
+      "wheel_member": "trader_safebox/gate/verbs.py"
+    },
+    "src/trader_safebox/sbx.py": {
+      "bytes": 50940,
+      "sha256": "04a684a50279ea6b86e29278eda54fd6c9a1e11357cc423377200c36aee52489",
+      "wheel_member": "trader_safebox/sbx.py"
+    },
+    "src/trader_safebox/vault/init_owner.py": {
+      "bytes": 20177,
+      "sha256": "685e5aaad36e2e5f3686f42dc19d622baacae2ebfb8a6e37f1fd3eca9311dc1d",
+      "wheel_member": "trader_safebox/vault/init_owner.py"
+    }
+  },
+  "source_unchanged_after_build": true
+}

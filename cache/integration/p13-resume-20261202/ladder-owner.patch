@@ -1,0 +1,383 @@
+--- a/src/trader_domain/risk_inputs.py
++++ b/src/trader_domain/risk_inputs.py
+@@ -2670,6 +2670,23 @@
+     return Fraction(getattr(pool, name))
+ 
+ 
++class LiveCapitalAllocation(_Input):
++    """Original acknowledged per-account SYSTEM capital state, not a config row."""
++
++    venue_id: VenueId
++    mode: Literal["SMALL", "LADDER"]
++    rung: Annotated[Positive, Field(le=1)]
++    ai_share: Annotated[Positive, Field(le=1)] | None
++    source_ref: Reference
++    revision: Annotated[Count, Field(ge=1)]
++
++    @model_validator(mode="after")
++    def _approved_rung(self) -> Self:
++        if self.rung not in (Decimal("0.10"), Decimal("0.25"), Decimal("0.50"), Decimal(1)):
++            raise ValueError("capital state carries an approved SYSTEM rung")
++        return self
++
++
+ class RiskInputs(_Input):
+     """Everything one evaluation reads besides the intent, the limits and the bars (plan R3).
+ 
+@@ -2691,6 +2708,9 @@
+ 
+     book: RiskBook
+     native_paper: NativePaperDataSource | None = Field(default=None, exclude_if=_absent)
++    live_capital_allocations: tuple[LiveCapitalAllocation, ...] = Field(
++        default=(), exclude_if=lambda value: not value
++    )
+     now_utc_ns: TimeNs
+     accounts: tuple[AccountState | PaperAccountState, ...]
+     operating: OperatingFacts
+@@ -2713,6 +2733,21 @@
+     settlement: SettlementQuote | None = Field(default=None, exclude_if=_absent)
+     basis: BasisState | None = Field(default=None, exclude_if=_absent)
+     settlement_history: SettlementHistory | None = Field(default=None, exclude_if=_absent)
++
++    @field_serializer("live_capital_allocations", mode="wrap")
++    def _capital_rows(
++        self,
++        rows: tuple[LiveCapitalAllocation, ...],
++        handler: SerializerFunctionWrapHandler,
++    ) -> object:
++        return cast("object", handler(tuple(sorted(rows, key=lambda row: row.venue_id.value))))
++
++    @model_validator(mode="after")
++    def _capital_accounts(self) -> Self:
++        _distinct((row.venue_id for row in self.live_capital_allocations), "capital allocation venue")
++        if self.live_capital_allocations and self.book is not RiskBook.LIVE:
++            raise ValueError("live capital allocations belong to the LIVE book")
++        return self
+ 
+     @field_serializer(
+         "accounts",
+--- a/src/trader_domain/risk_book.py
++++ b/src/trader_domain/risk_book.py
+@@ -105,6 +105,7 @@
+     CoinMatch,
+     HeldPosition,
+     InstrumentRiskSpec,
++    LiveCapitalAllocation,
+     NativeAccountState,
+     NativeWorkingEntry,
+     PaperPoolBalance,
+@@ -567,6 +568,7 @@
+     stage: LiveStage | None,
+     limits: RiskLimitSet,
+     reference_capital: Decimal | None,
++    allocation: LiveCapitalAllocation | None = None,
+ ) -> Decimal:
+     """``E_base``: ``min(E, controlled_live_capital_fraction x reference capital)`` for a CONTROLLED
+     LIVE book, ``E`` otherwise (plan task R7, section 5: "used only after M§77").
+@@ -578,6 +580,16 @@
+     value = _decimal(equity, "the equity")
+     if book is not RiskBook.LIVE:
+         return value
++    if allocation is not None:
++        if allocation.mode == "SMALL":
++            return value if allocation.ai_share is None else _down(
++                Fraction(value) * Fraction(allocation.ai_share)
++            )
++        reference = _positive(reference_capital, "the reference capital")
++        share = allocation.rung if allocation.ai_share is None else min(
++            allocation.rung, allocation.ai_share
++        )
++        return min(value, _down(Fraction(reference) * Fraction(share)))
+     if stage is None:
+         raise _failure("a LIVE book has a known stage")
+     if stage is LiveStage.FULL:
+--- a/src/trader_domain/risk_evaluate.py
++++ b/src/trader_domain/risk_evaluate.py
+@@ -105,6 +105,7 @@
+     GuardOrigin,
+     HeldPosition,
+     InstrumentRiskSpec,
++    LiveCapitalAllocation,
+     NativeAccountState,
+     PaperPoolBalance,
+     PoolBalance,
+@@ -376,6 +377,7 @@
+     paper_fee_effective_at_utc_ns: int | None = None
+     settlement_limits: SettlementLimits | None = None
+     settlement_total_loss_fraction: Decimal | None = None
++    live_ladder: LiveCapitalAllocation | None = None
+ 
+     @property
+     def policy_hash(self) -> str:
+@@ -419,6 +421,8 @@
+             "gate_policy": None if self.gate_policy is None else self.gate_policy.canonical(),
+             "guard_origin": self.guard_origin,
+         }
++        if self.live_ladder is not None:
++            fields["live_ladder"] = self.live_ladder
+         if self.paper_fee_selection is not None or self.paper_fee_effective_at_utc_ns is not None:
+             fields["paper_fee_model"] = paper_fee_model_record(
+                 _present(self.paper_fee_selection), _present(self.paper_fee_effective_at_utc_ns)
+@@ -2400,12 +2404,52 @@
+         )
+         self.scope_equity = equity_for_sizing(inputs, state.scope, policy.book_terms)
+         paying = equity_for_sizing(inputs, RiskScope.of_venue(spec.venue_id), policy.book_terms)
++        allocation = policy.live_ladder
++        carried = tuple(
++            row for row in inputs.live_capital_allocations if row.venue_id is spec.venue_id
++        )
++        reference = policy.reference_equity
++        if intent.book is RiskBook.LIVE:
++            native_scope = RiskScope.of_venue(spec.venue_id)
++            native = state if self.aggregate is None else self.aggregate.state_of(native_scope)
++            _require(native is not None, RiskCode.LIMIT_STAGE_ALLOCATION)
++            native = _present(native)
++            acknowledged = native.capital_ladder
++            _require(
++                native.scope == native_scope and native.book is RiskBook.LIVE,
++                RiskCode.LIMIT_STAGE_ALLOCATION,
++            )
++            _require(
++                (allocation is None and not carried and acknowledged is None)
++                or (
++                    allocation is not None
++                    and len(carried) == 1 and carried[0] == allocation
++                    and acknowledged is not None
++                    and native.durable and native.status is StateStatus.RESTORED
++                    and not native.equity_estimated and not native.ledger.estimated
++                    and acknowledged.mode == allocation.mode
++                    and acknowledged.rung == allocation.rung
++                    and acknowledged.ai_share == allocation.ai_share
++                    and acknowledged.source_ref == allocation.source_ref
++                    and acknowledged.revision == allocation.revision
++                ),
++                RiskCode.LIMIT_STAGE_ALLOCATION,
++            )
++            if allocation is not None and allocation.mode == "LADDER":
++                _require(
++                    reference == native.ledger.reference_capital,
++                    RiskCode.LIMIT_STAGE_ALLOCATION,
++                )
++                reference = native.ledger.reference_capital
++        else:
++            _require(allocation is None and not carried, RiskCode.LIMIT_STAGE_ALLOCATION)
+         self.base = base_equity(
+             paying,
+             book=intent.book,
+             stage=policy.live_stage,
+             limits=limits,
+-            reference_capital=policy.reference_equity,
++            reference_capital=reference,
++            allocation=allocation,
+         )
+         _require(self.base > 0)
+         native_scope = None if self.aggregate is not None else state.scope
+--- a/src/trader_domain/risk_verify.py
++++ b/src/trader_domain/risk_verify.py
+@@ -1024,7 +1024,51 @@
+             _ZERO,
+         )
+         self.base = paying_equity
+-        if intent.book is RiskBook.LIVE and policy.live_stage.value == "CONTROLLED":
++        allocation = policy.live_ladder
++        carried = tuple(
++            row for row in inputs.live_capital_allocations if row.venue_id is self.venue
++        )
++        reference_capital = policy.reference_equity
++        if intent.book is RiskBook.LIVE:
++            native_scope = RiskScope.of_venue(self.venue)
++            native = state if self.aggregate is None else next(
++                (item for item in self.aggregate.states if item.scope == native_scope), None
++            )
++            native = _known(native)
++            acknowledged = native.capital_ladder
++            _require(native.scope == native_scope and native.book is RiskBook.LIVE)
++            _require(
++                (allocation is None and not carried and acknowledged is None)
++                or (
++                    allocation is not None
++                    and len(carried) == 1 and carried[0] == allocation
++                    and acknowledged is not None
++                    and native.durable and native.status is StateStatus.RESTORED
++                    and not native.equity_estimated and not native.ledger.estimated
++                    and acknowledged.mode == allocation.mode
++                    and acknowledged.rung == allocation.rung
++                    and acknowledged.ai_share == allocation.ai_share
++                    and acknowledged.source_ref == allocation.source_ref
++                    and acknowledged.revision == allocation.revision
++                )
++            )
++            if allocation is not None and allocation.mode == "LADDER":
++                _require(reference_capital == native.ledger.reference_capital)
++                reference_capital = native.ledger.reference_capital
++        else:
++            _require(allocation is None and not carried)
++        if intent.book is RiskBook.LIVE and allocation is not None:
++            if allocation.mode == "SMALL":
++                if allocation.ai_share is not None:
++                    self.base = _down(paying_equity * _f(allocation.ai_share))
++            else:
++                reference = _f(_known(reference_capital))
++                _require(reference > 0)
++                share = _f(allocation.rung)
++                if allocation.ai_share is not None:
++                    share = min(share, _f(allocation.ai_share))
++                self.base = min(paying_equity, _down(reference * share))
++        elif intent.book is RiskBook.LIVE and policy.live_stage.value == "CONTROLLED":
+             _require(policy.reference_equity is not None)
+             if not (policy.reference_equity is not None):
+                 raise ValueError("missing independently required fact")
+--- a/src/trader_domain/risk_replay.py
++++ b/src/trader_domain/risk_replay.py
+@@ -60,6 +60,7 @@
+     FundingSample,
+     GuardLeverageBound,
+     GuardOrigin,
++    LiveCapitalAllocation,
+     NativePaperDataSource,
+     RiskInputs,
+ )
+@@ -508,6 +509,8 @@
+             or policy.settlement_total_loss_fraction is not None
+         ):
+             raise ValueError("v1 cannot store configured settlement policy; use v2")
++        if policy.live_ladder is not None:
++            raise ValueError("v1 cannot store capital allocation policy; use v2")
+         payload = _Payload.model_validate(
+             plain_object(
+                 {
+@@ -606,6 +609,10 @@
+         default=None, exclude_if=lambda value: value is None
+     )
+     settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++
++    live_ladder: LiveCapitalAllocation | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
+ 
+@@ -752,7 +759,9 @@
+             limits,
+             pre_state,
+             derived,
+-            replace(policy, settlement_limits=None, settlement_total_loss_fraction=None),
++            replace(
++                policy, settlement_limits=None, settlement_total_loss_fraction=None, live_ladder=None
++            ),
+             record_prev_hash=record_prev_hash,
+             record_at_utc_ns=record_at_utc_ns,
+         )
+@@ -777,6 +786,7 @@
+                     "expected_payload_sha256": digest,
+                     "release_sha256": release_sha256,
+                     "paper_fee_model": _v2_paper_fee_model(policy),
++                    "live_ladder": policy.live_ladder,
+                     "aggregate": None if aggregate is None else aggregate.to_record(),
+                     "aggregate_states": None if aggregate is None else aggregate.states,
+                     "settlement_limits": policy.settlement_limits,
+@@ -810,6 +820,7 @@
+             self.payload.decision.policy.restore(),
+             settlement_limits=self.payload.settlement_limits,
+             settlement_total_loss_fraction=self.payload.settlement_total_loss_fraction,
++            live_ladder=self.payload.live_ladder,
+         )
+         if self.payload.paper_fee_model is None:
+             return policy
+@@ -937,6 +948,10 @@
+     aggregate_states: tuple[RiskState, ...] | None
+     settlement_limits: SettlementLimits | None
+     settlement_total_loss_fraction: Annotated[ExactDecimal, Field(gt=0, lt=1)] | None
++
++    live_ladder: LiveCapitalAllocation | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     def aggregate_context(self) -> AggregateContext | None:
+         if self.aggregate is None:
+@@ -1044,6 +1059,7 @@
+         original_policy = replace(
+             policy,
+             guard=None,
++            live_ladder=None,
+             settlement_limits=None,
+             settlement_total_loss_fraction=None,
+         )
+@@ -1081,6 +1097,7 @@
+             expected_payload_sha256=digest,
+             release_sha256=release_sha256,
+             paper_fee_model=_v2_paper_fee_model(policy),
++            live_ladder=policy.live_ladder,
+             aggregate=None if aggregate is None else aggregate.to_record(),
+             aggregate_states=None if aggregate is None else aggregate.states,
+             settlement_limits=policy.settlement_limits,
+@@ -1124,6 +1141,7 @@
+         policy = replace(
+             data.decision.policy.restore(),
+             guard=native_guard_from_record(data.guard_record),
++            live_ladder=data.live_ladder,
+             settlement_limits=data.settlement_limits,
+             settlement_total_loss_fraction=data.settlement_total_loss_fraction,
+         )
+--- a/src/trader_domain/risk_state.py
++++ b/src/trader_domain/risk_state.py
+@@ -15,7 +15,7 @@
+ from decimal import ROUND_FLOOR, Context, Decimal
+ from enum import StrEnum
+ from fractions import Fraction
+-from typing import Annotated, Final, Self
++from typing import Annotated, Final, Literal, Self
+ 
+ from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, model_validator
+ 
+@@ -408,6 +408,29 @@
+     trip_ids: tuple[StrictStr, ...]
+ 
+ 
++class LiveCapitalState(_Model):
++    """Audited SYSTEM state inside the existing per-account RiskState journal."""
++
++    mode: Literal["SMALL", "LADDER"]
++    rung: Share
++    ai_share: Share | None
++    source_ref: Annotated[StrictStr, Field(min_length=1)]
++    revision: Annotated[NonnegativeInt, Field(ge=1)]
++    ai_source_ref: StrictStr | None
++    step_started_exchange_ms: NonnegativeInt
++    drawdown_trip_id: StrictStr | None
++    drawdown_resume_ref: StrictStr | None
++    step_facts_ref: StrictStr | None
++
++    @model_validator(mode="after")
++    def _capital_state(self) -> Self:
++        if self.rung not in (Decimal("0.10"), Decimal("0.25"), Decimal("0.50"), Decimal(1)):
++            raise ValueError("an approved SYSTEM capital rung is required")
++        if (self.ai_share is None) != (self.ai_source_ref is None):
++            raise ValueError("AI tightening retains its original source reference")
++        return self
++
++
+ class RiskState(_Model):
+     book: RiskBook
+     scope: RiskScope
+@@ -416,6 +439,9 @@
+     ledger: NavLedger
+     day: DayLedger
+     working: WorkingLimits = WorkingLimits()
++    capital_ladder: LiveCapitalState | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+     trips: tuple[Trip, ...] = ()
+     consecutive_losses: NonnegativeInt = 0
+     malformed_streak: NonnegativeInt = 0
+@@ -466,6 +492,10 @@
+         identities = [(trip.kind, trip.source, trip.scope) for trip in self.trips]
+         if len(ids) != len(set(ids)) or len(identities) != len(set(identities)):
+             raise ValueError("an active trip has one id and one scoped identity")
++        if self.capital_ladder is not None and (
++            self.scope.kind is not ScopeKind.VENUE or self.book is not RiskBook.LIVE
++        ):
++            raise ValueError("capital ladder state belongs to one native LIVE account")
+         if self.durable and self.status is StateStatus.FRESH:
+             raise ValueError("a durable account is never FRESH")
+         return self

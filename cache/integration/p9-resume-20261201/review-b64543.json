@@ -7368,5 +7368,572 @@
     "source_or_test_edits_by_reviewer": false,
     "tests_or_linux_executed_by_reviewer": false,
     "cleanup_or_ipc_by_reviewer": false
+  },
+  "label_832f_413_and_joined_658_source_findings_with_valid_generation_control_correction": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "before_sha256": "98a45db9439a6acc18100f73af09e12acbd3354d49626aa021d5b04c1b8a855b",
+    "generation_control_correction": {
+      "supersedes_only": "The previously proposed actual HUMAN write while forecasts are pending, not any source or measured result.",
+      "actual_guard": "Runtime.check_configuration refuses that write with CONFIGURATION_CALLS_BUSY. Preserve the real guard; no production defect, skip, toy mutation or source relaxation is inferred.",
+      "valid_replacement": "Use the actual missing-mark path after original forecasts complete and handoff returns DISCUSSION_MARK_OWNER_UNAVAILABLE. Verify no live pending calls, make a real HUMAN drift-only change through the existing controller, close that cycle owner and construct a new production owner with marks. Original cycle snapshot remains equal while saved settings digest differs: expect ENSEMBLE_POLICY_GENERATION_CHANGED, original START/forecast charges/CANDIDATE preserved and no advisor/FINAL call or recalled forecast.",
+      "status": "Design correction only; the exact causal/build/run pin is pending."
+    },
+    "label_source": {
+      "pin": "832f5e0d1f715a32ea108764d2f15d7f8806509a",
+      "actual_product_parent": "851a573f20b07b952210e3e47e5d8ffe2f76481c",
+      "tree": "6db41314fb5581a691b8cac862e5ca0cf6574eb5",
+      "caller_pin": "4135964a7916be993a5d5b811e6ce11e6c63966e",
+      "caller_tree": "d552f80ff6e1f9598a80b09bea534a6c46710a90",
+      "base": "787e9c551bbbcd3986a78d6dd8a4d2d8af6e0f21",
+      "inventory_sha256": "baa50b1f9d44a727af99e5ed4c87439d38817987650aefa9c7913fcd693112a8",
+      "source_patch_sha256": "bea832af844fbb03e25eafb03f66c88fcb1701cd7438544ebf48a1608c790d58",
+      "all_11_inventory_blobs_sizes_and_hashes_match_immutable_git": true,
+      "source_patch_bytes": 57596,
+      "source_patch_matches": true,
+      "verdict": "OPEN_SOURCE_FINDING_PENDING_CAUSAL_MEASURE",
+      "linux": "UNRUN"
+    },
+    "reviewed_label_contract": [
+      "label_subjects reuses finished-cycle prediction/pack/target kernels, including ordinary V3 plan/debit/receipt joins. Existing V1 and V2 label IDs are final and deduplicated; V1 is never upgraded with an invented availability point.",
+      "HubOutcomeSource uses the same metered Hub closed1m REST reader with the exact original target end and requested horizon. Actual family/venue must match original facts. Known non-TradFi continuous instruments need no invented calendar; otherwise the actual schedule must unambiguously cover the original target or remain pending.",
+      "Evidence contains the exact parsed page fields, REST completion monotonic point and original schedule/observation. The available observation is taken after awaited source response/schedule selection; fetched UTC and theoretical ready_ms are not learning availability. It is before synchronous journal append, not a claim of a post-fsync observation. Physical prefix still determines which durable label exists.",
+      "Published V2 uses the existing direction kernel, binds original prediction hash, stores evidence and actual available ExchangeTimingV1, and rechecks the label ID immediately before append without another await. Cancellation retains every already appended label and the exact pending remainder.",
+      "Scores accept a V2 label only after original prediction/call/plan/pack/venue and physical prediction-before-label binding; as-of learning uses actual available.exchange_ms. V1 stays readable and auditable but contributes no learning rows because availability is UNKNOWN. SelfReview scopes both label variants then uses the same scored_join; provperf and Daily/WeightBook reuse this kernel rather than a second label parser.",
+      "RecordKind and default RECORD_MODELS ASTs are exact base787e; all94 old record classes are exact and only OutcomeLabelRecordV2 is added. Closed reader10 retains all old47 pairs plus OUTCOME_LABEL/2; the ordinal alone is no current/native capability or consumer acceptance proof.",
+      "The original label causal retains its original four expected IDs and physical-reopen assertions; only explicit V1/V2 type coverage changed. Baseline table controls changed the exact union/count to48 without dropping old pairs or changing math expectations."
+    ],
+    "concrete_source_finding": {
+      "id": "ORDINARY_LABEL_REST_FAILURE_STARVES_HEALTHY_SUBJECTS",
+      "status": "OPEN_PENDING_ORIGINAL_CAUSAL",
+      "path": "src/trader/sys/service/brain_labels.py",
+      "lines": "OrdinaryLabelOwner.advance212-240",
+      "cause": "MarketRestError is caught outside the entire subjects loop. A normal REST failure for the first stable-sorted mature subject aborts the pass before healthy remaining subjects are read; subsequent wakes begin at the same failing subject.",
+      "minimum_original_control": "Use two actual eligible original prediction/target subjects. Make the first real label read return a typed MarketRestError while the other read remains healthy. Across repeated actual advances/wakes, require healthy work to obtain its durable V2 label while failed work remains pending and existing completed labels remain unchanged. No generic exception suppression, fake frozen record, second queue or implementation edit by reviewer.",
+      "not_claimed": "No failing Linux result or repaired source exists yet; this is a concrete inspected control-flow issue, not a measured test outcome."
+    },
+    "existing_global_audit_gap": {
+      "status": "OPEN_SEPARATE_FROM_LABEL_CODEC",
+      "source": "brain_calibration_cohort.py::_logical169-177/_cycle294-317/_call320-367",
+      "fact": "New V2 label facts are supported, but the reducer still groups START1/2 and AI_CALL1 only. Actual START3/Call3/4 can be reported MISSING_CYCLE/MISSING_ACCEPTED_CALL/MISSING_PACK despite original raw refs being present. New label tests assert label availability facts and do not prove those original joins.",
+      "minimum_original_control": "From actual V3 chain plus V2 labels, reduce original line bytes/pack with actual tip/cell/cut. Check original START3 and Call3 refs, original pack identity and no false missing/context flags, preserving metadata-only/role-visible-input UNQUALIFIED status. Include actual boundary versus pack-as-of offset and healthy/V4-refusal cases; helper is preparing causal-only source.",
+      "hash_contract_correction": "pack_variant_hashes is full canonical pack dump SHA; Audit.packs.market_sha256 is actual market content SHA. The actual immutable model contract controls, not generic prior wording."
+    },
+    "caller_lifetime_review": {
+      "actual_direct_cases_unrun": 8,
+      "scope": "Three publication/legacy/cancellation tests and five parameterized service initialization/error/close lifetime cases; unit market/clock/transport inputs remain declared DATA. No native provider/PAPER execution credit.",
+      "positive": "One existing _event_task now owns initial label advance, daily initialization and cycle.start; the retained initialized Future reports its actual success/failure/cancellation. Startup cancellation closes admission and joins source cleanup before Runtime/journal disposal. The existing primary error identity and distinct cleanup cause remain visible on repeated close.",
+      "limits": "No Linux result is inferred from static BUILD or source/test assertions. Existing V1 learning fixtures may fail by their previously unavailable publication facts; preserve original RED, measure before any bounded fixture conversion and never backfill real history."
+    },
+    "joined_658": {
+      "pin": "6581880a9a951655067d2e26e5217cb10b2bae5a",
+      "tree": "35b7e40f96c8aba1672c056bf4c9d47cf73ab4da",
+      "parent": "ffcc81aa86440a8751a5852fe5de5e4670a42e75",
+      "scope_so_far": "Label producer/consumer and service caller composition, plus candidate/label record variant preservation only. Other prepared/native/source surfaces are not newly granted whole-join C0 here.",
+      "exact_label_blobs": [
+        "labels.py",
+        "scores.py",
+        "self_review.py",
+        "brain_labels.py",
+        "brain_calibration_cohort.py",
+        "test_brain_label_publication.py",
+        "test_brain_label_service_lifetime.py"
+      ],
+      "record_preservation": "OutcomeLabelRecordV2 AST exact832; CyclePolicySnapshotV1, CycleStartedRecordV3 and EpisodeOpenedRecord ASTs exactc4db.",
+      "three_way_close_order": "labels.close, CurrentStatusOwner.begin_close, HumanCanaryOwner.close, installation.begin_close, then existing event close/capture and one retained _closing_task, all before first await.",
+      "start_lifetime": "Current/Human owners start after Runtime and before BrainServer; labels initialize in the same event task before daily/cycle readiness. The async initialization shield retains the actual task and cleanup, with no new worker/timer/queue.",
+      "static": "Root reports37py compile/Ruff/format/normal strict mypy PASS; reviewer did not execute static or tests.",
+      "verdict": "OPEN: label REST finding, audit gap and actual changed-boundary evidence remain outstanding."
+    },
+    "literal_bounded_label_affected_selectors": [
+      "tests/unit/service/test_brain_label_production.py",
+      "tests/unit/service/test_brain_label_publication.py",
+      "tests/unit/service/test_brain_label_service_lifetime.py",
+      "tests/unit/brain/test_labels.py",
+      "tests/unit/brain/test_original_timing_labels.py",
+      "tests/unit/brain/test_scores.py",
+      "tests/unit/brain/test_provperf.py",
+      "tests/unit/brain/test_self_review.py",
+      "tests/unit/brain/test_self_review_original.py",
+      "tests/unit/brain/test_calibration_cohort.py",
+      "tests/unit/brain/test_daily_snapshots.py",
+      "tests/unit/service/test_brain_daily_snapshots.py",
+      "tests/unit/brain/test_records.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_baseline_records.py",
+      "tests/unit/brain/test_baseline_production.py::test_shared_closed_baseline_codecs_and_scalar_strictness",
+      "tests/architecture/test_import_contracts.py"
+    ],
+    "additional_original_controls": "The per-subject REST failure control and actual V3 cohort audit controls are added to the same official causal batch when pinned; no second review stream.",
+    "qualification": "OPEN",
+    "phase_green": false,
+    "native_credit": false,
+    "paper_credit": false,
+    "financial_credit": false,
+    "history_preserved": true,
+    "source_or_test_edits_by_reviewer": false,
+    "tests_or_linux_executed_by_reviewer": false,
+    "cleanup_or_ipc_by_reviewer": false
+  },
+  "final_v2_73fed_3d875_actual_b8_receiver_bounded_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "before_sha256": "3ec78464b1cba40b3354b247dcc62e75dc35a77c36d59c3c7fb31e7490276995",
+    "source_pin": "73fedba789688b6728d5266ed07f2490bd0f4271",
+    "source_tree": "da7b36b01fadb09c93d7dd4a400bef57f1d3181e",
+    "test_successor_pin": "3d8754382a9ef8fca167ffa3ff308b13065354de",
+    "receiver_pin": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+    "receiver_tree": "3cc5ff156b790190a693347c9c29eea288b6ddf8",
+    "root_content_commit": "cfdef1fb7e (Root supplied abbreviation; actual receiver blobs independently read)",
+    "verdict": "SOURCE_CONDITIONAL_C0_FOR_FINAL_V2_HUNKS",
+    "concrete_new_source_concerns": [],
+    "exact_source_association": {
+      "cycle.py": "905f8eedf265a4530e4489b08a0d71b208cb7ab7edcf5156b5c96a96e040bce9",
+      "debate.py": "071358f78d1bbcb761b401aa6adbbb06904a6d2d499b3cf084b82f3d539ea047",
+      "discussion_engine.py": "318c6f5d3bc8747f374c19337220a956be0b2056a6de1aa98b4fde9a286d640e",
+      "prompts.py": "2afb949d2023ad7c13fdfc08768bc51d4e40a1de18afe9ce282d35473c9e0c02",
+      "service/brain_cycle.py": "7b6b5f1085132030631928438794b66b737717836e3704280ebb7c3c22154766",
+      "five_product_leaves_exact_73fed": true,
+      "record_class_asts_exact_73fed": [
+        "CycleStartedRecordV3",
+        "EpisodeOpenedRecord",
+        "OutcomeLabelRecordV2"
+      ],
+      "receiver_records_sha256": "dc46f912d03196ef41dfaca0a1a66b2f0c6b1ef5c2e605f00a2332c959b37c38",
+      "new_final_test_bytes": 25590,
+      "new_final_test_sha256": "d27f909811fd5f2f2e608430d587f0e8770b84d182d8b3d65b20f20d99d8bdf2"
+    },
+    "reviewed_contract": [
+      "compile_discussion_call keeps its unchanged eight positional arguments and keyword-only book=None default. That path still selects brain.decision.v1 and the original system text; the explicit non-LIVE book path selects existing ORDER_DECISION/brain.decision.v2 and the existing order instruction. Advisor schema/material remains unchanged.",
+      "Actual production cycle captures RiskBook.PAPER before provider I/O and persists original_final_book in START3 and EpisodeOpened. Only PAPER/SIMULATION are permitted in the optional captured record field and explicit DiscussionEngine/compiler context; None is omitted to preserve old bytes. No LIVE book or implicit V1-to-V2 payload conversion is introduced.",
+      "The discussion consumer parses the actual recorded schema through existing parse_recorded_output and accepts typed DecisionV1 or DecisionV2. Debate uses the same existing RoleAnswer/decision kernel, which already supports both. A parsed V2 with another book becomes an unusable INVALID_OUTPUT answer, with the authenticated original raw result retained; it is never a FINAL vote or financial effect.",
+      "Original opening/START book correlation and compiled request schema are checked against the same saved context. Pending historical context without the required original policy/book remains HOLD rather than being refitted or reissued under a current default. Completed historical results remain readable; no restart model replay is granted.",
+      "Actual structured_view hashing retains the complete V2 intent fields, including book/authority/entry/stop/targets/sizing/horizon. Final call/plan/debit/request/pack and original deadline linkage remain in the existing journal/codec path; no parser, queue, child map, shadow result or authority store is added.",
+      "Root readviews combines V2 typed/book binding with the earlier b6 physical timing/dispatch3/plan checks and V4 branch. A V4 refusal still admits only NO_DECISION with no parsed FINAL vote. Unknown timing remains unknown; the V2 extension does not bypass the refusal branch or old schema/deadline checks."
+    ],
+    "new_final_controls": {
+      "functions": 5,
+      "parameter_cases": 8,
+      "status": "LINUX_UNRUN",
+      "scope": [
+        "Actual production one-FINAL entry and NO_TRADE payload/structured-hash/original-book roundtrip and physical journal/pack reopen",
+        "Wrong book, legacy schema response or public synthetic secret produces no FINAL vote; secret retains V4 with no raw canary",
+        "Valid idle HUMAN drift-write/new-owner generation guard, with actual controller and no pending calls",
+        "Actual standalone finished cycle without original HUMAN capture stays HOLD with no recall",
+        "Optional old book bytes stay absent and closed non-LIVE codec rejects LIVE"
+      ],
+      "correction_status": "The prior invalid pending-call HUMAN write is replaced by the actual idle-window control in3d875; CONFIGURATION_CALLS_BUSY is preserved. These are built assertions, not passed results.",
+      "limits": "Existing account/status/probe/clock/market/provider replies are declared synthetic unit DATA. Physical record reopen is not cold native service/PAPER execution, and NO_TRADE does not close any position."
+    },
+    "native_schema_before_control": {
+      "path": "tests/safebox/attestd/test_final_v2_schema_admission.py",
+      "sha256": "ab667210453a9b8407f4ee99e3b09765af704a8501d9dcc19736d5d1f44707ba",
+      "cases": 7,
+      "status": "UNRUN_ORIGINAL_ONLY",
+      "actual_receiver_profile_sha256": "2a1aa0e138e839eb52856717dd4fa5774e5dd561755e700360b61e6405cbff58",
+      "actual_receiver_final_allowlist": [
+        "brain.decision.v1"
+      ],
+      "fact": "The current receiver admits neither brain.decision.v2 nor review.v2 in its shipped FINAL table. Isolated3e44/46eb source is not a receiver capability. The new positive V2 real-table bind and six non-FINAL/probe controls are a proper original causal subject; literal registration remains pending its measured result and exact release/pin/manifest association.",
+      "not_granted": "No native table execution, provider readiness, paid call or native authority is credited from the unit Core path or static test BUILD."
+    },
+    "literal_bounded_final_v2_affected_selectors": [
+      "tests/unit/brain/test_final_v2_production.py",
+      "tests/unit/brain/test_candidate_discussion_production.py",
+      "tests/unit/brain/test_discussion_engine.py",
+      "tests/unit/brain/test_debate.py",
+      "tests/unit/brain/test_prompts.py",
+      "tests/unit/brain/test_discussion_material.py",
+      "tests/unit/brain/test_readviews.py",
+      "tests/unit/brain/test_discussion_readviews.py",
+      "tests/unit/brain/test_readviews_refusal_reopen.py",
+      "tests/unit/brain/test_hb1_final_fallback.py",
+      "tests/unit/brain/test_original_timing_records.py",
+      "tests/unit/brain/test_records.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/architecture/test_import_contracts.py"
+    ],
+    "condition": "Exact-source direct8 and relevant bounded default-V1/compiler/debate/discussion/readview/codec/import controls must pass through the official path. The native admission causal/registration is separate and cannot be inferred from this Core source review. Existing label REST starvation and V3 cohort audit findings remain OPEN and prevent whole receiver/global C0.",
+    "qualification": "OPEN",
+    "phase_green": false,
+    "whole_receiver_c0": false,
+    "native_credit": false,
+    "paper_credit": false,
+    "financial_credit": false,
+    "history_preserved": true,
+    "source_or_test_edits_by_reviewer": false,
+    "tests_or_linux_executed_by_reviewer": false,
+    "cleanup_or_ipc_by_reviewer": false
+  },
+  "actual_b8_production_causals_and_b9d3_gate4_source_review": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "before_sha256": "0052db0f9776a47936594009c01bb243d7402f78376742425682f4320fa5b084",
+    "actual_b8_causal": {
+      "label": "DIAG-P9-B8F7-PRODUCTION-CAUSAL-XB",
+      "source": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+      "archive_sha256": "f95bc0e3259fdda8813ed47e29f72be490484d5818be3993fa10c30f9858c8c4",
+      "archive_bytes": 76706,
+      "six_crc_members_ok": true,
+      "every_member_matches_canonical_raw": true,
+      "member_sha256": {
+        "workflow/diagnostic.json": "683d4abf049362c74bed86dab0e1702ceb371030d5bc5db7fa836f64fac723af",
+        "workflow/diagnostic.process.json": "4eae4c89224f5cd2bf5fc2a82d1b66e7cb1d706be02740092bb2c8f4e7fd9e37",
+        "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "workflow/diagnostic.stdout.txt": "0d188cca87d56226734b8beb2927c1ede6ba924cf3c9857123745e5975dfe2d2",
+        "linux-gate/run-0001/pytest-B.log": "1e60ddba536cffc475f1fb6112798f59d888099f4a1d59d8349d95bfca4006ad",
+        "linux-gate/run-0001/summary.json": "995bdbf75fd02af598ea9b89e53410e83e336dc9f078eeb14e85fb73d04e5b30"
+      },
+      "workflow_terminal_exit": 1,
+      "clean_before_after": true,
+      "head_unchanged": true,
+      "passed": 11,
+      "failed": 6,
+      "errors": 0,
+      "skipped": 0,
+      "deselected": 0,
+      "tool_findings": 7,
+      "tool_findings_limit": "Six failed cases plus the failed pytest step, not seven scenarios.",
+      "pytest_seconds": 104.21,
+      "step_seconds": 107.4,
+      "snapshot_seconds": 102.8,
+      "raw_linux_root": "C:/Users/NSDAA/CRYPTO/.cache/p9-current-main-carrier/.cache/linux-gate/DIAG-P9-B8F7-PRODUCTION-CAUSAL-XB/run-0001",
+      "ownership": "Root reports ALL matching containers empty using the correct trader.linux-gate.label key. Reviewer made no Docker/IPC or cleanup call.",
+      "reached_passed_scope": [
+        "Actual ordinary market wake durably produces the four original mature labels and physically reopens them: the original missing-caller defect is now passed on this source.",
+        "The actual idle HUMAN drift-write/new-owner generation control passes with the real configuration guard unchanged.",
+        "Wrong book/legacy response/public synthetic secret FINAL cases and the optional closed-book codec pass within their actual selected unit scope.",
+        "Five valid-role non-FINAL/probe schema refusal cases pass; ADVISOR is excluded from this credit because its role precondition failed first."
+      ],
+      "six_failures": [
+        {
+          "cases": [
+            "FINAL2 entry",
+            "FINAL2 NO_TRADE"
+          ],
+          "cause": "New test incorrectly equates whole Episode deadline with a capped individual FINAL call deadline. Actual individual UTC end1792001410000000000/exchange1792001410000 is210s from the original origin, while Episode UTC end1792002900000000000/exchange1792002900000 is1700s from that same origin.",
+          "reached": "Actual Call3 and Decision3, exact V2 raw result/output hash, structured hash, captured PAPER book, original plan/request/opening references and payload fields all pass before the equality at test_final_v2_production.py316.",
+          "unreached": "Projection, repeated boundary/no-recall and physical reopen assertions after that equality are not credited.",
+          "repair_boundary": "Test-only contract correction must retain the shared original origin and individual deadline bounded by the Episode; no product expiry increase/change is justified."
+        },
+        {
+          "case": "Standalone finished uncaptured history",
+          "cause": "Whole-journal equality fails because current baseline capture legitimately appends one BaselineCohortRecord with explicit SOURCE_AVAILABILITY_UNKNOWN.",
+          "reached": "ALREADY_RECORDED, DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE and no Decision hashes pass before equality535.",
+          "unreached": "The later channel-empty assertion is not credited on this original source.",
+          "repair_boundary": "Preserve original prefix and model-work/debit assertions while explicitly accounting for the actual baseline cohort; do not waive arbitrary extra records or alter production history behavior."
+        },
+        {
+          "case": "Typed REST failure independence",
+          "cause": "The inspected per-subject MarketRestError starvation is reproduced: the first failing mature target prevents all three healthy targets from obtaining labels.",
+          "status": "MEASURED_SOURCE_RED; successor local catch is pending independent source/evidence association."
+        },
+        {
+          "case": "Actual FINAL2 table positive",
+          "cause": "bind_call raises schema id is not listed for this call kind on the shipped FINAL allowlist.",
+          "status": "MEASURED_NATIVE_ADMISSION_CONTRACT_RED; literal registration candidate is pending review/evidence, no native provider execution occurred."
+        },
+        {
+          "case": "ADVISOR negative schema case",
+          "cause": "RunKind.ADVISOR with role ADVISOR is rejected by role admissibility before the schema allowlist, so the expected not-listed message fails.",
+          "unreached": "Schema-filter assertion is not credited.",
+          "repair_boundary": "Use its actual valid BULL role to reach the intended schema filter; retain the role gate and all other negative cases."
+        }
+      ],
+      "history_limit": "This mixed scope remains RED. Do not aggregate with old9/3, add overlaps, retro-credit previously unreached assertions or infer native/PAPER/phase acceptance."
+    },
+    "gate4_b9d3": {
+      "pin": "b9d34210f818428b813e312488517c474bd94a52",
+      "tree": "6d595795189b9cfb4e04a70e7dbf78149310fabd",
+      "base": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+      "before_test_pin": "502d3284cd275ebf9c1eb52608efd8a68a016ce6",
+      "owner_source": "2cae572c62a39e391004b39df5036cb5b8301169",
+      "delivery_sha256": "f2bef615c1118c78516ec937cbac9f2d187fce22b18dd97849ed6926149ef4c3",
+      "source_patch_sha256": "cfc5b3778fc15f915bc448e7592b83a9f769ffb2739edd4fdaf8ae7bd6c85c5b",
+      "source_patch_bytes": 11378,
+      "all_two_git_blobs_match_delivery_hashes_and_sizes": true,
+      "verdict": "SOURCE_CONDITIONAL_C0",
+      "concerns": [],
+      "source_scope": "Only scripts/linux_gate.py, direct router test module and own HANDOFF. No canonical _wf/cache workflow implementation is changed or adopted by this candidate.",
+      "reviewed_contract": [
+        "The closed map adds ONLY test4=root@172.31.0.6:22 with expected hostname trader-test4. All old entries/default port/default target are exact and the new row matches the released owner source; test5 remains absent/refused.",
+        "Source map uses were inspected: they drive closed selection, hostname checking, typed target/job receipt routing and CLI choices; no map-length-based global capacity expansion is introduced. Existing concurrency/locks and the external three-job authorization remain unchanged.",
+        "Existing RouterTarget, validation, target record/hostname, default-only manifest assertions, distinct per-target lock, actual own-host check, product-container refusal and native capability/image/cleanup paths remain unchanged. No alternate host/port/environment route is added.",
+        "Using the explicit review count of top-level/class/class-method declarations, all277 old declarations remain:275 AST-exact, router_target differs only by docstring and _parser only by help text. No declaration is added or removed. This is a preservation audit, not a production census guard.",
+        "All four embedded child strings are byte-exact with their prior SHA hashes. Reviewer did not compile or run them; helper compile/static PASS is Root-reported.",
+        "Controls add exact test4 route/record/lock and DATA-only CLI selection, extend existing literal/hostname/job tests and move old unsupported test4 negatives to still-unsupported test5. Existing default/product/manifest/lock refusal oracles are retained."
+      ],
+      "literal_scope": [
+        "tests/unit/scaffold/test_linux_gate_router.py::test_test4_uses_only_released_literal_route_and_own_lock (exact original502d source first)",
+        "tests/unit/scaffold/test_linux_gate_router.py (full changed-boundary scope on exact successor)"
+      ],
+      "runtime_status": "Both original and affected controls UNRUN. No actual SSH, router, target/container/image readiness, qualification capacity adoption or Native grant is proved.",
+      "condition": "Measure exact original and full affected direct router module through the official path, preserve source association and old default behavior. Actual native test4 and any external workflow/cache adoption remain separate requirements."
+    },
+    "remaining_limits": "Actual V3 cohort audit before6a266 is still UNRUN/OPEN; no product repair reviewed. Final/REST/table successors and test-only corrections are not accepted until exact pins and affected evidence arrive.",
+    "qualification": "OPEN",
+    "phase_green": false,
+    "native_credit": false,
+    "paper_credit": false,
+    "financial_credit": false,
+    "history_preserved": true,
+    "source_or_test_edits_by_reviewer": false,
+    "tests_or_linux_executed_by_reviewer": false,
+    "cleanup_or_ipc_by_reviewer": false
+  },
+  "fcdc_repair_schema_and_test_oracles_source_review_with_rest_close_edge": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "before_sha256": "05001759ba464748764435f2f411aec89b2cf63e5b699c3b1f2c4b7dcf024534",
+    "pin": "fcdc53eb0a555faa520ff782414a2d95ab177107",
+    "tree": "6db5c2bbd43df75c535e49514ca6b98b7370e325",
+    "parent": "d815b2584086f46c2af9bb4afd07b4eb6312628b",
+    "before_source": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+    "scope": "REST typed-error repair, actual FINAL native schema registration and measured test-only oracle/role fixes. Inherited Gate4 and audit-before test are not new repaired runtime evidence.",
+    "verdicts": {
+      "native_schema": "SOURCE_CONDITIONAL_C0_PENDING_ACTUAL_AFFECTED",
+      "test_only_oracles": "Reviewed against actual producer/codec contracts; after execution remains UNRUN",
+      "rest_original_starvation_fix": "The per-subject catch addresses the measured loop-abort cause while admission is open; after result is not yet measured.",
+      "rest_close_edge": "OPEN_CONCRETE_SOURCE_FINDING_PENDING_ORIGINAL_CONTROL",
+      "whole_pin_c0": false
+    },
+    "native_schema_review": {
+      "actual_final_allowlist": [
+        "brain.decision.v1",
+        "review.v2",
+        "brain.decision.v2"
+      ],
+      "profile_sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+      "all_other_toml_fields_deep_equal_before": true,
+      "brain_specs_all_other_asts_exact": true,
+      "protocol_blob_exact_before": true,
+      "runner_blob_exact_before": true,
+      "review_grammar": "Only literal review.v2 alternative added to the original brain schema grammar; review.v1/v3 remain outside it.",
+      "semantics": "Both new schemas are listed only for FINAL. Actual bind_call role/kind/schema, peer/source/account/invocation and existing closed parser checks remain unchanged. No model/provider/PREPARED activation, timeout/buffer/auth/custody/LIVE change is made.",
+      "manifest_changed_old_rows": [
+        "src/trader_safebox/attestd/spawn_profile.py",
+        "src/trader_safebox/attestd/data/deciders.toml",
+        "tests/safebox/attestd/test_spawn_profile.py",
+        "tests/safebox/attestd/test_final_v2_schema_admission.py"
+      ],
+      "manifest_new_file_row": "tests/safebox/attestd/test_review_schema_admission.py",
+      "all_five_row_hashes_match_actual_git_blobs": true,
+      "no_manifest_row_removed": true,
+      "all_other_manifest_rows_format_and_lock_preserved": true
+    },
+    "native_advisor_role_correction": {
+      "actual_source": "trader_safebox.attestd.protocol::_RUN_KIND_ROLES70-73",
+      "contract": "RunKind.ADVISOR admits PORTFOLIO, while FORECASTER admits FORECASTER/SCREENER. Core BULL/BEAR discussion roles are separate native CallKinds.",
+      "correction": "My earlier BULL suggestion was wrong for RunKind.ADVISOR and is superseded. fcdc correctly changes only the two negative fixture roles to PORTFOLIO, reaching the intended schema filter without loosening the unchanged production role guard.",
+      "evidence_limit": "No post-fix role/schema case has executed yet; old ADVISOR before failure remains a precondition failure, not schema-filter credit."
+    },
+    "test_oracle_review": [
+      "Final V2 positives retain original request/plan/opening references, exact source output and hashes. Whole-Episode equality is replaced by shared original origin, exact request UTC end, exchange end bounded by Episode and positive remaining FINAL duration bounded by the saved per-role timeout at actual debit dispatch. The OriginalDeadline codec deliberately does not project or couple the two deadline facts; no inferred UTC conversion or production expiry change is claimed. Later retained projection checks independently enforce original UTC/exchange episode bounds and still require actual execution before credit.",
+      "Uncaptured-history test preserves the exact old prefix, HOLD/no-Decision result and channel-empty checks, permits only actual BaselineCohortRecord appends and now explicitly checks no pending model calls. It does not waive arbitrary extra record kinds, backfill H policy or remove model-work safety assertions. Old b8 equality failure and every previously unreached assertion remain attached to their original result."
+    ],
+    "rest_source_review": {
+      "change": "MarketRestError moves from around the entire pass to the awaited read of the current subject, classifies only that subject unavailable, then continues. Other errors and cancellation retain the existing visible paths. No new queue, clock, task, retry policy or scanner is introduced.",
+      "measured_before": "b8 actual REST causal found zero labels for the three healthy remaining targets; f95 archive remains original RED.",
+      "new_edge": {
+        "id": "LABEL_CLOSED_REST_ERROR_CONTINUES_TO_NEXT_READ",
+        "path": "brain_labels.py::OrdinaryLabelOwner.advance",
+        "cause": "The new except MarketRestError continues before reaching the existing self._closed recheck. If owner.close occurs during an outstanding read and it then raises the typed REST error, the next subject read can begin after admission has closed.",
+        "minimum_original_control": "On immutable fcdc, block the first actual eligible label read, call the real owner.close, release it with a typed MarketRestError, await retirement and assert no subsequent source read or new label. Preserve actual cleanup and a closed reason; do not replace the source with a fake frozen record or suppress arbitrary errors.",
+        "status": "Concrete inspected branch issue; no failing execution or source successor is claimed yet."
+      }
+    },
+    "literal_bounded_repair_selectors": [
+      "tests/unit/service/test_brain_label_rest_independence.py",
+      "tests/unit/service/test_brain_label_publication.py",
+      "tests/unit/service/test_brain_label_service_lifetime.py",
+      "tests/unit/service/test_brain_label_production.py",
+      "tests/unit/brain/test_final_v2_production.py",
+      "tests/unit/brain/test_specs.py",
+      "tests/safebox/attestd/test_spawn_profile.py",
+      "tests/safebox/attestd/test_protocol.py",
+      "tests/safebox/attestd/test_final_v2_schema_admission.py",
+      "tests/safebox/attestd/test_review_schema_admission.py"
+    ],
+    "additional_control": "The closed-owner/typed-REST-error causal is required before a repair; Root owns exact before/after source and official scope. Broader label/consumer and Final2 scopes remain associated with their prior conditional reviews, not silently replaced by these direct selectors.",
+    "limits": "All after controls here are UNRUN. Gate4 remains conditional/unrun with no native/workflow adoption; original audit-before6a266 is UNRUN and its product consumer remains OPEN. Final-label49, Work53/union54 and Charter foundations are outside this bounded repair section. No reinterpretation of old RED/UNKNOWN, no native/PAPER/financial/phase acceptance.",
+    "qualification": "OPEN",
+    "phase_green": false,
+    "native_credit": false,
+    "paper_credit": false,
+    "financial_credit": false,
+    "history_preserved": true,
+    "source_or_test_edits_by_reviewer": false,
+    "tests_or_linux_executed_by_reviewer": false,
+    "cleanup_or_ipc_by_reviewer": false
+  },
+  "e559_final_label49_source_review_and_unapplied_service_proposal": {
+    "reviewer": "/root/p9_integrated_review_successor",
+    "same_integrated_review": true,
+    "before_sha256": "e448404ae1613524dcd56cff7eb38fcb6751dca82de8557fc6df2b9040183883",
+    "pin": "e5596250e2f17d457b8c3eb1b72034a687061d78",
+    "tree": "6726abfe5ad387ea8c993fad275b5f699eb05278",
+    "parent_claim": "32005cc4fbf7aa60947258943706c4c594a751b0",
+    "base": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+    "verdict": "OPEN_SOURCE_FINDING_PENDING_ORIGINAL_CONTROL",
+    "scope": "Eight code/test paths plus own HANDOFF, adding OUTCOME_LABEL/3 as49th pair. Work53/union54 and unadopted Charter/P8 foundations are not reviewed or accepted by this section.",
+    "artifact_verification": {
+      "source_association_sha256": "e3e7e1b0074d9f17be84473f453e2ca29a286aa9b34eb59c1fdb230b29f3a344",
+      "content_patch_bytes": 77680,
+      "content_patch_sha256": "093b9cc140a75c69c4c1c2352f414cfca6ec2bc924e8f316668c9ccb765ec364",
+      "service_proposal_bytes": 2931,
+      "service_proposal_sha256": "4adfff8b30739b357b5daa4ecf4ea3742174420f42b5f97dbad7ad23371b8204",
+      "all_15_changed_and_untouched_declared_blob_hashes_match_git": true,
+      "record_preservation": "All95 old record classes are AST-exact; only OutcomeLabelRecordV3 is added. RecordKind, default RECORD_MODELS and reader revision10 are AST-exact. Old48 pairs remain plus OUTCOME_LABEL/3. Ordinary labels/Hub/Runtime/wire/BrainService and MF are untouched in this isolated pin."
+    },
+    "reviewed_semantics": [
+      "Final subjects are derived from actual Decision3, opening/candidate/pool, original START, plan/debit/Call3, parsed structured vote and original PackStore references in physical order. Legacy or missing/refused answers remain unavailable rather than creating a Prediction or guessed target. Existing original_call_plan and parse_recorded_output are reused.",
+      "Targets and records are explicitly HYPOTHETICAL, LAST_TRADE_1M and NOT_A_NET_PROFIT_EVENT. Original h1/h4 direction triplets can be scored, but probability_pct is never reinterpreted as pTP or net-profit probability. Barrier truth may be retained while its probability semantics remain explicitly unavailable. This is not execution, actual fills/PnL or trading authority.",
+      "NO_TRADE has no invented entry/stop/fill plan; conditional activation facts absent from the one-minute price source leave the barrier unavailable. Existing B3 direction/barrier truth kernels are used, including TP1-only barrier semantics and their whole-window/embargo rules.",
+      "FINAL target policy, source pages/completions/schedule and actual owned availability are stored with kind-aware immutable IDs and original decision/opening/call/pack/target hashes. The two-page upper bound derives from existing1440-minute hold plus240-minute fill and1500-bar endpoint page cap; no Hub or ordinary240-bar limit changes.",
+      "Each append happens before another await and completed durable labels survive cancellation/restart. Source schedule/venue/family and page field scopes stay explicit. No raw model/provider text is exposed through FinalScoredJoin or copied into the new outcome record.",
+      "Same-event pool pairs require original candidate/pack/symbol/horizon and matching contributor event reference; delayed FINAL receipt produces explicit UNPAIRED_EVENT_REFERENCE instead of shifted truth. FINAL direction score/calibration uses existing kernels only under declared original cadence/account/population applicability. No FINAL weights, m_conf or financial limit change is introduced.",
+      "Scores add FINAL cells/maps separately from the ordinary forecaster join; ordinary label ID namespace and default V1 codec remain. Calibration cohort reports new hypothetical recorded-only label facts. This does not close its existing current-V3 cycle/call audit gap or imply that future Work53 consumers are already composed."
+    ],
+    "concrete_source_finding": {
+      "id": "FINAL_LABEL_REST_FAILURE_STARVES_HEALTHY_TARGETS",
+      "path": "src/trader/sys/service/brain_final_labels.py::FinalLabelProducer.advance255-333",
+      "status": "OPEN_PENDING_ORIGINAL_MEASURE",
+      "cause": "MarketRestError is caught outside both subject/target loops. One expected REST failure aborts all later healthy mature FINAL targets in that pass; repeated history starts at the same failing target.",
+      "minimum_original_control": "Use actual original production FINAL subjects and multiple mature targets. Make the first actual source target return typed MarketRestError while remaining original targets are healthy. Require healthy targets to publish durably while the failed target stays pending, with exact original source and existing completed labels preserved.",
+      "repair_safety": "A per-target continuation must also stop when owner.close occurred during that awaited error, rather than copying fcdc ordinary producer close/error continue edge. No fix or passing result is claimed."
+    },
+    "new_boundary_control_required": {
+      "status": "UNRUN_COVERAGE_REQUIREMENT_NOT_A_CLAIMED_FAILURE",
+      "case": "Maximum valid original plan: hold1440min and LIMIT fill240min,1680 closed1m bars over two real parsed pages, append and physical journal reopen.",
+      "reason": "New evidence is inline and journal MAX_LINE_BYTES remains512KiB. Existing seven cases use137-minute hold and30-minute fill and do not prove this new max-page/max-record boundary. Measure realistic existing parser data; do not raise limits or add a second store based on assumption."
+    },
+    "direct_cases": {
+      "count": 7,
+      "status": "UNRUN",
+      "actual_scope": "Six entry/NO_TRADE/delayed-reference/conditional/Core-refusal/cancel scenarios plus kind-aware ID compatibility. The actual existing production driver emits Decision3; old Runtime/file owners close before physical journal/pack reopen and later same Hub/parser/owned clock supply synthetic public market data.",
+      "limits": "No native CLI/charter/image, paid model, order/PnL or phase proof. Current source tests do not cover typed REST independence or max-two-page/record size."
+    },
+    "service_proposal": {
+      "status": "COMPILE_ONLY_UNAPPLIED_NOT_COMPOSED",
+      "source_review": "The proposed content shape is reasonable and conditional: initialize one FinalLabelProducer using the same journal/Clock/PackStore/Hub and ordinary._scores; await it after ordinary advance only while service is not closed, in the existing _event_task/initialized Future; close ordinary then final then Current/Human/installation admission before any await. No second score owner, worker, timer, projection or queue is created.",
+      "required_actual_caller_controls": "After an immutable recipient pin exists, place actual FinalHubSource I/O in that same market task (with ordinary work already settled), exercise cancelled initialization/late binding and original OSError with secondary cleanup, and assert both label owners close before original retirement await plus identical retained service close task/error. Existing ordinary lifetime controls and direct FinalLabelProducer controls alone do not prove the new composed branch.",
+      "no_foreign_write": "Reviewer only read the proposal bytes; no patch apply, worktree, source/test edit or static/run occurred."
+    },
+    "literal_bounded_affected_selectors": [
+      "tests/unit/service/test_brain_final_labels.py",
+      "tests/unit/brain/test_scores.py",
+      "tests/unit/brain/test_provperf.py",
+      "tests/unit/brain/test_self_review.py",
+      "tests/unit/brain/test_self_review_original.py",
+      "tests/unit/brain/test_daily_snapshots.py",
+      "tests/unit/service/test_brain_daily_snapshots.py",
+      "tests/unit/brain/test_calibration_cohort.py",
+      "tests/unit/brain/test_records.py",
+      "tests/unit/brain/test_record_v2.py",
+      "tests/unit/brain/test_baseline_records.py",
+      "tests/unit/service/test_brain_label_publication.py",
+      "tests/unit/service/test_brain_label_service_lifetime.py",
+      "tests/architecture/test_import_contracts.py"
+    ],
+    "scope_note": "Add the exact new REST/max-page/original service controls once pinned. Pure B3 math implementations, ordinary source and legacy declarations are unchanged; no all-math or whole native campaign is inferred. Old fixture/source RED must retain identity and be measured before bounded conversion.",
+    "static": "Helper/Root report compile/Ruff/format/normal strict mypy8 PASS; reviewer read source/artifacts only.",
+    "qualification": "OPEN",
+    "phase_green": false,
+    "native_credit": false,
+    "paper_credit": false,
+    "financial_credit": false,
+    "history_preserved": true,
+    "source_or_test_edits_by_reviewer": false,
+    "tests_or_linux_executed_by_reviewer": false,
+    "cleanup_or_ipc_by_reviewer": false
+  },
+  "integrated_producer_4d7f_exact_p7_source_association_basis_return_and_final49_caller_review": {
+    "schema": "p9-integrated-review-append.v1",
+    "reviewer": "/root/p9_integrated_review_successor",
+    "recorded_at_utc": "2026-12-02T18:08:26.812780+00:00",
+    "same_review_previous_sha256": "4b16f261ac98aede92053bff9c8cc9571ebdd9c9ece4801a4052cc3f97bb92c6",
+    "source": "4d7f35bc595961eea86617b014742c3617a5f60c",
+    "tree": "06b287b256a205fa71a9a654e5dd874918e773c6",
+    "base": "5d661bc68cc663d2d622941cce0dbba4a2d9c56c",
+    "original_static_checkpoint": "d268ecb7211530e46b9bf797dbbd1eacf87ff871",
+    "artifacts_independently_read_and_hashed": {
+      "DELIVERY-4d7f.json": {
+        "bytes": 5448,
+        "sha256": "29d3e8063288842695a1687cc815a4a03f34e162d557a1cef63b952e4e649186"
+      },
+      "source-4d7f.patch": {
+        "bytes": 557755,
+        "sha256": "b0f33bfe062b4c3b25df5f5f991a442a3f5d11d0be010993e563bdd3571e05e2"
+      },
+      "basis-successor-4d7f.patch": {
+        "bytes": 7222,
+        "sha256": "6731dbdc406a9aedd824a75b9c0a9d971bf924f4075e458d9ff5f0f6457525f6"
+      },
+      "ASSEMBLY-d268.json": {
+        "bytes": 17134,
+        "sha256": "1560cc610b0ae153d873cd54441cfdc96e6bec773e2402fe07459a61cc454e70"
+      },
+      "source-d268.patch": {
+        "bytes": 556264,
+        "sha256": "e3b5af5bab3eab4b24d5474e8009cbcce6995fcd378c1e15eca340efff44b6a9"
+      }
+    },
+    "p7_same_source_review_artifacts": {
+      "source.patch": {
+        "bytes": 458212,
+        "sha256": "40e9fe15a0b95baf8928babd69313736e6354c55a99f86b179cd5ad4093c6ade"
+      },
+      "manifest.json": {
+        "bytes": 43488,
+        "sha256": "08ec2419356df5241371531c1ea1a24c992945e35c23ac31778429dac3318e89"
+      },
+      "integrated-independent-review.json": {
+        "bytes": 3054,
+        "sha256": "8738254bc5906986ed35372a0bb8718a0f696f5f7e81d307111f065e0c64a5d7"
+      }
+    },
+    "review_status": "BOUNDED_SOURCE_ASSOCIATION_AND_BASIS_SUCCESSOR_CLOSED0; INTEGRATED_PRODUCER_FULL_SCOPE_OPEN",
+    "original_static_result_preserved": {
+      "source": "d268ecb7211530e46b9bf797dbbd1eacf87ff871",
+      "result": "STRICT_NORMAL_IMPORTS_RED_2",
+      "cause": [
+        "supervisor_image.py _sbox_program returned None while actual caller used its value",
+        "actual basis argument was None instead of bytes"
+      ],
+      "limit": "Static source result only, not a Linux/runtime finding. No old result relabeled."
+    },
+    "successor_static_attribution": {
+      "source": "4d7f35bc595961eea86617b014742c3617a5f60c",
+      "owner_declared": "compile/Ruff/format/strict normal imports PASS48; embedded child compile PASS8; no Linux/runtime",
+      "reviewer": "Read source, artifacts, Git identities and AST/hash data only; did not run static commands, import production, test, build or execute child code."
+    },
+    "exact_association": {
+      "p7_review": "Existing integrated-independent-review.json CLOSED0, source-only/HELD, reviewed exact 46-path patch on ffcc81; no new parallel review stream.",
+      "candidate_blobs": "45 of 46 P7 manifest candidate byte sizes and SHA256 match actual 4d7f Git blobs exactly. Sole exception is supervisor_image.py, explained completely by the released authenticated-bytes return successor; original 158138B SHA6c0974ae89d0b55ce01fd5eb84dbd5ea81705cfb5ff859c463eb21d686f164a7 to actual158275B SHA0ed7b484cc54e31c558276473ba1d92cb3446d2ac311eb92ad80145d758eafd4.",
+      "final49": "All eight actual source/test blobs match reviewed e5596250e2f17d457b8c3eb1b72034a687061d78 exactly, including tests/unit/service/test_brain_final_labels.py. Therefore e559 findings and its UNRUN limits transfer without new success credit.",
+      "protected_blobs": "Runtime, brain_wire, brain_invocation, brain_specs, supervisor runner exact base5d661. No current Core/FINAL schema/P8 model-spec or native expected-charter implementation edited by this composition.",
+      "manifest": "330 FILE rows vs320 before. Exactly28 selected changes:18 existing plus10 additions, all independently match actual immutable Git-source SHA256.302 old rows, format and four lock rows exact; no removed rows.",
+      "kernel": "Actual supervisor.py177384B SHA3ce97117879e3a3e4409dac0453c3429127949af122587a721948734bd1105f4 matches supervisor_image.KERNEL_SHA and paired test _KERNEL_SHA. Entire clock-daemon test file equals base after only that literal replacement; all test bodies/assertions retained."
+    },
+    "bounded_source_reconstruction": {
+      "basis_return": "Only product delta d268 to4d7f is _sbox_program None->bytes, bind the once-read authenticated source.json bytes, decode/check the same object with all prior ancestry/mode/native/source checks, then return those same bytes. No second read, bypass, altered admission or authenticated-byte substitution.",
+      "genuine_origin": "Actual bootstrap verifies existing bound state; serve reopens original Ledger existing-only for bound runs, calls _require_bound_ledger before start_run/journal/consent/Guard mutation. First explicit IMAGE init writes SBOX_INIT, charter baseline and attestation schema in one same-ledger transaction. No default-start reinitialization inferred.",
+      "one_charter_owner": "Actual _run constructs one ConfirmedCharter(CharterStore(same ledger, devices, clock, ceilings=consent.ceilings)); passes that same object to Core CharterGet, web handlers and attest Receiver. Core gets digest/revision from verified history; native gets raw UTF8 history bytes from same confirmed source. No approval-session digest, second store, constant digest or text/key export added to Core.",
+      "confirmed_release": "Root-confirmed slot checks actual held STATE/current/release archive+manifest/source and rechecks physical identity after job. Root descriptor handler closes received FDs before charter.complete and answer. ConfirmedCharter.history checks current-slot identity before and after durable history read; missing/unconfirmed/changed state stays HELD.",
+      "human_limit": "Source carries3072 default,1024..16384 range through existing CeilingStore HUMAN source; artifact baseline authenticates exact IMAGE bytes. Actual initialization/readiness not executed or granted.",
+      "final_caller": "BrainService adds Final producer from same existing Hub/exchange/PackStore and ordinary._scores, without new score owner/task/timer/queue. Existing initialization future and market _event_task await ordinary then Final only if service open; actual close fences ordinary then Final before CurrentStatus/Human/installation cleanup awaits. Other close/getter sections unchanged."
+    },
+    "open_conditions_and_no_credit": [
+      "P7 pending socket/thread closed-reference normalization addendum is not in these bytes and is not reviewed or accepted here. Original bounded physical-lifetime conditions and four None operational activation timings remain HELD until measured.",
+      "Ordinary LABEL_CLOSED_REST_ERROR_CONTINUES_TO_NEXT_READ remains OPEN: typed per-subject REST error continue can bypass post-await close recheck. No new causal/result inferred from this source review.",
+      "FINAL_LABEL_REST_FAILURE_STARVES_HEALTHY_TARGETS remains OPEN on exact e559 producer: outer MarketRestError aborts healthy remaining subjects/targets. Final actual1680-bar/two-page append/reopen and composed service cancellation/error controls remain UNRUN.",
+      "Current V3 original-chain calibration audit consumer closure remains OPEN; new before6a266 controls still UNRUN here. No 49-pair all-consumer acceptance.",
+      "RootCharter46 source association is source-only; real same-origin native publication, image build, init/TLS/FD handoff, current-peer/source proof and operational timing are not runtime-proven by this review.",
+      "No WORK53/local backend production composition in4d7f. No combined54 source reviewed.",
+      "PAPER EARLY labels stay hypothetical/nonfinancial; no execution/PnL/authority or LIVE grant from any label/book metadata.",
+      "No Linux/native/PAPER order/durable restart/phase/financial/deploy acceptance or full-scope C0. All historical RED/UNKNOWN/source limits and overlapping results retain original identities."
+    ],
+    "affected_scope_guidance": "Reuse exact P7 source-only review and exact Final source review. Eventual affected qualification must cover actual changed deployment/init/confirmed-slot/Charter Core and native importers, paired KERNEL/image/build checker controls and actual same-service Final caller. Add measured before/after REST-close, Final starvation,1680/two-page+record cap/reopen, and service cancellation/primary+secondary cleanup controls. No automatic whole Runtime, math, native or phase campaign from filename or transitive imports.",
+    "reviewer_activity": "Read-only immutable Git/cache source and AST/hash comparisons; wrote only this SAME canonical review append. No source/tests/worktree/run/cleanup/IPC/protected-state read or hash."
   }
 }

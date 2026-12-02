@@ -1,0 +1,61 @@
+{
+  "state": "CANDIDATE_OFFER_NOT_ADOPTED",
+  "scope": "STATIC_TOOL_ONLY",
+  "original_live_sha256": "cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b",
+  "frozen_p12_parent_sha256": "1fd3a62f1376a968236ba64857d1a63aa080a94715bb6954dba0593952815335",
+  "candidate_sha256": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
+  "patch_sha256": "b3c7e7ce5baefdc57d7ad74b4e2045a7d1dc61a6c52c5efe8df89b6a597d7f5e",
+  "controls_sha256": "573dbbf955aaa138b0a0394f0c5e2a37d795462ada2645267afa6af0f2e7d36c",
+  "static_control_script_sha256": "ac9c63b2679f5a3d7576330ee29df4c2daaec0d1c2ecc81bca7e768c9e67d45e",
+  "static_results_sha256": "9f09cdbe56f1cb8e1a8197390ef2683859ffdd8c8fc3355b577687724b238f3a",
+  "literal_delta_controls_passed": 62,
+  "literal_delta_controls_total": 62,
+  "unchanged_p11_literal_controls_passed": 17,
+  "actual_source_reproduction": {
+    "test_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\tests\\unit\\sys\\power\\test_power_start.py",
+    "test_sha256": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "producer_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\src\\trader\\sys\\power\\power_start.py",
+    "producer_sha256": "e828fec9c4ae21b7b1a6101c0a6d3aa88834e34c6c978b684fe1b4058b8bd930",
+    "original": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "parent": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "candidate": [],
+    "passed": true
+  },
+  "inherited_parent_selfcheck_red": true,
+  "parent_selfcheck": {
+    "state": "RED",
+    "error": "(('parametrize', [], True),)"
+  },
+  "candidate_selfcheck": {
+    "state": "RED",
+    "error": "(('parametrize', [], True),)"
+  },
+  "live_wf_modified": false,
+  "pregate_pin_modified": false,
+  "linux_controls": "UNRUN",
+  "product_tests": "UNRUN",
+  "official_qualification": "UNRUN",
+  "adoption_owner": "P6/P12 after frozen-parent terminal and integrated review",
+  "apply_check": "PASS_READ_ONLY_GIT_APPLY_CHECK_ON_EXACT_1FD3_PARENT_COPY",
+  "apply_check_command": "git apply --check --directory=.cache/integration/p19-closure-20261202/oracle-tool/apply-check candidate.patch",
+  "proof_forms": [
+    "plain source-proved nonnumeric Enum/StrEnum members",
+    "nonempty tuple/frozenset",
+    "frozenset unions with finite set literals or other proved frozensets",
+    "single-binding local/import aliases",
+    "serialized value/name only of proved symbolic enums"
+  ],
+  "still_guarded": [
+    "numeric values and numeric-looking enum strings",
+    "mixed/custom/unknown/dynamic values",
+    "mutable/named mutable intermediates",
+    "constructor shadow or builtins namespace import",
+    "reassignment/forward binding/cycles/star import/reflection",
+    "existing fixture-size and independent-pin machinery"
+  ],
+  "existing_symbolic_scalar_proof": "UNCHANGED_AST; existing P11 literal controls17/17; inherited parent selfcheck RED preserved"
+}

@@ -1,0 +1,25 @@
+{
+  "status": "CONSTRUCTOR_INVENTORY_AND_SHARED_LEGACY_GETTER_DRAFT_PENDING_EXPLICIT_V3_ORIGIN",
+  "base": "f3a81f26bd61b1e5f6c7557ecc5dc5a90c9ab847",
+  "inputs": [
+    {
+      "path": "src/trader/sys/service/paper_brain_authority.py",
+      "sha256": "aad708f51b92326abfe0036ae127b77a21c52cf0de125b6560ca8a9a0b9a69ea",
+      "bytes": 12596
+    },
+    {
+      "path": "tests/unit/service/test_paper_brain_authority.py",
+      "sha256": "66d39d1c00c13601ff92f38657994f24bcf3998956994f759108a2735d4644d7",
+      "bytes": 13604
+    }
+  ],
+  "predecessor": "f0b7273cd750f20e433fd9eb396afd6b0e50f4fb / eefe42996fb59c00b97e9b8ce481945a0437b0a9",
+  "record_supplier": "fcdc53eb0a555faa520ff782414a2d95ab177107",
+  "public_API": "accepted_entry -> tuple[DecisionV2, JournalEntry, JournalEntry] | None",
+  "after_durable_hook": "observe_decision(entry:JournalEntry)->None, read/dirty-only after original durable append+projection",
+  "critical_gap": "All actual fcdc DecisionRecordV3 mode values are EARLY. No V3 financial acceptance until exact new explicit producer-origin discriminator supplied by domain owner. Existing original_final_book triple alone is insufficient per Root.",
+  "consumer_gap": "actual eefe management_entry.capture_management_entry accepts only DecisionRecordV2/AiCallRecord and needs P11-owned typed V3 branch. f3 has neither accepted_entry nor submit_decision_job/InvocationPublication closure.",
+  "physical_join": "Decision3 final_call_record_hash -> actual AiCall3 repair attempt -> Dispatch3 -> original_call_plan(Plan1); outcome.final logical attempt0 must not select physical final by request_id",
+  "runtime": "UNRUN",
+  "source_writes": false
+}

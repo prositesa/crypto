@@ -1,0 +1,157 @@
+unused-noqa: [*] Unused `noqa` directive (unused: `PLR0913`)
+  --> src\trader\learn\gate\intake.py:87:26
+   |
+86 |     @classmethod
+87 |     def from_committed(  # noqa: PLR0913 -- The candidate, Core policy and admitted read allocations are explicit.
+   |                          ^^^^^^^^^^^^^^^
+88 |         cls,
+89 |         repository: LabRepository,
+   |
+help: Remove unused `noqa` directive
+   |
+86 |     @classmethod
+   -     def from_committed(  # noqa: PLR0913 -- The candidate, Core policy and admitted read allocations are explicit.
+87 +     def from_committed(
+88 |         cls,
+   |
+
+complex-structure: `ingest` is too complex (14 > 12)
+   --> src\trader\store\repos\lab.py:473:9
+    |
+471 |         return self.owner.call(operation)
+472 |
+473 |     def ingest(
+    |         ^^^^^^
+474 |         self,
+475 |         batch_id: str,
+    |
+
+complex-structure: `operation` is too complex (13 > 12)
+   --> src\trader\store\repos\lab.py:485:13
+    |
+483 |         digest = _outcomes_digest(ordered)
+484 |
+485 |         def operation(writer: WriterConnection) -> IngestResult:
+    |             ^^^^^^^^^
+486 |             require_full(writer)
+487 |             with writer.transaction():
+    |
+
+typing-only-first-party-import: Move application import `trader_domain.lab_spec.RegistrationSource` into a type-checking block
+  --> src\trader_domain\lab_result_document.py:15:36
+   |
+14 | from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, TrialDelivery
+15 | from trader_domain.lab_spec import RegistrationSource
+   |                                    ^^^^^^^^^^^^^^^^^^
+16 | from trader_domain.lab_vocab import LabModel, Ref
+17 | from trader_domain.risk_records import Sha256Hex
+   |
+help: Move into type-checking block
+
+typing-only-first-party-import: Move application import `trader_domain.risk_records.Sha256Hex` into a type-checking block
+  --> src\trader_domain\lab_result_document.py:17:40
+   |
+15 | from trader_domain.lab_spec import RegistrationSource
+16 | from trader_domain.lab_vocab import LabModel, Ref
+17 | from trader_domain.risk_records import Sha256Hex
+   |                                        ^^^^^^^^^
+18 |
+19 | if TYPE_CHECKING:
+   |
+help: Move into type-checking block
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\domain\test_lab_result_document.py:140:42
+    |
+138 |     else:
+139 |         actual_outcomes = (outcomes[0],)
+140 |     with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_INPUT_MISMATCH$"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |         document.require_inputs(
+142 |             batch_id=batch_id, source=actual_source, outcomes=actual_outcomes
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\domain\test_lab_result_document.py:150:42
+    |
+148 |     source, result, outcomes = original_inputs()
+149 |     boundary_input = (outcomes[0],) * count
+150 |     with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+151 |         BatchResultDocument.for_inputs(
+152 |             batch_id=BATCH_ID, source=source, outcomes=boundary_input, document=result
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+pytest-raises-ambiguous-pattern: Pattern passed to `match=` contains metacharacters but is neither escaped nor raw
+   --> tests\unit\domain\test_lab_result_document.py:158:42
+    |
+156 | def test_factory_requires_an_immutable_original_terminal_input_tuple() -> None:
+157 |     source, result, outcomes = original_inputs()
+158 |     with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
+    |                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+159 |         BatchResultDocument.for_inputs(
+160 |             batch_id=BATCH_ID,
+    |
+help: Use a raw string or `re.escape()` to make the intention explicit
+
+line-too-long: Line too long (101 > 100)
+   --> tests\unit\lab\test_retune_result.py:120:101
+    |
+118 |     assert document.batch_id == batch.batch_id
+119 |     assert document.source_sha256 == batch.source.sha256
+120 |     assert tuple(item.job for item in document.outcomes) == tuple(job.digest() for job in batch.jobs)
+    |                                                                                                     ^
+121 |     assert all(
+122 |         isinstance(item, FailedOutcomeBinding)
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\lab\test_retune_result.py:134:5
+    |
+132 |     batch, result, outcomes = original_inputs("crp1_pump_follow")
+133 |     other, _, other_outcomes = original_inputs("crp1_other")
+134 |     assert batch.source is not None and other.source is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+135 |     with pytest.raises(ValueError, match="RETUNE_RESULT_SOURCE_MISMATCH"):
+136 |         build_retune_study_document(
+    |
+help: Break down assertion into multiple parts
+    |
+133 |     other, _, other_outcomes = original_inputs("crp1_other")
+    -     assert batch.source is not None and other.source is not None
+134 +     assert batch.source is not None
+135 +     assert other.source is not None
+136 |     with pytest.raises(ValueError, match="RETUNE_RESULT_SOURCE_MISMATCH"):
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\learn\runtime\test_retune_intake.py:320:5
+    |
+318 |     assert canonical_bytes(retention["original_source"]) == source.source_json
+319 |     committed = LabRepository(writer).get(source.batch_id).result
+320 |     assert committed is not None and committed.result_document is not None
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+321 |     assert source.result_data == committed.result_document.document.document_json.encode("utf-8")
+    |
+help: Break down assertion into multiple parts
+    |
+319 |     committed = LabRepository(writer).get(source.batch_id).result
+    -     assert committed is not None and committed.result_document is not None
+320 +     assert committed is not None
+321 +     assert committed.result_document is not None
+322 |     assert source.result_data == committed.result_document.document.document_json.encode("utf-8")
+    |
+
+too-many-statements: Too many statements (58 > 50)
+   --> tests\unit\learn\test_retune_runtime.py:255:5
+    |
+255 | def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
+    |     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+256 |     lab_owner: WriterThread,
+257 |     data_dir: Path,
+    |
+
+Found 12 errors.
+[*] 3 fixable with the `--fix` option (2 hidden fixes can be enabled with the `--unsafe-fixes` option).

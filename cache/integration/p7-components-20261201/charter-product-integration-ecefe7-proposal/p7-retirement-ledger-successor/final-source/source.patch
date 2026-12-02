@@ -1,0 +1,442 @@
+diff --git a/src/trader_safebox/bootstrap.py b/src/trader_safebox/bootstrap.py
+index 3f143d9d0314b7fbdb74cee01f15f6ba6f8489ce..af5dba0f78e2711c0ba97b374924a7427d9d5ce1 100644
+--- a/src/trader_safebox/bootstrap.py
++++ b/src/trader_safebox/bootstrap.py
+@@ -171,6 +171,7 @@
+     initializer = None
+     tls_owner = None
+     owned_fd = True
++    owners_unretired = False
+     try:
+         if tuple(sys.argv[1:]) not in {(), ("--tls-setup",)}:
+             return 78
+@@ -189,16 +190,22 @@
+             tls_owner,
+             setup_only=tuple(sys.argv[1:]) == ("--tls-setup",),
+         )
+-    except (OSError, ValueError):
++    except BaseException as error:
++        owners_unretired = sbx.bootstrap_retirement_unconfirmed(error)
++        if owners_unretired or not isinstance(error, (OSError, ValueError)):
++            raise
+         return 78
+     finally:
+         try:
+-            _close_owners(tls_owner, initializer, owner)
++            if not owners_unretired:
++                try:
++                    _close_owners(tls_owner, initializer, owner)
++                finally:
++                    if intake is not None:
++                        for key in (intake.current, intake.next):
++                            if key is not None:
++                                key.wipe()
+         finally:
+-            if intake is not None:
+-                for key in (intake.current, intake.next):
+-                    if key is not None:
+-                        key.wipe()
+             if owned_fd:
+                 with suppress(OSError):
+                     os.close(_FD)
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index d456857072a8c0ecdaedc29b7c764f7c2141fa6f..b863fdda155ae8df059cdb3f29c1ff775bb25a1f 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -1078,7 +1078,7 @@
+ [[file]]
+ path = "src/trader_safebox/gate/server.py"
+ kind = "FILE"
+-sha256 = "ecb599b602fc344315a05ff144ea07f59c694b8ab7cc36e111ca8e2e211ba9e4"
++sha256 = "38d9a0154f7a1261808404573df719736d77aee2744f8fb62522768acc6dda60"
+ 
+ 
+ [[file]]
+@@ -1096,7 +1096,7 @@
+ [[file]]
+ path = "src/trader_safebox/sbx.py"
+ kind = "FILE"
+-sha256 = "bbd82f34d77f4a199ccd31b662a8d5969aa299910723a4bb1d782396b5b1af33"
++sha256 = "04a684a50279ea6b86e29278eda54fd6c9a1e11357cc423377200c36aee52489"
+ 
+ 
+ [[file]]
+@@ -1827,7 +1827,7 @@
+ [[file]]
+ path = "src/trader_safebox/bootstrap.py"
+ kind = "FILE"
+-sha256 = "48c76216698c2914da166926e7de23ccfd54556891a1b52d257d0634a6cb49d5"
++sha256 = "88bf1f93ce915c6f7a8bc0c7f56790d31b2cbe10c34a66672dbba25d64313a3d"
+ 
+ 
+ [[file]]
+diff --git a/src/trader_safebox/gate/server.py b/src/trader_safebox/gate/server.py
+index 812d3e354dfacdc17ff109ff2ea59a006b5624dd..b42a21d3b0f3b2e6db03de2f917b3ffd7a0ba8d3 100644
+--- a/src/trader_safebox/gate/server.py
++++ b/src/trader_safebox/gate/server.py
+@@ -48,6 +48,7 @@
+ import struct
+ import threading
+ from collections.abc import Callable, Mapping
++from contextlib import suppress
+ from dataclasses import dataclass
+ from enum import StrEnum
+ from pathlib import Path
+@@ -72,7 +73,7 @@
+     g13_pool,
+ )
+ from trader_safebox.guard.rules import Lane
+-from trader_safebox.vault.clock import Clock
++from trader_safebox.vault.clock import Clock, SystemClock
+ from trader_safebox.vault.import_legacy import ImportOwner
+ from trader_safebox.vault.init_owner import InitOwner
+ from trader_safebox.vault.tls_owner import TlsInitOwner
+@@ -126,6 +127,10 @@
+ 
+ class ServerError(ValueError):
+     """A fixed refusal of the server's own composition (never sent to a peer)."""
++
++
++class ListenerRetirementError(BaseExceptionGroup[BaseException]):
++    """Physical listener retirement could not be proved within its original bounds."""
+ 
+ 
+ class GateWriteAbortedError(RuntimeError):
+@@ -1255,6 +1260,7 @@
+         self._stopping = threading.Event()
+         self._lock = threading.Lock()
+         self._live: dict[AcceptedConnection, threading.Thread] = {}
++        self._pending_hello: dict[threading.Thread, socket.socket] = {}
+         self._socket: socket.socket | None = None
+         self._thread: threading.Thread | None = None
+         self._bound_path: tuple[int, int] | None = None
+@@ -1341,8 +1347,6 @@
+             raise ServerError("maintenance import needs the init owner")
+         if self._socket is not None:
+             raise ServerError("already listening")
+-        owner = _MaintenanceRootOwner(self._address)
+-        self._maintenance_owner = owner
+         if (
+             self._name != ROOT_SOCKET
+             or self._mode != ROOT_MODE
+@@ -1361,36 +1365,32 @@
+             )
+         else:
+             self._handler = serve_root({}, clock)
++        owner = _MaintenanceRootOwner(self._address)
++        self._maintenance_owner = owner
+         try:
+             self._socket = owner.open()
+             self._thread = threading.Thread(
+                 target=self._accept_loop, name="sbox-maintenance-root", daemon=True
+             )
+             self._thread.start()
+-        except BaseException:
+-            self._stopping.set()
++        except BaseException as primary:
+             try:
+-                owner.close()
+-            finally:
+-                if self._thread is not None and self._thread.ident is not None:
+-                    self._thread.join(THREAD_JOIN_S)
+-                self._socket = None
+-                if self._thread is None or not self._thread.is_alive():
+-                    self._thread = None
++                self._stop_root_maintenance(owner)
++            except ListenerRetirementError as cleanup:
++                raise ListenerRetirementError(
++                    "maintenance listener startup and retirement", [primary, cleanup]
++                ) from None
++            except BaseException as cleanup:  # noqa: BLE001 -- Retain both independent failures.
++                raise BaseExceptionGroup(
++                    "maintenance listener startup and retirement", [primary, cleanup]
++                ) from None
++            self._socket = None
++            self._thread = None
+             raise
+ 
+     def _stop_root_maintenance(self, owner: _MaintenanceRootOwner) -> None:
+-        self._stopping.set()
+-        try:
+-            if self._socket is not None:
+-                self._socket.close()
+-            if self._thread is not None:
+-                self._thread.join(THREAD_JOIN_S)
+-            with self._lock:
+-                live = list(self._live.items())
+-            for lease, thread in live:
+-                lease.shutdown()
+-                thread.join(THREAD_JOIN_S)
++        self._quiesce()
++        try:
+             self.refusals.flush(force=True)
+         finally:
+             owner.close()
+@@ -1408,6 +1408,9 @@
+                 if self._stopping.is_set():
+                     return
+                 continue
++            if self._stopping.is_set():
++                raw.close()
++                return
+             if self._admission.mode == "key":
+                 self._handshake(raw)
+                 continue
+@@ -1430,23 +1433,53 @@
+ 
+         def run() -> None:
+             try:
+-                lease = self._admission.accept(raw)
+-            except AdmissionError:
+-                self.refusals.note(-1)
+-                return
++                try:
++                    lease = self._admission.accept(raw)
++                except AdmissionError:
++                    self.refusals.note(-1)
++                    return
++                self._spawn(lease)
+             finally:
++                with self._lock:
++                    self._pending_hello.pop(thread, None)
+                 self._handshakes.release()
+-            self._spawn(lease)
+-
+-        threading.Thread(target=run, name=f"sbox-hello-{self._name}", daemon=True).start()
++
++        thread = threading.Thread(target=run, name=f"sbox-hello-{self._name}", daemon=True)
++        with self._lock:
++            stopping = self._stopping.is_set()
++            if not stopping:
++                self._pending_hello[thread] = raw
++        if stopping:
++            self._handshakes.release()
++            raw.close()
++            return
++        try:
++            thread.start()
++        except BaseException:
++            with self._lock:
++                self._pending_hello.pop(thread, None)
++            self._handshakes.release()
++            raw.close()
++            raise
+ 
+     def _spawn(self, lease: AcceptedConnection) -> None:
+         thread = threading.Thread(
+             target=self._run, args=(lease,), name=f"sbox-conn-{self._name}", daemon=True
+         )
+         with self._lock:
+-            self._live[lease] = thread
+-        thread.start()
++            stopping = self._stopping.is_set()
++            if not stopping:
++                self._live[lease] = thread
++        if stopping:
++            lease.close()
++            return
++        try:
++            thread.start()
++        except BaseException:
++            with self._lock:
++                self._live.pop(lease, None)
++            lease.close()
++            raise
+ 
+     def _run(self, lease: AcceptedConnection) -> None:
+         try:
+@@ -1461,21 +1494,65 @@
+             with self._lock:
+                 self._live.pop(lease, None)
+ 
++    def _quiesce(self) -> None:
++        """Retire this actual accept/hello/worker set before closing stores."""
++        with self._lock:
++            self._stopping.set()
++            listener, accept = self._socket, self._thread
++            pending = tuple(self._pending_hello.items())
++            live = tuple(self._live.items())
++        failures: list[BaseException] = []
++        if listener is not None:
++            try:
++                listener.close()
++            except BaseException as error:  # noqa: BLE001 -- Signal independently retained leases.
++                failures.append(error)
++        for _, raw in pending:
++            with suppress(OSError):
++                raw.shutdown(socket.SHUT_RDWR)
++        for lease, _ in live:
++            try:
++                lease.shutdown()
++            except BaseException as error:  # noqa: BLE001 -- Retain errors and continue other owners.
++                failures.append(error)
++        clock = SystemClock()
++        deadline = clock.monotonic_ns() + int(THREAD_JOIN_S * 1_000_000_000)
++        self._join_local(
++            accept, max(0.0, (deadline - clock.monotonic_ns()) / 1_000_000_000), failures
++        )
++        for thread, _ in pending:
++            self._join_local(
++                thread, max(0.0, (deadline - clock.monotonic_ns()) / 1_000_000_000), failures
++            )
++        for _, thread in live:
++            self._join_local(thread, THREAD_JOIN_S, failures)
++        with self._lock:
++            remaining = bool(self._pending_hello or self._live)
++        if remaining and not failures:
++            failures.append(ServerError("local listener ownership still active"))
++        if failures:
++            raise ListenerRetirementError("local listener retirement unconfirmed", failures)
++
++    @staticmethod
++    def _join_local(
++        thread: threading.Thread | None, wait: float, failures: list[BaseException]
++    ) -> None:
++        if thread is None:
++            return
++        if thread.ident is not None:
++            try:
++                thread.join(wait)
++            except BaseException as error:  # noqa: BLE001 -- Keep the join failure and inspect actual liveness.
++                failures.append(error)
++        if thread.is_alive():
++            failures.append(ServerError("local listener thread retirement unconfirmed"))
++
+     def stop(self) -> None:
+         owner = getattr(self, "_maintenance_owner", None)
+         if isinstance(owner, _MaintenanceRootOwner):
+             self._stop_root_maintenance(owner)
+             return
+-        self._stopping.set()
+-        if self._socket is not None:
+-            self._socket.close()
+-        if self._thread is not None:
+-            self._thread.join(THREAD_JOIN_S)
+-        with self._lock:
+-            live = list(self._live.items())
+-        for lease, thread in live:
+-            lease.shutdown()
+-            thread.join(THREAD_JOIN_S)
++        self._quiesce()
+         self.refusals.flush(force=True)
+         if not self._address.startswith("\0"):
+             path = Path(self._address)
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index 6be2f93dd274af4d801a33ef01f76a80f468c397..1f4b5384bd573a95a432d172886267c66acdc3d4 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -92,6 +92,7 @@
+     GateWrite,
+     Guard,
+     Listener,
++    ListenerRetirementError,
+     NoDispatcher,
+     NoView,
+     OrderView,
+@@ -319,6 +320,22 @@
+     stores: tuple[object, ...]
+ 
+ 
++def bootstrap_retirement_unconfirmed(error: BaseException) -> bool:
++    """Whether a live listener may still be using a bootstrap owner or key intake."""
++    if isinstance(error, ListenerRetirementError):
++        return True
++    retention = getattr(error, "_sbox_run_retention", None)
++    return isinstance(retention, _RunRetention) and any(
++        isinstance(owner, Listener) for owner in retention.owners
++    )
++
++
++def _require_bound_ledger(ledger: Ledger, bound: BoundState) -> None:
++    first = ledger.first_row()
++    if first is None or first.sha256 != bound.binding.sbox_db_genesis_sha256:
++        raise LedgerError("SBOX_START_GENESIS_REFUSED")
++
++
+ def serve(  # noqa: C901, PLR0912, PLR0915 -- Keep the actual run, retention and retirement in one owner.
+     layout: Layout, *, clock: Clock, boot_id: str, stop: threading.Event, seams: Seams
+ ) -> int:
+@@ -329,8 +346,12 @@
+     if not report.ok:
+         sys.stderr.write("SELFTEST_FAILED " + " ".join(report.failures) + "\n")
+         return EXIT_FAILED
+-    (layout.state / "journal").mkdir(mode=0o700, exist_ok=True)
+-    ledger = Ledger(layout.state / "sbox.db", clock=clock, create=seams.bound_state is None)
++    journal_dir = layout.state / "journal"
++    bound = seams.bound_state
++    if bound is None:
++        journal_dir.mkdir(mode=0o700, exist_ok=True)
++    ledger = Ledger(layout.state / "sbox.db", clock=clock, create=bound is None)
++    start_attempted = False
+     clean = False
+     journal: Journal | None = None
+     primary: BaseException | None = None
+@@ -339,8 +360,12 @@
+     failures: list[BaseException] = []
+     code = EXIT_FAILED
+     try:
++        if bound is not None:
++            _require_bound_ledger(ledger, bound)
++            journal_dir.mkdir(mode=0o700, exist_ok=True)
++        start_attempted = True
+         ledger.start_run(boot_id=boot_id)
+-        journal = Journal(layout.state / "journal", boot_id=boot_id, clock=clock)
++        journal = Journal(journal_dir, boot_id=boot_id, clock=clock)
+         if journal.tail_cut is not None:
+             cut = journal.tail_cut
+             ledger.record(
+@@ -374,11 +399,12 @@
+                 failures.append(error)
+             else:
+                 clean = primary is None
+-        try:
+-            # An exception is unclean and counts towards SBOX_UNSTABLE.
+-            ledger.stop_run(clean=clean)
+-        except BaseException as error:  # noqa: BLE001 -- Closing the independent descriptor is still required.
+-            failures.append(error)
++        if start_attempted:
++            try:
++                # An exception is unclean and counts towards SBOX_UNSTABLE.
++                ledger.stop_run(clean=clean)
++            except BaseException as error:  # noqa: BLE001 -- Closing the independent descriptor is still required.
++                failures.append(error)
+         try:
+             ledger.close()
+         except BaseException as error:  # noqa: BLE001 -- Preserve every retirement failure.
+@@ -1121,19 +1147,28 @@
+         clock=clock,
+         mode=ROOT_MODE,
+     )
++    if init_owner is not None:
++        listener.start_root_maintenance(
++            clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
++        )
++    else:
++        listener.start_root_maintenance(clock)
+     try:
+-        if init_owner is not None:
+-            listener.start_root_maintenance(
+-                clock, import_owner=import_owner, init_owner=init_owner, tls_owner=tls_owner
+-            )
+-        else:
+-            listener.start_root_maintenance(clock)
+         _write_status(layout, "UNRESTORED", clock)
+         while not stop.wait(FLUSH_EVERY_S):
+             listener.refusals.flush()
+             _write_status(layout, "UNRESTORED", clock)
+-    finally:
+-        listener.stop()
++    except BaseException as primary:
++        try:
++            listener.stop()
++        except ListenerRetirementError as cleanup:
++            raise ListenerRetirementError(
++                "maintenance run and retirement", [primary, cleanup]
++            ) from None
++        except BaseException as cleanup:  # noqa: BLE001 -- Retain the run error and cleanup error.
++            raise BaseExceptionGroup("maintenance run and retirement", [primary, cleanup]) from None
++        raise
++    listener.stop()
+     return 78
+ 
+ 

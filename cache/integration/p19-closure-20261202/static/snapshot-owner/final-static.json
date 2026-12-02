@@ -1,0 +1,129 @@
+{
+  "utc": "2026-12-02T17:37:03.911211+00:00",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-snapshot-owner\\CRYPTO",
+  "base_head": "6d006953f8c10bba639b20ee44746fe8d224f1a5",
+  "scope": [
+    "src/trader/store/connection.py",
+    "src/trader/store/authorizer.py",
+    "src/trader/store/writer_lock.py",
+    "src/trader/store/snapshot_owner.py",
+    "tests/unit/store/test_snapshot_owner.py"
+  ],
+  "pins": [
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "11c33d8080946557a12de68ea98e2e912d90e4da9936368cdef2d25601cf9bfc",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/authorizer.py",
+      "sha256": "f6bb3eb608a704b512fda7082318c13abf17085182937f7f40a1cfef01f55bca",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "sha256": "6e934c33501258ce74630eaae98f857133b08bc369325541941038f9f9ec6d79",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/snapshot_owner.py",
+      "sha256": "b9289c039234b6ec103662e4ba1c97a8f2eb5f70240b9850b41835c5f9e327ef",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_owner.py",
+      "sha256": "e80d6903afa4600e7abd44fd959edde5fe75df481d3f5f64685b189e50a4daf1",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/connection.py",
+        "src/trader/store/authorizer.py",
+        "src/trader/store/writer_lock.py",
+        "src/trader/store/snapshot_owner.py",
+        "tests/unit/store/test_snapshot_owner.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/connection.py",
+        "src/trader/store/authorizer.py",
+        "src/trader/store/writer_lock.py",
+        "src/trader/store/snapshot_owner.py",
+        "tests/unit/store/test_snapshot_owner.py"
+      ],
+      "exit_code": 0,
+      "stdout": "5 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\snapshot-owner\\mypy-cache",
+        "src/trader/store/connection.py",
+        "src/trader/store/authorizer.py",
+        "src/trader/store/writer_lock.py",
+        "src/trader/store/snapshot_owner.py",
+        "tests/unit/store/test_snapshot_owner.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 5 source files\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "sqlite_connect_sites": [
+    273,
+    634
+  ],
+  "tests": "UNRUN: Windows static-only; no pytest, Linux, SSH, or sync invoked",
+  "qualification": "UNQUALIFIED candidate; original retirement/build callbacks remain required",
+  "committed_head": "9fab456d9f82dcf5e9c344bdceb2afe84b1b72a7",
+  "branch": "codex/p19-snapshot-owner-20261202",
+  "worktree_status": "",
+  "original_owner_integration": {
+    "retirement": "OriginalSnapshotRetirement(database,lock,check,/,*,durability)->None",
+    "market_build": "OriginalMarketBuild(settings,budget,/,*,durability)->SchemaFact",
+    "actual_absence": [
+      "WriterThread.close has neither immutable deadline/check nor shared failure witness",
+      "Store.close retires handles but is not proof of joined runtime writer/job lifetimes",
+      "MarketSchemaOwner.open has its own relative wait and no P19 shared failure witness"
+    ],
+    "default": "MissingSnapshotHookError / MissingMarketRecoveryHookError before publication",
+    "no_placeholder_hunk": "No applicable runtime hunk is fabricated against frozen owner APIs; original owner must implement the above actual bounded callbacks before wiring them"
+  }
+}

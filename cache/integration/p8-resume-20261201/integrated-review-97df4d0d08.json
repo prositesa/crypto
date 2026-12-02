@@ -1405,6 +1405,369 @@
         "All18 prior followups and all historical RED/UNKNOWN/phase OPEN limits remain preserved. Actual private-tree native measurement, runtime/install/activation, cold-exclusive DATA and whole P8 acceptance remain unproven by this review.",
         "Only this same canonical review is CAS-appended. New review and carrier publication through sync-state is not claimed by this append."
       ]
+    },
+    {
+      "source_head": "c5bed125b7cbeee5fb9b2e94febfd8d2a92d73c3",
+      "source_tree": "fd1e8dd01fc056ce5f9a89471b4936fd31e41a30",
+      "base": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+      "reviewed_utc": "2026-12-02T16:29:47.801918+00:00",
+      "reviewer": "/root/sync_retirement_execution; independent of OwnedLocalBackend and its released invocation/bootstrap hunks",
+      "verdict": "OPEN2 source review: retain and join every owned Task on close failure, and serialize or join concurrent local backend retirement; no runtime acceptance",
+      "scope": "One continuation of the existing integrated review for actual OwnedLocalBackend execution, unchanged cf7 OllamaAdapter dependency, bounded invocation/startup integration and six direct unit cases as source. No new review report or test campaign.",
+      "prior_review": {
+        "bytes": 89553,
+        "sha256": "ffc630871caa82a0cc1a408b368d3d77dc1c63290c60de6a9512373f0ab429a3",
+        "followups": 19,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [
+        {
+          "id": "P8-LOCAL-TASK-RETIREMENT-C5BED",
+          "priority": "P1",
+          "status": "OPEN",
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "lines": [
+            495,
+            496,
+            497,
+            498,
+            501,
+            502,
+            503,
+            508,
+            509,
+            515
+          ],
+          "trigger": "aclose owns both receive and an active local work Task. Stopping receive raises or times out before the loop reaches work.",
+          "observed_source_behavior": "The for loop aborts at the first _stop failure. It never cancels/joins the remaining work Task. The new finally then calls backend.retire while execute may still own the HTTP operation, and unconditionally clears both Task references. LOCAL_OPERATION_ACTIVE/retained retirement debt remains visible, but it does not cancel or join that work Task.",
+          "impact": "The new local resource lifetime does not establish parent cancel -> actual Task completion -> adapter retirement on this error path. A local request may continue after close lost its parent-owned Task handle. An error/closed flag is not proof of resource retirement. This is a source-reachable failure trace, not an observed runtime leak or false phase GREEN.",
+          "requested_correction": "Attempt bounded cancellation/join for every owned Task even when another stop fails; preserve original/cleanup errors together, retain unresolved Task ownership and debt, and retire the backend only after actual work completion. Do not infer retirement from cleared fields or a completed Future alone.",
+          "scope_note": "The base had the stop-loop pattern; this finding applies to the new local-backend lifetime and the released aclose integration, without claiming an unrelated whole-framework review."
+        },
+        {
+          "id": "P8-LOCAL-CONCURRENT-CLOSE-C5BED",
+          "priority": "P2",
+          "status": "OPEN",
+          "paths": [
+            "src/trader_harness/supervisor/invocation.py",
+            "src/trader_harness/providers/local/backend.py"
+          ],
+          "lines": {
+            "invocation.py": [
+              487,
+              488,
+              489,
+              491,
+              508,
+              509
+            ],
+            "backend.py": [
+              141,
+              143,
+              145,
+              147,
+              150,
+              151,
+              152,
+              153,
+              155,
+              156
+            ]
+          },
+          "trigger": "The existing startup shutdown producer calls session.aclose while the pump may enter its own finally/aclose. With no active call, a second close reaches backend.aclose while the first is awaiting actual adapter/client close.",
+          "observed_source_behavior": "The newly changed already-_closed branch starts backend.aclose again instead of joining the first owner. OwnedLocalBackend does not serialize or join its retirement. The underlying adapter refuses overlap with LOCAL_BUSY. That transient concurrent-close error becomes permanent _retirement/_debt, and can make the first close report LOCAL_CLEANUP_UNCONFIRMED after it actually finished the client close.",
+          "impact": "A healthy single adapter can be permanently held by a concurrent idempotent shutdown attempt. The actual existing pump/shutdown producer combination supplies the two callers; the interleaving is a static possibility, not a reproduced runtime result.",
+          "requested_correction": "Give the existing parent lifetime one explicit retirement owner/result and have concurrent/repeated closes join or report that actual retirement. Preserve bounded cancellation and all debt; do not add a second adapter, watcher, hidden mutex across I/O or a closed-flag retirement claim."
+        }
+      ],
+      "checked": {
+        "auth_and_debit_order": "Unchanged Core runtime _one: _admit_charter, fresh queue/_prepare and installation rechecks, durable budget.reserve, pending record, CoreInvocationProducer.produce/persisted debit binding, then authenticated send. Core producer check precedes debit; produce verifies that debit and carries original IDs, schema, scope and expected charter. New local execution is reached only after authenticated link ACK/frame guard.take and unchanged BrainRunner._admit.",
+        "Native_and_Management_preservation": "Core runtime, Management implementation, BrainService, brain wire/catalog/specs and BrainRunner bytes remain exact b8f7. Invocation _frame, connect, _call_scope and _stop ASTs are exact base. Existing NativeV1/V2 verbs/guard and Charter/account/model/canary/output-check authority remain. OLLAMA remains limited to existing LOCAL_ROLES; no Management privilege or profile is granted.",
+        "UID_and_scope": "Existing ProviderId.OLLAMA UID1109 and runner UID+30 are reused. Constructor validates real RunnerHello/LocalLimits, OLLAMA provider, same HELLO fields and the same Clock object; startup installed observation remains the authority. No new SPECS/PREPARED_SPECS/4-profile/default admission or model-set change.",
+        "answer_projection": "Uses original request_id/account/model and actual HELLO provider/version, Clock UTC/monotonic observations and latency. output_sha256 is recomputed from UTF-8 answer_json, not LocalReply.response_sha256/HTTP envelope; process exit/signal/stderr facts remain unknown. Core wire/hash and runner correlation validators remain.",
+        "one_actual_adapter": "OwnedLocalBackend constructs one original OllamaAdapter; no per-call adapter/queue/retry. Adapter max_connections1/max_keepalive_connections1, fixed loopback URL, no redirects/proxy/env/auth, explicit LocalLimits and original one-slot/deadline/retirement semantics are unchanged cf7. Backend refuses reuse after cleanup debt and keeps primary/cleanup grouping; OPEN2 covers gaps in the parent/concurrent retirement integration.",
+        "factory_and_readiness": "LocalBackendFactory is only a trusted composition Protocol with no implementation/defaults. None is explicitly held. Actual installed_cli/spec/observation reader and version/tree/age checks are unchanged; no synthetic health, canary, limits, readiness or installation fact is produced.",
+        "working_runtime_limit": "Main still invokes bootstrap(settings) without a local_factory, and the unchanged SPECS contains the four existing CLI providers, not OLLAMA. Thus this source adds a real execute -> original adapter path and a held composition hook, but it is not a working admitted entrypoint/runtime or proof that selected models are installed/resident. Missing actual readiness/limits/version/spec producers remain OPEN rather than inferred from the Protocol.",
+        "tests": "Five direct functions/six parametrized unit cases are UNRUN. They inspect projection/debt/manual cancel-and-await, not actual InvocationSession concurrent/failed-close integration, provider inference or native runtime."
+      },
+      "source_pins": [
+        {
+          "path": "src/trader_harness/providers/local/backend.py",
+          "bytes": 6365,
+          "sha256": "64c0147045cc9b42ce3569d09ee533952982dc9d5b79773f8f44f2b4eaea4ca3"
+        },
+        {
+          "path": "src/trader_harness/providers/local/ollama.py",
+          "bytes": 28473,
+          "sha256": "0aac33e1965cfc2c31386f9a31b77a3578121731a3d91b2cc63eef15e78a0811",
+          "byte_equal_cf7": true
+        },
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "bytes": 20856,
+          "sha256": "af7b448bdb238517d7522f5234b5d490a629d0aa57387a505dd3b5a64f2fb359"
+        },
+        {
+          "path": "src/trader_harness/supervisor/startup.py",
+          "bytes": 19295,
+          "sha256": "494b34e0258582912ae35dfb2496b0d977367fd61f4b4bd6b49c729e63ff6f2f"
+        },
+        {
+          "path": "tests/unit/brain/test_local_backend.py",
+          "bytes": 7319,
+          "sha256": "415c3000d8c4a74ad8259df5ca0f675fee7dd3683848c30096c8a9887dd75500"
+        },
+        {
+          "path": "src/trader/agent/brain/runtime.py",
+          "sha256": "f45eca83cb34d20a715dbfaf7d45be98f96a4cfacde62f2267c71b7f75fb248d",
+          "byte_equal_b8f7": true
+        },
+        {
+          "path": "src/trader/agent/brain/management.py",
+          "sha256": "82870047182772d08869ce3c2c392d2deb78e4222784ae9629e58a1420eb77ce",
+          "byte_equal_b8f7": true
+        }
+      ],
+      "preservation": "Source head/tree/clean status read back exact. main, installed_cli, decode_observation, _shield_shutdown, _shutdown_connected and _serve_connected ASTs remain exact b8f7. Their preservation does not close the new local retirement interactions identified above.",
+      "limits": [
+        "Review source only. No source edit, test, pre-gate, Linux/native job, HTTP/provider request, credential/production action, sync or process monitor was performed.",
+        "Reported static5 PASS and six UNRUN cases are not new execution evidence from this reviewer. No actual admitted local/model runtime, financial PAPER/recovery or phase GREEN follows from code review.",
+        "All19 prior followups and historical RED/UNKNOWN/source conclusions remain preserved. Exact c5bed remains OPEN2 until a separately pinned bounded repair is reviewed.",
+        "Only this existing canonical review is CAS-appended; it is not claimed already synchronized/published."
+      ]
+    },
+    {
+      "source_head": "cd16ca680a92f77c0c11c6e51b166150e0196d84",
+      "source_tree": "4e09543c8de245c2fd953ad775e2e9e48df8431a",
+      "base": "c5bed125b7cbeee5fb9b2e94febfd8d2a92d73c3",
+      "reviewed_utc": "2026-12-02T16:56:51.399032+00:00",
+      "reviewer": "/root/sync_retirement_execution; same independent source review of the local retirement successor",
+      "verdict": "CLOSED0 bounded source closure of the two c5bed retirement findings at exact cd16; seven new Linux cases UNRUN and actual admitted runtime/phase remain unproven",
+      "scope": "Continue followup20 using only the released InvocationSession constructor/aclose repair, its two new retirement methods and direct tests. Preserve c5bed OPEN2 as history; do not infer runtime acceptance.",
+      "prior_review": {
+        "bytes": 100080,
+        "sha256": "75c2fb05e25ff511aff135b383f20789cb7d3cb9e0a47beb5b94872055e3cb9b",
+        "followups": 20,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "patch": {
+        "bytes": 17586,
+        "sha256": "90370d22121f4d7bf4dd5c6b71cf3eae186a813bb6b607214dfd7fca808ecf32",
+        "basis": "Actual git diff c5bed..cd16 of the two reviewed Python paths; independently matches supplied patch exactly."
+      },
+      "finding_closures": [
+        {
+          "id": "P8-LOCAL-TASK-RETIREMENT-C5BED",
+          "historical_status": "OPEN at c5bed",
+          "current_status": "CLOSED0 source at cd16",
+          "checked": "The parent snapshots actual receive/work Tasks in _close_tasks. The single _retire_owned child catches each _stop error and continues to every remaining owned Task. Done results/errors are retained in _close_results; unresolved Tasks stay in their original fields and retained tuple, with an explicit retirement-unconfirmed error. Backend.retire is attempted only after the actual work Task is done or there was no active work. The original adapter must still close its resources and surface its debt; Task completion/absence alone is not socket retirement.",
+          "error_preservation": "Stop, backend and link cleanup failures are independently attempted and retained as the same error or BaseExceptionGroup. Only actually completed receive/work handles are cleared. Repeated closes observe the same retained owner failure rather than silently treating _closed as success."
+        },
+        {
+          "id": "P8-LOCAL-CONCURRENT-CLOSE-C5BED",
+          "historical_status": "OPEN at c5bed",
+          "current_status": "CLOSED0 source at cd16",
+          "checked": "aclose installs exactly one _close_task before its first await, begins local close once and makes every caller join that same Task. No follower starts backend.aclose again. _join_close shields the actual owner from waiter cancellation, retains the first waiter cancellation and waits for actual owner termination before rethrowing that cancellation or grouping it with retained cleanup debt. Concurrent normal/error callers see the same actual completion/failure, not a transient LOCAL_BUSY from a second client close.",
+          "deadlock_and_bounds": "The close owner joins only its snapshotted receive/work children, never the pump or a parent waiting in aclose. Existing task cancellation bounds, original adapter retirement bound and link close bound are reused; no timer increment, polling loop or new watcher. A failed unretired work join stays terminal debt with its Task retained; a later disappearance is not relabeled successful cleanup."
+        }
+      ],
+      "preservation": {
+        "changed_existing_invocation_functions": [
+          "__init__",
+          "aclose"
+        ],
+        "new_invocation_functions": [
+          "_retire_owned",
+          "_join_close"
+        ],
+        "all_other_invocation_callable_ASTs_unchanged": true,
+        "unchanged_byte_dependencies": {
+          "src/trader_harness/providers/local/backend.py": "64c0147045cc9b42ce3569d09ee533952982dc9d5b79773f8f44f2b4eaea4ca3",
+          "src/trader_harness/providers/local/ollama.py": "0aac33e1965cfc2c31386f9a31b77a3578121731a3d91b2cc63eef15e78a0811",
+          "src/trader_harness/supervisor/startup.py": "494b34e0258582912ae35dfb2496b0d977367fd61f4b4bd6b49c729e63ff6f2f",
+          "src/trader/agent/brain/runtime.py": "f45eca83cb34d20a715dbfaf7d45be98f96a4cfacde62f2267c71b7f75fb248d",
+          "src/trader_domain/brain_specs.py": "bacdd3b7e4c274c76830185c0511a93eb525f97f26706def8387a0ab14d34121"
+        },
+        "authority": "Prior unchanged auth/debit ordering, NativeV1/V2/Charter/Management semantics, OLLAMA UID and original profiles/model sets remain. No factory/readiness/spec/default admission or new health fact is introduced by this repair."
+      },
+      "source_pins": [
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "bytes": 23467,
+          "sha256": "571baeffe2c0dc5fbb397523e74439d52903c1bbea06ea8779116dec1979d471"
+        },
+        {
+          "path": "tests/unit/brain/test_invocation_session.py",
+          "bytes": 19516,
+          "sha256": "22692f31d38ebe4553b01846ef1f7a883f01c1efc5199e01108cc166c5f81361"
+        }
+      ],
+      "direct_tests_source_review": {
+        "new_parametrized_cases": 7,
+        "execution": "UNRUN",
+        "coverage": "Receive-stop failure still joins real work and retains original error; failed join retains pending Task and skips backend retirement; cancelled parent waits through real work finally; completed receive result/error retained; two concurrent-close cases share one owner and preserve cancellation plus optional backend debt.",
+        "limits": "Uses real asyncio Tasks/Events with cleanup callbacks and controlled injected failures. These definitions do not prove actual timeout behavior, installed runtime, HTTP retirement or Linux pass. The existing signature expectation is updated for the previously added keyword-only local_backend default None; no new production constructor argument is added here."
+      },
+      "source_identity": "Exact cd16 head/tree and clean status read back before/after review. No source modification.",
+      "limits": [
+        "This is bounded independent source CLOSED0 only. Reported static2 PASS and seven new Linux cases are not execution evidence produced by this reviewer.",
+        "No tests, pre-gate, Linux/native job, sync/monitor, HTTP/provider request, protected credential or production action performed.",
+        "The prior main bootstrap/factory/SPECS OLLAMA readiness limitation remains: this patch does not prove a working admitted local entrypoint, selected-model residency/captures or whole P8 acceptance.",
+        "All20 prior followups, including exact c5bed OPEN2 and earlier RED/UNKNOWN limits, remain unchanged. Only this same canonical review receives a CAS append; no new report or publication claim."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T17:40:09.133735+00:00",
+      "reviewer": "/root/sync_retirement_execution; one independent integrated source review, no component authoring",
+      "verdict": "CLOSED0 bounded source review of three immutable Ollama service/settings/observation candidates; IMAGE wiring, actual Root profile, native/runtime qualification remain HOLD/UNRUN",
+      "scope": "Continue the same review across closed service kernel, five-key Settings plumbing and new actual-process/server-version observation leaf. These are three separate pinned candidates, not an already merged/qualified final source.",
+      "prior_review": {
+        "bytes": 106934,
+        "sha256": "6b3227b493362a189eabe36ee85259666888f46166a38f2aa3235b0ddace3a91",
+        "followups": 21,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "candidates": {
+        "kernel": {
+          "head": "3f298300a6d7c52eca2e79a89bba580c0540fd8c",
+          "tree": "b46520a90ac2ea171ead63c281f1c3f6457d1cd6",
+          "base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+          "two_PY_patch": {
+            "bytes": 15643,
+            "sha256": "916ca34a61b38b0850b90005a3bfb1cc4cc2664b24d6e083d94ffabc7c40e3e4"
+          }
+        },
+        "settings": {
+          "head": "e3bff507993dbce7abafb98a0ab813699444bb56",
+          "tree": "0c7b2f0df2f6bf344d34d7599eb791238f96ad98",
+          "base": "cd16ca680a92f77c0c11c6e51b166150e0196d84",
+          "six_PY_patch": {
+            "bytes": 20140,
+            "sha256": "782a1716b485584b45283a1290dadc5160aeeec86f174842754cf839724ca09b"
+          }
+        },
+        "leaf": {
+          "head": "a33c27557ff96cac9d493f697a2e484a03088a79",
+          "tree": "4f6ab28a2a6b2a7a23b33a81d8249dac2f6b96f9",
+          "base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+          "two_PY_patch": {
+            "bytes": 34119,
+            "sha256": "82c963289f508f8da6d5e2359c62c11bf6e5639977c79c4112a9c682641e9c2f"
+          }
+        }
+      },
+      "checked": {
+        "service_kernel": "One exact /data/bin/ollama/0.40.3/bin/ollama serve declaration; original OLLAMA UID1109, fixed cwd/, no extra groups/listener/custom nproc and closed non-inherited loopback/models/home environment. Optional server is accepted only in the existing IMAGE brain role graph with runner@ollama. New local flags remain OLLAMA-only, complete, canonical positive values within the same five engineering bounds; old transport-only declarations retain their prior meaning.",
+        "original_start_authority": "Supervisor.start still checks helper generation and installation before process creation and rechecks immediately before spawn. The actual installation gate verifies ollama by name inside fresh lease.providers, not merely any unrelated installation lease. The original helper consumer/invalidation set now includes ollama. Only that server requests the existing retained pidfd fork path; rollback/temporary FD ownership code remains original. No IMAGE service list or public Root profile is installed by this candidate.",
+        "Settings_five_key_contract": {
+          "keys": [
+            "provider.ollama.num_thread",
+            "provider.ollama.num_ctx",
+            "provider.ollama.num_predict",
+            "provider.ollama.timeout_s",
+            "provider.ollama.max_response_bytes"
+          ],
+          "bounds": [
+            [
+              1,
+              16
+            ],
+            [
+              1,
+              131072
+            ],
+            [
+              1,
+              32768
+            ],
+            [
+              60,
+              900
+            ],
+            [
+              1,
+              4194304
+            ]
+          ],
+          "checked": "All five are strict int KeyClass.H/OPTIONAL_UNSET rows with no operational default. The real Settings.get compiler raises for any missing value; SettingsLocalLimits rechecks exact int, rejects bool/out-of-bounds, and emits only five fixed value flags. Startup rejects partial/nonlocal flags, rebuilds the existing LocalLimits, and passes that same object as factory.create fourth argument. These values are engineering ceilings/unit inputs, not native measurements, selected production tuning or readiness."
+        },
+        "original_descriptor": "InstalledOllamaDescriptor.open takes original RootPolicy, not free paths/pins/UID/READY. installed_providers and original Launch(kind VERSION)/verify_tree choose the approved measured profile and actual installed tree. Held immutable directory/binary FDs and before/current path identities are rechecked alongside the original tree reader. No second installer/verifier or provider selector is added.",
+        "process_and_TOCTOU": "The server leaf duplicates the retained Child pidfd, checks noninheritable/live actual kernel pidfd identity, original Root parent PID plus birth ticks, all four UIDs, executable inode/custody against the held installed binary, native procfs/cgroupfs and cgroup path/identity. Root remains the real Child/reaping owner. No caller pid/uid/READY, process argv/env or credentials are accepted/read.",
+        "actual_socket_and_version": "Only fixed127.0.0.1:11434 is probed. The actual Child must own both listening socket and the accepted socket matching the held client connection/UID. The leaf reads /api/version bytes from that connection, bounds HTTP header/body sizes, refuses redirects/chunking/duplicate length/extra bytes/closing ambiguity, strictly decodes one version field and compares it to original installed version. It rechecks process/tree/listener and the original absolute monotonic deadline before returning. Observed server version remains distinct from expected installed version; no CLI --version/READY/model/canary fact is manufactured.",
+        "retention_and_cleanup": "Probe finalization attempts its socket close and retains completed ServerObservation even if retirement fails; check refuses stale/invalid/debt observations. Construction rollback preserves primary plus cleanup failures and retained descriptors. close requires original Child exit, attempts all independent owned FD/installed-descriptor closures, preserves debt and prevents ambiguous repeated numeric-FD retirement. It neither stops nor reaps Root Child/descendants and makes no private/exclusive DATA or delegated cgroup-controller claim.",
+        "cross_component_compatibility": "Kernel flag names/order/ranges, Settings compiler output and LocalLimits fields agree. Settings preserves exact cd16 InvocationSession retirement source and the previous followup21 C0; the new factory argument grants no runtime by itself. Kernel/leaf preserve their9174 original helper, RootPolicy, installer, native9, Core runtime and provider specs bytes. Different candidate bases still require normal limited integration and exact resulting-source qualification."
+      },
+      "explicit_unproven_boundaries": [
+        "The leaf API is synchronous and performs original tree hashing/proc/socket I/O. No IMAGE caller exists at these pins, so this review does not approve invoking it directly on the Root event loop. A future producer must use the existing owned bounded worker/lifetime path and actual kernel Clock; network deadline checks/byte caps are not a measured latency bound for all synchronous filesystem/census work.",
+        "cleanup_timeout_ms is validated/stored by the leaf but not consumed as a timed wait in its close method. The leaf does not wait/reap a process; no process-retirement deadline enforcement is credited to that parameter. The original Root owner must still prove bounded stop/reap/descendant retirement.",
+        "The new Settings compiler is a produced-value utility, not actual IMAGE wiring. Public Ollama Root profile/factory/installation/readiness/runtime remains absent or held; no SPECS/model/profile/default authorization is added. PrivateRun/stage variant/native case had not been written at this review cutoff.",
+        "Cgroup membership is an observed fact only, not cgroup delegation, resource-controller enforcement, cold activation or exclusive DATA proof. Server version and listener ownership do not prove model inventory, residency, semantic conformance, health or admission."
+      ],
+      "source_pins": {
+        "kernel": [
+          {
+            "path": "deploy/router/supervisor.py",
+            "bytes": 223928,
+            "sha256": "9ecc62d3e4f766ad4b0c24411c8a18342f534e6ebd3f683f3b6dafed280b7c9d"
+          },
+          {
+            "path": "tests/unit/deploy/test_ollama_service.py",
+            "bytes": 7835,
+            "sha256": "bffadff28742a1c5ec22de2a55c118c4bfe5c51d1d8941b49b6c5d6982cbc07b"
+          }
+        ],
+        "settings": [
+          {
+            "path": "src/trader/config/brain_keys.py",
+            "bytes": 10293,
+            "sha256": "17f8b239b4794d98477986d741e2bbc3d3ce27daf8476026c910d160a54ff034"
+          },
+          {
+            "path": "src/trader/config/ollama_settings.py",
+            "bytes": 3174,
+            "sha256": "7e32fa374093e821164eb32cec62d3c8bec55a5df027a16bbe41b8f33f861fb9"
+          },
+          {
+            "path": "src/trader_harness/supervisor/startup.py",
+            "bytes": 20601,
+            "sha256": "00bb5e0c948c300ba45b4c512933e79cbd41be3d8d7a8e71dc172fb82b2f08cd"
+          },
+          {
+            "path": "tests/unit/brain/test_local_startup_settings.py",
+            "bytes": 4887,
+            "sha256": "122a5492f6aa6343bf3bd22eefb02c7f919fb03bbbc8a6d956a35b5b543ef96b"
+          },
+          {
+            "path": "tests/unit/config/test_brain_keys.py",
+            "bytes": 14942,
+            "sha256": "d60e1a56846f39e74de268235b59755fedc47f786b58da72cdb39e1d87defdbb"
+          },
+          {
+            "path": "tests/unit/config/test_ollama_settings.py",
+            "bytes": 3528,
+            "sha256": "6078a1ff548a5cf39e4296efb6c63d81ffdcd4d92c13fee17f650f4aeac8ce3f"
+          }
+        ],
+        "leaf": [
+          {
+            "path": "deploy/router/brain_ollama_server.py",
+            "bytes": 25628,
+            "sha256": "e2ac73c4d6316cc0992447ece919e1f2154e1f262c8487cbf6427dd7bcb0724d"
+          },
+          {
+            "path": "tests/unit/deploy/test_brain_ollama_server.py",
+            "bytes": 7143,
+            "sha256": "ff7ab42119be53890771f294b4174aec7c56929de2df5a8263ee8ef36435df4a"
+          }
+        ]
+      },
+      "identity_and_tests": "All three exact head/tree and clean status were independently read back. All Linux source controls remain UNRUN (intended leaf27, Settings26 and kernel cases); synthetic metadata/socketpair/FD tests were read, never executed by this reviewer. No reported static check is promoted to runtime.",
+      "limits": [
+        "No source/test/tool edit, import execution, pre-gate, Windows/Linux test/job, process probe, server/HTTP request, sync monitor, protected file or production action performed.",
+        "This is one bounded source C0 conclusion, not final merged-source acceptance, deployment, model run or whole P8 GREEN. Original native9/v1 and all older RED/UNKNOWN/source verdicts retain their exact historical scope.",
+        "All21 prior followups remain unchanged, including followup20 OPEN2 and followup21 source-only closure. Only the same canonical review is CAS-appended; new bytes are not claimed already published."
+      ]
     }
   ]
 }

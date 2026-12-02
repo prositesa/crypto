@@ -1,0 +1,68 @@
+{
+  "state": "R3_CANDIDATE_NOT_ADOPTED",
+  "parent_sha256": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+  "prior_r2_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+  "candidate_sha256": "be0358e7a81e4edd206e2682d34706fc57c05d724b4bb1de4ee2119333ec07f7",
+  "patch_sha256": "c228f7dd72d0edd8bdc1c809748c559471a8d8651727acd55c91f404749b9ab2",
+  "r2_to_r3_patch_sha256": "427b0532fc86196b95316775482b13deb572d0530b10ef377178e5b049e1424f",
+  "static_results_sha256": "6739ecf6449ed8947e674d3b6f589d9048ca6b91f8bf31265124e7f3df0e5cb1",
+  "literal_controls_passed": 86,
+  "literal_controls_total": 86,
+  "p11_controls_passed": 17,
+  "p12_frozen_controls": 31,
+  "parent_internal_selfcheck": {
+    "state": "PASS",
+    "count": 155
+  },
+  "child_internal_selfcheck": {
+    "state": "PASS",
+    "count": 155
+  },
+  "actual_source_reproduction": {
+    "test_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\tests\\unit\\sys\\power\\test_power_start.py",
+    "test_sha256": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "producer_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\src\\trader\\sys\\power\\power_start.py",
+    "producer_sha256": "e828fec9c4ae21b7b1a6101c0a6d3aa88834e34c6c978b684fe1b4058b8bd930",
+    "original": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "parent": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "candidate": [],
+    "passed": true
+  },
+  "controller_branch": "codex/p19-oracle-local-calls-20261202",
+  "controller_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-oracle-r3\\CRYPTO",
+  "controller_parent": "d4ee5180866392a7cf6261f4f71775dc0820488d",
+  "controller_head": "e0d452f1bc4e41d46b28c0ad5ef4b15e9942f2cf",
+  "controller_sha256": "4fff94e53e6e4e5e01011e59c33c156aa0c21020428ff2079d79a7d9fc3582fa",
+  "controller_selector": "tests/unit/scaffold/test_p19_oracle_controller.py",
+  "controller_cases": 136,
+  "fixture_manifest_sha256": "da2dd269cbf61d17441c6c6397d3ee59574134337e485e9a072a07aae53b6e41",
+  "static_compile_units": 24,
+  "apply_check": "PASS_READ_ONLY_6CED_AND_PRIOR341_EXACT_PARENT_COPIES",
+  "old_associations": "r1/1fd3 RED and f951 holes; r2/d4ee/341 reviewed called-local holes remain frozen; no relabel",
+  "live_WF": "UNCHANGED_BY_THIS_TASK",
+  "pregate_pin": "UNCHANGED_BY_THIS_TASK",
+  "adoption": "UNAPPLIED",
+  "linux": "UNRUN",
+  "pytest": "UNRUN",
+  "new_P12_parent": "Root/P6 content integration only after exact owner handoff; no mutable candidate-path borrowing",
+  "frozen_git_bytes_verified": {
+    "actual_power_test.py.txt": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "actual_sources.json": "bbfcab97658fc4e4c142c2f8d47c6aa761dabf94385735f78a895e89567da4ed",
+    "candidate_guard.py.txt": "be0358e7a81e4edd206e2682d34706fc57c05d724b4bb1de4ee2119333ec07f7",
+    "collection_controls.json": "79660c653a49c826cc3983d5f7adb0105087b5905136edca1cbed4c5446a364a",
+    "p11_controls.json": "c2d03f5461917c33bbb3fd476bc4bc724192da00b2854199ed8b94df239178aa",
+    "p12_cases.json": "cb08c9d55834fcea6ec130bb05f9d3471562beaf0d1b514410dd5eca864f2d0e",
+    "p12_controller.py.txt": "24d7083203caf82c0132eef8ba3316830fa8517546a2d3457ce9ca85a1465b3e",
+    "p12_sources.json": "c3daefe39960309af6d5300143c9d7d90e5229b923f6a77bddd314115f38ec4f",
+    "parent_guard.py.txt": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+    "prior_r2_guard.py.txt": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+    "self_oracle_cost_a17.py.txt": "7a693906ffe30e7c5c93813efe18943735559a345e02524e30e8d974e93bcbfd",
+    "self_oracle_replay_a17.py.txt": "5ce4883da6f395b205748e9695d06163bb803e7aeacf485078ec7eeb81d76c1a",
+    "vulnerable_guard.py.txt": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66"
+  },
+  "controller_static_checks": "Ruff/format/mypy PASS; no pytest"
+}

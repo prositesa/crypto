@@ -3,10 +3,10 @@
 These append-only Python data contracts preserve wire/journal v1 unchanged.
 ``wrk1_`` identifies a declared logical task; ``req2_`` identifies its call.
 Neither is an execution capability, authenticated receipt, vote or readiness.
-Only a future Core owner may declare/admit work and bind authenticated delivery.
-No scheduler, budget policy/default, runner, tool, account switch or authority is
-implemented here. Existing account max_parallel1, quotas, family aggregation and
-native CLI isolation remain mandatory at their existing/future owners.
+The Core Runtime owns declaration, admission and authenticated delivery outside
+this pure module. No scheduler, budget policy/default, runner, tool, account
+switch or authority is implemented here. Existing account max_parallel1, quotas,
+family aggregation and native CLI isolation remain mandatory at their owners.
 
 A graph is one finite, predeclared rooted tree within one immutable scope. All
 parents must be present; order has no meaning. Separate graph scopes may link

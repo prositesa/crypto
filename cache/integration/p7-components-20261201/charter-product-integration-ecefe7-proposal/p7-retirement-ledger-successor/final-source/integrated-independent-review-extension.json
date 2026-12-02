@@ -1,0 +1,37 @@
+{
+  "schema": "p7-safebox-lifecycle-integrated-review-extension.v1",
+  "review": "CLOSED0",
+  "reviewer": "official_path",
+  "receiver": "5e4618af1cfe857105cb1a56d5adf1824351bdc6",
+  "source_patch_sha256": "1fe9656124c175f86c888389a35243f41c7c952b113ce3e700a1d6b983373fc6",
+  "manifest_sha256": "633c6c8cfef95f338c613c1a1807a18b61555e8e3b730d954d00b81f0e0260d9",
+  "original_design_review_sha256": "8738254bc5906986ed35372a0bb8718a0f696f5f7e81d307111f065e0c64a5d7",
+  "independently_matching_before_after_input_pins": 4,
+  "source_changes": [
+    {
+      "path": "src/trader_safebox/bootstrap.py",
+      "sha256": "88bf1f93ce915c6f7a8bc0c7f56790d31b2cbe10c34a66672dbba25d64313a3d"
+    },
+    {
+      "path": "src/trader_safebox/gate/server.py",
+      "sha256": "38d9a0154f7a1261808404573df719736d77aee2744f8fb62522768acc6dda60"
+    },
+    {
+      "path": "src/trader_safebox/sbx.py",
+      "sha256": "04a684a50279ea6b86e29278eda54fd6c9a1e11357cc423377200c36aee52489"
+    },
+    {
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "sha256": "81895a40e2a575cec74c25d8efbcc2557976b480246b3e2fb8a4b85b56d37962"
+    }
+  ],
+  "observations": [
+    "Normal serve checks the reopened existing ledger's bound genesis before creating the journal directory, writing start, or composing consent and Guard. A mismatched ledger closes without a stop record for an unstarted run.",
+    "Maintenance startup and bounded stop use the same listener retirement proof. Pending hello and accepted worker handoffs cannot register after stopping. Listener and bootstrap resources remain held on unconfirmed quiescence and original independent failures remain visible.",
+    "Clean maintenance startup-failure retirement clears the original socket and thread references. It retains them on retirement debt. The existing Linux control checks both references and actual owned fd and socket-path cleanup.",
+    "P7's strict maintenance init requirement, normal Listener start and local_health, existing admissions, original wait bounds and v4 publication remain unchanged. Only the three exact current SafeBox manifest rows are refreshed."
+  ],
+  "status": "SOURCE_CANDIDATE_ONLY",
+  "runtime": "UNRUN",
+  "actual_applied_source_or_phase_acceptance": false
+}

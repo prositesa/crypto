@@ -1,0 +1,170 @@
+--- a/_wf/claude-85437152/self_oracle_guard.py
++++ b/_wf/claude-85437152/self_oracle_guard.py
+@@ -316,6 +316,158 @@
+             return True
+         return False
+ 
++    def source_binding(module, name):
++        # Reuse the existing single-binding proof. Attribute writes and reflective
++        # mutation cannot establish an immutable source value or enum identity.
++        entry = sole_binding(module, name)
++        if entry is None:
++            return None
++        aliases = {name}
++        for _ in range(len(module.body)):
++            before = set(aliases)
++            for statement in module.body:
++                if isinstance(statement, (ast.Assign, ast.AnnAssign)) and statement.value is not None:
++                    value = statement.value
++                    while isinstance(value, ast.Attribute):
++                        value = value.value
++                    if isinstance(value, ast.Name) and value.id in aliases:
++                        targets = statement.targets if isinstance(statement, ast.Assign) else [statement.target]
++                        aliases.update(target.id for target in targets if isinstance(target, ast.Name))
++            if aliases == before:
++                break
++        for child in ast.walk(module):
++            if isinstance(child, ast.ImportFrom) and any(item.name == "*" for item in child.names):
++                return None
++            if isinstance(child, ast.Name) and child.id == "__builtins__":
++                return None
++            if isinstance(child, ast.Attribute) and isinstance(child.ctx, (ast.Store, ast.Del)):
++                root = child
++                while isinstance(root, ast.Attribute):
++                    root = root.value
++                if isinstance(root, ast.Name) and root.id in aliases:
++                    return None
++            if isinstance(child, ast.Call) and isinstance(child.func, ast.Name):
++                if child.func.id in {"exec", "eval", "globals", "locals", "vars", "__import__"}:
++                    return None
++                if child.func.id in {"setattr", "delattr"} and child.args:
++                    root = child.args[0]
++                    while isinstance(root, ast.Attribute):
++                        root = root.value
++                    if isinstance(root, ast.Name) and root.id in aliases:
++                        return None
++        return entry
++
++    def source_reference(node, module_name, seen=frozenset()):
++        if isinstance(node, ast.Attribute):
++            prefix = source_reference(node.value, module_name, seen)
++            return prefix + "." + node.attr if prefix else None
++        if not isinstance(node, ast.Name):
++            return None
++        module = parsed_module(module_name)
++        if module is None:
++            return None
++        ref = module_name + "." + node.id
++        if ref in seen:
++            return None
++        entry = source_binding(module, node.id)
++        if entry is None or entry.lineno >= node.lineno:
++            return None
++        if isinstance(entry, ast.ClassDef):
++            return ref
++        if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
++            item = next((item for item in entry.names if (item.asname or item.name) == node.id), None)
++            return entry.module + "." + item.name if item else None
++        if isinstance(entry, ast.Import):
++            item = next((item for item in entry.names if (item.asname or item.name.split(".")[0]) == node.id), None)
++            return (item.name if item.asname else item.name.split(".")[0]) if item else None
++        if isinstance(entry, (ast.Assign, ast.AnnAssign)) and entry.value is not None:
++            targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
++            if len(targets) == 1 and isinstance(targets[0], ast.Name):
++                return source_reference(entry.value, module_name, seen | {ref})
++        return None
++
++    def source_code(node, module_name):
++        # Serialization is harmless only for an already proved symbolic member;
++        # the name of a numeric enum member is not a symbolic-code exemption.
++        if isinstance(node, ast.Attribute) and node.attr in {"value", "name"}:
++            node = node.value
++        ref = source_reference(node, module_name)
++        if not ref or "." not in ref:
++            return None
++        owner, member = ref.rsplit(".", 1)
++        values = enum_values(owner)
++        value = values.get(member) if values is not None else None
++        if not isinstance(value, str) or not re.fullmatch(
++            r"[A-Za-z][A-Za-z0-9_]*(?:[./:-][A-Za-z][A-Za-z0-9_]*)*", value
++        ):
++            return None
++        try:
++            Decimal(value)
++        except InvalidOperation:
++            return ref
++        return None
++
++    def source_codes(node, module_name, seen):
++        code = source_code(node, module_name)
++        if code is not None:
++            return "code", frozenset({code})
++        module = parsed_module(module_name)
++        if module is None:
++            return None
++        if isinstance(node, (ast.Tuple, ast.List, ast.Set)):
++            items = [source_codes(item, module_name, seen) for item in node.elts]
++            if not items or any(item is None or item[0] != "code" for item in items):
++                return None
++            kind = "tuple" if isinstance(node, ast.Tuple) else "list" if isinstance(node, ast.List) else "set"
++            return kind, frozenset(code for item in items for code in item[1])
++        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
++            name = node.func.id
++            unshadowed = not any(name in bound_names(entry) for entry in ast.walk(module))
++            for entry in ast.walk(module):
++                # Do not infer an unmodified constructor through a mutable builtins namespace.
++                if isinstance(entry, ast.Import) and any(item.name == "builtins" for item in entry.names):
++                    unshadowed = False
++                if isinstance(entry, ast.ImportFrom) and entry.module == "builtins":
++                    unshadowed = False
++            if name not in {"frozenset", "tuple"} or not unshadowed or len(node.args) != 1 or node.keywords:
++                return None
++            items = source_codes(node.args[0], module_name, seen)
++            return (name, items[1]) if items is not None and items[0] != "code" else None
++        if isinstance(node, ast.BinOp) and isinstance(node.op, ast.BitOr):
++            left = source_codes(node.left, module_name, seen)
++            right = source_codes(node.right, module_name, seen)
++            if left is not None and right is not None and left[0] == "frozenset" and right[0] in {"frozenset", "set"}:
++                return "frozenset", left[1] | right[1]
++            return None
++        if isinstance(node, (ast.Name, ast.Attribute)):
++            ref = source_reference(node, module_name)
++            if ref is None and isinstance(node, ast.Name):
++                ref = module_name + "." + node.id
++            return source_collection(ref, seen, node.lineno if ref and ref.rsplit(".", 1)[0] == module_name else None)
++        return None
++
++    def source_collection(ref, seen=frozenset(), before=None):
++        if not ref or ref in seen or "." not in ref:
++            return None
++        module_name, name = ref.rsplit(".", 1)
++        module = parsed_module(module_name)
++        if module is None:
++            return None
++        entry = source_binding(module, name)
++        if not isinstance(entry, (ast.Assign, ast.AnnAssign)) or entry.value is None:
++            return None
++        targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]
++        if len(targets) != 1 or not isinstance(targets[0], ast.Name) or before is not None and entry.lineno >= before:
++            return None
++        result = source_codes(entry.value, module_name, seen | {ref})
++        # Named mutable intermediates can escape or mutate without rebinding.
++        return result if result is not None and result[0] in {"tuple", "frozenset", "code"} and result[1] else None
++
++    def symbolic_code_collection(ref):
++        """Finite nonempty immutable Enum-code data, proved from source only."""
++        result = source_collection(ref)
++        return result is not None and result[0] in {"tuple", "frozenset"}
++
+     def key(node):
+         if isinstance(node, ast.Name) and not isinstance(node.ctx, ast.Load):
+             return None
+@@ -335,6 +487,8 @@
+         if declaration(ref) is not None:
+             return None
+         if symbolic_enum(node):
++            return None
++        if symbolic_code_collection(ref):
+             return None
+         return ref
+ 

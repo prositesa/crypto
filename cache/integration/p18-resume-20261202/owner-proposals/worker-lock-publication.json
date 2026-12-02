@@ -1,0 +1,32 @@
+{
+  "state": "HISTORICAL_HASH_INSTALL_REUSED_GOVERNED_PUBLICATION_AND_CLOSURE_OPEN",
+  "actual_interpreter": "/data/recorder/venv/bin/python",
+  "dependency_set": [
+    "websockets==17.2"
+  ],
+  "existing_source": [
+    ".cache/recorder/req.txt",
+    ".cache/recorder/setup.sh"
+  ],
+  "hashes": [
+    "42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8",
+    "c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af"
+  ],
+  "existing_install_flags": [
+    "--require-hashes",
+    "--only-binary :all:",
+    "--no-deps"
+  ],
+  "proposal": [
+    "new tracked recorder lock from existing identical pin",
+    "one shared lock-manifest row under actual owner",
+    "read-only native metadata closure verifier through governed deploy only"
+  ],
+  "preserved": [
+    "No dependency re-resolution",
+    "No active venv mutation/replacement",
+    "No worker/launcher/P8 changes",
+    "No production tests or SSH by P18",
+    "No current-env acceptance inferred from historical setup"
+  ]
+}

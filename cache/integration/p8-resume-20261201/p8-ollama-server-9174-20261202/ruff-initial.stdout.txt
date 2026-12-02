@@ -1,0 +1,224 @@
+implicit-namespace-package: File `deploy\router\brain_ollama_server.py` is part of an implicit namespace package. Add an `__init__.py`.
+--> deploy\router\brain_ollama_server.py:1:1
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_ollama_server.py:152:12
+    |
+150 |     try:
+151 |         _close_fds(owned)
+152 |     except BaseException as cleanup:
+    |            ^^^^^^^^^^^^^
+153 |         raise BaseExceptionGroup("Ollama construction", [primary, cleanup]) from primary
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> deploy\router\brain_ollama_server.py:198:101
+    |
+197 | def _uids(data: bytes, expected: int) -> None:
+198 |     rows = [line.partition(b":")[2].split() for line in data.splitlines() if line.startswith(b"Uid:")]
+    |                                                                                                     ^^
+199 |     if len(rows) != 1 or len(rows[0]) != _UID_FIELDS or any(
+200 |         word != str(expected).encode("ascii") for word in rows[0]
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_ollama_server.py:227:13
+    |
+225 |         root = _custody(os.fstat(descriptor))
+226 |         if root[3] != 0 or root != _custody(_CGROUP.lstat()):
+227 |             raise ServerHeldError("SERVER_CGROUP_ROOT")
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+228 |         for part in parts:
+229 |             child = os.open(part, _DIRECTORY_FLAGS, dir_fd=descriptor)
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\brain_ollama_server.py:237:9
+    |
+235 |             os.close(descriptor)
+236 |             descriptor = child
+237 |         return descriptor, root
+    |         ^^^^^^^^^^^^^^^^^^^^^^^
+238 |     except BaseException:
+239 |         os.close(descriptor)
+    |
+
+os-readlink: `os.readlink()` should be replaced by `Path.readlink()`
+   --> deploy\router\brain_ollama_server.py:276:22
+    |
+274 |     for path in (_PROC / str(pid) / "fd").iterdir():
+275 |         try:
+276 |             target = os.readlink(path)
+    |                      ^^^^^^^^^^^
+277 |         except FileNotFoundError:
+278 |             continue
+    |
+help: Replace with `Path(...).readlink()`
+
+magic-value-comparison: Magic value used in comparison, consider replacing `10` with a constant variable
+   --> deploy\router\brain_ollama_server.py:284:26
+    |
+282 |     for line in _read(_PROC / str(pid) / "net/tcp", _NET_CAP).splitlines()[1:]:
+283 |         words = line.split()
+284 |         if len(words) >= 10 and (words[1], words[2], words[3]) == (
+    |                          ^^
+285 |             local.encode("ascii"), remote.encode("ascii"), state
+286 |         ):
+    |
+
+line-too-long: Line too long (105 > 100)
+   --> deploy\router\brain_ollama_server.py:314:101
+    |
+312 |         )
+313 |         policy.verify_tree(self._launch)
+314 |         self.binary, self.version, self.tree_sha256, self.uid = row.binary, row.version, row.pin, row.uid
+    |                                                                                                     ^^^^^
+315 |         self._owned: list[int] = []
+316 |         self._cleanup_error: BaseException | None = None
+    |
+
+boolean-positional-value-in-call: Boolean positional value in function call
+   --> deploy\router\brain_ollama_server.py:408:45
+    |
+406 |             self._pidfd = os.dup(child.pid_fd)
+407 |             self._owned.append(self._pidfd)
+408 |             os.set_inheritable(self._pidfd, False)
+    |                                             ^^^^^
+409 |             self._start = _birth(_read(_PROC / str(child.pid) / "stat"), child.pid, os.getpid())
+410 |             self._cgroup_parts = _cgroup_path(_read(_PROC / str(child.pid) / "cgroup"))
+    |
+
+line-too-long: Line too long (103 > 100)
+   --> deploy\router\brain_ollama_server.py:432:101
+    |
+430 |         data = _read(_PROC / "self/fdinfo" / str(self._pidfd))
+431 |         rows = [line.split() for line in data.splitlines() if line.startswith(b"Pid:")]
+432 |         if rows != [[b"Pid:", str(pid).encode("ascii")]] or select.select([self._pidfd], [], [], 0)[0]:
+    |                                                                                                     ^^^
+433 |             raise ServerHeldError("SERVER_CHILD_EXITED_OR_CHANGED")
+434 |         if _birth(_read(_PROC / str(pid) / "stat"), pid, os.getpid()) != self._start:
+    |
+
+private-member-access: Private member accessed: `_binary_identity`
+   --> deploy\router\brain_ollama_server.py:437:60
+    |
+435 |             raise ServerHeldError("SERVER_CHILD_IDENTITY")
+436 |         _uids(_read(_PROC / str(pid) / "status"), self.installed.uid)
+437 |         if _identity((_PROC / str(pid) / "exe").stat()) != self.installed._binary_identity:
+    |                                                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+438 |             raise ServerHeldError("SERVER_CHILD_EXECUTABLE")
+439 |         if _cgroup_path(_read(_PROC / str(pid) / "cgroup")) != self._cgroup_parts:
+    |
+
+line-too-long: Line too long (111 > 100)
+   --> deploy\router\brain_ollama_server.py:500:101
+    |
+498 |             connection.settimeout(self._remaining(deadline))
+499 |             connection.sendall(_VERSION_REQUEST)
+500 |             version = parse_server_version(self._receive_version(connection, deadline), self.installed.version)
+    |                                                                                                     ^^^^^^^^^^^
+501 |             host, port = connection.getsockname()
+502 |             peer = _socket_inode(self.child.pid, self.installed.uid, local, _address(host, port), b"01")
+    |
+
+line-too-long: Line too long (104 > 100)
+   --> deploy\router\brain_ollama_server.py:502:101
+    |
+500 |             version = parse_server_version(self._receive_version(connection, deadline), self.installed.version)
+501 |             host, port = connection.getsockname()
+502 |             peer = _socket_inode(self.child.pid, self.installed.uid, local, _address(host, port), b"01")
+    |                                                                                                     ^^^^
+503 |             self._process()
+504 |             self.installed.check()
+    |
+
+line-too-long: Line too long (108 > 100)
+   --> deploy\router\brain_ollama_server.py:505:101
+    |
+503 |             self._process()
+504 |             self.installed.check()
+505 |             if listener != _socket_inode(self.child.pid, self.installed.uid, local, "00000000:0000", b"0A"):
+    |                                                                                                     ^^^^^^^^
+506 |                 raise ServerHeldError("SERVER_LISTENER_CHANGED")
+507 |             measured = self.clock.mono_ns()
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_ollama_server.py:506:17
+    |
+504 |             self.installed.check()
+505 |             if listener != _socket_inode(self.child.pid, self.installed.uid, local, "00000000:0000", b"0A"):
+506 |                 raise ServerHeldError("SERVER_LISTENER_CHANGED")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+507 |             measured = self.clock.mono_ns()
+508 |             if not started <= measured <= deadline or self.installed.tree_sha256 is None:
+    |
+
+raise-within-try: Abstract `raise` to an inner function
+   --> deploy\router\brain_ollama_server.py:509:17
+    |
+507 |             measured = self.clock.mono_ns()
+508 |             if not started <= measured <= deadline or self.installed.tree_sha256 is None:
+509 |                 raise ServerHeldError("SERVER_VERSION_DEADLINE")
+    |                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+510 |             self._last = ServerObservation(
+511 |                 self.child.pid, self._start, self.installed.uid, self.installed._binary_identity,
+    |
+
+private-member-access: Private member accessed: `_binary_identity`
+   --> deploy\router\brain_ollama_server.py:511:66
+    |
+509 |                 raise ServerHeldError("SERVER_VERSION_DEADLINE")
+510 |             self._last = ServerObservation(
+511 |                 self.child.pid, self._start, self.installed.uid, self.installed._binary_identity,
+    |                                                                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+512 |                 self.installed.tree_sha256, self.installed.version, version, listener, peer,
+513 |                 self._cgroup_parts, self._cgroup_identity, measured,
+    |
+
+try-consider-else: Consider moving this statement to an `else` block
+   --> deploy\router\brain_ollama_server.py:515:13
+    |
+513 |                 self._cgroup_parts, self._cgroup_identity, measured,
+514 |             )
+515 |             return self._last
+    |             ^^^^^^^^^^^^^^^^^
+516 |         except BaseException as error:
+517 |             primary = error
+    |
+
+line-too-long: Line too long (102 > 100)
+   --> deploy\router\brain_ollama_server.py:525:101
+    |
+523 |                 self._cleanup_error = error
+524 |                 if primary is not None:
+525 |                     raise BaseExceptionGroup("Ollama probe retirement", [primary, error]) from primary
+    |                                                                                                     ^^
+526 |                 raise
+527 |             self._probe = None
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_ollama_server.py:554:16
+    |
+552 |         try:
+553 |             _close_fds(self._owned)
+554 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+555 |             self._cleanup_error = error
+556 |         try:
+    |
+
+blind-except: Do not catch blind exception: `BaseException`
+   --> deploy\router\brain_ollama_server.py:558:16
+    |
+556 |         try:
+557 |             self.installed.close()
+558 |         except BaseException as error:
+    |                ^^^^^^^^^^^^^
+559 |             self._cleanup_error = (
+560 |                 error if self._cleanup_error is None
+    |
+
+Found 21 errors.
+No fixes available (1 hidden fix can be enabled with the `--unsafe-fixes` option).

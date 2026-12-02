@@ -52,6 +52,8 @@ class AdaptBook:
         """Accept only the completed Store result, preserving monotonic concurrent reads."""
         control = control_of(committed)
         if committed.manifest is not None:
+            # Persisted definitions are original DTOs; they do not establish
+            # the actual P10 native catalogue/runtime code join.
             control = AdaptControl(
                 freeze=control.freeze,
                 baseline_set_id=control.baseline_set_id,

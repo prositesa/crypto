@@ -1,0 +1,55 @@
+{
+  "status": "OWNER_ROW_PROPOSAL_NOT_APPLIED_NOT_DEPLOYABLE",
+  "entries_in_order": [
+    {
+      "name": "recorder_environment_check",
+      "src": "repo/deploy/router/check_recorder_env.py",
+      "dst": "/data/recorder/check_recorder_env.py",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/check_recorder_env.py",
+        "--lock",
+        "/data/recorder/req.txt",
+        "--expected-prefix",
+        "/data/recorder/venv"
+      ],
+      "restart": null
+    },
+    {
+      "name": "recorder_environment_lock",
+      "src": "repo/deps/locks/recorder.lock",
+      "dst": "/data/recorder/req.txt",
+      "mode": "0644",
+      "test": {
+        "argv": [
+          "{python}",
+          "-I",
+          "public_release_receipts.py"
+        ],
+        "cwd": "cache/sync-router"
+      },
+      "after": [
+        "/data/recorder/venv/bin/python",
+        "-I",
+        "/data/recorder/check_recorder_env.py",
+        "--lock",
+        "/data/recorder/req.txt",
+        "--expected-prefix",
+        "/data/recorder/venv"
+      ],
+      "restart": null
+    }
+  ],
+  "prerequisite": "Data owner first binds these exact source files to the accepted qualification in public_release_receipts.py; its existing verifier must refuse them until that is done. No production observation has run.",
+  "preserved": "No installer, active venv mutation, worker restart, bootstrap credential access or P8/Core change."
+}

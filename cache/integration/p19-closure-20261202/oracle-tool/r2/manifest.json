@@ -1,0 +1,65 @@
+{
+  "state": "CANDIDATE_R2_OFFER_NOT_ADOPTED",
+  "scope": "STATIC_TOOL_ONLY_NO_PRODUCT_EXECUTION",
+  "parent_sha256": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+  "candidate_sha256": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+  "vulnerable_f951_sha256": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
+  "patch_sha256": "ca6dc78a66aa7284471d651df555cb4b6b099c04748509d4cb0e4a1e3ec4e756",
+  "literal_controls_sha256": "4f0f5e02ecc4aa3826cd9d45efb8a114a0454b1541911ecca1d880d19d52e2bd",
+  "literal_controls_passed": 74,
+  "literal_controls_total": 74,
+  "p11_controls_passed": 17,
+  "p12_frozen_controls": 31,
+  "parent_internal_selfcheck": {
+    "state": "PASS",
+    "count": 155
+  },
+  "child_internal_selfcheck": {
+    "state": "PASS",
+    "count": 155
+  },
+  "actual_source_reproduction": {
+    "test_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\tests\\unit\\sys\\power\\test_power_start.py",
+    "test_sha256": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "producer_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-closure\\CRYPTO\\src\\trader\\sys\\power\\power_start.py",
+    "producer_sha256": "e828fec9c4ae21b7b1a6101c0a6d3aa88834e34c6c978b684fe1b4058b8bd930",
+    "original": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "parent": [
+      "tests/unit/sys/power/test_power_start.py:1067: unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle"
+    ],
+    "candidate": [],
+    "passed": true
+  },
+  "controller_branch": "codex/p19-oracle-controller-20261202",
+  "controller_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-oracle\\CRYPTO",
+  "controller_head": "d4ee5180866392a7cf6261f4f71775dc0820488d",
+  "controller_sha256": "3bc2ecd4bd546daf528d6b61be413b32e04104e9853ce500800347e6ce489844",
+  "fixture_manifest_sha256": "8db332c232064c4864988fb67a3df5cc3dfe028064d1faf48683c16f2b50efc2",
+  "static_compile_units": 23,
+  "apply_check": "PASS_READ_ONLY_GIT_APPLY_CHECK_ON_EXACT_6CED_PARENT_COPY",
+  "linux_controls": "UNRUN",
+  "product_tests": "UNRUN",
+  "official_adoption": "UNAPPLIED",
+  "preserved_old_evidence": "../manifest.json retains1fd3 internalRED and f951 reviewedholes; never relabeled",
+  "controller_test_selector": "tests/unit/scaffold/test_p19_oracle_controller.py",
+  "combined_controller_cases": 124,
+  "frozen_git_bytes_verified": {
+    "actual_power_test.py.txt": "d09a66da84896145bac5bb85661d560745753810272d02942fb6f036cd73a42b",
+    "actual_sources.json": "bbfcab97658fc4e4c142c2f8d47c6aa761dabf94385735f78a895e89567da4ed",
+    "candidate_guard.py.txt": "341af8a4350b9fd435f13af1365f14ac5e09bef947b9d576be4f6e8026b469ba",
+    "collection_controls.json": "4f0f5e02ecc4aa3826cd9d45efb8a114a0454b1541911ecca1d880d19d52e2bd",
+    "p11_controls.json": "c2d03f5461917c33bbb3fd476bc4bc724192da00b2854199ed8b94df239178aa",
+    "p12_controller.py.txt": "24d7083203caf82c0132eef8ba3316830fa8517546a2d3457ce9ca85a1465b3e",
+    "p12_sources.json": "c3daefe39960309af6d5300143c9d7d90e5229b923f6a77bddd314115f38ec4f",
+    "parent_guard.py.txt": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45",
+    "self_oracle_cost_a17.py.txt": "7a693906ffe30e7c5c93813efe18943735559a345e02524e30e8d974e93bcbfd",
+    "self_oracle_replay_a17.py.txt": "5ce4883da6f395b205748e9695d06163bb803e7aeacf485078ec7eeb81d76c1a",
+    "vulnerable_guard.py.txt": "f9519a7ba4e4edda50ac2bc220bdb23d6e4179703b23a6305093398cb101de66",
+    "p12_cases.json": "cb08c9d55834fcea6ec130bb05f9d3471562beaf0d1b514410dd5eca864f2d0e"
+  },
+  "controller_static_checks": "Ruff/format/mypy PASS; AST compile23 publicunits; no pytest execution",
+  "observed_external_p12_candidate_sha256_at_final_association": "d1d66339440da140ef8f302dfe17cb0491490ba49a675da79d6ed9dbae1bb48d",
+  "frozen_controller_parent_remains": "6cedb73034ad9f1bf496e9630d4db8035b8f2298de8446de1452fa6d1dca5b45; external later revisions do not relabel this controller"
+}

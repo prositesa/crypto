@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base f4d40ed117feb23a54aeee5aab5f4609138ce9a5 merge-base f4d40ed11, HEAD 8205bb81a, 4 changed files (3 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-8205bb81ac-2i34o1y6
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=8205bb81ac
+PREGATE RED:
+ - tests/security/test_card_loader.py:128: unpinned subject constant trader_domain.learn_pack.MAX_CARDS in fixture/row/oracle
+ - tests/security/test_card_loader.py:211: unpinned subject constant trader_domain.learn_pack.MAX_RAW_TEXT_CHARS in fixture/row/oracle
+ - tests/security/test_card_loader.py:214: unpinned subject constant trader_domain.learn_pack.MAX_CARDS_BYTES in fixture/row/oracle
+ - tests/security/test_card_loader.py:222: unpinned subject constant trader.learn.memory.cards.MAX_CARD_BATCH_BYTES in fixture/row/oracle
+ - tests/security/test_card_loader.py:227: unpinned subject constant trader.learn.memory.cards.MAX_CARD_BATCH_BYTES in fixture/row/oracle
+ - tests/security/test_card_loader.py:229: unpinned subject constant trader.learn.memory.cards.MAX_CARD_SOURCE_BYTES in fixture/row/oracle
+ - tests/security/test_card_loader.py:90: unpinned subject constant trader_domain.learn_pack.MAX_CARDS_BYTES in fixture/row/oracle

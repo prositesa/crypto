@@ -1,0 +1,47 @@
+{
+  "status": "PROPOSAL_ONLY_UNRUN_NOT_ACCEPTANCE",
+  "base_head": "ce50691ee28e0cd6ce3e836142dab0648f142156",
+  "patch": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\fn19-worker\\worker-closure.patch",
+  "patch_sha256": "e490c17323a61a12206fdda53f3fb12916865f6ae7ae93aab7e3484c623a9d9a",
+  "paths": [
+    {
+      "path": "deps/locks/recorder.lock",
+      "sha256": "da0a65c224c6956150318128346e55b635bf746e9a2dea288df12292025999b6",
+      "bytes": 506
+    },
+    {
+      "path": "deploy/router/check_recorder_env.py",
+      "sha256": "428afd17ce48bff48b580da4bd3a24cc039ecdb29772d228270f16abab3c2fa8",
+      "bytes": 8985
+    },
+    {
+      "path": "tests/unit/deploy/test_check_recorder_env.py",
+      "sha256": "6bef8381cd991d7b14acc89b8da39516e416229ebac22537071561bea9146986",
+      "bytes": 6173
+    }
+  ],
+  "static": {
+    "compile": "GREEN; compile bytes only, no imports or execution",
+    "ruff": "GREEN; exact target stdin filenames with ce5069 pyproject config",
+    "format": "GREEN",
+    "git_apply_check_exit": 0
+  },
+  "behavior": "UNRUN: no pytest, CLI execution, temp venv, installation, Docker, SSH or native/prod observation ran.",
+  "claims": {
+    "version_and_distribution_closure": "Candidate read-only comparison only; not yet tested or deployed",
+    "installed_file_integrity": "NOT_CHECKED; historical wheel hash-install proof remains separate",
+    "bootstrap": "Default pip freeze on Python3.14 omits pip only; setuptools/wheel remain subject to closure."
+  },
+  "owner_adoption_required": [
+    "deps/lock-manifest.json: add supplied recorder subset row while preserving other rows",
+    ".cache/sync-router/public_release_receipts.py: bind qualified exact source before accepting new deploy entries",
+    ".cache/sync-router/manifest.json: add supplied rows only after accepted source qualification; data owner deploys"
+  ],
+  "no_scope_changes": [
+    "No solver or dependency resolution",
+    "No new package versions/hashes",
+    "No setup/reinstall/active-venv mutation",
+    "No launchers, worker source, Core or P8 edits",
+    "No tracked checkout changes"
+  ]
+}

@@ -157,13 +157,25 @@ class AdaptActivator:
         return self.book.install(committed)
 
     async def initialize(
-        self, manifest: AdaptationSet, *, operation_id: str, deadline_ns: int
+        self,
+        manifest: AdaptationSet,
+        *,
+        operation_id: str,
+        deadline_ns: int,
+        rule_versions: tuple[RuleVersion, ...] | None = None,
     ) -> AdaptView:
-        """Publish supplied actual genesis defaults once, starting under HOLD and probation."""
+        """Publish the explicit original producer's definitions under HOLD and probation."""
         expected = await self.repository.capture(deadline_ns=deadline_ns)
         if expected.manifest is not None:
             if expected.manifest != manifest:
                 raise AdaptConflictError("ADAPT_ALREADY_INITIALIZED")
+            if rule_versions is None:
+                self.book.hold("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+                raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+            if tuple(sorted(rule_versions, key=lambda rule: rule.rule_version_id)) != (
+                expected.rule_versions
+            ):
+                raise AdaptConflictError("ADAPT_ALREADY_INITIALIZED_WITH_OTHER_RULE_VERSIONS")
             return self.book.install(expected)
         control = AdaptControl(freeze=FreezeMode.HOLD, baseline_set_id=manifest.adapt_set_id)
         event_id = content_id("chg_", {"operation": operation_id, "genesis": manifest.digest()})
@@ -195,6 +207,7 @@ class AdaptActivator:
                 gate=None,
                 final_check=None,
                 deadline_ns=deadline_ns,
+                rule_versions=rule_versions,
             )
         )
 
@@ -240,13 +253,15 @@ class AdaptActivator:
         proposal: Proposal,
         *,
         gate: GateRunRef,
-        versions: tuple[RuleVersion, ...] = (),
         deadline_ns: int,
     ) -> AdaptView:
         current = await self.book.recover(deadline_ns=deadline_ns)
         manifest = current.stored.manifest
         if manifest is None:
             raise AdaptStoreError("ADAPT_CURRENT_MANIFEST_UNAVAILABLE")
+        if not current.stored.rule_versions:
+            self.book.hold("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
+            raise AdaptStoreError("ADAPT_ORIGINAL_RULE_VERSIONS_UNAVAILABLE")
         run = GateRun.from_bytes(await self.repository.gate_state(gate, deadline_ns=deadline_ns))
         self._bind_gate(run, proposal, current)
         if proposal.gate_verdict_ref != gate_reference(gate):
@@ -255,7 +270,7 @@ class AdaptActivator:
             manifest,
             proposal,
             specs=run.policies.specs,
-            versions=versions,
+            versions=current.stored.rule_versions,
         )
 
         def recheck(writer: WriterConnection, snapshot: AdaptSnapshot) -> None:

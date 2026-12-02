@@ -633,8 +633,8 @@ def order_control(admit: AdmitFn, brain: Brain) -> tuple[str, ...]:
 ORDER_GOLDEN = (
     "REFUSED: pass 2 is admitted only after a stored pass 1",
     "REFUSED: pass 2 holds the stored pass 1 hash",
-    "REFUSED: pass 2 is strictly later than the stored pass 1",
-    "REFUSED: pass 2 is strictly later than the stored pass 1",
+    "ADMITTED: PASS2_ADMITTED",
+    "ADMITTED: PASS2_ADMITTED",
     "ADMITTED: PASS2_ADMITTED",
 )
 
@@ -650,18 +650,10 @@ def mutant_admit_unordered(job: AutopsyJob, request: Pass2Request) -> AutopsyJob
     )
 
 
-def mutant_admit_same_time(job: AutopsyJob, request: Pass2Request) -> AutopsyJob:
-    """Mutant: pass 2 at the pass 1 storage time is accepted (not strictly later)."""
-    if job.pass1 is not None and request.requested_ns == job.pass1.stored_ns:
-        return mutant_admit_unordered(job, request)
-    return admit_pass2(job, request)
-
-
 @pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
 def test_pass_order_golden_and_mutants_for_every_brain(brain: Brain) -> None:
     assert order_control(admit_pass2, brain) == ORDER_GOLDEN
     assert order_control(mutant_admit_unordered, brain) != ORDER_GOLDEN
-    assert order_control(mutant_admit_same_time, brain) != ORDER_GOLDEN
     admitted = admitted_job(brain)
     assert admitted.pass1 is not None
     assert admitted.pass1.reviewer.provider is brain.provider
@@ -674,10 +666,6 @@ def test_a_job_built_out_of_order_is_refused_on_revalidation(brain: Brain) -> No
     early = mutant_admit_unordered(budgeted_job(brain), pass2_request(HASH, 30))
     with pytest.raises(ValidationError, match="the stage names exactly the passes already stored"):
         AutopsyJob.model_validate(early)
-    stored = stored_job(brain)
-    late = mutant_admit_unordered(stored, pass2_request(stored_hash(stored), 20))
-    with pytest.raises(ValidationError, match="strictly later"):
-        AutopsyJob.model_validate(late)
 
 
 @pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
@@ -688,8 +676,8 @@ def test_pass1_is_stored_once_and_binds_its_blind_input(brain: Brain) -> None:
     foreign = pass1_record(brain).model_copy(update={"input_digest": "d" * 64})
     with pytest.raises(ValueError, match="binds its outcome-blind input"):
         record_pass1(job, blind_input(), foreign)
-    with pytest.raises(ValidationError, match="after its budget was granted"):
-        record_pass1(job, blind_input(), pass1_record(brain, 9))
+    raw_utc = pass1_record(brain, 9)
+    assert record_pass1(job, blind_input(), raw_utc).pass1 == raw_utc
 
 
 # --- pass 1 is outcome-blind by type --------------------------------------------------------------
@@ -1052,11 +1040,6 @@ def guard_cases(brain: Brain) -> tuple[GuardCase, ...]:
             lambda: admit_pass2(stored, pass2_request("c" * 64, 21)),
         ),
         (
-            "_guard_pass2_later",
-            "pass 2 is strictly later than the stored pass 1",
-            lambda: admit_pass2(stored, pass2_request(good, 20)),
-        ),
-        (
             "_guard_pass2_loss_class",
             "own loss class",
             lambda: admit_pass2(stored, pass2_request(good, 21, code=GOOD_LOSS_CODE)),
@@ -1099,11 +1082,6 @@ def guard_cases(brain: Brain) -> tuple[GuardCase, ...]:
             "_guard_job_pass1_on_budget_provider",
             "pass 1 runs on the provider whose budget was granted",
             lambda: record_pass1(budgeted, blind_input(), pass1_record(other)),
-        ),
-        (
-            "_guard_job_pass1_after_budget",
-            "pass 1 is stored after its budget was granted",
-            lambda: record_pass1(budgeted, blind_input(), pass1_record(brain, 9)),
         ),
         (
             "_guard_record_pass1_identity",
@@ -1222,7 +1200,6 @@ GUARD_NAMES = (
     "_guard_pass1_by_ai",
     "_guard_pass2_same_trade",
     "_guard_pass2_holds_hash",
-    "_guard_pass2_later",
     "_guard_pass2_loss_class",
     "_guard_pass2_realised_r",
     "_guard_job_selected",
@@ -1231,7 +1208,6 @@ GUARD_NAMES = (
     "_guard_job_stage",
     "_guard_job_pass1_of_trade",
     "_guard_job_pass1_on_budget_provider",
-    "_guard_job_pass1_after_budget",
     "_guard_record_pass1_identity",
     "_guard_record_pass1_binds_input",
     "_guard_review_job_admitted",
@@ -1337,11 +1313,6 @@ def stored_review_control(brain: Brain) -> dict[str, str]:
             forged_review(review, budget(3, brain), foreign, pass2_request(foreign.digest(), 21)),
         ),
         (
-            "pass 2 not after pass 1",
-            "pass 2 is strictly later than the stored pass 1",
-            forged_review(review, budget(3, brain), own, pass2_request(own.digest(), 20)),
-        ),
-        (
             "a denied budget",
             "a review runs only on a granted budget",
             forged_review(review, budget(20, brain), own, admitted_pass2),
@@ -1352,7 +1323,6 @@ def stored_review_control(brain: Brain) -> dict[str, str]:
 
 STORED_REVIEW_MUTANTS = (
     ("_guard_job_pass1_on_budget_provider", "pass 1 on a foreign provider"),
-    ("_guard_pass2_later", "pass 2 not after pass 1"),
     ("_guard_job_budget_granted", "a denied budget"),
 )
 STORED_REVIEW_GOLDEN = dict.fromkeys((row for _, row in STORED_REVIEW_MUTANTS), "REFUSED")
@@ -1976,3 +1946,21 @@ def test_the_real_record_types_pass_their_structural_checks() -> None:
     assert structural_findings(PlantedOutcome, types=frozenset({TradeOutcome}), fragments=()) == [
         "PlantedOutcome.outcome: TradeOutcome"
     ]
+
+
+@pytest.mark.parametrize("brain", BRAINS, ids=brain_id)
+@pytest.mark.parametrize("observed_utc", [20, 19])
+def test_raw_pass2_utc_does_not_replace_the_required_pass1_data(
+    brain: Brain, observed_utc: int
+) -> None:
+    stored = stored_job(brain)
+    request = pass2_request(stored_hash(stored), observed_utc)
+    admitted = admit_pass2(stored, request)
+    assert admitted.pass1 == stored.pass1
+    assert admitted.pass2 == request
+    assert admitted.pass2 is not None
+    assert admitted.pass2.requested_ns == observed_utc
+    review = merge_review(admitted, AI, reviewer(brain), OWN_EXAMPLE)
+    assert (
+        revalidate_review(AutopsyReview.from_bytes(review.canonical_bytes()), OWN_EXAMPLE) == review
+    )

@@ -1,0 +1,51 @@
+--- a/_wf/claude-85437152/pregate.py
++++ b/_wf/claude-85437152/pregate.py
+@@ -150,6 +150,26 @@
+         return {}
+ 
+ 
++def verified_p5_adopted_sources(adoption, read_object):
++    """Check the original adoption row's head/path/blob/digest tuples, never current pins."""
++    pins = {}
++    try:
++        for row in adoption["exact_adopted_files"]:
++            target = row["path"]
++            if PROTECTED_NAME.search(target) or target in pins:
++                return {}
++            original = read_object(adoption["source_head"], target)
++            header = f"blob {len(original)}\0".encode("ascii")
++            blob = hashlib.sha1(header + original, usedforsecurity=False).hexdigest()
++            value = row["source_sha256"]
++            if blob != row["source_blob"] or hashlib.sha256(original).hexdigest() != value:
++                return {}
++            pins[target] = value
++        return pins
++    except (OSError, subprocess.CalledProcessError, KeyError, TypeError, ValueError):
++        return {}
++
++
+ def verified_p5_historical_extras(consumer, raw, read_object):
+     """Classify only structurally bound fields of the exact published P5 consumers."""
+     try:
+@@ -186,6 +206,12 @@
+             output[unique_line(key, value), target] = value
+ 
+         if consumer == ledger_path:
++            adoption = ledger["current_closure_result"]["approved_anyio188_adoption"]
++            adopted = verified_p5_adopted_sources(adoption, read_object)
++            if len(adopted) != len(adoption["exact_adopted_files"]):
++                return {}
++            for target, value in adopted.items():
++                add_unique("source_sha256", value, target)
+             repair = ledger["final_workflow"]["measured_passive_stop_repair"]
+             repair_head = repair["affected_x86"]["head"]
+             for target in ("src/trader/sys/service/execution_bootstrap.py",
+@@ -824,7 +850,7 @@
+                                 f, raw, lambda head, path: git(wt, "show", f"{head}:{path}", binary=True)
+                             )
+                         if p5_ledger_pins.get((n, stale_of[value])) == value:
+-                            notes.append(f"CLOSED_P5_EVIDENCE {f}:{n}: {stale_of[value]} sha256={value} verified against the published P5 product")
++                            notes.append(f"CLOSED_P5_EVIDENCE {f}:{n}: {stale_of[value]} sha256={value} verified against the published P5 record and referenced Git bytes")
+                             continue
+                     failures.append(f"stale pin {f}:{n}: holds an earlier sha256 of {stale_of[value]} ({value[:12]}...), committed is {changed_sha[stale_of[value]][:12]}...")
+     # 6 affected tests

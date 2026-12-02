@@ -1,0 +1,89 @@
+{
+  "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\2a0d\\CRYPTO\\.cache\\p15-recipe-source",
+  "paths": [
+    "src/trader/store/repos/learn_events.py",
+    "tests/unit/store/test_learn_events.py",
+    "src/trader_domain/lab_retune_plan.py",
+    "src/trader_domain/lab_retune_plan_codec.py",
+    "tests/unit/domain/test_lab_retune_plan.py",
+    "tests/unit/domain/test_lab_retune_plan_codec.py"
+  ],
+  "head_before": "dc42867092d0a49606559a0590942ac50537525d",
+  "head_after": "dc42867092d0a49606559a0590942ac50537525d",
+  "checks": [
+    {
+      "name": "ruff-check",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/repos/learn_events.py",
+        "tests/unit/store/test_learn_events.py",
+        "src/trader_domain/lab_retune_plan.py",
+        "src/trader_domain/lab_retune_plan_codec.py",
+        "tests/unit/domain/test_lab_retune_plan.py",
+        "tests/unit/domain/test_lab_retune_plan_codec.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_seconds": 0.06982650002464652
+    },
+    {
+      "name": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/repos/learn_events.py",
+        "tests/unit/store/test_learn_events.py",
+        "src/trader_domain/lab_retune_plan.py",
+        "src/trader_domain/lab_retune_plan_codec.py",
+        "tests/unit/domain/test_lab_retune_plan.py",
+        "tests/unit/domain/test_lab_retune_plan_codec.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_seconds": 0.05169200012460351
+    },
+    {
+      "name": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--show-traceback",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p15-resume-20261202\\static-trigger-final\\affected6-dc42867092d0-hjfjhkzw\\mypy-cache",
+        "src/trader/store/repos/learn_events.py",
+        "tests/unit/store/test_learn_events.py",
+        "src/trader_domain/lab_retune_plan.py",
+        "src/trader_domain/lab_retune_plan_codec.py",
+        "tests/unit/domain/test_lab_retune_plan.py",
+        "tests/unit/domain/test_lab_retune_plan_codec.py"
+      ],
+      "exit_code": 0,
+      "timed_out": false,
+      "elapsed_seconds": 12.965883099939674
+    }
+  ],
+  "source_sha256_before": {
+    "src/trader/store/repos/learn_events.py": "e0f1784f60541e459f71fd3a8253ed5ad061d9ca100116bbc36beca43b4e21d8",
+    "tests/unit/store/test_learn_events.py": "ab5b18c4f3522bfeddad3bd4b67f16babc6a9b8585f9258f529c23b949c30e35",
+    "src/trader_domain/lab_retune_plan.py": "92aec8fd05a7246be4db28ba24fdf1bebccf21cf563a8003e11184962551b71d",
+    "src/trader_domain/lab_retune_plan_codec.py": "78b316fbf53c9b713b9db43737ef6bc57cec1d28ab0d0ef0ae9c253ea108d203",
+    "tests/unit/domain/test_lab_retune_plan.py": "37d49279c3482563c08d7076addec4b4a235936a5376151814c9e028e8ce9de5",
+    "tests/unit/domain/test_lab_retune_plan_codec.py": "c4a44d63da32ecc35afcf37c59af28243c28c8fdf031b0479ff66a9b9b631ae0"
+  },
+  "source_sha256_after": {
+    "src/trader/store/repos/learn_events.py": "e0f1784f60541e459f71fd3a8253ed5ad061d9ca100116bbc36beca43b4e21d8",
+    "tests/unit/store/test_learn_events.py": "ab5b18c4f3522bfeddad3bd4b67f16babc6a9b8585f9258f529c23b949c30e35",
+    "src/trader_domain/lab_retune_plan.py": "92aec8fd05a7246be4db28ba24fdf1bebccf21cf563a8003e11184962551b71d",
+    "src/trader_domain/lab_retune_plan_codec.py": "78b316fbf53c9b713b9db43737ef6bc57cec1d28ab0d0ef0ae9c253ea108d203",
+    "tests/unit/domain/test_lab_retune_plan.py": "37d49279c3482563c08d7076addec4b4a235936a5376151814c9e028e8ce9de5",
+    "tests/unit/domain/test_lab_retune_plan_codec.py": "c4a44d63da32ecc35afcf37c59af28243c28c8fdf031b0479ff66a9b9b631ae0"
+  },
+  "source_unchanged": true,
+  "workspace_status_before": "",
+  "workspace_status_after": "",
+  "workspace_status_unchanged": true
+}

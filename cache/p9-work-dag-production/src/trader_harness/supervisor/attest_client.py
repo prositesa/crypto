@@ -29,9 +29,12 @@ from trader_domain.brain_ids import AccountId
 from trader_domain.brain_wire import (
     BrainCallResult,
     CallPurpose,
+    InvocationMetadataV2,
     ManagementCallRequest,
     NativeBrainRequest,
+    WorkCallRequestV2,
     native_request,
+    request_sha256,
 )
 from trader_domain.clock import Clock
 from trader_harness.supervisor import attest_output
@@ -227,6 +230,7 @@ class CallContext:
     schema_json: str | None = field(default=None, repr=False)
     probe_only: bool = False
     expected_charter_sha256: str | None = None
+    executed_metadata: InvocationMetadataV2 | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -238,7 +242,37 @@ class CallContext:
         object.__setattr__(self, "_snapshot", snapshot)
         object.__setattr__(self, "_stamp", self._current_stamp())
 
+    def _check_work_invocation(self) -> None:
+        if isinstance(self.request, WorkCallRequestV2):
+            if self.executed_metadata is None or (
+                self.executed_metadata.work_declared_record_hash
+                != self.request.declaration_record_hash
+                or self.executed_metadata.call_id != self.call_id
+                or self.executed_metadata.expected_charter_sha256 != self.expected_charter_sha256
+                or self.executed_metadata.request_sha256 != request_sha256(self.request)
+                or (
+                    self.executed_metadata.provider_id,
+                    self.executed_metadata.runner_uid,
+                    self.executed_metadata.episode_id,
+                    self.executed_metadata.kind.value,
+                    self.executed_metadata.output_schema_id,
+                    self.executed_metadata.deadline_utc_ns,
+                )
+                != (
+                    self.provider_id,
+                    self.runner_uid,
+                    self.episode_id,
+                    self.kind.value,
+                    self.request.output_schema_id,
+                    self.request.deadline_utc_ns,
+                )
+            ):
+                raise ClientHeldError("original WORK metadata required")
+        elif self.executed_metadata is not None:
+            raise ClientHeldError("WORK metadata on an ordinary call")
+
     def _check_invocation(self) -> None:
+        self._check_work_invocation()
         if self.expected_charter_sha256 is not None and (
             type(self.expected_charter_sha256) is not str
             or re.fullmatch(r"[0-9a-f]{64}", self.expected_charter_sha256) is None
@@ -844,7 +878,14 @@ class AttestCallClient(AttestFaultClient):
                     descriptors.clear()
                     if context.kind in (RunKind.STATUS, RunKind.VERSION):
                         return ProbeOutput(output, stdout, stderr)
-                    return result_from_output(request, output, stdout, stderr, self._clock)
+                    return result_from_output(
+                        request,
+                        output,
+                        stdout,
+                        stderr,
+                        self._clock,
+                        executed_metadata=context.executed_metadata,
+                    )
                 if descriptors:
                     raise ClientHeldError("this reply must not carry a descriptor")
                 if reply_type == "call.refused":

@@ -1,0 +1,30 @@
+{
+  "base": "e0eb28d424e797ba044a252c5e6d247b1e6cfa80",
+  "changed_module_subjects": [
+    "_read",
+    "_pidfd_owner",
+    "_open_cgroup",
+    "_socket_inode",
+    "OwnedOllamaServer"
+  ],
+  "new_helpers": [
+    "_budget",
+    "_observation_deadline"
+  ],
+  "changed_owner_methods": [
+    "_process",
+    "observe",
+    "_version_fact"
+  ],
+  "old_owner_methods_preserved": 6,
+  "installer_and_private_controls": "BYTE_EXACT_E0EB",
+  "old_server_test_subjects": "AST_IDENTICAL",
+  "new_test_functions": [
+    "test_absolute_observation_deadline_can_only_tighten_the_original_probe_budget",
+    "test_absolute_observation_deadline_refuses_noninteger_or_out_of_domain_input",
+    "test_expired_observe_rejects_before_descriptor_process_or_socket_io",
+    "test_metadata_reader_honors_the_same_expired_deadline_before_opening_a_path"
+  ],
+  "new_parameter_cases": 8,
+  "status": " M deploy/router/brain_ollama_server.py\n M tests/unit/deploy/test_brain_ollama_server.py\n"
+}

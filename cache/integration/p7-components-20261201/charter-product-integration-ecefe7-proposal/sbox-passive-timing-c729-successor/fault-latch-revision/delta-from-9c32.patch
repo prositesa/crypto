@@ -1,0 +1,106 @@
+--- a/deploy/router/sbox_release.py
++++ b/deploy/router/sbox_release.py
+@@ -115,10 +115,11 @@
+     load_reference: str
+     boot_reference: str
+     max_records: int
+-    records: list[TimingObservation] = field(default_factory=list)
+-    faults: set[str] = field(default_factory=set)
+-    next_ordinal: int = 0
+-    dropped: int = 0
++    records: list[TimingObservation] = field(default_factory=list, init=False)
++    faults: set[str] = field(default_factory=set, init=False)
++    next_ordinal: int = field(default=0, init=False)
++    dropped: int = field(default=0, init=False)
++    _capture_lost: bool = field(default=False, init=False)
+ 
+     def __post_init__(self) -> None:
+         if type(self.max_records) is not int or self.max_records <= 0:
+@@ -145,7 +146,7 @@
+                 }
+                 for row in sorted(self.records, key=lambda item: item.ordinal)
+             ],
+-            "faults": sorted(self.faults),
++            "faults": sorted(self.faults | ({"CAPTURE_LOST"} if self._capture_lost else set())),
+             "dropped": self.dropped,
+             "next_ordinal": self.next_ordinal,
+         }
+@@ -162,14 +163,26 @@
+     retired: bool = False
+ 
+ 
++def _timing_fault(observer: TimingObserver, category: str) -> None:
++    """Keep capture failure out of original operation/cleanup exception propagation."""
++    try:
++        observer.faults.add(category)
++    except BaseException:  # noqa: BLE001 -- Fault-set allocation itself may fail during cleanup.
++        try:  # noqa: SIM105 -- Allocating a suppress context on allocation failure could replace the original error.
++            # Existing owned slot + singleton bool: no allocating set/list/int update.
++            observer._capture_lost = True
++        except BaseException:  # noqa: BLE001, S110 -- Last-resort diagnostics cannot replace original error/result, even during cancellation.
++            pass
++
++
+ def _timing_clock(kernel: ModuleType, observer: TimingObserver) -> int | None:
+     try:
+         value = kernel.NativeClock.mono_ns()
+     except BaseException:  # noqa: BLE001 -- Diagnostic clock cannot replace original result/cancellation.
+-        observer.faults.add("CLOCK_FAILED")
++        _timing_fault(observer, "CLOCK_FAILED")
+         return None
+     if type(value) is not int or value < 0:
+-        observer.faults.add("CLOCK_INVALID")
++        _timing_fault(observer, "CLOCK_INVALID")
+         return None
+     return value
+ 
+@@ -189,11 +202,11 @@
+         observer.next_ordinal += 1
+         began = _timing_clock(kernel, observer) if start is None else start
+         if type(began) is not int or began < 0:
+-            observer.faults.add("CLOCK_INVALID")
++            _timing_fault(observer, "CLOCK_INVALID")
+             began = None
+         return _TimingSpan(observer, operation, ordinal, stage, began)
+     except BaseException:  # noqa: BLE001 -- Passive capture failure is retained, never operational authority.
+-        observer.faults.add("CAPTURE_FAILED")
++        _timing_fault(observer, "CAPTURE_FAILED")
+         return None
+ 
+ 
+@@ -214,7 +227,7 @@
+         if span.start_ns is not None and end is not None and end >= span.start_ns:
+             elapsed = end - span.start_ns
+         else:
+-            observer.faults.add("CLOCK_UNAVAILABLE_OR_REVERSED")
++            _timing_fault(observer, "CLOCK_UNAVAILABLE_OR_REVERSED")
+         category = (
+             None
+             if error is None
+@@ -234,7 +247,7 @@
+         )
+         if len(observer.records) >= observer.max_records:
+             observer.dropped += 1
+-            observer.faults.add("OVERFLOW")
++            _timing_fault(observer, "OVERFLOW")
+             return
+         observer.records.append(
+             TimingObservation(
+@@ -249,7 +262,7 @@
+             )
+         )
+     except BaseException:  # noqa: BLE001 -- Never replace operation/cleanup exceptions with diagnostic arithmetic.
+-        observer.faults.add("CAPTURE_FAILED")
++        _timing_fault(observer, "CAPTURE_FAILED")
+ 
+ 
+ @contextmanager
+@@ -295,7 +308,7 @@
+     try:
+         completed = complete()
+     except BaseException:  # noqa: BLE001 -- Retain predicate fault rather than changing original outcome.
+-        observer.faults.add("COMPLETION_UNAVAILABLE")
++        _timing_fault(observer, "COMPLETION_UNAVAILABLE")
+         completed = False
+     _timing_end(kernel, span, completed=completed)
+     return result

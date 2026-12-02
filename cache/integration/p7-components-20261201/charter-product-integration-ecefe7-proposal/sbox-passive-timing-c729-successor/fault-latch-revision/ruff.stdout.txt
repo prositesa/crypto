@@ -1,0 +1,23 @@
+suppressible-exception: Use `contextlib.suppress(BaseException)` instead of `try`-`except`-`pass`
+   --> deploy\router\sbox_release.py:171:9
+    |
+169 |           observer.faults.add(category)
+170 |       except BaseException:  # noqa: BLE001 -- Fault-set allocation itself may fail during cleanup.
+171 | /         try:
+172 | |             # Existing owned slot + singleton bool: no allocating set/list/int update.
+173 | |             observer._capture_lost = True
+174 | |         except BaseException:  # noqa: BLE001 -- Last-resort diagnostics must never replace original error/result.
+175 | |             pass
+    | |________________^
+help: Replace `try`-`except`-`pass` with `with contextlib.suppress(BaseException): ...`
+
+try-except-pass: `try`-`except`-`pass` detected, consider logging the exception
+   --> deploy\router\sbox_release.py:174:9
+    |
+172 |               # Existing owned slot + singleton bool: no allocating set/list/int update.
+173 |               observer._capture_lost = True
+174 | /         except BaseException:  # noqa: BLE001 -- Last-resort diagnostics must never replace original error/result.
+175 | |             pass
+    | |________________^
+
+Found 2 errors.

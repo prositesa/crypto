@@ -1,0 +1,80 @@
+{
+  "actual_shared_sources_read_only": {
+    "src/trader/sys/service/sbox_channel.py": {
+      "bytes": 37501,
+      "git_blob": "4d794bf4807de05b003b7c1242c3a1eb52fb9587",
+      "sha256": "764c86142f0669eb9c1a9a97dfc60242462ca4913e7b334a390081bce810c57f"
+    },
+    "src/trader_safebox/data/peers.toml": {
+      "bytes": 5343,
+      "git_blob": "338ff46666e44971b9f77295f8126c0dda192878",
+      "sha256": "d237a9a1e7ee22032710e956c1ad5de582ace56aa6278a949e4a4675d83f8c33"
+    }
+  },
+  "direct_impact": [
+    "tests/unit/deploy/test_image_channel_profile.py",
+    "scripts/linux_si9_root_control.py binds whatever exact current publisher emitted; qualification only if official impact scope requires it.",
+    "IMAGE policy publication/cleanup, four original NativeImageChannelProfile consumers and no change to B11 admin route."
+  ],
+  "files": {
+    "deploy/router/supervisor_image.py": {
+      "before": {
+        "bytes": 195618,
+        "git_blob": "81038a34d0ae8b1d033083473eb4ee55dd0ac9fb",
+        "sha256": "94f7ba389e2e93427d55b24a17c3439ce5145cc0128b6050fee3f4bff18b6081"
+      },
+      "candidate": {
+        "bytes": 195754,
+        "git_blob": "c3f45db802636885e2d2a3a48a84a99312d57474",
+        "sha256": "80647ac6e2dbf4277cc2ad7da0c6c48cd4f4d102a807a5bd05d7378fc499ceac"
+      }
+    },
+    "tests/unit/deploy/test_image_channel_profile.py": {
+      "before": {
+        "bytes": 25812,
+        "git_blob": "125fa02621e500ea52a87898a9b6abe85696adb2",
+        "sha256": "6792d47aa887aa1e2e0582de24472430de4e201c227dee4d4c55fb0a97c67103"
+      },
+      "candidate": {
+        "bytes": 25945,
+        "git_blob": "ce9eee60beae61d034841a17f31a0497ceb19fb7",
+        "sha256": "a4d7678e2178e01a4f690f8fefd7f167226eba555414c7a0c0c52b17007095ef"
+      }
+    }
+  },
+  "historical_implementation_only": {
+    "commits": [
+      "0dba1084b7",
+      "6b71720ac5"
+    ],
+    "semantics": "v4 uses a scoped venue+segment liveness capability within stream.attach, not necessarily a standalone verb. Reassess this proposal before importing such a consumer into a successor."
+  },
+  "optional_independent_of": "Final P7 retirement-and-ledger patch 1fe9656124c175f86c888389a35243f41c7c952b113ce3e700a1d6b983373fc6; source paths disjoint.",
+  "projection_exact_applied": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-channel-v3-5e4618-optional\\parent-verified-preimage",
+  "qualification": "UNRUN, optional cache proposal only. No provider, image, native or product tests. Lease and same integrated P7 review before adoption.",
+  "reason": "Default v4 claims private stream-session liveness that this exact P7 source did not consume. Existing exact current profile oracle expects v2 even on the old v4 product, so the pair affirms the supported extended contract.",
+  "source_before": "5e4618af1cfe857105cb1a56d5adf1824351bdc6",
+  "source_contracts": [
+    "execution_bootstrap.py ProductionExecutionBootstrap 247\u2013257 opens exactly gate.read/stream.attach/write.status/charter.get.",
+    "Core sbox_channel.py _policy_bytes 117\u2013128 accepts exact EXTENDED v3 for all four, keeps SESSION v4 backward decode and refuses unsupported literal purposes.",
+    "The actual local SafeBox stream.attach accepts original venue payload; current peer matrix does not advertise stream.session.",
+    "B11 sign-in SSE uses paired AdminSignInSubscribeV2 brain.stream at trader_dash/core.py:898 and CoreServer._signin_stream at trader/sys/service/server.py:312, outside this policy.",
+    "Root current own exact predecessor v4 retains existing byte/identity/class recognition during owned atomic replacement; all publish/withdraw/descriptor/custody routines retained.",
+    "Existing exact canonical literal fixture checks seven v3 purposes, eight fields and no permission data plus normative peer table; all other test assertions unchanged."
+  ],
+  "source_patch": {
+    "bytes": 1921,
+    "git_blob": "ee565a00162917790d4d852844808635c99c1e92",
+    "sha256": "01d2c55a64699ccecb68bab0a45708cfadf00d9087e7d5861d802d32fb97aa44"
+  },
+  "static": {
+    "exact_git_apply_check_and_bytes": "PASS",
+    "only_named_producer_binding_and_exact_existing_oracle": "PASS",
+    "syntax_compile_ruff_format_lint": "PASS"
+  },
+  "v3_canonical_policy": {
+    "bytes": 312,
+    "git_blob": "10fd7a0460dad1e0724a964d6594abdf4a8227e0",
+    "sha256": "9a3e0cde4071d2bfb9d8cf4ae2b0469b77fd7c22ab009aad0ede779cf0598aa1"
+  }
+}

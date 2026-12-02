@@ -1,0 +1,82 @@
+{
+  "utc": "2026-12-02T17:42:50.028794+00:00",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-snapshot-owner\\CRYPTO",
+  "base_head": "9fab456d9f82dcf5e9c344bdceb2afe84b1b72a7",
+  "scope": [
+    "src/trader/store/connection.py",
+    "tests/unit/store/test_snapshot_owner.py"
+  ],
+  "pins": [
+    {
+      "path": "src/trader/store/connection.py",
+      "sha256": "420a3f43eae81e6e877a2785e31c96697a0b6c0bb862b9b9353369c3b5e1cd9d",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_owner.py",
+      "sha256": "1aa4947077eccb161b2bdd8b74a1c80b8598528e90bf8105a2af089faefe20f9",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_snapshot_owner.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_snapshot_owner.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\snapshot-owner\\review-p2\\mypy-cache",
+        "src/trader/store/connection.py",
+        "tests/unit/store/test_snapshot_owner.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "finding": "Only a callback-induced SQLITE_INTERRUPT may unwrap to callback error; retain distinct SQLite error and cleanup errors",
+  "tests": "UNRUN: Windows static-only; no pytest, Linux, SSH, or sync invoked",
+  "qualification": "UNQUALIFIED review repair candidate"
+}

@@ -1,0 +1,91 @@
+{
+  "status": "CACHE_ONLY_SUCCESSOR_READY_FOR_SAME_REVIEW_NOT_APPLIED_NOT_QUALIFIED",
+  "base": "c7298c4f48600e2a32bee0c893076b3cd4813642",
+  "inputs": [
+    {
+      "path": "deploy/router/sbox_release.py",
+      "old_sha256": "4e3a821c27315749e1853642e3f65637d241b7cd5c0d91dba5f8e0293df044bf",
+      "new_sha256": "e682675158ee0d5804629f46ebf477bc2f21acf40ebe334c5c2da1c6d6b36da7",
+      "old_bytes": 56689,
+      "new_bytes": 68229
+    },
+    {
+      "path": "tests/unit/deploy/test_sbox_release.py",
+      "old_sha256": "8489d82c2391f64e385d4453565aa6d8f828c7c9f0c245f423a3b6097daa38d5",
+      "new_sha256": "97eb87f16aa8421bc17ff4ea01ef83bd9817c07f007811df880a7a17cdb2571c",
+      "old_bytes": 45578,
+      "new_bytes": 51436
+    }
+  ],
+  "patch_sha256": "9c32f3dcb50ecb4e464355f2d45884cf322bd36ce4031a1f679a9e1d926cd941",
+  "source_projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\sbox-passive-timing-c729-successor",
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\sbox-passive-timing-c729-successor\\.mypy_cache",
+  "static": {
+    "compile": "PASS_2",
+    "Ruff": "PASS_2",
+    "format": "PASS_2",
+    "strict_follow_imports_normal_no_incremental": "PASS_2_DRAFT_ONLY",
+    "apply_check_exit": 0
+  },
+  "runtime": "UNRUN",
+  "old_proposal": "preserved immutable; latest-per-purpose/inclusive retirement/ambient exception/unsafe clock/provenance defects not adopted",
+  "proof": {
+    "entire_actual_c729_test_prefix_byte_identical": true,
+    "original_retirement_effect_body_AST_identical": true,
+    "original_owned_job_service_body_AST_identical_inside_diagnostic_contextmanager": true,
+    "four_production_None_and_production_HOLD_AST_unchanged": true,
+    "None_observer": "all capture helpers immediately return without clock/callback/IO; original service/deadline/retirement operations retained",
+    "no_callback": "bounded local append DATA, explicit OVERFLOW + dropped count; no second owner/process queue"
+  },
+  "stages": {
+    "START_CHECK": "original tick began -> original SBOX+WEB confirmation plus Charter attempt; READY required for completed; unfinished close emits incomplete",
+    "BUILD_INITIAL/BUILD_CHECK_SLOT": "same original caller deadline-origin mono read -> original successful waitid terminal/zero status BEFORE original separate retirement",
+    "EXPORT_SERVICE": "original export deadline-origin mono -> original publish successful terminal/zero status BEFORE original separate retirement; early missing-key/error incomplete",
+    "EXPORT_PUBLISH": "original publish child service only; no separately-budgeted retirement included",
+    "RETIRE_BUILD_INITIAL/RETIRE_BUILD_CHECK_SLOT/RETIRE_EXPORT_PUBLISH": "original group reap + child log close; completed only exact existing job removed from original owner.jobs",
+    "RETIRE_PRIOR_GROUP": "original complete /proc group/session absence check plus original view.close return; retained/suppressed cleanup debt incomplete",
+    "RETIRE_WEB": "original WebOwner.close return proves original group/exchange/listener/child FDs attempted and retired; raised original cleanup debt incomplete",
+    "RETIRE_EXPORT_FDS": "original descriptor close loop records its own actual errors even under ambient primary; original primary precedence untouched",
+    "EXPORT_APPROVAL_INITIALIZE": "original approval_key_init eligibility/production HOLD retained; optional observer measures actual original request and connection retirement only when reachable"
+  },
+  "consumer_contract": {
+    "owner": "Root original native IMAGE/calibration case on assigned TEST after Root allocation and fullPG; no new runner/campaign/target",
+    "calibration_request": "Root frozen CalibrationRequest(source_head,run_reference,boot_id,started_ns,deadline_ns) diagnostic only; Root caller matches observer references to same actual request and actual load record",
+    "same_owner": "Root optional calibration_lifetime(deadline_ns, completed()) remains separate composition; completion requires actual confirmed+Charter READY+exported+jobs empty followed by actual owned physical cleanup",
+    "report": "public_report() nine top-level fixed fields; records sorted by ordinal (start order), timestamps actual; copied dict/list only, no exception object/message/notes/traceback",
+    "must_reject": "any faults/dropped, missing necessary original stages, incomplete records, source/run/boot/load association absent, or timeout lower bound; no READY/calibrated timing authority from labels/elapsed alone",
+    "production_values": "all four None and Timing.production HOLD untouched; no successor values proposed",
+    "composition": "based on exact c729 source/test only; Root child681cf calibration additions must be composed by source owner/broker, not whole-file copied"
+  },
+  "report_keys": [
+    "format",
+    "source_reference",
+    "run_reference",
+    "load_reference",
+    "boot_reference",
+    "records",
+    "faults",
+    "dropped",
+    "next_ordinal"
+  ],
+  "record_keys": [
+    "operation",
+    "ordinal",
+    "stage",
+    "start_ns",
+    "end_ns",
+    "elapsed_ns",
+    "completed",
+    "error_category"
+  ],
+  "fault_categories": [
+    "CLOCK_INVALID",
+    "CLOCK_FAILED",
+    "CAPTURE_FAILED",
+    "CLOCK_UNAVAILABLE_OR_REVERSED",
+    "OVERFLOW",
+    "COMPLETION_UNAVAILABLE"
+  ],
+  "review": "PENDING_SAME_REVIEWER",
+  "qualification": "NONE"
+}

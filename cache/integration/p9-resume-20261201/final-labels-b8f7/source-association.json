@@ -1,0 +1,94 @@
+{
+  "base": "b8f7c94ed3994ebee7aacecf0ca340847f856858",
+  "candidate": "e5596250e2f17d457b8c3eb1b72034a687061d78",
+  "tree": "6726abfe5ad387ea8c993fad275b5f699eb05278",
+  "claim": "32005cc4fbf7aa60947258943706c4c594a751b0",
+  "branch": "codex/p9-final-labels-b8f7",
+  "goal": "existing PR31",
+  "changed_paths": {
+    "src/trader_domain/brain_final_label_state.py": "5a0779c9fb10e6ee81b3cc56629abf109003ff01f48a8c590e80b76cc8dafa92",
+    "src/trader_domain/brain_ids.py": "0e8955b9b57670edc99c1bee91db43cc9a5a09ae552ce9d7e2e6ca7bd9d3a318",
+    "src/trader_domain/brain_records.py": "08575a4f546c992819227158a6cb34a12dee20fe1466a8d3ddde9ee9890132ee",
+    "src/trader_domain/brain_calibration_cohort.py": "2fbb9a7480d8830c496725feaf89c58955e303f79d57f30c1ff48916f37bf2e7",
+    "src/trader/agent/brain/final_labels.py": "98f672ae696a41da9fb1f53863f1a0b9f1ca220abf8c90d958fe85da92d54178",
+    "src/trader/agent/brain/scores.py": "4646a69124ac652783086a4dfe7030ad16e4247fa4e8e6596feefaa30e7a4394",
+    "src/trader/sys/service/brain_final_labels.py": "67fc5642ce6e873d26abefff35ebad3e1e083335d6c837c2ab45eb0a06db8a36",
+    "tests/unit/service/test_brain_final_labels.py": "5cd7c2766ad9840f87052a8938b7758ac65380387c73d620403c31d12314ef62"
+  },
+  "legacy_declaration_proof": {
+    "src/trader_domain/brain_records.py": {
+      "legacy_declarations_unchanged": 116
+    },
+    "src/trader_domain/brain_ids.py": {
+      "legacy_declarations_unchanged": 19
+    }
+  },
+  "untouched_paths": {
+    "src/trader/agent/brain/labels.py": "4b5c0412762254c8d72d329545c463868da47e3d243efc10e9628751dd593532",
+    "src/trader/sys/service/brain_labels.py": "a36513b0c743d4288c0d0f049d31f015c147d6206c22f3038a5940991a2790ac",
+    "src/trader/sys/service/brain.py": "f75ac4372dbe176e185b986206039a9cd892379949abe6e9fb86da39ff7e61d4",
+    "src/trader/marketdata/session.py": "9d387ccfc0f85ed926814f210022c6222792bf684b1586eabc9eba31f865a0b1",
+    "src/trader/agent/brain/runtime.py": "f45eca83cb34d20a715dbfaf7d45be98f96a4cfacde62f2267c71b7f75fb248d",
+    "src/trader_domain/brain_wire.py": "f8479b253c3f7166e1e310453e967062199d5f11926e8502e036b4885223b8d3",
+    "src/trader_safebox/data/MANIFEST.toml": "74521d5b6b57645c62895500a374ce3ffbd05d6eef42c8d7d5a77869063eab88"
+  },
+  "static": [
+    "compile8",
+    "Ruff check8",
+    "Ruff format --check8",
+    "normal strict mypy8 PASS"
+  ],
+  "tests": {
+    "direct": [
+      "tests/unit/service/test_brain_final_labels.py"
+    ],
+    "declared_cases": 7,
+    "execution": "UNRUN",
+    "producer_input": "actual existing production_world/drive → native Runtime result → actual Decision3; no injected Candidate/Decision/Prediction",
+    "market": "actual NativeWorld metered HTTP/parser/Hub/clock after physical journal reopen",
+    "cases": [
+      "entry",
+      "NO_TRADE",
+      "delayed FINAL unpaired reference",
+      "conditional activation unavailable",
+      "Core Call4 refusal",
+      "cancel after first durable label and resume",
+      "kind-aware label IDs preserve legacy"
+    ]
+  },
+  "constructors": {
+    "FinalLabelProducer": "(journal, clock, *, load_pack, source:FinalHubSource, score_book:ScoreBook, policy=existing DEFAULT_LABEL_POLICY); finite advance/close; borrows same ordinary score owner",
+    "FinalHubSource": "(hub:MarketHub, exchange_time:ObservedExchangeTime); same label_klines_snapshot and actual page completion/owned availability",
+    "FinalLabelTargetV1": "closed DIRECTION/BARRIER arm + frozen actual LabelPolicy, LAST_TRADE_1M, NOT_A_NET_PROFIT_EVENT; direction uses existing target payload; barrier uses actual entry/stop/TP1/windows/bounds",
+    "OutcomeLabelRecordV3": "OUTCOME_LABEL/3, dec_ subject, kind-aware label ID, HYPOTHETICAL, original decision/opening/call/pack/target hashes, existing DirectionPart|BarrierPart, bounded source evidence and actual ExchangeTimingV1 availability",
+    "FinalScoredJoin": "structured original IDs/hashes/account/family/cadence/cell/label/observations; no raw answer/provider text"
+  },
+  "closed_pair": "adds OUTCOME_LABEL/3 only to b8 48; Root SourceWORK53 joins to54; preserve all Source aliases and other rows by content",
+  "integration_proposal": {
+    "file": "brain-service-integration-proposal.patch",
+    "status": "NOT APPLIED; Root owns receiving BrainService",
+    "preserves": [
+      "original initialization Future",
+      "ordinary label reason/cancellation",
+      "same market task and event owner",
+      "Current/Human and installation close before awaits",
+      "baselines and candidate factory"
+    ],
+    "borrowed_score_owner": "self._labels._scores; no second projection/queue"
+  },
+  "semantic_limits": [
+    "probability_pct never becomes pTP; barrier truth may exist with probability/Brier UNKNOWN",
+    "NO_TRADE keeps original h1/h4; missing hypothetical plan/conditional activation stays unavailable, never fabricated or finalized VOID for absence",
+    "pool paired only on actual same candidate/pack/horizon/reference/end and represented contributors; otherwise UNPAIRED_EVENT_REFERENCE or explicit unavailable",
+    "FINAL calibration reuses existing score kernels only for homogeneous captured cadence/account/single family-cycle observations; missing or mixed population remains unavailable; no FINAL weights, no m_conf or limit edits",
+    "no claim of completed family/cycle held-out debate-value governance or native/phase acceptance"
+  ],
+  "ordinary_source": "original b8 labels/REST/audit source untouched; Root85316 repairs are separate",
+  "sync": {
+    "claim99390": "LOCK_HELD preserved",
+    "final": "normal attempt follows"
+  },
+  "review": "Root SAME integrated review only; helper is implementation, no self C0",
+  "native_paid_protected_reads": false,
+  "qualification": false
+}

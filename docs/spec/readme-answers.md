@@ -1,5 +1,9 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — USER-STOP-P12-SAVE-SYNC-20261202
+
+User: «وقف كل شئ وزامن شغلك». Stop Phase 12 source work, helpers, reviews and all new test/probe/native/SSH launches immediately. Preserve and checkpoint the current unfinished source and evidence, then use the official synchronization path. Resume Phase 12 only after an explicit new user request. This stop is not phase acceptance; existing foreign work, locks and production services stay preserved.
+
 ## 2026-12-02 — USER-STOP-P14-SAVE-SYNC-20261202
 
 Naji explicitly says: stop everything and synchronize the work. Phase 14 source work, helpers, reviews and new Linux/native/SSH runs stop now; save the existing commits, proposals and evidence and use the official synchronization without breaking locks or deleting foreign work. Resume Phase 14 only after a new explicit user request. Its saved implementation and source-only review are not phase acceptance. Any later authorized native tests still use `test` only; the stop grants no production, RouterOS or foreign-process action.

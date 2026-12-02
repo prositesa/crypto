@@ -536,6 +536,13 @@ class BrainCycleEngine:
             request = self._original_request(
                 context, route, cycle_id, pack, deadline, attempt, repair_message
             )
+            call_pack = (
+                pack
+                if compiled is None
+                else EvidencePack.model_validate_json(compiled.original_pack_document, strict=True)
+            )
+            if call_pack.content_sha256() != pack.content_sha256():
+                raise CycleRefusedError("ORIGINAL_FORECAST_CONTEXT_REFUSED")  # noqa: TRY301 -- Keep actual per-call pack binding inside the original admission lifetime.
             self._requests.add(request_id)
             future = self.runtime.submit(
                 self._call_plan(
@@ -547,7 +554,7 @@ class BrainCycleEngine:
                         None,
                         0,
                         attempt,
-                        pack,
+                        call_pack,
                         None,
                         InvocationIntent.forecast(),
                     ),

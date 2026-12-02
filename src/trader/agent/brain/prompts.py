@@ -27,7 +27,7 @@ from trader_domain.brain_catalog import Role
 from trader_domain.brain_context import prepare_grounded_context
 from trader_domain.brain_ids import request_id_of
 from trader_domain.brain_outputs import OutputSchemaId, SchemaMode
-from trader_domain.brain_pack import EvidencePack, pack_bytes
+from trader_domain.brain_pack import EvidencePack, OmittedByBudgetV1, pack_bytes
 from trader_domain.brain_records import AiCallPlannedRecord, OriginalDeadlineV1
 from trader_domain.brain_wire import BrainCallRequest, CallPurpose, request_sha256
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
@@ -144,6 +144,8 @@ def _user_text(
     material_document: bytes | None,
     attempt: int,
     repair_message: str | None,
+    *,
+    self_review_omission: OmittedByBudgetV1 | None = None,
 ) -> str:
     if (attempt == 0 and repair_message is not None) or (
         attempt == 1 and (type(repair_message) is not str or not repair_message)
@@ -155,6 +157,8 @@ def _user_text(
     }
     if material_document is not None:
         value["discussion"] = _material_projection(material_document)
+    if self_review_omission is not None:
+        value["self_review_omission"] = self_review_omission.model_dump(mode="python")
     text = canonical_bytes(value).decode("ascii")
     # Existing preparers bind the original repair message by literal substring.
     # Keep that exact text in USER DATA too; never truncate or move it to SYSTEM.
@@ -170,6 +174,8 @@ def compile_forecast_call(
     deadline_utc_ns: int,
     attempt: int,
     repair_message: str | None,
+    *,
+    self_review_omission: OmittedByBudgetV1 | None = None,
 ) -> CompiledBrainCall:
     """Compile supplied facts without admission, dispatch, a clock or BP2 activation.
 
@@ -177,6 +183,11 @@ def compile_forecast_call(
     own the charter, retain this audit companion and supply its original deadline.
     """
     captured_pack, pack_document = _pack_capture(pack)
+    if self_review_omission is not None and (
+        captured_pack.self_review is not None
+        or self_review_omission.reason != "EVIDENCE_PACK_BYTE_CAP"
+    ):
+        raise ValueError("PROMPT_SELF_REVIEW_REPRESENTATION_REFUSED")
     schema = OutputSchemaId.FORECAST
     request = BrainCallRequest(
         request_id=request_id_of(cycle_id, Role.FORECASTER, route.provider_id, attempt),
@@ -187,7 +198,13 @@ def compile_forecast_call(
         pack_sha256=captured_pack.content_sha256(),
         pack_ref=captured_pack.pack_ref,
         system_text=_system_text(Role.FORECASTER, schema),
-        user_text=_user_text(pack_document, None, attempt, repair_message),
+        user_text=_user_text(
+            pack_document,
+            None,
+            attempt,
+            repair_message,
+            self_review_omission=self_review_omission,
+        ),
         model_id=route.model_id,
         account_id=route.account_id,
         deadline_utc_ns=deadline_utc_ns,

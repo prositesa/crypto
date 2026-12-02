@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 from trader.agent.brain.cycle import BrainCycleEngine, CyclePolicy, CycleRefusedError
 from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.prompts import compile_forecast_call
+from trader.agent.brain.self_review import build_self_review
 from trader.config.brain_keys import (
     AI_EARLY_CYCLE_OFFSET_S,
     AI_EARLY_ENABLED,
@@ -23,8 +24,11 @@ from trader.config.brain_keys import (
 )
 from trader.sys.service.brain_admin import SettingsFile
 from trader.sys.service.brain_packs import PackStore
+from trader_domain.brain_catalog import Role
 from trader_domain.brain_ensemble import MAX_MIN_OK
 from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_pack import EvidencePack
+from trader_domain.brain_records import CycleStartedRecordV3
 from trader_domain.clock import NS_PER_MS
 from trader_domain.clock_service import ObservedExchangeTime
 
@@ -32,6 +36,8 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.agent.brain.pack import PackBuild
+    from trader.agent.brain.prompts import CompiledBrainCall
+    from trader.agent.brain.routing import ForecastRoute
     from trader.agent.brain.runtime import BrainRuntime
     from trader_domain.clock_service import OwnedExchangeTime
 
@@ -89,13 +95,57 @@ def production_cycle(
         return reading // NS_PER_MS
 
     observed = isinstance(exchange_time, ObservedExchangeTime)
+
+    def prepare(
+        route: ForecastRoute,
+        cycle_id: str,
+        pack: EvidencePack,
+        deadline_utc_ns: int,
+        attempt: int,
+        repair_message: str | None,
+    ) -> CompiledBrainCall:
+        prefix = runtime.journal.replay()
+        starts = [
+            entry.record
+            for entry in prefix
+            if isinstance(entry.record, CycleStartedRecordV3) and entry.record.cycle_id == cycle_id
+        ]
+        if len(starts) != 1:
+            raise CycleRefusedError("ORIGINAL_CYCLE_START_REQUIRED")
+        session = runtime._sessions.get(route.provider_id)  # noqa: SLF001 -- Same Runtime's actual selected session; submit rechecks before debit.
+        selected = build_self_review(
+            prefix,
+            provider_id=route.provider_id,
+            account_id=route.account_id,
+            role=Role.FORECASTER,
+            model_id=route.model_id,
+            cli_version=None if session is None else session.hello.cli_version,
+            market_pack=pack,
+            as_of_utc_ns=runtime.clock.now_utc_ns(),
+            as_of_exch_ms=exchange_ms(),
+            round_deadline_s=starts[0].original_cycle_policy.forecast_deadline_s,
+            load_pack=packs.get,
+        )
+        overlay = EvidencePack.seal(
+            as_of_exch_ms=pack.as_of_exch_ms, symbols=pack.symbols, self_review=selected.review
+        )
+        return compile_forecast_call(
+            route,
+            cycle_id,
+            overlay,
+            deadline_utc_ns,
+            attempt,
+            repair_message,
+            self_review_omission=selected.omission,
+        )
+
     engine = BrainCycleEngine(
         runtime,
         runtime.clock,
         build_pack=build_pack,
         exchange_ms=exchange_ms,
         policy=lambda: cycle_policy(files),
-        prepare=compile_forecast_call if observed else None,
+        prepare=prepare if observed else None,
         pool=ForecastPool(
             runtime.journal, runtime.clock, load_pack=packs.get, minimum_ok=minimum_ok
         ),

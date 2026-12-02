@@ -717,13 +717,13 @@ MODULE_MUTANTS: Final = (
     pytest.param(
         the_reference_is_pinned_on_a_literal_grid,
         "            for axis in grid.axes\n",
-        "            for axis in reversed(rebuilt.axes)\n",
+        "            for axis in reversed(grid.axes)\n",
         id="pin-axes_reversed",
     ),
     pytest.param(
         the_params_reference_is_the_sha_behind_the_id,
         "        return canonical_sha256(params)",
-        "        digest = canonical_sha256([params])",
+        "        return canonical_sha256([params])",
         id="params-sha_of_another_list",
     ),
     pytest.param(

@@ -4,7 +4,7 @@ from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import FrozenInstanceError
 from decimal import Decimal, localcontext
 from fractions import Fraction
-from itertools import permutations
+from itertools import permutations, product
 
 import pytest
 
@@ -99,7 +99,7 @@ def test_candidate_cap_is_checked_before_cartesian_expansion(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     expanded = 0
-    real_product = lab_retune_grid.product
+    real_product = product
 
     def observed_product(
         *choices: Iterable[tuple[int, Decimal]],

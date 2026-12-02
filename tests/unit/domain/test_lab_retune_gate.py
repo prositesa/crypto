@@ -20,7 +20,6 @@ from typing import Any, Final
 
 import pytest
 
-from trader_domain import lab_retune_design as design
 from trader_domain import lab_retune_gate as gate
 from trader_domain.lab_retune_design import RetuneStudyDesign
 from trader_domain.lab_retune_grid import (
@@ -808,9 +807,9 @@ def test_the_stress_bounds_are_those_of_the_study_design(text: str, accepted: bo
     value = D(text)
     assert builds(lambda: RetuneStudyDesign(stress_multiple=value)) is accepted
     assert builds(lambda: _policy(gate, stress_multiple=value)) is accepted
-    # The gate holds the design module's own objects, not a copy of their values.
-    assert vars(gate)["MIN_STRESS_MULTIPLE"] is design.MIN_STRESS_MULTIPLE
-    assert vars(gate)["MAX_STRESS_MULTIPLE"] is design.MAX_STRESS_MULTIPLE
+    # LE12's inclusive stress contract is 2x..10x; expected bounds are independent literals.
+    assert vars(gate)["MIN_STRESS_MULTIPLE"] == D(2)
+    assert vars(gate)["MAX_STRESS_MULTIPLE"] == D(10)
 
 
 def test_the_plateau_scores_of_a_real_grid_feed_the_gate() -> None:

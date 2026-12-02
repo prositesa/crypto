@@ -191,15 +191,17 @@ def test_latest_slot_follows_the_policy_weekday_hour_and_interval() -> None:
 
 
 def test_latest_slot_refusals() -> None:
+    # Inclusive UTC end: 9999-12-31T23:59:59.999999999Z, followed by the first invalid instant.
+    assert MAX_TS_UTC_NS == 253_402_300_799_999_999_999
     first = POLICY.first_slot_ns
     assert latest_slot_ns(first, POLICY) == first
     with pytest.raises(ValueError, match="before the first slot"):
         latest_slot_ns(first - 1, POLICY)
     with pytest.raises(ValueError, match="at_ns"):
         latest_slot_ns(-1, POLICY)
-    assert latest_slot_ns(MAX_TS_UTC_NS, POLICY) <= MAX_TS_UTC_NS
+    assert latest_slot_ns(253_402_300_799_999_999_999, POLICY) <= 253_402_300_799_999_999_999
     with pytest.raises(ValueError, match="at_ns"):
-        latest_slot_ns(MAX_TS_UTC_NS + 1, POLICY)
+        latest_slot_ns(253_402_300_800_000_000_000, POLICY)
     with pytest.raises(TypeError):
         latest_slot_ns(at_ns=True, policy=POLICY)
     with pytest.raises(TypeError):
@@ -387,7 +389,7 @@ def test_the_policy_numbers_drive_the_answer() -> None:
     ("kwargs", "error", "match"),
     [
         ({"at_ns": -1}, ValueError, "at_ns"),
-        ({"at_ns": MAX_TS_UTC_NS + 1}, ValueError, "at_ns"),
+        ({"at_ns": 253_402_300_800_000_000_000}, ValueError, "at_ns"),
         ({"at_ns": True}, TypeError, "at_ns"),
         ({"at_ns": float(WEDNESDAY_NS)}, TypeError, "at_ns"),
         ({"at_ns": None}, TypeError, "at_ns"),

@@ -598,14 +598,19 @@ def the_record_checks_its_reason_and_slot(module: ModuleType) -> None:
 def the_record_checks_its_window(module: ModuleType) -> None:
     """window_end_ns and slot_start_ns are exact ints of 0..year 9999; the design is exact."""
     error = module.RetuneStudyPlanError
-    out_of_range = f"must be in 0..{MAX_TS_UTC_NS}"
+    # Inclusive UTC end: 9999-12-31T23:59:59.999999999Z; inputs do not follow the subject bound.
+    assert MAX_TS_UTC_NS == 253_402_300_799_999_999_999
+    out_of_range = "must be in 0..253402300799999999999"
     no_slot = {"reason": THROTTLE, "slot_start_ns": None}
     for value, name in ((True, "bool"), (float(SLOT_NS), "float"), (None, "NoneType")):
         assert _record(module, window_end_ns=value, **no_slot) == Refused(
             TypeError, f"window_end_ns must be an int, not {name}"
         )
-    assert type(_record(module, window_end_ns=MAX_TS_UTC_NS, **no_slot)) is module.RetuneStudyPlan
-    for value in (-1, MAX_TS_UTC_NS + 1):
+    assert (
+        type(_record(module, window_end_ns=253_402_300_799_999_999_999, **no_slot))
+        is module.RetuneStudyPlan
+    )
+    for value in (-1, 253_402_300_800_000_000_000):
         assert _record(module, window_end_ns=value, **no_slot) == Refused(
             error, f"window_end_ns {out_of_range}"
         )
@@ -793,7 +798,7 @@ def the_not_due_answer_checks_itself(module: ModuleType) -> None:
         TypeError, "slot_start_ns must be an int, not bool"
     )
     assert _not_due(module, NOT_ENOUGH, -1) == Refused(
-        error, f"slot_start_ns must be in 0..{MAX_TS_UTC_NS}"
+        error, "slot_start_ns must be in 0..253402300799999999999"
     )
 
 

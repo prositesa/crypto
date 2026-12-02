@@ -140,6 +140,15 @@ unchanged; the official tool owner received the measured valid-work defect. No L
 Original outbox wake/lifetime composition is now claimed in NEW learn/service.py and its
 direct runtime control; existing app/PAPER commit hooks remain owner-held pending release.
 
+The five missing LE6 pure reducers are now built in learn_decay.py: rule-state decay,
+execution-quality steps, regime levels, symbol throttles and recovery. They reuse the
+original LE1 score/solver and admission history, with one downward score, original causal
+orders/elapsed spans, explicit policies, loss/freeze restrictions and retained rollback/cost
+requests. The independent source review is C0; 48 direct cases are Linux UNRUN. This pure
+DATA contract does not provide observation custody or FULL effects. DecayWatch/RecoveryWatch,
+actual source/reference joins and equal-factor quality-throttle extension integration remain
+open; monitor state must resume from original durable custody before native acceptance.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

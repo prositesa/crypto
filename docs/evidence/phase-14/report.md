@@ -96,7 +96,7 @@ The pending source validator binds the original example, observation cut, checkp
 and specific P1. This Store/source/SQL delta is reviewed C0; controls are Linux UNRUN.
 Core catalogue 6/7/9/10/11 uses the exact released P16 SQL9 and P17 SQL10; migration8 stays
 PAPER-only. No Windows database was migrated and no existing ledger was rewritten.
-The memory consumer's cross-Writer wait is under repair before its own source acceptance.
+The memory consumer's cross-Writer wait is repaired and source-reviewed C0: mixed reads run in one retained worker outside Core, while both databases keep their original owners and immutable deadline. Produce/prompt blocked-PAPER controls and cancellation with the original read error are written; all 14 consumer cases remain Linux UNRUN. Candidate lessons keep the first actual publication instead of refreshing on a later cut. Missing intervals, matched draws/trials, historical review availability and code-backed lesson validation remain explicit HOLD.
 
 ## Existing source and evidence
 
@@ -183,7 +183,7 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
    evidence, window, book and chronology bindings.
 4. Connect the implemented LE11 Store/PAPER adapters and AutopsyRunner to original
    producers and P9 typed budget/reviewer invocation; finish durable budget skips,
-   memory/lesson/pattern/hypothesis/report production, and capped brain-pack
+   code-backed lesson validation, pattern/hypothesis/report production, and capped brain-pack
    integration. Reuse P12's TrialLedger/sampling and P9's original brain ports;
    do not create another ledger, sampler or scheduler.
 5. Retain the six completed REFERENCE_ONLY comparisons. Any later adoption

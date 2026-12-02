@@ -38,9 +38,10 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
+from trader_domain.manage_vocab import ManageAction
 from trader_domain.paper_ports import PaperIntentContext
-from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_verdict import RiskVerdict
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
 from trader_domain.venue_ports import DispatchToken
@@ -58,6 +59,7 @@ if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.risk.paper_config import NativePaperConfigurationOwner
     from trader.store.connection import WriterConnection
     from trader.sys.service.management_runtime import NativeManagementJournalOwner
     from trader.sys.service.paper_clock import NativePaperClockBundle
@@ -73,9 +75,10 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.exec_ids import DispatchKey
+    from trader_domain.exec_machine import TradeRecord
     from trader_domain.management_command import ManagementRequest
     from trader_domain.paper_ports import PaperSaved, PaperTransition
-    from trader_domain.risk_inputs import BracketTable
+    from trader_domain.risk_inputs import BracketTable, NativePaperSourceV2
     from trader_domain.venue_models import (
         VenueAlgo,
         VenueBalance,
@@ -701,7 +704,84 @@ async def _observe_protection_operation(
     return cast("VenueResult[VenueAlgo | VenueOrder]", outcome.value)
 
 
-async def submit_protection(
+def management_position_matches(
+    command: ManagementRequest,
+    previous: tuple[TradeRecord, ...],
+    current: tuple[TradeRecord, ...],
+) -> bool:
+    """Compare only this native position's actual governing ownership/cover facts."""
+    key = command.intent.instrument_key
+    before = tuple(trade for trade in previous if trade.key == key)
+    after = tuple(trade for trade in current if trade.key == key)
+    if len(before) != 1 or len(after) != 1:
+        return False
+    left, right = before[0], after[0]
+    quantity = command.step.quantity
+    if (
+        quantity is None
+        or quantity > right.open_quantity
+        or (command.step.action is ManageAction.CLOSE and quantity != right.open_quantity)
+        or (command.step.action is ManageAction.REDUCE and quantity >= right.open_quantity)
+    ):
+        return False
+    return (
+        left.trade_id == right.trade_id == command.intent.trade_ref
+        and left.scope == right.scope
+        and right.scope.book is command.intent.book
+        and left.family is right.family
+        and left.entry_side is right.entry_side
+        and left.entry_client_ids == right.entry_client_ids
+        and left.open_quantity == right.open_quantity
+        and left.stop == right.stop
+    )
+
+
+async def _recapture_management_handoff(  # noqa: PLR0913 -- Existing exact request/claim/read budget and Source observations stay explicit.
+    stage: _ProtectionStage,
+    record: DispatchRecord,
+    body: str,
+    caller: asyncio.Task[object],
+    lease: object,
+    read_deadline: int,
+    *,
+    resources: AsyncExitStack,
+    previous_source: NativePaperSourceV2,
+    previous_configured: NativePaperConfigurationOwner,
+) -> tuple[Any, ...]:
+    command = stage.origin.management_command
+    if command is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_COMMAND_REQUIRED")
+    owner = records_module._owned(stage.binding.records)
+    prior_epoch = owner.repository._configuration
+    prior_inputs = previous_configured._inputs
+    # No foreign Paper admission/venue lock spans Core's actual Writer I/O.
+    await resources.aclose()
+    await recheck_management(stage)
+    await resources.enter_async_context(owner.repository.admission(RiskBook.PAPER))
+    fresh = await _capture_send_read(stage, record, body, caller, lease, read_deadline)
+    _before, _machine, current_source, configured, _known = fresh
+    if (
+        configured is not previous_configured
+        or owner.repository._configuration is not prior_epoch
+        or configured._inputs != prior_inputs
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_HANDOFF_CONFIGURATION_CHANGED")
+    receipt = records_module.management_risk_receipt(owner.repository, command)
+    verdict = receipt.answer.verdict
+    if (
+        receipt.records[-1] != stage.origin.management_risk_check
+        or verdict.decision is not VerdictDecision.APPROVED
+        or verdict.effect is not IntentEffect.RISK_REDUCING
+        or verdict.dry_run
+        or not management_position_matches(
+            command, previous_source.owned_trades, current_source.owned_trades
+        )
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_HANDOFF_GOVERNING_FACTS_CHANGED")
+    return fresh
+
+
+async def submit_protection(  # noqa: PLR0915 -- Keep original send cap and exact retained-resource transfer together.
     source: NativePaperFinancialSource,
     venue: PaperVenue,
     token: DispatchToken,
@@ -759,12 +839,17 @@ async def submit_protection(
     _handoff, sign = send_window(record, engine.bounds)
     deadline = min(deadline_ns, sign, stage.deadline_ns)
     if record.key.purpose is DispatchPurpose.PROTECT_STOP:
-        deadline = min(
-            deadline,
-            stage.origin.first_fill_mono_ns
-            + stage.origin.facts.protection_deadline_mono_ns
-            - stage.origin.facts.now_mono_ns,
-        )
+        if stage.origin.management_command is None:
+            deadline = min(
+                deadline,
+                stage.origin.first_fill_mono_ns
+                + stage.origin.facts.protection_deadline_mono_ns
+                - stage.origin.facts.now_mono_ns,
+            )
+        elif stage.origin.replacement_deadline_mono_ns is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
+        else:
+            deadline = min(deadline, stage.origin.replacement_deadline_mono_ns)
     read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
     resources, transferred = AsyncExitStack(), False
     try:
@@ -778,6 +863,19 @@ async def submit_protection(
             lease,
             read_deadline,
         )
+        command = stage.origin.management_command
+        if command is not None:
+            before, machine, read_source, configured, known = await _recapture_management_handoff(
+                stage,
+                record,
+                body,
+                caller,
+                lease,
+                read_deadline,
+                resources=resources,
+                previous_source=read_source,
+                previous_configured=configured,
+            )
         await resources.enter_async_context(venue._lock)
         _stage_current(stage)
         phase = source_module._EconomicPhase(resources=resources)

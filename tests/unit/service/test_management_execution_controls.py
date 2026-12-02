@@ -23,11 +23,13 @@ from tests.unit.position.test_manager_runtime import _trade
 from tests.unit.risk.support import TRADE_ID
 from tests.unit.service import test_management_runtime as owner_cases
 from tests.unit.sim import core, frame
+from tests.unit.store import test_paper_protection_checkpoint as native_cases
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.execution.engine import request_id
 from trader.positions.manager import DispatchState, PendingAction
 from trader.sys.service.management_execution import NativePaperManagementExecution
 from trader.sys.service.paper_protection import _drain_management_original
+from trader.sys.service.paper_protection_source import management_position_matches
 from trader_domain.binance_write import build_write_request
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import OrderKind, OrderStatus, Side
@@ -54,6 +56,8 @@ from trader_domain.venue_write_binding import WriteOperation
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from trader_domain.exec_machine import TradeRecord
 
 
 class _ActionError(RuntimeError):
@@ -104,10 +108,16 @@ def test_child_retirement_preserves_foreign_original_core_observation(
     asyncio.run(scenario())
 
 
-def _declared_close() -> ManagementRequest:
+def _declared_close(
+    *, trade_ref: str | None = None, quantity: Decimal | None = None
+) -> ManagementRequest:
     """Pure existing normal-command producer over explicitly synthetic known-entry DATA."""
     trade = _trade()
+    if trade_ref is not None:
+        trade = replace(trade, trade_ref=trade_ref)
     state = start_state(trade.profile, fill_ns=trade.fill_ns)
+    if quantity is not None:
+        state = replace(state, quantity=quantity)
     step = ManageStep(
         action=ManageAction.CLOSE,
         reason=ManageReason.PLAN_INVALIDATED,
@@ -137,6 +147,29 @@ def _declared_close() -> ManagementRequest:
         parent_decision_id=intent.decision_id,
         decision_step=0,
     )
+
+
+@pytest.mark.parametrize("changed", ["metadata", "quantity", "owner", "stop", "ambiguous"])
+def test_handoff_compares_actual_ownership_quantity_stop_without_clock_metadata(
+    changed: str,
+) -> None:
+    """Native matching supplies trade DATA; no altered row enters a Source/Writer."""
+    trade = native_cases._native_cover().image.trade
+    command = _declared_close(trade_ref=trade.trade_id, quantity=trade.open_quantity)
+    current: tuple[TradeRecord, ...] = (trade,)
+    if changed == "metadata":
+        current = (replace(trade, protection_verified_mono_ns=2, last_reconcile_mono_ns=2),)
+    elif changed == "quantity":
+        current = (replace(trade, reduced_quantity=Decimal("0.5")),)
+    elif changed == "owner":
+        current = (replace(trade, trade_id="trd_" + "0" * 25 + "2"),)
+    elif changed == "stop":
+        current = (
+            replace(trade, stop=trade.stop.model_copy(update={"trigger_price": Decimal(95)})),
+        )
+    else:
+        current = (trade, trade)
+    assert management_position_matches(command, (trade,), current) is (changed == "metadata")
 
 
 @pytest.mark.parametrize(

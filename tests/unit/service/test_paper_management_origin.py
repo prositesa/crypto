@@ -18,6 +18,7 @@ import re
 from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from threading import Event
 from traceback import extract_tb
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
@@ -61,7 +62,7 @@ from trader.store.repos.paper_risk import (
     PaperRiskEvent,
     _native_system_journal_value,
 )
-from trader.sys.service import paper_order_records, paper_plans
+from trader.sys.service import paper_order_records, paper_plans, paper_protection_source
 from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.management_execution import NativePaperManagementExecution
@@ -129,6 +130,10 @@ if TYPE_CHECKING:
     from trader.store.repos.paper_risk import PaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.paper_execution import NativePaperExecution
+    from trader.sys.service.paper_financial_source import (
+        NativePaperFinancialSource,
+        _EconomicOperation,
+    )
     from trader.sys.service.paper_protection import NativePaperProtection
     from trader_domain.brain_ensemble import RoleAnswer
     from trader_domain.clock import Clock
@@ -845,10 +850,141 @@ async def _guard_during_actual_second_paper_capture(
         assert actual_effect is None, (
             "ordinary management produced an actual PAPER FULL after Core FROZEN"
         )
+        assert protection._owner.records.dispatch_state(key) == "SENT"
+        retained = await manager.snapshot_async(event.trade_ref, journal_deadline_ns=deadline_ns)
+        assert retained.availability is ExecutionAvailability.FROZEN
+        assert command in tuple(p.command for p in retained.pending)
+        assert command.intent.intent_id not in retained.completed_ids
+        assert command.operation_horizon == horizon
+        assert manager._owner._admission is None
     finally:
         release.set()
         if not waiting.done():
             waiting.cancel()
+        await asyncio.gather(waiting, handling, return_exceptions=True)
+
+
+async def _guard_after_actual_paper_claim(  # noqa: PLR0913, PLR0915 -- One original thread admission/retained FULL/cancellation/status lifetime.
+    owner: NativePaperExecution,
+    protection: NativePaperProtection,
+    manager: NativeManagementRuntime,
+    execution: NativePaperManagementExecution,
+    event: ManagementEvent,
+    horizon: ManagementOperationHorizonV1,
+    deadline_ns: int,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    cancel_observer: bool,
+) -> None:
+    """Pause the actual PAPER Writer after its real final claim, outside its lock.
+
+    The other thread commits scripted FROZEN DATA through the same Core owner.
+    The already accepted retained attempt keeps its actual FULL and result;
+    cancellation affects only its observer, and status issues no new attempt.
+    """
+    original_claim = paper_protection_source.claim_economic_stage
+    entered, release = Event(), Event()
+    operations: list[_EconomicOperation] = []
+
+    def claimed(source: NativePaperFinancialSource, operation: _EconomicOperation) -> None:
+        original_claim(source, operation)
+        stage = operation.protection
+        if isinstance(stage, paper_protection_source._ProtectionStage) and (
+            stage.origin.management_command is not None
+        ):
+            assert not operations
+            operations.append(operation)
+            entered.set()
+            assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+
+    monkeypatch.setattr(paper_protection_source, "claim_economic_stage", claimed)
+    handling = asyncio.create_task(
+        manager.handle(event, journal_deadline_ns=deadline_ns, operation_horizon=horizon)
+    )
+    waiting = asyncio.create_task(
+        asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+    )
+    try:
+        done, _pending = await asyncio.wait(
+            (handling, waiting),
+            timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+            return_when=asyncio.FIRST_COMPLETED,
+        )
+        if handling in done:
+            await handling
+            raise AssertionError("actual management did not reach its final PAPER claim")
+        assert waiting in done and await waiting
+        (operation,) = operations
+        stage = operation.protection
+        assert isinstance(stage, paper_protection_source._ProtectionStage)
+        command, admission = stage.origin.management_command, stage.management_admission
+        assert command is not None and admission is not None
+        assert admission._operation is operation
+        assert admission._child is operation.caller
+        assert operation.phase.physical is None
+        parent = manager._job
+        assert parent is not None and parent is admission._parent
+        if cancel_observer:
+            handling.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await handling
+            assert manager._job is parent and not parent.done()
+            assert protection._owner.pending[operation.caller] is parent
+        saved = await manager.snapshot_async(event.trade_ref, journal_deadline_ns=deadline_ns)
+        observed = replace(
+            event,
+            sequence=saved.event_sequence + 1,
+            event_ref=event.event_ref + ":guard-after-claim",
+            expected_state_ver=saved.state.state_ver,
+            availability=ExecutionAvailability.FROZEN,
+            facts=replace(event.facts, now_ns=_ExchangeClock(owner._repository).corrected_utc_ns()),
+        )
+        frozen = await manager.observe_guard(observed, journal_deadline_ns=deadline_ns)
+        assert frozen.availability is ExecutionAvailability.FROZEN
+        assert admission._revoked
+        assert operation.phase.physical is None
+        release.set()
+        if cancel_observer:
+            collected = await manager.handle(
+                event, journal_deadline_ns=deadline_ns, operation_horizon=horizon
+            )
+        else:
+            collected = await handling
+        assert collected.availability is ExecutionAvailability.FROZEN
+        assert operation.phase.reaped and operation.phase.installed
+        assert operation.phase.physical is not None
+        assert admission._retired
+        assert manager._owner._admission is None
+        assert not protection._owner.pending
+        key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
+        operation_id = protection._owner.binding.economic.venue._dispatch_id(key)
+        paper = owner._runtime._paper
+        assert paper is not None
+        actual_effect = await paper.owner.run(
+            lambda _writer: paper.operation(operation.binding.venue.scope, operation_id)
+        )
+        assert actual_effect is not None and actual_effect.transition.operation == "SUBMIT_ORDER"
+        assert protection._owner.records.dispatch_state(key) == "OUTCOME"
+        record = protection._owner.records.record(key)
+        assert record is not None and record.safety_exit is False
+        status_calls: list[ManagementRequest] = []
+        original_status = execution.status
+
+        async def observed_status(request: ManagementRequest) -> ExecutionProgress:
+            status_calls.append(request)
+            return await original_status(request)
+
+        monkeypatch.setattr(execution, "status", observed_status)
+        recovered = await manager.recover(event.trade_ref, journal_deadline_ns=deadline_ns)
+        assert status_calls == [command]
+        assert recovered.availability is ExecutionAvailability.FROZEN
+        assert all(p.command.operation_horizon == horizon for p in recovered.pending)
+        assert manager._owner._admission is None
+        assert await paper.owner.run(
+            lambda _writer: paper.operation(operation.binding.venue.scope, operation_id)
+        ) == actual_effect
+    finally:
+        release.set()
         await asyncio.gather(waiting, handling, return_exceptions=True)
 
 
@@ -859,6 +995,8 @@ def _run_original_ai_management(  # noqa: PLR0915 -- One shared actual entry/fil
     capfd: pytest.CaptureFixture[str],
     *,
     guard_interleaving: bool = False,
+    after_claim: bool = False,
+    cancel_observer: bool = False,
 ) -> None:
     script = _ScriptedAgent.original()
 
@@ -1086,6 +1224,19 @@ def _run_original_ai_management(  # noqa: PLR0915 -- One shared actual entry/fil
                 if guard_interleaving:
                     await _guard_during_actual_second_paper_capture(
                         owner, protection, manager, event, horizon, handle_deadline, monkeypatch
+                    )
+                    return
+                if after_claim:
+                    await _guard_after_actual_paper_claim(
+                        owner,
+                        protection,
+                        manager,
+                        execution,
+                        event,
+                        horizon,
+                        handle_deadline,
+                        monkeypatch,
+                        cancel_observer=cancel_observer,
                     )
                     return
                 try:

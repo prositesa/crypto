@@ -2789,6 +2789,8 @@ class NativePaperFinancialSource:
         self.check_economic_operation(paper, actual.binding.venue, actual, writer)
         if actual.phase.physical is not None:
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_ALREADY_PHYSICAL")
+        if actual.protection is not None:
+            _protection_operation("claim_economic_stage")(self, actual)
         return actual.before, actual.previous_digest, actual.backend, actual.machine_before
 
     async def economic_operation(self, venue: PaperVenue, identity: str) -> PaperSaved | None:

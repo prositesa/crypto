@@ -61,7 +61,10 @@ if TYPE_CHECKING:
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.risk.paper_config import NativePaperConfigurationOwner
     from trader.store.connection import WriterConnection
-    from trader.sys.service.management_runtime import NativeManagementJournalOwner
+    from trader.sys.service.management_runtime import (
+        NativeManagementAdmission,
+        NativeManagementJournalOwner,
+    )
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -131,6 +134,7 @@ class _ProtectionStage:
     outcome: _ProtectionOutcome | None = None
     delivery: ProtectionCheckpointDeliveryData | None = None
     management_core: NativeManagementJournalOwner | None = None
+    management_admission: NativeManagementAdmission | None = None
     journal_deadline_ns: int | None = None
 
 
@@ -572,6 +576,35 @@ def check_economic_stage(source: NativePaperFinancialSource, operation: _Economi
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ECONOMIC_REQUEST_CHANGED")
     records_module.check_reducing_dispatch(record, request, stage.origin)
+    require_management_admission(stage, caller=operation.caller)
+
+
+def require_management_admission(stage: _ProtectionStage, *, caller: asyncio.Task[object]) -> None:
+    """Check only new management action authority, including on the PAPER Writer."""
+    if stage.origin.management_command is None:
+        return
+    admission = stage.management_admission
+    if admission is None or caller is not stage.caller:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADMISSION_REQUIRED")
+    admission.require_current(caller=caller)
+
+
+def claim_economic_stage(source: NativePaperFinancialSource, operation: _EconomicOperation) -> None:
+    """Accept this retained attempt after its actual final PAPER pre-effect checks.
+
+    The caller is the existing economic_predecessor Writer callback immediately
+    before the original PAPER transaction. This short metadata claim performs
+    no I/O and cannot turn a later FULL/error into a NOT_SENT or ACK.
+    """
+    stage = operation.protection
+    if type(stage) is not _ProtectionStage or stage.binding.source is not source:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ECONOMIC_STAGE_REQUIRED")
+    if stage.origin.management_command is not None:
+        require_management_admission(stage, caller=operation.caller)
+        admission = stage.management_admission
+        if admission is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADMISSION_REQUIRED")
+        admission.claim(operation, caller=operation.caller)
 
 
 async def dispatch_economic(operation: _EconomicOperation) -> object:
@@ -912,7 +945,7 @@ async def submit_protection(  # noqa: PLR0915 -- Keep original send cap and exac
             await resources.aclose()
 
 
-async def begin_stage(
+async def begin_stage(  # noqa: PLR0913 -- Existing owned command/Core admission and original bounds remain explicit.
     binding: _ProtectionBinding,
     origin: PaperProtectionOrigin,
     desk: ProtectionDesk,
@@ -920,6 +953,7 @@ async def begin_stage(
     deadline_ns: int,
     verify_deadline_ms: int,
     management_core: NativeManagementJournalOwner | None = None,
+    management_admission: NativeManagementAdmission | None = None,
     journal_deadline_ns: int | None = None,
 ) -> _ProtectionStage:
     caller = asyncio.current_task()
@@ -932,7 +966,7 @@ async def begin_stage(
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
     _require_receiver_idle(binding.source)
     if origin.management_command is not None and (
-        management_core is None or journal_deadline_ns is None
+        management_core is None or management_admission is None or journal_deadline_ns is None
     ):
         raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_CALL_REQUIRED")
     stage = _ProtectionStage(
@@ -943,6 +977,7 @@ async def begin_stage(
         None,
         desk,
         management_core=management_core,
+        management_admission=management_admission,
         journal_deadline_ns=journal_deadline_ns,
     )
     binding.stages[caller] = stage
@@ -987,6 +1022,7 @@ async def recheck_management(stage: _ProtectionStage) -> None:
     if command is None:
         return
     _stage_current(stage)
+    require_management_admission(stage, caller=stage.caller)
     core, reference, bound = (
         stage.management_core,
         stage.origin.core_record_ref,
@@ -996,6 +1032,7 @@ async def recheck_management(stage: _ProtectionStage) -> None:
         raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_CALL_REQUIRED")
     await core.recheck_pending(command, reference, journal_deadline_ns=bound)
     _stage_current(stage)
+    require_management_admission(stage, caller=stage.caller)
 
 
 def management_intent_context(

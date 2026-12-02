@@ -43,7 +43,12 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
     from trader.execution.system import SystemReport, SystemWrite
-    from trader.sys.service.management_runtime import NativeManagementJournalOwner
+    from trader.positions.manager import ManagementRecord
+    from trader.sys.service.management_runtime import (
+        NativeManagementAdmission,
+        NativeManagementJournalOwner,
+        NativeManagementRuntime,
+    )
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.contract_family import ContractFamily
@@ -232,6 +237,8 @@ class NativePaperProtection:
         command: ManagementRequest,
         *,
         core: NativeManagementJournalOwner,
+        runtime: NativeManagementRuntime,
+        financial_task: asyncio.Task[ManagementRecord],
         entry_intent_id: str,
         risk_record_hash: str,
         core_record_ref: str,
@@ -243,12 +250,14 @@ class NativePaperProtection:
         owner = _owner(self)
         actor = records_module._owned(owner.records)
         caller = asyncio.current_task()
-        if caller is None or owner.closed or owner.pending:
+        if caller is None or caller is not financial_task or owner.closed or owner.pending:
             raise InvalidCommit("PAPER_MANAGEMENT_FRESH_RETAINED_CALL_REQUIRED")
         retained = asyncio.create_task(
             self._run_management(
                 command,
                 core=core,
+                runtime=runtime,
+                financial_task=financial_task,
                 entry_intent_id=entry_intent_id,
                 risk_record_hash=risk_record_hash,
                 core_record_ref=core_record_ref,
@@ -274,6 +283,8 @@ class NativePaperProtection:
         command: ManagementRequest,
         *,
         core: NativeManagementJournalOwner,
+        runtime: NativeManagementRuntime,
+        financial_task: asyncio.Task[ManagementRecord],
         entry_intent_id: str,
         risk_record_hash: str,
         core_record_ref: str,
@@ -282,11 +293,22 @@ class NativePaperProtection:
         journal_deadline_ns: int,
     ) -> tuple[SystemReport, int]:
         owner, stage = _owner(self), None
+        admission: NativeManagementAdmission | None = None
         failure: BaseException | None = None
         try:
+            child = asyncio.current_task()
+            if child is None or owner.pending.get(child) is not financial_task:
+                raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_CHILD_REQUIRED")  # noqa: TRY301 -- Keep the original failure and retirement together.
             horizon = command.operation_horizon
             if horizon is None:
                 raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_HORIZON_REQUIRED")  # noqa: TRY301 -- Retain failure and finish the original child cleanup.
+            admission = await core.admit_pending(
+                command,
+                core_record_ref,
+                runtime=runtime,
+                financial_task=financial_task,
+                journal_deadline_ns=journal_deadline_ns,
+            )
             origin = await source_module.read_origin(
                 owner.binding,
                 None,
@@ -307,6 +329,7 @@ class NativePaperProtection:
                 deadline_ns=horizon.deadline_mono_ns,
                 verify_deadline_ms=records_module.original_verify_deadline_ms(origin),
                 management_core=core,
+                management_admission=admission,
                 journal_deadline_ns=journal_deadline_ns,
             )
             cover = stage.cover
@@ -368,7 +391,9 @@ class NativePaperProtection:
                         "management action and original Core work failed", [failure, cleanup]
                     ) from None
             finally:
-                await _retire_protection(owner, stage, asyncio.current_task(), failure)
+                await _retire_protection(
+                    owner, stage, asyncio.current_task(), failure, admission=admission
+                )
 
     async def protect_primary(
         self, publication_id: str, event_ordinal: int, *, deadline_ns: int
@@ -562,6 +587,8 @@ async def _retire_protection(
     stage: source_module._ProtectionStage | None,
     task: asyncio.Task[object] | None,
     failure: BaseException | None,
+    *,
+    admission: NativeManagementAdmission | None = None,
 ) -> None:
     try:
         await source_module.retire_stage(owner.binding, stage)
@@ -569,6 +596,11 @@ async def _retire_protection(
         owner.failures.append(cleanup)
         if failure is None:
             raise
+    else:
+        # Only the actual physical barrier/retirement permits this admission's
+        # release. A cleanup failure retains the same visible operation debt.
+        if admission is not None:
+            admission.release()
     finally:
         if task is not None:
             owner.pending.pop(cast("asyncio.Task[None]", task), None)

@@ -658,7 +658,8 @@ def test_restored_runtime_final_join_runs_once_in_one_replay_job(
                 active, initial_inputs, observe_cost=False, bind_economic=True
             ) as chain,
         ):
-            key = await _complete_actual_not_sent(chain)
+            with actor_cases._observe_original_phase3_rejection():
+                key = await _complete_actual_not_sent(chain)
             return await _actual_completed_s9(active.case, key), key
 
     async def reopen(inputs: InitialInputs, expected: _CompletedNotSent, key: DispatchKey) -> None:

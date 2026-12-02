@@ -36,6 +36,7 @@ from trader.adapters.binance.client import ReadClient
 from trader.adapters.binance.market_client import BinanceMarketClient, ExchangeNow
 from trader.adapters.binance.parse_stream import BinanceStreamDecoder
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
+from trader.adapters.paper.market import PaperMarket
 from trader.adapters.paper.venue import PaperVenue
 from trader.admin.ctl import market_source as original_market_source
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
@@ -90,7 +91,7 @@ from trader_domain.market_ports import (
     MarketRestFault,
     MarkPriceEvents,
 )
-from trader_domain.market_quality import BookPolicy, QualityPolicy
+from trader_domain.market_quality import BookPolicy, QualityPolicy, SymbolVerdict
 from trader_domain.market_source import (
     MarketSourcePublishStatus,
     _copy_market_value,
@@ -2937,6 +2938,7 @@ def test_actual_manual_created_only_o2_after_original_horizon_expires(  # noqa: 
             with (
                 _cancel_original_handoff_after_tx1() as calls,
                 pytest.raises(asyncio.CancelledError),
+                _observe_original_phase3_rejection(),
             ):
                 await _submit_or_preserve_refusal(chain, deadline, calls)
             assert len(calls) == 1
@@ -3070,6 +3072,59 @@ def test_expired_never_sent_reservation_resaves_the_economic_cut(
             await _assert_retired_economic(active)
 
     asyncio.run(scenario())
+
+
+@contextmanager
+def _observe_original_phase3_rejection() -> Iterator[None]:
+    """Project stored first-refusal frames; never reread or refresh the market."""
+    try:
+        yield
+    except ValueError as error:
+        if type(error) is ValueError and error.args == (
+            "Phase3 market verdict does not permit current Paper matching",
+        ):
+            verdict: SymbolVerdict | None = None
+            machine: native_module.NativePaperMachineSnapshot | None = None
+            traceback = error.__traceback__
+            while traceback is not None:
+                frame = traceback.tb_frame
+                if frame.f_code is PaperMarket.observation.__code__:
+                    stored_verdict = frame.f_locals.get("verdict")
+                    if type(stored_verdict) is SymbolVerdict:
+                        verdict = stored_verdict
+                if frame.f_code is _observe_market_as_production.__code__:
+                    stored_machine = frame.f_locals.get("machine")
+                    if type(stored_machine) is native_module.NativePaperMachineSnapshot:
+                        machine = stored_machine
+                traceback = traceback.tb_next
+            facts: dict[str, object] = {
+                "grade": (
+                    "MATCHED_ORIGINAL_FAILED_FRAMES"
+                    if verdict is not None and machine is not None
+                    else "UNKNOWN"
+                ),
+                "limits": "stored failure frames only; PAPER reference precedes market observation",
+            }
+            if verdict is not None:
+                facts["verdict"] = {
+                    "symbol": verdict.symbol,
+                    "as_of_mono_ns": verdict.as_of_mono_ns,
+                    "status": verdict.status.value,
+                    "provisional": verdict.provisional,
+                    "excluded": verdict.excluded,
+                    "gate_open": verdict.gate_open,
+                    "book_judged": verdict.book_judged,
+                }
+            if machine is not None:
+                facts["paper_publication_id_before_observation"] = machine.publication_id
+            note = "PHASE3-FIRST-REJECTION " + json.dumps(facts, separators=(",", ":"))
+            BaseException.add_note(error, note)
+            try:
+                sys.stderr.write(note + "\n")
+                sys.stderr.flush()
+            except (OSError, ValueError):
+                BaseException.add_note(error, "PHASE3-FIRST-REJECTION OBSERVATION_IO_DEBT")
+        raise
 
 
 async def _observe_market_as_production(

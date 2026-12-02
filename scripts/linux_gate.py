@@ -2933,6 +2933,10 @@ ROOT_ROLE_RECORD_LIMIT: Final = 4096
 _P6_RETAINED_ENGINE_RUN: Final = (
     "DIAG-P6-NATIVE-ENGINE-VFS-01A23026--role-3e349cf7e08dbc229a2eca15e1346ab4"
 )
+_P6_RETAINED_ENGINE_CREATION: Final = (19, 46665460)
+_P6_RETAINED_ENGINE_PARTIAL_SHA: Final = (
+    "037e44dc43d3b46295074600b8c190b716c73c5890c853625b0ec82f502c1d0c"
+)
 _P6_RECOVERY_KIND: Final = "p6-engine-vfs-original.v1"
 
 
@@ -3193,6 +3197,114 @@ def _p6_engine_fence_cgroup(directory: int, run: str) -> None:
             raise BaseExceptionGroup(
                 "P6 cgroup parent cleanup", ([primary] if primary is not None else []) + failures
             ) from None
+
+
+def _p6_recovery_original_evidence(scope: _RootRoleScope, timer: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One original native owner/evidence binding.
+    """Bind the original bootstrap retirement and previously observed fixed partial."""
+    if scope.run != _P6_RETAINED_ENGINE_RUN or scope.directory is None:
+        raise InfraError("P6 recovery original scope unavailable")
+    scope.verify()
+    info = os.fstat(scope.directory)
+    if (info.st_dev, info.st_ino) != _P6_RETAINED_ENGINE_CREATION:
+        raise InfraError("P6 recovery creation identity changed")
+    owner = _p6_cgroup_read_record(scope.directory, "bootstrap-owner.json")
+    keys = {
+        "format",
+        "run",
+        "dev",
+        "ino",
+        "pid",
+        "pgid",
+        "session",
+        "start_ticks",
+        "boot_id",
+        "namespaces",
+    }
+    if (
+        type(owner) is not dict
+        or set(owner) != keys
+        or owner["format"] != "linux-gate.role-bootstrap-owner.v1"
+        or owner["run"] != scope.run
+        or (owner["dev"], owner["ino"]) != _P6_RETAINED_ENGINE_CREATION
+        or any(
+            type(owner[key]) is not int or owner[key] < 1
+            for key in ("ino", "pid", "pgid", "session", "start_ticks")
+        )
+        or type(owner["dev"]) is not int
+        or owner["dev"] < 0
+        or not owner["pid"] == owner["pgid"] == owner["session"]
+        or owner["pid"] == os.getpid()
+        or type(owner["namespaces"]) is not dict
+    ):
+        raise InfraError("P6 recovery bootstrap binding refused")
+    with Path("/proc/sys/kernel/random/boot_id").open(encoding="ascii") as source:
+        boot = source.read(128).strip()
+    if owner["boot_id"] != boot or owner["namespaces"] != _root_role_native_namespaces():
+        raise InfraError("P6 recovery bootstrap boot or namespace changed")
+    try:
+        pidfd = os.pidfd_open(owner["pid"])
+    except ProcessLookupError:
+        pass
+    else:
+        try:
+            ready, _, _ = select.select([pidfd, timer], [], [], 0)
+            if timer in ready or pidfd not in ready:
+                raise InfraError("P6 recovery original bootstrap is not retired")
+        finally:
+            primary = sys.exception()
+            try:
+                os.close(pidfd)
+            except BaseException as cleanup:
+                if primary is not None:
+                    raise BaseExceptionGroup(
+                        "P6 recovery pidfd cleanup", [primary, cleanup]
+                    ) from None
+                raise
+    name = "p6-engine-prerequisite.partial.json"
+    fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=scope.directory)
+    try:
+        before = os.fstat(fd)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or (before.st_uid, before.st_gid) != (0, 0)
+            or before.st_nlink != 1
+            or stat.S_IMODE(before.st_mode) & ~0o644
+            or not 0 < before.st_size <= _TARGET_PROCESS_WITNESS_LIMIT
+        ):
+            raise InfraError("P6 recovery original partial custody refused")
+        raw = os.pread(fd, before.st_size + 1, 0)
+        if (
+            len(raw) != before.st_size
+            or _p6_public_identity(os.fstat(fd)) != _p6_public_identity(before)
+            or _p6_public_identity(os.stat(name, dir_fd=scope.directory, follow_symlinks=False))
+            != _p6_public_identity(before)
+            or hashlib.sha256(raw).hexdigest() != _P6_RETAINED_ENGINE_PARTIAL_SHA
+        ):
+            raise InfraError("P6 recovery original partial changed")
+        report = json.loads(raw, object_pairs_hook=_strict_json_pairs)
+        facts = report.get("observations") if type(report) is dict else None
+        if (
+            type(report) is not dict
+            or report.get("format") != "linux-gate.root-control.p6-native-engine-prerequisite.v1"
+            or report.get("case") != "p6-native-engine-prerequisite"
+            or type(facts) is not dict
+            or facts.get("cleanup") != "DEBT"
+            or facts.get("namespace_cleanup") != "RETIRED_AFTER_OWNED_DESCENDANTS"
+        ):
+            raise InfraError("P6 recovery original retirement evidence refused")
+    finally:
+        primary = sys.exception()
+        try:
+            os.close(fd)
+        except BaseException as cleanup:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "P6 recovery partial cleanup", [primary, cleanup]
+                ) from None
+            raise
+    if select.select([timer], [], [], 0)[0]:
+        raise InfraError("P6 recovery containment deadline expired")
+    scope.verify()
 
 
 def _p6_recover_original_cgroup(scope: _RootRoleScope, timer: int) -> None:  # noqa: C901, PLR0912, PLR0915 -- One bounded actual-owned cgroup lifetime.
@@ -7311,9 +7423,6 @@ def root_role_observe_p6_cgroup_command(run: str, dev: int, ino: int) -> str:
             "observe-p6-cgroup",
         )
     )
-
-
-_P6_RETAINED_ENGINE_CREATION: Final = (19, 46665460)
 
 
 def root_role_observe_p6_docker_command() -> str:

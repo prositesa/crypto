@@ -1,9 +1,12 @@
 """Original RouterLock recovery stays busy until the original namespace is gone."""
 
 import errno
+import hashlib
 import io
 import json
 import os
+import subprocess
+import sys
 from pathlib import Path
 from types import SimpleNamespace
 from typing import Any
@@ -11,6 +14,8 @@ from typing import Any
 import pytest
 from scripts import linux_gate as gate
 from scripts import linux_si9_root_control as control
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
 
 @pytest.mark.parametrize("case", ["present", "absent"])
@@ -267,3 +272,104 @@ def test_recovery_retires_only_an_empty_unmounted_owned_mountpoint(
     finally:
         os.close(timer)
         os.close(scope_fd)
+
+
+@pytest.mark.parametrize(
+    "case", ["retired", "live", "boot-changed", "namespace-changed", "partial-changed"]
+)
+def test_recovery_binds_actual_bootstrap_retirement_and_original_partial(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    base = tmp_path / "original-scope"
+    base.mkdir(mode=0o700)
+    info = base.stat()
+    namespace = gate._root_role_native_namespaces()
+    child = subprocess.Popen(
+        [sys.executable, "-I", "-c", "import sys; sys.stdin.read(1)"],
+        stdin=subprocess.PIPE,
+        start_new_session=True,
+    )
+    try:
+        start = gate.process_start(child.pid)
+        assert start is not None
+        assert os.getpgid(child.pid) == child.pid
+        assert os.getsid(child.pid) == child.pid
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        owner = {
+            "format": "linux-gate.role-bootstrap-owner.v1",
+            "run": gate._P6_RETAINED_ENGINE_RUN,
+            "dev": info.st_dev,
+            "ino": info.st_ino,
+            "pid": child.pid,
+            "pgid": child.pid,
+            "session": child.pid,
+            "start_ticks": start,
+            "boot_id": "different" if case == "boot-changed" else boot,
+            "namespaces": {} if case == "namespace-changed" else namespace,
+        }
+        if case != "live":
+            child.communicate(input=b"x", timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        owner_file = base / "bootstrap-owner.json"
+        owner_file.write_text(
+            json.dumps(owner, sort_keys=True, separators=(",", ":")), encoding="ascii"
+        )
+        owner_file.chmod(0o444)
+        report = {
+            "format": "linux-gate.root-control.p6-native-engine-prerequisite.v1",
+            "case": "p6-native-engine-prerequisite",
+            "observations": {
+                "cleanup": "DEBT",
+                "namespace_cleanup": "RETIRED_AFTER_OWNED_DESCENDANTS",
+            },
+        }
+        raw = json.dumps(report, sort_keys=True).encode("ascii")
+        partial = base / "p6-engine-prerequisite.partial.json"
+        partial.write_bytes(raw if case != "partial-changed" else raw + b" ")
+        scope_fd = os.open(base, os.O_RDONLY | os.O_DIRECTORY)
+        timer = control._role_containment_timer()
+        real_fstat, real_stat = os.fstat, os.stat
+
+        def adapted(value: os.stat_result) -> Any:
+            fields = (
+                "st_dev",
+                "st_ino",
+                "st_mode",
+                "st_nlink",
+                "st_size",
+                "st_mtime_ns",
+                "st_ctime_ns",
+            )
+            return SimpleNamespace(
+                **{name: getattr(value, name) for name in fields}, st_uid=0, st_gid=0
+            )
+
+        class Scope:
+            directory = scope_fd
+            run = gate._P6_RETAINED_ENGINE_RUN
+
+            def verify(self) -> None:
+                os.fstat(self.directory)
+
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(os, "fstat", lambda fd: adapted(real_fstat(fd)))
+                patch.setattr(
+                    os,
+                    "stat",
+                    lambda path, *args, **kwargs: adapted(real_stat(path, *args, **kwargs)),
+                )
+                patch.setattr(gate, "_P6_RETAINED_ENGINE_CREATION", (info.st_dev, info.st_ino))
+                patch.setattr(
+                    gate, "_P6_RETAINED_ENGINE_PARTIAL_SHA", hashlib.sha256(raw).hexdigest()
+                )
+                if case == "retired":
+                    gate._p6_recovery_original_evidence(Scope(), timer)  # type: ignore[arg-type]
+                else:
+                    with pytest.raises(gate.InfraError):
+                        gate._p6_recovery_original_evidence(Scope(), timer)  # type: ignore[arg-type]
+        finally:
+            os.close(timer)
+            os.close(scope_fd)
+    finally:
+        if child.poll() is None:
+            child.communicate(input=b"x", timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)

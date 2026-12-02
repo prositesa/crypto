@@ -4742,6 +4742,29 @@ def _native_release_report_data() -> tuple[dict[str, Any], dict[str, Any], str]:
             "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
         },
     }
+    unavailable = json.loads(json.dumps(reply))
+    unavailable.update(request_id="d" * 32, reason="ROOT_OBSERVATION_UNAVAILABLE")
+    unavailable["observation"]["reason"] = "ROOT_OBSERVATION_UNAVAILABLE"
+    positive = json.loads(json.dumps(reply))
+    positive.update(request_id="c" * 32, state="PASS", reason="NATIVE_FACTS_OBSERVED")
+    positive["observation"].update(
+        reason="NATIVE_FACTS_OBSERVED",
+        live_authorized=False,
+        schemas={"core.db": 4, "market.db": 3},
+    )
+    core_child = child(14, 1001, 1001)
+    core_child["groups"] = [1004]
+
+    def image(pid: int) -> dict[str, Any]:
+        return {
+            "pid": pid,
+            "start_ticks": pid * 2,
+            "uid": [0] * 4,
+            "wait_status": 0,
+            "eof": True,
+            "reaped": True,
+        }
+
     report = {
         "format": "linux-gate.root-control.release-native-observe-hold.v1",
         "case": "release-native-observe-hold",
@@ -4767,11 +4790,24 @@ def _native_release_report_data() -> tuple[dict[str, Any], dict[str, Any], str]:
             "eof": True,
             "reaped": True,
         },
+        "core_observations": {
+            "core_child": core_child,
+            "schema_versions": {"core.db": 4, "market.db": 3},
+            "unavailable_reply": unavailable,
+            "unavailable_consumer": child(15, 1003, 1004),
+            "unavailable_image": image(16),
+            "positive_reply": positive,
+            "positive_consumer": child(17, 1003, 1004),
+            "positive_image": image(18),
+            "positive_platform_facts_constructed": True,
+        },
         "bundle_sha256": "1" * 64,
         "context_sha256": "3" * 64,
         "cleanup": "COMPLETE",
         "removed_prefixes": [
             "/scratch/release-native-observe-hold-" + "f" * 32,
+            "/data/state",
+            "/run/trader-core",
             "/data/releases",
             "/run/trader-vps",
             "/opt/trader",
@@ -4806,6 +4842,7 @@ def _native_release_report_data() -> tuple[dict[str, Any], dict[str, Any], str]:
         "build_child",
         "consumer_child",
         "image_child",
+        "core_observations",
         "cleanup",
         "source_before_after_held",
         "platform_facts_constructed",
@@ -4846,6 +4883,33 @@ def test_native_release_declared_ranges_never_become_original_root_observations(
     }
     assert result["root_control"]["root_reply"]["observation"]["schemas"] is None
     result["root_control"]["root_reply"]["observation"]["schemas"] = {"core.db": 0, "market.db": 0}
+    assert gate.release_native_findings(result, inputs, run)
+
+
+def test_native_release_core_child_source_compiles() -> None:
+    compiled = compile(control._RELEASE_CORE_PROGRAM, "<release-core-owned>", "exec")
+    assert compiled.co_name == "<module>"
+
+
+@pytest.mark.parametrize(
+    "failure",
+    ["missing_live", "wrong_schema", "wrong_core_group", "same_request", "unretired_image"],
+)
+def test_native_release_requires_same_core_live_and_observed_schemas(failure: str) -> None:
+    result, inputs, run = _native_release_report_data()
+    observations = result["root_control"]["core_observations"]
+    if failure == "missing_live":
+        observations["positive_reply"]["observation"]["live_authorized"] = None
+    elif failure == "wrong_schema":
+        observations["positive_reply"]["observation"]["schemas"]["core.db"] = 0
+    elif failure == "wrong_core_group":
+        observations["core_child"]["groups"] = []
+    elif failure == "same_request":
+        observations["positive_reply"]["request_id"] = observations["unavailable_reply"][
+            "request_id"
+        ]
+    else:
+        observations["positive_image"]["reaped"] = False
     assert gate.release_native_findings(result, inputs, run)
 
 
@@ -5364,7 +5428,15 @@ def test_brain_cli_retirement_proves_data_bin_absent(monkeypatch: pytest.MonkeyP
         if str(path) == "/data/bin":
             return cast("os.stat_result", object())
         if str(path).startswith(
-            ("/scratch/", "/opt/", "/run/trader-vps", "/data/releases", "/usr/local/")
+            (
+                "/scratch/",
+                "/opt/",
+                "/run/trader-vps",
+                "/run/trader-core",
+                "/data/state",
+                "/data/releases",
+                "/usr/local/",
+            )
         ):
             raise FileNotFoundError(path)
         return original(path)
@@ -5374,6 +5446,20 @@ def test_brain_cli_retirement_proves_data_bin_absent(monkeypatch: pytest.MonkeyP
     gate._release_prefix_absence(run)
     with pytest.raises(gate.InfraError, match="prefix is not proven retired"):
         gate._release_prefix_absence(run, brain_cli=True)
+
+
+@pytest.mark.parametrize("busy", ["/data/state", "/run/trader-core"])
+def test_release_core_owned_prefix_refuses_any_existing_path(
+    monkeypatch: pytest.MonkeyPatch, busy: str
+) -> None:
+    def observed(path: Path) -> os.stat_result:
+        if str(path) == busy:
+            return cast("os.stat_result", object())
+        raise FileNotFoundError(path)
+
+    monkeypatch.setattr(Path, "lstat", observed)
+    with pytest.raises(gate.InfraError, match="prefix is not proven retired"):
+        gate._release_prefix_absence("L1--role-" + "f" * 32)
 
 
 def test_core_trade_is_one_closed_b_case_on_the_phase6_target() -> None:

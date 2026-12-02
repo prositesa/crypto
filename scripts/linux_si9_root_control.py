@@ -3126,6 +3126,7 @@ RELEASE_PREFIXES = (
     "/run/trader-vps",
     "/data/releases",
 )
+RELEASE_CORE_PREFIXES = ("/run/trader-core", "/data/state")
 RELEASE_BACKEND = "setuptools==84.0.0"
 RELEASE_BACKEND_SHA = "51a52592b3b99e102b609654876bd65f19f999935166d1352678931132b0c670"
 RELEASE_SOURCE_FD = 5
@@ -3183,7 +3184,8 @@ class _ReleasePrefix(_OwnedPrefix):
                 if bundle
                 else (
                     re.fullmatch(
-                        r"spot/(?:runtime-wheels|backend-wheels|project-wheel)/[^/]+\.whl", relative
+                        r"(?:spot/(?:runtime-wheels|backend-wheels|project-wheel)|core/packages)/[^/]+\.whl",
+                        relative,
                     )
                     is not None
                 )
@@ -3321,6 +3323,7 @@ class _ReleaseTrees:
         self.build = "/scratch/" + case + "-" + nonce
         self.names = (
             *RELEASE_PREFIXES,
+            *(RELEASE_CORE_PREFIXES if case == RELEASE_CASE else ()),
             *(("/data/bin",) if case in {BRAIN_CLI_CASE, BRAIN_APPROVED_CASE} else ()),
             self.build,
         )
@@ -3371,6 +3374,10 @@ class _ReleaseTrees:
             )
             if raw == "/run/trader-vps":
                 uid, gid, mode = 0, 1004, 0o750
+            elif raw == "/run/trader-core":
+                uid, gid, mode = 1001, 1004, 0o750
+            elif raw == "/data/state":
+                uid, gid, mode = 1001, 1001, 0o700
             os.fchown(prefix.fd, uid, gid)
             os.fchmod(prefix.fd, mode)
             actual = os.fstat(prefix.fd)
@@ -3720,15 +3727,26 @@ def _release_stage_directory(parent: int, name: str) -> int:
 
 def _release_drop(purpose: str) -> None:
     """Only the two literal unprivileged roles inside this closed test purpose."""
-    require(purpose in {"build", "observe", "brain-attestd", "brain-runner", "brain-core-cancel"})
+    require(
+        purpose
+        in {
+            "build",
+            "observe",
+            "release-core",
+            "brain-attestd",
+            "brain-runner",
+            "brain-core-cancel",
+        }
+    )
     uid, gid = {
         "build": (1000, 1000),
         "observe": (1003, 1004),
+        "release-core": (1001, 1001),
         "brain-attestd": (1120, 1120),
         "brain-runner": (1131, 1131),
         "brain-core-cancel": (1001, 1001),
     }[purpose]
-    groups = [1110] if purpose.startswith("brain-") else []
+    groups = [1110] if purpose.startswith("brain-") else [1004] if purpose == "release-core" else []
     libc = ctypes.CDLL(None, use_errno=True)
     for capability in range(64):
         require(libc.prctl(24, capability, 0, 0, 0) == 0 or ctypes.get_errno() == errno.EINVAL)
@@ -3745,11 +3763,12 @@ def _release_native_child(pid: int, descriptor: int, purpose: str) -> dict[str, 
     uid, gid = {
         "build": (1000, 1000),
         "observe": (1003, 1004),
+        "release-core": (1001, 1001),
         "brain-attestd": (1120, 1120),
         "brain-runner": (1131, 1131),
         "brain-core-cancel": (1001, 1001),
     }[purpose]
-    groups = [1110] if purpose.startswith("brain-") else []
+    groups = [1110] if purpose.startswith("brain-") else [1004] if purpose == "release-core" else []
     require(not select.select([descriptor], [], [], 0)[0])
     proc = os.open("/proc", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
     try:
@@ -4001,6 +4020,296 @@ def _release_register_build(trees: _ReleaseTrees, artifacts: dict[str, bytes]) -
         build.admit("spot/" + name, data, bundle=name == "bundle.tar")
 
 
+def _release_close_preserving(descriptors: tuple[int, ...], primary: BaseException | None) -> None:
+    try:
+        _role_close(descriptors)
+    except BaseException as close_error:
+        if primary is not None:
+            raise BaseExceptionGroup(
+                "RELEASE_NATIVE_FD_RETIREMENT_UNCONFIRMED", [primary, close_error]
+            ) from None
+        raise
+
+
+def _release_prepare_core(
+    trees: _ReleaseTrees, source: dict[str, bytes], packed: bytes, native: ModuleType, timer: int
+) -> Path:
+    """Place only the qualified bundle's public wheels in the new Core-owned test tree."""
+    manifest = native.rm.validate_bundle(packed)
+    files, _mtimes = native.rm._tar_files(packed)  # noqa: SLF001 -- Same validated bundle parser.
+    build = trees.prefixes[trees.build]
+    trees.check_parents()
+    os.mkdir("core", mode=0o700, dir_fd=build.fd)
+    os.chown("core", 1001, 1001, dir_fd=build.fd, follow_symlinks=False)
+    core = os.open(
+        "core", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=build.fd
+    )
+    packages = -1
+    try:
+        meta = os.fstat(core)
+        require((meta.st_uid, meta.st_gid, stat.S_IMODE(meta.st_mode)) == (1001, 1001, 0o700))
+        os.mkdir("packages", mode=0o755, dir_fd=core)
+        packages = os.open(
+            "packages", os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=core
+        )
+        for artifact in (manifest.project, *manifest.wheels):
+            data = files[artifact.name]
+            require(hashlib.sha256(data).hexdigest() == artifact.sha256)
+            _role_write(packages, artifact.name, data, 0o444, timer)
+            build.admit("core/packages/" + artifact.name, data)
+        lock = files[manifest.lock.name]
+        require(hashlib.sha256(lock).hexdigest() == manifest.lock.sha256)
+        line = (
+            manifest.spec.project_name
+            + "=="
+            + manifest.spec.version
+            + " --hash=sha256:"
+            + manifest.project.sha256
+            + "\n"
+        ).encode("ascii")
+        _role_write(
+            core,
+            "install.requirements",
+            lock + (b"" if lock.endswith(b"\n") else b"\n") + line,
+            0o444,
+            timer,
+        )
+        _role_write(
+            core,
+            "bootstrap.example.toml",
+            source["deploy/router/bootstrap.example.toml"],
+            0o444,
+            timer,
+        )
+        trees.check_parents()
+        return Path(trees.build) / "core"
+    finally:
+        _release_close_preserving((packages, core), sys.exception())
+
+
+_RELEASE_CORE_PROGRAM = r"""
+import asyncio
+import json
+import os
+import sys
+import threading
+from pathlib import Path
+
+from trader.config.settings import load_settings
+from trader.store import core_database_settings, market_database_settings
+from trader.store.runtime import ExecutionStoreRuntime
+from trader.sys.service.admin_composition import compose_admin
+from trader.sys.service.admin_reads import SchemaReads
+from trader.sys.service.app import _journal_timeout_ms
+from trader.sys.service.safety_runtime import SafetyRuntime
+from trader.sys.service.server import CoreServer
+from trader_domain.clock import SystemClock
+
+
+async def command(fd):
+    loop = asyncio.get_running_loop()
+    future = loop.create_future()
+    def ready():
+        if not future.done():
+            future.set_result(os.read(fd, 1))
+    loop.add_reader(fd, ready)
+    try:
+        return await future
+    finally:
+        loop.remove_reader(fd)
+
+
+def emit(fd, value):
+    data = json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii") + b"\n"
+    if os.write(fd, data) != len(data):
+        raise RuntimeError("CORE_WITNESS_PIPE_WRITE")
+
+
+async def main():
+    control, report = int(sys.argv[1]), int(sys.argv[2])
+    settings = load_settings(Path(sys.argv[3]), ())
+    store = ExecutionStoreRuntime(SystemClock(), journal_timeout_ms=_journal_timeout_ms(settings))
+    safety = schemas = server = None
+    held, release = threading.Event(), threading.Event()
+    thread = None
+    failures = []
+    try:
+        core = store.open_writer(
+            core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+        )
+        market = store.open_market_schema(
+            market_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+        )
+        (settings.bootstrap.data_path() / "emergency").mkdir(mode=0o700)
+        safety = SafetyRuntime.provision_fresh(
+            settings, store, settings.bootstrap.data_path() / "emergency"
+        )
+        authority = safety.control.authority
+        schemas = SchemaReads(store)
+        api = compose_admin(store, authority=authority, schemas=schemas)
+        def unused_health():
+            raise RuntimeError("RELEASE_CORE_HEALTH_NOT_IN_SCOPE")
+        server = CoreServer(
+            None, unused_health, path=Path("/run/trader-core/core.sock"), socket_gid=1004, admin=api
+        )
+        def hold_original_authority():
+            with authority._lifetime_lock:
+                held.set()
+                release.wait()
+        thread = threading.Thread(target=hold_original_authority)
+        thread.start()
+        held.wait()
+        await server.start()
+        emit(report, {"core.db": core.version, "market.db": market.version})
+        if await command(control) != b"U":
+            raise RuntimeError("CORE_WITNESS_COMMAND")
+        release.set()
+        thread.join()
+        thread = None
+        emit(report, {"authority_lock_released": True})
+        if await command(control) != b"Q":
+            raise RuntimeError("CORE_WITNESS_COMMAND")
+    finally:
+        primary = sys.exception()
+        release.set()
+        if thread is not None:
+            thread.join()
+        for operation in (
+            server.close if server is not None else None,
+            schemas.reap if schemas is not None else None,
+        ):
+            if operation is not None:
+                try:
+                    await operation()
+                except BaseException as error:
+                    failures.append(error)
+        for resource in (safety, store):
+            if resource is not None:
+                try:
+                    resource.close()
+                except BaseException as error:
+                    failures.append(error)
+        if failures:
+            raise BaseExceptionGroup(
+                "CORE_WITNESS_RETIREMENT_UNCONFIRMED",
+                ([primary] if primary is not None else []) + failures,
+            )
+
+
+asyncio.run(main())
+"""
+
+
+def _release_core_start(
+    core: Path, timer: int
+) -> tuple[int, int, int, int, dict[str, Any], dict[str, int]]:
+    """Run the installed project in the original UID 1001, with held role ownership."""
+    compile(_RELEASE_CORE_PROGRAM, "<release-core-owned>", "exec", dont_inherit=True)
+    ready_reader = ready_writer = go_reader = go_writer = -1
+    report_reader = report_writer = command_reader = command_writer = descriptor = -1
+    try:
+        ready_reader, ready_writer = os.pipe2(os.O_CLOEXEC)
+        go_reader, go_writer = os.pipe2(os.O_CLOEXEC)
+        report_reader, report_writer = os.pipe2(os.O_CLOEXEC)
+        command_reader, command_writer = os.pipe2(os.O_CLOEXEC)
+        pid = os.fork()
+        if pid == 0:
+            try:
+                keep = {ready_writer, go_reader, report_writer, command_reader}
+                for path in Path("/proc/self/fd").iterdir():
+                    fd = int(path.name)
+                    if fd >= RELEASE_FIRST_NONSTDIO_FD and fd not in keep:
+                        with suppress(OSError):
+                            os.close(fd)
+                os.setsid()
+                _release_drop("release-core")
+                require(os.write(ready_writer, b"R") == 1 and os.read(go_reader, 1) == b"G")
+                _role_close((ready_writer, go_reader))
+                _release_build_command(
+                    (sys.executable, "-I", "-B", "-m", "venv", "--copies", str(core / "venv")), core
+                )
+                python = str(core / "venv/bin/python")
+                _release_build_command(
+                    (
+                        python,
+                        "-I",
+                        "-B",
+                        "-m",
+                        "pip",
+                        "--isolated",
+                        "--disable-pip-version-check",
+                        "install",
+                        "--no-index",
+                        "--only-binary=:all:",
+                        "--require-hashes",
+                        "--no-deps",
+                        "--no-cache-dir",
+                        "--find-links",
+                        str(core / "packages"),
+                        "-r",
+                        str(core / "install.requirements"),
+                    ),
+                    core,
+                )
+                os.set_inheritable(command_reader, True)  # noqa: FBT003 -- Fixed child pipe.
+                os.set_inheritable(report_writer, True)  # noqa: FBT003 -- Fixed child pipe.
+                os.execve(  # noqa: S606 -- Fixed owned interpreter and source-qualified wheels.
+                    python,
+                    (
+                        python,
+                        "-I",
+                        "-B",
+                        "-c",
+                        _RELEASE_CORE_PROGRAM,
+                        str(command_reader),
+                        str(report_writer),
+                        str(core / "bootstrap.example.toml"),
+                    ),
+                    {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": str(core), "LANG": "C.UTF-8"},
+                )
+            finally:
+                os._exit(1)
+        descriptor = os.pidfd_open(pid, 0)
+        ready = select.select([ready_reader, descriptor, timer], [], [], None)[0]
+        _role_active(timer)
+        require(ready_reader in ready and os.read(ready_reader, 1) == b"R")
+        witness = _release_native_child(pid, descriptor, "release-core")
+        require(os.write(go_writer, b"G") == 1)
+        facts = _release_core_report(report_reader, descriptor, timer)
+        require(set(facts) == {"core.db", "market.db"})
+        require(all(type(value) is int and value > 0 for value in facts.values()))
+        require(_release_native_child(pid, descriptor, "release-core") == witness)
+        result = pid, descriptor, command_writer, report_reader, witness, facts
+        descriptor = command_writer = report_reader = -1
+        return result
+    finally:
+        _release_close_preserving(
+            (
+                ready_reader,
+                ready_writer,
+                go_reader,
+                go_writer,
+                report_reader,
+                report_writer,
+                command_reader,
+                command_writer,
+                descriptor,
+            ),
+            sys.exception(),
+        )
+
+
+def _release_core_report(reader: int, descriptor: int, timer: int) -> dict[str, Any]:
+    ready = select.select([reader, descriptor, timer], [], [], None)[0]
+    _role_active(timer)
+    require(reader in ready and descriptor not in ready)
+    body = os.read(reader, METADATA_RECEIPT_LIMIT + 1)
+    require(0 < len(body) <= METADATA_RECEIPT_LIMIT and body.endswith(b"\n"))
+    result = json.loads(body, object_pairs_hook=_role_pairs)
+    require(type(result) is dict)
+    return cast("dict[str, Any]", result)
+
+
 def _release_install_context(
     trees: _ReleaseTrees, source: dict[str, bytes], context: dict[str, bytes], timer: int
 ) -> None:
@@ -4048,7 +4357,7 @@ def _release_image() -> tuple[ModuleType, Any, ModuleType]:
 
 
 def _release_consumer_child(
-    native: ModuleType, digest: str, ready: int, proceed: int, report: int
+    native: ModuleType, digest: str, ready: int, proceed: int, report: int, expected: str
 ) -> None:
     keep = {ready, proceed, report}
     for path in Path("/proc/self/fd").iterdir():
@@ -4064,17 +4373,24 @@ def _release_consumer_child(
     try:
         port = native.NativeReleasePorts(directory)
         observed = port.observe(digest)
-        require(type(observed) is native.NativeFactsUnavailable)
-        require(
-            observed.bundle_sha256 == digest and observed.reason == "SCHEMA_EXPORTS_UNAVAILABLE"
-        )
-        require(port.last_reason == "SCHEMA_EXPORTS_UNAVAILABLE")
+        if expected == "NATIVE_FACTS_OBSERVED":
+            require(type(observed) is native.PlatformFacts and observed.bundle_sha256 == digest)
+            require(type(observed.live_authorized) is bool)
+            schemas = dict(observed.schemas)
+            live = observed.live_authorized
+        else:
+            require(expected in {"SCHEMA_EXPORTS_UNAVAILABLE", "ROOT_OBSERVATION_UNAVAILABLE"})
+            require(type(observed) is native.NativeFactsUnavailable)
+            require(observed.bundle_sha256 == digest and observed.reason == expected)
+            require(port.last_reason == expected)
+            schemas, live = None, None
         encoded = json.dumps(
             {
                 "bundle_sha256": digest,
-                "reason": observed.reason,
-                "schemas": None,
-                "platform_facts_constructed": False,
+                "reason": expected,
+                "schemas": schemas,
+                "platform_facts_constructed": schemas is not None,
+                **({"live_authorized": live} if schemas is not None else {}),
             }
         ).encode("ascii")
         require(os.write(report, encoded) == len(encoded))
@@ -4084,7 +4400,7 @@ def _release_consumer_child(
 
 
 def _release_consumer_start(
-    native: ModuleType, digest: str, timer: int
+    native: ModuleType, digest: str, timer: int, expected: str
 ) -> tuple[int, int, int, dict[str, Any]]:
     reader, writer = os.pipe2(os.O_CLOEXEC)
     ready_reader, ready_writer = os.pipe2(os.O_CLOEXEC)
@@ -4094,7 +4410,7 @@ def _release_consumer_start(
         pid = os.fork()
         if pid == 0:
             try:
-                _release_consumer_child(native, digest, ready_writer, go_reader, writer)
+                _release_consumer_child(native, digest, ready_writer, go_reader, writer, expected)
             finally:
                 os._exit(0 if sys.exc_info()[0] is None else 1)
         descriptor = os.pidfd_open(pid, 0)
@@ -4118,8 +4434,10 @@ def _release_poll_observe(
     digest: str,
     trees: _ReleaseTrees,
     timer: int,
+    expected: str = "SCHEMA_EXPORTS_UNAVAILABLE",
+    versions: dict[str, int] | None = None,
 ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
-    pid, descriptor, reader, witness = _release_consumer_start(native, digest, timer)
+    pid, descriptor, reader, witness = _release_consumer_start(native, digest, timer, expected)
     image_run: Any = None
     server = supervisor.control
     require(server is not None)
@@ -4143,13 +4461,15 @@ def _release_poll_observe(
         response = os.read(reader, METADATA_RECEIPT_LIMIT + 1)
         require(len(response) <= METADATA_RECEIPT_LIMIT and not os.read(reader, 1))
         consumer = json.loads(response, object_pairs_hook=_role_pairs)
+        positive = expected == "NATIVE_FACTS_OBSERVED"
         require(
             consumer
             == {
                 "bundle_sha256": digest,
-                "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
-                "schemas": None,
-                "platform_facts_constructed": False,
+                "reason": expected,
+                "schemas": versions if positive else None,
+                "platform_facts_constructed": positive,
+                **({"live_authorized": False} if positive else {}),
             }
         )
         require(image_run is not None and image_run.reaped and image_run.wait_status == 0)
@@ -4158,11 +4478,10 @@ def _release_poll_observe(
         reply_data = supervisor._release_result  # noqa: SLF001
         require(type(reply_data) is dict)
         reply = cast("dict[str, Any]", reply_data)
-        require(reply["state"] == "HOLD")
-        require(
-            reply["reason"] == "SCHEMA_EXPORTS_UNAVAILABLE" and reply["bundle_sha256"] == digest
-        )
-        require(reply["observation"]["schemas"] is None)
+        require(reply["state"] == ("PASS" if positive else "HOLD"))
+        require(reply["reason"] == expected and reply["bundle_sha256"] == digest)
+        require(reply["observation"]["schemas"] == (versions if positive else None))
+        require(reply["observation"]["live_authorized"] is (False if positive else None))
         witness["wait_status"] = 0
         image = {
             "pid": image_run.child.pid,
@@ -4178,8 +4497,8 @@ def _release_poll_observe(
 
 
 def _release_observe(
-    packed: bytes, trees: _ReleaseTrees, timer: int
-) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    packed: bytes, trees: _ReleaseTrees, timer: int, core: Path
+) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any], dict[str, Any]]:
     _image, kernel, native = _release_image()
     directory = native.Directory(Path("/data/releases"), 1003, 1004)
     control = keys = supervisor = None
@@ -4206,8 +4525,41 @@ def _release_observe(
         )
         supervisor.bind_release_channel()
         supervisor.listen(1004)
-        return _release_poll_observe(supervisor, native, digest, trees, timer)
+        absent = _release_poll_observe(supervisor, native, digest, trees, timer)
+        pid, descriptor, command, report, owner, versions = _release_core_start(core, timer)
+        try:
+            unavailable = _release_poll_observe(
+                supervisor, native, digest, trees, timer, "ROOT_OBSERVATION_UNAVAILABLE"
+            )
+            require(_release_native_child(pid, descriptor, "release-core") == owner)
+            require(os.write(command, b"U") == 1)
+            require(
+                _release_core_report(report, descriptor, timer) == {"authority_lock_released": True}
+            )
+            positive = _release_poll_observe(
+                supervisor, native, digest, trees, timer, "NATIVE_FACTS_OBSERVED", versions
+            )
+            require(_release_native_child(pid, descriptor, "release-core") == owner)
+            require(os.write(command, b"Q") == 1)
+            require(_wait(pid, timer) == 0)
+            require(os.read(report, 1) == b"")
+            owner["wait_status"] = 0
+            witness = {
+                "core_child": owner,
+                "schema_versions": versions,
+                "unavailable_reply": unavailable[0],
+                "unavailable_consumer": unavailable[1],
+                "unavailable_image": unavailable[2],
+                "positive_reply": positive[0],
+                "positive_consumer": positive[1],
+                "positive_image": positive[2],
+                "positive_platform_facts_constructed": True,
+            }
+        finally:
+            _release_close_preserving((descriptor, command, report), sys.exception())
+        return *absent, witness
     finally:
+        primary = sys.exception()
         errors: list[BaseException] = []
         for resource in (supervisor, keys, control, directory):
             if resource is not None:
@@ -4216,7 +4568,10 @@ def _release_observe(
                 except BaseException as error:  # noqa: BLE001 -- Every original owner closes independently, including interruption.
                     errors.append(error)
         if errors:
-            raise BaseExceptionGroup("RELEASE_NATIVE_OBSERVE_CLEANUP_UNCONFIRMED", errors)
+            raise BaseExceptionGroup(
+                "RELEASE_NATIVE_OBSERVE_CLEANUP_UNCONFIRMED",
+                ([primary] if primary is not None else []) + errors,
+            )
 
 
 def _release_cleanup(
@@ -4274,7 +4629,7 @@ def _release_entry() -> tuple[Path, Path, int]:
 
 
 def run_native_release() -> dict[str, Any]:
-    """Only genuine native first observe/HOLD; no Core exec, schema facts or activation."""
+    """Observe absent and real same-lifetime Core; never activate the candidate."""
     work, base, timer = _release_entry()
     directory = payload = -1
     trees: _ReleaseTrees | None = None
@@ -4308,6 +4663,7 @@ def run_native_release() -> dict[str, Any]:
         )
         modules = _release_modules(gate, source)
         owner = _RoleChildren()
+        _role_uid_preabsence(frozenset({1001}))
         trees = _ReleaseTrees(base.name[-32:])
         trees.create(timer, directory)
         build_witness = _release_build_start(work, base, trees, raw, timer)
@@ -4315,7 +4671,11 @@ def run_native_release() -> dict[str, Any]:
         context, packed = _release_qualify(modules, source, recipe, artifacts)
         _release_register_build(trees, artifacts)
         _release_install_context(trees, source, context, timer)
-        reply, consumer_witness, image_witness = _release_observe(packed, trees, timer)
+        _image, _kernel, native = _release_image()
+        core = _release_prepare_core(trees, source, packed, native, timer)
+        reply, consumer_witness, image_witness, core_witness = _release_observe(
+            packed, trees, timer, core
+        )
         require(_role_source_census(work, document, timer) == source)
         require(_role_file_bytes(payload, "release-inputs.json", ROLE_MANIFEST_LIMIT) == raw)
         trees.check_parents()
@@ -4345,6 +4705,7 @@ def run_native_release() -> dict[str, Any]:
         "build_child": build_witness,
         "consumer_child": consumer_witness,
         "image_child": image_witness,
+        "core_observations": core_witness,
         "bundle_sha256": hashlib.sha256(packed).hexdigest(),
         "context_sha256": hashlib.sha256(context["context-manifest.json"]).hexdigest(),
         "cleanup": "COMPLETE",

@@ -3372,6 +3372,7 @@ def _release_prefix_absence(run: str, *, brain_cli: bool = False, approved: bool
         "/opt/trader",
         "/run/trader-vps",
         "/data/releases",
+        *(("/run/trader-core", "/data/state") if not brain_cli and not approved else ()),
         "/usr/local/lib/python3.14/site-packages/deploy",
         "/scratch/"
         + (
@@ -11551,7 +11552,9 @@ def root_role_findings(  # noqa: C901, PLR0911, PLR0912, PLR0913 -- Original str
     return []
 
 
-def _release_child_findings(child: object, uid: int, gid: int) -> bool:
+def _release_child_findings(
+    child: object, uid: int, gid: int, *, groups: tuple[int, ...] = ()
+) -> bool:
     if type(child) is not dict:
         return True
     if any(type(child.get(key)) is not int or child[key] <= 0 for key in ("pid", "start_ticks")):
@@ -11561,7 +11564,7 @@ def _release_child_findings(child: object, uid: int, gid: int) -> bool:
         "start_ticks": child["start_ticks"],
         "uid": [uid] * 4,
         "gid": [gid] * 4,
-        "groups": [],
+        "groups": list(groups),
         "caps": dict.fromkeys(("CapInh", "CapPrm", "CapEff", "CapBnd", "CapAmb"), 0),
         "no_new_privs": True,
         "wait_status": 0,
@@ -11569,7 +11572,13 @@ def _release_child_findings(child: object, uid: int, gid: int) -> bool:
     return _role_canonical(child) != _role_canonical(expected)
 
 
-def _release_reply_findings(reply: object, digest: str) -> bool:
+def _release_reply_findings(
+    reply: object,
+    digest: str,
+    *,
+    reason: str = "SCHEMA_EXPORTS_UNAVAILABLE",
+    versions: dict[str, int] | None = None,
+) -> bool:
     if type(reply) is not dict or set(reply) != {
         "format",
         "request_id",
@@ -11614,16 +11623,16 @@ def _release_reply_findings(reply: object, digest: str) -> bool:
         "operation": "observe",
         "candidate": reply["candidate"],
         "bundle_sha256": digest,
-        "state": "HOLD",
-        "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+        "state": "PASS" if versions is not None else "HOLD",
+        "reason": reason,
         "observation": {
             "bundle_sha256": digest,
             "image": "0.2.1",
             "target": {"python": "cp314", "platform": "manylinux_2_41_aarch64"},
             "python_sha256": observed["python_sha256"],
-            "live_authorized": observed["live_authorized"],
-            "schemas": None,
-            "reason": "SCHEMA_EXPORTS_UNAVAILABLE",
+            "live_authorized": False if versions is not None else observed["live_authorized"],
+            "schemas": versions,
+            "reason": reason,
         },
     }
     return _role_canonical(reply) != _role_canonical(expected)
@@ -13738,11 +13747,11 @@ def brain_cli_approved_native_findings(
     return _brain_cli_native_findings(result, inputs, run, approved=True)
 
 
-def release_native_findings(
+def release_native_findings(  # noqa: PLR0911 -- Each refusal preserves a separate native evidence boundary.
     result: Mapping[str, Any], inputs: Mapping[str, Any], run: str
 ) -> list[str]:
-    """Exact partial-HOLD evidence only; no pytest, observed schema0 or release acceptance."""
-    failure = ["the closed native release did not provide exact partial-HOLD evidence"]
+    """Require both original HOLD and real same-lifetime Core metadata evidence."""
+    failure = ["the closed native release did not provide exact Core observation evidence"]
     report = result.get("root_control")
     if (
         type(report) is not dict
@@ -13771,6 +13780,68 @@ def release_native_findings(
         type(image.get(key)) is not int or image[key] <= 0 for key in ("pid", "start_ticks")
     ):
         return failure
+    observations = report.get("core_observations")
+    if type(observations) is not dict or set(observations) != {
+        "core_child",
+        "schema_versions",
+        "unavailable_reply",
+        "unavailable_consumer",
+        "unavailable_image",
+        "positive_reply",
+        "positive_consumer",
+        "positive_image",
+        "positive_platform_facts_constructed",
+    }:
+        return failure
+    versions = observations["schema_versions"]
+    if (
+        type(versions) is not dict
+        or observations["positive_platform_facts_constructed"] is not True
+        or set(versions) != {"core.db", "market.db"}
+        or any(type(value) is not int or value < 1 for value in versions.values())
+        or _release_child_findings(observations["core_child"], 1001, 1001, groups=(1004,))
+        or _release_child_findings(observations["unavailable_consumer"], 1003, 1004)
+        or _release_child_findings(observations["positive_consumer"], 1003, 1004)
+        or _release_reply_findings(
+            observations["unavailable_reply"],
+            report["bundle_sha256"],
+            reason="ROOT_OBSERVATION_UNAVAILABLE",
+        )
+        or _release_reply_findings(
+            observations["positive_reply"],
+            report["bundle_sha256"],
+            reason="NATIVE_FACTS_OBSERVED",
+            versions=versions,
+        )
+        or observations["unavailable_reply"]["observation"]["live_authorized"] is not None
+    ):
+        return failure
+    replies = (
+        report["root_reply"],
+        observations["unavailable_reply"],
+        observations["positive_reply"],
+    )
+    if (
+        len({reply["request_id"] for reply in replies}) != len(replies)
+        or len({reply["candidate"] for reply in replies}) != 1
+        or len({reply["observation"]["python_sha256"] for reply in replies}) != 1
+    ):
+        return failure
+    for name in ("unavailable_image", "positive_image"):
+        child = observations[name]
+        if type(child) is not dict or any(
+            type(child.get(key)) is not int or child[key] <= 0 for key in ("pid", "start_ticks")
+        ):
+            return failure
+        if child != {
+            "pid": child["pid"],
+            "start_ticks": child["start_ticks"],
+            "uid": [0] * 4,
+            "wait_status": 0,
+            "eof": True,
+            "reaped": True,
+        }:
+            return failure
     expected = {
         "format": "linux-gate.root-control.release-native-observe-hold.v1",
         "case": RELEASE_NATIVE_CASE,
@@ -13796,11 +13867,14 @@ def release_native_findings(
             "eof": True,
             "reaped": True,
         },
+        "core_observations": observations,
         "bundle_sha256": report["bundle_sha256"],
         "context_sha256": report["context_sha256"],
         "cleanup": "COMPLETE",
         "removed_prefixes": [
             "/scratch/release-native-observe-hold-" + validate_root_role_run(run)[-32:],
+            "/data/state",
+            "/run/trader-core",
             "/data/releases",
             "/run/trader-vps",
             "/opt/trader",

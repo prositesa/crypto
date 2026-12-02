@@ -73,6 +73,7 @@ class StatementGap(StrEnum):
     MISSING_MAKER = "MISSING_MAKER"
     MISSING_REALIZED_PNL_ASSET = "MISSING_REALIZED_PNL_ASSET"
     ORDER_MACHINE_HISTORY_NOT_PROJECTED = "ORDER_MACHINE_HISTORY_NOT_PROJECTED"
+    ORDER_REQUEST_HISTORY_UNAVAILABLE = "ORDER_REQUEST_HISTORY_UNAVAILABLE"
     ORDER_EVENT_TIME_UNAVAILABLE = "ORDER_EVENT_TIME_UNAVAILABLE"
 
 
@@ -100,7 +101,7 @@ class StatementQuery(_Closed):
 
 class StatementRow(_Closed):
     section: Literal["income", "fill", "order", "balance", "start_observation", "end_observation"]
-    source_table: Literal["income", "fill", "order", "account_snapshot"]
+    source_table: Literal["income", "fill", "order", "order_machine", "account_snapshot"]
     source_key: Annotated[tuple[_Text, ...], Field(min_length=1, max_length=4)]
     audit_seq: Annotated[int, Field(strict=True, ge=1, le=2**63 - 1)]
     book: Literal[RiskBook.LIVE, RiskBook.PAPER]
@@ -125,8 +126,12 @@ class StatementRow(_Closed):
             if self.section in {"balance", "start_observation", "end_observation"}
             else self.section
         )
-        if expected != self.source_table:
+        if expected != self.source_table and not (
+            self.section == "order" and self.source_table == "order_machine"
+        ):
             raise ValueError("the statement section and original table differ")
+        if self.source_table == "order_machine" and self.book is not RiskBook.LIVE:
+            raise ValueError("the original PRIMARY machine has no PAPER history producer")
         return self
 
 

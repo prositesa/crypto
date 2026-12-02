@@ -21,9 +21,9 @@ from trader.store.repos.models import (
     FillRow,
     IncomeRow,
     OrderEventRow,
-    OrderMachineRow,
     OrderRow,
 )
+from trader.store.repos.statement_orders import StatementOrders
 from trader_domain.account_statement import (
     STATEMENT_CONTENT_BYTES,
     STATEMENT_MAX_ROWS,
@@ -338,6 +338,7 @@ class AccountStatementRepository:
         # Page immutable audited after-images, including late received native
         # events. Each query advances; original read deadlines bound the work.
         after = 0
+        machines = StatementOrders(reader, query, cut, rows.check)
         while after < cut:
             rows.check()
             selected = reader.query(
@@ -357,16 +358,13 @@ class AccountStatementRepository:
                 if not isinstance(payload, dict):
                     raise StatementSourceError("STATEMENT_AUDIT_ORDER_REFUSED")
                 if payload.get("table") == "order_machine":
-                    machine = OrderMachineRow.model_validate_json(
-                        canonical_bytes(payload.get("after")), strict=True
-                    )
-                    if payload.get("effect_hash") != effect_hash(machine):
-                        raise AuditIntegrityError("STATEMENT_ORDER_MACHINE_AFTER_CHANGED")
-                    if (
-                        query.from_ms * NS_PER_MS <= machine.ts_utc_ns < query.to_ms * NS_PER_MS
-                        and (query.venue_id is None or machine.venue_id is query.venue_id)
-                    ):
-                        rows.missing.add(StatementGap.ORDER_MACHINE_HISTORY_NOT_PROJECTED)
+                    projected = machines.project(payload, sequence)
+                    if projected is not None:
+                        if projected.event_time_ms is None:
+                            rows.missing.add(StatementGap.ORDER_EVENT_TIME_UNAVAILABLE)
+                        if dict(projected.values)["request_audit_seq"] is None:
+                            rows.missing.add(StatementGap.ORDER_REQUEST_HISTORY_UNAVAILABLE)
+                        rows.append(projected)
                 self._order_after(payload, sequence, query, rows)
 
     @staticmethod

@@ -1,5 +1,8 @@
 # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
 
+P12 shared infrastructure candidate: Root Codex 01a235d8 / e4de / win-naji owns the released argparse data-projection, independent Decimal pin and raw replay input classifications plus direct controller assets. Canonical workflow/pins remain unchanged. Candidate source compiled/static checked; Linux controls and owner adoption remain OPEN. Product construction continues on PR263.
+
+
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 
 - P6 uses trader-test/test (172.31.0.3). P7 resumes full closure on PR204 and uses trader-test2/test2 (172.31.0.4) under P7-RESUME-CLOSURE-TEST2-20261202, under the existing one-job lock shared by authorized test2 users. All foreign phase assignments remain unchanged. Preserve active and held runs and receipts on their recorded targets. Production deploys follow the existing release destination. trader-vps is never a test target.

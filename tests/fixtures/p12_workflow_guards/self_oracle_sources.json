@@ -1,0 +1,170 @@
+{
+  "format": "P12_SELF_ORACLE_ACTUAL_SOURCE_SPANS_V1",
+  "fixtures": [
+    {
+      "fixture": "self_oracle_cost_a17.py.txt",
+      "source_path": "tests/unit/lab/test_cost_table.py",
+      "source_head": "a17bf2110ee4343be407260fae2f18ab9a751ca2",
+      "selected_nodes": [
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 8,
+          "end_line": 8
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 18,
+          "end_line": 25
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 26,
+          "end_line": 47
+        },
+        {
+          "kind": "Assign",
+          "name": null,
+          "line": 58,
+          "end_line": 58
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "test_source_rank_and_band_grid_are_the_planned_literals",
+          "line": 179,
+          "end_line": 185
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "test_depth_p50_p10_curves_on_the_fixed_grid",
+          "line": 215,
+          "end_line": 232
+        }
+      ]
+    },
+    {
+      "fixture": "self_oracle_replay_a17.py.txt",
+      "source_path": "tests/unit/lab/test_replay_statistics.py",
+      "source_head": "a17bf2110ee4343be407260fae2f18ab9a751ca2",
+      "selected_nodes": [
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 7,
+          "end_line": 7
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 8,
+          "end_line": 8
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 9,
+          "end_line": 9
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 11,
+          "end_line": 11
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 12,
+          "end_line": 12
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 13,
+          "end_line": 13
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 14,
+          "end_line": 14
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 15,
+          "end_line": 15
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 16,
+          "end_line": 16
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 17,
+          "end_line": 17
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 18,
+          "end_line": 18
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 19,
+          "end_line": 19
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 20,
+          "end_line": 20
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 21,
+          "end_line": 21
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 22,
+          "end_line": 22
+        },
+        {
+          "kind": "ImportFrom",
+          "name": null,
+          "line": 23,
+          "end_line": 29
+        },
+        {
+          "kind": "Assign",
+          "name": null,
+          "line": 31,
+          "end_line": 31
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "request",
+          "line": 34,
+          "end_line": 53
+        },
+        {
+          "kind": "FunctionDef",
+          "name": "test_real_replay_bars_drive_the_same_production_statistics_and_risk_kernels",
+          "line": 56,
+          "end_line": 157
+        }
+      ]
+    }
+  ],
+  "purpose": "Actual failing source spans and lexical imports; tests parse these, never import product source. No subject constant was replaced with a literal."
+}

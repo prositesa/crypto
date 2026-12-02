@@ -31,8 +31,9 @@ import struct
 import subprocess
 import sys
 from contextlib import AbstractContextManager, contextmanager, suppress
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from pathlib import Path
+from threading import Event
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
@@ -40,12 +41,13 @@ if TYPE_CHECKING:
     from types import ModuleType
 
     from deploy.router import portal_tls as portal_tls_types
+    from deploy.router import sbox_release as sbox_release_types
     from deploy.router import supervisor as kernel_types
     from deploy.router import trader_release as native_release_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+KERNEL_SHA: Final = "2f5339bc49b4a6dfdc90cdc346625c6ec4203f53786afdab92e8bc8cc6641927"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -3954,8 +3956,118 @@ def _sbox_metadata(k: Kernel, *, mounted: bool) -> tuple[int, int, int] | None:
         return None
 
 
-def _serve_sbox() -> int:
+class CalibrationObserver(Protocol):
+    @property
+    def source_reference(self) -> str: ...
+    @property
+    def run_reference(self) -> str: ...
+    @property
+    def boot_reference(self) -> str: ...
+    @property
+    def load_reference(self) -> str: ...
+    def public_report(self) -> dict[str, object]: ...
+
+
+@dataclass(slots=True)
+class CalibrationKeyPort:
+    """Internal owned-role key and public metrics port, never a payload/FD API."""
+
+    keys: kernel_types.KeyPayload
+    observer: CalibrationObserver
+    report: dict[str, object] | None = None
+    capture_fault: str | None = None
+    activation: sbox_release_types.Activation | None = None
+    changed: Event = field(default_factory=Event)
+    finished: Event = field(default_factory=Event)
+
+
+def _calibration_report(
+    kernel: Kernel,
+    request: sbox_release_types.CalibrationRequest,
+    port: CalibrationKeyPort,
+    activation: sbox_release_types.Activation | None,
+    load_before: tuple[float, float, float],
+    result: int | None,
+    *,
+    keys_closed: bool,
+) -> None:
+    primary = sys.exception()
+    try:
+        ended = kernel.NativeClock.mono_ns()
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        observer = port.observer
+        port.report = {
+            "format": "trader.sbox.calibration-observation.v1",
+            "source_head": request.source_head,
+            "run": request.run_reference,
+            "operation": None if activation is None else activation.operation,
+            "root_pid": os.getpid(),
+            "root_uid": list(os.getresuid()),
+            "root_gid": list(os.getresgid()),
+            "machine": os.uname().machine,
+            "clock": "CLOCK_MONOTONIC",
+            "boot_before": request.boot_id,
+            "boot_after": boot,
+            "started_ns": request.started_ns,
+            "deadline_ns": request.deadline_ns,
+            "ended_ns": ended,
+            "load_scope": "kernel_getloadavg",
+            "load_before": list(load_before),
+            "load_after": list(os.getloadavg()),
+            "load_reference": observer.load_reference,
+            "timing": observer.public_report(),
+            "native_exit": result,
+            "operation_failed": primary is not None,
+            "keys_closed": keys_closed,
+            "activation_resources_retired": activation is not None
+            and not activation.jobs
+            and activation.web is None
+            and activation.lock < 0
+            and activation.metadata is None,
+            "production_timing_accepted": False,
+        }
+    except BaseException:
+        port.capture_fault = "PUBLIC_METRICS_CAPTURE_FAILED"
+        if primary is None:
+            raise
+        primary.add_note("SBOX_CALIBRATION_PUBLIC_METRICS_CAPTURE_FAILED")
+
+
+def _calibration_start(
+    kernel: Kernel, request: sbox_release_types.CalibrationRequest, port: CalibrationKeyPort
+) -> tuple[float, float, float]:
+    if (
+        os.getresuid() != (0, 0, 0)
+        or os.getresgid() != (0, 0, 0)
+        or socket.gethostname() != "trader-test"
+        or os.uname().machine != "aarch64"
+    ):
+        raise ImageError("IMAGE sbox calibration role refused")
+    boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+    request.require_current(kernel.NativeClock.mono_ns(), boot)
+    observer = port.observer
+    if (
+        observer.source_reference != request.source_head
+        or observer.run_reference != request.run_reference
+        or observer.boot_reference != boot
+    ):
+        raise ImageError("IMAGE sbox calibration observation differs")
+    return os.getloadavg()
+
+
+def _serve_sbox(
+    *,
+    calibration: sbox_release_types.CalibrationRequest | None = None,
+    calibration_key_port: CalibrationKeyPort | None = None,
+) -> int:
+    if (calibration is None) != (calibration_key_port is None):
+        raise ImageError("IMAGE sbox calibration key port refused")
     k = load_kernel()
+    load_before: tuple[float, float, float] | None = None
+    if calibration is not None:
+        load_before = _calibration_start(
+            k, calibration, cast("CalibrationKeyPort", calibration_key_port)
+        )
     try:
         mounted = k.sbox_mount_observation()  # Before any key consumption, child or mutable path.
     except (OSError, k.SupervisorError):
@@ -3975,15 +4087,51 @@ def _serve_sbox() -> int:
         or run.resolve(strict=True) != run
     ):
         raise ImageError("IMAGE sbox runtime refused")
-    keys = k.take_root_key(3)
+    keys = k.take_root_key(3) if calibration_key_port is None else calibration_key_port.keys
+    activation = None
+    result = None
+    keys_closed = False
     try:
         # The same Root/key owner stays in root-only technical setup until
         # explicit InitOwner/TLS actions and real preflight permit a fresh start.
         release_owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
-        activation = release_owner.prepare(k)
-        return k.run_sbox_bootstrap(keys, activation=activation)
+        if calibration is None:
+            activation = release_owner.prepare(k)
+            result = k.run_sbox_bootstrap(keys, activation=activation)
+        else:
+            activation = release_owner.prepare(
+                k,
+                calibration=calibration,
+                timing_observer=cast("CalibrationKeyPort", calibration_key_port).observer,
+            )
+            cast("CalibrationKeyPort", calibration_key_port).activation = activation
+            result = k.run_sbox_bootstrap(
+                keys,
+                activation=activation,
+                calibration_lifetime=release_owner.CalibrationLifetime(
+                    activation, cast("CalibrationKeyPort", calibration_key_port).changed
+                ),
+            )
+        return result
     finally:
-        keys.close()
+        try:
+            keys.close()
+            keys_closed = True
+        finally:
+            if calibration is not None and calibration_key_port is not None:
+                try:
+                    _calibration_report(
+                        k,
+                        calibration,
+                        calibration_key_port,
+                        activation,
+                        cast("tuple[float, float, float]", load_before),
+                        result,
+                        keys_closed=keys_closed,
+                    )
+                finally:
+                    calibration_key_port.finished.set()
+                    calibration_key_port.changed.set()
 
 
 def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fixed native role/control refusal exits and owner retirement.

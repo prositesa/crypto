@@ -4821,11 +4821,20 @@ class SboxActivation(Protocol):
     def close(self, deadline: int) -> None: ...
 
 
+class SboxCalibrationLifetime(Protocol):
+    @property
+    def started_ns(self) -> int: ...
+    @property
+    def deadline_ns(self) -> int: ...
+    def completed(self) -> bool: ...
+
+
 def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native child/key owner; each setup child fully retires before the next run.
     keys: KeyPayload,
     metadata: tuple[int, ...] | None = None,
     *,
     activation: SboxActivation | None = None,
+    calibration_lifetime: SboxCalibrationLifetime | None = None,
 ) -> int:
     """One Root/key owner across technical setup and a fresh normal child start.
 
@@ -4849,6 +4858,14 @@ def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native c
         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             previous[signum] = signal.signal(signum, stop)
         while not stopping.is_requested():
+            if calibration_lifetime is not None:
+                last_clock = _sbox_now(last_clock)
+                if (
+                    not calibration_lifetime.started_ns
+                    <= last_clock
+                    < calibration_lifetime.deadline_ns
+                ):
+                    raise SupervisorError("sbox calibration deadline expired")
             if activation is not None:
                 activation.prepare()
             if stopping.is_requested():
@@ -4886,6 +4903,11 @@ def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native c
                     os.close(incoming)
                 while not group.observe_terminal():
                     last_clock = _sbox_now(last_clock)
+                    if (
+                        calibration_lifetime is not None
+                        and last_clock >= calibration_lifetime.deadline_ns
+                    ):
+                        raise SupervisorError("sbox calibration deadline expired")
                     if group.pid is None:
                         raise SupervisorError("sbox child ownership unavailable")
                     record = _proc_group_record(group.pid)
@@ -4901,6 +4923,13 @@ def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native c
                             raise SupervisorError("sbox activation birth unavailable")
                         activation.tick(last_clock, group.pid, group.start, group.pidfd)
                         restarting = activation.restart_requested
+                        if calibration_lifetime is not None:
+                            last_clock = _sbox_now(last_clock)
+                            if last_clock >= calibration_lifetime.deadline_ns:
+                                raise SupervisorError("sbox calibration deadline expired")
+                            if calibration_lifetime.completed():
+                                stopping.requested = True
+                                activation.request_stop()
                     if (stopping.is_requested() or restarting) and until is None:
                         if group.bound:
                             _signal_group(group.pid, signal.SIGTERM)
@@ -4908,6 +4937,8 @@ def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native c
                             signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
                         # This is the original native sbox child retirement purpose.
                         until = last_clock + APPLICATION_GRACE * NS
+                        if calibration_lifetime is not None:
+                            until = min(until, calibration_lifetime.deadline_ns)
                     if until is not None and last_clock >= until:
                         group.kill()
                         raise SupervisorError("sbox cleanup unconfirmed")
@@ -4920,6 +4951,12 @@ def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native c
                 primary = sys.exception()
                 try:
                     if group.pid is not None:
+                        if calibration_lifetime is not None:
+                            until = (
+                                calibration_lifetime.deadline_ns
+                                if until is None
+                                else min(until, calibration_lifetime.deadline_ns)
+                            )
                         _sbox_group_reap(group, child, until, last_clock)
                     retired = True
                 except BaseException:

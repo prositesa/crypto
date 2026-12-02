@@ -11,7 +11,10 @@ import stat
 import sys
 from pathlib import Path
 from types import ModuleType
-from typing import Any
+from typing import TYPE_CHECKING, Any
+
+if TYPE_CHECKING:
+    from scripts.linux_si9_root_control import _ActivationContext
 
 _CASE = "p6-native-capabilities"
 _LIMIT = 16384
@@ -160,6 +163,50 @@ def _child(path: Path, identity: tuple[int, int]) -> dict[str, Any]:  # noqa: C9
     return result
 
 
+def _activation_pipe_read(timer: int, pidfd: int, reader: int, limit: int) -> bytes:
+    """Drain the original owned pipe while its writer can still be blocked.
+
+    Pidfd readiness ends collection; the caller still waitpids and retires every
+    owned descendant before its existing trailing/EOF custody check.
+    """
+    os.set_blocking(reader, False)
+    result = bytearray()
+    pipe_open = True
+    while True:
+        ready, _, _ = select.select([timer, pidfd, *([reader] if pipe_open else [])], [], [])
+        if timer in ready:
+            raise RuntimeError("activation calibration original deadline expired")
+        if reader in ready:
+            chunk = os.read(reader, min(_LIMIT, limit - len(result) + 1))
+            result.extend(chunk)
+            if len(result) > limit:
+                raise RuntimeError("activation calibration result oversize")
+            pipe_open = bool(chunk)
+        if pidfd in ready:
+            while pipe_open:
+                try:
+                    chunk = os.read(reader, min(_LIMIT, limit - len(result) + 1))
+                except BlockingIOError:
+                    break
+                result.extend(chunk)
+                if len(result) > limit:
+                    raise RuntimeError("activation calibration result oversize")
+                pipe_open = bool(chunk)
+            return bytes(result)
+
+
+def _activation_pipe_write(writer: int, payload: bytes, limit: int) -> None:
+    if len(payload) > limit:
+        raise RuntimeError("activation calibration result oversize")
+    offset = 0
+    while offset < len(payload):
+        part = payload[offset : offset + _PIPE_LIMIT]
+        written = os.write(writer, part)
+        if not 0 < written <= len(part):
+            raise RuntimeError("activation calibration result write refused")
+        offset += written
+
+
 def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retirement lifetime.
     control: Any,  # noqa: ANN401 -- Existing protected Root control.
     timer: int,
@@ -167,6 +214,7 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retire
     path: Path,
     identity: tuple[int, int],
     *,
+    activation_context: _ActivationContext | None = None,
     engine_fds: tuple[int, int, int] | None = None,
     engine_group: tuple[int, str, tuple[int, int, int, int, int]] | None = None,
     engine_view: tuple[tuple[str, ...], str, tuple[int, int, int, int, int]] | None = None,
@@ -184,7 +232,13 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retire
         if pid == 0:
             try:
                 os.close(read_fd)
-                if engine_fds is None:
+                if activation_context is not None:
+                    if engine_fds is not None:
+                        raise RuntimeError("closed activation purpose refused")  # noqa: TRY301 -- One closed fork-purpose branch; the child always exits below.
+                    observations = control._activation_calibration_child(  # noqa: SLF001 -- Fixed original Root-role child, no callback/CLI input.
+                        timer, path, identity, activation_context, sys.modules[__name__]
+                    )
+                elif engine_fds is None:
                     observations = _child(path, identity)
                 else:
                     helper = Path(__file__).with_name("linux_p6_engine_probe.py")
@@ -212,25 +266,49 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retire
                 payload = json.dumps(observations, sort_keys=True, separators=(",", ":")).encode(
                     "ascii"
                 )
-                if len(payload) > _PIPE_LIMIT:
-                    os._exit(2)
-                os.write(write_fd, payload)
+                if activation_context is None:
+                    if len(payload) > _PIPE_LIMIT:
+                        os._exit(2)
+                    os.write(write_fd, payload)
+                else:
+                    _activation_pipe_write(write_fd, payload, control.ROLE_MANIFEST_LIMIT)
                 os.close(write_fd)
                 os._exit(0)
-            except BaseException:  # noqa: BLE001 -- Never resume the parent in a child.
-                os._exit(2)
+            except BaseException as error:  # noqa: BLE001 -- Never resume the parent in a child.
+                try:
+                    if activation_context is not None:
+                        category = type(error).__name__
+                        if category not in {
+                            "OSError", "PermissionError", "FileNotFoundError", "ValueError",
+                            "RuntimeError", "ControlError", "ImageError", "SupervisorError",
+                            "SboxReleaseError", "BaseExceptionGroup", "ExceptionGroup",
+                        }:
+                            category = "OTHER"
+                        number = error.errno if isinstance(error, OSError) else None
+                        diagnostic = json.dumps(
+                            {"error_category": category, "errno": number},
+                            sort_keys=True,
+                            separators=(",", ":"),
+                        ).encode("ascii")
+                        os.write(2, b"P6-ACTIVATION-FAILURE " + diagnostic + b"\n")
+                finally:
+                    os._exit(2)  # Diagnostic I/O failure must never enter the parent path.
         closing, write_fd = write_fd, -1  # Never retry an ambiguous descriptor close.
         os.close(closing)
         pidfd = os.pidfd_open(pid)
-        ready, _, _ = select.select([timer, pidfd], [], [])
-        if timer in ready:
-            raise RuntimeError("capability deadline expired")
+        if activation_context is None:
+            ready, _, _ = select.select([timer, pidfd], [], [])
+            if timer in ready:
+                raise RuntimeError("capability deadline expired")
+        else:
+            raw = _activation_pipe_read(timer, pidfd, read_fd, control.ROLE_MANIFEST_LIMIT)
         found, status = os.waitpid(pid, 0)
         if found != pid or status != 0:
             raise RuntimeError("capability child failed")
-        raw = os.read(read_fd, _LIMIT + 1)
+        if activation_context is None:
+            raw = os.read(read_fd, _LIMIT + 1)
         received = True
-        if len(raw) > _LIMIT:
+        if len(raw) > (_LIMIT if activation_context is None else control.ROLE_MANIFEST_LIMIT):
             raise RuntimeError("capability result oversize")
         value = json.loads(raw)
         if type(value) is not dict:
@@ -318,6 +396,8 @@ def _run_owned(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One child and retire
                         "type": type(error).__name__,
                         "message": str(error)[:256],
                     }
+        if activation_context is not None and retired and value is not None:
+            value["namespace_cleanup"] = "RETIRED_AFTER_OWNED_DESCENDANTS"
         for fd in (read_fd, write_fd, pidfd, cleanup):
             if fd >= 0:
                 try:

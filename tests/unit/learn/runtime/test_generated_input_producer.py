@@ -32,9 +32,11 @@ from trader.store.repos.lab import LabRepository, RegisteredBatch
 from trader.store.repos.learn_adapt import AdaptConflictError, LearnAdaptRepository
 from trader.store.repos.strategy import StrategyRepository, StrategyStoreError
 from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.brain_pack import RegimeBucket
 from trader_domain.candles import Timeframe
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
+from trader_domain.contract_family import ContractFamily
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_input import (
     GeneratedExecutionSeed,
@@ -44,7 +46,7 @@ from trader_domain.lab_input import (
 from trader_domain.lab_ledger import GridPoint, Registration, StatisticalPolicy
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource
 from trader_domain.lab_vocab import ResultContext
-from trader_domain.learn_adapt import ParamValue, RuleVersion
+from trader_domain.learn_adapt import CellKey, ParamValue, RuleVersion
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_models import VenueCapabilities, VenueScope
@@ -167,6 +169,13 @@ def producer_case() -> tuple[RegisteredBatch, dict[str, Any]]:
         "event_streams": ((manifest.files[0].name,),),
         "chunk_catalog_json": catalog.canonical_bytes().decode("ascii"),
         "archive_cache_bytes": 67_108_864,
+        "archive_max_file_bytes": 16_777_216,
+        "archive_max_line_bytes": 1_048_576,
+        "selected_cell": CellKey(
+            lineage_id=definition.lineage_id,
+            family=ContractFamily.CRYPTO_PERPETUAL,
+            regime_bucket=RegimeBucket.RANGE_NORMAL,
+        ),
         "markets": (
             GeneratedMarketBinding(
                 key=manifest.epochs[0].key,

@@ -15,13 +15,16 @@ from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.domain.test_lab_retune_jobs import study_inputs
 from tests.unit.lab import make_job, make_manifest
+from tests.unit.lab.test_backtest_runner import sample
 from tests.unit.plans.test_catalogue import registration
 from tests.unit.plans.test_plan_intent import intent_case
 from tests.unit.plans.test_strategy_definition import definition_case
 from tests.unit.risk.support import make_limits
 from trader.plans.catalogue import crp3_catalogue_genesis
+from trader_domain.brain_pack import RegimeBucket
 from trader_domain.candles import Timeframe
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.contract_family import ContractFamily
 from trader_domain.data_manifest import DataManifest, ManifestFile
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_input import (
@@ -30,12 +33,14 @@ from trader_domain.lab_input import (
     GeneratedMarketBinding,
     GeneratedStrategyNamespace,
     decode_generated_job,
+    generated_plan_intent_ids,
 )
 from trader_domain.lab_retune_grid import RetuneAxis, retune_grid
 from trader_domain.lab_retune_jobs import jobs_for_grid, parameters_for_candidate
 from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource
 from trader_domain.lab_vocab import ResultContext
-from trader_domain.learn_adapt import RuleVersion
+from trader_domain.latency_model import Profile
+from trader_domain.learn_adapt import CellKey, RuleVersion
 from trader_domain.plan_eval import AdaptCell, CellState, CoverageFacts, PlanContext
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import content_hash
@@ -52,7 +57,14 @@ CATALOG = '{"original_catalog_input":{"retained":["without","reinterpretation"]}
 def original_values(*, trial_ref: str = "trial-original") -> dict[str, Any]:
     """Genuine record producers; the opaque receipt/finance document is synthetic."""
     version, specs, definition = definition_case()
-    _versions, _specs, adaptation = crp3_catalogue_genesis(**registration())
+    registration_values = registration()
+    _versions, _specs, adaptation = crp3_catalogue_genesis(**registration_values)
+    named_cell = CellKey(
+        lineage_id=definition.lineage_id,
+        family=ContractFamily.CRYPTO_PERPETUAL,
+        regime_bucket=RegimeBucket.RANGE_NORMAL,
+    )
+    selected_cell = next(key for key in registration_values["regime_policy"] if key == named_cell)
     base = make_manifest()
     second = ManifestFile(
         name="bars/second.csv",
@@ -137,12 +149,15 @@ def original_values(*, trial_ref: str = "trial-original") -> dict[str, Any]:
         "rule_version": version,
         "strategy": namespace,
         "adaptation": adaptation,
+        "selected_cell": selected_cell,
         "manifest": manifest,
         "files": (manifest.files[0],),
         "event_files": (manifest.files[1],),
         "event_streams": ((manifest.files[1].name,),),
         "chunk_catalog_json": CATALOG,
         "archive_cache_bytes": 4_096,
+        "archive_max_file_bytes": 2_048,
+        "archive_max_line_bytes": 1_024,
         "markets": (
             GeneratedMarketBinding(
                 key=manifest.epochs[0].key,
@@ -209,6 +224,9 @@ def test_generated_input_retains_full_parameters_and_original_documents() -> Non
     assert decoded.event_files[0].name == "bars/second.csv"
     assert decoded.chunk_catalog_json == CATALOG
     assert decoded.archive_cache_bytes == 4_096
+    assert decoded.archive_max_file_bytes == 2_048
+    assert decoded.archive_max_line_bytes == 1_024
+    assert decoded.selected_cell == value.selected_cell
 
 
 def test_file_subset_and_later_listing_do_not_claim_complete_window_coverage() -> None:
@@ -485,6 +503,9 @@ def test_event_files_are_original_distinct_manifest_references(duplicate: bool) 
         "event_streams",
         "chunk_catalog_json",
         "archive_cache_bytes",
+        "archive_max_file_bytes",
+        "archive_max_line_bytes",
+        "selected_cell",
         "risk_limit_set_json",
         "plan_context_json",
         "feature_publications",
@@ -526,3 +547,115 @@ def test_event_channels_cover_original_files_once_without_inventing_groups(fault
     }[fault]
     with pytest.raises(ValidationError, match="event channels cover every declared event file"):
         GeneratedJobInput(**(values | {"event_streams": streams}))
+
+
+@pytest.mark.parametrize("field", ["archive_max_file_bytes", "archive_max_line_bytes"])
+@pytest.mark.parametrize("allocation", [0, -1, True, 1.5, "64"])
+def test_original_archive_read_caps_are_explicit_positive_integers(
+    field: str, allocation: object
+) -> None:
+    with pytest.raises(ValidationError, match=field):
+        GeneratedJobInput(**(original_values() | {field: allocation}))
+
+
+@pytest.mark.parametrize(("line", "file"), [(2_049, 2_048), (1_024, 4_097)])
+def test_original_archive_read_caps_fit_the_admitted_cache(line: int, file: int) -> None:
+    with pytest.raises(ValidationError, match="line <= file <= cache"):
+        GeneratedJobInput(
+            **(original_values() | {"archive_max_line_bytes": line, "archive_max_file_bytes": file})
+        )
+    bounded = GeneratedJobInput(
+        **(
+            original_values()
+            | {
+                "archive_max_line_bytes": 4_096,
+                "archive_max_file_bytes": 4_096,
+            }
+        )
+    )
+    assert bounded.archive_max_line_bytes == bounded.archive_max_file_bytes == 4_096
+
+
+@pytest.mark.parametrize("wrong", ["lineage", "membership"])
+def test_selected_cell_is_the_original_named_cell_for_the_definition(wrong: str) -> None:
+    values = original_values()
+    selected = values["selected_cell"]
+    changes = (
+        {"lineage_id": "another_lineage"} if wrong == "lineage" else {"regime_bucket": "UNKNOWN"}
+    )
+    other = CellKey.model_validate(selected.model_dump() | changes)
+    with pytest.raises(ValidationError, match="selected cell belongs to its original adaptation"):
+        GeneratedJobInput(**(values | {"selected_cell": other}))
+    packet = GeneratedJobInput(**values)
+    assert packet.selected_cell == selected
+    assert packet.selected_cell.lineage_id == packet.definition.lineage_id
+    assert any(row.cell == packet.selected_cell for row in packet.adaptation.cells)
+
+
+def test_original_family_requires_selected_parameters_without_guessing_another_grammar() -> None:
+    values = original_values()
+    original = values["family_rule_spec"]
+    record = loads_strict(original.document_json.encode("utf-8"))
+    assert isinstance(record, dict)
+    del record["param_values"]
+    raw = canonical_bytes(record)
+    family = RegistrationSource(
+        kind=original.kind,
+        ref=original.ref,
+        document_json=raw.decode("ascii"),
+        sha256=hashlib.sha256(raw).hexdigest(),
+    )
+    before = values["job"]
+    experiment = ExperimentSpec.model_validate(
+        before.experiment.model_dump() | {"rule_spec_sha256": family.sha256}
+    )
+    job = JobSpec.model_validate(before.model_dump() | {"experiment": experiment})
+    original_namespace = values["strategy"]
+    namespace = GeneratedStrategyNamespace(
+        strategy_version_id=original_namespace.strategy_version_id,
+        definition_sha256=original_namespace.definition_sha256,
+        job_sha256=job.digest(),
+        registration=original_namespace.registration,
+    )
+    with pytest.raises(ValidationError, match="original family includes its full param_values"):
+        GeneratedJobInput(
+            **(values | {"job": job, "strategy": namespace, "family_rule_spec": family})
+        )
+
+
+def test_generated_opportunity_keeps_original_authority_and_native_event_unchanged() -> None:
+    packet = GeneratedJobInput(**original_values())
+    _job, event, _operands = sample()
+    original_event = event.canonical_bytes()
+    first = generated_plan_intent_ids(packet, profile=Profile.BASE, event=event, occurrence=1)
+    retry = generated_plan_intent_ids(packet, profile=Profile.BASE, event=event, occurrence=1)
+    assert first == retry
+    assert first.strategy_version_id == packet.strategy.strategy_version_id
+    assert first.decision_id == packet.authority.reference
+    assert first.occurrence == 1
+    assert first.opportunity_id is not None
+    assert event.canonical_bytes() == original_event
+
+
+def test_virtual_opportunities_are_scoped_by_actual_job_profile_and_occurrence() -> None:
+    first = GeneratedJobInput(**original_values())
+    second = GeneratedJobInput(**original_values(trial_ref="another-original-job"))
+    _job, event, _operands = sample()
+    ids = (
+        generated_plan_intent_ids(first, profile=Profile.BASE, event=event, occurrence=1),
+        generated_plan_intent_ids(first, profile=Profile.STRESS, event=event, occurrence=1),
+        generated_plan_intent_ids(first, profile=Profile.BASE, event=event, occurrence=2),
+        generated_plan_intent_ids(second, profile=Profile.BASE, event=event, occurrence=1),
+    )
+    assert len({row.opportunity_id for row in ids}) == 4
+    assert all(row.decision_id == first.authority.reference for row in ids)
+
+
+@pytest.mark.parametrize("occurrence", [-1, True])
+def test_generated_opportunity_uses_original_plan_intent_id_occurrence_validation(
+    occurrence: int,
+) -> None:
+    packet = GeneratedJobInput(**original_values())
+    _job, event, _operands = sample()
+    with pytest.raises(ValidationError, match="occurrence"):
+        generated_plan_intent_ids(packet, profile=Profile.BASE, event=event, occurrence=occurrence)

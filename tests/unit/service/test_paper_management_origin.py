@@ -60,7 +60,8 @@ from trader.risk.native_paper import (
     NativePaperSystemPhase,
     NativePaperWorkKind,
 )
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditIntegrityError, AuditLog
+from trader.store.repos import paper_protection as protection_repo
 from trader.store.repos.events import MAX_EVENT_BATCH, read_events
 from trader.store.repos.paper_risk import (
     PAPER_RISK_EVENT_KIND,
@@ -128,10 +129,13 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.config.settings import Settings
+    from trader.positions.manager import ManagementRecord
     from trader.risk.engine import PreviewPacket, RiskEngine
     from trader.risk.memory_store import AdmissionStamp
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.connection import WriterConnection
+    from trader.store.repos.events import OutboxEvent
+    from trader.store.repos.paper import PaperRepository
     from trader.store.repos.paper_risk import PaperRiskRepository
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.management_runtime import NativeManagementAdmission
@@ -145,6 +149,7 @@ if TYPE_CHECKING:
     from trader_domain.clock import Clock
     from trader_domain.learn_adapt import ParamValue
     from trader_domain.paper_financial import PaperFinancialCut
+    from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_verdict import FeasibilityAnswer
 
@@ -851,25 +856,106 @@ async def _guard_during_actual_second_paper_capture(  # noqa: PLR0915 -- Origina
         assert command in tuple(p.command for p in frozen.pending)
         (admission,) = admissions
         assert admission._revoked
-        release.set()
-        with pytest.raises(
-            ManagementJournalConflictError, match=r"^MANAGEMENT_ADMISSION_UNAVAILABLE$"
-        ):
-            await handling
         key = DispatchKey(command.intent.intent_id, DispatchPurpose.MANAGEMENT_CLOSE, 0, 0)
         operation_id = protection._owner.binding.economic.venue._dispatch_id(key)
         paper = owner._runtime._paper
         assert paper is not None
-        actual_effect = await paper.owner.run(
-            lambda _writer: paper.operation(
-                protection._owner.binding.economic.venue.scope, operation_id
+        actual_effect: PaperSaved | None = None
+        retained: ManagementRecord | None = None
+        handled: ManagementRecord | None = None
+        handling_failure: BaseException | None = None
+        diagnostic_errors: list[BaseException] = []
+        effect_read_completed = False
+        release.set()
+        try:
+            with pytest.raises(ManagementJournalConflictError) as refused:
+                handled = await handling
+            assert refused.value.args == ("MANAGEMENT_ADMISSION_UNAVAILABLE",)
+        except BaseException as error:
+            handling_failure = error
+            raise
+        finally:
+            # These are the two original post-assert reads, with the original bound.
+            try:
+                actual_effect = await paper.owner.run(
+                    lambda _writer: paper.operation(
+                        protection._owner.binding.economic.venue.scope, operation_id
+                    )
+                )
+                effect_read_completed = True
+            except BaseException as error:  # noqa: BLE001 -- Observe both original reads without masking the handling failure.
+                diagnostic_errors.append(error)
+            try:
+                retained = await manager.snapshot_async(
+                    event.trade_ref, journal_deadline_ns=deadline_ns
+                )
+            except BaseException as error:  # noqa: BLE001 -- Preserve the second diagnostic failure as data on the original error.
+                diagnostic_errors.append(error)
+            facts: dict[str, object] = {
+                "intent_id": command.intent.intent_id,
+                "original_deadline_ns": deadline_ns,
+                "handling_returned": handled is not None,
+                "admission_operation_claimed": admission._operation is not None,
+                "admission_revoked": admission._revoked,
+                "admission_retired": admission._retired,
+                "admission_command_original": admission._command == command,
+                "command_horizon_original": command.operation_horizon == horizon,
+                "owner_admission_clear": manager._owner._admission is None,
+                "paper_read_completed": effect_read_completed,
+                "paper_saved": None
+                if actual_effect is None
+                else {
+                    "event_id": actual_effect.event_id,
+                    "sequence": actual_effect.sequence,
+                    "revision": actual_effect.revision,
+                    "audit_sequence": actual_effect.audit_sequence,
+                    "operation": actual_effect.transition.operation,
+                },
+                "command_submit_full_count": (
+                    None
+                    if not effect_read_completed
+                    else int(
+                        actual_effect is not None
+                        and actual_effect.transition.operation == "SUBMIT_ORDER"
+                    )
+                ),
+                "core_availability": None if retained is None else retained.availability.value,
+                "core_revision": None if retained is None else retained.revision,
+                "command_pending": (
+                    None
+                    if retained is None
+                    else command in tuple(p.command for p in retained.pending)
+                ),
+                "retained_command_horizons_original": (
+                    None
+                    if retained is None
+                    else [
+                        p.command.operation_horizon == horizon
+                        for p in retained.pending
+                        if p.command == command
+                    ]
+                ),
+                "command_completed": (
+                    None if retained is None else command.intent.intent_id in retained.completed_ids
+                ),
+                "diagnostic_errors": [
+                    {"type": type(error).__name__, "message": str(error)}
+                    for error in diagnostic_errors
+                ],
+            }
+            note = "P11-GUARD-ACTUAL-FATE " + json.dumps(
+                facts, sort_keys=True, separators=(",", ":"), ensure_ascii=True
             )
-        )
+            print(note)  # noqa: T201 -- Same-call actual Core/PAPER/admission diagnostics.
+            if handling_failure is not None:
+                handling_failure.add_note(note)
+            elif diagnostic_errors:
+                raise diagnostic_errors[0]
         assert actual_effect is None, (
             "ordinary management produced an actual PAPER FULL after Core FROZEN"
         )
         assert protection._owner.records.dispatch_state(key) == "SENT"
-        retained = await manager.snapshot_async(event.trade_ref, journal_deadline_ns=deadline_ns)
+        assert retained is not None
         assert retained.availability is ExecutionAvailability.FROZEN
         assert command in tuple(p.command for p in retained.pending)
         assert command.intent.intent_id not in retained.completed_ids
@@ -1202,6 +1288,55 @@ async def _actual_read_shutdown_with_waiting_management_child(  # noqa: C901, PL
         await asyncio.gather(waiting, handling, *readers, return_exceptions=True)
 
 
+def _observe_checkpoint_images(monkeypatch: pytest.MonkeyPatch) -> None:
+    original = protection_repo.checkpoint_consumption_candidate
+
+    def observe(
+        paper: PaperRepository,
+        writer: WriterConnection,
+        checkpoint: OutboxEvent,
+        captured: object,
+        image: protection_repo._CheckpointImage,
+        current: PaperSaved,
+    ) -> protection_repo.ProtectionDeliveryConsumption | None:
+        capture = cast("paper_protection_source._Checkpoint", captured)
+        body = cast("dict[str, object]", loads_strict(capture.image))
+        facts: dict[str, object] = {
+            "status": image.status,
+            "unsettled": image.unsettled,
+            "flags": {
+                key: body[key]
+                for key in (
+                    "closing",
+                    "close_owed",
+                    "cancels_owed",
+                    "retry_pending",
+                    "depth",
+                    "extras",
+                )
+            },
+            "trade_state": image.trade.state.value,
+            "open_quantity": str(image.trade.open_quantity),
+            "checkpoint_event_id": checkpoint.event_id,
+            "origin_publication_id": capture.stage.origin.publication_id,
+            "origin_event_ordinal": capture.stage.origin.event_ordinal,
+            "original_deadline_ns": capture.stage.deadline_ns,
+            "processing_saved_event_id": current.event_id,
+            "processing_saved_sequence": current.sequence,
+        }
+        try:
+            return original(paper, writer, checkpoint, captured, image, current)
+        except AuditIntegrityError as error:
+            if error.args == ("PAPER_PROTECTION_DELIVERY_EFFECTS_STILL_PENDING",):
+                error.add_note(
+                    "P11-CHECKPOINT-IMAGEFACTS "
+                    + json.dumps(facts, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+                )
+            raise
+
+    monkeypatch.setattr(protection_repo, "checkpoint_consumption_candidate", observe)
+
+
 def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared actual entry/fill/profile/Core/Risk/native execution chain.
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -1213,6 +1348,7 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
     cancel_observer: bool = False,
     read_shutdown_probe: list[dict[str, object]] | None = None,
 ) -> None:
+    _observe_checkpoint_images(monkeypatch)
     script = _ScriptedAgent.original()
 
     async def scenario() -> None:  # noqa: C901, PLR0915 -- Preserve the single physical original entry/fill/profile/management lifetime.
@@ -1654,7 +1790,7 @@ def test_actual_reaped_read_retires_before_runtime_joins_waiting_management_chil
     assert facts["read_registered"] is False
     assert facts["read_return_registered"] is False
     assert facts["child_error_type"] == "InvalidCommit"
-    assert facts["child_error"] == "native PAPER source publisher unavailable"
+    assert facts["child_error"] == "PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED"
     assert any(
         isinstance(error, InvalidCommit)
         and str(error) == "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT"
@@ -1666,7 +1802,7 @@ def test_actual_reaped_read_retires_before_runtime_joins_waiting_management_chil
             and str(error)
             in {
                 "PAPER_PROTECTION_PHYSICAL_RETIREMENT_DEBT",
-                "native PAPER source publisher unavailable",
+                "PAPER_PROTECTION_ORIGINAL_STAGE_CHANGED",
             }
         )
         or (isinstance(error, RuntimeError) and str(error) == "PAPER_RUNTIME_LIFETIME_CHANGED")

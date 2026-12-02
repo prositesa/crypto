@@ -24,7 +24,17 @@ from trader_domain.exchange_models import (
     TimeInForce,
 )
 from trader_domain.exec_ids import Ownership
+from trader_domain.market_models import MAX_INT64
 from trader_domain.paper_native_flat import NativePaperAllocation, pristine_native_allocation
+from trader_domain.paper_queue import (
+    MakerQueue,
+    QueueOrder,
+    QueueProfile,
+    QueueReason,
+    apply_book,
+    apply_trade,
+    start_queue,
+)
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import OrderKind, RiskBook, WorkingType
 from trader_domain.risk_money import LiquidationStatus
@@ -118,7 +128,7 @@ class CoreFill:
     utc_ns: int
     liquidation: bool
     adl: bool = False
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
 
     liquidation_reason: LiquidationReason | None = None
@@ -138,7 +148,7 @@ class CoreOrder:
     expiry_reason: str | None
     rejection_code: int | None
     ownership: Ownership = Ownership.OWN
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
 
     @property
@@ -165,7 +175,7 @@ class CoreAlgo:
     extreme: Decimal | None
     activated: bool
     updated_ns: int
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
 
 
@@ -175,8 +185,60 @@ class CoreIncome:
     amount: Decimal
     utc_ns: int
     income_type: str
-    model_version: Literal[1] = 1
+    model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
+
+
+@dataclass(frozen=True, slots=True)
+class CoreTrade:
+    """Original admitted print facts; event time stays in the exchange UTC domain.
+
+    The adapter supplies the actual producer reference and admits its original
+    receipt/clock/continuity. This is engine input DATA, not a stream authority.
+    """
+
+    sequence: int
+    event_utc_ns: int
+    price: Decimal
+    quantity: Decimal
+    aggressor: Side
+    source_event_ref: str
+
+    def __post_init__(self) -> None:
+        _time(self.sequence)
+        _time(self.event_utc_ns)
+        _money(self.price, positive=True)
+        _money(self.quantity, positive=True)
+        if self.sequence > MAX_INT64 or self.aggressor not in {Side.BUY, Side.SELL}:
+            raise ValueError("original trade sequence and known aggressor side required")
+        if type(self.aggressor) is not Side:
+            raise TypeError("trade aggressor must be the native side")
+        if type(self.source_event_ref) is not str or not self.source_event_ref:
+            raise ValueError("original trade event reference required")
+
+
+@dataclass(frozen=True, slots=True)
+class CoreMakerQueue:
+    order_id: str
+    state: MakerQueue
+
+
+@dataclass(frozen=True, slots=True)
+class CoreFillAudit:
+    """Native fill facts retained with the original CoreSnapshot, never a lab job."""
+
+    order_id: str
+    fill_index: int
+    profile: QueueProfile
+    source_event_ref: str
+    book_sequence: int
+    trade_sequence: int | None
+    price: Decimal
+    quantity: Decimal
+    ahead_before: Decimal
+    ahead_after: Decimal
+    reason: QueueReason | None
+    utc_ns: int
 
 
 @dataclass(frozen=True, slots=True)
@@ -199,6 +261,10 @@ class CoreSnapshot:
     serial: int
     last_time_ns: int
     native_allocation: NativePaperAllocation | None = None
+    maker_queues: tuple[CoreMakerQueue, ...] = ()
+    fill_audits: tuple[CoreFillAudit, ...] = ()
+    book_sequence: int | None = None
+    trade_sequence: int | None = None
 
     def __post_init__(self) -> None:
         self._position()
@@ -206,6 +272,63 @@ class CoreSnapshot:
         self._fills()
         self._income()
         self._liquidity()
+        self._maker_state()
+
+    def _maker_state(self) -> None:
+        policy = self.profile.maker_queue
+        if policy is None:
+            if self.maker_queues or self.fill_audits or any(
+                value is not None for value in (self.book_sequence, self.trade_sequence)
+            ):
+                raise ValueError("legacy model cannot carry FM2 queue facts")
+            return
+        if self.frame is not None and self.book_sequence is None:
+            raise ValueError("FM2 state requires the original book sequence")
+        for sequence in (self.book_sequence, self.trade_sequence):
+            if sequence is not None:
+                _time(sequence)
+                if sequence > MAX_INT64:
+                    raise ValueError("FM2 sequence exceeds native int64")
+        by_order = {row.order_id: row for row in self.orders}
+        identities: set[str] = set()
+        for queued in self.maker_queues:
+            order = by_order.get(queued.order_id)
+            state = queued.state
+            if (
+                queued.order_id in identities
+                or order is None
+                or order.status not in _ACTIVE
+                or not order.resting
+                or state.policy != policy
+                or state.order.side is not order.request.side
+                or state.order.limit_price != order.request.price
+                or state.remaining_quantity != order.request.quantity - order.executed_quantity
+                or state.book_sequence != self.book_sequence
+                or state.trade_sequence != self.trade_sequence
+            ):
+                raise ValueError("FM2 queue/order/source linkage changed")
+            identities.add(queued.order_id)
+        expected = {index for index, fill in enumerate(self.fills) if fill.model_version == 2}
+        seen: set[int] = set()
+        for audit in self.fill_audits:
+            _time(audit.fill_index)
+            if audit.fill_index not in expected or audit.fill_index in seen:
+                raise ValueError("FM2 audit must identify exactly one original fill")
+            fill = self.fills[audit.fill_index]
+            if (
+                audit.order_id != fill.order_id
+                or audit.profile != policy.profile
+                or audit.price != fill.price
+                or audit.quantity != fill.quantity
+                or audit.utc_ns != fill.utc_ns
+                or not audit.source_event_ref
+                or audit.ahead_before < 0
+                or audit.ahead_after < 0
+            ):
+                raise ValueError("FM2 audit differs from its actual native fill")
+            seen.add(audit.fill_index)
+        if seen != expected:
+            raise ValueError("FM2 original fill audit is missing")
 
     def _position(self) -> None:
         if type(self.profile) is not VenueProfile or self.profile.capabilities.scope.book not in {
@@ -266,9 +389,9 @@ class CoreSnapshot:
         if row.updated_ns > self.last_time_ns:
             raise ValueError("snapshot order time changed")
 
-    @staticmethod
-    def _record_tag(version: object, calibration: object) -> None:
-        if type(version) is not int or version != 1 or calibration != "UNCALIBRATED":
+    def _record_tag(self, version: object, calibration: object) -> None:
+        versions = {1} if self.profile.maker_queue is None else {1, 2}
+        if type(version) is not int or version not in versions or calibration != "UNCALIBRATED":
             raise ValueError("snapshot version/calibration changed")
 
     @staticmethod
@@ -542,6 +665,12 @@ class VenueCore:
         # order executes again (a duplicate-order defect stays visible).
         self.closed_client_id_reusable = closed_client_id_reusable
         self._trigger_refusals: set[str] = set()
+        self._maker_queues: dict[str, MakerQueue] = {}
+        self.fill_audits: list[CoreFillAudit] = []
+        self._book_sequence: int | None = None
+        self._trade_sequence: int | None = None
+        self._active_trade: CoreTrade | None = None
+        self._active_queue_audit: tuple[Decimal, Decimal, QueueReason] | None = None
 
     def _now(self) -> int:
         value = self.clock.now_utc_ns()
@@ -551,6 +680,111 @@ class VenueCore:
     @property
     def inverse(self) -> bool:
         return self.profile.qty_unit is QuantityUnit.CONTRACT_INVERSE
+
+    @property
+    def model_version(self) -> Literal[1, 2]:
+        return 1 if self.profile.maker_queue is None else 2
+
+    def _sync_queue(self, row: CoreOrder) -> None:
+        policy, frame = self.profile.maker_queue, self.frame
+        if (
+            policy is None
+            or frame is None
+            or row.status not in _ACTIVE
+            or not row.resting
+            or row.request.price is None
+        ):
+            self._maker_queues.pop(row.order_id, None)
+            return
+        if row.order_id in self._maker_queues:
+            return
+        sequence = self._book_sequence
+        if sequence is None:
+            raise ValueError("FM2 queue placement requires its original book sequence")
+        levels = frame.bids if row.request.side is Side.BUY else frame.asks
+        displayed = next(
+            (level.quantity for level in levels if level.price == row.request.price), _ZERO
+        )
+        with localcontext(_MATH):
+            remaining = row.request.quantity - row.executed_quantity
+        self._maker_queues[row.order_id] = start_queue(
+            QueueOrder(row.request.side, row.request.price, remaining),
+            policy,
+            displayed_quantity=displayed,
+            book_sequence=sequence,
+            trade_sequence=self._trade_sequence,
+        )
+
+    def _observe_queue_book(self, frame: MarketFrame, sequence: int) -> None:
+        for identity, queued in tuple(self._maker_queues.items()):
+            levels = frame.bids if queued.order.side is Side.BUY else frame.asks
+            displayed = next(
+                (level.quantity for level in levels if level.price == queued.order.limit_price),
+                _ZERO,
+            )
+            self._maker_queues[identity] = apply_book(
+                queued, sequence=sequence, displayed_quantity=displayed
+            )
+
+    def observe_trade(self, trade: CoreTrade) -> None:
+        """Apply an admitted original print through the existing financial engine.
+
+        The print's event UTC and each order's captured ready UTC share the
+        exchange domain; neither is compared to monotonic time or a fresh offset.
+        Earlier prints move the original sequence but cannot fill that order.
+        """
+        if self.profile.maker_queue is None or self.frame is None:
+            raise ValueError("FM2 trade input requires an explicitly configured observed model")
+        if self._trade_sequence is not None and trade.sequence <= self._trade_sequence:
+            raise ValueError("original FM2 trade sequence did not advance")
+        with self._atomic():
+            self.advance()
+            available = trade.quantity
+            pending = sorted(
+                tuple(self._maker_queues), key=lambda identity: self.orders[identity].ready_ns
+            )
+            for identity in pending:
+                row, queued = self.orders[identity], self._maker_queues[identity]
+                if trade.event_utc_ns < row.ready_ns:
+                    self._maker_queues[identity] = replace(queued, trade_sequence=trade.sequence)
+                    continue
+                at_price = trade.price == queued.order.limit_price
+                amount = available if at_price else trade.quantity
+                if not amount:
+                    self._maker_queues[identity] = replace(queued, trade_sequence=trade.sequence)
+                    continue
+                step = apply_trade(
+                    queued,
+                    sequence=trade.sequence,
+                    price=trade.price,
+                    quantity=amount,
+                    aggressor=trade.aggressor,
+                )
+                candidate = step.state
+                if step.fill_quantity:
+                    self._active_trade = trade
+                    self._active_queue_audit = (
+                        queued.ahead_quantity, candidate.ahead_quantity, step.reason
+                    )
+                    try:
+                        result = self._execute(
+                            row, proposed_plan=[(queued.order.limit_price, step.fill_quantity, True)]
+                        )
+                    finally:
+                        self._active_trade = None
+                        self._active_queue_audit = None
+                    self.orders[identity] = result
+                    with localcontext(_MATH):
+                        actual = result.executed_quantity - row.executed_quantity
+                        if at_price:
+                            available -= actual
+                        remaining = result.request.quantity - result.executed_quantity
+                    if result.status not in _ACTIVE:
+                        self._maker_queues.pop(identity)
+                        continue
+                    candidate = replace(candidate, remaining_quantity=remaining)
+                self._maker_queues[identity] = candidate
+            self._trade_sequence = trade.sequence
 
     def _identity(self, prefix: str) -> str:
         self._serial += 1
@@ -710,6 +944,7 @@ class VenueCore:
             resting=False,
             expiry_reason=None,
             rejection_code=None,
+            model_version=self.model_version,
         )
         self.orders[row.order_id] = row
         self.advance()
@@ -727,6 +962,7 @@ class VenueCore:
                 raise ValueError("synthetic exchange time cannot move backwards")
             row = replace(row, status=OrderStatus.CANCELED, updated_ns=now)
             self.orders[order_id] = row
+            self._maker_queues.pop(order_id, None)
             self._last_time = now
         return row
 
@@ -758,6 +994,7 @@ class VenueCore:
         if (request.quantity, request.price) == (row.request.quantity, row.request.price):
             raise VenueRefusal(-5027, "an amend must change quantity or price")
         now = self._now()
+        self._maker_queues.pop(order_id, None)
         if request.quantity <= row.executed_quantity or self._post_only_crosses(request):
             # Binance modify: a new quantity at or below the executed one, or a GTX price
             # that would execute at once, cancels the working order (FakeBinance _modify).
@@ -786,6 +1023,8 @@ class VenueCore:
     def _plan(self, row: CoreOrder) -> list[tuple[Decimal, Decimal, bool]]:
         frame = self.frame
         if frame is None:
+            return []
+        if self.profile.maker_queue is not None and row.resting:
             return []
         request = row.request
         side = frame.asks if request.side is Side.BUY else frame.bids
@@ -939,6 +1178,7 @@ class VenueCore:
                 realized,
                 self._now(),
                 liquidation,
+                model_version=self.model_version,
                 liquidation_reason=(
                     None if liquidation_provenance is None else liquidation_provenance[0]
                 ),
@@ -948,6 +1188,7 @@ class VenueCore:
                 gap_replay=gap_replay,
             )
             self.fills.append(fill)
+            self._audit_fill(fill)
             row = replace(
                 row,
                 fills=(*row.fills, fill),
@@ -960,6 +1201,30 @@ class VenueCore:
                 else OrderStatus.PARTIALLY_FILLED
             )
             return replace(row, status=status)
+
+    def _audit_fill(self, fill: CoreFill) -> None:
+        policy, sequence = self.profile.maker_queue, self._book_sequence
+        if policy is None:
+            return
+        if sequence is None:
+            raise ValueError("FM2 fill requires its original book sequence")
+        trade, queued = self._active_trade, self._active_queue_audit
+        self.fill_audits.append(
+            CoreFillAudit(
+                order_id=fill.order_id,
+                fill_index=len(self.fills) - 1,
+                profile=policy.profile,
+                source_event_ref=f"book:{sequence}" if trade is None else trade.source_event_ref,
+                book_sequence=sequence,
+                trade_sequence=None if trade is None else trade.sequence,
+                price=fill.price,
+                quantity=fill.quantity,
+                ahead_before=_ZERO if queued is None else queued[0],
+                ahead_after=_ZERO if queued is None else queued[1],
+                reason=None if queued is None else queued[2],
+                utc_ns=fill.utc_ns,
+            )
+        )
 
     def _initial_refusal(self, row: CoreOrder, best: Decimal | None) -> CoreOrder | None:
         request, now = row.request, self._now()
@@ -993,7 +1258,12 @@ class VenueCore:
                 )
         return None
 
-    def _execute(self, row: CoreOrder) -> CoreOrder:
+    def _execute(
+        self,
+        row: CoreOrder,
+        *,
+        proposed_plan: list[tuple[Decimal, Decimal, bool]] | None = None,
+    ) -> CoreOrder:
         frame = self.frame
         unselected = (
             self.native_allocation is not None and self.native_allocation.selected_leverage is None
@@ -1015,6 +1285,14 @@ class VenueCore:
             if refusal is not None:
                 return refusal
             plan = self._plan(row)
+            if proposed_plan is not None:
+                remaining = min(request.quantity - row.executed_quantity, self._reducible(request))
+                plan = []
+                for price, amount, maker in proposed_plan:
+                    selected = min(remaining, amount)
+                    if selected:
+                        plan.append((price, selected, maker))
+                        remaining -= selected
             available = sum((quantity for _, quantity, _ in plan), _ZERO)
             if (
                 request.tif is TimeInForce.FOK
@@ -1098,7 +1376,8 @@ class VenueCore:
             for level_price, amount, maker in plan:
                 price = request.price if maker and request.price is not None else level_price
                 row = self._fill(row, price, amount, maker=maker)
-                self._budget[(request.side, level_price)] -= amount
+                if proposed_plan is None:
+                    self._budget[(request.side, level_price)] -= amount
             if row.status is not OrderStatus.FILLED and (
                 request.order_type is OrderKind.MARKET
                 or request.tif in {TimeInForce.IOC, TimeInForce.FOK}
@@ -1150,6 +1429,7 @@ class VenueCore:
             None,
             activated=False,
             updated_ns=self._now(),
+            model_version=self.model_version,
         )
         self.algos[row.algo_id] = row
         self.advance()
@@ -1284,16 +1564,29 @@ class VenueCore:
                 )
             elif row.ready_ns <= now:
                 self.orders[identity] = self._execute(row)
+            self._sync_queue(self.orders[identity])
 
-    def observe(self, frame: MarketFrame) -> None:
+    def observe(self, frame: MarketFrame, *, book_sequence: int | None = None) -> None:
         if type(frame) is not MarketFrame or frame.utc_ns != self._now():
             raise ValueError("a frame must describe the injected clock's exact current instant")
         if self.frame is not None and frame.sequence <= self.frame.sequence:
             raise ValueError("book updates must advance; one update cannot refill its budget")
+        if self.profile.maker_queue is not None:
+            if book_sequence is None:
+                raise ValueError("FM2 observation requires its original book sequence")
+            _time(book_sequence)
+            if book_sequence > MAX_INT64 or (
+                self._book_sequence is not None and book_sequence <= self._book_sequence
+            ):
+                raise ValueError("FM2 original book sequence did not advance")
         # A frame applies whole or not at all: a refusal while it is applied (a synthetic table
         # with no liquidation boundary) restores the previous frame, budget and every record.
         with self._atomic():
             self.frame = frame
+            if self.profile.maker_queue is not None:
+                assert book_sequence is not None
+                self._observe_queue_book(frame, book_sequence)
+                self._book_sequence = book_sequence
             self._budget = {
                 (side, row.price): row.quantity
                 for side, levels in ((Side.BUY, frame.asks), (Side.SELL, frame.bids))
@@ -1320,6 +1613,8 @@ class VenueCore:
         fills, income = (self.fills[:], self.income[:])
         funding_ids, budget = (self._funding_ids.copy(), self._budget.copy())
         refusals = self._trigger_refusals.copy()
+        queues, audits = self._maker_queues.copy(), self.fill_audits[:]
+        source_sequences = self._book_sequence, self._trade_sequence
         committed = False
         try:
             yield
@@ -1348,6 +1643,9 @@ class VenueCore:
                 self._budget = budget
                 self._trigger_refusals.clear()
                 self._trigger_refusals.update(refusals)
+                self._maker_queues = queues
+                self.fill_audits[:] = audits
+                self._book_sequence, self._trade_sequence = source_sequences
 
     def _check_liquidation(self, *, funding: bool = False, gap_replay: bool = False) -> None:
         if self.frame is None:
@@ -1438,6 +1736,7 @@ class VenueCore:
             expiry_reason=None,
             rejection_code=None,
             ownership=ownership,
+            model_version=self.model_version,
         )
 
     def delever(self, quantity: Decimal, price: Decimal, commission: Decimal) -> CoreOrder:
@@ -1473,8 +1772,10 @@ class VenueCore:
                 utc_ns=self._now(),
                 liquidation=False,
                 adl=True,
+                model_version=self.model_version,
             )
         self.fills.append(fill)
+        self._audit_fill(fill)
         result = replace(
             row, status=OrderStatus.FILLED, fills=(fill,), ownership=Ownership.EXCHANGE_ADL
         )
@@ -1510,7 +1811,9 @@ class VenueCore:
                 amount = -signed_value * rate
                 self.wallet += amount
                 self.collateral += amount
-            row = CoreIncome(transaction_id, amount, utc_ns, "FUNDING_FEE")
+            row = CoreIncome(
+                transaction_id, amount, utc_ns, "FUNDING_FEE", model_version=self.model_version
+            )
             self._funding_ids.add(transaction_id)
             self.income.append(row)
             self._check_liquidation(funding=True, gap_replay=gap_replay)
@@ -1540,6 +1843,10 @@ class VenueCore:
             self._serial,
             self._last_time,
             self.native_allocation,
+            tuple(CoreMakerQueue(identity, state) for identity, state in self._maker_queues.items()),
+            tuple(self.fill_audits),
+            self._book_sequence,
+            self._trade_sequence,
         ).detached()
 
     @classmethod
@@ -1575,6 +1882,9 @@ class VenueCore:
         core._budget = {(side, price): quantity for side, price, quantity in owned.budget}
         core._funding_ids = set(owned.funding_ids)
         core._serial, core._last_time = owned.serial, owned.last_time_ns
+        core._maker_queues = {row.order_id: row.state for row in owned.maker_queues}
+        core.fill_audits = list(owned.fill_audits)
+        core._book_sequence, core._trade_sequence = owned.book_sequence, owned.trade_sequence
         return core
 
     def observe_mark(self, frame: MarketFrame) -> None:

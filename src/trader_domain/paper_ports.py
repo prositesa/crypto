@@ -30,6 +30,8 @@ from trader_domain.venue_core import (
     CoreAlgo,
     CoreFill,
     CoreIncome,
+    CoreFillAudit,
+    CoreMakerQueue,
     CoreOrder,
     CoreSnapshot,
     MarketFrame,
@@ -98,6 +100,10 @@ class PaperBudget(_Facts):
     quantity: Decimal = Field(ge=0)
 
 
+def _absent_fm2(value: object) -> bool:
+    return value is None or value == ()
+
+
 class PaperEngineRecord(_Facts):
     # Reuse constructor-validated own facts; durable input still enters through strict JSON.
     model_config = ConfigDict(revalidate_instances="never")
@@ -124,6 +130,10 @@ class PaperEngineRecord(_Facts):
     native_allocation: NativePaperAllocation | None = Field(
         default=None, exclude_if=absent_native_allocation
     )
+    maker_queues: tuple[CoreMakerQueue, ...] = Field(default=(), exclude_if=_absent_fm2)
+    fill_audits: tuple[CoreFillAudit, ...] = Field(default=(), exclude_if=_absent_fm2)
+    book_sequence: StrictInt | None = Field(default=None, ge=0, exclude_if=_absent_fm2)
+    trade_sequence: StrictInt | None = Field(default=None, ge=0, exclude_if=_absent_fm2)
 
     @model_validator(mode="after")
     def consistent(self) -> Self:
@@ -150,6 +160,10 @@ class PaperEngineRecord(_Facts):
             self.serial,
             self.last_time_ns,
             self.native_allocation,
+            self.maker_queues,
+            self.fill_audits,
+            self.book_sequence,
+            self.trade_sequence,
         )
         return self
 
@@ -164,7 +178,7 @@ class PaperState(_Facts):
     model_config = ConfigDict(revalidate_instances="never")
 
     format_version: Literal[1, 2]
-    fill_model_version: Literal[1]
+    fill_model_version: Literal[1, 2]
     calibration: Literal["UNCALIBRATED"]
     scope: VenueScope
     engines: tuple[PaperEngineRecord, ...]
@@ -173,6 +187,12 @@ class PaperState(_Facts):
 
     @model_validator(mode="after")
     def own_scope(self) -> Self:
+        fm2 = tuple(engine.profile.maker_queue is not None for engine in self.engines)
+        if (
+            self.fill_model_version == 2
+            and (self.format_version != 2 or not all(fm2))
+        ) or (self.fill_model_version == 1 and any(fm2)):
+            raise ValueError("PAPER fill model must bind the complete configured engine policy")
         if self.format_version == 1 and any(
             fill.gap_replay for engine in self.engines for fill in engine.fills
         ):

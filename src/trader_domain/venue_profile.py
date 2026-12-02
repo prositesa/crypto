@@ -20,6 +20,7 @@ from pydantic import (
 
 from trader_domain.contract_family import ContractFamily, QuantityUnit, quantity_unit_of
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, DECIMAL_MAX_EXPONENT
+from trader_domain.paper_queue import QueuePolicy
 from trader_domain.risk_inputs import (
     BracketSource,
     BracketTable,
@@ -86,6 +87,7 @@ class VenueProfile(BaseModel):
     brackets: BracketTable
     capabilities: VenueCapabilities
     latency_ns: Annotated[StrictInt, Field(ge=0)]
+    maker_queue: QueuePolicy | None = Field(default=None, exclude_if=_absent_market_filter)
 
     @field_validator("key")
     @classmethod
@@ -112,6 +114,8 @@ class VenueProfile(BaseModel):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.maker_queue is not None and self.maker_queue.quantity_step != self.quantity_step:
+            raise ValueError("maker queue must use the original instrument quantity step")
         if self.family is ContractFamily.UNKNOWN or self.family not in segment_families(
             self.key.segment
         ):

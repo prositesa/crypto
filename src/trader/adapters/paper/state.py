@@ -70,6 +70,10 @@ def capture_engine(
         mark_event_ms=mark_event_ms,
         contract_event_ms=contract_event_ms,
         native_allocation=snapshot.native_allocation,
+        maker_queues=snapshot.maker_queues,
+        fill_audits=snapshot.fill_audits,
+        book_sequence=snapshot.book_sequence,
+        trade_sequence=snapshot.trade_sequence,
     )
 
 
@@ -108,6 +112,10 @@ def restore_engine(
         record.serial,
         record.last_time_ns,
         record.native_allocation,
+        record.maker_queues,
+        record.fill_audits,
+        record.book_sequence,
+        record.trade_sequence,
     )
     return VenueCore.restore_snapshot(
         snapshot,
@@ -118,9 +126,11 @@ def restore_engine(
     )
 
 
-def apply_observation(core: VenueCore, frame: MarketFrame, *, new_book: bool) -> None:
+def apply_observation(
+    core: VenueCore, frame: MarketFrame, *, new_book: bool, book_sequence: int | None = None
+) -> None:
     """A mark-only publication cannot replenish the last book's consumed budget."""
     if new_book:
-        core.observe(frame)
+        core.observe(frame, book_sequence=book_sequence)
         return
     core.observe_mark(frame)

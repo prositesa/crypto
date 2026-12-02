@@ -373,10 +373,27 @@ def test_close_and_shared_human_debt_do_not_cancel_retry_or_refund(
 
 
 def test_failed_human_future_keeps_original_debt_ahead_of_automatic_work(
-    tmp_path: Path, owned_status_files: Path
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    body_completed = False
+    completed: list[tuple[data.CodexRig, asyncio.Task[None]]] = []
+    send_errors: list[tuple[LinkVerb, OSError]] = []
+
     async def run() -> None:
+        nonlocal body_completed
         async with data.rig(tmp_path, owned_status_files) as rig:
+            pump = rig.runtime._task
+            assert pump is not None
+            original_send = rig.channel.send
+
+            async def record_send(frame: LinkFrame) -> None:
+                try:
+                    await original_send(frame)
+                except OSError as error:
+                    send_errors.append((frame.verb, error))
+                    raise
+
+            monkeypatch.setattr(rig.channel, "send", record_send)
             rig.channel.fail = True
             accepted = rig.admin.handle(data.canary_request(rig))
             assert type(accepted) is aw.AdminStateV2
@@ -399,8 +416,32 @@ def test_failed_human_future_keeps_original_debt_ahead_of_automatic_work(
                     len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord])
                     == 1
                 )
+            completed.append((rig, pump))
+            body_completed = True
 
-    asyncio.run(run())
+    with pytest.raises(OSError, match="synthetic uncertain delivery") as raised:
+        asyncio.run(run())
+    assert body_completed
+    assert len(send_errors) == 2
+    assert send_errors[-1][0] is LinkVerb.CALL_CANCEL
+    assert raised.value is send_errors[-1][1]
+    assert raised.value.args == ("synthetic uncertain delivery",)
+    ((value, pump),) = completed
+    assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
+    closing = value.runtime._closing_task
+    assert closing is not None
+    # exception() rejects unfinished or cancelled cleanup tasks.
+    assert closing.exception() is raised.value
+    assert not any(
+        (
+            value.runtime._queue,
+            value.runtime._queued,
+            value.runtime._pending,
+            value.runtime._sessions,
+            value.runtime._outbox,
+        )
+    )
+    assert value.files._fd is None
 
 
 def test_general_positive_status_cannot_replace_revoked_original_receipt(
@@ -938,7 +979,9 @@ def _published_hidden_queue_snapshot(
     rig: data.CodexRig, target: _Issued, other: _Issued, channel: _HeldInvocationChannel
 ) -> None:
     assert target.job.request.request_id in rig.runtime._queued
-    assert not any(row[3].future is target.future for row in rig.runtime._queue)
+    queued = [row[3] for row in rig.runtime._queue if row[2] == target.job.request.request_id]
+    assert len(queued) == 1
+    assert queued[0].future is target.future
     assert target.job.request.request_id not in rig.runtime._pending
     assert rig.runtime._pending[other.job.request.request_id].queued.future is other.future
     assert not other.future.done()

@@ -197,10 +197,27 @@ def test_busy_and_close_preserve_the_original_dispatched_debit_without_refund(
 
 
 def test_failed_future_does_not_retire_original_uncertain_delivery_debt(
-    tmp_path: Path, owned_status_files: Path
+    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    body_completed = False
+    completed: list[tuple[data.CodexRig, asyncio.Task[None]]] = []
+    send_errors: list[tuple[LinkVerb, OSError]] = []
+
     async def run() -> None:
+        nonlocal body_completed
         async with data.rig(tmp_path, owned_status_files) as rig:
+            pump = rig.runtime._task
+            assert pump is not None
+            original_send = rig.channel.send
+
+            async def record_send(frame: LinkFrame) -> None:
+                try:
+                    await original_send(frame)
+                except OSError as error:
+                    send_errors.append((frame.verb, error))
+                    raise
+
+            monkeypatch.setattr(rig.channel, "send", record_send)
             rig.channel.fail = True
             reply = rig.admin.handle(data.canary_request(rig))
             assert type(reply) is aw.AdminStateV2
@@ -224,5 +241,29 @@ def test_failed_future_does_not_retire_original_uncertain_delivery_debt(
             assert len(_human_tests(rig)) == 1
             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 1
             assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+            completed.append((rig, pump))
+            body_completed = True
 
-    asyncio.run(run())
+    with pytest.raises(OSError, match="synthetic uncertain delivery") as raised:
+        asyncio.run(run())
+    assert body_completed
+    assert len(send_errors) == 2
+    assert send_errors[-1][0] is LinkVerb.CALL_CANCEL
+    assert raised.value is send_errors[-1][1]
+    assert raised.value.args == ("synthetic uncertain delivery",)
+    ((value, pump),) = completed
+    assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
+    closing = value.runtime._closing_task
+    assert closing is not None
+    # exception() rejects unfinished or cancelled cleanup tasks.
+    assert closing.exception() is raised.value
+    assert not any(
+        (
+            value.runtime._queue,
+            value.runtime._queued,
+            value.runtime._pending,
+            value.runtime._sessions,
+            value.runtime._outbox,
+        )
+    )
+    assert value.files._fd is None

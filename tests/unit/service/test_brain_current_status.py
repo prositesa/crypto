@@ -801,10 +801,12 @@ def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_clean
     owned_status_files: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    body_completed = False
+    completed: list[tuple[StartupData, LookupError]] = []
+
     async def run() -> None:
-        async with startup_data(
-            tmp_path, owned_status_files, monkeypatch, cleanup_debt=True
-        ) as value:
+        nonlocal body_completed
+        async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
             value.owner.notify_startup(value.session)  # No await: actual frame is still queued.
             assert value.path.exists()
             task = value.runtime._task
@@ -837,8 +839,31 @@ def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_clean
             assert value.runtime._status_context_failed
             assert value.channel.sent.empty()
             assert not value.runtime._status_completed
+            completed.append((value, primary))
+            body_completed = True
 
-    asyncio.run(run())
+    with pytest.raises(LookupError) as raised:
+        asyncio.run(run())
+    assert body_completed
+    ((value, primary),) = completed
+    assert raised.value is primary
+    closing = value.runtime._closing_task
+    assert closing is not None
+    # exception() rejects unfinished or cancelled cleanup tasks.
+    assert closing.exception() is primary
+    assert not any(
+        (
+            value.runtime._queue,
+            value.runtime._queued,
+            value.runtime._pending,
+            value.runtime._sessions,
+            value.runtime._outbox,
+        )
+    )
+    assert value.files._fd is None
+    custody = primary.__cause__
+    assert isinstance(custody, RuntimeRefusedError)
+    assert custody.code == "STATUS_CONTEXT_RETIREMENT_UNCONFIRMED"
 
 
 def test_genuine_current_receipt_is_held_by_old_timer_then_real_signin_gets_one_probe(
@@ -1371,8 +1396,15 @@ def test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_
     monkeypatch: pytest.MonkeyPatch,
     cause: str,
 ) -> None:
+    body_completed = False
+    completed: list[tuple[StartupData, asyncio.Task[None], LookupError | None]] = []
+
     async def run() -> None:
+        nonlocal body_completed
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            task = value.runtime._task
+            assert task is not None
+            primary: LookupError | None = None
             if cause == "forward_unknown":
                 started = asyncio.Event()
                 primary = install_forward_then_raise(value, monkeypatch, started)
@@ -1409,8 +1441,34 @@ def test_real_current_revocation_or_forward_failure_classifies_denial_then_debt_
             assert not value.runtime._status_completed
             with pytest.raises((RuntimeRefusedError, ValueError)):
                 current_denial_query(value, canonical_bytes(request_body))
+            completed.append((value, task, primary))
+            body_completed = True
 
-    asyncio.run(run())
+    if cause == "forward_unknown":
+        with pytest.raises(LookupError) as raised:
+            asyncio.run(run())
+        assert body_completed
+        ((value, pump, primary),) = completed
+        assert primary is not None
+        assert raised.value is primary
+        assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
+        closing = value.runtime._closing_task
+        assert closing is not None
+        # exception() rejects unfinished or cancelled cleanup tasks.
+        assert closing.exception() is primary
+        assert not any(
+            (
+                value.runtime._queue,
+                value.runtime._queued,
+                value.runtime._pending,
+                value.runtime._sessions,
+                value.runtime._outbox,
+            )
+        )
+        assert value.files._fd is None
+    else:
+        asyncio.run(run())
+        assert body_completed
 
 
 @pytest.mark.parametrize(
@@ -1592,8 +1650,14 @@ def test_pruning_retains_original_outstanding_unknown_until_actual_correlated_re
     owned_status_files: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    body_completed = False
+    completed: list[tuple[StartupData, asyncio.Task[None], LookupError]] = []
+
     async def run() -> None:
+        nonlocal body_completed
         async with startup_data(tmp_path, owned_status_files, monkeypatch) as value:
+            task = value.runtime._task
+            assert task is not None
             started = asyncio.Event()
             primary = install_forward_then_raise(value, monkeypatch, started)
             check = await value.check()
@@ -1611,8 +1675,29 @@ def test_pruning_retains_original_outstanding_unknown_until_actual_correlated_re
             assert not value.runtime._status_busy(P)
             assert len(value.owner._attempts) == 1
             assert not value.runtime._status_completed
+            completed.append((value, task, primary))
+            body_completed = True
 
-    asyncio.run(run())
+    with pytest.raises(LookupError) as raised:
+        asyncio.run(run())
+    assert body_completed
+    ((value, pump, primary),) = completed
+    assert raised.value is primary
+    assert (value.runtime._closed, value.runtime._task, pump.done()) == (True, None, True)
+    closing = value.runtime._closing_task
+    assert closing is not None
+    # exception() rejects unfinished or cancelled cleanup tasks.
+    assert closing.exception() is primary
+    assert not any(
+        (
+            value.runtime._queue,
+            value.runtime._queued,
+            value.runtime._pending,
+            value.runtime._sessions,
+            value.runtime._outbox,
+        )
+    )
+    assert value.files._fd is None
 
 
 def _operation_policy_for_factory(data: InstallationData, patch: pytest.MonkeyPatch) -> None:

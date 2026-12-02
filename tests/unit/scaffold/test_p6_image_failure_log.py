@@ -5,6 +5,8 @@ from __future__ import annotations
 import sys
 from pathlib import Path
 
+import pytest
+
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
 
@@ -16,18 +18,26 @@ sys.path.insert(0, sys.argv[1])
 from scripts import linux_p6_engine_probe as probe
 from scripts import linux_si9_root_control as control
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-timer = control._timer((FUNCTIONAL_JOURNAL_WAIT_MS + 999) // 1000)
+mode = sys.argv[2]
+timer = control._timer(1 if mode == 'timeout' else (FUNCTIONAL_JOURNAL_WAIT_MS + 999) // 1000)
 owner = control._RoleChildren()
 daemon = None
+log_fd = -1
 daemon_code = ("import signal,sys; signal.signal(signal.SIGTERM, lambda *_: sys.exit(0)); "
                "print('API listen on test', flush=True); signal.pause()")
 try:
     daemon = probe._Daemon(timer, Path(sys.executable), ('-c', daemon_code),
                            {'PATH': '/usr/bin:/bin'})
     daemon.ready()
-    child_code = "import sys; print('PUBLIC-COMMAND-FAILED', flush=True); sys.exit(7)"
+    if mode != 'default':
+        log_fd = os.open(sys.argv[3], os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_CLOEXEC, 0o600)
+    child_code = ("import signal; print('PUBLIC-COMMAND-FAILED', flush=True); signal.pause()"
+                  if mode == 'timeout' else
+                  "import sys; print('PUBLIC-COMMAND-FAILED', flush=True); sys.exit(7)")
     try:
-        daemon.command(Path(sys.executable), ('-c', child_code), {'PATH': '/usr/bin:/bin'})
+        options = {} if log_fd < 0 else {'log_fd': log_fd}
+        daemon.command(Path(sys.executable), ('-c', child_code),
+                       {'PATH': '/usr/bin:/bin'}, **options)
     except probe.ProbeError as error:
         assert getattr(error, 'output', b'') == b'PUBLIC-COMMAND-FAILED\n'
     else:
@@ -40,14 +50,19 @@ finally:
         os.close(cleanup)
         if daemon is not None:
             daemon.close()
+        if log_fd >= 0:
+            os.close(log_fd)
         os.close(timer)
+if mode != 'default':
+    assert Path(sys.argv[3]).read_bytes() == b'PUBLIC-COMMAND-FAILED\n'
 """
 compile(_PROGRAM, "<p6-image-failure-log>", "exec")
 
 
-def test_failed_owned_cli_preserves_its_public_output() -> None:
+@pytest.mark.parametrize("mode", ["default", "tee", "timeout"])
+def test_failed_owned_cli_preserves_its_public_output(tmp_path: Path, mode: str) -> None:
     completed = run_owned(
-        [sys.executable, "-I", "-c", _PROGRAM, str(_ROOT)],
+        [sys.executable, "-I", "-c", _PROGRAM, str(_ROOT), mode, str(tmp_path / "public.log")],
         timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
-    completed.check_returncode()
+    assert completed.returncode == 0, completed.stderr

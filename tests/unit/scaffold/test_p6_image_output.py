@@ -89,3 +89,17 @@ def test_archive_receipt_does_not_accept_expired_timer(tmp_path: Path) -> None:
         os.close(timer)
         os.close(writer)
     assert archive.read_bytes() == b"public"
+
+
+def test_archive_receipt_refuses_above_actual_raw_scan_limit(tmp_path: Path) -> None:
+    archive = tmp_path / "p6-image.tar"
+    with archive.open("wb") as stream:
+        stream.truncate(4 * 1024 * 1024 * 1024 + 1)
+    timer, writer = os.pipe()
+    try:
+        with pytest.raises(RuntimeError, match="IMAGE output identity refused"):
+            subject._archive_receipt(control, timer, archive)
+    finally:
+        os.close(timer)
+        os.close(writer)
+    assert archive.stat().st_size == 4 * 1024 * 1024 * 1024 + 1

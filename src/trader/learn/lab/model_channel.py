@@ -28,7 +28,6 @@ from trader.learn.lab.process import (
 )
 from trader.sys.service.model_channel import BacktestChannelOwner, _close_fds, _remaining, _settle
 from trader_domain.lab_vocab import INT64_MAX
-from trader_domain.lab_worker import WorkerRequest
 
 if TYPE_CHECKING:
     from concurrent.futures import Future
@@ -36,6 +35,7 @@ if TYPE_CHECKING:
 
     from trader.learn.lab.process import RegisteredJobInputs
     from trader_domain.clock import Clock
+    from trader_domain.lab_worker import WorkerRequest
 
 
 @dataclass(frozen=True, slots=True)
@@ -68,7 +68,7 @@ class ModelChannelBacktestOwner:
         request: WorkerRequest,
         budget: ChannelBudget,
     ) -> None:
-        self.request = WorkerRequest.model_validate(request)
+        self.request = request
         BacktestDeadlines(
             request.deadline_mono_ns, request.delivery_deadline_mono_ns, budget.cleanup_deadline_ns
         )
@@ -125,7 +125,14 @@ class ModelChannelBacktestOwner:
 
     @property
     def disposal_ready(self) -> bool:
-        return self._closed and not self._leases and self.channel.disposal_ready
+        return (
+            self._closed
+            and not self._leases
+            and not self._pipe_disposal_unknown
+            and self._closing is not None
+            and self._closing.done()
+            and self.channel.disposal_ready
+        )
 
     def _worker_only(self) -> None:
         try:
@@ -262,6 +269,7 @@ class ModelChannelBacktestOwner:
             try:
                 self._consumer.close()
             except BaseException as error:  # noqa: BLE001 -- Original channel close remains mandatory.
+                self._pipe_disposal_unknown = True
                 failures.append(error)
         try:
             result = await self.channel.close(deadline_ns=self.budget.cleanup_deadline_ns)
@@ -286,6 +294,7 @@ class ModelChannelBacktestOwner:
             try:
                 self._consumer.close()
             except BaseException as error:  # noqa: BLE001 -- Original IPC disposal must still run.
+                self._pipe_disposal_unknown = True
                 local_disposed = False
                 causes.append(error)
         if self._closing is None:
@@ -318,7 +327,7 @@ class ModelChannelBacktestOwner:
         local_disposed = (
             local_disposed and self.channel.disposal_ready and not self._pipe_disposal_unknown
         )
-        if causes or self._open_failed:
+        if causes or self._open_failed or self._pipe_disposal_unknown:
             raise BacktestOwnerCloseError(
                 tuple(causes),
                 birth=self.birth,

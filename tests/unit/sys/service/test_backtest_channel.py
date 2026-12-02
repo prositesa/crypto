@@ -14,10 +14,14 @@ import fcntl
 import hashlib
 import os
 import socket
+import sys
+from contextlib import suppress
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.support.owned_subprocess import run_owned
 from tests.unit.lab.test_lab_process import (
     ALLOCATION,
     RECIPE,
@@ -28,15 +32,18 @@ from tests.unit.lab.test_lab_process import (
 )
 from tests.unit.lab.test_lab_spool import registered
 
+from trader.learn.lab import model_channel as core_channel
 from trader.learn.lab.model_channel import ChannelBudget, ModelChannelBacktestOwner
 from trader.learn.lab.process import (
     BacktestDeadlines,
+    BacktestOwnerCloseError,
     CancellationSignal,
     FileLabDiagnostics,
     LabAdmissionHeldError,
     LabBacktestRunError,
     LabBacktestTransport,
     ModelStarted,
+    WorkerPipeConsumer,
     immutable_recipe,
     open_registered_inputs,
 )
@@ -48,7 +55,7 @@ from trader_domain.news_sentiment import SentimentLabel, SentimentModel
 if TYPE_CHECKING:
     import array
     from collections.abc import Awaitable, Sequence
-    from pathlib import Path
+    from typing import NoReturn
 
     from trader.learn.lab.process import FailedBacktestRun, RegisteredJobInputs
 
@@ -57,6 +64,18 @@ CONTROL = 16_384
 STDERR = 1024
 GENERATION = 7
 PID = 4321
+FIN_ONLY_IMPORT = """import importlib.abc,sys
+sys.path.insert(0,sys.argv[1]+'/src')
+class NoLabProtocol(importlib.abc.MetaPathFinder):
+    def find_spec(self,fullname,path=None,target=None):
+        if fullname.startswith('trader_domain.lab_'):
+            raise ModuleNotFoundError('P12 protocol is not installed: '+fullname)
+        return None
+sys.meta_path.insert(0,NoLabProtocol())
+from trader.sys.service.model_channel import ModelChannelOwner,_Opened,_Session
+assert 'trader_domain.lab_worker' not in sys.modules
+print('FIN_ONLY_IMPORTED')
+"""
 
 
 def run(scenario: Awaitable[None]) -> None:
@@ -64,6 +83,33 @@ def run(scenario: Awaitable[None]) -> None:
         await asyncio.wait_for(scenario, WAIT)
 
     asyncio.run(bounded())
+
+
+def test_fin_channel_imports_when_the_optional_p12_protocol_is_absent() -> None:
+    compile(FIN_ONLY_IMPORT, "<fin-only-model-channel>", "exec")
+    result = run_owned(
+        [sys.executable, "-I", "-c", FIN_ONLY_IMPORT, str(Path(__file__).resolve().parents[4])],
+        timeout_s=WAIT,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "FIN_ONLY_IMPORTED\n"
+    assert result.stderr == ""
+
+
+def fail_output_close(monkeypatch: pytest.MonkeyPatch, target: list[int]) -> list[int]:
+    real_close = os.close
+    failed: list[int] = []
+
+    def reported_error(descriptor: int) -> None:
+        real_close(descriptor)
+        if target and descriptor == target[0] and not failed:
+            failed.append(descriptor)
+            raise OSError(errno.EIO, "injected output close result is unknown")
+
+    # Actually close the one owned fixture FD first. Its reported failure must
+    # remain UNKNOWN, even though this test knows the kernel closed it.
+    monkeypatch.setattr(os, "close", reported_error)
+    return failed
 
 
 def started_record(request: WorkerRequest, sizes: tuple[int, int]) -> dict[str, object]:
@@ -310,6 +356,15 @@ def assert_interrupted_recovery(
         assert held.value.before == result.before
 
 
+def assert_pipe_debt(owner: ModelChannelBacktestOwner) -> None:
+    assert owner._pipe_disposal_unknown
+    assert owner.channel.disposal_ready  # Physical owner cleanup is independently complete.
+    assert owner.terminal is not None
+    assert owner._closing is not None
+    assert owner._closing.done()
+    assert not owner.disposal_ready
+
+
 def test_two_input_rights_are_sent_once_even_after_blocking_and_partial_frame(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -435,6 +490,153 @@ def test_original_channel_adapter_reaches_existing_durable_failure_and_actual_pi
             assert owner.disposal_ready
             assert root.calls == ["open_job", "job_started", "retire", "retired"]
             assert spool.failures(batch.batch_id) == (result.failure,)
+
+    run(scenario())
+
+
+def test_local_close_failure_cannot_be_cleared_by_root_proof_or_recovery(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(channel, "_root_peer", lambda _connection, _path: None)
+    target: list[int] = []
+    failed = fail_output_close(monkeypatch, target)
+
+    def no_delivery(_identity: ModelStarted, consumer: WorkerPipeConsumer) -> NoReturn:
+        target.append(consumer._fds["stdout"])
+        raise MemoryError("injected delivery materialization failure after actual pipe allocation")
+
+    monkeypatch.setattr(core_channel, "OpenedBacktest", no_delivery)
+
+    async def scenario() -> None:
+        spool, evidence = transport_storage(tmp_path)
+        batch, clock = registered(), ManualClock(0)
+        with immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe:
+            with open_registered_inputs(
+                spool, batch.batch_id, batch.jobs[0].digest(), recipe, max_recipe_bytes=ALLOCATION
+            ) as inputs:
+                request = fixture_request(inputs, clock)
+            root = ScriptedRoot(tmp_path / "model.sock", clock, request)
+            serving = asyncio.create_task(root.serve())
+            owner = ModelChannelBacktestOwner(
+                root.path,
+                clock,
+                asyncio.get_running_loop(),
+                request=request,
+                budget=ChannelBudget(CONTROL, STDERR, 3 * WAIT_NS),
+            )
+            assert owner.channel.request is request
+            with CancellationSignal() as cancellation:
+                transport = LabBacktestTransport(
+                    spool, evidence, owner, clock, max_recipe_bytes=ALLOCATION
+                )
+                work = asyncio.create_task(
+                    asyncio.to_thread(
+                        transport.run,
+                        batch.batch_id,
+                        batch.jobs[0].digest(),
+                        recipe,
+                        BacktestDeadlines(WAIT_NS, 2 * WAIT_NS, 3 * WAIT_NS),
+                        cancellation,
+                    )
+                )
+                try:
+                    with pytest.raises(LabBacktestRunError) as interrupted:
+                        await work
+                    await serving
+                    result = interrupted.value.run
+                    assert result is not None
+                    assert failed == target
+                    assert_pipe_debt(owner)
+                    # The genuine same-channel ACK survives the independent local debt.
+                    assert result.retired == owner.terminal
+                    assert result.after is not None
+                    assert not result.after.cleanup_complete
+                    with pytest.raises(BacktestOwnerCloseError) as repeated:
+                        await asyncio.to_thread(owner.close)
+                    assert not repeated.value.local_disposed
+                    assert repeated.value.retired == result.retired
+                    assert_pipe_debt(owner)
+                    reopened = LabBacktestTransport(
+                        spool,
+                        FileLabDiagnostics(evidence.directory, max_bytes=ALLOCATION),
+                        owner,
+                        clock,
+                        max_recipe_bytes=ALLOCATION,
+                    )
+                    with pytest.raises(LabAdmissionHeldError) as held:
+                        reopened.recover(batch.batch_id, batch.jobs[0].digest())
+                    assert held.value.retired == result.retired
+                    assert held.value.cleanup == result.after
+                    assert root.calls == ["open_job", "job_started", "retire", "retired"]
+                finally:
+                    cancellation.cancel()
+                    serving.cancel()
+                    await asyncio.gather(serving, return_exceptions=True)
+                    if not work.done():
+                        await asyncio.wait_for(asyncio.shield(work), WAIT)
+
+    run(scenario())
+
+
+def test_undelivered_consumer_close_failure_remains_unknown_on_later_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(channel, "_root_peer", lambda _connection, _path: None)
+    target: list[int] = []
+    failed = fail_output_close(monkeypatch, target)
+
+    async def scenario() -> None:
+        spool, _ = transport_storage(tmp_path)
+        batch, clock = registered(), ManualClock(0)
+        with (
+            immutable_recipe(
+                RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+            ) as recipe,
+            open_registered_inputs(
+                spool, batch.batch_id, batch.jobs[0].digest(), recipe, max_recipe_bytes=ALLOCATION
+            ) as inputs,
+        ):
+            request = fixture_request(inputs, clock)
+            root = ScriptedRoot(tmp_path / "model.sock", clock, request)
+            serving = asyncio.create_task(root.serve())
+            owner = ModelChannelBacktestOwner(
+                root.path,
+                clock,
+                asyncio.get_running_loop(),
+                request=request,
+                budget=ChannelBudget(CONTROL, STDERR, 3 * WAIT_NS),
+            )
+            try:
+                try:
+                    for descriptor in (inputs.job_fd, inputs.recipe.descriptor):
+                        owner._leases.append(os.dup(descriptor))
+                except BaseException:
+                    channel._close_fds(owner._leases)
+                    raise
+                # The actual async admission has completed, but no blocking Core
+                # caller has received/marked delivery of this allocated consumer.
+                opening = asyncio.create_task(owner._open_owned())
+                opened = await opening
+                assert not owner._delivered
+                target.append(opened.consumer._fds["stdout"])
+                with pytest.raises(BaseExceptionGroup, match="undelivered pipes cleanup failed"):
+                    await owner._close_owned()
+                await serving
+                assert failed == target
+                assert owner.terminal is not None
+                with pytest.raises(BacktestOwnerCloseError) as repeated:
+                    await asyncio.to_thread(owner.close)
+                assert not repeated.value.local_disposed
+                assert repeated.value.retired == owner.terminal
+                assert_pipe_debt(owner)
+            finally:
+                serving.cancel()
+                await asyncio.gather(serving, return_exceptions=True)
+                # The earlier actual local failure remains retained above.
+                with suppress(BacktestOwnerCloseError):
+                    await asyncio.to_thread(owner.close)
 
     run(scenario())
 

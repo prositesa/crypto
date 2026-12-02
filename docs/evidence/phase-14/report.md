@@ -51,8 +51,14 @@ StrategyVersionId and no prefix conversion or substitute catalogue is created.
 The original P10 CRP3 LONG catalogue, its nine registered parameter selections and
 CodeRuleDefinition factory are now composed from f2a4e8aeb with only the released
 bar-enum/primitive supplier hunks. Full-parameter research RuleVersions reuse the
-original constructor through P15 8b3cd87189. These source-C0 DATA factories do not
-activate a candidate or establish native strategy registration/code availability.
+original constructor through P15 8b3cd87189. Research version/set identities now bind
+the original pre-issue source, parent/spec/full parameter vector and actual study/candidate
+identities, excluding current clocks. LAB manifests reuse the original incumbent/cell
+transition and preserve OFF/THROTTLED cells and all unrelated references. P12 released
+the minimal original RegistrationSource class under its same qualified name; direct
+fixtures replace missing retune-only dependencies. This four-path composition from
+698d0b0422 is source-C0/static-pass, with 18 test functions UNRUN. These DATA factories
+supply no automatic version class/label, activation or installed-code authority.
 
 NativeRegisteredRules now reads the original P16 registration and the specific P14
 RuleVersion provenance on the same Core owner. It rebuilds the definition through

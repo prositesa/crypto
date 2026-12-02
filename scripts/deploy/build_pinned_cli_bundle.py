@@ -42,6 +42,8 @@ standard library has no brotli decoder, so the decoded ELF is a separately prepa
 to the retained HOST DATA measurement (DECODED_BYTES, DECODED_SHA256, DECODED_HEADER). The
 bundle carries both tarballs and the decoded ELF verbatim (four members with the manifest),
 the only Grok layout an installer row can admit.
+Optional --grok-linux-decode checks that same payload with the existing Linux Brotli library
+before publication and adds only stdout facts. Manifest provenance and runtime flags stay open.
 
 Every manifest uses the common trader.cli-bundle.v1 envelope with the trader.cli-tree.v1
 digest of the logical inventory (bin/<name> 0555, the read-only executable mode IMAGE
@@ -65,6 +67,7 @@ they change, so each binding is reviewed against its row then.
 
 import argparse
 import base64
+import ctypes
 import gzip
 import hashlib
 import io
@@ -74,6 +77,7 @@ import os
 import re
 import stat
 import struct
+import sys
 import tarfile
 import zlib
 from collections.abc import Mapping, Sequence
@@ -844,19 +848,249 @@ def _vendor_contract(wrapper: Mapping[str, bytes], platform: Mapping[str, bytes]
         raise QualificationError("PAYLOAD_PIN")
 
 
-def decoded_facts(content: bytes) -> tuple[int, str, str]:
-    """Check supplied decoded bytes only; never invoke a decoder or executable."""
-    if len(content) != DECODED_BYTES:
+def _decoded_identity(size: int, digest: str, header: bytes) -> tuple[int, str, str]:
+    """The same fixed decoded identity for supplied bytes and a measured stream."""
+    if size != DECODED_BYTES:
         raise QualificationError("DECODED_SIZE")
-    digest = hashlib.sha256(content).hexdigest()
     if digest != DECODED_SHA256:
         raise QualificationError("DECODED_SHA256")
-    header = content[:ELF_HEADER_BYTES]
     if len(header) != ELF_HEADER_BYTES or header[:7] != b"\x7fELF\x02\x01\x01":
         raise QualificationError("DECODED_ELF")
     if struct.unpack_from("<HHI", header, 16) != (2, 183, 1) or header != DECODED_HEADER:
         raise QualificationError("DECODED_ELF")
-    return len(content), digest, header.hex()
+    return size, digest, header.hex()
+
+
+def decoded_facts(content: bytes) -> tuple[int, str, str]:
+    """Check supplied decoded bytes only; never invoke a decoder or executable."""
+    if len(content) != DECODED_BYTES:
+        raise QualificationError("DECODED_SIZE")
+    return _decoded_identity(
+        len(content), hashlib.sha256(content).hexdigest(), content[:ELF_HEADER_BYTES]
+    )
+
+
+_BROTLI_SONAME: Final = "libbrotlidec.so.1"
+_BROTLI_ERROR: Final = 0
+_BROTLI_SUCCESS: Final = 1
+_BROTLI_NEEDS_INPUT: Final = 2
+_BROTLI_NEEDS_OUTPUT: Final = 3
+_BROTLI_CLEANUP_NOTE: Final = "Grok Brotli decoder cleanup failed"
+
+
+class _GrokDecodeStream(Protocol):
+    @property
+    def remaining(self) -> int: ...
+
+    @property
+    def version(self) -> int: ...
+
+    def read(self, capacity: int) -> tuple[int, bytes, int]: ...
+
+    def finished(self) -> bool: ...
+
+    def close(self) -> None: ...
+
+
+def _bind_grok_brotli(library: ctypes.CDLL) -> None:
+    """Brotli v1.1 decode.h/types.h: streaming counters, opaque state, default allocator."""
+    # ABI: https://raw.githubusercontent.com/google/brotli/v1.1.0/c/include/brotli/decode.h
+    pointer = ctypes.POINTER(ctypes.c_uint8)
+    counter = ctypes.POINTER(ctypes.c_size_t)
+    library.BrotliDecoderCreateInstance.argtypes = [ctypes.c_void_p] * 3
+    library.BrotliDecoderCreateInstance.restype = ctypes.c_void_p
+    library.BrotliDecoderDestroyInstance.argtypes = [ctypes.c_void_p]
+    library.BrotliDecoderDestroyInstance.restype = None
+    library.BrotliDecoderDecompressStream.argtypes = [
+        ctypes.c_void_p,
+        counter,
+        ctypes.POINTER(pointer),
+        counter,
+        ctypes.POINTER(pointer),
+        counter,
+    ]
+    library.BrotliDecoderDecompressStream.restype = ctypes.c_int
+    library.BrotliDecoderIsFinished.argtypes = [ctypes.c_void_p]
+    library.BrotliDecoderIsFinished.restype = ctypes.c_int
+    library.BrotliDecoderVersion.argtypes = []
+    library.BrotliDecoderVersion.restype = ctypes.c_uint32
+
+
+class _NativeGrokDecodeStream:
+    def __init__(self, content: bytes) -> None:
+        library = ctypes.CDLL(_BROTLI_SONAME)
+        _bind_grok_brotli(library)
+        self._library = library
+        self._version = cast("int", library.BrotliDecoderVersion())
+        self._input = (ctypes.c_uint8 * len(content)).from_buffer_copy(content)
+        self._next_input = ctypes.cast(self._input, ctypes.POINTER(ctypes.c_uint8))
+        self._remaining = ctypes.c_size_t(len(content))
+        self._output = (ctypes.c_uint8 * CHUNK_BYTES)()
+        self._state = cast("int | None", library.BrotliDecoderCreateInstance(None, None, None))
+        if not self._state:
+            raise QualificationError("BROTLI_STATE")
+
+    @property
+    def remaining(self) -> int:
+        return self._remaining.value
+
+    @property
+    def version(self) -> int:
+        return self._version
+
+    def read(self, capacity: int) -> tuple[int, bytes, int]:
+        if self._state is None:
+            raise QualificationError("BROTLI_STATE")
+        if not 0 < capacity <= CHUNK_BYTES:
+            raise QualificationError("BROTLI_OUTPUT_BOUND")
+        available = ctypes.c_size_t(capacity)
+        cursor = ctypes.cast(self._output, ctypes.POINTER(ctypes.c_uint8))
+        total = ctypes.c_size_t()
+        result = cast(
+            "int",
+            self._library.BrotliDecoderDecompressStream(
+                self._state,
+                ctypes.byref(self._remaining),
+                ctypes.byref(self._next_input),
+                ctypes.byref(available),
+                ctypes.byref(cursor),
+                ctypes.byref(total),
+            ),
+        )
+        if available.value > capacity:
+            raise QualificationError("BROTLI_COUNTS")
+        return result, ctypes.string_at(self._output, capacity - available.value), total.value
+
+    def finished(self) -> bool:
+        if self._state is None:
+            raise QualificationError("BROTLI_STATE")
+        return bool(self._library.BrotliDecoderIsFinished(self._state))
+
+    def close(self) -> None:
+        state, self._state = self._state, None
+        if state is not None:
+            self._library.BrotliDecoderDestroyInstance(state)
+
+
+def _new_grok_decode_stream(content: bytes) -> _GrokDecodeStream:
+    if sys.platform != "linux":
+        raise QualificationError("GROK_LINUX_REQUIRED")
+    try:
+        return _NativeGrokDecodeStream(content)
+    except (OSError, AttributeError):
+        raise QualificationError("BROTLI_UNAVAILABLE") from None
+
+
+def _grok_decode_step(stream: _GrokDecodeStream, written: int) -> tuple[int, bytes, int, int, int]:
+    before = stream.remaining
+    room = min(CHUNK_BYTES, DECODED_BYTES - written + 1)
+    status, piece, total = stream.read(room)
+    remaining = stream.remaining
+    if not 0 <= remaining <= before or len(piece) > room or total != written + len(piece):
+        raise QualificationError("BROTLI_COUNTS")
+    written += len(piece)
+    if written > DECODED_BYTES:
+        raise QualificationError("BROTLI_OUTPUT_BOUND")
+    return status, piece, written, before, remaining
+
+
+def _grok_decode_pending(status: int, before: int, remaining: int, piece: bytes) -> None:
+    if status == _BROTLI_ERROR:
+        raise QualificationError("BROTLI_INVALID")
+    if status not in {_BROTLI_NEEDS_INPUT, _BROTLI_NEEDS_OUTPUT}:
+        raise QualificationError("BROTLI_STATUS")
+    if status == _BROTLI_NEEDS_INPUT and not remaining:
+        raise QualificationError("BROTLI_TRUNCATED")
+    if remaining == before and not piece:
+        raise QualificationError("BROTLI_NO_PROGRESS")
+
+
+def _grok_decode_result(
+    stream: _GrokDecodeStream, payload: bytes, written: int, digest: str, header: bytes
+) -> dict[str, object]:
+    if stream.remaining or not stream.finished():
+        raise QualificationError("BROTLI_TRAILING")
+    size, sha256, first = _decoded_identity(written, digest, header)
+    return {
+        "decoder": _BROTLI_SONAME,
+        "decoder_version": stream.version,
+        "platform": "linux",
+        "payload_bytes": len(payload),
+        "input_consumed": len(payload),
+        "decoder_finished": True,
+        "decoded_bytes": size,
+        "decoded_sha256": sha256,
+        "decoded_header64": first,
+    }
+
+
+def _close_grok_decode(stream: _GrokDecodeStream, primary: BaseException | None) -> None:
+    try:
+        stream.close()
+    except BaseException as cleanup:
+        cleanup.add_note(_BROTLI_CLEANUP_NOTE)
+        if primary is not None:
+            primary.add_note(_BROTLI_CLEANUP_NOTE)
+            raise primary from cleanup
+        raise
+
+
+def _decode_grok_linux_payload(payload: bytes) -> dict[str, object]:
+    """Measure one fixed payload with bounded streaming output; never save or execute it."""
+    stream = _new_grok_decode_stream(payload)
+    primary: BaseException | None = None
+    try:
+        digest = hashlib.sha256()
+        header = bytearray()
+        written = 0
+        while True:
+            status, piece, written, before, remaining = _grok_decode_step(stream, written)
+            digest.update(piece)
+            header.extend(piece[: ELF_HEADER_BYTES - len(header)])
+            if status == _BROTLI_SUCCESS:
+                return _grok_decode_result(
+                    stream, payload, written, digest.hexdigest(), bytes(header)
+                )
+            _grok_decode_pending(status, before, remaining, piece)
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _close_grok_decode(stream, primary)
+
+
+def grok_linux_decode_facts(
+    npm_wrapper: Path, npm_platform: Path, decoded_binary: Path
+) -> dict[str, object]:
+    """Independent Linux DATA facts using the same qualified inputs; no admission or output."""
+    wrapper = _npm_qualify(WRAPPER_PIN, npm_wrapper)
+    platform = _npm_qualify(PLATFORM_PIN, npm_platform)
+    _wrapper_facts(wrapper.contents[PACKAGE_JSON_MEMBER])
+    _platform_facts(platform.contents[PACKAGE_JSON_MEMBER])
+    _vendor_contract(wrapper.contents, platform.contents)
+    decoded_facts(_snapshot(decoded_binary, DECODED_BYTES))
+    facts = _decode_grok_linux_payload(platform.contents[PAYLOAD_MEMBER])
+    return {
+        **facts,
+        "provider": GROK_PROVIDER,
+        "version": GROK_VERSION,
+        "wrapper_sha256": wrapper.sha256,
+        "platform_sha256": platform.sha256,
+        "payload_sha256": PAYLOAD_SHA256,
+        "installable": False,
+        "installed_tree_measured": False,
+        "installed": False,
+        "executed": False,
+        "signature_verified": False,
+    }
+
+
+def _cli_grok_linux_decode(
+    provider: str, wrapper: Path | None, platform: Path | None, artifact: Path
+) -> dict[str, object]:
+    if provider != GROK_PROVIDER or wrapper is None or platform is None:
+        raise QualificationError("INPUT_LAYOUT")
+    return grok_linux_decode_facts(wrapper, platform, artifact)
 
 
 def require_runtime_open(record: Mapping[str, object]) -> None:
@@ -1688,9 +1922,19 @@ def main(argv: Sequence[str] | None = None) -> int:
     )
     parser.add_argument("--npm-wrapper", type=Path, help="grok_cli only: the wrapper tarball")
     parser.add_argument("--npm-platform", type=Path, help="grok_cli only: the platform tarball")
+    parser.add_argument(
+        "--grok-linux-decode",
+        action="store_true",
+        help="grok_cli only: measure Linux payload decoding as DATA before publishing the bundle",
+    )
     parser.add_argument("--output", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
+        measured: dict[str, object] | None = None
+        if args.grok_linux_decode:
+            measured = _cli_grok_linux_decode(
+                args.provider, args.npm_wrapper, args.npm_platform, args.artifact
+            )
         report = build_bundle(
             args.provider,
             args.artifact,
@@ -1698,7 +1942,11 @@ def main(argv: Sequence[str] | None = None) -> int:
             npm_wrapper=args.npm_wrapper,
             npm_platform=args.npm_platform,
         )
+        if measured is not None:
+            report["linux_decode"] = measured
     except (QualificationError, ValueError, OSError) as exc:
+        if _BROTLI_CLEANUP_NOTE in getattr(exc, "__notes__", ()):
+            raise  # Preserve the actual cleanup cause/debt, including the successful-decode path.
         reason = str(exc) if isinstance(exc, QualificationError) else "INPUT_INVALID"
         print(json.dumps({"status": "REFUSED", "reason": reason}))
         return 1

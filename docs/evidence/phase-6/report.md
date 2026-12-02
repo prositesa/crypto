@@ -237,6 +237,16 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
 - Core ceiling decoder now accepts only the original legacy shape or that shape plus the actual brain_charter_max_bytes field, with its original strict bounds and complete numbers digest. The measured default-document READ_PROTOCOL failure is retained; upstream affected17 passed. Root bounded adoption and the identical ManagementTime alias move pass strict mypy4/Ruff/format. Actual composed Linux46 passed on clean8af73e8290, with no failures/skips/deselections and archive8cc0f920491f23ea4ba440bb7124cb66187246d21045d39ef6dd482639ad2456; this is diagnostic, not phase acceptance. No default or limit changed.
 - App runtime HALT and cleanup repair5cc passed its nine failed/affected Linux controls; source review is closed for that delta and Root strict mypy3/Ruff passed after fixture42 integration. Actual seed/session/registry wiring and native service lifetime are still unfinished.
 - Root4053 small horizon/submission join passed143 actual Linux diagnostic cases with exact clean unchanged source (archive55051deacc5f2a0f942f8c716471f302c1ed3748f4103ef11917bd508e4017f8). This includes original deadline persistence, no renewed pacing cap, durable submission identity and current phase-dependency tests. Actual producer transfer and financial FULL/CAS/Risk/OMS remain OPEN.
+- Default production-settings PAPER first failed before FULL because the durable note serializer
+  included supplementary clock_receipts that its typed JSON serializer deliberately excludes.
+  The adopted88f change aligns the original journal note with its pre-receipt schema and keeps
+  the original receipt on its result; every PaperRiskEvent validator remains unchanged. The
+  same failed order/durable/reopen path plus journal, QUERY, schema/financial/dispatch negatives
+  and the original Store clock-receipt restart control passed147 in x86 DIAG, archive
+  e76f42c25a6ffab835b3280fe4c6d1a0f22950ddc7a9565e77ffe262a0f19aa0
+  (2b9da3c plus source442f507b/testa3e90afe). The earlier validator workaround e94a81fe remains
+  superseded/RED. This is component evidence; app startup, native PAPER and final-source E2E
+  remain open.
 - Requalify the P5 default E2E nodes on the final P6 head; accepted P5 evidence itself is retained.
 - P5-owned HYG findings and the control-fallback note budget failure above.
 - Current startup/schema binding (P6-03), native release observation (P6-07), IMAGE/init/slot and

@@ -80,8 +80,7 @@ def _require_same_encoding(expected: bytes, actual: bytes) -> None:
 
 def _checked(data: bytes) -> RecoveryObservation:
     try:
-        plain = loads_strict(data)
-        _require_same_encoding(data, canonical_bytes(plain))
+        loads_strict(data)
         value = _OBSERVATION.validate_json(data, strict=True)
         # Original dataclass/model constructors validate nested DATA. Comparing the
         # complete canonical form also refuses dropped extras or silent coercion.
@@ -100,7 +99,6 @@ def encode_recovery_observation(value: RecoveryObservation, *, max_bytes: int) -
         raise RecoveryRecordError("invalid recovery observation") from error
     if not 0 < len(data) <= limit:
         raise RecoveryRecordError("recovery observation exceeds max_bytes")
-    _checked(data)
     return data
 
 

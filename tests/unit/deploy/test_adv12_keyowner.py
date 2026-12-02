@@ -240,14 +240,17 @@ def test_identity_without_key_freezes_and_never_regenerates(world: World, tmp_pa
     assert sorted(item.name for item in world.keys.iterdir()) == []
 
 
-def test_pins_row_without_key_or_identity_freezes_and_never_regenerates(world: World) -> None:
+def test_retired_peer_table_is_refused_without_creating_key_or_identity(world: World) -> None:
     for name, wanted in (("keys", 0o711), ("trust", 0o700)):
         (world.sb / name).mkdir()
         (world.sb / name).chmod(wanted)
     write_pins(world, fresh_public(), fresh_public())
+    table = world.sb / "trust" / "pins.json"
+    before = table.read_bytes()
     kernel = Kernel()
-    held(kernel, keyowner.FROZEN_KEY_MISSING)
-    assert kernel.spawned == []
+    held(kernel, keyowner.HELD_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert table.read_bytes() == before
     assert not world.directory.exists()
     assert not world.identity.exists()
 
@@ -261,16 +264,26 @@ def test_key_rewritten_in_place_freezes(world: World) -> None:
     assert world.identity.read_bytes() == record
 
 
-def test_a_different_pinned_row_freezes(world: World) -> None:
+def test_retired_peer_table_is_refused_without_changing_existing_identity(world: World) -> None:
     ensure(Kernel())
     write_pins(world, fresh_public(), fresh_public())
-    held(Kernel(), keyowner.FROZEN_KEY_CHANGED)
+    table = world.sb / "trust" / "pins.json"
+    before = (world.key.read_bytes(), world.identity.read_bytes(), table.read_bytes())
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert (world.key.read_bytes(), world.identity.read_bytes(), table.read_bytes()) == before
 
 
-def test_the_matching_pinned_row_is_accepted(world: World) -> None:
+def test_retired_peer_table_is_refused_even_when_key_matches_identity(world: World) -> None:
     public = ensure(Kernel())
     write_pins(world, public, fresh_public())
-    assert ensure(Kernel()) == public
+    table = world.sb / "trust" / "pins.json"
+    before = (world.key.read_bytes(), world.identity.read_bytes(), table.read_bytes())
+    kernel = Kernel()
+    held(kernel, keyowner.HELD_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert (world.key.read_bytes(), world.identity.read_bytes(), table.read_bytes()) == before
 
 
 # --- custody anomalies HOLD and are never repaired -------------------------------------------
@@ -531,31 +544,32 @@ def test_module_imports_no_trader_package_and_no_pa2_generator() -> None:
 # --- the real kernel: the sbgk and bench rows (S2) and the FD7 private-read seam (S1) -----------
 
 
-def test_the_kernel_declares_the_literal_sbgk_service_row() -> None:
-    spec = sup.ServiceSpec("sbgk", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
-    command = spec.command()
-    assert command[:3] == ("/usr/bin/setpriv", "--reuid=1011", "--regid=1011")
-    assert "--clear-groups" in command
-    assert spec.environment()["HOME"] == "/"
-    with pytest.raises(sup.SupervisorError, match=r"^sbgk groups refused$"):
-        sup.ServiceSpec("sbgk", ("/bin/true",), Path("/"), supplementary_groups=(1010,))
+def test_the_kernel_refuses_retired_sbgk_service_and_aliases() -> None:
+    assert "sbgk" not in sup._UIDS
+    for groups in ((), (1010,)):
+        with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
+            sup.ServiceSpec(
+                "sbgk",
+                ("/opt/sbox-bootstrap/venv/bin/python",),
+                Path("/"),
+                supplementary_groups=groups,
+            )
     with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
         sup.ServiceSpec("bench2", ("/bin/true",), Path("/"))  # bench's row: the test below
 
 
 @pytest.mark.parametrize("groups", [(1210,), (0,), (1011,)])
-def test_the_kernel_declares_the_literal_bench_service_row(groups: tuple[int, ...]) -> None:
-    """ROOT_BENCH_LEAF_ACK S2: bench is the literal 1210 row, no groups, HOME "/"."""
-    spec = sup.ServiceSpec("bench", ("/opt/sbox-bootstrap/venv/bin/python",), Path("/"))
-    command = spec.command()
-    assert command[:3] == ("/usr/bin/setpriv", "--reuid=1210", "--regid=1210")
-    assert "--clear-groups" in command
-    assert not any(word.startswith("--groups=") for word in command)
-    assert {"--no-new-privs", "--bounding-set=-all", "--ambient-caps=-all"} <= set(command)
-    assert spec.environment()["HOME"] == "/"  # no home is created, no writable fallback
-    assert keyowner.owner("bench").uid == keyowner.BENCH_UID == 1210 == sup._UIDS["bench"]
-    with pytest.raises(sup.SupervisorError, match=r"^bench groups refused$"):
-        sup.ServiceSpec("bench", ("/bin/true",), Path("/"), supplementary_groups=groups)
+def test_the_kernel_refuses_retired_bench_service_for_any_groups(groups: tuple[int, ...]) -> None:
+    """Retired declarations stay refused, including every formerly tested group input."""
+    assert "bench" not in sup._UIDS
+    for supplementary in ((), groups):
+        with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
+            sup.ServiceSpec(
+                "bench",
+                ("/opt/sbox-bootstrap/venv/bin/python",),
+                Path("/"),
+                supplementary_groups=supplementary,
+            )
     for name in ("bench2", "workshop", "bench@1210"):
         with pytest.raises(sup.SupervisorError, match=r"^service declaration refused$"):
             sup.ServiceSpec(name, ("/bin/true",), Path("/"))
@@ -859,115 +873,36 @@ def _tree(root: Path) -> list[tuple[str, int]]:
 
 @pytest.mark.parametrize("layout", ["keys-absent", "keys-present"])
 def test_a_refused_bench_service_declaration_holds_before_any_effect_and_leaves_no_leftover(
-    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, layout: str
+    world: World, tmp_path: Path, layout: str
 ) -> None:
-    """Review S1 A1: the real kernel's bench refusal comes BEFORE the first filesystem effect.
-
-    keys-absent: before the keys publication; keys-present: before the staging directory. The
-    real ``ServiceSpec`` refuses with the bench ``_UIDS`` row removed (the pre-S2 kernel); with
-    S2's real row the very same declaring kernel then starts the same tree cleanly.
-    """
+    """The actual retired-service refusal precedes every owner filesystem effect."""
     _bench_base(world)
     if layout == "keys-present":
         (world.si / "keys").mkdir()
         (world.si / "keys").chmod(0o700)
     before = _tree(tmp_path)
-    with monkeypatch.context() as pre_s2:
-        pre_s2.delitem(sup._UIDS, "bench")
-        for _start in range(2):  # the next start answers the same refusal, never HELD_LEFTOVER
-            kernel = DeclaringKernel()
-            with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-                keyowner.ensure_identity(kernel, state, "bench", generate=True)
-            assert excinfo.value.word == keyowner.HELD_CUSTODY
-            assert (kernel.spawned, kernel.forks) == ([], [])
-            assert _tree(tmp_path) == before  # no keys, staging, key, identity or temporary made
-    declared = DeclaringKernel()  # S2: the real kernel now declares the literal bench row
-    public = keyowner.ensure_identity(declared, state, "bench", generate=True)
-    assert public == public_of((world.si / "keys" / "bench" / "bench.key").read_bytes())
-    assert [(name, kind) for name, kind, _cwd in declared.spawned] == [
-        ("bench", "keygen"),
-        ("bench", "derive"),
-    ]
+    assert "bench" not in sup._UIDS
+    for _start in range(2):
+        kernel = DeclaringKernel()
+        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+            keyowner.ensure_identity(kernel, state, "bench", generate=True)
+        assert excinfo.value.word == keyowner.HELD_CUSTODY
+        assert (kernel.spawned, kernel.forks) == ([], [])
+        assert _tree(tmp_path) == before
 
 
-def test_the_real_declaration_accepts_the_literal_sbgk_row_through_the_owner(world: World) -> None:
-    """Control: the same DATA kernel accepts sbgk (and, since S2, bench)."""
+def test_the_retired_sbgk_declaration_holds_before_owner_effects(
+    world: World, tmp_path: Path
+) -> None:
+    """The real kernel refuses the retired owner before any key or identity effect."""
+    before = _tree(tmp_path)
+    assert "sbgk" not in sup._UIDS
     kernel = DeclaringKernel()
-    public = ensure(kernel)
-    assert public == public_of(world.key.read_bytes())
-    assert [(name, kind) for name, kind, _cwd in kernel.spawned] == [
-        ("sbgk", "keygen"),
-        ("sbgk", "derive"),
-    ]
-
-
-# --- review R1: the REAL IMAGE start wiring supervisor_image._sbgk_identity ----------------------
-
-
-def _route_image_modules(monkeypatch: pytest.MonkeyPatch) -> list[tuple[Path, str]]:
-    """Route DATA: the IMAGE loader hands back these very modules (no held bytes executed)."""
-    loaded: list[tuple[Path, str]] = []
-
-    def route(path: Path, name: str) -> object:
-        loaded.append((path, name))
-        return {"_trader_sbox_state": state, "_trader_adv12_keyowner": keyowner}[name]
-
-    monkeypatch.setattr(image, "_image_module", route)
-    return loaded
-
-
-def test_the_start_wiring_creates_the_key_on_the_first_start_and_rederives_after(
-    world: World, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """The real _sbgk_identity and the real owner: ``generate=True`` is the first-start creation."""
-    loaded = _route_image_modules(monkeypatch)
-    first = Kernel()
-    assert image._sbgk_identity(first) is None  # type: ignore[arg-type]  # Ready: no HOLD word.
-    assert loaded == [
-        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
-        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
-    ]
-    assert [(name, kind) for name, kind, _cwd in first.spawned] == [
-        ("sbgk", "keygen"),
-        ("sbgk", "derive"),
-    ]
-    raw = world.key.read_bytes()
-    recorded = keyowner.parse_identity(world.identity.read_bytes(), keyowner.owner("sbgk"))
-    assert recorded == public_of(raw)
-    restart = Kernel()
-    assert image._sbgk_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
-    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
-    assert world.key.read_bytes() == raw
-
-
-class _KernelRefused(Exception):  # noqa: N818 -- The kernel's own refusal type (DATA stand-in).
-    """A kernel SupervisorError outside OSError/ValueError/RuntimeError."""
-
-
-@pytest.mark.parametrize(
-    ("raised", "word"),
-    [
-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
-        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
-        (ValueError("parser text"), keyowner.HELD_CUSTODY),
-        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
-        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
-    ],
-)
-def test_the_start_wiring_answers_one_fixed_word_for_every_owner_failure(
-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
-) -> None:
-    _route_image_modules(monkeypatch)
-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
-    calls: list[tuple[object, ...]] = []
-
-    def owner_start(k: object, module: object, peer: str, *, generate: bool) -> str:
-        calls.append((k, module, peer, generate))
-        raise raised
-
-    monkeypatch.setattr(keyowner, "ensure_identity", owner_start)
-    assert image._sbgk_identity(kernel) == word
-    assert calls == [(kernel, state, "sbgk", True)]
+    held(kernel, keyowner.HELD_CUSTODY)
+    assert (kernel.spawned, kernel.forks) == ([], [])
+    assert _tree(tmp_path) == before
+    assert not world.directory.exists()
+    assert not world.identity.exists()
 
 
 # --- review R2: a generator that exits 0 with a valid line but leaves bad custody ----------------
@@ -1121,12 +1056,11 @@ def test_a_generator_exiting_0_with_valid_output_but_bad_custody_is_held(
     [
         b"{",
         b'{"format": 1, "pins": {}, "seq": 1}',
-        b'{"format":1,"pins":{},"seq":1}',
         b'{"format":1,"pins":{"sbgk":{"container":"trader-sbox","key":"'
         + b"ab" * 32
         + b'"}},"seq":1}',
     ],
-    ids=["malformed", "non-canonical", "empty", "incomplete"],
+    ids=["malformed", "non-canonical", "incomplete"],
 )
 def test_a_malformed_or_incomplete_pin_table_holds_and_is_never_rewritten(
     world: World, table: bytes
@@ -1716,19 +1650,18 @@ def test_an_export_without_the_private_key_freezes_and_never_generates(
 
 
 def test_a_refused_bench_declaration_holds_the_workshop_before_any_key_or_export(
-    workshop: Workshop, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    workshop: Workshop, tmp_path: Path
 ) -> None:
-    """ACK exact_source_scope: the bench ServiceSpec is validated before ANY directory write."""
+    """The real retired bench declaration refuses before any key or export write."""
     before = _tree(tmp_path)
-    with monkeypatch.context() as pre_s2:
-        pre_s2.delitem(sup._UIDS, "bench")  # a kernel without the literal bench row
-        kernel = DeclaringKernel()
-        with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
-            first_start(kernel)
+    assert "bench" not in sup._UIDS
+    kernel = DeclaringKernel()
+    with pytest.raises(keyowner.KeyOwnerHold) as excinfo:
+        first_start(kernel)
     assert excinfo.value.word == keyowner.HELD_CUSTODY
     assert (kernel.spawned, kernel.forks) == ([], [])
-    assert _tree(tmp_path) == before  # no keys, staging, identity, export or temporary
-    assert first_start(DeclaringKernel()) == public_of(workshop.key.read_bytes())  # S2's row
+    assert _tree(tmp_path) == before
+    assert not workshop.export.exists()  # S2's row
 
 
 def test_a_different_existing_export_freezes_and_is_never_replaced(workshop: Workshop) -> None:
@@ -2127,53 +2060,6 @@ def test_the_workshop_never_lists_si_out_its_parent_or_the_base(
     assert set(listed) == {str(keys), str(keys / "bench")}
 
 
-# --- review: the REAL IMAGE workshop wiring supervisor_image._bench_identity --------------------
-
-
-def test_the_workshop_wiring_exports_on_the_first_start_through_the_real_owner(
-    workshop: Workshop, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    loaded = _route_image_modules(monkeypatch)
-    first = Kernel()
-    assert image._bench_identity(first) is None  # type: ignore[arg-type]  # Exported: no word.
-    assert loaded == [
-        (image.LIB / "safebox_state.py", "_trader_sbox_state"),
-        (image.ADV12_KEYOWNER, "_trader_adv12_keyowner"),
-    ]
-    assert [kind for _name, kind, _cwd in first.spawned] == ["keygen", "derive"]
-    public = keyowner.parse_identity(workshop.export.read_bytes(), keyowner.owner("bench"))
-    assert public == public_of(workshop.key.read_bytes())
-    restart = Kernel()
-    assert image._bench_identity(restart) is None  # type: ignore[arg-type]  # The DATA kernel.
-    assert [kind for _name, kind, _cwd in restart.spawned] == ["derive"]
-
-
-@pytest.mark.parametrize(
-    ("raised", "word"),
-    [
-        *((keyowner.KeyOwnerHold(word), word) for word in sorted(keyowner.WORDS)),
-        (OSError(5, "native text"), keyowner.HELD_CUSTODY),
-        (ValueError("parser text"), keyowner.HELD_CUSTODY),
-        (RuntimeError("probe text"), keyowner.HELD_CUSTODY),
-        (_KernelRefused("kernel text"), keyowner.HELD_CUSTODY),
-    ],
-)
-def test_the_workshop_wiring_answers_one_fixed_word_for_every_owner_failure(
-    monkeypatch: pytest.MonkeyPatch, raised: Exception, word: str
-) -> None:
-    _route_image_modules(monkeypatch)
-    kernel = SimpleNamespace(SupervisorError=_KernelRefused)
-    calls: list[tuple[object, ...]] = []
-
-    def owner_start(k: object, module: object) -> str:
-        calls.append((k, module))
-        raise raised
-
-    monkeypatch.setattr(keyowner, "workshop_first_start", owner_start)
-    assert image._bench_identity(kernel) == word
-    assert calls == [(kernel, state)]
-
-
 def test_the_export_words_are_fixed_closed_words() -> None:
     assert keyowner.HELD_EXPORT_TRANSPORT == "HELD_EXPORT_TRANSPORT_REFUSED"
     assert keyowner.HELD_EXPORT_CUSTODY == "HELD_EXPORT_CUSTODY_REFUSED"
@@ -2327,4 +2213,3 @@ def test_adv12_keyowner_pins_its_subject_constants() -> None:
     assert sup.NS == 1000000000
     assert sup.SBOX_METADATA_FDS == (4, 5, 6)
     assert Path("/usr/local/lib/trader-vps") == image.LIB
-    assert Path("/usr/local/lib/trader-vps/adv12_keyowner.py") == image.ADV12_KEYOWNER

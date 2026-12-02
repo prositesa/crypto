@@ -8,7 +8,7 @@ No timer, account switching, provider call, readiness or second database owner.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, overload
 
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
@@ -464,6 +464,15 @@ class CallBudget:
         if cadence is None:
             raise BudgetRefusedError(BrainReason.DISABLED)
         return cadence
+
+    @overload
+    def reserve(self, record: AiDispatchRecord) -> AiDispatchRecord: ...
+
+    @overload
+    def reserve(self, record: AiDispatchRecordV2) -> AiDispatchRecordV2: ...
+
+    @overload
+    def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch: ...
 
     def reserve(self, record: NativeAiDispatch) -> NativeAiDispatch:
         if type(record) not in {AiDispatchRecord, AiDispatchRecordV2}:

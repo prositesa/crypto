@@ -85,6 +85,19 @@ from pydantic import (
     model_validator,
 )
 
+from trader_domain.brain_baseline_state import (
+    BaselineLabelEvidenceV1,
+    BaselinePolicyV1,
+    BaselineScoreV1,
+    DirectionLabelPayloadV1,
+    DirectionTargetPayloadV1,
+)
+from trader_domain.brain_baselines import (
+    BaselineForecastV1,
+    BaselineId,
+    BaselineUnavailable,
+    MomentumFitV1,
+)
 from trader_domain.brain_calibration import CalibrationSnapshot
 from trader_domain.brain_catalog import (
     API_KEY_PROVIDERS,
@@ -169,6 +182,7 @@ from trader_domain.brain_pack import (
 from trader_domain.brain_scoring import CellScore
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_targets import (
+    TARGET_HISTORY_HOURS,
     TARGET_VERSION,
     BarrierLabel,
     BarrierOutcome,
@@ -207,6 +221,7 @@ from trader_domain.clock import (
     OffsetSample,
 )
 from trader_domain.clock_service import OwnedExchangeObservation
+from trader_domain.contract_family import SessionGroup
 from trader_domain.venues import VenueId
 
 TERMINAL_RECORD_VERSION: Final = 2
@@ -273,6 +288,10 @@ class RecordKind(StrEnum):
     VERSION_STATUS_CONSUMPTION = "VERSION_STATUS_CONSUMPTION"
     MANAGEMENT_REVIEW = "MANAGEMENT_REVIEW"
     DAILY_SNAPSHOT_PLANNED = "DAILY_SNAPSHOT_PLANNED"
+    BASELINE_COHORT = "BASELINE_COHORT"
+    BASELINE_OUTCOME = "BASELINE_OUTCOME"
+    BASELINE_MODEL = "BASELINE_MODEL"
+    BASELINE_SCORE = "BASELINE_SCORE"
 
 
 class AbortReason(StrEnum):
@@ -2816,6 +2835,198 @@ class DecisionRecordV3(JournalRecord):
         return self
 
 
+_BaselineVersion1 = Annotated[StrictInt, Field(ge=1, le=1)]
+
+
+class BaselineFeatureWitnessV1(RecordModel):
+    """Consumed original series facts and actual known-by confirmation; never a new Source."""
+
+    bars_sha256: Sha256Hex
+    bar_count: Annotated[StrictInt, Field(ge=1, le=TARGET_HISTORY_HOURS + 1)]
+    first_open_ms: ExchMs
+    last_open_ms: ExchMs
+    stats_sha256: Sha256Hex
+    source_mono_before_ns: UtcNs
+    source_host_utc_ns: UtcNs
+    source_mono_after_ns: UtcNs
+    source_corrected_utc_ns: UtcNs
+    confirmed: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _original(self) -> Self:
+        if self.source_mono_before_ns > self.source_mono_after_ns:
+            raise ValueError("original source bracket is reversed")
+        if self.first_open_ms > self.last_open_ms or self.confirmed.exchange_ms is None:
+            raise ValueError("feature witness requires a known original confirmation")
+        return self
+
+
+class BaselineSubjectV1(RecordModel):
+    symbol: PackSymbol
+    horizon_s: HorizonS
+    session_group: SessionGroup
+    feature_witness: BaselineFeatureWitnessV1 | None
+    target: DirectionTargetPayloadV1 | None
+    climatology: BaselineForecastV1 | BaselineUnavailable
+    momentum: BaselineForecastV1 | BaselineUnavailable
+
+    @model_validator(mode="after")
+    def _scope(self) -> Self:
+        if self.horizon_s not in (3600, 14400):
+            raise ValueError("baseline scope requires one or four hours")
+        if (
+            self.climatology.baseline is not BaselineId.CLIMATOLOGY
+            or self.momentum.baseline is not BaselineId.NAIVE_MOMENTUM
+        ):
+            raise ValueError("baseline identities differ")
+        if self.target is not None and self.target.horizon_s != self.horizon_s:
+            raise ValueError("baseline target horizon differs")
+        return self
+
+
+class BaselineCohortRecord(JournalRecord):
+    """Original pack cut and actual computation point; physical prefix governs observability."""
+
+    kind: Literal[RecordKind.BASELINE_COHORT] = RecordKind.BASELINE_COHORT
+    v: _BaselineVersion1 = 1
+    boundary_exch_ms: ExchMs
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    source_tip_hash: Sha256Hex
+    policy: BaselinePolicyV1
+    captured: ExchangeTimingV1
+    produced: ExchangeTimingV1
+    subjects: Annotated[tuple[BaselineSubjectV1, ...], Field(min_length=1, max_length=16)]
+
+    @model_validator(mode="after")
+    def _original(self) -> Self:
+        if self.pack_ref != pack_ref_of(self.pack_sha256):
+            raise ValueError("baseline pack reference differs")
+        keys = tuple((s.symbol, s.horizon_s) for s in self.subjects)
+        if (
+            keys != tuple(sorted(set(keys)))
+            or len({s.symbol for s in self.subjects}) > MAX_PACK_SYMBOLS
+        ):
+            raise ValueError("baseline cohort subjects differ")
+        for subject in self.subjects:
+            if subject.horizon_s not in self.policy.horizons_s:
+                raise ValueError("baseline cohort policy differs")
+            target, witness = subject.target, subject.feature_witness
+            if target is not None and (
+                witness is None
+                or self.captured.exchange_ms is None
+                or target.as_of_ms != self.captured.exchange_ms
+            ):
+                raise ValueError("baseline target lacks its original known capture")
+            if target is not None and (
+                self.produced.exchange_ms is None
+                or (target.receipt_ms, target.recorded_ms)
+                != (self.produced.exchange_ms, self.produced.exchange_ms)
+            ):
+                raise ValueError("baseline target differs from its actual computation observation")
+            if witness is not None and witness.confirmed != self.captured:
+                raise ValueError("baseline feature confirmation differs from pack capture")
+            for forecast in (subject.climatology, subject.momentum):
+                if isinstance(forecast, BaselineForecastV1):
+                    f = forecast.features
+                    if witness is None or (
+                        f.pack_sha256,
+                        f.pack_ref,
+                        f.symbol,
+                        forecast.horizon_s,
+                    ) != (self.pack_sha256, self.pack_ref, subject.symbol, subject.horizon_s):
+                        raise ValueError("baseline forecast original pack differs")
+                    if (
+                        f.as_of_exch_ms != self.captured.exchange_ms
+                        or forecast.source.prefix_sha256 != self.source_tip_hash
+                    ):
+                        raise ValueError("baseline forecast original cut differs")
+        return self
+
+
+class BaselineOutcomeRecord(JournalRecord):
+    kind: Literal[RecordKind.BASELINE_OUTCOME] = RecordKind.BASELINE_OUTCOME
+    v: _BaselineVersion1 = 1
+    cohort_record_hash: Sha256Hex
+    symbol: PackSymbol
+    horizon_s: HorizonS
+    label: DirectionLabelPayloadV1
+    evidence: BaselineLabelEvidenceV1
+    available: ExchangeTimingV1
+    source_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _source(self) -> Self:
+        if (
+            self.horizon_s not in (3600, 14400)
+            or self.available.exchange_ms is None
+            or self.available.observation is None
+        ):
+            raise ValueError("baseline outcome requires actual known publication")
+        if (
+            self.evidence.page.symbol != self.symbol
+            or self.evidence.page.requested_limit != self.horizon_s // 60
+        ):
+            raise ValueError("baseline outcome original page scope differs")
+        if self.evidence.completion_mono_ns > self.available.observation.monotonic_ns:
+            raise ValueError("baseline availability precedes actual completion")
+        if self.available.exchange_ms < self.label.ready_ms:
+            raise ValueError("baseline availability precedes its final target horizon")
+        if (
+            self.evidence.schedule_observed_mono_ns is not None
+            and self.evidence.schedule_observed_mono_ns > self.available.observation.monotonic_ns
+        ):
+            raise ValueError("baseline availability precedes schedule observation")
+        if self.source_sha256 != self.evidence.sha256():
+            raise ValueError("baseline outcome source digest differs")
+        return self
+
+
+class BaselineModelRecord(JournalRecord):
+    kind: Literal[RecordKind.BASELINE_MODEL] = RecordKind.BASELINE_MODEL
+    v: _BaselineVersion1 = 1
+    fit: MomentumFitV1
+    fit_sha256: Sha256Hex
+    published: ExchangeTimingV1
+
+    @model_validator(mode="after")
+    def _publication(self) -> Self:
+        if self.fit_sha256 != self.fit.sha256():
+            raise ValueError("baseline model digest differs")
+        at = self.published.exchange_ms
+        available = self.fit.source.available_exch_ms
+        if at is not None and available is not None and at < available:
+            raise ValueError("baseline model publication precedes its input")
+        return self
+
+
+class BaselineScoreRecord(JournalRecord):
+    kind: Literal[RecordKind.BASELINE_SCORE] = RecordKind.BASELINE_SCORE
+    v: _BaselineVersion1 = 1
+    baseline: BaselineId
+    symbol: PackSymbol | None
+    target_version: _BaselineVersion1 = 1
+    horizon_s: HorizonS
+    source_tip_hash: Sha256Hex
+    input_sha256: Sha256Hex
+    as_of_ms: ExchMs
+    published: ExchangeTimingV1
+    score: BaselineScoreV1
+    score_sha256: Sha256Hex
+
+    @model_validator(mode="after")
+    def _score(self) -> Self:
+        if (
+            self.horizon_s not in (3600, 14400)
+            or self.score.baseline is not self.baseline
+            or self.score_sha256 != self.score.sha256()
+        ):
+            raise ValueError("baseline score scope/digest differs")
+        if self.published.exchange_ms is not None and self.published.exchange_ms < self.as_of_ms:
+            raise ValueError("baseline score publication precedes its source cut")
+        return self
+
+
 RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
     {
         RecordKind.CYCLE_STARTED: CycleStartedRecord,
@@ -2846,6 +3057,10 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.VERSION_STATUS_CONSUMPTION: VersionStatusConsumptionRecordV1,
         RecordKind.MANAGEMENT_REVIEW: ManagementReviewRecord,
         RecordKind.DAILY_SNAPSHOT_PLANNED: DailySnapshotPlannedRecord,
+        RecordKind.BASELINE_COHORT: BaselineCohortRecord,
+        RecordKind.BASELINE_OUTCOME: BaselineOutcomeRecord,
+        RecordKind.BASELINE_MODEL: BaselineModelRecord,
+        RecordKind.BASELINE_SCORE: BaselineScoreRecord,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
@@ -2855,6 +3070,7 @@ RECORD_READER_REVISION: Final = 10
 """Closed-kind reader revision, not a native release/readiness fact.
 
 Revision10 also reads original ordinary timing version3 and opening/planning version1.
+This carrier additionally reads the four explicit baseline kind/version1 pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
 Revision8 also reads INSTALLATION_OBSERVATION and VERSION_STATUS_CONSUMPTION/version1.
 Revision7 also reads CANARY_VERDICT/version1, a historical native disposition.

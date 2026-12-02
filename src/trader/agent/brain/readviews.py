@@ -104,6 +104,7 @@ from trader_domain.brain_records import (
     AiCallPlannedRecord,
     AiCallRecordV3,
     AiDispatchRecordV3,
+    BaselineScoreRecord,
     CalibrationSnapshotRecord,
     CalibrationSnapshotRecordV2,
     CandidateRecord,
@@ -132,6 +133,8 @@ from trader_domain.canonical_json import canonical_sha256
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Sequence
 
+    from trader_domain.brain_baseline_state import BaselineScoreV1
+    from trader_domain.brain_baselines import BaselineId
     from trader_domain.brain_calibration import CalibrationSnapshot
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_records import (
@@ -226,6 +229,20 @@ class WeightChange:
 
 
 @dataclass(frozen=True, slots=True)
+class BaselineScoreRow:
+    baseline: BaselineId
+    symbol: str | None
+    horizon_s: int
+    as_of_ms: int
+    published_exch_ms: int
+    record_hash: str
+    source_tip_hash: str
+    input_sha256: str
+    score_sha256: str
+    score: BaselineScoreV1
+
+
+@dataclass(frozen=True, slots=True)
 class ScoreboardView:
     """brain.scoreboard: cells, their aggregates and the pools' weights."""
 
@@ -234,6 +251,7 @@ class ScoreboardView:
     aggregates: tuple[ScoreAggregate, ...]
     weights: tuple[WeightRow, ...]
     weight_changes: tuple[WeightChange, ...] = ()
+    baselines: tuple[BaselineScoreRow, ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -357,6 +375,9 @@ class _Journal:
     scores: _History[_CellKey, CellScore] = field(
         default_factory=lambda: _History("READ_SCORE_AMBIGUOUS")
     )
+    baselines: _History[tuple[str, str, int], tuple[str, BaselineScoreRecord]] = field(
+        default_factory=lambda: _History("READ_BASELINE_SCORE_AMBIGUOUS")
+    )
     weights: _History[tuple[str, int, int], WeightSnapshot] = field(
         default_factory=lambda: _History("READ_WEIGHTS_AMBIGUOUS")
     )
@@ -402,6 +423,15 @@ class _Journal:
             self.timing_entries[entry.record_hash] = (position, entry)
         if isinstance(row, (CycleStartedRecord, CycleStartedRecordV2, CycleStartedRecordV3)):
             self._start(row)
+        elif isinstance(row, BaselineScoreRecord):
+            if row.published.exchange_ms is not None:
+                self.baselines.add(
+                    (row.baseline.value, row.symbol or "", row.horizon_s),
+                    row.as_of_ms,
+                    row.score_sha256,
+                    (entry.record_hash, row),
+                    visible_ms=row.published.exchange_ms,
+                )
         elif isinstance(row, ScoreRecord):
             self.scores.add(
                 _cell_key(row.score.cell), row.score.as_of_ms, row.score_sha256, row.score
@@ -776,6 +806,22 @@ def _scoreboard(journal: _Journal, as_of: int) -> ScoreboardView:
         cells=cells,
         aggregates=_aggregates(cells),
         weights=_weights(journal, as_of),
+        baselines=tuple(
+            BaselineScoreRow(
+                baseline=row.baseline,
+                symbol=row.symbol,
+                horizon_s=row.horizon_s,
+                as_of_ms=row.as_of_ms,
+                published_exch_ms=visible,
+                record_hash=record_hash,
+                source_tip_hash=row.source_tip_hash,
+                input_sha256=row.input_sha256,
+                score_sha256=row.score_sha256,
+                score=row.score,
+            )
+            for _, (_, _, (record_hash, row)) in sorted(journal.baselines.latest(as_of).items())
+            if (visible := row.published.exchange_ms) is not None
+        ),
         weight_changes=tuple(
             row
             for _, row in sorted(journal.weight_changes.items())

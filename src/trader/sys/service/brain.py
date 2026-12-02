@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Protocol
 
 from trader.adapters.base.sbox_verbs import LinkFailureError, VerbRefusedError
+from trader.agent.brain.baselines import BaselineBook
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
@@ -37,6 +38,7 @@ from trader.marketdata.session import MarketHub
 from trader.sys.service.brain_account_context import AccountContextPublisher, ContextIdentity
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
+from trader.sys.service.brain_baselines import HubBaselineSource
 from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_canary_schedule import AutomaticCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
@@ -62,6 +64,7 @@ from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_records import ExchangeTimingV1
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
 from trader_domain.clock_service import ObservedExchangeTime
@@ -568,6 +571,8 @@ class BrainService:
         self._daily_snapshot_result: DailySnapshotRun | None = None
         self._started = False
         self._cycle_started = False
+        self._baselines: BaselineBook | None = None
+        self._baseline_maintenance_generation = -1
         self._closed = False
         self.pack_builder: PackBuilder | None = None
         self._exchange_time: OwnedExchangeTime | None = None
@@ -603,9 +608,23 @@ class BrainService:
         self.pack_builder = PackBuilder(HubFacts(hub), policy)
         self._exchange_time = exchange_time
         if self._settings_file is not None and self._packs is not None:
+            if isinstance(exchange_time, ObservedExchangeTime):
+                self._baselines = BaselineBook(
+                    self._journal,
+                    self.runtime.clock,
+                    load_pack=self._packs.get,
+                    observe=lambda: ExchangeTimingV1.from_owned(exchange_time.observe()),
+                    source=HubBaselineSource(hub, self._packs, exchange_time),
+                )
             self._cycle = production_cycle(
-                self.runtime, self._settings_file, self.build_pack, exchange_time, self._packs
+                self.runtime,
+                self._settings_file,
+                self.build_pack,
+                exchange_time,
+                self._packs,
+                baselines=self._baselines,
             )
+            self._baselines = self._cycle.baselines
             if isinstance(exchange_time, ObservedExchangeTime):
                 self._daily = production_daily_snapshots(
                     self.runtime, self._settings_file, self._packs, exchange_time
@@ -649,6 +668,9 @@ class BrainService:
                     self._daily_snapshot_result = self._daily.tick()
                 await cycle.start()
                 self._cycle_started = True
+            if self._baselines is not None and self._baseline_maintenance_generation < 0:
+                await self._baselines.advance()
+                self._baseline_maintenance_generation = self._baselines.maintenance_generation
             while True:
                 await events.get()
                 if self._closed:
@@ -656,6 +678,11 @@ class BrainService:
                 if self._daily is not None:
                     self._daily_snapshot_result = self._daily.tick()
                 cycle.wake()
+                if self._baselines is not None:
+                    generation = self._baselines.maintenance_generation
+                    if generation != self._baseline_maintenance_generation:
+                        await self._baselines.advance()
+                        self._baseline_maintenance_generation = generation
         except FeedClosedError:
             self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
             await cycle.close()

@@ -53,7 +53,9 @@ from trader_domain.clock import NS_PER_S
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+    from trader_domain.brain_records import ExchangeTimingV1
     from trader_domain.clock import Clock
 
 _CYCLE_PERIOD_MS = 900_000
@@ -96,10 +98,12 @@ class CyclePolicy:
     forecast_deadline_s: int
     horizons_s: tuple[int, ...]
     max_repair: int
+    cadence_s: int = _CYCLE_PERIOD_MS // _MS_PER_S
 
     def __post_init__(self) -> None:
         _native_boolean(self.enabled)
         _integer(self.max_repair, 0, MAX_ATTEMPT)
+        _integer(self.cadence_s, 300, 86400)
         if type(self.symbols) is not tuple or not 1 <= len(self.symbols) <= _MAX_SYMBOLS:
             raise CycleRefusedError("CYCLE_POLICY_REFUSED")
         if any(
@@ -149,7 +153,7 @@ class BrainCycleEngine:
     this engine never fabricates an AI_CALL or provider ABSTAIN for a refusal.
     """
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Existing cycle borrows the same baseline book and synchronous capture port.
         self,
         runtime: BrainRuntime,
         clock: Clock,
@@ -159,6 +163,8 @@ class BrainCycleEngine:
         policy: Callable[[], CyclePolicy],
         prepare: ForecastPreparer | None,
         pool: ForecastPool | None = None,
+        baselines: BaselineBook | None = None,
+        capture_baseline: Callable[[int, CyclePolicy], CapturedBaselinePack] | None = None,
     ) -> None:
         if type(runtime) is not BrainRuntime or not all(
             callable(p) for p in (build_pack, exchange_ms, policy)
@@ -167,6 +173,7 @@ class BrainCycleEngine:
         if pool is not None and type(pool) is not ForecastPool:
             raise CycleRefusedError("NATIVE_FORECAST_POOL_REQUIRED")
         self.pool = pool
+        self.baselines, self._capture_baseline = baselines, capture_baseline
         self.runtime, self.clock = runtime, clock
         self._build, self._exchange, self._policy, self._prepare = (
             build_pack,
@@ -655,17 +662,20 @@ class BrainCycleEngine:
     def _cycle_deadline(self, boundary: int, now: int, policy: CyclePolicy) -> int:
         due = boundary + policy.cycle_offset_s * _MS_PER_S
         end = due + policy.forecast_deadline_s * _MS_PER_S
-        if boundary % _CYCLE_PERIOD_MS or not due <= now <= end:
+        if boundary % (policy.cadence_s * _MS_PER_S) or not due <= now <= end:
             raise CycleRefusedError("CYCLE_EXCHANGE_WINDOW_REFUSED")
         return _integer(self._utc() + (end - now) * 1_000_000, 0, MAX_INT64)
 
-    def _original_deadline(self, boundary: int, policy: CyclePolicy) -> OriginalDeadlineV1:
-        observed = self.runtime.observe_timing()
+    def _original_deadline(
+        self, boundary: int, policy: CyclePolicy, observed: ExchangeTimingV1 | None = None
+    ) -> OriginalDeadlineV1:
+        if observed is None:
+            observed = self.runtime.observe_timing()
         if observed.exchange_ms is None or observed.observation is None:
             raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
         due = boundary + policy.cycle_offset_s * _MS_PER_S
         end = due + policy.forecast_deadline_s * _MS_PER_S
-        if boundary % _CYCLE_PERIOD_MS or not due <= observed.exchange_ms <= end:
+        if boundary % (policy.cadence_s * _MS_PER_S) or not due <= observed.exchange_ms <= end:
             raise CycleRefusedError("CYCLE_EXCHANGE_WINDOW_REFUSED")
         return deadline_at_exchange(observed, end)
 
@@ -722,8 +732,15 @@ class BrainCycleEngine:
         return self.runtime.journal.append(start_record)
 
     def _boundary_deadline(
-        self, boundary: int, policy: CyclePolicy
+        self, boundary: int, policy: CyclePolicy, captured: CapturedBaselinePack | None = None
     ) -> tuple[int, int, OriginalDeadlineV1 | None]:
+        if captured is not None and captured.captured.exchange_ms is not None:
+            original = self._original_deadline(boundary, policy, captured.captured)
+            return (
+                captured.as_of_exch_ms,
+                original.deadline_utc_ns,
+                original if self._original_timing else None,
+            )
         if self._original_timing:
             original = self._original_deadline(boundary, policy)
             now = original.origin.exchange_ms
@@ -754,6 +771,9 @@ class BrainCycleEngine:
         if type(supplied) is not CyclePolicy:
             raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
         policy = replace(supplied)
+        captured = (
+            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
+        )
         if not policy.enabled:
             return CycleRun(cycle_id, "DISABLED", ())
         policy.require_forecast_v1()
@@ -784,8 +804,8 @@ class BrainCycleEngine:
                 ("NTC.AI_UNAVAILABLE", "CORE.CONTEXT_OR_ROUTE_UNAVAILABLE"),
             )
             return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", ())
-        now, deadline, original = self._boundary_deadline(boundary, policy)
-        build = self._build(now, policy.symbols)
+        now, deadline, original = self._boundary_deadline(boundary, policy, captured)
+        build = self._build(now, policy.symbols) if captured is None else captured.build
         if type(build) is not PackBuild:
             raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
         for skip in build.skipped:
@@ -853,10 +873,11 @@ class BrainCycleEngine:
         return now
 
     def _next_boundary(self, now: int, policy: CyclePolicy) -> tuple[int, int]:
-        boundary = now // _CYCLE_PERIOD_MS * _CYCLE_PERIOD_MS
+        period = policy.cadence_s * _MS_PER_S
+        boundary = now // period * period
         due = boundary + policy.cycle_offset_s * _MS_PER_S
         if due < now:
-            boundary += _CYCLE_PERIOD_MS
+            boundary += period
             due = boundary + policy.cycle_offset_s * _MS_PER_S
         _exchange_ms(due)
         return due, boundary
@@ -874,7 +895,11 @@ class BrainCycleEngine:
         return replace(supplied)
 
     def _refresh_offset(self, previous: CyclePolicy) -> None:
-        if self._current_policy().cycle_offset_s != previous.cycle_offset_s:
+        current = self._current_policy()
+        if (current.cycle_offset_s, current.cadence_s) != (
+            previous.cycle_offset_s,
+            previous.cadence_s,
+        ):
             self._heap.clear()
 
     async def _pump(self) -> None:
@@ -909,7 +934,8 @@ class BrainCycleEngine:
                     await self._wake.wait()
                     continue
                 if following[1] <= boundary:
-                    following = (due + _CYCLE_PERIOD_MS, boundary + _CYCLE_PERIOD_MS)
+                    period = policy.cadence_s * _MS_PER_S
+                    following = (due + period, boundary + period)
                 heapq.heappush(self._heap, following)
                 continue
             try:

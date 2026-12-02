@@ -11,6 +11,7 @@ from dataclasses import asdict, replace
 from decimal import Decimal
 from typing import Final
 
+from tests.unit.brain.baseline_builders import baseline_records
 from tests.unit.brain.discussion_builders import (
     CLIM,
     NO_COUNTERS,
@@ -419,6 +420,7 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
     timed = timing_records()
     records.extend((timed[RecordKind.EPISODE_OPENED], timed[RecordKind.AI_CALL_PLANNED]))
     records.append(daily_snapshot_plan())
+    records.extend(baseline_records(at=AT_NS).values())
     return {record.kind: record for record in records}
 
 

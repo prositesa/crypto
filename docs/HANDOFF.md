@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 TOOL CLAIM 2026-12-02 (Codex 01a23026 review / win-naji): isolated read-only observation of the fixed retained engine partial through the existing root-role custody command. No native job, cleanup, foreign path or phase verdict; Root reviews before adoption.
+
 - DECISION 2026-12-02 PHASE-EXIT-DEPENDENCY-ONLY-20261202 (Naji; published on main by P10 Root e4de, source on this branch): formal exit uses the dependency map. Open dependencies are 15 on 12 and 16 on 15; closed 3 and 5 are satisfied. Phase 7 does not wait for Phase 6 and uses test2. Kimi's build package stays with the Phase 8 owner, unmerged, acceptance open. Phase 10 pure L0 contracts are in trader_domain; plans and intel are Core orchestration. LIVE still requires 1-19. No phase GREEN and no new native target.
 
 - P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): actual73e reached ARM64 engine readiness and created/removed its internal bridge, then RED at overlayfs container creation (EPERM), with owned cleanup COMPLETE and exact source archive32263149. Reviewed f9c selects VFS in the same private daemon configuration; the existing verifier additionally accepts only exact vfs/cgroupfs/2 and still requires actual native runtime/isolation/cleanup. Original config/verifier BEFORE2FAIL and AFTER33PASS preserve their sources. Source CLOSED0 for this bounded delta; actual VFS runtime, IMAGE/init and phase acceptance remain OPEN. No host daemon, privilege, network or deadline change.

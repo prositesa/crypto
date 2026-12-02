@@ -39,6 +39,7 @@ from trader.sys.service.brain_account_context import AccountContextPublisher, Co
 from trader.sys.service.brain_account_operation import AccountOperationOwner
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile, _value, snapshot
 from trader.sys.service.brain_baselines import HubBaselineSource
+from trader.sys.service.brain_canary import HumanCanaryOwner
 from trader.sys.service.brain_current_status import CurrentStatusOwner
 from trader.sys.service.brain_cycle import production_cycle
 from trader.sys.service.brain_installation import (
@@ -492,6 +493,8 @@ class BrainService:
         admin: BrainAdmin | None = None,
         settings_file: SettingsFile | None = None,
         status_listener: BrainStatusListener | None = None,
+        canary_owner: HumanCanaryOwner | None = None,
+        current_status_owner: CurrentStatusOwner | None = None,
     ) -> None:
         if status_listener is not None and (
             type(status_listener) is not BrainStatusListener
@@ -523,6 +526,27 @@ class BrainService:
         self.admin = admin
         self._settings_file = settings_file
         self._status_listener = status_listener
+        if canary_owner is not None:
+            if type(canary_owner) is not HumanCanaryOwner or settings_file is None:
+                raise RuntimeRefusedError("CANARY_OWNER_UNAVAILABLE")
+            HumanCanaryOwner.check_binding(
+                canary_owner, runtime, settings_file, canary_owner.contexts
+            )
+        self._canary = canary_owner
+        if current_status_owner is not None:
+            if (
+                type(current_status_owner) is not CurrentStatusOwner
+                or type(server) is not BrainServer
+                or status_listener is None
+                or current_status_owner.runtime is not runtime
+                or current_status_owner.files is not settings_file
+                or current_status_owner.contexts is not status_listener.publisher
+                or current_status_owner.producer is not status_listener.producer
+                or server._current_status_owner is not current_status_owner  # noqa: SLF001 -- Same defining factory/server owner.
+            ):
+                raise RuntimeRefusedError("CORE_CURRENT_STATUS_OWNER_REQUIRED")
+            CurrentStatusOwner.check_binding(current_status_owner)
+        self._current_status_owner = current_status_owner
         self._cycle: BrainCycleEngine | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
@@ -557,10 +581,7 @@ class BrainService:
     def _bind_installation(self) -> _InstallationOwner:
         if self._installation is not None or self._closed:
             raise RuntimeRefusedError("CORE_INSTALLATION_OWNER_REQUIRED")
-        owner = _InstallationOwner(self.runtime, self.server, self._log)
-        self.runtime._bind_installation(owner)  # noqa: SLF001 -- Exact bound Core installation-owner port, not a public mapping setter.
-        self.server.bind_installation(owner)
-        NativeHistory(self.runtime, self.server, owner)
+        owner = _bind_installation_owner(self.runtime, self.server, self._log)
         self._installation = owner
         return owner
 
@@ -663,6 +684,10 @@ class BrainService:
             if self._status_listener is not None:
                 await self._status_listener.start()
             await self.runtime.start()
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.start(self._current_status_owner)
+            if self._canary is not None:
+                HumanCanaryOwner.start(self._canary)
             await self.server.start()
             self._started = True
             if self._cycle is not None:
@@ -682,6 +707,10 @@ class BrainService:
     async def close(self) -> None:
         if self._closing_task is None:
             self._closed = True
+            if self._current_status_owner is not None:
+                CurrentStatusOwner.begin_close(self._current_status_owner)
+            if self._canary is not None:
+                HumanCanaryOwner.close(self._canary)
             if self._installation is not None:
                 self._installation.begin_close()  # Close admission before the first shutdown await.
             self.pack_builder = None
@@ -706,14 +735,14 @@ class BrainService:
                     raise retired  # noqa: TRY301 -- Retain the actual task error and identity through the same cleanup.
         except BaseException as primary:
             try:
-                await self._close_installation_components()
+                await self._close_admission_components()
             except BaseException as cleanup:
                 if cleanup is primary:
                     raise
                 raise primary from cleanup
             raise
         else:
-            await self._close_installation_components()
+            await self._close_admission_components()
 
     @staticmethod
     def _retired_market_error(
@@ -731,6 +760,20 @@ class BrainService:
                 ):
                     return failure
         return retired
+
+    async def _close_admission_components(self) -> None:
+        """Close active STATUS and installation owners before their shared owners."""
+        try:
+            if self._current_status_owner is not None:
+                await CurrentStatusOwner.close(self._current_status_owner)
+        except BaseException as primary:
+            try:
+                await self._close_installation_components()
+            except BaseException as cleanup:
+                raise primary from cleanup
+            raise
+        else:
+            await self._close_installation_components()
 
     async def _close_installation_components(self) -> None:
         try:
@@ -785,6 +828,30 @@ class BrainService:
             raise primary
 
 
+def _bind_installation_owner(
+    runtime: BrainRuntime,
+    server: BrainServer,
+    log: BrainLog,
+) -> _InstallationOwner:
+    owner = _InstallationOwner(runtime, server, log)
+    runtime._bind_installation(owner)  # noqa: SLF001 -- Original privileged composition before tasks or sessions.
+    server.bind_installation(owner)
+    NativeHistory(runtime, server, owner)
+    return owner
+
+
+def _bind_current_status(
+    server: BrainServer,
+    files: SettingsFile,
+    contexts: AccountContextPublisher,
+    listener: BrainStatusListener,
+    history: NativeHistory,
+) -> CurrentStatusOwner:
+    owner = CurrentStatusOwner(server.runtime, files, contexts, listener.producer, history)
+    server.bind_current_status(owner)
+    return owner
+
+
 def _installation_specs(clock: Clock, log: BrainLog) -> dict[ProviderId, ProviderSpec]:
     # The catalog validates existing HUMAN models. It supplies no installed tree,
     # including if a future compiled catalog contains a desired release pin.
@@ -805,7 +872,9 @@ class _CoreContextIdentityReader:
         return ContextIdentity(installation_boot_id(), installation_clock_domain())
 
 
-def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainService:
+def production_brain(  # noqa: PLR0915 -- Keep the actual factory's resource construction and retirement in one scope.
+    settings: Settings, clock: Clock, log: BrainLog
+) -> BrainService:
     group = _native_group()
     policy, models = snapshot(settings)
     specs = _installation_specs(clock, log)
@@ -828,14 +897,23 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
         )
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())
         contexts.recover_logins()
+        contexts.recover_statuses()
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
-        runtime.bind_invocations(CoreInvocationProducer(journal, clock, publisher=contexts))
+        invocations = CoreInvocationProducer(journal, clock, publisher=contexts)
+        runtime.bind_invocations(invocations)
         settings_file = SettingsFile(brain_directory, journal, settings)
         admin = BrainAdmin(settings, runtime, settings_file, contexts=contexts)
+        canary = HumanCanaryOwner(runtime, settings_file, contexts, invocations)
+        admin.bind_canary(canary)
         server = BrainServer(runtime, path=_BRAIN_SOCKET, socket_gid=group)
         status_listener = BrainStatusListener(
             runtime, contexts, timeout_ms=REQUEST_TIMEOUT_S * 1000
+        )
+        installation = _bind_installation_owner(runtime, server, log)
+        history = installation._history_owner()  # noqa: SLF001 -- Same actual factory-bound native owner/history.
+        current_status = _bind_current_status(
+            server, settings_file, contexts, status_listener, history
         )
         service = BrainService(
             runtime,
@@ -846,8 +924,10 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             admin=admin,
             settings_file=settings_file,
             status_listener=status_listener,
+            canary_owner=canary,
+            current_status_owner=current_status,
         )
-        installation = service._bind_installation()  # noqa: SLF001 -- Actual production factory binds the sole native reader/history owner.
+        service._installation = installation  # noqa: SLF001 -- Same early factory-bound native owner; no reconstruction or adoption.
         operations = AccountOperationOwner(runtime, contexts)
         try:
             operations.recover()

@@ -6,7 +6,7 @@ from typing import get_args
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from tests.unit.learn.test_adapt import cell, changed, manifest, param_change
 from trader_domain.learn_adapt import (
@@ -49,6 +49,43 @@ def test_no_reachable_manifest_multiplier_exceeds_one(
     assert value is not None
     assert D(0) <= value <= D(1)
     assert value == factors[state] * regime * execution * symbol
+
+
+_ANY_FACTOR = st.decimals(min_value=0, max_value=3, places=2, allow_nan=False, allow_infinity=False)
+
+
+@given(
+    state=st.sampled_from(tuple(RuleState)),
+    m_state=_ANY_FACTOR,
+    regime=_ANY_FACTOR,
+    execution=_ANY_FACTOR,
+    symbol=_ANY_FACTOR,
+    absent_symbol=st.booleans(),
+)
+def test_no_constructible_manifest_multiplier_exceeds_one(
+    state: RuleState,
+    m_state: Decimal,
+    regime: Decimal,
+    execution: Decimal,
+    symbol: Decimal,
+    *,
+    absent_symbol: bool,
+) -> None:
+    # Any factor on a 0.01 grid up to 3: either the closed record refuses it, or m_learn <= 1.
+    try:
+        current = changed(
+            manifest(),
+            cells=(CellBinding(cell=cell(), state=state, m_state=m_state, m_regime=regime),),
+            m_exec=(ExecBinding(family=cell().family, tercile=1, m=execution),),
+            symbol_throttles=()
+            if absent_symbol
+            else (SymbolThrottle(symbol="BTCUSDT", m=symbol, until_ns=100),),
+        )
+    except ValidationError:
+        return
+    value = m_learn_of(current, cell(), "BTCUSDT", cell().family, 1, now_ns=1)
+    assert value is not None
+    assert D(0) <= value <= D(1)
 
 
 @given(delta=st.integers(min_value=-100, max_value=100).filter(lambda x: x != 0))

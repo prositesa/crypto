@@ -8,11 +8,12 @@ the coordinator after these calls return, so no database transaction spans file/
 from __future__ import annotations
 
 import hashlib
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
 
 from pydantic import Field, model_validator
 
-from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader_domain.canonical_json import canonical_bytes
@@ -39,18 +40,20 @@ from trader_domain.lab_ledger import (
     trial_key,
     trial_statistics,
 )
-from trader_domain.lab_records import ReportRecord  # noqa: TC001 -- Pydantic field type at runtime.
-from trader_domain.lab_spec import JobSpec  # noqa: TC001 -- Pydantic field type at runtime.
+from trader_domain.lab_records import ReportRecord, RunSeal, parse_record
+from trader_domain.lab_result_document import BatchResultDocument  # noqa: TC001 -- Pydantic field type at runtime.
+from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
 from trader_domain.lab_stats import raw_moments
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import Sha256Hex, plain_object
+from trader_domain.risk_records import GENESIS_HASH, Sha256Hex, plain_object
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
+    from trader_domain.lab_records import LabRecord
 
 
 _CONTEXT = AuditContext("SYSTEM", "lab.ingest", RiskBook.BACKTEST)
@@ -61,6 +64,7 @@ class RegisteredBatch(LabModel):
     jobs: Annotated[tuple[JobSpec, ...], Field(min_length=1, max_length=MAX_GRID_POINTS)]
     policy: StatisticalPolicy
     deadline_utc_ns: Nanoseconds
+    source: RegistrationSource | None = Field(default=None, exclude_if=lambda value: value is None)
 
     @model_validator(mode="after")
     def _registered_context(self) -> Self:
@@ -83,6 +87,19 @@ class IngestResult(LabModel):
     completed: Nanoseconds
     failed: Nanoseconds
     global_trial_count: Nanoseconds
+    result_document: BatchResultDocument | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class LabIngestReceipt:
+    """The original committed result and its own LAB_INGESTED audit coordinates."""
+
+    result: IngestResult
+    ingest_audit: AuditHead
+    ingested_utc_ns: int
+    outcomes_sha256: str
 
 
 class BatchCursor(LabModel):
@@ -99,10 +116,152 @@ class BatchProgress(LabModel):
     result: IngestResult | None
 
 
+@dataclass(frozen=True, slots=True)
+class LabTrialOrigin:
+    """Original committed lab evidence, not a SourceJournal/TRADE_COMPLETED event.
+
+    ``event_id`` is the existing lab_trial_event primary key. The audit anchor and UTC
+    timestamp belong to that batch's original LAB_INGESTED row, never today's audit head.
+    """
+
+    batch_id: str
+    trial_ref: str
+    event_id: str
+    entry: RunEntry
+    outcome: TrialOutcome
+    ingest_audit: AuditHead
+    ingested_utc_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _OriginRow:
+    event_id: str
+    entry: RunEntry
+    outcome_data: bytes | None
+    audit: AuditHead
+    timestamp: int
+    remaining_bytes: int
+
+
 def _text(value: object) -> bytes:
     if type(value) is not str:
         raise RepositoryError("LAB_PERSISTED_TEXT_REQUIRED")
     return value.encode("utf-8")
+
+
+def _origin_text(value: object, size: object, maximum: int) -> bytes:
+    if type(size) is not int or size < 0:
+        raise RepositoryError("LAB_ORIGIN_TEXT_SIZE_REQUIRED")
+    if size > maximum:
+        raise RepositoryError("LAB_ORIGIN_BYTE_LIMIT")
+    data = _text(value)
+    if len(data) != size:
+        raise RepositoryError("LAB_ORIGIN_TEXT_SIZE_REQUIRED")
+    return data
+
+
+def _origin_row(writer: WriterConnection, batch_id: str, job: JobSpec, maximum: int) -> _OriginRow:
+    rows = writer.query(
+        "SELECT ev.event_id,length(CAST(ev.entry_json AS BLOB)),"
+        "CASE WHEN length(CAST(ev.entry_json AS BLOB))<=? THEN ev.entry_json END,"
+        "length(CAST(ev.outcome_json AS BLOB)),"
+        "CASE WHEN length(CAST(ev.entry_json AS BLOB))+"
+        "length(CAST(ev.outcome_json AS BLOB))<=? THEN ev.outcome_json END,"
+        "ing.audit_seq,au.database_name,au.row_hash,au.ts_utc_ns "
+        "FROM lab_ingest ing JOIN lab_trial_event ev ON ev.audit_seq=ing.audit_seq "
+        "AND ev.trial_id=? JOIN audit_log au ON au.seq=ing.audit_seq "
+        "WHERE ing.batch_id=? LIMIT 2",
+        (maximum, maximum, trial_id(trial_key(job)), batch_id),
+    )
+    if not rows:
+        raise RepositoryError("LAB_ORIGIN_NOT_COMMITTED")
+    if len(rows) != 1:
+        raise RepositoryError("LAB_ORIGIN_AMBIGUOUS")
+    (
+        identity,
+        entry_size,
+        entry_data,
+        outcome_size,
+        outcome_data,
+        sequence,
+        database,
+        digest,
+        stamp,
+    ) = rows[0]
+    if (
+        type(identity) is not str
+        or type(sequence) is not int
+        or sequence <= 0
+        or type(database) is not str
+        or type(digest) is not str
+        or type(stamp) is not int
+        or stamp < 0
+    ):
+        raise RepositoryError("LAB_ORIGIN_AUDIT_ANCHOR_REQUIRED")
+    raw_entry = _origin_text(entry_data, entry_size, maximum)
+    remaining = maximum - len(raw_entry)
+    raw_outcome = (
+        None if outcome_size is None else _origin_text(outcome_data, outcome_size, remaining)
+    )
+    if raw_outcome is not None:
+        remaining -= len(raw_outcome)
+    entry = RunEntry.from_bytes(raw_entry)
+    if entry.job != job:
+        raise RepositoryError("LAB_ORIGIN_JOB_MISMATCH")
+    return _OriginRow(
+        identity, entry, raw_outcome, AuditHead(database, sequence, digest), stamp, remaining
+    )
+
+
+def _origin_records(
+    writer: WriterConnection,
+    batch_id: str,
+    job_sha256: str,
+    *,
+    max_records: int,
+    max_bytes: int,
+    check_budget: Callable[[], None],
+) -> tuple[LabRecord, ...]:
+    records: list[LabRecord] = []
+    cursor, remaining = -1, max_bytes
+    while True:
+        check_budget()
+        limit = min(MAX_GRID_POINTS, max_records - len(records) + 1)
+        sizes = writer.query(
+            "SELECT sequence,length(CAST(record_json AS BLOB)) FROM lab_result_record "
+            "WHERE batch_id=? AND job_sha256=? AND sequence>? ORDER BY sequence LIMIT ?",
+            (batch_id, job_sha256, cursor, limit),
+        )
+        if not sizes:
+            return tuple(records)
+        page: list[tuple[int, int]] = []
+        for sequence, size in sizes:
+            if type(sequence) is not int or sequence <= cursor or type(size) is not int or size < 0:
+                raise RepositoryError("LAB_ORIGIN_RECORD_RANGE_REQUIRED")
+            page.append((sequence, size))
+        if len(records) + len(page) > max_records:
+            raise RepositoryError("LAB_ORIGIN_RECORD_LIMIT")
+        if sum(size for _, size in page) > remaining:
+            raise RepositoryError("LAB_ORIGIN_BYTE_LIMIT")
+        check_budget()
+        rows = writer.query(
+            "SELECT sequence,record_json FROM lab_result_record WHERE batch_id=? "
+            "AND job_sha256=? AND sequence>? AND sequence<=? ORDER BY sequence LIMIT ?",
+            (batch_id, job_sha256, cursor, page[-1][0], len(page)),
+        )
+        if len(rows) != len(page):
+            raise RepositoryError("LAB_ORIGIN_RECORDS_MISSING")
+        for (sequence, size), row in zip(page, rows, strict=True):
+            check_budget()
+            if row[0] != sequence:
+                raise RepositoryError("LAB_ORIGIN_RECORD_RANGE_REQUIRED")
+            data = _origin_text(row[1], size, remaining)
+            record = parse_record(data)
+            if record.sequence != sequence:
+                raise RepositoryError("LAB_ORIGIN_RECORD_RANGE_REQUIRED")
+            records.append(record)
+            remaining -= len(data)
+        cursor = page[-1][0]
 
 
 def _outcomes_digest(outcomes: tuple[TrialOutcome, ...]) -> str:
@@ -209,6 +368,38 @@ def _batch(writer: WriterConnection, batch_id: str) -> RegisteredBatch:
 def _result(writer: WriterConnection, batch_id: str) -> IngestResult | None:
     rows = writer.query("SELECT result_json FROM lab_ingest WHERE batch_id=?", (batch_id,))
     return None if not rows else IngestResult.from_bytes(_text(rows[0][0]))
+
+
+def _require_ingest_cut(writer: WriterConnection, audit: AuditLog, cut: AuditHead) -> None:
+    if audit.database_name != "core.db":
+        raise RepositoryError("LAB_INGEST_CORE_AUDIT_REQUIRED")
+    verified = audit.verify_new()
+    anchor = (
+        [(GENESIS_HASH,)]
+        if cut.sequence == 0
+        else writer.query("SELECT row_hash FROM audit_log WHERE seq=? LIMIT 1", (cut.sequence,))
+    )
+    if cut.sequence > verified.sequence or anchor != [(cut.row_hash,)]:
+        raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
+
+
+def _replay_result(
+    writer: WriterConnection,
+    batch_id: str,
+    outcomes_sha256: str,
+    result_document: BatchResultDocument | None,
+) -> IngestResult | None:
+    prior = writer.query("SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,))
+    if not prior:
+        return None
+    if prior[0][0] != outcomes_sha256:
+        raise RepositoryConflictError("LAB_COMMITTED_OUTCOME_CONFLICT")
+    result = _result(writer, batch_id)
+    if result is None:
+        raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
+    if result.result_document != result_document:
+        raise RepositoryConflictError("LAB_COMMITTED_DOCUMENT_CONFLICT")
+    return result
 
 
 def _progress(writer: WriterConnection, batch_id: str) -> BatchProgress:
@@ -327,6 +518,7 @@ class LabRepository:
         outcomes: tuple[TrialOutcome, ...],
         *,
         before_commit: Callable[[], None] | None = None,
+        result_document: BatchResultDocument | None = None,
     ) -> IngestResult:
         """One atomic result/audit/ledger transaction; replay returns the committed result."""
         ordered = _checked_outcomes(outcomes)
@@ -346,16 +538,13 @@ class LabRepository:
                         verdict = ingest_verdict(batch.registration, outcome)
                         if verdict is not IngestCode.ACCEPT:
                             raise RepositoryError("LAB_" + verdict.value)
-                prior = writer.query(
-                    "SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,)
-                )
-                if prior:
-                    if prior[0][0] != digest:
-                        raise RepositoryConflictError("LAB_COMMITTED_OUTCOME_CONFLICT")
-                    result = _result(writer, batch_id)
-                    if result is None:
-                        raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
-                    return result
+                if result_document is not None:
+                    result_document.require_inputs(
+                        batch_id=batch_id, source=batch.source, outcomes=ordered
+                    )
+                replayed = _replay_result(writer, batch_id, digest, result_document)
+                if replayed is not None:
+                    return replayed
                 entries = tuple(_run_entry(item) for item in ordered)
                 population = _population(writer, ordered, self._check_budget)
                 metrics = core_metrics(ordered, entries, (), batch.policy, population=population)
@@ -371,10 +560,20 @@ class LabRepository:
                     completed=sum(isinstance(x, TrialDelivery) for x in ordered),
                     failed=sum(not isinstance(x, TrialDelivery) for x in ordered),
                     global_trial_count=total,
+                    result_document=result_document,
                 )
                 audit = AuditLog(writer, self.owner.clock).append_pending(
                     "LAB_INGESTED",
-                    {"batch_id": batch_id, "outcomes_sha256": digest, "trial_count": total},
+                    {
+                        "batch_id": batch_id,
+                        "outcomes_sha256": digest,
+                        "trial_count": total,
+                        **(
+                            {}
+                            if result_document is None
+                            else {"result_document_sha256": result_document.digest()}
+                        ),
+                    },
                     _CONTEXT,
                     input_ref=batch_id,
                 )
@@ -552,6 +751,136 @@ class LabRepository:
 
     def get(self, batch_id: str) -> BatchProgress:
         return self.owner.call(lambda writer: _progress(writer, batch_id))
+
+    def ingest_at_cut(self, batch_id: str, *, through_audit: AuditHead) -> LabIngestReceipt | None:
+        """Read original ingest evidence visible at this verified Core audit prefix.
+
+        Registration cursors only enumerate batches. Visibility is determined by the
+        original LAB_INGESTED sequence, independent of later unrelated commits.
+        No report, metrics, gate or current population is recalculated.
+        """
+        if (
+            type(through_audit) is not AuditHead
+            or through_audit.database_name != "core.db"
+            or type(through_audit.sequence) is not int
+            or not 0 <= through_audit.sequence <= INT64_MAX
+            or type(through_audit.row_hash) is not str
+        ):
+            raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
+
+        def operation(writer: WriterConnection) -> LabIngestReceipt | None:
+            self.check_budget()
+            audit = AuditLog(writer, self.owner.clock, abort_check=self._check_budget)
+            _require_ingest_cut(writer, audit, through_audit)
+            rows = writer.query(
+                "SELECT ing.result_json,ing.outcomes_sha256,ing.audit_seq,au.database_name,"
+                "au.row_hash,au.ts_utc_ns,au.action,au.input_ref FROM lab_ingest ing "
+                "JOIN audit_log au ON au.seq=ing.audit_seq "
+                "WHERE ing.batch_id=? AND ing.audit_seq<=? LIMIT 1",
+                (batch_id, through_audit.sequence),
+            )
+            self.check_budget()
+            if not rows:
+                return None
+            text, digest, sequence, database, row_hash, timestamp, action, input_ref = rows[0]
+            if (
+                type(digest) is not str
+                or type(sequence) is not int
+                or sequence <= 0
+                or database != "core.db"
+                or type(row_hash) is not str
+                or type(timestamp) is not int
+                or not 0 <= timestamp <= INT64_MAX
+                or action != "LAB_INGESTED"
+                or input_ref != batch_id
+            ):
+                raise RepositoryError("LAB_INGEST_RECEIPT_REQUIRED")
+            result = IngestResult.from_bytes(_text(text))
+            payload = audit.payload(sequence)
+            if (
+                result.batch_id != batch_id
+                or payload.get("batch_id") != batch_id
+                or payload.get("outcomes_sha256") != digest
+            ):
+                raise RepositoryConflictError("LAB_INGEST_RECEIPT_CONFLICT")
+            self.check_budget()
+            return LabIngestReceipt(
+                result, AuditHead(database, sequence, row_hash), timestamp, digest
+            )
+
+        return self.owner.call(operation)
+
+    def origin_for(
+        self, batch_id: str, trial_ref: str, *, max_records: int, max_bytes: int
+    ) -> LabTrialOrigin:
+        """Read a bounded original outcome after spool retirement and Core restart.
+
+        The byte allocation covers stored batch/entry/outcome/record payloads. Metadata and
+        rows are read through this repository's existing Store writer; nothing is appended.
+        A completed envelope is reconstructed only from its persisted facts and original
+        seal hash. No current statistics, global trial count, clock or audit head is read.
+        """
+        if (
+            type(max_records) is not int
+            or max_records < 0
+            or type(max_bytes) is not int
+            or max_bytes <= 0
+        ):
+            raise ValueError("LAB_ORIGIN_ALLOCATIONS_REQUIRED")
+
+        def operation(writer: WriterConnection) -> LabTrialOrigin:
+            self.check_budget()
+            rows = writer.query(
+                "SELECT length(CAST(batch_json AS BLOB)),"
+                "CASE WHEN length(CAST(batch_json AS BLOB))<=? THEN batch_json END "
+                "FROM lab_batch WHERE batch_id=? LIMIT 1",
+                (max_bytes, batch_id),
+            )
+            if not rows:
+                raise RepositoryError("LAB_UNREGISTERED_BATCH")
+            raw_batch = _origin_text(rows[0][1], rows[0][0], max_bytes)
+            batch = RegisteredBatch.from_bytes(raw_batch)
+            job = next((item for item in batch.jobs if item.trial_ref == trial_ref), None)
+            if job is None:
+                raise RepositoryError("LAB_ORIGIN_JOB_REQUIRED")
+            self.check_budget()
+            stored = _origin_row(writer, batch_id, job, max_bytes - len(raw_batch))
+            if stored.entry.kind == "RUN_COMPLETED":
+                if stored.outcome_data is not None or stored.entry.seal_sha256 is None:
+                    raise RepositoryError("LAB_ORIGIN_COMPLETED_ENVELOPE_REQUIRED")
+                records = _origin_records(
+                    writer,
+                    batch_id,
+                    job.digest(),
+                    max_records=max_records,
+                    max_bytes=stored.remaining_bytes,
+                    check_budget=self._check_budget,
+                )
+                manifest = RunManifest.for_job(job)
+                seal = RunSeal.build(job, manifest, records)
+                if seal.sha256 != stored.entry.seal_sha256:
+                    raise RepositoryError("LAB_ORIGIN_SEAL_MISMATCH")
+                outcome: TrialOutcome = TrialDelivery(
+                    job=job, manifest=manifest, records=records, seal=seal
+                )
+            else:
+                if stored.outcome_data is None:
+                    raise RepositoryError("LAB_ORIGIN_OUTCOME_REQUIRED")
+                outcome = FailedTrial.from_bytes(stored.outcome_data)
+                if outcome.job != job or _run_entry(outcome) != stored.entry:
+                    raise RepositoryError("LAB_ORIGIN_JOB_MISMATCH")
+            self.check_budget()
+            return LabTrialOrigin(
+                batch_id,
+                trial_ref,
+                stored.event_id,
+                stored.entry,
+                outcome,
+                stored.audit,
+                stored.timestamp,
+            )
+
+        return self.owner.call(operation)
 
     def trial_keys(self) -> tuple[TrialKey, ...]:
         return self.owner.call(

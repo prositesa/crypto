@@ -244,7 +244,10 @@ AMENDMENT_5_SCOPE = {
     "hardening_h3_pass": ("native_h3", ("keyed/OS/egress", "G06")),
     "hardening_h4_pass": ("hardening", ("D1-D7", "unchanged controls")),
     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
-    "verifier_v_pass": ("root", ("single final whole workflow", "not a second campaign")),
+    "verifier_v_pass": (
+        "root",
+        ("Shared validator joins original whole", "no relabelled whole run"),
+    ),
 }
 
 
@@ -457,3 +460,36 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
 @given(st.sets(st.integers(min_value=-2, max_value=25)))
 def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
+
+
+PHASE_12_NAMES = (
+    "leakage_flags",
+    "rerun_hash_equal",
+    "shell_equivalence",
+    "sim_parity",
+    "survivorship_gap",
+    "trials_without_ledger_row",
+    "crash_suite_complete",
+    "mutation_survivors",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_12_registration_records_no_acceptance() -> None:
+    assert exit_names(12) == PHASE_12_NAMES
+    missing = evaluate_phase_exit(12, {})
+    assert not missing.passed
+    assert missing.missing == PHASE_12_NAMES
+    assert evaluate_phase_exit(12, dict.fromkeys(PHASE_12_NAMES, True)).passed
+
+
+@pytest.mark.parametrize("name", PHASE_12_NAMES)
+def test_phase_12_each_missing_or_nonboolean_fact_refuses(name: str) -> None:
+    for wrong in (False, 1, None):
+        facts: dict[str, object] = dict.fromkeys(PHASE_12_NAMES, True)
+        facts[name] = wrong
+        assert not evaluate_phase_exit(12, facts).passed
+    absent = dict.fromkeys((key for key in PHASE_12_NAMES if key != name), True)
+    assert not evaluate_phase_exit(12, absent).passed

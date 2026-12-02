@@ -1,6 +1,6 @@
 """LE1 deterministic Decimal statistics; no policy writer or trading authority (L0).
 
-Learning PLAN5.2/LE1: decay/Kish, cluster and Newey-West corrections, DL shrinkage,
+Learning PLAN5.2/LE1: decay/Kish, cluster and Newey-West corrections, fixed-n0 shrinkage,
 Wilson intervals and fixed-sample design. Estimates are not LOOSEN gates. Missing or
 unidentifiable variance/effective sample size stays None, not zero evidence.
 LEARN_CTX is prec34/ROUND_HALF_EVEN with fatal arithmetic/float traps; external values
@@ -332,6 +332,7 @@ def dersimonian_laird_n0(
     maximum: Decimal,
     fallback: Decimal,
 ) -> PriorEstimate:
+    """Display-only DL diagnostic; never supplies n0 for decisions or ranking."""
     values, variance = _values(means), _values(variances)
     within_variance, minimum, maximum, fallback = map(
         native_decimal, (within_variance, minimum, maximum, fallback)
@@ -364,6 +365,11 @@ class ShrunkEstimate:
 def shrink(
     mean: Decimal, sd: Decimal, effective_n: Decimal, parent_mean: Decimal, n0: Decimal
 ) -> ShrunkEstimate:
+    """Shrink a cell estimate toward its parent with the one fixed prior strength ``n0``.
+
+    Learning AMENDMENT LE-DESIGN/5.2-SHRINK: callers pass ``learn.shrink.n0_default`` (180) for
+    estimates, ranking and m_regime; no n0 is estimated from the data.
+    """
     mean, sd, effective_n, parent_mean, n0 = map(
         native_decimal, (mean, sd, effective_n, parent_mean, n0)
     )

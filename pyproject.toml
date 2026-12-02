@@ -719,3 +719,20 @@ source_modules = ["trader.labdata"]
 forbidden_modules = ["trader.adapters", "trader.admin", "trader.agent", "trader.bus", "trader.config", "trader.execution", "trader.intel", "trader.learn", "trader.marketdata", "trader.obs", "trader.plans", "trader.positions", "trader.recon", "trader.risk", "trader.store", "trader.sys", "trader.tools", "trader_ctl", "trader_dash", "trader_harness", "trader_lab", "trader_safebox", "trader_shim", "cryptography", "smtplib", "sqlite3", "sqlalchemy", "alembic", "apsw", "win32cred", "win32crypt", "socket", "ssl", "_socket", "_ssl", "httpx2", "httpcore2", "h11", "requests", "aiohttp", "urllib3", "http", "websockets", "anyio", "sniffio", "wsproto", "trio", "selectors", "ctypes", "subprocess", "multiprocessing", "pty"]
 allow_indirect_imports = false
 broken_contract_guidance = "BT3 / AR-P-12: Core labdata consumes L0 metadata and public source snapshots. Its own package and trader_domain only; sinks/fetchers are injected. No other Core or satellite imports, network/process/SQL/credential/signing capability or ignored imports."
+
+[[tool.importlinter.contracts]]
+id = "AR-P-14-LEARN"
+name = "AR-P-14: learning uses L0 ports and the existing Store, bus and configuration"
+type = "forbidden"
+source_modules = ["trader.learn"]
+forbidden_modules = [
+    "trader.adapters",
+    "trader.admin.vault",
+    "trader.execution",
+    "trader.marketdata",
+    "trader.recon",
+    "trader.risk",
+    "trader_dash",
+    "trader_harness",
+]
+allow_indirect_imports = false

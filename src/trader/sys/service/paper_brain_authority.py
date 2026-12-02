@@ -157,6 +157,15 @@ class BrainOrderAuthorities:
             self._failure = BrainAuthorityUnavailableError("BRAIN_DECISION_PUBLICATION_UNAVAILABLE")
             self._failure.__cause__ = error
 
+    def observe_decision(self, entry: JournalEntry) -> None:
+        """Original owner notification after durable append/projection; no authority grant.
+
+        Notification DATA never replaces the complete actual journal/pack join.
+        The next read consumes the same owner prefix, including later failures.
+        """
+        del entry
+        self._tip = None
+
     def _publish(self, episode_id: str) -> None:
         entries = self._prefix()
         if any(

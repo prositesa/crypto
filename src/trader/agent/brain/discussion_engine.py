@@ -1354,7 +1354,9 @@ class DiscussionEngine:
         original = decision_record(episode, ended, at_utc_ns=self._utc())
         opening = self._opened(entries, episode.episode_id)
         if opening is None:
-            return self.runtime.journal.append(original).record_hash
+            entry = self.runtime.journal.append(original)
+            self.runtime.decision_published(entry)
+            return entry.record_hash
         published = self.runtime.observe_timing()
         fields = {
             name: getattr(original, name) for name in DecisionRecord.model_fields if name != "v"
@@ -1366,7 +1368,9 @@ class DiscussionEngine:
             published=published,
         )
         record = DecisionRecordV3.model_validate(fields, strict=True)
-        return self.runtime.journal.append(record).record_hash
+        entry = self.runtime.journal.append(record)
+        self.runtime.decision_published(entry)
+        return entry.record_hash
 
     def _completed_call(
         self, journal_hash: str, request_id: str

@@ -529,6 +529,7 @@ class BrainService:
         )
         if self.order_authorities is not None:
             runtime.bind_order_decision_consumer(self.order_authorities.observe_result)
+            runtime.bind_decision_consumer(self.order_authorities.observe_decision)
         self.admin = admin
         self._settings_file = settings_file
         self._status_listener = status_listener

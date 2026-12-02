@@ -11,6 +11,7 @@ from dataclasses import asdict
 from decimal import Decimal
 from typing import Final
 
+from tests.unit.brain.baseline_builders import baseline_records
 from tests.unit.brain.discussion_builders import (
     CLIM,
     NO_COUNTERS,
@@ -412,6 +413,7 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
     started = next(row for row in records if isinstance(row, CycleStartedRecord))
     records.extend(ordinary_plan_samples(started))
     records.append(daily_snapshot_plan())
+    records.extend(baseline_records(at=AT_NS).values())
     return {record.kind: record for record in records}
 
 

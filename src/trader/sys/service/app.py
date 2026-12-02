@@ -176,8 +176,8 @@ class NativeVault:
 
         if self._production is None:
             self._production = production_vault(self._clock, key_fd=self._descriptor.take())
-            self._log.bind_masker(self._production.masker.mask)
         owner = self._production
+        self._log.bind_masker(owner.masker.mask)
         return assess(
             owner.directory,
             owner.file_keys,

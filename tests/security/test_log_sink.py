@@ -344,7 +344,8 @@ def test_a_broken_stream_raises_only_a_fixed_sanitized_error(failed_operation: s
     writer = RedactingWriter(Broken())
     handler = RedactingLogHandler(writer)
     record = logging.LogRecord(_LOGGER, logging.ERROR, __file__, 1, "text", (), None)
-    assert not writer.output_failed
+    initially_failed = writer.output_failed
+    assert not initially_failed
     with pytest.raises(LogSinkOutputError, match=r"^CORE_LOG_OUTPUT_FAILED$") as error:
         handler.handle(record)
     assert error.value.__suppress_context__

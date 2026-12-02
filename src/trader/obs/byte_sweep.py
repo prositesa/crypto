@@ -48,12 +48,12 @@ import json
 import os
 import re
 import stat
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Generator, Iterable
 from contextlib import closing
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
-from typing import Final
+from typing import Final, cast
 
 MIN_CANARY_BYTES: Final = 8
 DEFAULT_CHUNK_BYTES: Final = 1 << 20
@@ -519,7 +519,13 @@ def sweep_tree(
     # Closing the generator also retires ancestor descriptors when a finding cap stops us.
     pending = {str(Path(top))}
     try:
-        with closing(os.fwalk(top, follow_symlinks=False)) as walk:
+        # CPython 3.14 Lib/os.py fwalk is a generator: close runs its FD-stack finally.
+        # Typeshed exposes only Iterator, omitting that real cleanup operation.
+        rows = cast(
+            "Generator[tuple[str, list[str], list[str], int]]",
+            os.fwalk(top, follow_symlinks=False),
+        )
+        with closing(rows) as walk:
             for directory, subdirectories, names, parent in walk:
                 pending.discard(str(Path(directory)))
                 subdirectories.sort()

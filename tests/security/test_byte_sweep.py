@@ -11,7 +11,7 @@ import json
 import os
 import re
 import sqlite3
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Generator, Iterator
 from contextlib import closing
 from pathlib import Path
 from typing import Any, Self, cast
@@ -709,8 +709,13 @@ def test_a_later_traversal_error_retains_already_completed_file_results(
 
     def interrupted_walk(
         path: str, *, follow_symlinks: bool
-    ) -> Iterator[tuple[str, list[str], list[str], int]]:
-        with closing(real_fwalk(path, follow_symlinks=follow_symlinks)) as walk:
+    ) -> Generator[tuple[str, list[str], list[str], int]]:
+        # Match CPython's generator contract so the injected failure also closes its FDs.
+        rows = cast(
+            "Generator[tuple[str, list[str], list[str], int]]",
+            real_fwalk(path, follow_symlinks=follow_symlinks),
+        )
+        with closing(rows) as walk:
             yield next(walk)
             raise OSError(5, "synthetic directory listing failure")
 

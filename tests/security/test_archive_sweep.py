@@ -12,6 +12,7 @@ import gzip
 import importlib
 import io
 import lzma
+import operator
 import os
 import stat
 import struct
@@ -1018,8 +1019,9 @@ def test_zip_metadata_guard_refuses_oversized_reads_before_the_underlying_reader
 
         def read(self, size: SupportsIndex | None = -1, /) -> bytes:
             assert size is not None
-            self.reads.append(int(size))
-            return super().read(size)
+            requested = operator.index(size)
+            self.reads.append(requested)
+            return super().read(requested)
 
     with ObservedInput() as source:
         guarded = archive_sweep._ZipMetadataInput(source, budget=MAX_HEADER_BYTES)
@@ -1492,7 +1494,7 @@ def test_a_huge_declared_member_ends_its_tar_before_a_stream_seek(
         if distance > ArchiveLimits().max_member_bytes:
             attempted.append(distance)
             raise OversizedSkipError
-        return cast("int", original_seek(stream, pos))
+        return original_seek(stream, pos)
 
     def without_skip_bound(_tar: object, _info: object, _limit: int) -> None:
         """Mutant: permit the next TarFile call to skip the declared member."""

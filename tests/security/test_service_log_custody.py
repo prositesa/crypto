@@ -24,7 +24,7 @@ from trader.obs.log_sink import (
     installed_core_log_sinks,
 )
 from trader.sys.service.app import JsonLog, KeyDescriptor, NativeVault
-from trader_domain.clock import ManualClock
+from trader_domain.clock import Clock, ManualClock
 
 _SHORT = "hunter2-xy"  # Synthetic, short enough to require the registered-value mask.
 
@@ -95,6 +95,66 @@ def test_missing_diagnostic_installation_preserves_the_previous_json_mask() -> N
         log.bind_masker(replacement.mask)
     log.emit("unchanged", value=_SHORT)
     assert json.loads(stdout.getvalue())["value"] == "***"
+
+
+def test_missing_installation_retries_binding_on_the_same_cached_keyless_owner(
+    vault_directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    original_factory, original_take = production.production_vault, KeyDescriptor.take
+    created: list[production.ProductionVault] = []
+    consumed: list[int | None] = []
+
+    def observed_factory(clock: Clock, *, key_fd: int | None = None) -> production.ProductionVault:
+        assert key_fd is None
+        actual = original_factory(clock, key_fd=key_fd)
+        created.append(actual)
+        return actual
+
+    def observed_take(descriptor: KeyDescriptor) -> int | None:
+        actual = original_take(descriptor)
+        consumed.append(actual)
+        return actual
+
+    monkeypatch.setattr(production, "production_vault", observed_factory)
+    monkeypatch.setattr(KeyDescriptor, "take", observed_take)
+    stdout, stderr = io.StringIO(), io.StringIO()
+    log = JsonLog(stdout)
+    native = NativeVault(ManualClock(1), KeyDescriptor(None), log)
+    assert installed_core_log_sinks() is None
+    try:
+        for _ in range(2):
+            with pytest.raises(RuntimeError, match=r"^CORE_LOG_SINKS_NOT_INSTALLED$"):
+                native.state()
+            assert len(created) == 1
+            assert native._production is created[0]
+            assert consumed == [None]
+        cached = created[0]
+        cached.masker.add(_SHORT)
+        with isolated_core_log_sinks(stderr):
+            for _ in range(2):
+                assert native.state() == VaultState.ABSENT.value
+                assert native._production is cached
+                assert len(created) == 1
+                assert consumed == [None]
+            log.emit("recovered_binding", value=_SHORT)
+            sys.excepthook(RuntimeError, RuntimeError(_SyntheticRepr()), None)
+            assert json.loads(stdout.getvalue())["value"] == "***"
+            assert _SHORT not in stderr.getvalue()
+            native.close()
+            assert native._production is None
+            assert consumed == [None, None]
+            stdout.seek(0)
+            stdout.truncate()
+            log.emit("after_close", value=_SHORT)
+            assert json.loads(stdout.getvalue())["value"] == _SHORT
+            assert tuple(vault_directory.iterdir()) == ()
+    finally:
+        # The keyless fixture owns no descriptors, and close still follows its actual binder.
+        if installed_core_log_sinks() is None:
+            with isolated_core_log_sinks(io.StringIO()):
+                native.close()
+        else:
+            native.close()
 
 
 def test_native_custody_keeps_diagnostic_output_failure_visible_without_secret_text(

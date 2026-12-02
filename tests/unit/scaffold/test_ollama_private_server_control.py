@@ -37,6 +37,19 @@ def _report() -> tuple[dict[str, object], dict[str, object], dict[str, str]]:
         "observed_server_version": "0.40.3",
         "server_uid": 1109,
         "server_executed": True,
+        "cli_version_observation": {
+            "format": "ollama.private-cli-version.v1",
+            "pid": 701,
+            "start_ticks": 12345,
+            "uid": 1109,
+            "observed_cli_version": "0.40.3",
+            "validated_version_line_sha256": hashlib.sha256(
+                b"Warning: client version is 0.40.3\n"
+            ).hexdigest(),
+            "wait_status": 0,
+            "pidfd_terminal": True,
+            "reaped": True,
+        },
         "same_owned_process_socket_version": True,
         "mount_namespace_changed": True,
         "parent_mount_and_data_unchanged": True,

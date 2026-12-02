@@ -29,6 +29,7 @@ def _terminal() -> dict[str, object]:
             "mount_namespace": {"before": [1, 20], "after": [1, 21], "unshare": {"status": "OK"}},
             "private_tree_sha256": report["private_tree_sha256"],
             "observation": report["observation"],
+            "cli_version_observation": report["cli_version_observation"],
             "private_mounts_unmounted": True,
             "server_and_descendants_reaped": True,
         },

@@ -44,7 +44,13 @@ from tests.unit.execution.test_reservations_handoff import (  # noqa: E402
     live_world,
 )
 from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: E402
-from trader.adapters.base.face_context import RegistryBinding, RegistryInput  # noqa: E402
+from trader.adapters.base.face_context import (  # noqa: E402
+    BeforeSend,
+    OutcomeObserver,
+    RegistryBinding,
+    RegistryInput,
+)
+from trader.adapters.base.sbox_client import request_frame  # noqa: E402
 from trader.adapters.base.sbox_verbs import GateReadRequest  # noqa: E402
 from trader.adapters.binance.budget import WeightBudget  # noqa: E402
 from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
@@ -308,8 +314,23 @@ class LoopbackGate:
             clock=clock,
         )
 
-    async def exchange(self, request_id: str, signed: SignedRequest) -> GateOutcome:
+    async def exchange(
+        self,
+        request_id: str,
+        signed: SignedRequest,
+        *,
+        write_request: WriteRequest | None = None,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
+    ) -> GateOutcome:
         connection = await asyncio.to_thread(self.connector.open, Venue.BINANCE, HOST)
+        if before_send is not None:
+            try:
+                assert write_request is not None
+                before_send.consume(request_frame(write_request)[0])
+            except BaseException:
+                connection.close()
+                raise
         pending = asyncio.create_task(
             asyncio.to_thread(
                 connection.exchange,
@@ -325,7 +346,7 @@ class LoopbackGate:
             self.hold.hit(CrashPoint.CP2B)
         result = await pending
         assert isinstance(result, Delivered), "synthetic loopback exchange failed"
-        return GateOutcome(
+        outcome = GateOutcome(
             request_id=request_id,
             outcome=GateOutcomeKind.SENT,
             refusal=None,
@@ -338,15 +359,27 @@ class LoopbackGate:
                 sign_ts=self.clock.now_utc_ns() // 1_000_000,
             ),
         )
+        if on_outcome is not None:
+            on_outcome(outcome)
+        return outcome
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         assert self.clock.monotonic_ns() < send_by_ns <= deadline_ns
         row = next(item for item in WRITE_TABLE if item.endpoint_id == request.endpoint_id)
         return await self.exchange(
             request.request_id,
             SignedRequest(row.method, HOST, row.path, urlencode(request.params), b"", ()),
+            write_request=request,
+            before_send=before_send,
+            on_outcome=on_outcome,
         )
 
     async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:

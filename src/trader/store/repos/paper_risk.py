@@ -160,6 +160,12 @@ def _canonical_text(value: str) -> bytes:
     return encoded
 
 
+def _canonical_plan_field(name: str, value: str) -> None:
+    encoded = _canonical_text(value)
+    if name == "management_entry_json" and type(loads_strict(encoded)) is not dict:
+        raise ValueError("PAPER_RISK_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
+
+
 def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
     """Decode supplied dispatch DATA; no currentness or physical authority."""
 
@@ -329,16 +335,23 @@ class PaperRiskEvent(BaseModel):
                 "request_json",
                 "record_json",
             }
+            expected.update(
+                {"management_entry_json"}
+                if isinstance(origin, dict)
+                and origin.get("format") == "trader.native-plan-origin.v2"
+                else set()
+            )
             if (
                 not isinstance(origin, dict)
                 or set(origin) != expected
                 or any(type(value) is not str for value in origin.values())
-                or origin["format"] != "trader.native-plan-origin.v1"
+                or origin["format"]
+                not in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}
                 or origin["record_json"] != self.dispatch_json
             ):
                 raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
             for name in expected - {"format"}:
-                _canonical_text(origin[name])
+                _canonical_plan_field(name, origin[name])
             self._original_plan_models(origin)
         return self
 
@@ -2744,10 +2757,10 @@ class PaperRiskRepository:
                 value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
                 text = value.plan_origin_json
                 origin = None if text is None else loads_strict(text.encode("ascii"))
-                if (
-                    type(origin) is not dict
-                    or origin.get("format") != "trader.native-plan-origin.v1"
-                ):
+                if type(origin) is not dict or origin.get("format") not in {
+                    "trader.native-plan-origin.v1",
+                    "trader.native-plan-origin.v2",
+                }:
                     raise AuditIntegrityError("PAPER_PRIMARY_CORE_ORIGINAL_PLAN_REQUIRED")
                 full = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
                 expected = {name: getattr(full, name) for name in OrderRequest.model_fields}

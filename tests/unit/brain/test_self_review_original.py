@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+from contextlib import suppress
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
@@ -37,7 +38,7 @@ from trader_domain.brain_catalog import Role
 from trader_domain.brain_pack import EvidencePack, InvalidOutputs, pack_bytes
 from trader_domain.brain_records import AiCallRecordV3, AiDispatchRecordV3, CheckStatus
 from trader_domain.brain_specs import CLAUDE_SPEC
-from trader_domain.brain_wire import BrainCallRequest, BrainReason, LinkVerb
+from trader_domain.brain_wire import BrainCallRequest, BrainReason, LinkFrame, LinkVerb
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, ManualClock
 
@@ -54,6 +55,26 @@ def pack_in(requested: BrainCallRequest) -> EvidencePack:
     value = loads_strict(document.encode("ascii"))
     assert isinstance(value, dict)
     return EvidencePack.model_validate_json(canonical_bytes(value["pack"]), strict=True)
+
+
+async def frame_or_cycle(channel: Channel, running: asyncio.Task[CycleRun]) -> LinkFrame:
+    """Expose the original terminal cycle instead of waiting for an impossible frame."""
+    frame = asyncio.create_task(channel.sent.get())
+    try:
+        completed, _pending = await asyncio.wait(
+            (frame, running), timeout=WAIT_S, return_when=asyncio.FIRST_COMPLETED
+        )
+        if frame in completed:
+            return frame.result()
+        if running in completed:
+            result = running.result()  # Preserve an actual cycle exception unchanged.
+            raise AssertionError(f"original cycle ended before a call frame: {result.state}")
+        raise TimeoutError("functional wait elapsed before a frame or original cycle completion")
+    finally:
+        if not frame.done():
+            frame.cancel()
+        with suppress(asyncio.CancelledError):
+            await frame
 
 
 def test_actual_invalid_completion_reaches_its_own_production_repair_self_review(  # noqa: PLR0915 -- Preserve one actual journal/compiler/debit/repair lifetime.
@@ -85,11 +106,6 @@ def test_actual_invalid_completion_reaches_its_own_production_repair_self_review
                 channel = Channel(journal)
                 connected = await owner.connect(channel)
                 await runtime.start()
-                probe = connected.probe(clock)
-                probe_future = runtime.submit(probe)
-                await asyncio.wait_for(channel.sent.get(), WAIT_S)
-                runtime.receive(connected.session, connected.answer(clock, probe))
-                await asyncio.wait_for(probe_future, WAIT_S)
                 files = owner.controller._files
                 changed = owner.controller.handle(
                     request(
@@ -103,6 +119,22 @@ def test_actual_invalid_completion_reaches_its_own_production_repair_self_review
                 assert isinstance(changed, aw.AdminStateV2)
                 assert changed.state == "APPLIED"
                 assert cycle_policy(files).cycle_offset_s == offset
+                # Every real configuration write clears existing canaries.
+                # Complete the original owned probe after this HUMAN write.
+                assert runtime.forecast_routes() == ()
+                configured_model = runtime._models[P, "forecaster"]
+                assert configured_model == old.MODEL
+                probe = connected.probe(clock)
+                assert probe.request.model_id == configured_model
+                probe_future = runtime.submit(probe)
+                await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                runtime.receive(connected.session, connected.answer(clock, probe))
+                await asyncio.wait_for(probe_future, WAIT_S)
+                routes = runtime.forecast_routes()
+                assert len(routes) == 1
+                assert routes[0].provider_id is P
+                assert routes[0].account_id == connected.account
+                assert routes[0].model_id == configured_model
                 builder = PackBuilder(Facts(), PackPolicy(COUNTS))
                 stored: list[EvidencePack] = []
 
@@ -120,7 +152,7 @@ def test_actual_invalid_completion_reaches_its_own_production_repair_self_review
                 engine = production_cycle(runtime, files, build, exchange, packs)
                 running = asyncio.create_task(engine.run_boundary(CUT))
                 try:
-                    first = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                    first = await frame_or_cycle(channel, running)
                     assert first.verb is LinkVerb.CALL_REQUEST
                     assert isinstance(first.body, BrainCallRequest)
                     assert len(stored) == 1
@@ -141,7 +173,7 @@ def test_actual_invalid_completion_reaches_its_own_production_repair_self_review
                     assert entry.record.check is CheckStatus.ABSTAIN
                     assert entry.record.check_reason is BrainReason.INVALID_OUTPUT
                     assert entry.record.check_message is not None
-                    repair = await asyncio.wait_for(channel.sent.get(), WAIT_S)
+                    repair = await frame_or_cycle(channel, running)
                     assert repair.verb is LinkVerb.CALL_REQUEST
                     assert isinstance(repair.body, BrainCallRequest)
                     assert repair.body.request_id != first.body.request_id
@@ -168,16 +200,18 @@ def test_actual_invalid_completion_reaches_its_own_production_repair_self_review
                     assert review.invalid_outputs.last[-1].message == entry.record.check_message
                 finally:
                     try:
-                        await engine.close()
+                        try:
+                            await engine.close()
+                        finally:
+                            (result,) = await asyncio.wait_for(
+                                asyncio.gather(running, return_exceptions=True), WAIT_S
+                            )
+                            if isinstance(result, BaseException) and not isinstance(
+                                result, asyncio.CancelledError
+                            ):
+                                raise result
+                            assert isinstance(result, (CycleRun, asyncio.CancelledError))
                     finally:
-                        (result,) = await asyncio.wait_for(
-                            asyncio.gather(running, return_exceptions=True), WAIT_S
-                        )
-                        if isinstance(result, BaseException) and not isinstance(
-                            result, asyncio.CancelledError
-                        ):
-                            raise result
-                        assert isinstance(result, (CycleRun, asyncio.CancelledError))
                         await runtime.close()
 
     asyncio.run(run())

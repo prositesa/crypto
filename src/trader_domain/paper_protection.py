@@ -23,6 +23,7 @@ from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
 from trader_domain.manage_vocab import ManageAction
 from trader_domain.management_command import ManagementRequest
+from trader_domain.plan_fire import split_plan_origin
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import RiskCheckRecord, plain_object
@@ -169,6 +170,38 @@ def _document(raw: str) -> dict[str, Any]:
     return data
 
 
+def primary_plan_document(text: str) -> dict[str, Any]:
+    """Lossless reader view of v1/v2 inside an unchanged original v3 envelope.
+
+    This only checks the original closed wire shape. Original financial models,
+    seals, currentness and same-Writer admission remain with their validators.
+    Callers keep text as their stored/cache/history coordinate, never this view.
+    """
+    legacy, _pending_fire = split_plan_origin(text.encode("ascii"))
+    plan = _document(legacy.decode("ascii"))
+    plan_fields = {
+        "format",
+        "approval_json",
+        "spec_json",
+        "facts_json",
+        "request_json",
+        "record_json",
+    }
+    if plan.get("format") == "trader.native-plan-origin.v2":
+        plan_fields.add("management_entry_json")
+        management_entry_json = plan.get("management_entry_json")
+        if type(management_entry_json) is not str:
+            raise ValueError("PAPER_PROTECTION_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
+        _document(management_entry_json)
+    if set(plan) != plan_fields or plan.get("format") not in {
+        "trader.native-plan-origin.v1",
+        "trader.native-plan-origin.v2",
+    }:
+        raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+
+    return plan
+
+
 def protection_journal_data(text: str) -> ProtectionJournalData:
     """Decode equal immutable protection DATA once inside this synchronous job."""
     return once_by_bytes(
@@ -217,27 +250,9 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
     ):
         raise ValueError("PAPER_PROTECTION_CLOSED_ORIGIN_FIELDS_REQUIRED")
     command, management_check = _management_header(data) if management else (None, None)
-    plan, cover = _document(data["plan_json"]), _document(data["cover_json"])
-    plan_fields = {
-        "format",
-        "approval_json",
-        "spec_json",
-        "facts_json",
-        "request_json",
-        "record_json",
-    }
-    management_entry_json = None
-    if plan.get("format") == "trader.native-plan-origin.v2":
-        plan_fields.add("management_entry_json")
-        management_entry_json = plan.get("management_entry_json")
-        if type(management_entry_json) is not str:
-            raise ValueError("PAPER_PROTECTION_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
-        _document(management_entry_json)
-    if set(plan) != plan_fields or plan.get("format") not in {
-        "trader.native-plan-origin.v1",
-        "trader.native-plan-origin.v2",
-    }:
-        raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+    plan = primary_plan_document(data["plan_json"])
+    cover = _document(data["cover_json"])
+    management_entry_json = plan.get("management_entry_json")
 
     def build_plan() -> PrimaryPlanFields:
         approval = TypeAdapter(ApprovedOrderIntent).validate_json(

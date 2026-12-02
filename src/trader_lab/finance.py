@@ -15,7 +15,7 @@ native intrabar mark capture still needs its actual recording integration.
 These partial executions cannot produce reports.
 """
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Iterator
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
@@ -88,7 +88,7 @@ from trader_domain.venue_core import (
 )
 from trader_domain.venue_models import OrderRequest
 from trader_domain.venue_profile import VenueProfile
-from trader_domain.venues import VenueId
+from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
 
 _DAY_NS = 86_400_000_000_000
@@ -291,6 +291,18 @@ class ReferenceFinanceSnapshot:
     boundary_limit: int | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class ReferenceProfilePosition:
+    """Small current original-engine DATA, independent for each counterfactual profile."""
+
+    profile: Profile
+    at_ns: int
+    key: InstrumentKey
+    quantity: Decimal
+    queued_match_count: int
+    working_entry_count: int
+
+
 @dataclass(slots=True)
 class _Branch:
     engine: VenueCore
@@ -321,6 +333,16 @@ def _required_price(value: Decimal | None) -> Decimal:
     if value is None:
         raise ValueError("the original priced financial operand is missing")
     return value
+
+
+def _working_entries(orders: Iterable[CoreOrder]) -> Iterator[CoreOrder]:
+    return (
+        order
+        for order in orders
+        if order.status in _ACTIVE
+        and not order.request.reduce_only
+        and order.request.quantity > order.executed_quantity
+    )
 
 
 class ReferenceFinance:
@@ -379,6 +401,18 @@ class ReferenceFinance:
                 self.boundary_limit,
             )
             for selected, row in self._branches.items()
+        )
+
+    def position(self, selected: Profile) -> ReferenceProfilePosition:
+        """Read actual public quantity/orders without exporting growing fill/income history."""
+        row = self._branches[selected]
+        return ReferenceProfilePosition(
+            selected,
+            self.clock.now_utc_ns(),
+            row.engine.profile.key,
+            row.engine.quantity,
+            len(row.pending_matches),
+            sum(1 for _ in _working_entries(row.engine.own_orders())),
         )
 
     def _engine_call[T](
@@ -679,10 +713,7 @@ class ReferenceFinance:
                 trade_ref=None,
                 state=WorkingEntryState.WORKING,
             )
-            for order in core.orders.values()
-            if order.status in _ACTIVE
-            and not order.request.reduce_only
-            and order.request.quantity > order.executed_quantity
+            for order in _working_entries(core.orders.values())
         )
         pending += tuple(
             WorkingEntry(

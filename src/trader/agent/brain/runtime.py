@@ -25,6 +25,7 @@ from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.management import ManagementReviewResults
@@ -355,6 +356,7 @@ class _Queued:
     charter_deadline_mono_ns: int | None = None
     planned_record_hash: str | None = None
     final_origin: FinalDecisionOrigin | None = None
+    original_call_window: OriginalCallWindowV1 | None = None
 
 
 @dataclass(slots=True, repr=False)
@@ -2552,6 +2554,7 @@ class BrainRuntime:
             job.plan,
             job.work_plan,
         )
+        planned_record_hash, final_origin, original_window = self._plan_job(held)
         horizon = (
             held.management.operation_horizon
             if isinstance(request, ManagementCallRequest) and held.management is not None
@@ -2567,11 +2570,12 @@ class BrainRuntime:
             self._invocations.check(held)
             self._invocations.check_management_horizon(horizon)
             deadline_mono_ns = horizon.deadline_mono_ns
+        elif original_window is not None:
+            deadline_mono_ns = self._original_cap(held.plan, original_window)
         elif request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
             # Convert once for this queue lifetime. Budget retries never renew it.
             remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
             deadline_mono_ns = self.clock.monotonic_ns() + remaining
-        planned_record_hash, final_origin = self._plan_job(held)
         future: asyncio.Future[CallReceipt] = asyncio.get_running_loop().create_future()
         queued = _Queued(
             held,
@@ -2579,6 +2583,7 @@ class BrainRuntime:
             charter_deadline_mono_ns=deadline_mono_ns,
             planned_record_hash=planned_record_hash,
             final_origin=final_origin,
+            original_call_window=original_window,
         )
         priority = 0 if request.role is Role.FORECASTER else 1
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
@@ -3119,10 +3124,11 @@ class BrainRuntime:
             if isinstance(request, ManagementCallRequest)
             else {}
         )
+        dispatched = self._dispatch_timing(queued)
         timing_fields: dict[str, object] = (
             {
                 "planned_record_hash": queued.planned_record_hash,
-                "dispatched": self.observe_timing(),
+                "dispatched": dispatched,
             }
             if queued.planned_record_hash is not None
             else {}
@@ -3159,6 +3165,31 @@ class BrainRuntime:
         if self._invocations is not None:
             self._invocations.check(job)
         return session, debit, check
+
+    def _dispatch_timing(self, queued: _Queued) -> ExchangeTimingV1 | None:
+        """Capture one post-Charter point, then retain that exact point in the debit."""
+        if queued.planned_record_hash is None:
+            return None
+        plan = queued.job.plan
+        if plan is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        dispatched = self.observe_timing()
+        if plan.coordinator_work is not None:
+            return dispatched  # The original WORK owner retains its separate window.
+        window = queued.original_call_window
+        if window is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_UNAVAILABLE")
+        self._ordinary_remaining(plan, window)
+        timing = assess_owned_call_timing(
+            plan.original_deadline, dispatched, original_window=window
+        )
+        if timing.state is not CallTimingState.IN_WINDOW:
+            raise RuntimeRefusedError(
+                "ORIGINAL_DISPATCH_TIMING_LATE"
+                if timing.state is CallTimingState.LATE
+                else "ORIGINAL_DISPATCH_TIMING_UNAVAILABLE"
+            )
+        return dispatched
 
     def _coordinator_debit_fields(self, job: BrainJob) -> dict[str, object]:
         coordinator = self._coordinator_work_context(job.plan) if job.plan is not None else None
@@ -3316,10 +3347,13 @@ class BrainRuntime:
                     attempted.add(row[2])
                     try:
                         self._management_remaining(queued.job)
+                        if queued.original_call_window is not None:
+                            self._ordinary_remaining(queued.job.plan, queued.original_call_window)
                     except RuntimeRefusedError as error:
                         self._refuse(queued, error.code)
                     if queued.future.done() or (
                         not isinstance(queued.job.request, WorkCallRequestV2)
+                        and queued.original_call_window is None
                         and queued.job.request.deadline_utc_ns < now
                     ):
                         self._refuse(queued, "DEADLINE_ELAPSED")
@@ -3340,12 +3374,14 @@ class BrainRuntime:
                         row[3].job.request.deadline_utc_ns + 1
                         for row in self._queue
                         if not isinstance(row[3].job.request, WorkCallRequestV2)
+                        and row[3].original_call_window is None
                     ]
                     + [
                         p.debit.deadline_utc_ns + 1
                         for p in self._pending.values()
                         if not self._native_management_pending(p)
                         and not isinstance(p.debit, AiDispatchRecordV4)
+                        and p.queued.original_call_window is None
                     ]
                     + [
                         now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
@@ -3355,6 +3391,7 @@ class BrainRuntime:
                         )
                         if (
                             isinstance(row.job.request, WorkCallRequestV2)
+                            or row.original_call_window is not None
                             or (
                                 isinstance(row.job.request, ManagementCallRequest)
                                 and row.job.management is not None
@@ -3396,7 +3433,16 @@ class BrainRuntime:
     def _expire(self, now: int) -> None:
         for key, pending in tuple(self._pending.items()):
             refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
-            if isinstance(pending.debit, AiDispatchRecordV4):
+            if pending.queued.original_call_window is not None:
+                lifetime = self._management_slot_lifetime(pending.debit, self.journal.replay())
+                refusal = (
+                    None
+                    if lifetime == "LIVE"
+                    else "DEADLINE_ELAPSED"
+                    if lifetime == "EXPIRED"
+                    else "ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE"
+                )
+            elif isinstance(pending.debit, AiDispatchRecordV4):
                 lifetime = (
                     self._invocations.work_window_lifetime(pending.debit.call_window)
                     if self._invocations is not None
@@ -4307,6 +4353,8 @@ class BrainRuntime:
                 if self._invocations is not None
                 else "UNKNOWN"
             )
+        if isinstance(debit, AiDispatchRecordV3):
+            return self._timed_slot_lifetime(debit, entries)
         if not isinstance(debit, AiDispatchRecordV2):
             return "LEGACY_UTC"
         originals = [
@@ -4671,7 +4719,7 @@ class BrainRuntime:
         if deadline is None:
             raise RuntimeRefusedError("CHARTER_DEADLINE_REQUIRED")
         remaining = deadline - self.clock.monotonic_ns()
-        if not isinstance(request, WorkCallRequestV2):
+        if not isinstance(request, WorkCallRequestV2) and queued.original_call_window is None:
             remaining = min(remaining, request.deadline_utc_ns - self.clock.now_utc_ns())
         if remaining <= 0:
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
@@ -4793,8 +4841,11 @@ class BrainRuntime:
         if self._closed:
             raise RuntimeRefusedError("CORE_STOPPED")
         self._management_remaining(queued.job)
+        if queued.original_call_window is not None:
+            self._ordinary_remaining(queued.job.plan, queued.original_call_window)
         if (
             not isinstance(queued.job.request, WorkCallRequestV2)
+            and queued.original_call_window is None
             and self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns
         ):
             raise RuntimeRefusedError("DEADLINE_ELAPSED")
@@ -5454,11 +5505,139 @@ class BrainRuntime:
             raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
         return opened[0].final_origin
 
-    def _plan_job(self, job: BrainJob) -> tuple[str | None, FinalDecisionOrigin | None]:
+    def _plan_window(self, plan: AiCallPlannedRecord) -> OriginalCallWindowV1:
+        """Read the immutable original scope already bound by its exact journal hashes."""
+        entries = self.journal.replay()
+        starts = [
+            e.record
+            for e in entries
+            if e.record_hash == plan.started_record_hash
+            and isinstance(e.record, CycleStartedRecordV3)
+        ]
+        if len(starts) != 1 or starts[0].original_call_window is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_UNAVAILABLE")
+        parent = starts[0].original_call_window
+        window = parent
+        if plan.episode_id is not None:
+            opened = [
+                e.record
+                for e in entries
+                if e.record_hash == plan.episode_opened_record_hash
+                and isinstance(e.record, EpisodeOpenedRecord)
+            ]
+            if len(opened) != 1 or opened[0].original_call_window is None:
+                raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_UNAVAILABLE")
+            window = opened[0].original_call_window
+            if (
+                window.issued_mono_ns != parent.issued_mono_ns
+                or window.boot_id != parent.boot_id
+                or window.time_namespace != parent.time_namespace
+                or window.expires_mono_ns > parent.expires_mono_ns
+            ):
+                raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_BINDING_REFUSED")
+        self._original_cap(plan, window)
+        return window
+
+    @staticmethod
+    def _original_cap(plan: AiCallPlannedRecord | None, window: OriginalCallWindowV1) -> int:
+        if plan is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        original = plan.original_deadline
+        timing = assess_owned_call_timing(original, original.origin, original_window=window)
+        origin = original.origin.observation
+        if (
+            timing.state is not CallTimingState.IN_WINDOW
+            or timing.deadline_mono_ns is None
+            or origin is None
+            or window.issued_mono_ns != origin.monotonic_ns
+            or timing.deadline_mono_ns > window.expires_mono_ns
+        ):
+            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_BINDING_REFUSED")
+        return timing.deadline_mono_ns
+
+    def _original_clock(self, window: OriginalCallWindowV1) -> ClockBracketRead:
+        captured = self._invocations.capture_completion_clock() if self._invocations else None
+        if captured is None:
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        bracket, boot, namespace = captured
+        if (boot, namespace) != (
+            window.boot_id,
+            window.time_namespace,
+        ) or bracket.monotonic_before_ns < window.issued_mono_ns:
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        return bracket
+
+    def _ordinary_remaining(
+        self, plan: AiCallPlannedRecord | None, window: OriginalCallWindowV1
+    ) -> int:
+        cap = self._original_cap(plan, window)
+        current = self._original_clock(window)
+        now = self.clock.monotonic_ns()
+        if now < current.monotonic_after_ns:
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        remaining = cap - now
+        if remaining <= 0:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        return remaining
+
+    def _timed_slot_lifetime(
+        self, debit: AiDispatchRecordV3, entries: tuple[JournalEntry, ...]
+    ) -> SlotLifetime:
+        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
+        if len(plans) != 1 or not isinstance(plans[0].record, AiCallPlannedRecord):
+            return "UNKNOWN"
+        plan = plans[0].record
+        request = plan.request
+        if (
+            plan.coordinator_work is not None
+            or (plan.provider_id, plan.episode_id, plan.symbol, plan.round_no, plan.attempt)
+            != (debit.provider_id, debit.episode_id, debit.symbol, debit.round_no, debit.attempt)
+            or (
+                request.request_id,
+                request.cycle_id,
+                request.account_id,
+                request.model_id,
+                request.role,
+                request.purpose,
+                request.output_schema_id,
+                request.pack_sha256,
+                request.pack_ref,
+                request.deadline_utc_ns,
+                canonical_sha256((request.system_text, request.user_text)),
+            )
+            != (
+                debit.request_id,
+                debit.cycle_id,
+                debit.account_id,
+                debit.model_id,
+                debit.role,
+                debit.purpose,
+                debit.output_schema_id,
+                debit.pack_sha256,
+                debit.pack_ref,
+                debit.deadline_utc_ns,
+                debit.prompt_sha256,
+            )
+        ):
+            return "UNKNOWN"
+        try:
+            self._plan_scope(plan)
+            window = self._plan_window(plan)
+            cap = self._original_cap(plan, window)
+            current = self._original_clock(window)
+        except RuntimeRefusedError:
+            return "UNKNOWN"
+        if current.monotonic_before_ns >= cap:
+            return "EXPIRED"
+        return "LIVE" if current.monotonic_after_ns < cap else "UNKNOWN"
+
+    def _plan_job(
+        self, job: BrainJob
+    ) -> tuple[str | None, FinalDecisionOrigin | None, OriginalCallWindowV1 | None]:
         if isinstance(job.request, WorkCallRequestV2):
-            return self._plan_work_job(job), None
+            return self._plan_work_job(job), None, None
         if job.plan is None:
-            return None, None
+            return None, None, None
         if not isinstance(job.request, BrainCallRequest):
             raise RuntimeRefusedError("ORDINARY_PLAN_REQUIRED")
         plan = AiCallPlannedRecord.model_validate(job.plan.model_dump(mode="python"), strict=True)
@@ -5473,9 +5652,12 @@ class BrainRuntime:
             raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
         # The raw request/material must not reach a journal before this boundary.
         self._check_prompt(job)
-        if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
-            raise RuntimeRefusedError("DEADLINE_ELAPSED")
         final_origin = self._plan_scope(plan)
+        window = self._plan_window(plan) if plan.coordinator_work is None else None
+        if window is not None:
+            self._ordinary_remaining(plan, window)
+        elif self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
         self._require_paper_origin(final_origin)
         self._coordinator_work_context(plan)
         previous = [
@@ -5488,7 +5670,7 @@ class BrainRuntime:
             # A replayed plan has no current queue/clock lifetime. Replaying it
             # never renews a timeout or retries a potentially delivered request.
             raise RuntimeRefusedError("PLANNED_REQUEST_ALREADY_EXISTS")
-        return self.journal.append(plan).record_hash, final_origin
+        return self.journal.append(plan).record_hash, final_origin, window
 
     def _plan_work_job(self, job: BrainJob) -> str:
         if not isinstance(job.request, WorkCallRequestV2):
@@ -5575,8 +5757,8 @@ class BrainRuntime:
         ):
             raise RuntimeRefusedError("WORK_REPAIR_CONTEXT_REFUSED")
 
-    @staticmethod
     def _timed_answer(
+        self,
         pending: _Pending,
         parsed: Parsed | Abstain | None,
         received: ExchangeTimingV1,
@@ -5586,8 +5768,48 @@ class BrainRuntime:
         plan = pending.queued.job.plan
         if plan is None:
             raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        if plan.coordinator_work is not None:
+            return self._coordinator_timed_answer(plan, parsed, received)
+        return self._owned_timed_answer(pending, plan, parsed, received)
+
+    @staticmethod
+    def _coordinator_timed_answer(
+        plan: AiCallPlannedRecord, parsed: Parsed, received: ExchangeTimingV1
+    ) -> Parsed | Abstain:
         if received.exchange_ms is None:
             return Abstain(BrainReason.STALE_RESPONSE, "Original Core exchange receipt unavailable")
         if received.exchange_ms > plan.original_deadline.deadline_exch_ms:
             return Abstain(BrainReason.LATE, "Original Core exchange deadline elapsed")
+        return parsed
+
+    def _owned_timed_answer(
+        self,
+        pending: _Pending,
+        plan: AiCallPlannedRecord,
+        parsed: Parsed,
+        received: ExchangeTimingV1,
+    ) -> Parsed | Abstain:
+        window = pending.queued.original_call_window
+        if window is None:
+            return Abstain(BrainReason.STALE_RESPONSE, "Original call window unavailable")
+        try:
+            current = self._original_clock(window)
+        except RuntimeRefusedError:
+            return Abstain(BrainReason.STALE_RESPONSE, "Original call clock domain unavailable")
+        point = received.observation
+        if point is None or point.monotonic_ns > current.monotonic_after_ns:
+            return Abstain(BrainReason.STALE_RESPONSE, "Original Core receipt unavailable")
+        timing = assess_owned_call_timing(
+            plan.original_deadline,
+            received,
+            after=pending.debit.dispatched,
+            original_window=window,
+        )
+        if timing.state is not CallTimingState.IN_WINDOW:
+            return Abstain(
+                BrainReason.LATE
+                if timing.state is CallTimingState.LATE
+                else BrainReason.STALE_RESPONSE,
+                "Original owned call timing unavailable or elapsed",
+            )
         return parsed

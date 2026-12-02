@@ -9,6 +9,8 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace, TracebackType
+from typing import IO, Self
 
 import pytest
 from scripts import linux_gate as gate
@@ -29,6 +31,34 @@ def _stage(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> tuple[gate._GrokP
     run = tmp_path / "run-0001"
     run.mkdir()
     return gate._GrokPublicInputs(run), origin
+
+
+def _delay_snapshot_handle_times(
+    stage: gate._GrokPublicInputs, monkeypatch: pytest.MonkeyPatch
+) -> list[int]:
+    original_fstat = os.fstat
+    writing_handles: list[int] = []
+
+    def before_close(fd: int) -> os.stat_result | SimpleNamespace:
+        info = original_fstat(fd)
+        if not stage.path.is_dir():
+            return info
+        owned = {(p.stat().st_dev, p.stat().st_ino) for p in stage.path.iterdir()}
+        if (info.st_dev, info.st_ino) not in owned:
+            return info
+        writing_handles.append(fd)
+        return SimpleNamespace(
+            st_dev=info.st_dev,
+            st_ino=info.st_ino,
+            st_mode=info.st_mode,
+            st_nlink=info.st_nlink,
+            st_size=info.st_size,
+            st_mtime_ns=info.st_mtime_ns - 100,
+            st_ctime_ns=info.st_ctime_ns - 100,
+        )
+
+    monkeypatch.setattr(os, "fstat", before_close)
+    return writing_handles
 
 
 def _facts() -> dict[str, object]:
@@ -144,6 +174,30 @@ def test_bad_original_content_refuses_before_it_can_be_mounted(
     assert (origin / gate.GROK_PUBLIC_INPUT_ROWS[0][0]).read_bytes() == b"wrong public content"
 
 
+def test_capture_accepts_its_own_post_close_timestamp_update(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows guarantees writing-handle timestamps only after close; inode binding remains."""
+    stage, _ = _stage(tmp_path, monkeypatch)
+    writing_handles = _delay_snapshot_handle_times(stage, monkeypatch)
+    stage.prepare()
+    assert len(writing_handles) == 3
+    for name, identity in stage.files.items():
+        actual = (stage.path / name).stat()
+        assert identity == (
+            actual.st_dev,
+            actual.st_ino,
+            actual.st_mode,
+            actual.st_nlink,
+            actual.st_size,
+            actual.st_mtime_ns,
+            actual.st_ctime_ns,
+        )
+    stage.retire()
+    assert stage.record["retired"] is True
+    assert not stage.path.exists()
+
+
 def test_origin_change_is_visible_and_cleanup_never_deletes_the_original(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -161,17 +215,122 @@ def test_failed_snapshot_fsync_still_owns_and_retires_only_its_partial_copy(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     stage, origin = _stage(tmp_path, monkeypatch)
+    _delay_snapshot_handle_times(stage, monkeypatch)
+    primary = OSError("synthetic fsync failure")
 
     def fail_sync(_: int) -> None:
-        raise OSError("synthetic fsync failure")
+        raise primary
 
     monkeypatch.setattr(os, "fsync", fail_sync)
-    with pytest.raises(OSError, match="fsync failure"):
+    with pytest.raises(OSError, match="fsync failure") as raised:
         stage.prepare()
+    assert raised.value is primary
     assert stage.path.is_dir()
     stage.retire()
     assert not stage.path.exists()
     assert len(list(origin.iterdir())) == 3
+
+
+class _FailingSnapshotWriter:
+    def __init__(self, stream: IO[bytes], failure: str, primary: OSError) -> None:
+        self.stream, self.failure, self.primary = stream, failure, primary
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(
+        self,
+        kind: type[BaseException] | None,
+        error: BaseException | None,
+        traceback: TracebackType | None,
+    ) -> None:
+        del kind, error, traceback
+        was_closed = self.stream.closed
+        self.stream.close()
+        if not was_closed and self.failure == "close":
+            raise self.primary
+
+    @property
+    def closed(self) -> bool:
+        return self.stream.closed
+
+    def write(self, data: bytes) -> int:
+        return self.stream.write(data[:7] if self.failure == "short-write" else data)
+
+    def flush(self) -> None:
+        self.stream.flush()
+
+    def fileno(self) -> int:
+        return self.stream.fileno()
+
+
+@pytest.mark.parametrize("failure", ["short-write", "close"])
+def test_snapshot_write_or_close_failure_preserves_primary_and_retires_after_close(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    stage, origin = _stage(tmp_path, monkeypatch)
+    original_open = Path.open
+    primary = OSError("synthetic snapshot close failure")
+    handles = _delay_snapshot_handle_times(stage, monkeypatch)
+    originals = {path.name: path.read_bytes() for path in origin.iterdir()}
+
+    def controlled_open(
+        path: Path,
+        mode: str = "r",
+        buffering: int = -1,
+        encoding: str | None = None,
+        errors: str | None = None,
+        newline: str | None = None,
+    ) -> IO[str] | IO[bytes] | _FailingSnapshotWriter:
+        if path.parent == stage.path and mode == "xb":
+            return _FailingSnapshotWriter(original_open(path, "xb"), failure, primary)
+        return original_open(path, mode, buffering, encoding, errors, newline)
+
+    monkeypatch.setattr(Path, "open", controlled_open)
+    with pytest.raises((OSError, gate.InfraError)) as raised:
+        stage.prepare()
+    if failure == "close":
+        assert raised.value is primary
+    else:
+        assert isinstance(raised.value, gate.InfraError)
+        assert str(raised.value) == "public input snapshot write incomplete"
+    assert len(handles) == 1
+    stage.retire()
+    assert stage.record["retired"] is True
+    assert not stage.path.exists()
+    assert {path.name: path.read_bytes() for path in origin.iterdir()} == originals
+
+
+def test_snapshot_primary_and_post_close_binding_error_both_remain_visible(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    stage, _ = _stage(tmp_path, monkeypatch)
+    original_identity = gate._public_input_identity
+    primary = OSError("synthetic snapshot fsync failure")
+
+    def fail_sync(_: int) -> None:
+        raise primary
+
+    def replaced_identity(path: Path) -> tuple[int, ...]:
+        identity = original_identity(path)
+        if path.parent == stage.path:
+            return (identity[0], identity[1] + 1, *identity[2:])
+        return identity
+
+    monkeypatch.setattr(os, "fsync", fail_sync)
+    monkeypatch.setattr(gate, "_public_input_identity", replaced_identity)
+    with pytest.raises(BaseExceptionGroup) as raised:
+        stage.prepare()
+    assert raised.value.exceptions[0] is primary
+    binding = raised.value.exceptions[1]
+    assert isinstance(binding, gate.InfraError)
+    assert str(binding) == "public input snapshot identity changed after close"
+    with pytest.raises(gate.InfraError, match="ownership changed"):
+        stage.retire()
+    assert stage.path.is_dir()
+    assert stage.record["retired"] is False
+    monkeypatch.setattr(gate, "_public_input_identity", original_identity)
+    stage.retire()
 
 
 def test_symbolic_original_is_refused_before_any_content_reader(

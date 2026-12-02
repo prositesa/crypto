@@ -525,6 +525,9 @@ class BrainService:
                 packs,
                 runtime.clock,
                 runtime._specs,  # noqa: SLF001 -- The same actual runtime's provider schema modes.
+                current_paper_origin=(
+                    None if settings_file is None else settings_file.current_paper_origin
+                ),
             )
         )
         if self.order_authorities is not None:
@@ -532,6 +535,8 @@ class BrainService:
             runtime.bind_decision_consumer(self.order_authorities.observe_decision)
         self.admin = admin
         self._settings_file = settings_file
+        if settings_file is not None:
+            runtime.bind_paper_origin_reader(settings_file.current_paper_origin)
         self._status_listener = status_listener
         if canary_owner is not None:
             if type(canary_owner) is not HumanCanaryOwner or settings_file is None:

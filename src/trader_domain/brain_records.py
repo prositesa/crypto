@@ -2890,6 +2890,22 @@ class OutcomeLabelRecordV3(JournalRecord):
 type NativeOutcomeLabel = OutcomeLabelRecord | OutcomeLabelRecordV2 | OutcomeLabelRecordV3
 
 
+class FinalDecisionOrigin(RecordModel):
+    """An actual durable HUMAN PAPER selection at the original cycle start."""
+
+    book: Literal[RiskBook.PAPER] = RiskBook.PAPER
+    settings_generation: Annotated[StrictInt, Field(gt=0, le=MAX_INT64)]
+    settings_record_hash: Sha256Hex
+    settings_sha256: Sha256Hex
+
+    @field_validator("settings_record_hash")
+    @classmethod
+    def persisted_settings(cls, value: str) -> str:
+        if value == GENESIS_HASH:
+            raise ValueError("PAPER requires a persisted HUMAN settings record")
+        return value
+
+
 class CycleStartedRecordV3(JournalRecord):
     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
     v: TimingVersion3 = 3
@@ -2920,9 +2936,15 @@ class CycleStartedRecordV3(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
 
+    final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _existing_record_rules(self, CycleStartedRecordV2)
+        if self.final_origin is not None and self.original_final_book is not RiskBook.PAPER:
+            raise ValueError("original PAPER origin needs the original PAPER book")
         policy = self.original_cycle_policy
         if (
             not policy.enabled
@@ -2975,6 +2997,10 @@ class EpisodeOpenedRecord(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
 
+    final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         if self.episode_id != episode_id_of(self.cycle_id, self.symbol):
@@ -2983,6 +3009,8 @@ class EpisodeOpenedRecord(JournalRecord):
             raise ValueError("opened episode pack differs")
         if (self.original_drift_sigma is None) != (self.original_settings_sha256 is None):
             raise ValueError("original drift and settings identity are one captured policy")
+        if self.final_origin is not None and self.original_final_book is not RiskBook.PAPER:
+            raise ValueError("opened PAPER origin needs the original PAPER book")
         return self
 
 
@@ -3206,6 +3234,10 @@ class DecisionRecordV3(JournalRecord):
     episode_opened_record_hash: Sha256Hex
     final_call_record_hash: Sha256Hex | None
     published: ExchangeTimingV1
+
+    final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

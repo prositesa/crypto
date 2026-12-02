@@ -44,6 +44,7 @@ from trader_domain.brain_records import (
     CycleStartedRecordV2,
     CycleStartedRecordV3,
     EnsemblePolicySnapshotV1,
+    FinalDecisionOrigin,
     ForecastCall,
     JournalEntry,
     OriginalDeadlineV1,
@@ -110,6 +111,7 @@ class CyclePolicy:
     original_drift_sigma: Decimal | None = None
     original_settings_sha256: str | None = None
     original_final_book: RiskBook | None = None
+    final_origin: FinalDecisionOrigin | None = None
 
     def __post_init__(self) -> None:
         _native_boolean(self.enabled)
@@ -806,6 +808,7 @@ class BrainCycleEngine:
                     original_drift_sigma=policy.original_drift_sigma,
                     original_settings_sha256=policy.original_settings_sha256,
                     original_final_book=policy.original_final_book,
+                    final_origin=policy.final_origin,
                 )
                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
         return self.runtime.journal.append(start_record)

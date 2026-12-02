@@ -1,0 +1,49 @@
+{
+  "decision": "USER-STOP-P12-SAVE-SYNC-20261202",
+  "phase_status": "OPEN_USER_STOP",
+  "source_work": "STOPPED",
+  "helpers": "STOPPED",
+  "owned_linux_jobs": "ALL_TERMINAL",
+  "native_tests_launched": 0,
+  "lane": "3b1261221f32c0d8b540e0e5244943d078533333",
+  "runtime_wip": "37ed241ea2",
+  "recorded_batches_wip": "85643c9e37e06313a5d10b50f465d2a5c5dbe7ab",
+  "source_heads_pushed": true,
+  "tests_restarted_after_stop": false,
+  "resume_requires_explicit_user_request": true,
+  "official_state_sync": "READY_FOR_COORDINATED_FINAL_PASS_PUBLICATION_UNVERIFIED",
+  "note": "Preserve WIP including unfinished urllib external-submodule contract repair; no qualification or phase acceptance.",
+  "READY_P12": {
+    "state": "READY_FROZEN_SYNC_ONLY",
+    "source_work": "STOPPED",
+    "heads_remote_verified": {
+      "claude/p12-lane": "3b1261221f32c0d8b540e0e5244943d078533333",
+      "codex/p12-runtime-e4de": "37ed241ea2137af56ac1ef17e865e9f8b929158c",
+      "codex/p12-recorded-batches-e4de": "85643c9e37e06313a5d10b50f465d2a5c5dbe7ab",
+      "main_stop_decision": "af659fb0ea0fb52821536603b437c13e72f6ddde"
+    },
+    "four_owned_worktree_statuses": "CLEAN",
+    "savedcut_files": 69,
+    "savedcut_counts": {
+      "diagnostic": 40,
+      "archive": 7,
+      "phase_record": 4,
+      "memory": 18
+    },
+    "savedcut_sha256": "4d8a174fac6f31d9ce8c7d687675e0596f36ab6e44b1d032f1fd5963a5ea7ed4",
+    "manifest": "cache/integration/p12-resume-20261202/sync-ready-manifest.json",
+    "manifest_sha256": "716efaec3f40313e1c720de35053b8cee63f4a0b017a6be00c12bb616ad502b5",
+    "manifest_git_blob_sha1": "00d8f9bec5569e257bf41e071ca5d1d3e78a95fc",
+    "frozen_publication_files_total": 71,
+    "publication_verified": false,
+    "last_own_sync": {
+      "session": 92898,
+      "terminal": true,
+      "exit": 1,
+      "result": "LOCK_HELD"
+    },
+    "coordination": "Preserve sole shared sync session71352/PID587740; no new own sync launch before its terminal and unified final-pass allocation. Verify remote savedcut read-only.",
+    "owned_active_linux_native_ssh": 0,
+    "foreign_jobs_locks_watch_preserved": true
+  }
+}

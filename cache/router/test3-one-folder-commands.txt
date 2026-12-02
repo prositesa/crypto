@@ -1,0 +1,42 @@
+الحاوية stopped. سطر status مو خاصية، عشان كذا وقف. ما اننقل شيء.
+الصق هذا. إذا الخطأ قبل moving-home شغّل الحاوية. إذا بعده لا تشغّلها وأرسل النص.
+
+{
+    :put "start"
+    :local c
+    :set c [/container find where ($"name"="trader-test3")]
+    :put "found"
+    :put [/container get $c root-dir]
+    :put [/container get $c layer-dir]
+    :local home
+    :local data
+    :local keys
+    :set home [/container mounts find where list="test3" dst="/home/trader"]
+    :set data [/container mounts find where list="test3" dst="/data"]
+    :set keys [/container mounts find where list="test3" dst="/etc/ssh/keys"]
+    :put "counts"
+    :put [:len $home]
+    :put [:len $data]
+    :put [:len $keys]
+    :put [/container mounts get $home src]
+    :put [/container mounts get $data src]
+    :put [/container mounts get $keys src]
+    :if ([/container mounts get $home src] != "/nvme1/test3/home") do={ :error "home src" }
+    :if ([/container mounts get $data src] != "/nvme1/test3/data") do={ :error "data src" }
+    :if ([/container mounts get $keys src] != "/nvme1/test3/sshkeys") do={ :error "keys src" }
+    :put "moving-home"
+    /file set [find where ($"name"="nvme1/test3/home")] name="nvme1/test3-autostart-20261124/home"
+    /container mounts set $home src="/nvme1/test3-autostart-20261124/home"
+    :put "moving-data"
+    /file set [find where ($"name"="nvme1/test3/data")] name="nvme1/test3-autostart-20261124/data"
+    /container mounts set $data src="/nvme1/test3-autostart-20261124/data"
+    :put "moving-keys"
+    /file set [find where ($"name"="nvme1/test3/sshkeys")] name="nvme1/test3-autostart-20261124/sshkeys"
+    /container mounts set $keys src="/nvme1/test3-autostart-20261124/sshkeys"
+    :put "removing-old-layers"
+    /file remove [find where ($"name"="nvme1/test3/layers")]
+    :put "done"
+}
+
+إذا طلع done، أو الخطأ قبل moving-home:
+/container start [find where name="trader-test3"]

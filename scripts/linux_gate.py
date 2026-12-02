@@ -1481,6 +1481,29 @@ class _InnerRun:
                             "tail": "" if loaded else "no report was written",
                             "report": loaded}  # fmt: skip
 
+    def grok_public_data(self) -> bool:
+        """Call the existing qualified DATA consumer; never build or execute the vendor ELF."""
+        start = self.watch.now_ns()
+        try:
+            facts = _grok_public_decode(Path(self.paths.work))
+        except (OSError, ValueError, RuntimeError, InfraError) as error:
+            if "Grok Brotli decoder cleanup failed" in getattr(error, "__notes__", ()):
+                raise  # The original builder's cleanup cause/debt must remain visible.
+            self.steps["grok-public-data"] = {
+                "exit": 1,
+                "seconds": self.watch.seconds_since(start),
+                "tail": f"{type(error).__name__}: {error}",
+            }
+            return False
+        else:
+            self.steps["grok-public-data"] = {
+                "exit": 0,
+                "seconds": self.watch.seconds_since(start),
+                "facts": facts,
+            }
+            print("GROK_PUBLIC_DATA " + json.dumps(facts, sort_keys=True), flush=True)
+            return True
+
     def finish(self) -> int:
         """Print the result document as the last line; the exit code of the container.
 
@@ -1515,8 +1538,15 @@ def inner_main(args: argparse.Namespace) -> int:
         validate_router_pytest_args(args.rest)
     else:
         paths = CONTAINER_PATHS
+    public_case = getattr(args, "public_input_case", "")
+    if public_case and (
+        public_case != GROK_PUBLIC_INPUT_CASE or router or args.mode != "pytest" or args.leg != "B"
+    ):
+        raise UsageError("public inputs require the closed ordinary x86 B case")
     run = _InnerRun(paths)
     if not run.prepare():
+        return run.finish()
+    if public_case and not run.grok_public_data():
         return run.finish()
     if args.mode == "tools":
         run.tools(args.only or TOOL_STEPS)
@@ -1818,12 +1848,17 @@ def uid_fixture_spec(spec: ContainerSpec, timeout_s: int) -> ContainerSpec:
     return replace(spec, command=command, user="0:0")
 
 
-def leg_spec(tag: str, label: str, leg: str, extra: Sequence[str] = ()) -> ContainerSpec:
+def leg_spec(
+    tag: str, label: str, leg: str, extra: Sequence[str] = (), *, public_input_case: str = ""
+) -> ContainerSpec:
     """One leg: an anonymous ext4 volume for the basetemp and the leg's Hypothesis volume."""
+    if public_input_case and (public_input_case != GROK_PUBLIC_INPUT_CASE or leg != "B"):
+        raise UsageError("public inputs require the closed ordinary x86 B case")
+    options = (f"--public-input-case={public_input_case}",) if public_input_case else ()
     return uid_fixture_spec(
         ContainerSpec(
             image=tag,
-            command=inner_command("pytest", f"--leg={leg}", rest=extra),
+            command=inner_command("pytest", f"--leg={leg}", *options, rest=extra),
             mounts=(
                 source_mount(ROOT),
                 Mount(target=SCRATCH),
@@ -1993,9 +2028,308 @@ def single_findings(steps: Mapping[str, Mapping[str, Any]]) -> list[str]:
     return findings
 
 
-def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
+GROK_PUBLIC_INPUT_CASE: Final = "grok-linux-decode-1.0.52"
+GROK_PUBLIC_INPUT_MOUNT: Final = "/grok-public-inputs"
+GROK_PUBLIC_INPUT_ROWS: Final = (
+    ("grok-1.0.52.tgz", 5507, "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98"),
+    (
+        "grok-linux-arm64-1.0.52.tgz",
+        48_810_712,
+        "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+    ),
+    (
+        "grok-linux-arm64.decoded.data",
+        160_670_952,
+        "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+    ),
+)
+_PUBLIC_INPUT_IDENTITY_FIELDS: Final = (
+    "st_dev",
+    "st_ino",
+    "st_mode",
+    "st_nlink",
+    "st_size",
+    "st_mtime_ns",
+    "st_ctime_ns",
+)
+
+
+class _GrokPublicInputAction(argparse.Action):
+    """A single closed literal; argparse must not silently normalise duplicate switches."""
+
+    def __call__(
+        self,
+        parser: argparse.ArgumentParser,
+        namespace: argparse.Namespace,
+        values: object,
+        option_string: str | None = None,
+    ) -> None:
+        del option_string
+        if (
+            getattr(namespace, self.dest, None) not in (None, "")
+            or type(values) is not str
+            or values != GROK_PUBLIC_INPUT_CASE
+        ):
+            parser.error("public input case must occur once with its fixed literal")
+        setattr(namespace, self.dest, values)
+
+
+def _public_input_identity(path: Path) -> tuple[int, ...]:
+    info = path.lstat()
+    if path.is_junction() or not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+        raise InfraError("public input snapshot type refused")
+    return tuple(int(getattr(info, name)) for name in _PUBLIC_INPUT_IDENTITY_FIELDS)
+
+
+def _grok_public_facts_valid(facts: object) -> bool:
+    expected: dict[str, object] = {
+        "decoder": "libbrotlidec.so.1",
+        "platform": "linux",
+        "provider": "grok_cli",
+        "version": "1.0.52",
+        "wrapper_sha256": GROK_PUBLIC_INPUT_ROWS[0][2],
+        "platform_sha256": GROK_PUBLIC_INPUT_ROWS[1][2],
+        "payload_sha256": "727735de8615b3f96b0499c37d2b4ad9f0b803ff1bc8da71e856955570ec4f1c",
+        "payload_bytes": 48_838_260,
+        "input_consumed": 48_838_260,
+        "decoder_finished": True,
+        "decoded_bytes": 160_670_952,
+        "decoded_sha256": GROK_PUBLIC_INPUT_ROWS[2][2],
+        "decoded_header64": (
+            "7f454c460201010000000000000000000200b70001000000006b3a020000000040000000"
+            "00000000a89f93090000000000000000400038000a00400015001400"
+        ),
+        "installable": False,
+        "installed_tree_measured": False,
+        "installed": False,
+        "executed": False,
+        "signature_verified": False,
+    }
+    return (
+        type(facts) is dict
+        and set(facts) == {*expected, "decoder_version"}
+        and type(facts["decoder_version"]) is int
+        and facts["decoder_version"] > 0
+        and all(
+            type(facts[name]) is type(value) and facts[name] == value
+            for name, value in expected.items()
+        )
+    )
+
+
+def _grok_public_decode(work: Path) -> dict[str, object]:
+    name = "_linux_gate_grok_public_data"
+    path = work / "scripts/deploy/build_pinned_cli_bundle.py"
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise InfraError("Grok public DATA consumer unavailable")
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.modules.get(name)
+    sys.modules[name] = module
+    try:
+        spec.loader.exec_module(module)
+        root = Path(GROK_PUBLIC_INPUT_MOUNT)
+        facts = module.grok_linux_decode_facts(*(root / row[0] for row in GROK_PUBLIC_INPUT_ROWS))
+    finally:
+        if previous is None:
+            sys.modules.pop(name, None)
+        else:
+            sys.modules[name] = previous
+    if not isinstance(facts, dict) or not _grok_public_facts_valid(facts):
+        raise InfraError("Grok public DATA facts refused")
+    return facts
+
+
+class _GrokPublicInputs:
+    """Three fixed public snapshots owned by the original single-container lifetime."""
+
+    def __init__(self, run_dir: Path) -> None:
+        self.path = run_dir / "public-inputs"
+        self.record_path = run_dir / "public-inputs.json"
+        self.files: dict[str, tuple[int, ...]] = {}
+        self.originals: dict[str, tuple[int, ...]] = {}
+        self.directory: tuple[int, int] | None = None
+        self.started = False
+        self.terminal = False
+        self.record: dict[str, Any] = {
+            "format": "linux-gate.public-inputs.v1",
+            "case": GROK_PUBLIC_INPUT_CASE,
+            "source_head": git_head(),
+            "rows": [list(row) for row in GROK_PUBLIC_INPUT_ROWS],
+            "snapshots": {},
+            "retired": False,
+            "container_removed": False,
+        }
+
+    def prepare(self) -> None:
+        # The original location is derived from the Git common directory, never the frozen
+        # source's pruned .cache, a caller path, an environment override or a Docker bind.
+        origin = _root_role_cache() / "p8-cli-artifacts/grok-1.0.52"
+        self.path.mkdir(mode=0o700)
+        info = self.path.lstat()
+        if self.path.is_symlink() or self.path.is_junction() or not stat.S_ISDIR(info.st_mode):
+            raise InfraError("public input staging directory refused")
+        self.directory = (info.st_dev, info.st_ino)
+        _write_json(self.record_path, self.record)
+        for name, size, digest in GROK_PUBLIC_INPUT_ROWS:
+            before = _public_input_identity(origin / name)
+            data = _role_host_artifact(origin / name, size)
+            if _public_input_identity(origin / name) != before:
+                raise InfraError("fixed public input changed around capture")
+            self.originals[name] = before
+            if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
+                raise InfraError("fixed public input content refused")
+            target = self.path / name
+            with target.open("xb") as stream:
+                try:
+                    if stream.write(data) != size:
+                        raise InfraError("public input snapshot write incomplete")
+                    stream.flush()
+                    os.fsync(stream.fileno())
+                finally:
+                    captured = os.fstat(stream.fileno())
+                    self.files[name] = tuple(
+                        int(getattr(captured, field)) for field in _PUBLIC_INPUT_IDENTITY_FIELDS
+                    )
+            if _public_input_identity(target) != self.files[name]:
+                raise InfraError("public input snapshot identity changed")
+            target.chmod(0o444, follow_symlinks=False)
+            self.files[name] = _public_input_identity(target)
+            del data
+        self.path.chmod(0o555, follow_symlinks=False)
+        self.recheck()
+        self.record["snapshots"] = {name: list(identity) for name, identity in self.files.items()}
+        self.record["originals"] = {
+            name: list(identity) for name, identity in self.originals.items()
+        }
+        self.record["directory_identity"] = list(self.directory)
+        _write_json(self.record_path, self.record)
+
+    def recheck_originals(self) -> None:
+        origin = _root_role_cache() / "p8-cli-artifacts/grok-1.0.52"
+        if any(
+            _public_input_identity(origin / name) != identity
+            for name, identity in self.originals.items()
+        ):
+            raise InfraError("fixed public input origin changed")
+
+    def recheck(self) -> None:
+        info = self.path.lstat()
+        if (
+            self.directory != (info.st_dev, info.st_ino)
+            or not stat.S_ISDIR(info.st_mode)
+            or self.path.is_junction()
+            or {p.name for p in self.path.iterdir()} != set(self.files)
+            or any(
+                _public_input_identity(self.path / name) != identity
+                for name, identity in self.files.items()
+            )
+        ):
+            raise InfraError("public input staging ownership changed")
+
+    def _retire_owned(self) -> None:
+        if self.started and not self.terminal:
+            raise InfraError("public input container terminality unproven")
+        if self.directory is not None:
+            self.recheck()
+            self.path.chmod(0o700, follow_symlinks=False)
+            for name, identity in self.files.items():
+                target = self.path / name
+                if _public_input_identity(target) != identity:
+                    raise InfraError("public input snapshot changed before retirement")
+                target.chmod(0o600, follow_symlinks=False)
+                after = _public_input_identity(target)
+                if after[:2] != identity[:2]:
+                    raise InfraError("public input snapshot replaced during retirement")
+                target.unlink()
+            self.path.rmdir()
+            if self.path.exists() or self.path.is_symlink():
+                raise InfraError("public input retirement not proven")
+        self.record["retired"] = True
+
+    def retire(self) -> None:
+        try:
+            self._retire_owned()
+        except (OSError, InfraError) as error:
+            self.record["cleanup_error"] = f"{type(error).__name__}: {error}"
+            raise
+        finally:
+            _write_json(self.record_path, self.record)
+
+
+def _run_grok_public_container(
+    job: str, spec: ContainerSpec, run_dir: Path, timeout_s: int, inputs: _GrokPublicInputs
+) -> ContainerOutcome:
+    primary: BaseException | None = None
+    try:
+        inputs.prepare()
+        spec = replace(
+            spec,
+            mounts=(
+                *spec.mounts,
+                Mount(
+                    target=GROK_PUBLIC_INPUT_MOUNT,
+                    source=str(inputs.path),
+                    kind="bind",
+                    readonly=True,
+                ),
+            ),
+        )
+        inputs.recheck()
+        inputs.recheck_originals()
+        inputs.started = True
+        outcome = run_container(spec, run_dir / f"{job}.log", timeout_s, echo=True)
+        _grok_public_container_removed(outcome, inputs.record)
+        inputs.terminal = True
+        inputs.recheck_originals()
+    except BaseException as error:
+        primary = error
+        raise
+    else:
+        return outcome
+    finally:
+        try:
+            inputs.retire()
+        except BaseException as cleanup:
+            if primary is not None:
+                primary.add_note("public input cleanup remains unproven")
+                raise primary from cleanup
+            raise
+
+
+def _grok_public_container_removed(outcome: ContainerOutcome, record: dict[str, Any]) -> None:
+    """A successful daemon read, after attach exited, must prove the original slot is absent."""
+    if outcome.name not in {_slot_name(index) for index in range(SLOT_COUNT)}:
+        raise InfraError("public input container slot identity refused")
+    done = _docker(
+        [
+            "docker",
+            "container",
+            "ls",
+            "--all",
+            "--no-trunc",
+            "--filter",
+            f"name=^/?{re.escape(outcome.name)}$",
+            "--format",
+            "{{.Names}}",
+        ]
+    )
+    if done.returncode != 0 or done.stdout.strip():
+        raise InfraError("public input container removal unproven")
+    record["container_removed"] = True
+
+
+def _single(
+    job: str, spec: ContainerSpec, label: str, timeout_s: int, *, public_input_case: str = ""
+) -> int:
+    if public_input_case and (public_input_case != GROK_PUBLIC_INPUT_CASE or job != "pytest-B"):
+        raise UsageError("public inputs require the closed ordinary x86 B case")
     run_dir = new_run_directory(label)
-    outcome = run_container(spec, run_dir / f"{job}.log", timeout_s, echo=True)
+    inputs = _GrokPublicInputs(run_dir) if public_input_case else None
+    if inputs is None:
+        outcome = run_container(spec, run_dir / f"{job}.log", timeout_s, echo=True)
+    else:
+        outcome = _run_grok_public_container(job, spec, run_dir, timeout_s, inputs)
     problems = _infra_problems({job: outcome})
     if problems:
         print(f"RED {label}: {problems[0]}")
@@ -2003,7 +2337,21 @@ def _single(job: str, spec: ContainerSpec, label: str, timeout_s: int) -> int:
     result = outcome.result or {}
     findings = single_findings(result.get("steps", {}))
     verdict = "RED" if findings else "GREEN"
-    document = {"label": label, "head": git_head(), "verdict": verdict, "findings": findings}
+    if inputs is not None:
+        if "pytest-B" not in result.get("steps", {}):
+            findings.append("mandatory ordinary B pytest step missing")
+        step = result.get("steps", {}).get("grok-public-data", {})
+        if step.get("exit") != 0 or not _grok_public_facts_valid(step.get("facts")):
+            findings.append("mandatory Grok public DATA facts unproven")
+        verdict = "RED" if findings else "GREEN"
+    document: dict[str, object] = {
+        "label": label,
+        "head": git_head(),
+        "verdict": verdict,
+        "findings": findings,
+    }
+    if inputs is not None:
+        document["public_inputs"] = inputs.record
     _write_json(run_dir / "summary.json", {**document, **result})
     for finding in findings:
         print(f"  - {finding}")
@@ -6554,6 +6902,12 @@ def _parser() -> argparse.ArgumentParser:
     pytest_parser = commands.add_parser("pytest", help="one pytest leg, no verdict")
     pytest_parser.add_argument("--leg", choices=LEGS, default="B")
     pytest_parser.add_argument("--label", default="adhoc")
+    pytest_parser.add_argument(
+        "--public-input-case",
+        choices=(GROK_PUBLIC_INPUT_CASE,),
+        default="",
+        action=_GrokPublicInputAction,
+    )
     pytest_parser.add_argument("rest", nargs=argparse.REMAINDER)
     tool = commands.add_parser("tool", help="one tool step (or all)")
     tool.add_argument("name", choices=(*TOOL_STEPS, "all"))
@@ -6596,6 +6950,12 @@ def _parser() -> argparse.ArgumentParser:
     inner.add_argument("mode", choices=("tools", "pytest", "arm64", "run"))
     inner.add_argument("--only", action="append", choices=TOOL_STEPS)
     inner.add_argument("--leg", choices=LEGS, default="B")
+    inner.add_argument(
+        "--public-input-case",
+        choices=(GROK_PUBLIC_INPUT_CASE,),
+        default="",
+        action=_GrokPublicInputAction,
+    )
     inner.add_argument("--router-run")
     inner.add_argument("--venv")
     inner.add_argument("rest", nargs=argparse.REMAINDER)
@@ -6669,10 +7029,20 @@ def _router_job_of(args: argparse.Namespace) -> RouterJob | None:
 
 
 def _dispatch_single(args: argparse.Namespace, label: str) -> int:
+    public_case = getattr(args, "public_input_case", "")
+    if public_case and (
+        public_case != GROK_PUBLIC_INPUT_CASE or args.command != "pytest" or args.leg != "B"
+    ):
+        raise UsageError("public inputs require the closed ordinary x86 B case")
     tag = ensure_image("amd64")
     if args.command == "pytest":
-        spec = leg_spec(tag, label, args.leg, _rest(args.rest))
-        return _single(f"pytest-{args.leg}", spec, label, PYTEST_TIMEOUT_S)
+        if not public_case:
+            spec = leg_spec(tag, label, args.leg, _rest(args.rest))
+            return _single(f"pytest-{args.leg}", spec, label, PYTEST_TIMEOUT_S)
+        spec = leg_spec(tag, label, args.leg, _rest(args.rest), public_input_case=public_case)
+        return _single(
+            f"pytest-{args.leg}", spec, label, PYTEST_TIMEOUT_S, public_input_case=public_case
+        )
     if args.command == "tool":
         names = TOOL_STEPS if args.name == "all" else (args.name,)
         return _single("tools", tools_spec(tag, label, names), label, TOOLS_TIMEOUT_S)

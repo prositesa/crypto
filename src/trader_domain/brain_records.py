@@ -215,6 +215,7 @@ from trader_domain.clock import (
 )
 from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
 
 TERMINAL_RECORD_VERSION: Final = 2
@@ -2712,6 +2713,25 @@ class CalibrationSnapshotRecordV2(JournalRecord):
         return self
 
 
+class FinalDecisionOrigin(RecordModel):
+    """An actual durable HUMAN PAPER selection at the original cycle start."""
+
+    book: Literal[RiskBook.PAPER] = RiskBook.PAPER
+    settings_generation: Annotated[StrictInt, Field(gt=0, le=MAX_INT64)]
+    settings_record_hash: Sha256Hex
+    settings_sha256: Sha256Hex
+
+    @field_validator("settings_record_hash")
+    @classmethod
+    def persisted_settings(cls, value: str) -> str:
+        if value == GENESIS_HASH:
+            raise ValueError("PAPER requires a persisted HUMAN settings record")
+        return value
+
+
+type OriginalEnsembleMode = Literal["SINGLE", "MULTI", "DISCUSSION"]
+
+
 class CycleStartedRecordV3(JournalRecord):
     kind: Literal[RecordKind.CYCLE_STARTED] = RecordKind.CYCLE_STARTED
     v: TimingVersion3 = 3
@@ -2930,7 +2950,7 @@ class AiCallRecordV3(JournalRecord):
 
 
 class DecisionRecordV3(JournalRecord):
-    """Timed EARLY publication; explicit non-LIVE version2 remains unchanged."""
+    """Timed publication with the original FINAL origin when it was captured."""
 
     kind: Literal[RecordKind.DECISION] = RecordKind.DECISION
     v: TimingVersion3 = 3
@@ -2943,6 +2963,12 @@ class DecisionRecordV3(JournalRecord):
     episode_opened_record_hash: Sha256Hex
     final_call_record_hash: Sha256Hex | None
     published: ExchangeTimingV1
+    final_origin: FinalDecisionOrigin | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_ensemble_mode: OriginalEnsembleMode | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

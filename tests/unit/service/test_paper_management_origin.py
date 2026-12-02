@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING, Any
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.binance_market.rest_support import raw_body
 from tests.unit.brain.discussion_builders import full_quorum, ruling
 from tests.unit.brain.pack_builders import CYCLE, call_request, symbol_facts
 from tests.unit.brain.record_builders import ai_call, call_result
@@ -169,22 +170,24 @@ class _ScriptedAgent:
         return output
 
     def pack(self, as_of_ms: int) -> EvidencePack:
-        """Pack the SAME original external peer mark/index/top DATA, before entry."""
+        """Pack the original mark/index and the declared native depth DATA before entry."""
         mark_wire = controlled_peer.synthetic_frame("!markPrice@arr@1s", as_of_ms, 1)
-        top_wire = controlled_peer.synthetic_frame("!bookTicker", as_of_ms, 1)
         assert mark_wire is not None
-        assert top_wire is not None
         mark = next(row for row in json.loads(mark_wire)["data"] if row["s"] == "BTCUSDT")
-        top = json.loads(top_wire)["data"]
-        assert top["s"] == "BTCUSDT"
+        # _declared_watched_books uses this SAME original depth DATA for its
+        # stable BTC book. Native REST/diff/bookTicker all expose that book;
+        # the base peer's separate !bookTicker template is not its depth top.
+        depth = json.loads(raw_body("depth_btcusdt_l100.json"))
+        bid_text, bid_quantity = depth["bids"][0]
+        ask_text, ask_quantity = depth["asks"][0]
         template = symbol_facts("BTCUSDT", mark["p"])
         document = template.model_dump(mode="json")
-        bid, ask = Decimal(top["b"]), Decimal(top["a"])
+        bid, ask = Decimal(bid_text), Decimal(ask_text)
         document["book"] = {
             "bid": str(bid),
             "ask": str(ask),
-            "bid_qty": top["B"],
-            "ask_qty": top["A"],
+            "bid_qty": bid_quantity,
+            "ask_qty": ask_quantity,
             "spread_bps": str(stat_decimal((ask - bid) / ((ask + bid) / 2) * 10_000)),
         }
         document["mark"]["index"] = mark["i"]

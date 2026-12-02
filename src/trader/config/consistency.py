@@ -447,15 +447,26 @@ def _book_keys(values: Mapping[str, object]) -> list[ConfigIssue]:
 
 
 def _execution_windows(values: Mapping[str, object]) -> list[ConfigIssue]:
-    """P5 section 13: stream settlement cannot outlive the protection verification budget."""
+    """P5 section 13: bound writes by reads, and settlement by protection verification."""
+    issues: list[ConfigIssue] = []
     settle = values.get(keys.EXEC_SETTLE_WINDOW_MS.name)
     protect = values.get(keys.PROTECT_VERIFY_DEADLINE_MS.name)
     if type(settle) is int and type(protect) is int and settle > protect:
-        return [
+        issues.append(
             ConfigIssue(
                 IssueKind.CONTRADICTION,
                 keys.EXEC_SETTLE_WINDOW_MS.name,
                 "exec.settle_window_ms must not exceed protect.verify_deadline_ms",
             )
-        ]
-    return []
+        )
+    write = values.get(keys.EXEC_RECV_WINDOW_WRITE_MS.name)
+    read = values.get(keys.EXEC_RECV_WINDOW_MS.name)
+    if type(write) is int and type(read) is int and write > read:
+        issues.append(
+            ConfigIssue(
+                IssueKind.CONTRADICTION,
+                keys.EXEC_RECV_WINDOW_WRITE_MS.name,
+                "exec.recv_window_write_ms must not exceed exec.recv_window_ms",
+            )
+        )
+    return issues

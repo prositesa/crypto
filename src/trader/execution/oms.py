@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from fractions import Fraction
+from threading import get_ident
 from types import MethodType
 from typing import TYPE_CHECKING
 
@@ -20,13 +21,14 @@ from trader.store.repos.base import (
 )
 from trader.store.repos.events import read_events
 from trader.store.repos.models import FillRow, OrderEventRow, OrderRow
+from trader.store.repos.order_machine import OrderMachineRepository
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_from_data
 from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.exchange_models import PositionDirection, Side
-from trader_domain.exec_ids import DispatchKey, Ownership
-from trader_domain.exec_journal import note_payload
+from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, Ownership
+from trader_domain.exec_journal import DispatchRecord, note_payload
 from trader_domain.exec_machine import (
     EffectKind,
     EvidenceSource,
@@ -46,10 +48,23 @@ from trader_domain.exec_publication import (
     OutcomeDisposition,
     PreparedFill,
     PreparedOrderOutcome,
+    PreparedReconPublication,
+    ReconLifecycleData,
+    ReconOrderData,
+    ReconPublicationData,
     _issue_prepared_fill,
     _issue_prepared_order_outcome,
+    _issue_prepared_recon,
 )
 from trader_domain.outcomes import OutcomeClass
+from trader_domain.recon_model import (
+    ClientBinding,
+    ReadSet,
+    ReconLocalState,
+    ReconPolicy,
+    ReconVerdicts,
+)
+from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import content_hash, plain, plain_object
 from trader_domain.risk_reservations import (
@@ -63,8 +78,11 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_reservations import apply_fill as apply_reservation_fill
 from trader_domain.user_events import OrderEvent
+from trader_domain.venue_models import VenueFill, VenueResult
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import WriterConnection
 
 
@@ -155,8 +173,70 @@ class OMS:
     def __init__(self, journal: DbJournal) -> None:
         if type(journal) is not DbJournal or type(journal.owner) is not WriterThread:
             raise TypeError("an actual DbJournal and its single writer are required")
+        budget = journal.timeout_ms
+        if type(budget) is not int or budget <= 0:
+            raise ValueError("native positive read wait required")
         self._journal = journal
         self._owner = journal.owner
+        self._read_timeout_ms = budget
+        self._machine: OrderMachineRepository | None = journal._machine  # noqa: SLF001 -- Construction DATA; PRIMARY checks the retained writer marker.
+        self._original_machine: OrderMachineRepository | None = self._machine
+
+    def bind_order_machine(self, machine: OrderMachineRepository) -> None:
+        """One native PRIMARY snapshot owner, retained for the OMS lifetime."""
+        if (
+            type(machine) is not OrderMachineRepository
+            or machine.owner is not self._owner
+            or machine.clock is not self._owner.clock
+            or self._machine is not self._original_machine
+            or (self._machine is not None and self._machine is not machine)
+        ):
+            raise OmsConflictError("OMS_NATIVE_MACHINE_BINDING_REFUSED")
+        self._journal.bind_order_machine(machine)
+        self._machine = self._original_machine = machine
+
+    def _machine_owner(self) -> OrderMachineRepository | None:
+        machine = self._machine
+        if (
+            machine is not self._original_machine
+            or self._journal._machine_owner() is not machine  # noqa: SLF001 -- SAME actual native journal binding.
+            or (
+                machine is not None
+                and (
+                    type(machine) is not OrderMachineRepository
+                    or machine.owner is not self._owner
+                    or machine.clock is not self._owner.clock
+                )
+            )
+        ):
+            raise OmsConflictError("OMS_NATIVE_MACHINE_BINDING_CHANGED")
+        return machine
+
+    def _bound_oms(self, writer: WriterThread, key: DispatchKey, book: RiskBook) -> OMS:
+        bound = OMS(DbJournal(writer, timeout_ms=self._journal.timeout_ms))
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
+            bound.bind_order_machine(machine)
+        return bound
+
+    def _advance_machine(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        before: OrderRecord,
+        evidence: OrderEvidence | LocalEvidence,
+    ) -> None:
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and before.scope.book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
+            machine._advance_pending(writer, key, before, evidence)  # noqa: SLF001 -- Same original OMS/financial transaction.
 
     def acknowledge(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
@@ -178,6 +258,7 @@ class OMS:
                 if self._journal.note_pending(writer, key, evidence):
                     if not _matches(previous, updated, key):
                         raise OmsConflictError("OMS_DUPLICATE_STATE_CONFLICT")
+                    self._advance_machine(writer, key, order, evidence)
                     return OrderTransition(updated, effects, duplicate=True)
                 if not _matches(previous, order, key):
                     raise OmsConflictError("OMS_STALE_OR_FOREIGN_ORDER")
@@ -200,6 +281,7 @@ class OMS:
                     payload,
                     sequence,
                 )
+                self._advance_machine(writer, key, order, evidence)
                 return OrderTransition(updated, effects)
 
         return self._owner.call(write, wait_timeout_ms=self._journal.timeout_ms)
@@ -344,10 +426,11 @@ class OMS:
             raise OmsConflictError("OMS_DUPLICATE_FILL_MISSING_OR_CHANGED")
         return self._commit_new_fill(writer, previous, reservation, request)
 
-    def verify_native_owner(self) -> None:
+    def verify_native_owner(self, *, wait_timeout_ms: int | None = None) -> None:
         if (
             type(self) is not OMS
-            or set(vars(self)) != {"_owner", "_journal"}
+            or set(vars(self))
+            != {"_owner", "_journal", "_machine", "_original_machine", "_read_timeout_ms"}
             or type(self._journal) is not DbJournal
             or type(self._owner) is not WriterThread
             or self._journal.owner is not self._owner
@@ -361,13 +444,36 @@ class OMS:
             or operation.__func__ is not WriterThread.call
         ):
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_OPERATION_CHANGED")
-        operation(require_full)
+        if wait_timeout_ms is not None and (
+            type(wait_timeout_ms) is not int or wait_timeout_ms <= 0
+        ):
+            raise ValueError("native positive read wait required")
+        if wait_timeout_ms is not None and wait_timeout_ms > self._read_budget():
+            raise OmsConflictError("OMS_READ_WAIT_CHANGED")
+        wait = None if get_ident() == self._owner._owner else wait_timeout_ms  # noqa: SLF001 -- Actual native writer-thread identity.
+        if wait is None:
+            operation(require_full)
+        else:
+            operation(require_full, wait_timeout_ms=wait)
+
+    def _read_budget(self) -> int:
+        captured = self._read_timeout_ms
+        current = self._journal.timeout_ms if type(self._journal) is DbJournal else None
+        if (
+            type(captured) is not int
+            or captured <= 0
+            or type(current) is not int
+            or current != captured
+        ):
+            raise OmsConflictError("OMS_READ_WAIT_CHANGED")
+        return captured
 
     def prepare_fill(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence
     ) -> PreparedFill:
         """Read original audited rows and native fill facts; publish no effect or authority."""
-        self.verify_native_owner()
+        timeout = self._read_budget()
+        self.verify_native_owner(wait_timeout_ms=timeout)
         if (
             type(key) is not DispatchKey
             or type(order) is not OrderRecord
@@ -440,7 +546,11 @@ class OMS:
                 events,
             )
 
-        data = original_writer.call(read)
+        wait = None if get_ident() == original_writer._owner else timeout  # noqa: SLF001 -- Actual native writer-thread identity.
+        if wait is None:
+            data = original_writer.call(read)
+        else:
+            data = original_writer.call(read, wait_timeout_ms=wait)
         if self._owner is not original_writer or self._journal.owner is not original_writer:
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
         return _issue_prepared_fill(original_writer, data)
@@ -458,7 +568,7 @@ class OMS:
         self.verify_native_owner()
         prepared.check(original_writer)
         data = prepared.data
-        bound = OMS(DbJournal(original_writer, timeout_ms=self._journal.timeout_ms))
+        bound = self._bound_oms(original_writer, data.key, data.before.scope.book)
         operation = original_writer.call
 
         def write(writer: WriterConnection) -> FillTransition:
@@ -470,7 +580,7 @@ class OMS:
                 current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
                 if current is None or current.sha256 != before:
                     raise AuditWriteError("DB_FINANCIAL_OMS_CAS_LOST")
-                previous = bound._current(writer, data.key, data.before)
+                previous = bound._current(writer, data.key, data.before)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 if effect_hash(previous) != data.order_sha256:
                     raise OmsConflictError("OMS_NATIVE_PREPARED_ORDER_CHANGED")
                 ledger, _, _ = _reservation(writer, data.key, data.before, previous)
@@ -487,7 +597,7 @@ class OMS:
                     raise OmsConflictError("OMS_NATIVE_PREPARED_FILL_ALREADY_RECORDED")
                 updated, effects = apply_evidence(data.before, data.evidence)
                 request = _FillRequest(data.key, data.before, updated, data.evidence, effects)
-                result = bound._fill_pending(writer, request)
+                result = bound._fill_pending(writer, request)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 if (
                     result.order != data.after
                     or result.effects != data.effects
@@ -497,11 +607,336 @@ class OMS:
                 ):
                     raise OmsConflictError("OMS_NATIVE_PREPARED_OUTCOME_CHANGED")
                 financial.complete_fill_pending(writer, before, candidates, data)
+                bound._advance_machine(writer, data.key, data.before, data.evidence)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 return result
 
         # Native financial publication waits for actual commit, like the existing
         # financial Store. The legacy journal caller wait budget remains unchanged.
         return operation(write)
+
+    def prepare_reconciliation(
+        self,
+        local: ReconLocalState,
+        read: ReadSet,
+        policy: ReconPolicy,
+        verdicts: ReconVerdicts,
+        fills: tuple[VenueFill, ...],
+        financial_before: str,
+    ) -> PreparedReconPublication:
+        """Prepare actual query executions on the existing FULL financial owner.
+
+        The service supplies the original captured pass. This read grants no
+        sender, absence, readiness or financial authority of its own.
+        """
+        timeout = self._read_budget()
+        self.verify_native_owner(wait_timeout_ms=timeout)
+        data = self._owner.call(
+            lambda writer: self._prepare_reconciliation_pending(
+                writer, local, read, policy, verdicts, fills, financial_before
+            ),
+            wait_timeout_ms=timeout,
+        )
+        return _issue_prepared_recon(self._owner, data)
+
+    def _prepare_reconciliation_pending(  # noqa: C901, PLR0912, PLR0915 -- One native order/fill/lifecycle preparation on the same Writer.
+        self,
+        writer: WriterConnection,
+        local: ReconLocalState,
+        read: ReadSet,
+        policy: ReconPolicy,
+        verdicts: ReconVerdicts,
+        fills: tuple[VenueFill, ...],
+        financial_before: str,
+    ) -> ReconPublicationData:
+        current = RiskPublicationRepository(self._owner)._read(writer)  # noqa: SLF001 -- Existing atomic native Writer/history operation.
+        if current is None or current.sha256 != financial_before:
+            raise OmsConflictError("OMS_RECON_FINANCIAL_PREDECESSOR_CHANGED")
+        snapshot = last_snapshot(writer, read.book)
+        if snapshot is None:
+            raise OmsConflictError("OMS_RECON_LEDGER_REQUIRED")
+        initial = ledger_from_data(snapshot.get("ledger"))
+        ledger = initial
+        if len({(fill.scope, fill.key, fill.trade_id) for fill in fills}) != len(fills):
+            raise OmsConflictError("OMS_RECON_DUPLICATE_FILL_ID")
+        updates: list[ReconOrderData] = []
+        fresh: list[VenueFill] = []
+        lifecycle: list[ReconLifecycleData] = []
+        previous_by_cid = {order.client_id: order for order in local.orders}
+        joined_orders = {
+            (order.scope, order.key, order.client_id) for order in verdicts.order_updates
+        }
+        for fill in fills:
+            if not _primary_fill_requires_join(writer, fill):
+                # Foreign/exchange and actual reducing/system executions keep
+                # their existing Recon classification and consumers.
+                continue
+            existing = load_row(
+                writer,
+                FillRow,
+                (fill.scope.venue_id.value, fill.key.segment.value, fill.key.symbol, fill.trade_id),
+                self._owner.clock,
+            )
+            if existing is not None:
+                if not _same_native_fill(existing, fill):
+                    raise OmsConflictError("OMS_RECON_FILL_ID_CONFLICT")
+                continue  # An exact persisted duplicate already has financial truth.
+            if (fill.scope, fill.key, fill.client_id) not in joined_orders:
+                # Raising here keeps the original FULL cursor in Recon._run.
+                # Never discard an own PRIMARY execution merely because its
+                # query is temporarily missing/UNKNOWN or cannot yet join.
+                raise OmsConflictError("OMS_RECON_UNJOINED_PRIMARY_FILL_REQUIRED")
+        for after in verdicts.order_updates:
+            before = previous_by_cid.get(after.client_id)
+            if before is None:
+                raise OmsConflictError("OMS_RECON_ORIGINAL_ORDER_REQUIRED")
+            rows = writer.query(
+                "SELECT record_json FROM dispatch WHERE client_id=?", (after.client_id,)
+            )
+            if len(rows) != 1 or type(rows[0][0]) is not str:
+                raise OmsConflictError("OMS_RECON_ORIGINAL_DISPATCH_REQUIRED")
+            record = DispatchRecord.from_body(loads_strict(rows[0][0].encode("ascii")))
+            old = self._recon_current(writer, record.key, before)
+            evidence = _recon_query(before, after, read)
+            updates.append(ReconOrderData(record.key, before, after, evidence))
+            bound, item, reservation_id = _reservation(writer, record.key, before, old)
+            if bound != initial or item.binding is None:
+                raise OmsConflictError("OMS_RECON_RESERVATION_PREDECESSOR_CHANGED")
+            owned = tuple(
+                fill
+                for fill in fills
+                if fill.scope == after.scope
+                and fill.key == after.key
+                and fill.client_id == after.client_id
+            )
+            new_quantity = Fraction(0)
+            for fill in owned:
+                proposed = _query_fill_row(
+                    old, after, fill, now(self._owner.clock), item.spec.original.trade_ref
+                )
+                existing = _existing_fill(writer, self._owner, old, fill.trade_id)
+                if existing is not None:
+                    if not _same_fill(existing, proposed):
+                        raise OmsConflictError("OMS_RECON_FILL_ID_CONFLICT")
+                    continue
+                fresh.append(fill)
+                new_quantity += Fraction(fill.quantity)
+                body = plain_object(fill)
+                event = ReservationEvent(
+                    ReservationEventKind.FILL,
+                    content_hash({"dk": key_text(record.key), "fill": body}),
+                    item.binding,
+                    Fraction(fill.quantity),
+                    content_hash(body),
+                )
+                step = apply_reservation_fill(ledger, reservation_id, event)
+                if step.duplicate or step.faults or not step.changed:
+                    raise OmsConflictError("OMS_RECON_FILL_RESERVATION_REFUSED")
+                ledger = step.ledger
+                lifecycle.append(ReconLifecycleData(reservation_id, event))
+            if new_quantity != Fraction(after.cumulative_quantity) - Fraction(
+                before.cumulative_quantity
+            ):
+                raise OmsConflictError("OMS_RECON_COMPLETE_JOINED_FILL_DELTAS_REQUIRED")
+            kind = None
+            if after.state in {
+                OrderState.FILLED,
+                OrderState.CANCELED,
+                OrderState.EXPIRED,
+                OrderState.REJECTED,
+            }:
+                if before.state not in {
+                    OrderState.FILLED,
+                    OrderState.CANCELED,
+                    OrderState.EXPIRED,
+                    OrderState.REJECTED,
+                }:
+                    kind = ReservationEventKind.TERMINAL
+            elif after.state is OrderState.UNKNOWN and before.state is not OrderState.UNKNOWN:
+                kind = ReservationEventKind.UNKNOWN
+            if kind is not None:
+                encoded = loads_strict(note_payload(record.key, evidence))
+                event = ReservationEvent(
+                    kind,
+                    content_hash({"dk": key_text(record.key), "outcome": encoded}),
+                    item.binding,
+                    Fraction(after.cumulative_quantity)
+                    if kind is ReservationEventKind.TERMINAL
+                    else None,
+                    content_hash(encoded),
+                )
+                step = (
+                    confirm_terminal if kind is ReservationEventKind.TERMINAL else mark_unknown
+                )(ledger, reservation_id, event)
+                if step.duplicate or step.faults or not step.changed:
+                    raise OmsConflictError("OMS_RECON_TERMINAL_RESERVATION_REFUSED")
+                ledger = step.ledger
+                lifecycle.append(ReconLifecycleData(reservation_id, event))
+        return ReconPublicationData(
+            financial_before,
+            local,
+            read,
+            policy,
+            verdicts,
+            tuple(updates),
+            tuple(fresh),
+            initial,
+            ledger,
+            tuple(lifecycle),
+        )
+
+    def _recon_current(
+        self, writer: WriterConnection, key: DispatchKey, before: OrderRecord
+    ) -> OrderRow:
+        machine = self._machine_owner()
+        if machine is None:
+            raise OmsConflictError("OMS_RECON_NATIVE_HISTORY_REQUIRED")
+        _row, _baseline, current = machine._stored_history(writer, key)  # noqa: SLF001 -- Existing atomic native Writer/history operation.
+        if current != before:
+            raise OmsConflictError("OMS_RECON_ORDER_PREDECESSOR_CHANGED")
+        row = load_row(writer, OrderRow, (before.client_id,), self._owner.clock)
+        if row is None or not _matches(row, before, key):
+            raise OmsConflictError("OMS_RECON_ORDER_PREDECESSOR_CHANGED")
+        return row
+
+    def publish_financial_reconciliation(
+        self,
+        original_writer: object,
+        before: str,
+        candidates: tuple[bytes, ...],
+        prepared: PreparedReconPublication,
+        *,
+        before_mutation: Callable[[], None],
+        received_fills: tuple[tuple[VenueFill, int], ...],
+        receive_boot_id: str,
+    ) -> None:
+        """Publish joined native QUERY/fills and reservations in one original FULL.
+
+        The original captured-pass owner performs the fresh deadline check on
+        the physical writer before effects. No QUERY is converted into STREAM.
+        """
+        if original_writer is not self._owner:
+            raise OmsConflictError("OMS_RECON_WRITER_CHANGED")
+        self.verify_native_owner()
+        prepared.check(original_writer)
+        data = prepared.data
+        machine = self._machine_owner()
+        if machine is None:
+            raise OmsConflictError("OMS_RECON_NATIVE_HISTORY_REQUIRED")
+
+        def write(writer: WriterConnection) -> None:
+            require_full(writer)
+            with writer.transaction():
+                before_mutation()
+                checked = self._prepare_reconciliation_pending(
+                    writer, data.local, data.read, data.policy, data.verdicts, data.fills, before
+                )
+                if checked != data:
+                    raise OmsConflictError("OMS_RECON_PREPARATION_CHANGED")
+                financial = RiskPublicationRepository(self._owner)
+                for update in data.orders:
+                    previous = self._recon_current(writer, update.key, update.before)
+                    emitted = self._journal.note_pending(writer, update.key, update.evidence)
+                    if emitted and update.before != update.after:
+                        raise OmsConflictError("OMS_RECON_EVENT_PREDECESSOR_CHANGED")
+                    context = AuditContext(
+                        previous.origin, "execution.oms.reconcile", previous.book
+                    )
+                    fills = tuple(
+                        fill
+                        for fill in data.fills
+                        if fill.scope == update.after.scope
+                        and fill.key == update.after.key
+                        and fill.client_id == previous.client_id
+                    )
+                    _ledger, reservation, _reservation_id = _reservation(
+                        writer, update.key, update.before, previous
+                    )
+                    for fill in fills:
+                        fill_row = _query_fill_row(
+                            previous,
+                            update.after,
+                            fill,
+                            now(self._owner.clock),
+                            reservation.spec.original.trade_ref,
+                        )
+                        received = tuple(
+                            observed for original, observed in received_fills if original == fill
+                        )
+                        if not received:
+                            raise OmsConflictError("OMS_RECON_ORIGINAL_FILL_RECEPTION_REQUIRED")
+                        payload = {
+                            **_fill_payload(fill_row),
+                            "dispatch_key": key_text(update.key),
+                            "query": loads_strict(note_payload(update.key, update.evidence)),
+                            "received_mono_ns": min(received),
+                            "received_boot_id": receive_boot_id,
+                        }
+                        seq = (
+                            AuditLog(writer, self._owner.clock)
+                            .append_pending("OMS_FILL_RECORDED", payload, context)
+                            .sequence
+                        )
+                        insert_pending(writer, fill_row, seq)
+                        outbox_pending(
+                            writer,
+                            self._owner.clock,
+                            context,
+                            "ORDER_FILL_RECONCILED",
+                            payload,
+                            seq,
+                        )
+                    order_row = _updated_row(previous, update.after, now(self._owner.clock))
+                    snapshot = (
+                        update.evidence.result.snapshot
+                        if update.evidence.result is not None
+                        else None
+                    )
+                    if snapshot is not None:
+                        order_row = OrderRow.model_validate(
+                            {
+                                **order_row.model_dump(mode="python"),
+                                "avg_price": previous.avg_price
+                                if snapshot.average_price is None
+                                else snapshot.average_price,
+                                "terminal_unfilled_qty": update.after.quantity
+                                - update.after.cumulative_quantity
+                                if update.after.state
+                                in {
+                                    OrderState.FILLED,
+                                    OrderState.CANCELED,
+                                    OrderState.EXPIRED,
+                                    OrderState.REJECTED,
+                                }
+                                else previous.terminal_unfilled_qty,
+                            },
+                            strict=True,
+                        )
+                    replace_pending(
+                        writer,
+                        order_row,
+                        previous,
+                        self._owner.clock,
+                        context,
+                        "OMS_ORDER_RECONCILED",
+                    )
+                    if update.after.state in {
+                        OrderState.FILLED,
+                        OrderState.CANCELED,
+                        OrderState.EXPIRED,
+                        OrderState.REJECTED,
+                    }:
+                        self._journal.close_pending(
+                            writer,
+                            update.key,
+                            state="OUTCOME",
+                            outcome_class=None,
+                            exchange_id=update.after.order_id,
+                        )
+                financial.complete_reconciliation_pending(writer, before, candidates, data)
+                for update in data.orders:
+                    machine._advance_reconciliation_pending(writer, update, data)  # noqa: SLF001 -- Existing atomic native Writer/history operation.
+
+        self._owner.call(write)
 
     def prepare_order_outcome(
         self, key: DispatchKey, order: OrderRecord, evidence: OrderEvidence | LocalEvidence
@@ -512,7 +947,8 @@ class OMS:
         REJECTED(NOT_SENT), its dispatch row closes NOT_SENT and the whole reservation is
         released in the same FULL financial transaction.
         """
-        self.verify_native_owner()
+        timeout = self._read_budget()
+        self.verify_native_owner(wait_timeout_ms=timeout)
         if (
             type(key) is not DispatchKey
             or type(order) is not OrderRecord
@@ -595,7 +1031,11 @@ class OMS:
                 event,
             )
 
-        data = original_writer.call(read)
+        wait = None if get_ident() == original_writer._owner else timeout  # noqa: SLF001 -- Actual native writer-thread identity.
+        if wait is None:
+            data = original_writer.call(read)
+        else:
+            data = original_writer.call(read, wait_timeout_ms=wait)
         if self._owner is not original_writer or self._journal.owner is not original_writer:
             raise OmsConflictError("OMS_NATIVE_ORIGINAL_WRITER_CHANGED")
         return _issue_prepared_order_outcome(original_writer, data)
@@ -688,7 +1128,7 @@ class OMS:
         self.verify_native_owner()
         prepared.check(original_writer)
         data = prepared.data
-        bound = OMS(DbJournal(original_writer, timeout_ms=self._journal.timeout_ms))
+        bound = self._bound_oms(original_writer, data.key, data.before.scope.book)
 
         def write(writer: WriterConnection) -> OrderOutcomeTransition:
             require_full(writer)
@@ -699,7 +1139,7 @@ class OMS:
                 current = financial._read(writer)  # noqa: SLF001 - same native writer/publication boundary
                 if current is None or current.sha256 != before:
                     raise AuditWriteError("DB_FINANCIAL_OMS_ORDER_OUTCOME_CAS_LOST")
-                result = bound._order_outcome_pending(writer, data)
+                result = bound._order_outcome_pending(writer, data)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 if (
                     result.order != data.after
                     or result.effects != data.effects
@@ -708,11 +1148,19 @@ class OMS:
                 ):
                     raise OmsConflictError("OMS_NATIVE_PREPARED_ORDER_OUTCOME_CHANGED")
                 financial.complete_order_outcome_pending(writer, before, candidates, data)
+                bound._advance_machine(writer, data.key, data.before, data.evidence)  # noqa: SLF001 -- Actual same-writer bound OMS transaction.
                 return result
 
         return original_writer.call(write)
 
     def _current(self, writer: WriterConnection, key: DispatchKey, order: OrderRecord) -> OrderRow:
+        machine = (
+            self._machine_owner()
+            if key.purpose is DispatchPurpose.PRIMARY and order.scope.book is RiskBook.LIVE
+            else None
+        )
+        if machine is not None:
+            machine.current_pending(writer, key)
         row = load_row(writer, OrderRow, (order.client_id,), self._owner.clock)
         if row is None or not _identity(row, order, key):
             raise OmsConflictError("OMS_ORDER_NOT_FOUND_OR_FOREIGN")
@@ -1121,3 +1569,130 @@ def _durable_order_outcome_effects(
     ):
         raise OmsConflictError("OMS_DURABLE_ORDER_OUTCOME_CHANGED")
     return _outcome_effects_from_data(payload["effects"])
+
+
+def _recon_query(before: OrderRecord, after: OrderRecord, read: ReadSet) -> OrderEvidence:
+    for packet in read.segments:
+        if packet.scope != before.scope:
+            continue
+        choices = [
+            item.result
+            for item in packet.by_id
+            if item.client_id == before.client_id and item.key == before.key
+        ]
+        for captured in (packet.orders, packet.all_orders):
+            if captured is not None and captured.complete and captured.result.snapshot is not None:
+                choices.extend(
+                    VenueResult(captured.result.outcome, row)
+                    for row in captured.result.snapshot
+                    if row.client_id == before.client_id and row.key == before.key
+                )
+        for result in choices:
+            evidence = OrderEvidence(
+                EvidenceSource.QUERY,
+                before.scope,
+                before.key,
+                before.family,
+                before.client_id,
+                read.observed_mono_ns,
+                result=result,
+            )
+            if result.outcome.data_trustworthy and apply_evidence(before, evidence)[0] == after:
+                return evidence
+    raise OmsConflictError("OMS_RECON_COMPLETED_QUERY_REQUIRED")
+
+
+def _query_fill_row(
+    previous: OrderRow, after: OrderRecord, fill: VenueFill, timestamp: int, trade_ref: str | None
+) -> FillRow:
+    if (fill.scope, fill.key, fill.client_id, fill.order_id, fill.side.value, fill.ownership) != (
+        after.scope,
+        after.key,
+        after.client_id,
+        after.order_id,
+        previous.side,
+        Ownership.OWN,
+    ):
+        raise OmsConflictError("OMS_RECON_JOINED_NATIVE_FILL_REQUIRED")
+    return FillRow(
+        book=fill.scope.book,
+        venue_id=fill.scope.venue_id,
+        venue=fill.key.segment,
+        symbol=fill.key.symbol,
+        trade_id=fill.trade_id,
+        order_id=fill.order_id,
+        client_id=after.client_id,
+        trade_ref=trade_ref,
+        side=fill.side.value,
+        qty=fill.quantity,
+        price=fill.price,
+        commission=fill.commission,
+        commission_asset=fill.commission_asset,
+        realized_pnl=fill.realized_pnl,
+        event_time_ms=fill.event_time_ms,
+        ownership=fill.ownership.value,
+        ts_utc_ns=timestamp,
+    )
+
+
+def _primary_fill_requires_join(writer: WriterConnection, fill: VenueFill) -> bool:
+    if fill.ownership is not Ownership.OWN:
+        return False
+    rows = writer.query("SELECT record_json FROM dispatch WHERE client_id=?", (fill.client_id,))
+    if rows:
+        if len(rows) != 1 or type(rows[0][0]) is not str:
+            raise OmsConflictError("OMS_RECON_ORIGINAL_DISPATCH_REQUIRED")
+        record = DispatchRecord.from_body(loads_strict(rows[0][0].encode("ascii")))
+        if (record.scope, record.instrument, record.client_id) != (
+            fill.scope,
+            fill.key,
+            fill.client_id,
+        ):
+            raise OmsConflictError("OMS_RECON_FILL_DISPATCH_SCOPE_CHANGED")
+        return (
+            record.key.purpose is DispatchPurpose.PRIMARY
+            and not record.reduce_only
+            and not record.safety_exit
+        )
+    if fill.client_id is None:
+        return False
+    # Existing entry-role grammar is only a reason to retain missing history,
+    # never authority to adopt it or generate a replacement dispatch.
+    role = ClientBinding(fill.scope, fill.key, fill.client_id).role
+    return role in {ClientIdRole.ENT, ClientIdRole.ADD, ClientIdRole.RPL, ClientIdRole.MAN}
+
+
+def _same_native_fill(existing: FillRow, fill: VenueFill) -> bool:
+    return (
+        existing.book,
+        existing.venue_id,
+        existing.venue,
+        existing.symbol,
+        existing.trade_id,
+        existing.order_id,
+        existing.client_id,
+        existing.side,
+        existing.qty,
+        existing.price,
+        existing.commission,
+        existing.commission_asset,
+        existing.realized_pnl,
+        existing.event_time_ms,
+        existing.ownership,
+    ) == (
+        fill.scope.book,
+        fill.scope.venue_id,
+        fill.key.segment,
+        fill.key.symbol,
+        fill.trade_id,
+        fill.order_id,
+        fill.client_id,
+        fill.side.value,
+        fill.quantity,
+        fill.price,
+        fill.commission,
+        fill.commission_asset,
+        fill.realized_pnl,
+        fill.event_time_ms,
+        fill.ownership.value,
+    )

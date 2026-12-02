@@ -55,7 +55,7 @@ from trader_domain.exec_machine import (
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_intent import IntentOrigin, RiskBook, TimeInForce, TradeIntent
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import UNSEALED
 from trader_domain.risk_verdict import ApprovedOrderIntent
@@ -351,10 +351,14 @@ _ANSWERS: dict[str, GateAnswer] = {}
 
 
 @cache
-def sim_entry(serial: int) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer]:
+def sim_entry(
+    serial: int, *, resting: bool = False
+) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer]:
     """A SIMULATION-book MANUAL entry (one per serial, a distinct trigger reference, so a
     distinct ti_ id), its sealed approval and its GateAnswer."""
-    original = make_intent(book=RiskBook.SIMULATION.value, trigger_ref=f"sim-entry-{serial}")
+    # A distinct DATA scenario must not overwrite the cached IOC approval's ti_.
+    trigger_ref = f"sim-entry-{serial}-resting" if resting else f"sim-entry-{serial}"
+    original = make_intent(book=RiskBook.SIMULATION.value, trigger_ref=trigger_ref)
     intent = TradeIntent.model_validate(
         {
             **original.model_dump(mode="json"),
@@ -368,6 +372,12 @@ def sim_entry(serial: int) -> tuple[TradeIntent, ApprovedOrderIntent, GateAnswer
     )
     verdict = make_verdict(intent_id=intent.intent_id, book=intent.book, venue=intent.venue)
     template = plan_cases.approval()
+    if resting:
+        template = ApprovedOrderIntent.model_validate(
+            template.model_copy(
+                update={"time_in_force": TimeInForce.GTC, "approval_hash": UNSEALED}
+            ).model_dump()
+        ).sealed()
     approved = ApprovedOrderIntent.model_validate(
         template.model_copy(
             update={

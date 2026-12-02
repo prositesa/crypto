@@ -514,9 +514,7 @@ class ProtectionMachine(RuleBasedStateMachine):
         assert len(posts) >= len(executed)
 
 
-ProtectionMachine.TestCase.settings = settings(
-    max_examples=20, stateful_step_count=10, deadline=None
-)
+ProtectionMachine.TestCase.settings = settings(stateful_step_count=15, deadline=None)
 TestProtectionProperties = ProtectionMachine.TestCase
 
 

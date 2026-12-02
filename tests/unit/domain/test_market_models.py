@@ -78,6 +78,8 @@ def test_vocabulary_members_are_exactly_the_planned_ones() -> None:
         "MARK_PRICE",
         "ALL_MARK_PRICES",
         "KLINE",
+        "ALL_TICKERS",
+        "AGGREGATE_TRADE",
         "TRADING_SESSION",
     ]
 

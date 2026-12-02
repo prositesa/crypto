@@ -7,9 +7,9 @@ Reservation coverage means a real committed reservation, not held positions.
 
 import asyncio
 import json
+import sys
 from dataclasses import dataclass, field, replace
 from decimal import Decimal
-from types import FunctionType, MappingProxyType
 from typing import TYPE_CHECKING, Any
 
 import pytest
@@ -35,7 +35,6 @@ from trader.adapters.binance.stream_names import BinanceStreamCatalog
 from trader.admin.ctl import virtual_account as native
 from trader.admin.ctl.market_real_wiring import AsyncioWaiter
 from trader.admin.ctl.market_source import BinanceMarketSource, build_binance_market_source
-from trader.marketdata.candle_store import CandleStore
 from trader.marketdata.session import HubConfig, HubParts, MarketHub
 from trader.risk import paper_config as custody
 from trader.risk.inputs import NativeStageA, NativeStageAUnavailable
@@ -46,7 +45,12 @@ from trader_domain.candles import HistoryFrame, HistoryTier, Timeframe, plan_his
 from trader_domain.clock import NS_PER_MS, OffsetBracketObservation, SystemClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.guard_wire import GuardFacts
-from trader_domain.market_source import MarketSeriesSource, _SourceFamily
+from trader_domain.market_source import (
+    MarketSeriesSource,
+    MarketSourcePublishStatus,
+    _series_with_contract_price,
+    _SourceFamily,
+)
 from trader_domain.paper_config import PaperConfigCloseReason
 from trader_domain.risk_evaluate import derive_inputs, evaluate
 from trader_domain.risk_intent import RiskBook, TradeIntent
@@ -56,6 +60,7 @@ from trader_domain.risk_stats import VolQuality, clusters
 from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
+    from trader.marketdata.history import HistoryReport
     from trader_domain.risk_inputs import AccountState, FeeRates
     from trader_domain.risk_limits import RiskMethod
 
@@ -77,6 +82,9 @@ class _NativeHttp:
     short_history: bool = False
     coin_m: bool = False
     listing_changed: bool = False
+    mark_price: str = "100"
+    # One host time for every kline page of a bootstrap run; None reads the clock per page.
+    history_now_ms: int | None = None
 
     async def send(self, request: HttpRequest, _deadlines: Deadlines) -> HttpResponse:
         assert not any(name.lower() == "x-mbx-apikey" for name, _ in request.headers)
@@ -100,7 +108,7 @@ class _NativeHttp:
             prices = (
                 ((COIN_BTC.symbol, "100"),)
                 if request.path.startswith("/dapi/")
-                else ((BTC.symbol, "100"), (ETH.symbol, "50"))
+                else ((BTC.symbol, self.mark_price), (ETH.symbol, "50"))
             )
             return response(
                 [
@@ -123,7 +131,11 @@ class _NativeHttp:
         step = timeframe.milliseconds
         end = int(query["endTime"])
         last = (end + 1) // step * step - step
-        now_ms = self.clock.now_utc_ns() // NS_PER_MS
+        now_ms = (
+            self.clock.now_utc_ns() // NS_PER_MS
+            if self.history_now_ms is None
+            else self.history_now_ms
+        )
         newest = now_ms // step * step - step
         count = 25 if self.short_history else 400 if timeframe is Timeframe.D1 else 2160
         oldest = newest - (count - 1) * step
@@ -230,6 +242,19 @@ def _fresh_history_plan(tier: HistoryTier, bundle: Any, clock: SystemClock) -> A
     return plan_history((tier,), fresh_now_ms, uncertainty_ms=fresh_uncertainty_ms)
 
 
+async def _bootstrap_once(
+    hub: MarketHub, http: _NativeHttp, plan: Any, venues: dict[str, ContractVenue]
+) -> "HistoryReport":
+    """One bootstrap run whose kline pages share one newest bar, even across an hour."""
+    keeper = hub._candle_keeper
+    assert keeper is not None
+    http.history_now_ms = http.clock.now_utc_ns() // NS_PER_MS
+    try:
+        return await keeper._bootstrap.run(plan, venues)
+    finally:
+        http.history_now_ms = None
+
+
 def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = False) -> _World:
     clock = SystemClock()
     http = _NativeHttp(clock, short_history=short_history, coin_m=coin_m)
@@ -304,7 +329,7 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
                 venues[COIN_BTC.symbol] = ContractVenue.COIN_M
 
             for _ in range(2):
-                report = await hub._candle_keeper._bootstrap.run(plan, venues)
+                report = await _bootstrap_once(hub, http, plan, venues)
                 assert report.complete, (report, _history_failure_context(bundle))
                 assert report.pages_fetched > 0
                 assert report.bars_rejected == report.beyond_end == 0
@@ -323,17 +348,43 @@ def _world(*, history: bool = True, short_history: bool = False, coin_m: bool = 
     return _World(runtime, http, streams, source, hub)
 
 
-def test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observation() -> None:
+def _forbid_live_series_reads(world: _World, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every series field must come from the one captured Root (no torn live reads).
+
+    Only the store's own stored-observation body rule (the publication time lookup) may
+    still read its coverage and facts.
+    """
+    store = world.hub._candle_store
+    assert store is not None
+
+    def guarded(name: str) -> Any:
+        original = getattr(store, name)
+
+        def live_read(*args: Any, **kwargs: Any) -> Any:
+            if sys._getframe(1).f_code.co_name != "_observation_body":
+                pytest.fail(f"Stage A read the live store {name} instead of the captured Root")
+            return original(*args, **kwargs)
+
+        return live_read
+
+    for name in ("venue_of", "coverage", "series_facts", "closed"):
+        monkeypatch.setattr(store, name, guarded(name))
+
+
+def test_native_stage_a_uses_same_bundle_originals_and_the_captured_root_series(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     world = _world()
     repository = world.repository
     before = repository._capture_root()
     native_rows = before.market.observations.series
-    assert native_rows[BTC, Timeframe.H1].original_observed_mono_ns is None
+    assert native_rows[BTC, Timeframe.H1].original_observed_mono_ns is not None
     readings = []
 
     def observe(_frame: Any, reading: Any) -> None:
         readings.append(reading)
 
+    _forbid_live_series_reads(world, monkeypatch)
     with _on_return(SystemClock.read_bracket, observe):
         sample = world.source.collect_stage_a(world.intent())
     assert isinstance(sample, NativeStageA)
@@ -345,8 +396,8 @@ def test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observatio
     assert sample.timeframe is Timeframe.H1
     assert sample.now_utc_ns // NS_PER_MS == sample.bar_clock.exchange_now_ms
     assert len(readings) == 3
-    # The first bracket compiles chronology. The second follows the actual
-    # coverage observation and supplies the clock consumed by the statistics.
+    # The first bracket compiles chronology. The second follows the captured series
+    # and supplies the clock consumed by the statistics.
     initial = readings[1]
     projected = before.clock.snapshot.project_bracket(
         host_utc_ns=initial.host_utc_ns,
@@ -366,7 +417,7 @@ def test_native_stage_a_uses_same_bundle_originals_and_fresh_coverage_observatio
     completeness = original.completeness_1h
     assert completeness is not None
     assert completeness.complete
-    assert completeness.as_of_utc_ns >= sample.now_utc_ns
+    _assert_original_candle_time(world, sample, native_rows[BTC, Timeframe.H1])
     assert len(original.bars_1h) == 2160
     assert len(original.bars_1d) == 400
     assert sample.derived == derive_inputs(
@@ -423,27 +474,54 @@ def test_native_stage_a_cannot_fill_absent_or_short_original_history(short: bool
     assert world.repository._capture_root() is before
 
 
-@pytest.mark.parametrize("race", ["clock", "market", "config", "financial"])
+@pytest.mark.parametrize("race", ["market", "config"])
 def test_native_stage_a_rejects_real_publication_after_derivation(race: str) -> None:
+    # The source must still be NATIVE and the configured method unchanged at the final read.
     world = _world()
     winners = []
 
     def publish(_frame: Any, _returned: Any) -> None:
-        if race == "clock":
-            world.repository.clock_source().invalidate()
-        elif race == "market":
+        if race == "market":
             world.hub.set_candle_source(None)
-        elif race == "config":
+        else:
             assert world.runtime.configuration is not None
             world.runtime.configuration.close(PaperConfigCloseReason.SOURCE_CHANGED)
-        else:
-            prior._publish_actual_reducing_audit(world.repository)
         winners.append(world.repository._capture_root())
 
     with _on_return(derive_inputs, publish), pytest.raises(NativeStageAUnavailable):
         world.source.collect_stage_a(world.intent())
     assert len(winners) == 1
     assert world.repository._capture_root() is winners[0]
+
+
+@pytest.mark.parametrize("race", ["clock", "financial", "quality"])
+def test_native_stage_a_is_not_refused_by_a_volatile_publication_during_collection(
+    race: str,
+) -> None:
+    # PRICE-MOVES: a clock sample, a financial FULL or a quality pass that replaced the Root
+    # after the capture does not invalidate the collected inputs; commit judges what NOW forbids.
+    world = _world()
+    before = world.repository._capture_root()
+    winners: list[Any] = []
+
+    def publish(_frame: Any, _returned: Any) -> None:
+        if winners:
+            return
+        if race == "clock":
+            world.repository.clock_source().invalidate()
+        elif race == "financial":
+            prior._publish_actual_reducing_audit(world.repository)
+        else:
+            world.hub._publisher.run_pass()
+        winners.append(world.repository._capture_root())
+
+    with _on_return(derive_inputs, publish):
+        sample = world.source.collect_stage_a(world.intent())
+    assert len(winners) == 1
+    assert winners[0] is not before
+    assert world.repository._capture_root() is winners[0]
+    assert tuple(item.key for item in sample.series) == (BTC,)
+    assert sample.series[0].bars_1h == before.market.observations.series[BTC, Timeframe.H1].closed
 
 
 def _assert_only_restamped(later: "AccountState | None", account: "AccountState") -> None:
@@ -652,31 +730,6 @@ def test_actual_stale_handler_completion_retains_native_series_but_blocks_collec
     assert world.repository._capture_root() is before
 
 
-@pytest.mark.parametrize("scope", ["instance", "class"])
-@pytest.mark.parametrize("reader", ["_series", "venue_of", "coverage", "series_facts", "closed"])
-def test_native_stage_a_refuses_changed_original_readers_before_any_donor_call(
-    scope: str,
-    reader: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = _world()
-    before = world.repository._capture_root()
-    called = []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        called.append(reader)
-        raise AssertionError("a replaced reader must never supply native authority")
-
-    owner = world.source if reader == "_series" else world.hub._candle_store
-    kind = BinanceMarketSource if reader == "_series" else CandleStore
-    assert owner is not None
-    monkeypatch.setattr(owner if scope == "instance" else kind, reader, donor)
-    with pytest.raises(NativeStageAUnavailable):
-        world.source.collect_stage_a(world.intent())
-    assert called == []
-    assert world.repository._capture_root() is before
-
-
 def _context(sample: NativeStageA) -> DecisionContextV2:
     case = family_case(family_spec("BTC", ContractFamily.CRYPTO_PERPETUAL), price=D(100))
     inputs = case[1].model_copy(
@@ -730,17 +783,6 @@ def test_native_stage_a_retains_originals_for_anchored_historical_context_withou
         )
 
 
-def _original_configured_risk_read_body() -> FunctionType:
-    """Observe the original public body, excluding its shared owner wrapper code."""
-    held = PaperConfigurationOwner.risk_selection
-    assert isinstance(held, FunctionType)
-    closure = dict(zip(held.__code__.co_freevars, held.__closure__ or (), strict=True))
-    original = closure["method"].cell_contents
-    assert isinstance(original, FunctionType)
-    assert original.__name__ == "risk_selection"
-    return original
-
-
 def _actual_configured_methods(
     world: _World,
 ) -> "tuple[PaperConfigurationOwner, RiskMethod, RiskMethod]":
@@ -757,7 +799,7 @@ def _actual_configured_methods(
     return owner, registered, active
 
 
-def test_native_stage_a_consumes_two_original_class_reads_without_another_method_factory() -> None:
+def test_native_stage_a_consumes_two_owned_configured_reads_without_external_reads() -> None:
     world = _world()
     owner, registered, _active = _actual_configured_methods(world)
     original = PaperConfigurationOwner.risk_selection(owner)
@@ -771,7 +813,7 @@ def test_native_stage_a_consumes_two_original_class_reads_without_another_method
         assert result is not None
         observed.append(result)
 
-    with _on_return(_original_configured_risk_read_body(), capture):
+    with _on_return(PaperConfigurationOwner.risk_selection, capture):
         sample = world.source.collect_stage_a(world.intent())
     assert len(observed) == 2
     assert sample.method is observed[0].method
@@ -785,366 +827,297 @@ def test_native_stage_a_consumes_two_original_class_reads_without_another_method
     assert world.streams.connect_attempts == 0
 
 
-@pytest.mark.parametrize("attack", ["integer", "decimal-representation"])
-def test_native_stage_a_cannot_accept_equally_changed_original_and_active_methods(
-    attack: str,
+def test_native_stage_a_series_age_is_bounded_by_the_existing_bar_close_age() -> None:
+    # The captured Root's series replace the old live-store re-read; a series that lacks a bar
+    # already due by data.max_age_ms.bar_close (MD-13) is older than that age and refuses.
+    world = _world()
+    root = world.repository._capture_root()
+    sample = world.source.collect_stage_a(world.intent())
+    observations = {
+        (BTC, frame): root.market.observations.series[BTC, frame]
+        for frame in (Timeframe.H1, Timeframe.D1)
+    }
+    policy = root.market.observations.quality_policy
+    market_native._require_series_age(observations, sample.bar_clock, policy)
+    # Two hourly bars later, the newest H1 bar the Root holds is no longer the due one.
+    later = replace(
+        sample.bar_clock,
+        exchange_now_ms=sample.bar_clock.exchange_now_ms + 2 * Timeframe.H1.milliseconds,
+    )
+    with pytest.raises(NativeStageAUnavailable, match="older than its bar-close age"):
+        market_native._require_series_age(observations, later, policy)
+    # The bound is the existing bar-close age, not a new or larger one.
+    hourly = observations[BTC, Timeframe.H1]
+    assert hourly.last_open_ms is not None
+    # The next bar closes at last_open + 2h - 1 and is due the bar-close age after that.
+    due_at = hourly.last_open_ms + 2 * Timeframe.H1.milliseconds - 1 + policy.max_age_bar_close_ms
+    edge = replace(sample.bar_clock, exchange_now_ms=due_at - 1)
+    market_native._require_series_age({(BTC, Timeframe.H1): hourly}, edge, policy)
+    past = replace(sample.bar_clock, exchange_now_ms=due_at)
+    with pytest.raises(NativeStageAUnavailable, match="older than its bar-close age"):
+        market_native._require_series_age({(BTC, Timeframe.H1): hourly}, past, policy)
+
+
+def _assert_original_candle_time(world: _World, sample: NativeStageA, published: object) -> None:
+    store = world.hub._candle_store
+    assert store is not None
+    publication = store.series_observation_publication(BTC.symbol, Timeframe.H1)
+    assert publication is not None
+    assert publication[3] is published
+    coverage = sample.series[0].completeness_1h
+    assert coverage is not None
+    assert coverage.as_of_utc_ns == publication[2]
+    assert coverage.as_of_utc_ns <= sample.now_utc_ns
+
+
+def test_native_stage_a_retains_original_candle_time_across_a_genuine_clock_publication() -> None:
+    world = _world()
+    store = world.hub._candle_store
+    assert store is not None
+    before = world.repository._capture_root()
+    original = store.series_observation_publication(BTC.symbol, Timeframe.H1)
+    assert original is not None
+    first = world.source.collect_stage_a(world.intent())
+    first_coverage = first.series[0].completeness_1h
+    assert first_coverage is not None
+    assert first_coverage.as_of_utc_ns == original[2]
+    asyncio.run(world.runtime.clock_bundle.service.refresh_once())
+    after = world.repository._capture_root()
+    assert after.clock is not before.clock
+    assert after.market.observations.series[BTC, Timeframe.H1] is original[3]
+    reads = len(world.http.requests)
+    second = world.source.collect_stage_a(world.intent())
+    second_coverage = second.series[0].completeness_1h
+    assert second_coverage is not None
+    assert second_coverage.as_of_utc_ns == first_coverage.as_of_utc_ns
+    assert store.series_observation_publication(BTC.symbol, Timeframe.H1) == original
+    assert len(world.http.requests) == reads
+    assert world.repository._capture_root() is after
+
+
+@pytest.mark.parametrize("damage", ["future", "reversed", "utc", "clock", "series"])
+def test_native_stage_a_refuses_model_candle_observation_damage_and_restores_the_original(
+    damage: str, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     world = _world()
-    owner, registered, active = _actual_configured_methods(world)
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    root = world.repository._capture_root()
-    changed: list[tuple[dict[str, Any], str, Any]] = []
-    try:
-        for method in (registered, active):
-            raw = vars(method)
-            name = "kelly_recent_trades" if attack == "integer" else "sigma_floor_crypto"
-            original = raw[name]
-            changed.append((raw, name, original))
-            raw[name] = (
-                original + 1
-                if attack == "integer"
-                else prior._equal_decimal_with_extra_zero(original)
-            )
-        # The old consumer's ordinary equality still sees matching methods.
-        assert registered == active
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert world.repository._capture_root() is root
-    finally:
-        for raw, name, original in reversed(changed):
-            raw[name] = original
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    assert world.repository._capture_root() is root
-
-
-@pytest.mark.parametrize("source", ["registered", "active"])
-@pytest.mark.parametrize("timing", ["after-configuration", "after-derive"])
-def test_native_stage_a_rechecks_private_configured_source_after_heavy_work(
-    source: str, timing: str
-) -> None:
-    world = _world()
-    owner, registered, active = _actual_configured_methods(world)
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    method = registered if source == "registered" else active
-    raw = vars(method)
-    original = raw["kelly_recent_trades"]
-    root = world.repository._capture_root()
-    changed: list[bool] = []
-
-    def mutate(_frame: Any, _result: Any) -> None:
-        if changed:
-            return
-        raw["kelly_recent_trades"] = original + 1
-        changed.append(True)
-
-    observed = market_native._configuration if timing == "after-configuration" else derive_inputs
-    try:
-        with _on_return(observed, mutate), pytest.raises(NativeStageAUnavailable) as refusal:
-            world.source.collect_stage_a(world.intent())
-        assert changed == [True], (
-            type(refusal.value).__name__,
-            str(refusal.value),
-            type(refusal.value.__cause__).__name__,
-            str(refusal.value.__cause__),
+    store = world.hub._candle_store
+    assert store is not None
+    before = world.repository._capture_root()
+    frame = store._symbols[BTC.symbol].frames[Timeframe.H1]
+    held = frame.observation
+    assert held is not None
+    assert held[2] is not None
+    body, reading, mapping = held
+    assert mapping is not None
+    snapshot, corrected, published = mapping
+    if damage == "future":
+        reading = replace(
+            reading, monotonic_after_ns=world.runtime.clock_bundle._clock.monotonic_ns() + 10**9
         )
-        assert world.repository._capture_root() is root
-    finally:
-        raw["kelly_recent_trades"] = original
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
+    elif damage == "reversed":
+        reading = replace(reading, monotonic_before_ns=reading.monotonic_after_ns + 1)
+    elif damage == "utc":
+        corrected += 1
+    elif damage == "clock":
+        snapshot = replace(snapshot, invalidated=True, samples=())
+    else:
+        published = before.market.observations.series[ETH, Timeframe.H1]
+    with monkeypatch.context() as patch:
+        patch.setattr(frame, "observation", (body, reading, (snapshot, corrected, published)))
+        with pytest.raises(NativeStageAUnavailable):
+            world.source.collect_stage_a(world.intent())
+        assert world.repository._capture_root() is before
+    original = world.source.collect_stage_a(world.intent())
+    coverage = original.series[0].completeness_1h
+    assert coverage is not None
+    assert coverage.as_of_utc_ns == held[2][1]
+    assert world.repository._capture_root() is before
+
+
+def test_actual_scalar_copier_model_retains_the_genuine_published_candle_history_and_time() -> None:
+    world = _world()
+    keeper = world.hub._candle_keeper
+    assert keeper is not None
+    tier = HistoryTier("original M1 history", (BTC.symbol,), (HistoryFrame(Timeframe.M1),))
+    actual_clock = world.runtime.clock_bundle._clock
+    assert isinstance(actual_clock, SystemClock)
+    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, actual_clock)
+    report = asyncio.run(keeper._bootstrap.run(plan, {BTC.symbol: USD}))
+    assert report.complete
+    before = world.repository._capture_root()
+    original = before.market.observations.series[BTC, Timeframe.M1]
+    # Only a DATA projection by the actual scalar copier; no fabricated Source installation.
+    copied = _series_with_contract_price(original, None)
+    assert copied is not original
+    assert copied.closed is original.closed
+    assert copied.original_observed_mono_ns is original.original_observed_mono_ns
+    assert market_native._same_candle_publication(original, copied)
+    assert not market_native._same_candle_publication(
+        original, before.market.observations.series[ETH, Timeframe.H1]
+    )
+    assert world.repository._capture_root() is before
+
+
+# Genuine original published Source reads; hostile changes below are labelled DATA MODELs.
+def test_original_completeness_accessor_reads_published_utc_without_clock_or_source_work() -> None:
+    world = _world()
+    root = world.repository._capture_root()
+    store = world.hub._candle_store
+    assert store is not None
+    publication = store.series_observation_publication(BTC.symbol, Timeframe.H1)
+    assert publication is not None
+    calls: list[object] = []
+    requests = tuple(world.http.requests)
+
+    def observed(_frame: Any, result: object) -> None:
+        calls.append(result)
+
+    with (
+        _on_return(SystemClock.read_bracket, observed),
+        _on_return(SystemClock.monotonic_ns, observed),
+        _on_return(SystemClock.now_utc_ns, observed),
+        _on_return(market_native._collect_native_stage_a, observed),
+    ):
+        result = world.source.series_completeness(BTC, Timeframe.H1)
+    assert result is not None
+    row = root.market.observations.series[BTC, Timeframe.H1]
+    assert result.as_of_utc_ns == publication[2]
+    assert result.bar_count == row.count
+    assert result.first_open_ms == row.first_open_ms
+    assert result.last_open_ms == row.last_open_ms
+    assert result.gap_count == len(row.gaps)
+    assert result.incomplete is row.incomplete
+    assert calls == []
+    assert tuple(world.http.requests) == requests
     assert world.repository._capture_root() is root
 
 
-def test_native_stage_a_final_method_comparison_keeps_decimal_representation() -> None:
+def test_original_completeness_preserves_time_across_real_clock_and_mark_publications() -> None:
     world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    baseline = PaperConfigurationOwner.risk_selection(owner)
-    assert baseline is not None
+    before = world.repository._capture_root()
+    original = world.source.series_completeness(BTC, Timeframe.H1)
+    assert original is not None
+    asyncio.run(world.runtime.clock_bundle.service.refresh_once())
+    clock_root = world.repository._capture_root()
+    assert clock_root.clock is not before.clock
+    assert world.source.series_completeness(BTC, Timeframe.H1) == original
+    world.http.mark_price = "101"
+    assert asyncio.run(world.hub._fallback.poll_once(USD))
+    marked = world.repository._capture_root()
+    assert marked is not clock_root
+    assert marked.market is not clock_root.market
+    assert (
+        marked.market.observations.series[BTC, Timeframe.H1]
+        is (before.market.observations.series[BTC, Timeframe.H1])
+    )
+    requests = tuple(world.http.requests)
+    assert world.source.series_completeness(BTC, Timeframe.H1) == original
+    assert tuple(world.http.requests) == requests
+    assert world.repository._capture_root() is marked
+
+
+def test_original_completeness_accessor_keeps_unknown_history_unknown() -> None:
+    world = _world(history=False)
     root = world.repository._capture_root()
-    changed: list[tuple[dict[str, Any], Decimal]] = []
-
-    def mutate(frame: Any, _result: Any) -> None:
-        consumed = frame.f_locals["method"]
-        original = consumed.sigma_floor_crypto
-        assert changed == []
-        changed.append((vars(consumed), original))
-        consumed.__dict__["sigma_floor_crypto"] = prior._equal_decimal_with_extra_zero(original)
-        assert consumed == baseline.method
-
-    try:
-        with _on_return(derive_inputs, mutate), pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert len(changed) == 1
-        assert world.repository._capture_root() is root
-    finally:
-        for raw, original in changed:
-            raw["sigma_floor_crypto"] = original
-    assert PaperConfigurationOwner.risk_selection(owner) == baseline
-
-
-@pytest.mark.parametrize("name", ["risk_selection", "_read_risk_selection", "_fee_current"])
-def test_native_stage_a_rejects_actual_owner_instance_shadow_without_donor_call(name: str) -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    outward = PaperConfigurationOwner.risk_selection(owner)
-    assert outward is not None
-    assert name not in vars(owner)
-    root = world.repository._capture_root()
-    called: list[bool] = []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        called.append(True)
-        return outward
-
-    vars(owner)[name] = donor
-    try:
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert called == []
-        assert world.repository._capture_root() is root
-    finally:
-        del vars(owner)[name]
-    assert PaperConfigurationOwner.risk_selection(owner) == outward
-
-
-def test_native_stage_a_refuses_changed_class_getter_without_donor_call(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    outward = PaperConfigurationOwner.risk_selection(owner)
-    assert outward is not None
-    root = world.repository._capture_root()
-    called: list[bool] = []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        called.append(True)
-        return outward
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(PaperConfigurationOwner, "risk_selection", donor)
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-    assert called == []
+    requests = tuple(world.http.requests)
+    assert world.source.series_completeness(BTC, Timeframe.H1) is None
+    assert (
+        world.source.series_completeness(InstrumentKey(USD, "UNTRACKEDUSDT"), Timeframe.H1) is None
+    )
+    assert tuple(world.http.requests) == requests
     assert world.repository._capture_root() is root
-    assert PaperConfigurationOwner.risk_selection(owner) == outward
 
 
-@pytest.mark.parametrize("association", ["fixed-owner-index", "owner-repository"])
-def test_native_stage_a_rejects_foreign_genuine_configuration_owner_before_read(
-    association: str,
-) -> None:
+def test_a_source_that_is_not_bound_offers_no_contract_view_to_the_candle_store() -> None:
+    # The CandleStore stages a raw 1m price only against a bound Source (W1-S04 kept rule).
+    world = _world(history=False)
+    assert world.source._ready
+    world.source._ready = False
+    try:
+        assert world.source._contract_source_view() is None
+    finally:
+        world.source._ready = True
+
+
+# CND-01 exercises actual native producer returns, not a fabricated publication.
+def _read_original_hourly_history(world: _World) -> "HistoryReport":
+    keeper = world.hub._candle_keeper
+    assert keeper is not None
+    tier = HistoryTier(
+        "original observation revalidation", (BTC.symbol,), (HistoryFrame(Timeframe.H1, 1),)
+    )
+    actual_clock = world.runtime.clock_bundle._clock
+    assert isinstance(actual_clock, SystemClock)
+    plan = _fresh_history_plan(tier, world.runtime.clock_bundle, actual_clock)
+    return asyncio.run(keeper._bootstrap.run(plan, {BTC.symbol: USD}))
+
+
+def _repeat_original_hourly_history(world: _World) -> None:
+    report = _read_original_hourly_history(world)
+    assert report.complete
+    assert report.pages_fetched > 0
+    assert report.bars_rejected == report.beyond_end == 0
+
+
+def test_candle_mapping_refuses_a_swapped_actual_predecessor_after_the_real_cas() -> None:
     world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    args, _transport = prior._args()
-    other = asyncio.run(native.build_virtual_account_runtime(**args))
-    foreign = other.configuration
-    assert foreign is not None
-    assert PaperConfigurationOwner.risk_selection(foreign) is not None
-    repository = world.repository
-    root = repository._capture_root()
-    original_index = repository._paper_configurations
-    observed: list[bool] = []
+    prior = world.repository._capture_root()
+    asyncio.run(world.runtime.clock_bundle.service.refresh_once())
+    expected = world.repository._capture_root()
+    assert expected.clock is not prior.clock
+    changes: list[tuple[Any, object]] = []
+    store = world.hub._candle_store
+    assert store is not None
 
-    def capture(_frame: Any, _result: Any) -> None:
-        observed.append(True)
+    def swap(frame: Any, result: object) -> None:
+        if result is not MarketSourcePublishStatus.PUBLISHED:
+            return
+        completed = frame.f_locals["completed"]
+        invocation = completed.invocation
+        if invocation.owner is store and invocation.key == (BTC.symbol, Timeframe.H1.value):
+            changes.append((invocation, invocation.expected_root))
+            # Hostile MODEL mutation of the actual issued invocation after the actual CAS.
+            object.__setattr__(invocation, "expected_root", prior)
 
     try:
-        if association == "fixed-owner-index":
-            repository._paper_configurations = other.clock_bundle.repository._paper_configurations
-        else:
-            owner._repository = other.clock_bundle.repository
-        with (
-            _on_return(_original_configured_risk_read_body(), capture),
-            pytest.raises(NativeStageAUnavailable),
-        ):
-            world.source.collect_stage_a(world.intent())
-        assert observed == []
-        assert repository._capture_root() is root
+        with _on_return(BinanceMarketSource._consume, swap):
+            _repeat_original_hourly_history(world)
+        assert changes
+        assert world.repository._capture_root().market is not expected.market
+        assert store.series_observation_publication(BTC.symbol, Timeframe.H1) is None
+        assert world.source.series_completeness(BTC, Timeframe.H1) is None
     finally:
-        repository._paper_configurations = original_index
-        owner._repository = repository
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
+        for invocation, original in reversed(changes):
+            object.__setattr__(invocation, "expected_root", original)
+    _repeat_original_hourly_history(world)
+    assert world.source.series_completeness(BTC, Timeframe.H1) is not None
 
 
-def test_native_stage_a_normalizes_existing_owner_storage_preflight_without_descriptor_call(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    root = world.repository._capture_root()
-    called: list[bool] = []
-
-    def donor(_owner: object) -> object:
-        called.append(True)
-        raise AssertionError("native preflight must reject before descriptor dispatch")
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(PaperConfigurationOwner, "_repository", property(donor), raising=False)
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-    assert called == []
-    assert world.repository._capture_root() is root
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-
-
-def test_native_stage_a_keeps_original_final_reader_when_module_alias_changes(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    world = _world()
-    owner, registered, _active = _actual_configured_methods(world)
-    outward = PaperConfigurationOwner.risk_selection(owner)
-    assert outward is not None
-    binding = owner._binding
-    assert binding is not None
-    settings = binding.loader_result
-    raw, original = vars(registered), registered.kelly_recent_trades
-    root = world.repository._capture_root()
-    called: list[bool] = []
-    changed: list[bool] = []
-
-    def donor(*_args: Any, **_kwargs: Any) -> Any:
-        called.append(True)
-        return outward.method, settings
-
-    def mutate(_frame: Any, _result: Any) -> None:
-        assert changed == []
-        raw["kelly_recent_trades"] = original + 1
-        changed.append(True)
-        monkeypatch.setattr(market_native, "_configuration", donor)
-
-    try:
-        with _on_return(derive_inputs, mutate), pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert changed == [True]
-        assert called == []
-        assert world.repository._capture_root() is root
-    finally:
-        raw["kelly_recent_trades"] = original
-    assert PaperConfigurationOwner.risk_selection(owner) == outward
-
-
-def _callback_key(text: str, called: list[str]) -> str:
-    class ForeignKey(str):
-        __slots__ = ()
-
-        def __hash__(self) -> int:
-            called.append("hash")
-            return str.__hash__(self)
-
-        def __eq__(self, other: object) -> bool:
-            called.append("equality")
-            return str.__eq__(self, other) is True
-
-    return ForeignKey(text)
-
-
-def test_native_stage_a_refuses_consumed_method_key_before_hash_or_equality_callbacks() -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    baseline = PaperConfigurationOwner.risk_selection(owner)
-    assert baseline is not None
-    root = world.repository._capture_root()
-    changed: list[tuple[Any, dict[str, Any]]] = []
-    called: list[str] = []
-
-    def mutate(frame: Any, _result: Any) -> None:
-        consumed = frame.f_locals["method"]
-        original = vars(consumed)
-        altered = dict(original)
-        value = altered.pop("sigma_floor_crypto")
-        altered[_callback_key("sigma_floor_crypto", called)] = value
-        changed.append((consumed, original))
-        object.__setattr__(consumed, "__dict__", altered)
-        called.clear()  # Key insertion belongs to setup, before the guarded comparison.
-
-    try:
-        with _on_return(derive_inputs, mutate), pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert len(changed) == 1
-        assert called == []
-        assert world.repository._capture_root() is root
-    finally:
-        for consumed, original in changed:
-            object.__setattr__(consumed, "__dict__", original)
-    assert PaperConfigurationOwner.risk_selection(owner) == baseline
-
-
-def test_native_stage_a_refuses_owner_storage_key_before_hash_or_equality_callbacks() -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    baseline = PaperConfigurationOwner.risk_selection(owner)
-    assert baseline is not None
-    root = world.repository._capture_root()
-    original = vars(owner)
-    changed = dict(original)
-    called: list[str] = []
-    value = changed.pop("_repository")
-    changed[_callback_key("_repository", called)] = value
-    object.__setattr__(owner, "__dict__", changed)
-    called.clear()
-    try:
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert called == []
-        assert world.repository._capture_root() is root
-    finally:
-        object.__setattr__(owner, "__dict__", original)
-    assert PaperConfigurationOwner.risk_selection(owner) == baseline
-
-
-def test_native_stage_a_refuses_native_proxy_registry_key_before_hash_or_equality_callbacks() -> (
+def test_candle_mapping_uses_the_original_predecessor_after_a_real_later_clock_publication() -> (
     None
 ):
-    """Actual dict-backed native proxy boundary, not arbitrary foreign mapping internals."""
     world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    baseline = PaperConfigurationOwner.risk_selection(owner)
-    assert baseline is not None
-    repository = world.repository
-    root = repository._capture_root()
-    original = repository._paper_configurations
-    changed: dict[Any, Any] = dict(original)
-    called: list[str] = []
-    value = changed.pop(RiskBook.PAPER)
-    changed[_callback_key(RiskBook.PAPER.value, called)] = value
-    repository._paper_configurations = MappingProxyType(changed)
-    called.clear()
-    try:
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-        assert called == []
-        assert repository._capture_root() is root
-    finally:
-        repository._paper_configurations = original
-    assert PaperConfigurationOwner.risk_selection(owner) == baseline
+    before = world.repository._capture_root()
+    updates: list[object] = []
+    store = world.hub._candle_store
+    assert store is not None
 
+    def publish(frame: Any, result: object) -> None:
+        if result is not MarketSourcePublishStatus.PUBLISHED or updates:
+            return
+        invocation = frame.f_locals["completed"].invocation
+        if invocation.owner is store and invocation.key == (BTC.symbol, Timeframe.H1.value):
+            updates.append(world.repository.clock_source().invalidate())
 
-@pytest.mark.parametrize("slot", ["virtual-config", "active-registration"])
-def test_native_stage_a_refuses_changed_association_slot_without_descriptor_dispatch(
-    slot: str, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    world = _world()
-    owner, _registered, _active = _actual_configured_methods(world)
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
-    root = world.repository._capture_root()
-    virtual = root.books[RiskBook.PAPER].virtual
-    assert virtual is not None
-    kind, name = (
-        (type(virtual), "config")
-        if slot == "virtual-config"
-        else (type(virtual.config), "registration")
-    )
-    called: list[bool] = []
-
-    def donor(_original: object) -> object:
-        called.append(True)
-        raise AssertionError("actual C-slot identity must be checked before descriptor dispatch")
-
-    with monkeypatch.context() as mutation:
-        mutation.setattr(kind, name, property(donor))
-        with pytest.raises(NativeStageAUnavailable):
-            world.source.collect_stage_a(world.intent())
-    assert called == []
-    assert world.repository._capture_root() is root
-    assert PaperConfigurationOwner.risk_selection(owner) is not None
+    with _on_return(BinanceMarketSource._consume, publish):
+        _repeat_original_hourly_history(world)
+    assert len(updates) == 1
+    after = world.repository._capture_root()
+    assert after.clock is not before.clock
+    publication = store.series_observation_publication(BTC.symbol, Timeframe.H1)
+    assert publication is not None
+    assert publication[1] is before.clock.snapshot
+    result = world.source.series_completeness(BTC, Timeframe.H1)
+    assert result is not None
+    assert result.as_of_utc_ns == publication[2]
+    assert world.repository._capture_root() is after

@@ -12,6 +12,7 @@ from trader.adapters.paper.state import capture_engine
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.market_quality import DataState, GlobalState, VerdictStatus, entry_gate_open
 from trader_domain.venue_core import VenueCore
 from trader_domain.venue_models import (
     AlgoRequest,
@@ -216,3 +217,47 @@ def test_funding_bankruptcy_snapshot_restores_exact_native_close_identity() -> N
     bad_order = replace(closing, order_id=forged, fills=(bad_fill,))
     with pytest.raises(ValueError, match="namespace"):
         replace(state, orders=(*state.orders[:-1], bad_order), fills=(*state.fills[:-1], bad_fill))
+
+
+@pytest.mark.parametrize(
+    ("global_state", "age_ns", "error"),
+    [
+        pytest.param(GlobalState.DEGRADED, 0, None, id="warn-open"),
+        pytest.param(GlobalState.NO_TRADE, 0, "Phase3 market verdict", id="warn-closed"),
+        pytest.param(GlobalState.DEGRADED, 4_000_000_001, "publication is stale", id="warn-stale"),
+    ],
+)
+def test_market_warn_requires_open_gate_and_fresh_real_publications(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    global_state: GlobalState,
+    age_ns: int,
+    error: str | None,
+) -> None:
+    with rig(tmp_path / "paper") as r:
+        p = r.settings.profiles[0]
+        # Declared quality DATA uses the original SymbolVerdict and entry-gate rule:
+        # an otherwise FRESH symbol receives the global LAGGING floor.
+        verdict = replace(
+            r.inputs.verdict(p.key.symbol),
+            state=DataState.LAGGING,
+            own_state=DataState.FRESH,
+            gate_open=entry_gate_open(DataState.LAGGING, global_state),
+        )
+        assert verdict.status is VerdictStatus.WARN
+        monkeypatch.setattr(r.inputs, "verdict", lambda _symbol: verdict)
+        r.clock.advance_ns(age_ns)
+        clock = r.market.capture_clock()
+        core = VenueCore(
+            p, clock, wallet=Decimal(100000), isolated_collateral=Decimal(10000), leverage=10
+        )
+        initial = capture_engine(
+            core, book_update_id=None, mark_event_ms=None, captured_utc_ns=clock.now_utc_ns()
+        )
+        if error is not None:
+            with pytest.raises(ValueError, match=error):
+                r.market.observation(p, initial, clock, max_age_ns=4_000_000_000)
+        else:
+            observation = r.market.observation(p, initial, clock, max_age_ns=4_000_000_000)
+            assert observation.book_update_id == r.inputs.book_id
+            assert observation.frame.mark_price == r.inputs.mark

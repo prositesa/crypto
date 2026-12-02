@@ -21,6 +21,7 @@ engine's ExecutionReport, the ReconReport and the risk and authority states onto
 venue code or text never reaches a row (M5-84: ``code`` fields hold RiskCode names only).
 """
 
+import re
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
@@ -90,6 +91,7 @@ class AdminVerb(StrEnum):
     RISK_RESUME = "risk.resume"
     LIMITS_SET = "limits.set"
     RECON_RESOLVE = "recon.resolve"
+    RELEASE_SCHEMAS = "release.schemas"
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,9 +104,11 @@ class VerbRule:
 _HUMAN: Final = frozenset({ROOT_UID, PORTAL_UID})
 _WITH_DEPLOY: Final = frozenset({ROOT_UID, PORTAL_UID, DEPLOY_UID})
 _READ: Final = VerbRule(VerbKind.READ, _HUMAN, Confirmation.NONE)
+_RELEASE_READ: Final = VerbRule(VerbKind.READ, frozenset({ROOT_UID}), Confirmation.NONE)
 
 VERB_RULES: Final = MappingProxyType(
     {
+        AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ,
         AdminVerb.ACCOUNT_SNAPSHOT: _READ,
         AdminVerb.ACCOUNT_SUBSCRIBE: _READ,
         AdminVerb.ORDERS_LIST: _READ,
@@ -162,6 +166,50 @@ _TripId = Annotated[
 _Limit = Annotated[int, Field(strict=True, ge=1, le=MAX_ROWS)]
 Scalar = _Text | Annotated[int, Field(strict=True)] | bool | None
 Row = Annotated[tuple[tuple[_FieldName, Scalar], ...], Field(min_length=1, max_length=MAX_FIELDS)]
+
+
+_RELEASE_DATABASES: Final = ("core.db", "market.db")
+_RELEASE_SCHEMA_FIELDS: Final = (
+    "database_name",
+    "version",
+    "migration_name",
+    "checksum",
+    "schema_sha256",
+    "observed_utc_ns",
+)
+
+
+def _schema_integer(value: Scalar, minimum: int) -> bool:
+    return type(value) is int and minimum <= value <= 2**63 - 1
+
+
+def _schema_hash(value: Scalar) -> bool:
+    return type(value) is str and re.fullmatch(r"[0-9a-f]{64}", value) is not None
+
+
+def _schema_migration(value: Scalar, version: Scalar) -> bool:
+    if type(value) is not str or type(version) is not int:
+        return False
+    return (
+        value.startswith(f"{version:04d}_")
+        and re.fullmatch(r"[0-9]{4}_[a-z][a-z0-9_]*\.sql", value) is not None
+    )
+
+
+def _release_schema_row(row: Row, database_name: str) -> None:
+    if tuple(field for field, _ in row) != _RELEASE_SCHEMA_FIELDS:
+        raise ValueError("release schema fields differ")
+    database, version, migration, checksum, schema_hash, observed = (value for _, value in row)
+    if type(database) is not str or database != database_name:
+        raise ValueError("release schema database differs")
+    if not _schema_integer(version, 1):
+        raise ValueError("release schema version must be a native positive integer")
+    if not _schema_migration(migration, version):
+        raise ValueError("release schema migration name differs")
+    if not _schema_hash(checksum) or not _schema_hash(schema_hash):
+        raise ValueError("release schema digest differs")
+    if not _schema_integer(observed, 0):
+        raise ValueError("release schema time must be a native nonnegative integer")
 
 
 class _Wire(BaseModel):
@@ -226,6 +274,12 @@ class RiskStatusRequest(_Request):
 
 class SafeboxStatusRequest(_Request):
     verb: Literal["safebox.status"]
+
+
+class ReleaseSchemasRequest(_Request):
+    """L10 metadata read: the current Core owns the fixed database pair and Clock."""
+
+    verb: Literal["release.schemas"]
 
 
 class LiveStopRequest(_Request):
@@ -296,6 +350,7 @@ class ReadReply(_Wire):
         "live.status",
         "risk.status",
         "safebox.status",
+        "release.schemas",
     ]
     as_of_utc_ns: _Nat
     rows: Annotated[tuple[Row, ...], Field(max_length=MAX_ROWS)]
@@ -306,6 +361,16 @@ class ReadReply(_Wire):
             names = [name for name, _ in row]
             if len(set(names)) != len(names):
                 raise ValueError("duplicate field in a row")
+        return self
+
+    @model_validator(mode="after")
+    def release_schema_rows(self) -> Self:
+        if self.verb != "release.schemas":
+            return self
+        if len(self.rows) != len(_RELEASE_DATABASES):
+            raise ValueError("release schemas needs the exact database pair")
+        for row, name in zip(self.rows, _RELEASE_DATABASES, strict=True):
+            _release_schema_row(row, name)
         return self
 
 
@@ -350,6 +415,7 @@ AdminRequest = (
     | LiveStatusRequest
     | RiskStatusRequest
     | SafeboxStatusRequest
+    | ReleaseSchemasRequest
     | LiveStopRequest
     | EmergencyStopRequest
     | EmergencyCloseOutRequest
@@ -426,7 +492,7 @@ def rule_of(verb: str) -> VerbRule | None:
 def peer_may(verb: AdminVerb, uid: int) -> bool:
     """The 4.3 peer matrix by SO_PEERCRED uid; the trader uid 1000 is never a peer."""
     rule = VERB_RULES.get(verb)
-    return rule is not None and uid != TRADER_UID and uid in rule.peers
+    return type(uid) is int and rule is not None and uid != TRADER_UID and uid in rule.peers
 
 
 # Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or

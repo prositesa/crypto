@@ -481,7 +481,7 @@ Costs (V BX-RL-04, BX §4.2): order, algo order and amend 0 weight and one count
 | Key | Proposed default - to be calibrated by evidence | Note |
 |---|---|---|
 | `exec.intent.ttl_s`, `.max_revisions` | 60, 3 | GL:2.11 |
-| `exec.risk.max_verdict_age_ms`, `exec.report_wait_ms` | 5000, 8000 | wait below the shim deadline (`runtime.*`) |
+| `exec.risk.max_verdict_age_ms`, `exec.report_wait_ms` | 30000, 8000 | the verdict age is the user's APPROVAL-VALIDITY-30S-20261122 (was 15000 by APPROVAL-VALIDITY-15S, first 5000); the wait stays below the shim deadline (`runtime.*`) |
 | `exec.http.write_timeout_ms`, `exec.recv_window_ms` | 10000, 5000 | BX-CFG-02 |
 | `exec.settle_window_ms`, `exec.indeterminate.recheck_ms`, `.max_wait_s` | 5000, 1000, 60 | BX-CFG-04 |
 | `exec.retry.entry_attempts`, `.reduce_only_attempts`, `.backoff_ms`; `exec.resp_type.market_ioc_fok` | 0, 3, [200, 400, 800]; RESULT | BX-CFG-06, BX-CFG-07 |

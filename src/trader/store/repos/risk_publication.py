@@ -23,13 +23,12 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass
-from typing import Final
+from typing import TYPE_CHECKING, Final
 from weakref import WeakKeyDictionary
 
 from trader.risk.durable_repository import (
     NativeFinancialStore,
     _issue_native_financial_store,
-    native_method_matches,
 )
 from trader.risk.durable_state import (
     FinancialHead,
@@ -49,17 +48,29 @@ from trader.risk.memory_store import (
     RecheckRequest,
     _recheck_key,
 )
+from trader.risk.prepared import PreparedEntry
 from trader.store.audit_db import AuditContext, AuditLog, now
 from trader.store.connection import WriterConnection
 from trader.store.journal_db import key_text
 from trader.store.migrate import require_full
 from trader.store.repos.execution import IntentRepository
 from trader.store.repos.native import intent_copy
+from trader.store.repos.order_machine import (
+    OrderMachineRepository,
+    _bind_machine,
+    peek_machine,
+    registered_machine,
+)
 from trader.store.repos.reservations import keep_pending, last_snapshot, ledger_data
 from trader.store.repos.risk import append_pending
 from trader.store.writer_thread import WriterThread
+from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_publication import FillPublicationData, OrderOutcomeData
+from trader_domain.exec_publication import (
+    FillPublicationData,
+    OrderOutcomeData,
+    ReconPublicationData,
+)
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError
 from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord, canonical_json
@@ -72,6 +83,9 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_reservations import apply_fill as native_apply_fill
 from trader_domain.risk_reservations import mark_unknown as native_mark_unknown
+
+if TYPE_CHECKING:
+    from trader_domain.exec_machine import OrderRecord
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,24 +205,45 @@ class RiskPublicationRepository:
         if type(owner) is not WriterThread or owner.schema.database_name != "core.db":
             raise AuditWriteError("DB_FINANCIAL_OWNER_REFUSED")
         self.owner = owner
+        self._machine: OrderMachineRepository | None = peek_machine(owner)
+        self._original_machine: OrderMachineRepository | None = self._machine
+
+    def bind_order_machine(self, machine: OrderMachineRepository) -> None:
+        """Bind once to the actual PRIMARY owner, never a per-call policy flag."""
+        self._verify_native_owner()
+        if type(machine) is not OrderMachineRepository or machine.owner is not self.owner:
+            raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_REFUSED")
+        if self._original_machine is not None and self._original_machine is not machine:
+            raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_CHANGED")
+        _bind_machine(self.owner, machine)
+        self._machine = self._original_machine = machine
 
     def _verify_native_owner(self) -> None:
-        if type(self) is not RiskPublicationRepository or set(vars(self)) != {"owner"}:
+        if type(self) is not RiskPublicationRepository:
             raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_REFUSED")
         if type(self.owner) is not WriterThread or self.owner.schema.database_name != "core.db":
             raise AuditWriteError("DB_FINANCIAL_NATIVE_OWNER_REFUSED")
-        operation = self.owner.call
-        if not native_method_matches(operation, self.owner, WriterThread.call):
-            raise AuditWriteError("DB_FINANCIAL_NATIVE_WRITER_OPERATION_CHANGED")
-        operation(require_full)
+        if self._machine is not self._original_machine or (
+            self._machine is not None
+            and (
+                type(self._machine) is not OrderMachineRepository
+                or self._machine.owner is not self.owner
+                or self._machine.clock is not self.owner.clock
+            )
+        ):
+            raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_CHANGED")
+        self.owner.call(require_full)
 
     def load_snapshot(self) -> bytes | None:
         current = self.load()
         return None if current is None else current.snapshot
 
-    def head_digest(self) -> str | None:
+    def head_digest(self, *, wait_timeout_ms: int | None = None) -> str | None:
         """The verified head's digest: the bounded identity a native owner compares."""
-        row = self.owner.call(self._read)
+        if wait_timeout_ms is None:
+            row = self.owner.call(self._read)
+        else:
+            row = self.owner.call(self._read, wait_timeout_ms=wait_timeout_ms)
         return None if row is None else row.sha256
 
     def native_binding(self) -> NativeFinancialStore:
@@ -220,17 +255,7 @@ class RiskPublicationRepository:
             self.publish_entry,
             self.head_digest,
         )
-        originals = (
-            RiskPublicationRepository.load_snapshot,
-            RiskPublicationRepository.publish,
-            RiskPublicationRepository._verify_native_owner,
-            RiskPublicationRepository.publish_entry,
-            RiskPublicationRepository.head_digest,
-        )
-        for operation, original in zip(methods, originals, strict=True):
-            if not native_method_matches(operation, self, original):
-                raise AuditWriteError("DB_FINANCIAL_NATIVE_REPOSITORY_OPERATION_CHANGED")
-        return _issue_native_financial_store(*methods)
+        return _issue_native_financial_store(*methods, source=self, writer=self.owner)
 
     def _cached(self, writer: WriterConnection) -> _Verified | None:
         """This writer's last verified head, only while its committed row is unchanged."""
@@ -344,7 +369,7 @@ class RiskPublicationRepository:
         result = self._verified(writer)
         return None if result is None else result.row
 
-    def load(self) -> FinancialPublication | None:
+    def load(self, *, wait_timeout_ms: int | None = None) -> FinancialPublication | None:
         def read(writer: WriterConnection) -> FinancialPublication | None:
             result = self._verified(writer)
             if result is None:
@@ -360,7 +385,9 @@ class RiskPublicationRepository:
                 row.ts_utc_ns,
             )
 
-        return self.owner.call(read)
+        if wait_timeout_ms is None:
+            return self.owner.call(read)
+        return self.owner.call(read, wait_timeout_ms=wait_timeout_ms)
 
     def _append(
         self,
@@ -596,7 +623,7 @@ class RiskPublicationRepository:
             raise AuditWriteError("DB_FINANCIAL_TX1_NATIVE_SUCCESSOR_CHANGED")
         return final.ledger, final
 
-    def publish_entry(  # noqa: C901, PLR0915 - fixed native transaction guards stay together
+    def publish_entry(  # noqa: C901, PLR0913, PLR0915, PLR0917 -- Fixed native transaction and actual snapshot lease stay together
         self,
         original_writer: object,
         parent: str,
@@ -605,6 +632,8 @@ class RiskPublicationRepository:
         intent: TradeIntent,
         record: DispatchRecord | None,
         event: ReservationEvent | None,
+        order: OrderRecord | None = None,
+        prepared: PreparedEntry | None = None,
     ) -> None:
         """Commit actual native decision, intent and TX1 in ONE FULL writer transaction.
 
@@ -623,10 +652,33 @@ class RiskPublicationRepository:
         decision_step = None if decision is None else self._proposal(parent, decision)
         dispatch_step = None if dispatch is None else decode_step(dispatch)
 
-        def write(writer: WriterConnection) -> None:
+        binding = self._machine
+        machine = None
+        if (
+            record is not None
+            and record.key.purpose is DispatchPurpose.PRIMARY
+            and record.scope.book is RiskBook.LIVE
+        ):
+            machine = registered_machine(original_writer)
+            if binding is not machine or self._original_machine is not machine:
+                raise AuditWriteError("DB_FINANCIAL_MACHINE_OWNER_CHANGED")
+        command = None
+        if machine is not None and record is not None:
+            if (
+                record.key.purpose is not DispatchPurpose.PRIMARY
+                or type(prepared) is not PreparedEntry
+            ):
+                raise AuditWriteError("DB_FINANCIAL_MACHINE_PRIMARY_OWNER_REQUIRED")
+            command = machine.prepare_primary(prepared, record, order)
+        elif order is not None:
+            raise AuditWriteError("DB_FINANCIAL_MACHINE_BINDING_REQUIRED")
+
+        def write(writer: WriterConnection) -> None:  # noqa: C901, PLR0912 -- Fresh and retained native TX1 must share the same transaction.
             require_full(writer)
+            if machine is not None and command is not None:
+                machine.before_primary_pending(writer, command.record.key)
             with writer.transaction():
-                if self.owner is not original_writer:
+                if self.owner is not original_writer or self._machine is not binding:
                     raise AuditWriteError("DB_FINANCIAL_TX1_ORIGINAL_WRITER_CHANGED")
                 previous = bound._verified(writer)
                 if previous is None or previous.row.sha256 != parent:
@@ -664,6 +716,8 @@ class RiskPublicationRepository:
                     )
                     if not replay.duplicate or replay.ledger != final:
                         raise AuditWriteError("DB_FINANCIAL_TX1_REPLAY_LEDGER_CHANGED")
+                    if machine is not None and command is not None:
+                        machine.retained_pending(writer, command)
                     return
                 intents.receive_pending(writer, receipt.request.intent)
                 check = receipt.records[-1]
@@ -685,14 +739,26 @@ class RiskPublicationRepository:
                 )
                 if committed.duplicate or committed.ledger != final:
                     raise AuditWriteError("DB_FINANCIAL_TX1_COMMITTED_LEDGER_CHANGED")
+                if machine is not None and command is not None:
+                    if dispatch is None:
+                        raise AuditWriteError("DB_FINANCIAL_MACHINE_DISPATCH_REQUIRED")
+                    machine.create_pending(writer, command, _digest(dispatch))
                 bound._dispatch_checkpoint_pending(
                     writer, previous, dispatch, dispatch_step, dispatched, proposed
                 )
                 actual = bound._read(writer)
                 if actual is None or dispatch is None or actual.sha256 != _digest(dispatch):
                     raise AuditWriteError("DB_FINANCIAL_TX1_FINAL_SNAPSHOT_CHANGED")
+                if machine is not None and command is not None:
+                    machine.current_pending(writer, record.key)
 
-        original_writer.call(write)
+        try:
+            original_writer.call(write)
+        finally:
+            # Original complete native call has returned; never retire an in-flight
+            # actor/Writer operation merely because an async observer left.
+            if machine is not None and command is not None:
+                machine.retire_primary(command)
 
     def _lifecycle_pending(  # noqa: PLR0913 - the fixed native OMS facts
         self,
@@ -744,6 +810,67 @@ class RiskPublicationRepository:
         expected = _digest(candidates[-1]) if candidates else before
         if actual is None or actual.sha256 != expected:
             raise AuditWriteError(prefix + "_FINAL_CHECKPOINT_CHANGED")
+
+    def complete_reconciliation_pending(
+        self,
+        writer: WriterConnection,
+        before: str,
+        candidates: tuple[bytes, ...],
+        data: ReconPublicationData,
+    ) -> None:
+        """Verify every original lifecycle step in the SAME native FULL transaction."""
+        require_full(writer)
+        if (
+            type(data) is not ReconPublicationData
+            or data.financial_before != before
+            or len(candidates) != len(data.lifecycle)
+        ):
+            raise AuditWriteError("DB_FINANCIAL_RECON_DATA_CHANGED")
+        current = self._history(writer)
+        if (
+            current is None
+            or current.row.sha256 != before
+            or current.head.ledger != data.ledger_before
+        ):
+            raise AuditWriteError("DB_FINANCIAL_RECON_PARENT_CHANGED")
+        ledger = data.ledger_before
+        cursor = before
+        for raw, item in zip(candidates, data.lifecycle, strict=True):
+            event = item.event
+            if event.kind is ReservationEventKind.FILL:
+                step = native_apply_fill(ledger, item.reservation_id, event)
+            elif event.kind is ReservationEventKind.TERMINAL:
+                step = confirm_terminal(ledger, item.reservation_id, event)
+            elif event.kind is ReservationEventKind.UNKNOWN:
+                step = native_mark_unknown(ledger, item.reservation_id, event)
+            else:
+                raise AuditWriteError("DB_FINANCIAL_RECON_LIFECYCLE_REFUSED")
+            # Each financial step verifies its matching physical reservation
+            # revision. All steps still share the caller's ONE FULL transaction;
+            # a later failure rolls back every intermediate ledger and order.
+            keep_pending(writer, self.owner, step.ledger, ledger.revision)
+            self._lifecycle_pending(
+                writer,
+                cursor,
+                (raw,),
+                (event,),
+                reservation_id=item.reservation_id,
+                ledgers=(ledger, step.ledger),
+                fresh=event.kind,
+                prefix="DB_FINANCIAL_RECON",
+            )
+            ledger, cursor = step.ledger, _digest(raw)
+        if ledger != data.ledger_after:
+            raise AuditWriteError("DB_FINANCIAL_RECON_FINAL_LEDGER_CHANGED")
+        # An ACK/position adoption with no financial event keeps the complete
+        # existing ledger and original cash holds; it never fabricates a release.
+        actual = self._read(writer)
+        if actual is None or actual.sha256 != cursor:
+            raise AuditWriteError("DB_FINANCIAL_RECON_FINAL_HEAD_CHANGED")
+        completed = self._history(writer)
+        if completed is None or completed.row.sha256 != cursor:
+            raise AuditWriteError("DB_FINANCIAL_RECON_FINAL_HEAD_CHANGED")
+        _observed_head(writer, completed.head, "DB_FINANCIAL_RECON_FINAL_LEDGER_CHANGED")
 
     def complete_fill_pending(
         self,

@@ -72,8 +72,8 @@ from trader.adapters.binance.adapter import SYMBOL_EXTRA_CHARS
 from trader.adapters.binance.budget import BudgetRefusal, RefusalReason, WeightBudget
 from trader.adapters.binance.client import RULE_BUDGET_PREFIX, ReadClient, _ObservedJson
 from trader.adapters.binance.endpoints import SERVER_TIME, HostKind, ReadEndpoint
+from trader.adapters.binance.funding_budget import reserve_funding_request
 from trader.adapters.binance.market_endpoints import (
-    COIN_M_FUNDING_HISTORY,
     END_TIME_PARAM,
     INTERVAL_PARAM,
     LIMIT_PARAM,
@@ -81,12 +81,16 @@ from trader.adapters.binance.market_endpoints import (
     START_TIME_PARAM,
     SYMBOL_PARAM,
     TRADING_SCHEDULE,
+    USD_M_FUNDING_HISTORY,
+    USD_M_QUOTE_STATISTICS_24H,
     book_ticker_endpoint,
     depth_endpoint,
     exchange_info_endpoint,
     klines_endpoint,
     mark_price_klines_endpoint,
     premium_index_endpoint,
+    trade_open_interest_endpoint,
+    trade_ticker24h_endpoint,
 )
 from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
 from trader.adapters.binance.parse_mark_price_klines import parse_mark_price_klines
@@ -94,12 +98,15 @@ from trader.adapters.binance.parse_market import parse_server_time
 from trader.adapters.binance.parse_market_rest import (
     Parsed,
     parse_book_tickers_all,
-    parse_coin_m_funding_history,
     parse_depth_snapshot,
     parse_klines,
     parse_listing,
     parse_mark_prices,
+    parse_trade_open_interest,
+    parse_trade_tickers_24h,
     parse_trading_schedule,
+    parse_usdm_funding_history,
+    parse_usdm_quote_statistics_24h,
 )
 from trader.adapters.binance.parsing import ParseFailure
 from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
@@ -112,11 +119,6 @@ from trader_domain.clock import (
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Symbol
-from trader_domain.funding_history import (
-    FundingHistoryObservation,
-    FundingHistoryPage,
-    FundingHistoryRequest,
-)
 from trader_domain.mark_price_klines import MarkPriceKlinePage
 from trader_domain.market_models import (
     MAX_INT64,
@@ -125,6 +127,7 @@ from trader_domain.market_models import (
     KlinePage,
     Listing,
     MarkPriceBatch,
+    QuoteStatistics24hObservation,
     TradingSchedule,
     safe_sample,
 )
@@ -138,6 +141,12 @@ from trader_domain.market_source import (
 from trader_domain.order_book import DepthSnapshot
 from trader_domain.outcomes import HTTP_TEAPOT_BAN, ExchangeReadError, OutcomeClass
 from trader_domain.risk_inputs import InstrumentRiskListing
+from trader_domain.trade_display import OpenInterestRead, Ticker24hPageRead
+from trader_domain.usdm_funding_history import (
+    UsdFundingHistoryObservation,
+    UsdFundingHistoryPage,
+    UsdFundingHistoryRequest,
+)
 
 HTTP_SERVER_ERROR_FIRST: Final = 500
 """The first HTTP status that is a server error (5XX)."""
@@ -490,6 +499,53 @@ class BinanceMarketClient:
         payload = await self._get(SERVER_TIME)
         return self._whole(SERVER_TIME, lambda: parse_server_time(payload))
 
+    async def fetch_trade_tickers_24h(self, *, venue: ContractVenue) -> Ticker24hPageRead:
+        """One actual all-symbol public seed through the existing shared ReadClient/budget."""
+        endpoint = self._local("trade_tickers_24h", lambda: trade_ticker24h_endpoint(venue))
+        observed = await self._get_observed(endpoint, ())
+        ticks = self._rows(endpoint, lambda: parse_trade_tickers_24h(venue, observed.payload))
+        return Ticker24hPageRead(
+            venue=venue, ticks=ticks, body_available_mono_ns=observed.body_available_mono_ns
+        )
+
+    async def fetch_trade_open_interest(
+        self, *, venue: ContractVenue, symbol: str
+    ) -> OpenInterestRead:
+        """One bounded selected-symbol public read with the original body receipt."""
+        endpoint = self._local("trade_open_interest", lambda: trade_open_interest_endpoint(venue))
+        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
+        observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
+        interest = self._whole(
+            endpoint, lambda: parse_trade_open_interest(venue, observed.payload, symbol=name)
+        )
+        return OpenInterestRead(
+            interest=interest, body_available_mono_ns=observed.body_available_mono_ns
+        )
+
+    async def fetch_usdm_quote_statistics_24h_observed(
+        self, *, symbol: str
+    ) -> QuoteStatistics24hObservation:
+        """One public symbol read with original exchange-window/body/page facts only.
+
+        The page is accepted (one monotonic reading) after the answer has been parsed.
+        """
+        endpoint = USD_M_QUOTE_STATISTICS_24H
+        name = self._local(endpoint.name, lambda: _checked_symbol(symbol))
+        observed = await self._get_observed(endpoint, ((SYMBOL_PARAM, name),))
+        statistics = self._whole(
+            endpoint, lambda: parse_usdm_quote_statistics_24h(observed.payload, symbol=name)
+        )
+        accepted = self._clock.monotonic_ns()
+        return self._whole(
+            endpoint,
+            lambda: QuoteStatistics24hObservation(
+                statistics=statistics,
+                body_available_mono_ns=observed.body_available_mono_ns,
+                page_accepted_mono_ns=accepted,
+                body_sha256=observed.body_sha256,
+            ),
+        )
+
     # -- the risk engine's read (Phase 4, not part of the MarketRest port) --------------------
 
     async def fetch_instrument_risk(self, venue: ContractVenue) -> InstrumentRiskListing:
@@ -540,24 +596,18 @@ class BinanceMarketClient:
                 )
             operations._end(invocation)  # noqa: SLF001 - fixed native producer/controller private protocol
 
-    async def fetch_coin_m_funding_history(
+    def _usdm_funding_request(
         self,
-        *,
         symbol: str,
         limit: int,
-        start_ms: int | None = None,
-        end_ms: int | None = None,
-    ) -> FundingHistoryPage:
-        """Read one explicit COIN-M history page without current/prediction or time authority.
-
-        Uses the original ordinary cap and shared weight-1 admission. No paging, retry, sorting,
-        settlement classification or observation/exchange clock read is performed.
-        """
-        endpoint = COIN_M_FUNDING_HISTORY
+        start_ms: int | None,
+        end_ms: int | None,
+    ) -> tuple[UsdFundingHistoryRequest, tuple[tuple[str, str], ...]]:
+        endpoint = USD_M_FUNDING_HISTORY
         request = self._local(
             endpoint.name,
-            lambda: FundingHistoryRequest(
-                venue=ContractVenue.COIN_M,
+            lambda: UsdFundingHistoryRequest(
+                venue=ContractVenue.USD_M,
                 symbol=symbol,
                 limit=limit,
                 start_ms=start_ms,
@@ -570,50 +620,58 @@ class BinanceMarketClient:
             params.append((START_TIME_PARAM, str(request.start_ms)))
         if request.end_ms is not None:
             params.append((END_TIME_PARAM, str(request.end_ms)))
-        payload = await self._get(endpoint, tuple(params))
-        return self._whole(endpoint, lambda: parse_coin_m_funding_history(payload, request=request))
+        try:
+            self._local(
+                endpoint.name,
+                lambda: reserve_funding_request(self._budgets[endpoint.host], self._clock),
+            )
+        except BudgetRefusal as refusal:
+            raise self._fail(
+                MarketRestFault.BUDGET_REFUSED,
+                endpoint.name,
+                "usdm_funding_shared_request_quota",
+                retry_after_ns=refusal.retry_after_ns,
+            ) from None
+        return request, tuple(params)
 
-    async def fetch_coin_m_funding_history_observed(
+    async def fetch_usdm_funding_history(
         self,
         *,
         symbol: str,
         limit: int,
         start_ms: int | None = None,
         end_ms: int | None = None,
-    ) -> FundingHistoryObservation:
-        """Read historical facts with supplied, unqualified body/page monotonic samples.
-
-        Numeric order does not prove shared Clock coordinates or original transport execution.
-        Neither sample is UTC, currentness, prediction or native source/risk authority.
-        """
-        endpoint = COIN_M_FUNDING_HISTORY
-        request = self._local(
-            endpoint.name,
-            lambda: FundingHistoryRequest(
-                venue=ContractVenue.COIN_M,
-                symbol=symbol,
-                limit=limit,
-                start_ms=start_ms,
-                end_ms=end_ms,
-            ),
-        )
-        name = self._local(endpoint.name, lambda: _checked_symbol(request.symbol))
-        params = [(SYMBOL_PARAM, name), (LIMIT_PARAM, str(request.limit))]
-        if request.start_ms is not None:
-            params.append((START_TIME_PARAM, str(request.start_ms)))
-        if request.end_ms is not None:
-            params.append((END_TIME_PARAM, str(request.end_ms)))
-        observed = await self._get_observed(endpoint, tuple(params))
-        page = self._whole(
-            endpoint, lambda: parse_coin_m_funding_history(observed.payload, request=request)
-        )
-        page_mono = self._clock.monotonic_ns()
+    ) -> UsdFundingHistoryPage:
+        """One explicit USD-M history page through the original unsigned pipeline."""
+        request, params = self._usdm_funding_request(symbol, limit, start_ms, end_ms)
+        payload = await self._get(USD_M_FUNDING_HISTORY, params)
         return self._whole(
-            endpoint,
-            lambda: FundingHistoryObservation(
+            USD_M_FUNDING_HISTORY,
+            lambda: parse_usdm_funding_history(payload, request=request),
+        )
+
+    async def fetch_usdm_funding_history_observed(
+        self,
+        *,
+        symbol: str,
+        limit: int,
+        start_ms: int | None = None,
+        end_ms: int | None = None,
+    ) -> UsdFundingHistoryObservation:
+        """Original body/page samples, still DATA without native or UTC authority."""
+        request, params = self._usdm_funding_request(symbol, limit, start_ms, end_ms)
+        observed = await self._get_observed(USD_M_FUNDING_HISTORY, params)
+        page = self._whole(
+            USD_M_FUNDING_HISTORY,
+            lambda: parse_usdm_funding_history(observed.payload, request=request),
+        )
+        accepted = self._clock.monotonic_ns()
+        return self._whole(
+            USD_M_FUNDING_HISTORY,
+            lambda: UsdFundingHistoryObservation(
                 page=page,
                 body_available_mono_ns=observed.body_available_mono_ns,
-                page_accepted_mono_ns=page_mono,
+                page_accepted_mono_ns=accepted,
                 body_sha256=observed.body_sha256,
             ),
         )

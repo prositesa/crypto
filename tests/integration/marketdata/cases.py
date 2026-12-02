@@ -44,6 +44,10 @@ TAIL_MS: Final = 4_000
 COIN_M_CASE: Final = "btcusd_perp_coinm"
 ANCHOR: Final = "ETHUSDT"
 """A second symbol that keeps the universe streams of the replay busy."""
+COIN_M_ANCHOR: Final = "BTCUSD_PERP"
+"""A listed COIN-M symbol: the exchange never answers an empty ``exchangeInfo`` of a host, and the
+original read pipeline refuses one (``parse_listing``: ``symbols`` none parsed), so the restricted
+universe of a USD-M case keeps one symbol of each host."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -66,7 +70,7 @@ def case_venue(case: Case) -> ContractVenue:
 
 def case_recording(case: Case) -> Recording:
     """A recording whose only per-symbol streams are the events and the snapshot of ``case``."""
-    base = load_recording("weekend").restricted({ANCHOR, case.symbol})
+    base = load_recording("weekend").restricted({ANCHOR, COIN_M_ANCHOR, case.symbol})
     venue = case_venue(case)
     link = DSTREAM_PUBLIC if venue is ContractVenue.COIN_M else FSTREAM_PUBLIC
     quiet = case.snapshot_after == 0

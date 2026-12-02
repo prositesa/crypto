@@ -259,13 +259,17 @@ def test_same_actual_writer_readonly_startup_and_owned_only_close(owners: Owners
     assert state.lva is None
     assert sequence(store) == before
     assert store.core_writer is writer
-    assert tuple(StoreControlAudit(writer, timeout_ms=500).control_rows()) == ()
+    assert (
+        tuple(StoreControlAudit(writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS).control_rows()) == ()
+    )
     runtime.close()
     runtime.close()
     with pytest.raises(RuntimeError, match="CONTROL_RUNTIME_CLOSED"):
         _ = runtime.authority
     assert store.core_writer is writer
-    reopened = ControlFallback(ej, timeout_ms=500)
+    reopened = ControlFallback(  # guard-ok: ManualClock fsync budget
+        ej, timeout_ms=500
+    )
     try:
         assert reopened.control_rows() == ()
     finally:
@@ -281,7 +285,7 @@ def test_actual_audit_precedes_grant_and_normal_close_never_voids_durable_consen
         state = runtime.authority
         built = package()
         record = state.go_live(consent=consent(built), package=built, actor="HUMAN")
-        audit = StoreControlAudit(store.core_writer, timeout_ms=500)
+        audit = StoreControlAudit(store.core_writer, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
         rows = tuple(audit.control_rows())
         assert runtime._fallback is not None
         prefix = runtime._fallback.prefix_snapshot()
@@ -381,7 +385,9 @@ def test_native_custody_loss_permanently_closes_only_control_owner(owners: Owner
     with pytest.raises(RuntimeError, match="CONTROL_RUNTIME_CLOSED"):
         _ = runtime.authority
     assert store.core_writer.clock is at
-    reopened = ControlFallback(ej, timeout_ms=500)
+    reopened = ControlFallback(  # guard-ok: ManualClock fsync budget
+        ej, timeout_ms=500
+    )
     reopened.close()
 
 
@@ -397,7 +403,9 @@ def test_real_db_down_reducing_note_survives_control_owner_close(owners: Owners)
     assert not receipt.outcome.audited
     assert not state.live_authorized
     runtime.close()
-    fallback = ControlFallback(ej, timeout_ms=500)
+    fallback = ControlFallback(  # guard-ok: ManualClock fsync budget
+        ej, timeout_ms=500
+    )
     try:
         rows = fallback.control_rows()
         assert rows[0][0] == "control.lva_void"

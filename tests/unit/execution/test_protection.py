@@ -35,12 +35,16 @@ import pytest
 
 from tests.unit.execution.e11_support import sim_entry
 from tests.unit.execution.e12_support import KEYS, TRADE_ID, E12Rig, filled_rig
+from tests.unit.execution.test_protection_closes import LOOSER, SEALED_TRADE
+from tests.unit.risk.test_protection_approval import _approval, _fields
 from trader.adapters.sim.scripts import FaultKind
+from trader.execution import protection as protection_module
 from trader.execution.protection import (
     CALLBACK_RATE_MAX,
     PINNED_PRICE_PROTECT,
     PINNED_WORKING_TYPE,
     CloseRole,
+    Cover,
     LoosenPolicy,
     ProtectionDesk,
     ProtectionError,
@@ -51,10 +55,20 @@ from trader.execution.protection import (
     trailing_request,
 )
 from trader.execution.system import SystemStatus
-from trader_domain.canonical_json import loads_strict
+from trader.sys.service import paper_protection_records as records_module
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import AlgoStatus
 from trader_domain.exec_ids import DispatchPurpose
-from trader_domain.exec_machine import AlgoState, TradeState
+from trader_domain.exec_machine import (
+    AlgoState,
+    TradeAction,
+    TradeCommandEvidence,
+    TradeEffectKind,
+    TradeEvidence,
+    TradeRecord,
+    TradeState,
+    trade_step,
+)
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_intent import WorkingType
 from trader_domain.venue_models import AlgoRequest, CapabilityStatus, OrderRequest
@@ -473,3 +487,427 @@ def test_desk_refuses_a_foreign_key_table() -> None:
     rig = filled_rig()
     with pytest.raises(ProtectionError):
         ProtectionDesk(clock=rig.clock, writer=rig.engine, reads=rig.venue, keys=object())  # type: ignore[arg-type]
+
+
+def test_checkpoint_data_port_observes_actual_cover_before_any_system_write(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """DATA ordering only; this recorder proves no native Store/adoption authority."""
+    rig = filled_rig()
+    seen: list[tuple[str, int, bool]] = []
+    states: list[tuple[ProtectionStatus, int]] = []
+    canonical_images: list[bool] = []
+    own_json_parses = 0
+    cover_adapter = records_module._COVER
+    original_json = cover_adapter.validate_json
+
+    def counted_json(data: str | bytes | bytearray, **kwargs: Any) -> Cover:
+        nonlocal own_json_parses
+        own_json_parses += 1
+        return original_json(data, **kwargs)
+
+    monkeypatch.setattr(cover_adapter, "validate_json", counted_json)
+
+    class Recorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            cover = desk.cover(trade_id)
+            seen.append((trade_id, len(rig.executed("submit_algo")), cover.algo is not None))
+            states.append((cover.status, cover.depth))
+            raw = records_module.cover_bytes(cover)
+            canonical_images.append(
+                raw == canonical_bytes(loads_strict(cover_adapter.dump_json(cover)))
+            )
+
+    rig.desk._bind_native_checkpoint(Recorder())
+    assert protect(rig) is ProtectionStatus.VERIFIED
+    assert seen[0] == (TRADE_ID, 0, False)
+    assert (TRADE_ID, 0, True) in seen
+    assert seen[-1][1] == 1
+    assert len(rig.executed("submit_algo")) == 1
+    assert states == [
+        (ProtectionStatus.PENDING, 0),
+        (ProtectionStatus.PENDING, 1),
+        (ProtectionStatus.VERIFIED, 1),
+        (ProtectionStatus.VERIFIED, 0),
+    ]
+    assert len(canonical_images) == len(states), canonical_images
+    assert all(canonical_images), canonical_images
+    assert own_json_parses == 0
+
+
+def test_failed_checkpoint_keeps_original_error_and_refuses_before_system_write() -> None:
+    """No failure/late retry may turn the DATA port into restored custody."""
+    rig = filled_rig()
+    failure = RuntimeError("DECLARED_DATA_CHECKPOINT_FAILURE")
+    calls = 0
+
+    class FailingRecorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            nonlocal calls
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+            calls += 1
+            if desk.cover(trade_id).algo is not None:
+                raise failure
+
+    rig.desk._bind_native_checkpoint(FailingRecorder())
+    with pytest.raises(RuntimeError) as caught:
+        protect(rig)
+    assert caught.value is failure
+    assert calls == 2
+    assert rig.executed("submit_algo") == []
+    assert rig.desk.cover(TRADE_ID).status is ProtectionStatus.PENDING
+    with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_BINDING_REFUSED"):
+        rig.desk._bind_native_checkpoint(FailingRecorder())
+    assert rig.executed("submit_algo") == []
+
+
+@pytest.mark.parametrize("widening", [False, True])
+def test_adjustment_data_port_retains_the_actual_command_before_cover_or_venue_change(
+    widening: bool, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Original E12 path and DATA recorder; native receipt/replay custody is separate."""
+    rig = filled_rig(keys=replace(KEYS, loosen_policy=LoosenPolicy.RISK_ENGINE_DECIDES))
+    rig.binding = replace(rig.binding, trade=replace(rig.binding.trade, trade_id=SEALED_TRADE))
+    original = trade_step
+    actual: list[tuple[TradeRecord, TradeCommandEvidence, TradeRecord]] = []
+    retained: list[tuple[TradeRecord, TradeCommandEvidence, TradeRecord, int]] = []
+
+    def observed_step(
+        record: TradeRecord, evidence: TradeEvidence
+    ) -> tuple[TradeRecord, tuple[TradeEffectKind, ...]]:
+        result = original(record, evidence)
+        if isinstance(evidence, TradeCommandEvidence) and evidence.action is TradeAction.ADJUST:
+            actual.append((record, evidence, result[0]))
+        return result
+
+    class Recorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            assert trade_id == SEALED_TRADE
+
+        async def checkpoint_adjustment(
+            self,
+            desk: ProtectionDesk,
+            before: TradeRecord,
+            evidence: TradeCommandEvidence,
+            moved: TradeRecord,
+            *,
+            deadline_ns: int,
+        ) -> None:
+            assert desk is rig.desk
+            assert before is desk.cover(SEALED_TRADE).trade
+            assert actual[-1][0] is before
+            assert actual[-1][1] is evidence
+            assert actual[-1][2] is moved
+            assert len(rig.executed("submit_algo")) == 1
+            assert rig.executed("cancel_algo") == []
+            assert desk.cover(SEALED_TRADE).binding is rig.binding
+            assert deadline_ns == (
+                rig.clock.monotonic_ns() + rig.keys.replace_max_gap_ms * 1_000_000
+            )
+            retained.append((before, evidence, moved, deadline_ns))
+
+    rig.desk._bind_native_checkpoint(Recorder())
+    assert protect(rig) is ProtectionStatus.VERIFIED
+    trigger = LOOSER if widening else STOP + D(5)
+    approval = None
+    if widening:
+        approval = _approval(
+            trade_ref=SEALED_TRADE,
+            book=rig.binding.trade.scope.book,
+            family=rig.binding.trade.family,
+            stop=rig.binding.trade.stop.model_copy(update={"trigger_price": trigger}),
+            provenance=_fields()["provenance"].model_copy(update={"declared_stop": trigger}),
+        )
+    monkeypatch.setattr(protection_module, "trade_step", observed_step)
+    outcome = asyncio.run(
+        rig.desk.move_stop(
+            SEALED_TRADE, trigger, mark=D("82760.00"), approval=approval, coexistence=True
+        )
+    )
+    assert outcome.applied
+    assert len(retained) == 1
+    _before, command, moved, deadline = retained[0]
+    assert command.protection_approval is approval
+    cover = rig.desk.cover(SEALED_TRADE)
+    assert cover.trade.stop == moved.stop
+    assert cover.deadline_mono_ns == deadline
+    assert cover.trade.stop.trigger_price == trigger
+    assert len(rig.executed("submit_algo")) == 2
+    assert len(rig.executed("cancel_algo")) == 1
+
+
+@pytest.mark.parametrize("fault_kind", ["missing", "error", "cancel"])
+def test_adjustment_checkpoint_unknown_never_changes_cover_or_sends_and_keeps_debt(
+    fault_kind: str,
+) -> None:
+    rig = filled_rig()
+    failure: BaseException = (
+        RuntimeError("DECLARED_DATA_ADJUSTMENT_FAILURE")
+        if fault_kind == "error"
+        else asyncio.CancelledError("DECLARED_DATA_ADJUSTMENT_CANCELLATION")
+    )
+    calls: list[TradeCommandEvidence] = []
+
+    class CheckpointOnly:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+
+    class Failing(CheckpointOnly):
+        async def checkpoint_adjustment(
+            self,
+            desk: ProtectionDesk,
+            before: TradeRecord,
+            evidence: TradeCommandEvidence,
+            moved: TradeRecord,
+            *,
+            deadline_ns: int,
+        ) -> None:
+            assert desk is rig.desk
+            assert before is desk.cover(TRADE_ID).trade
+            assert moved.stop != before.stop
+            assert deadline_ns > rig.clock.monotonic_ns()
+            calls.append(evidence)
+            raise failure
+
+    rig.desk._bind_native_checkpoint(CheckpointOnly() if fault_kind == "missing" else Failing())
+    assert protect(rig) is ProtectionStatus.VERIFIED
+    cover = rig.desk.cover(TRADE_ID)
+    before = cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo
+    expected = ProtectionError if fault_kind == "missing" else type(failure)
+    with pytest.raises(expected) as caught:
+        asyncio.run(rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True))
+    if fault_kind == "missing":
+        assert str(caught.value) == "PROTECTION_ADJUSTMENT_CHECKPOINT_REQUIRED"
+    else:
+        assert caught.value is failure
+    assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
+    assert len(rig.executed("submit_algo")) == 1
+    assert rig.executed("cancel_algo") == []
+    assert len(calls) == (0 if fault_kind == "missing" else 1)
+    with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
+        asyncio.run(rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True))
+    assert len(calls) == (0 if fault_kind == "missing" else 1)
+    assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
+
+
+def test_adjustment_checkpoint_wait_does_not_renew_the_original_replacement_window() -> None:
+    """Manual time is deliberate window DATA, not a real-clock latency claim."""
+    rig = filled_rig()
+    retained: list[int] = []
+
+    class Delayed:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+
+        async def checkpoint_adjustment(
+            self,
+            desk: ProtectionDesk,
+            before: TradeRecord,
+            evidence: TradeCommandEvidence,
+            moved: TradeRecord,
+            *,
+            deadline_ns: int,
+        ) -> None:
+            assert desk is rig.desk
+            assert before is desk.cover(TRADE_ID).trade
+            assert moved.stop != before.stop
+            assert evidence.action is TradeAction.ADJUST
+            retained.append(deadline_ns)
+            rig.advance_ms(rig.keys.replace_max_gap_ms + 1)
+
+    rig.desk._bind_native_checkpoint(Delayed())
+    assert protect(rig) is ProtectionStatus.VERIFIED
+    started = rig.clock.monotonic_ns()
+    asyncio.run(rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True))
+    assert retained == [started + rig.keys.replace_max_gap_ms * 1_000_000]
+    assert rig.desk.cover(TRADE_ID).deadline_mono_ns == retained[0]
+    assert rig.clock.monotonic_ns() > retained[0]
+
+
+class _CheckpointDataCrash(BaseException):
+    """Declared MODEL crash; never a native Store/Source custody witness."""
+
+
+def _checkpoint_data_failure(fault_kind: str) -> BaseException:
+    failures: dict[str, BaseException] = {
+        "error": RuntimeError("MODEL_CHECKPOINT_ERROR"),
+        "cancel": asyncio.CancelledError("MODEL_CHECKPOINT_CANCEL"),
+        "exit": SystemExit("MODEL_CHECKPOINT_EXIT"),
+        "interrupt": KeyboardInterrupt("MODEL_CHECKPOINT_INTERRUPT"),
+        "crash": _CheckpointDataCrash("MODEL_CHECKPOINT_CRASH"),
+        "group": BaseExceptionGroup(
+            "MODEL_CHECKPOINT_GROUP",
+            [
+                _CheckpointDataCrash("MODEL_GROUP_CRASH"),
+                asyncio.CancelledError("MODEL_GROUP_CANCEL"),
+            ],
+        ),
+    }
+    return failures[fault_kind]
+
+
+@pytest.mark.parametrize("fault_kind", ["error", "cancel", "exit", "interrupt", "crash", "group"])
+def test_first_checkpoint_model_failure_preserves_identity_and_sticky_debt(fault_kind: str) -> None:
+    """The original public protection path; these DATA faults grant no native custody."""
+    rig = filled_rig()
+    before_orders = tuple(rig.executed("submit_order"))
+    failure = _checkpoint_data_failure(fault_kind)
+    tasks: list[asyncio.Task[Any] | None] = []
+
+    class Recorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+            tasks.append(asyncio.current_task())
+            raise failure
+
+    rig.desk._bind_native_checkpoint(Recorder())
+
+    async def run() -> None:
+        caller = asyncio.current_task()
+        assert caller is not None
+        # Fatal subclasses are consumed inside this coroutine, before asyncio sees them.
+        with pytest.raises(type(failure)) as caught:
+            await rig.desk.protect(rig.binding, rig.fills)
+        assert caught.value is failure
+        assert tasks == [caller]
+        assert rig.desk._checkpoint_failed
+        assert rig.executed("submit_algo") == []
+        assert tuple(rig.executed("submit_order")) == before_orders
+        assert rig.executed("cancel_algo") == []
+        cover = rig.desk.cover(TRADE_ID)
+        assert cover.status is ProtectionStatus.PENDING
+        assert cover.algo is None
+        with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
+            await rig.desk._checkpoint(cover)
+        assert tasks == [caller]
+        assert rig.executed("submit_algo") == []
+        assert tuple(rig.executed("submit_order")) == before_orders
+        assert rig.executed("cancel_algo") == []
+
+    asyncio.run(run())
+
+
+@pytest.mark.parametrize("fault_kind", ["error", "cancel", "exit", "interrupt", "crash", "group"])
+def test_adjustment_checkpoint_model_failure_preserves_cover_and_sticky_debt(
+    fault_kind: str,
+) -> None:
+    """Original successful protection then ADJUST; MODEL port failures precede venue changes."""
+    rig = filled_rig()
+    before_orders = tuple(rig.executed("submit_order"))
+    failure = _checkpoint_data_failure(fault_kind)
+    calls: list[tuple[asyncio.Task[Any] | None, TradeCommandEvidence]] = []
+
+    class Recorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+
+        async def checkpoint_adjustment(
+            self,
+            desk: ProtectionDesk,
+            before: TradeRecord,
+            evidence: TradeCommandEvidence,
+            moved: TradeRecord,
+            *,
+            deadline_ns: int,
+        ) -> None:
+            assert desk is rig.desk
+            assert before is desk.cover(TRADE_ID).trade
+            assert moved.stop != before.stop
+            assert deadline_ns == rig.clock.monotonic_ns() + rig.keys.replace_max_gap_ms * 1_000_000
+            calls.append((asyncio.current_task(), evidence))
+            raise failure
+
+    rig.desk._bind_native_checkpoint(Recorder())
+
+    async def run() -> None:
+        caller = asyncio.current_task()
+        assert caller is not None
+        assert await rig.desk.protect(rig.binding, rig.fills) is ProtectionStatus.VERIFIED
+        cover = rig.desk.cover(TRADE_ID)
+        before = cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo
+        with pytest.raises(type(failure)) as caught:
+            await rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True)
+        assert caught.value is failure
+        assert len(calls) == 1
+        assert calls[0][0] is caller
+        assert calls[0][1].action is TradeAction.ADJUST
+        assert rig.desk._checkpoint_failed
+        assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
+        assert len(rig.executed("submit_algo")) == 1
+        assert rig.executed("cancel_algo") == []
+        assert tuple(rig.executed("submit_order")) == before_orders
+        with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
+            await rig.desk.move_stop(TRADE_ID, STOP + D(5), mark=D("82760.00"), coexistence=True)
+        assert len(calls) == 1
+        assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
+        assert len(rig.executed("submit_algo")) == 1
+        assert rig.executed("cancel_algo") == []
+        assert tuple(rig.executed("submit_order")) == before_orders
+
+    asyncio.run(run())
+
+
+def test_successful_inflight_checkpoint_cannot_clear_another_model_failure() -> None:
+    """Concurrent original checkpoint calls retain shared debt; this is DATA flow only."""
+    rig = filled_rig()
+    before_orders = tuple(rig.executed("submit_order"))
+    failure = RuntimeError("MODEL_CONCURRENT_CHECKPOINT_FAILURE")
+    enabled = False
+    entered, release = asyncio.Event(), asyncio.Event()
+    tasks: list[asyncio.Task[Any] | None] = []
+
+    class Recorder:
+        async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
+            assert desk is rig.desk
+            assert trade_id == TRADE_ID
+            if not enabled:
+                return
+            tasks.append(asyncio.current_task())
+            if len(tasks) == 1:
+                entered.set()
+                await release.wait()
+                return
+            assert len(tasks) == 2
+            raise failure
+
+    rig.desk._bind_native_checkpoint(Recorder())
+
+    async def run() -> None:
+        nonlocal enabled
+        caller = asyncio.current_task()
+        assert caller is not None
+        assert await rig.desk.protect(rig.binding, rig.fills) is ProtectionStatus.VERIFIED
+        cover = rig.desk.cover(TRADE_ID)
+        before = cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo
+        enabled = True
+        successful = asyncio.create_task(rig.desk._checkpoint(cover))
+        try:
+            await asyncio.wait_for(entered.wait(), timeout=1)
+            with pytest.raises(RuntimeError) as caught:
+                await rig.desk._checkpoint(cover)
+            assert caught.value is failure
+            assert rig.desk._checkpoint_failed
+        finally:
+            release.set()
+            completed = await asyncio.gather(successful, return_exceptions=True)
+        assert len(completed) == 1
+        assert completed[0] is None
+        assert successful.done()
+        assert tasks == [successful, caller]
+        assert rig.desk._checkpoint_failed
+        with pytest.raises(ProtectionError, match="PROTECTION_CHECKPOINT_UNCONFIRMED"):
+            await rig.desk._checkpoint(cover)
+        assert tasks == [successful, caller]
+        assert (cover.trade, cover.binding, cover.deadline_mono_ns, cover.algo) == before
+        assert len(rig.executed("submit_algo")) == 1
+        assert rig.executed("cancel_algo") == []
+        assert tuple(rig.executed("submit_order")) == before_orders
+
+    asyncio.run(run())

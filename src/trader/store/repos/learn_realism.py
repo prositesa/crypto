@@ -606,3 +606,118 @@ class LearnRealismRepository:
                 )
 
         return await self._run(read)
+
+    async def steps_page(
+        self,
+        *,
+        through_sequence: int | None = None,
+        after_sequence: int = 0,
+        limit: int,
+        max_total_bytes: int,
+        deadline_ns: int,
+    ) -> RealismStepPage:
+        """Read original batches within a physical exec_step prefix and byte budget.
+
+        byte_count counts returned raw batch JSON bytes, not SQLite or audit peak
+        allocation. An existing Writer read lease keeps its original progress
+        callback; callers borrowing that lease retain its original deadline.
+        """
+        _deadline_value(deadline_ns)
+        _step_page_bounds(through_sequence, after_sequence, limit, max_total_bytes)
+
+        def read(writer: WriterConnection) -> RealismStepPage:
+            self._owned(writer)
+            active = writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the same original Writer's caller lease.
+
+            def check() -> None:
+                if active:
+                    writer.check_read_budget()
+                self._deadline(deadline_ns)
+
+            transaction = (
+                nullcontext() if active or writer.transaction_active else writer.transaction()
+            )
+            with transaction, nullcontext() if active else writer.read_budget(check):
+                check()
+                AuditLog(writer, self.clock, abort_check=check).verify_new()
+                last = writer.query("SELECT COALESCE(MAX(sequence),0) FROM exec_step")[0][0]
+                if type(last) is not int or not 0 <= last <= INT64_MAX:
+                    raise AuditIntegrityError("REALISM_ORIGINAL_CUT_INVALID")
+                cut = last if through_sequence is None else through_sequence
+                if cut > last or after_sequence > cut:
+                    raise RepositoryError("REALISM_UNOBSERVED_PHYSICAL_CUT")
+                metadata = writer.query(
+                    "SELECT sequence,length(CAST(batch_json AS BLOB)) FROM exec_step "
+                    "WHERE sequence>? AND sequence<=? ORDER BY sequence LIMIT ?",
+                    (after_sequence, cut, limit + 1),
+                )
+                rows: list[StoredRealismStep] = []
+                used, next_sequence, limited = 0, after_sequence, False
+                for sequence, size in metadata[:limit]:
+                    check()
+                    if (
+                        type(sequence) is not int
+                        or not next_sequence < sequence <= cut
+                        or type(size) is not int
+                        or size < 0
+                    ):
+                        raise AuditIntegrityError("REALISM_STEP_ROW_INVALID")
+                    if size > max_total_bytes - used:
+                        limited = True
+                        break
+                    references = writer.query(
+                        "SELECT batch_ref FROM exec_step WHERE sequence=?", (sequence,)
+                    )
+                    if len(references) != 1 or type(references[0][0]) is not str:
+                        raise AuditIntegrityError("REALISM_ORIGINAL_STEP_MISSING")
+                    batch_ref = references[0][0]
+                    original = self._step_row(writer, batch_ref)
+                    if original is None:
+                        raise AuditIntegrityError("REALISM_ORIGINAL_STEP_MISSING")
+                    stored = self._stored_step(writer, batch_ref, original, check=check)
+                    if stored.sequence != sequence or len(stored.batch_json) != size:
+                        raise AuditIntegrityError("REALISM_ORIGINAL_STEP_MISMATCH")
+                    rows.append(stored)
+                    used += size
+                    next_sequence = sequence
+                check()
+                return RealismStepPage(
+                    cut,
+                    tuple(rows),
+                    next_sequence,
+                    len(metadata) > len(rows),
+                    used,
+                    "MAX_TOTAL_BYTES" if limited else None,
+                )
+
+        return await self._run(read)
+
+
+@dataclass(frozen=True, slots=True)
+class RealismStepPage:
+    """Original physical Store prefix, without upstream completeness or peak-byte claims."""
+
+    cut_sequence: int
+    rows: tuple[StoredRealismStep, ...]
+    next_sequence: int
+    has_more: bool
+    byte_count: int
+    limitation: Literal["MAX_TOTAL_BYTES"] | None
+
+
+def _step_page_bounds(
+    through_sequence: int | None, after_sequence: int, limit: int, max_total_bytes: int
+) -> None:
+    if (
+        type(after_sequence) is not int
+        or not 0 <= after_sequence <= INT64_MAX
+        or (
+            through_sequence is not None
+            and (type(through_sequence) is not int or not 0 <= through_sequence <= INT64_MAX)
+        )
+        or type(limit) is not int
+        or not 1 <= limit <= MAX_EVENT_BATCH
+        or type(max_total_bytes) is not int
+        or not 1 <= max_total_bytes <= INT64_MAX
+    ):
+        raise RepositoryError("REALISM_ORIGINAL_PAGE_BOUNDS_REQUIRED")

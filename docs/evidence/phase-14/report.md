@@ -161,16 +161,25 @@ delta is reviewed C0 and passes Ruff/format/mypy; five actual-Store controls are
 The actual app supervisor, owner budget factory and post-COMMIT attachment remain owner
 integrations; this service class alone does not claim native startup or PAPER completion.
 
-P13 concrete OriginalCalibrationSink b3f9369025 uses the exact original repository blob
-1ec946c78500ee67771ef39991aba52bb56f5567. The same integrated review found a real
-late-FULL handoff defect across FillCalibrator: a COMMIT can succeed after the final deadline
-check while the outer timeout exits before installing the completed local candidate. P13
-owns the retained-task/installation repair and the full-chain COMMIT-barrier control; the
-unrepaired new adapter/test are not accepted here. No Store body or DDL change is needed.
+P13 concrete OriginalCalibrationSink uses the original repository and actual FULL receipt.
+The same integrated review found and closed a source defect in the late-COMMIT handoff:
+the corrected adapter retains the same sink task through ACK and synchronous local state
+installation before propagating its original timeout/cancellation. The consumed source is
+exact ec0d3072e5 plus the original sink from b3f9369025. Completed replay precedes expiry
+without repeating LE1 or SQL work. The six actual-Store integration cases, including a native
+COMMIT barrier after the final check, are Linux UNRUN; no runtime before/after result is claimed.
 P6 explicitly released candidate-only P13 consumption of the exact Core9/10/11/12 tuples
 and original owner DDL. This removes the source assembly hold, without runtime acceptance.
 The two historical pre-gate pin rows are source-reviewed C0 and routed, by P6 instruction,
 to P12's next isolated tool successor; the loaded canonical tools remain unchanged.
+
+The repository now exposes steps_page for actual persisted calibration batches at a fixed
+physical exec_step cut. It reads only sequence/length metadata before the caller byte budget,
+then returns original batch bytes and their specific audit references through the existing
+reader. Oversized rows retain the cursor and explicit LIMIT; an empty physical prefix is not
+upstream completeness. All prior 608 repository lines/methods remain unchanged. This delta
+is source-C0 with 16 actual-Store cases Linux UNRUN. The restart factory must still consume
+these original batches and observations without recomputing LE1 or replaying market history.
 
 ## Existing source and evidence
 

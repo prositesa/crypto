@@ -202,6 +202,17 @@ class FillCalibrator:
             updates.append(CalibrationUpdate(series, bound, haircut, label, reason))
         return tuple(updates)
 
+    async def _install_after_ack(
+        self,
+        batch: CalibrationBatch,
+        candidate: dict[str, CalibrationObservation],
+        deadline_ns: int,
+    ) -> None:
+        await self._sink.exec_step(batch, deadline_ns=deadline_ns)
+        # No await or late clock refusal between durable ACK and installation.
+        self._observed = candidate
+        self._batches[batch.batch_ref] = batch
+
     async def _commit(
         self,
         batch: CalibrationBatch,
@@ -209,10 +220,11 @@ class FillCalibrator:
         deadline_ns: int,
     ) -> None:
         async with asyncio.timeout(self._remaining(deadline_ns)):
-            await self._sink.exec_step(batch, deadline_ns=deadline_ns)
-        # No await or late clock refusal between durable ACK and installation.
-        self._observed = candidate
-        self._batches[batch.batch_ref] = batch
+            # Timeout/cancellation settles this same original write and its
+            # local installation before propagating the caller's interruption.
+            await self._settle(
+                asyncio.create_task(self._install_after_ack(batch, candidate, deadline_ns))
+            )
 
     @staticmethod
     async def _settle(task: asyncio.Task[None]) -> None:
@@ -253,6 +265,7 @@ class FillCalibrator:
                 for left, right in zip(existing.observations, observations, strict=True)
             ):
                 raise ValueError("changed duplicate calibration batch identity")
+            # A completed original request replays before any deadline/LE1 work.
             return existing
         if self._busy:
             raise RuntimeError("calibration batch already owned by another operation")

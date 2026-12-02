@@ -9,7 +9,9 @@ final source, and the phase closes only through the final train of AMENDMENT
 SIMPLIFY-P6-P7-P8-20261126 (pre-gate plus focused legs per change, then ONE x86 whole gate and
 ONE router A/B run on the Phase 6 test container, one integrated review).
 
-Current checkpoint (2026-12-02): original ARM VFS diagnostic dbc0 did execute and remove its native fixture, but its cleanup failed. The independently reviewed fixed-owner recovery cbadb later completed on test with exit0 and proved that original nonce namespace removed, while leaving the old diagnostic unqualified. Exact source, actual recovery owner3504/start12033316 and stdout/empty-stderr hashes are retained in canonical `native-original-recovery-cbadb22c87`. The next engine source bce changes only the reviewed daemon cgroup parent and contains current main. Its official ARM component diagnostic then passed with complete namespace/courier/frozen cleanup and clean unchanged source (archive fc35741113e5224b5f8e2f5a92344ee247ba013f3bdfdcf4e77cfe2bad124ff6). This establishes the actual native engine fixture; actual IMAGE build is still OPEN. Default production startup/Brain/rate/configuration joins and native PAPER/restart remain implementation and acceptance work, not component passes.
+Current checkpoint (2026-12-02): N13 now binds original PRIMARY status to the existing (venue, segment, symbol, client-id) journal key. The collision witness, pending-to-resolved FULL and original-owner Store reopen passed x86 DIAG on681cf. PR217 remains pinned to9174 while its full official pre-gate is GREEN and derived B130 is RUNNING; there is no terminal runtime result yet. The old81723 IMAGE attempt was interrupted after the user confirmed restarting/recreating test. Its evidence remains retained and unaccepted; no process cleanup or successful IMAGE build is inferred.
+
+The independent receiving branch preserves that frozen source. Its four-path timer/first-empty-vault/scoped-stream repair composition was source-reviewed atf605 and passed the official impact pre-gate on2357 (B23/A9, both runtime UNRUN). Later current H5 anchors and removal of the cancelled internal Protected counterfeit marker have separate source/static checks and still need affected Linux qualification. The actual protect/restore/cover/B2 order and OS/UID/peer/lock boundaries remain. A closed native activation-calibration cycle is being built on the original Root/Init/TLS/Activation owners, with cold and warm operation/physical-retirement evidence and matching storage/load required; all five production timing values remain None.
 
 ## Exit status
 
@@ -33,6 +35,10 @@ result names are in `exit-checks-proposed.md`.
 | P6-11 | نشر/تشغيل النسخة المعتمدة وتوثيقها ومزامنتها | OPEN. No approved-source release or deployment. |
 
 ## Evidence retained for acceptance
+
+N13 keeps its original run identities: 9aa3 BEFORE measured account PASS/original scoped recovery FAIL; c729 affected DIAG measured317PASS/6FAIL;96ae measured30PASS/1FAIL after the six fixture repairs;681cf passed the remaining original-owner reopen witness. These overlapping runs are not summed. Receiving2357 static-only output is retained under canonical `p6-resume-20261130/n13-after-9174-23579760` (stdout SHA2563859624b3252deaa5055ee54dc7bf24446d1901a48caf7dcdc08cd1fbd2bf5e2); this is not a runtime receipt or phase acceptance.
+
+The native engine fixture remains proven separately: reviewed cbadb completed original fixed-owner recovery after dbc0 cleanup debt; a fresh bce ARM runtime/engine diagnostic then passed with complete owned cleanup and unchanged source (archive fc35741113e5224b5f8e2f5a92344ee247ba013f3bdfdcf4e77cfe2bad124ff6). The earlier dbc0 and81723 results remain unqualified. This proves neither a current IMAGE nor production calibration.
 
 Current diagnostic source reconciliation (2026-12-01) remains separate from acceptance. Native capability f0cd passed on Root/aarch64/Python3.14.8 with private mount, tmpfs read/write/unmount and PID1 child observations; cleanup and source identity are proven, archive `ec58d2ff505927327ee87db888a1783261e34bbaea841b07477e48c5ff9e30d7`. This establishes OS capability, not installed IMAGE or exclusive DATA. The earlier UNKNOWN attempt remains unchanged. The genuine 996f67ac native venv was built through ordinary gate A on ae8e (618 passed, one docstring host-scanner failure); the test-only correction31f retained executable-host checks and passed its affected x86/native controls (2 each). This does not qualify the final image.
 
@@ -255,11 +261,7 @@ Pairing, mail, isolation and U26 use the executor map above. Deployment remains 
   MarketRuntime field now returns that same native_source in518efdbc; original missing-port
   witnessb4614823 and affected3PASS11c121b0 retain separate identities. These are component
   facts; native PAPER and final-source E2E remain open.
-- Current scoped stream composition is still OPEN. Isolated5e9 requires both USD-M and
-  removed COIN-M public listings and is not adopted as production attribution. The actual
-  PrivateSession already owns its endpoint segment, but Relay currently drops it before FRAME;
-  carry that original provenance through the same opted-in subscription without changing legacy
-  or Guard bytes, readiness or financial authority. Original prebind and unread-segment witnesses
+- Current scoped stream source closure is built and reviewed: the original PrivateSession endpoint scope now survives the same opted-in Relay/Hub subscription, with the original ACK deadline and prebind task. Legacy/Guard bytes and financial authority stay unchanged. The isolated5e9 public-listing prototype remains unadopted; actual native configured custody and final-source qualification remain OPEN. Original prebind and unread-segment witnesses
   failed2 on5e9 plus recorded test bytes (archive1a35cbb9cf7de66d9627a9567a46ff556d030e0ffc1281c69a3f0f18fca3bd3f).
   The bounded e02b actual-read-segment cut passed58 (archive675e74fd10f99d9e49084fcd4e8a5037c4d5cef4ae7856c7be3ee4988a0a64f4),
   retaining actor/epoch and RC-02 UNKNOWN. A present failed/partial packet remains unmeasured;

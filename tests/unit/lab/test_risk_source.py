@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING, Literal
 
 import pytest
 
-from tests.unit.lab import KEY
+from tests.unit.lab import FAMILY, KEY, make_filters, make_job
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_generated_intent import fresh_facts, generated_case, produce
 from tests.unit.risk.engine_support import entry_case
@@ -25,8 +25,10 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_input import GeneratedExecutionSeed, RiskSourcePublication
+from trader_domain.lab_spec import TimeWindow
 from trader_domain.market_quality import DataState, GlobalState
-from trader_domain.replay_events import event_order_key
+from trader_domain.replay_events import FilterSnapshot, event_order_key
+from trader_domain.replay_merge import ReplayClock, ReplayLoop
 from trader_domain.risk_aggregate import AggregatePolicy
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_evaluate import AggregateContext, DerivedInputs, EvaluationPolicy
@@ -649,3 +651,199 @@ def test_wire_count_and_first_document_bytes_refuse_before_native_json_parse() -
             max_publication_bytes=len(malformed.canonical_bytes()) - 1,
             checkpoint=lambda: None,
         )
+
+
+def query_snapshot_source(
+    *, missing: MissingQuote, observation: RiskObservation | None
+) -> tuple[CausalRiskSource, NativeRiskSnapshot, ReplayClock, OrderKey]:
+    """A native non-FIRE event with independent synthetic risk captures, no intent/approval."""
+    event = FilterSnapshot(
+        exchange_ns=100 * NS_PER_MS,
+        available_ns=100 * NS_PER_MS,
+        key=KEY,
+        family=FAMILY,
+        epoch_id="synthetic-query-epoch",
+        source_ref="synthetic-current-filter-event",
+        seq=1,
+        filters=make_filters(),
+    )
+    clock = ReplayClock(0)
+    current = next(iter(ReplayLoop(((event,),), clock)))
+    _intent, _inputs, limits, _state, _derived, policy = entry_case()
+    # Only static native policy configuration is reused. Historical/live facts
+    # stay absent, rather than being moved onto this independent synthetic cut.
+    policy = replace(
+        policy,
+        guard=None,
+        guard_origin=None,
+        guard_leverage=None,
+        ceiling=None,
+        funding=(),
+    )
+    publication = RiskSourcePublication.capture(
+        before_event=event_order_key(current),
+        source_ref="synthetic-native-query-publication",
+        available_ns=90 * NS_PER_MS,
+        inputs=captured_inputs(90 * NS_PER_MS, missing=missing),
+        policy=policy,
+        observation=observation,
+        derived=None,
+        aggregate=None,
+    )
+    (captured,) = decode_risk_publications(
+        (publication,),
+        max_publications=1,
+        max_publication_bytes=len(publication.canonical_bytes()),
+        checkpoint=lambda: None,
+    )
+    template = make_job()
+    context = type(template.context).model_validate(
+        dict(template.context) | {"limit_set_hash": limits.content_hash}
+    )
+    experiment = type(template.experiment).model_validate(
+        dict(template.experiment) | {"window": TimeWindow(start_ns=0, end_ns=300 * NS_PER_MS)}
+    )
+    job = type(template).model_validate(
+        dict(template) | {"context": context, "experiment": experiment}
+    )
+    original = CausalRiskSource(
+        job,
+        limits,
+        execution_seed(),
+        (captured,),
+        max_publications=1,
+        max_publication_bytes=len(publication.canonical_bytes()),
+        checkpoint=lambda: None,
+    )
+    return original, captured, clock, event_order_key(current)
+
+
+@pytest.mark.parametrize("missing", ["market", "mark", "top"])
+@pytest.mark.parametrize("incident", ["missing", "stale"])
+def test_current_snapshot_keeps_missing_market_and_original_incident_visible(
+    missing: Literal["market", "mark", "top"], incident: str
+) -> None:
+    observation = (
+        None
+        if incident == "missing"
+        else RiskObservation(
+            now_ns=90 * NS_PER_MS,
+            equity=Decimal(200),
+            clock_usable=False,
+            reconciled=False,
+            data_bad=True,
+            no_brain=True,
+            brain_delay=True,
+        )
+    )
+    original, captured, clock, boundary = query_snapshot_source(
+        missing=missing, observation=observation
+    )
+
+    current = original.current_snapshot(boundary, clock)
+
+    assert current.inputs.now_utc_ns == 100 * NS_PER_MS
+    assert captured.inputs.now_utc_ns == 90 * NS_PER_MS
+    assert current.inputs.model_dump(exclude={"now_utc_ns"}) == captured.inputs.model_dump(
+        exclude={"now_utc_ns"}
+    )
+    assert current.publication == captured.publication
+    assert current.observation == observation
+    if current.observation is not None:
+        assert current.observation.now_ns == 90 * NS_PER_MS
+        assert not current.observation.clock_usable
+        assert not current.observation.reconciled
+    market = current.inputs.market(KEY)
+    if missing == "market":
+        assert market is None
+    else:
+        assert market is not None
+        if missing == "mark":
+            assert market.mark is None
+        else:
+            assert market.liquidity.top is None
+    assert current.policy == captured.policy
+    assert current.policy.guard is None
+    assert current.policy.funding == ()
+    assert current.inputs.operating.as_of_utc_ns == 90 * NS_PER_MS
+    assert current.inputs.operating.db_ok is None
+    assert current.inputs.global_quality.state is GlobalState.UNKNOWN
+    assert current.inputs.fees[0].as_of_utc_ns == 90 * NS_PER_MS
+    assert current.inputs.accounts == ()
+    assert current.derived is None
+    assert current.aggregate is None
+
+
+def test_current_snapshot_uses_original_causal_prefix_at_each_actual_nonfire_event() -> None:
+    original, captured, clock, boundary = query_snapshot_source(missing="market", observation=None)
+    later_event = FilterSnapshot(
+        exchange_ns=200 * NS_PER_MS,
+        available_ns=200 * NS_PER_MS,
+        key=KEY,
+        family=FAMILY,
+        epoch_id="synthetic-query-epoch",
+        source_ref="synthetic-later-filter-event",
+        seq=2,
+        filters=make_filters(),
+    )
+    publication = RiskSourcePublication.capture(
+        before_event=event_order_key(later_event),
+        source_ref="synthetic-later-query-publication",
+        available_ns=190 * NS_PER_MS,
+        inputs=captured_inputs(190 * NS_PER_MS, missing="market"),
+        policy=captured.policy,
+        observation=None,
+        derived=None,
+        aggregate=None,
+    )
+    (later,) = decode_risk_publications(
+        (publication,),
+        max_publications=1,
+        max_publication_bytes=len(publication.canonical_bytes()),
+        checkpoint=lambda: None,
+    )
+    extended = CausalRiskSource(
+        original.job,
+        original.limits,
+        execution_seed(),
+        (captured, later),
+        max_publications=2,
+        max_publication_bytes=len(captured.publication.canonical_bytes())
+        + len(publication.canonical_bytes()),
+        checkpoint=lambda: None,
+    )
+
+    first = extended.current_snapshot(boundary, clock)
+    actual = next(iter(ReplayLoop(((later_event,),), clock)))
+    second = extended.current_snapshot(event_order_key(actual), clock)
+
+    assert first.publication == captured.publication
+    assert first.inputs.now_utc_ns == 100 * NS_PER_MS
+    assert second.publication == later.publication
+    assert second.inputs.now_utc_ns == 200 * NS_PER_MS
+    assert second.inputs.operating.as_of_utc_ns == 190 * NS_PER_MS
+    assert first.observation is None
+    assert second.observation is None
+
+
+def test_entry_facts_reuse_the_same_query_snapshot_and_original_execution_builder() -> None:
+    case = generated_case()
+    produced = produce(case)
+    captured = original_snapshot(case, produced)
+    original = source(case, (captured,))
+
+    current = original.current_snapshot(case.fire.projection.replay_boundary, case.source.clock)
+    facts = current_facts(original, case, produced)
+
+    assert facts.inputs == current.inputs
+    assert facts.policy == current.policy
+    assert facts.observation == current.observation
+    assert facts.derived == current.derived
+    assert facts.aggregate == current.aggregate
+    assert facts.execution.reference_price == Decimal("103.02")
+    assert facts.execution.mark_price == Decimal("102.90")
+    assert facts.execution.best_opposite == Decimal("103.04")
+    assert facts.execution.role is ClientIdRole.ENT
+    assert facts.execution.dispatch_key == DispatchKey(
+        produced.intent.intent_id, DispatchPurpose.PRIMARY, 1, 2
+    )

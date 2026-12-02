@@ -111,7 +111,7 @@ from trader_domain.venue_models import (
     VenueResult,
     VenueScope,
 )
-from trader_domain.venues import InstrumentKey, VenueId
+from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Mapping
@@ -1950,7 +1950,10 @@ class NativeLocalStateSource:
             or (reader.scope.book, reader.scope.venue_id) != (self._book, self._venue)
         ):
             raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
-        if self._book is not RiskBook.LIVE or reader.scope.segment is not ContractVenue.USD_M:
+        if self._book is not RiskBook.LIVE or reader.scope.venue_id is not VenueId.BINANCE:
+            return
+        require_binance_segment(reader.scope.segment)
+        if reader.scope.segment is not ContractVenue.USD_M:
             return
         if self._context_identity_reader is _UNBOUND_CONTEXT_IDENTITY:
             self._context_identity_reader = _STARTED_UNBOUND_CONTEXT_IDENTITY

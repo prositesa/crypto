@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
 from pydantic import Field
 
 from trader_domain.canonical_json import CROCKFORD_ALPHABET, loads_strict
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
 from trader_domain.exchange_models import (
     AlgoStatus,
     OrderStatus,
@@ -30,7 +30,7 @@ from trader_domain.venue_models import (
     VenueOrder,
     VenuePosition,
 )
-from trader_domain.venues import VenueId
+from trader_domain.venues import VenueId, require_binance_segment
 
 if TYPE_CHECKING:
     from trader_domain.recon_model import CapturedRead, ReadSet, SegmentReads
@@ -60,10 +60,12 @@ class RecoveredAccountProtection:
             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_PROTECTION_INVALID")
 
     def covers(self, position: VenuePosition) -> bool:
+        if position.scope.venue_id is not VenueId.BINANCE:
+            return False
+        require_binance_segment(position.scope.segment)
         order = self.order
         return (
             position.signed_quantity != 0
-            and position.scope.venue_id is VenueId.BINANCE
             and position.scope.segment is ContractVenue.USD_M
             and (order.scope, order.key, order.family)
             == (position.scope, position.key, position.family)
@@ -421,7 +423,7 @@ def _recover(
     ):
         raise PrimaryRecoveryError("RECOVERY_NATIVE_EXECUTION_IDENTITY_AMBIGUOUS")
     quantity = sum((Fraction(row.quantity) for row in fills), Fraction(0))
-    if key.segment is ContractVenue.COIN_M:
+    if quantity_unit_of(key.segment) is QuantityUnit.CONTRACT_INVERSE:
         inverse_cost = sum(
             (Fraction(row.quantity) / Fraction(row.price) for row in fills), Fraction(0)
         )

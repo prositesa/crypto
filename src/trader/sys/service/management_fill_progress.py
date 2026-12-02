@@ -170,6 +170,7 @@ class PaperManagementFillCut:
             )
         external, entry, reducing = Decimal(0), Decimal(0), Decimal(0)
         per_client: dict[str, Decimal] = {}
+        per_entry: dict[str, Decimal] = {}
         with localcontext(_ARITHMETIC):
             for identity in trade.fill_ids:
                 fill = VenueFill.model_validate(fills[identity], strict=True)
@@ -180,6 +181,12 @@ class PaperManagementFillCut:
                 ):
                     raise PaperFillProgressUnavailableError("PAPER_MANAGEMENT_OWN_FILL_REQUIRED")
                 if fill.side is trade.entry_side and fill.client_id in trade.entry_client_ids:
+                    client, limit = self._entry_dispatch(managed, trade, fill, dispatches)
+                    per_entry[client] = per_entry.get(client, Decimal(0)) + fill.quantity
+                    if per_entry[client] > limit:
+                        raise PaperFillProgressUnavailableError(
+                            "PAPER_MANAGEMENT_ENTRY_FILL_EXCEEDS_DISPATCH"
+                        )
                     entry += fill.quantity
                     continue
                 row = self._reducing_dispatch(managed, trade, fill, dispatches)
@@ -213,6 +220,40 @@ class PaperManagementFillCut:
             tuple(management),
             tuple(completed),
         )
+
+    @staticmethod
+    def _entry_dispatch(
+        managed: ManagedTrade,
+        trade: TradeRecord,
+        fill: VenueFill,
+        dispatches: dict[str | None, DispatchRecord],
+    ) -> tuple[str, Decimal]:
+        row = dispatches.get(fill.client_id)
+        if (
+            row is None
+            or row.client_id is None
+            or row.client_id not in trade.entry_client_ids
+            or row.key.purpose is not DispatchPurpose.PRIMARY
+            or row.key.intent_id != managed.entry.intent_id
+            or (row.scope, row.instrument, row.side) != (trade.scope, trade.key, trade.entry_side)
+            or row.reduce_only
+            or row.quantity is None
+            or row.trade_id not in {None, trade.trade_id}
+        ):
+            raise PaperFillProgressUnavailableError(
+                "PAPER_MANAGEMENT_ORIGINAL_ENTRY_DISPATCH_REQUIRED"
+            )
+        wire = decode(WriteRequest, row.canonical_request)
+        if (
+            wire.params.get("symbol") != trade.key.symbol
+            or wire.params.get("side") != trade.entry_side.value
+            or wire.params.get("quantity") is None
+            or Decimal(wire.params["quantity"]) != row.quantity
+        ):
+            raise PaperFillProgressUnavailableError(
+                "PAPER_MANAGEMENT_ORIGINAL_ENTRY_NONCE_REQUIRED"
+            )
+        return row.client_id, row.quantity
 
     @staticmethod
     def _reducing_dispatch(

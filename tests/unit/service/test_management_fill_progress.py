@@ -38,10 +38,10 @@ from trader_domain.exchange_models import OrderKind, Side
 from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import TradeFillEvidence, TradeRecord, TradeState, trade_step
-from trader_domain.guard_wire import GateOrigin, encode
+from trader_domain.guard_wire import GateOrigin, WriteRequest, encode
 from trader_domain.manage_eval import tp_ladder
 from trader_domain.paper_ports import PaperSaved, PaperState, PaperTransition, native_facts
-from trader_domain.risk_intent import WorkingType
+from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import StopPlan
 from trader_domain.venue_write_binding import WriteOperation
 
@@ -64,16 +64,42 @@ def _dispatch(request: OrderRequest, trade_ref: str) -> DispatchRecord:
         if row.segment is request.scope.segment and row.operation is WriteOperation.ORDER_NEW
     )
     declared = request.model_copy(update={"envelope": envelope()})
-    raw = encode(
-        build_write_request(
-            WriteOperation.ORDER_NEW,
-            declared,
-            endpoint_id=endpoint.endpoint_id,
-            request_id=request_id(request.dispatch_key),
-            client_id=request.client_id,
-            envelope=declared.envelope,
+    if request.dispatch_key.purpose is DispatchPurpose.PRIMARY:
+        # Original entry request/nonce DATA; no financial envelope is invented
+        # or submitted to Source/Guard by this native-fill classification fixture.
+        raw = encode(
+            WriteRequest(
+                request_id=request_id(request.dispatch_key),
+                venue=request.scope.venue_id,
+                segment=request.scope.segment.value,
+                endpoint_id=endpoint.endpoint_id,
+                params={
+                    "symbol": request.key.symbol,
+                    "side": request.side.value,
+                    "quantity": str(request.quantity),
+                    "type": request.order_type.value,
+                    "price": str(request.price),
+                    "timeInForce": request.tif.value if request.tif else "GTC",
+                    "newClientOrderId": request.client_id,
+                    "positionSide": "BOTH",
+                    "reduceOnly": "false",
+                },
+                client_id=request.client_id,
+                intent_id=request.dispatch_key.intent_id,
+                envelope=None,
+            )
         )
-    )
+    else:
+        raw = encode(
+            build_write_request(
+                WriteOperation.ORDER_NEW,
+                declared,
+                endpoint_id=endpoint.endpoint_id,
+                request_id=request_id(request.dispatch_key),
+                client_id=request.client_id,
+                envelope=declared.envelope,
+            )
+        )
     return DispatchRecord(
         key=request.dispatch_key,
         scope=request.scope,
@@ -590,3 +616,32 @@ def test_repeated_cancel_waits_for_original_fill_full_and_preserves_physical_err
                 await runtime.close()
 
     asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("fault", ["missing_entry", "book", "nonce", "request_quantity"])
+def test_entry_cumulative_requires_original_native_dispatch_lineage(fault: str) -> None:
+    managed, captured, _target = _native_cut(partial=True)
+    entry = next(row for row in captured.dispatches if row.key.purpose is DispatchPurpose.PRIMARY)
+    if fault == "missing_entry":
+        captured = replace(
+            captured, dispatches=tuple(row for row in captured.dispatches if row is not entry)
+        )
+    elif fault == "book":
+        managed = replace(
+            managed, entry=managed.entry.model_copy(update={"book": RiskBook.SIMULATION})
+        )
+    elif fault == "nonce":
+        other = next(
+            row for row in captured.dispatches if row.key.purpose is DispatchPurpose.PROTECT_TP
+        )
+        assert other.client_id is not None
+        managed = replace(managed, entry_client_id=other.client_id)
+    else:
+        assert entry.quantity is not None
+        changed = replace(entry, quantity=entry.quantity + D(1))
+        captured = replace(
+            captured,
+            dispatches=tuple(changed if row is entry else row for row in captured.dispatches),
+        )
+    with pytest.raises(PaperFillProgressUnavailableError, match=r"ENTRY|TRADE_CUT"):
+        captured.opening(managed)

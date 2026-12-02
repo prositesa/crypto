@@ -285,6 +285,7 @@ class ExternalFillCursor:
     audit_sequence: int
     cumulative_quantity: Decimal
     unresolved_take_profits: tuple[str, ...] = ()
+    owned_entry_quantity: Decimal | None = None
 
     def __post_init__(self) -> None:
         _ref(self.source_ref)
@@ -293,6 +294,10 @@ class ExternalFillCursor:
         if self.saved_sequence == 0 or self.audit_sequence == 0:
             raise ValueError("actual positive PAPER publication cursors required")
         _quantity(self.cumulative_quantity)
+        if self.owned_entry_quantity is not None:
+            _quantity(self.owned_entry_quantity)
+            if self.owned_entry_quantity == 0:
+                raise ValueError("known cumulative OWN PRIMARY quantity must be positive")
         if type(self.unresolved_take_profits) is not tuple or (
             len(set(self.unresolved_take_profits)) != len(self.unresolved_take_profits)
         ):
@@ -325,6 +330,15 @@ class ManagementOpeningFillCut:
             reduced = self.filled_quantity - self.open_quantity
         if self.cursor.cumulative_quantity > reduced:
             raise ValueError("external fills exceed all owned reducing fills")
+        if self.cursor.owned_entry_quantity is not None and (
+            self.cursor.owned_entry_quantity != self.filled_quantity
+        ):
+            raise ValueError("current OWN PRIMARY counter differs from the actual fill cut")
+        # Only a NEW factual cut has this required actual entry cumulative.
+        # Decoding an existing legacy record never backfills a missing counter.
+        object.__setattr__(
+            self, "cursor", replace(self.cursor, owned_entry_quantity=self.filled_quantity)
+        )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -1500,7 +1514,11 @@ class PositionManager:
     @staticmethod
     def _new_external_cursor(previous: ExternalFillCursor, cursor: ExternalFillCursor) -> bool:
         if cursor.audit_sequence < previous.audit_sequence:
-            if cursor.cumulative_quantity > previous.cumulative_quantity:
+            if cursor.cumulative_quantity > previous.cumulative_quantity or (
+                cursor.owned_entry_quantity is not None
+                and previous.owned_entry_quantity is not None
+                and cursor.owned_entry_quantity > previous.owned_entry_quantity
+            ):
                 raise ValueError("older PAPER publication has newer cumulative fills")
             return False
         if cursor.audit_sequence == previous.audit_sequence:
@@ -1539,6 +1557,9 @@ class PositionManager:
         previous, cursor = record.external_fills, cut.cursor
         if previous is None:
             raise ValueError("MANAGEMENT_EXTERNAL_FILL_BASELINE_UNAVAILABLE")
+        prior_entry, current_entry = previous.owned_entry_quantity, cursor.owned_entry_quantity
+        if prior_entry is None or current_entry is None:
+            raise ValueError("MANAGEMENT_OWNED_ENTRY_BASELINE_UNAVAILABLE")
         if not self._new_external_cursor(previous, cursor):
             return deepcopy(record)
         state = self._external_tp(record.state, record.trade.profile, take_profit)
@@ -1546,30 +1567,28 @@ class PositionManager:
             return deepcopy(record)
         with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
             delta = cursor.cumulative_quantity - previous.cumulative_quantity
-            expected = record.remaining_quantity - delta
+            entry_delta = current_entry - prior_entry
+            expected = record.remaining_quantity + entry_delta - delta
+        if entry_delta < 0:
+            raise ValueError("cumulative OWN PRIMARY fill quantity regressed")
         if cursor.audit_sequence != previous.audit_sequence and (
             expected < 0 or expected != cut.open_quantity
         ):
             raise ValueError("MANAGEMENT_CURRENT_OWNED_QUANTITY_UNRECONCILED")
-        if record.closed and delta:
+        if record.closed and (delta or entry_delta):
             raise ValueError("a closed managed trade cannot acquire another fill")
-        # A late original TP binding may resolve semantics/debt after actual flat.
-        # Keep CLOSED and its last nonzero quantity; only the original metadata
-        # changes, through the same CAS/FULL as an open record.
-        closed = record.closed or delta == record.state.quantity
-        if delta and not closed:
-            state = after_reduce(record.state, quantity=delta, take_profit=None)
+        # Current quantity is factual; the first-fill policy Q/Pe/R/TP sizes
+        # never change. ENTRY is an independent actual cumulative, not NET math.
+        closed = record.closed or expected == 0
+        if delta or entry_delta:
             state = replace(
                 state,
-                tp_filled=max(
-                    state.tp_filled,
-                    self._external_tp(record.state, record.trade.profile, take_profit).tp_filled,
-                ),
+                quantity=record.state.quantity if closed else expected,
+                state_ver=record.state.state_ver + 1,
             )
-        elif delta:
-            state = replace(state, state_ver=record.state.state_ver + 1)
         if (
             not delta
+            and not entry_delta
             and state == record.state
             and (cursor.unresolved_take_profits == previous.unresolved_take_profits)
         ):

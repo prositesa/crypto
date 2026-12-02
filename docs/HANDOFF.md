@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 P9 ENTRY READER OWNER 2026-12-02 (Root helper p11_native_manager_owner / ef34 / win-naji), codex/p11-p9-entry-reader-ef34 on Root0167: compose the explicitly released reader/security14, conservative unsupported-history HOLD and accepted-entry getter by bounded content hunks; preserve neutral horizon5d and foreign fields. Owned isolated source/test projection only; no Source7/runtime/factory, new authority, queue or native/financial acceptance. Measure missing imports/ABI before their narrow prerequisites; same integrated review and actual destination affected Linux remain required.
+
 - P11 ENTRY CAPTURE OWNER 2026-12-02 (Root helper p11_exit_reconcile_current / ef34 / win-naji), codex/p11-management-entry-capture-ef34: management_entry.py/direct DATA controls source2321 C0/Linux12 is adopted by Root. Remaining owned producer hunk is paper_plans pre-TX2 capture from the actual Settings/generation/accepted-entry getter. P9 getter f0b source is prepared, owner Linux/review pending; no placeholder/backfill/lifetime serialization. Source7/domain/financial_source remain OMS-owned, runtime remains native-owner; factory/lifetime follows explicit release and coordination.
 
 

@@ -19,6 +19,7 @@ from pydantic_core import PydanticSerializationError
 
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_management_context import PreparedManagementContext
 from trader_domain.brain_outputs import (
     DEFAULT_GROUNDING,
     Abstain,
@@ -29,7 +30,15 @@ from trader_domain.brain_outputs import (
     parse_output,
 )
 from trader_domain.brain_pack import EvidencePack
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason, CallOutcome
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    CallOutcome,
+    ManagementCallRequest,
+    NativeBrainRequest,
+    native_request,
+)
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
@@ -80,8 +89,8 @@ class OutputCheck:
 
     def __init__(
         self,
-        request: BrainCallRequest,
-        pack: EvidencePack,
+        request: NativeBrainRequest,
+        pack: EvidencePack | PreparedManagementContext,
         clock: Clock,
         *,
         provider: ProviderId,
@@ -93,19 +102,30 @@ class OutputCheck:
             raise ValueError("invalid output check context")
         if type(policy) is not GroundingPolicy:
             raise ValueError("invalid output check context")
-        self._request = _native(request, BrainCallRequest)
-        self._pack = _native(pack, EvidencePack)
-        schema = OutputSchemaId(self._request.output_schema_id)
-        if (
-            self._request.pack_sha256 != self._pack.content_sha256()
-            or self._request.pack_ref != self._pack.pack_ref
-        ):
-            raise ValueError("request and evidence pack differ")
-        if schema is OutputSchemaId.FORECAST:
-            if symbol is not None:
-                raise ValueError("a forecast checks the whole pack")
-        elif type(symbol) is not str or self._pack.facts_of(symbol) is None:
-            raise ValueError("a discussion checks one candidate symbol of the pack")
+        self._request = native_request(request)
+        self._pack: EvidencePack | PreparedManagementContext
+        if isinstance(self._request, ManagementCallRequest):
+            if type(pack) is not PreparedManagementContext or symbol is not None:
+                raise ValueError("native management context required")
+            prepared = PreparedManagementContext(self._request, pack.pack)
+            if prepared.request != pack.request:
+                raise ValueError("management request and context differ")
+            self._pack = prepared
+        else:
+            if type(pack) is not EvidencePack:
+                raise ValueError("native evidence pack required")
+            self._pack = _native(pack, EvidencePack)
+            schema = OutputSchemaId(self._request.output_schema_id)
+            if (
+                self._request.pack_sha256 != self._pack.content_sha256()
+                or self._request.pack_ref != self._pack.pack_ref
+            ):
+                raise ValueError("request and evidence pack differ")
+            if schema is OutputSchemaId.FORECAST:
+                if symbol is not None:
+                    raise ValueError("a forecast checks the whole pack")
+            elif type(symbol) is not str or self._pack.facts_of(symbol) is None:
+                raise ValueError("a discussion checks one candidate symbol of the pack")
         self._provider = provider
         self._symbol = symbol
         self._mode = mode
@@ -167,6 +187,10 @@ class OutputCheck:
             return Abstain(result.reason, "provider returned no answer")
         if result.output_json is None:
             return Abstain(BrainReason.INVALID_OUTPUT, "answer text is absent")
+        if isinstance(self._pack, PreparedManagementContext):
+            return self._pack.validate_result(result.output_json)
+        if not isinstance(self._request, BrainCallRequest):
+            return Abstain(BrainReason.INVALID_OUTPUT, "call context is inconsistent")
         try:
             return parse_output(
                 result.output_json,

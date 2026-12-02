@@ -12,6 +12,7 @@ the hash, never a float, a clock reading, a counter of the process, a uuid or a 
 | Id | Prefix | Made from |
 |---|---|---|
 | ``cycle_id_of`` | ``cyc_`` | the cycle boundary in exchange milliseconds |
+| ``canary_scope_id_of`` | ``cyc_`` | purpose PROBE and its durable HUMAN TEST record hash |
 | ``prediction_id_of`` | ``prd_`` | cycle, symbol, provider, model, role |
 | ``episode_id_of`` | ``epi_`` | cycle, symbol (one discussion per candidate symbol and cycle) |
 | ``decision_id_of`` | ``dec_`` | episode (one FINAL decision per discussion) |
@@ -38,12 +39,13 @@ Pure L0: no I/O, no clock, no randomness.
 """
 
 import re
+from dataclasses import dataclass
 from typing import Annotated, Final
 
 from pydantic import Field, StrictStr, TypeAdapter, ValidationError
 
 from trader_domain.brain_catalog import ProviderId, Role
-from trader_domain.canonical_json import CONTENT_ID_CHARS, content_id
+from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_sha256, content_id
 from trader_domain.exchange_models import Symbol
 
 ID_SCHEME_VERSION: Final = 1
@@ -103,8 +105,6 @@ SignInSessionId = Annotated[StrictStr, Field(pattern=SIGNIN_SESSION_ID_PATTERN)]
 PackRef = Annotated[StrictStr, Field(pattern=PACK_REF_PATTERN)]
 Sha256Hex = Annotated[StrictStr, Field(pattern=SHA256_PATTERN)]
 ModelId = Annotated[StrictStr, Field(pattern=MODEL_ID_PATTERN)]
-EvidenceRef = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
-"""Opaque producer/evidence DATA references; their spelling grants no ownership."""
 
 _SYMBOL: Final = TypeAdapter(Symbol)
 _CYCLE: Final = re.compile(CYCLE_ID_PATTERN)
@@ -155,6 +155,37 @@ def cycle_id_of(boundary_exch_ms: int) -> str:
     """
     boundary = _whole(boundary_exch_ms, 0, MAX_INT64, "boundary_exch_ms")
     return content_id(CYCLE_PREFIX, {"v": ID_SCHEME_VERSION, "boundary_exch_ms": boundary})
+
+
+def canary_scope_id_of(admin_record_hash: str) -> str:
+    """A PROBE scope from its durable HUMAN trigger, never a market-cycle boundary.
+
+    The existing cycle-shaped field is used without claiming a market cycle or
+    adding a CYCLE_STARTED record. Random echo bytes and host time are not IDs.
+    """
+    trigger = _matching(admin_record_hash, _SHA256, name="admin_record_hash")
+    return content_id(
+        CYCLE_PREFIX,
+        {"v": ID_SCHEME_VERSION, "purpose": "PROBE", "admin_record_hash": trigger},
+    )
+
+
+def signin_canary_scope_id_of(admin_record_hash: str) -> str:
+    """A one-shot after-signin PROBE scope from its verified HUMAN source hash.
+
+    This is distinct from a manual TEST and asserts no market cycle or readiness.
+    The consumer must prove original sign-in lineage; a hash alone is no permit.
+    """
+    trigger = _matching(admin_record_hash, _SHA256, name="admin_record_hash")
+    return content_id(
+        CYCLE_PREFIX,
+        {
+            "v": ID_SCHEME_VERSION,
+            "purpose": "PROBE",
+            "trigger": "AFTER_SIGNIN",
+            "admin_record_hash": trigger,
+        },
+    )
 
 
 def prediction_id_of(
@@ -254,3 +285,95 @@ def pack_ref_of(pack_sha256: str) -> str:
     """
     digest = _matching(pack_sha256, _SHA256, name="pack_sha256")
     return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]
+
+
+# Management identities have their own domain; an mrv_ is never an entry cycle.
+MANAGEMENT_REVIEW_PATTERN: Final = _id_pattern("mrv_")
+MANAGEMENT_PACK_PATTERN: Final = _id_pattern("mpk_")
+ManagementReviewId = Annotated[StrictStr, Field(pattern=MANAGEMENT_REVIEW_PATTERN)]
+ManagementPackRef = Annotated[StrictStr, Field(pattern=MANAGEMENT_PACK_PATTERN)]
+EvidenceRef = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]
+"""Opaque producer/evidence DATA references; their spelling grants no ownership."""
+_MANAGEMENT_REVIEW: Final = re.compile(MANAGEMENT_REVIEW_PATTERN)
+
+
+def management_episode_id_of(review_id: str) -> str:
+    """A genuine management conversation, independently of entry candidate episodes."""
+    return content_id(
+        EPISODE_PREFIX,
+        {
+            "v": 1,
+            "scope_kind": "MANAGEMENT",
+            "review_id": _matching(review_id, _MANAGEMENT_REVIEW, name="review_id"),
+        },
+    )
+
+
+def management_request_id_of(review_id: str, provider: ProviderId, attempt: int = 0) -> str:
+    """One explicit FINAL management request; this does not schedule a repair."""
+    return content_id(
+        REQUEST_PREFIX,
+        {
+            "v": 1,
+            "scope_kind": "MANAGEMENT",
+            "review_id": _matching(review_id, _MANAGEMENT_REVIEW, name="review_id"),
+            "role": Role.FINAL.value,
+            "provider": _provider(provider),
+            "attempt": _whole(attempt, 0, MAX_ATTEMPT, "attempt"),
+        },
+    )
+
+
+# Current STATUS has a separate full SHA256 operation identity, not a prefixed
+# cycle/request id or an authorization token. Existing id formulas stay exact.
+_CURRENT_STATUS_ACCOUNT: Final = re.compile(ACCOUNT_ID_PATTERN)
+_CURRENT_STATUS_NONCE: Final = re.compile(r"[0-9a-f]{32}")
+_CURRENT_STATUS_BOOT: Final = re.compile(r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}")
+_CURRENT_STATUS_DOMAIN: Final = re.compile(r"(?:time:\[[1-9][0-9]{0,19}\]|kernel-global)")
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentStatusOperationData:
+    """Closed lineage DATA; construction grants no selection or operation authority."""
+
+    purpose: str
+    provider: ProviderId
+    account_id: str
+    account_add_record_hash: str
+    activation_record_hash: str
+    context_generation: int
+    start_nonce: str
+    boot_id: str
+    time_namespace: str
+    stable_installation_sha256: str
+
+
+def current_status_operation_id_of(data: CurrentStatusOperationData) -> str:
+    """Hash revalidated closed DATA, never a permit, trigger or attempt claim.
+
+    Refresh bytes and issued/expiry times are not inputs. The future native
+    owner must select one actual purpose and coalesce repeated notifications.
+    """
+    if type(data) is not CurrentStatusOperationData:
+        raise TypeError("native current STATUS operation DATA required")
+    if type(data.purpose) is not str or data.purpose not in {"STARTUP", "VERIFIED_VERSION"}:
+        raise ValueError("current STATUS purpose is not supported")
+    fields: dict[str, object] = {
+        "format": "brain.current-account-status/v1",
+        "purpose": data.purpose,
+        "provider": _provider(data.provider),
+        "context_generation": _whole(data.context_generation, 1, MAX_INT64, "context_generation"),
+    }
+    for name, value, pattern in (
+        ("account_id", data.account_id, _CURRENT_STATUS_ACCOUNT),
+        ("account_add_record_hash", data.account_add_record_hash, _SHA256),
+        ("activation_record_hash", data.activation_record_hash, _SHA256),
+        ("start_nonce", data.start_nonce, _CURRENT_STATUS_NONCE),
+        ("boot_id", data.boot_id, _CURRENT_STATUS_BOOT),
+        ("time_namespace", data.time_namespace, _CURRENT_STATUS_DOMAIN),
+        ("stable_installation_sha256", data.stable_installation_sha256, _SHA256),
+    ):
+        if type(value) is not str:
+            raise ValueError("current STATUS lineage requires native text")
+        fields[name] = _matching(value, pattern, name=name)
+    return canonical_sha256(fields)

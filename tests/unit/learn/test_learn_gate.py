@@ -30,7 +30,6 @@ from trader_domain.learn_adapt import EvidenceSnapshot, ParamSpec
 from trader_domain.learn_gate import (
     DAY_NS,
     ROBUSTNESS_ORDER,
-    ChangePoint,
     ExclusionReason,
     GatePolicy,
     GateRefusal,
@@ -125,7 +124,6 @@ def grid(value: str = "0.5", lo: str = "0", hi: str = "1", step: str = "0.1") ->
 
 
 INTERIOR: Final = grid()
-NO_ESTIMATE: Final = D(0)
 
 
 def slot(
@@ -179,14 +177,13 @@ def verdict(  # noqa: PLR0913 - every evaluate_study input stays an explicit key
     variant_ref: str = VARIANT,
     **cell: Any,
 ) -> StudyVerdict:
-    """``cell`` may set grid_point, change_point or estimate_share of the LoosenEvidence."""
+    """``cell`` may set grid_point or static uses_estimate_features of LoosenEvidence."""
     evidence = {
         "grid_point": INTERIOR,
         "neighbour_centres": None if centres is None else tuple(centres),
         "long_mean": long_mean,
         "recent_mean": recent_mean,
-        "change_point": None,
-        "estimate_share": NO_ESTIMATE,
+        "uses_estimate_features": False,
     } | cell
     return evaluate_study(
         episodes,
@@ -471,7 +468,6 @@ def report(
     long_mean: Decimal | None = LONG_MEAN,
     recent_mean: Decimal | None = RECENT_MEAN,
     grid_point: GridPoint = INTERIOR,
-    change_point: ChangePoint | None = None,
 ) -> RobustnessReport:
     return robustness(
         episodes,
@@ -480,7 +476,6 @@ def report(
         long_mean=long_mean,
         recent_mean=recent_mean,
         grid_point=grid_point,
-        change_point=change_point,
     )
 
 
@@ -1204,64 +1199,36 @@ def test_s2_policy_refuses_a_threshold_outside_its_domain(name: str, value: obje
         policy(**{name: value})
 
 
-# --- round 2: the change-point exception of the long/recent check -------------------------------
-
-
-def change(score: str, h: str = "5") -> ChangePoint:
-    return ChangePoint(significant=D(score) > D(h), score=D(score), h=D(h))
-
-
-def test_a_change_point_flag_must_equal_its_own_evidence() -> None:
-    assert change("5.000000000001").significant is True
-    assert change("5").significant is False  # the CusumState alarm is strict: score > h
-    for significant, score in ((True, "5"), (True, "1"), (False, "6")):
-        with pytest.raises(ValidationError, match="its own evidence"):
-            ChangePoint(significant=significant, score=D(score), h=D(5))
-    with pytest.raises(ValidationError):
-        ChangePoint(significant=True, score=D(6), h=D(0))
-    with pytest.raises(ValidationError):
-        ChangePoint(significant=1, score=D(6), h=D(5))  # type: ignore[arg-type]
+# --- approved simplification: long/recent disagreement always waits --------------------------
 
 
 @pytest.mark.parametrize(
-    ("long_mean", "recent_mean", "point", "passes"),
+    ("long_mean", "recent_mean", "passes"),
     [
-        # A strict disagreement whose recent window gains passes only with a significant point.
-        (D("-0.5"), D("0.1"), None, False),
-        (D("-0.5"), D("0.1"), change("6"), True),
-        (D("-0.5"), D("0.1"), change("5"), False),
-        (D("-0.5"), D("0.1"), change("0"), False),
-        # A losing recent window never carries a LOOSEN, change point or not.
-        (D("0.5"), D("-0.1"), change("6"), False),
-        # A zero mean has no sign: no disagreement to excuse.
-        (D(0), D("0.1"), change("6"), False),
-        (D("-0.5"), D(0), change("6"), False),
-        # Unmeasured windows fail whatever the change point says.
-        (None, D("0.1"), change("6"), False),
-        (D("-0.5"), None, change("6"), False),
-        # Agreement keeps its round-1 result with or without a point.
-        (D("0.5"), D("0.4"), change("6"), True),
-        (D("0.5"), D("0.4"), change("1"), True),
+        (D("-0.5"), D("0.1"), False),
+        (D("0.5"), D("-0.1"), False),
+        (D(0), D("0.1"), False),
+        (D("-0.5"), D(0), False),
+        (None, D("0.1"), False),
+        (D("-0.5"), None, False),
+        (D("0.5"), D("0.4"), True),
+        (D("-0.5"), D("-0.4"), True),
     ],
 )
-def test_long_recent_disagreement_passes_only_with_a_significant_change_point(
-    long_mean: Decimal | None,
-    recent_mean: Decimal | None,
-    point: ChangePoint | None,
-    passes: bool,
+def test_long_recent_windows_need_strict_sign_agreement(
+    long_mean: Decimal | None, recent_mean: Decimal | None, passes: bool
 ) -> None:
-    result = report(h40(), long_mean=long_mean, recent_mean=recent_mean, change_point=point)
+    result = report(h40(), long_mean=long_mean, recent_mean=recent_mean)
     assert failed(result) == (() if passes else (RobustnessName.LONG_RECENT_SIGN,))
     expected = None if recent_mean is None or long_mean is None else recent_mean
     assert observed(result, RobustnessName.LONG_RECENT_SIGN) == expected
 
 
-def test_the_change_point_reaches_the_s1_verdict() -> None:
+def test_disagreement_reaches_the_s1_verdict_without_an_exception() -> None:
     refused = verdict(study(), long_mean=D("-0.5"))
     assert refused.refusals == (GateRefusal.ROBUSTNESS_FAILED,)
-    excused = verdict(study(), long_mean=D("-0.5"), change_point=change("6"))
-    assert excused.refusals == ()
-    assert excused.passed is True
+    assert refused.passed is False
+    assert verdict(study(), long_mean=D("0.5")).passed is True
 
 
 # --- round 2: the plateau at a grid bound ------------------------------------------------------
@@ -1312,39 +1279,33 @@ def test_an_interior_point_still_needs_both_neighbours() -> None:
     assert failed(report(h40(), centres=(D("0.1"),), grid_point=grid("0"))) == ()
 
 
-# --- round 2: the doubled floor of an ESTIMATE-carried LOOSEN ----------------------------------
+# --- approved simplification: static ESTIMATE use doubles sample floors ----------------------
 
 
 @pytest.mark.parametrize(
-    ("share", "floor", "passes"),
-    [
-        (D(0), 100, True),
-        (D("0.5"), 100, True),  # half is not "mainly"
-        (D("0.500000000001"), 200, False),
-        (D(1), 200, False),
-        (None, 200, False),  # unknown attribution is read as ESTIMATE-carried
-    ],
+    ("uses_estimate_features", "floor", "passes"), [(False, 100, True), (True, 200, False)]
 )
-def test_an_estimate_carried_loosen_doubles_the_effective_sample_floor(
-    share: Decimal | None, floor: int, passes: bool
+def test_any_estimate_feature_doubles_the_s1_effective_sample_floor(
+    uses_estimate_features: bool, floor: int, passes: bool
 ) -> None:
-    got = verdict(study(), estimate_share=share)
+    got = verdict(study(), uses_estimate_features=uses_estimate_features)
     assert got.n_eff == D(STUDY_SIZE)
-    assert (got.min_obs, got.estimate_share) == (floor, share)
+    assert (got.min_obs, got.uses_estimate_features) == (floor, uses_estimate_features)
+    assert (got.symbols, got.regimes, got.days) == (6, 2, 5)
     assert got.refusals == (() if passes else (GateRefusal.N_EFF_BELOW_FLOOR,))
 
 
-def test_the_doubled_floor_boundary_is_twice_the_caller_floor() -> None:
-    at_floor = verdict(study(), gate=policy(s1_min_obs=60), estimate_share=D(1))
-    above = verdict(study(), gate=policy(s1_min_obs=61), estimate_share=D(1))
+def test_the_doubled_s1_boundary_is_twice_the_caller_sample_floor() -> None:
+    at_floor = verdict(study(), gate=policy(s1_min_obs=60), uses_estimate_features=True)
+    above = verdict(study(), gate=policy(s1_min_obs=61), uses_estimate_features=True)
     assert (at_floor.min_obs, at_floor.refusals) == (120, ())
     assert (above.min_obs, above.refusals) == (122, (GateRefusal.N_EFF_BELOW_FLOOR,))
 
 
-@pytest.mark.parametrize("share", [D("-0.1"), D("1.1"), 0.5])
-def test_an_estimate_share_outside_the_unit_interval_is_refused(share: object) -> None:
-    with pytest.raises(ValidationError, match="estimate_share"):
-        verdict(study(), estimate_share=share)
+@pytest.mark.parametrize("flag", [None, 0, 1, D(0), D(1), "False", "True"])
+def test_estimate_metadata_is_a_required_native_boolean(flag: object) -> None:
+    with pytest.raises(ValidationError, match="uses_estimate_features"):
+        verdict(study(), uses_estimate_features=flag)
 
 
 def test_the_evidence_is_strict_and_complete() -> None:
@@ -1353,8 +1314,7 @@ def test_the_evidence_is_strict_and_complete() -> None:
         "neighbour_centres": CENTRES,
         "long_mean": LONG_MEAN,
         "recent_mean": RECENT_MEAN,
-        "change_point": None,
-        "estimate_share": NO_ESTIMATE,
+        "uses_estimate_features": False,
     }
     assert LoosenEvidence(**values).neighbour_centres == CENTRES
     for missing in sorted(values):
@@ -1728,33 +1688,34 @@ WINDOW_ORDERED: Final = "evidence window is ordered"
 REVERSED_FRESH_WINDOW: Final[dict[str, Any]] = {"window_end_ns": 10 * DAY_NS - 1}
 
 
-def test_a_paper_verdict_cannot_claim_a_pass_beside_a_refusal() -> None:
+def test_external_paper_verdict_fields_preserve_result_consistency() -> None:
     passed = paper_verdict(paper())
     refused = paper_verdict(paper(), incidents=1)
-    for tampered, message in (
-        (passed.model_copy(update={"passed": False}), PASSES_WITHOUT_REFUSAL),
-        (refused.model_copy(update={"passed": True}), PASSES_WITHOUT_REFUSAL),
-        # Also refused by _paper_protection (one incident, no refusal); the pass check runs first.
-        (refused.model_copy(update={"refusals": ()}), PASSES_WITHOUT_REFUSAL),
+    passing_fields = passed.model_dump()
+    refused_fields = refused.model_dump()
+    for fields, message in (
+        (passing_fields | {"passed": False}, PASSES_WITHOUT_REFUSAL),
+        (refused_fields | {"passed": True}, PASSES_WITHOUT_REFUSAL),
+        # Also refused by _paper_protection; the result/refusal check runs first.
+        (refused_fields | {"refusals": ()}, PASSES_WITHOUT_REFUSAL),
         (
-            refused.model_copy(
-                update={
-                    "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
-                }
-            ),
+            refused_fields
+            | {
+                "refusals": (PaperRefusal.PROTECTION_INCIDENT, PaperRefusal.S1_NOT_PASSED),
+            },
             "refusal reasons are distinct in catalogue order",
         ),
-        (passed.model_copy(update=REVERSED_FRESH_WINDOW), WINDOW_ORDERED),
+        (passing_fields | REVERSED_FRESH_WINDOW, WINDOW_ORDERED),
         (
-            passed.model_copy(update={"excluded_counts": (("B", 1), ("A", 1))}),
+            passing_fields | {"excluded_counts": (("B", 1), ("A", 1))},
             "excluded counts use distinct sorted reasons",
         ),
-        (passed.model_copy(update={"stage": "S1"}), "Input should be 'S2'"),
+        (passing_fields | {"stage": "S1"}, "Input should be 'S2'"),
     ):
         with pytest.raises(ValidationError, match=message):
-            PaperVerdict.model_validate(tampered)
-    assert PaperVerdict.model_validate(passed) == passed
-    assert PaperVerdict.model_validate(refused) == refused
+            PaperVerdict(**fields)
+    assert PaperVerdict(**passing_fields) == passed
+    assert PaperVerdict(**refused_fields) == refused
 
 
 # --- round 5: the seven policy-free guards of a PaperVerdict -------------------------------------
@@ -1971,12 +1932,13 @@ def test_a_mean_guard_that_decides_a_displayed_zero_refuses_a_genuine_golden(
 )
 def test_paper_verdict_counts_are_native_non_negative_int64(field: str, bad: object) -> None:
     assert INT64_MAX == 9223372036854775807
-    genuine = PAPER_GOLDENS["healthy"]()
+    fields = PAPER_GOLDENS["healthy"]().model_dump()
     for good in ({"n": INT64_MAX}, {"days": 0}, {"excluded_counts": (("DATA_QUALITY", 0),)}):
-        checked = genuine.model_copy(update=good)
-        assert PaperVerdict.model_validate(checked) == checked
+        checked = PaperVerdict(**(fields | good))
+        for name, expected in good.items():
+            assert getattr(checked, name) == expected
     with pytest.raises(ValidationError):
-        PaperVerdict.model_validate(genuine.model_copy(update={field: bad}))
+        PaperVerdict(**(fields | {field: bad}))
 
 
 @pytest.mark.parametrize(
@@ -1996,8 +1958,38 @@ def test_the_verdict_identity_is_strict_data(field: str, bad: object) -> None:
     s1 = s1_passed()
     s2 = PAPER_GOLDENS["healthy"]()
     for genuine in (s1, s2):
-        assert type(genuine).model_validate(genuine) == genuine
+        fields = genuine.model_dump()
+        assert type(genuine)(**fields) == genuine
         with pytest.raises(ValidationError, match=field):
-            type(genuine).model_validate(genuine.model_copy(update=changes))
+            type(genuine)(**(fields | changes))
     with pytest.raises(ValidationError, match=field):
         verdict(study(), **changes)
+
+
+@pytest.mark.parametrize(("count", "passes"), [(99, False), (100, True)])
+def test_estimate_use_doubles_the_s2_trade_count_only(count: int, passes: bool) -> None:
+    selected = policy(s1_min_obs=60, s2_min_n_eff=20)
+    prior = verdict(study(), gate=selected, uses_estimate_features=True)
+    assert prior.passed
+    result = paper_verdict(paper(count), gate=selected, s1=prior, predicted=D(count) / 2)
+    assert result.days == 2
+    assert result.refusals == (() if passes else (PaperRefusal.TRADES_BELOW_FLOOR,))
+
+
+@pytest.mark.parametrize(("count", "passes"), [(99, False), (100, True)])
+def test_estimate_use_doubles_the_s2_effective_sample_only(count: int, passes: bool) -> None:
+    selected = policy(s1_min_obs=60, s2_min_trades=20)
+    prior = verdict(study(), gate=selected, uses_estimate_features=True)
+    assert prior.passed
+    result = paper_verdict(paper(count), gate=selected, s1=prior, predicted=D(count) / 2)
+    assert result.days == 2
+    assert result.refusals == (() if passes else (PaperRefusal.N_EFF_BELOW_FLOOR,))
+
+
+def test_estimate_use_doubles_both_s2_sample_floors_together() -> None:
+    selected = policy(s1_min_obs=60)
+    prior = verdict(study(), gate=selected, uses_estimate_features=True)
+    assert prior.passed
+    result = paper_verdict(paper(), gate=selected, s1=prior)
+    assert result.days == 2
+    assert result.refusals == (PaperRefusal.TRADES_BELOW_FLOOR, PaperRefusal.N_EFF_BELOW_FLOOR)

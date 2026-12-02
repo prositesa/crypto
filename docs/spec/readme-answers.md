@@ -1,5 +1,13 @@
 > The master prompt defines the base product. A later explicit user decision amends it. Where decisions conflict, use the latest applicable one and the void tables in [Rules precedence](RULES-PRECEDENCE.md).
 
+## 2026-12-02 — USER-STOP-P12-SAVE-SYNC-20261202
+
+User: «وقف كل شئ وزامن شغلك». Stop Phase 12 source work, helpers, reviews and all new test/probe/native/SSH launches immediately. Preserve and checkpoint the current unfinished source and evidence, then use the official synchronization path. Resume Phase 12 only after an explicit new user request. This stop is not phase acceptance; existing foreign work, locks and production services stay preserved.
+
+## 2026-12-02 — USER-STOP-P14-SAVE-SYNC-20261202
+
+Naji explicitly says: stop everything and synchronize the work. Phase 14 source work, helpers, reviews and new Linux/native/SSH runs stop now; save the existing commits, proposals and evidence and use the official synchronization without breaking locks or deleting foreign work. Resume Phase 14 only after a new explicit user request. Its saved implementation and source-only review are not phase acceptance. Any later authorized native tests still use `test` only; the stop grants no production, RouterOS or foreign-process action.
+
 ## 2026-12-02 — P14-CONTINUE-TEST-20261202
 
 Naji directs Codex to continue Phase 14 through closure on its preserved `claude/p14-lane`, reusing the approved learning-plan amendments and existing implementation/evidence. Any needed native router tests use `trader-test` / target `test` (172.31.0.3) only, never `test2` or `test3`. This shares Phase 6 and Phase 13's existing target under the official one-job lock after Linux Docker x86; preserve all active and held runs and source leases. Formal exit depends on closed Phase 5 under PHASE-EXIT-DEPENDENCY-ONLY-20261202. Phase 14 must still prove its own runtime, evidence custody, incomplete-result exclusion, adaptation authority, recovery, external-component and final acceptance obligations. No new container, RouterOS change, credential entry, provider sign-in, paid request, production test or LIVE act is authorized.

@@ -1,14 +1,17 @@
 # Phase 7 plan (current pointer)
 
-Status 2026-12-02: PAUSED by the explicit user instruction to stop all work and sync.
-No development, review or new Linux/SSH/test launch until the user explicitly resumes.
-Source158da08935 is saved/pushed. Its official repair B passed full pre-gate but was
-interrupted by the user (owned Docker exit143, qualifier exit3, archive1b2cb274).
-Source identity stayed clean; frozen evidence is retained and no per-node/phase success
-is claimed. The remaining obligations below are saved for a future explicit resume.
+Status 2026-12-02: RESUMED by the fresh explicit user request to finish Phase7
+through final closure and use test2 (P7-RESUME-CLOSURE-TEST2-20261202). Preserve the
+prior user-stop interruption and all historical target3/test2 evidence; do not relabel.
+Saved-cut103 evidence/memory files MATCH at sync-stateb18243c8. The interrupted
+source158 repair B had pre-gateGREEN but no RESULT/exit143, qualifier3/archive1b2cb274,
+so it grants no per-node/phase success. Current native selectors already match test2.
+The source resumes from savedebb6 and currentmainaf659; the new target decision is
+being published separately through the normal documentation-only path.
 
 
-Phase 7 continues on PR204 under P7-CLOSURE-TEST2-20261201. Use trader-test2 (`--target test2`)
+
+Phase 7 continues on PR204 under P7-RESUME-CLOSURE-TEST2-20261202. Use trader-test2 (`--target test2`)
 for native tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202: Phase 7
 does not wait for Phase 6 or Phase 9 to close. Required component contracts and Phase 7
 acceptance evidence remain necessary. Owner and state are in
@@ -94,9 +97,9 @@ independent oraclea619/01e078 passed the same integrated independent review and 
 including whole historical V1/V2 reconstruction. Author only its separate current edition
 4008/filec0aec070 and exact consumer, then compare on Linux with required readback A;
 never change the frozen expected to match an observed result. The exact current v3 and
-consumer488a7419 are now applied/staticGREEN92dd974e; Linux comparison remains UNRUN. The fresh explicit user answer selects test3 for future P7 native work; its separate
-current-main decision is published in docs-only PR261/mainf807ddfd16. The closed native
-selectors still require their separately reviewed target update before execution. Preserve all earlier target receipts.
+consumer488a7419 are now applied/staticGREEN92dd974e; Linux comparison remains UNRUN. The latest explicit user request selects test2 and supersedes only the future P7
+target3 assignment recorded by PR261. Live closed selectors already bind B/test2;
+the unadopted target3 proposals are historical and require no new selector work. Preserve all earlier target receipts.
 Native jobs still require ordinary prerequisites and the shared physical target lock; older
 labels below remain historical evidence, never relabel a completed run. P6 formal closure is not a dependency.
 

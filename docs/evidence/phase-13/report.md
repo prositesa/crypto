@@ -116,6 +116,14 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   driver/LE1/sink semantics are unchanged; source review CLOSED0 and scoped
   statics pass. Actual P14 LE6 Store custody/adapter and Linux execution remain OPEN.
 
+- Public `core_fast_projection` now exposes the original FAST flag/cash helpers
+  for one actual SIM/BACKTEST book, with explicit caller quote freshness and
+  native cash units. Model2 funding records its genuine fill prefix before
+  liquidation, so later ordinary closes cannot drop earlier FAST funding.
+  The original cash/FX/fee math is retained. Legacy v1 wire is unchanged; old
+  income without causal facts refuses complete-history projection. Same review
+  CLOSED0 and affected statics pass; 32 functional cases are written UNRUN.
+
 ## Current resource hold
 
 P13 owns one official x86 B job in admitted slot2 and zero native jobs. No

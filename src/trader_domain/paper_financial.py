@@ -264,6 +264,26 @@ class PaperFinancialInputs(_Frozen):
         return MappingProxyType(dict(value))
 
 
+class CoreFastInputs(_Frozen):
+    """Original intent and pool-price facts for an owned synthetic Core history."""
+
+    utc_ns: StrictInt = Field(ge=0)
+    source: Text
+    max_price_age_ns: StrictInt = Field(ge=0)
+    prices: tuple[PaperPoolPrice, ...]
+    intents: tuple[PaperIntentFinancial, ...]
+
+
+class CoreFastProjection(_Frozen):
+    book: Literal[RiskBook.SIMULATION, RiskBook.BACKTEST]
+    utc_ns: StrictInt = Field(ge=0)
+    day_start_utc_ns: StrictInt = Field(ge=0)
+    source: Text
+    root_sha256: Digest
+    is_fast: tuple[tuple[InstrumentKey, StrictBool], ...]
+    fast_realized_pnl_usd: tuple[tuple[VenueId, PaperCashAmount], ...]
+
+
 class PaperFinancialSource(Protocol):
     def capture(self, transition: PaperTransition) -> PaperFinancialInputs:
         """Capture actual inputs at this transition, without publication."""
@@ -1443,7 +1463,7 @@ def _fast_after(
 def _fast_cash(
     venue: VenueId,
     cores: dict[InstrumentKey, VenueCore],
-    inputs: PaperFinancialInputs,
+    inputs: PaperFinancialInputs | CoreFastInputs,
     previous: PaperFinancialCut | None,
     day: int,
     root: str,
@@ -1472,6 +1492,7 @@ def _fast_cash(
             if p.venue is venue and p.pool_id == f"{key.segment.value}:{core.profile.margin_asset}"
         )
         quantity, fast = Decimal(0), False
+        fast_at_fill_count = [False]
         # Native FUNDING prepares ready fills before income; a nonzero-funded close follows it.
         funding_fast: bool | None = None
         income_count = 0 if prior is None else len(prior.income)
@@ -1523,37 +1544,99 @@ def _fast_cash(
                 fill.quantity if order.request.side is Side.BUY else fill.quantity.copy_negate()
             )
             quantity, fast = _fast_after(quantity, amount, fast=fast, entered=entered_fast)
+            fast_at_fill_count.append(fast)
         if funding_fast is None:
             funding_fast = fast
-        if funding_fast:
-            for income in core.income[income_count:]:
-                if income.utc_ns < day:
-                    continue
-                identity = key.text + ":" + str(income.transaction_id)
-                income_amount = _cash_value(
-                    income.amount,
-                    "FAST_FUNDING:" + identity,
-                    identity,
-                    income.utc_ns,
+        for income in core.income[income_count:]:
+            prefix = income.fill_count_at_income
+            income_fast = funding_fast if prefix is None else fast_at_fill_count[prefix]
+            if not income_fast or income.utc_ns < day:
+                continue
+            identity = key.text + ":" + str(income.transaction_id)
+            income_amount = _cash_value(
+                income.amount,
+                "FAST_FUNDING:" + identity,
+                identity,
+                income.utc_ns,
+                root,
+                _CashContext(
                     root,
-                    _CashContext(
-                        root,
-                        inputs.utc_ns,
-                        core.profile.margin_asset,
-                        asset_dimensions(core.profile.margin_asset),
-                    ),
+                    inputs.utc_ns,
+                    core.profile.margin_asset,
+                    asset_dimensions(core.profile.margin_asset),
+                ),
+            )
+            values.append(
+                _fx(
+                    income_amount,
+                    quote.usd_price,
+                    quote.source,
+                    quote.utc_ns,
+                    root,
+                    identity="CUT:" + quote.venue.value + ":" + quote.pool_id,
                 )
-                values.append(
-                    _fx(
-                        income_amount,
-                        quote.usd_price,
-                        quote.source,
-                        quote.utc_ns,
-                        root,
-                        identity="CUT:" + quote.venue.value + ":" + quote.pool_id,
-                    )
-                )
+            )
     return _cash_sum(values, _cash_zero("USD", USD, root, inputs.utc_ns))
+
+
+def core_fast_projection(
+    cores: Mapping[InstrumentKey, VenueCore], inputs: CoreFastInputs, *, root: str
+) -> CoreFastProjection:
+    """Project original FAST math over complete caller-owned SIM/BACKTEST histories.
+
+    The caller supplies the complete history, not a delta or a PAPER cut. Funding
+    without its original fill prefix is unavailable; final position state cannot
+    identify which earlier income belonged to a FAST position.
+    """
+    inputs = CoreFastInputs.model_validate(inputs, strict=True)
+    root = TypeAdapter(Digest).validate_python(root, strict=True)
+    owned = dict(cores)
+    if not owned:
+        raise FinancialError("CORE_FAST_OWNED_HISTORY_REQUIRED")
+    book = next(iter(owned.values())).profile.capabilities.scope.book
+    if book is not RiskBook.SIMULATION and book is not RiskBook.BACKTEST:
+        raise FinancialError("CORE_FAST_SYNTHETIC_KEY_SCOPE_REQUIRED")
+    used: set[DispatchKey] = set()
+    venues: dict[VenueId, None] = {}
+    for key, core in owned.items():
+        snapshot = core.export_state()
+        scope = snapshot.profile.capabilities.scope
+        if key != snapshot.profile.key or scope.book is not book:
+            raise FinancialError("CORE_FAST_SYNTHETIC_KEY_SCOPE_REQUIRED")
+        if snapshot.last_time_ns > inputs.utc_ns:
+            raise FinancialError("CORE_FAST_HISTORY_AFTER_INPUT_CUT")
+        if any(row.fill_count_at_income is None for row in snapshot.income):
+            raise FinancialError("CORE_FAST_INCOME_PREFIX_UNAVAILABLE")
+        venues[scope.venue_id] = None
+        used.update(core.orders[fill.order_id].request.dispatch_key for fill in snapshot.fills)
+        quotes = tuple(
+            quote
+            for quote in inputs.prices
+            if quote.venue is scope.venue_id
+            and quote.pool_id == f"{key.segment.value}:{snapshot.profile.margin_asset}"
+        )
+        if len(quotes) != 1:
+            raise FinancialError("CORE_FAST_ORIGINAL_POOL_PRICE_REQUIRED")
+        if not 0 <= inputs.utc_ns - quotes[0].utc_ns <= inputs.max_price_age_ns:
+            raise FinancialError("CORE_FAST_POOL_PRICE_TIME_CHANGED")
+    # Extra accepted terms can belong to pending work. Only consumed associations
+    # must be present and unique; this is not a census of the caller's intent book.
+    for dispatch_key in used:
+        if sum(row.dispatch_key == dispatch_key for row in inputs.intents) != 1:
+            raise FinancialError("CORE_FAST_ORIGINAL_INTENT_FACTS_REQUIRED")
+    terms = {row.dispatch_key: row for row in inputs.intents}
+    day = inputs.utc_ns // _DAY_NS * _DAY_NS
+    return CoreFastProjection(
+        book=book,
+        utc_ns=inputs.utc_ns,
+        day_start_utc_ns=day,
+        source=inputs.source,
+        root_sha256=root,
+        is_fast=tuple((key, _fast(core, terms)) for key, core in owned.items()),
+        fast_realized_pnl_usd=tuple(
+            (venue, _fast_cash(venue, owned, inputs, None, day, root)) for venue in venues
+        ),
+    )
 
 
 def _venue_account(

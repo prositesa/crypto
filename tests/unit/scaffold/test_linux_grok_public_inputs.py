@@ -9,6 +9,7 @@ import os
 import re
 import subprocess
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from scripts import linux_gate as gate
@@ -142,6 +143,52 @@ def test_bad_original_content_refuses_before_it_can_be_mounted(
     stage.retire()
     assert not stage.path.exists()
     assert (origin / gate.GROK_PUBLIC_INPUT_ROWS[0][0]).read_bytes() == b"wrong public content"
+
+
+def test_capture_accepts_its_own_post_close_timestamp_update(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows guarantees writing-handle timestamps only after close; inode binding remains."""
+    stage, _ = _stage(tmp_path, monkeypatch)
+    original_fstat = os.fstat
+    writing_handles = 0
+
+    def before_close(fd: int) -> os.stat_result | SimpleNamespace:
+        nonlocal writing_handles
+        info = original_fstat(fd)
+        if not stage.path.is_dir():
+            return info
+        owned = {(p.stat().st_dev, p.stat().st_ino) for p in stage.path.iterdir()}
+        if (info.st_dev, info.st_ino) not in owned:
+            return info
+        writing_handles += 1
+        return SimpleNamespace(
+            st_dev=info.st_dev,
+            st_ino=info.st_ino,
+            st_mode=info.st_mode,
+            st_nlink=info.st_nlink,
+            st_size=info.st_size,
+            st_mtime_ns=info.st_mtime_ns - 100,
+            st_ctime_ns=info.st_ctime_ns - 100,
+        )
+
+    monkeypatch.setattr(os, "fstat", before_close)
+    stage.prepare()
+    assert writing_handles == 3
+    for name, identity in stage.files.items():
+        actual = (stage.path / name).stat()
+        assert identity == (
+            actual.st_dev,
+            actual.st_ino,
+            actual.st_mode,
+            actual.st_nlink,
+            actual.st_size,
+            actual.st_mtime_ns,
+            actual.st_ctime_ns,
+        )
+    stage.retire()
+    assert stage.record["retired"] is True
+    assert not stage.path.exists()
 
 
 def test_origin_change_is_visible_and_cleanup_never_deletes_the_original(

@@ -134,6 +134,102 @@ def test_the_listing_does_not_use_the_frozen_server_time_of_its_body() -> None:
     assert listing.fetched_utc_ns == START_UTC_NS
 
 
+def test_listing_retains_the_same_exchange_info_rate_limits_without_another_request() -> None:
+    rig = scripted_market()
+    path = "/fapi/v1/exchangeInfo"
+    assert rig.client.rate_limit_observation(ContractVenue.USD_M) is None
+    body = decoded("exchange_info_fapi.json")
+    rig.scripted.on(path, response(body))
+    before = rig.clock.monotonic_ns()
+    listing = run(lambda: rig.client.fetch_listing(ContractVenue.USD_M))
+    get_observation = getattr(rig.client, "rate_limit_observation", None)
+    assert callable(get_observation), "listing dropped the original rate-limit observation"
+    observation = get_observation(ContractVenue.USD_M)
+    assert observation is not None
+    rows = body["rateLimits"]
+    assert observation.weight_limit_per_minute == next(
+        row["limit"] for row in rows if row["rateLimitType"] == "REQUEST_WEIGHT"
+    )
+    assert observation.order_limit_per_minute == next(
+        row["limit"]
+        for row in rows
+        if row["rateLimitType"] == "ORDERS" and row["interval"] == "MINUTE"
+    )
+    assert observation.venue is listing.venue is ContractVenue.USD_M
+    assert before <= observation.started_mono_ns <= rig.clock.monotonic_ns()
+    assert len(rig.scripted.requests) == 1
+
+
+def test_rate_observations_keep_each_binance_host_separate() -> None:
+    rig = scripted_market()
+    serve(rig, "/fapi/v1/exchangeInfo", "exchange_info_fapi.json")
+    serve(rig, "/dapi/v1/exchangeInfo", "exchange_info_dapi.json")
+    run(lambda: rig.client.fetch_listing(ContractVenue.USD_M))
+    run(lambda: rig.client.fetch_listing(ContractVenue.COIN_M))
+    for venue, name in (
+        (ContractVenue.USD_M, "exchange_info_fapi.json"),
+        (ContractVenue.COIN_M, "exchange_info_dapi.json"),
+    ):
+        observed = rig.client.rate_limit_observation(venue)
+        assert observed is not None
+        assert observed.venue is venue
+        rows = decoded(name)["rateLimits"]
+        assert observed.order_limit_per_minute == next(
+            row["limit"]
+            for row in rows
+            if row["rateLimitType"] == "ORDERS" and row["interval"] == "MINUTE"
+        )
+    assert len(rig.scripted.requests) == 2
+
+
+@pytest.mark.parametrize("damage", ["missing", "malformed", "duplicate"])
+def test_new_listing_with_unusable_rates_revokes_the_old_observation(damage: str) -> None:
+    rig = scripted_market()
+    path = "/fapi/v1/exchangeInfo"
+    body = decoded("exchange_info_fapi.json")
+    rig.scripted.on(path, response(body))
+    run(lambda: rig.client.fetch_listing(ContractVenue.USD_M))
+    assert rig.client.rate_limit_observation(ContractVenue.USD_M) is not None
+    if damage == "missing":
+        body.pop("rateLimits")
+    elif damage == "malformed":
+        body["rateLimits"][0]["limit"] = "invalid"
+    else:
+        body["rateLimits"].append(dict(body["rateLimits"][0]))
+    rig.scripted.on(path, response(body))
+    assert run(lambda: rig.client.fetch_listing(ContractVenue.USD_M)).records
+    assert rig.client.rate_limit_observation(ContractVenue.USD_M) is None
+    assert len(rig.scripted.requests) == 2
+
+
+def test_late_older_listing_does_not_replace_the_newer_rate_observation() -> None:
+    rig = scripted_market()
+    path = "/fapi/v1/exchangeInfo"
+    older = decoded("exchange_info_fapi.json")
+    newer = decoded("exchange_info_fapi.json")
+    newer["rateLimits"][1]["limit"] -= 1
+    hold = asyncio.Event()
+    rig.scripted.hold = hold
+    rig.scripted.on(
+        path,
+        lambda request: response(older if request is rig.scripted.requests[0] else newer),
+    )
+
+    async def exercise() -> None:
+        first = asyncio.create_task(rig.client.fetch_listing(ContractVenue.USD_M))
+        await rig.scripted.arrived.wait()
+        rig.scripted.hold = None
+        await rig.client.fetch_listing(ContractVenue.USD_M)
+        hold.set()
+        await first
+
+    asyncio.run(exercise())
+    current = rig.client.rate_limit_observation(ContractVenue.USD_M)
+    assert current is not None
+    assert current.order_limit_per_minute == newer["rateLimits"][1]["limit"]
+    assert len(rig.scripted.requests) == 2
+
+
 def test_the_listing_keeps_what_it_could_not_read_as_skipped_and_counts_it() -> None:
     rig = scripted_market()
     body = decoded("exchange_info_fapi.json")
@@ -557,6 +653,7 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
         # Phase 6 Trade display: two unsigned reads, no write or financial authority.
         "fetch_trade_tickers_24h",
         "fetch_trade_open_interest",
+        "rate_limit_observation",
         "diagnostics",
     }
     assert not write_names(public_surface(BinanceMarketClient))

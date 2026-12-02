@@ -107,8 +107,13 @@ reader are composed by their original commits, without claiming their producer/c
 
 The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
 Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
-Their original source review and current static checks pass; actual HUMAN supplier, Store and
-prompt binding, full knowledge-card workflow and Linux controls remain OPEN.
+Their bounded prior source review and static checks passed. A later P18 positive control
+measured valid source references being rejected by the generic sink scanner predicate.
+The proposed knowledge wrapper d07133b285 was held before any Root commit, and its exact
+untracked copies were removed after hash verification. P18 owns the released loader/text
+repair through the original predicate with valid-reference and secret-canary controls.
+Actual HUMAN supplier, Store/prompt binding, full knowledge workflow and Linux controls
+remain OPEN; no current end-to-end card acceptance follows from the prior source review.
 
 The actual Core memory repository now retains immutable snapshot revisions, typed memory,
 lesson and hypothesis projections, specific source/audit references and its outbox in one FULL.

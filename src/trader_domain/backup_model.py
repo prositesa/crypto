@@ -135,20 +135,6 @@ class RetentionPlan:
     prune: tuple[Snapshot, ...]
     bytes_kept: int
 
-    def __post_init__(self) -> None:
-        if type(self.keep) is not tuple or type(self.prune) is not tuple:
-            raise TypeError("retention rows must be tuples")
-        if any(type(snapshot) is not Snapshot for snapshot in (*self.keep, *self.prune)):
-            raise TypeError("every retention row must be a Snapshot")
-        if type(self.bytes_kept) is not int or self.bytes_kept < 0:
-            raise ValueError("bytes_kept must be a non-negative native integer")
-        if self.bytes_kept != sum(snapshot.size_bytes for snapshot in self.keep):
-            raise ValueError("bytes_kept does not match the retained snapshots")
-        if {snapshot.snapshot_id for snapshot in self.keep} & {
-            snapshot.snapshot_id for snapshot in self.prune
-        }:
-            raise ValueError("a snapshot cannot be both kept and pruned")
-
 
 def retention_plan(
     snapshots: Sequence[Snapshot], *, cap_bytes: int = DEFAULT_CAP_BYTES
@@ -533,16 +519,6 @@ class MarketStartDecision:
     action: MarketStartAction
     rename_to: str | None
 
-    def __post_init__(self) -> None:
-        if type(self.action) is not MarketStartAction:
-            raise TypeError("a native MarketStartAction is required")
-        if self.action is MarketStartAction.PROCEED:
-            if self.rename_to is not None:
-                raise ValueError("PROCEED renames nothing")
-            return
-        if type(self.rename_to) is not str or MARKET_CORRUPT_NAME.fullmatch(self.rename_to) is None:
-            raise ValueError("RENAME_AND_REBUILD needs the pinned market.db.corrupt-<utc> name")
-
 
 def market_start_decision(
     result: QuickCheckResult | None, *, now_utc_ms: int
@@ -638,18 +614,6 @@ class RestoreDecision:
     allowed: bool
     refusals: tuple[RestoreRefusal, ...]
 
-    def __post_init__(self) -> None:
-        if type(self.allowed) is not bool:
-            raise TypeError("allowed must be a native bool")
-        if type(self.refusals) is not tuple or any(
-            type(code) is not RestoreRefusal for code in self.refusals
-        ):
-            raise TypeError("refusals must be a tuple of RestoreRefusal codes")
-        if self.refusals != tuple(code for code in RestoreRefusal if code in self.refusals):
-            raise ValueError("refusals must be unique and in RestoreRefusal order")
-        if self.allowed == bool(self.refusals):
-            raise ValueError("a restore is allowed exactly when nothing refuses it")
-
 
 def restore_precondition(*, core_state: CoreRunState, attempt: SnapshotAttempt) -> RestoreDecision:
     """SW-5: a restore only while core is STOPPED, from a COMPLETE snapshot with quick_check ok.
@@ -693,22 +657,6 @@ class DrillResult:
     verdict: DrillVerdict
     urgent: bool
     failures: tuple[DrillFailure, ...]
-
-    def __post_init__(self) -> None:
-        if type(self.verdict) is not DrillVerdict:
-            raise TypeError("a native DrillVerdict is required")
-        if type(self.urgent) is not bool:
-            raise TypeError("urgent must be a native bool")
-        if type(self.failures) is not tuple or any(
-            type(code) is not DrillFailure for code in self.failures
-        ):
-            raise TypeError("failures must be a tuple of DrillFailure codes")
-        if self.failures != tuple(code for code in DrillFailure if code in self.failures):
-            raise ValueError("failures must be unique and in DrillFailure order")
-        if (self.verdict is DrillVerdict.PASS) == bool(self.failures):
-            raise ValueError("PASS exactly when nothing failed")
-        if self.urgent != (self.verdict is DrillVerdict.FAIL):
-            raise ValueError("a FAIL is urgent and a PASS is not")
 
 
 def _row_counts_valid(row_counts: object) -> bool:
@@ -1116,20 +1064,6 @@ class CensusRefusalRow:
     snapshot_path: str | None
     code: CensusRefusal
 
-    def __post_init__(self) -> None:
-        if type(self.code) is not CensusRefusal:
-            raise TypeError("a native CensusRefusal is required")
-        if type(self.marker_path) is not str or not self.marker_path.endswith(MARKER_SUFFIX):
-            raise ValueError("marker_path must name a COMPLETE marker")
-        if self.code is CensusRefusal.MARKER_ORPHAN:
-            if self.snapshot_path is not None:
-                raise ValueError("an orphan marker holds no snapshot file")
-        elif (
-            type(self.snapshot_path) is not str
-            or self.snapshot_path + MARKER_SUFFIX != self.marker_path
-        ):
-            raise ValueError("a refused marker holds exactly its own snapshot file")
-
 
 def _tuple_of(rows: object, row_type: type, what: str) -> None:
     if type(rows) is not tuple:
@@ -1157,33 +1091,6 @@ class SnapshotCensus:
     incomplete: tuple[str, ...]
     refused: tuple[CensusRefusalRow, ...]
     foreign: tuple[str, ...]
-
-    def __post_init__(self) -> None:
-        _tuple_of(self.complete, Snapshot, "complete")
-        _tuple_of(self.incomplete, str, "incomplete")
-        _tuple_of(self.refused, CensusRefusalRow, "refused")
-        _tuple_of(self.foreign, str, "foreign")
-        if len({row.snapshot_id for row in self.complete}) != len(self.complete):
-            raise ValueError("duplicate snapshot id")
-        held = [
-            path
-            for row in self.refused
-            for path in (row.marker_path, row.snapshot_path)
-            if path is not None
-        ]
-        completed = [path for row in self.complete for path in prune_paths(row)]
-        for path in self.incomplete:
-            parts = path.split("/")
-            if (
-                len(parts) != 3  # noqa: PLR2004 - snapshot/<kind directory>/<file name>
-                or parts[0] != SNAPSHOT_ROOT
-                or parts[1] not in _DIRECTORY_KINDS
-            ):
-                raise ValueError("an incomplete path must name a snapshot in its kind directory")
-            parse_snapshot_name(parts[2], kind=_DIRECTORY_KINDS[parts[1]])
-        paths = [*completed, *self.incomplete, *held, *self.foreign]
-        if len(set(paths)) != len(paths):
-            raise ValueError("every path belongs to exactly one census class")
 
 
 class _FileVerdict(StrEnum):

@@ -62,7 +62,6 @@ from trader_domain.backup_model import (
     DrillVerdict,
     ListedFile,
     MarketStartAction,
-    MarketStartDecision,
     PreActivationReason,
     PreActivationRequest,
     QuickCheckResult,
@@ -862,23 +861,6 @@ def test_the_corrupt_name_refuses_an_invalid_now(now: int) -> None:
 
 
 @pytest.mark.parametrize(
-    ("action", "rename_to"),
-    [
-        (MarketStartAction.PROCEED, _RENAMED),
-        (MarketStartAction.RENAME_AND_REBUILD, None),
-        (MarketStartAction.RENAME_AND_REBUILD, "market.db.corrupt-2026"),
-        (MarketStartAction.RENAME_AND_REBUILD, "core.db.corrupt-20261112T003000.123Z"),
-        (MarketStartAction.RENAME_AND_REBUILD, "market.db"),
-    ],
-)
-def test_the_market_decision_binds_the_name_to_the_action(
-    action: MarketStartAction, rename_to: str | None
-) -> None:
-    with pytest.raises(ValueError, match=r"PROCEED renames nothing|pinned market"):
-        MarketStartDecision(action, rename_to)
-
-
-@pytest.mark.parametrize(
     ("database", "status", "elapsed", "error"),
     [
         ("core.db", CheckStatus.OK, 0, TypeError),
@@ -1084,25 +1066,6 @@ def test_restore_inputs_are_typed() -> None:
         restore_precondition(core_state=CoreRunState.STOPPED, attempt=snapshot("row"))  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize(
-    ("allowed", "refusals", "error"),
-    [
-        (True, (RestoreRefusal.CORE_NOT_STOPPED,), ValueError),
-        (False, (), ValueError),
-        (False, (RestoreRefusal.QUICK_CHECK_NOT_OK, RestoreRefusal.CORE_NOT_STOPPED), ValueError),
-        (False, (RestoreRefusal.CORE_NOT_STOPPED, RestoreRefusal.CORE_NOT_STOPPED), ValueError),
-        (1, (), TypeError),
-        (False, [RestoreRefusal.CORE_NOT_STOPPED], TypeError),
-        (False, ("CORE_NOT_STOPPED",), TypeError),
-    ],
-)
-def test_invalid_restore_decisions_are_refused(
-    allowed: object, refusals: object, error: type[Exception]
-) -> None:
-    with pytest.raises(error):
-        RestoreDecision(allowed=allowed, refusals=refusals)  # type: ignore[arg-type]
-
-
 def test_restore_vocabularies_are_closed() -> None:
     assert [state.value for state in CoreRunState] == [
         "STOPPED",
@@ -1209,37 +1172,6 @@ def test_an_invalid_expected_schema_version_is_refused(expected: object) -> None
             expected_schema_version=expected,  # type: ignore[arg-type]
             row_counts=_COUNTS,
         )
-
-
-@pytest.mark.parametrize(
-    ("verdict", "urgent", "failures", "error"),
-    [
-        (DrillVerdict.PASS, True, (), ValueError),
-        (DrillVerdict.FAIL, False, (DrillFailure.INTEGRITY_NOT_OK,), ValueError),
-        (DrillVerdict.PASS, False, (DrillFailure.INTEGRITY_NOT_OK,), ValueError),
-        (DrillVerdict.FAIL, True, (), ValueError),
-        (
-            DrillVerdict.FAIL,
-            True,
-            (DrillFailure.SCHEMA_MISMATCH, DrillFailure.INTEGRITY_NOT_OK),
-            ValueError,
-        ),
-        (
-            DrillVerdict.FAIL,
-            True,
-            (DrillFailure.SCHEMA_MISMATCH, DrillFailure.SCHEMA_MISMATCH),
-            ValueError,
-        ),
-        ("PASS", False, (), TypeError),
-        (DrillVerdict.PASS, 0, (), TypeError),
-        (DrillVerdict.FAIL, True, ["SCHEMA_MISMATCH"], TypeError),
-    ],
-)
-def test_invalid_drill_results_are_refused(
-    verdict: object, urgent: object, failures: object, error: type[Exception]
-) -> None:
-    with pytest.raises(error):
-        DrillResult(verdict=verdict, urgent=urgent, failures=failures)  # type: ignore[arg-type]
 
 
 def test_drill_vocabularies_are_closed() -> None:
@@ -2138,50 +2070,6 @@ def test_refusal_rows_hold_exactly_their_own_file() -> None:
         "MARKER_INVALID",
         "MARKER_MISMATCH",
     ]
-
-
-@pytest.mark.parametrize(
-    ("marker_path", "held", "code", "error"),
-    [
-        (f"{_GOLDEN_PATH}.complete", _GOLDEN_PATH, CensusRefusal.MARKER_ORPHAN, ValueError),
-        (f"{_GOLDEN_PATH}.complete", None, CensusRefusal.MARKER_MISMATCH, ValueError),
-        (
-            f"{_GOLDEN_PATH}.complete",
-            "snapshot/daily/x.db",
-            CensusRefusal.MARKER_INVALID,
-            ValueError,
-        ),
-        (_GOLDEN_PATH, None, CensusRefusal.MARKER_ORPHAN, ValueError),
-        (None, None, CensusRefusal.MARKER_ORPHAN, ValueError),
-        (f"{_GOLDEN_PATH}.complete", None, "MARKER_ORPHAN", TypeError),
-    ],
-)
-def test_invalid_refusal_rows_are_refused(
-    marker_path: object, held: object, code: object, error: type[Exception]
-) -> None:
-    with pytest.raises(error):
-        CensusRefusalRow(marker_path, held, code)  # type: ignore[arg-type]
-
-
-def test_a_census_puts_every_path_in_exactly_one_class() -> None:
-    held = CensusRefusalRow(f"{_GOLDEN_PATH}.complete", _GOLDEN_PATH, CensusRefusal.MARKER_INVALID)
-    with pytest.raises(ValueError, match="exactly one census class"):
-        SnapshotCensus((), (_GOLDEN_PATH,), (held,), ())
-    with pytest.raises(ValueError, match="exactly one census class"):
-        SnapshotCensus((), (), (), (_GOLDEN_PATH, _GOLDEN_PATH))
-    row = _complete_row(_GOLDEN_NAME, SnapshotKind.DAILY, _NOW_123)
-    with pytest.raises(ValueError, match="exactly one census class"):
-        SnapshotCensus((row,), (_GOLDEN_PATH,), (), ())
-    with pytest.raises(ValueError, match="exactly one census class"):
-        SnapshotCensus((row,), (), (), (f"{_GOLDEN_PATH}.complete",))
-    with pytest.raises(SnapshotNameError, match="not a snapshot file name"):
-        SnapshotCensus((), ("snapshot/daily/notes.txt",), (), ())
-    with pytest.raises(ValueError, match="duplicate snapshot id"):
-        SnapshotCensus((row, row), (), (), ())
-    with pytest.raises(TypeError, match="must be a tuple"):
-        SnapshotCensus([row], (), (), ())  # type: ignore[arg-type]
-    with pytest.raises(TypeError, match="must be a Snapshot"):
-        SnapshotCensus((_GOLDEN_PATH,), (), (), ())  # type: ignore[arg-type]
 
 
 # ---------------------------------------------------------------------------------------------

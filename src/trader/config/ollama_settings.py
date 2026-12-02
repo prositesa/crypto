@@ -79,6 +79,16 @@ class SettingsLocalLimits:
             settings.get(OLLAMA_MAX_RESPONSE_BYTES),
         )
 
+    def policy_fields(self) -> dict[str, int]:
+        """Project only the five validated values, without other Settings or authority."""
+        return {
+            "num_thread": self.num_thread,
+            "num_ctx": self.num_ctx,
+            "num_predict": self.num_predict,
+            "timeout_s": self.timeout_s,
+            "max_response_bytes": self.max_response_bytes,
+        }
+
     def runner_arguments(self) -> tuple[str, ...]:
         """Closed value-only compiler output for the original IMAGE runner declaration."""
         return (

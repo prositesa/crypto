@@ -16,6 +16,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P6 ACTIVATION CALIBRATION GATE CLAIM 2026-12-02 (Root Codex 01a23026 / helper p6_calibration_gate / win-naji): isolated child of23579760 owns only candidate scripts/linux_gate.py and NEW tests/unit/scaffold/test_p6_activation_calibration_gate.py for the closed B/test DIAG calibration dispatch and exact report/nonce-absence consumer. Helper p6_startup_resume owns run_installed_role/calibration/storage/retirement; frozen9174/N13 and all existing cases remain untouched. Windows static development only; no Linux/Docker/SSH/probe/sync job or native cleanup authority.
+
 
 
 - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.

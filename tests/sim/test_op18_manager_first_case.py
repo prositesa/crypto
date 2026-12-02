@@ -14,10 +14,9 @@ import asyncio
 from contextlib import suppress
 from typing import TYPE_CHECKING
 
-from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.sim.op18_support import op18_case
 from tests.unit.position.support import make_facts, make_profile, reading
 from tests.unit.position.test_native_journal import _CoreOwner
-from tests.unit.service.test_tool_simulation import simulation_case
 from tests.unit.sim import frame
 from trader.execution.protection import ProtectionStatus
 from trader.positions.manager import (
@@ -152,10 +151,8 @@ def _managed_trade(job: ConfiguredSimulationJob, entry: TradeIntent, cover: Cove
 
 def test_first_sim_manager_intent_requires_current_r11_before_physical_move(tmp_path: Path) -> None:
     async def scenario() -> None:
-        async with simulation_case(tmp_path, first_cross=True) as (job, entry, _source):
+        async with op18_case(tmp_path) as (job, entry, first, _source, caller_bound):
             clock = job.clock
-            wait_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-            first = await job.submit(entry, deadline_ns=clock.monotonic_ns() + wait_ns)
             assert first.verdict is not None
             trade_id = "trd_" + entry.intent_id.removeprefix("ti_")
             cover = job.protection.cover(trade_id)
@@ -183,7 +180,7 @@ def test_first_sim_manager_intent_requires_current_r11_before_physical_move(tmp_
                     asks=((str(observed_mark + tick), "10"),),
                 ),
             )
-            await job.advance_to(clock.now_utc_ns(), deadline_ns=clock.monotonic_ns() + wait_ns)
+            await job.advance_to(clock.now_utc_ns(), deadline_ns=caller_bound)
             actual = job.exchange.cores[instrument.key].frame
             assert actual is not None
             core = _CoreOwner(job.journal.owner, clock)
@@ -201,7 +198,7 @@ def test_first_sim_manager_intent_requires_current_r11_before_physical_move(tmp_
             )
             try:
                 opened = await manager.open(
-                    trade, journal_deadline_ns=clock.monotonic_ns() + wait_ns
+                    trade, journal_deadline_ns=caller_bound
                 )
                 now = corrected.corrected_utc_ns()
                 event = ManagementEvent(
@@ -223,7 +220,7 @@ def test_first_sim_manager_intent_requires_current_r11_before_physical_move(tmp_
                 # Only this declared observer boundary is caught. Actual
                 # risk/journal/cleanup errors retain their original failure.
                 with suppress(_BeforeSystemError):
-                    await manager.handle(event, journal_deadline_ns=clock.monotonic_ns() + wait_ns)
+                    await manager.handle(event, journal_deadline_ns=caller_bound)
                 assert recorded.answers, (
                     "actual PositionManager never reached the original RiskEngine"
                 )

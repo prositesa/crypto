@@ -2,11 +2,15 @@
 
 from __future__ import annotations
 
+import ast
+import base64
 import json
 import os
 import select
+import shlex
 import subprocess
 import sys
+import zlib
 from contextlib import suppress
 from pathlib import Path
 from typing import Any
@@ -210,3 +214,27 @@ def test_owner_observer_never_grants_cleanup(  # noqa: C901, PLR0912, PLR0915 --
             with suppress(ProcessLookupError):
                 process.terminate()
             process.wait(timeout=_WAIT)
+
+
+def test_image_owner_command_preserves_program_and_fits_windows_ssh() -> None:
+    """Compression transports the same reader and its exact original arguments."""
+    run = _RUN
+    dev, ino = 19, 46792705
+    command = gate.root_role_observe_p6_image_owner_command(run, dev, ino)
+    argv = shlex.split(command)
+    assert argv[:6] == ["exec", gate.ROUTER_PYTHON, "-I", "-S", "-B", "-c"]
+    assert argv[7:] == [run, str(dev), str(ino), "0" * 64, "observe-p6-image-owner"]
+    wrapper = ast.parse(argv[6])
+    [decode] = [
+        call
+        for call in ast.walk(wrapper)
+        if isinstance(call, ast.Call) and ast.unparse(call.func) == "base64.b64decode"
+    ]
+    packed = ast.literal_eval(decode.args[0])
+    original = zlib.decompress(base64.b64decode(packed, validate=True))
+    assert original == gate._p6_image_owner_observer_program().encode("utf-8")
+    compile(original, "<p6-image-owner-observer>", "exec")
+    compile(argv[6], "<p6-image-owner-courier>", "exec")
+    target = gate.RouterTarget("root@172.31.0.3", 22, "")
+    ssh = gate.ssh_argv(target, "ssh.exe", gate.remote_command(command))
+    assert len(subprocess.list2cmdline(ssh)) < 32000

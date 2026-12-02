@@ -7322,8 +7322,18 @@ def _p6_image_owner_observer_program() -> str:
 
 def root_role_observe_p6_image_owner_command(run: str, dev: int, ino: int) -> str:
     """Observe the original owner without authorizing cleanup or claiming retirement."""
+    import base64  # noqa: PLC0415 -- Keep this transport local to the observer command.
+    import zlib  # noqa: PLC0415 -- Keep this transport local to the observer command.
+
     if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
         raise UsageError("invalid installed-role creation identity")
+    program = _p6_image_owner_observer_program()
+    encoded = base64.b64encode(zlib.compress(program.encode("utf-8"))).decode("ascii")
+    courier = (
+        "import base64,zlib;exec(compile(zlib.decompress(base64.b64decode("
+        + repr(encoded)
+        + ")), '<p6-image-owner-observer>', 'exec'))"
+    )
     return shlex.join(
         (
             "exec",
@@ -7332,7 +7342,7 @@ def root_role_observe_p6_image_owner_command(run: str, dev: int, ino: int) -> st
             "-S",
             "-B",
             "-c",
-            _p6_image_owner_observer_program(),
+            courier,
             validate_root_role_run(run),
             str(dev),
             str(ino),

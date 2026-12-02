@@ -182,7 +182,7 @@ def test_source_rank_and_band_grid_are_the_planned_literals() -> None:
     assert tuple(x.value for x in SOURCE_RANK) == expected
     assert tuple(x.value for x in CostSource) == expected
     assert SOURCE_RANK[-1] is CostSource.TERCILE_PRIOR
-    assert tuple(BAND_EDGES_BPS) == tuple(D(x) for x in (5, 10, 25, 50, 100, 200))
+    assert (D("5"), D("10"), D("25"), D("50"), D("100"), D("200")) == BAND_EDGES_BPS
 
 
 def test_recorded_spread_quantiles_use_only_past_in_bucket_samples() -> None:

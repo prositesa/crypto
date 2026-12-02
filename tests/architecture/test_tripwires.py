@@ -35,7 +35,6 @@ from tests.architecture.rules.scope import (
     PHASE_11_PACKAGES,
     PHASE_12_GRANTS,
     PHASE_12_PACKAGES,
-
     PHASE_19_GRANTS,
     PHASE_19_PACKAGES,
     RUNTIME_GRANTS,
@@ -3243,6 +3242,7 @@ def test_phase_12_adds_no_restricted_grant_or_grant_identity() -> None:
     assert PHASE_12_GRANTS == ()
     assert ALL_GRANTS == BEFORE_PHASE_12_GRANTS
     assert new_restricted_grants(BEFORE_PHASE_12_GRANTS, PHASE_12_GRANTS) == []
+
 
 @pytest.mark.parametrize("replacement", ["DurableAmendContext as unchecked", "native_request"])
 def test_e8_amendment_data_import_is_exact_and_cannot_borrow_another_helper(

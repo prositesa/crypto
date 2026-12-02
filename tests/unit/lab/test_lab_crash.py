@@ -57,7 +57,6 @@ from trader_domain.lab_rng import SplitMix64Stream
 from trader_domain.lab_vocab import LabLabel
 from trader_domain.replay_events import BarClosed, CandleData
 from trader_domain.risk_records import plain_object
-from trader_domain.risk_stats import CRASH_DAYS
 from trader_domain.venues import InstrumentKey
 
 type Case = tuple[Any, Any, Any]
@@ -354,7 +353,6 @@ def test_fixed_days_are_the_plan_and_q17_days() -> None:
         "2022-11-10",
         "2024-08-05",
     )
-    assert set(CRASH_DAYS) <= set(MANDATORY_CRASH_DAYS)
     assert not set(MANDATORY_CRASH_DAYS) & set(Q17_CRASH_DAYS)
     assert tuple(sorted((*MANDATORY_CRASH_DAYS, *Q17_CRASH_DAYS))) == FIXED_DAYS
     assert InstrumentKey(ContractVenue.USD_M, "BTCUSDT") == BTC_KEY

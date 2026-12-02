@@ -132,6 +132,14 @@ are Linux UNRUN. Core catalogue 6/7/9/10/11/12 preserves PAPER-only8. This custo
 install a cost model, replace the original LE6 monitor, or prove L8 activation. Actual sink,
 monitor/effect publication and statistical supplier joins remain open.
 
+Whole static retry on exact clean 4bc907ed19 includes current main30bc and all saved source.
+The previous source/guard failures are closed. The only two remaining failures are historical
+P5 paper_runtime source pins at exit-evidence.json:1609/1647, which the original pre-gate
+mapping does not yet associate with the published P5 product. Original evidence remains
+unchanged; the official tool owner received the measured valid-work defect. No Linux ran.
+Original outbox wake/lifetime composition is now claimed in NEW learn/service.py and its
+direct runtime control; existing app/PAPER commit hooks remain owner-held pending release.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

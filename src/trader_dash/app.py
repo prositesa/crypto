@@ -33,6 +33,11 @@ from trader_dash.portal_account_http import (
     account_http_response,
 )
 from trader_dash.portal_bundle import PORTAL_ROUTES, PortalBundle
+from trader_dash.portal_learning_http import (
+    LEARNING_READ_PATH,
+    learning_http_query,
+    learning_http_response,
+)
 from trader_dash.security import (
     MAX_BODY_BYTES,
     PAIR_PATH,
@@ -517,6 +522,8 @@ class _HTTP:
             return _Reply(body, status=status)
 
     async def _request(self, value: _Input, receive: Receive) -> _Reply:  # noqa: PLR0911 -- One closed branch per original read/action family.
+        if value.path == LEARNING_READ_PATH:
+            return await self._learning_get(value, receive)
         if value.path in ACCOUNT_READ_ROUTES:
             return await self._account_get(value, receive)
         if value.path in _MARKET_READ_ROUTES:
@@ -530,6 +537,21 @@ class _HTTP:
         if value.claude is not None:
             return await self._claude_write(value, value.claude, receive)
         return await self._get(value, receive)
+
+    async def _learning_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            request = learning_http_query(value.query, request_id=os.urandom(16).hex())
+            self._check()
+            response = await self._client.read_learning(request)
+            self._check()
+            status, body = learning_http_response(request, response)
+            return _Reply(body, status=status)
 
     def _static_metadata(self, value: _Input) -> None:
         if (

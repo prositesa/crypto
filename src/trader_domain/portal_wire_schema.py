@@ -6,7 +6,9 @@ FN0: "typed API/SSE adapters, runtime validation ... without changing backend ve
 "TypeScript types do not replace server authority or runtime payload validation"). Everything
 here is DERIVED from ``trader_domain.admin_wire``: the ``PortalRequest`` union, the three reply
 models, ``PortalRefusalCode``, ``PortalVerb``, ``PORTAL_VERB_SPECS`` and
-``PORTAL_DEFERRED_VERBS``. Nothing is restated by hand.
+``PORTAL_DEFERRED_VERBS``. The separate V2 learning definitions are derived from
+``portal_learning_wire`` and have their own request/reply references. Nothing is
+restated by hand; the original V1 unions and codecs stay unchanged.
 
 The document is one canonical JSON object (``trader_domain.canonical_json``: sorted keys, ASCII,
 no white space, integers only), versioned by ``PORTAL_WIRE_SCHEMA_VERSION`` and free of
@@ -16,8 +18,8 @@ timestamps, so the same models give the same bytes and the same SHA-256 on every
   ``PortalReply`` (the discriminated unions, discriminator ``verb``); every ``$ref`` points into
   this one ``$defs``;
 * ``x-portal`` holds the declarative pins: per verb its plan kind, its sorted peer UIDs, its
-  confirmation and how it is answered (``read``, ``done``, ``stream`` or ``deferred``), the
-  deferred verbs with the task that owns their payload contract, and the closed refusal codes.
+  confirmation and how it is answered (``read``, ``done``, ``stream``, ``learning-v2`` or
+  ``deferred``), deferred payload owners and the closed refusal codes.
 
 The schema is a wire SHAPE only. Model validators that JSON Schema cannot state (the ordered
 income window, the pinned settings key and its typed repetition, the native integer version, the
@@ -34,6 +36,7 @@ from pydantic import Field, TypeAdapter
 from trader_domain.admin_wire import (
     PORTAL_DEFERRED_VERBS,
     PORTAL_DONE_VERBS,
+    PORTAL_LEARNING_VERBS,
     PORTAL_READ_VERBS,
     PORTAL_STREAM_VERBS,
     PORTAL_VERB_SPECS,
@@ -46,6 +49,7 @@ from trader_domain.admin_wire import (
     PortalVerb,
 )
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.portal_learning_wire import LearningReadRequestV2, LearningReadResponseV2
 
 PORTAL_WIRE_SCHEMA_VERSION: Final = 1
 """The version of this export's layout; the wire's own ``v`` stays the models' ``Literal[1]``."""
@@ -75,11 +79,13 @@ _REQUEST: Final[TypeAdapter[PortalRequest]] = TypeAdapter(
 _REPLY: Final[TypeAdapter[PortalReply]] = TypeAdapter(
     Annotated[PortalReply, Field(discriminator="verb")]
 )
+_LEARNING_REQUEST: Final = TypeAdapter(LearningReadRequestV2)
+_LEARNING_REPLY: Final[TypeAdapter[LearningReadResponseV2]] = TypeAdapter(
+    Annotated[LearningReadResponseV2, Field(discriminator="verb")]
+)
 
 
-def _union_schema(
-    adapter: TypeAdapter[PortalRequest] | TypeAdapter[PortalReply],
-) -> dict[str, object]:
+def _union_schema[T](adapter: TypeAdapter[T]) -> dict[str, object]:
     return adapter.json_schema(mode="validation", ref_template=_REF_TEMPLATE)
 
 
@@ -103,6 +109,8 @@ def _answered_by(verb: PortalVerb) -> str:
         return "done"
     if verb in PORTAL_STREAM_VERBS:
         return "stream"
+    if verb in PORTAL_LEARNING_VERBS:
+        return "learning-v2"
     if verb in PORTAL_DEFERRED_VERBS:
         return "deferred"
     raise PortalWireSchemaError(f"{verb.value} has neither a schema nor a deferring task")
@@ -126,6 +134,8 @@ def portal_wire_schema() -> dict[str, object]:
     defs: dict[str, object] = {}
     defs["PortalRequest"] = _merge_defs(defs, _union_schema(_REQUEST))
     defs["PortalReply"] = _merge_defs(defs, _union_schema(_REPLY))
+    defs["LearningReadRequestV2"] = _merge_defs(defs, _union_schema(_LEARNING_REQUEST))
+    defs["LearningReadResponseV2"] = _merge_defs(defs, _union_schema(_LEARNING_REPLY))
     for model in (PortalReadReply, PortalDoneReply, PortalRefusedReply):
         if model.__name__ not in defs:
             raise PortalWireSchemaError(f"{model.__name__} is missing from the reply union")
@@ -138,6 +148,11 @@ def portal_wire_schema() -> dict[str, object]:
             "wire_version": 1,
             "request": f"#/{_DEFS}/PortalRequest",
             "reply": f"#/{_DEFS}/PortalReply",
+            "learning": {
+                "wire_version": 2,
+                "request": f"#/{_DEFS}/LearningReadRequestV2",
+                "reply": f"#/{_DEFS}/LearningReadResponseV2",
+            },
             "verbs": _verb_pins(),
             "deferred": {verb.value: task for verb, task in PORTAL_DEFERRED_VERBS.items()},
             "refusal_codes": [code.value for code in PortalRefusalCode],

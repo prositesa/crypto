@@ -33,6 +33,7 @@ from trader_domain import portal_wire_schema as schema_module
 from trader_domain.admin_wire import (
     PORTAL_DEFERRED_VERBS,
     PORTAL_DONE_VERBS,
+    PORTAL_LEARNING_VERBS,
     PORTAL_READ_VERBS,
     PORTAL_SCHEMA_VERBS,
     PORTAL_STREAM_VERBS,
@@ -48,7 +49,7 @@ from trader_domain.portal_wire_schema import (
     portal_wire_schema,
 )
 
-EXPORT_SHA256 = "cd1d84ba5ecabcaa4b175d0899bc6a2b07eeac05866f4390adf9aa31b7b63db4"
+EXPORT_SHA256 = "e7cd13cbf17d3c8094737fbbde540a3c81ef9173d74503d5441572c7fcbcbd22"
 """The SHA-256 of the exported bytes. It moves with admin_wire.py (lesson 6): a change of a portal
 model, verb, peer, confirmation, deferral or refusal code changes it, and is reviewed here."""
 
@@ -285,6 +286,8 @@ def _answered_by(verb: PortalVerb) -> str:
         return "done"
     if verb in PORTAL_STREAM_VERBS:
         return "stream"
+    if verb in PORTAL_LEARNING_VERBS:
+        return "learning-v2"
     return "deferred"
 
 
@@ -305,13 +308,23 @@ def check_pins(doc: Doc) -> None:
         }
         for verb, spec in PORTAL_VERB_SPECS.items()
     }
-    assert len(expected) == len(PortalVerb) == 34
+    assert len(expected) == len(PortalVerb) == 35
     assert pins["verbs"] == expected
     codes = [code.value for code in PortalRefusalCode]
     assert "RATE_CAPPED" in codes
     assert pins["refusal_codes"] == codes
     assert doc["$defs"]["PortalRefusalCode"]["enum"] == codes
     assert doc["$defs"]["PortalVerb"]["enum"] == [verb.value for verb in PortalVerb]
+    assert pins["learning"] == {
+        "wire_version": 2,
+        "request": "#/$defs/LearningReadRequestV2",
+        "reply": "#/$defs/LearningReadResponseV2",
+    }
+    assert doc["$defs"]["LearningReadRequestV2"]["properties"]["verb"]["const"] == "learn.status"
+    assert doc["$defs"]["LearningReadResponseV2"]["discriminator"]["mapping"] == {
+        "learn.status": "#/$defs/LearningReadReplyV2",
+        "refused": "#/$defs/LearningReadRefusedV2",
+    }
 
 
 CHECKS: tuple[Check, ...] = (

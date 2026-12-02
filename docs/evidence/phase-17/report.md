@@ -24,7 +24,7 @@ runtime/deployment result is inferred from the work below.
 | FN5/FN7 markets/trade | Existing original market universe/detail reads feed the new UI and locally bundled Lightweight Charts candidate. Actual candles/watches, manual preview/confirmation/outcome UI and runtime acceptance remain OPEN. |
 | FN6 manual runtime | Original-CoreWriter ledger migration10/repository and UUID/context/deadline replay handling feed original Intake/ExecEngine. The production registry now composes frozen Core9 then10; independent PAPER8 stays in paper.db. Manual unit fixtures no longer override the production registry. Source review/static checks pass; real upgrades/tests remain UNRUN. Both original PlanFacts producers preserve MANUAL->MAN, AI/legacy->ENT; source-reviewed controls use actual risk/journal/OMS. Actual native ManualSession/input producer, individual Close/Cancel, TriggerEngine, UNKNOWN settlement, production composition and Linux/native tests remain OPEN. |
 | FN8/FN9 brains/opportunities | Bounded P7 recorded discussion is consumed truthfully as history. Actual live desk/feed, current timedV3 decisions, plans/scanner/pump/missed opportunities and position mini charts remain OPEN. P7 compare successor is NONE; no invented replacement. |
-| FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status wire, paired HTTP/frontend consumption and qualification remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
+| FN10/FN11 learning/lab | Endorsed P14fbfadde, including LearningCenter7f18311f over original CoreWriter rows, is composed by ordinary history. The gate audit cut and separately current adaptation facts remain original DATA. Read-only learn.status closed native V2 wire/API/peer row, CoreServer and original client/paired HTTP read are built/source-reviewed/static PASS; the original production lifetime binding is still proposal e2af, frontend consumption and qualification remain OPEN; actual P12/P16 report/lineage integration remains OPEN. Research/hypothetical money stays separate. |
 | FN12 notification centre | Obsolete KEY_COUNTDOWN references and misleading recovery/HUMAN text are repaired. Centre, actual safe-box mail/key-health/early-monitor event consumers remain OPEN. |
 | FN13 system/settings | Actual health/data/archive/security/audit/update/settings consumers remain OPEN. P18 confirms manual audit.verify is not yet served by the actual request union/handler; cached completion is not fresh evidence. |
 | FN14 visual/accessibility/performance | TypeScript/production asset builds pass. Actual browser/mobile/keyboard/reduced-motion/large-table/chart checks and measured router first-load/CPU/lag/budgets remain OPEN. |
@@ -156,3 +156,17 @@ passes. Every behavior/browser test and official case admission is UNRUN/OPEN.
 Core9 exact0ba6 SQL and PAPER8 exactf2a4 SQL are composed by content; migration
 functions are unchanged. The v7->9->10 upgrade/reopen/audit controls are authored
 only. No existing ledger repair, Core8 placeholder or reserved11 script is added.
+
+Learning composed source preserves native gate highwater/run cursor, all original
+run metadata and separately current adaptation/pointer/control refs; no new
+accepted classification or metric. The derived V1+separate-learning V2 schema
+build is73,639 bytes/SHA256e7cd13cbf17d3c8094737fbbde540a3c81ef9173d74503d5441572c7fcbcbd22.
+Source review closed the actual cancellation/late-audit exception-group gap:
+observe original audit failures once and retain original group/cancellation,
+audit and observer exceptions. Genuine original Writer/Core/Unix/paired HTTP
+controls are authored; behavior remains UNRUN. Targeted composed static15 PASS
+is not the whole pre-gate. The latter is running on exactdce4 in own locked
+PREP-P17-DCE4-20261202; its completed mypy report found56 errors/22 files out
+of703 checked sources. Canonical pregate-reports/mypy-dce4e15ab4-yp6i5tog and
+p17-resume-20261202/static-dce4-source.json/static-dce4-whole.log preserve the
+source association. No runtime qualification is claimed.

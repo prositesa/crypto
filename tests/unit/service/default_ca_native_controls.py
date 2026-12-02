@@ -41,6 +41,10 @@ OWNER_REPORT = OWNER_HOME / "owner-public.json"
 CANCEL_REPORT = OWNER_HOME / "cancel-public.json"
 LEAF_REPORT = Path("/run/trader-portal/native-default-leaf-public.json")
 ISSUER_REPORT = Path("/run/trader-sbox/native-default-public.json")
+CALENDAR_SETUP = Path("/run/trader-sbox/native-default-calendar-setup.json")
+CALENDAR_CSR = Path("/run/trader-sbox/native-default-calendar.csr.pem")
+CALENDAR_SEED = OWNER_HOME / "calendar-seed"
+DAY_NS = 24 * 3_600 * NS
 LIB = Path("/usr/local/lib/trader-vps")
 ENTRY = LIB / "native_default_ca.py"
 PYTHON = Path("/opt/sbox-bootstrap/venv/bin/python")
@@ -511,7 +515,7 @@ def _service_specs() -> tuple[kernel.ServiceSpec, kernel.ServiceSpec]:
     return sshd, portal
 
 
-def owner_role(*, cancel_inflight: bool = False) -> int:
+def owner_role(*, cancel_inflight: bool = False, calendar: bool = False) -> int:  # noqa: PLR0915 -- One original Supervisor and independent resource retirement.
     """The original Supervisor selector/tick/reap/stop is the only Root watch."""
     caps = _profile_root()
     keys = kernel.KeyPayload.take_fifo(3)
@@ -541,13 +545,25 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             build_utc_ns=0,
             watchdog_poll_s=None,
         )
-        require(not tls.ROOT.exists(), "FRESH_ROOT_TLS_REQUIRED")
+        before = tls.current_generation(kernel, clock) if calendar else None
+        require(
+            (before is not None and tls.renewal_due(before[1], clock.wall_ns()))
+            if calendar
+            else not tls.ROOT.exists(),
+            "CALENDAR_RETAINED_DUE_PAIR_REQUIRED" if calendar else "FRESH_ROOT_TLS_REQUIRED",
+        )
         unqualified = tls.Owner(
             kernel, supervisor, operation_timeout_ns=None, retirement_timeout_ns=None
         )
         unqualified.tick(clock.mono_ns(), clock.wall_ns(), stopping=False)
         require(
-            not unqualified.qualified() and not unqualified.owns_job() and not tls.ROOT.exists(),
+            not unqualified.qualified()
+            and not unqualified.owns_job()
+            and (
+                tls.current_generation(kernel, clock) == before
+                if calendar
+                else not tls.ROOT.exists()
+            ),
             "EXPLICIT_NONE_MUST_HOLD_BEFORE_EFFECTS",
         )
         unqualified.close()
@@ -578,7 +594,7 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
         if current is None:
             raise NativeControlRefusedError("DURABLE_PAIR_REQUIRED")
         _, info = current
-        report = {
+        report: dict[str, object] = {
             "scope": "verified-bound-native-mechanism-only",
             "explicit_none_held": True,
             "original_supervisor_watch": True,
@@ -589,10 +605,19 @@ def owner_role(*, cancel_inflight: bool = False) -> int:
             "started_mono_ns": started,
             "terminal_mono_ns": clock.mono_ns(),
             "caps": caps,
-            "calendar_not_elapsed": True,
+            "calendar_not_elapsed": not calendar,
             "production_budgets": _production_budgets(owner),
             "installed_image_accepted": False,
         }
+        if calendar:
+            if before is None:
+                raise NativeControlRefusedError("CALENDAR_OLD_PAIR_REQUIRED")
+            report["calendar_before"] = {
+                "generation": before[0],
+                "sha256": before[1].sha256,
+                "ca_sha256": before[1].ca_sha256,
+                "not_after_ns": before[1].not_after_ns,
+            }
         _write_new(OWNER_REPORT, json.dumps(report, separators=(",", ":")).encode("ascii"), 0o400)
         return 0
     finally:
@@ -714,12 +739,16 @@ def _issuer_transition(issuer: OwnedChild, number: int) -> dict[str, int]:
 
 
 def _launch(mode: str, keys: kernel.KeyPayload, metadata: tuple[int, ...] = ()) -> OwnedChild:
-    require(mode in {"issuer", "owner", "owner-cancel"}, "CLOSED_NATIVE_MODE_REQUIRED")
-    incoming = keys.pipe(uid=SBOX_UID if mode == "issuer" else 0)
+    issuer_mode = mode in {"issuer", "issuer-calendar-setup"}
+    require(
+        mode in {"issuer", "issuer-calendar-setup", "owner", "owner-cancel", "owner-calendar"},
+        "CLOSED_NATIVE_MODE_REQUIRED",
+    )
+    incoming = keys.pipe(uid=SBOX_UID if issuer_mode else 0)
     owned = None
     try:
         command: tuple[str, ...] = (str(PYTHON), "-I", "-B", str(ENTRY), "--" + mode)
-        if mode == "issuer":
+        if issuer_mode:
             command = kernel.ServiceSpec("sbox", command, Path("/")).command()
         owned = OwnedChild(
             kernel._fork_exec(
@@ -786,6 +815,167 @@ def prepare_fixed_data() -> None:
         )
     finally:
         close_all((directory.close,), sys.exception())
+    # Declared calendar setup: original Root P256/CSR, outside ROOT so the
+    # existing cancellation witness still proves absence before its first effect.
+    CALENDAR_SEED.mkdir(mode=0o700)
+    directory = kernel.SafeDirectory(CALENDAR_SEED, 0)
+    try:
+        private, csr = tls.key_and_csr(directory, _budget())
+        del private
+        _write_new(CALENDAR_CSR, csr.encode("ascii"), 0o444)
+    finally:
+        close_all((directory.close,), sys.exception())
+
+
+def _publish_calendar_seed(setup: Mapping[str, object], ca: str) -> tuple[str, tls.PairInfo]:
+    """Move only this original owned seed's two files; publish by the original Root APIs."""
+    budget = _budget()
+    seed = kernel.SafeDirectory(CALENDAR_SEED, 0)
+    base = directory = None
+    try:
+        csr = seed.read("csr.pem", tls.CSR_LIMIT, mode=0o400)
+        value = setup["leaf"]
+        require(csr is not None and type(value) is dict, "ACTUAL_CALENDAR_ROOT_CSR_REQUIRED")
+        info = tls.validate_reply(
+            cast("dict[str, object]", value),
+            cast("bytes", csr).decode("ascii"),
+            ca_pem=ca,
+            now_ns=budget.clock.wall_ns(),
+        )
+        require(tls.renewal_due(info, budget.clock.wall_ns()), "ORIGINAL_30DAY_THRESHOLD_REQUIRED")
+        base = tls._base(kernel, create=True)
+        generation = tls._pending_generation(base, budget)
+        directory = tls._directory(kernel, tls.ROOT / generation)
+        require(not os.listdir(directory.fd), "FRESH_CALENDAR_GENERATION_REQUIRED")  # noqa: PTH208 -- Metadata of the original held fresh generation FD, not path traversal.
+        for name in ("key.pem", "csr.pem"):
+            budget.remaining()
+            seed.check()
+            directory.check()
+            os.rename(name, name, src_dir_fd=seed.fd, dst_dir_fd=directory.fd)
+        os.fsync(seed.fd)
+        os.fsync(directory.fd)
+        tls._write_new(
+            directory,
+            "cert.pem",
+            str(cast("dict[str, object]", value)["leaf_pem"]).encode("ascii"),
+            mode=0o400,
+            budget=budget,
+        )
+        tls._write_new(directory, "ca.pem", ca.encode("ascii"), mode=0o400, budget=budget)
+        bundle, actual = tls._pair(directory, budget.clock)
+        del bundle
+        require(actual == info, "CALENDAR_PAIR_RECHECK_REQUIRED")
+        tls._publish(
+            base,
+            "generations.json",
+            tls._canonical(
+                {"format": "trader.portal-tls-generations.v1", "generations": [generation]}
+            ),
+            mode=0o600,
+            budget=budget,
+        )
+        tls._publish(base, "current.json", tls.pointer_bytes(generation), mode=0o600, budget=budget)
+        os.unlink("pending.json", dir_fd=base.fd)
+        os.fsync(base.fd)
+        return generation, info
+    finally:
+        close_all(
+            tuple(item.close for item in (directory, base, seed) if item is not None),
+            sys.exception(),
+        )
+
+
+def _calendar_reloaded(ca: str, old_pid: int, old_birth: int, old_leaf: str) -> tuple[int, int, str]:
+    budget = _budget(duration_ns=2 * WAIT_NS)
+    while True:
+        services = _control({"verb": "status"}, budget=budget)["services"]
+        require(type(services) is dict, "SUPERVISOR_SERVICES_TYPE")
+        portal = cast("dict[str, object]", services)["portal"]
+        require(type(portal) is dict, "SUPERVISOR_PORTAL_TYPE")
+        pid = cast("dict[str, object]", portal)["pid"]
+        if cast("dict[str, object]", portal)["state"] == "RUNNING" and type(pid) is int:
+            try:
+                birth = kernel._proc_group_record(pid)[3]
+                if (pid, birth) != (old_pid, old_birth):
+                    leaf = _handshake(ca, pid, budget=budget)
+                    if leaf != old_leaf:
+                        return pid, birth, leaf
+            except (FileNotFoundError, ProcessLookupError, ConnectionRefusedError):
+                pass
+        _sleep_tick(budget.deadline_ns)
+
+
+def _calendar_watch(
+    issuer: OwnedChild,
+    keys: kernel.KeyPayload,
+    children: list[OwnedChild],
+    ca: str,
+    before: tuple[str, tls.PairInfo],
+) -> tuple[OwnedChild, int, str, dict[str, object]]:
+    """Original owner cadence/budgets; pausing only the same owned issuer exposes old HTTPS."""
+    paused = False
+    old_pidfd = -1
+    try:
+        paused = True
+        stopped = _issuer_transition(issuer, signal.SIGSTOP)
+        root = _launch("owner-calendar", keys)
+        children.append(root)
+        old_pid = _running()
+        old_pidfd = os.pidfd_open(old_pid)
+        old_birth = kernel._proc_group_record(old_pid)[3]
+        old_leaf = _ready_handshake(ca, old_pid)
+        require(old_leaf == before[1].sha256, "ACTUAL_AGED_HTTPS_LEAF_REQUIRED")
+        old_wall = kernel.NativeClock.wall_ns()
+        continued = _issuer_transition(issuer, signal.SIGCONT)
+        paused = False
+        new_pid, new_birth, new_leaf = _calendar_reloaded(ca, old_pid, old_birth, old_leaf)
+        require(
+            new_leaf != old_leaf and bool(select.select([old_pidfd], [], [], 0)[0]),
+            "ORIGINAL_PORTAL_RELOAD_REQUIRED",
+        )
+        current = tls.current_generation(kernel, _clock())
+        require(current is not None, "NATIVE_RENEWED_PAIR_REQUIRED")
+        generation, info = cast("tuple[str, tls.PairInfo]", current)
+        now = kernel.NativeClock.wall_ns()
+        require(
+            generation != before[0]
+            and info.ca_sha256 == before[1].ca_sha256
+            and info.sha256 == new_leaf,
+            "SAME_CA_NATIVE_RENEWAL_REQUIRED",
+        )
+        return (
+            root,
+            new_pid,
+            new_leaf,
+            {
+                "old_generation": before[0],
+                "new_generation": generation,
+                "old_leaf_sha256": old_leaf,
+                "new_leaf_sha256": new_leaf,
+                "old_not_after_ns": before[1].not_after_ns,
+                "new_not_after_ns": info.not_after_ns,
+                "old_portal_pid": old_pid,
+                "new_portal_pid": new_pid,
+                "old_portal_start_ticks": old_birth,
+                "new_portal_start_ticks": new_birth,
+                "old_portal_exited": True,
+                "native_before_utc_ns": old_wall,
+                "native_after_utc_ns": now,
+                "issuer_stop": stopped,
+                "issuer_continue": continued,
+                "ca_sha256": info.ca_sha256,
+            },
+        )
+    finally:
+        actions: list[Callable[[], None]] = []
+        if paused:
+            def resume() -> None:
+                _issuer_transition(issuer, signal.SIGCONT)
+
+            actions.append(resume)
+        if old_pidfd >= 0:
+            actions.append(partial(os.close, old_pidfd))
+        close_all(tuple(actions), sys.exception())
 
 
 def _finish_reported_child(child: OwnedChild, children: list[OwnedChild]) -> None:
@@ -856,6 +1046,11 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
         # _portal_device_inputs. Initialize through the same native factory once;
         # TLS restarts and the later Graph open this retained custody unchanged.
         _initialize_portal_devices()
+        setup_child = _launch("issuer-calendar-setup", keys, tuple(metadata))
+        children.append(setup_child)
+        setup_child.join()
+        children.remove(setup_child)
+        setup = _read_public(CALENDAR_SETUP, SBOX_UID, 0o644)
         issuer = _launch("issuer", keys, tuple(metadata))
         children.append(issuer)
         deadline = kernel.NativeClock.mono_ns() + WAIT_NS
@@ -864,15 +1059,15 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
             _sleep_tick(deadline)
         initial = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
         require(
-            initial.get("fresh_fixture_setup") is True and initial.get("uid") == SBOX_UID,
-            "REAL_FRESH_ISSUER_REQUIRED",
+            initial.get("fresh_fixture_setup") is False
+            and initial.get("uid") == SBOX_UID
+            and initial.get("ca_sha256") == setup.get("ca_sha256"),
+            "REAL_REOPENED_CALENDAR_ISSUER_REQUIRED",
         )
         ca, ca_hash = _ready_public_ca()
         cancelled = _cancel_owned_worker(issuer, keys, children)
-        root = _launch("owner", keys)
-        children.append(root)
-        first_pid = _running()
-        first_leaf = _ready_handshake(ca, first_pid)
+        before = _publish_calendar_seed(setup, ca)
+        root, first_pid, first_leaf, calendar = _calendar_watch(issuer, keys, children, ca, before)
         accepted = _control({"verb": "restart", "service": "portal"})
         require(accepted == {"accepted": True}, "ORIGINAL_RESTART_REFUSED")
         second_pid = _running(first_pid)
@@ -893,9 +1088,13 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
         terminal = _read_public(ISSUER_REPORT, SBOX_UID, 0o644)
         require(
             terminal.get("terminal") is True
-            and terminal.get("portal_issuances") == 1
+            and terminal.get("portal_issuances") == 2
             and terminal.get("ca_sha256") == ca_hash,
             "AUTHENTICATED_SINGLE_ISSUANCE_REQUIRED",
+        )
+        require(
+            terminal.get("ca_generation") == initial.get("ca_generation") == setup["ca_generation"],
+            "CALENDAR_MUST_NOT_REGENERATE_CA",
         )
         issuer = _launch("issuer", keys, tuple(metadata))
         children.append(issuer)
@@ -911,8 +1110,12 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
                 break
             _sleep_tick(deadline)
         require(
-            _ready_public_ca()[1] == ca_hash and reopened.get("portal_issuances") == 1,
+            _ready_public_ca()[1] == ca_hash and reopened.get("portal_issuances") == 2,
             "RESTART_MUST_AUTHENTICATE_SAME_CA",
+        )
+        require(
+            reopened.get("ca_generation") == setup["ca_generation"],
+            "REOPENED_CA_GENERATION_CHANGED",
         )
         children.remove(issuer)
         issuer.close()
@@ -931,6 +1134,16 @@ def run_controls(custody: Any) -> dict[str, object]:  # noqa: PLR0915 -- Protect
             "native_renewal_calendar_accepted": False,
             "native_inflight_cancel_accepted": False,
             "inflight_cancel": cancelled,
+            "calendar": {
+                **calendar,
+                "setup_retired": True,
+                "setup_ca_generation": setup["ca_generation"],
+                "setup_native_utc_ns": setup["native_utc_ns"],
+                "setup_clock": "declared-preaged-data",
+                "runtime_clock": "native",
+                "urgent": terminal["urgent_calendar"],
+                "issuer_reopened_same_ca": reopened["ca_sha256"] == ca_hash,
+            },
         }
     finally:
         close_all(

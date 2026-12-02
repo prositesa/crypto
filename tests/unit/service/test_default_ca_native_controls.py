@@ -14,6 +14,7 @@ import socket
 import sys
 import threading
 from contextlib import contextmanager, suppress
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
@@ -25,11 +26,71 @@ from scripts import linux_default_ca_control as grammar
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import default_ca_native_controls as control
+from tests.unit.service.default_ca_native_issuer import CalendarSetupClock
 
 if TYPE_CHECKING:
     from collections.abc import Buffer, Callable, Iterator
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+
+def _calendar_receipt_data() -> tuple[dict[str, object], dict[str, object]]:
+    """Public decoder DATA only; no native actor, certificate or runtime credit."""
+    before = 2_000_000_000_000_000_000
+    day = 24 * 3_600 * 1_000_000_000
+    leaf, ca = "b" * 64, "c" * 64
+    row: dict[str, object] = {
+        "old_not_after_ns": before + 30 * day - 300_000_000_000,
+        "new_not_after_ns": before + 365 * day - 300_000_000_000,
+        "old_portal_exited": True,
+        "issuer_stop": {"issuer_pid": 31, "signal": 19, "observed_mono_ns": 11},
+        "issuer_continue": {"issuer_pid": 31, "signal": 18, "observed_mono_ns": 12},
+        "setup_native_utc_ns": before - 1_000_000_000,
+        "issuer_reopened_same_ca": True,
+    }
+    owner: dict[str, object] = {
+        "not_after_ns": row["new_not_after_ns"],
+    }
+    return row, owner
+
+
+def test_calendar_public_receipt_decoder_keeps_source_clock_and_pid_birth() -> None:
+    row, owner = _calendar_receipt_data()
+    assert grammar._valid_calendar(json.loads(json.dumps(row)), owner, owner["leaf_sha256"])
+    # A reused numeric PID is a new original process only with a different birth.
+    row["new_portal_start_ticks"] = row["old_portal_start_ticks"]
+    assert not grammar._valid_calendar(row, owner, owner["leaf_sha256"])
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+)
+def test_calendar_external_receipt_refuses_missing_boundaries(field: str, value: object) -> None:
+    row, owner = _calendar_receipt_data()
+    row[field] = value
+    assert not grammar._valid_calendar(row, owner, owner["leaf_sha256"])
+
+
+def test_calendar_urgent_receipt_never_infers_delivery(field: str, value: object) -> None:
+    original, owner = _calendar_receipt_data()
+    row = deepcopy(original)
+    cast("dict[str, object]", row["urgent"])[field] = value
+    assert not grammar._valid_calendar(row, owner, owner["leaf_sha256"])
+
+
+def test_calendar_declared_setup_shift_does_not_change_monotonic_or_runtime_clock() -> None:
+    class ClockData:
+        def now_utc_ns(self) -> int:
+            return 2_000_000_000_000_000_000
+
+        def monotonic_ns(self) -> int:
+            return 17
+
+    original = ClockData()
+    setup = CalendarSetupClock(original, 335)
+    assert setup.now_utc_ns() == original.now_utc_ns() - 335 * 24 * 3_600 * 1_000_000_000
+    assert setup.monotonic_ns() == original.monotonic_ns() == 17
+    assert original.now_utc_ns() == 2_000_000_000_000_000_000
 
 
 @contextmanager

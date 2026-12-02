@@ -35,9 +35,14 @@ class NativeRuntimeConfiguration:
         self.native.bind(repository)
 
     def read_for(
-        self, repository: DurableRiskRepository, root: _Root, book: RiskBook
+        self,
+        repository: DurableRiskRepository,
+        root: _Root,
+        book: RiskBook,
+        *,
+        deadline_ns: int | None = None,
     ) -> tuple[RiskMethod, Settings]:
-        return self.native.read_for(repository, root, book)
+        return self.native.read_for(repository, root, book, deadline_ns=deadline_ns)
 
     def close(self) -> None:
         self.native.close()

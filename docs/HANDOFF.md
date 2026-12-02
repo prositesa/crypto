@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 CURRENT CONFIGURATION CLAIM 2026-12-02 (Codex phase6_evidence 01a23026 / win-naji): isolated aff685 carrier; owns trader/admin/native_configuration.py, sys/service/runtime_config.py, store/repos/configuration.py and direct tests only. Measure verified native current-generation refusal before bounded repair; Root/branches retain app and registry. No LIVE or phase acceptance.
+- P6 CURRENT CONFIGURATION CANDIDATE 2026-12-02 (Codex phase6_evidence 01a23026 / win-naji): isolated aff685 carrier; original FULL verified config current-read and clock-only Root changes failed, then same-Writer generation/deadline observer and affected controls passed 8 Linux x86 DIAG. No deadline, stale generation or busy Writer remains unavailable. Startup deadline wiring, later atomic pre-send recheck, absent history and LIVE Stage A remain OPEN; Root/branches retain app and registry. No LIVE or phase acceptance.
 
 
 - SHARED-TOOL NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): reviewed browser workflow87077 is restricted to one explicit x86/B portal callback case and preserves native/recovery/final-delta paths; original25 Linux controller children passed. Canonical qualify bd1d and receipt a3dd remain unchanged until active old-version invocations terminate. Adoption, actual Chromium and source qualification remain separate; P7 has the current production test-source lease.

@@ -35,6 +35,11 @@ from trader.risk.engine import (
 from trader.risk.inputs import OwnedInstruments, RepositoryClock
 from trader.risk.paper_config import NativePaperConfigurationOwner
 from trader.risk.paper_prepared import _entry_plan_data_type, _EntryPlanData
+from trader.sys.service.management_entry import (
+    AcceptedManagementEntries,
+    capture_management_entry,
+    management_entry_bytes,
+)
 from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
@@ -46,7 +51,7 @@ from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import ENTRY_ACTIONS, RiskBook, TradeIntent
+from trader_domain.risk_intent import ENTRY_ACTIONS, IntentOrigin, RiskBook, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 from trader_domain.venue_models import OrderRequest, VenueScope
@@ -61,7 +66,9 @@ if TYPE_CHECKING:
     from trader.execution.engine import ExecEngine
     from trader.execution.intake import IntakeResult, IntentIntake
     from trader.marketdata.session import MarketHub
+    from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.store.runtime import ConfigurationGeneration
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -99,6 +106,7 @@ class _Owners:
     hub: MarketHub
     scope: VenueScope
     settings: Settings
+    authorities: AuthoritySource | None
     loop: asyncio.AbstractEventLoop
     state: _State
 
@@ -108,6 +116,7 @@ class _Planned:
     approved: ApprovedOrderIntent
     spec: InstrumentRiskSpec
     facts: PlanFacts
+    original_intent: TradeIntent
     approval_json: str
     spec_json: str
     facts_json: str
@@ -115,6 +124,8 @@ class _Planned:
     configuration: object
     deadline_ns: int
     coordinate: object
+    management_entry_json: str | None
+    management_generation: ConfigurationGeneration | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -145,6 +156,7 @@ class NativePaperPlans:
         market: BinanceMarketSource,
         intake: IntentIntake,
         scope: VenueScope,
+        authorities: AuthoritySource | None = None,
     ) -> None:
         if (
             type(scope) is not VenueScope
@@ -214,6 +226,7 @@ class NativePaperPlans:
             hub,
             scope,
             source.settings,
+            authorities,
             asyncio.get_running_loop(),
             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
         )
@@ -278,7 +291,31 @@ class NativePaperPlans:
             or now_mono >= deadline_ns
         ):
             return None
-        planned = _build_planned(owner, approved, key, held, now_mono, deadline_ns)
+        management_json, management_generation = await _capture_management_origin(
+            owner, held.intent, deadline_ns=deadline_ns
+        )
+        _check_owners(owner)
+        now_mono = owner.source.clock.monotonic_ns()
+        if (
+            asyncio.current_task() is not task
+            or not _financially_unmoved(owner.repository, root, coordinate)
+            or owner.repository.paper_configuration(RiskBook.PAPER) is not configuration
+            or configuration._epoch is not configuration_epoch
+            or _held(owner, approved) is not held
+            or now_mono < owner.state.last_mono
+            or now_mono >= deadline_ns
+        ):
+            return None
+        planned = _build_planned(
+            owner,
+            approved,
+            key,
+            held,
+            now_mono,
+            deadline_ns,
+            management_entry_json=management_json,
+            management_generation=management_generation,
+        )
         if planned is None:
             return None
         owner.state.last_mono = planned.facts.now_mono_ns
@@ -384,16 +421,18 @@ class NativePaperPlans:
         ):
             raise NativePaperPlanUnavailableError("PAPER_PLAN_FINAL_RECORD_CHANGED")
         body = canonical_bytes(record.body())
-        payload = canonical_bytes(
-            {
-                "format": "trader.native-plan-origin.v1",
-                "approval_json": planned.approval_json,
-                "spec_json": planned.spec_json,
-                "facts_json": planned.facts_json,
-                "request_json": _json(OrderRequest, request),
-                "record_json": body.decode("ascii"),
-            }
-        )
+        document = {
+            "format": "trader.native-plan-origin.v1",
+            "approval_json": planned.approval_json,
+            "spec_json": planned.spec_json,
+            "facts_json": planned.facts_json,
+            "request_json": _json(OrderRequest, request),
+            "record_json": body.decode("ascii"),
+        }
+        if planned.management_entry_json is not None:
+            document["format"] = "trader.native-plan-origin.v2"
+            document["management_entry_json"] = planned.management_entry_json
+        payload = canonical_bytes(document)
         owner.state.final[task] = _Final(weakref.ref(engine), record, body, planned, payload)
 
     def take_dispatch_origin(
@@ -516,6 +555,9 @@ def _build_planned(
     held: IntakeResult,
     before: int,
     deadline_ns: int,
+    *,
+    management_entry_json: str | None,
+    management_generation: ConfigurationGeneration | None,
 ) -> _Planned | None:
     active = _active(owner)
     if active is None:
@@ -577,10 +619,13 @@ def _build_planned(
         approved,
         spec,
         facts,
+        held.intent,
         _json(ApprovedOrderIntent, approved),
         _json(InstrumentRiskSpec, spec),
         _json(PlanFacts, facts),
         *_root_with_coordinate(owner.repository, view, deadline_ns),
+        management_entry_json,
+        management_generation,
     )
 
 
@@ -596,12 +641,18 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
     if type(configuration) is not NativePaperConfigurationOwner:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
     now = owner.source.clock.monotonic_ns()
+    held = _held(owner, planned.approved)
     if (
         now < planned.facts.now_mono_ns
         or now >= planned.deadline_ns
         or not _financially_unmoved(owner.repository, planned.root, planned.coordinate)
         or configuration.capture() != planned.configuration
-        or _held(owner, planned.approved) is None
+        or held is None
+        or held.intent is not planned.original_intent
+        or (
+            planned.management_entry_json is not None
+            and planned.management_generation != owner.source.generation
+        )
     ):
         raise NativePaperPlanUnavailableError("PAPER_PLAN_CAPTURE_CHANGED")
 

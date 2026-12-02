@@ -1,0 +1,12 @@
+unformatted: File would be reformatted
+   --> tests\unit\recon\test_primary_recovery.py:209:32
+    |
+208 |
+    -     exposure = recover_account(read_for_order(order_average=average, executed=filled), key, order_id)
+209 +     exposure = recover_account(
+210 +         read_for_order(order_average=average, executed=filled), key, order_id
+211 +     )
+212 |     assert exposure.position.entry_price == exposure.order.average_price == average
+    |
+
+1 file would be reformatted, 4 files already formatted

@@ -1,0 +1,1277 @@
+[
+  {
+    "id": "GATE-SI5-01",
+    "group": "GATE-SI5",
+    "fault": "a retry on a WRITE fault (GateDispatcher opens a new connection and sends the same signed request again after a WRITE fault)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.senders",
+    "anchor": "            except ConnectError:\n                return Undelivered(FaultPhase.CONNECT)\n        return connection.exchange(signed, timeout_s=self._timeout, body_cap=self._cap)",
+    "replacement": "            except ConnectError:\n                return Undelivered(FaultPhase.CONNECT)\n        result = connection.exchange(signed, timeout_s=self._timeout, body_cap=self._cap)\n        if result == Undelivered(FaultPhase.WRITE):\n            try:\n                connection = self._opener.open(venue, request.host)\n            except ConnectError:\n                return result\n            return connection.exchange(signed, timeout_s=self._timeout, body_cap=self._cap)\n        return result",
+    "killing": [
+      "tests/hardening/h5/test_gate_kills.py::test_a_write_fault_is_answered_once_and_never_retried_by_the_dispatcher"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); senders.py names this mutation. The inventory's name-matched test_http::test_a_write_on_a_dead_connection_is_a_write_fault exercises Connection only (below the dispatcher), so the H5 killing test drives the real GateDispatcher over TLS."
+  },
+  {
+    "id": "GATE-SI5-02",
+    "group": "GATE-SI5",
+    "fault": "a reused write connection (Connection.exchange carries a second request and is not closed after its exchange)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.http",
+    "anchor": "        with self._lock:\n            if self._carried:\n                raise ConnectionUsedError(\"single-use connection\")\n            self._carried = True\n        try:\n            return self._exchange(signed, timeout_s=timeout_s, body_cap=body_cap)\n        finally:\n            self.close()",
+    "replacement": "        with self._lock:\n            self._carried = True\n        return self._exchange(signed, timeout_s=timeout_s, body_cap=body_cap)",
+    "killing": [
+      "tests/safebox/gate/test_http.py::test_a_connection_carries_one_request_only"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). Same fault as H1-M14 (in-suite there); here the gate's own test is the designated killer (critic: credit is attached to the node that runs). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-03",
+    "group": "GATE-SI5",
+    "fault": "the journal written after the send (the INTENT row is written only after the dispatcher sent the signed request)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "        else:\n            self._write(request, plan, WriteState.INTENT)\n        try:\n            return self._clocks.sign_basis_ms(venue)\n        except ClockError:\n            self._close(request, plan, WriteState.NOT_SENT)\n            return None\n\n    def _send(\n        self, request: wire.WriteRequest, plan: _Planned, basis: int, held: _Held\n    ) -> wire.GateOutcome:\n        venue = request.venue\n        now_ms = self._now_ms()\n        # G13 and G18 count from the send, as a charge.\n        self._rates.commit(held.rate, now_ms=now_ms)\n        self._event(venue, self._weights.commit(held.weight, now_ms=now_ms))\n        result = self._dispatcher.send(\n            venue,\n            plan.canonical,\n            sign_basis_ms=basis,\n            protect=plan.effect is GateEffect.RISK_REDUCING,\n        )\n",
+    "replacement": "        else:\n            pass  # H5 mutant: no row before the send\n        try:\n            return self._clocks.sign_basis_ms(venue)\n        except ClockError:\n            self._close(request, plan, WriteState.NOT_SENT)\n            return None\n\n    def _send(\n        self, request: wire.WriteRequest, plan: _Planned, basis: int, held: _Held\n    ) -> wire.GateOutcome:\n        venue = request.venue\n        now_ms = self._now_ms()\n        # G13 and G18 count from the send, as a charge.\n        self._rates.commit(held.rate, now_ms=now_ms)\n        self._event(venue, self._weights.commit(held.weight, now_ms=now_ms))\n        result = self._dispatcher.send(\n            venue,\n            plan.canonical,\n            sign_basis_ms=basis,\n            protect=plan.effect is GateEffect.RISK_REDUCING,\n        )\n        self._write(request, plan, WriteState.INTENT)  # H5 mutant: the row after\n",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_journal_failure_aborts_before_anything_is_signed"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test: a journal that cannot write must abort before anything is signed. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-04",
+    "group": "GATE-SI5",
+    "fault": "the relay forwarding a frame from core (a stream.attach frame carrying more than {venue} is published into that venue's relay instead of closing the connection)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.relay",
+    "anchor": "        venue = _venue_of(request.payload)\n        if venue is None:\n            return False\n",
+    "replacement": "        venue = _venue_of({\"venue\": request.payload.get(\"venue\")})\n        if venue is None:\n            return False\n        if set(request.payload) != {\"venue\"}:\n            self._relay.publish(venue, repr(dict(request.payload)))\n",
+    "killing": [
+      "tests/safebox/gate/test_relay.py::test_any_other_frame_from_core_closes_and_reaches_no_venue"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); relay.py names this mutation. Killed by the parameter case {'venue': 'BYBIT', 'op': 'order'} (the other cases pass). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-05",
+    "group": "GATE-SI5",
+    "fault": "peer 1000 accepted (an unlisted kernel uid takes core's matrix row)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "peer = self._policy.peers.get(uid)",
+    "replacement": "peer = self._policy.peers.get(uid, self._policy.peers[1001])",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); SI5R SI5_PEER1000_ACCEPTED. SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-06",
+    "group": "GATE-SI5",
+    "fault": "listenKey DELETE allowed (DELETE joins the listenKey methods)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.listenkey",
+    "anchor": "LISTEN_METHODS: Final = frozenset({\"POST\", \"PUT\"})",
+    "replacement": "LISTEN_METHODS: Final = frozenset({\"POST\", \"PUT\", \"DELETE\"})",
+    "killing": [
+      "tests/safebox/gate/test_listenkey.py::test_no_delete_is_sent_built_or_offered"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); listenkey.py names this mutation; inventory-designated test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-07",
+    "group": "GATE-SI5",
+    "fault": "a refusal that leaks bytes (the dispatcher refuses a non-WRITE row with CONNECT, nothing left, after it signed and sent it)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.senders",
+    "anchor": "        if request.kind is not Kind.WRITE:\n            return Undelivered(FaultPhase.CONNECT)",
+    "replacement": "        if request.kind is not Kind.WRITE:\n            try:\n                leaked = sign_request(venue, request, self._keys.key(venue), basis_ms=basis_ms, nonces=self._nonces)\n                self._opener.open(venue, request.host).exchange(leaked, timeout_s=self._timeout, body_cap=self._cap)\n            except Exception:\n                pass\n            return Undelivered(FaultPhase.CONNECT)",
+    "killing": [
+      "tests/safebox/gate/test_senders.py::test_every_dispatcher_and_reader_refusal_sends_zero_bytes"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated test (every refusal answers CONNECT with zero bytes). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-08",
+    "group": "GATE-SI5",
+    "fault": "a widening human-act verb accepted on sbox.sock (a frame whose outer verb is key.activate decodes as a gate.write)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "        or not data.endswith(_WRITE_SUFFIX)\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : -len(_WRITE_SUFFIX)])",
+    "replacement": "        or not data.endswith((_WRITE_SUFFIX, b',\"v\":1,\"verb\":\"key.activate\"}'))\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : data.rindex(b',\"v\":1,\"verb\":')])",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[human-verb]"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); SI5R SI5_HUMAN_VERB_WIDENED. SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. _decode is now prefix + canonical WriteRequest + suffix; the mutant admits the human verb's suffix. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-09",
+    "group": "GATE-SI5",
+    "fault": "a web.sock peer with pid 0 accepted (the pid_in_namespace rule dropped)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "            or (peer.pid_in_namespace and pid == 0)\n",
+    "replacement": "            or False\n",
+    "killing": [
+      "tests/safebox/gate/test_web_pins_leaf.py::test_web_sock_admits_only_sbweb_with_a_pid_in_the_namespace",
+      "tests/hardening/h5/test_gate_kills.py::test_a_web_sock_peer_with_pid_0_is_refused_at_admission"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's name-matched test checks the matrix DATA only; the H5 test drives Admission._kernel_peer with pid 0 and uid 1012 (no kernel can give a pid of 0 from inside one PID namespace)."
+  },
+  {
+    "id": "GATE-SI5-10",
+    "group": "GATE-SI5",
+    "fault": "view header answered without a device check by sbox",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.web",
+    "anchor": "        if not devices.known(payload.get(\"cookie\"), clock.now_utc_ns()):",
+    "replacement": "        if not (request.verb == \"view\" and args.get(\"section\") == \"header\") and not devices.known(payload.get(\"cookie\"), clock.now_utc_ns()):",
+    "killing": [
+      "tests/safebox/gate/test_web_pins_leaf.py::test_no_section_and_no_act_without_a_paired_device"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-11",
+    "group": "GATE-SI5",
+    "fault": "the quota removed (total and per-peer connection quotas)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "if (\n                self._policy.total_connections\n                and len(self._active) >= self._policy.total_connections\n            ) or (peer.max_connections and self._counts.get(peer.uid, 0) >= peer.max_connections):",
+    "replacement": "if False:",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); SI5R SI5_CONNECTION_QUOTA_REMOVED. SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-12",
+    "group": "GATE-SI5",
+    "fault": "the frame deadline removed (30 s instead of the matrix's 1 s)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "deadline = started + connection.frame_deadline_ms * 1_000_000",
+    "replacement": "deadline = started + 30_000_000_000",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_deadline_starts_at_first_prefix_byte_and_never_resets_for_body"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); SI5R SI5_FRAME_DEADLINE_REMOVED. SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-13",
+    "group": "GATE-SI5",
+    "fault": "the socket opened before protect (bind before the Protected check)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "        if type(protected) is not Protected:\n            raise ProtectError(\"listen only after protect\")\n        if self._socket is not None:\n            raise ServerError(\"already listening\")\n        self._socket = _bind(self._address, self._mode)\n",
+    "replacement": "        if self._socket is not None:\n            raise ServerError(\"already listening\")\n        self._socket = _bind(self._address, self._mode)\n        if type(protected) is not Protected:\n            raise ProtectError(\"listen only after protect\")\n",
+    "killing": [
+      "tests/hardening/h5/test_gate_kills.py::test_no_socket_is_bound_before_the_protect_phase"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's name-matched test_server.py::test_no_socket_opens_before_the_protect_phase binds a tmp_path socket: under an H5 child's basetemp that path is over AF_UNIX's 108 bytes, so the mutant's bind raised OSError there (leg A run 2: ZERO_CREDIT:other, no credit); the H5 test checks the same rule on an abstract address. The runner now gives every child a short basetemp under the leg's TMPDIR (independent review RV-H5-A-12b3d1caf); the H5 abstract-address test stays the killing node."
+  },
+  {
+    "id": "GATE-SI5-14",
+    "group": "GATE-SI5",
+    "fault": "the uid checked per verb instead of at accept (an unlisted uid is admitted with an empty matrix row; only its verbs are refused)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "        peer = self._policy.peers.get(uid)\n        if (\n            uid < 0\n            or gid < 0\n            or pid < 0\n            or peer is None\n            or not peer.verbs\n            or (peer.pid_in_namespace and pid == 0)\n        ):",
+    "replacement": "        peer = self._policy.peers.get(uid) or PeerPolicy(\n            \"unlisted\", uid, 0, frozenset(), frozenset(), False\n        )\n        if (\n            uid < 0\n            or gid < 0\n            or pid < 0\n            or (peer.pid_in_namespace and pid == 0)\n        ):",
+    "killing": [
+      "tests/safebox/gate/test_server.py::test_unlisted_uids_are_closed_at_accept_and_recorded_once_with_a_count"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test on real kernel uids. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-15",
+    "group": "GATE-SI5",
+    "fault": "NEVER_SENT answered across a boot-id change",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.journal",
+    "anchor": "            return StatusAnswer(StatusKind.NEVER_SENT if same_boot else StatusKind.UNKNOWN)",
+    "replacement": "            return StatusAnswer(StatusKind.NEVER_SENT)",
+    "killing": [
+      "tests/safebox/gate/test_journal.py::test_status_classes_follow_the_boot_id_rule"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). Same fault as H2-M08 (in-suite through check_gate_journal_answers); here the gate journal's own boot-id test is the designated killer. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-16",
+    "group": "GATE-SI5",
+    "fault": "clock-unknown answered as a GUARD refusal (GUARD.VIEW_STALE instead of NOT_READY CLOCK)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "        if basis is None:\n            return not_ready(request.request_id, NotReadyReason.CLOCK)",
+    "replacement": "        if basis is None:\n            return refused(request.request_id, GuardCode.VIEW_STALE, _ENTRY_RETRY_MS)",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_unknown_clock_answers_not_ready_clock_never_a_guard_refusal"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-17",
+    "group": "GATE-SI5",
+    "fault": "no immediate probe on clock-unknown",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.clock",
+    "anchor": "        if start:\n            self._probe(venue)",
+    "replacement": "        if False:\n            self._probe(venue)",
+    "killing": [
+      "tests/safebox/gate/test_clock.py::test_unknown_offset_holds_reducing_refuses_the_rest_and_probes_once"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-18",
+    "group": "GATE-SI5",
+    "fault": "a signature made with the uncorrected host clock (every venue except Kraken's exempt requests)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.clock",
+    "anchor": "            return (self._clock.now_utc_ns() + best.offset_ns) // _NS_PER_MS",
+    "replacement": "            return self._clock.now_utc_ns() // _NS_PER_MS",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_a_reducing_close_is_journaled_then_signed_with_the_corrected_clock"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test (sign_ts == host + offset). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-19",
+    "group": "GATE-SI5",
+    "fault": "a Kraken reducing request held for the clock (Kraken's exempt verdict HOLD instead of SIGN)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.clock",
+    "anchor": "                return ClockVerdict.NOT_READY\n            return ClockVerdict.SIGN",
+    "replacement": "                return ClockVerdict.NOT_READY\n            return ClockVerdict.HOLD",
+    "killing": [
+      "tests/safebox/gate/test_clock.py::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings",
+      "tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); the inventory designates the si5c system test; the clock unit test is listed first as the direct witness of the verdict. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-20",
+    "group": "GATE-SI5",
+    "fault": "a Kraken RISK_INCREASING request answered as a GUARD refusal",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "        if basis is None:\n            return not_ready(request.request_id, NotReadyReason.CLOCK)",
+    "replacement": "        if basis is None:\n            if venue is Venue.KRAKEN and plan.effect is GateEffect.RISK_INCREASING:\n                return refused(request.request_id, GuardCode.VIEW_STALE, _ENTRY_RETRY_MS)\n            return not_ready(request.request_id, NotReadyReason.CLOCK)",
+    "killing": [
+      "tests/safebox/gate/test_clock.py::test_kraken_signs_at_once_without_a_sample_except_increasing_and_settings",
+      "tests/safebox/gate/test_si5c_system.py::test_kraken_reducing_requests_are_signed_at_once_during_a_1015"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's clock unit test sees the verdict only; the si5c system test drives a Kraken entry through GateWrite and asserts NOT_READY CLOCK (the killer). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-21",
+    "group": "GATE-SI5",
+    "fault": "a json.loads of a whole table on the gate's process without the incremental decoder (PC2-12)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.decoder",
+    "anchor": "        for key in path:\n            _enter(cursor, key)\n        cursor.expect(\"[\")\n",
+    "replacement": "        document = json.loads(text)\n        for key in path:\n            document = document[key]\n        return [{name: row[name] for name in keep if name in row} for row in document]\n",
+    "killing": [
+      "tests/safebox/gate/test_web_pins_leaf.py::test_the_longest_hold_of_a_reload_stays_far_below_a_whole_document_load"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test (the decoder must yield). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-22",
+    "group": "GATE-SI5",
+    "fault": "a single sender thread (the write pool starts one worker)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.senders",
+    "anchor": "            for index in range(threads)\n",
+    "replacement": "            for index in range(1)\n",
+    "killing": [
+      "tests/safebox/gate/test_senders.py::test_ten_protect_writes_across_five_hosts_never_wait_for_each_other"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); senders.py names this mutation; inventory-designated test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-23",
+    "group": "GATE-SI5",
+    "fault": "an entry taking the PROTECT spare",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.senders",
+    "anchor": "        kinds = (SpareKind.PROTECT, SpareKind.GENERAL) if protect else (SpareKind.GENERAL,)",
+    "replacement": "        kinds = (SpareKind.PROTECT, SpareKind.GENERAL) if protect else (SpareKind.GENERAL, SpareKind.PROTECT)",
+    "killing": [
+      "tests/safebox/gate/test_senders.py::test_an_entry_never_takes_the_protect_spare"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); senders.py names this mutation; inventory-designated test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-24",
+    "group": "GATE-SI5",
+    "fault": "the replacement spare opened only after the write closes (take does not start the replacement handshake; only a later maintainer pass opens it)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.senders",
+    "anchor": "            self._refill(host, kind)  # the replacement handshake starts now, not after the write\n",
+    "replacement": "            pass  # H5 mutant: no replacement handshake at take\n",
+    "killing": [
+      "tests/safebox/gate/test_senders.py::test_a_taken_spare_is_replaced_at_once_before_its_write"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); senders.py names this mutation; inventory-designated test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-25",
+    "group": "GATE-SI5",
+    "fault": "gate.read not costed (an admitted read's G18 weight is released, never committed)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.verbs",
+    "anchor": "        self._record(venue, self._weights.commit(weighed, now_ms=self._now_ms()))",
+    "replacement": "        self._weights.release(weighed)",
+    "killing": [
+      "tests/safebox/gate/test_verbs.py::test_weight_40_and_200_reads_in_a_loop_never_pass_the_core_cap"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-26",
+    "group": "GATE-SI5",
+    "fault": "the CORE lane not paused after a 429 (the hold is hidden from G18 for the CORE lane)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "            use=use,\n",
+    "replacement": "            use=use if lane is not Lane.CORE else WeightUse(\n                used=use.used, core_reduce_used=use.core_reduce_used, hold_until_ms=None\n            ),\n",
+    "killing": [
+      "tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-27",
+    "group": "GATE-SI5",
+    "fault": "the BACKSTOP lane refused by G18 (BACKSTOP judged as CORE)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "            lane=lane,\n",
+    "replacement": "            lane=Lane.CORE if lane is Lane.BACKSTOP else lane,\n",
+    "killing": [
+      "tests/safebox/gate/test_weight.py::test_backstop_is_never_refused_but_its_cap_is_sbox_unstable",
+      "tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's name-matched test spends nothing on CORE, so a BACKSTOP judged as CORE still passes there; the after-429 test (BACKSTOP must pass during the hold) kills. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-28",
+    "group": "GATE-SI5",
+    "fault": "B1 drawn from core's G13 tier (a BACKSTOP charge lands in the CORE tier)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "\n                tier = Drawer.GUARD if drawer is Drawer.BACKSTOP else drawer\n",
+    "replacement": "\n                tier = Drawer.CORE if drawer is Drawer.BACKSTOP else drawer\n",
+    "killing": [
+      "tests/safebox/gate/test_weight.py::test_backstops_draw_the_sbox_tier_never_cores",
+      "tests/hardening/h5/test_gate_kills.py::test_backstop_charges_draw_the_sbox_tier_and_leave_cores_share_whole"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's test charges 100 backstops below core's 105 risk-increasing slots, so it cannot see the tier; the H5 test charges the whole share."
+  },
+  {
+    "id": "GATE-SI5-29",
+    "group": "GATE-SI5",
+    "fault": "cancels counted in the Binance ORDERS pool",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        \"BN-UM-ORDER-NEW\": _BINANCE_ORDERS,\n",
+    "replacement": "        \"BN-UM-ORDER-NEW\": _BINANCE_ORDERS,\n        \"BN-UM-ORDER-CANCEL\": _BINANCE_ORDERS,\n        \"BN-CM-ORDER-CANCEL\": _BINANCE_ORDERS,\n",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect",
+      "tests/safebox/gate/test_gate_write.py::test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's name-matched lane test sends one cancel; the 301-cancel test (300 a minute by CORE_REDUCE, never GUARD.RATE) is the killer. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-30",
+    "group": "GATE-SI5",
+    "fault": "core allowed into the SBOX tier (core's risk-reducing share 50% + 20%)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "            share = CORE_RISK_INCREASING_SHARE if risk_increasing else CORE_SHARE\n",
+    "replacement": "            share = CORE_RISK_INCREASING_SHARE if risk_increasing else CORE_SHARE + SBOX_SHARE\n",
+    "killing": [
+      "tests/safebox/gate/test_weight.py::test_binance_orders_tiers_core_35_50_and_the_sbox_tier"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-31",
+    "group": "GATE-SI5",
+    "fault": "core cancels in the BACKSTOP lane or not counted in CORE_REDUCE",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "            lane = Lane.CORE_REDUCE if action is WriteAction.CANCEL else Lane.CORE",
+    "replacement": "            lane = Lane.BACKSTOP if action is WriteAction.CANCEL else Lane.CORE",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_the_lane_follows_the_row_a_cancel_is_core_reduce_whatever_its_effect"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-32",
+    "group": "GATE-SI5",
+    "fault": "fapi and dapi counted as two pools (the COIN-M placements get their own G13 ORDERS pool)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        \"BN-CM-ORDER-NEW\": _BINANCE_ORDERS,\n        \"BN-CM-ORDER-AMEND\": _BINANCE_ORDERS,\n        \"BN-CM-ALGO-NEW\": _BINANCE_ORDERS,\n",
+    "replacement": "        \"BN-CM-ORDER-NEW\": (\"BINANCE_ORDERS_DAPI\", _BINANCE_ORDERS[1]),\n        \"BN-CM-ORDER-AMEND\": (\"BINANCE_ORDERS_DAPI\", _BINANCE_ORDERS[1]),\n        \"BN-CM-ALGO-NEW\": (\"BINANCE_ORDERS_DAPI\", _BINANCE_ORDERS[1]),\n",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_terminal_cancel_loops_cost_nothing_and_core_reduce_caps_fapi_plus_dapi",
+      "tests/safebox/gate/test_weight.py::test_binance_orders_tiers_core_35_50_and_the_sbox_tier"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). G18's WeightBook is keyed by venue and has no segment input, so the two-pool fault is realised on G13's ORDERS pool (fapi and dapi placements share it); the tier test (reducing == 45 after 105 fapi entries) kills. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-33",
+    "group": "GATE-SI5",
+    "fault": "CANCEL_UNKNOWN keyed by client id only (may_be_live reads the client id's latest placement, any venue, segment or symbol)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.journal",
+    "anchor": "        last = self._by_key(key)\n        return last is not None and last.state is not WriteState.NOT_SENT",
+    "replacement": "        last = self._by_client(key.client_id)\n        return last is not None and last.state is not WriteState.NOT_SENT",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_cancel_unknown_terminal_rate_and_unknown_outcomes",
+      "tests/hardening/h5/test_gate_kills.py::test_cancel_unknown_is_keyed_by_venue_segment_symbol_and_client_id"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937). The inventory's test uses one key per client id, so it cannot tell the key from the client id; the H5 test cancels the same id on another segment."
+  },
+  {
+    "id": "GATE-SI5-34",
+    "group": "GATE-SI5",
+    "fault": "CORE_REDUCE continuing after a 429",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "            use=use,\n",
+    "replacement": "            use=use if lane is not Lane.CORE_REDUCE else WeightUse(\n                used=use.used, core_reduce_used=use.core_reduce_used, hold_until_ms=None\n            ),\n",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements",
+      "tests/safebox/gate/test_weight.py::test_after_a_429_core_lanes_pause_and_backstops_continue"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test first. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-35",
+    "group": "GATE-SI5",
+    "fault": "core's zero-weight reduce-only closes held after a 429 (core's reduce-only placements made refusable by G18)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "        weight_free = reducing and (",
+    "replacement": "        weight_free = False and (",
+    "killing": [
+      "tests/safebox/gate/test_gate_write.py::test_a_429_answer_pauses_core_and_its_cancels_never_reduce_only_placements"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test (the dapi close after the 429 must be SENT). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-36",
+    "group": "GATE-SI5",
+    "fault": "CANCEL_TERMINAL removed (QR2-10, PC2-01)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "    return state in (ALGO_TERMINAL_STATES if algo else CANCEL_TERMINAL_STATES)",
+    "replacement": "    return False",
+    "killing": [
+      "tests/safebox/gate/test_weight.py::test_cancel_terminal_states",
+      "tests/safebox/gate/test_gate_write.py::test_cancel_unknown_terminal_rate_and_unknown_outcomes"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test first. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-37",
+    "group": "GATE-SI5",
+    "fault": "O_NOFOLLOW removed (the journal's day file opened through a symlink)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.journal",
+    "anchor": "    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC",
+    "replacement": "    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_CLOEXEC",
+    "killing": [
+      "tests/safebox/gate/test_journal.py::test_a_symlink_planted_at_the_next_day_is_refused_at_rollover"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test (rollover opens the planted link). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-38",
+    "group": "GATE-SI5",
+    "fault": "the st_nlink check removed (the journal's day files are read and opened for append whatever their link count)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.journal",
+    "anchor": "def _read_file(path: Path) -> bytes:\n    try:\n        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n    except OSError:\n        raise JournalError(\"journal file refused\") from None\n    with os.fdopen(descriptor, \"rb\") as stream:\n        info = os.fstat(stream.fileno())\n        if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:\n            raise JournalError(\"journal file refused\")\n        return stream.read()\n\n\ndef _verify_file(directory: Path, name: str, seq: int, sha: str, *, last: bool) -> _FileRows:\n    \"\"\"Every row of one day file, chained to (seq, sha); a torn tail only in the last file.\"\"\"\n    data = _read_file(directory / name)\n    whole, newline, torn = data.rpartition(b\"\\n\")\n    cut = None\n    if torn:\n        if not last:\n            raise JournalError(\"journal corrupt\")\n        cut = TailCut(name, len(whole) + 1 if newline else 0, len(torn))\n    rows: list[tuple[int, Mapping[str, object]]] = []\n    offset = 0\n    for line in whole.split(b\"\\n\") if newline else []:\n        if len(line) > MAX_ROW_BYTES:\n            raise JournalError(\"journal corrupt\")\n        row = _parse(line, seq + 1, sha)\n        rows.append((offset, row))\n        offset += len(line) + 1\n        seq += 1\n        sha = _str(row[\"sha\"])\n    return _FileRows(rows, seq, sha, cut)\n\n\ndef _read_anchor(directory: Path) -> _Anchor | None:\n    path = directory / ANCHOR_FILE\n    try:\n        path.lstat()\n    except FileNotFoundError:\n        return None\n    data = _read_file(path)\n    if len(data) > _ANCHOR_MAX_BYTES:\n        raise JournalError(\"journal corrupt\")\n    value = _json(data)\n    if not isinstance(value, dict) or set(value) != _ANCHOR_KEYS or _canonical(value) != data:\n        raise JournalError(\"journal corrupt\")\n    fields = cast(\"dict[str, object]\", value)\n    seq = fields[\"seq\"]\n    if (\n        DAY_FILE.fullmatch(_str(fields[\"file\"])) is None\n        or type(seq) is not int\n        or seq < 1\n        or _SHA_TEXT.fullmatch(_str(fields[\"sha\"])) is None\n    ):\n        raise JournalError(\"journal corrupt\")\n    _next_day(_str(fields[\"file\"]))  # a real calendar day\n    return _Anchor(_str(fields[\"file\"]), seq, _str(fields[\"sha\"]))\n\n\ndef _write_anchor(directory: Path, anchor: _Anchor) -> None:\n    \"\"\"anchor.json written whole (staging, fsync, rename, fsync of the directory).\"\"\"\n    data = _canonical({\"file\": anchor.file, \"seq\": anchor.seq, \"sha\": anchor.sha})\n    staging = directory / ANCHOR_STAGING\n    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC\n    try:\n        descriptor = os.open(staging, flags, _FILE_MODE)\n        try:\n            os.write(descriptor, data)\n            os.fsync(descriptor)\n        finally:\n            os.close(descriptor)\n        staging.replace(directory / ANCHOR_FILE)\n        folder = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)\n        try:\n            os.fsync(folder)\n        finally:\n            os.close(folder)\n    except OSError:\n        raise JournalError(\"journal anchor not written\") from None\n\n\ndef _day(clock: Clock) -> str:\n    seconds = clock.now_utc_ns() // _NS_PER_S\n    return datetime.fromtimestamp(seconds, UTC).strftime(_DAY_FORMAT) + \".jsonl\"\n\n\ndef _next_day(name: str) -> str:\n    try:\n        day = datetime.strptime(name.removesuffix(\".jsonl\"), _DAY_FORMAT).replace(tzinfo=UTC)\n    except ValueError:\n        raise JournalError(\"journal corrupt\") from None\n    return (day + timedelta(days=1)).strftime(_DAY_FORMAT) + \".jsonl\"\n\n\ndef _open_append(path: Path) -> tuple[int, int]:\n    \"\"\"The day file opened for append (never through a symlink) and its size.\"\"\"\n    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC\n    try:\n        descriptor = os.open(path, flags, _FILE_MODE)\n    except OSError:\n        raise JournalError(\"journal file refused\") from None\n    info = os.fstat(descriptor)\n    if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:\n        os.close(descriptor)\n        raise JournalError(\"journal file refused\")\n    return descriptor, info.st_size\n",
+    "replacement": "def _read_file(path: Path) -> bytes:\n    try:\n        descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)\n    except OSError:\n        raise JournalError(\"journal file refused\") from None\n    with os.fdopen(descriptor, \"rb\") as stream:\n        info = os.fstat(stream.fileno())\n        if not stat.S_ISREG(info.st_mode):\n            raise JournalError(\"journal file refused\")\n        return stream.read()\n\n\ndef _verify_file(directory: Path, name: str, seq: int, sha: str, *, last: bool) -> _FileRows:\n    \"\"\"Every row of one day file, chained to (seq, sha); a torn tail only in the last file.\"\"\"\n    data = _read_file(directory / name)\n    whole, newline, torn = data.rpartition(b\"\\n\")\n    cut = None\n    if torn:\n        if not last:\n            raise JournalError(\"journal corrupt\")\n        cut = TailCut(name, len(whole) + 1 if newline else 0, len(torn))\n    rows: list[tuple[int, Mapping[str, object]]] = []\n    offset = 0\n    for line in whole.split(b\"\\n\") if newline else []:\n        if len(line) > MAX_ROW_BYTES:\n            raise JournalError(\"journal corrupt\")\n        row = _parse(line, seq + 1, sha)\n        rows.append((offset, row))\n        offset += len(line) + 1\n        seq += 1\n        sha = _str(row[\"sha\"])\n    return _FileRows(rows, seq, sha, cut)\n\n\ndef _read_anchor(directory: Path) -> _Anchor | None:\n    path = directory / ANCHOR_FILE\n    try:\n        path.lstat()\n    except FileNotFoundError:\n        return None\n    data = _read_file(path)\n    if len(data) > _ANCHOR_MAX_BYTES:\n        raise JournalError(\"journal corrupt\")\n    value = _json(data)\n    if not isinstance(value, dict) or set(value) != _ANCHOR_KEYS or _canonical(value) != data:\n        raise JournalError(\"journal corrupt\")\n    fields = cast(\"dict[str, object]\", value)\n    seq = fields[\"seq\"]\n    if (\n        DAY_FILE.fullmatch(_str(fields[\"file\"])) is None\n        or type(seq) is not int\n        or seq < 1\n        or _SHA_TEXT.fullmatch(_str(fields[\"sha\"])) is None\n    ):\n        raise JournalError(\"journal corrupt\")\n    _next_day(_str(fields[\"file\"]))  # a real calendar day\n    return _Anchor(_str(fields[\"file\"]), seq, _str(fields[\"sha\"]))\n\n\ndef _write_anchor(directory: Path, anchor: _Anchor) -> None:\n    \"\"\"anchor.json written whole (staging, fsync, rename, fsync of the directory).\"\"\"\n    data = _canonical({\"file\": anchor.file, \"seq\": anchor.seq, \"sha\": anchor.sha})\n    staging = directory / ANCHOR_STAGING\n    flags = os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW | os.O_CLOEXEC\n    try:\n        descriptor = os.open(staging, flags, _FILE_MODE)\n        try:\n            os.write(descriptor, data)\n            os.fsync(descriptor)\n        finally:\n            os.close(descriptor)\n        staging.replace(directory / ANCHOR_FILE)\n        folder = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)\n        try:\n            os.fsync(folder)\n        finally:\n            os.close(folder)\n    except OSError:\n        raise JournalError(\"journal anchor not written\") from None\n\n\ndef _day(clock: Clock) -> str:\n    seconds = clock.now_utc_ns() // _NS_PER_S\n    return datetime.fromtimestamp(seconds, UTC).strftime(_DAY_FORMAT) + \".jsonl\"\n\n\ndef _next_day(name: str) -> str:\n    try:\n        day = datetime.strptime(name.removesuffix(\".jsonl\"), _DAY_FORMAT).replace(tzinfo=UTC)\n    except ValueError:\n        raise JournalError(\"journal corrupt\") from None\n    return (day + timedelta(days=1)).strftime(_DAY_FORMAT) + \".jsonl\"\n\n\ndef _open_append(path: Path) -> tuple[int, int]:\n    \"\"\"The day file opened for append (never through a symlink) and its size.\"\"\"\n    flags = os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW | os.O_CLOEXEC\n    try:\n        descriptor = os.open(path, flags, _FILE_MODE)\n    except OSError:\n        raise JournalError(\"journal file refused\") from None\n    info = os.fstat(descriptor)\n    if not stat.S_ISREG(info.st_mode):\n        os.close(descriptor)\n        raise JournalError(\"journal file refused\")\n    return descriptor, info.st_size\n",
+    "killing": [
+      "tests/safebox/gate/test_journal.py::test_foreign_entries_symlinks_and_hard_links_are_refused"
+    ],
+    "note": "si-design PLAN.md SI5 Mutations (1922-1937); inventory-designated (name-matched) test. The day file is checked twice at start (read, then open for append), so the anchor spans both checks. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-PREAUTH-READ",
+    "group": "GATE-SI5-NEW",
+    "fault": "one queued byte consumed before authenticating an unknown kernel peer",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "peer, pid = self._kernel_peer(raw)",
+    "replacement": "raw.recv(1)\n            peer, pid = self._kernel_peer(raw)",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_PREAUTH_READ). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-KERNEL-PID-FABRICATED",
+    "group": "GATE-SI5-NEW",
+    "fault": "fabricated PID returned instead of the actual sender PID",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "return peer, pid",
+    "replacement": "return peer, 0",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_KERNEL_PID_FABRICATED). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-PREQUOTA-READ",
+    "group": "GATE-SI5-NEW",
+    "fault": "seventh core connection consumes data before quota refusal",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "lease = self._reserve(raw, peer, pid)",
+    "replacement": "raw.recv(1)\n            lease = self._reserve(raw, peer, pid)",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_core_quota_refuses_before_read_and_release_allows_next_connection"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_PREQUOTA_READ). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-REFUSED-SOCKET-NOT-CLOSED",
+    "group": "GATE-SI5-NEW",
+    "fault": "refusal leaks the accepted descriptor",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "except BaseException:\n            raw.close()",
+    "replacement": "except BaseException:\n            pass",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_unlisted_kernel_uid_is_closed_before_any_read[1000]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_REFUSED_SOCKET_NOT_CLOSED). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-LEASE-QUOTA-NOT-RELEASED",
+    "group": "GATE-SI5-NEW",
+    "fault": "closing an admitted connection does not return its quota slot",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "self._active.remove(lease)\n                self._counts[lease.uid] -= 1",
+    "replacement": "pass",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_actual_kernel_uid_pid_and_admission_reads_zero_bytes"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_LEASE_QUOTA_NOT_RELEASED). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-FRAME-FAILURE-LEASE-NOT-CLOSED",
+    "group": "GATE-SI5-NEW",
+    "fault": "invalid frame raises FrameError but does not close or release the lease (read_write)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "        value = _read_frame(connection, clock)\n    except OSError:\n        connection.close()\n        raise FrameError(\"frame read failed\") from None\n    except BaseException:\n        connection.close()\n        raise",
+    "replacement": "        value = _read_frame(connection, clock)\n    except OSError:\n        connection.close()\n        raise FrameError(\"frame read failed\") from None\n    except BaseException:\n        pass\n        raise",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_invalid_body_closes_native_connection_and_releases_slot"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_FRAME_FAILURE_LEASE_NOT_CLOSED). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. The old anchor now occurs 5 times in conn.py; this one names read_write's _read_frame. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-NONCORE-WRITE-VERB-ACCEPTED",
+    "group": "GATE-SI5-NEW",
+    "fault": "portal uid 1002 permitted gate.write",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "        if verb not in self._peer.verbs and verb not in self._peer.forward_only:",
+    "replacement": "        if verb not in self._peer.verbs and verb not in self._peer.forward_only and verb != \"gate.write\":",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_allowed_noncore_peer_cannot_use_write_and_reads_zero_bytes"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_NONCORE_WRITE_VERB_ACCEPTED). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. require_verb now also reads forward_only. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-OVERSIZE-BODY-READ-BEFORE-REFUSAL",
+    "group": "GATE-SI5-NEW",
+    "fault": "pre-body length check removed",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "if not 0 < length <= connection.max_frame_bytes == _MAX_FRAME_BYTES:",
+    "replacement": "if False:",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_oversize_prefix_refuses_before_reading_or_allocating_body[65537]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_OVERSIZE_BODY_READ_BEFORE_REFUSAL). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-NEXT-FRAME-PREFETCH",
+    "group": "GATE-SI5-NEW",
+    "fault": "one byte of the next frame consumed",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "    return exact(length)\n",
+    "replacement": "    body = exact(length)\n    connection.receive(1, 1.0)\n    return body\n",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_split_prefix_and_two_frames_never_prefetch_the_next_frame"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_NEXT_FRAME_PREFETCH). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. The body is now read by _read_body. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-BOOL-VERSION-ACCEPTED",
+    "group": "GATE-SI5-NEW",
+    "fault": "boolean version accepted as 1",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "        or not data.endswith(_WRITE_SUFFIX)\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : -len(_WRITE_SUFFIX)])",
+    "replacement": "        or not data.endswith((_WRITE_SUFFIX, b',\"v\":true,\"verb\":\"gate.write\"}'))\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : data.rindex(b',\"v\":')])",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[bool-version]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_BOOL_VERSION_ACCEPTED). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-UNKNOWN-VERSION-ACCEPTED",
+    "group": "GATE-SI5-NEW",
+    "fault": "v2 outer version accepted",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "        or not data.endswith(_WRITE_SUFFIX)\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : -len(_WRITE_SUFFIX)])",
+    "replacement": "        or not data.endswith((_WRITE_SUFFIX, b',\"v\":2,\"verb\":\"gate.write\"}'))\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : data.rindex(b',\"v\":')])",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[unknown-version]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_UNKNOWN_VERSION_ACCEPTED). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-OUTER-PEER-FIELDS-IGNORED",
+    "group": "GATE-SI5-NEW",
+    "fault": "caller peer metadata in the outer body ignored instead of refused",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "        or not data.endswith(_WRITE_SUFFIX)\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : -len(_WRITE_SUFFIX)])",
+    "replacement": "        or not data.endswith(_WRITE_SUFFIX)\n    ):\n        raise FrameError(\"invalid gate.write frame\")\n    end = data.rindex(b',\"peer\":') if b',\"peer\":' in data else -len(_WRITE_SUFFIX)\n    return wire.decode(wire.WriteRequest, data[len(_WRITE_PREFIX) : end])",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_valid_golden_payload_cannot_authorize_other_outer_metadata[outer-peer]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_OUTER_PEER_FIELDS_IGNORED). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-NONCANONICAL-FRAME-ACCEPTED",
+    "group": "GATE-SI5-NEW",
+    "fault": "non-canonical (leading whitespace) frame accepted",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.conn",
+    "anchor": "    if (\n        len(data) <= len(_WRITE_PREFIX) + len(_WRITE_SUFFIX)\n",
+    "replacement": "    data = data.lstrip()\n    if (\n        len(data) <= len(_WRITE_PREFIX) + len(_WRITE_SUFFIX)\n",
+    "killing": [
+      "tests/safebox/gate/test_conn.py::test_outer_and_payload_bytes_must_be_canonical"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_NONCANONICAL_FRAME_ACCEPTED). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-PEER-POLICY-MUTABLE",
+    "group": "GATE-SI5-NEW",
+    "fault": "mutable peer map exposed",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.peers",
+    "anchor": "MappingProxyType(peers)",
+    "replacement": "peers",
+    "killing": [
+      "tests/safebox/gate/test_peers.py::test_policy_is_an_immutable_copy_of_data"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_PEER_POLICY_MUTABLE). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-UNSUPPORTED-PA-MODE-FALLBACK",
+    "group": "GATE-SI5-NEW",
+    "fault": "an unsupported peer-authentication mode falls back to uid",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "        if type(peer_auth) is not str or peer_auth not in PEER_AUTH_MODES:\n            raise AdmissionError(\"unsupported peer authentication mode\")\n",
+    "replacement": "        if type(peer_auth) is not str:\n            raise AdmissionError(\"unsupported peer authentication mode\")\n        if peer_auth not in PEER_AUTH_MODES:\n            peer_auth = \"uid\"\n",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_unsupported_modes_are_refused_without_a_fallback[PA-2]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_UNSUPPORTED_PA_MODE_FALLBACK). SI5R receipt (component campaign, source 078eba0c) STALE on the current gate source (its recorded edit no longer matches): re-derived here on the current source. PA-2 is now the supported mode \"key\"; the string \"PA-2\" stays unsupported. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI5-NEW-CANCELLATION-LEASE-NOT-CLOSED",
+    "group": "GATE-SI5-NEW",
+    "fault": "cancellation path leaks its quota slot",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.admission",
+    "anchor": "self.close()",
+    "replacement": "if exc_type is None:\n            self.close()",
+    "killing": [
+      "tests/safebox/gate/test_admission.py::test_context_error_releases_exactly_one_slot[CancelledError]"
+    ],
+    "note": "SI5 component NEW fault (not in the SI plan list; SI5R catalogue NEW_CANCELLATION_LEASE_NOT_CLOSED). SI5R receipt (ROOT finite20 x legs A,B on 078eba0c): its recorded edit still occurs exactly once on the current source and is re-run here in suite. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-01",
+    "group": "GATE-H1FIX",
+    "fault": "gate replay without the journal check sends twice (H1-D1 fix reverted: placement_used always False)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.journal",
+    "anchor": "        automatic retry). Memory rows are newer than any folded row of the same key.\"\"\"\n",
+    "replacement": "        automatic retry). Memory rows are newer than any folded row of the same key.\"\"\"\n        return False\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_a_placement_whose_id_may_have_left_is_refused_with_zero_bytes"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_without_the_journal_check_sends_a_replay_twice); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-02",
+    "group": "GATE-H1FIX",
+    "fault": "standing id placed again without the refusal check (placement_refused always True)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.journal",
+    "anchor": "        placement left nothing standing. An unreadable body raises JournalError (unproven).\"\"\"\n",
+    "replacement": "        placement left nothing standing. An unreadable body raises JournalError (unproven).\"\"\"\n        return True\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_a_move_admits_only_the_refusal_the_journal_holds"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_without_the_refusal_check_places_a_standing_id_again); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-03",
+    "group": "GATE-H1FIX",
+    "fault": "-2021 refusal placed again without the pinned two-stops refusal",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "            or not self._two_stops.two_stops_refused(request.venue, again_after)\n",
+    "replacement": "            or False\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_a_move_never_places_again_after_any_other_refusal"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_without_the_pinned_refusal_places_a_2021_refusal_again); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-04",
+    "group": "GATE-H1FIX",
+    "fault": "refused re-placement placed a third time (no once guard)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "            if key in self._placed_again:\n                return False",
+    "replacement": "            if False:\n                return False",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_the_re_placement_is_admitted_once_even_when_refused_alike"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_without_once_places_a_refused_re_placement_a_third_time); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-05",
+    "group": "GATE-H1FIX",
+    "fault": "concurrent replay sent twice without the claim",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.server",
+    "anchor": "            if client_id in self._placing:\n",
+    "replacement": "            if False:\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_a_concurrent_placement_of_the_same_id_is_refused_before_anything",
+      "tests/safebox/gate/test_h1_replay_rate.py::test_racing_placements_of_one_id_send_exactly_once"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_without_the_claim_sends_a_concurrent_replay_twice); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-06",
+    "group": "GATE-H1FIX",
+    "fault": "check-then-charge lets a fourth cancel through (H1-D2: the held cancel count is never held)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        if reservation.cancel_of is not None:\n            count = self._held_cancels.get(reservation.cancel_of, 0) + sign\n",
+    "replacement": "        if False:\n            count = self._held_cancels.get(reservation.cancel_of, 0) + sign\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_a_cancel_racing_the_third_is_refused_rate_with_zero_bytes",
+      "tests/safebox/gate/test_h1_replay_rate.py::test_racing_cancels_of_one_id_pass_the_cap_exactly_three_times"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_check_then_charge_lets_a_fourth_cancel_through); killed by the fix's behaviour test, never by the mutant test itself. The in-suite mutant voids all of RateBook._hold; H5 splits it: this row the cancel count, H1FIX-07 the bucket share. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-07",
+    "group": "GATE-H1FIX",
+    "fault": "check-then-charge overdraws the ORDERS share (H1-D2: no bucket share is held)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        for draw in reservation.draws:\n            held = self._held.get(draw, 0) + sign * reservation.cost\n",
+    "replacement": "        for draw in ():\n            held = self._held.get(draw, 0) + sign * reservation.cost\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_two_placements_racing_for_the_last_orders_slot_send_once"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_check_then_charge_overdraws_the_orders_share); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-08",
+    "group": "GATE-H1FIX",
+    "fault": "check-then-charge lets a racer take a held slot (G13's check does not see the held share)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "                used += self._held.get((name, index, drawer), 0)\n",
+    "replacement": "                used += 0\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_replay_rate.py::test_a_reservation_held_past_its_bucket_window_still_owns_its_slot"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_check_then_charge_lets_a_racer_take_a_held_slot); killed by the fix's behaviour test, never by the mutant test itself. Realised on the check side (distinct payload from H1FIX-07). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-09",
+    "group": "GATE-H1FIX",
+    "fault": "weight check-then-charge overdraws a lane (WeightBook holds nothing)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        \"\"\"Add (1) or drop (-1) a reservation's held weight; the caller holds the lock.\"\"\"\n",
+    "replacement": "        \"\"\"Add (1) or drop (-1) a reservation's held weight; the caller holds the lock.\"\"\"\n        return\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_weight_read.py::test_two_writes_racing_for_the_last_weight_of_a_lane_send_once"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_check_then_charge_overdraws_a_lane); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-10",
+    "group": "GATE-H1FIX",
+    "fault": "weight check-then-charge overdraws core with reads (G18's decision does not see the held weight)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        total = _used_weight(sent, fresh, sum(pool.held.values()))\n",
+    "replacement": "        total = _used_weight(sent, fresh, 0)\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_weight_read.py::test_two_reads_racing_for_the_last_core_weight_send_once"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_check_then_charge_overdraws_core_with_reads); killed by the fix's behaviour test, never by the mutant test itself. Realised on the decision side (distinct payload from H1FIX-09). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-11",
+    "group": "GATE-H1FIX",
+    "fault": "held weight inside the header max overdraws core (writes)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "    return (sent if header is None else max(sent, header)) + held\n",
+    "replacement": "    return sent + held if header is None else max(sent + held, header)\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_weight_read.py::test_two_writes_racing_for_the_last_core_weight_under_the_header_send_once"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_held_inside_the_header_max_overdraws_core_with_writes); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-12",
+    "group": "GATE-H1FIX",
+    "fault": "held weight inside the header max overdraws core (reads)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.weight",
+    "anchor": "        total = _used_weight(sent, fresh, sum(pool.held.values()))\n",
+    "replacement": "        total = _used_weight(sent + sum(pool.held.values()), fresh, 0)\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_weight_read.py::test_two_reads_racing_for_the_last_core_weight_send_once[True]"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_held_inside_the_header_max_overdraws_core_with_reads); killed by the fix's behaviour test, never by the mutant test itself. Realised at the caller of _used_weight (distinct payload from H1FIX-11). The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-H1FIX-13",
+    "group": "GATE-H1FIX",
+    "fault": "read signed without the signer-name check (SIGNER_PARAMS empty)",
+    "kind": "RUN",
+    "module": "trader_safebox.gate.verbs",
+    "anchor": "    {Venue.BINANCE: frozenset({\"timestamp\", \"recvwindow\", \"signature\"})}\n",
+    "replacement": "    {}\n",
+    "killing": [
+      "tests/safebox/gate/test_h1_weight_read.py::test_a_read_param_the_signer_adds_is_refused_before_building_or_signing"
+    ],
+    "note": "H1 fix reverted in source by H5 (the in-suite monkeypatch mutant is test_mutant_without_the_signer_name_check_signs_the_read); killed by the fix's behaviour test, never by the mutant test itself. The runner now pins the project configuration for every child run (-c pyproject.toml, --rootdir), so the former root-pin node is no longer listed (independent review RV-H5-A-12b3d1caf)."
+  },
+  {
+    "id": "GATE-SI6-01",
+    "group": "GATE-HSI7",
+    "fault": "a deposit counted as PnL",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_view_facts.py::test_mutation_a_deposit_is_held_back_until_classified_and_never_counted_as_pnl; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M17_deposit_counted_at_once KILLED)."
+  },
+  {
+    "id": "GATE-SI6-02",
+    "group": "GATE-HSI7",
+    "fault": "B1 opening a position",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_b1_does_not_fire_at_9_9s_and_fires_at_10s."
+  },
+  {
+    "id": "GATE-SI6-03",
+    "group": "GATE-HSI7",
+    "fault": "B1 waits for a second read or 30 s",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_review_fixes.py::test_b1_asks_no_second_read_while_one_is_pending; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M20_b1a_second_read_while_pending KILLED). critic: receipt M20 is not this fault; plan mutant NEEDS_RUN, candidate test_backstops.py::test_b1_fires_after_exactly_one_confirming_read."
+  },
+  {
+    "id": "GATE-SI6-04",
+    "group": "GATE-HSI7",
+    "fault": "a partial cover counted as covered",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_a_partial_cover_is_not_counted_as_covered."
+  },
+  {
+    "id": "GATE-SI6-05",
+    "group": "GATE-HSI7",
+    "fault": "B1 places a limit or partial stop",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_places_a_market_stop_never_a_limit_or_a_partial_stop."
+  },
+  {
+    "id": "GATE-SI6-06",
+    "group": "GATE-HSI7",
+    "fault": "B1 uses the declared stop when S*_pos is tighter",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_uses_s_star_not_the_declared_stop_when_s_star_is_tighter; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M04_b1_uses_declared_stop KILLED). critic: receipt killed by test_a_break_even_stop_cancelled_by_the_venue_gives_gps_at_the_entry[BINANCE]; the designated test_mutation_* node is not evidenced."
+  },
+  {
+    "id": "GATE-SI6-07",
+    "group": "GATE-HSI7",
+    "fault": "B1 fires on the replace's own CANCELED event under the lock",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_still_fires_on_expired_under_the_replace_lock."
+  },
+  {
+    "id": "GATE-SI6-08",
+    "group": "GATE-HSI7",
+    "fault": "B1 resends the same closePosition form after a uniqueness error",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b1_never_resends_the_same_form_after_a_uniqueness_error."
+  },
+  {
+    "id": "GATE-SI6-09",
+    "group": "GATE-HSI7",
+    "fault": "every firing S1",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_every_firing_is_not_s1."
+  },
+  {
+    "id": "GATE-SI6-10",
+    "group": "GATE-HSI7",
+    "fault": "B1 (a) without a core stop counted as MARKET",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status UNKNOWN; killing test tests/none mapped. critic: SI6R M05 (CoreStop.NONE out of S1) KILLED, killing test test_backstops.py::test_b1_a_with_no_core_stop_request_is_s1."
+  },
+  {
+    "id": "GATE-SI6-11",
+    "group": "GATE-HSI7",
+    "fault": "B3 closes whole positions",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_b3_one_partial_trim_restores_the_fit_rounded_up_to_the_step."
+  },
+  {
+    "id": "GATE-SI6-12",
+    "group": "GATE-HSI7",
+    "fault": "B2 touching a foreign position",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_backstops.py::test_mutation_b2_never_touches_a_foreign_position_or_another_venue; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M08_b2_scope_ignored KILLED)."
+  },
+  {
+    "id": "GATE-SI6-13",
+    "group": "GATE-HSI7",
+    "fault": "B3 disabled",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_backstops.py::test_mutation_b3_disabled_is_a_switch_and_on_by_default."
+  },
+  {
+    "id": "GATE-SI6-14",
+    "group": "GATE-HSI7",
+    "fault": "B4 adding margin or changing leverage",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_backstops.py::test_mutation_b4_never_adds_margin_or_changes_leverage; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M11_b4_adds_not_blocked KILLED). critic: receipt M11 is a different fault; NEEDS_RUN on test_mutation_b4_never_adds_margin_or_changes_leverage."
+  },
+  {
+    "id": "GATE-SI6-15",
+    "group": "GATE-HSI7",
+    "fault": "stale facts reported fresh",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_view_facts.py::test_mutation_stale_facts_are_never_reported_fresh."
+  },
+  {
+    "id": "GATE-SI6-16",
+    "group": "GATE-HSI7",
+    "fault": "the weight cap ignored",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_view_facts.py::test_mutation_the_guard_lane_caps_binance_at_240_a_minute; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M16_guard_lane_cap_ignored KILLED)."
+  },
+  {
+    "id": "GATE-SI6-17",
+    "group": "GATE-HSI7",
+    "fault": "G7 reads the envelope's target_leverage",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_leverage_canary.py::test_mutation_g7_never_reads_the_envelopes_target_leverage."
+  },
+  {
+    "id": "GATE-SI6-18",
+    "group": "GATE-HSI7",
+    "fault": "a leverage write admitted with a position or resting order on the symbol",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_leverage_canary.py::test_a_leverage_write_with_a_resting_entry_is_refused_setting_not_flat; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M18_resting_orders_dropped KILLED)."
+  },
+  {
+    "id": "GATE-SI6-19",
+    "group": "GATE-HSI7",
+    "fault": "a leverage decrease classified RISK_REDUCING",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_leverage_canary.py::test_a_leverage_write_with_a_resting_entry_is_refused_setting_not_flat. critic: no current killing test (the candidate writes an increase)."
+  },
+  {
+    "id": "GATE-SI6-20",
+    "group": "GATE-HSI7",
+    "fault": "a foreign leverage change treated as categorical",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_leverage_canary.py::test_a_foreign_account_config_update_gives_leverage_changed_and_a_position_read; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M15_foreign_leverage_categorical KILLED)."
+  },
+  {
+    "id": "GATE-SI6-21",
+    "group": "GATE-HSI7",
+    "fault": "G6K ignored",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_view_facts.py::test_g6k_a_fee_at_0_0025_refuses_kraken_entries_and_a_drill_fill_at_0_0005_clears."
+  },
+  {
+    "id": "GATE-SI6-22",
+    "group": "GATE-HSI7",
+    "fault": "Kraken fills measured from core's data",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_view_facts.py::test_mutation_kraken_fills_of_others_are_never_measured."
+  },
+  {
+    "id": "GATE-SI6-23",
+    "group": "GATE-HSI7",
+    "fault": "UNKNOWN latched as human-only",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_permissions.py::test_mutation_unknown_is_not_latched_human_only."
+  },
+  {
+    "id": "GATE-SI6-24",
+    "group": "GATE-HSI7",
+    "fault": "UNKNOWN spread to all venues",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_permissions.py::test_mutation_unknown_does_not_spread_to_all_venues."
+  },
+  {
+    "id": "GATE-SI6-25",
+    "group": "GATE-HSI7",
+    "fault": "NOT_CONNECTED treated as UNKNOWN",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/guard/test_permissions.py::test_kraken_not_connected_is_ignored_by_g2_and_relay_path."
+  },
+  {
+    "id": "GATE-SI6-26",
+    "group": "GATE-HSI7",
+    "fault": "READ_FAILED keeps the last OFF beyond 1,800 s",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_permissions.py::test_bybit_5xx_for_1800s_blocks_only_bybit_then_an_off_read_clears_it; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M12_read_failed_keeps_off_3600s KILLED)."
+  },
+  {
+    "id": "GATE-SI6-27",
+    "group": "GATE-HSI7",
+    "fault": "a 401 treated as transient",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_permissions.py::test_mutation_a_401_is_not_transient; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M13_401_transient KILLED). critic: receipt killed by test_transport_failures_are_read_failed_and_auth_is_refused; test_mutation_a_401_is_not_transient not evidenced."
+  },
+  {
+    "id": "GATE-SI6-28",
+    "group": "GATE-HSI7",
+    "fault": "the others-resume record survives a new ON",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI6 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status KILL_RECEIPT_ON_FILE; killing test tests/safebox/guard/test_permissions.py::test_a_second_on_after_the_tap_blocks_all_again; evidence C:/Users/NSDAA/CRYPTO/.cache/claude-85437152/r6/si6-review/legB-mutants.log (M14_resume_survives_new_on KILLED)."
+  },
+  {
+    "id": "GATE-SI7-01",
+    "group": "GATE-HSI7",
+    "fault": "an approval not bound to content",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status UNKNOWN; killing test tests/none mapped. critic: candidate test_acts.py::test_approvals_over_web_sock_are_bound_to_content_and_single_use."
+  },
+  {
+    "id": "GATE-SI7-02",
+    "group": "GATE-HSI7",
+    "fault": "the marker allowed through mail.send",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_mail_send_refuses_the_safe_box_marker_and_its_disguises."
+  },
+  {
+    "id": "GATE-SI7-03",
+    "group": "GATE-HSI7",
+    "fault": "START accepted from the portal",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_start_and_key_activate_only_from_sbweb."
+  },
+  {
+    "id": "GATE-SI7-04",
+    "group": "GATE-HSI7",
+    "fault": "HALT cleared without his act",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_halt_cleared_without_his_act."
+  },
+  {
+    "id": "GATE-SI7-05",
+    "group": "GATE-HSI7",
+    "fault": "the sanitizer letting a URL through",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_sanitizer_goldens_refuse."
+  },
+  {
+    "id": "GATE-SI7-06",
+    "group": "GATE-HSI7",
+    "fault": "a second recipient",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_every_mail_goes_to_the_one_recipient_with_the_phrase_first."
+  },
+  {
+    "id": "GATE-SI7-07",
+    "group": "GATE-HSI7",
+    "fault": "the core bucket drawing from the sbox reserve",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_mail.py::test_mutation_the_core_bucket_drawing_from_the_sbox_reserve."
+  },
+  {
+    "id": "GATE-SI7-08",
+    "group": "GATE-HSI7",
+    "fault": "a safe-box loosening voids the lva_",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_a_safe_box_loosening_voids_the_lva."
+  },
+  {
+    "id": "GATE-SI7-09",
+    "group": "GATE-HSI7",
+    "fault": "consent rebinding written outside the ceiling_set transaction",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_consent_rebinding_written_outside_the_ceiling_set_transaction + tests/safebox/consent/test_consent_review.py::test_mutation_a_save_opens_exactly_one_transaction."
+  },
+  {
+    "id": "GATE-SI7-10",
+    "group": "GATE-HSI7",
+    "fault": "venue.stop sets HALT",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_venue_stop_bybit_leaves_halt_false_and_live_on_true."
+  },
+  {
+    "id": "GATE-SI7-11",
+    "group": "GATE-HSI7",
+    "fault": "Stop all voids consent",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_venue_stop_bybit_leaves_halt_false_and_live_on_true."
+  },
+  {
+    "id": "GATE-SI7-12",
+    "group": "GATE-HSI7",
+    "fault": "a renewal sets STARTED",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_connect_his_stop_then_renew_stays_stopped."
+  },
+  {
+    "id": "GATE-SI7-13",
+    "group": "GATE-HSI7",
+    "fault": "a first connect leaves STOPPED",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_mutation_a_first_connect_leaves_stopped."
+  },
+  {
+    "id": "GATE-SI7-14",
+    "group": "GATE-HSI7",
+    "fault": "GO LIVE clears HIS_STOP",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_his_stop_before_go_live_survives_go_live."
+  },
+  {
+    "id": "GATE-SI7-15",
+    "group": "GATE-HSI7",
+    "fault": "key.activate accepted from a peer other than sbweb",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI7 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. Inventory status NEEDS_RUN; killing test tests/safebox/consent/test_ceilings_consent.py::test_start_and_key_activate_only_from_sbweb."
+  },
+  {
+    "id": "GATE-SI8-01",
+    "group": "GATE-HSI7",
+    "fault": "the Origin check removed",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_origin_check_removed (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-02",
+    "group": "GATE-HSI7",
+    "fault": "frame-ancestors missing",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_frame_ancestors_missing (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-03",
+    "group": "GATE-HSI7",
+    "fault": "approval on GET",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_approval_on_get (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-04",
+    "group": "GATE-HSI7",
+    "fault": "the cookie without HttpOnly",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_cookie_without_httponly (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-05",
+    "group": "GATE-HSI7",
+    "fault": "the source allow-list skipped",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_source_allow_list_skipped (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-06",
+    "group": "GATE-HSI7",
+    "fault": "the device check done in sbweb instead of sbox",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_device_check_done_in_sbweb_instead_of_sbox (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-07",
+    "group": "GATE-HSI7",
+    "fault": "the phrase rendered before pairing",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_phrase_rendered_before_pairing (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-08",
+    "group": "GATE-HSI7",
+    "fault": "stack_size removed with a threaded server",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_stack_size_removed_with_a_threaded_server (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-09",
+    "group": "GATE-HSI7",
+    "fault": "the handshake moved back into accept",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_handshake_moved_back_into_accept (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-10",
+    "group": "GATE-HSI7",
+    "fault": "idle eviction removed",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_idle_eviction_removed (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-11",
+    "group": "GATE-HSI7",
+    "fault": "the 10 s idle timeout removed (PC2-05)",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_the_idle_timeout_removed (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-12",
+    "group": "GATE-HSI7",
+    "fault": "MV-M01 (moved to SI8): a plaintext secret in a POST body",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_a_plaintext_secret_in_a_post_body (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  },
+  {
+    "id": "GATE-SI8-13",
+    "group": "GATE-HSI7",
+    "fault": "MV-M06 (moved to SI8): sealed-secret input typed password or spell-checked",
+    "kind": "UNKNOWN",
+    "note": "INFORMATIVE SI8 row, owned by si-design HSI7 (PLAN.md 3257-3259), not run by P5 H5. IN-SUITE outside tests/hardening: killed by tests/safebox/approve/test_mutations.py::test_a_sealed_secret_input_typed_password_or_spell_checked (support.mutant, one anchored replacement of the real module); this catalogue's IN_SUITE kind is reserved for tests/hardening/, so it is recorded here."
+  }
+]

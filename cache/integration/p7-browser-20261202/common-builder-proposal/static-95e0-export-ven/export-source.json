@@ -1,0 +1,30 @@
+{
+  "status": "STATIC_CHECKED_EXPORT_ONLY",
+  "source_base": "95e0cd7798413b8177bc1461584cbcebbf2acaec",
+  "failure": "ModuleNotFoundError: No module named 'trader_domain.recovered_primary' in declared export",
+  "initial_reference": "QUAL-P7-COMMON-46F-XB",
+  "affected_existing_test": "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset",
+  "source": "scripts/linux_trade_portal_control.py",
+  "source_blob": "1f9ee1e65c18577d545771ed13c7207734d9fbbd",
+  "source_sha256": "076d797b0d7a5037cfae60c1b985cd616bc2d1f302069db18ec2a11a344c3041",
+  "patch_sha256": "d4fd9598916934bb65221252ef74fcccf3e716fba056633eeeb772d3ae3f40d7",
+  "static_runtime_l0_closure": {
+    "root": "src/trader_domain/recon_model.py",
+    "reachable": 42,
+    "missing_before": [
+      "src/trader_domain/recovered_primary.py"
+    ],
+    "missing_after": [],
+    "type_checking_only_imports_followed": false
+  },
+  "static": {
+    "compile": true,
+    "ruff": true,
+    "format": true,
+    "strict_mypy_normal_imports_files": 2,
+    "strict_mypy_errors": 0
+  },
+  "active_paired_literal_pin_updates": [],
+  "venue_registry_edited": false,
+  "runtime_executed": false
+}

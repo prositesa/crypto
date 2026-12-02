@@ -1,0 +1,33 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_p6_engine_cgroup_bind.py tests/unit/scaffold/test_p6_engine_probe_lifecycle.py tests/unit/scaffold/test_p6_capability_owned_child.py
+.........F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[socket]", "kind": "failed", "fingerprint": "dcffdb3904c25b134d520f43ef1e64ae3da3d572707dc1f502643b53a0f5d2d6", "lines": ["E   assert \"[Errno 2] No such file or directory: '/run/p6-engine'\" == 'actual socket bind completed'", "E", "E     - actual socket bind completed", "E     + [Errno 2] No such file or directory: '/run/p6-engine'"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[runtime_mode]", "kind": "failed", "fingerprint": "8722bdd9f209e51c1e8f718cfa17466cce60db076efb35a0bc38496c098c3311", "lines": ["E   AssertionError: assert 'FileNotFoundError' == 'ProbeError'", "E", "E     - ProbeError", "E     + FileNotFoundError"]}
+.............                                                [100%]
+=================================== FAILURES ===================================
+___ test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[socket] ____
+tests/unit/scaffold/test_p6_engine_cgroup_bind.py:225: in test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy
+    assert result["failure"]["message"] == "actual socket bind completed"
+E   assert "[Errno 2] No such file or directory: '/run/p6-engine'" == 'actual socket bind completed'
+E     
+E     - actual socket bind completed
+E     + [Errno 2] No such file or directory: '/run/p6-engine'
+_ test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[runtime_mode] _
+tests/unit/scaffold/test_p6_engine_cgroup_bind.py:232: in test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy
+    assert result["failure"]["type"] == expected
+E   AssertionError: assert 'FileNotFoundError' == 'ProbeError'
+E     
+E     - ProbeError
+E     + FileNotFoundError
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[socket]
+FAILED tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[runtime_mode]
+2 failed, 23 passed in 4.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T23:45:16.844050+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 74848, "steps": {"snapshot": {"exit": 0, "seconds": 68.0, "tail": "{\"files\": 3058, \"directories\": 211, \"skipped\": 0}", "files": 3058, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 6.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 23}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[socket]", "kind": "failed", "fingerprint": "dcffdb3904c25b134d520f43ef1e64ae3da3d572707dc1f502643b53a0f5d2d6", "lines": ["E   assert \"[Errno 2] No such file or directory: '/run/p6-engine'\" == 'actual socket bind completed'", "E", "E     - actual socket bind completed", "E     + [Errno 2] No such file or directory: '/run/p6-engine'"]}, {"id": "tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[runtime_mode]", "kind": "failed", "fingerprint": "8722bdd9f209e51c1e8f718cfa17466cce60db076efb35a0bc38496c098c3311", "lines": ["E   AssertionError: assert 'FileNotFoundError' == 'ProbeError'", "E", "E     - ProbeError", "E     + FileNotFoundError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[socket]
+  - failed: tests/unit/scaffold/test_p6_engine_cgroup_bind.py::test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy[runtime_mode]
+RED DIAG-P6-ENGINE-SOCKET-AFTER-01A23026: pytest-B: 3 finding(s)

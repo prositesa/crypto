@@ -1,0 +1,131 @@
+{
+ "schema": "p10-m10-50-crp3-clv-bounds-mutation/1",
+ "controller_input": {
+  "path": "C:/Users/NSDAA/CRYPTO/.cache/integration/p10-resume-20261201/run_crp3_volume_bounds_mutation.py",
+  "sha256": "dce6fcf70c32b9f7e66ccc6cb699f89d37551ffe41f269462a470851762c9ea8",
+  "authority": "Root-approved exactdce6 volume mutation lifecycle, derived only for the new selected clv_min caller and eleven-function51-case control; no execution evidence."
+ },
+ "status": "KILLED_EXPECTED_ASSERTION_ARCHIVED_CLEANED",
+ "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "label": "MUT-P10-M10-50-CRP3-CLV-BOUNDS-XB",
+ "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec",
+ "source": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv\\clv-bounds-mutant-source",
+ "branch": "codex/p10-crp3-clv-bounds-mutant-e4de",
+ "control": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv\\results.json",
+  "sha256": "c393178e516f7b8d8997cb44691e1e3e5485c35965d76c7dc61fea24e7dd901c",
+  "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+  "tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+  "archive_sha256": "c2ca77d95fc87d5f465fc7a371207294a8bb0a1d0c469f871e251265dc19540f",
+  "outcomes": {
+   "passed": 51
+  },
+  "case_basis": "Three existing clv_min bounds/grid controls in the identical51-pass eleven-function CLV control; only this new selected-value contains refusal is disabled. Approved registration, n/k_f, rv/lineage/side, Candle constructors and the public bar supplier remain; no whole RuleCatalogue acceptance.",
+  "review_association": {
+   "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-clv-current.json",
+   "sha256": "14187f54713bc3aaf3761b3e65b8bba46a805cb887d09975a162402840df85db",
+   "carrier_head": "830ea074cee382c76241d82b940543e2b5e8b261",
+   "carrier_tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+   "authority": "Root-supplied source/review association; no inferred runtime or phase approval"
+  }
+ },
+ "test_sha256_unchanged": "278e76dc5eba57d8120ae05764de40116b36c9e331271dfa85afc04b5197f642",
+ "worktree_removed": true,
+ "mutation_id": "M10-50",
+ "subject_scope": "New crp3 clv_min selected-value bounds/grid caller only; raw CLV clause, model/runtime/native/full RuleCatalogue and phase scope remain OPEN",
+ "whole_rule_catalogue_accepted": false,
+ "head": "9ae777c66518d23afe095082d7693259222b4bd9",
+ "tree": "8497519c0c3c654fbbd05d28e6f90cc9790ad9ed",
+ "before": {
+  "utc": "2026-12-01T23:54:22Z",
+  "head": "9ae777c66518d23afe095082d7693259222b4bd9",
+  "tree": "8497519c0c3c654fbbd05d28e6f90cc9790ad9ed",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "07cbc8ad0f3857f763b4942833e2b394d5aa08983479e6c3b46af6f766d6723d"
+ },
+ "source_before_sha256": "e8203e96846d88f842d13d4e093a300a15bfac0d743887c6666529340dd95ac7",
+ "source_after_sha256": "8746ee9562846c226110d10f7a28280475abc7fd1fe82b72576b6e0a684038ac",
+ "exact_edit": {
+  "before": "        if not registration.contains(values[CLV_MIN]):",
+  "after": "        if False:"
+ },
+ "expected_assertion_line": 729,
+ "expected_failure_nodes": [
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec[0.3]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec[0.9]",
+  "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec[0.65]"
+ ],
+ "expected_remaining_rows": "Only the three existing positive out-of-range/off-grid clv_min rows are selected; the raw CLV comparison returns a Tri without that refusal when the new contains call alone is disabled.",
+ "after": {
+  "utc": "2026-12-01T23:57:05Z",
+  "head": "9ae777c66518d23afe095082d7693259222b4bd9",
+  "tree": "8497519c0c3c654fbbd05d28e6f90cc9790ad9ed",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2839,
+  "tracked_index_sha256": "07cbc8ad0f3857f763b4942833e2b394d5aa08983479e6c3b46af6f766d6723d"
+ },
+ "source_identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "actual_exit": 1,
+ "outcomes": {
+  "failed": 3
+ },
+ "failures": [
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec[0.3]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec[0.9]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  },
+  {
+   "id": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec[0.65]",
+   "kind": "failed",
+   "fingerprint": "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+   "lines": [
+    "E   Failed: DID NOT RAISE ValueError"
+   ]
+  }
+ ],
+ "skips": {},
+ "deselected": 0,
+ "actual_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "raw_log_sha256": "6d17391e9ef28d3c4ad6f45fddfa1ca9cf09fe99a066944fca20c1b32dd1454e",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 97084,
+ "archive": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-M10-50-CRP3-CLV-BOUNDS-XB.zip",
+ "archive_sha256": "92f3c9713b87fd916b9daf91bde0ad29222df134d096105599edd50ea5d18b8a",
+ "archive_crc_and_source_bytes_verified": true,
+ "archive_member_sha256": {
+  "workflow/diagnostic.json": "8e9aecd591719257f74dfdb1a2383f25b87247755eb7215f81d1662a04862b2e",
+  "workflow/diagnostic.process.json": "0591bc3859b742bb6e2ab501b3ed6debb3ac0e0ef85a092bbc2c343a26316459",
+  "workflow/diagnostic.stderr.txt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+  "workflow/diagnostic.stdout.txt": "92833d752958a2d6abfdc3470ba0dbe43030c92188738778ed647e9021537772",
+  "workflow/mutation-association.json": "1e2c3ad0feaf75e38f08b72a1298a11e38fab5728cbeafb876f9d9d9a6415d80",
+  "linux-gate/run-0001/pytest-B.log": "6d17391e9ef28d3c4ad6f45fddfa1ca9cf09fe99a066944fca20c1b32dd1454e",
+  "linux-gate/run-0001/summary.json": "340a77468050d8c8a23efd969ad9617f4b4ea58134491a59609bb2d3b483e474"
+ },
+ "expected_failure_fingerprints": [
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+  "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+ ],
+ "cleanup_method": "official qualify.cleanup",
+ "retained_commit_ref": "refs/heads/codex/p10-crp3-clv-bounds-mutant-e4de"
+}

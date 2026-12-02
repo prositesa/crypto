@@ -1,0 +1,104 @@
+diff --git a/deploy/router/brain_root_policy.py b/deploy/router/brain_root_policy.py
+index f3d6312e75..1d294bca07 100644
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -126,7 +126,7 @@ _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
+ _PIN: Final = re.compile(r"[0-9a-f]{64}")
+ _ENV: Final = re.compile(r"[A-Z][A-Z0-9_]*")
+ _SUBSTITUTION: Final = re.compile(r"\{([a-z][a-z0-9_]*)\}")
+-_SCHEMA: Final = re.compile(r"brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}")
++_SCHEMA: Final = re.compile(r"(?:brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}|review\.v2)")
+ _JSON_STRING: Final = re.compile(r'"(?:[^"\\]++|\\.)*+"', re.DOTALL)
+ _FORBIDDEN: Final = frozenset(
+     {
+diff --git a/scripts/linux_cli_install_control.py b/scripts/linux_cli_install_control.py
+index b956b96067..4ec6cf6d76 100644
+--- a/scripts/linux_cli_install_control.py
++++ b/scripts/linux_cli_install_control.py
+@@ -43,7 +43,7 @@ SOURCE_PINS = {
+         "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b"
+     ),
+     "deploy/router/brain_root_policy.py": (
+-        "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad"
++        "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413"
+     ),
+     "deploy/router/brain_spawn_helper.py": (
+         "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db"
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 6acd8467f5..266f88d1a3 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -49,7 +49,7 @@ _NATIVE_SECONDS = 45
+ _PINS = {
+     "brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+-    "brain_root_policy.py": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
++    "brain_root_policy.py": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/deploy/test_brain_root_policy.py b/tests/unit/deploy/test_brain_root_policy.py
+index f41d64c90f..299c06eaf2 100644
+--- a/tests/unit/deploy/test_brain_root_policy.py
++++ b/tests/unit/deploy/test_brain_root_policy.py
+@@ -328,6 +328,34 @@ def test_render_uses_frozen_rows_and_literal_json_braces(
+     assert rendered.prompt == b"actual prompt"
+ 
+ 
++def test_actual_final_review_schema_resolves_only_for_approved_kind(
++    installed_table: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch
++) -> None:
++    loaded = _table_bound_policy(installed_table, monkeypatch)
++    assert loaded.schemas["FINAL"] == ("brain.decision.v1", "review.v2")
++    launch = loaded.resolve(_table_request(schema_id="review.v2"))
++    assert launch.kind == "FINAL"
++    assert launch.schema == b'{"type":"object","properties":{"ratio":{"minimum":0.5}}}'
++
++    with pytest.raises(helper.HelperError, match="prompt or admitted schema absent"):
++        loaded.resolve(_table_request(kind="ADVISOR", schema_id="review.v2"))
++    with pytest.raises(helper.HelperError, match="prompt or admitted schema absent"):
++        loaded.resolve(_table_request(schema_id="review.v1"))
++
++
++@pytest.mark.parametrize("unapproved", ["review.v1", "review.v20", "reviewxv2", "xreview.v2"])
++def test_unapproved_review_schema_in_installed_table_is_refused(
++    installed_table: tuple[Path, Path], unapproved: str
++) -> None:
++    release, table = installed_table
++    original = table.read_bytes()
++    assert original.count(b'"review.v2"') == 1
++    table.write_bytes(original.replace(b'"review.v2"', f'"{unapproved}"'.encode("ascii")))
++    _receipt(release, table)
++    with pytest.raises(helper.HelperError, match="approved schema rows refused"):
++        policy.RootPolicy.from_paths(release)
++
++
+ def test_login_render_uses_pty_term_and_frozen_command(
+     installed_table: tuple[Path, Path], monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+ ) -> None:
+diff --git a/tests/unit/deploy/test_brain_status_cancel_native.py b/tests/unit/deploy/test_brain_status_cancel_native.py
+index 4e9aa88637..55ac9d89fc 100644
+--- a/tests/unit/deploy/test_brain_status_cancel_native.py
++++ b/tests/unit/deploy/test_brain_status_cancel_native.py
+@@ -45,7 +45,7 @@ from trader_domain.clock import SystemClock  # noqa: E402
+ _PINS = {
+     "brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+-    "brain_root_policy.py": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
++    "brain_root_policy.py": "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/scaffold/test_linux_cli_install_control.py b/tests/unit/scaffold/test_linux_cli_install_control.py
+index 858fb5a4a7..4e76fa5d04 100644
+--- a/tests/unit/scaffold/test_linux_cli_install_control.py
++++ b/tests/unit/scaffold/test_linux_cli_install_control.py
+@@ -320,7 +320,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
+             "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b"
+         ),
+         "deploy/router/brain_root_policy.py": (
+-            "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad"
++            "0a81e99c49d2a44d6f0caf16b2dbd0a6200131893c4e7d2a507edd82c7c94413"
+         ),
+         "deploy/router/brain_spawn_helper.py": (
+             "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db"

@@ -1,0 +1,62 @@
+{
+ "label": "DIAG-P9-MGT-ROUTE-EEE7-REPAIR-XB",
+ "head": "eee79758411b3d8982341df368c3551c08fdd626",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/brain/test_decision_routes.py::test_route_withdraws_after_actual_session_detach_or_negative_status[session]",
+  "failed: tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart"
+ ],
+ "started_utc": "2026-12-02T00:09:42.727760+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 233896,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 83.0,
+   "tail": "{\"files\": 3063, \"directories\": 211, \"skipped\": 0}",
+   "files": 3063,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 29.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 23
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_decision_routes.py::test_route_withdraws_after_actual_session_detach_or_negative_status[session]",
+      "kind": "failed",
+      "fingerprint": "6ba3095c2f068d879f10935733b6ac1dfe0253bf7ee2848c2bcfe2410cb42793",
+      "lines": [
+       "E   trader.agent.brain.runtime.RuntimeRefusedError: RUNNER_UNAVAILABLE"
+      ]
+     },
+     {
+      "id": "tests/unit/brain/test_management_runtime.py::test_uncertain_charged_management_delivery_is_not_recalled_after_restart",
+      "kind": "failed",
+      "fingerprint": "fd18d48e260016d98c42acc39adb73209469a29b63bcf75413f2821198007e73",
+      "lines": [
+       "E   OSError: synthetic uncertain delivery"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

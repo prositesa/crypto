@@ -1,0 +1,210 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+  + Exception Group Traceback (most recent call last):
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 736, in test_original_ai_primary_reaches_ordinary_management_writer
+  |     asyncio.run(scenario())
+  |     ~~~~~~~~~~~^^^^^^^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 205, in run
+  |     return runner.run(main)
+  |            ~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/runners.py", line 128, in run
+  |     return self._loop.run_until_complete(task)
+  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  |   File "/usr/local/lib/python3.14/asyncio/base_events.py", line 720, in run_until_complete
+  |     return future.result()
+  |            ~~~~~~~~~~~~~^^
+  |   File "/work/tests/unit/service/test_paper_management_origin.py", line 507, in scenario
+  |     execution_cases._owner_case(
+  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+  |         tmp_path / "native", monkeypatch, declared=True, healthy_brain=True
+  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  |     ) as (service, owner),
+  |     ^
+  |   File "/usr/local/lib/python3.14/contextlib.py", line 235, in __aexit__
+  |     await self.gen.athrow(value)
+  |   File "/work/tests/unit/service/test_default_paper_execution.py", line 139, in _owner_case
+  |     raise BaseExceptionGroup(
+  |         "owner body and service retirement", [primary, cleanup]
+  |     ) from None
+  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)
+  +-+---------------- 1 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 130, in _owner_case
+    |     yield service, owner
+    |   File "/work/tests/unit/service/test_paper_management_origin.py", line 530, in scenario
+    |     settings = await service.prepare_settings(entry, deadline_ns=deadline)
+    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_service.py", line 451, in prepare_settings
+    |     return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 628, in prepare_settings
+    |     return await self._retain(self._prepare_settings(intent, deadline_ns))
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 566, in _retain
+    |     result = await asyncio.shield(task)
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 635, in _prepare_settings
+    |     return await self._settings.prepare(intent, deadline_ns=deadline_ns)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_settings.py", line 173, in prepare
+    |     outcome = await writer.prepare(target)
+    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/execution/settings_writes.py", line 181, in prepare
+    |     await self._write(target, WriteOperation.LEVERAGE, leverage)
+    |   File "/work/src/trader/execution/settings_writes.py", line 249, in _write
+    |     report = await self._writer.submit_system(
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<7 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/engine.py", line 1296, in submit_system
+    |     return await self._submit_system(
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |     ...<7 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/execution/engine.py", line 1367, in _submit_system
+    |     await self._system.reserve_async(record, deadline_ns=deadline_ns)
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 600, in reserve_async
+    |     await actor.reserve_async(record, deadline_ns=deadline_ns)
+    |   File "/work/src/trader/sys/service/paper_order_records.py", line 314, in reserve_async
+    |     if not await owner.repository.commit_system_async(capture):
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/risk/native_paper.py", line 4132, in commit_system_async
+    |     result = await publisher._publish(work)  # noqa: SLF001 -- Original retained publication worker and physical reaper.
+    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 604, in _publish
+    |     result = await self._observe(
+    |              ^^^^^^^^^^^^^^^^^^^^
+    |     ...<7 lines>...
+    |     )
+    |     ^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 516, in _observe
+    |     raise outcome.error  # noqa: TRY301 -- Keep original exception and owned failure/retirement boundary.
+    |     ^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 589, in _run
+    |     return _Outcome(value=operation())
+    |                           ~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 605, in <lambda>
+    |     lambda: backend.publish(work),
+    |             ~~~~~~~~~~~~~~~^^^^^^
+    |   File "/work/src/trader/risk/native_paper.py", line 2660, in publish
+    |     result = self._publish(work)
+    |   File "/work/src/trader/store/repos/paper.py", line 2227, in _publish_native_decision
+    |     system_result = self._publish_native_system(work)
+    |   File "/work/src/trader/store/repos/paper.py", line 2203, in _publish_native_system
+    |     result = owner.call(_native_system_context(_in_job_scope(publish)))
+    |   File "/work/src/trader/store/writer_thread.py", line 323, in call
+    |     return future.result(timeout=None if wait_timeout_ms is None else wait_timeout_ms / 1000)
+    |            ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 454, in result
+    |     return self.__get_result()
+    |            ~~~~~~~~~~~~~~~~~^^
+    |   File "/usr/local/lib/python3.14/concurrent/futures/_base.py", line 396, in __get_result
+    |     raise self._exception
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 86, in run
+    |     result = ctx.run(self.task)
+    |   File "/usr/local/lib/python3.14/concurrent/futures/thread.py", line 73, in run
+    |     return fn(*args, **kwargs)
+    |   File "/work/src/trader/store/writer_thread.py", line 146, in _admitted_work
+    |     return self._work(operation)
+    |            ~~~~~~~~~~^^^^^^^^^^^
+    |   File "/work/src/trader/store/writer_thread.py", line 127, in _work
+    |     return operation(self._writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 4668, in <lambda>
+    |     return lambda writer: context.run(publish, writer)
+    |                           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/store/repos/paper.py", line 242, in job
+    |     return read(writer)
+    |   File "/work/src/trader/store/repos/paper.py", line 2065, in publish
+    |     value = _native_system_journal_value(
+    |         current, cut, captured.record, captured.evidence, origin_json=calculated.origin_json
+    |     )
+    |   File "/work/src/trader/store/repos/paper_risk.py", line 1076, in _native_system_journal_value
+    |     value = PaperRiskEvent(
+    |         format="trader.paper-risk-publication.v2",
+    |     ...<20 lines>...
+    |         plan_origin_json=origin_json,
+    |     )
+    |   File "/opt/venv/lib/python3.14/site-packages/pydantic/main.py", line 263, in __init__
+    |     validated_self = self.__pydantic_validator__.validate_python(data, self_instance=self)
+    | pydantic_core._pydantic_core.ValidationError: 1 validation error for PaperRiskEvent
+    |   Value error, PAPER_NATIVE_SETTING_MODEL_NONCANONICAL [type=value_error, input_value={'format': 'trader.paper-...d\\":\\"BINANCE\\"}}"}'}, input_type=dict]
+    |     For further information visit https://errors.pydantic.dev/2.13/v/value_error
+    +---------------- 2 ----------------
+    | Traceback (most recent call last):
+    |   File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+    |     errors.extend(await execution.drain())
+    |                   ^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 678, in drain
+    |     return await asyncio.shield(closing)
+    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    |   File "/work/src/trader/sys/service/paper_execution.py", line 711, in _close
+    |     self._admission.close()
+    |     ~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+    |     _owner(self)
+    |     ~~~~~~^^^^^^
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+    |     owner = _venue_handoff_owner(admission)
+    |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+    |     if owner.runtime.require_started_repository() is not owner.repository:
+    |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+    |     self.require_current_metadata()
+    |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+    |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+    |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+    | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+    | 
+    | The above exception was the direct cause of the following exception:
+    | 
+    | Exception Group Traceback (most recent call last):
+    |   File "/work/tests/unit/service/test_default_paper_execution.py", line 136, in _owner_case
+    |     await service.close()
+    |   File "/work/src/trader/sys/service/paper_service.py", line 526, in close
+    |     await asyncio.shield(self._retirement)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 482, in _close
+    |     await _close_service_execution(self, errors)
+    |   File "/work/src/trader/sys/service/paper_service.py", line 625, in _close_service_execution
+    |     raise BaseExceptionGroup("PAPER execution retirement unconfirmed", errors) from failure
+    | ExceptionGroup: PAPER execution retirement unconfirmed (1 sub-exception)
+    +-+---------------- 1 ----------------
+      | Traceback (most recent call last):
+      |   File "/work/src/trader/sys/service/paper_service.py", line 622, in _close_service_execution
+      |     errors.extend(await execution.drain())
+      |                   ^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 678, in drain
+      |     return await asyncio.shield(closing)
+      |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+      |   File "/work/src/trader/sys/service/paper_execution.py", line 711, in _close
+      |     self._admission.close()
+      |     ~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_entry.py", line 148, in close
+      |     _owner(self)
+      |     ~~~~~~^^^^^^
+      |   File "/work/src/trader/sys/service/paper_entry.py", line 155, in _owner
+      |     owner = _venue_handoff_owner(admission)
+      |   File "/work/src/trader/sys/service/paper_entry.py", line 166, in _venue_handoff_owner
+      |     if owner.runtime.require_started_repository() is not owner.repository:
+      |        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 234, in require_started_repository
+      |     self.require_current_metadata()
+      |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+      |   File "/work/src/trader/sys/service/paper_runtime.py", line 203, in require_current_metadata
+      |     raise RuntimeError("PAPER_RUNTIME_LIFETIME_CHANGED")
+      | RuntimeError: PAPER_RUNTIME_LIFETIME_CHANGED
+      +------------------------------------
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+1 failed in 28.98s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:05:01.564712+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 349148, "steps": {"snapshot": {"exit": 0, "seconds": 31.8, "tail": "{\"files\": 2843, \"directories\": 212, \"skipped\": 0}", "files": 2843, "directories": 212, "skipped": 0}, "install": {"exit": 0, "seconds": 2.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 32.2, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "eb37756589acaefea68d3dc73c87b693b75b2957993abd43aad41d57ad9d9078", "lines": ["+ Exception Group Traceback (most recent call last):", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in test_original_ai_primary_reaches_ordinary_management_writer", "  |     asyncio.run(scenario())", "  |     ~~~~~~~~~~~^^^^^^^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return runner.run(main)", "  |            ~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/runners.py\", line N, in run", "  |     return self._loop.run_until_complete(task)", "  |            ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^", "  |   File \"/usr/local/lib/python3.14/asyncio/base_events.py\", line N, in run_until_complete", "  |     return future.result()", "  |            ~~~~~~~~~~~~~^^", "  |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "  |     execution_cases._owner_case(", "  |     ~~~~~~~~~~~~~~~~~~~~~~~~~~~^", "  |         tmp_path / \"native\", monkeypatch, declared=True, healthy_brain=True", "  |         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "  |     ) as (service, owner),", "  |     ^", "  |   File \"/usr/local/lib/python3.14/contextlib.py\", line N, in __aexit__", "  |     await self.gen.athrow(value)", "  |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "  |     raise BaseExceptionGroup(", "  |         \"owner body and service retirement\", [primary, cleanup]", "  |     ) from None", "  | ExceptionGroup: owner body and service retirement (2 sub-exceptions)", "  +-+---------------- 1 ----------------", "    | Traceback (most recent call last):", "    |   File \"/work/tests/unit/service/test_default_paper_execution.py\", line N, in _owner_case", "    |     yield service, owner", "    |   File \"/work/tests/unit/service/test_paper_management_origin.py\", line N, in scenario", "    |     settings = await service.prepare_settings(entry, deadline_ns=deadline)", "    |                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_service.py\", line N, in prepare_settings", "    |     return await owner.prepare_settings(intent, deadline_ns=deadline_ns)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in prepare_settings", "    |     return await self._retain(self._prepare_settings(intent, deadline_ns))", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _retain", "    |     result = await asyncio.shield(task)", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_execution.py\", line N, in _prepare_settings", "    |     return await self._settings.prepare(intent, deadline_ns=deadline_ns)", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_settings.py\", line N, in prepare", "    |     outcome = await writer.prepare(target)", "    |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/execution/settings_writes.py\", line N, in prepare", "    |     await self._write(target, WriteOperation.LEVERAGE, leverage)", "    |   File \"/work/src/trader/execution/settings_writes.py\", line N, in _write", "    |     report = await self._writer.submit_system(", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     ...<7 lines>...", "    |     )", "    |     ^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in submit_system", "    |     return await self._submit_system(", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |     ...<7 lines>...", "    |     )", "    |     ^", "    |   File \"/work/src/trader/execution/engine.py\", line N, in _submit_system", "    |     await self._system.reserve_async(record, deadline_ns=deadline_ns)", "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in reserve_async", "    |     await actor.reserve_async(record, deadline_ns=deadline_ns)", "    |   File \"/work/src/trader/sys/service/paper_order_records.py\", line N, in reserve_async", "    |     if not await owner.repository.commit_system_async(capture):", "    |            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/risk/native_paper.py\", line N, in commit_system_async", "    |     result = await publisher._publish(work)  # noqa: SLF001 -- Original retained publication worker and physical reaper.", "    |              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _publish", "    |     result = await self._observe(", "    |              ^^^^^^^^^^^^^^^^^^^^", "    |     ...<7 lines>...", "    |     )", "    |     ^", "    |   File \"/work/src/trader/sys/service/paper_runtime.py\", line N, in _observe"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+RED DIAG-P11-NORMAL-PAPER-DEPTH-D163-B: pytest-B: 3 finding(s)

@@ -1,0 +1,147 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_recovered_management.py::test_original_recovered_risk_horizon_uses_monotonic_elapsed_time tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc]
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/risk/test_recovered_management.py::test_original_recovered_risk_horizon_uses_monotonic_elapsed_time[forward-within-mono]", "kind": "failed", "fingerprint": "127bfb70788ea5d951c91af81d0cb069824236ff174140061f4d68ce11b8678f", "lines": ["E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approv", "E    +    where RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional", "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"]}
+.F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]", "kind": "failed", "fingerprint": "81baefc1d848920331e6e40d73a3f60075fa1f5837118b1a3f00b53c3f7ea3ce", "lines": ["E   AssertionError: assert ['EXPIRED'] == ['APPLIED']", "E", "E     At index 0 diff: 'EXPIRED' != 'APPLIED'", "E", "E     Full diff:", "E       [", "E     -     'APPLIED',", "E     ?      ^ --", "E     +     'EXPIRED',", "E     ?      ^^  +", "E       ]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]", "kind": "failed", "fingerprint": "d306227ec36b371b62d4be90b1d1fc3f34e52802cd54fbfdde33473b7725e05d", "lines": ["E   AssertionError: assert ['rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7'] == []", "E", "E     Left contains one more item: 'rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7',", "E     + ]"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[False]", "kind": "failed", "fingerprint": "a1ae6dd6e3b8ea5e09c40f701f05510af383daa1eccbd17d2b32f579b09a1b1b", "lines": ["E   AssertionError: assert MoveOutcome(applied=False, code=<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, reason=None) is MoveOutcome(applied=False, code=None, reason='ORIGINAL_COMPLETED')"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[True]", "kind": "failed", "fingerprint": "5351a87626f6b00ad778cfe7ee2ec0b76cc8b3a062d6bafce1cde3ef56710783", "lines": ["E   Failed: DID NOT RAISE RuntimeError"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect]", "kind": "failed", "fingerprint": "f07eeaa5e7f7640f5491d0fe45c42941a28bb192d373bb4c853d8fcc7f043b50", "lines": ["E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_RECOVERED_RISK_ORIGINAL_BUSY"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc]", "kind": "failed", "fingerprint": "39c12661ad0befc98d454ce3e985da23121173618f231b90db2b03f49a90db3a", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = RecoveredRiskPacket(request=RecoveredManagementRequest(position=RecoveredAccountPosition(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFam"]}
+                                                                 [100%]
+=================================== FAILURES ===================================
+_ test_original_recovered_risk_horizon_uses_monotonic_elapsed_time[forward-within-mono] _
+tests/unit/risk/test_recovered_management.py:781: in test_original_recovered_risk_horizon_uses_monotonic_elapsed_time
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>
+E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='5523c5cde6d84c37563d8bdf53dc5240c54a8242f18e82e6e24d76fb549e45a1', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None).decision
+E    +    where RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='5523c5cde6d84c37563d8bdf53dc5240c54a8242f18e82e6e24d76fb549e45a1', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None) = GateAnswer(verdict=RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional_fraction=None, effective_leverage=None, margin_type=None, margin_asset=None, max_loss_fraction=None, worst_case_loss_r=None, risk_reward_net=None, liq_price_estimate=None, liq_distance_fraction=None, liq_required_fraction=None, cvar_contribution_fraction=None, utilization=(), limit_set_hash=None, limit_set_status=None, valid_until_utc_ns=None, inputs_hash='5523c5cde6d84c37563d8bdf53dc5240c54a8242f18e82e6e24d76fb549e45a1', derived_hash=None, engine_version='p4-r11', dry_run=False, reservation_id=None, binding_scope=None, management_action=None, policy_hash=None, gates=None), approval=None, protection_approval=None).verdict
+E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED
+_ test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono] _
+tests/unit/service/test_recovered_management_intake.py:803: in test_original_study_full_observes_monotonic_horizon_not_utc_step
+    assert transaction.results == ["APPLIED"]
+E   AssertionError: assert ['EXPIRED'] == ['APPLIED']
+E     
+E     At index 0 diff: 'EXPIRED' != 'APPLIED'
+E     
+E     Full diff:
+E       [
+E     -     'APPLIED',
+E     ?      ^ --
+E     +     'EXPIRED',
+E     ?      ^^  +
+E       ]
+_ test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono] _
+tests/unit/service/test_recovered_management_intake.py:807: in test_original_study_full_observes_monotonic_horizon_not_utc_step
+    assert calls == []
+E   AssertionError: assert ['rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7'] == []
+E     
+E     Left contains one more item: 'rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7'
+E     
+E     Full diff:
+E     - []
+E     + [
+E     +     'rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7',
+E     + ]
+_____ test_canceled_recovered_move_collects_original_after_deadline[False] _____
+tests/unit/execution/test_recovered_account_management.py:863: in test_canceled_recovered_move_collects_original_after_deadline
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:847: in scenario
+    assert (
+E   AssertionError: assert MoveOutcome(applied=False, code=<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, reason=None) is MoveOutcome(applied=False, code=None, reason='ORIGINAL_COMPLETED')
+_____ test_canceled_recovered_move_collects_original_after_deadline[True] ______
+tests/unit/execution/test_recovered_account_management.py:863: in test_canceled_recovered_move_collects_original_after_deadline
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:841: in scenario
+    with pytest.raises(RuntimeError) as caught:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   Failed: DID NOT RAISE RuntimeError
+------------------------------ Captured log call -------------------------------
+ERROR    asyncio:base_events.py:1891 RuntimeError exception in shielded future
+future: <Task finished name='Task-56' coro=<test_canceled_recovered_move_collects_original_after_deadline.<locals>.scenario.<locals>.physical() done, defined at /work/tests/unit/execution/test_recovered_account_management.py:809> exception=RuntimeError('original physical move failed')>
+Traceback (most recent call last):
+  File "/work/tests/unit/execution/test_recovered_account_management.py", line 821, in physical
+    raise failure
+RuntimeError: original physical move failed
+_ test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect] _
+tests/unit/service/test_recovered_management.py:847: in test_actual_account_clock_and_stop_build_the_native_management_pack
+    asyncio.run(exercise_recovered_risk_packet())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management.py:659: in exercise_recovered_risk_packet
+    packet = await source.collect_recovered(request, expected.stamp)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recovered_risk_source.py:105: in collect_recovered
+    return await self._owner.collect_recovered_risk(request, expected, identity=self._identity)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/recon_runtime.py:1007: in collect_recovered_risk
+    raise NativeReconHeldError("RECON_RECOVERED_RISK_ORIGINAL_BUSY")
+E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_RECOVERED_RISK_ORIGINAL_BUSY
+_ test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc] _
+tests/unit/service/test_recovered_management.py:847: in test_actual_account_clock_and_stop_build_the_native_management_pack
+    asyncio.run(exercise_recovered_risk_packet())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management.py:780: in exercise_recovered_risk_packet
+    assert packet.account_freshness is not None
+E   AssertionError: assert None is not None
+E    +  where None = RecoveredRiskPacket(request=RecoveredManagementRequest(position=RecoveredAccountPosition(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), state_ver=0, retired=False, stop_price=Decimal('59000.00000000'), protection=RecoveredAccountProtection(order=VenueAlgo(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, algo_id='1', client_id='external-stop', child_order_id=None, side=<Side.SELL: 'SELL'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, status=<AlgoStatus.NEW: 'NEW'>, quantity=Decimal('0.01000000'), trigger_price=Decimal('59000.00000000'), limit_price=None, tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=True, close_position=False, update_time_ms=1790000000000, ownership=<Ownership.FOREIGN: 'FOREIGN'>, price_protect=False, position_side=<PositionSide.BOTH: 'BOTH'>, empty_child_id_observed=True), receive_boot_id='99999999-8888-4777-8666-555555555555', received_mono_ns=0)), action=ReviewV2Position(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, action=<ReviewV2Action.CLOSE: 'CLOSE'>, reduce_fraction=None, stop_price=None, trail_callback_pct=None, reason=<ExitCategory.THESIS_INVALIDATED: 'THESIS_INVALIDATED'>, data_used=()), scope=ManagementScopeV1(v=1, scope_kind='MANAGEMENT', review_id='mrv_S80J54B2ZK4A9NRDKDD0VBFKDN', episode_id='epi_XJQ0J376CYZ4PJX4MP6TJJFQWM', producer_ref='test:actual-account-owner', evidence_ref='evd_C5AN7PNXYA3G75104G7BTMTED9', original_request_ref='test:original-management-request', pack_ref='mpk_NRJH8QP80CT50CGBG2N06F1GVJ', pack_sha256='ae25145ec8033450320b80aa033c30dcbc83112b58c636036be50ca1123d88cd', positions=(ManagementPositionVersionV1(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0),), deadline_utc_ns=1791619291000000000), delivery_ref='rvd_5431NPMXRZ19DDWP03NNJ3HGRV', request_id='req_2H4QYR3MWK4TPAGZ44HJM8BE3S', request_record_hash='1111111111111111111111111111111111111111111111111111111111111111', dispatch_record_hash='2222222222222222222222222222222222222222222222222222222222222222', invocation_record_hash='3333333333333333333333333333333333333333333333333333333333333333', result_record_hash='4444444444444444444444444444444444444444444444444444444444444444', final_command=None, horizon=ManagementOperationHorizonV1(v=1, original_request_ref='test:original-management-request', issued_utc_ns=1791619201000000000, deadline_utc_ns=1791619291000000000, issued_mono_ns=0, deadline_mono_ns=90000000000, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global')), expected=AdmissionStamp(book=<RiskBook.LIVE: 'LIVE'>, revision=1, audit_head='ad187d77b2507c6df90f21a40832a92a493ee1f1e91d23c516b5461f05a821aa'), current=None, current_evidence_ref=None, core_utc_ns=1791619291000000001, monotonic_ns=0, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', audit_utc_ns=None, current_filters=None, account_freshness=None, account_max_age_ns=10000000000).account_freshness
+=========================== short test summary info ============================
+FAILED tests/unit/risk/test_recovered_management.py::test_original_recovered_risk_horizon_uses_monotonic_elapsed_time[forward-within-mono]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]
+FAILED tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]
+FAILED tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[False]
+FAILED tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[True]
+FAILED tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect]
+FAILED tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc]
+7 failed, 1 passed in 12.76s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T00:15:52.988065+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 251600, "steps": {"snapshot": {"exit": 0, "seconds": 46.4, "tail": "{\"files\": 3075, \"directories\": 211, \"skipped\": 0}", "files": 3075, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 15.7, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 7, "passed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/risk/test_recovered_management.py::test_original_recovered_risk_horizon_uses_monotonic_elapsed_time[forward-within-mono]", "kind": "failed", "fingerprint": "127bfb70788ea5d951c91af81d0cb069824236ff174140061f4d68ce11b8678f", "lines": ["E   AssertionError: assert <VerdictDecision.REJECTED: 'REJECTED'> is <VerdictDecision.APPROVED: 'APPROVED'>", "E    +  where <VerdictDecision.REJECTED: 'REJECTED'> = RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approv", "E    +    where RiskVerdict(intent_id='ti_5RGEYXPWVS9NWSBHP58XY78C90', book=<RiskBook.PAPER: 'PAPER'>, venue=<ContractVenue.USD_M: 'USD_M'>, effect=<IntentEffect.RISK_REDUCING: 'RISK_REDUCING'>, decision=<VerdictDecision.REJECTED: 'REJECTED'>, reason_codes=(<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>,), binding_constraint=None, approved_quantity=None, approved_notional_usd=None, approved_notional", "E    +  and   <VerdictDecision.APPROVED: 'APPROVED'> = VerdictDecision.APPROVED"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]", "kind": "failed", "fingerprint": "81baefc1d848920331e6e40d73a3f60075fa1f5837118b1a3f00b53c3f7ea3ce", "lines": ["E   AssertionError: assert ['EXPIRED'] == ['APPLIED']", "E", "E     At index 0 diff: 'EXPIRED' != 'APPLIED'", "E", "E     Full diff:", "E       [", "E     -     'APPLIED',", "E     ?      ^ --", "E     +     'EXPIRED',", "E     ?      ^^  +", "E       ]"]}, {"id": "tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]", "kind": "failed", "fingerprint": "d306227ec36b371b62d4be90b1d1fc3f34e52802cd54fbfdde33473b7725e05d", "lines": ["E   AssertionError: assert ['rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7'] == []", "E", "E     Left contains one more item: 'rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7'", "E", "E     Full diff:", "E     - []", "E     + [", "E     +     'rvd_5NKNY0D2JJW4E3118PJ0PDVMQ7',", "E     + ]"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[False]", "kind": "failed", "fingerprint": "a1ae6dd6e3b8ea5e09c40f701f05510af383daa1eccbd17d2b32f579b09a1b1b", "lines": ["E   AssertionError: assert MoveOutcome(applied=False, code=<RiskCode.STALE_INTENT: 'RISK.STALE_INTENT'>, reason=None) is MoveOutcome(applied=False, code=None, reason='ORIGINAL_COMPLETED')"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[True]", "kind": "failed", "fingerprint": "5351a87626f6b00ad778cfe7ee2ec0b76cc8b3a062d6bafce1cde3ef56710783", "lines": ["E   Failed: DID NOT RAISE RuntimeError"]}, {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect]", "kind": "failed", "fingerprint": "f07eeaa5e7f7640f5491d0fe45c42941a28bb192d373bb4c853d8fcc7f043b50", "lines": ["E   trader.sys.service.recon_runtime.NativeReconHeldError: RECON_RECOVERED_RISK_ORIGINAL_BUSY"]}, {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc]", "kind": "failed", "fingerprint": "39c12661ad0befc98d454ce3e985da23121173618f231b90db2b03f49a90db3a", "lines": ["E   AssertionError: assert None is not None", "E    +  where None = RecoveredRiskPacket(request=RecoveredManagementRequest(position=RecoveredAccountPosition(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFam"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/risk/test_recovered_management.py::test_original_recovered_risk_horizon_uses_monotonic_elapsed_time[forward-within-mono]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[forward-within-mono]
+  - failed: tests/unit/service/test_recovered_management_intake.py::test_original_study_full_observes_monotonic_horizon_not_utc_step[back-after-mono]
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[False]
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_canceled_recovered_move_collects_original_after_deadline[True]
+  - failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-cancel-collect]
+  - failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-forward-utc]
+RED DIAG-P6-MANAGEMENT-OPEN3-BEFORE-01A23026: pytest-B: 8 finding(s)

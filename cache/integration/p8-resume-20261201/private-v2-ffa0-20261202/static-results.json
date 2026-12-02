@@ -1,0 +1,54 @@
+[
+  {
+    "name": "ruff-check",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\ruff-cache",
+      "deploy/router/brain_cli_install.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_cli_install_ollama.py",
+      "tests/unit/deploy/test_brain_root_policy.py"
+    ],
+    "exit": 0,
+    "seconds": 0.809
+  },
+  {
+    "name": "ruff-format",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+      "format",
+      "--check",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\ruff-cache",
+      "deploy/router/brain_cli_install.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_cli_install_ollama.py",
+      "tests/unit/deploy/test_brain_root_policy.py"
+    ],
+    "exit": 0,
+    "seconds": 0.053
+  },
+  {
+    "name": "mypy",
+    "command": [
+      "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\python.exe",
+      "-m",
+      "mypy",
+      "--strict",
+      "--show-traceback",
+      "--cache-dir",
+      "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\private-v2-ffa0-20261202\\mypy-cache",
+      "deploy/router/brain_cli_install.py",
+      "deploy/router/brain_root_policy.py",
+      "deploy/router/brain_spawn_helper.py",
+      "tests/unit/deploy/test_brain_cli_install_ollama.py",
+      "tests/unit/deploy/test_brain_root_policy.py"
+    ],
+    "exit": 0,
+    "seconds": 6.061
+  }
+]

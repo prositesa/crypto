@@ -434,6 +434,61 @@
         "preserve P7e90 deletion; never revive obsolete auth metadata/test",
         "actual IMAGE/cold/exclusiveDATA/admission/native execution/captures/hooks-MCP enforcement/model residency and phase closure remain OPEN"
       ]
+    },
+    {
+      "source_head": "78f8d1c03b0bbcdfa3f878e5ac0cabacd949f7cf",
+      "source_tree": "bc8c60cdbd8eba6f7c18c576dc53828a68720c2f",
+      "base": "8af73e829098bb6ec0fccdc9bd8713a562c698e1",
+      "verdict": "CLOSED0",
+      "scope": "same integrated source/input/evidence review; bounded P8 registry candidate and independently qualified test-only runner boundary",
+      "registry": {
+        "paths": [
+          "src/trader/config/keys.py",
+          "tests/unit/config/test_phase8_exit_gate.py"
+        ],
+        "delta": "15 registry lines plus63 direct-test lines; existing10 names plusCOMMON3, no other source changes",
+        "all_prior_keys_bytes_preserved": true,
+        "before_sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+        "after_sha256": "e2a508162d5a96725457c625cf97cbb0a836c809c7ef0282adfcc2eaf310d205",
+        "diagnostic_label": "DIAG-P8-EXIT-REGISTRY-78F8-XB",
+        "diagnostic_status": "DIAGNOSTIC_NOT_QUALIFYING",
+        "passed": 69,
+        "skip": 0,
+        "deselected": 0,
+        "archive_sha256": "1fada188910d2fc5321b3964e43744e86fa05c07bdf9d169e68293ae95e36f20",
+        "formal_receipt": false,
+        "frozen_worktree_created": false,
+        "before_after_head_and_status_clean": true,
+        "owner_measured_docker_label_remaining": 0,
+        "raw_logs_byte_equal_archive": true,
+        "packet": "exit-registry-78f8-evidence.json",
+        "packet_sha256": "b239e1ad53fbbe6952cd3972286878d304c7cdd1b3e531b49ac048ac828a47ea",
+        "patch_sha256": "08456dfbc1584fb57970acbfbe0a66b39c5285a9dcb4b2dcd3d4b22f2a701263"
+      },
+      "prepared_runner_boundary": {
+        "source_head": "2cc28ea117e79fd6a6b6e6603e29efc0412c7720",
+        "source_tree": "cc58fae1b48101914649f5f5750d01c1b663c499",
+        "code_commit": "e77c8c307efe9cf4e5c5b5a6145d907ee9918b01",
+        "scope": [
+          "tests/unit/brain/test_prepared_runner_boundary.py"
+        ],
+        "B": "GREEN6",
+        "A": "NOT_REQUIRED, required[], leg_launched=false",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "frozen_removed": true,
+        "packet": "prepared-runner-boundary-e77-evidence.json",
+        "packet_sha256": "7273174b429cd72903e75a67d8e72ba8f7aa3b36883266ad924de3933e167efa",
+        "B_archive_sha256": "82980c08cbfc5dda154c4c66d83d1dd97b4b8c9f6657c718357f667719bcebec",
+        "A_archive_sha256": "cc04d28b1bfe197dd94652347d21ca26e7bb57159b73fc534fa7c8e9e5351489",
+        "production_delta": false
+      },
+      "evidence_review": "Existing independent reviewer verified packet/patch hashes, every archive SHA and member CRC, relocated log equality, actual controls/receipts/source associations; no new test campaign or parallel review packet",
+      "limits": [
+        "Registry is candidate metadata only, not accepted phase results, Settings/defaults, LIVE permission or operational admission",
+        "B6 is unit proof through existing runner/build_env only; no native/provider acceptance",
+        "Original whole6cfa RED, old receipts and all prior followups remain unchanged",
+        "Final real acceptance, user approval, IMAGE/exclusiveDATA/install/runtime/captures/model residency and release remain OPEN"
+      ]
     }
   ]
 }

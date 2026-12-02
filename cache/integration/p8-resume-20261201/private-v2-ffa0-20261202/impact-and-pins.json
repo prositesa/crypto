@@ -1,0 +1,151 @@
+{
+  "source_head": "f45c8beb29652466b3e541d20d302c4e3cecc3fc",
+  "base": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "actual_current_pin_literals": [
+    {
+      "consumer": "scripts/linux_cli_install_control.py",
+      "line": 43,
+      "source_path": "deploy/router/brain_cli_install.py",
+      "old_sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+      "current_sha256": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "line": 320,
+      "source_path": "deploy/router/brain_cli_install.py",
+      "old_sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+      "current_sha256": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "scripts/linux_cli_install_control.py",
+      "line": 46,
+      "source_path": "deploy/router/brain_root_policy.py",
+      "old_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "current_sha256": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "line": 323,
+      "source_path": "deploy/router/brain_root_policy.py",
+      "old_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "current_sha256": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "line": 52,
+      "source_path": "deploy/router/brain_root_policy.py",
+      "old_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "current_sha256": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "line": 48,
+      "source_path": "deploy/router/brain_root_policy.py",
+      "old_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "current_sha256": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "scripts/linux_cli_install_control.py",
+      "line": 49,
+      "source_path": "deploy/router/brain_spawn_helper.py",
+      "old_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "current_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/scaffold/test_linux_cli_install_control.py",
+      "line": 326,
+      "source_path": "deploy/router/brain_spawn_helper.py",
+      "old_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "current_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+      "line": 50,
+      "source_path": "deploy/router/brain_spawn_helper.py",
+      "old_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "current_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    },
+    {
+      "consumer": "tests/unit/deploy/test_brain_status_cancel_native.py",
+      "line": 46,
+      "source_path": "deploy/router/brain_spawn_helper.py",
+      "old_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "current_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "classification": "current source-consumer pin, not historical receipt",
+      "edited": false
+    }
+  ],
+  "first_measured_refusal": {
+    "tool": "official pregate",
+    "exit": 1,
+    "stage": "static before Linux",
+    "findings": 20,
+    "distinct_pin_literals": 10,
+    "files": 4,
+    "cause": "three changed protected IMAGE file hashes versus the current native controller/fixture pins",
+    "other_reported_findings": []
+  },
+  "dynamic_consumers": [
+    {
+      "path": "scripts/deploy/build_image_context.py",
+      "contract": "fixed IMAGE source file inventory/COPY and context identity for all three changed modules"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "contract": "fixed _release_cli_job loads actual IMAGE installer/policy/helper; no caller admission exists or changed here"
+    },
+    {
+      "path": "deploy/router/brain_startup.py",
+      "contract": "protected RootPolicy tree checks and helper version observation; legacy registered profiles remain unchanged"
+    },
+    {
+      "path": "deploy/router/brain_startup_coordinator.py",
+      "contract": "actual installation observations read existing policy/tree/current; no new runtime readiness"
+    },
+    {
+      "path": "tests/unit/deploy/brain_process_controls.py",
+      "contract": "shared helper fixture imports changed module; selectors may conservatively select containing test package"
+    },
+    {
+      "path": "tests/unit/deploy/brain_signin_controls.py",
+      "contract": "shared sign-in fixture imports changed helper; old callable bodies preserved"
+    }
+  ],
+  "direct_tests": [
+    "tests/unit/deploy/test_brain_cli_install_ollama.py",
+    "tests/unit/deploy/test_brain_root_policy.py",
+    "tests/unit/deploy/test_brain_cli_install.py",
+    "tests/unit/deploy/test_brain_spawn_helper.py"
+  ],
+  "planned_safety_consumers": [
+    "tests/architecture",
+    "tests/unit/deploy/test_cli_image_file_modes.py",
+    "tests/unit/deploy/test_cli_release_transport.py",
+    "tests/unit/deploy/test_image_context.py",
+    "tests/unit/deploy/test_brain_installation_owner.py",
+    "tests/unit/deploy/test_brain_startup.py",
+    "tests/unit/deploy/test_brain_startup_coordinator.py"
+  ],
+  "official_qualifying_scope": null,
+  "scope_limit": "pre-gate RED emits no accepted selector; listed consumers are an impact inventory for P6 review, not qualification or exclusions",
+  "no_linux_or_native_run": true,
+  "no_historical_pin_or_manifest_change": true
+}

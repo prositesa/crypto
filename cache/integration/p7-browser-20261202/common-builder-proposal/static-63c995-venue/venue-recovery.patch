@@ -1,0 +1,308 @@
+diff --git a/src/trader/sys/service/recon_runtime.py b/src/trader/sys/service/recon_runtime.py
+index 4f1fcff0a4..550456e9cf 100644
+--- a/src/trader/sys/service/recon_runtime.py
++++ b/src/trader/sys/service/recon_runtime.py
+@@ -99,7 +99,7 @@ from trader_domain.venue_models import (
+     VenueResult,
+     VenueScope,
+ )
+-from trader_domain.venues import InstrumentKey, VenueId
++from trader_domain.venues import InstrumentKey, VenueId, require_binance_segment
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Mapping
+@@ -1372,7 +1372,10 @@ class NativeLocalStateSource:
+             or (reader.scope.book, reader.scope.venue_id) != (self._book, self._venue)
+         ):
+             raise NativeReconHeldError("RECON_ORIGINAL_POSITION_RECEPTION_REQUIRED")
+-        if self._book is not RiskBook.LIVE or reader.scope.segment is not ContractVenue.USD_M:
++        if self._book is not RiskBook.LIVE or reader.scope.venue_id is not VenueId.BINANCE:
++            return
++        require_binance_segment(reader.scope.segment)
++        if reader.scope.segment is not ContractVenue.USD_M:
+             return
+         position_ready = (
+             positions.complete
+diff --git a/src/trader_domain/recovered_primary.py b/src/trader_domain/recovered_primary.py
+index 4b5b57048d..a095792c1a 100644
+--- a/src/trader_domain/recovered_primary.py
++++ b/src/trader_domain/recovered_primary.py
+@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING, Annotated, Literal
+ from pydantic import Field
+ 
+ from trader_domain.canonical_json import CROCKFORD_ALPHABET, loads_strict
+-from trader_domain.contract_family import ContractVenue
++from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
+ from trader_domain.exchange_models import (
+     AlgoStatus,
+     OrderStatus,
+@@ -30,7 +30,7 @@ from trader_domain.venue_models import (
+     VenueOrder,
+     VenuePosition,
+ )
+-from trader_domain.venues import VenueId
++from trader_domain.venues import VenueId, require_binance_segment
+ 
+ if TYPE_CHECKING:
+     from trader_domain.recon_model import CapturedRead, ReadSet, SegmentReads
+@@ -60,10 +60,12 @@ class RecoveredAccountProtection:
+             raise PrimaryRecoveryError("RECOVERY_ACCOUNT_PROTECTION_INVALID")
+ 
+     def covers(self, position: VenuePosition) -> bool:
++        if position.scope.venue_id is not VenueId.BINANCE:
++            return False
++        require_binance_segment(position.scope.segment)
+         order = self.order
+         return (
+             position.signed_quantity != 0
+-            and position.scope.venue_id is VenueId.BINANCE
+             and position.scope.segment is ContractVenue.USD_M
+             and (order.scope, order.key, order.family)
+             == (position.scope, position.key, position.family)
+@@ -421,7 +423,7 @@ def _recover(
+     ):
+         raise PrimaryRecoveryError("RECOVERY_NATIVE_EXECUTION_IDENTITY_AMBIGUOUS")
+     quantity = sum((Fraction(row.quantity) for row in fills), Fraction(0))
+-    if key.segment is ContractVenue.COIN_M:
++    if quantity_unit_of(key.segment) is QuantityUnit.CONTRACT_INVERSE:
+         inverse_cost = sum(
+             (Fraction(row.quantity) / Fraction(row.price) for row in fills), Fraction(0)
+         )
+diff --git a/tests/architecture/test_venue_static.py b/tests/architecture/test_venue_static.py
+index 25d8abdf44..04ff50aab4 100644
+--- a/tests/architecture/test_venue_static.py
++++ b/tests/architecture/test_venue_static.py
+@@ -140,6 +140,16 @@ TRADE_DISPLAY_GUARDED_BRANCHES: Final = frozenset(
+     {("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")}
+ )
+ 
++RECOVERY_GUARDED_BRANCHES: Final = frozenset(
++    {
++        (
++            "src/trader/sys/service/recon_runtime.py",
++            "NativeLocalStateSource.observe_account_positions",
++        ),
++        ("src/trader_domain/recovered_primary.py", "RecoveredAccountProtection.covers"),
++    }
++)
++
+ GUARDED_BRANCHES: Final = (
+     frozenset(
+         {
+@@ -166,6 +176,7 @@ GUARDED_BRANCHES: Final = (
+     )
+     | NATIVE_PAPER_GUARDED_BRANCHES
+     | TRADE_DISPLAY_GUARDED_BRANCHES
++    | RECOVERY_GUARDED_BRANCHES
+ )
+ # VEN-2: the vocabulary modules, where a total table may be built by iterating the enum.
+ ITERATION_FILES: Final = frozenset(
+@@ -1134,7 +1145,13 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
+     assert len(found) == 1
+     assert _margin_comparison(next(iter(found)), "model", frozenset({"BYBIT_LINEAR", "OKX_SWAP"}))
+     assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
++        len(
++            GUARDED_BRANCHES
++            - NATIVE_PAPER_GUARDED_BRANCHES
++            - TRADE_DISPLAY_GUARDED_BRANCHES
++            - RECOVERY_GUARDED_BRANCHES
++        )
++        == 19
+     )
+ 
+ 
+@@ -1276,7 +1293,12 @@ _WRITE_BRANCH_SOURCE = (
+ 
+ 
+ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() -> None:
+-    assert (GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) - {
++    assert (
++        GUARDED_BRANCHES
++        - NATIVE_PAPER_GUARDED_BRANCHES
++        - TRADE_DISPLAY_GUARDED_BRANCHES
++        - RECOVERY_GUARDED_BRANCHES
++    ) - {
+         (_OUTCOMES, "_write_rejection"),
+         (_EXEC_MACHINE, "_algo_binance_queries"),
+         ("src/trader_domain/binance_write.py", "_number"),
+@@ -1299,7 +1321,13 @@ def test_e1_write_registration_preserves_all_fifteen_original_guarded_sites() ->
+         ("src/trader_domain/market_models.py", "stream_host_for"),
+     }
+     assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
++        len(
++            GUARDED_BRANCHES
++            - NATIVE_PAPER_GUARDED_BRANCHES
++            - TRADE_DISPLAY_GUARDED_BRANCHES
++            - RECOVERY_GUARDED_BRANCHES
++        )
++        == 19
+     )
+     assert {name for label, name in BINANCE_SCOPED_MAPPINGS if label == _OUTCOMES} == {
+         "WRITE_REJECTED_EXTRA",
+@@ -1403,7 +1431,13 @@ def test_every_listed_branch_still_exists_so_that_no_row_can_hide_a_new_one() ->
+         ("src/trader/adapters/binance/parse_market_rest.py", "parse_trade_tickers_24h")
+     } == TRADE_DISPLAY_GUARDED_BRANCHES
+     assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
++        len(
++            GUARDED_BRANCHES
++            - NATIVE_PAPER_GUARDED_BRANCHES
++            - TRADE_DISPLAY_GUARDED_BRANCHES
++            - RECOVERY_GUARDED_BRANCHES
++        )
++        == 19
+     )  # 15 retained original sites + E2 algo query + three native write helpers
+ 
+ 
+@@ -1551,6 +1585,7 @@ def test_e2_query_registration_preserves_all_remaining_prior_guarded_sites() ->
+             GUARDED_BRANCHES
+             - NATIVE_PAPER_GUARDED_BRANCHES
+             - TRADE_DISPLAY_GUARDED_BRANCHES
++            - RECOVERY_GUARDED_BRANCHES
+             - {
+                 (_EXEC_MACHINE, "_algo_binance_queries"),
+                 ("src/trader_domain/binance_write.py", "_number"),
+@@ -1728,7 +1763,13 @@ def test_native_paper_guard_rows_are_exact_and_preserve_the_original_twenty() ->
+     assert expected == NATIVE_PAPER_GUARDED_BRANCHES
+     assert set(_NATIVE_PAPER_GUARD_OPERANDS) == NATIVE_PAPER_GUARDED_BRANCHES
+     assert (
+-        len(GUARDED_BRANCHES - NATIVE_PAPER_GUARDED_BRANCHES - TRADE_DISPLAY_GUARDED_BRANCHES) == 19
++        len(
++            GUARDED_BRANCHES
++            - NATIVE_PAPER_GUARDED_BRANCHES
++            - TRADE_DISPLAY_GUARDED_BRANCHES
++            - RECOVERY_GUARDED_BRANCHES
++        )
++        == 19
+     )
+     assert len(NATIVE_PAPER_GUARDED_BRANCHES) == 17
+     assert not any(
+diff --git a/tests/unit/recon/test_primary_recovery.py b/tests/unit/recon/test_primary_recovery.py
+index 12f6ddca32..34ff68c6da 100644
+--- a/tests/unit/recon/test_primary_recovery.py
++++ b/tests/unit/recon/test_primary_recovery.py
+@@ -9,16 +9,20 @@ import pytest
+ from tests.contract.venue.fixtures import order_request, world
+ from tests.safebox.gate.fakes import own_id
+ from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
++from tests.unit.execution import test_venue_models as native
++from tests.unit.recon import test_compare as comparison
+ from tests.unit.recon.test_recon_fakebinance import BTC, Belief, Corrected, ReadOnlyGate
+ from trader.adapters.base.sbox_verbs import GateReadRequest
+ from trader.adapters.binance.recon_reads import BinanceReconReads
+ from trader.recon.recon import Recon, ReconKeys
+-from trader_domain.contract_family import ContractVenue
++from trader_domain.contract_family import ContractFamily, ContractVenue, quantity_unit_of
++from trader_domain.exchange_models import OrderStatus
+ from trader_domain.guard_wire import GateOutcome
++from trader_domain.recon_model import ReadSet, SegmentReads
+ from trader_domain.recovered_primary import PrimaryRecoveryError, recover_account, recover_primary
+ from trader_domain.risk_intent import RiskBook
+-from trader_domain.venue_models import VenueScope
+-from trader_domain.venues import VenueId
++from trader_domain.venue_models import ConfigKind, VenueScope
++from trader_domain.venues import InstrumentKey, VenueId
+ 
+ 
+ class OneWayGate(ReadOnlyGate):
+@@ -114,3 +118,98 @@ def test_original_status_joins_all_executions_without_a_core_dispatch(quantity:
+     wrong_response = json.dumps({**json.loads(response), "orderId": order_id + 1})
+     with pytest.raises(PrimaryRecoveryError, match="ORIGINAL_SENT_RESPONSE_DIFFERS"):
+         recover_primary(result.read, BTC, client, wrong_response)
++
++
++@pytest.mark.parametrize(
++    ("segment", "symbol", "family", "average", "margin_asset"),
++    [
++        pytest.param(
++            ContractVenue.OKX_SWAP,
++            "BTC-USDT-SWAP",
++            ContractFamily.CRYPTO_PERPETUAL,
++            Decimal(40_000),
++            "USDT",
++            id="linear-contract",
++        ),
++        pytest.param(
++            ContractVenue.COIN_M,
++            "BTCUSD_PERP",
++            ContractFamily.COIN_M_PERPETUAL,
++            Decimal(36_000),
++            "BTC",
++            id="inverse-contract",
++        ),
++    ],
++)
++def test_recovered_native_fills_use_the_listing_quantity_unit(
++    segment: ContractVenue,
++    symbol: str,
++    family: ContractFamily,
++    average: Decimal,
++    margin_asset: str,
++) -> None:
++    """Uneven fills give different exact linear and inverse averages."""
++    key = InstrumentKey(segment, symbol)
++    scope = VenueScope(book=RiskBook.LIVE, venue_id=key.venue, segment=segment)
++    order_id = "recovered-order"
++    filled = Decimal(3)
++    fills = tuple(
++        comparison.fill(
++            scope=scope,
++            key=key,
++            order_id=order_id,
++            trade_id=f"fill-{index}",
++            quantity=Decimal(quantity),
++            price=Decimal(price),
++            commission=Decimal("0.01"),
++            commission_asset=margin_asset,
++            realized_pnl=Decimal(0),
++        )
++        for index, (quantity, price) in enumerate(((1, 60_000), (2, 30_000)))
++    )
++    position = comparison.held(
++        scope=scope,
++        key=key,
++        family=family,
++        signed_quantity=filled,
++        qty_unit=quantity_unit_of(segment),
++        entry_price=average,
++        mark_price=Decimal(50_000),
++        liquidation_price=None,
++        margin_asset=margin_asset,
++    )
++    mode = native.config(ConfigKind.POSITION_MODE, scope=scope, key=None, dual_side_position=False)
++
++    def read_for_order(*, order_average: Decimal, executed: Decimal) -> ReadSet:
++        order = comparison.own_order(
++            scope=scope,
++            key=key,
++            family=family,
++            order_id=order_id,
++            price=Decimal(60_000),
++            average_price=order_average,
++            status=OrderStatus.FILLED,
++            quantity=executed,
++            executed_quantity=executed,
++        )
++        packet = SegmentReads(
++            scope=scope,
++            position_mode=comparison.capture((mode,), scope),
++            positions=comparison.capture((position,), scope),
++            all_orders=comparison.capture((order,), scope),
++            orders=comparison.capture((), scope),
++            fills=comparison.capture(fills, scope),
++        )
++        return comparison.read(venue_id=scope.venue_id, permissions=None, segments=(packet,))
++
++    exposure = recover_account(
++        read_for_order(order_average=average, executed=filled), key, order_id
++    )
++    assert exposure.position.entry_price == exposure.order.average_price == average
++    assert exposure.position.signed_quantity == exposure.order.executed_quantity == filled
++    assert exposure.fills == fills
++
++    with pytest.raises(PrimaryRecoveryError, match="RECOVERY_NATIVE_FILL_INVENTORY_DIFFERS"):
++        recover_account(read_for_order(order_average=average + 1, executed=filled), key, order_id)
++    with pytest.raises(PrimaryRecoveryError, match="RECOVERY_NATIVE_FILL_INVENTORY_DIFFERS"):
++        recover_account(read_for_order(order_average=average, executed=Decimal(2)), key, order_id)

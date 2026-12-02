@@ -1,0 +1,83 @@
+{
+  "kind": "P8 private Ollama v2 source integration returned to P6 before Linux",
+  "branch": "codex/p8-private-v2-ffa0-20261202",
+  "source_head": "f45c8beb29652466b3e541d20d302c4e3cecc3fc",
+  "source_tree": "54274ee11d39da5496af5c5334ff0e72f3f44854",
+  "base": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "claim_commit": "f7cff8f8792fa82f7ca87f4df7073a2f6abf619a",
+  "donor": "f512f62e86cfd519a6394abf94c3b508dabfd352",
+  "source_files": [
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "old_sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326",
+      "new_sha256": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+      "git_blob": "a520a2863be3bed1375e3d39e7fb3172c9c97e87",
+      "donor_normalized_bytes_equal": true
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "old_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
+      "new_sha256": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+      "git_blob": "f3d6312e75a9029ceee61fa2e37bcb1d7ce51ffd",
+      "donor_normalized_bytes_equal": true
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "old_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+      "new_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "git_blob": "9d997b5339969f933fb0e2d68867bee750ebde8d",
+      "donor_normalized_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_cli_install_ollama.py",
+      "old_sha256": null,
+      "new_sha256": "7917785b25cfacaadc6f58a371882872272d7f42d9d8d88fb7b90c410dcc5063",
+      "git_blob": "6066b1ce68a766494e5703c8081318b4fa52f388",
+      "donor_normalized_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/deploy/test_brain_root_policy.py",
+      "old_sha256": "928104374e80fa09a3a1a1b2bd1f51a31f3a546239210be18bce7d204fa2e5e2",
+      "new_sha256": "d5fff897577071684979a9e9f8c4c0eb0d4aac1bb80609c360d9881cee7f64d3",
+      "git_blob": "f41d64c90ffa2d16597a7ca20b659a5b83148d0f",
+      "donor_normalized_bytes_equal": true
+    }
+  ],
+  "constructor_compatibility": [
+    "VerifiedBundle retains its original four positional fields and adds a default empty tuple",
+    "_Run original fields/defaults retained; new v2 publication facts have non-authorizing defaults",
+    "Launch and RootPolicy original field ASTs and all original policy constants remain unchanged",
+    "legacy helper callers retain their original invocation; optional policy is threaded only for the closed Ollama CPU selector"
+  ],
+  "private_contract": [
+    "exact original CPU layout and literal links",
+    "one stage measurement before no-replace publication",
+    "existing-target recheck never overwrites different content",
+    "rename/fsync uncertainty and completed durable results survive retirement failures",
+    "unknown stage entries remain visible debt"
+  ],
+  "public_transition": "INSTALL_TRANSITION_HELD before filesystem effects",
+  "operational_ollama_approval": false,
+  "production_installed": false,
+  "loaded": false,
+  "executed": false,
+  "phase_accepted": false,
+  "prior_evidence_reference": ".cache/integration/p8-resume-20261201/ollama-private-v2-f512-evidence.json",
+  "prior_evidence_scope": "original-source CLOSED0 and x86 DIAG A240/B240 only; no result relabelled onto this carrier",
+  "current_static": [
+    "compile 5",
+    "ruff check 5",
+    "ruff format check 5",
+    "mypy strict 5"
+  ],
+  "initial_static_infrastructure": "system Python has no ruff module; project tools default cache creation returned WinError5 at local .cache; same checks completed successfully with explicit canonical task-owned cache directories, no ACL or policy change",
+  "changed_paths_allowlist": [
+    "deploy/router/brain_cli_install.py",
+    "deploy/router/brain_root_policy.py",
+    "deploy/router/brain_spawn_helper.py",
+    "tests/unit/deploy/test_brain_cli_install_ollama.py",
+    "tests/unit/deploy/test_brain_root_policy.py",
+    "docs/HANDOFF.md"
+  ],
+  "pending": "P6 source/impact review, then bounded current consumer-pin integration under its owner before official affected qualification; no Linux launch was requested or performed"
+}

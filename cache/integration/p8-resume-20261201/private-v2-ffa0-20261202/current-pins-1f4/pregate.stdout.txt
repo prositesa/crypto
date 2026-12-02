@@ -1,0 +1,14 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609 merge-base ffa08092e, HEAD d7bc78748, 10 changed files (9 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-d7bc787486-q5z_cdwl
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=d7bc787486
+PREGATE-AFFECTED ["tests/architecture", "tests/unit/deploy", "tests/unit/scaffold/test_linux_cli_install_control.py"]
+PREGATE-LEG-A ["tests/unit/deploy"]
+PREGATE GREEN (static). Focused legs (LEGENDARY-HOME-ROUTER-20261120), GREEN before any full gate:
+  (from a DEDICATED DETACHED worktree: git worktree add --detach <path> <sha>; lesson 73)
+  leg B on the 3 affected paths:
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-B pytest --leg B --label PRE-<label>-B -- tests/architecture tests/unit/deploy tests/unit/scaffold/test_linux_cli_install_control.py
+  leg A as well, on 1 paths, only because these changed files touch text/file I/O: deploy/router/brain_cli_install.py, deploy/router/brain_root_policy.py, tests/unit/deploy/test_brain_cli_install_ollama.py
+  C:/Python314/python.exe -I _wf/claude-85437152/run_with_receipt.py <detached-worktree> PRE-<label>-A pytest --leg A --label PRE-<label>-A -- tests/unit/deploy

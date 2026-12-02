@@ -1,0 +1,89 @@
+{
+  "state": "PROPOSAL_BEFORE_SHARED_ACK_NO_WIRE_ENABLED",
+  "consumer_base": "a283f24c874f7458d11d2f4bb0783d04a155aa2b",
+  "kernel_commit": "386b907e586a3ce4aac8e96aa6fa957f07a5ef36",
+  "packet_sha256": "3833152a01372521b05c2b75d40eec0004c0a7f7dee82d2adf91c7163b8efc95",
+  "imports": {
+    "trader_domain.brain_portal_view": [
+      "DiscussionRead",
+      "PortalDiscussionView",
+      "PortalDiscussionRow",
+      "PortalDiscussionDecision"
+    ],
+    "trader_domain.brain_adminwire": [
+      "AdminDiscussionReadV2",
+      "AdminDiscussionStateV2",
+      "AdminRefusedV2"
+    ]
+  },
+  "selector": {
+    "DiscussionRead": "limit: strict native integer 1..128; default64; reuse MAX_PRIVATE_PAGE_ROWS/DEFAULT_PRIVATE_PAGE_ROWS. No provider, cursor, as_of or request-supplied source identity.",
+    "AdminDiscussionReadV2": {
+      "v": 2,
+      "request_id": "existing _RequestId",
+      "verb": "brain.discussion",
+      "projection": "private-discussion/v1",
+      "query": "DiscussionRead"
+    }
+  },
+  "reply": {
+    "AdminDiscussionStateV2": {
+      "v": 2,
+      "request_id": "exact request echo",
+      "verb": "brain.reply",
+      "projection": "private-discussion/v1",
+      "query": "exact DiscussionRead echo",
+      "view": "PortalDiscussionView"
+    },
+    "PortalDiscussionView": {
+      "source_entry_count": "strict nonnegative int <=MAX_INT64, actual supplied verified entries including unrelated kinds/checkpoints",
+      "source_tip_hash": "Sha256Hex, actual final JournalEntry.record_hash or GENESIS_HASH",
+      "rows": "tuple[PortalDiscussionRow,...], max128, len<=query.limit",
+      "total": "strict nonnegative int, len(rows)<=total<=source_entry_count; actual eligible recorded history count"
+    },
+    "PortalDiscussionRow": {
+      "episode_id": "EpisodeId",
+      "cycle_id": "CycleId",
+      "symbol": "PackSymbol",
+      "pack_ref": "PackRef",
+      "opening": "None",
+      "decision": "PortalDiscussionDecision | None"
+    },
+    "PortalDiscussionDecision": {
+      "source_record_hash": "Sha256Hex actual physical JournalEntry.record_hash, never canonical body digest",
+      "at_utc_ns": "strict nonnegative int <=MAX_INT64, actual legacy UTC",
+      "version": "strict integer 1 or2",
+      "decision_id": "DecisionId",
+      "mode": "DecisionMode.EARLY forv1, None forv2",
+      "book": "None forv1, PAPER orSIMULATION forv2",
+      "outcome": "existing OutcomeView structured facts only, no AI_CALL/raw answer",
+      "published": "None",
+      "episode_opened_record_hash": "None",
+      "final_call_record_hash": "None"
+    }
+  },
+  "kernel_order": "Original source last_position order, first semantic duplicate retains first physical record/hash/UTC. No per-row position field exists and none is invented. Do not sort by UTC or infer opening/rounds/activity/readiness.",
+  "current_owner_signatures": [
+    "BrainReadProjection(entries: Sequence[JournalEntry] = ())",
+    "BrainReadProjection.entry_count: int; source_tip_hash: str",
+    "BrainReadProjection.extend(entries: Sequence[JournalEntry]) -> None",
+    "BrainReadProjection.discussion_view(*, limit: int=DEFAULT_LOG_ROWS) -> DiscussionView",
+    "BrainAdmin.handle(request: aw.AdminRequest) -> aw.AdminReply",
+    "CoreServer._admin_frame(frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: StreamWriter, *, reader: StreamReader|None=None) -> bool"
+  ],
+  "p6_hook_required": "Optional binding on the original runtime.journal; seed maintained kernel once. P6 owns tail_from and binding method name. The new typed dispatch returns the above reply or existing AdminRefusedV2; no Dash dependency on internal hook name and no new runtime callback/queue/cursor. Generic AdminRead/AdminReadV2 brain.discussion remains original CAPABILITY_UNAVAILABLE.",
+  "source_refusal": "Absent/broken/prefix/count/tip mismatch/unencodable source must return refusal, not []/0. Bound verified history with zero eligible decisions alone may return rows=[]/total0 (source count may include unrelated entries).",
+  "scalar_contract": "Fresh request ID; exact v2/type/projection/query correlation; same selected protected core.sock, portal UID/Core peer proof, _busy/_operation, native length framing, exact EOF and final peer recheck; original _finish and cleanup error precedence, no retry. Existing AdminRefusedV2 surfaces PortalCoreRefusedError then generic HTTP503; no raw native refusal details.",
+  "http_top_shape": {
+    "projection": "private-discussion/v1",
+    "view": "PortalDiscussionView.model_dump(mode=json)"
+  },
+  "http_contract": "Exact paired GET /api/v1/decisions with empty body and only optional canonical limit1..128; existing read/per-send custody rechecks and no-store. No new grant, mutation, CSRF bypass, stream or polling.",
+  "actual_bounds": {
+    "payload_bytes": 262144,
+    "header_bytes": 4,
+    "total_frame_bytes": 262148,
+    "behavior": "Whole constructed envelope must encode before any native write; cannot assume page countfits. No truncation/fakeempty. Root shared server handlesnewfamily oversizewithoriginaltypedrefusal. HTTP JSON and browserreader retain existing256KiB bound."
+  },
+  "preservation": "Old admin/status/privateportal/SSEbytes remain exact. No RecordKind/RECORD_PAIRS/V3/authority admission, protected data, native/provider calls or source adoption in this cachecontract."
+}

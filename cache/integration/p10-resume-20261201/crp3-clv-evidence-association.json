@@ -1,0 +1,142 @@
+{
+  "schema": "p10.crp3-clv-evidence-association.v1",
+  "reviewer": "/root/p10_integrated_review",
+  "status": "FINAL_FOUR_ACTUAL_RUNS_ASSOCIATED",
+  "finalized": true,
+  "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+  "tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+  "identity_basis": "Root supplied clean real-owner Git identity; reviewer independently verified public FS blobs and actual official raw archives. No reviewer Git/product imports/test execution.",
+  "source_verdict": "CLOSED0",
+  "source_sha256": "e8203e96846d88f842d13d4e093a300a15bfac0d743887c6666529340dd95ac7",
+  "test_sha256": "278e76dc5eba57d8120ae05764de40116b36c9e331271dfa85afc04b5197f642",
+  "source_review": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-clv-current.json",
+    "sha256": "14187f54713bc3aaf3761b3e65b8bba46a805cb887d09975a162402840df85db",
+    "unchanged": true
+  },
+  "runs": [
+    {
+      "kind": "numeric51",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv\\results.json",
+      "result_sha256": "c393178e516f7b8d8997cb44691e1e3e5485c35965d76c7dc61fea24e7dd901c",
+      "label": "DIAG-P10-CRP3-CLV-XB",
+      "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+      "tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CLV-XB.zip",
+      "archive_sha256": "c2ca77d95fc87d5f465fc7a371207294a8bb0a1d0c469f871e251265dc19540f",
+      "archive_members": 8,
+      "outcomes": {
+        "passed": 51
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual SHA/fullCRC/all member hashes/raw pytest summary/log/process/scope or mutation association/source verification completed once; final assembly reuses those checks."
+    },
+    {
+      "kind": "reader_B10",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv-source-readers\\B\\results.json",
+      "result_sha256": "f99374b38ee60daa955f6b91a9d970df439743602672aa301a471ef9a7046831",
+      "label": "DIAG-P10-CRP3-CLV-READERS-XB",
+      "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+      "tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CLV-READERS-XB.zip",
+      "archive_sha256": "f0ecf40b27fe239c2c69861dae2be97bb94a8acd8eb335058770cc34dcf67b4c",
+      "archive_members": 8,
+      "outcomes": {
+        "passed": 10
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual SHA/fullCRC/all member hashes/raw pytest summary/log/process/scope or mutation association/source verification completed once; final assembly reuses those checks."
+    },
+    {
+      "kind": "reader_A10",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv-source-readers\\A\\results.json",
+      "result_sha256": "bb08b4521c13b848c5d5770f6c6e7fb3baf1efb1f432ba800557a55a238f4b29",
+      "label": "DIAG-P10-CRP3-CLV-READERS-XA",
+      "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+      "tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P10-CRP3-CLV-READERS-XA.zip",
+      "archive_sha256": "e3d4b1e3f1e1399b0ec204e4c858df0c048d0ed1ed8ac84af834835a094fdaf7",
+      "archive_members": 8,
+      "outcomes": {
+        "passed": 10
+      },
+      "actual_exit": 0,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual SHA/fullCRC/all member hashes/raw pytest summary/log/process/scope or mutation association/source verification completed once; final assembly reuses those checks."
+    },
+    {
+      "kind": "M10_50_clv_bounds",
+      "result_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv\\m10-50-clv-bounds-mutation.json",
+      "result_sha256": "494785410a22798598bc17a0a5bb530a2010c42427d72ef442cc6d11f5b3872d",
+      "label": "MUT-P10-M10-50-CRP3-CLV-BOUNDS-XB",
+      "head": "9ae777c66518d23afe095082d7693259222b4bd9",
+      "tree": "8497519c0c3c654fbbd05d28e6f90cc9790ad9ed",
+      "archive_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\MUT-P10-M10-50-CRP3-CLV-BOUNDS-XB.zip",
+      "archive_sha256": "92f3c9713b87fd916b9daf91bde0ad29222df134d096105599edd50ea5d18b8a",
+      "archive_members": 7,
+      "outcomes": {
+        "failed": 3
+      },
+      "actual_exit": 1,
+      "clean_before_after": true,
+      "owned_source_absent_FS": true,
+      "verification": "Independent actual SHA/fullCRC/all member hashes/raw pytest summary/log/process/scope or mutation association/source verification completed once; final assembly reuses those checks.",
+      "exact_edit": {
+        "before": "        if not registration.contains(values[CLV_MIN]):",
+        "after": "        if False:"
+      },
+      "source_before_sha256": "e8203e96846d88f842d13d4e093a300a15bfac0d743887c6666529340dd95ac7",
+      "source_after_sha256": "8746ee9562846c226110d10f7a28280475abc7fd1fe82b72576b6e0a684038ac",
+      "unchanged_test_sha256": "278e76dc5eba57d8120ae05764de40116b36c9e331271dfa85afc04b5197f642",
+      "actual_failure_fingerprints": [
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17",
+        "65248898ffb5a5401c399fdb6e3837161d6cab9e1d62e152e332df9919c49d17"
+      ],
+      "assertion_line": 729,
+      "retained_ref": "refs/heads/codex/p10-crp3-clv-bounds-mutant-e4de"
+    }
+  ],
+  "actual_run_count": 4,
+  "bounded_coverage": {
+    "new_CLV_controls": {
+      "passed": 51,
+      "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+      "function_nodes": 11,
+      "meaning": "Actual selected rawCLV clause cases only, including inclusive thresholds on3 frames, raw2/3 versus gap-adjusted3/4, zero-range UNKNOWN, same raw13/20 with realLE2 .6->.7, future/foreign/unavailable data and selected-value/registration refusals."
+    },
+    "source_readers": {
+      "B_passed": 10,
+      "A_passed": 10,
+      "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+      "scope_reference": "review14187 -> impact_scope.dynamic_readers_B/A; exact actual archived scope association checked against those ten nodes."
+    },
+    "M10_50_subject": {
+      "mutant_runs": 1,
+      "causal_case_failures": 3,
+      "head": "9ae777c66518d23afe095082d7693259222b4bd9",
+      "tree": "8497519c0c3c654fbbd05d28e6f90cc9790ad9ed",
+      "control_parent": "830ea074cee382c76241d82b940543e2b5e8b261",
+      "meaning": "Only the new clv_min selected-value contains predicate disabled; existing0.3/0.9/0.65 native Decimal refusal cases produced actual DIDNOTRAISE ValueError at729. The three65248898 fingerprints are from this actual run, not oldKF/MV evidence."
+    }
+  },
+  "verification": {
+    "new_archives_only": "All four current archives independently verified: positive/B/A8 members each; mutant7. Raw reports/logs and terminal processes match actual outcomes, identities and review14187 association. No oldVolume/16f archive CRC was repeated.",
+    "mutation_projection": "Only if not registration.contains(values[CLV_MIN]): -> if False: reconstructs8746ee9562846c226110d10f7a28280475abc7fd1fe82b72576b6e0a684038ac frome820. Killing test278e is unchanged; exact current three node IDs/native errors/line729 were checked.",
+    "cleanup": "All four official owned source directories are independently absent; before/after clean unchanged identities and official cleanup records are retained. Mutant pushed/ref retention comes from the official record and Root confirmation, not reviewer Git."
+  },
+  "old64_reuse": {
+    "provenance": "Root measured actual395ca528 b328/f4f8 versus current e820/278e using AST. Original5 source function/method bodies, full class minus new evaluate_clv, and34 original test/helper declarations match; same imported modules. Reviewer did not repeat old-body or archive campaigns.",
+    "original_sources": "Old43 channel/margin cases remain original16f11 evidence. Old21 volume cases retain explicit13 repaired395+8 unchangede61 composition; they are not fresh830 passes or one64-pass run.",
+    "immutable_records": "Initial11c7, volume2544, repaireeaf, finalb690 and prior manifests remain unchanged; originalRED remains RED. This new record changes none of those source identities."
+  },
+  "pending_bounded_results": [],
+  "qualification": "DIAGNOSTIC_NOT_QUALIFYING",
+  "scope_limit": "Scoped rawCLV DATA/ParamSpec clause and mapped readers only. No full-source/profile/runtime composition, complete RuleBook/catalogue, native PAPER/durable result/restart recovery or wholePhase10 GREEN is inferred.",
+  "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\crp3-clv-evidence-association.json"
+}

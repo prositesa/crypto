@@ -1,0 +1,81 @@
+{
+  "status": "SCOPED_STATIC_READY_FOR_INDEPENDENT_REVIEW",
+  "durable_claim": "63c9954b407249d0e845d81a7ca3ada3162defe0",
+  "files": {
+    "src/trader/sys/service/recon_runtime.py": {
+      "sha256": "1553f4c4fbcb2a500f8b8e31d8f20cac76b9a7580922d95b3b861c631216e900",
+      "git_blob": "550456e9cfc7adde7c8abe7dc2343567fb3aee9c"
+    },
+    "src/trader_domain/recovered_primary.py": {
+      "sha256": "ac6c2bb33a110654a20317f7fa937fe149c7ecf05a9ccc04efc962789d536da7",
+      "git_blob": "a095792c1a2db937f95251f5fc57035a324bd138"
+    },
+    "tests/architecture/test_venue_static.py": {
+      "sha256": "c8d1c9a938cacf9d73c1fed1ae6f724a5f16b9ab2c80cccec4e95552ed46e14c",
+      "git_blob": "04ff50aab4cb77aedf9b999749b3651464ea1b5f"
+    },
+    "tests/unit/recon/test_primary_recovery.py": {
+      "sha256": "aa9c163dc0a3f54699deca76a80a9429211e02ef11eac1f8f26fa33d1b528944",
+      "git_blob": "34ff68c6dabc235b9f3d60c5354d7637920c9734"
+    }
+  },
+  "patch_sha256": "d658d6cf10b6d1bb4bbbe3905c5753b530b4c20965a86577c464dc7352f48be6",
+  "allowed_registry_group": [
+    [
+      "src/trader/sys/service/recon_runtime.py",
+      "NativeLocalStateSource.observe_account_positions"
+    ],
+    [
+      "src/trader_domain/recovered_primary.py",
+      "RecoveredAccountProtection.covers"
+    ]
+  ],
+  "same_operand_earlier_guard_verified_in_ast": true,
+  "scanner_and_existing_causal_scanner_fault_controls_ast_unchanged": true,
+  "historical_fixture_only_ast_addition": "subtract RECOVERY_GUARDED_BRANCHES",
+  "recover_body_only_ast_change": "quantity_unit_of(key.segment) is QuantityUnit.CONTRACT_INVERSE",
+  "current_listing_quantity_table": {
+    "ContractVenue.USD_M": "QuantityUnit.BASE",
+    "ContractVenue.COIN_M": "QuantityUnit.CONTRACT_INVERSE",
+    "ContractVenue.BYBIT_LINEAR": "QuantityUnit.BASE",
+    "ContractVenue.OKX_SWAP": "QuantityUnit.CONTRACT_LINEAR",
+    "ContractVenue.KRAKEN_PF": "QuantityUnit.BASE"
+  },
+  "export_source_unchanged": "scripts/linux_trade_portal_control.py",
+  "native_test_source_unchanged": "tests/unit/service/test_lost_primary_native.py",
+  "static_checks": {
+    "raw_git_lf_compile_changed_files": 4,
+    "ruff_and_format_affected_files": 5,
+    "strict_normal_imports_changed_files": 4,
+    "strict_normal_imports_changed_errors": 0,
+    "additional_five_file_diagnostic": "RED 1 transitive optional mark error"
+  },
+  "transitive_error": {
+    "import": [
+      "tests/unit/service/test_lost_primary_native.py:17",
+      "tests/unit/service/lost_primary_guard_support.py:14",
+      "tests/safebox/guard/test_shell.py:892"
+    ],
+    "context": [
+      "assert post[\"closePosition\"] == \"true\"",
+      "assert stop < position.mark",
+      "assert stop % terms.tick == 0"
+    ],
+    "shell_raw_blob_46f_63c": "ad5db352d150ffee061dfa92340c09aae7396c6b",
+    "shell_raw_sha256_46f_63c": "edab5bd589af5cefe226dc7ddf5896b913217be6d6cc3b299e65f760f99491c1",
+    "source_fixed_here": false
+  },
+  "affected_linux": [
+    "tests/architecture/test_venue_static.py::test_every_binary_branch_over_the_segments_is_listed_and_guarded",
+    "tests/unit/recon/test_primary_recovery.py::test_recovered_native_fills_use_the_listing_quantity_unit",
+    "tests/unit/recon/test_primary_recovery.py::test_dedicated_account_recovery_joins_native_fills_without_a_sent_receipt",
+    "tests/unit/recon/test_primary_recovery.py::test_original_status_joins_all_executions_without_a_core_dispatch",
+    "tests/unit/service/test_lost_primary_native.py::test_position_observation_is_durable_when_history_is_unavailable",
+    "tests/unit/service/test_lost_primary_native.py::test_signed_working_stop_is_retained_before_history_failure",
+    "tests/unit/service/test_lost_primary_native.py::test_unknown_mode_revokes_prior_position_evidence_without_retiring_position",
+    "tests/unit/domain/test_venues.py::test_the_quantity_unit_of_each_segment",
+    "tests/hardening/h2/test_lost_primary_commit.py::test_p5s06_lost_primary_boot_never_reposts_or_abandons_own_exposure"
+  ],
+  "linux_executed": false,
+  "git_mutations": false
+}

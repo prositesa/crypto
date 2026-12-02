@@ -1,0 +1,74 @@
+diff --git a/scripts/linux_cli_install_control.py b/scripts/linux_cli_install_control.py
+index 2e87462c48..b956b96067 100644
+--- a/scripts/linux_cli_install_control.py
++++ b/scripts/linux_cli_install_control.py
+@@ -40,13 +40,13 @@ SOURCE_PINS = {
+         "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a"
+     ),
+     "deploy/router/brain_cli_install.py": (
+-        "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
++        "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b"
+     ),
+     "deploy/router/brain_root_policy.py": (
+-        "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
++        "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad"
+     ),
+     "deploy/router/brain_spawn_helper.py": (
+-        "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
++        "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db"
+     ),
+     "deploy/router/trader_release.py": (
+         "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 09bff2ed4a..6acd8467f5 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -47,9 +47,9 @@ _CAP = 8192
+ _OP_SECONDS = 5
+ _NATIVE_SECONDS = 45
+ _PINS = {
+-    "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
++    "brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+-    "brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
++    "brain_root_policy.py": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/deploy/test_brain_status_cancel_native.py b/tests/unit/deploy/test_brain_status_cancel_native.py
+index cb87bb90d4..4e9aa88637 100644
+--- a/tests/unit/deploy/test_brain_status_cancel_native.py
++++ b/tests/unit/deploy/test_brain_status_cancel_native.py
+@@ -43,9 +43,9 @@ from tests.unit.deploy import test_brain_spawn_helper as native  # noqa: E402
+ from trader_domain.clock import SystemClock  # noqa: E402
+ 
+ _PINS = {
+-    "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
++    "brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+-    "brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
++    "brain_root_policy.py": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/scaffold/test_linux_cli_install_control.py b/tests/unit/scaffold/test_linux_cli_install_control.py
+index d87f57c4ed..858fb5a4a7 100644
+--- a/tests/unit/scaffold/test_linux_cli_install_control.py
++++ b/tests/unit/scaffold/test_linux_cli_install_control.py
+@@ -317,13 +317,13 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
+             "8dd9527aa01dc4894f6a93c79f7ce7e58e9d59866eb485bd6cd1783e5fcc632a"
+         ),
+         "deploy/router/brain_cli_install.py": (
+-            "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
++            "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b"
+         ),
+         "deploy/router/brain_root_policy.py": (
+-            "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
++            "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad"
+         ),
+         "deploy/router/brain_spawn_helper.py": (
+-            "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
++            "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db"
+         ),
+         "deploy/router/trader_release.py": (
+             "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"

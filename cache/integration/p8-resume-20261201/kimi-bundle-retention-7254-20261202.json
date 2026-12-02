@@ -1,0 +1,98 @@
+{
+  "bounded_inventory": {
+    "access_note": "Historical fixture filename scan initially lacked sandbox access; completed read-only with approved context, no ACL or content change",
+    "method": "Filename scan only across the four known owned P8 namespaces; no global absence assertion",
+    "other_build_filename_stats": [
+      {
+        "bytes": 18631274,
+        "expected_kimi_size": false,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\ollama-0.40.3\\cpu-bundles-22787\\build-1.tar.gz"
+      },
+      {
+        "bytes": 18631274,
+        "expected_kimi_size": false,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\ollama-0.40.3\\cpu-bundles-22787\\build-2.tar.gz"
+      },
+      {
+        "bytes": 5880435410,
+        "expected_kimi_size": false,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\model-proof\\gemma4-e4b-two-build-48d506\\build-1.tar.gz"
+      },
+      {
+        "bytes": 5880435410,
+        "expected_kimi_size": false,
+        "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\model-proof\\gemma4-e4b-two-build-48d506\\build-2.tar.gz"
+      }
+    ],
+    "retained_kimi_candidate_found": false,
+    "scopes": [
+      "C:/Users/NSDAA/CRYPTO/.cache/p8-cli-artifacts",
+      "C:/Users/NSDAA/CRYPTO/.cache/integration/p8-resume-20261201",
+      "C:/Users/NSDAA/CRYPTO/.cache/phase8-kimi-assignment-20261106",
+      "C:/Users/NSDAA/Documents/Codex/2026-12-01/test3/crypto/.cache"
+    ]
+  },
+  "builder_blob": "8c3183e5142792d41f9390a8fa9f9728adc52d84",
+  "builder_exit": 0,
+  "builder_path": "scripts/deploy/build_pinned_cli_bundle.py",
+  "builder_report": {
+    "artifact_sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+    "binary_sha256": "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+    "bundle_bytes": 65003003,
+    "bundle_sha256": "1c51d4d1b982f91358aa6e88e2f223cb824d1a0afe4f7e7cf7cfe86bf95ced1c",
+    "candidate_installed_tree_sha256": "5812ea6b3890237f3d232e00f13b22c45a86c20dc62af181e97ec8ef3fa3ea72",
+    "executed": false,
+    "format": "trader.cli-bundle.v1",
+    "installed": false,
+    "installed_tree_format": "brain.cli.tree.v1",
+    "installed_tree_measured": false,
+    "provider": "kimi_cli",
+    "signature_verified": false,
+    "status": "BUNDLE_BUILT_RUNTIME_OPEN",
+    "tar_bytes": 65351680,
+    "tar_sha256": "26f625f3fd49ff4ddd38723e7a2fac3c3bbc925a531342779fe36e6fa5316d9f",
+    "tree_sha256": "59b20babd4856fd269670b7de5d894576929a0af35687ca85e4515a515bb46c3",
+    "version": "2.1.1"
+  },
+  "builder_sha256": "363d022dae6beb02631a33a23708116bbc6ae4e24e9581c3c793472a5cddc1b8",
+  "bundle_bytes": 65003003,
+  "bundle_sha256": "1c51d4d1b982f91358aa6e88e2f223cb824d1a0afe4f7e7cf7cfe86bf95ced1c",
+  "candidate_installed_tree_sha256": "5812ea6b3890237f3d232e00f13b22c45a86c20dc62af181e97ec8ef3fa3ea72",
+  "cleanup": {
+    "clean_including_untracked_and_ignored_before_removal": true,
+    "force_used": false,
+    "no_registered_or_nested_descendants": true,
+    "normal_git_worktree_remove": true,
+    "registration_absent": true,
+    "temporary_worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-kimi-materialize-7254-20261202",
+    "temporary_worktree_removed": true,
+    "verified_exact_owned_detached_source": true
+  },
+  "executed": false,
+  "finished_utc": "2026-12-01T23:55:56.745896+00:00",
+  "format": "trader.cli-bundle.v1",
+  "installed": false,
+  "installed_tree_format": "brain.cli.tree.v1",
+  "installed_tree_measured": false,
+  "kind": "phase8_kimi_original_pin_materialization",
+  "operational_admission": false,
+  "original_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\p8-provider-bundles\\kimi_cli\\receipt.json",
+  "original_receipt_sha256": "9404aad54580f0b14448260254d6f80e14012885a6322c27a1fee7b79191ba02",
+  "phase_accepted": false,
+  "python": "3.14.6",
+  "retained_bundle": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\kimi-code-2.1.1\\kimi-cli-2.1.1-bundle.tar.gz",
+  "retention_verified_utc": "2026-12-01T23:58:39.713358+00:00",
+  "scope": "One offline reproduction of the already proven output pin; not a new two-build campaign, qualification, installer/verifier, vendor execution or admission",
+  "signature_verified": false,
+  "source_head": "7254d3fb0f98277821878d8c26e3f4a7766a2160",
+  "source_status_after": [],
+  "source_tree": "2bc33fb733c2acb33513778ceae22525609835e2",
+  "started_utc": "2026-12-01T23:55:45.759224+00:00",
+  "status": "MATERIALIZED_MATCH_EXISTING_PIN",
+  "tree_format": "trader.cli-tree.v1",
+  "tree_sha256": "59b20babd4856fd269670b7de5d894576929a0af35687ca85e4515a515bb46c3",
+  "validation_basis": "Whole bundle equals the original recorded output SHA; metadata inspection only, no separate acceptance verifier",
+  "vendor_bytes": 65342666,
+  "vendor_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p8-cli-artifacts\\kimi-code-2.1.1\\kimi-code-linux-arm64.tar.gz",
+  "vendor_sha256": "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd"
+}

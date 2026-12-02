@@ -1,0 +1,104 @@
+{
+  "format": 1,
+  "purpose": "bounded canary IDLE activity read closure; not phase acceptance",
+  "base": "bbfbd7adc716efe293ad9f333e573ff32b41319a",
+  "original_test_source": "e3e42048492548905d3c22d28df12fb7c69e527c",
+  "source_commit": "94052632f87edf84577f158c84ab84caeaf961d2",
+  "tree": "76e4212e11f8ad045bbb65e5cd6ecbe7ddfb065b",
+  "files": {
+    "src/trader/agent/brain/canary_schedule_history.py": {
+      "blob": "91fdaf1423f7328384ef46ab36abfeaae41e0ae5",
+      "sha256": "037d9fb5c60e6822ae6e1447e4c2e10f6ded8bd74747d9c2d388d60278be43f5",
+      "bytes": 12103
+    },
+    "tests/unit/brain/test_canary_idle_v4.py": {
+      "blob": "ead5c19e02384e2d6d3e418ebc0cf53dffe0b90f",
+      "sha256": "de3662793b9259ddadac616b51c02012dede7e3398aaf9966e25f7cbd90e17bc",
+      "bytes": 18220
+    }
+  },
+  "source_scope": [
+    "src/trader/agent/brain/canary_schedule_history.py imports",
+    "src/trader/agent/brain/canary_schedule_history.py::_idle family predicate only"
+  ],
+  "patch": "diff --git a/src/trader/agent/brain/canary_schedule_history.py b/src/trader/agent/brain/canary_schedule_history.py\nindex ba800f1d02..91fdaf1423 100644\n--- a/src/trader/agent/brain/canary_schedule_history.py\n+++ b/src/trader/agent/brain/canary_schedule_history.py\n@@ -23,7 +23,12 @@ from trader_domain.brain_invocation import InvocationKind\n from trader_domain.brain_records import (\n     AdminVerb,\n     AiCallRecord,\n+    AiCallRecordV2,\n+    AiCallRecordV3,\n+    AiCallRecordV4,\n     AiDispatchRecord,\n+    AiDispatchRecordV2,\n+    AiDispatchRecordV3,\n     AiInvocationRecord,\n     BrainAdminRecord,\n     CanaryVerdict,\n@@ -212,8 +217,15 @@ def _idle(\n     activity = [\n         row\n         for row in entries\n-        if (type(row.record) is AiDispatchRecord and row.record.provider_id is provider)\n-        or (type(row.record) is AiCallRecord and row.record.result.provider_id is provider)\n+        if (\n+            isinstance(row.record, (AiDispatchRecord, AiDispatchRecordV2, AiDispatchRecordV3))\n+            and row.record.provider_id is provider\n+        )\n+        or (\n+            isinstance(row.record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3))\n+            and row.record.result.provider_id is provider\n+        )\n+        or (isinstance(row.record, AiCallRecordV4) and row.record.dispatch.provider_id is provider)\n     ]\n     if not activity:\n         return None\n",
+  "preserved": [
+    "provider-wide last activity policy; account is only the destination",
+    "record.at_utc_ns then original physical-order max",
+    "original due_after/IDLE_NS=24h and all other functions",
+    "all five original control bytes",
+    "original RED identities and exact unaffected prior evidence"
+  ],
+  "actual_consumers": [
+    "CanaryScheduleHistory projection/reopen",
+    "_scheduled_source original scheduled-source hash validation",
+    "AutomaticCanaryOwner._consume_provider/_scheduled"
+  ],
+  "measured_cause": "V2/V3/V4 completions and dispatch siblings were ignored, leaving an older debit as IDLE activity and permitting a premature new scheduled probe.",
+  "runs": [
+    {
+      "label": "DIAG-P9-IDLE-E3E4-ORIGINAL-XB",
+      "head": "e3e42048492548905d3c22d28df12fb7c69e527c",
+      "terminal_exit": 1,
+      "clean_before": true,
+      "clean_after": true,
+      "head_after": "e3e42048492548905d3c22d28df12fb7c69e527c",
+      "outcomes": {
+        "failed": 4,
+        "passed": 1
+      },
+      "deselected": 0,
+      "step_seconds": 10.4,
+      "snapshot_seconds": 85.0,
+      "archive_sha256": "56360a530675b224e410ec6850b6fcd9a3f3499f8b06a67cf73557e85f6178cb",
+      "archive_members_crc_and_raw_verified": 6
+    },
+    {
+      "label": "DIAG-P9-IDLE-9405-REPAIR-XB",
+      "head": "94052632f87edf84577f158c84ab84caeaf961d2",
+      "terminal_exit": 0,
+      "clean_before": true,
+      "clean_after": true,
+      "head_after": "94052632f87edf84577f158c84ab84caeaf961d2",
+      "outcomes": {
+        "passed": 17
+      },
+      "deselected": 0,
+      "step_seconds": 29.3,
+      "snapshot_seconds": 87.5,
+      "archive_sha256": "f753d6d10c55055fd62771298ca8ebe70c8913d235243e83f46bb69ce9853c62",
+      "archive_members_crc_and_raw_verified": 6
+    },
+    {
+      "label": "DIAG-P9-IDLE-9405-LIFETIME-XB",
+      "head": "94052632f87edf84577f158c84ab84caeaf961d2",
+      "terminal_exit": 0,
+      "clean_before": true,
+      "clean_after": true,
+      "head_after": "94052632f87edf84577f158c84ab84caeaf961d2",
+      "outcomes": {
+        "passed": 3
+      },
+      "deselected": 0,
+      "step_seconds": 15.6,
+      "snapshot_seconds": 38.2,
+      "archive_sha256": "543bf07e48a647535866b20c206edc398769e5c1aafcb4aa9233ea2c45aac8e3",
+      "archive_members_crc_and_raw_verified": 6
+    }
+  ],
+  "integrated_review_path": "integration/p9-resume-20261201/review-b64543.json",
+  "review_association_observed_sha256": "3ef51110a144dda59afa681cc64ff643dd2f43eaedb558b1a04b39e2c0496a1b",
+  "review_result": "source CLOSED0 and failed/affected plus lifetime-clock conditions verified for this component only",
+  "adoption": "consume the one source content hunk plus original new controls on actual destination; preserve its other owners and qualify the actual combined source",
+  "limits": [
+    "unit DATA and actual Runtime/service projection controls; not native provider custody",
+    "external V3 history is DATA, not a new ordinary writer",
+    "Pool/PAPER unsupported history, production composition, native PAPER/restart and full P9 remain OPEN",
+    "no change to schema/wire/queue/health/readiness/financial authority",
+    "do not sum overlapping historical runs or relabel original RED"
+  ],
+  "qualified": false,
+  "native_accepted": false,
+  "financial_accepted": false,
+  "phase_accepted": false
+}

@@ -1,0 +1,43 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-NATIVE-ENGINE-SHORT-RUNTIME-01A23026",
+ "label": "DIAG-P6-NATIVE-ENGINE-SHORT-RUNTIME-01A23026",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P6-NATIVE-ENGINE-SHORT-RUNTIME-01A23026",
+  "--target",
+  "test",
+  "--root-control",
+  "p6-native-engine-prerequisite"
+ ],
+ "before": {
+  "utc": "2026-12-02T00:04:08Z",
+  "head": "73e416110f4e5fed10145e04e72c23ee9cb8255c",
+  "tree": "37115fc4ca2f3759fa409a1970e3032b2ccb5065",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "e35be2737331ccabb06f1936e9cb56eadc37b501450af8ed8939af536d5b4bad"
+ },
+ "after": {
+  "utc": "2026-12-02T00:07:00Z",
+  "head": "73e416110f4e5fed10145e04e72c23ee9cb8255c",
+  "tree": "37115fc4ca2f3759fa409a1970e3032b2ccb5065",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3057,
+  "tracked_index_sha256": "e35be2737331ccabb06f1936e9cb56eadc37b501450af8ed8939af536d5b4bad"
+ },
+ "scope": "DIAGNOSTIC_NOT_QUALIFYING",
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED DIAG-P6-NATIVE-ENGINE-SHORT-RUNTIME-01A23026: p6-native-engine-prerequisite component only; C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-NATIVE-ENGINE-SHORT-RUNTIME-01A23026\\run-0001; target test (trader-test at root@172.31.0.3)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 229724
+}

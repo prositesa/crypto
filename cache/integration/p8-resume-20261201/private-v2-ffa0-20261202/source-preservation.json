@@ -1,0 +1,132 @@
+{
+  "base": "ffa08092e9f99e7631ce0e459fb8b5a5d1ff5609",
+  "source_files": [
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "removed_members": [],
+      "changed_existing_members": [
+        "VerifiedBundle:fields",
+        "_Run:fields",
+        "_approved",
+        "_bundle_bound",
+        "_cleanup",
+        "install_tree",
+        "list_installed",
+        "verify_bundle"
+      ],
+      "added_members": [
+        "OllamaApprovedBundle:fields",
+        "_OllamaEntry.installed_row",
+        "_OllamaEntry.inventory",
+        "_OllamaEntry:fields",
+        "_clear_ollama_directory",
+        "_elf_cpu",
+        "_listed_ollama",
+        "_measure_ollama",
+        "_ollama_binding",
+        "_ollama_entries",
+        "_ollama_entry",
+        "_ollama_failure_facts",
+        "_ollama_header",
+        "_ollama_new_file",
+        "_publish_ollama",
+        "_remove_ollama_stage",
+        "_report_ollama",
+        "_stage_ollama",
+        "_tree_transaction"
+      ],
+      "unchanged_existing_members": 48,
+      "new_raw_sha256": "b690a7db08d294b0ee89b2031408d0b8d41df98d7d903b5bf373de4ea334b55b",
+      "old_git_sha256": "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "removed_members": [],
+      "changed_existing_members": [
+        "RootPolicy.verify_tree"
+      ],
+      "added_members": [
+        "_ollama_child",
+        "_ollama_close",
+        "_ollama_file",
+        "_ollama_walk",
+        "installed_tree_sha256",
+        "ollama_link_leaf",
+        "ollama_tree_sha256"
+      ],
+      "unchanged_existing_members": 91,
+      "new_raw_sha256": "9db5694a2ef0ea865868065fb906600a4f77779390822e467fd5c88ab049f0ad",
+      "old_git_sha256": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "removed_members": [],
+      "changed_existing_members": [
+        "_bind_launch",
+        "_launch",
+        "_launch_selection",
+        "_prepare_bound_launch",
+        "_prepare_launch"
+      ],
+      "added_members": [
+        "_ollama_cli_file",
+        "_ollama_cpu_launch"
+      ],
+      "unchanged_existing_members": 193,
+      "new_raw_sha256": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
+      "old_git_sha256": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
+    }
+  ],
+  "original_installer_approval_ast_unchanged": true,
+  "original_policy_constants_unchanged": [
+    "_ACCOUNT_OPERATION_MAX_MS",
+    "_OPERATION_SOURCE_MODE",
+    "_RELEASE_ROOT",
+    "_BIN_ROOT",
+    "_HOME_ROOT",
+    "_PRODUCTION_HOME_FILE",
+    "_PRODUCTION_HOME_SHA",
+    "_PRODUCTION_PROBE_FILE",
+    "_PRODUCTION_PROBE_SHA",
+    "_PRODUCTION_MODULE_MODE",
+    "_PRODUCTION_MODULE_CAP",
+    "_TABLE",
+    "_MAX_TABLE",
+    "_CLOCK_POLICY_MODE",
+    "_CLOCK_POLICY_DIRECTORY_MODE",
+    "_MAX_RECEIPT",
+    "_MAX_TREE_ENTRIES",
+    "_READ_CHUNK",
+    "_MAX_SCHEMA",
+    "_MAX_SYSTEM",
+    "_MAX_PROMPT",
+    "_MAX_DEPTH",
+    "_MAX_SETTINGS",
+    "_SETTINGS_OVERRIDES",
+    "_ROOT_DIRECTORY_MODE",
+    "_PAIR",
+    "_SIGN_IN_IDLE_MS",
+    "_PRIVATE_MODE",
+    "_SETTINGS_MODE",
+    "_AGY_UID",
+    "_STDERR_CAP",
+    "_TOKEN",
+    "_PIN",
+    "_ENV",
+    "_SUBSTITUTION",
+    "_SCHEMA",
+    "_JSON_STRING",
+    "_FORBIDDEN",
+    "_ENV_PREFIXES",
+    "_KINDS",
+    "_ACCOUNT_SELECTOR",
+    "_PRIVATE_HELPER_VERSION",
+    "_LIMITS",
+    "_PROFILES",
+    "_OPTIONAL",
+    "_STATIC_ENV"
+  ],
+  "no_removed_members": true,
+  "new_caller_admission_api": false,
+  "runtime_test_executed": false
+}

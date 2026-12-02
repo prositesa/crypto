@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P9-MGT-ROUTE-4B08-ORIGINAL-XB",
+ "head": "4b089b010432d3915b502f283d575666b2f78e53",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_management_routing.py::test_actual_ready_management_runtime_reads_explicit_final_chain_without_dispatch"
+ ],
+ "started_utc": "2026-12-01T23:58:03.459333+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 111036,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 79.8,
+   "tail": "{\"files\": 3062, \"directories\": 211, \"skipped\": 0}",
+   "files": 3062,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.5,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 5.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_management_routing.py::test_actual_ready_management_runtime_reads_explicit_final_chain_without_dispatch",
+      "kind": "failed",
+      "fingerprint": "80841c691c7e434526ed922bd0a9139c644dd2969022bf34dbec33f2dc19d5fb",
+      "lines": [
+       "E   AttributeError: 'BrainRuntime' object has no attribute 'management_review_routes'. Did you mean: 'management_review_submission'?"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

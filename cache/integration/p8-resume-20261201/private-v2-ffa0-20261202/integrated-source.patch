@@ -1,0 +1,1869 @@
+diff --git a/deploy/router/brain_cli_install.py b/deploy/router/brain_cli_install.py
+index 1d8eee628d..a520a2863b 100644
+--- a/deploy/router/brain_cli_install.py
++++ b/deploy/router/brain_cli_install.py
+@@ -29,6 +29,11 @@ is reported as cleanup residue. A provider directory it created and completed st
+ empty root 0755 parent; one whose creation fails part-way (after mkdir, before it is a
+ complete 0755 parent) is removed again with rmdir, or reported as cleanup residue.
+ 
++The fixed Ollama CPU v2 row has private stage/measure/no-replace publication mechanics,
++existing-target rechecks and explicit uncertain-publication/completed-result facts. They
++grant no admission: public install_tree still raises INSTALL_TRANSITION_HELD for that row
++before opening /data/bin. Actual cold IMAGE/exclusive-DATA authority remains with P6.
++
+ list_installed() is the read-only cli-list DATA for the B10 cli-list/activate step.
+ 
+ install_from_intake(provider, version) is the root reader of the deploy-side intake that
+@@ -63,12 +68,13 @@ import secrets
+ import stat
+ import struct
+ import sys
++import tarfile
+ import zlib
+ from contextlib import suppress
+ from dataclasses import dataclass, field
+ from pathlib import Path
+ from types import MappingProxyType
+-from typing import TYPE_CHECKING, Final
++from typing import TYPE_CHECKING, Final, cast
+ 
+ if TYPE_CHECKING:
+     from collections.abc import Mapping, Sequence
+@@ -141,6 +147,7 @@ REFUSALS: Final = frozenset(
+         "MANIFEST_INVALID",
+         "MANIFEST_BINDING",
+         "INSTALL_NOT_ROOT",
++        "INSTALL_TRANSITION_HELD",
+         "INSTALL_PARENT",
+         "INSTALL_BUSY",
+         "INSTALL_TARGET_DIFFERS",
+@@ -232,6 +239,44 @@ class ApprovedBundle:
+     installed_tree_sha256: str
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class OllamaApprovedBundle(ApprovedBundle):
++    """Ollama IMAGE row adds original-vendor provenance; it grants no approval by itself."""
++
++    vendor_archive_bytes: int
++    vendor_archive_sha256: str
++
++
++@dataclass(frozen=True, slots=True)
++class _OllamaEntry:
++    path: str
++    kind: str
++    mode: int
++    content: bytes = field(repr=False)
++    target: str | None = None
++    sha256: str | None = None
++
++    def inventory(self) -> dict[str, object]:
++        return {
++            "path": self.path,
++            "kind": self.kind,
++            "mode": f"{self.mode:04o}",
++            "bytes": len(self.content) if self.kind == "file" else 0,
++            "sha256": self.sha256,
++            "target": self.target,
++        }
++
++    def installed_row(self) -> list[object]:
++        return [
++            self.path,
++            self.kind,
++            self.mode,
++            len(self.content) if self.kind == "file" else 0,
++            self.sha256,
++            self.target,
++        ]
++
++
+ @dataclass(frozen=True, slots=True)
+ class VerifiedBundle:
+     """Validated bytes returned by verify_bundle for this job's tree installation."""
+@@ -240,6 +285,7 @@ class VerifiedBundle:
+     version: str
+     tar_sha256: str
+     artifact: bytes = field(repr=False)
++    ollama_entries: tuple[_OllamaEntry, ...] = ()
+ 
+ 
+ # Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
+@@ -262,6 +308,45 @@ _APPROVED: Final[Mapping[tuple[str, str], ApprovedBundle]] = MappingProxyType(
+ )
+ 
+ 
++_OLLAMA_KEY: Final = ("ollama", "0.40.3")
++_OLLAMA_MEMBER: Final = "artifact/ollama-linux-arm64-cpu.tar"
++_OLLAMA_SOURCE: Final = (
++    "https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst"
++)
++_OLLAMA_LOGICAL_FORMAT: Final = "trader.cli-tree.v2"
++_OLLAMA_ARTIFACT_FORMAT: Final = "ollama-cpu-tar"
++_OLLAMA_OUTPUT_CAP: Final = 512 * 1024 * 1024
++_OLLAMA_MANIFEST_FIELDS: Final = frozenset(
++    {
++        "format",
++        "provider",
++        "version",
++        "platform",
++        "source_url",
++        "artifact_path",
++        "artifact_format",
++        "artifact_bytes",
++        "artifact_sha256",
++        "member_name",
++        "binary_bytes",
++        "binary_sha256",
++        "tree_format",
++        "tree_inventory",
++        "tree_sha256",
++        "installed_tree_format",
++        "candidate_installed_tree_inventory",
++        "candidate_installed_tree_sha256",
++        "installed_tree_measured",
++        "qualification",
++        "signature_verified",
++        "executed",
++        "installed",
++        "vendor_archive_bytes",
++        "vendor_archive_sha256",
++    }
++)
++
++
+ def _approved(provider: object, version: object) -> ApprovedBundle:
+     if (
+         type(provider) is not str
+@@ -273,12 +358,24 @@ def _approved(provider: object, version: object) -> ApprovedBundle:
+     row = _APPROVED.get((provider, version))
+     if row is None:
+         raise CliInstallError("BUNDLE_NOT_APPROVED")
++    if (provider, version) == _OLLAMA_KEY and (
++        row.artifact_member != _OLLAMA_MEMBER
++        or row.binary_name != "ollama"
++        or not 0 < row.artifact_bytes <= _OLLAMA_OUTPUT_CAP
++        or not 0 < row.tar_bytes <= _OLLAMA_OUTPUT_CAP
++        or type(getattr(row, "vendor_archive_bytes", None)) is not int
++        or getattr(row, "vendor_archive_bytes", 0) <= 0
++        or type(getattr(row, "vendor_archive_sha256", None)) is not str
++        or _SHA256_HEX.fullmatch(getattr(row, "vendor_archive_sha256", "")) is None
++    ):
++        raise CliInstallError("BUNDLE_NOT_APPROVED")
+     return row
+ 
+ 
+ def _bundle_bound(row: ApprovedBundle) -> int:
+     """The largest bundle a row admits: its tar, one byte per tar block and a fixed margin."""
+-    return row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
++    bound = row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
++    return min(bound, _OLLAMA_OUTPUT_CAP) if row.artifact_member == _OLLAMA_MEMBER else bound
+ 
+ 
+ def _gunzip(data: bytes, row: ApprovedBundle) -> bytes:
+@@ -423,6 +520,162 @@ def _binding(raw: bytes, row: ApprovedBundle, provider: str, version: str) -> No
+             raise CliInstallError("MANIFEST_BINDING")
+ 
+ 
++def _ollama_header(entry: _OllamaEntry) -> bytes:
++    header = tarfile.TarInfo(entry.path)
++    header.mode = entry.mode
++    header.type = {"dir": tarfile.DIRTYPE, "file": tarfile.REGTYPE, "symlink": tarfile.SYMTYPE}[
++        entry.kind
++    ]
++    header.size = len(entry.content)
++    header.linkname = entry.target or ""
++    return header.tobuf(format=tarfile.USTAR_FORMAT, encoding="ascii", errors="strict")
++
++
++def _ollama_entry(content: bytes, offset: int, path: str) -> tuple[_OllamaEntry, int]:
++    block = content[offset : offset + _BLOCK]
++    if len(block) != _BLOCK:
++        raise CliInstallError("TAR_TRUNCATED")
++    # Only the closed expected name determines kind/mode/target, never archive flags.
++    kind = (
++        "dir"
++        if path in policy.OLLAMA_CPU_DIRECTORIES
++        else "file"
++        if path in policy.OLLAMA_CPU_FILES
++        else "symlink"
++    )
++    mode = 0o555 if kind == "dir" else policy.OLLAMA_CPU_FILES[path] if kind == "file" else 0o777
++    size = _octal(block[124:136])
++    if (kind != "file" and size != 0) or (kind == "file" and size == 0):
++        raise CliInstallError("TAR_MEMBER_META")
++    end = offset + _BLOCK + size
++    if end > len(content):
++        raise CliInstallError("TAR_TRUNCATED")
++    payload = content[offset + _BLOCK : end]
++    target = policy.OLLAMA_CPU_LINKS[path] if kind == "symlink" else None
++    digest = hashlib.sha256(payload).hexdigest() if kind == "file" else None
++    entry = _OllamaEntry(path, kind, mode, payload, target, digest)
++    if block != _ollama_header(entry):
++        raise CliInstallError("TAR_MEMBER_META")
++    if kind == "symlink":
++        try:
++            policy.ollama_link_leaf(path, cast("str", target))
++        except helper.HelperError:
++            raise CliInstallError("TAR_MEMBER_META") from None
++    if kind == "file" and not path.endswith("_LICENSE"):
++        _elf_cpu(payload)
++    padded = end + (-size % _BLOCK)
++    if content[end:padded].strip(b"\0"):
++        raise CliInstallError("TAR_MEMBER_META")
++    return entry, padded
++
++
++def _ollama_entries(content: bytes, row: ApprovedBundle) -> tuple[_OllamaEntry, ...]:
++    if len(content) != row.artifact_bytes:
++        raise CliInstallError("ARTIFACT_SIZE")
++    if hashlib.sha256(content).hexdigest() != row.artifact_sha256:
++        raise CliInstallError("ARTIFACT_DIGEST")
++    expected = sorted(
++        set(policy.OLLAMA_CPU_DIRECTORIES)
++        | set(policy.OLLAMA_CPU_FILES)
++        | set(policy.OLLAMA_CPU_LINKS)
++    )
++    offset = 0
++    entries: list[_OllamaEntry] = []
++    for path in expected:
++        entry, offset = _ollama_entry(content, offset, path)
++        entries.append(entry)
++    # Exactly the producer's two end blocks and standard USTAR record padding.
++    end = offset + _END_BLOCKS * _BLOCK
++    archive_size = end + (-end % tarfile.RECORDSIZE)
++    if len(content) != archive_size:
++        raise CliInstallError("TAR_TRUNCATED")
++    if content[offset:].strip(b"\0"):
++        raise CliInstallError("TAR_TRAILING_DATA")
++    return tuple(entries)
++
++
++def _elf_cpu(content: bytes) -> None:
++    if len(content) < _ELF_HEADER_BYTES or content[: len(_ELF_IDENT)] != _ELF_IDENT:
++        raise CliInstallError("ELF_HEADER")
++    kind, machine, version = struct.unpack_from("<HHI", content, 16)
++    (header_size,) = struct.unpack_from("<H", content, 52)
++    if (
++        kind not in _ELF_TYPES
++        or machine != _ELF_MACHINE_AARCH64
++        or version != _ELF_VERSION
++        or header_size != _ELF_HEADER_BYTES
++    ):
++        raise CliInstallError("ELF_TARGET")
++
++
++def _ollama_binding(raw: bytes, row: ApprovedBundle, entries: tuple[_OllamaEntry, ...]) -> None:
++    if not 0 < len(raw) <= _MAX_MANIFEST:
++        raise CliInstallError("MANIFEST_INVALID")
++    try:
++        data = json.loads(
++            raw.decode("ascii"),
++            object_pairs_hook=_pairs,
++            parse_float=_no_number,
++            parse_constant=_no_number,
++        )
++    except (UnicodeDecodeError, ValueError, RecursionError):
++        raise CliInstallError("MANIFEST_INVALID") from None
++    if type(data) is not dict:
++        raise CliInstallError("MANIFEST_INVALID")
++    inventory = [entry.inventory() for entry in entries]
++    installed = [entry.installed_row() for entry in entries]
++    logical = (
++        json.dumps(
++            {"format": _OLLAMA_LOGICAL_FORMAT, "entries": inventory},
++            sort_keys=True,
++            separators=(",", ":"),
++            ensure_ascii=True,
++        ).encode("ascii")
++        + b"\n"
++    )
++    installed_sha = hashlib.sha256(
++        json.dumps(
++            [policy.OLLAMA_TREE_FORMAT, installed], separators=(",", ":"), ensure_ascii=True
++        ).encode("ascii")
++    ).hexdigest()
++    binary = next(entry for entry in entries if entry.path == "bin/ollama")
++    provenance = cast("OllamaApprovedBundle", row)
++    expected = {
++        "format": BUNDLE_FORMAT,
++        "provider": _OLLAMA_KEY[0],
++        "version": _OLLAMA_KEY[1],
++        "platform": "linux-arm64",
++        "source_url": _OLLAMA_SOURCE,
++        "artifact_path": row.artifact_member,
++        "artifact_format": _OLLAMA_ARTIFACT_FORMAT,
++        "artifact_bytes": row.artifact_bytes,
++        "artifact_sha256": row.artifact_sha256,
++        "member_name": "bin/ollama",
++        "binary_bytes": len(binary.content),
++        "binary_sha256": binary.sha256,
++        "tree_format": _OLLAMA_LOGICAL_FORMAT,
++        "tree_inventory": inventory,
++        "tree_sha256": hashlib.sha256(logical).hexdigest(),
++        "installed_tree_format": policy.OLLAMA_TREE_FORMAT,
++        "candidate_installed_tree_inventory": installed,
++        "candidate_installed_tree_sha256": row.installed_tree_sha256,
++        "installed_tree_measured": False,
++        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
++        "signature_verified": False,
++        "executed": False,
++        "installed": False,
++        "vendor_archive_bytes": provenance.vendor_archive_bytes,
++        "vendor_archive_sha256": provenance.vendor_archive_sha256,
++    }
++    # JSON type equality distinguishes bool/int in all nested inventory fields.
++    if (
++        set(data) != _OLLAMA_MANIFEST_FIELDS
++        or json.dumps(data, sort_keys=True) != json.dumps(expected, sort_keys=True)
++        or installed_sha != row.installed_tree_sha256
++    ):
++        raise CliInstallError("MANIFEST_BINDING")
++
++
+ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
+     """Verify one in-memory bundle against the IMAGE approval table; no filesystem effect."""
+     if type(data) is not bytes:
+@@ -433,6 +686,10 @@ def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
+     if tar_sha256 != row.tar_sha256:
+         raise CliInstallError("TAR_DIGEST")
+     content, manifest = _members(archive, row)
++    if (provider, version) == _OLLAMA_KEY:
++        entries = _ollama_entries(content, row)
++        _ollama_binding(manifest, row, entries)
++        return VerifiedBundle(provider, version, tar_sha256, content, entries)
+     _artifact(content, row)
+     _binding(manifest, row, provider, version)
+     return VerifiedBundle(provider, version, tar_sha256, content)
+@@ -666,6 +923,9 @@ class _Run:
+     provider: int = -1
+     stage: str | None = None
+     provider_residue: str | None = None
++    ollama_stage: bool = False
++    ollama_publication: str = "NOT_PUBLISHED"
++    ollama_result: dict[str, object] | None = None
+ 
+ 
+ def _stage(
+@@ -690,6 +950,61 @@ def _stage(
+     os.fsync(provider)
+ 
+ 
++def _ollama_new_file(parent: int, name: str, entry: _OllamaEntry) -> None:
++    """Write one verified CPU file into the private stage with its immutable mode."""
++    descriptor = os.open(
++        name,
++        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
++        _CREATE_MODE,
++        dir_fd=parent,
++    )
++    primary: BaseException | None = None
++    try:
++        _write_all(descriptor, entry.content)
++        os.fchmod(descriptor, entry.mode)
++        os.fsync(descriptor)
++    except BaseException as exc:
++        primary = exc
++        raise
++    finally:
++        _close_all((descriptor,), original=primary)
++
++
++def _stage_ollama(provider: int, stage: str, verified: VerifiedBundle, state: _Run) -> None:
++    """Prepare only the fixed CPU layout; public v2 publication remains held.
++
++    All names and literal links come from the protected policy. Content and modes were
++    already validated once by verify_bundle; staging does not parse or rehash the bundle.
++    """
++    state.provider = provider
++    state.stage = stage
++    state.ollama_stage = True
++    try:
++        stage_fd = _new_directory(provider, stage, mode=_PRIVATE_MODE)
++    except FileExistsError:
++        state.stage = None
++        raise
++    state.held.append(stage_fd)
++    directories = {"": stage_fd}
++    for path in policy.OLLAMA_CPU_DIRECTORIES:
++        parent, _, name = path.rpartition("/")
++        descriptor = _new_directory(directories[parent], name, mode=_PRIVATE_MODE)
++        state.held.append(descriptor)
++        directories[path] = descriptor
++    entries = {entry.path: entry for entry in verified.ollama_entries}
++    for path in policy.OLLAMA_CPU_FILES:
++        parent, _, name = path.rpartition("/")
++        _ollama_new_file(directories[parent], name, entries[path])
++    for path, target in policy.OLLAMA_CPU_LINKS.items():
++        parent, _, name = path.rpartition("/")
++        os.symlink(target, name, dir_fd=directories[parent])
++    for path in reversed(("", *policy.OLLAMA_CPU_DIRECTORIES)):
++        descriptor = directories[path]
++        os.fchmod(descriptor, _FILE_MODE)
++        os.fsync(descriptor)
++    os.fsync(provider)
++
++
+ def _report(status: str, verified: VerifiedBundle, measured: str) -> dict[str, object]:
+     return {
+         "status": status,
+@@ -705,6 +1020,74 @@ def _report(status: str, verified: VerifiedBundle, measured: str) -> dict[str, o
+     }
+ 
+ 
++def _measure_ollama(path: Path, row: ApprovedBundle, *, code: str) -> str:
++    """The actual protected v2 measurement, selected only by the fixed IMAGE key."""
++    try:
++        measured = policy.installed_tree_sha256(path, *_OLLAMA_KEY)
++    except helper.HelperError as exc:
++        raise _mapped_error(code, exc) from None
++    if measured != row.installed_tree_sha256:
++        raise CliInstallError(code)
++    return measured
++
++
++def _report_ollama(status: str, verified: VerifiedBundle, measured: str) -> dict[str, object]:
++    result = _report(status, verified, measured)
++    result["installed_tree_format"] = policy.OLLAMA_TREE_FORMAT
++    return result
++
++
++def _publish_ollama(
++    bin_root: int, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
++) -> tuple[str, str]:
++    """Private CPU publication mechanics; this function grants no transition admission.
++
++    The public installer remains held. The future protected caller must already own its
++    installation namespace. A failed/ambiguous rename or parent sync never removes a
++    target; its publication state stays visible on the owning failure.
++    """
++    if (verified.provider, verified.version) != _OLLAMA_KEY:
++        raise CliInstallError("BUNDLE_INPUT")
++    provider = _provider(bin_root, verified.provider, state)
++    state.provider = provider
++    state.held.append(provider)
++    directory = _BIN_ROOT / verified.provider
++    if _exists(provider, verified.version):
++        measured = _measure_ollama(directory / verified.version, row, code="INSTALL_TARGET_DIFFERS")
++        state.ollama_result = _report_ollama("CLI_TREE_ALREADY_INSTALLED", verified, measured)
++        state.ollama_publication = "EXISTING_VERIFIED_UNCONFIRMED"
++        os.fsync(provider)
++        state.ollama_publication = "DURABLE"
++        return "CLI_TREE_ALREADY_INSTALLED", measured
++    stage = _STAGING_PREFIX + verified.version + "-" + secrets.token_hex(_STAGING_RANDOM_BYTES)
++    _stage_ollama(provider, stage, verified, state)
++    measured = _measure_ollama(directory / stage, row, code="INSTALL_TREE_DIGEST")
++    state.ollama_result = _report_ollama("CLI_TREE_INSTALLED", verified, measured)
++    state.ollama_publication = "RENAME_UNCONFIRMED"
++    try:
++        _rename_new(provider, stage, verified.version)
++    except CliInstallError:
++        # The original primitive reports a syscall refusal before publication. An
++        # asynchronous exception instead leaves RENAME_UNCONFIRMED, even if it moved.
++        state.ollama_publication = "NOT_PUBLISHED"
++        raise
++    state.stage = None
++    state.ollama_publication = "PUBLISHED_UNCONFIRMED"
++    os.fsync(provider)
++    state.ollama_publication = "DURABLE"
++    return "CLI_TREE_INSTALLED", measured
++
++
++def _ollama_failure_facts(error: BaseException, state: _Run) -> None:
++    """Retain publication debt and any completed result without replacing the primary."""
++    error.add_note("CLI_INSTALL_OLLAMA_PUBLICATION:" + state.ollama_publication)
++    if state.ollama_publication == "DURABLE" and state.ollama_result is not None:
++        error.add_note(
++            "CLI_INSTALL_COMPLETED_RESULT:"
++            + json.dumps(state.ollama_result, sort_keys=True, separators=(",", ":"))
++        )
++
++
+ def _publish(
+     bin_root: int, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
+ ) -> tuple[str, str]:
+@@ -783,6 +1166,63 @@ def _remove_stage(provider: int, stage: str, binary: str) -> bool:
+     return True
+ 
+ 
++def _clear_ollama_directory(directory: int, prefix: str) -> None:
++    """Retire only fixed names in this run's owned private CPU stage, never unknown names."""
++    os.fchmod(directory, _PRIVATE_MODE)
++    for path in (*policy.OLLAMA_CPU_FILES, *policy.OLLAMA_CPU_LINKS):
++        parent, _, name = path.rpartition("/")
++        if parent == prefix:
++            _remove_name(directory, name, is_directory=False)
++    for path in reversed(policy.OLLAMA_CPU_DIRECTORIES):
++        parent, _, name = path.rpartition("/")
++        if parent != prefix:
++            continue
++        try:
++            child = os.open(name, _DIRECTORY_FLAGS, dir_fd=directory)
++        except FileNotFoundError:
++            continue
++        primary: BaseException | None = None
++        try:
++            _clear_ollama_directory(child, path)
++        except BaseException as exc:
++            primary = exc
++            raise
++        finally:
++            _close_all((child,), original=primary)
++        _remove_name(directory, name, is_directory=True)
++    os.fsync(directory)
++
++
++def _remove_ollama_stage(provider: int, stage: str) -> bool:
++    """Clean the owned CPU stage; interruption, unknown entries and failed closes stay debt."""
++    try:
++        descriptor = os.open(stage, _DIRECTORY_FLAGS, dir_fd=provider)
++    except FileNotFoundError:
++        return True
++    except OSError:
++        return False
++    primary: BaseException | None = None
++    try:
++        _clear_ollama_directory(descriptor, "")
++    except OSError as exc:
++        primary = exc
++    except BaseException as exc:
++        primary = exc
++        raise
++    finally:
++        _close_all((descriptor,), original=primary)
++    if primary is not None:
++        return False
++    try:
++        os.rmdir(stage, dir_fd=provider)
++        os.fsync(provider)
++    except FileNotFoundError:
++        return True
++    except OSError:
++        return False
++    return True
++
++
+ def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ...]:
+     """Best-effort removal of this run's own staging tree; what stays is visible debt.
+ 
+@@ -794,39 +1234,78 @@ def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ..
+     if state.stage is None:
+         return ()
+     try:
+-        removed = _remove_stage(state.provider, state.stage, binary)
++        removed = (
++            _remove_ollama_stage(state.provider, state.stage)
++            if state.ollama_stage
++            else _remove_stage(state.provider, state.stage, binary)
++        )
+     except BaseException:  # noqa: BLE001 - the original failure stays the raised one.
+         original.add_note("CLI_INSTALL_REMOVE_FAILED")
+         removed = False
+     return () if removed else (state.stage,)
+ 
+ 
+-def install_tree(verified: VerifiedBundle) -> dict[str, object]:
+-    """Install one immutable root tree; preserve the first failure and any cleanup debt."""
+-    _root()
+-    row = _APPROVED[(verified.provider, verified.version)]
++def _tree_transaction(verified: VerifiedBundle, row: ApprovedBundle) -> dict[str, object]:
++    """Shared private mechanics, not an admission API or an alternative installer.
++
++    v1 retains its original lock and transaction. The private v2 branch is exercised
++    only under synthetic owned custody until the actual P6 admission fact exists.
++    """
+     bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
+     state = _Run()
++    ollama = (verified.provider, verified.version) == _OLLAMA_KEY
+     primary: BaseException | None = None
+     try:
+-        _lock(bin_root)
+-        status, measured = _publish(bin_root, verified, row, state)
++        if ollama:
++            status, measured = _publish_ollama(bin_root, verified, row, state)
++        else:
++            _lock(bin_root)
++            status, measured = _publish(bin_root, verified, row, state)
+     except CliInstallError as exc:
+         primary = exc
+         _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
++        if ollama:
++            _ollama_failure_facts(exc, state)
+         raise
+     except OSError as exc:
+         primary = _mapped_error("INSTALL_IO", exc)
+         _cleanup_note(primary, _cleanup(state, row.binary_name, primary))
++        if ollama:
++            _ollama_failure_facts(primary, state)
+         raise primary from None
+     except BaseException as exc:
+         primary = exc
+         _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
++        if ollama:
++            _ollama_failure_facts(exc, state)
+         raise
+     finally:
+         # A failed close after a successful publish is still a refusal, never success.
+-        _close_all((*reversed(state.held), bin_root), original=primary)
+-    return _report(status, verified, measured)
++        try:
++            _close_all((*reversed(state.held), bin_root), original=primary)
++        except BaseException as exc:
++            if ollama and primary is not None:
++                primary.add_note("CLI_INSTALL_RETIREMENT_UNCONFIRMED")
++                raise primary from None
++            if ollama:
++                _ollama_failure_facts(exc, state)
++            raise
++    return (
++        cast("dict[str, object]", state.ollama_result)
++        if ollama
++        else _report(status, verified, measured)
++    )
++
++
++def install_tree(verified: VerifiedBundle) -> dict[str, object]:
++    """Install one immutable root tree; preserve the first failure and any cleanup debt."""
++    _root()
++    row = _APPROVED[(verified.provider, verified.version)]
++    if (verified.provider, verified.version) == policy.OLLAMA_CPU_KEY:
++        # No trusted cold-IMAGE/old-generation retirement proof exists on this base yet.
++        # Private v2 mechanics cannot authorize the public transition.
++        raise CliInstallError("INSTALL_TRANSITION_HELD")
++    return _tree_transaction(verified, row)
+ 
+ 
+ def _listed(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
+@@ -843,13 +1322,28 @@ def _listed(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
+     return ("INSTALLED" if measured == row.installed_tree_sha256 else "DIFFERS"), measured
+ 
+ 
++def _listed_ollama(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
++    try:
++        target.lstat()
++    except FileNotFoundError:
++        return "ABSENT", None
++    except OSError:
++        return "REFUSED", None
++    try:
++        measured = policy.installed_tree_sha256(target, *_OLLAMA_KEY)
++    except (helper.HelperError, OSError):
++        return "REFUSED", None
++    return ("INSTALLED" if measured == row.installed_tree_sha256 else "DIFFERS"), measured
++
++
+ def list_installed() -> dict[str, object]:
+     """Read-only cli-list DATA for every IMAGE-approved row; never repairs or removes."""
+     _close_all((_directory(_BIN_ROOT, code="LIST_PARENT"),), code="LIST_PARENT")
+     rows: list[dict[str, object]] = []
+     for provider, version in sorted(_APPROVED):
+         target = _BIN_ROOT / provider / version
+-        state, measured = _listed(target, _APPROVED[(provider, version)])
++        listed = _listed_ollama if (provider, version) == _OLLAMA_KEY else _listed
++        state, measured = listed(target, _APPROVED[(provider, version)])
+         rows.append(
+             {
+                 "provider": provider,
+diff --git a/deploy/router/brain_root_policy.py b/deploy/router/brain_root_policy.py
+index 50664d9bfd..f3d6312e75 100644
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -387,6 +387,216 @@ def tree_sha256(root: Path) -> str:
+     return hashlib.sha256(data).hexdigest()
+ 
+ 
++# Closed CPU layout from the original Ollama0.40.3 Linux-arm64 release.
++# Other providers keep tree_sha256's original v1 format and modes.
++OLLAMA_CPU_KEY: Final = ("ollama", "0.40.3")
++OLLAMA_TREE_FORMAT: Final = "brain.cli.tree.v2"
++OLLAMA_CPU_DIRECTORIES: Final = ("bin", "lib", "lib/ollama")
++OLLAMA_CPU_FILES: Final = MappingProxyType(
++    {
++        "bin/ollama": 0o555,
++        "lib/ollama/CPP_HTTPLIB_LICENSE": 0o444,
++        "lib/ollama/GO_LICENSE": 0o444,
++        "lib/ollama/LLAMA_CPP_LICENSE": 0o444,
++        "lib/ollama/LLAMA_CPP_VENDORS_LICENSE": 0o444,
++        "lib/ollama/libggml-base.so.0.25.3": 0o555,
++        "lib/ollama/libggml-cpu-armv8.0_1.so": 0o444,
++        "lib/ollama/libggml-cpu-armv8.2_1.so": 0o444,
++        "lib/ollama/libggml-cpu-armv8.2_2.so": 0o444,
++        "lib/ollama/libggml-cpu-armv8.2_3.so": 0o444,
++        "lib/ollama/libggml-cpu-armv8.6_1.so": 0o444,
++        "lib/ollama/libggml-cpu-armv8.6_2.so": 0o444,
++        "lib/ollama/libggml-cpu-armv9.2_1.so": 0o444,
++        "lib/ollama/libggml-cpu-armv9.2_2.so": 0o444,
++        "lib/ollama/libggml.so.0.25.3": 0o555,
++        "lib/ollama/libgomp.so.1.0.0": 0o555,
++        "lib/ollama/libllama-common.so.0.5.0": 0o555,
++        "lib/ollama/libllama-quantize-impl.so": 0o555,
++        "lib/ollama/libllama-server-impl.so": 0o555,
++        "lib/ollama/libllama.so.0.5.0": 0o555,
++        "lib/ollama/libmtmd.so.0.5.0": 0o555,
++        "lib/ollama/libomp.so": 0o555,
++        "lib/ollama/llama-quantize": 0o555,
++        "lib/ollama/llama-server": 0o555,
++    }
++)
++OLLAMA_CPU_LINKS: Final = MappingProxyType(
++    {
++        "lib/ollama/libggml-base.so": "libggml-base.so.0",
++        "lib/ollama/libggml-base.so.0": "libggml-base.so.0.25.3",
++        "lib/ollama/libggml.so": "libggml.so.0",
++        "lib/ollama/libggml.so.0": "libggml.so.0.25.3",
++        "lib/ollama/libgomp.so.1": "libgomp.so.1.0.0",
++        "lib/ollama/libllama-common.so": "libllama-common.so.0",
++        "lib/ollama/libllama-common.so.0": "libllama-common.so.0.5.0",
++        "lib/ollama/libllama.so": "libllama.so.0",
++        "lib/ollama/libllama.so.0": "libllama.so.0.5.0",
++        "lib/ollama/libmtmd.so": "libmtmd.so.0",
++        "lib/ollama/libmtmd.so.0": "libmtmd.so.0.5.0",
++    }
++)
++_OLLAMA_DIRECTORY_MODE: Final = 0o555
++_OLLAMA_LINK_MODE: Final = 0o777
++_OLLAMA_FILE_LIMIT: Final = 512 * 1024 * 1024
++_OLLAMA_DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
++
++
++def ollama_link_leaf(path: str, target: str) -> str:
++    """Only the eleven original literal relative links may name a CPU file."""
++    if OLLAMA_CPU_LINKS.get(path) != target:
++        raise helper.HelperError("Ollama literal link target refused")
++    current = path
++    seen: set[str] = set()
++    while current in OLLAMA_CPU_LINKS:
++        if current in seen:
++            raise helper.HelperError("Ollama link cycle refused")
++        seen.add(current)
++        literal = OLLAMA_CPU_LINKS[current]
++        if not literal or "/" in literal or "\\" in literal or literal in {".", ".."}:
++            raise helper.HelperError("Ollama link escape refused")
++        current = "lib/ollama/" + literal
++    if current not in OLLAMA_CPU_FILES:
++        raise helper.HelperError("Ollama link terminal refused")
++    return current
++
++
++def _ollama_close(descriptor: int, primary: BaseException | None) -> None:
++    """Retire the owning operation's FD; ambient caller exceptions are irrelevant."""
++    try:
++        os.close(descriptor)
++    except BaseException:  # Cleanup cannot replace this operation's primary.
++        if primary is None:
++            raise
++        primary.add_note("OLLAMA_TREE_FD_CLOSE_UNCONFIRMED")
++
++
++def _ollama_file(parent: int, name: str, before: os.stat_result) -> tuple[int, str]:
++    descriptor = os.open(
++        name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
++    )
++    primary: BaseException | None = None
++    try:
++        identity = _file_identity(before)
++        if (
++            _file_identity(os.fstat(descriptor)) != identity
++            or before.st_nlink != 1
++            or not 0 < before.st_size <= _OLLAMA_FILE_LIMIT
++        ):
++            raise helper.HelperError("Ollama file identity refused")  # noqa: TRY301 -- FD primary.
++        digest = hashlib.sha256()
++        count = 0
++        while chunk := os.read(descriptor, _READ_CHUNK):
++            count += len(chunk)
++            if count > before.st_size:
++                raise helper.HelperError("Ollama file changed")  # noqa: TRY301 -- FD primary.
++            digest.update(chunk)
++        if (
++            count != before.st_size
++            or _file_identity(os.fstat(descriptor)) != identity
++            or _file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity
++        ):
++            raise helper.HelperError("Ollama file changed")  # noqa: TRY301 -- FD primary.
++        return count, digest.hexdigest()
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        _ollama_close(descriptor, primary)
++
++
++def _ollama_child(
++    directory: int, name: str, path: str, details: os.stat_result, rows: list[list[object]]
++) -> None:
++    child = os.open(name, _OLLAMA_DIRECTORY_FLAGS, dir_fd=directory)
++    primary: BaseException | None = None
++    try:
++        if _file_identity(os.fstat(child)) != _file_identity(details):
++            raise helper.HelperError("Ollama directory changed")  # noqa: TRY301 -- FD primary.
++        rows.append([path, "dir", _OLLAMA_DIRECTORY_MODE, 0, None, None])
++        _ollama_walk(child, path + "/", rows)
++        if _file_identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != _file_identity(
++            details
++        ):
++            raise helper.HelperError("Ollama directory changed")  # noqa: TRY301 -- FD primary.
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        _ollama_close(child, primary)
++
++
++def _ollama_walk(directory: int, prefix: str, rows: list[list[object]]) -> None:
++    before = os.fstat(directory)
++    if not stat.S_ISDIR(before.st_mode) or (
++        before.st_uid,
++        before.st_gid,
++        stat.S_IMODE(before.st_mode),
++    ) != (0, 0, _OLLAMA_DIRECTORY_MODE):
++        raise helper.HelperError("Ollama immutable directory refused")
++    for name in sorted(os.listdir(directory)):
++        path = prefix + name
++        details = os.stat(name, dir_fd=directory, follow_symlinks=False)
++        mode = stat.S_IMODE(details.st_mode)
++        if (details.st_uid, details.st_gid) != (0, 0):
++            raise helper.HelperError("Ollama tree is foreign-owned")
++        if path in OLLAMA_CPU_DIRECTORIES and stat.S_ISDIR(details.st_mode):
++            if mode != _OLLAMA_DIRECTORY_MODE:
++                raise helper.HelperError("Ollama immutable directory refused")
++            _ollama_child(directory, name, path, details, rows)
++        elif path in OLLAMA_CPU_FILES and stat.S_ISREG(details.st_mode):
++            if mode != OLLAMA_CPU_FILES[path]:
++                raise helper.HelperError("Ollama immutable file mode refused")
++            size, digest = _ollama_file(directory, name, details)
++            rows.append([path, "file", mode, size, digest, None])
++        elif path in OLLAMA_CPU_LINKS and stat.S_ISLNK(details.st_mode):
++            if mode != _OLLAMA_LINK_MODE or details.st_nlink != 1:
++                raise helper.HelperError("Ollama link identity refused")
++            target = os.readlink(name, dir_fd=directory)
++            ollama_link_leaf(path, target)
++            if _file_identity(
++                os.stat(name, dir_fd=directory, follow_symlinks=False)
++            ) != _file_identity(details):
++                raise helper.HelperError("Ollama link changed")
++            rows.append([path, "symlink", mode, 0, None, target])
++        else:
++            raise helper.HelperError("Ollama CPU tree entry refused")
++    if _file_identity(os.fstat(directory)) != _file_identity(before):
++        raise helper.HelperError("Ollama directory changed")
++
++
++def ollama_tree_sha256(root: Path) -> str:
++    """Measure only the closed immutable Ollama CPU v2 layout without following links."""
++    helper._root_parents(root)  # noqa: SLF001 -- Same IMAGE ancestor custody; no caller flag.
++    descriptor = os.open(root, _OLLAMA_DIRECTORY_FLAGS)
++    rows: list[list[object]] = []
++    primary: BaseException | None = None
++    try:
++        before = os.fstat(descriptor)
++        if _file_identity(root.lstat()) != _file_identity(before):
++            raise helper.HelperError("Ollama root directory changed")  # noqa: TRY301 -- FD primary.
++        _ollama_walk(descriptor, "", rows)
++        if _file_identity(root.lstat()) != _file_identity(before):
++            raise helper.HelperError("Ollama root directory changed")  # noqa: TRY301 -- FD primary.
++    except BaseException as error:
++        primary = error
++        raise
++    finally:
++        _ollama_close(descriptor, primary)
++    expected = set(OLLAMA_CPU_DIRECTORIES) | set(OLLAMA_CPU_FILES) | set(OLLAMA_CPU_LINKS)
++    if {row[0] for row in rows} != expected:
++        raise helper.HelperError("Ollama CPU tree is incomplete")
++    rows.sort(key=lambda row: cast("str", row[0]))
++    encoded = json.dumps(
++        [OLLAMA_TREE_FORMAT, rows], ensure_ascii=True, separators=(",", ":")
++    ).encode("ascii")
++    return hashlib.sha256(encoded).hexdigest()
++
++
++def installed_tree_sha256(root: Path, provider: str, version: str) -> str:
++    """Choose the format from the closed IMAGE provider/version selection only."""
++    return ollama_tree_sha256(root) if (provider, version) == OLLAMA_CPU_KEY else tree_sha256(root)
++
++
+ @dataclass(frozen=True, slots=True)
+ class _Profile:
+     provider: str
+@@ -1383,7 +1593,7 @@ class RootPolicy:
+         ):
+             raise helper.HelperError("launch no longer matches approved profile")
+         if (
+-            tree_sha256(row.binary.parent.parent) != row.pin
++            installed_tree_sha256(row.binary.parent.parent, row.provider, row.version) != row.pin
+             or not row.binary.lstat().st_mode & 0o111
+         ):
+             raise helper.HelperError("installed CLI tree differs from approved pin")
+diff --git a/deploy/router/brain_spawn_helper.py b/deploy/router/brain_spawn_helper.py
+index 32a1a320af..9d997b5339 100644
+--- a/deploy/router/brain_spawn_helper.py
++++ b/deploy/router/brain_spawn_helper.py
+@@ -616,6 +616,49 @@ def _root_file(path: Path) -> None:
+         raise HelperError("unprotected IMAGE file")
+ 
+ 
++_OLLAMA_CPU_BINARY: Final = Path("/data/bin/ollama/0.40.3/bin/ollama")
++_OLLAMA_IMMUTABLE_MODE: Final = 0o555
++
++
++def _ollama_cpu_launch(launch: Launch) -> bool:
++    return (
++        type(launch) is Launch
++        and launch.provider == "ollama"
++        and launch.binary == _OLLAMA_CPU_BINARY
++    )
++
++
++def _ollama_cli_file(launch: Launch, policy: RootPolicy | None) -> None:
++    """Only an actual trusted installed-tree check admits immutable CPU ancestors."""
++    if policy is None:
++        raise HeldError("Ollama installed tree proof required")
++    policy.verify_tree(launch)
++    path = launch.binary
++    if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
++        raise HelperError("absolute normalized path required")
++    immutable = {path.parent, path.parent.parent}
++    legacy = AccountEntry("dir", ".", frozenset({0o711, 0o755}))
++    for parent in reversed(path.parents):
++        details = parent.lstat()
++        if parent in immutable:
++            if (
++                not stat.S_ISDIR(details.st_mode)
++                or details.st_uid != 0
++                or stat.S_IMODE(details.st_mode) != _OLLAMA_IMMUTABLE_MODE
++            ):
++                raise HelperError("unprotected immutable Ollama ancestor")
++        elif _entry_refusal(details, legacy, 0, ancestor=True) is not None:
++            raise HelperError("unprotected IMAGE ancestor")
++    details = path.lstat()
++    if (
++        not stat.S_ISREG(details.st_mode)
++        or details.st_uid != 0
++        or stat.S_IMODE(details.st_mode) != _OLLAMA_IMMUTABLE_MODE
++        or details.st_nlink != 1
++    ):
++        raise HelperError("unprotected IMAGE file")
++
++
+ def _directory(path: Path, uid: int, mode: int) -> None:
+     _root_parents(path)
+     details = path.lstat()
+@@ -642,7 +685,7 @@ def _require_home(launch: Launch) -> None:
+         raise AccountMetadataRefusedError("account HOME custody refused") from None
+ 
+ 
+-def _launch_selection(launch: Launch) -> int:
++def _launch_selection(launch: Launch, *, policy: RootPolicy | None = None) -> int:
+     if type(launch) is not Launch or _UIDS.get(launch.provider) != launch.cli_uid:
+         raise HelperError("invalid trusted provider binding")
+     pin = launch.tree_sha256
+@@ -659,14 +702,21 @@ def _launch_selection(launch: Launch) -> int:
+     ):
+         raise HelperError("invalid trusted launch prerequisite")
+     try:
+-        _root_file(launch.binary)
++        if _ollama_cpu_launch(launch):
++            _ollama_cli_file(launch, policy)
++        else:
++            _root_file(launch.binary)
+     except FileNotFoundError:
+         raise HeldError("approved CLI is not installed") from None
+     return timeout
+ 
+ 
+-def _launch(launch: Launch) -> int:
+-    timeout = _launch_selection(launch)
++def _launch(launch: Launch, *, policy: RootPolicy | None = None) -> int:
++    timeout = (
++        _launch_selection(launch, policy=policy)
++        if _ollama_cpu_launch(launch)
++        else _launch_selection(launch)
++    )
+     try:
+         _require_home(launch)
+     except (HelperError, OSError):
+@@ -1675,9 +1725,9 @@ def _bind_exchange(launch: Launch, exchange: _Exchange) -> None:
+     exchange.interactive = launch.mode != "CALL"
+ 
+ 
+-def _bind_launch(launch: Launch, exchange: _Exchange) -> int:
++def _bind_launch(launch: Launch, exchange: _Exchange, *, policy: RootPolicy | None = None) -> int:
+     _bind_exchange(launch, exchange)
+-    return _launch(launch)
++    return _launch(launch, policy=policy) if _ollama_cpu_launch(launch) else _launch(launch)
+ 
+ 
+ def _prelaunch_peer(connection: socket.socket) -> None:
+@@ -1704,8 +1754,11 @@ def _prepare_bound_launch(
+     _bind_exchange(launch, exchange)
+     if launch.protocol_version != 1:
+         raise HeldError("account operations require existing strict completion protocol")
+-    _launch_selection(launch)
+-    policy.verify_tree(launch)
++    if _ollama_cpu_launch(launch):
++        _launch_selection(launch, policy=policy)
++    else:
++        _launch_selection(launch)
++        policy.verify_tree(launch)
+     try:
+         _sweep_orphans(launch.cli_uid, clock)
+     except BaseException:
+@@ -1722,8 +1775,11 @@ def _prepare_bound_launch(
+         or prepared.home_custody is None
+     ):
+         raise HeldError("leased account preparation returned no actual custody")
+-    timeout = _launch(prepared)
+-    policy.verify_tree(prepared)
++    timeout = (
++        _launch(prepared, policy=policy) if _ollama_cpu_launch(prepared) else _launch(prepared)
++    )
++    if not _ollama_cpu_launch(prepared):
++        policy.verify_tree(prepared)
+     _prelaunch_peer(connection)
+     _require_account(prepared)
+     return prepared, timeout
+@@ -1732,8 +1788,13 @@ def _prepare_bound_launch(
+ def _prepare_launch(
+     launch: Launch, policy: RootPolicy, clock: ClockPort, exchange: _Exchange
+ ) -> int:
+-    timeout = _bind_launch(launch, exchange)
+-    policy.verify_tree(launch)
++    timeout = (
++        _bind_launch(launch, exchange, policy=policy)
++        if _ollama_cpu_launch(launch)
++        else _bind_launch(launch, exchange)
++    )
++    if not _ollama_cpu_launch(launch):
++        policy.verify_tree(launch)
+     try:
+         _sweep_orphans(launch.cli_uid, clock)
+     except BaseException:
+diff --git a/tests/unit/deploy/test_brain_cli_install_ollama.py b/tests/unit/deploy/test_brain_cli_install_ollama.py
+new file mode 100644
+index 0000000000..6066b1ce68
+--- /dev/null
++++ b/tests/unit/deploy/test_brain_cli_install_ollama.py
+@@ -0,0 +1,758 @@
++# ruff: noqa: INP001 -- Direct controls of the protected IMAGE implementation.
++"""CPU private transactions and helper controls; synthetic DATA grants no root approval."""
++
++from __future__ import annotations
++
++import dataclasses
++import hashlib
++import json
++import os
++import stat
++from pathlib import Path
++from types import SimpleNamespace
++from typing import TYPE_CHECKING, Any, cast
++
++import pytest
++from deploy.router import brain_cli_install as install
++from deploy.router import brain_root_policy as policy
++from deploy.router import brain_spawn_helper as helper
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Iterator
++
++
++def test_ollama_file_close_failure_ignores_unrelated_outer_exception(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    source = tmp_path / "payload"
++    source.write_bytes(b"synthetic CPU payload")
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    real_close = os.close
++    close_error = OSError("synthetic close failure")
++
++    def fail_close(descriptor: int) -> None:
++        real_close(descriptor)
++        raise close_error
++
++    try:
++        monkeypatch.setattr(os, "close", fail_close)
++        try:
++            raise ValueError("unrelated caller exception")  # noqa: TRY301 -- Regression context.
++        except ValueError:
++            with pytest.raises(OSError) as caught:  # noqa: PT011 -- Exact instance below.
++                policy._ollama_file(parent, source.name, source.lstat())
++        assert caught.value is close_error
++    finally:
++        real_close(parent)
++
++
++def test_ollama_file_primary_survives_cancelled_close_with_cleanup_debt(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    source = tmp_path / "payload"
++    source.write_bytes(b"synthetic CPU payload")
++    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    real_close = os.close
++    primary = helper.HelperError("synthetic read failure")
++
++    def fail_read(_descriptor: int, _count: int) -> bytes:
++        raise primary
++
++    def cancel_close(descriptor: int) -> None:
++        real_close(descriptor)
++        raise KeyboardInterrupt
++
++    try:
++        monkeypatch.setattr(os, "read", fail_read)
++        monkeypatch.setattr(os, "close", cancel_close)
++        with pytest.raises(helper.HelperError) as caught:
++            policy._ollama_file(parent, source.name, source.lstat())
++        assert caught.value is primary
++        assert caught.value.__notes__ == ["OLLAMA_TREE_FD_CLOSE_UNCONFIRMED"]
++    finally:
++        real_close(parent)
++
++
++def test_ollama_close_without_primary_propagates_cancellation(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    cancellation = KeyboardInterrupt()
++
++    def cancel_close(_descriptor: int) -> None:
++        raise cancellation
++
++    monkeypatch.setattr(os, "close", cancel_close)
++    with pytest.raises(KeyboardInterrupt) as caught:
++        policy._ollama_close(-1, None)
++    assert caught.value is cancellation
++
++
++class _TreePolicy:
++    """Injected metadata-test port; it never establishes a production installation."""
++
++    def __init__(self, failure: BaseException | None = None) -> None:
++        self.checked: list[helper.Launch] = []
++        self.failure = failure
++
++    def verify_tree(self, launch: helper.Launch) -> None:
++        self.checked.append(launch)
++        if self.failure is not None:
++            raise self.failure
++
++    def resolve(self, _request: bytes) -> helper.Launch:
++        raise AssertionError("metadata fixture cannot resolve requests")
++
++    def render(self, _launch: helper.Launch, _paths: helper.RunPaths) -> helper.Invocation:
++        raise AssertionError("metadata fixture cannot execute a CLI")
++
++
++def _launch() -> helper.Launch:
++    return helper.Launch(
++        "ollama",
++        1109,
++        Path("/data/bin/ollama/0.40.3/bin/ollama"),
++        Path("/data/homes/ollama"),
++        "a" * 64,
++        1000,
++    )
++
++
++def _metadata(
++    monkeypatch: pytest.MonkeyPatch,
++    *,
++    change: Path | None = None,
++    mode: int | None = None,
++    uid: int = 0,
++    links: int = 1,
++) -> list[Path]:
++    launch = _launch()
++    checked: list[Path] = []
++
++    def details(path: Path) -> os.stat_result:
++        checked.append(path)
++        kind = stat.S_IFREG if path == launch.binary else stat.S_IFDIR
++        selected = (
++            0o555
++            if path
++            in {
++                launch.binary,
++                launch.binary.parent,
++                launch.binary.parent.parent,
++            }
++            else 0o755
++        )
++        if path == change:
++            selected = selected if mode is None else mode
++            kind = stat.S_IFLNK if selected == 0o777 else kind
++        return os.stat_result(
++            (
++                kind | selected,
++                1,
++                1,
++                links if path == change else 1,
++                uid if path == change else 0,
++                0,
++                1,
++                0,
++                0,
++                0,
++            )
++        )
++
++    monkeypatch.setattr(Path, "lstat", details)
++    return checked
++
++
++def test_ollama_0555_metadata_requires_actual_policy_port_first(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    launch = _launch()
++    checked = _metadata(monkeypatch)
++    with pytest.raises(helper.HeldError) as caught:
++        helper._launch_selection(launch)
++    assert caught.value.args == ("Ollama installed tree proof required",)
++    assert checked == []
++    failure = helper.HeldError("synthetic unavailable tree proof")
++    selected = _TreePolicy(failure)
++    with pytest.raises(helper.HeldError) as caught:
++        helper._launch_selection(launch, policy=selected)
++    assert caught.value is failure
++    assert selected.checked == [launch]
++    assert checked == []
++
++
++def test_ollama_0555_metadata_accepts_only_closed_cli_ancestors(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    launch = _launch()
++    checked = _metadata(monkeypatch)
++    selected = _TreePolicy()
++    assert helper._launch_selection(launch, policy=selected) == 1000
++    assert selected.checked == [launch]
++    assert checked == [*reversed(launch.binary.parents), launch.binary]
++    # The ordinary IMAGE custody path still refuses 0555; no general ancestor relaxation.
++    with pytest.raises(helper.HelperError) as caught:
++        helper._root_file(launch.binary)
++    assert caught.value.args == ("unprotected IMAGE ancestor",)
++
++
++@pytest.mark.parametrize(
++    ("path", "mode", "uid", "links"),
++    [
++        ("/data", 0o710, 0, 1),
++        ("/data/bin", 0o555, 0, 1),
++        ("/data/bin/ollama", 0o775, 0, 1),
++        ("/data/bin/ollama/0.40.3", 0o555, 1000, 1),
++        ("/data/bin/ollama/0.40.3", 0o755, 0, 1),
++        ("/data/bin/ollama/0.40.3/bin", 0o710, 0, 1),
++        ("/data/bin/ollama/0.40.3/bin", 0o777, 0, 1),
++        ("/data/bin/ollama/0.40.3/bin/ollama", 0o555, 1000, 1),
++        ("/data/bin/ollama/0.40.3/bin/ollama", 0o755, 0, 1),
++        ("/data/bin/ollama/0.40.3/bin/ollama", 0o555, 0, 2),
++    ],
++)
++def test_ollama_0555_metadata_preserves_custody_and_isolation_refusals(
++    monkeypatch: pytest.MonkeyPatch, path: str, mode: int, uid: int, links: int
++) -> None:
++    _metadata(monkeypatch, change=Path(path), mode=mode, uid=uid, links=links)
++    with pytest.raises(helper.HelperError):
++        helper._launch_selection(_launch(), policy=_TreePolicy())
++
++
++def test_ollama_0555_exception_does_not_cover_other_provider_or_version(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    checked: list[Path] = []
++
++    def legacy(path: Path) -> None:
++        checked.append(path)
++        raise helper.HelperError("legacy custody required")
++
++    monkeypatch.setattr(helper, "_root_file", legacy)
++    for launch in (
++        dataclasses.replace(_launch(), provider="claude_cli", cli_uid=1101),
++        dataclasses.replace(_launch(), binary=Path("/data/bin/ollama/0.40.4/bin/ollama")),
++    ):
++        with pytest.raises(helper.HelperError) as caught:
++            helper._launch_selection(launch, policy=_TreePolicy())
++        assert caught.value.args == ("legacy custody required",)
++        assert checked[-1] == launch.binary
++
++
++def test_ollama_prepare_launch_passes_policy_before_0555_metadata(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    _metadata(monkeypatch)
++    launch = _launch()
++    selected = _TreePolicy()
++    monkeypatch.setattr(helper, "_require_home", lambda _launch: None)
++    monkeypatch.setattr(helper, "_require_account", lambda _launch: None)
++    monkeypatch.setattr(helper, "_sweep_orphans", lambda _uid, _clock: None)
++    assert (
++        helper._prepare_launch(launch, selected, helper.MonotonicClock(), helper._Exchange(0))
++        == 1000
++    )
++    assert selected.checked == [launch]
++
++
++def _verified_stage() -> install.VerifiedBundle:
++    entries = [
++        install._OllamaEntry(path, "dir", 0o555, b"") for path in policy.OLLAMA_CPU_DIRECTORIES
++    ]
++    for path, mode in policy.OLLAMA_CPU_FILES.items():
++        payload = b"synthetic stage DATA: " + path.encode("ascii")
++        entries.append(
++            install._OllamaEntry(
++                path,
++                "file",
++                mode,
++                payload,
++                sha256=hashlib.sha256(payload).hexdigest(),
++            )
++        )
++    for path, target in policy.OLLAMA_CPU_LINKS.items():
++        entries.append(install._OllamaEntry(path, "symlink", 0o777, b"", target))
++    return install.VerifiedBundle("ollama", "0.40.3", "a" * 64, b"", tuple(entries))
++
++
++def _with_stage(tmp_path: Path, action: Callable[[Path, install._Run, int], None]) -> None:
++    provider = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    state = install._Run()
++    try:
++        install._stage_ollama(provider, ".staging-fixture", _verified_stage(), state)
++        action(tmp_path / ".staging-fixture", state, provider)
++    finally:
++        # No production custody or publication claim: this fixture owns only uid1000 temp DATA.
++        if state.stage is not None:
++            install._remove_ollama_stage(provider, state.stage)
++        install._close_all((*reversed(state.held), provider))
++
++
++def test_ollama_private_stage_preserves_all_payloads_modes_and_literal_links(
++    tmp_path: Path,
++) -> None:
++    def check(tree: Path, _state: install._Run, _provider: int) -> None:
++        expected = _verified_stage()
++        assert stat.S_IMODE(tree.lstat().st_mode) == 0o555
++        actual = {path.relative_to(tree).as_posix() for path in tree.rglob("*")}
++        assert actual == {entry.path for entry in expected.ollama_entries}
++        for entry in expected.ollama_entries:
++            path = tree / entry.path
++            assert stat.S_IMODE(path.lstat().st_mode) == entry.mode
++            if entry.kind == "file":
++                assert path.read_bytes() == entry.content
++            elif entry.kind == "symlink":
++                assert path.is_symlink()
++                assert str(path.readlink()) == entry.target
++
++    _with_stage(tmp_path, check)
++    assert list(tmp_path.iterdir()) == []
++
++
++def test_ollama_private_stage_cleanup_keeps_unknown_entry_as_visible_debt(tmp_path: Path) -> None:
++    def check(tree: Path, state: install._Run, _provider: int) -> None:
++        tree.chmod(0o700)
++        foreign = tree / "foreign-entry"
++        foreign.write_bytes(b"not created by this transaction")
++        primary = OSError("synthetic stage failure")
++        assert install._cleanup(state, "ollama", primary) == (tree.name,)
++        assert foreign.read_bytes() == b"not created by this transaction"
++        foreign.unlink()
++
++    _with_stage(tmp_path, check)
++    assert list(tmp_path.iterdir()) == []
++
++
++@pytest.mark.parametrize("failure", ["write", "fsync", "symlink", "cancel"])
++def test_ollama_partial_stage_failure_removes_only_owned_files_and_keeps_primary(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
++) -> None:
++    provider = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
++    state = install._Run()
++    primary: BaseException = KeyboardInterrupt() if failure == "cancel" else OSError("fixture")
++    called = False
++    write_all, fsync, symlink = install._write_all, os.fsync, os.symlink
++
++    def write_then_fail(descriptor: int, data: bytes) -> None:
++        write_all(descriptor, data)
++        raise primary
++
++    def sync_then_fail(descriptor: int) -> None:
++        nonlocal called
++        fsync(descriptor)
++        if not called:
++            called = True
++            raise primary
++
++    def link_then_fail(target: str, name: str, *, dir_fd: int) -> None:
++        symlink(target, name, dir_fd=dir_fd)
++        raise primary
++
++    if failure == "write":
++        monkeypatch.setattr(install, "_write_all", write_then_fail)
++    elif failure == "fsync":
++        monkeypatch.setattr(os, "fsync", sync_then_fail)
++    else:
++        monkeypatch.setattr(os, "symlink", link_then_fail)
++    try:
++        with pytest.raises(type(primary)) as caught:
++            install._stage_ollama(provider, ".staging-partial", _verified_stage(), state)
++        assert caught.value is primary
++        assert install._cleanup(state, "ollama", primary) == ()
++        assert list(tmp_path.iterdir()) == []
++    finally:
++        install._close_all((*reversed(state.held), provider), original=primary)
++
++
++def test_ollama_public_install_is_held_before_any_directory_effect(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    verified = _verified_stage()
++    row = install.OllamaApprovedBundle(
++        "fixture", "ollama", 1, "a" * 64, 1, "b" * 64, "c" * 64, 1, "d" * 64
++    )
++    monkeypatch.setattr(install, "_APPROVED", {("ollama", "0.40.3"): row})
++    monkeypatch.setattr(install, "_root", lambda: None)
++
++    def refuse_directory(*_args: object, **_kwargs: object) -> int:
++        raise AssertionError("held transition must not open /data/bin")
++
++    monkeypatch.setattr(install, "_directory", refuse_directory)
++    with pytest.raises(install.CliInstallError) as caught:
++        install.install_tree(verified)
++    assert caught.value.code == "INSTALL_TRANSITION_HELD"
++
++
++@pytest.fixture
++def private_cpu_tree(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> Iterator[tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path]]:
++    """Unit-owned Linux DATA with an explicit synthetic custody projection.
++
++    Only custody metadata and the fixed root are injected. The v2 traversal, content
++    hashes, modes, literal links, no-replace rename, fsync and cleanup are real. This
++    neither proves uid0 custody nor admits a production/operational installation.
++    """
++    root = tmp_path / "bin"
++    root.mkdir(mode=0o755)
++    verified = _verified_stage()
++    rows = [
++        [entry.path, entry.kind, entry.mode, len(entry.content), entry.sha256, entry.target]
++        for entry in sorted(verified.ollama_entries, key=lambda entry: entry.path)
++    ]
++    pin = hashlib.sha256(
++        json.dumps(["brain.cli.tree.v2", rows], separators=(",", ":")).encode("ascii")
++    ).hexdigest()
++    row = install.OllamaApprovedBundle(
++        "artifact/ollama-linux-arm64-cpu.tar",
++        "ollama",
++        1,
++        "a" * 64,
++        1,
++        "b" * 64,
++        pin,
++        1,
++        "c" * 64,
++    )
++    real_fstat, real_stat, real_lstat = os.fstat, os.stat, Path.lstat
++
++    def projected(details: os.stat_result) -> os.stat_result:
++        fields = {name: getattr(details, name) for name in dir(details) if name.startswith("st_")}
++        fields.update(st_uid=0, st_gid=0)
++        return cast("os.stat_result", SimpleNamespace(**fields))
++
++    def fstat(descriptor: int) -> os.stat_result:
++        return projected(real_fstat(descriptor))
++
++    def details(*args: Any, **kwargs: Any) -> os.stat_result:
++        return projected(real_stat(*args, **kwargs))
++
++    def lstat(path: Path, **kwargs: Any) -> os.stat_result:
++        return projected(real_lstat(path, **kwargs))
++
++    def directory(path: Path, *, code: str) -> int:
++        assert path == root
++        assert code in {"INSTALL_PARENT", "LIST_PARENT"}
++        return os.open(path, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
++
++    def parents(path: Path) -> None:
++        assert path.parent == root / "ollama"
++
++    monkeypatch.setattr(install, "_BIN_ROOT", root)
++    monkeypatch.setattr(install, "_directory", directory)
++    monkeypatch.setattr(install, "_APPROVED", {("ollama", "0.40.3"): row})
++    monkeypatch.setattr(os, "fstat", fstat)
++    monkeypatch.setattr(os, "stat", details)
++    monkeypatch.setattr(Path, "lstat", lstat)
++    monkeypatch.setattr(helper, "_root_parents", parents)
++    target = root / "ollama/0.40.3"
++    try:
++        yield verified, row, target
++    finally:
++        # Pytest owns this entire synthetic namespace; make its dirs removable at teardown.
++        for directory_name, _dirs, _files in os.walk(root, followlinks=False):
++            Path(directory_name).chmod(0o700)
++
++
++def _publication(error: BaseException) -> str:
++    return next(
++        note.removeprefix("CLI_INSTALL_OLLAMA_PUBLICATION:")
++        for note in error.__notes__
++        if note.startswith("CLI_INSTALL_OLLAMA_PUBLICATION:")
++    )
++
++
++def _completed(error: BaseException) -> dict[str, object] | None:
++    for note in error.__notes__:
++        if note.startswith("CLI_INSTALL_COMPLETED_RESULT:"):
++            value = json.loads(note.removeprefix("CLI_INSTALL_COMPLETED_RESULT:"))
++            assert isinstance(value, dict)
++            return value
++    return None
++
++
++def test_private_cpu_publish_measures_v2_once_then_rechecks_existing_and_lists(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    verified, row, target = private_cpu_tree
++    measure = policy.installed_tree_sha256
++    measured: list[Path] = []
++
++    def record(path: Path, provider: str, version: str) -> str:
++        assert (provider, version) == ("ollama", "0.40.3")
++        measured.append(path)
++        return measure(path, provider, version)
++
++    monkeypatch.setattr(policy, "installed_tree_sha256", record)
++    first = install._tree_transaction(verified, row)
++    assert first["status"] == "CLI_TREE_INSTALLED"
++    assert first["installed_tree_format"] == "brain.cli.tree.v2"
++    assert first["installed_tree_sha256"] == row.installed_tree_sha256
++    assert first["installed_tree_measured"] is True
++    assert first["activated"] is first["executed"] is False
++    assert len(measured) == 1
++    assert measured[0].name.startswith(".staging-0.40.3-")
++    second = install._tree_transaction(verified, row)
++    assert second == {**first, "status": "CLI_TREE_ALREADY_INSTALLED"}
++    assert measured[1] == target
++    listing = install.list_installed()
++    assert listing["rows"] == [
++        {
++            "provider": "ollama",
++            "version": "0.40.3",
++            "target_root": str(target),
++            "state": "INSTALLED",
++            "installed_tree_sha256": row.installed_tree_sha256,
++        }
++    ]
++    assert measured[2] == target
++    assert sorted(path.name for path in target.parent.iterdir()) == ["0.40.3"]
++
++
++def test_private_cpu_publish_preserves_a_different_existing_tree(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++) -> None:
++    verified, row, target = private_cpu_tree
++    install._tree_transaction(verified, row)
++    binary = target / "bin/ollama"
++    binary.chmod(0o755)
++    binary.write_bytes(b"different synthetic payload")
++    binary.chmod(0o555)
++    with pytest.raises(install.CliInstallError) as caught:
++        install._tree_transaction(verified, row)
++    assert caught.value.code == "INSTALL_TARGET_DIFFERS"
++    assert _publication(caught.value) == "NOT_PUBLISHED"
++    assert binary.read_bytes() == b"different synthetic payload"
++    assert install._listed_ollama(target, row)[0] == "DIFFERS"
++
++
++def test_private_cpu_measurement_mapping_retains_policy_cleanup_debt(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    _verified, row, target = private_cpu_tree
++    primary = helper.HelperError("synthetic measurement failure")
++    primary.add_note("OLLAMA_TREE_FD_CLOSE_UNCONFIRMED")
++
++    def fail(_path: Path, _provider: str, _version: str) -> str:
++        raise primary
++
++    monkeypatch.setattr(policy, "installed_tree_sha256", fail)
++    with pytest.raises(install.CliInstallError) as caught:
++        install._measure_ollama(target, row, code="INSTALL_TREE_DIGEST")
++    assert caught.value.code == "INSTALL_TREE_DIGEST"
++    assert caught.value.__notes__ == ["OLLAMA_TREE_FD_CLOSE_UNCONFIRMED"]
++
++
++def test_private_cpu_stage_digest_refusal_cleans_owned_stage(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++) -> None:
++    verified, row, target = private_cpu_tree
++    with pytest.raises(install.CliInstallError) as caught:
++        install._tree_transaction(
++            verified, dataclasses.replace(row, installed_tree_sha256="f" * 64)
++        )
++    assert caught.value.code == "INSTALL_TREE_DIGEST"
++    assert _publication(caught.value) == "NOT_PUBLISHED"
++    assert list(target.parent.iterdir()) == []
++    assert install._listed_ollama(target, row) == ("ABSENT", None)
++
++
++def test_private_cpu_no_replace_race_preserves_the_other_target(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    verified, row, target = private_cpu_tree
++    rename = install._rename_new
++
++    def race(directory: int, source: str, destination: str) -> None:
++        target.mkdir(mode=0o700)
++        (target / "foreign").write_bytes(b"other transaction")
++        rename(directory, source, destination)
++
++    monkeypatch.setattr(install, "_rename_new", race)
++    with pytest.raises(install.CliInstallError) as caught:
++        install._tree_transaction(verified, row)
++    assert caught.value.code == "INSTALL_TARGET_RACE"
++    assert _publication(caught.value) == "NOT_PUBLISHED"
++    assert (target / "foreign").read_bytes() == b"other transaction"
++    assert list(target.parent.iterdir()) == [target]
++
++
++@pytest.mark.parametrize("failure", ["refusal", "error", "cancel"])
++def test_private_cpu_rename_failure_or_ambiguous_result_keeps_owning_error(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++    failure: str,
++) -> None:
++    verified, row, target = private_cpu_tree
++    rename = install._rename_new
++    primary: BaseException = (
++        install.CliInstallError("INSTALL_IO")
++        if failure == "refusal"
++        else OSError("synthetic post-rename fault")
++        if failure == "error"
++        else KeyboardInterrupt()
++    )
++
++    def fail(directory: int, source: str, destination: str) -> None:
++        if failure != "refusal":
++            rename(directory, source, destination)
++        raise primary
++
++    monkeypatch.setattr(install, "_rename_new", fail)
++    expected = KeyboardInterrupt if failure == "cancel" else install.CliInstallError
++    with pytest.raises(expected) as caught:
++        install._tree_transaction(verified, row)
++    if failure != "error":
++        assert caught.value is primary
++    assert _publication(caught.value) == (
++        "NOT_PUBLISHED" if failure == "refusal" else "RENAME_UNCONFIRMED"
++    )
++    assert target.exists() is (failure != "refusal")
++    assert not any(path.name.startswith(".staging-") for path in target.parent.iterdir())
++    assert _completed(caught.value) is None
++
++
++@pytest.mark.parametrize("failure", ["error", "cancel"])
++@pytest.mark.parametrize("existing", [False, True])
++def test_private_cpu_parent_sync_debt_preserves_tree_and_recheck_can_finish(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++    failure: str,
++    existing: bool,
++) -> None:
++    verified, row, target = private_cpu_tree
++    if existing:
++        install._tree_transaction(verified, row)
++    sync = os.fsync
++    failed = False
++    primary = (
++        OSError("synthetic parent sync failure") if failure == "error" else KeyboardInterrupt()
++    )
++
++    def fail(descriptor: int) -> None:
++        nonlocal failed
++        if target.exists() and not failed:
++            failed = True
++            raise primary
++        sync(descriptor)
++
++    monkeypatch.setattr(os, "fsync", fail)
++    expected = install.CliInstallError if failure == "error" else KeyboardInterrupt
++    with pytest.raises(expected) as caught:
++        install._tree_transaction(verified, row)
++    assert _publication(caught.value) == (
++        "EXISTING_VERIFIED_UNCONFIRMED" if existing else "PUBLISHED_UNCONFIRMED"
++    )
++    assert _completed(caught.value) is None
++    assert target.is_dir()
++    assert policy.installed_tree_sha256(target, "ollama", "0.40.3") == row.installed_tree_sha256
++    assert install._tree_transaction(verified, row)["status"] == "CLI_TREE_ALREADY_INSTALLED"
++
++
++def test_private_cpu_primary_keeps_owned_cleanup_debt_without_removing_unknown_entry(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    verified, row, target = private_cpu_tree
++    primary = install.CliInstallError("INSTALL_IO")
++    stage: Path | None = None
++
++    def fail(_directory: int, source: str, _destination: str) -> None:
++        nonlocal stage
++        stage = target.parent / source
++        stage.chmod(0o700)
++        (stage / "unknown").write_bytes(b"keep unknown DATA")
++        raise primary
++
++    monkeypatch.setattr(install, "_rename_new", fail)
++    with pytest.raises(install.CliInstallError) as caught:
++        install._tree_transaction(verified, row)
++    assert caught.value is primary
++    assert stage is not None
++    assert caught.value.residue == (stage.name,)
++    assert (stage / "unknown").read_bytes() == b"keep unknown DATA"
++    assert not target.exists()
++
++
++def test_private_cpu_primary_survives_cancelled_cleanup_close(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    verified, row, target = private_cpu_tree
++    primary = install.CliInstallError("INSTALL_IO")
++    close = os.close
++    armed = False
++
++    def fail(_directory: int, _source: str, _destination: str) -> None:
++        nonlocal armed
++        armed = True
++        raise primary
++
++    def cancelled_close(descriptor: int) -> None:
++        nonlocal armed
++        close(descriptor)
++        if armed:
++            armed = False
++            raise KeyboardInterrupt
++
++    monkeypatch.setattr(install, "_rename_new", fail)
++    monkeypatch.setattr(os, "close", cancelled_close)
++    with pytest.raises(install.CliInstallError) as caught:
++        install._tree_transaction(verified, row)
++    assert caught.value is primary
++    assert caught.value.residue
++    assert "CLI_INSTALL_REMOVE_FAILED" in caught.value.__notes__
++    assert not target.exists()
++
++
++@pytest.mark.parametrize("failure", ["error", "cancel"])
++def test_private_cpu_completed_result_survives_postpublish_retirement_failure(
++    private_cpu_tree: tuple[install.VerifiedBundle, install.OllamaApprovedBundle, Path],
++    monkeypatch: pytest.MonkeyPatch,
++    failure: str,
++) -> None:
++    verified, row, target = private_cpu_tree
++    close = os.close
++    armed = True
++    failed_fds: list[int] = []
++    primary = OSError("synthetic close failure") if failure == "error" else KeyboardInterrupt()
++
++    def fail(descriptor: int) -> None:
++        nonlocal armed
++        close(descriptor)
++        if target.exists() and armed:
++            armed = False
++            failed_fds.append(descriptor)
++            raise primary
++
++    monkeypatch.setattr(os, "close", fail)
++    expected = install.CliInstallError if failure == "error" else KeyboardInterrupt
++    with pytest.raises(expected) as caught:
++        install._tree_transaction(verified, row)
++    assert _publication(caught.value) == "DURABLE"
++    result = _completed(caught.value)
++    assert result is not None
++    assert result["status"] == "CLI_TREE_INSTALLED"
++    assert result["installed_tree_format"] == "brain.cli.tree.v2"
++    assert result["installed_tree_sha256"] == row.installed_tree_sha256
++    assert "CLI_INSTALL_CLOSE_FAILED" in caught.value.__notes__
++    assert target.is_dir()
++    assert failed_fds
++    for descriptor in failed_fds:
++        with pytest.raises(OSError) as closed:  # noqa: PT011 -- Exact errno below.
++            os.fstat(descriptor)
++        assert closed.value.errno == 9
++
++
++def test_private_cpu_mechanics_do_not_weaken_actual_unit_uid_custody(tmp_path: Path) -> None:
++    assert os.geteuid() == 1000
++    target = tmp_path / "tree"
++    target.mkdir(mode=0o555)
++    try:
++        with pytest.raises(helper.HelperError):
++            policy.ollama_tree_sha256(target)
++    finally:
++        target.chmod(0o700)
+diff --git a/tests/unit/deploy/test_brain_root_policy.py b/tests/unit/deploy/test_brain_root_policy.py
+index 799c36a24e..f41d64c90f 100644
+--- a/tests/unit/deploy/test_brain_root_policy.py
++++ b/tests/unit/deploy/test_brain_root_policy.py
+@@ -906,3 +906,59 @@ if __name__ == "__main__":
+     if sys.argv[1:] != ["--root-native-policy"]:
+         raise RuntimeError("explicit --root-native-policy fixture mode required")
+     _native_policy_main()
++
++
++@pytest.mark.parametrize(
++    ("path", "target", "leaf"),
++    [
++        ("lib/ollama/libggml.so", "libggml.so.0", "lib/ollama/libggml.so.0.25.3"),
++        ("lib/ollama/libllama.so", "libllama.so.0", "lib/ollama/libllama.so.0.5.0"),
++        ("lib/ollama/libgomp.so.1", "libgomp.so.1.0.0", "lib/ollama/libgomp.so.1.0.0"),
++    ],
++)
++def test_ollama_v2_original_link_chains_end_at_regular_cpu_file(
++    path: str, target: str, leaf: str
++) -> None:
++    assert policy.ollama_link_leaf(path, target) == leaf
++
++
++@pytest.mark.parametrize("target", ["/outside", "../outside", "libggml.so", "foreign.so"])
++def test_ollama_v2_link_target_is_literal_and_never_followed(target: str) -> None:
++    with pytest.raises(helper.HelperError) as error:
++        policy.ollama_link_leaf("lib/ollama/libggml.so", target)
++    assert error.value.args == ("Ollama literal link target refused",)
++
++
++def test_installed_tree_format_is_selected_by_closed_provider_version(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    selected: list[str] = []
++
++    def legacy(_root: Path) -> str:
++        selected.append("v1")
++        return "a" * 64
++
++    def ollama(_root: Path) -> str:
++        selected.append("v2")
++        return "b" * 64
++
++    monkeypatch.setattr(policy, "tree_sha256", legacy)
++    monkeypatch.setattr(policy, "ollama_tree_sha256", ollama)
++    assert policy.installed_tree_sha256(tmp_path, "claude_cli", "2.1.292") == "a" * 64
++    assert policy.installed_tree_sha256(tmp_path, "ollama", "0.40.4") == "a" * 64
++    assert policy.installed_tree_sha256(tmp_path, "ollama", "0.40.3") == "b" * 64
++    assert selected == ["v1", "v1", "v2"]
++
++
++def test_ollama_v2_measurement_refuses_actual_foreign_tree_before_reading(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    monkeypatch.setattr(helper, "_root_parents", lambda _root: None)
++    tree = tmp_path / "ollama"
++    tree.mkdir(mode=0o555)
++    assert tree.stat().st_uid == os.geteuid() == 1000
++    with pytest.raises(helper.HelperError) as error:
++        policy.ollama_tree_sha256(tree)
++    assert error.value.args == ("Ollama immutable directory refused",)

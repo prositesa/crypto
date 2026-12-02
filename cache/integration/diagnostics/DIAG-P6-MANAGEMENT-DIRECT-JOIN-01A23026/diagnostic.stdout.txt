@@ -1,0 +1,315 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/risk/test_recovered_management.py tests/unit/risk/test_recovered_management_durable.py tests/unit/execution/test_recovered_account_management.py tests/unit/service/test_recovered_management_intake.py tests/unit/service/test_recovered_management_horizon.py tests/unit/service/test_native_management_intake.py tests/unit/service/test_identity_composition.py tests/unit/store/test_account_position_recovery.py tests/unit/service/test_runtime_inputs.py::test_actual_intake_refuses_unstarted_registry_before_any_financial_mutation tests/unit/service/test_lost_primary_native.py::test_original_account_domain_is_bound_off_loop_around_real_reads[matching] tests/unit/service/test_lost_primary_native.py::test_original_account_domain_is_bound_off_loop_around_real_reads[changed] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-binding-mismatch] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-submit] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-uncertain] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-read-retry] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-read-cancel] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[retained-unavailable] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-packet] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-writer-expired] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-identity-after-stale] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-missing-mode-receipt] tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-missing-algo-receipt]
+........................................................................ [ 43%]
+............................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[unknown-cap]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[expired-cap]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[no-coexistence]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[guard]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/execution/test_recovered_account_management.py::test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}
+.....................................F [ 86%]
+
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[before]", "kind": "failed", "fingerprint": "d0c13a270210046189960d95b02e7bfcc262639cf17872dcb76707208158587f", "lines": ["E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[after]", "kind": "failed", "fingerprint": "d0c13a270210046189960d95b02e7bfcc262639cf17872dcb76707208158587f", "lines": ["E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[absent]", "kind": "failed", "fingerprint": "d0c13a270210046189960d95b02e7bfcc262639cf17872dcb76707208158587f", "lines": ["E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"]}
+................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late]", "kind": "failed", "fingerprint": "f28997486c0f00abdeec8c321722caf21138640585680ba17425cec6b2611a20", "lines": ["E   AssertionError: assert AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, alg", "E    +  where AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, algo_received_ns"]}
+...                                                   [100%]
+=================================== FAILURES ===================================
+_ test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding _
+tests/unit/execution/test_recovered_account_management.py:547: in test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:516: in scenario
+    binding = await observed_binding(rig)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:492: in observed_binding
+    recovered = RecoveredAccountPosition(
+<string>:9: in __init__
+    ???
+src/trader_domain/recovered_primary.py:145: in __post_init__
+    raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID
+_ test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[unknown-cap] _
+tests/unit/execution/test_recovered_account_management.py:578: in test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:557: in scenario
+    binding = await observed_binding(rig, coexistence=fault != "no-coexistence")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:492: in observed_binding
+    recovered = RecoveredAccountPosition(
+<string>:9: in __init__
+    ???
+src/trader_domain/recovered_primary.py:145: in __post_init__
+    raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID
+_ test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[expired-cap] _
+tests/unit/execution/test_recovered_account_management.py:578: in test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:557: in scenario
+    binding = await observed_binding(rig, coexistence=fault != "no-coexistence")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:492: in observed_binding
+    recovered = RecoveredAccountPosition(
+<string>:9: in __init__
+    ???
+src/trader_domain/recovered_primary.py:145: in __post_init__
+    raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID
+_ test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[no-coexistence] _
+tests/unit/execution/test_recovered_account_management.py:578: in test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:557: in scenario
+    binding = await observed_binding(rig, coexistence=fault != "no-coexistence")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:492: in observed_binding
+    recovered = RecoveredAccountPosition(
+<string>:9: in __init__
+    ???
+src/trader_domain/recovered_primary.py:145: in __post_init__
+    raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID
+_ test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[guard] _
+tests/unit/execution/test_recovered_account_management.py:578: in test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:557: in scenario
+    binding = await observed_binding(rig, coexistence=fault != "no-coexistence")
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:492: in observed_binding
+    recovered = RecoveredAccountPosition(
+<string>:9: in __init__
+    ???
+src/trader_domain/recovered_primary.py:145: in __post_init__
+    raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID
+_ test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap _
+tests/unit/execution/test_recovered_account_management.py:610: in test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:585: in scenario
+    binding = await observed_binding(rig)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/unit/execution/test_recovered_account_management.py:492: in observed_binding
+    recovered = RecoveredAccountPosition(
+<string>:9: in __init__
+    ???
+src/trader_domain/recovered_primary.py:145: in __post_init__
+    raise PrimaryRecoveryError("RECOVERY_ACCOUNT_POSITION_INVALID")
+E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID
+__ test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[before] ___
+tests/unit/service/test_identity_composition.py:130: in test_actual_restored_inputs_keep_one_identity_or_explicit_unknown
+    with handoff_rig(directory) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:145: in handoff_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:351: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:63: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:102: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:316: in _precheck
+    return require_local_disk(path, self._mounts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/volume.py:342: in require_local_disk
+    raise StoreError(
+E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/br-jz8fvj5x/native/core.db resolves to /tmp/br-jz8fvj5x/native/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+___ test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[after] ___
+tests/unit/service/test_identity_composition.py:130: in test_actual_restored_inputs_keep_one_identity_or_explicit_unknown
+    with handoff_rig(directory) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:145: in handoff_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:351: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:63: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:102: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:316: in _precheck
+    return require_local_disk(path, self._mounts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/volume.py:342: in require_local_disk
+    raise StoreError(
+E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/br-s57lc2jh/native/core.db resolves to /tmp/br-s57lc2jh/native/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+__ test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[absent] ___
+tests/unit/service/test_identity_composition.py:130: in test_actual_restored_inputs_keep_one_identity_or_explicit_unknown
+    with handoff_rig(directory) as current:
+         ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/contextlib.py:141: in __enter__
+    return next(self.gen)
+           ^^^^^^^^^^^^^^
+tests/unit/execution/test_reservations_handoff.py:145: in handoff_rig
+    runtime.open_writer(
+src/trader/store/runtime.py:351: in open_writer
+    owner = WriterThread(checked, self.clock, store_factory=self._make_store)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:63: in __init__
+    self.schema = self._executor.submit(self._open).result()
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:454: in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/_base.py:396: in __get_result
+    raise self._exception
+/usr/local/lib/python3.14/concurrent/futures/thread.py:86: in run
+    result = ctx.run(self.task)
+             ^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/concurrent/futures/thread.py:73: in run
+    return fn(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^
+src/trader/store/writer_thread.py:102: in _open
+    writer = store.open_writer(self.settings, wait_for_dead_holder=True)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:175: in open_writer
+    volume = self._precheck(settings)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/store.py:316: in _precheck
+    return require_local_disk(path, self._mounts)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/store/volume.py:342: in require_local_disk
+    raise StoreError(
+E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: /tmp/br-_v2emok_/native/core.db resolves to /tmp/br-_v2emok_/native/core.db on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)
+_ test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late] _
+tests/unit/service/test_recovered_management.py:822: in test_actual_account_clock_and_stop_build_the_native_management_pack
+    asyncio.run(exercise_recovered_risk_packet())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_recovered_management.py:746: in exercise_recovered_risk_packet
+    assert packet.account_freshness == (
+E   AssertionError: assert AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, algo_received_ns=0) == None
+E    +  where AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, algo_received_ns=0) = RecoveredRiskPacket(request=RecoveredManagementRequest(position=RecoveredAccountPosition(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), state_ver=0, retired=False, stop_price=Decimal('59000.00000000'), protection=RecoveredAccountProtection(order=VenueAlgo(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, algo_id='1', client_id='external-stop', child_order_id=None, side=<Side.SELL: 'SELL'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, status=<AlgoStatus.NEW: 'NEW'>, quantity=Decimal('0.01000000'), trigger_price=Decimal('59000.00000000'), limit_price=None, tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=True, close_position=False, update_time_ms=1790000000000, ownership=<Ownership.FOREIGN: 'FOREIGN'>, price_protect=False, position_side=<PositionSide.BOTH: 'BOTH'>, empty_child_id_observed=True), receive_boot_id='99999999-8888-4777-8666-555555555555', received_mono_ns=0)), action=ReviewV2Position(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, action=<ReviewV2Action.CLOSE: 'CLOSE'>, reduce_fraction=None, stop_price=None, trail_callback_pct=None, reason=<ExitCategory.THESIS_INVALIDATED: 'THESIS_INVALIDATED'>, data_used=()), scope=ManagementScopeV1(v=1, scope_kind='MANAGEMENT', review_id='mrv_S80J54B2ZK4A9NRDKDD0VBFKDN', episode_id='epi_XJQ0J376CYZ4PJX4MP6TJJFQWM', producer_ref='test:actual-account-owner', evidence_ref='evd_C5AN7PNXYA3G75104G7BTMTED9', original_request_ref='test:original-management-request', pack_ref='mpk_NRJH8QP80CT50CGBG2N06F1GVJ', pack_sha256='ae25145ec8033450320b80aa033c30dcbc83112b58c636036be50ca1123d88cd', positions=(ManagementPositionVersionV1(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0),), deadline_utc_ns=1791619291000000000), delivery_ref='rvd_5431NPMXRZ19DDWP03NNJ3HGRV', request_id='req_2H4QYR3MWK4TPAGZ44HJM8BE3S', request_record_hash='1111111111111111111111111111111111111111111111111111111111111111', dispatch_record_hash='2222222222222222222222222222222222222222222222222222222222222222', invocation_record_hash='3333333333333333333333333333333333333333333333333333333333333333', result_record_hash='4444444444444444444444444444444444444444444444444444444444444444', final_command=None, horizon=ManagementOperationHorizonV1(v=1, original_request_ref='test:original-management-request', issued_utc_ns=1791619201000000000, deadline_utc_ns=1791619291000000000, issued_mono_ns=0, deadline_mono_ns=90000000000, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global')), expected=AdmissionStamp(book=<RiskBook.LIVE: 'LIVE'>, revision=1, audit_head='ad187d77b2507c6df90f21a40832a92a493ee1f1e91d23c516b5461f05a821aa'), current=RecoveredAccountPosition(trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', position=VenuePosition(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, signed_quantity=Decimal('0.01000000'), qty_unit=<QuantityUnit.BASE: 'BASE'>, entry_price=Decimal('60000.00000000'), mark_price=Decimal('60000.00000000'), liquidation_price=Decimal('0'), leverage=None, margin_type=<MarginType.UNKNOWN: 'UNKNOWN'>, margin_asset='USDT', unrealized_pnl=Decimal('0E-8'), update_time_ms=1791619201000), state_ver=0, retired=False, stop_price=Decimal('59000.00000000'), protection=RecoveredAccountProtection(order=VenueAlgo(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), key=InstrumentKey(segment=<ContractVenue.USD_M: 'USD_M'>, symbol='BTCUSDT'), family=<ContractFamily.CRYPTO_PERPETUAL: 'CRYPTO_PERPETUAL'>, algo_id='1', client_id='external-stop', child_order_id=None, side=<Side.SELL: 'SELL'>, algo_type=<OrderType.STOP_MARKET: 'STOP_MARKET'>, status=<AlgoStatus.NEW: 'NEW'>, quantity=Decimal('0.01000000'), trigger_price=Decimal('59000.00000000'), limit_price=None, tif=<TimeInForce.GTC: 'GTC'>, good_till_date_ms=None, working_type=<WorkingType.MARK_PRICE: 'MARK_PRICE'>, reduce_only=True, close_position=False, update_time_ms=1790000000000, ownership=<Ownership.FOREIGN: 'FOREIGN'>, price_protect=False, position_side=<PositionSide.BOTH: 'BOTH'>, empty_child_id_observed=True), receive_boot_id='99999999-8888-4777-8666-555555555555', received_mono_ns=0)), current_evidence_ref=None, core_utc_ns=1791619291000000000, monotonic_ns=90000000000, boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', audit_utc_ns=None, current_filters=None, account_freshness=AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, algo_received_ns=0), account_max_age_ns=10000000000).account_freshness
+=========================== short test summary info ============================
+FAILED tests/unit/execution/test_recovered_account_management.py::test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding
+FAILED tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[unknown-cap]
+FAILED tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[expired-cap]
+FAILED tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[no-coexistence]
+FAILED tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[guard]
+FAILED tests/unit/execution/test_recovered_account_management.py::test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap
+FAILED tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[before]
+FAILED tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[after]
+FAILED tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[absent]
+FAILED tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late]
+10 failed, 156 passed in 126.34s (0:02:06)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-01T23:53:28.888668+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 278612, "steps": {"snapshot": {"exit": 0, "seconds": 99.3, "tail": "{\"files\": 3074, \"directories\": 211, \"skipped\": 0}", "files": 3074, "directories": 211, "skipped": 0}, "install": {"exit": 0, "seconds": 4.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 130.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 10, "passed": 156}, "deselected": 0, "failures": [{"id": "tests/unit/execution/test_recovered_account_management.py::test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[unknown-cap]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[expired-cap]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[no-coexistence]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[guard]", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}, {"id": "tests/unit/execution/test_recovered_account_management.py::test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap", "kind": "failed", "fingerprint": "8ecedfbef15518790a1203792d435f225ebfc48e68d247ab402f51136c20b37f", "lines": ["E   trader_domain.recovered_primary.PrimaryRecoveryError: RECOVERY_ACCOUNT_POSITION_INVALID"]}, {"id": "tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[before]", "kind": "failed", "fingerprint": "d0c13a270210046189960d95b02e7bfcc262639cf17872dcb76707208158587f", "lines": ["E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"]}, {"id": "tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[after]", "kind": "failed", "fingerprint": "d0c13a270210046189960d95b02e7bfcc262639cf17872dcb76707208158587f", "lines": ["E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"]}, {"id": "tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[absent]", "kind": "failed", "fingerprint": "d0c13a270210046189960d95b02e7bfcc262639cf17872dcb76707208158587f", "lines": ["E   trader.store.errors.StoreError: VOLUME_NOT_LOCAL_DISK: <tmp> resolves to <tmp> on overlay overlay (mounted at /), a union file system (a container's own layer); the database must live on a local disk (ext4, xfs or btrfs): WAL over a network, a memory or a container layer is unsafe (DB-01, DB-09, DB-10)"]}, {"id": "tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late]", "kind": "failed", "fingerprint": "f28997486c0f00abdeec8c321722caf21138640585680ba17425cec6b2611a20", "lines": ["E   AssertionError: assert AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, alg", "E    +  where AccountPositionFreshnessSnapshot(scope=VenueScope(book=<RiskBook.LIVE: 'LIVE'>, venue_id=<VenueId.BINANCE: 'BINANCE'>, segment=<ContractVenue.USD_M: 'USD_M'>), trade_ref='trd_ZTHZ1PY6K7166DK56SX73VN7YF', state_ver=0, uncertainty_epoch=0, receive_boot_id='99999999-8888-4777-8666-555555555555', time_namespace='kernel-global', position_received_ns=0, mode_received_ns=0, algo_received_ns"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_actual_e19_recovered_move_places_verifies_then_cancels_without_entry_binding
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[unknown-cap]
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[expired-cap]
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[no-coexistence]
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_recovered_stop_never_removes_real_cover_without_its_original_cap_and_guard[guard]
+  - failed: tests/unit/execution/test_recovered_account_management.py::test_position_centric_planner_needs_no_entry_fills_and_keeps_the_original_cap
+  - failed: tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[before]
+  - failed: tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[after]
+  - failed: tests/unit/service/test_identity_composition.py::test_actual_restored_inputs_keep_one_identity_or_explicit_unknown[absent]
+  - failed: tests/unit/service/test_recovered_management.py::test_actual_account_clock_and_stop_build_the_native_management_pack[recovered-risk-read-late]
+RED DIAG-P6-MANAGEMENT-DIRECT-JOIN-01A23026: pytest-B: 11 finding(s)

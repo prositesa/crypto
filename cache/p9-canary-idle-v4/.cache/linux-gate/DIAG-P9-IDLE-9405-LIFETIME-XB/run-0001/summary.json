@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P9-IDLE-9405-LIFETIME-XB",
+ "head": "94052632f87edf84577f158c84ab84caeaf961d2",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-01T23:39:46.932292+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 229392,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 38.2,
+   "tail": "{\"files\": 3056, \"directories\": 211, \"skipped\": 0}",
+   "files": 3056,
+   "directories": 211,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.7,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 15.6,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 3
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

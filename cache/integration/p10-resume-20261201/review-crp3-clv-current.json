@@ -1,0 +1,176 @@
+{
+  "schema": "p10.integrated-source-review.v1",
+  "review": "Same integrated independent P10 source review: selected-version raw CLV clause only",
+  "reviewer": "/root/p10_integrated_review",
+  "source_verdict": "CLOSED0",
+  "findings": [],
+  "low_notes": [],
+  "head": "830ea074cee382c76241d82b940543e2b5e8b261",
+  "tree": "55d120d12cadb36118f2916574448b735bcd5bb3",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.claude\\worktrees\\p10-l0-current-e4de",
+  "binding": "ROOT_PROVIDED_REAL_OWNER_CLEAN_GIT_IDENTITY_WITH_REVIEWER_PUBLIC_FS_SHA256",
+  "root_identity_observation": "Root reports clean/published830ea and current maina2a6aeca48 included (rev-list0 measured); reviewer did not invoke Git/hidden objects/trust overrides.",
+  "sha256": {
+    "src/trader_domain/rule_specs.py": "e8203e96846d88f842d13d4e093a300a15bfac0d743887c6666529340dd95ac7",
+    "tests/unit/rules/test_crp3_rule_spec.py": "278e76dc5eba57d8120ae05764de40116b36c9e331271dfa85afc04b5197f642",
+    "src/trader_domain/scan_features.py": "667ef2489a8d6864cce2abc8c096c5e727da92b78013f828c6bdfdf5530d2bbb",
+    "src/trader_domain/candles.py": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6",
+    "src/trader_domain/learn_adapt.py": "3555b56c30413e8f944155f33436916ba858e6cfa82f7444beba93d611ed1d92",
+    "tests/unit/learn/test_adapt.py": "d866fc77ff317b555865687f373e90dd07ea967ef464b294a096eed618cd411f",
+    "tests/architecture/test_plans_static.py": "d9cbe547a9244e712eb22b436584b086386af6adab3875dce077050dbf2efb49",
+    "tests/architecture/test_source_text.py": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+    "tests/architecture/test_tripwires.py": "065d30d6da22ad959f6f34436fed36d7973ce3636175a830285c34122fb19fe2",
+    "tests/architecture/rules/sources.py": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+    "docs/HANDOFF.md": "7e97d972126fa286dd1364f9a5dfc66ed49ac9b03bdebb6b71c9868f83861af7",
+    "docs/evidence/phase-10/report.md": "124f66635585b68f7e95d4bdd0656a1e617f0f71aa61cb2ceff05b56d5d1e5b8"
+  },
+  "new_source": [
+    "CLV_MIN constant",
+    "crp3_clv_min_spec",
+    "Crp3RuleSpec.evaluate_clv"
+  ],
+  "authority": "PLAN1706 includes raw CLV >= clv_min; PLAN1743 approves0.4..0.8/step0.1/default0.6/TIGHTEN. Existing public bar_primitives rawCLV, zero-range and availability contracts remain authoritative.",
+  "assessment": [
+    "The ParamSpec exactly matches the approved table and requires explicit frequency_proxy. Only requesting evaluate_clv requires the selected version’s clv_min, its exact approved registration and on-grid/in-bounds selected Decimal value; missing/invalid values are refused without inventing a default.",
+    "Existing constructor binding of plan/version rv, lineage, LONG side and declared M15/H1/H4 coordinate remains. The new method passes actual bars, selected timeframe, explicit evaluated opening and tick to the public bar_primitives supplier. It checks the evaluated symbol against the plan.",
+    "The comparison is precisely primitives.ranges.clv >= Fraction(selected_clv_min). It never reads close_class, close_location or clv_tr as the condition and adds no float/rounded threshold arithmetic.",
+    "The existing supplier computes rawCLV=(C-L)/(H-L) exactly and sets it None when H=L; the method returns UNKNOWN on non-OK supplier state, absent ranges or rawCLV None. A measured CLV_TR never rescues a zero-range rawCLV.",
+    "Supplier ordering, closed-bar, same-frame/kind/symbol, clean-prefix availability and future-value exclusion remain. No additional50-bar entry admission, channel-n warmup, grammar field, raw unstamped external CLV input or runtime clock is introduced.",
+    "This is an explicitly evaluated DATA clause. TRUE neither admits a plan nor authorizes an entry; full regime/tier/BTC/arming/RuleBook/runtime/risk-intake composition remains separate."
+  ],
+  "new_tests": [
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_registration_is_the_approved_numeric_table",
+      "line": 569,
+      "cases_static": 2
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_threshold_is_inclusive_on_each_setup_frame",
+      "line": 597,
+      "cases_static": 27
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_uses_raw_two_thirds_not_gap_adjusted_three_quarters",
+      "line": 612,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_zero_range_is_unknown_even_when_clv_tr_exists",
+      "line": 628,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_a_permitted_learning_step_changes_the_same_raw_condition",
+      "line": 644,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_future_bars_do_not_change_the_selected_bar",
+      "line": 675,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_unavailable_or_foreign_setup_data_is_unknown",
+      "line": 689,
+      "cases_static": 7
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_supplier_availability_is_not_a_new_fifty_bar_entry_gate",
+      "line": 711,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec",
+      "line": 725,
+      "cases_static": 3
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_requires_its_selected_value_only_when_requested",
+      "line": 737,
+      "cases_static": 1
+    },
+    {
+      "selector": "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_a_different_registration_is_not_the_approved_table",
+      "line": 760,
+      "cases_static": 6
+    }
+  ],
+  "new_cases_static": 51,
+  "test_assessment": [
+    "Real Candle fixtures use priorTR10/previousclose102 and current low103/high106. Across all3 frames, literal below/equal/above0.4/0.6/0.8 thresholds pin inclusive GE behavior (27 cases).",
+    "The jump-bar counterexample independently pins rawCLV2/3 and gap-adjusted close_location3/4 with selected threshold0.7 between them; the rule must be FALSE. A zero-range bar with actual CLV_TR1 must remain UNKNOWN.",
+    "Actual LE2 apply_change0.6->0.7 is one grid step and within20%, with explicit frequency_proxy=True; the same literal rawCLV13/20 changes TRUE->FALSE while parent/lineage are checked.",
+    "Future bars and deque input preserve the selected bar. Missing/forming/foreign symbol/frame/kind/gap/empty input cases require UNKNOWN. Provider availability with22 clean bars remains distinct from the separate50-bar clean_for_entries property.",
+    "Three valid native Decimal out-of-bounds/off-grid values, missing selected value and six valid-but-unapproved registration variants exercise the new business guards. No own-DATA counterfeit/origin/census fence is added.",
+    "New tests directly call the pure CLV clause on real constructed candles; no admit_plan fixture is involved in these new51 cases. No execution/pass count is inferred from static reading."
+  ],
+  "old_input_reuse": {
+    "provenance": "ROOT_MEASURED_AST_COMPARISON_WITH_REAL_OWNER_GIT_395_BASELINE; not an independent reviewer old-body/archive replay.",
+    "root_confirmation": "Root compared actual395ca528 blobs b328/f4f8 to current e820/278e with AST only. All original top-level functions and full class minus only new evaluate_clv matched; all original test/helper bodies/defaults matched. Test imports add bar_primitives from an already imported module.",
+    "baseline_head": "395ca528201dca4969c6cc47cd339d834ab956cb",
+    "baseline_tree": "f07496eb6a0765c0b796e0a824c970baad0b31b2",
+    "baseline_source_sha256": "b32802063221883be576c78028c748231a37b74d6e124eda601efca09003b317",
+    "baseline_test_sha256": "f4f8b5e2fa81227a030c879dbf36182870664ab1f2b1f87b2ccb60de1db00c0a",
+    "measured_old_declarations": "39 original function bodies:5source (including methods) and34test/helper declarations; original class structure also compared without the new method.",
+    "old64_cases": "43 channel/margin cases retain original16f11 evidence;21 volume cases retain their explicit13 repaired395 +8 unchangede61 association. No64-pass single-source run or fresh830ea result is claimed.",
+    "immutable_references": {
+      "initial_channel_review": "11c7cee10d6c3fdba9d228a99b4ab40ea9515112d7c954b1c25709aef493375a",
+      "volume_source_review": "2544c6a823428f8c1a211c4b60ed43d55f6b7eca7459729bd191f4a61d07b6a1",
+      "volume_repair": "eeaf04aec4860281d9988586ebdb3064379dcf3c5a7c70d61bb80dd36fe0728b",
+      "volume_final_evidence": "b69095237cbfde9ec34360df9ef371e993188844c1cbbf468e75fc71bd32f5d3"
+    },
+    "limits": "Those records and old mutation manifests remain unchanged. Original RED stays RED; no old archive CRC is repeated or receipt retagged."
+  },
+  "impact_scope": {
+    "numeric_B_function_nodes": [
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_registration_is_the_approved_numeric_table",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_threshold_is_inclusive_on_each_setup_frame",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_uses_raw_two_thirds_not_gap_adjusted_three_quarters",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_zero_range_is_unknown_even_when_clv_tr_exists",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_a_permitted_learning_step_changes_the_same_raw_condition",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_future_bars_do_not_change_the_selected_bar",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_unavailable_or_foreign_setup_data_is_unknown",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_supplier_availability_is_not_a_new_fifty_bar_entry_gate",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_selected_bounds_and_grid_use_the_shared_spec",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_requires_its_selected_value_only_when_requested",
+      "tests/unit/rules/test_crp3_rule_spec.py::test_crp3_clv_a_different_registration_is_not_the_approved_table"
+    ],
+    "numeric_B_cases_static": 51,
+    "numeric_A": "No new file-I/O subject in the direct numeric/LE2 tests. The ten actual byte/text source readers are separately required in A.",
+    "dynamic_readers_B": [
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+    ],
+    "dynamic_readers_A": [
+      "tests/architecture/test_plans_static.py::test_actual_tree_obeys_plan_guardrails_after_the_breaking_fixtures",
+      "tests/architecture/test_source_text.py::test_no_code_file_holds_text_damaged_by_a_windows_code_page",
+      "tests/architecture/test_tripwires.py::test_no_host_clock_read_outside_the_clock_module",
+      "tests/architecture/test_tripwires.py::test_every_text_open_and_decode_names_utf8",
+      "tests/architecture/test_tripwires.py::test_no_float_in_a_money_field",
+      "tests/architecture/test_tripwires.py::test_step_1b_scope_law_holds_in_src",
+      "tests/architecture/test_tripwires.py::test_src_never_names_the_private_side_of_the_exchange_and_no_grant_could_hide_it",
+      "tests/architecture/test_tripwires.py::test_no_import_time_side_effect_and_no_mutable_global_in_src",
+      "tests/architecture/test_tripwires.py::test_no_code_rule_is_silenced_with_noqa_in_src",
+      "tests/architecture/test_tripwires.py::test_e7_software_live_lock_construction_is_confined_to_its_factory"
+    ],
+    "reader_reason": "Actual rule_specs/test bytes changed. Existing ten real-tree content nodes must read the new inputs; old source-reader outcomes do not observe these bytes. The existing positive-witness/package/grant and unchanged synthetic/enum/table exclusions still apply; no whole43/64/148/194 replay follows from a shared filename.",
+    "causal_validation": "PENDING. The new selected clv_min contains caller has existing3 valid-Decimal bounds/grid controls; raw-vs-adjusted CLV has an explicit independent literal counterexample. No executed mutation or fingerprint is inferred."
+  },
+  "validation": {
+    "root_reported": "AST/compile, Ruff check/format and strict mypy GREEN.",
+    "reviewer": "Public FS/source/contract reading and AST case inventory only; no product imports/tests/Git/source edits.",
+    "actual_new_Linux": "UNRUN/PENDING",
+    "new_mutation": "UNRUN/PENDING"
+  },
+  "docs_consistency": "Current own HANDOFF/report retain old exact evidence associations, mark new CLV review/Linux/causal controls pending and keep full RuleSpec/catalogue/runtime/native/phase OPEN.",
+  "qualification": "SOURCE_REVIEW_ONLY_NOT_FULL_SOURCE_RUNTIME_NATIVE_OR_PHASE_QUALIFICATION",
+  "only_write": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p10-resume-20261201\\review-crp3-clv-current.json"
+}

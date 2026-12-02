@@ -19,7 +19,7 @@ from contextlib import contextmanager, suppress
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Literal, Protocol, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from trader.learn.lab.spool import _private_directory, _publish, _read_at
 from trader_domain.clock import NS_PER_S
@@ -77,6 +77,17 @@ class ModelOpened(LabModel):
     runtime_sha256: Sha256Hex
 
 
+class ModelStarted(LabModel):
+    """A real Root-owned birth; the requested identity is not yet an observed worker UID."""
+
+    generation: PositiveBound
+    worker_pid: PositiveBound
+    requested_uid: PositiveBound
+    worker_uid: None = None
+    workload: Literal["BACKTEST_JOB"] = "BACKTEST_JOB"
+    input_verification: Literal["WORKER_PENDING"] = "WORKER_PENDING"
+
+
 class ModelRetired(LabModel):
     op: Literal["retired"] = "retired"
     generation: PositiveBound
@@ -86,7 +97,7 @@ class ModelRetired(LabModel):
 
 @dataclass(frozen=True, slots=True)
 class OpenedBacktest:
-    identity: ModelOpened
+    identity: ModelOpened | ModelStarted
     consumer: WorkerPipeConsumer
 
 
@@ -115,7 +126,7 @@ class OfficialBacktestOwner(Protocol):
 
     def event(self, mask: int) -> ModelRetired | None: ...
 
-    def close(self) -> None: ...
+    def close(self) -> ModelRetired | None: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -215,9 +226,10 @@ class DiagnosticArtifact(LabModel):
     partial: Literal[True] = True
     status: Literal["INCOMPLETE", "CANCELLED", "TIMED_OUT", "ERROR", "NO_OUTPUT"]
     admission_attempted: bool
-    opened: ModelOpened | None
+    opened: ModelOpened | ModelStarted | None
     retired: ModelRetired | None
     cleanup_complete: bool
+    pipe_disposal_confirmed: bool = Field(default=False, exclude_if=lambda value: value is False)
     error_types: tuple[Ref, ...]
     payload: CapturedPayload
     payload_sha256: Sha256Hex
@@ -230,10 +242,9 @@ class DiagnosticArtifact(LabModel):
         if self.status != status:
             raise ValueError("diagnostic status is its actual worker status or missing output")
         self.payload.capture()  # Check the bounded persisted byte encoding too.
-        complete = (
-            self.retired is not None
-            and bool(self.payload.stream_eof)
-            and all(eof for _, eof in self.payload.stream_eof)
+        complete = self.retired is not None and (
+            self.pipe_disposal_confirmed
+            or (bool(self.payload.stream_eof) and all(eof for _, eof in self.payload.stream_eof))
         )
         if self.cleanup_complete and not complete:
             raise ValueError("cleanup completion requires the original owner's ACK and actual EOF")
@@ -419,6 +430,7 @@ class PartialBacktestRun:
 
     capture: PipeCapture
     opened: OpenedBacktest | None = None
+    birth: ModelStarted | None = None
     admission_attempted: bool = False
     failure: FailedTrial | None = None
     before: DiagnosticArtifact | None = None
@@ -426,6 +438,7 @@ class PartialBacktestRun:
     failure_durable: bool = False
     after: DiagnosticArtifact | None = None
     retired: ModelRetired | None = None
+    pipe_disposal_confirmed: bool = False
 
     def result(self) -> FailedBacktestRun | None:
         if self.failure is None or self.before is None:
@@ -454,6 +467,28 @@ class LabBacktestRunError(RuntimeError):
     ) -> None:
         super().__init__("LAB_BACKTEST_TRANSPORT_NOT_COMPLETE")
         self.run, self.causes, self.partial = run, causes, partial
+
+
+class BacktestOwnerOpenError(RuntimeError):
+    def __init__(self, cause: BaseException, birth: ModelStarted | None) -> None:
+        super().__init__("LAB_ORIGINAL_CHANNEL_OPEN_FAILED")
+        self.cause, self.birth = cause, birth
+
+
+class BacktestOwnerCloseError(RuntimeError):
+    """Actual source facts retained beside independent errors; no synthetic terminal proof."""
+
+    def __init__(
+        self,
+        causes: tuple[BaseException, ...],
+        *,
+        birth: ModelStarted | None,
+        retired: ModelRetired | None,
+        local_disposed: bool,
+    ) -> None:
+        super().__init__("LAB_ORIGINAL_CHANNEL_CLOSE_STATE")
+        self.causes, self.birth, self.retired = causes, birth, retired
+        self.local_disposed = local_disposed
 
 
 class LabBacktestTransport:
@@ -507,10 +542,16 @@ class LabBacktestTransport:
                     "delivery_deadline_ns",
                     "cleanup_deadline_ns",
                     "admission_attempted",
-                    "opened",
                 )
             ):
                 raise ValueError("cleanup evidence must bind its original admission and failure")
+            if before.opened != after.opened and not (
+                before.opened is None
+                and before.admission_attempted
+                and isinstance(after.opened, ModelStarted)
+                and after.retired is not None
+            ):
+                raise ValueError("cleanup birth must be a received original-owner identity")
             self.diagnostics.publish(after)
         no_admission = not before.admission_attempted and before.opened is None
         if not no_admission and (after is None or not after.cleanup_complete):
@@ -647,6 +688,10 @@ class LabBacktestTransport:
                 )
                 _require_opened(partial.opened, inputs, deadlines)
                 partial.capture = partial.opened.consumer.collect(self.clock, cancellation)
+        except BacktestOwnerOpenError as error:
+            partial.birth = error.birth
+            causes.append(error.cause)
+            _snapshot(partial, causes)
         except BaseException as error:  # noqa: BLE001 -- retain partials, then finish owned cleanup.
             causes.append(error)
             _snapshot(partial, causes)
@@ -703,7 +748,25 @@ class LabBacktestTransport:
                     causes.append(error)
                 finally:
                     try:
-                        self.owner.close()
+                        terminal = self.owner.close()
+                        _retain_terminal(partial, terminal)
+                        partial.pipe_disposal_confirmed = (
+                            partial.opened is None and terminal is not None
+                        )
+                    except BacktestOwnerCloseError as error:
+                        partial.birth = error.birth or partial.birth
+                        try:
+                            _retain_terminal(partial, error.retired)
+                        except BaseException as proof_error:  # noqa: BLE001 -- Keep a wrong proof beside original close failures.
+                            causes.append(proof_error)
+                            closed = False
+                        partial.pipe_disposal_confirmed = (
+                            partial.opened is None
+                            and error.local_disposed
+                            and error.retired is not None
+                        )
+                        closed = closed and error.local_disposed
+                        causes.extend(error.causes)
                     except BaseException as error:  # noqa: BLE001 -- preserve independent close error.
                         closed = False
                         causes.append(error)
@@ -722,6 +785,15 @@ def _snapshot(partial: PartialBacktestRun, causes: list[BaseException]) -> None:
             partial.capture = partial.opened.consumer.snapshot()
     except BaseException as error:  # noqa: BLE001 -- a missing snapshot never skips mandatory closes.
         causes.append(error)
+
+
+def _retain_terminal(partial: PartialBacktestRun, terminal: ModelRetired | None) -> None:
+    if terminal is None:
+        return
+    identity = partial.birth if partial.opened is None else partial.opened.identity
+    if identity is not None:
+        _require_retired(terminal, identity)
+    partial.retired = terminal
 
 
 def _before_artifact(
@@ -747,7 +819,7 @@ def _before_artifact(
         before_sha256=None,
         status="NO_OUTPUT" if capture.output is None else capture.output.status,
         admission_attempted=partial.admission_attempted,
-        opened=None if partial.opened is None else partial.opened.identity,
+        opened=partial.birth if partial.opened is None else partial.opened.identity,
         retired=None,
         cleanup_complete=False,
         error_types=tuple(type(error).__name__ for error in causes),
@@ -771,15 +843,19 @@ def _cleanup_artifact(
         | {
             "stage": "CLEANUP_RESULT",
             "retired": partial.retired,
+            "opened": partial.birth if partial.opened is None else partial.opened.identity,
             "before_sha256": partial.before.digest(),
             "payload": payload,
             "payload_sha256": payload.digest(),
             "status": "NO_OUTPUT" if capture.output is None else capture.output.status,
             "error_types": tuple(type(error).__name__ for error in causes),
+            "pipe_disposal_confirmed": partial.pipe_disposal_confirmed,
             "cleanup_complete": closed
             and partial.retired is not None
-            and bool(capture.stream_eof)
-            and all(eof for _, eof in capture.stream_eof),
+            and (
+                partial.pipe_disposal_confirmed
+                or (bool(capture.stream_eof) and all(eof for _, eof in capture.stream_eof))
+            ),
         }
     )
 
@@ -797,7 +873,12 @@ def _require_opened(
         or request.deadline_mono_ns != deadlines.deadline_ns
         or request.delivery_deadline_mono_ns != deadlines.delivery_deadline_ns
         or opened.consumer.cleanup_deadline_mono_ns != deadlines.cleanup_deadline_ns
-        or opened.identity.worker_uid != request.resources.uid
+        or (
+            opened.identity.requested_uid
+            if isinstance(opened.identity, ModelStarted)
+            else opened.identity.worker_uid
+        )
+        != request.resources.uid
     ):
         raise ValueError(
             "official owner admission differs from the original registered inputs/bounds"
@@ -858,7 +939,7 @@ def _receive_retired(
                     selector.unregister(event.fd)
 
 
-def _require_retired(retired: ModelRetired, opened: ModelOpened) -> None:
+def _require_retired(retired: ModelRetired, opened: ModelOpened | ModelStarted) -> None:
     if retired.generation != opened.generation or retired.worker_pid != opened.worker_pid:
         raise ValueError("retirement ACK belongs to a different original generation/PID")
 
@@ -885,8 +966,7 @@ class CancellationSignal:
 
     def close(self) -> None:
         self._requested.set()
-        os.close(self.descriptor)
-        os.close(self._writer)
+        _close_pair(self.descriptor, self._writer)
 
     def __enter__(self) -> Self:
         return self
@@ -985,6 +1065,21 @@ def open_registered_inputs(
         yield RegisteredJobInputs(job, descriptor, reader, batch.deadline_utc_ns)
 
 
+def _close_pair(first: int, second: int | None) -> None:
+    failures: list[OSError] = []
+    try:
+        os.close(first)
+    except OSError as error:
+        failures.append(error)
+    if second is not None and second != first:
+        try:
+            os.close(second)
+        except OSError as error:
+            failures.append(error)
+    if failures:
+        raise ExceptionGroup("LAB_TRANSFERRED_PIPE_CLOSE_FAILED", failures)
+
+
 class WorkerPipeConsumer:
     """Own received read ends, preserve bounded evidence and request owner retirement.
 
@@ -1002,26 +1097,31 @@ class WorkerPipeConsumer:
         max_stderr_bytes: int,
         cleanup_deadline_mono_ns: int,
     ) -> None:
-        self.request = request
-        self._fds = {"stdout": stdout_fd}
-        if stderr_fd is not None:
-            self._fds["stderr"] = stderr_fd
-        self._buffers = {"stdout": bytearray(), "stderr": bytearray()}
-        self._seen = {"stdout": 0, "stderr": 0}
-        self._limits = {"stdout": request.max_output_bytes, "stderr": max_stderr_bytes}
-        self._eof = dict.fromkeys(self._fds, False)
-        self._errors: list[str] = []
-        self._reason: str | None = None
-        self._parsed = False
-        self._frame_bytes = 0
-        self._output: WorkerOutput | None = None
-        self._bound = False
-        self._closed = False
-        self.cleanup_deadline_mono_ns = cleanup_deadline_mono_ns
         try:
+            self.request = request
+            self._fds = {"stdout": stdout_fd}
+            if stderr_fd is not None:
+                self._fds["stderr"] = stderr_fd
+            self._buffers = {"stdout": bytearray(), "stderr": bytearray()}
+            self._seen = {"stdout": 0, "stderr": 0}
+            self._limits = {"stdout": request.max_output_bytes, "stderr": max_stderr_bytes}
+            self._eof = dict.fromkeys(self._fds, False)
+            self._errors: list[str] = []
+            self._reason: str | None = None
+            self._parsed = False
+            self._frame_bytes = 0
+            self._output: WorkerOutput | None = None
+            self._bound = False
+            self._closed = False
+            self.cleanup_deadline_mono_ns = cleanup_deadline_mono_ns
             self._validate()
-        except BaseException:
-            self.close()
+        except BaseException as error:
+            try:
+                _close_pair(stdout_fd, stderr_fd)
+            except BaseException as cleanup:  # noqa: BLE001 -- Preserve construction and independent FD-close errors.
+                raise BaseExceptionGroup(
+                    "LAB_PIPE_CONSTRUCTION_AND_CLOSE_FAILED", [error, cleanup]
+                ) from None
             raise
 
     def _validate(self) -> None:
@@ -1174,4 +1274,24 @@ def _bind_output(
         "delivery_deadline_mono_ns",
     )
     bound = all(getattr(result, name) == getattr(request, name) for name in fields)
-    return result, bound, () if bound else ("LAB_WORKER_OUTPUT_BINDING",)
+    errors = (() if bound else ("LAB_WORKER_OUTPUT_BINDING",)) + _resource_errors(result, request)
+    return result, bound and not errors, errors
+
+
+def _resource_errors(result: WorkerOutput, request: WorkerRequest) -> tuple[str, ...]:
+    execution = (
+        result.phase == "EXECUTE"
+        or result.job_verified
+        or result.recipe_verified
+        or result.execution_wire is not None
+        or result.completed_cases_wire != "[]"
+        or result.recorded_plans_wire is not None
+        or result.finance_wire is not None
+    )
+    if result.resources is None:
+        return ("LAB_WORKER_RESOURCES_REQUIRED",) if execution else ()
+    try:
+        request.resources.require_observed(result.resources)
+    except ValueError:
+        return ("LAB_WORKER_RESOURCES_DIFFER",)
+    return ()

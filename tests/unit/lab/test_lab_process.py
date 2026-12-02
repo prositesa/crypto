@@ -24,6 +24,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
 from tests.unit.lab.test_lab_spool import make_spool, registered
+from trader.learn.lab import process as process_module
 from trader.learn.lab.process import (
     AdmissionRequest,
     BacktestDeadlines,
@@ -46,7 +47,14 @@ from trader.learn.lab.spool import FileLabSpool, LabSpoolError
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_domain.lab_ledger import FailedTrial
-from trader_domain.lab_worker import BacktestMode, ResourceAdmission, WorkerOutput, WorkerRequest
+from trader_domain.lab_worker import (
+    BacktestMode,
+    ObservedLimit,
+    ObservedResources,
+    ResourceAdmission,
+    WorkerOutput,
+    WorkerRequest,
+)
 
 ALLOCATION = 1024 * 1024
 WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
@@ -1172,3 +1180,119 @@ def test_legacy_attempt_without_complete_terminal_proof_is_held_without_invented
             assert reopened_owner.retirements == []
         finally:
             reopened_owner.close()
+
+
+@pytest.mark.parametrize("observation", ["valid", "missing", "wrong_uid", "unlimited"])
+def test_execution_observations_require_original_resource_admission_before_binding(
+    tmp_path: Path,
+    observation: str,
+) -> None:
+    """Synthetic observation DATA tests validation; it is not native UID/isolation evidence."""
+    spool, _ = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        open_registered_inputs(
+            spool, batch.batch_id, batch.jobs[0].digest(), recipe, max_recipe_bytes=ALLOCATION
+        ) as inputs,
+    ):
+        request = request_for(inputs, clock)
+        admission = request.resources
+        limits = tuple(
+            ObservedLimit.model_validate({"name": name, "soft": value, "hard": value})
+            for name, value in (
+                ("AS", admission.address_space_bytes),
+                ("CPU", admission.cpu_seconds),
+                ("NOFILE", admission.open_files),
+                ("FSIZE", admission.file_size_bytes),
+                ("NPROC", admission.processes),
+                ("CORE", 0),
+            )
+        )
+        resources = ObservedResources(
+            uid=admission.uid,
+            euid=admission.uid,
+            gid=admission.gid,
+            egid=admission.gid,
+            limits=limits,
+        )
+        if observation == "wrong_uid":
+            resources = resources.model_copy(update={"euid": admission.uid + 1})
+        elif observation == "unlimited":
+            resources = resources.model_copy(
+                update={
+                    "limits": (
+                        ObservedLimit(name="AS", soft=-1, hard=-1),
+                        *resources.limits[1:],
+                    )
+                }
+            )
+        output = WorkerOutput.model_validate(
+            diagnostic(request).model_dump()
+            | {
+                "phase": "EXECUTE",
+                "job_verified": True,
+                "recipe_verified": True,
+                "resources": None if observation == "missing" else resources,
+            }
+        )
+        reader, writer = os.pipe2(os.O_CLOEXEC)
+        try:
+            message = output.canonical_bytes() + b"\n"
+            assert os.write(writer, message) == len(message)
+        finally:
+            os.close(writer)
+        with (
+            WorkerPipeConsumer(
+                request, reader, None, max_stderr_bytes=128, cleanup_deadline_mono_ns=3 * WAIT_NS
+            ) as consumer,
+            CancellationSignal() as cancellation,
+        ):
+            captured = consumer.collect(clock, cancellation)
+        assert captured.output == output
+        assert captured.output_bound == (observation == "valid")
+        if observation == "missing":
+            assert "LAB_WORKER_RESOURCES_REQUIRED" in captured.errors
+        elif observation != "valid":
+            assert "LAB_WORKER_RESOURCES_DIFFER" in captured.errors
+
+
+def test_pipe_consumer_materialization_failure_closes_both_transferred_descriptors(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    spool, _ = transport_storage(tmp_path)
+    batch, clock = registered(), ManualClock(0)
+    failure = MemoryError("injected pipe buffer materialization failure")
+
+    def no_buffer() -> bytearray:
+        raise failure
+
+    with (
+        immutable_recipe(
+            RECIPE, expected_sha256=hashlib.sha256(RECIPE).hexdigest(), max_bytes=ALLOCATION
+        ) as recipe,
+        open_registered_inputs(
+            spool, batch.batch_id, batch.jobs[0].digest(), recipe, max_recipe_bytes=ALLOCATION
+        ) as inputs,
+    ):
+        stdout, out_write = os.pipe2(os.O_CLOEXEC)
+        stderr, err_write = os.pipe2(os.O_CLOEXEC)
+        try:
+            monkeypatch.setattr(process_module, "bytearray", no_buffer, raising=False)
+            with pytest.raises(MemoryError, match="pipe buffer materialization"):
+                WorkerPipeConsumer(
+                    request_for(inputs, clock),
+                    stdout,
+                    stderr,
+                    max_stderr_bytes=128,
+                    cleanup_deadline_mono_ns=3 * WAIT_NS,
+                )
+            for descriptor in (stdout, stderr):
+                with pytest.raises(OSError, match=os.strerror(errno.EBADF)):
+                    os.fstat(descriptor)
+        finally:
+            os.close(out_write)
+            os.close(err_write)

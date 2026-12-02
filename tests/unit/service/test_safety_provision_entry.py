@@ -27,7 +27,7 @@ def invoke(bootstrap: Path, *extra: str) -> subprocess.CompletedProcess[str]:
         + repr(["--provision-safety", "--bootstrap", str(bootstrap), *extra])
         + "))"
     )
-    return subprocess.run(
+    return subprocess.run(  # guard-ok: provision only; no child process
         [sys.executable, "-I", "-c", code],
         capture_output=True,
         text=True,

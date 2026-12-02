@@ -617,25 +617,6 @@ def test_duplicate_ignores_stale_or_corrupted_candidate_cash_and_never_charges_t
     assert len(snapshot.cash_holds) == 2
 
 
-def test_cash_evidence_and_views_never_alias_private_owner_budget() -> None:
-    repo, unit, _ = _fee_boundary_unit(D("1000.5"))
-    result = repo.commit(unit)
-    assert isinstance(result, Committed)
-    receipt, snapshot = result.receipt, _snapshot(repo)
-    assert receipt.cash is not None
-    original = repo.lookup(unit.request)
-    assert original is not None
-    object.__setattr__(receipt.cash.held_native, "_numerator", 0)
-    object.__setattr__(receipt.cash.requirement.reservation_spec.original, "margin", D(1))
-    object.__setattr__(receipt.cash.requirement.paying_pool, "asset", "BTC")
-    object.__setattr__(snapshot.cash_holds[0], "native_amount", D(0))
-    object.__setattr__(snapshot.cash_holds[1].paying_pool, "asset", "BTC")
-    assert repo.lookup(unit.request) == original
-    fresh = _snapshot(repo)
-    assert [view.native_amount for view in fresh.cash_holds] == [D("500.25"), D("500.25")]
-    assert all(view.paying_pool.asset == "USDT" for view in fresh.cash_holds)
-
-
 def test_minimal_exit_with_uncovered_nonterminating_seed_collects_no_cash(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:

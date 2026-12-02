@@ -55,7 +55,9 @@ async def exchange(
     # DATA expected-role profile only; UID/stat/SO_PEERCRED remain native.
     patch.setattr(rpc, "_CORE_UID", os.geteuid())
     patch.setattr(rpc, "_ATTESTD_UID", os.geteuid() if client_uid is None else client_uid)
-    target = rpc.StatusCurrentRpc(data[0].runtime, data[1], timeout_ms=500)
+    target = rpc.StatusCurrentRpc(  # guard-ok: socket framing deadline
+        data[0].runtime, data[1], timeout_ms=500
+    )
     loop = asyncio.get_running_loop()
     with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as listener:
         listener.bind(str(path))

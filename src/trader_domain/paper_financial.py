@@ -37,6 +37,7 @@ from trader_domain.exchange_models import (
     Side,
 )
 from trader_domain.exec_ids import DispatchKey
+from trader_domain.financial_job_scope import once_by_bytes, once_by_identity
 from trader_domain.guard_wire import CanaryFacts, RegisteredAuthority
 from trader_domain.paper_cash import (
     USD,
@@ -50,11 +51,11 @@ from trader_domain.paper_cash import (
     PaperCashScalarUnavailableError as _CashScalarUnavailableError,
 )
 from trader_domain.paper_money import paper_decimal_text
+from trader_domain.paper_native_flat import NativeFlatInstrumentGenesis, pristine_native_allocation
 from trader_domain.paper_ports import (
     PaperEngineRecord,
     PaperState,
     PaperTransition,
-    decode_transition,
     encode_state,
     encode_transition,
 )
@@ -73,7 +74,9 @@ from trader_domain.risk_ceilings import (
 )
 from trader_domain.risk_inputs import (
     AccountModes,
+    NativePaperDataSource,
     NativePaperSource,
+    NativePaperSourceV2,
     PaperAccountState,
     PaperHeldPosition,
     PaperPoolBalance,
@@ -156,7 +159,9 @@ class PaperFinancialPolicy(_Frozen):
     version: Literal[1]
     policy_id: Text
     pools: tuple[PaperPoolGenesis, ...] = Field(min_length=1)
-    instruments: tuple[PaperInstrumentGenesis, ...] = Field(min_length=1)
+    instruments: tuple[PaperInstrumentGenesis | NativeFlatInstrumentGenesis, ...] = Field(
+        min_length=1
+    )
     ceilings: CeilingView
     steps: PaperSteps
 
@@ -169,6 +174,9 @@ class PaperFinancialPolicy(_Frozen):
         if len(pool_keys) != len(self.pools) or len(keys) != len(self.instruments):
             raise FinancialError("PAPER_FINANCIAL_DUPLICATE_GENESIS")
         used = set()
+        native = [type(row) is NativeFlatInstrumentGenesis for row in self.instruments]
+        if any(native) and not all(native):
+            raise FinancialError("PAPER_NATIVE_FLAT_POLICY_CANNOT_MIX_FUNDED_ENGINES")
         for row in self.instruments:
             scope, profile = row.profile.capabilities.scope, row.profile
             if scope.book is not RiskBook.PAPER:
@@ -263,6 +271,9 @@ class PaperFinancialSource(Protocol):
 
 
 class PaperPoolLedger(_Frozen):
+    # Reuse exact frozen ledger DATA; subclasses keep their original revalidation.
+    model_config = ConfigDict(revalidate_instances="subclass-instances")
+
     venue: VenueId
     pool_id: Text
     segment: ContractVenue
@@ -515,7 +526,7 @@ def _codec_typed(value: object, annotation: object) -> object:
     if type(value) is MappingProxyType:
         value = dict(value)
     if not _has_proxy(value):
-        adapter: TypeAdapter[object] = TypeAdapter(annotation)
+        adapter: TypeAdapter[object] = _codec_schema_adapter(annotation)
         adapter.validate_python(value, strict=True)
         return adapter.dump_python(value, mode="json", warnings="error")
     expected = get_args(annotation)[0] if get_origin(annotation) is Annotated else annotation
@@ -549,16 +560,28 @@ def copy_financial_inputs(value: PaperFinancialInputs) -> PaperFinancialInputs:
 def encode_financial(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
     if type(value) not in (PaperFinancialCut, PaperFinancialPolicy):
         raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
-    data = _codec_data(value)
-    TypeAdapter(type(value)).validate_json(data, strict=True)
-    return data
+    # One canonical encoding per immutable object inside one publish job
+    # (VALIDATE-SOURCE-ONCE-PER-JOB-20261120); the full encode and check outside a job.
+    return once_by_identity("encode_financial", value, lambda: _encode_financial_full(value))
+
+
+def _encode_financial_full(value: PaperFinancialCut | PaperFinancialPolicy) -> bytes:
+    return _codec_data(value)
 
 
 def decode_financial(data: bytes) -> PaperFinancialCut:
+    # Each exact durable byte string is decoded and checked once inside one publish job
+    # (VALIDATE-SOURCE-ONCE-PER-JOB-20261120); the full decode outside a job.
+    return once_by_bytes("decode_financial", data, lambda: _decode_financial_full(data))
+
+
+def _decode_financial_full(data: bytes) -> PaperFinancialCut:
     if type(data) is not bytes or canonical_bytes(loads_strict(data)) != data:
         raise FinancialError("PAPER_FINANCIAL_CANONICAL_BYTES_REQUIRED")
     value = TypeAdapter(PaperFinancialCut).validate_json(data, strict=True)
-    if encode_financial(value) != data:
+    # The strict input boundary ran semantic checks above. Re-encoding must retain
+    # every field and exactly reproduce the actual canonical bytes.
+    if _codec_data(value) != data:
         raise FinancialError("PAPER_FINANCIAL_INPUT_NORMALIZED")
     return value
 
@@ -608,7 +631,11 @@ class _CutClock:
         return datetime(1970, 1, 1, tzinfo=UTC) + timedelta(microseconds=self.now // 1000)
 
 
-def _core(record: PaperEngineRecord, genesis: PaperInstrumentGenesis, now: int) -> VenueCore:
+def _core(
+    record: PaperEngineRecord,
+    genesis: PaperInstrumentGenesis | NativeFlatInstrumentGenesis,
+    now: int,
+) -> VenueCore:
     snapshot = CoreSnapshot(
         record.profile,
         record.wallet,
@@ -625,6 +652,7 @@ def _core(record: PaperEngineRecord, genesis: PaperInstrumentGenesis, now: int) 
         record.funding_ids,
         record.serial,
         record.last_time_ns,
+        record.native_allocation,
     )
     clock: Clock = _CutClock(now)
     return VenueCore.restore_snapshot(
@@ -717,6 +745,18 @@ def _engines(
             genesis = declared.get(record.profile.key)
             if genesis is None:
                 raise FinancialError("PAPER_FINANCIAL_UNDECLARED_ENGINE")
+            if (type(genesis) is NativeFlatInstrumentGenesis) != (
+                record.native_allocation is not None
+            ):
+                raise FinancialError("PAPER_NATIVE_ALLOCATION_VARIANT_CHANGED")
+            if record.native_allocation is not None and (
+                record.native_allocation.selected_leverage is None
+                and any(
+                    row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
+                    for row in record.orders
+                )
+            ):
+                raise FinancialError("PAPER_NATIVE_PENDING_REQUIRES_SELECTED_LEVERAGE")
             values = {
                 name: getattr(record.profile, name) for name in type(record.profile).model_fields
             }
@@ -1674,6 +1714,66 @@ def _venue_account(
     )
 
 
+def _native_pool_preflight(
+    policy: PaperFinancialPolicy,
+    previous: PaperFinancialCut | None,
+    transition: PaperTransition,
+    cores: dict[InstrumentKey, VenueCore],
+    ledgers: tuple[PaperPoolLedger, ...],
+) -> None:
+    """Refuse unfunded NEW native risk; never hide an incurred loss or funding.
+
+    The existing kernel remains the single cash calculation. Pending fees are
+    an admission buffer, not a second charge in that ledger. Reductions, market
+    observations and existing physical costs still reach their original cut.
+    """
+    if not all(
+        type(row) is NativeFlatInstrumentGenesis for row in policy.instruments
+    ) or transition.operation not in {"SUBMIT_ORDER", "SUBMIT_ALGO", "AMEND_ORDER"}:
+        return
+    old = (
+        {}
+        if previous is None
+        else {row.profile.key: row for state in previous.states for row in state.engines}
+    )
+    admission = False
+    for key, core in cores.items():
+        prior = old.get(key)
+        prior_orders = {} if prior is None else {row.order_id: row for row in prior.orders}
+        for row in core.orders.values():
+            earlier = prior_orders.get(row.order_id)
+            if (
+                not row.request.reduce_only
+                and row.status is not OrderStatus.REJECTED
+                and (row.fills or row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+                and (earlier is None or earlier.request != row.request)
+            ):
+                admission = True
+    if not admission:
+        return
+    for pool, ledger in zip(policy.pools, ledgers, strict=True):
+        fees: list[Fraction] = []
+        for core in cores.values():
+            if not _pool_for_core(pool, core):
+                continue
+            for row in core.orders.values():
+                if row.request.reduce_only or row.status not in {
+                    OrderStatus.NEW,
+                    OrderStatus.PARTIALLY_FILLED,
+                }:
+                    continue
+                remaining = _exact(Fraction(row.request.quantity) - Fraction(row.executed_quantity))
+                low, high = _pending_prices(core, row)
+                fees.append(
+                    Fraction(
+                        max(core.margin_value(remaining, low), core.margin_value(remaining, high))
+                    )
+                    * Fraction(max(Decimal(0), core.profile.maker_fee, core.profile.taker_fee))
+                )
+        if ledger.available_cash_terms.fraction() < sum(fees, Fraction(0)):
+            raise FinancialError("PAPER_NATIVE_NEW_ALLOCATION_AND_FEES_NOT_FUNDED")
+
+
 def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) -> None:
     if transition.operation != "GENESIS":
         return
@@ -1688,6 +1788,9 @@ def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) ->
         raise FinancialError("PAPER_FINANCIAL_GENESIS_CANNOT_IMPORT_EXECUTION_HISTORY")
     for row in transition.state.engines:
         original = declared[row.profile.key]
+        expected_native = (
+            pristine_native_allocation() if type(original) is NativeFlatInstrumentGenesis else None
+        )
         if (
             row.wallet != original.initial_wallet
             or row.collateral != original.isolated_collateral
@@ -1702,6 +1805,7 @@ def _genesis_exact(policy: PaperFinancialPolicy, transition: PaperTransition) ->
             or row.funding_ids
             or row.budget
             or row.serial != 0
+            or row.native_allocation != expected_native
         ):
             raise FinancialError("PAPER_FINANCIAL_GENESIS_MUST_BE_ORIGINAL_FLAT_NATIVE_BASE")
 
@@ -1781,9 +1885,13 @@ def derive_financial(
     transition: PaperTransition,
     inputs: PaperFinancialInputs,
 ) -> PaperFinancialCut:
-    policy = PaperFinancialPolicy.model_validate_json(encode_financial(policy), strict=True)
+    # VALIDATE-AT-BOUNDARY-20261121: the policy and the transition are validated frozen models
+    # (the repository's loaded policy; the commit's decoded transition). Measured
+    # DIAG-PERSIST-8b539566-B: re-decoding copies of them cost a validate, a decode and two full
+    # encodes per derive, and every later use then encoded the copy again.
+    if type(policy) is not PaperFinancialPolicy or type(transition) is not PaperTransition:
+        raise FinancialError("PAPER_FINANCIAL_NATIVE_CODEC_ROOT_REQUIRED")
     inputs = copy_financial_inputs(inputs)
-    transition = decode_transition(encode_transition(transition))
     _numbers(inputs)
     _genesis_exact(policy, transition)
     if inputs.utc_ns != transition.utc_ns:
@@ -1808,6 +1916,7 @@ def derive_financial(
     root = sha256(encode_transition(transition)).hexdigest()
     genesis = inputs.utc_ns if previous is None else previous.genesis_utc_ns
     ledgers = _ledger(policy, cores, inputs, root, genesis)
+    _native_pool_preflight(policy, previous, transition, cores, ledgers)
     day = inputs.utc_ns // _DAY_NS * _DAY_NS
     venues = tuple(
         _venue_account(v, policy, inputs, cores, ledgers, previous, (root, genesis))
@@ -1924,11 +2033,17 @@ def financial_guard(
 class PaperNativeProjection:
     """One checked original cut for native calculation, never a runtime issuer."""
 
-    source: NativePaperSource
+    source: NativePaperDataSource
     cut: PaperFinancialCut
     policy: PaperFinancialPolicy
     accounts: tuple[PaperAccountState, ...]
     reference_equity: Fraction
+
+    @property
+    def reservation_ledger(self) -> ReservationLedger:
+        if type(self.source) is NativePaperSourceV2:
+            return self.source.evaluation_ledger
+        return self.cut.inputs.reservation_ledger
 
 
 def _native_paper_instrument(
@@ -2010,17 +2125,31 @@ def _native_paper_instrument(
     return positions, working
 
 
-def native_paper_projection(source: NativePaperSource) -> PaperNativeProjection:
+def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProjection:
     """Project the original native PAPER state without a scalar money fallback.
 
     The financial cut's complete committed scope is a data/reconciliation fact,
     not native RiskState RESTORED, a Guard registration or an executable ENTRY.
     """
+    # VALIDATE-AT-BOUNDARY-20261121: the source is an immutable value validated where it
+    # entered; it is not dumped and re-validated here just to check it again.
+    if type(source) is NativePaperSourceV2:
+        checked_v2 = source
+        economic = native_paper_projection(checked_v2.economic_source)
+        accounts_v2 = tuple(
+            PaperAccountState.model_validate_json(
+                account.model_copy(update={"source_sha256": checked_v2.sha256}).model_dump_json(),
+                strict=True,
+            )
+            for account in economic.accounts
+        )
+        return PaperNativeProjection(
+            checked_v2, economic.cut, economic.policy, accounts_v2, economic.reference_equity
+        )
     if type(source) is not NativePaperSource:
         raise FinancialError("NATIVE_PAPER_EXACT_SOURCE_REQUIRED")
-    checked = NativePaperSource.model_validate_json(source.model_dump_json(), strict=True)
-    cut = decode_financial(checked.cut_json.encode("utf-8"))
-    policy = PaperFinancialPolicy.model_validate_json(checked.policy_json, strict=True)
+    checked = source
+    cut, policy = checked.validated_originals()
     cores = _engines(policy, cut.states, cut.inputs.utc_ns)
     expected = {row.profile.key for row in policy.instruments}
     if set(cores) != expected or cut.account_graph.book is not RiskBook.PAPER:
@@ -2074,3 +2203,27 @@ def native_paper_projection(source: NativePaperSource) -> PaperNativeProjection:
         Fraction(0),
     )
     return PaperNativeProjection(checked, cut, policy, tuple(accounts), reference)
+
+
+# Cache schema compiler results only; every value still receives strict validation.
+def _codec_schema_templates() -> tuple[tuple[object, TypeAdapter[object]], ...]:
+    annotations: list[object] = []
+    for model in (PaperFinancialPolicy, PaperFinancialInputs, PaperFinancialCut):
+        annotations.append(model)
+        for field in model.model_fields.values():
+            annotation = field.rebuild_annotation()
+            annotations.append(annotation)
+            if isinstance(annotation, type) and is_dataclass(annotation):
+                annotations.extend(item.type for item in fields(annotation))
+    return tuple((annotation, TypeAdapter(annotation)) for annotation in annotations)
+
+
+def _codec_schema_adapter(annotation: object) -> TypeAdapter[object]:
+    for original, adapter in _CODEC_SCHEMA_ADAPTERS:
+        if annotation == original:
+            return adapter
+    return TypeAdapter(annotation)
+
+
+_CODEC_SCHEMA_ADAPTERS = _codec_schema_templates()
+_NATIVE_PAPER_PROJECTION = native_paper_projection

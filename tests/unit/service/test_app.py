@@ -7,19 +7,20 @@ import io
 import json
 import os
 import stat
+import sys
 import weakref
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import replace
 from pathlib import Path
 from threading import Event, get_ident
-from types import SimpleNamespace
+from types import FrameType, SimpleNamespace
 from typing import TYPE_CHECKING, cast
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from tests.unit.config.support import bootstrap_text, valid_bootstrap
+from tests.unit.config.support import bootstrap_text, row, valid_bootstrap
 from tests.unit.execution.e11_support import Vacant
 from tests.unit.execution.test_engine import (
     BOOT,
@@ -38,26 +39,33 @@ from tests.unit.execution.test_reservations_handoff import (
 )
 from tests.unit.marketdata.support import make_policy
 from tests.unit.risk.test_engine_evaluate import RELEASE
+from trader.adapters.base.transport import PatternScrubber
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
 from trader.admin.vault.scrub import Masker
-from trader.config.keys import RUNTIME_HEARTBEAT_INTERVAL_S
+from trader.config.keys import PHASE_5_JOURNAL_KEYS, RUNTIME_HEARTBEAT_INTERVAL_S
 from trader.config.settings import Settings, build_settings, load_settings
 from trader.execution.engine import ExecEngine
 from trader.execution.intake import IntentIntake
+from trader.marketdata.session import MarketHub
 from trader.risk.engine import RiskEngine
 from trader.store import (
     DatabaseSettings,
     SqliteGrade,
     SqliteGradeRecord,
+    Store,
     SynchronousMode,
     core_database_settings,
+    market_database_settings,
 )
+from trader.store.market_schema import MarketSchemaOwner
+from trader.store.migrate import MigrationError, SchemaFact
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import app, brain
 from trader.sys.service.entry_admission import NativeEntryAdmission
 from trader.sys.service.entry_publication import NativeEntryPublication
+from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.oms_runtime import (
     AsyncOmsRuntime,
     ExecutionFactory,
@@ -65,6 +73,8 @@ from trader.sys.service.oms_runtime import (
     OmsRuntime,
 )
 from trader.sys.service.risk_wiring import DurableRiskPublication
+from trader.sys.service.runtime_inputs import RuntimeInputsUnavailableError
+from trader.sys.service.safety_runtime import SafetyRuntime
 from trader.sys.service.server import PublicMarketHub
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.clock import (
@@ -81,11 +91,12 @@ from trader_domain.market_models import StreamHost
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_reservations import empty_ledger
+from trader_domain.risk_state import RiskState
 from trader_domain.venue_models import VenueScope
 from trader_domain.venues import venue_of
 
 if TYPE_CHECKING:
-    from trader.marketdata.session import MarketHub
+    from trader.store.writer_thread import WriterThread
     from trader_domain.market_ports import MarketRest, Waiter
     from trader_domain.venue_ports import VenueWrites
 
@@ -116,6 +127,14 @@ class FakeStore:
         self.database, self.waited = settings, wait_for_dead_holder
         self.events.append("store.open")
         return object()
+
+    def open_market_schema(
+        self, settings: DatabaseSettings, *, wait_for_dead_holder: bool
+    ) -> object:
+        # Existing isolated service DATA port, never a native SchemaFact healthy witness.
+        if settings.path.name != "market.db" or wait_for_dead_holder is not True:
+            raise ValueError("isolated market startup contract refused")
+        return None
 
     def grade(self) -> SqliteGradeRecord:
         return SqliteGradeRecord(
@@ -523,7 +542,9 @@ def test_actual_public_factory_receives_same_settings_and_resolves_real_group(
     try:
         assert seen == [settings]
         assert ports.socket_gid == os.getegid()
-        assert isinstance(ports.wiring, BinanceMarketWiring)
+        assert type(ports.wiring) is ProductionExecutionBootstrap
+        assert isinstance(ports.wiring._public, BinanceMarketWiring)
+        assert ports.bootstrap is ports.wiring
         assert repr(ports.vault) == "<NativeVault>"
     finally:
         ports.store.close()
@@ -966,3 +987,670 @@ def test_failed_actual_close_keeps_loop_owned_debt_after_caller_release_and_gc(
             asyncio.run(case())
     finally:
         original(store)
+
+
+def test_actual_service_factory_binds_native_primary_data_before_exposure_and_retires_it(  # noqa: PLR0915 -- Whole service startup/physical-retirement witness; no readiness claim.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from tests.unit.execution.test_engine import BOUNDS  # noqa: PLC0415
+    from trader.adapters.base.sbox_client import SignedVenueClient  # noqa: PLC0415 -- Actual closed native client, no fake peer/admission.
+    from trader.adapters.binance.trade_face import BinanceTradeFace  # noqa: PLC0415
+    from trader.store.repos.order_machine import OrderMachineError, registered_machine  # noqa: PLC0415
+    from trader.sys.power.boot import read_boot_id  # noqa: PLC0415
+    from trader.sys.service.order_records import NativeOrderRecords  # noqa: PLC0415
+    from trader.sys.service.production_ports import StoreDispatchContexts  # noqa: PLC0415
+
+    config = settings_at(tmp_path)
+    world = live_world()
+    clock = ManualClock(world.inputs.now_utc_ns)
+    store = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    sources: list[NativeOrderRecords] = []
+    engines: list[ExecEngine] = []
+    worker_ids: list[int] = []
+    main_thread = get_ident()
+
+    def open_inputs(settings: Settings, actual: ExecutionStoreRuntime) -> ExecutionInputs:
+        assert settings is config
+        assert actual is store
+        worker_ids.append(get_ident())
+        financial = DurableRiskPublication(
+            actual.core_writer,
+            states=(world.state,),
+            ledgers=(empty_ledger(RiskBook.LIVE),),
+            clock_config=replace(clock_config(world), clock=actual.clock),
+        )
+        risk = RiskEngine(
+            financial.repository, HandoffSource(world, financial.repository), release_sha256=RELEASE
+        )
+        admission = NativeEntryAdmission(
+            actual, risk, NativeEntryPublication(risk, financial, actual.intents)
+        )
+        intent = world.intents[0]
+        scope = VenueScope(book=intent.book, venue_id=venue_of(intent.venue), segment=intent.venue)
+        boot = read_boot_id()
+        face = BinanceTradeFace(
+            scope,
+            clock,
+            rows=WRITE_TABLE,
+            gate=SignedVenueClient(clock, profile_source=None, live_lock=None),
+            registry=None,
+            contexts=StoreDispatchContexts(actual.journal, boot_id=boot, bounds=BOUNDS),
+            rates=None,
+        )
+        source = NativeOrderRecords(settings, actual, financial, face, boot_id=boot)
+        sources.append(source)
+        fixture = HandoffRig(actual, financial, risk, world)
+
+        def build(native: OmsRuntime) -> ExecEngine:
+            engine = ExecEngine(
+                clock=clock,
+                journal=native._journal,
+                writes=face,
+                rows=WRITE_TABLE,
+                admission=admission,
+                plans=NativePlans(fixture),
+                uncertainty=Uncertainty(),
+                orders=source,
+                oms=native._oms,
+                outcomes=native._publication,
+                occupancy=Vacant(),
+                intake=IntentIntake(risk),
+                timing=TIMING,
+                boot_id=boot,
+            )
+            engines.append(engine)
+            return engine
+
+        return ExecutionInputs(financial, build)
+
+    ports = replace(
+        make_ports([], clock=clock), store=store, execution=ExecutionFactory(open_inputs)
+    )
+    stop = asyncio.Event()
+    original = app.Heartbeat.write
+
+    def stop_after_actual_heartbeat(beat: app.Heartbeat, sample: CoreHealth) -> None:
+        original(beat, sample)
+        assert len(sources) == len(engines) == 1
+        assert engines[0]._orders is sources[0]
+        assert engines[0]._machine_port is sources[0]
+        from trader.execution.oms import OMS  # noqa: PLC0415
+        from trader.store.journal_db import DbJournal  # noqa: PLC0415
+
+        assert type(engines[0]._journal) is DbJournal
+        assert type(engines[0]._oms) is OMS
+        assert engines[0]._journal._machine_owner() is sources[0]._machine
+        assert engines[0]._oms._machine_owner() is sources[0]._machine
+        assert not engines[0]._submitted
+        stop.set()
+
+    monkeypatch.setattr(app.Heartbeat, "write", stop_after_actual_heartbeat)
+    assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
+    assert worker_ids
+    assert all(thread != main_thread for thread in worker_ids)
+    assert len(sources) == len(engines) == 1
+    runtime = engines[0]._settlement
+    assert type(runtime) is AsyncOmsRuntime
+    assert runtime.physical_reaped
+    assert runtime.disposal_ready
+    assert store._closed
+    with pytest.raises(OrderMachineError, match="ORDER_MACHINE_NATIVE_OWNER_RETIRED"):
+        registered_machine(sources[0]._writer)
+    # Actual App/API wiring is exercised, but the registry/rates/profile/live
+    # admission deliberately remain missing and never become default-ready.
+    assert not engines[0]._submitted
+
+
+@pytest.mark.skipif(os.name != "posix", reason="native Linux UID broker required")
+@pytest.mark.parametrize("scenario", ["fresh_missing", "live_missing", "live_pending_cancel"])
+def test_native_default_public_reads_survive_missing_execution_without_effect_authority(  # noqa: C901, PLR0915 -- One actual default service/public peer/retirement lifetime.
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    scenario: str,
+) -> None:
+    """Real default bootstrap/Store/Hub/IPC; public transport and locked vault are DATA.
+
+    The fixed retained broker proves Root0 positivePID on an abstract test endpoint
+    invoking the SAME original _accept. This does not prove authorized filesystem
+    custody, active slot, LIVE/PAPER execution or an installed IMAGE factory.
+    """
+    from uuid import uuid4  # noqa: PLC0415 -- Test-only broker boundary.
+
+    from scripts.linux_uid_peer_fixture import start_sender  # noqa: PLC0415
+
+    from trader.adapters.base.transport import (  # noqa: PLC0415
+        Deadlines,
+        HttpRequest,
+        HttpResponse,
+        HttpTransport,
+        StreamSettings,
+        TransportKind,
+        TransportSettings,
+    )
+    from trader.sys.service import admin_composition, execution_bootstrap  # noqa: PLC0415
+    from trader.sys.service.server import CoreServer, PeerSocket, peer_identity  # noqa: PLC0415
+    from trader_domain import admin_wire, health_wire  # noqa: PLC0415
+    from trader_domain.stream_seam import (  # noqa: PLC0415
+        StreamDeadlines,
+        StreamRefusedError,
+        StreamSession,
+        StreamTarget,
+        StreamTransport,
+    )
+
+    assert os.geteuid() == 1000  # Original ordinary Gate fixture; not Root pytest.
+    base = settings_at(tmp_path)
+    journal_key = next(k for k in PHASE_5_JOURNAL_KEYS if k.name == "exec.journal.db_timeout_ms")
+    settings = build_settings(base.bootstrap, (row(journal_key, str(FUNCTIONAL_JOURNAL_WAIT_MS)),))
+    # This UID1000 Core/public-read case has no installed UID1001 TOOL parent.
+    # E18 tests own that separate endpoint; keep its production custody guards intact.
+    monkeypatch.setattr(type(settings.bootstrap), "tool_socket_path", lambda _config: None)
+    with_native_financial = scenario != "fresh_missing"
+    cancel_pending = scenario == "live_pending_cancel"
+    safety_entered, safety_release = Event(), Event()
+    events: list[str] = []
+    monkeypatch.setattr(
+        admin_composition, "EMERGENCY_DIRECTORY", settings.bootstrap.data_path() / "emergency"
+    )
+
+    class PublicUnavailable:
+        closed = False
+        calls = 0
+
+        async def send(self, request: HttpRequest, deadlines: Deadlines) -> HttpResponse:
+            assert request.method.value == "GET"
+            assert deadlines is not None
+            self.calls += 1
+            return HttpResponse(
+                status=503, reason="DATA", http_version="1.1", headers=(), body=b"{}", elapsed_ms=0
+            )
+
+        async def aclose(self) -> None:
+            self.closed = True
+
+    class NoPublicStream:
+        closed = False
+
+        async def connect(self, target: StreamTarget, deadlines: StreamDeadlines) -> StreamSession:
+            assert target is not None
+            assert deadlines is not None
+            raise StreamRefusedError("PUBLIC_DATA_UNAVAILABLE")
+
+        async def aclose(self) -> None:
+            self.closed = True
+
+    http, streams = PublicUnavailable(), NoPublicStream()
+
+    def http_factory(
+        kind: TransportKind,
+        config: TransportSettings,
+        clock: Clock,
+        scrubber: PatternScrubber,
+    ) -> HttpTransport:
+        assert kind is TransportKind.HTTPX2
+        assert config is not None
+        assert scrubber is not None
+        assert type(clock) is SystemClock
+        return http
+
+    def stream_factory(
+        config: StreamSettings,
+        clock: Clock,
+        scrubber: PatternScrubber,
+    ) -> StreamTransport:
+        assert config is not None
+        assert scrubber is not None
+        assert type(clock) is SystemClock
+        return streams
+
+    monkeypatch.setattr(execution_bootstrap, "create_transport", http_factory)
+    monkeypatch.setattr(execution_bootstrap, "create_stream_transport", stream_factory)
+    monkeypatch.setattr(grp, "getgrnam", lambda _name: SimpleNamespace(gr_gid=os.getegid()))
+    ports = app.production_ports(settings, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+    # Never open real credentials: the actual production vault is not assessed.
+    ports = replace(ports, vault=FakeVault(events, "KEY_MISSING"), brain_factory=None)
+    assert type(ports.store) is ExecutionStoreRuntime
+    assert type(ports.bootstrap) is ProductionExecutionBootstrap
+    assert type(ports.server_factory) is admin_composition.AdminServerFactory
+    bootstrap, factory, store = ports.bootstrap, ports.server_factory, ports.store
+    if with_native_financial:
+        world = live_world()
+        # New UNRESTORED DATA genesis uses the SAME real Clock, never a fixture
+        # future timestamp, restored flag, observed account or donated estimate.
+        initial_state = RiskState.start(
+            book=RiskBook.LIVE,
+            scope=world.state.scope,
+            equity=world.state.ledger.equity,
+            durable=True,
+            now_ns=ports.clock.now_utc_ns(),
+        )
+        seed_store = ExecutionStoreRuntime(
+            ports.clock,
+            journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        try:
+            seed_store.open_writer(
+                core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True
+            )
+            seed_owner = seed_store.core_writer
+            publication = seed_owner.call(
+                lambda _writer: DurableRiskPublication(
+                    seed_owner,
+                    states=(initial_state,),
+                    ledgers=(empty_ledger(RiskBook.LIVE),),
+                    clock_config=replace(clock_config(world), clock=ports.clock),
+                ),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+            assert (
+                seed_owner.call(
+                    lambda _writer: publication.repository.financial_snapshot(),
+                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                )
+                is not None
+            )
+            if cancel_pending:
+                safety_directory = settings.bootstrap.data_path() / "emergency"
+                safety_directory.mkdir(mode=0o700)
+                SafetyRuntime.provision_fresh(settings, seed_store, safety_directory).close()
+        finally:
+            seed_store.close()
+    if cancel_pending:
+        from trader.sys.service.safety_boot import prepare_existing  # noqa: PLC0415 -- Schedule the ORIGINAL actual native preparation.
+
+        def held_safety(current: Settings, runtime: ExecutionStoreRuntime, path: Path) -> None:
+            safety_entered.set()
+            assert safety_release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+            prepare_existing(current, runtime, path)
+
+        monkeypatch.setattr(admin_composition, "prepare_existing", held_safety)
+    original_start, original_send = CoreServer.start, CoreServer._send
+    original_answer = CoreServer._answer_admin
+    original_create = ExecutionFactory.create
+    original_require_safety = admin_composition.AdminServerFactory.require_execution_safety
+    created: list[ExecutionFactory] = []
+    replies: dict[str, bytes] = {}
+    peers: dict[str, tuple[int, int]] = {}
+
+    async def case() -> None:  # noqa: C901, PLR0912, PLR0915 -- One actual service and three explicit native-root/Safety/stop schedules.
+        started, replied, stop = asyncio.Event(), asyncio.Event(), asyncio.Event()
+        execution_created, safety_requested = asyncio.Event(), asyncio.Event()
+        actual: list[CoreServer] = []
+
+        def create(
+            factory: ExecutionFactory, current: Settings, runtime: ExecutionStoreRuntime
+        ) -> AsyncOmsRuntime:
+            assert factory is bootstrap.factory
+            created.append(factory)
+            execution_created.set()
+            return original_create(factory, current, runtime)
+
+        async def require_safety(
+            current: admin_composition.AdminServerFactory, owner: ProductionExecutionBootstrap
+        ) -> SafetyRuntime:
+            assert current is factory
+            assert owner is bootstrap
+            safety_requested.set()
+            return await original_require_safety(current, owner)
+
+        async def start(server: CoreServer) -> None:
+            await original_start(server)
+            assert server._hub is bootstrap._hub
+            actual.append(server)
+            started.set()
+
+        async def send(
+            server: CoreServer, writer: asyncio.StreamWriter, reply: health_wire.CoreReply
+        ) -> None:
+            native = peer_identity(cast("PeerSocket", writer.get_extra_info("socket")))
+            assert native.uid == 0
+            assert native.pid > 0
+            assert reply.request_id is not None
+            await original_send(server, writer, reply)
+            peers[reply.request_id] = (native.pid, native.uid)
+            replies[reply.request_id] = health_wire.encode_reply(reply)
+            replied.set()
+
+        async def answer(
+            server: CoreServer,
+            writer: asyncio.StreamWriter,
+            uid: int,
+            request: admin_wire.AdminRequest,
+        ) -> None:
+            native = peer_identity(cast("PeerSocket", writer.get_extra_info("socket")))
+            assert native.uid == uid == 0
+            assert native.pid > 0
+            await original_answer(server, writer, uid, request)
+            peers[request.request_id] = (native.pid, native.uid)
+            replied.set()
+
+        original_handle = admin_composition._AdminLifetime.handle
+
+        async def handle(
+            lifetime: admin_composition._AdminLifetime, uid: int, request: admin_wire.AdminRequest
+        ) -> admin_wire.AdminReply:
+            reply = await original_handle(lifetime, uid, request)
+            replies[request.request_id] = admin_wire.encode_reply(reply)
+            return reply
+
+        monkeypatch.setattr(ExecutionFactory, "create", create)
+        monkeypatch.setattr(
+            admin_composition.AdminServerFactory, "require_execution_safety", require_safety
+        )
+        monkeypatch.setattr(CoreServer, "start", start)
+        monkeypatch.setattr(CoreServer, "_send", send)
+        monkeypatch.setattr(CoreServer, "_answer_admin", answer)
+        monkeypatch.setattr(admin_composition._AdminLifetime, "handle", handle)
+        service = asyncio.create_task(app.run_service(settings, ports, stop=stop))
+        listener = None
+        try:
+            await asyncio.wait_for(started.wait(), timeout=30)
+            assert len(actual) == 1
+            server = actual[0]
+            assert type(server._hub) is MarketHub
+            if with_native_financial:
+                assert bootstrap.inputs is not None
+                assert bootstrap.metadata_publication() is bootstrap.inputs.financial
+                assert bootstrap._native_bundle is bootstrap.inputs.bundle
+            else:
+                assert bootstrap.inputs is None
+                assert bootstrap.metadata_publication() is None
+                assert bootstrap._native_bundle is None
+            lifetime = factory._lifetime
+            assert type(lifetime) is admin_composition._AdminLifetime
+            if cancel_pending:
+                assert await asyncio.to_thread(
+                    safety_entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+                assert not lifetime._startup.done()
+                assert lifetime._safety is None
+            else:
+                await asyncio.shield(lifetime._startup)
+                assert lifetime._safety is None
+            if with_native_financial:
+                await asyncio.wait_for(
+                    safety_requested.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+                # This specifically distinguishes the required Safety barrier
+                # from the independent later missing-registry refusal. Original
+                # pre-remedy app called create even when Safety was absent.
+                assert created == []
+            else:
+                await asyncio.wait_for(
+                    execution_created.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                )
+                assert created == [bootstrap.factory]
+                assert not safety_requested.is_set()
+            if not cancel_pending:
+                with pytest.raises(
+                    RuntimeInputsUnavailableError, match="NATIVE_SAFETY_OWNER_UNAVAILABLE"
+                ):
+                    await factory.require_execution_safety(bootstrap)
+            assert server._health().service_state == "STARTING"
+            path = settings.bootstrap.ipc_socket_path()
+            assert path is not None
+            assert path.is_socket()
+            # Actual filesystem UID1000 is refused before any request frame.
+            reader, writer = await asyncio.open_unix_connection(path)
+            try:
+                assert await asyncio.wait_for(reader.read(1), timeout=5) == b""
+            finally:
+                writer.close()
+                await writer.wait_closed()
+            address = "\0si5-peer-" + uuid4().hex
+            listener = await asyncio.start_unix_server(server._accept, path=address)
+            frames = (
+                (
+                    "native-health",
+                    health_wire.encode_request(
+                        health_wire.HealthRequest(v=1, request_id="native-health", verb="health")
+                    ),
+                ),
+                (
+                    "native-market",
+                    health_wire.encode_request(
+                        health_wire.SnapshotRequest(
+                            v=1,
+                            request_id="native-market",
+                            verb="market.snapshot",
+                            symbols=("BTCUSDT",),
+                        )
+                    ),
+                ),
+                (
+                    "native-risk",
+                    admin_wire.encode_request(
+                        admin_wire.RiskStatusRequest(
+                            v=1,
+                            request_id="native-risk",
+                            verb="risk.status",
+                        )
+                    ),
+                ),
+                (
+                    "native-effect",
+                    admin_wire.encode_request(
+                        admin_wire.LiveStopRequest(
+                            v=1, request_id="native-effect", verb="live.stop"
+                        )
+                    ),
+                ),
+            )
+            for request_id, frame in frames:
+                replied.clear()
+                sender = await asyncio.to_thread(
+                    start_sender, 0, address, frame, (), 0, finish_write=True
+                )
+                try:
+                    pid = await asyncio.to_thread(sender.ready)
+                    await asyncio.wait_for(replied.wait(), timeout=5)
+                    assert peers[request_id] == (pid, 0)
+                finally:
+                    await asyncio.to_thread(sender.close)
+            health_reply = health_wire.decode_reply(replies["native-health"])
+            assert isinstance(health_reply, health_wire.HealthReply)
+            assert health_reply.health.service_state == "STARTING"
+            assert isinstance(
+                health_wire.decode_reply(replies["native-market"]), health_wire.SnapshotReply
+            )
+            risk = admin_wire.decode_reply(replies["native-risk"])
+            if with_native_financial:
+                assert isinstance(risk, admin_wire.ReadReply)
+                assert risk.rows
+                assert all(dict(row)["book"] == "LIVE" for row in risk.rows)
+                assert all(dict(row)["durable"] is True for row in risk.rows)
+                assert all(dict(row)["status"] == "UNRESTORED" for row in risk.rows)
+            else:
+                assert isinstance(risk, admin_wire.RefusedReply)
+                assert risk.code is admin_wire.RefusalCode.UNAVAILABLE
+            effect = admin_wire.decode_reply(replies["native-effect"])
+            assert isinstance(effect, admin_wire.RefusedReply)
+            assert effect.code is admin_wire.RefusalCode.UNAVAILABLE
+            assert not service.done()
+            assert not bootstrap.closed_now()
+            if cancel_pending:
+                service.cancel()
+                for _ in range(32):
+                    await asyncio.sleep(  # guard-ok: 32 turns; cleanup held
+                        0
+                    )
+                assert not service.done()
+                assert not http.closed
+                assert not streams.closed
+                assert "vault.close" not in events
+                assert created == []
+        finally:
+            if listener is not None:
+                listener.close()
+                await listener.wait_closed()
+            safety_release.set()
+            stop.set()
+            if cancel_pending:
+                with pytest.raises(asyncio.CancelledError):
+                    await service
+            else:
+                await service
+        assert http.closed
+        assert streams.closed
+        assert bootstrap.disposal_ready
+        assert "vault.close" in events
+        assert factory._lifetime is not None
+        assert all(job.physical_reaped for job in factory._lifetime._jobs)
+        with pytest.raises(RuntimeError):
+            _ = store.core_writer
+
+    asyncio.run(case())
+
+
+def test_actual_s1_opens_and_observes_market_metadata_before_server_and_running(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Actual Store/S1 metadata order; market/server/vault unit seams supply no native authority."""
+    config = settings_at(tmp_path)
+    clock = ManualClock(1_800_000_000_000_000_000)
+    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    events: list[str] = []
+    observed: list[SchemaFact] = []
+    owners: list[MarketSchemaOwner] = []
+    stop = asyncio.Event()
+    original_heartbeat = app.Heartbeat.write
+
+    def server(
+        hub: PublicMarketHub,
+        health: Callable[[], CoreHealth],
+        *,
+        path: Path,
+        socket_gid: int,
+        allowed_uids: frozenset[int],
+    ) -> FakeServer:
+        del hub, path, socket_gid, allowed_uids
+        fact = actual.market_schema_fact()
+        assert type(fact) is SchemaFact
+        assert fact.database_name == "market.db"
+        assert fact.version == 5
+        assert health().service_state == "STARTING"
+        owner = actual._market
+        assert type(owner) is MarketSchemaOwner
+        observed.append(fact)
+        owners.append(owner)
+        return FakeServer(events, health)
+
+    def stop_after_native_heartbeat(heartbeat: app.Heartbeat, sample: CoreHealth) -> None:
+        original_heartbeat(heartbeat, sample)
+        stop.set()
+
+    monkeypatch.setattr(app.Heartbeat, "write", stop_after_native_heartbeat)
+    ports = replace(make_ports(events, clock=clock), store=actual, server_factory=server)
+    assert asyncio.run(app.run_service(config, ports, stop=stop)) == 0
+    assert len(observed) == len(owners) == 1
+    assert owners[0].closed
+    assert all(not thread.is_alive() for thread in owners[0]._executor._threads)
+    assert actual._closed
+    assert actual._market is None
+
+
+def _observe_s1_market_failure(
+    actual: ExecutionStoreRuntime,
+    cores: "list[WriterThread]",
+    markets: list[MarketSchemaOwner],
+    primaries: list[MigrationError],
+) -> Callable[[FrameType, str, object], None]:
+    """Observe only original declaring frames; never supply a fake fact or source result."""
+    core_source = ExecutionStoreRuntime.open_writer.__code__
+    open_market_source = ExecutionStoreRuntime.open_market_schema.__code__
+    close_source = MarketSchemaOwner.close.__code__
+
+    def observe(frame: FrameType, event: str, _argument: object) -> None:
+        if (
+            event == "return"
+            and frame.f_code is core_source
+            and frame.f_locals.get("self") is actual
+            and actual._core is not None
+        ):
+            cores.append(actual._core)
+        if event == "call" and frame.f_code is close_source:
+            owner = frame.f_locals.get("self")
+            if type(owner) is MarketSchemaOwner:
+                markets.append(owner)
+                caller = frame.f_back
+                for _ in range(3):
+                    if caller is None:
+                        break
+                    if (
+                        caller.f_code is open_market_source
+                        and caller.f_locals.get("self") is actual
+                    ):
+                        primary = caller.f_locals.get("primary")
+                        if type(primary) is MigrationError:
+                            primaries.append(primary)
+                        break
+                    caller = caller.f_back
+
+    return observe
+
+
+def _make_original_legacy_market(config: Settings, clock: ManualClock) -> DatabaseSettings:
+    normal = market_database_settings(config.bootstrap.data_path())
+    full = normal.model_copy(update={"synchronous": SynchronousMode.FULL})
+    with Store(clock) as original:
+        writer = original.open_writer(full)
+        writer.execute("CREATE TABLE retained_fact(value TEXT) STRICT")
+        writer.execute("INSERT INTO retained_fact(value) VALUES('retained')")
+    return normal
+
+
+@pytest.mark.parametrize("cleanup_failure", [False, True])
+def test_actual_s1_legacy_market_refusal_preserves_primary_and_retires_core_before_no_running(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cleanup_failure: bool
+) -> None:
+    config = settings_at(tmp_path)
+    clock = ManualClock(1_800_000_000_000_000_000)
+    normal = _make_original_legacy_market(config, clock)
+    actual = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    events: list[str] = []
+    ports = replace(make_ports(events, clock=clock), store=actual)
+    original_market_close = MarketSchemaOwner.close
+    previous = sys.getprofile()
+    primaries: list[MigrationError] = []
+    cores: list[WriterThread] = []
+    markets: list[MarketSchemaOwner] = []
+    attempts: list[MarketSchemaOwner] = []
+    secondary = OSError("injected after actual failed-market retirement")
+
+    def close_after_actual_retirement(owner: MarketSchemaOwner) -> None:
+        original_market_close(owner)
+        attempts.append(owner)
+        if cleanup_failure:
+            raise secondary
+
+    sys.setprofile(_observe_s1_market_failure(actual, cores, markets, primaries))
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(MarketSchemaOwner, "close", close_after_actual_retirement)
+            with pytest.raises(MigrationError, match="UNVERSIONED_NONEMPTY") as caught:
+                asyncio.run(app.run_service(config, ports))
+    finally:
+        sys.setprofile(previous)
+    assert len(primaries) == 1
+    assert caught.value is primaries[0]
+    assert len(cores) == len(markets) == len(attempts) == 1
+    assert all(not thread.is_alive() for thread in cores[0]._executor._threads)
+    assert markets[0].closed
+    assert all(not thread.is_alive() for thread in markets[0]._executor._threads)
+    assert "server.start" not in events
+    assert "hub.start" not in events
+    assert "vault.close" in events
+    stream = cast("io.StringIO", ports.log._stream)
+    assert not any(
+        json.loads(line).get("state") == "RUNNING" for line in stream.getvalue().splitlines()
+    )
+    if cleanup_failure:
+        assert caught.value.__cause__ is secondary
+        assert actual._market_retirement_failure is secondary
+        assert actual._close_failure is secondary
+    else:
+        assert actual._market is None
+    with Store(clock) as old:
+        reader = old.open_reader(normal)
+        assert reader.query("SELECT value FROM retained_fact") == [("retained",)]
+        assert reader.query("SELECT name FROM sqlite_schema WHERE name='schema_migrations'") == []

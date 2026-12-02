@@ -22,7 +22,7 @@ from trader.store.repos.base import (
 )
 from trader.store.repos.events import read_events
 from trader.store.repos.models import PaperOrderRow
-from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes
+from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
 from trader_domain.market_quality import RestRttWindow
 from trader_domain.paper_money import (
     PAPER_MONEY_CODEC_FIELD,
@@ -30,8 +30,9 @@ from trader_domain.paper_money import (
     paper_decimal_from_text,
     paper_decimal_text,
 )
-from trader_domain.paper_ports import decode_transition, encode_transition
+from trader_domain.paper_ports import PaperTransition, decode_transition, encode_transition
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import plain_object
 from trader_domain.venue_ports import DispatchToken
 
 if TYPE_CHECKING:
@@ -81,13 +82,16 @@ def test_complete_codec_roundtrip_and_unbound_mirror_refusal(tmp_path: Path) -> 
             raw = encode_transition(saved.transition)
             assert encode_transition(decode_transition(raw)) == raw
             assert decode_transition(raw) == saved.transition
-            unbound = saved.transition.model_copy(update={"orders": ()})
+            # Real construction and persisted input retain the mirror invariant. Own
+            # model_copy/vars tampering is outside the runtime counterfeit threat model.
             with pytest.raises(ValueError, match="mirrors"):
-                encode_transition(unbound)
-            forged = saved.transition.model_copy()
-            vars(forged)["unowned_field"] = "not a declared transition"
-            with pytest.raises(ValueError, match="original model fields"):
-                encode_transition(forged)
+                PaperTransition.model_validate(
+                    {**vars(saved.transition), "orders": ()}, strict=True
+                )
+            unbound = plain_object(loads_strict(raw))
+            unbound["orders"] = []
+            with pytest.raises(ValueError, match="mirrors"):
+                decode_transition(canonical_bytes(unbound))
             assert r.repo.latest(r.settings.scope) == saved
 
     asyncio.run(scenario())

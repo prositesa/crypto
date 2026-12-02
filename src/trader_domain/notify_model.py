@@ -28,7 +28,6 @@ class EventKind(StrEnum):
     STRATEGY_PROMOTION = "STRATEGY_PROMOTION"
     RECOVERY_DONE = "RECOVERY_DONE"
     UPDATE_RESULT = "UPDATE_RESULT"
-    KEY_COUNTDOWN = "KEY_COUNTDOWN"
     TRADE_SUMMARY = "TRADE_SUMMARY"
     DAILY_SUMMARY = "DAILY_SUMMARY"
     WEEKLY_SUMMARY = "WEEKLY_SUMMARY"
@@ -38,7 +37,6 @@ class EventKind(StrEnum):
 class Urgency(StrEnum):
     URGENT = "URGENT"
     IMMEDIATE = "IMMEDIATE"
-    KEY_COUNTDOWN = "KEY_COUNTDOWN"
     SUMMARY = "SUMMARY"
     TEST = "TEST"
 
@@ -74,8 +72,6 @@ _TEMPLATE_ID: Final = re.compile(r"notify\.[a-z0-9_]{1,64}\.ar")
 def _urgency(event: EventKind) -> Urgency:
     if event in _URGENT_EVENTS:
         return Urgency.URGENT
-    if event is EventKind.KEY_COUNTDOWN:
-        return Urgency.KEY_COUNTDOWN
     if event in _SUMMARY_EVENTS:
         return Urgency.SUMMARY
     if event is EventKind.TEST:
@@ -148,15 +144,6 @@ def delivery_key(event: EventKind, identity: str) -> str:
     return f"{kind.value}:{identity}"
 
 
-def key_countdown_due(days_remaining: int, *, already_sent: bool) -> bool:
-    """The plan's countdown only; the actual expiry evidence is an upstream input."""
-    days = _integer(days_remaining, "days_remaining")
-    if type(already_sent) is not bool:
-        raise TypeError("already_sent must be a native bool")
-    return days in KEY_COUNTDOWN_DAYS and not already_sent
-
-
-KEY_COUNTDOWN_DAYS: Final = frozenset({30, 14, 7, 3, 1})
 MONEY_FIELDS: Final = frozenset(
     {
         "gross_pnl",
@@ -174,9 +161,7 @@ MONEY_FIELDS: Final = frozenset(
         "risk_at_entry",
     }
 )
-_INTEGER_FIELDS: Final = frozenset(
-    {"occurred_utc_ns", "days_remaining", "trade_count", "alert_count"}
-)
+_INTEGER_FIELDS: Final = frozenset({"occurred_utc_ns", "trade_count", "alert_count"})
 _IDENTITY_FIELDS: Final = frozenset(
     {
         "event_id",

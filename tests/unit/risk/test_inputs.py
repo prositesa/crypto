@@ -1032,6 +1032,8 @@ LEGACY_NONE_FIELDS: Final = frozenset(
         # P5 E15: no native PAPER source is omitted, so every P4 input and record keeps its bytes
         # (risk_inputs LEGACY BYTES; P4 PLAN MVP-7 and AMENDMENT FV "goldens stay byte-identical")
         ("RiskInputs", "native_paper"),
+        # V2 omits absent recheck DATA; no original reservation is synthesized.
+        ("NativePaperSourceV2", "recheck"),
     }
 )
 """KR1/KR12's and P5 E15's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a

@@ -40,6 +40,24 @@ class DispatchBindingError(ValueError):
     """Local immutable handoff data did not match; no request text is exposed."""
 
 
+class DispatchClaimPendingError(TimeoutError):
+    """The real native claim may still commit; no handoff or retry is permitted."""
+
+
+class DispatchClaimHeldError(RuntimeError):
+    """Owned DATA still awaits convergence; no new handoff or absence proof."""
+
+
+class AsyncDispatchClaim(Protocol):
+    async def claim_sent_async(self, record: DispatchRecord, *, deadline_ns: int) -> bool: ...
+
+
+class DispatchUncertainty(Protocol):
+    """The caller's existing current clock metadata, never a send capability."""
+
+    def uncertainty_ns(self) -> int | None: ...
+
+
 class DispatchJournal(Protocol):
     """Actual durable CREATED-only TX2 CAS, not the idempotent replay operation.
 
@@ -246,6 +264,8 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     boot_id: str,
     deadline_ns: int,
     bounds: AcceptanceBounds,
+    claim_owner: AsyncDispatchClaim | None = None,
+    uncertainty: DispatchUncertainty | None = None,
 ) -> DispatchObservation:
     """Claim actual TX2 once, then invoke exactly one native token-first write.
 
@@ -269,7 +289,11 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     deadline = min(deadline_ns, latest_sign)
     if started >= cutoff or deadline <= started:
         return _not_sent(record)
-    claimed = journal.claim_sent(record)
+    claimed = (
+        journal.claim_sent(record)
+        if claim_owner is None
+        else await claim_owner.claim_sent_async(record, deadline_ns=cutoff)
+    )
     if type(claimed) is not bool:
         raise DispatchBindingError("DISPATCH_NATIVE_CLAIM_REFUSED")
     if not claimed:
@@ -280,6 +304,24 @@ async def dispatch(  # noqa: PLR0913 - all native handoff inputs are explicit
     if after >= cutoff or after >= deadline:
         # Durable SENT already exists: this is not the never-sent CREATED case (O2).
         return _not_sent(record, claimed=True)
+    if uncertainty is not None:
+        current = uncertainty.uncertainty_ns()
+        if type(current) is not int or current < 0 or current > bounds.clock_uncertainty_ns:
+            # TX2 is already durable. Refuse a byte without turning SENT into
+            # CREATED, running O2, or extending the original stored horizon.
+            return DispatchObservation(
+                record.key,
+                DispatchStage.CLAIMED_NOT_SENT,
+                VenueResult(
+                    ClassifiedWriteOutcome(
+                        OutcomeClass.NOT_SENT,
+                        "dispatch:claimed_clock_uncertainty",
+                        segment=record.scope.segment,
+                        reason_code=RiskCode.CLOCK_SKEW,
+                    ),
+                    None,
+                ),
+            )
     token = DispatchToken(record.key)
     try:
         result = await _write(writes, operation, token, command, deadline)

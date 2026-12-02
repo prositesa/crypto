@@ -6,6 +6,7 @@ from typing import Annotated, Final, Literal, Self
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, model_validator
 
 from trader_domain.contract_family import ContractVenue
+from trader_domain.paper_native_flat import NativeFlatCapital
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import AckSemantics, ConditionalStore, MarginModeScope, VenueScope
 from trader_domain.venue_profile import VenueProfile
@@ -41,7 +42,7 @@ class PaperSettings(BaseModel):
     )
     scope: VenueScope
     profiles: Annotated[tuple[VenueProfile, ...], Field(min_length=1)]
-    capital: Annotated[tuple[PaperCapital, ...], Field(min_length=1)]
+    capital: Annotated[tuple[PaperCapital | NativeFlatCapital, ...], Field(min_length=1)]
     dual_side_position: StrictBool
     multi_assets_margin: StrictBool
     latency_source: Literal["MEASURED_REST_RTT"]
@@ -66,6 +67,9 @@ class PaperSettings(BaseModel):
             or self.multi_assets_margin
         ):
             raise ValueError("only an explicit isolated one-way PAPER scope is implemented")
+        native = [type(row) is NativeFlatCapital for row in self.capital]
+        if any(native) and (not all(native) or self.financial_policy_sha256 is None):
+            raise ValueError("native flat settings require one complete original financial policy")
         expected_host = _RTT_HOSTS.get(self.scope.segment)
         if expected_host != self.rest_host:
             raise ValueError("RTT host must match the actual supported Phase3 listing segment")

@@ -280,7 +280,9 @@ def test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop
     try:
         assert native.call(seed, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) >= 20_000
         before = _changes(native)
-        adapter = StoreAdminReads(native, timeout_ms=500, authority=state)
+        adapter = StoreAdminReads(  # guard-ok: 500ms read is subject
+            native, timeout_ms=500, authority=state
+        )
         api = _api(native, adapter)
         worker.start()
         assert append_entered.wait(wait_s)
@@ -293,7 +295,9 @@ def test_real_clock_long_history_blocked_native_grant_keeps_live_status_and_loop
             async def pulse() -> None:
                 for count in range(32):
                     ticks.append(count)
-                    await asyncio.sleep(0)
+                    await asyncio.sleep(  # guard-ok: 32 turns; heartbeat only
+                        0
+                    )
 
             reading = asyncio.create_task(api.handle(1002, _message()))
             beating = asyncio.create_task(pulse())

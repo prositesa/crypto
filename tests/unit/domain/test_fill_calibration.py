@@ -1,9 +1,29 @@
 """BT19a: the L0 fill-calibration kernel (buckets, signed residual, haircut, guarded lowering,
 labels, ahead factor, maker rule, markouts). Every control runs its subject on a concrete input;
-the mutants that turn each RED are listed in the commit that added this file."""
+the mutants that turn each RED are listed in the commit that added this file.
 
+The r4d guards (the r1b review) carry their mutants in this file: the step to CALIBRATED_LIVE
+counts only LIVE real-fill reference fills and the step to CALIBRATED_PRELIVE only pre-live
+book-walk fills; a lowering is read against the model IN FORCE and never goes below the evidence
+bound. Round 4 (P12 AMENDMENT 1): UNCALIBRATED -> CALIBRATED_LIVE is granted on the live rule
+alone (GO LIVE and ``min_fills`` live real-fill reference fills) and is a skip otherwise. Each
+control runs against the real kernel AND against a mutant recompiled from the real source with one
+expression replaced, which must turn it RED while its sibling controls hold.
+
+r5a (the r4d reviews): lowering evidence is bound to the ``cost_model_version`` in force
+(``VERSION_MISMATCH``, the v1 -> v2 -> v3 case), with its own mutant. Every mutant target is
+compared in the exact form ``ast.unparse`` writes and must name exactly one node: the r4d GO LIVE
+target was spelt ``to_live and not live``, which unparses as ``to_live and (not live)``, so it
+matched nothing and its mutant test could never pass. A census test now pins every target."""
+
+import ast
+import inspect
+import types
+from collections.abc import Callable
 from dataclasses import FrozenInstanceError, replace
 from decimal import Decimal
+from pathlib import Path
+from typing import Any, Final
 
 import pytest
 
@@ -23,6 +43,7 @@ from trader_domain.fill_calibration import (
     LoweringEvidence,
     MakerModelVerdict,
     OrderKind,
+    ReferenceFills,
     SizeShare,
     Tercile,
 )
@@ -46,14 +67,30 @@ def refused(reason: CalibRefusal) -> pytest.RaisesExc[FillCalibrationError]:
     return pytest.raises(FillCalibrationError, match=rf"^{reason.value}: ")
 
 
+VERSION = 3
+"""The cost-model version in force in the lowering tests: v3 of the review case (v1 at 5 bps,
+raised to 5.5 bps as v2, lowered to 5 bps as v3), with a neighbour on each side."""
+
+
 def evidence(
     n_fills: int = 200,
-    cs_upper: str = "4.9",
+    cs_upper: str = "4.5",
     model: str = "5",
     now_ms: int = T0 + WEEK_MS,
     last_ms: int | None = T0,
+    version: int = VERSION,
 ) -> LoweringEvidence:
-    return LoweringEvidence(n_fills, D(cs_upper), D(model), now_ms, last_ms)
+    """Evidence that allows the lowering of 5 bps (in force at ``VERSION``) to 4.5 bps: 200
+    fills, a bound of 4.5 bps below the model of 5 bps in force, formed under the version in
+    force, 7 days after the last lowering."""
+    return LoweringEvidence(
+        n_fills=n_fills,
+        cs_upper_bound_bps=D(cs_upper),
+        model_bps=D(model),
+        cost_model_version=version,
+        now_ms=now_ms,
+        last_lowering_ms=last_ms,
+    )
 
 
 # --- closed vocabularies ---------------------------------------------------------------------
@@ -309,25 +346,28 @@ def test_haircut_refuses_a_missing_bound_and_bad_inputs() -> None:
 
 
 def test_a_raise_applies_at_once_without_evidence() -> None:
-    assert fc.decide_cost_change(D("5"), D("50"), None, LIMITS) == CostChange(
-        CostAction.RAISED, D("50"), None
-    )
-    # even with evidence that would refuse every lowering
-    bad = evidence(n_fills=0, cs_upper="9", now_ms=T0, last_ms=T0)
-    assert fc.decide_cost_change(D("5"), D("5.0001"), bad, LIMITS).action is CostAction.RAISED
-    assert fc.decide_cost_change(D("5"), D("5.0"), None, LIMITS) == CostChange(
-        CostAction.UNCHANGED, D("5"), None
-    )
-    assert fc.decide_cost_change(D(0), D(0), None, LIMITS).action is CostAction.UNCHANGED
+    assert fc.decide_cost_change(
+        D("5"), D("50"), None, LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.RAISED, D("50"), None)
+    # even with evidence that would refuse every lowering (another version included)
+    bad = evidence(n_fills=0, cs_upper="9", now_ms=T0, last_ms=T0, version=1)
+    raised = fc.decide_cost_change(D("5"), D("5.0001"), bad, LIMITS, current_version=VERSION)
+    assert raised.action is CostAction.RAISED
+    assert fc.decide_cost_change(
+        D("5"), D("5.0"), None, LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.UNCHANGED, D("5"), None)
+    unchanged = fc.decide_cost_change(D(0), D(0), None, LIMITS, current_version=VERSION)
+    assert unchanged.action is CostAction.UNCHANGED
 
 
 def test_a_lowering_is_allowed_only_when_every_rule_holds() -> None:
-    assert fc.decide_cost_change(D("5"), D("4.5"), evidence(), LIMITS) == CostChange(
-        CostAction.LOWERED, D("4.5"), None
-    )
+    assert fc.decide_cost_change(
+        D("5"), D("4.5"), evidence(), LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.LOWERED, D("4.5"), None)
     # the first lowering of a bucket has no earlier one to wait for
     first = evidence(last_ms=None, now_ms=0)
-    assert fc.decide_cost_change(D("5"), D("4.5"), first, LIMITS).action is CostAction.LOWERED
+    lowered = fc.decide_cost_change(D("5"), D("4.5"), first, LIMITS, current_version=VERSION)
+    assert lowered.action is CostAction.LOWERED
 
 
 @pytest.mark.parametrize(
@@ -335,10 +375,21 @@ def test_a_lowering_is_allowed_only_when_every_rule_holds() -> None:
     [
         ("4.5", {"n_fills": 199}, CalibRefusal.TOO_FEW_FILLS),
         ("4.5", {"n_fills": 0}, CalibRefusal.TOO_FEW_FILLS),
+        ("4.5", {"version": VERSION - 1}, CalibRefusal.VERSION_MISMATCH),
+        ("4.5", {"version": VERSION + 1}, CalibRefusal.VERSION_MISMATCH),
+        ("4.5", {"version": 1}, CalibRefusal.VERSION_MISMATCH),
+        # the rule order: the fill count before the version, the version before the value
+        ("4.5", {"n_fills": 199, "version": 1}, CalibRefusal.TOO_FEW_FILLS),
+        ("4.5", {"version": 1, "model": "100"}, CalibRefusal.VERSION_MISMATCH),
+        ("4.5", {"model": "100"}, CalibRefusal.MODEL_NOT_IN_FORCE),
+        ("4.5", {"model": "4.9"}, CalibRefusal.MODEL_NOT_IN_FORCE),
+        ("4.5", {"model": "5.0000001"}, CalibRefusal.MODEL_NOT_IN_FORCE),
         ("4.5", {"cs_upper": "5"}, CalibRefusal.BOUND_NOT_BELOW_MODEL),
         ("4.5", {"cs_upper": "5.1"}, CalibRefusal.BOUND_NOT_BELOW_MODEL),
-        ("4.4999", {}, CalibRefusal.STEP_TOO_LARGE),
-        ("0", {}, CalibRefusal.STEP_TOO_LARGE),
+        ("4.5", {"cs_upper": "4.6"}, CalibRefusal.PROPOSED_BELOW_BOUND),
+        ("4.5", {"cs_upper": "4.5000001"}, CalibRefusal.PROPOSED_BELOW_BOUND),
+        ("4.4999", {"cs_upper": "4"}, CalibRefusal.STEP_TOO_LARGE),
+        ("0", {"cs_upper": "0"}, CalibRefusal.STEP_TOO_LARGE),
         ("4.5", {"now_ms": T0 + WEEK_MS - 1}, CalibRefusal.INSIDE_PERIOD),
         ("4.5", {"now_ms": T0}, CalibRefusal.INSIDE_PERIOD),
         ("4.5", {"now_ms": T0 - 1}, CalibRefusal.CLOCK_REGRESSED),
@@ -347,47 +398,122 @@ def test_a_lowering_is_allowed_only_when_every_rule_holds() -> None:
 def test_a_lowering_that_breaks_one_rule_is_refused_and_keeps_the_value(
     proposed: str, change: dict[str, object], reason: CalibRefusal
 ) -> None:
-    result = fc.decide_cost_change(D("5"), D(proposed), evidence(**change), LIMITS)  # type: ignore[arg-type]
+    given = evidence(**change)  # type: ignore[arg-type]
+    result = fc.decide_cost_change(D("5"), D(proposed), given, LIMITS, current_version=VERSION)
     assert result == CostChange(CostAction.REFUSED, D("5"), reason)
 
 
 def test_lowering_edges_are_inclusive_where_the_plan_says_so() -> None:
-    # exactly 200 fills, exactly a 10% step, exactly 7 days: allowed
+    def change(
+        current: str, proposed: str, given: LoweringEvidence, limits: CalibThresholds
+    ) -> CostChange:
+        return fc.decide_cost_change(
+            D(current), D(proposed), given, limits, current_version=VERSION
+        )
+
+    # exactly 200 fills, exactly a 10% step, exactly 7 days, exactly at the bound: allowed
     edge = evidence(n_fills=200, now_ms=T0 + WEEK_MS)
-    assert fc.decide_cost_change(D("5"), D("4.5"), edge, LIMITS).action is CostAction.LOWERED
+    assert change("5", "4.5", edge, LIMITS).action is CostAction.LOWERED
     # the step is a fraction of the CURRENT value, not of the proposed one or an absolute number
-    assert fc.decide_cost_change(D("100"), D("90"), edge, LIMITS).action is CostAction.LOWERED
-    assert fc.decide_cost_change(D("100"), D("89.99"), edge, LIMITS).refusal is (
-        CalibRefusal.STEP_TOO_LARGE
-    )
-    assert fc.decide_cost_change(D("0.2"), D("0.1"), edge, LIMITS).refusal is (
-        CalibRefusal.STEP_TOO_LARGE
-    )
+    hundred = evidence(model="100", cs_upper="80")
+    assert change("100", "90", hundred, LIMITS).action is CostAction.LOWERED
+    assert change("100", "89.99", hundred, LIMITS).refusal is CalibRefusal.STEP_TOO_LARGE
+    tenth = evidence(model="0.2", cs_upper="0.1")
+    assert change("0.2", "0.1", tenth, LIMITS).refusal is CalibRefusal.STEP_TOO_LARGE
     # other thresholds move the edges with them
     loose = CalibThresholds(30, 50, D("0.5"), 1)
-    day = evidence(n_fills=50, now_ms=T0 + 86_400_000)
-    assert fc.decide_cost_change(D("5"), D("2.5"), day, loose).action is CostAction.LOWERED
-    assert fc.decide_cost_change(D("5"), D("2.5"), evidence(n_fills=49), loose).refusal is (
-        CalibRefusal.TOO_FEW_FILLS
+    day = evidence(n_fills=50, cs_upper="2.5", now_ms=T0 + 86_400_000)
+    assert change("5", "2.5", day, loose).action is CostAction.LOWERED
+    assert change("5", "2.5", evidence(n_fills=49), loose).refusal is CalibRefusal.TOO_FEW_FILLS
+
+
+def test_the_model_in_force_is_compared_by_value() -> None:
+    # 5.00 is the model of 5 bps in force, spelled with another exponent.
+    same = evidence(model="5.00")
+    lowered = fc.decide_cost_change(D("5"), D("4.5"), same, LIMITS, current_version=VERSION)
+    assert lowered.action is CostAction.LOWERED
+
+
+def test_the_r1b_case_is_refused() -> None:
+    """The r1b review case: 5 bps in force, evidence formed against a model of 100 bps with a
+    bound of 50 bps. Before r4d it lowered to 4.5 bps; now the model is not the one in force."""
+    case = evidence(model="100", cs_upper="50")
+    assert fc.decide_cost_change(
+        D("5"), D("4.5"), case, LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.MODEL_NOT_IN_FORCE)
+
+
+def test_evidence_of_another_version_with_the_value_in_force_is_refused() -> None:
+    """The r4d review case (MINOR 2): v1 at 5 bps, raised to 5.5 bps (v2), lowered to 5 bps
+    (v3). The evidence of v1 has the value now in force but not its version: versions are never
+    pooled, and an equal value does not identify the model in force."""
+    # v1 -> v2: the raise applies at once and needs no evidence.
+    assert fc.decide_cost_change(D("5"), D("5.5"), None, LIMITS, current_version=1) == CostChange(
+        CostAction.RAISED, D("5.5"), None
     )
+    # v2 -> v3: 5.5 bps lowered to 5 bps on evidence formed under v2.
+    of_v2 = evidence(model="5.5", cs_upper="4.9", version=2)
+    assert fc.decide_cost_change(D("5.5"), D("5"), of_v2, LIMITS, current_version=2) == CostChange(
+        CostAction.LOWERED, D("5"), None
+    )
+    # v3 in force at 5 bps: the evidence of v1, formed against 5 bps, is refused ...
+    of_v1 = evidence(model="5", cs_upper="4.5", version=1)
+    assert fc.decide_cost_change(D("5"), D("4.5"), of_v1, LIMITS, current_version=3) == CostChange(
+        CostAction.REFUSED, D("5"), CalibRefusal.VERSION_MISMATCH
+    )
+    # ... and the same numbers formed under v3 lower it: the version is the only difference.
+    of_v3 = replace(of_v1, cost_model_version=3)
+    assert fc.decide_cost_change(D("5"), D("4.5"), of_v3, LIMITS, current_version=3) == CostChange(
+        CostAction.LOWERED, D("4.5"), None
+    )
+    # Evidence of a version newer than the one in force is refused as well.
+    of_v4 = replace(of_v1, cost_model_version=4)
+    newer = fc.decide_cost_change(D("5"), D("4.5"), of_v4, LIMITS, current_version=3)
+    assert newer == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.VERSION_MISMATCH)
+
+
+def test_the_version_in_force_is_explicit_keyword_only_and_exact() -> None:
+    parameters = inspect.signature(fc.decide_cost_change).parameters
+    assert parameters["current_version"].kind is inspect.Parameter.KEYWORD_ONLY
+    assert parameters["current_version"].default is inspect.Parameter.empty
+    with pytest.raises(TypeError):
+        fc.decide_cost_change(D("5"), D("4.5"), evidence(), LIMITS)  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        LoweringEvidence(  # type: ignore[call-arg]
+            n_fills=200,
+            cs_upper_bound_bps=D("4.5"),
+            model_bps=D("5"),
+            now_ms=T0,
+            last_lowering_ms=None,
+        )
+    # A version that is not a whole number of at least 1 is refused, a raise included.
+    for bad in (0, -1, True, "3", None, 3.0, 2**63):
+        with refused(CalibRefusal.BAD_INPUT):
+            fc.decide_cost_change(D("5"), D("50"), None, LIMITS, current_version=bad)  # type: ignore[arg-type]
+        with refused(CalibRefusal.BAD_INPUT):
+            fc.decide_cost_change(D("5"), D("4.5"), evidence(), LIMITS, current_version=bad)  # type: ignore[arg-type]
 
 
 def test_a_lowering_without_evidence_or_with_bad_numbers_is_bad_input() -> None:
     with refused(CalibRefusal.BAD_INPUT):
-        fc.decide_cost_change(D("5"), D("4.5"), None, LIMITS)
+        fc.decide_cost_change(D("5"), D("4.5"), None, LIMITS, current_version=VERSION)
     with refused(CalibRefusal.BAD_INPUT):
-        fc.decide_cost_change(D("5"), D("-1"), evidence(), LIMITS)
+        fc.decide_cost_change(D("5"), D("-1"), evidence(), LIMITS, current_version=VERSION)
     with refused(CalibRefusal.BAD_INPUT):
-        fc.decide_cost_change(D("-5"), D("1"), None, LIMITS)
+        fc.decide_cost_change(D("-5"), D("1"), None, LIMITS, current_version=VERSION)
     with refused(CalibRefusal.BAD_INPUT):
-        fc.decide_cost_change(5, D("1"), None, LIMITS)  # type: ignore[arg-type]
+        fc.decide_cost_change(5, D("1"), None, LIMITS, current_version=VERSION)  # type: ignore[arg-type]
     for fields in (
-        (True, D(1), D(2), 0, None),
-        (200, 1, D(2), 0, None),
-        (200, D(1), D("NaN"), 0, None),
-        (200, D(1), D(2), -1, None),
-        (200, D(1), D(2), 0, -1),
-        (200, D(1), D(2), 2**63, None),
+        (True, D(1), D(2), VERSION, 0, None),
+        (200, 1, D(2), VERSION, 0, None),
+        (200, D(1), D("NaN"), VERSION, 0, None),
+        (200, D(1), D(2), 0, 0, None),
+        (200, D(1), D(2), True, 0, None),
+        (200, D(1), D(2), "3", 0, None),
+        (200, D(1), D(2), 2**63, 0, None),
+        (200, D(1), D(2), VERSION, -1, None),
+        (200, D(1), D(2), VERSION, 0, -1),
+        (200, D(1), D(2), VERSION, 2**63, None),
     ):
         with refused(CalibRefusal.BAD_INPUT):
             LoweringEvidence(*fields)
@@ -405,15 +531,17 @@ def label(
     requested: CalibrationLabel,
     *,
     versions: tuple[int, int] = (1, 1),
-    n_fills: int = 30,
+    prelive: int = 30,
+    live_fills: int = 30,
     live: bool = True,
 ) -> CalibrationLabel:
+    """``next_label`` on the plan thresholds; the count defaults belong to this helper only."""
     return fc.next_label(
         current,
         requested,
         current_version=versions[0],
         requested_version=versions[1],
-        n_fills=n_fills,
+        reference_fills=ReferenceFills(prelive=prelive, live=live_fills),
         live=live,
         thresholds=LIMITS,
     )
@@ -424,19 +552,25 @@ def test_label_moves_one_step_up_or_stays() -> None:
     assert label(PRELIVE, LIVE) is LIVE
     assert label(UNCAL, PRELIVE, live=False) is PRELIVE
     for same in CalibrationLabel:
-        assert label(same, same, n_fills=0, live=False) is same
+        assert label(same, same, prelive=0, live_fills=0, live=False) is same
 
 
 @pytest.mark.parametrize(
     ("current", "requested", "kwargs", "reason"),
     [
-        (UNCAL, LIVE, {}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"live_fills": 29}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"live": False}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"live_fills": 29, "live": False}, CalibRefusal.LABEL_SKIPPED),
+        (UNCAL, LIVE, {"prelive": 500, "live_fills": 0}, CalibRefusal.LABEL_SKIPPED),
         (PRELIVE, UNCAL, {}, CalibRefusal.LABEL_DOWNGRADE),
         (LIVE, PRELIVE, {}, CalibRefusal.LABEL_DOWNGRADE),
         (LIVE, UNCAL, {}, CalibRefusal.LABEL_DOWNGRADE),
-        (UNCAL, PRELIVE, {"n_fills": 29}, CalibRefusal.TOO_FEW_FILLS),
-        (PRELIVE, LIVE, {"n_fills": 29}, CalibRefusal.TOO_FEW_FILLS),
+        (UNCAL, PRELIVE, {"prelive": 29}, CalibRefusal.TOO_FEW_FILLS),
+        (UNCAL, PRELIVE, {"prelive": 0, "live_fills": 500}, CalibRefusal.TOO_FEW_FILLS),
+        (PRELIVE, LIVE, {"live_fills": 29}, CalibRefusal.TOO_FEW_LIVE_FILLS),
+        (PRELIVE, LIVE, {"prelive": 500, "live_fills": 0}, CalibRefusal.TOO_FEW_LIVE_FILLS),
         (PRELIVE, LIVE, {"live": False}, CalibRefusal.LABEL_NOT_LIVE),
+        (PRELIVE, LIVE, {"live_fills": 29, "live": False}, CalibRefusal.TOO_FEW_LIVE_FILLS),
         (LIVE, UNCAL, {"versions": (2, 1)}, CalibRefusal.VERSION_REGRESSED),
         (LIVE, LIVE, {"versions": (1, 2)}, CalibRefusal.VERSION_BUMP_WITHOUT_RESET),
         (UNCAL, PRELIVE, {"versions": (1, 2)}, CalibRefusal.VERSION_BUMP_WITHOUT_RESET),
@@ -455,7 +589,7 @@ def test_label_refuses_a_skip_a_downgrade_and_a_carried_version(
 
 def test_a_version_bump_is_the_only_way_down_and_resets_to_uncalibrated() -> None:
     for current in CalibrationLabel:
-        assert label(current, UNCAL, versions=(1, 2), n_fills=0, live=False) is UNCAL
+        assert label(current, UNCAL, versions=(1, 2), prelive=0, live_fills=0, live=False) is UNCAL
         assert label(current, UNCAL, versions=(4, 9)) is UNCAL
 
 
@@ -465,9 +599,136 @@ def test_label_refuses_inputs_that_are_not_exact() -> None:
     with refused(CalibRefusal.BAD_INPUT):
         label(UNCAL, PRELIVE, versions=(0, 1))
     with refused(CalibRefusal.BAD_INPUT):
-        label(UNCAL, PRELIVE, n_fills=-1)
+        label(UNCAL, PRELIVE, prelive=-1)
+    with refused(CalibRefusal.BAD_INPUT):
+        label(PRELIVE, LIVE, live_fills=-1)
     with refused(CalibRefusal.BAD_INPUT):
         label(PRELIVE, LIVE, live=1)  # type: ignore[arg-type]
+
+
+# --- the two reference counts (r4d) ----------------------------------------------------------
+
+
+def test_pre_live_samples_never_carry_a_bucket_to_calibrated_live() -> None:
+    """The r1b case: 30 pre-live book-walk fills and GO LIVE done, but no real fill yet."""
+    assert label(UNCAL, PRELIVE, prelive=30, live_fills=0) is PRELIVE
+    with refused(CalibRefusal.TOO_FEW_LIVE_FILLS):
+        label(PRELIVE, LIVE, prelive=30, live_fills=0)
+    with refused(CalibRefusal.TOO_FEW_LIVE_FILLS):
+        label(PRELIVE, LIVE, prelive=10_000, live_fills=29)
+    assert label(PRELIVE, LIVE, prelive=30, live_fills=30) is LIVE
+    assert label(PRELIVE, LIVE, prelive=0, live_fills=30) is LIVE
+
+
+def test_live_samples_never_carry_a_bucket_to_calibrated_prelive() -> None:
+    with refused(CalibRefusal.TOO_FEW_FILLS):
+        label(UNCAL, PRELIVE, prelive=29, live_fills=10_000)
+    assert label(UNCAL, PRELIVE, prelive=30, live_fills=0) is PRELIVE
+
+
+# --- UNCALIBRATED -> CALIBRATED_LIVE on the live rule (r4d round 4, P12 AMENDMENT 1) -----------
+
+
+def test_go_live_on_day_one_calibrates_from_the_first_real_fills() -> None:
+    """(a) GO LIVE with no paper period: the version has no pre-live fill, and its first
+    ``min_fills`` real fills carry the bucket from UNCALIBRATED to CALIBRATED_LIVE."""
+    assert label(UNCAL, LIVE, prelive=0, live_fills=30) is LIVE
+    assert label(UNCAL, LIVE, prelive=0, live_fills=500) is LIVE
+    assert label(UNCAL, LIVE, prelive=29, live_fills=30) is LIVE
+    # The live fills still never make the bucket CALIBRATED_PRELIVE.
+    with refused(CalibRefusal.TOO_FEW_FILLS):
+        label(UNCAL, PRELIVE, prelive=0, live_fills=500)
+
+
+def test_a_version_bumped_after_go_live_calibrates_on_its_live_fills() -> None:
+    """(b) A change after GO LIVE (the TIGHTEN raise at 30 fills included) bumps the version and
+    resets the label; the new version has no pre-live fill, because its reference is the real
+    fill, and 30 live fills of it reach CALIBRATED_LIVE again."""
+    assert label(LIVE, UNCAL, versions=(1, 2), prelive=0, live_fills=0) is UNCAL
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, versions=(2, 2), prelive=0, live_fills=29)
+    assert label(UNCAL, LIVE, versions=(2, 2), prelive=0, live_fills=30) is LIVE
+    assert label(LIVE, LIVE, versions=(2, 2), prelive=0, live_fills=30) is LIVE
+
+
+def test_uncalibrated_to_live_without_the_live_rule_is_still_a_skip() -> None:
+    """(c) Before GO LIVE, or with 29 live fills, the step skips CALIBRATED_PRELIVE; pre-live
+    fills never stand in for the live ones."""
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=0, live_fills=30, live=False)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=0, live_fills=29)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=0, live_fills=29, live=False)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=10_000, live_fills=0)
+    with refused(CalibRefusal.LABEL_SKIPPED):
+        label(UNCAL, LIVE, prelive=10_000, live_fills=29)
+
+
+def test_reference_fills_are_explicit_and_exact() -> None:
+    with pytest.raises(TypeError):
+        ReferenceFills()  # type: ignore[call-arg]
+    with pytest.raises(TypeError):
+        ReferenceFills(30)  # type: ignore[call-arg]
+    fills = ReferenceFills(prelive=30, live=0)
+    with pytest.raises(FrozenInstanceError):
+        fills.live = 30  # type: ignore[misc]
+    for prelive, live in (
+        (-1, 0),
+        (0, -1),
+        (True, 0),
+        (0, False),
+        (30.0, 0),
+        (0, "30"),
+        (2**63, 0),
+    ):
+        with refused(CalibRefusal.BAD_INPUT):
+            ReferenceFills(prelive, live)  # type: ignore[arg-type]
+
+
+def test_next_label_takes_the_reference_fills_record_only() -> None:
+    parameters = inspect.signature(fc.next_label).parameters
+    assert "n_fills" not in parameters
+    assert parameters["reference_fills"].kind is inspect.Parameter.KEYWORD_ONLY
+    assert parameters["reference_fills"].default is inspect.Parameter.empty
+    common: dict[str, Any] = {
+        "current_version": 1,
+        "requested_version": 1,
+        "live": True,
+        "thresholds": LIMITS,
+    }
+    with refused(CalibRefusal.BAD_INPUT):
+        fc.next_label(PRELIVE, LIVE, reference_fills=(30, 30), **common)  # type: ignore[arg-type]
+    tampered = ReferenceFills(prelive=30, live=30)
+    object.__setattr__(tampered, "live", -1)
+    with refused(CalibRefusal.BAD_INPUT):
+        fc.next_label(PRELIVE, LIVE, reference_fills=tampered, **common)
+
+
+def test_the_refusal_vocabulary_is_closed_and_pinned() -> None:
+    assert [member.value for member in CalibRefusal] == [
+        "BAD_INPUT",
+        "SIZE_SHARE_ABOVE_LIMIT",
+        "NO_DEPTH",
+        "UCB_MISSING",
+        "VERSION_MISMATCH",
+        "BUCKET_MISMATCH",
+        "TOO_FEW_FILLS",
+        "BOUND_NOT_BELOW_MODEL",
+        "STEP_TOO_LARGE",
+        "INSIDE_PERIOD",
+        "CLOCK_REGRESSED",
+        "LABEL_SKIPPED",
+        "LABEL_DOWNGRADE",
+        "LABEL_NOT_LIVE",
+        "VERSION_REGRESSED",
+        "VERSION_BUMP_WITHOUT_RESET",
+        "AHEAD_FACTOR_LOWERED_BEFORE_LIVE",
+        "TOO_FEW_LIVE_FILLS",
+        "MODEL_NOT_IN_FORCE",
+        "PROPOSED_BELOW_BOUND",
+    ]
 
 
 # --- queue ahead factor ----------------------------------------------------------------------
@@ -552,3 +813,337 @@ def test_markout_is_signed_by_side() -> None:
             fc.signed_markout_bps(side, fill, later)  # type: ignore[arg-type]
     with refused(CalibRefusal.BAD_INPUT):
         fc.signed_markout_bps(Side.BUY, D("1E-30"), D("1E30"))
+
+
+# --- the r4d guards: controls and the mutants that turn each RED ------------------------------
+
+_SOURCE: Final = Path(str(fc.__file__))
+_VERSION_CHECK: Final = "evidence.cost_model_version != version"
+_MODEL_CHECK: Final = "evidence.model_bps != current"
+_BOUND_CHECK: Final = "proposed < evidence.cs_upper_bound_bps"
+_SKIP_CHECK: Final = "step > 1 and broken is not None"
+_LIVE_COUNT_CHECK: Final = "fills.live < limit"
+_GO_LIVE_CHECK: Final = "to_live and (not live)"
+"""``ast.unparse`` writes a ``not`` operand of a BoolOp in parentheses: the rule spelt
+``to_live and not live`` in the source is this node."""
+
+_TARGETS: Final = (
+    ("_evidence_refusal", _VERSION_CHECK),
+    ("_evidence_refusal", _MODEL_CHECK),
+    ("_evidence_refusal", _BOUND_CHECK),
+    ("_label_refusal", _SKIP_CHECK),
+    ("_label_refusal", _LIVE_COUNT_CHECK),
+    ("_label_refusal", _GO_LIVE_CHECK),
+    ("_label_refusal", "fills.live"),
+    ("_label_refusal", "fills.prelive"),
+)
+"""Every (helper, target) a mutant in this file swaps."""
+
+
+def _normalised(target: str) -> str:
+    """``target`` in the one form ``ast.unparse`` writes for it (``a and not b`` is
+    ``a and (not b)``), so a target is compared with a node's own spelling and a different
+    spelling of the same expression can never silently match zero nodes."""
+    return ast.unparse(ast.parse(target, mode="eval").body)
+
+
+class _Swap(ast.NodeTransformer):
+    """Replaces every expression whose source is ``target`` with ``replacement`` and counts."""
+
+    def __init__(self, target: str, replacement: str) -> None:
+        self._target = target
+        self._replacement = replacement
+        self.replaced = 0
+
+    def visit(self, node: ast.AST) -> ast.AST:
+        if isinstance(node, ast.expr) and ast.unparse(node) == self._target:
+            self.replaced += 1
+            return ast.copy_location(ast.parse(self._replacement, mode="eval").body, node)
+        visited: ast.AST = super().visit(node)
+        return visited
+
+
+def _mutant(entry: str, helper: str, *swaps: tuple[str, str]) -> Callable[..., Any]:
+    """The module function ``entry`` over a copy of the module namespace in which the module
+    function ``helper`` is recompiled from its real source with each ``(target, replacement)``
+    expression swapped (each target, normalised by ``_normalised``, must occur exactly once).
+
+    Every other module function is rebound to the same copy, so a call chain such as
+    ``decide_cost_change`` -> ``_lowering_refusal`` -> ``_evidence_refusal`` reaches the mutant
+    and nothing else differs from the real kernel.
+    """
+    assert _SOURCE.samefile(str(fc.__file__))
+    tree = ast.parse(_SOURCE.read_text(encoding="utf-8"), filename=str(_SOURCE))
+    definition = next(
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == helper
+    )
+    original = ast.unparse(definition)
+    mutated: ast.AST = definition
+    for target, replacement in swaps:
+        swap = _Swap(_normalised(target), replacement)
+        mutated = swap.visit(mutated)
+        assert swap.replaced == 1, (helper, target, swap.replaced)
+    assert isinstance(mutated, ast.FunctionDef)
+    assert ast.unparse(mutated) != original
+    module = ast.fix_missing_locations(ast.Module(body=[mutated], type_ignores=[]))
+    compiled = compile(module, str(_SOURCE), "exec")
+    code = next(
+        constant
+        for constant in compiled.co_consts
+        if isinstance(constant, types.CodeType) and constant.co_name == helper
+    )
+    namespace = dict(vars(fc))
+    for name, value in vars(fc).items():
+        own = isinstance(value, types.FunctionType) and value.__module__ == fc.__name__
+        if own and not name.startswith("__"):
+            rebound = types.FunctionType(
+                value.__code__, namespace, name, value.__defaults__, value.__closure__
+            )
+            rebound.__kwdefaults__ = value.__kwdefaults__
+            namespace[name] = rebound
+    namespace[helper] = types.FunctionType(code, namespace, helper)
+    function: Callable[..., Any] = namespace[entry]
+    return function
+
+
+def _lowers_only_on_the_version_in_force(decide: Callable[..., CostChange]) -> bool:
+    """Control: evidence formed under v1 against 5 bps cannot lower the 5 bps in force at v3
+    (the review case), although every other rule holds (200 fills, the value in force, bound
+    4.5 below 5, 4.5 at the bound, a 10% step, 7 days)."""
+    result = decide(D("5"), D("4.5"), evidence(version=1), LIMITS, current_version=VERSION)
+    return result == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.VERSION_MISMATCH)
+
+
+def _lowers_only_against_the_model_in_force(decide: Callable[..., CostChange]) -> bool:
+    """Control: evidence formed against a model of 100 bps cannot lower the 5 bps in force,
+    although every other rule holds (200 fills, the version in force, bound 4.5 below 100, 4.5
+    at the bound, a 10% step, 7 days)."""
+    result = decide(D("5"), D("4.5"), evidence(model="100"), LIMITS, current_version=VERSION)
+    return result == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.MODEL_NOT_IN_FORCE)
+
+
+def _never_lowers_below_the_bound(decide: Callable[..., CostChange]) -> bool:
+    """Control: a bound of 4.8 bps refuses the lowering of 5 to 4.5 bps that every other rule
+    allows (200 fills, the model in force, 4.8 below 5, a 10% step, 7 days)."""
+    result = decide(D("5"), D("4.5"), evidence(cs_upper="4.8"), LIMITS, current_version=VERSION)
+    return result == CostChange(CostAction.REFUSED, D("5"), CalibRefusal.PROPOSED_BELOW_BOUND)
+
+
+def _labelled(next_label: Callable[..., CalibrationLabel], **fields: Any) -> CalibrationLabel:
+    """``next_label`` at one version; ``fields`` names the step and the counts, and GO LIVE is
+    done unless ``golive`` is False."""
+    return next_label(
+        fields["current"],
+        fields["requested"],
+        current_version=1,
+        requested_version=1,
+        reference_fills=ReferenceFills(prelive=fields["prelive"], live=fields["live"]),
+        live=fields.get("golive", True),
+        thresholds=LIMITS,
+    )
+
+
+def _refusal_of(next_label: Callable[..., CalibrationLabel], **fields: Any) -> CalibRefusal | None:
+    """The refusal of one label step, or None when the step is granted."""
+    try:
+        _labelled(next_label, **fields)
+    except FillCalibrationError as error:
+        return error.reason
+    return None
+
+
+def _prelive_cannot_carry_to_live(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control: 30 pre-live fills and no live fill never reach CALIBRATED_LIVE."""
+    reason = _refusal_of(next_label, current=PRELIVE, requested=LIVE, prelive=30, live=0)
+    return reason is CalibRefusal.TOO_FEW_LIVE_FILLS
+
+
+def _live_cannot_carry_to_prelive(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control: 30 live fills and no pre-live fill never reach CALIBRATED_PRELIVE."""
+    reason = _refusal_of(next_label, current=UNCAL, requested=PRELIVE, prelive=0, live=30)
+    return reason is CalibRefusal.TOO_FEW_FILLS
+
+
+def _uncalibrated_reaches_live_on_live_fills(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control (a): GO LIVE done, no pre-live fill and 30 live fills reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    if _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=0, live=30) is not None:
+        return False
+    return _labelled(next_label, current=UNCAL, requested=LIVE, prelive=0, live=30) is LIVE
+
+
+def _uncalibrated_needs_live_fills(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control (c): 29 live fills with GO LIVE done do not reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    reason = _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=0, live=29)
+    return reason is CalibRefusal.LABEL_SKIPPED
+
+
+def _uncalibrated_needs_go_live(next_label: Callable[..., CalibrationLabel]) -> bool:
+    """Control (c): 30 live fills before GO LIVE do not reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    reason = _refusal_of(
+        next_label, current=UNCAL, requested=LIVE, prelive=0, live=30, golive=False
+    )
+    return reason is CalibRefusal.LABEL_SKIPPED
+
+
+def _prelive_cannot_carry_uncalibrated_to_live(
+    next_label: Callable[..., CalibrationLabel],
+) -> bool:
+    """Control: 30 pre-live fills and no live fill never reach CALIBRATED_LIVE from
+    UNCALIBRATED."""
+    reason = _refusal_of(next_label, current=UNCAL, requested=LIVE, prelive=30, live=0)
+    return reason is CalibRefusal.LABEL_SKIPPED
+
+
+def test_every_mutant_target_is_in_unparse_form_and_names_exactly_one_node() -> None:
+    """The census of the targets: each is spelt as ``ast.unparse`` writes it and names exactly
+    one expression of its helper in the real source (read as text, nothing executed)."""
+    tree = ast.parse(_SOURCE.read_text(encoding="utf-8"), filename=str(_SOURCE))
+    helpers = {node.name: node for node in tree.body if isinstance(node, ast.FunctionDef)}
+    for helper, target in _TARGETS:
+        assert _normalised(target) == target, target
+        found = [
+            node
+            for node in ast.walk(helpers[helper])
+            if isinstance(node, ast.expr) and ast.unparse(node) == target
+        ]
+        assert len(found) == 1, (helper, target, len(found))
+
+
+def test_a_target_that_names_no_node_is_refused_never_silently_unused() -> None:
+    # The r4d defect: the GO LIVE target, compared without normalising, matched zero nodes.
+    assert _normalised("to_live and not live") == _GO_LIVE_CHECK
+    with pytest.raises(AssertionError, match=r"'to_live and not_live', 0\)"):
+        _mutant("next_label", "_label_refusal", ("to_live and not_live", "False"))
+    # The r4d spelling, normalised, now reaches the same node as the fixed target.
+    old_spelling = _mutant("next_label", "_label_refusal", ("to_live and not live", "False"))
+    assert not _uncalibrated_needs_go_live(old_spelling)
+
+
+def test_the_r4d_controls_hold_on_the_real_kernel() -> None:
+    assert _lowers_only_on_the_version_in_force(fc.decide_cost_change)
+    assert _lowers_only_against_the_model_in_force(fc.decide_cost_change)
+    assert _never_lowers_below_the_bound(fc.decide_cost_change)
+    assert _prelive_cannot_carry_to_live(fc.next_label)
+    assert _live_cannot_carry_to_prelive(fc.next_label)
+    assert _uncalibrated_reaches_live_on_live_fills(fc.next_label)
+    assert _uncalibrated_needs_live_fills(fc.next_label)
+    assert _uncalibrated_needs_go_live(fc.next_label)
+    assert _prelive_cannot_carry_uncalibrated_to_live(fc.next_label)
+
+
+def test_the_version_control_turns_red_when_the_version_in_force_is_not_checked() -> None:
+    mutant = _mutant("decide_cost_change", "_evidence_refusal", (_VERSION_CHECK, "False"))
+    assert not _lowers_only_on_the_version_in_force(mutant)
+    assert mutant(
+        D("5"), D("4.5"), evidence(version=1), LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.LOWERED, D("4.5"), None)
+    # Only the version check is broken: the same mutant still reads the value in force and
+    # still refuses a value below the bound.
+    assert _lowers_only_against_the_model_in_force(mutant)
+    assert _never_lowers_below_the_bound(mutant)
+
+
+def test_the_model_control_turns_red_when_the_model_in_force_is_not_checked() -> None:
+    mutant = _mutant("decide_cost_change", "_evidence_refusal", (_MODEL_CHECK, "False"))
+    assert not _lowers_only_against_the_model_in_force(mutant)
+    assert mutant(
+        D("5"), D("4.5"), evidence(model="100"), LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.LOWERED, D("4.5"), None)
+    # Only the model check is broken: the same mutant still reads the version in force and
+    # still refuses a value below the bound.
+    assert _lowers_only_on_the_version_in_force(mutant)
+    assert _never_lowers_below_the_bound(mutant)
+
+
+def test_the_bound_control_turns_red_when_a_value_below_the_bound_is_allowed() -> None:
+    mutant = _mutant("decide_cost_change", "_evidence_refusal", (_BOUND_CHECK, "False"))
+    assert not _never_lowers_below_the_bound(mutant)
+    assert mutant(
+        D("5"), D("4.5"), evidence(cs_upper="4.8"), LIMITS, current_version=VERSION
+    ) == CostChange(CostAction.LOWERED, D("4.5"), None)
+    # Only the bound check is broken: the same mutant still reads the model in force.
+    assert _lowers_only_on_the_version_in_force(mutant)
+    assert _lowers_only_against_the_model_in_force(mutant)
+
+
+def test_the_r1b_case_needs_both_guards_removed_to_lower() -> None:
+    """The two guards overlap on the r1b case (lesson 46): each single mutant still refuses it
+    through the other guard, and only the combined mutant lowers it."""
+    case = evidence(model="100", cs_upper="50")
+    no_model = _mutant("decide_cost_change", "_evidence_refusal", (_MODEL_CHECK, "False"))
+    no_bound = _mutant("decide_cost_change", "_evidence_refusal", (_BOUND_CHECK, "False"))
+    neither = _mutant(
+        "decide_cost_change",
+        "_evidence_refusal",
+        (_MODEL_CHECK, "False"),
+        (_BOUND_CHECK, "False"),
+    )
+    in_force = {"current_version": VERSION}
+    assert no_model(D("5"), D("4.5"), case, LIMITS, **in_force).refusal is (
+        CalibRefusal.PROPOSED_BELOW_BOUND
+    )
+    assert no_bound(D("5"), D("4.5"), case, LIMITS, **in_force).refusal is (
+        CalibRefusal.MODEL_NOT_IN_FORCE
+    )
+    assert neither(D("5"), D("4.5"), case, LIMITS, **in_force) == CostChange(
+        CostAction.LOWERED, D("4.5"), None
+    )
+
+
+def test_the_live_count_control_turns_red_when_pre_live_fills_are_counted() -> None:
+    # The r1b defect: the step to CALIBRATED_LIVE reads the pre-live count.
+    mutant = _mutant("next_label", "_label_refusal", ("fills.live", "fills.prelive"))
+    assert not _prelive_cannot_carry_to_live(mutant)
+    assert _labelled(mutant, current=PRELIVE, requested=LIVE, prelive=30, live=0) is LIVE
+    # The same defect on the two-rank step: pre-live fills carry UNCALIBRATED to CALIBRATED_LIVE.
+    assert not _prelive_cannot_carry_uncalibrated_to_live(mutant)
+    assert _labelled(mutant, current=UNCAL, requested=LIVE, prelive=30, live=0) is LIVE
+    # Only the live count is broken: the same mutant still counts the pre-live step correctly.
+    assert _live_cannot_carry_to_prelive(mutant)
+
+
+def test_the_prelive_count_control_turns_red_when_live_fills_are_counted() -> None:
+    mutant = _mutant("next_label", "_label_refusal", ("fills.prelive", "fills.live"))
+    assert not _live_cannot_carry_to_prelive(mutant)
+    assert _labelled(mutant, current=UNCAL, requested=PRELIVE, prelive=0, live=30) is PRELIVE
+    # Only the pre-live count is broken: the same mutant still counts the live step correctly.
+    assert _prelive_cannot_carry_to_live(mutant)
+    assert _prelive_cannot_carry_uncalibrated_to_live(mutant)
+
+
+def test_the_live_rule_control_turns_red_when_the_skip_refusal_is_unconditional() -> None:
+    # (d) The r4d round-3 defect: every UNCALIBRATED -> CALIBRATED_LIVE step is a skip, so 30
+    # real fills of a version with no pre-live fill never lift the label.
+    mutant = _mutant("next_label", "_label_refusal", (_SKIP_CHECK, "step > 1"))
+    assert not _uncalibrated_reaches_live_on_live_fills(mutant)
+    reason = _refusal_of(mutant, current=UNCAL, requested=LIVE, prelive=0, live=30)
+    assert reason is CalibRefusal.LABEL_SKIPPED
+    # Only the live rule of the two-rank step is broken: the (c) refusals and the one-step
+    # rules still hold on the same mutant.
+    assert _uncalibrated_needs_live_fills(mutant)
+    assert _uncalibrated_needs_go_live(mutant)
+    assert _prelive_cannot_carry_uncalibrated_to_live(mutant)
+    assert _prelive_cannot_carry_to_live(mutant)
+    assert _live_cannot_carry_to_prelive(mutant)
+
+
+def test_the_live_fills_control_turns_red_when_the_live_count_is_not_checked() -> None:
+    mutant = _mutant("next_label", "_label_refusal", (_LIVE_COUNT_CHECK, "False"))
+    assert not _uncalibrated_needs_live_fills(mutant)
+    assert _labelled(mutant, current=UNCAL, requested=LIVE, prelive=0, live=29) is LIVE
+    # Only the live count is broken: GO LIVE is still required and the live rule still grants.
+    assert _uncalibrated_needs_go_live(mutant)
+    assert _uncalibrated_reaches_live_on_live_fills(mutant)
+
+
+def test_the_go_live_control_turns_red_when_go_live_is_not_checked() -> None:
+    mutant = _mutant("next_label", "_label_refusal", (_GO_LIVE_CHECK, "False"))
+    assert not _uncalibrated_needs_go_live(mutant)
+    granted = _labelled(mutant, current=UNCAL, requested=LIVE, prelive=0, live=30, golive=False)
+    assert granted is LIVE
+    # Only the GO LIVE check is broken: the live count is still required.
+    assert _uncalibrated_needs_live_fills(mutant)
+    assert _uncalibrated_reaches_live_on_live_fills(mutant)

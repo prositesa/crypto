@@ -385,9 +385,7 @@ class CallBudget:
             if key in completed:
                 continue
             state: SlotLifetime = "LEGACY_UTC"
-            if isinstance(debit, AiDispatchRecordV2 | AiDispatchRecordV4) or (
-                isinstance(debit, AiDispatchRecordV3) and debit.coordinator_call_window is not None
-            ):
+            if isinstance(debit, AiDispatchRecordV2 | AiDispatchRecordV3 | AiDispatchRecordV4):
                 if self._management_slot is not None:
                     state = self._management_slot(debit, entries)
                 elif isinstance(debit, AiDispatchRecordV4 | AiDispatchRecordV3):
@@ -517,8 +515,9 @@ class CallBudget:
         ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
+        timed = isinstance(held, AiDispatchRecordV3) and held.coordinator_call_window is None
         if held.at_utc_ns > now or (
-            not isinstance(held, AiDispatchRecordV4) and held.deadline_utc_ns < now
+            not isinstance(held, AiDispatchRecordV4) and not timed and held.deadline_utc_ns < now
         ):
             raise BudgetRefusedError(BrainReason.LATE)
         held = type(record).model_validate(
@@ -528,7 +527,7 @@ class CallBudget:
         entries, dispatched, completed = self._ledger(now)
         if isinstance(held, AiDispatchRecordV4):
             self._work_plan(held, entries)
-        if isinstance(held, AiDispatchRecordV4) and (
+        if (isinstance(held, AiDispatchRecordV4) or timed) and (
             self._management_slot is None or self._management_slot(held, entries) != "LIVE"
         ):
             raise BudgetRefusedError(BrainReason.STALE_RESPONSE)

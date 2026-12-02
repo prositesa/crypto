@@ -217,5 +217,8 @@ def test_forward_wall_label_does_not_retire_original_inflight_slot(
             rig.clock.step_utc_ns(2 * NS_PER_MS)
             assert rig.clock.now_utc_ns() > debit.deadline_utc_ns
             assert rig.runtime.budget.view(P).in_flight == 1
+            # This control stops observing the result; the existing owner still
+            # performs its original pending-call cancellation during close.
+            future.cancel()
 
     asyncio.run(run())

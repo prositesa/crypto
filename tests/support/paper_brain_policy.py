@@ -26,6 +26,7 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainJob, BrainRuntime
 from trader.config.keys import AI_AAL_RECOVER_HOLD_S, AI_HEALTH_EVIDENCE_MAX_AGE_S
+from trader.config.secret_scan import brain_output_has_secret
 from trader.sys.service import brain_admin as admin
 from trader_domain import brain_adminwire as aw
 from trader_domain.ai_health import BoundAiHealth
@@ -269,6 +270,7 @@ async def healthy_external_brain(
                 {_P: spec},
                 models,
                 prompt_guard=lambda _text: False,
+                output_guard=brain_output_has_secret,
                 charter_hash=None,
             )
             async with status_data.owned_runtime(runtime, context_root, root) as owner:

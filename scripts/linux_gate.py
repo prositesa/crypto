@@ -6622,7 +6622,8 @@ _ROOT_ROLE_CLEAN: Final = (
     + r"""
 import hashlib, json, os, re, select, stat, sys, time
 arguments = sys.argv[1:]
-observe = len(arguments) == 5 and arguments[4] == "observe-p6-engine"
+observe_mode = arguments[4] if len(arguments) == 5 else ""
+observe = observe_mode in ("observe-p6-engine", "observe-p6-cgroup")
 if observe:
     run, dev, ino, census_sha = arguments[:4]
     if not run.startswith("DIAG-P6-NATIVE-ENGINE-") or census_sha != "0" * 64:
@@ -6783,6 +6784,91 @@ try:
     if (meta.st_dev, meta.st_ino) != expected_root:
         refuse()
     base = current
+    if observe_mode == "observe-p6-cgroup":
+        owner = _p6_cgroup_read_record(base, "p6-engine-cgroup-owner.json")
+        intent = _p6_cgroup_read_record(base, "p6-engine-cgroup-intent.json")
+        if owner is None or intent is None:
+            refuse()
+        components = _p6_cgroup_record_components(owner, run, "owner")
+        if (_p6_cgroup_record_components(intent, run, "intent") != components
+                or owner["parent"] != intent["parent"]
+                or owner["format"].rsplit(".", 1)[-1] != intent["format"].rsplit(".", 1)[-1]):
+            refuse()
+        parent = os.open("/sys/fs/cgroup", flags)
+        owned.append(parent)
+        for component in components:
+            active()
+            parent = os.open(component, flags, dir_fd=parent)
+            owned.append(parent)
+        def group_identity(meta):
+            return (meta.st_dev, meta.st_ino, meta.st_mode, meta.st_uid, meta.st_gid)
+        if group_identity(os.fstat(parent)) != tuple(owner["parent"]):
+            refuse()
+        name = owner["name"]
+        group = os.open(name, flags, dir_fd=parent)
+        owned.append(group)
+        expected_group = tuple(owner["group"])
+        def verify_group():
+            if (group_identity(os.fstat(parent)) != tuple(owner["parent"])
+                    or group_identity(os.fstat(group)) != expected_group
+                    or group_identity(os.stat(name, dir_fd=parent, follow_symlinks=False))
+                        != expected_group):
+                refuse()
+        verify_group()
+        def read_kernel(name):
+            fd = os.open(name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=group)
+            owned.append(fd)
+            before = os.fstat(fd)
+            if not stat.S_ISREG(before.st_mode) or (before.st_uid, before.st_gid) != (0, 0):
+                refuse()
+            data = bytearray()
+            while True:
+                active()
+                chunk = os.read(fd, 4096)
+                if not chunk:
+                    break
+                data.extend(chunk)
+                if len(data) > 4096:
+                    refuse()
+            if (group_identity(os.fstat(fd)) != group_identity(before)
+                    or group_identity(os.stat(name, dir_fd=group, follow_symlinks=False))
+                        != group_identity(before)):
+                refuse()
+            close_owned(fd)
+            return bytes(data).decode("ascii")
+        procs = read_kernel("cgroup.procs")
+        events = read_kernel("cgroup.events")
+        children = []
+        size = 0
+        with os.scandir(group) as entries:
+            for entry in entries:
+                active()
+                info = entry.stat(follow_symlinks=False)
+                if not stat.S_ISDIR(info.st_mode):
+                    continue
+                if (info.st_uid, info.st_gid) != (0, 0):
+                    refuse()
+                size += len(os.fsencode(entry.name)) + 128
+                if size > 4096:
+                    refuse()
+                children.append({"name": entry.name, "identity": list(group_identity(info))})
+        verify_group()
+        for edge_parent, edge_name, edge_fd, before in edges:
+            if (identity(os.fstat(edge_fd)) != before
+                    or identity(os.stat(edge_name, dir_fd=edge_parent, follow_symlinks=False))
+                    != before):
+                refuse()
+        active()
+        encoded = json.dumps({
+            "format": "linux-gate.p6-engine-cgroup-observation.v1", "run": run,
+            "dev": expected_root[0], "ino": expected_root[1], "owner": owner,
+            "procs": procs, "events": events, "children": children,
+            "namespace_removed": "UNPROVEN", "qualification": "OBSERVATION_ONLY",
+        }, sort_keys=True, separators=(",", ":"))
+        if len(encoded) > 65536:
+            refuse()
+        print("P6-ENGINE-CGROUP " + encoded)
+        raise SystemExit(0)
     if observe:
         raw = read_file(base, "p6-engine-prerequisite.partial.json", 65536, owner_writable=True)
         report = json.loads(raw, object_pairs_hook=pairs)
@@ -6936,6 +7022,57 @@ def root_role_observe_p6_engine_command(run: str, dev: int, ino: int) -> str:
             str(ino),
             "0" * 64,
             "observe-p6-engine",
+        )
+    )
+
+
+def _p6_engine_cgroup_observer_program() -> str:
+    """Use the fence's actual record reader and validator inside the original custody program."""
+    prefix = "\n".join(
+        (
+            "import os, stat, sys, json",
+            "from typing import Any",
+            "from collections.abc import Mapping",
+            "class InfraError(Exception): pass",
+            f"_P6_CGROUP_RECORD_LIMIT = {_P6_CGROUP_RECORD_LIMIT}",
+            f"_P6_CGROUP_ID_FIELDS = {_P6_CGROUP_ID_FIELDS}",
+            *(
+                inspect.getsource(function)
+                for function in (
+                    _role_canonical,
+                    _p6_public_identity,
+                    _p6_cgroup_read_record,
+                    _p6_cgroup_record_components,
+                )
+            ),
+        )
+    )
+    program = prefix + "\n" + _ROOT_ROLE_CLEAN
+    compile(program, "<p6-engine-cgroup-observer>", "exec", dont_inherit=True)
+    return program
+
+
+def root_role_observe_p6_cgroup_command(run: str, dev: int, ino: int) -> str:
+    """Read only the original engine cgroup ownership and direct kernel facts."""
+    run = validate_root_role_run(run)
+    if not run.startswith("DIAG-P6-NATIVE-ENGINE-"):
+        raise UsageError("P6 engine observation requires its original diagnostic run")
+    if type(dev) is not int or type(ino) is not int or dev < 0 or ino <= 0:
+        raise UsageError("invalid installed-role creation identity")
+    return shlex.join(
+        (
+            "exec",
+            ROUTER_PYTHON,
+            "-I",
+            "-S",
+            "-B",
+            "-c",
+            _p6_engine_cgroup_observer_program(),
+            run,
+            str(dev),
+            str(ino),
+            "0" * 64,
+            "observe-p6-cgroup",
         )
     )
 
@@ -7180,6 +7317,65 @@ def observe_p6_engine_partial(
             raise ValueError("P6 engine observation report")  # noqa: TRY301
     except (ValueError, TypeError, KeyError, UnicodeError) as error:
         raise InfraError("P6 engine partial observation refused") from error
+    return body
+
+
+def observe_p6_engine_cgroup(
+    link: RouterLink, run: str, dev: int, ino: int, *, cwd: Path
+) -> dict[str, Any]:
+    """Read only kernel facts attached to the original engine cgroup owner record."""
+    if link.target != router_target(name="test"):
+        raise UsageError("P6 engine observation requires its test container")
+    command = root_role_observe_p6_cgroup_command(run, dev, ino)
+    check_target(link, cwd)
+    code, output = link.remote(command, cwd=cwd)
+    marker = "P6-ENGINE-CGROUP "
+    lines = [line.removeprefix(marker) for line in output.splitlines() if line.startswith(marker)]
+    if code != 0 or len(lines) != 1 or len(lines[0].encode()) > _TARGET_PROCESS_WITNESS_LIMIT:
+        raise InfraError("P6 engine cgroup observation unavailable")
+    try:
+        body = json.loads(lines[0], object_pairs_hook=_strict_json_pairs)
+        if (
+            type(body) is not dict
+            or set(body)
+            != {
+                "format",
+                "run",
+                "dev",
+                "ino",
+                "owner",
+                "procs",
+                "events",
+                "children",
+                "namespace_removed",
+                "qualification",
+            }
+            or body["format"] != "linux-gate.p6-engine-cgroup-observation.v1"
+            or body["run"] != run
+            or type(body["dev"]) is not int
+            or body["dev"] != dev
+            or type(body["ino"]) is not int
+            or body["ino"] != ino
+            or body["namespace_removed"] != "UNPROVEN"
+            or body["qualification"] != "OBSERVATION_ONLY"
+            or type(body["owner"]) is not dict
+            or type(body["procs"]) is not str
+            or type(body["events"]) is not str
+            or type(body["children"]) is not list
+            or any(
+                type(child) is not dict
+                or set(child) != {"name", "identity"}
+                or type(child["name"]) is not str
+                or type(child["identity"]) is not list
+                or len(child["identity"]) != _P6_CGROUP_ID_FIELDS
+                or any(type(value) is not int for value in child["identity"])
+                for child in body["children"]
+            )
+        ):
+            raise ValueError("P6 engine cgroup observation binding")  # noqa: TRY301
+        _p6_cgroup_record_components(body["owner"], run, "owner")
+    except (ValueError, TypeError, KeyError, UnicodeError) as error:
+        raise InfraError("P6 engine cgroup observation refused") from error
     return body
 
 
@@ -12951,7 +13147,7 @@ def router_main(label: str, job: RouterJob, link: RouterLink | None = None) -> i
     return EXIT_GREEN
 
 
-def _parser() -> argparse.ArgumentParser:
+def _parser() -> argparse.ArgumentParser:  # noqa: PLR0915 -- Closed CLI surface.
     parser = argparse.ArgumentParser(description=(__doc__ or "").split("\n", maxsplit=1)[0])
     commands = parser.add_subparsers(dest="command", required=True)
     image = commands.add_parser("image", help="build the runner image if its key changed")
@@ -13026,6 +13222,12 @@ def _parser() -> argparse.ArgumentParser:
     partial.add_argument("--run", required=True)
     partial.add_argument("--creation-dev", type=int, required=True)
     partial.add_argument("--creation-ino", type=int, required=True)
+    cgroup = commands.add_parser(
+        "p6-engine-observe-cgroup", help="read the retained engine cgroup ownership and facts"
+    )
+    cgroup.add_argument("--run", required=True)
+    cgroup.add_argument("--creation-dev", type=int, required=True)
+    cgroup.add_argument("--creation-ino", type=int, required=True)
     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
@@ -13077,6 +13279,12 @@ def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Closed publi
         return handler(args)
     if args.command == "p6-engine-observe-partial":
         result = observe_p6_engine_partial(
+            RouterLink.default("test"), args.run, args.creation_dev, args.creation_ino, cwd=ROOT
+        )
+        print(json.dumps(result, sort_keys=True, separators=(",", ":")))
+        return EXIT_GREEN
+    if args.command == "p6-engine-observe-cgroup":
+        result = observe_p6_engine_cgroup(
             RouterLink.default("test"), args.run, args.creation_dev, args.creation_ino, cwd=ROOT
         )
         print(json.dumps(result, sort_keys=True, separators=(",", ":")))

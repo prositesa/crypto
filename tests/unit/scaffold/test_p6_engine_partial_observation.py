@@ -208,3 +208,202 @@ def test_partial_transport_requires_one_bound_original_record(
         with pytest.raises((gate.InfraError, gate.UsageError)):
             gate.observe_p6_engine_partial(link, _RUN, 19, 42, cwd=tmp_path)
         assert len(calls) == (0 if case == "wrong-target" else 1)
+
+
+@pytest.mark.parametrize(
+    "case", ["ok", "parent_changed", "group_changed", "intent_changed", "owner_symlink", "oversize"]
+)
+def test_cgroup_observer_reuses_owner_record_and_real_open_fds(  # noqa: C901, PLR0915 -- One real FD lifetime.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    root = tmp_path / "root"
+    run = root / "scratch" / "linux-gate-installed-role" / _RUN
+    run.mkdir(parents=True, mode=0o700)
+    run.parent.chmod(0o700)
+    cgroot = tmp_path / "cgroup"
+    parent = cgroot / "delegated"
+    name = "p6-engine-" + _RUN[-32:]
+    group = parent / name
+    group.mkdir(parents=True)
+    (group / "child.scope").mkdir()
+    (group / "cgroup.procs").write_text("12\n34\n", encoding="ascii")
+    (group / "cgroup.events").write_text("populated 1\nfrozen 0\n", encoding="ascii")
+    if case == "oversize":
+        (group / "cgroup.procs").write_bytes(b"x" * 4097)
+
+    def ident(path: Path) -> list[int]:
+        info = path.stat()
+        return [info.st_dev, info.st_ino, info.st_mode, 0, 0]
+
+    owner: dict[str, Any] = {
+        "format": "p6.engine-cgroup-owner.v2",
+        "run": _RUN,
+        "name": name,
+        "parent": ident(parent),
+        "parent_components": ["delegated"],
+        "group": ident(group),
+    }
+    intent: dict[str, Any] = {
+        "format": "p6.engine-cgroup-intent.v2",
+        "run": _RUN,
+        "name": name,
+        "parent": ident(parent),
+        "parent_components": ["delegated"],
+    }
+    if case == "parent_changed":
+        owner["parent"][1] += 1  # Actual record mismatch.
+        intent["parent"][1] += 1  # Preserve intent binding.
+    if case == "group_changed":
+        owner["group"][1] += 1  # Actual record mismatch.
+    if case == "intent_changed":
+        intent["parent_components"] = ["other"]
+    for filename, body in (
+        ("p6-engine-cgroup-owner.json", owner),
+        ("p6-engine-cgroup-intent.json", intent),
+    ):
+        path = run / filename
+        path.write_text(json.dumps(body, sort_keys=True, separators=(",", ":")), encoding="ascii")
+        path.chmod(0o444)
+    if case == "owner_symlink":
+        path = run / "p6-engine-cgroup-owner.json"
+        moved = tmp_path / "outside-owner"
+        path.rename(moved)
+        path.symlink_to(moved)
+
+    run_info = run.stat()
+    real_open, real_fstat, real_stat, real_scandir = os.open, os.fstat, os.stat, os.scandir
+
+    def scoped_open(path: Any, flags: int, *args: Any, **kwargs: Any) -> int:
+        return real_open(
+            root if path == "/" else cgroot if path == "/sys/fs/cgroup" else path,
+            flags,
+            *args,
+            **kwargs,
+        )
+
+    def fstat_root(fd: int) -> Any:
+        return _stat_root(real_fstat(fd))
+
+    def stat_root(path: Any, *args: Any, **kwargs: Any) -> Any:
+        return _stat_root(real_stat(path, *args, **kwargs))
+
+    class Entry:
+        def __init__(self, wrapped: Any) -> None:
+            self.wrapped = wrapped
+            self.name = wrapped.name
+
+        def stat(self, *, follow_symlinks: bool) -> Any:
+            return _stat_root(self.wrapped.stat(follow_symlinks=follow_symlinks))
+
+    class Scandir:
+        def __init__(self, directory: Any) -> None:
+            self.inner = real_scandir(directory)
+
+        def __enter__(self) -> Any:
+            self.inner.__enter__()
+            return (Entry(entry) for entry in self.inner)
+
+        def __exit__(self, *args: object) -> Any:
+            return self.inner.__exit__(*args)
+
+    program = compile(gate._p6_engine_cgroup_observer_program(), "<cgroup>", "exec")
+    descriptors_before = {entry.name for entry in Path("/proc/self/fd").iterdir()}
+
+    def mutation_forbidden(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("observation attempted a mutation")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "open", scoped_open)
+        patch.setattr(os, "fstat", fstat_root)
+        patch.setattr(os, "stat", stat_root)
+        patch.setattr(os, "scandir", Scandir)
+        patch.setattr(os, "getresuid", lambda: (0, 0, 0))
+        patch.setattr(os, "getresgid", lambda: (0, 0, 0))
+        for syscall in ("unlink", "rmdir", "fchmod", "fsync"):
+            patch.setattr(os, syscall, mutation_forbidden)
+        patch.setattr(
+            sys,
+            "argv",
+            [
+                "control",
+                _RUN,
+                str(run_info.st_dev),
+                str(run_info.st_ino),
+                "0" * 64,
+                "observe-p6-cgroup",
+            ],
+        )
+        with pytest.raises((SystemExit, OSError)) as ended:
+            exec(program, {})  # noqa: S102 -- Existing custody program compiled above.
+    assert {entry.name for entry in Path("/proc/self/fd").iterdir()} == descriptors_before
+    output = capsys.readouterr().out
+    if case == "ok":
+        assert isinstance(ended.value, SystemExit)
+        assert ended.value.code == 0
+        body = json.loads(output.removeprefix("P6-ENGINE-CGROUP "))
+        assert body["owner"] == owner
+        assert body["procs"] == "12\n34\n"
+        assert body["events"] == "populated 1\nfrozen 0\n"
+        assert [entry["name"] for entry in body["children"]] == ["child.scope"]
+        assert body["qualification"] == "OBSERVATION_ONLY"
+    else:
+        assert not output
+    assert group.is_dir()
+
+
+def test_cgroup_command_requires_original_engine_identity() -> None:
+    command = gate.root_role_observe_p6_cgroup_command(_RUN, 19, 42)
+    assert "observe-p6-cgroup" in command
+    for run, dev, ino in (("OTHER--role-" + "a" * 32, 19, 42), (_RUN, True, 42), (_RUN, 19, 0)):
+        with pytest.raises(gate.UsageError):
+            gate.root_role_observe_p6_cgroup_command(run, dev, ino)
+
+
+@pytest.mark.parametrize("case", ["valid", "duplicate", "exit", "wrong-target", "wrong-run"])
+def test_cgroup_transport_accepts_only_bound_observation(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
+) -> None:
+    owner = {
+        "format": "p6.engine-cgroup-owner.v2",
+        "run": _RUN,
+        "name": "p6-engine-" + _RUN[-32:],
+        "parent": [1, 2, 3, 0, 0],
+        "parent_components": ["delegated"],
+        "group": [1, 4, 3, 0, 0],
+    }
+    body = {
+        "format": "linux-gate.p6-engine-cgroup-observation.v1",
+        "run": "wrong" if case == "wrong-run" else _RUN,
+        "dev": 19,
+        "ino": 42,
+        "owner": owner,
+        "procs": "12\n",
+        "events": "populated 1\n",
+        "children": [{"name": "child.scope", "identity": [1, 5, 3, 0, 0]}],
+        "namespace_removed": "UNPROVEN",
+        "qualification": "OBSERVATION_ONLY",
+    }
+    line = "P6-ENGINE-CGROUP " + json.dumps(body)
+    output = line + "\n" + (line + "\n" if case == "duplicate" else "")
+    target = SimpleNamespace(name="test")
+    calls: list[str] = []
+
+    class Link:
+        def __init__(self) -> None:
+            self.target = SimpleNamespace(name="test2") if case == "wrong-target" else target
+
+        def remote(self, command: str, *, cwd: Path) -> tuple[int, str]:
+            assert cwd == tmp_path
+            calls.append(command)
+            return (1 if case == "exit" else 0), output
+
+    monkeypatch.setattr(gate, "router_target", lambda **_kwargs: target)
+    monkeypatch.setattr(gate, "check_target", lambda _link, _cwd: None)
+    link = cast("gate.RouterLink", Link())
+    if case == "valid":
+        assert gate.observe_p6_engine_cgroup(link, _RUN, 19, 42, cwd=tmp_path) == body
+        assert len(calls) == 1
+    else:
+        with pytest.raises((gate.InfraError, gate.UsageError)):
+            gate.observe_p6_engine_cgroup(link, _RUN, 19, 42, cwd=tmp_path)
+        assert len(calls) == (0 if case == "wrong-target" else 1)

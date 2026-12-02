@@ -69,19 +69,30 @@ def validate_generated_registration(
 ) -> None:
     """Bind actual family bytes separately from this candidate's registry receipt.
 
-    For this original CODE_RULE body only selected param_values leave the family
-    record. No other opaque rule grammar is inferred. Receipt fields remain
+    The actual family bytes/hash remain unchanged, including original baseline
+    param_values if supplied. Only param_values leave both semantic comparisons.
+    No other opaque rule grammar is inferred. Receipt fields remain
     declared original DATA: these checks neither register nor authenticate an issuer.
     """
     if type(family_rule_spec) is not bytes:
         raise TypeError("original family rule specification is canonical bytes")
     family = loads_strict(family_rule_spec)
+    if not isinstance(family, dict):
+        raise TypeError("original CODE_RULE family specification is an object")
+    family_semantics = dict(family)
+    if "param_values" in family_semantics:
+        # Validate a supplied baseline with the original complete CODE_RULE codec,
+        # keeping its values distinct from this job's selected candidate values.
+        CodeRuleDefinition.from_bytes(
+            canonical_bytes({**definition.model_dump(mode="json"), **family_semantics})
+        )
+        family_semantics.pop("param_values")
     expected_family = definition.content_record()
     expected_family.pop("param_values")
     identity_prefix = f"{definition.strategy_id}@v{definition.major}.{definition.minor}#"
     if (
         canonical_bytes(family) != family_rule_spec
-        or canonical_bytes(expected_family) != family_rule_spec
+        or canonical_bytes(expected_family) != canonical_bytes(family_semantics)
         or sha256(family_rule_spec).hexdigest() != job.experiment.rule_spec_sha256
         or content_hash(definition.param_specs) != job.experiment.param_spec_sha256
         or content_hash(definition.param_values) != job.parameters_sha256

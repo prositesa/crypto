@@ -12,7 +12,7 @@ from trader.adapters.sim.scripts import Fault, FaultKind, FaultScript
 from trader.execution.protection import ProtectionStatus
 from trader.sys.service.simulation_account import SimulationAccountReader
 from trader_domain.clock import NS_PER_MS
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
@@ -20,7 +20,6 @@ if TYPE_CHECKING:
 
     from trader.execution.protection import Cover
     from trader.sys.service.tool_simulation import ConfiguredSimulationJob
-    from trader_domain.risk_intent import TradeIntent
 
 
 def _deadline(job: ConfiguredSimulationJob) -> int:
@@ -34,6 +33,82 @@ async def _filled(job: ConfiguredSimulationJob, entry: TradeIntent) -> Cover:
     assert cover.status is ProtectionStatus.VERIFIED
     assert cover.trade.open_quantity > 0
     return cover
+
+
+async def _stop_flat(job: ConfiguredSimulationJob, cover: Cover) -> None:
+    model = job.exchange.cores[cover.trade.key]
+    assert model.frame is not None
+    tick = model.profile.price_tick
+    mark = cover.trade.stop.trigger_price - tick
+    job.exchange.observe(
+        cover.trade.key,
+        frame(
+            sequence=model.frame.sequence + 1,
+            now=job.clock.now_utc_ns() + NS_PER_MS,
+            mark=str(mark),
+            contract=str(mark),
+            bids=((str(mark - tick), "10"),),
+            asks=((str(mark + tick), "10"),),
+        ),
+    )
+    assert model.quantity == 0
+    await job.advance_to(job.clock.now_utc_ns(), deadline_ns=_deadline(job))
+    assert await job.protection.verify(cover.trade.trade_id) is ProtectionStatus.FLAT
+    assert cover.trade.open_quantity == 0
+
+
+def test_new_protected_trade_keeps_ownership_after_actual_prior_trade_went_flat(
+    tmp_path: Path,
+) -> None:
+    async def scenario() -> None:
+        async with simulation_case(tmp_path, first_cross=True) as (job, entry, _source):
+            prior = await _filled(job, entry)
+            model = job.exchange.cores[prior.trade.key]
+            assert model.frame is not None
+            mark, tick = model.frame.mark_price, model.profile.price_tick
+            await _stop_flat(job, prior)
+            assert model.frame is not None
+            job.exchange.observe(
+                prior.trade.key,
+                frame(
+                    sequence=model.frame.sequence + 1,
+                    now=job.clock.now_utc_ns() + NS_PER_MS,
+                    mark=str(mark),
+                    contract=str(mark),
+                    bids=((str(mark - tick), "10"),),
+                    asks=((str(mark), "10"),),
+                ),
+            )
+            document = entry.model_dump(mode="python")
+            document["intent_id"] = entry.intent_id[:-1] + (
+                "0" if not entry.intent_id.endswith("0") else "1"
+            )
+            second = TradeIntent.model_validate(document, strict=True)
+            current = await _filled(job, second)
+            assert current.trade.trade_id != prior.trade.trade_id
+            assert job.exchange.cores[current.trade.key] is model
+            assert (
+                len(
+                    {
+                        order.request.client_id
+                        for order in model.orders.values()
+                        if order.executed_quantity > 0 and not order.request.reduce_only
+                    }
+                )
+                == 2
+            )
+            account = await SimulationAccountReader(job.exchange, job.protection).capture(
+                deadline_ns=_deadline(job)
+            )
+            assert account is not None
+            position = account.position(current.trade.key)
+            assert position is not None
+            assert position.trade_ref == current.trade.trade_id
+            assert position.stop_price == current.trade.stop.trigger_price
+            assert account.reconciled is False
+            assert account.pools == ()
+
+    asyncio.run(scenario())
 
 
 def test_same_model_position_stop_and_collateral_are_read_without_inventing_pool(

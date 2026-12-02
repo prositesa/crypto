@@ -96,7 +96,8 @@ def test_unavailable_or_invalid_terminal_record_is_unknown_with_only_observed_fr
     elif kind == "schema":
         raw = control.canonical({"outcome": "OK", "completed": {"unobserved": True}})
     elif kind == "oversize":
-        raw = b"x" * (control.RECORD_LIMIT + 1)
+        assert control.RECORD_LIMIT == 4096
+        raw = b"x" * 4097
     reader, writer = os.pipe2(os.O_CLOEXEC)
     cleanup = root._role_containment_timer()
     try:
@@ -157,8 +158,10 @@ def test_unproven_retirement_closes_channels_without_harvesting_a_record(
     assert record is None
     assert failures == []
     for fd in (reader, writer, cleanup):
-        with pytest.raises(OSError, match=r"^\[Errno 9\] Bad file descriptor$"):
+        with pytest.raises(OSError, match=r"\[Errno 9\] Bad file descriptor") as closed:
             os.fstat(fd)
+        assert closed.value.errno == 9
+        assert closed.value.args == (9, "Bad file descriptor")
 
 
 def _native_harness(
@@ -250,7 +253,7 @@ def test_timeout_keeps_completed_record_after_reap_and_same_primary(
     invoke, events, signals = _native_harness(
         monkeypatch, tmp_path, original, interrupt_during_retire=second_interrupt
     )
-    with pytest.raises(RuntimeError, match=r"^unit primary deadline$") as caught:
+    with pytest.raises(RuntimeError) as caught:
         invoke()
     assert caught.value is original
     assert original.args == ("unit primary deadline",)
@@ -273,8 +276,9 @@ def test_first_interrupt_during_retirement_is_reported_after_finish_without_succ
     invoke, events, signals = _native_harness(
         monkeypatch, tmp_path, None, interrupt_during_retire=True
     )
-    with pytest.raises(root.ControlError, match=r"^SBOX_ROLE_CONTROL_INTERRUPTED$") as cancelled:
+    with pytest.raises(root.ControlError) as cancelled:
         invoke()
+    assert cancelled.value.args == ("SBOX_ROLE_CONTROL_INTERRUPTED",)
     assert events[-3:] == ["retire-finished", "record-observed", "reader-closed"]
     assert signals.retiring is False
     assert signals.interrupted is True
@@ -341,9 +345,12 @@ def test_worker_second_interrupt_does_not_skip_same_owner_retirement_or_replace_
     monkeypatch.setattr(control, "_ollama_namespace", fail_namespace)
     monkeypatch.setattr(os, "getresuid", lambda: (0, 0, 0))
     try:
-        with pytest.raises(ValueError, match=r"^unit worker failure$") as caught:
+        with pytest.raises(ValueError, match="unit worker failure") as caught:
             control._ollama_worker(custody, Path("/unused"), -1, signals)
         assert caught.value is original
+        assert original.args == ("unit worker failure",)
+        assert original.__cause__ is None
+        assert "OLLAMA_PRIVATE_RETIREMENT_INTERRUPTED" in original.__notes__
         assert events == ["retire-start", "retire-finished", "run-closed"]
         assert signals.retiring is False
         assert signals.interrupted is True

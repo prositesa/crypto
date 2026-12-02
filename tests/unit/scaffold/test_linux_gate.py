@@ -1561,7 +1561,7 @@ def test_role_boot_id_refuses_nonascii_before_strip(raw: str) -> None:
 def test_the_arm64_command_runs_on_the_chosen_test_container(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    """The spot check takes the closed router target selector: test (the default), test2, test3."""
+    """The spot check accepts the added literal targets while preserving its default."""
     jobs: list[gate.RouterJob] = []
 
     def router_main(label: str, job: gate.RouterJob, link: object = None) -> int:
@@ -1571,9 +1571,15 @@ def test_the_arm64_command_runs_on_the_chosen_test_container(
 
     monkeypatch.setattr(gate, "router_main", router_main)
     assert gate.main(["arm64", "--label", "L1"]) == EXIT_GREEN
-    assert gate.main(["arm64", "--label", "L1", "--target", "test3"]) == EXIT_GREEN
-    assert jobs == [gate.RouterJob("arm64"), gate.RouterJob("arm64", target="test3")]
-    assert [job.target for job in jobs] == ["test", "test3"]
+    for name in ("test3", "test6", "test7"):
+        assert gate.main(["arm64", "--label", "L1", "--target", name]) == EXIT_GREEN
+    assert jobs == [
+        gate.RouterJob("arm64"),
+        gate.RouterJob("arm64", target="test3"),
+        gate.RouterJob("arm64", target="test6"),
+        gate.RouterJob("arm64", target="test7"),
+    ]
+    assert [job.target for job in jobs] == ["test", "test3", "test6", "test7"]
     with pytest.raises(SystemExit) as refused:
         gate.main(["arm64", "--label", "L1", "--target", "trader-vps"])
     assert refused.value.code == EXIT_USAGE

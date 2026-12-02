@@ -160,7 +160,7 @@ def test_pins_sha256_is_over_the_exact_held_bytes_without_lf(
     monkeypatch.setattr(state, "SBOX_UID", os.getuid())
     descriptors: list[int] = []
     try:
-        _releases, _held, intent, _hash, _finished = state._prepare_init(
+        _releases, _mount, _state, _held, intent, _hash, _finished = state._prepare_init(
             BASIS, sup.NativeClock(), descriptors
         )
     finally:

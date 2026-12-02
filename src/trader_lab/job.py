@@ -58,6 +58,7 @@ from trader_lab.runner import (
     KernelOperands,
     RecordedPlanReplay,
     ReplayResult,
+    ReplayStatisticsRequest,
     RunnerCancelledError,
     RunnerDeadlineError,
     RunnerExecutionError,
@@ -118,6 +119,7 @@ class RecordedRiskInput(LabModel):
     execution_wire: StrictStr
     fill_wire: StrictStr | None
     deadline_mono_ns: Nanoseconds
+    statistics_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class RecordedJobInput(LabModel):
@@ -149,6 +151,7 @@ class RecordedRiskCase:
     context: DecisionContextV2
     execution: PlanFacts
     fill: FillWindow | None
+    statistics: ReplayStatisticsRequest | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -263,7 +266,12 @@ def _case(row: RecordedRiskInput, packet: RecordedJobInput) -> RecordedRiskCase:
         or fill.policy.stress.model_version != packet.models.latency_model_version
     ):
         raise ValueError("actual fill latency budgets retain the registered model version")
-    return RecordedRiskCase(row, context, execution, fill)
+    statistics = (
+        None
+        if row.statistics_wire is None
+        else ReplayStatisticsRequest.from_bytes(_canonical_wire(row.statistics_wire))
+    )
+    return RecordedRiskCase(row, context, execution, fill, statistics)
 
 
 def _streams(packet: RecordedJobInput) -> tuple[tuple[ReplayEvent, ...], ...]:
@@ -457,6 +465,7 @@ def bind_recorded_case(  # noqa: PLR0913 -- The original FIRE and its separate t
             execution=case.execution,
             fill=case.fill,
             deadline_mono_ns=row.deadline_mono_ns,
+            statistics=case.statistics,
         ),
     )
 

@@ -89,6 +89,7 @@ def _publish(directory: int, name: str, content: bytes, maximum: int) -> None:
     else:
         if prior != content:
             raise LabSpoolError("LAB_SPOOL_INPUT_CONFLICT")
+        os.fsync(directory)
         return
     descriptor = os.open(".", _TEMPORARY, _FILE_MODE, dir_fd=directory)
     try:
@@ -210,12 +211,9 @@ class FileLabSpool:
         batch = RegisteredBatch.model_validate(batch)
         content, jobs = self._payloads(batch)
         with self._root() as root:
-            try:
+            with suppress(FileExistsError):
                 os.mkdir(batch.batch_id, _DIRECTORY_MODE, dir_fd=root)
-            except FileExistsError:
-                pass
-            else:
-                os.fsync(root)
+            os.fsync(root)
             with self._batch_directory(root, batch.batch_id) as directory:
                 _names(directory, self._expected(batch))
                 for name, data in jobs:
@@ -300,6 +298,7 @@ class FileLabSpool:
             try:
                 descriptor = os.open(batch_id, _DIRECTORY, dir_fd=root)
             except FileNotFoundError:
+                os.fsync(root)
                 return
             try:
                 _private_directory(descriptor)

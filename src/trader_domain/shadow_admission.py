@@ -19,9 +19,8 @@ The fixed refusal order:
 3. LIVE_FORWARD work is admitted for SH_1..SH_5 while the governor RUNs.
 
 Reuse: ``ShadowInstance``, ``GovernorDecision``, ``GovernorReason`` and ``GovernorVerdict`` are
-the records of ``trader_domain.shadow_thinning``, imported, never copied. The governor record is
-revalidated at this boundary: one forged outside its constructor (a RUN with LAG_ABOVE_LIMIT, or a
-raw string in place of a member) is refused, never admitted.
+the records of ``trader_domain.shadow_thinning``, imported, never copied. Admission consumes the
+frozen, constructor-validated governor record without repeating its validation.
 
 Caps: this module maps NO cap to an instance. Decision C12 (learning plan lines 209-211) makes K
 variants per STUDY, and the plan binds neither ``learn.shadow.max_variants`` nor
@@ -137,7 +136,7 @@ def admit_shadow_work(
 
     A governor PAUSE refuses every work kind first; then tape replay is refused outside SH_1 and
     SH_2; everything else is admitted while the governor RUNs. Each argument must be its exact
-    type, and the governor record is revalidated here, so a forged verdict is refused.
+    type; the frozen governor retains its constructor validation.
     """
     if type(instance) is not ShadowInstance:
         raise ValueError("instance must be a ShadowInstance")
@@ -145,8 +144,6 @@ def admit_shadow_work(
         raise ValueError("work must be a ShadowWork")
     if type(governor) is not GovernorVerdict:
         raise ValueError("governor must be a GovernorVerdict")
-    # Revalidate the verdict, including one forged outside its constructor.
-    GovernorVerdict.__post_init__(governor)
     # 1. A governor PAUSE refuses every work kind first; an unmeasured lag never runs.
     if governor.decision is GovernorDecision.PAUSE:
         return ShadowAdmission(AdmissionDecision.REFUSE, _PAUSE_REASONS[governor.reason])

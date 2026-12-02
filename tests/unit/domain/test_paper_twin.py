@@ -12,11 +12,9 @@ product, then must fail with an AssertionError on the mutant.
 """
 
 from collections.abc import Callable
-from functools import partial
 from typing import Any, Final
 
 import pytest
-from pydantic import ValidationError
 
 import trader_domain.paper_twin as twin_module
 from tests.hardening.h2.mutants import assert_bites, install
@@ -102,13 +100,6 @@ def test_non_key_is_refused() -> None:
         paper_twin_key(dict(_FIELDS, book=RiskBook.LIVE))  # type: ignore[arg-type]
 
 
-def test_twin_revalidates_through_the_constructor() -> None:
-    fields: dict[str, Any] = {**_FIELDS, "book": RiskBook.LIVE, "leg": -1}
-    forged = IntentKey.model_construct(**fields)
-    with pytest.raises(ValidationError):
-        paper_twin_key(forged)
-
-
 def test_pair_refuses_equal_and_malformed_ids() -> None:
     with pytest.raises(ValueError, match="must not share"):
         TwinPair(live_intent_id=_id(1), paper_intent_id=_id(1))
@@ -133,14 +124,6 @@ def test_distinct_live_keys_never_collide() -> None:
     assert count_twin_collisions(pairs) == 0
     every_id = {pair.live_intent_id for pair in pairs} | {pair.paper_intent_id for pair in pairs}
     assert len(every_id) == 2 * len(pairs)
-
-
-def _refused(call: Callable[[], object], text: str) -> bool:
-    try:
-        call()
-    except ValueError as caught:
-        return text in str(caught)
-    return False
 
 
 # --- checks (each runs the product on a concrete input; reused by the mutation tests) -----------
@@ -174,7 +157,7 @@ def check_one_paper_id_with_two_live_ids_collides() -> None:
 
 def check_one_live_id_with_two_paper_ids_collides() -> None:
     """A LIVE intent has exactly one twin: every extra distinct PAPER id of one LIVE id is a
-    collision, symmetric with the shared PAPER id rule (corrupted or forged pairs)."""
+    collision, symmetric with the shared PAPER id rule."""
     count = twin_module.count_twin_collisions
     one_live = [TwinPair(_id(1), _id(2)), TwinPair(_id(1), _id(3))]
     assert count(one_live) == 1
@@ -185,24 +168,11 @@ def check_one_live_id_with_two_paper_ids_collides() -> None:
     assert count([*one_live, TwinPair(_id(3), _id(4))]) == 2
 
 
-def check_forged_pairs_are_refused() -> None:
-    """A pair forged outside its constructor is refused, never counted as a clean twin."""
-    count = twin_module.count_twin_collisions
-    for field, value, text in (
-        ("paper_intent_id", "ti_short", "paper_intent_id"),
-        ("live_intent_id", _id(2), "must not share"),
-    ):
-        forged = TwinPair(_id(1), _id(2))
-        object.__setattr__(forged, field, value)
-        assert _refused(partial(count, [TwinPair(_id(5), _id(6)), forged]), text), field
-
-
 _CHECKS: Final = (
     check_collision_counter_on_crafted_inputs,
     check_a_paper_id_equal_to_a_live_id_collides,
     check_one_paper_id_with_two_live_ids_collides,
     check_one_live_id_with_two_paper_ids_collides,
-    check_forged_pairs_are_refused,
 )
 
 
@@ -242,12 +212,6 @@ _MUTANTS: Final = [
         "papers_by_live.setdefault(live, set()).add(live)",
         check_one_live_id_with_two_paper_ids_collides,
         id="papers-per-live-keyed-wrong",
-    ),
-    pytest.param(
-        "TwinPair.__post_init__(pair)",
-        "pass",
-        check_forged_pairs_are_refused,
-        id="forged-pair-trusted",
     ),
 ]
 

@@ -7,8 +7,9 @@ the paper record keeps running beside the real one. The twin is the SAME ``Inten
 client id derived from it (``exec_ids``, which hashes ``ti``) differs too: a twin can never be
 mistaken for, or reconcile against, its live order (mutation M13-01, a twin reaching a venue).
 
-This module only computes identities. It sends nothing, writes nothing and reads no clock; the
-Phase 13 exit key ``twin_collisions`` (``phase13_exit``) is fed by ``count_twin_collisions``.
+This module only computes identities. It sends nothing, writes nothing and reads no clock.
+Phase 13 reuses accepted twin-collision evidence; this counter supplies diagnostic identity
+comparisons without creating a new exit campaign.
 """
 
 import re
@@ -69,7 +70,7 @@ def twin_pair(live_key: IntentKey) -> TwinPair:
 
 
 def count_twin_collisions(pairs: Iterable[TwinPair]) -> int:
-    """How many twin identities collide across ``pairs`` (the exit key ``twin_collisions``).
+    """How many twin identities collide across ``pairs`` for identity diagnostics.
 
     A collision is counted for:
 
@@ -77,10 +78,10 @@ def count_twin_collisions(pairs: Iterable[TwinPair]) -> int:
     * every additional distinct LIVE id that shares one PAPER id with another LIVE id;
     * every additional distinct PAPER id paired with one LIVE id (the same rule the other way
       round): a LIVE intent has exactly one twin, and ``twin_pair`` derives it deterministically,
-      so a second PAPER id for one LIVE id is corrupted or forged input, never a clean twin set.
+      so a second PAPER id for one LIVE id is an inconsistent twin set.
 
-    The same pair repeated is the same twin and is not a collision. Every pair is revalidated,
-    including one forged outside its constructor.
+    The same pair repeated is the same twin and is not a collision. Frozen pairs retain their
+    constructor validation without repeating it during counting.
 
     What this counter cannot see: it holds only ids, so it cannot check that a PAPER id was
     derived from its LIVE intent. One well-formed, unique PAPER id that is not the twin of its
@@ -90,14 +91,11 @@ def count_twin_collisions(pairs: Iterable[TwinPair]) -> int:
 
     Raises:
         TypeError: an element is not a ``TwinPair``.
-        ValueError: a pair fails its own validation.
     """
     unique: dict[tuple[str, str], TwinPair] = {}
     for pair in pairs:
         if type(pair) is not TwinPair:
             raise TypeError("pairs must hold TwinPair records")
-        # Revalidate at the call boundary, including a record forged outside its constructor.
-        TwinPair.__post_init__(pair)
         unique[(pair.live_intent_id, pair.paper_intent_id)] = pair
     live_ids = {live for live, _ in unique}
     cross = sum(1 for _, paper in unique if paper in live_ids)

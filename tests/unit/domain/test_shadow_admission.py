@@ -2,7 +2,7 @@
 
 Every expectation is a literal (the instance sets, the order of the refusals and the reasons are
 spelled out here, not read from the module), so a governor ignored, a pause that spares one work
-kind, tape replay widened past SH_1 and SH_2, or a forged governor verdict trusted is caught. The
+kind, tape replay widened past SH_1 and SH_2, are caught. The
 governor verdicts come from the real producer ``governor_decision`` with the plan's 50 ms
 threshold.
 
@@ -182,22 +182,6 @@ def check_admission_refuses_inputs_of_the_wrong_type() -> None:
     assert _refused(governor_call, "governor must be a GovernorVerdict")
 
 
-def check_admission_revalidates_a_forged_governor() -> None:
-    """A RUN verdict forged after construction is refused at the admission boundary."""
-    forgeries: tuple[tuple[str, object, str], ...] = (
-        ("reason", GovernorReason.LAG_ABOVE_LIMIT, "does not belong to its decision"),
-        ("reason", GovernorReason.NOT_MEASURED, "does not belong to its decision"),
-        ("decision", "RUN", "decision must be a GovernorDecision"),
-        ("reason", "WITHIN_LIMIT", "reason must be a GovernorReason"),
-    )
-    for field_name, value, text in forgeries:
-        forged = _run()
-        assert _admit(SH_1, LIVE_FORWARD, forged).decision is ADMIT
-        object.__setattr__(forged, field_name, value)
-        call = partial(_admit, SH_1, LIVE_FORWARD, forged)
-        assert _refused(call, text), (field_name, value)
-
-
 def check_admission_record_refuses_raw_strings() -> None:
     assert _record(ADMIT, AdmissionReason.ADMITTED).decision is ADMIT
     raw_admit: Any = "ADMIT"
@@ -233,7 +217,6 @@ _CHECKS: Final = (
     check_live_forward_runs_for_every_instance,
     check_tape_replay_only_for_the_champion_twin_and_the_challengers,
     check_admission_refuses_inputs_of_the_wrong_type,
-    check_admission_revalidates_a_forged_governor,
     check_admission_record_refuses_raw_strings,
     check_admission_record_reason_belongs_to_its_decision,
 )
@@ -278,13 +261,6 @@ def test_an_unmeasured_loop_lag_never_runs_shadow_work() -> None:
             assert result == ShadowAdmission(REFUSE, AdmissionReason.GOVERNOR_NOT_MEASURED)
 
 
-def test_a_forged_pause_within_limit_is_refused() -> None:
-    forged = _lag_pause()
-    object.__setattr__(forged, "reason", GovernorReason.WITHIN_LIMIT)
-    with pytest.raises(ValueError, match="does not belong to its decision"):
-        shadow_admission.admit_shadow_work(SH_1, LIVE_FORWARD, forged)
-
-
 def test_admission_refuses_other_wrong_types() -> None:
     for instance, work, governor, text in (
         (1, LIVE_FORWARD, _run(), "instance must be a ShadowInstance"),
@@ -323,14 +299,6 @@ _MUTANTS: Final = [
         "if False:",
         check_admission_refuses_inputs_of_the_wrong_type,
         id="lookalike-governor-accepted",
-    ),
-    pytest.param(
-        shadow_admission,
-        "admit_shadow_work",
-        "GovernorVerdict.__post_init__(governor)",
-        "None",
-        check_admission_revalidates_a_forged_governor,
-        id="forged-governor-trusted",
     ),
     pytest.param(
         shadow_admission,

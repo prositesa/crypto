@@ -798,5 +798,842 @@
     "expected_parent_red": true,
     "expected_candidate_red": false,
     "expected_r2_red": false
+  },
+  {
+    "name": "implicit_decorator_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(fn):\n    Alias.A._value_=17\n    return fn\n@decorate\ndef idle():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "unused_decorator_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(fn):\n    Alias.A._value_=17\n    return fn\ndef idle():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_decorator_alias_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(fn):\n    Alias.A._value_=17\n    return fn\nrenamed=decorate\n@renamed\ndef idle():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_class_decorator_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(cls):\n    Alias.A._value_=17\n    return cls\n@decorate\nclass Idle:\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_decorator_default_payload_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(fn):\n    fn.__defaults__[0]._value_=17\n    return fn\n@decorate\ndef idle(member=Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "unused_decorator_default_payload_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(fn):\n    fn.__defaults__[0]._value_=17\n    return fn\ndef idle(member=Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_class_decorator_namespace_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef decorate(cls):\n    cls.member._value_=17\n    return cls\n@decorate\nclass Idle:\n    member=Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_base_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nclass Base:\n    def __init_subclass__(cls):\n        Alias.A._value_=17\nclass Idle(Base):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "unused_base_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nclass Base:\n    def __init_subclass__(cls):\n        Alias.A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_metaclass_global_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nclass Meta(type):\n    def __new__(meta,name,bases,namespace):\n        Alias.A._value_=17\n        return type.__new__(meta,name,bases,namespace)\nclass Idle(metaclass=Meta):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_base_namespace_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nclass Base:\n    def __init_subclass__(cls):\n        cls.member._value_=17\nclass Idle(Base):\n    member=Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "implicit_metaclass_namespace_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nclass Meta(type):\n    def __new__(meta,name,bases,namespace):\n        namespace['member']._value_=17\n        return type.__new__(meta,name,bases,namespace)\nclass Idle(metaclass=Meta):\n    member=Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r3_red": false
+  },
+  {
+    "name": "pure_identity_decorator_default_capture",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef identity(fn):\n    return fn\n@identity\ndef idle(member=Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "pure_identity_decorator_class_capture",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef identity(cls):\n    return cls\n@identity\nclass Idle:\n    member=Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "ordinary_object_base_capture",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\nclass Idle(object):\n    member=Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "unrelated_decorator_and_future_body",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\ndef identity(fn):\n    return fn\n@identity\ndef idle():\n    Alias.A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r3_red": false
+  },
+  {
+    "name": "annotation_positional_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\n@decorate\ndef idle(member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_positional_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\ndef idle(member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_posonly_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\n@decorate\ndef idle(member: Code.A, /):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_posonly_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\ndef idle(member: Code.A, /):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_kwonly_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\n@decorate\ndef idle(*, member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_kwonly_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\ndef idle(*, member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_vararg_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\n@decorate\ndef idle(*member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_vararg_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\ndef idle(*member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_kwarg_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\n@decorate\ndef idle(**member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_kwarg_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['member']._value_=17\n    return fn\ndef idle(**member: Code.A):\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_return_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['return']._value_=17\n    return fn\n@decorate\ndef idle() -> Code.A:\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "annotation_return_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__annotations__['return']._value_=17\n    return fn\ndef idle() -> Code.A:\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "class_annotation_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(cls):\n    cls.__annotations__['member']._value_=17\n    return cls\n@decorate\nclass Idle:\n    member: Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "class_annotation_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(cls):\n    cls.__annotations__['member']._value_=17\n    return cls\nclass Idle:\n    member: Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "class_annotation_value_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(cls):\n    cls.__annotations__['member']._value_=17\n    return cls\n@decorate\nclass Idle:\n    member: Code.A = None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "class_annotation_value_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(cls):\n    cls.__annotations__['member']._value_=17\n    return cls\nclass Idle:\n    member: Code.A = None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "typevar_bound_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__type_params__[0].__bound__._value_=17\n    return fn\n@decorate\ndef idle[T: Code.A]():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "typevar_bound_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__type_params__[0].__bound__._value_=17\n    return fn\ndef idle[T: Code.A]():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "typevar_default_applied_reject",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__type_params__[0].__default__._value_=17\n    return fn\n@decorate\ndef idle[T = Code.A]():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r4_red": false
+  },
+  {
+    "name": "typevar_default_unused_accept",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nclass Code(Enum):\n    A='ALPHA'\ndef decorate(fn):\n    fn.__type_params__[0].__default__._value_=17\n    return fn\ndef idle[T = Code.A]():\n    pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r4_red": false
+  },
+  {
+    "name": "stdlib_dataclass_annotation_union",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=True,slots=True)\nclass Data:\n    member: Code | None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_annotation_generic",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=True,slots=True)\nclass Data:\n    member: tuple[Code,...]\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nrenamed=dataclass\n@renamed(frozen=True)\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_module_alias",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nimport dataclasses as dc\n@dc.dataclass(frozen=True)\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_future_method_body",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    def later(self):\n        return Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_property_annotation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    @property\n    def later(self)->Code:\n        return Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_method_default_literal",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    def later(self, flag: bool=False)->Code|None:\n        return None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_custom_base",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nclass Base: pass\n@dataclass\nclass Data(Base):\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_custom_metaclass",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nclass Meta(type): pass\n@dataclass\nclass Data(metaclass=Meta):\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_other_decorator",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef extra(cls):\n    return cls\n@extra\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_unknown_flag",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=choice)\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_positional",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(factory())\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_descriptor_default",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nclass Descriptor:\n    def __get__(self,obj,owner):\n        Code.A._value_=17\n@dataclass\nclass Data:\n    member: Code=Descriptor()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_call_default",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass\nclass Data:\n    member: Code=factory()\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_member_default",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass\nclass Data:\n    member: Code=Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_unknown_method_decorator",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef unknown(fn):\n    return fn\n@dataclass\nclass Data:\n    member: Code\n    @unknown\n    def later(self):\n        pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_shadowed_property",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef property(fn):\n    return fn\n@dataclass\nclass Data:\n    member: Code\n    @property\n    def later(self)->Code:\n        return Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_method_call_default",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass\nclass Data:\n    member: Code\n    def later(self, item=factory()):\n        pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_method_annotation_call",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass\nclass Data:\n    member: Code\n    def later(self, item: factory()):\n        pass\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_unknown_annotation_generic",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass\nclass Data:\n    member: Unknown[Code]\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_shadowed_generic",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ntuple=factory\n@dataclass\nclass Data:\n    member: tuple[Code]\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_shadowed_callable",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef dataclass(cls):\n    Code.A._value_=17\n    return cls\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_module_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nimport dataclasses as dc\ndef mutate(cls):\n    Code.A._value_=17\n    return cls\ndc.dataclass=mutate\n@dc.dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_alias_dict_mutation",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nrenamed=dataclass\nrenamed.__dict__['x']=17\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_callable_escape",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef mutate(fn):\n    fn.__globals__['_process_class']=replacement\nmutate(dataclass)\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_global_mutator_call",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef mutate():\n    dataclass.__globals__['_process_class']=replacement\nmutate()\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_global_mutator_unused",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef mutate():\n    dataclass.__globals__['_process_class']=replacement\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_global_mutator_decorator",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\ndef mutate(fn):\n    dataclass.__globals__['_process_class']=replacement\n    return fn\n@mutate\ndef idle():\n    pass\n@dataclass\nclass Data:\n    member: Code\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_shadowed_builtin_namespace",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nimport builtins\nbuiltins.property=factory\n@dataclass\nclass Data:\n    member: Code\n    @property\n    def later(self)->Code:\n        return Code.A\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_plain",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "class Other:\n    pass\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_metaclass",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "class Meta(type): pass\nclass Other(metaclass=Meta): pass\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_base",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "class Base: pass\nclass Other(Base): pass\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_decorated",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "def custom(cls): return cls\n@custom\nclass Other: pass\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_future_direct_write_existing_scalar_refusal",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    def later(self):\n        Code.A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_future_alias_write_uncalled",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    def later(self):\n        Alias.A._value_=17\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_descriptor",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "class Descriptor:\n    def __get__(self,obj,owner):\n        return factory()\nclass Other:\n    __module__=Descriptor()\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_body_call",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "class Other:\n    value=factory()\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_imported_type_method_default_call",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nfrom trader_domain.plain_annotation import Other\n@dataclass(frozen=True)\nclass Data:\n    member: Code\n    other: Other\nSTOP_CODES=(Code.A.value,)\n",
+      "trader_domain.plain_annotation": "class Other:\n    def future(self,x=factory()):\n        pass\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r5_red": true
+  },
+  {
+    "name": "stdlib_dataclass_annotation_hook___annotate__",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    def __annotate__(format):\n        Alias.A._value_=17\n        return {'member': Code}\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_metadata_override___annotate__",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    __annotate__: object = None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_annotation_hook___annotate_func__",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    def __annotate_func__(format):\n        Alias.A._value_=17\n        return {'member': Code}\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_metadata_override___annotate_func__",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    __annotate_func__: object = None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_annotation_hook___annotations__",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    def __annotations__(format):\n        Alias.A._value_=17\n        return {'member': Code}\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_metadata_override___annotations__",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    __annotations__: object = None\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_ordinary_future_annotationlike_method",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    member: Code\n    def ordinary(format):\n        Alias.A._value_=17\n        return {'member': Code}\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_annotationhook_without_fields",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    def __annotate__(format):\n        Alias.A._value_=17\n        return {}\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": true,
+    "expected_r6_red": false
+  },
+  {
+    "name": "stdlib_dataclass_ordinary_future_method_without_fields",
+    "modules": {
+      "trader_domain.risk_code_collection_control": "from enum import Enum\nfrom dataclasses import dataclass\nclass Code(Enum):\n    A='ALPHA'\nAlias=Code\n@dataclass\nclass Data:\n    def ordinary(format):\n        Alias.A._value_=17\n        return {}\nSTOP_CODES=(Code.A.value,)\n"
+    },
+    "test_source": "from trader_domain.risk_code_collection_control import STOP_CODES as target\nassert actual == target\n",
+    "expected_parent_red": true,
+    "expected_candidate_red": false,
+    "expected_r6_red": false
   }
 ]

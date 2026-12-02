@@ -17,7 +17,8 @@ import json
 from contextlib import AsyncExitStack, ExitStack, asynccontextmanager, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
-from typing import TYPE_CHECKING, Any
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, Any, cast
 
 import pytest
 
@@ -31,10 +32,12 @@ from tests.unit.position import test_native_journal as journal_cases
 from tests.unit.risk.support import STRATEGY_VERSION
 from tests.unit.service import native_paper_market_peer as market_peer
 from tests.unit.service import test_default_paper_execution as execution_cases
+from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.agent.brain.check import OutputCheck
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.execution.engine import ExecStatus
+from trader.execution.intake import IntakeResult
 from trader.execution.protection import ProtectionStatus, book_letter
 from trader.execution.settings_writes import SettingsVerdict
 from trader.execution.system import SystemStatus
@@ -49,7 +52,9 @@ from trader.positions.manager import (
 from trader.positions.native_journal import NativeManagementJournal
 from trader.risk.inputs import RepositoryClock
 from trader.risk.memory_store import EvaluationRequest, RecheckRequest
-from trader.sys.service import paper_protection_records
+from trader.risk.native_paper import NativePaperSystemPhase
+from trader.store.repos.paper_risk import _native_system_journal_value
+from trader.sys.service import paper_order_records, paper_plans, paper_protection_records
 from trader.sys.service.brain import _CoreContextIdentityReader
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
@@ -67,7 +72,7 @@ from trader_domain.brain_pack import (
 from trader_domain.brain_records import CheckStatus, DecisionRecordV2
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_wire import BrainCallRequest, request_sha256
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
 from trader_domain.guard_wire import GateOrigin
@@ -85,9 +90,12 @@ from trader_domain.manage_vocab import (
 )
 from trader_domain.management_command import ManagementRequest
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_intent import IntentOrigin, RiskBook, TradeIntent
+from trader_domain.risk_limits import RiskLimitSet
 from trader_domain.risk_money import FundingModel
-from trader_domain.risk_records import RiskCheckRecord, plain_object
+from trader_domain.risk_ports import GateAnswer
+from trader_domain.risk_records import RiskCheckRecord, canonical_json, plain_object
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_models import (
     OrderRequest,
@@ -108,10 +116,56 @@ if TYPE_CHECKING:
     from trader_domain.brain_ensemble import RoleAnswer
     from trader_domain.clock import Clock
     from trader_domain.learn_adapt import ParamValue
-    from trader_domain.risk_ports import GateAnswer
 
 crossing_peer = market_peer.crossing_peer
 __all__ = ["crossing_peer"]
+
+
+def test_model_scaled_setting_intent_uses_canonical_native_origin() -> None:
+    """Pure MODEL codec DATA from the original P4 calculation, never admission.
+
+    The namespace has no actor, engine, task or issued capture. Only the pure
+    formatter reads it; it is never offered to a Writer or execution boundary.
+    The actual AI/native causal witness below keeps its original scaled input.
+    """
+    current, cut, record, origin = system_cases._model_setting()
+    intent = TradeIntent.model_validate_json(str(origin["intent_json"]), strict=True)
+    assert intent.entry_price is not None
+    document = loads_strict(str(origin["intent_json"]).encode("ascii"))
+    assert isinstance(document, dict)
+    price = format(intent.entry_price, "f")
+    document["entry_price"] = price + ("00" if "." in price else ".00")
+    scaled = TradeIntent.model_validate_json(canonical_bytes(document), strict=True)
+    assert scaled.entry_price == intent.entry_price
+    assert scaled.origin is intent.origin
+    assert canonical_json(scaled) == origin["intent_json"]
+    answer = GateAnswer.model_validate_json(str(origin["answer_json"]), strict=True)
+    inputs = RiskInputs.model_validate_json(str(origin["inputs_json"]), strict=True)
+    limits = RiskLimitSet.model_validate_json(str(origin["limits_json"]), strict=True)
+    data = SimpleNamespace(
+        inputs=SimpleNamespace(
+            held=IntakeResult(intent=scaled, answer=answer),
+            inputs=SimpleNamespace(inputs=inputs, limits=limits),
+        ),
+        outcome_json=None,
+    )
+    encoded = paper_order_records._system_origin(
+        cast("paper_order_records._SystemStage", data), record, NativePaperSystemPhase.TX1
+    )
+    # Every pre-existing canonical model field, record and outcome byte remains
+    # identical to the original MODEL sample; only caller Decimal scale differs.
+    assert loads_strict(encoded.encode("ascii")) == origin
+    value = _native_system_journal_value(current, cut, record, None, origin_json=encoded)
+    assert value.risk_codec == "UNCHANGED"
+    assert value.order_json is None
+    wrong = loads_strict(encoded.encode("ascii"))
+    assert isinstance(wrong, dict)
+    wrong["intent_json"] = paper_plans._json(TradeIntent, scaled)
+    assert wrong["intent_json"] != origin["intent_json"]
+    with pytest.raises(ValueError, match="PAPER_NATIVE_SETTING_MODEL_NONCANONICAL"):
+        _native_system_journal_value(
+            current, cut, record, None, origin_json=canonical_bytes(wrong).decode("ascii")
+        )
 
 
 @dataclass(frozen=True)

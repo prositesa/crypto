@@ -108,6 +108,84 @@ def populated(directory: Path, clock: ManualClock) -> tuple[JournalEntry, ...]:
         return owner.replay()
 
 
+def test_verified_tail_starts_at_the_original_empty_genesis(tmp_path: Path) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        tail_from = getattr(owner, "tail_from", None)
+        assert callable(tail_from), "the verified native journal has no tail port"
+        assert tail_from(0, GENESIS_HASH) == ((), 0, GENESIS_HASH)
+
+
+def test_verified_tail_keeps_original_prefix_across_append_dayroll_and_reopen(
+    tmp_path: Path,
+) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        with pytest.raises(ValueError, match="journal prefix is unavailable"):
+            owner.tail_from(0, None)  # type: ignore[arg-type]
+        first = owner.append(transition(clock))
+        prefix = owner.replay()
+        assert prefix[-1] == first
+        assert owner.tail_from(0, GENESIS_HASH) == (prefix, len(prefix), first.record_hash)
+        assert owner.tail_from(len(prefix), first.record_hash) == (
+            (),
+            len(prefix),
+            first.record_hash,
+        )
+        second = owner.append(admin(clock))
+        added, total, current_tip = owner.tail_from(len(prefix), first.record_hash)
+        assert added == (second,)
+        assert (total, current_tip) == (len(prefix) + 1, second.record_hash)
+        clock.advance_ns(DAY_NS)
+        third = owner.append(transition(clock, ProviderBookState.NEW, ProviderBookState.OK))
+        expected = owner.replay()
+        tail, total, current_tip = owner.tail_from(len(prefix), first.record_hash)
+        assert tail == expected[len(prefix) :]
+        assert (total, current_tip) == (len(expected), third.record_hash)
+        assert len(tail) > 1  # Native day boundary records are included in the physical count.
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as restored:
+        assert restored.tail_from(len(prefix), first.record_hash) == (
+            expected[len(prefix) :],
+            len(expected),
+            third.record_hash,
+        )
+        assert restored.replay() == expected
+    with pytest.raises(JournalBrokenError):
+        restored.tail_from(len(expected), third.record_hash)
+
+
+@pytest.mark.parametrize("count", [True, False, -1, 1.0, None])
+def test_verified_tail_refuses_non_native_or_negative_prefix_counts(
+    tmp_path: Path, count: object
+) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        with pytest.raises(ValueError, match="journal prefix is unavailable"):
+            owner.tail_from(count, GENESIS_HASH)  # type: ignore[arg-type]
+        assert owner.replay() == ()
+
+
+def test_verified_tail_refuses_missing_or_different_original_prefix(tmp_path: Path) -> None:
+    clock = ManualClock(START_NS)
+    with BrainJournal.open(tmp_path, clock, state_digest=state_digest) as owner:
+        first = owner.append(transition(clock))
+        original = owner.replay()
+        for count, tip in (
+            (0, first.record_hash),
+            (1, first.record_hash),
+            (len(original) + 1, first.record_hash),
+            (len(original), GENESIS_HASH),
+        ):
+            with pytest.raises(ValueError, match="journal prefix is unavailable"):
+                owner.tail_from(count, tip)
+        assert owner.replay() == original
+        assert owner.tail_from(len(original), first.record_hash) == (
+            (),
+            len(original),
+            first.record_hash,
+        )
+
+
 def test_append_is_native_hash_chain_and_actual_reopen_preserves_literal_state(
     tmp_path: Path,
 ) -> None:
@@ -211,6 +289,8 @@ def test_partial_write_failure_latches_owner_and_preserves_unacknowledged_tail(
     assert owner.broken
     with pytest.raises(JournalBrokenError):
         owner.replay()
+    with pytest.raises(JournalBrokenError):
+        owner.tail_from(0, GENESIS_HASH)
     with pytest.raises(JournalBrokenError):
         owner.append(admin(clock))
     with pytest.raises(JournalBrokenError):

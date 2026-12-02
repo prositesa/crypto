@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Protocol
 from trader.store.constants import MARKET_DB_FILENAME
 from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import StoreError
+from trader.store.market_schema import MarketStagingWorkRetainedError
 from trader.store.settings import DatabaseSettings
 from trader.store.snapshots import (
     Directory,
@@ -204,10 +205,89 @@ def _staging_directory(
     except BaseException as error:
         if io.failed:
             error.add_note("retained owned staging after failed fsync: " + str(prepared.path))
-        _finish_cleanup(error, lambda: _retire_staging(parent, name, prepared, io))
+        primary = error
+        _finish_cleanup(error, lambda: _retire_failed_staging(parent, name, prepared, io, primary))
         raise
     else:
         _retire_staging(parent, name, prepared, io)
+
+
+def _staging_error_tree(error: BaseException) -> Iterator[BaseException]:
+    """Explicit propagation only; implicit handling context can point to stale custody."""
+    pending = [error]
+    visited: set[int] = set()
+    while pending:
+        current = pending.pop()
+        if id(current) in visited:
+            continue
+        visited.add(id(current))
+        yield current
+        if isinstance(current, BaseExceptionGroup):
+            pending.extend(reversed(current.exceptions))
+        if current.__cause__ is not None:
+            pending.append(current.__cause__)
+
+
+def _retire_failed_staging(
+    parent: Directory,
+    name: str,
+    prepared: Directory,
+    io: DurableIO,
+    primary: BaseException,
+) -> None:
+    """Observe actual original jobs before touching any staging file on a failed build."""
+    prior = tuple(_staging_error_tree(primary))
+    seen = {id(error) for error in prior}
+    owners: set[int] = set()
+    errors: list[BaseException] = []
+    retained = False
+    for error in prior:
+        if not isinstance(error, MarketStagingWorkRetainedError) or id(error.owner) in owners:
+            continue
+        owners.add(id(error.owner))
+        if error.settings.path != prepared.path / MARKET_DB_FILENAME:
+            retained = True
+            primary.add_note("retained staging: original job names a different staging path")
+            continue
+        try:
+            # The original operation observes completion/handles without waiting,
+            # closing a live Store, renewing a deadline or retrying provisioning.
+            error.owner.retire_staging()
+        except BaseException as observed:  # noqa: BLE001 -- Keep every original observation error until the leaf FD closes.
+            if id(observed) not in seen:
+                seen.add(id(observed))
+                errors.append(observed)
+            try:
+                completed_failure = (
+                    error.future.done()
+                    and not error.future.cancelled()
+                    and error.future.exception() is observed
+                )
+            except BaseException as observation_error:  # noqa: BLE001 -- No actual completion proof; preserve this error too.
+                errors.append(observation_error)
+                completed_failure = False
+            # The original retire_staging contract re-raises an actual completed
+            # operation error only AFTER checking that Store/writer custody is gone.
+            # Completion alone, a typed retained debt or an unknown error cannot
+            # substitute for that original observation.
+            if not completed_failure or any(
+                isinstance(item, MarketStagingWorkRetainedError)
+                for item in _staging_error_tree(observed)
+            ):
+                retained = True
+    if retained:
+        primary.add_note(
+            "retained owned staging under original job/handle custody: " + str(prepared.path)
+        )
+    try:
+        if retained:
+            prepared.close()  # Only the leaf's directory FD; every original handle stays owned.
+        else:
+            _retire_staging(parent, name, prepared, io)
+    except BaseException as cleanup:  # noqa: BLE001 -- FD retirement never hides the primary or observed job failure.
+        errors.append(cleanup)
+    if errors:
+        raise BaseExceptionGroup("market staging observation/cleanup failures", errors)
 
 
 def _remove_empty_staging(

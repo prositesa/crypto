@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from trader_domain.paper_readiness import ReadinessStatus
     from trader_domain.promo_alloc import LossEventFlags
     from trader_domain.promo_stage import MoveFacts, ProbationPolicy, Stage
+    from trader_domain.promotion_approval import ApprovalReceipt
 
 
 @dataclass(frozen=True, slots=True)
@@ -213,6 +214,7 @@ class HumanPromotionApproval:
     current_assessment: ApprovalAssessment
     approved_assessment: ApprovalAssessment
     outcome: Literal["APPROVED", "REFUSED"]
+    native_receipt: ApprovalReceipt
 
 
 @dataclass(frozen=True, slots=True)

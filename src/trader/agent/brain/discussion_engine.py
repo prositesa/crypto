@@ -57,8 +57,12 @@ from trader_domain.brain_outputs import (
     Abstain,
     AdvisorV1,
     DecisionV1,
+    DecisionV2,
     ForecastV1,
     GroundingPolicy,
+    Parsed,
+    SchemaMode,
+    parse_recorded_output,
     structured_view,
 )
 from trader_domain.brain_pack import EvidencePack
@@ -93,6 +97,7 @@ from trader_domain.brain_targets import TARGET_VERSION
 from trader_domain.brain_wire import BrainCallRequest, BrainReason, CallPurpose
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.clock import NS_PER_S
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
@@ -165,7 +170,7 @@ def _answer(row: AiCallRecord | AiCallRecordV3 | AiCallRecordV4) -> RoleAnswer:
             None,
             BrainReason.INVALID_OUTPUT,
         )
-    answer: AdvisorV1 | DecisionV1 | None = None
+    answer: AdvisorV1 | DecisionV1 | DecisionV2 | None = None
     reason = row.check_reason or row.result.reason
     # V3's Core check uses its captured receipt. The later journal stamp does
     # not replace that observation; historical v1 keeps its original policy.
@@ -177,11 +182,19 @@ def _answer(row: AiCallRecord | AiCallRecordV3 | AiCallRecordV4) -> RoleAnswer:
         if row.result.output_json is None:
             raise DiscussionRefusedError("DISCUSSION_PARSED_OUTPUT_REQUIRED")
         raw = canonical_bytes(loads_strict(row.result.output_json.encode("utf-8")))
-        answer = (
-            DecisionV1.model_validate_json(raw)
-            if row.role is Role.FINAL
-            else AdvisorV1.model_validate_json(raw)
-        )
+        if row.role is Role.FINAL:
+            if row.output_schema_id not in {"brain.decision.v1", "brain.decision.v2"}:
+                raise DiscussionRefusedError("DISCUSSION_FINAL_SCHEMA_REFUSED")
+            parsed = parse_recorded_output(
+                raw.decode("ascii"), row.output_schema_id, mode=SchemaMode.NATIVE
+            )
+            if not isinstance(parsed, Parsed) or not isinstance(
+                parsed.answer, DecisionV1 | DecisionV2
+            ):
+                raise DiscussionRefusedError("DISCUSSION_PARSED_FINAL_REQUIRED")
+            answer = parsed.answer
+        else:
+            answer = AdvisorV1.model_validate_json(raw)
     elif reason is None:
         raise DiscussionRefusedError("DISCUSSION_ABSENCE_REASON_REQUIRED")
     if row.pack_ref is None:
@@ -423,6 +436,7 @@ class DiscussionEngine:
         policy: EnsemblePolicy,
         routing: RoleRouting = DEFAULT_ROUTING,
         drift_sigma: Decimal = DEFAULT_DRIFT_SIGMA,
+        final_book: RiskBook | None = None,
         cleanup_timeout_ms: int = 2000,
     ) -> None:
         if type(policy) is not EnsemblePolicy:
@@ -433,6 +447,12 @@ class DiscussionEngine:
             raise DiscussionRefusedError("DISCUSSION_CLEANUP_POLICY_REQUIRED")
         self._cleanup_timeout_s = cleanup_timeout_ms / 1000
         self._drift_sigma = drift_sigma
+        if final_book is not None and (
+            type(final_book) is not RiskBook
+            or final_book not in (RiskBook.PAPER, RiskBook.SIMULATION)
+        ):
+            raise DiscussionRefusedError("DISCUSSION_NON_LIVE_BOOK_REQUIRED")
+        self._final_book = final_book
         self.runtime, self.clock = runtime, clock
         self._seats, self._prepare, self._marks = seats, prepare, marks
         self._exchange, self._load, self._policy, self._routing = (
@@ -596,6 +616,8 @@ class DiscussionEngine:
                 raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE")
             if settings_sha256 is not None and settings_sha256 != saved.original_settings_sha256:
                 raise DiscussionRefusedError("DISCUSSION_POLICY_GENERATION_CHANGED")
+            if saved.original_final_book is not self._final_book:
+                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_FINAL_BOOK_REFUSED")
         # Before this cycle's first candidate, exactly as the candidate gate's cut.
         first = next(
             i
@@ -667,6 +689,12 @@ class DiscussionEngine:
             if original.deadlines.get(debit.attempt) != debit.deadline_utc_ns:
                 raise DiscussionRefusedError("DISCUSSION_DEADLINE_BINDING_REFUSED")
         answers = {answer.request_id: answer for answer in ledger.answers}
+        opening = self._opened(entries, episode.episode_id)
+        expected_book = (
+            opening.record.original_final_book
+            if opening is not None and isinstance(opening.record, EpisodeOpenedRecord)
+            else self._final_book
+        )
         calls, held = [], []
         for key, original in self._issued.items():
             if key != request_id_of(
@@ -690,6 +718,8 @@ class DiscussionEngine:
             if observed_absence is not None:
                 answer = observed_absence
             if answer is not None:
+                checked = answer.answer
+                mismatch = isinstance(checked, DecisionV2) and checked.book is not expected_book
                 held.append(
                     RoleAnswer(
                         answer.role,
@@ -697,8 +727,8 @@ class DiscussionEngine:
                         answer.account_id,
                         key,
                         answer.pack_ref,
-                        answer.answer,
-                        answer.reason,
+                        None if mismatch else checked,
+                        BrainReason.INVALID_OUTPUT if mismatch else answer.reason,
                     )
                 )
         return tuple(calls), tuple(held)
@@ -737,7 +767,17 @@ class DiscussionEngine:
             {name: getattr(request, name) for name in BrainCallRequest.model_fields}, strict=True
         )
         call, route = order.call, issued.route
-        schema = "brain.decision.v1" if call.role is Role.FINAL else "brain.advisor.v1"
+        opening = self._opened(self._entries(), episode.episode_id)
+        expected_book = (
+            opening.record.original_final_book
+            if opening is not None and isinstance(opening.record, EpisodeOpenedRecord)
+            else self._final_book
+        )
+        schema = (
+            ("brain.decision.v1" if expected_book is None else "brain.decision.v2")
+            if call.role is Role.FINAL
+            else "brain.advisor.v1"
+        )
         if (
             request.request_id,
             request.cycle_id,
@@ -1138,6 +1178,8 @@ class DiscussionEngine:
         if not isinstance(start.record, CycleStartedRecordV3):
             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_START_REQUIRED")
         original = start.record
+        if original.original_final_book is not self._final_book:
+            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_FINAL_BOOK_REFUSED")
         if original.original_settings_sha256 is not None and (
             settings_sha256 != original.original_settings_sha256
             or original.original_ensemble_policy
@@ -1168,6 +1210,7 @@ class DiscussionEngine:
                 else RoutingSnapshotV1.from_routing(self._routing),
                 original_drift_sigma=None if settings_sha256 is None else episode.drift_sigma,
                 original_settings_sha256=settings_sha256,
+                original_final_book=original.original_final_book,
             )
         )
 
@@ -1298,7 +1341,7 @@ class DiscussionEngine:
             answer = _answer(row).answer
             if (
                 logical_id == vote.request_id
-                and isinstance(answer, DecisionV1)
+                and isinstance(answer, DecisionV1 | DecisionV2)
                 and canonical_sha256(structured_view(answer)) == vote.structured_sha256
             ):
                 matches.append(entry.record_hash)

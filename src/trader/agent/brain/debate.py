@@ -113,7 +113,7 @@ from trader_domain.brain_ensemble import (
     no_decision_outcome,
 )
 from trader_domain.brain_ids import MAX_ATTEMPT, MAX_INT64, episode_id_of, request_id_of
-from trader_domain.brain_outputs import AdvisorV1, DecisionV1
+from trader_domain.brain_outputs import AdvisorV1, DecisionV1, DecisionV2
 from trader_domain.brain_records import DecisionMode, DecisionRecord
 
 _SIDES: Final = (Role.BULL, Role.BEAR)
@@ -357,7 +357,7 @@ def _answers_by_key(
 def _usable(answer: RoleAnswer, episode: Episode) -> bool:
     """True when the call gave an answer about this pack and symbol (an ABSTAIN included)."""
     given = answer.answer
-    if not isinstance(given, AdvisorV1 | DecisionV1):
+    if not isinstance(given, AdvisorV1 | DecisionV1 | DecisionV2):
         return False
     same_pack = answer.pack_ref == episode.pack_ref and given.pack_hash == episode.pack_ref
     return same_pack and given.symbol == episode.symbol

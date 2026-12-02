@@ -63,12 +63,16 @@ from trader_domain.brain_records import (
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ClockOffsetUnavailableError
 from trader_domain.clock_service import ObservedExchangeTime
+from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from decimal import Decimal
 
     from trader.agent.brain.cycle import CycleHandoff
+    from trader.agent.brain.debate import Episode, RoleCall
+    from trader.agent.brain.discussion import RoundMaterial
+    from trader.agent.brain.discussion_engine import SeatRoute
     from trader.agent.brain.pack import PackBuild
     from trader.agent.brain.routing import ForecastRoute
     from trader.agent.brain.runtime import BrainRuntime
@@ -175,18 +179,41 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             else ExchangeTimingV1.unavailable("SOURCE_UNAVAILABLE")
         )
 
+    def prepare_discussion(  # noqa: PLR0913, PLR0917 -- Existing eight-argument DiscussionPreparer port.
+        route: SeatRoute,
+        episode: Episode,
+        call: RoleCall,
+        material: RoundMaterial,
+        pack: EvidencePack,
+        deadline_utc_ns: int,
+        attempt: int,
+        repair_message: str | None,
+    ) -> CompiledBrainCall:
+        return compile_discussion_call(
+            route,
+            episode,
+            call,
+            material,
+            pack,
+            deadline_utc_ns,
+            attempt,
+            repair_message,
+            book=RiskBook.PAPER,
+        )
+
     discussion = (
         DiscussionEngine(
             runtime,
             runtime.clock,
             seats=runtime,
-            prepare=compile_discussion_call,
+            prepare=prepare_discussion,
             marks=marks,
             exchange_ms=exchange_ms,
             load_pack=packs.get,
             policy=initial[2],
             routing=DEFAULT_ROUTING,
             drift_sigma=initial[3],
+            final_book=RiskBook.PAPER,
         )
         if observed and marks is not None
         else None
@@ -203,6 +230,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             original_routing=RoutingSnapshotV1.from_routing(DEFAULT_ROUTING),
             original_drift_sigma=drift,
             original_settings_sha256=generation,
+            original_final_book=RiskBook.PAPER,
         )
 
     def capture_handoff(original: CyclePolicy) -> CycleHandoff:  # noqa: C901 -- This closure retains the original checked HUMAN generation.
@@ -235,6 +263,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
                 or start.original_routing is None
                 or start.original_drift_sigma is None
                 or start.original_settings_sha256 is None
+                or start.original_final_book is not RiskBook.PAPER
             ):
                 return (), "DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE"
             generation = start.original_settings_sha256

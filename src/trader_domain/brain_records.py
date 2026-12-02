@@ -230,6 +230,7 @@ from trader_domain.clock import (
 from trader_domain.clock_service import OwnedExchangeObservation
 from trader_domain.contract_family import SessionGroup
 from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.risk_intent import RiskBook
 from trader_domain.venues import VenueId
 
 TERMINAL_RECORD_VERSION: Final = 2
@@ -2807,6 +2808,9 @@ class CycleStartedRecordV3(JournalRecord):
     original_settings_sha256: Sha256Hex | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    original_final_book: Literal[RiskBook.PAPER, RiskBook.SIMULATION] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -2857,6 +2861,9 @@ class EpisodeOpenedRecord(JournalRecord):
         Field(default=None, exclude_if=lambda value: value is None)
     )
     original_settings_sha256: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    original_final_book: Literal[RiskBook.PAPER, RiskBook.SIMULATION] | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
 

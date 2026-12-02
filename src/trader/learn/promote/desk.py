@@ -337,11 +337,8 @@ class CorePromotionDesk:
         evaluation = _Evaluation(
             request, snapshot, sources, owners, self.repository.clock.now_utc_ns(), operation
         )
-        required = (
-            owners.registry,
-            owners.policy,
-            owners.family,
-            owners.readiness if isinstance(request, ObserveStartInput) else owners.risk,
+        required = (owners.registry, owners.policy, owners.family) + (
+            () if isinstance(request, ObserveStartInput) else (owners.risk,)
         )
         missing = tuple(sorted({item.name for item in required if isinstance(item, MissingOwner)}))
         if missing:
@@ -680,29 +677,17 @@ class CorePromotionDesk:
     ) -> PromotionDecision | PromotionUnavailable:
         if canonical_stage(state.stage) is not Stage.LAB:
             return self._hold(evaluation, "START_OBSERVE_NOT_LAB", ("LAB_STAGE",))
-        if not self._forward(
-            evaluation, evaluation.owners.readiness, policy, SourceKind.OBSERVE_READINESS
-        ):
-            return self._hold(evaluation, "OBSERVE_READINESS_UNKNOWN", ("OBSERVE_READINESS_OWNER",))
-        request, registry, readiness = (
-            evaluation.request,
-            evaluation.owners.registry,
-            evaluation.owners.readiness,
-        )
-        if (
-            not isinstance(request, ObserveStartInput)
-            or isinstance(registry, MissingOwner)
-            or isinstance(readiness, MissingOwner)
-        ):
+        # GL2.3 calls this edge bootstrap only. It creates no order or
+        # statistical verdict; actual runtime and financial admission stay with
+        # their owners. No removed standalone readiness evaluator is recreated.
+        request, registry = evaluation.request, evaluation.owners.registry
+        if not isinstance(request, ObserveStartInput) or isinstance(registry, MissingOwner):
             raise CoreDeskSourceError("PROMOTION_OBSERVE_OWNER_IDENTITIES_DIFFER")
-        if (
-            request.registration_ref != registry.receipt.reference.artifact_id
-            or request.readiness_ref != readiness.receipt.reference.artifact_id
-        ):
+        if request.registration_ref != registry.receipt.reference.artifact_id:
             raise CoreDeskSourceError("PROMOTION_OBSERVE_OWNER_IDENTITIES_DIFFER")
         if policy.native.require_user_approval and not self._approval(evaluation):
-            # At this gate the actual LAB registration, policy, family and
-            # readiness have already been associated. Persist that honest LAB
+            # The actual LAB registration, policy and whole family have been
+            # associated. Persist that honest LAB
             # cut so its original assessment can be displayed for approval.
             return self._record(
                 evaluation,
@@ -728,7 +713,7 @@ class CorePromotionDesk:
             niche,
             DeskVerdict.PROMOTE,
             "OBSERVE_STARTED",
-            (_row("observe_readiness", met=True),),
+            (_row("bootstrap_registration", met=True),),
         )
 
     def _gate(

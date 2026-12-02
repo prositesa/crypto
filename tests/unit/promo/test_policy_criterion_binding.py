@@ -9,8 +9,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.promo.test_core_desk import _bootstrap_component, _counts, owner
+from tests.unit.promo.test_promo_desk import POLICY
 from trader.learn.promote.desk import CorePromotionDesk
-from trader.learn.promote.models import CorePromotionUnavailable, PolicyEntry
+from trader.learn.promote.models import CorePromotionUnavailable, PolicyEntry, PromotionDecision
 
 if TYPE_CHECKING:
     from trader.store.writer_thread import WriterThread
@@ -18,10 +19,12 @@ if TYPE_CHECKING:
 __all__ = ["owner"]
 
 
-async def test_criterion_snapshot_excludes_only_runtime_account_bounds_before_zero_order_readiness(
+async def test_criterion_snapshot_excludes_only_account_bounds_before_zero_order_approval(
     owner: WriterThread,
 ) -> None:
-    evaluation, registry, family, policy = await _bootstrap_component(owner)
+    evaluation, registry, family, policy = await _bootstrap_component(
+        owner, values={**POLICY, "promo.require_user_approval": True}
+    )
     producer = tuple(
         entry
         for entry in policy.source.producer_values
@@ -43,8 +46,9 @@ async def test_criterion_snapshot_excludes_only_runtime_account_bounds_before_ze
         registry,
         family,
     )
-    assert isinstance(result, CorePromotionUnavailable)
-    assert result.reason == "OBSERVE_READINESS_UNKNOWN"
+    assert isinstance(result, PromotionDecision)
+    assert result.record.reason == "APPROVAL_PENDING"
+    assert result.state.allocation_applied is None
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 

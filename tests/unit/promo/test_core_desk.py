@@ -45,7 +45,6 @@ from trader.learn.promote.desk_sources import (
     EffectivePolicy,
     ForwardFamily,
     ForwardMember,
-    ForwardStageEvidence,
     LiveAllocationPlan,
     MissingOwner,
     OwnerReceipt,
@@ -1076,7 +1075,7 @@ async def _bootstrap_component(
     values: Mapping[str, PolicyValue] = POLICY,
 ) -> tuple[_Evaluation, RegisteredStrategy, ForwardFamily, desk_module._Policy]:
     # Actual original P14 publication/registrar. Family/policy are component DATA;
-    # readiness, risk and HUMAN owners stay Missing, so this helper admits nothing.
+    # The helper executes no stage effect or financial/HUMAN admission.
     rule, manifest = _rule(), genesis()
     definition = _definition(rule)
     publish_rule_set(owner, manifest, (rule,))
@@ -1155,11 +1154,13 @@ async def _bootstrap_component(
     return evaluation, registry, family, policy
 
 
-async def test_zero_order_bootstrap_reaches_missing_readiness_without_financial_risk(
+async def test_zero_order_bootstrap_reaches_original_approval_without_financial_risk(
     owner: WriterThread,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    evaluation, registry, family, _policy = await _bootstrap_component(owner)
+    evaluation, registry, family, _policy = await _bootstrap_component(
+        owner, values={**POLICY, "promo.require_user_approval": True}
+    )
 
     def no_financial_read(*_args: object) -> bool:
         pytest.fail("zero-order OBSERVE start must not read current financial-risk evidence")
@@ -1168,10 +1169,11 @@ async def test_zero_order_bootstrap_reaches_missing_readiness_without_financial_
     assert isinstance(evaluation.owners.risk, MissingOwner)
     assert family.members[0].paper_reference is None
     result = evaluation.operation.desk._qualified(evaluation, registry, family)
-    assert isinstance(result, CorePromotionUnavailable)
-    assert result.reason == "OBSERVE_READINESS_UNKNOWN"
-    assert result.missing_owners == ("OBSERVE_READINESS_OWNER",)
-    assert "FRESH_P6_RISK_OWNER" in result.context.missing_owners
+    assert isinstance(result, PromotionDecision)
+    assert result.record.reason == "APPROVAL_PENDING"
+    assert result.state.stage is Stage.LAB
+    assert result.state.allocation_applied is None
+    assert result.state.alloc_policy_in_force is None
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 
@@ -1210,48 +1212,8 @@ async def _observe_approval_component(
     evaluation, registry, family, policy = await _bootstrap_component(
         owner, values={**values, "promo.require_user_approval": True}
     )
-    # Controlled readiness DATA is used only to reach a negative approval control.
-    # No readiness producer/positive bootstrap acceptance or HUMAN approval is claimed.
-    source = _owner_data(owner, SourceKind.OBSERVE_READINESS, "readiness:controlled")
-    request = evaluation.request
-    assert isinstance(request, ObserveStartInput)
-    request = request.model_copy(
-        update={
-            "readiness_ref": source.reference.artifact_id,
-            "sources": (*request.sources, source.reference),
-        }
-    )
-    readiness = ForwardStageEvidence(
-        OwnerReceipt(source.reference, 10_000),
-        registry.version_id,
-        registry.lineage_ref,
-        registry.niche_id,
-        "policy:one",
-        "1" * 64,
-        ReadinessStatus.PASS,
-        ComparisonBasis(
-            0,
-            0,
-            "controlled:cost",
-            "controlled:fill",
-            "controlled:calibration",
-            "controlled:sampling",
-            "UTC",
-            "net-R",
-            None,
-        ),
-        None,
-        None,
-        None,
-        None,
-        None,
-    )
-    evaluation = replace(
-        evaluation,
-        request=request,
-        sources=(*evaluation.sources, source),
-        owners=replace(evaluation.owners, readiness=readiness),
-    )
+    # Original bootstrap needs no fabricated readiness artifact. This control
+    # reaches only the missing HUMAN approval branch with component family DATA.
     assert (policy.allocation is not None) is financial_policy
     return evaluation, registry, family, policy
 
@@ -1392,11 +1354,11 @@ def test_live_state_still_requires_actual_applied_share_and_policy(missing: str)
         PromotionState.model_validate(fields)
 
 
-async def test_missing_live_caps_no_longer_prevent_original_lab_or_readiness_hold(
+async def test_missing_live_caps_no_longer_prevent_original_lab_or_approval_hold(
     owner: WriterThread,
 ) -> None:
     evaluation, registry, family, policy = await _bootstrap_component(
-        owner, values=_without_financial_policy()
+        owner, values={**_without_financial_policy(), "promo.require_user_approval": True}
     )
     assert policy.allocation is None
     assert policy.native.max_concurrent_challengers == 3
@@ -1405,9 +1367,10 @@ async def test_missing_live_caps_no_longer_prevent_original_lab_or_readiness_hol
     assert state.allocation_applied is None
     assert state.alloc_policy_in_force is None
     result = evaluation.operation.desk._qualified(evaluation, registry, family)
-    assert isinstance(result, CorePromotionUnavailable)
-    assert result.reason == "OBSERVE_READINESS_UNKNOWN"
-    assert result.context.allocation is None
+    assert isinstance(result, PromotionDecision)
+    assert result.record.reason == "APPROVAL_PENDING"
+    assert result.state.stage is Stage.LAB
+    assert result.state.allocation_applied is None
     assert _counts(owner) == (0, 0, 0, 0, 0)
 
 

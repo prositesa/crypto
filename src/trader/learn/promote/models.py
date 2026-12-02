@@ -326,8 +326,9 @@ class ObserveStartInput(PromotionModel):
     """Request an actual zero-order OBSERVE start, never a statistical gate PASS.
 
     Missing references remain explicit. The Core desk must load the original
-    registration, current policy, forward family and readiness DATA before a
-    positive assignment; a reference alone supplies none of those facts.
+    registration, current policy and whole forward family before the bootstrap
+    assignment. Legacy readiness references remain historical DATA; this edge
+    creates no order, statistical verdict or financial admission.
     """
 
     kind: Literal["START_OBSERVE"] = "START_OBSERVE"
@@ -365,7 +366,13 @@ class ObserveStartInput(PromotionModel):
             (SourceKind.OBSERVE_READINESS, self.readiness_ref),
         ):
             matches = tuple(source for source in self.sources if source.kind is kind)
-            if len(matches) > 1 or (matches and matches[0].artifact_id != expected):
+            if kind is SourceKind.STRATEGY:
+                # The whole cohort carries every member's original registration.
+                # Only the candidate's named registration is this bootstrap ref.
+                selected = tuple(source for source in matches if source.artifact_id == expected)
+                if len(selected) > 1 or (expected is not None and matches and not selected):
+                    raise ValueError("PROMOTION_BOOTSTRAP_SOURCE_REFERENCE_MISMATCH")
+            elif len(matches) > 1 or (matches and matches[0].artifact_id != expected):
                 raise ValueError("PROMOTION_BOOTSTRAP_SOURCE_REFERENCE_MISMATCH")
         return self
 

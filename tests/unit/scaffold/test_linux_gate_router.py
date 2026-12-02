@@ -5454,7 +5454,7 @@ def test_approved_brain_job_is_one_literal_b_only_component_case() -> None:
 
 def _approved_bootstrap_metadata_functions() -> dict[str, Any]:
     """Run the actual pure metadata definitions and their duplicate-key dependency."""
-    wanted = {"refuse", "pairs", "path_ok", "approved_payload_rows", "rows_ok"}
+    wanted = {"refuse", "pairs", "path_ok", "approved_payload_rows", "grok_payload_row", "rows_ok"}
     nodes = [
         node
         for node in ast.parse(gate._ROOT_ROLE_START).body
@@ -5532,6 +5532,109 @@ def test_approved_payload_metadata_refuses_every_noncanonical_large_input(fault:
         binding["payload"]["foreign"] = {"size": 1, "sha256": "1" * 64}
     with pytest.raises(SystemExit):
         scope["rows_ok"](binding["payload"], approved=scope["approved_payload_rows"](binding, body))
+
+
+def _grok_bootstrap_binding() -> tuple[dict[str, Any], dict[str, Any]]:
+    rows = {
+        "grok_cli-1.0.52-linux-x86.bundle.tar.gz": {
+            "size": 117883989,
+            "sha256": "592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e",
+        }
+    }
+    return {"format": "linux-gate.role-bootstrap-binding.v1", "payload": rows}, {
+        "format": "linux-gate.grok-private-tree-payload.v1",
+        "artifacts": rows,
+    }
+
+
+def test_grok_payload_metadata_preserves_old_refusal_then_admits_exact_descriptor() -> None:
+    """The real retained descriptor is DATA; no bundle allocation or native execution."""
+    scope = _approved_bootstrap_metadata_functions()
+    binding, body = _grok_bootstrap_binding()
+    with pytest.raises(SystemExit, match="ROOT_ROLE_SOURCE_REFUSED"):
+        scope["rows_ok"](binding["payload"])
+    descriptor = scope["grok_payload_row"](binding, body)
+    assert descriptor == (
+        "grok_cli-1.0.52-linux-x86.bundle.tar.gz",
+        117883989,
+        "592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e",
+    )
+    scope["rows_ok"](binding["payload"], grok_row=descriptor)
+    assert scope["approved_payload_rows"](binding, body) is False
+
+
+@pytest.mark.parametrize(
+    "fault",
+    [
+        "format",
+        "binding-format",
+        "name",
+        "hash",
+        "size",
+        "bool-size",
+        "float-size",
+        "agreement",
+        "extra",
+        "missing",
+        "payload-type",
+        "artifacts-type",
+    ],
+)
+def test_grok_payload_metadata_refuses_changed_or_mismatched_descriptor(fault: str) -> None:
+    scope = _approved_bootstrap_metadata_functions()
+    binding, body = _grok_bootstrap_binding()
+    leaf = "grok_cli-1.0.52-linux-x86.bundle.tar.gz"
+    if fault == "format":
+        body["format"] = "linux-gate.cli-installed-payload.v1"
+    elif fault == "binding-format":
+        binding["format"] = "linux-gate.release-native-bootstrap-binding.v1"
+    elif fault == "name":
+        binding["payload"]["foreign.tar.gz"] = binding["payload"].pop(leaf)
+    elif fault == "hash":
+        binding["payload"][leaf]["sha256"] = "0" * 64
+    elif fault in {"size", "bool-size", "float-size"}:
+        binding["payload"][leaf]["size"] = {
+            "size": 117883990,
+            "bool-size": True,
+            "float-size": 117883989.0,
+        }[fault]
+    elif fault == "agreement":
+        body["artifacts"] = {}
+    elif fault == "extra":
+        binding["payload"]["foreign"] = {"size": 1, "sha256": "1" * 64}
+    elif fault == "missing":
+        binding["payload"] = {}
+    elif fault == "payload-type":
+        binding["payload"] = []
+    else:
+        body["artifacts"] = []
+    with pytest.raises(SystemExit, match="ROOT_ROLE_SOURCE_REFUSED"):
+        scope["rows_ok"](binding["payload"], grok_row=scope["grok_payload_row"](binding, body))
+
+
+def test_grok_descriptor_keeps_source_default_and_foreign_rows_at_32_mib() -> None:
+    scope = _approved_bootstrap_metadata_functions()
+    binding, body = _grok_bootstrap_binding()
+    descriptor = scope["grok_payload_row"](binding, body)
+    scope["rows_ok"]({"ordinary": {"size": 33554432, "sha256": "1" * 64}})
+    with pytest.raises(SystemExit, match="ROOT_ROLE_SOURCE_REFUSED"):
+        scope["rows_ok"](binding["payload"])
+    with pytest.raises(SystemExit, match="ROOT_ROLE_SOURCE_REFUSED"):
+        scope["rows_ok"]({"ordinary": {"size": 33554433, "sha256": "1" * 64}}, grok_row=descriptor)
+    with pytest.raises(SystemExit, match="ROOT_ROLE_SOURCE_REFUSED"):
+        scope["rows_ok"](
+            {"foreign": {"size": 117883989, "sha256": "1" * 64}},
+            grok_row=("foreign", 117883989, "1" * 64),
+        )
+
+
+def test_non_grok_manifest_keeps_unselected_default_metadata_behavior() -> None:
+    scope = _approved_bootstrap_metadata_functions()
+    rows = {"ordinary": {"size": 7, "sha256": "1" * 64}}
+    binding = {"format": "linux-gate.role-bootstrap-binding.v1", "payload": rows}
+    body = {"format": "linux-gate.cli-installed-payload.v1", "artifacts": rows}
+    assert scope["grok_payload_row"](binding, body) is None
+    scope["rows_ok"](rows)
 
 
 def test_approved_courier_missing_fixed_canonical_artifact_has_no_synthetic_fallback(

@@ -5887,7 +5887,24 @@ def approved_payload_rows(binding, body):
         refuse()
     return True
 
-def rows_ok(rows, approved=False):
+def grok_payload_row(binding, body):
+    if type(body) is not dict or body.get("format") != "linux-gate.grok-private-tree-payload.v1":
+        return None
+    leaf = "grok_cli-1.0.52-linux-x86.bundle.tar.gz"
+    expected = {"size": 117883989,
+                "sha256": "592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e"}
+    if type(binding) is not dict:
+        refuse()
+    rows = binding.get("payload")
+    if (binding.get("format") != "linux-gate.role-bootstrap-binding.v1"
+            or type(rows) is not dict or set(rows) != {leaf}
+            or type(rows.get(leaf)) is not dict or rows[leaf] != expected
+            or type(rows[leaf]["size"]) is not int
+            or type(body.get("artifacts")) is not dict or body["artifacts"] != rows):
+        refuse()
+    return (leaf, expected["size"], expected["sha256"])
+
+def rows_ok(rows, approved=False, grok_row=None):
     if type(rows) is not dict or not rows or len(rows) > 20000:
         refuse()
     for name, row in rows.items():
@@ -5897,15 +5914,19 @@ def rows_ok(rows, approved=False):
                  and row == {"size": 110318926,
                              "sha256": ("aa1cb6e9662c6b91bf9a9ba39195f0d5905f69c61762fa4e7"
                                         "85a3944f5a69568")})
+        grok_large = (
+            grok_row == ("grok_cli-1.0.52-linux-x86.bundle.tar.gz", 117883989,
+                         "592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e")
+            and (name, row["size"], row["sha256"]) == grok_row)
         if (type(row["size"]) is not int or row["size"] < 0
-                or (row["size"] > 33554432 and not large)):
+                or (row["size"] > 33554432 and not large and not grok_large)):
             refuse()
         if type(row["sha256"]) is not str or re.fullmatch(r"[0-9a-f]{64}", row["sha256"]) is None:
             refuse()
 
-def unpack(parent, target, packed, rows, mode, approved=False):
+def unpack(parent, target, packed, rows, mode, approved=False, grok_row=None):
     # No extract/extractall: every path, type, length and byte digest is closed.
-    rows_ok(rows, approved)
+    rows_ok(rows, approved, grok_row)
     expected_dirs = {"/".join(name.split("/")[:i]) for name in rows
                      for i in range(1, len(name.split("/")))}
     with tarfile.open(fileobj=io.BytesIO(packed), mode="r:gz") as archive:
@@ -6066,7 +6087,8 @@ try:
         refuse()
     unpack(parent, "source", source_pack, binding["source"], 0o644)
     unpack(parent, "payload", payload_pack, binding["payload"], 0o444,
-           approved=approved_payload_rows(binding, manifest_body))
+           approved=approved_payload_rows(binding, manifest_body),
+           grok_row=grok_payload_row(binding, manifest_body))
     # The fixed invocation cannot run a caller-supplied command, module or descriptor.
     os.chdir("/scratch/linux-gate-installed-role/" + run + "/source")
     remaining = []

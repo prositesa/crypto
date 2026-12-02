@@ -403,6 +403,7 @@ def test_actual_checkpoints_order_the_passes_when_observed_utc_is_equal_or_moves
     async def scenario() -> None:
         with rig(tmp_path / "paper-causal-order") as paper:
             await paper.venue._genesis(paper.market.capture_clock())
+            paper.repo.result_baseline()
             await asyncio.to_thread(
                 paper.repo.record_restart_results,
                 paper.clock.now_utc_ns(),

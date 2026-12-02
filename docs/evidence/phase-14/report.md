@@ -16,6 +16,18 @@ P12 SQL, and runtime fixtures use the production registry. The five-path native
 TRADE_COMPLETED publisher is being built on the released P6 c729 source; it is
 not included in this checkpoint or claimed as runtime acceptance.
 
+The first resumed x86 B diagnostic ran exact clean `462a5050f0966baa0729d65650ab0591c6947a79`:
+280 passed and 10 failed in 39.42 seconds, with no skips. Four new causal-order controls
+omitted the actual PAPER startup census, and six gate controls omitted explicit member
+frequency predictions. The fixtures now supply those original controlled inputs; production
+refusals remain intact and the repair is not yet rerun. The original process is terminal,
+its exact-source Docker count is zero, and its verified archive is
+`DIAG-P14-RUNTIME-462A-XB-20261202.zip`, SHA-256
+`01616805407c65ec3944c81028cfd7501af0e60014a41f0742735d82cdce1a2e`.
+The separate publisher candidate `a8b8c456db` retains the actual completion in the original
+checkpoint FULL. Independent delta review found one unresolved same-process retry latch;
+that candidate is not integrated or accepted.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning
@@ -68,8 +80,9 @@ Six pinned REFERENCE_ONLY comparisons (DuckDB, QuantStats, APScheduler, Jesse,
 TradingAgents and HKUDS) are saved in that directory's
 `external-reference-comparisons.json`; no code/dependency was adopted, and
 HKUDS copying remains license-blocked. Observed source 5909b5f1 is preserved.
-Unapplied Class S and architecture offers remain under `owner-proposals/`;
-their requests are paused and their static checks confer no runtime authority.
+The original Class S and architecture offers remain under `owner-proposals/`.
+Their specifically released source hunks are now composed; the saved offers and static
+checks confer no independent native authority or runtime acceptance.
 
 ## Measured source gaps
 

@@ -84,10 +84,16 @@ def registration(
     book: str = "PAPER",
 ) -> RegisterInput:
     rules = policies(estimate=estimate)
-    change = (
-        ParamChange(**(ladder.CHANGE.model_dump() | {"new": D("0.6")}))
-        if tighten
-        else ladder.CHANGE
+    # Explicit controlled source predictions, including the existing member-frequency gate.
+    change = ParamChange(
+        **(
+            ladder.CHANGE.model_dump()
+            | {
+                "new": D("0.6") if tighten else ladder.CHANGE.new,
+                "predicted_frequency_before": D(25),
+                "predicted_frequency_after": D(20) if tighten else D(30),
+            }
+        )
     )
     prereg = ladder.prereg(
         policy_hash=rules.content_hash,

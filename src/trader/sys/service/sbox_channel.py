@@ -693,7 +693,7 @@ class _PurposeLink:
             or type(frame["payload"]) is not dict
             or (
                 frame["verb"] == "stream.attach"
-                and set(frame["payload"]) == {"venue", "segment"}
+                and set(frame["payload"]) in ({"venue", "segment"}, {"venue", "scoped_frames"})
                 and not self.session_liveness_allowed
             )
             or canonical_bytes(frame) != body

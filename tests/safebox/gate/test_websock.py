@@ -42,7 +42,7 @@ from tests.safebox.gate.loopback import (
 from trader_safebox.gate import websock
 from trader_safebox.gate.http import Connector, rehearsal_origins
 from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKeys
-from trader_safebox.gate.relay import Relay, SessionStatus, Subscription
+from trader_safebox.gate.relay import Relay, ScopedFrame, SessionStatus, Subscription
 from trader_safebox.gate.senders import read_pool
 from trader_safebox.gate.websock import (
     BYBIT_TOPICS,
@@ -113,7 +113,7 @@ class Collected:
 
     def __init__(self, subscription: Subscription) -> None:
         self.subscription = subscription
-        self.items: list[str | SessionStatus | None] = []
+        self.items: list[str | ScopedFrame | SessionStatus | None] = []
 
     def has(self, wanted: str | None) -> bool:
         self.items.extend(self.subscription.drain())

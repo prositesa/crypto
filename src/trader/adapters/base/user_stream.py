@@ -159,6 +159,12 @@ class RelayedUserStream:
         """One relayed frame of this venue; pure. Subclasses implement it."""
         raise NotImplementedError
 
+    def decode_scoped(
+        self, text: str, *, received_mono_ns: int, received_utc_ns: int
+    ) -> FrameVerdict:
+        """Decode an original frame whose session scope was validated by the hub."""
+        return self.decode(text, received_mono_ns=received_mono_ns, received_utc_ns=received_utc_ns)
+
     @property
     def scope(self) -> VenueScope:
         return self._scope
@@ -338,7 +344,7 @@ class RelayedUserStream:
         cause = _CAUSES.get(signal.end or LinkEnd.DISCONNECTED, StreamStateCause.DISCONNECTED)
         return (*released, self._tag(self._state(connected=False, cause=cause)))
 
-    def _on_item(self, item: StreamItem | HubSignal) -> tuple[_Delivery, ...]:
+    def _on_item(self, item: StreamItem | HubSignal) -> tuple[_Delivery, ...]:  # noqa: PLR0911 -- Each stream state has a distinct outcome.
         """What one hub item delivers now. A released buffer always goes first: an item taken
         from the queue before the wake that ``release`` queued must not overtake it."""
         if isinstance(item, HubSignal):
@@ -347,7 +353,9 @@ class RelayedUserStream:
             return self._inline_gap()
         if item.kind is not StreamItemKind.FRAME or item.text is None:
             return ()  # the hub keeps PING, PONG and ATTACHED for itself
-        usable, accepted = self._frame(item.text)
+        if self._session_required and item.segment is not self._scope.segment:
+            return self._inline_gap(request_snapshot=True)
+        usable, accepted = self._frame(item.text, scoped=self._session_required)
         if not usable or (
             accepted and self._held and len(self._buffer) + len(accepted) > BUFFER_CAP
         ):
@@ -395,13 +403,14 @@ class RelayedUserStream:
             fresh.append((event, identity, token))
         return fresh
 
-    def _frame(self, text: str) -> tuple[bool, list[_Accepted]]:
+    def _frame(self, text: str, *, scoped: bool = False) -> tuple[bool, list[_Accepted]]:
         """(usable, accepted events): an unusable frame is a gap, never a guess."""
         self._counts["frames"] += 1
         if self._duplicate(text):
             self._counts["duplicates"] += 1
             return True, []
-        verdict = self.decode(
+        decoder = self.decode_scoped if scoped else self.decode
+        verdict = decoder(
             text,
             received_mono_ns=self._clock.monotonic_ns(),
             received_utc_ns=self._clock.now_utc_ns(),

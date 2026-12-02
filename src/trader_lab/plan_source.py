@@ -258,7 +258,9 @@ class RawPlanSource:
         self.contexts = MappingProxyType({**self.contexts, plan_id: context})
         self.checkpoint()
 
-    def add_prepared_rule(self, bound: PreparedCrp3Binding, context: PlanContext) -> None:
+    def add_prepared_rule(
+        self, bound: PreparedCrp3Binding, context: PlanContext
+    ) -> tuple[GeneratedPlanFire, ...]:
         """Attach a freshly Core-prepared original rule after real replay warm-up.
 
         The caller supplies its actual RuleRequest/identity/context. No identity or
@@ -267,6 +269,7 @@ class RawPlanSource:
         evaluates the new plan against already-published original tape observations.
         """
         self.checkpoint()
+        start = len(self._fires)
         plan = bound.record.admitted
         now_ms = self.clock.now_utc_ns() // NS_PER_MS
         if (
@@ -303,6 +306,7 @@ class RawPlanSource:
             self._last_event.digest(),
             plans=(plan,),
         )
+        return tuple(self._fires[start:])
 
     def _project(
         self,

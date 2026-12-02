@@ -5,10 +5,9 @@ grants authority. Core supplies its actual typed risk operands. The original P4
 decision, P5 dispatch planner and FM2 matcher compute the results. Future venue
 execution data is passed only to FM2, after the risk decision has completed.
 
-The current tree has no P10 intent_of_plan producer. Recorded-plan replay therefore
-returns the production evaluator's decisions; it does not pretend that a supplied
-TradeIntent was derived from one of them. Likewise, snapshot operands do not prove
-the missing replay-statistics/financial-update producer or a complete Mode B book.
+Recorded-plan replay returns the production evaluator's actual decisions. Fresh
+generation uses the original P10 producer before these same kernels consume its
+intent. Input snapshots and partial executions do not prove a complete Mode B book.
 """
 
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
@@ -230,11 +229,13 @@ class RunnerDeadlineError(TimeoutError):
         recorded: RecordedPlanReplay | None = None,
         *,
         finance: tuple[ReferenceFinanceSnapshot, ...] = (),
+        generated: object | None = None,
     ) -> None:
         super().__init__("backtest processing deadline reached")
         self.completed = completed
         self.recorded = recorded
         self.finance = finance
+        self.generated = generated
 
 
 class RunnerCancelledError(RuntimeError):
@@ -246,11 +247,13 @@ class RunnerCancelledError(RuntimeError):
         recorded: RecordedPlanReplay | None = None,
         *,
         finance: tuple[ReferenceFinanceSnapshot, ...] = (),
+        generated: object | None = None,
     ) -> None:
         super().__init__("backtest cancellation requested")
         self.completed = completed
         self.recorded = recorded
         self.finance = finance
+        self.generated = generated
 
 
 class RunnerExecutionError(ValueError):
@@ -267,12 +270,14 @@ class RunnerExecutionError(ValueError):
         cause: Exception,
         *,
         finance: tuple[ReferenceFinanceSnapshot, ...] = (),
+        generated: object | None = None,
     ) -> None:
         super().__init__(str(cause))
         self.completed = completed
         self.recorded = recorded
         self.cause = cause
         self.finance = finance
+        self.generated = generated
 
 
 @dataclass(frozen=True, slots=True)
@@ -750,6 +755,47 @@ class BacktestRunner:
                 finance=() if self.finance is None else self.finance.snapshots(),
             ) from error
 
+    def begin_generated(self) -> None:
+        """Claim the same single-use R runner for its actual per-profile generator."""
+        if self._used:
+            raise ValueError("one runner is one single-use job replay")
+        if self.mode is not BacktestMode.REFERENCE or self.finance is None:
+            raise ValueError("generated financial execution requires its original R engines")
+        self._used = True
+        self.checkpoint()
+
+    def ingest_replay_event(self, event: ReplayEvent, completed: tuple[KernelResult, ...]) -> None:
+        """One actual event reaches the shared market reader and original finance once."""
+        if (
+            not self.job.experiment.window.start_ns
+            <= event.available_ns
+            < self.job.experiment.window.end_ns
+        ):
+            raise ValueError("job replay stays inside its pre-registered half-open window")
+        self.facts.ingest(event)
+        self.checkpoint(completed)
+        if self.finance is not None:
+            self.finance.ingest(event, checkpoint=lambda: self.checkpoint(completed))
+        self.checkpoint(completed)
+
+    def execute_profile_case(
+        self,
+        event: ReplayEvent,
+        case: AddressedCase,
+        profile: Profile,
+        completed: tuple[KernelResult, ...],
+    ) -> KernelResult:
+        """Use the original per-profile decide/dispatch/financial path at this boundary."""
+        self.checkpoint(completed)
+        if (
+            not self._used
+            or self.finance is None
+            or case.event_key != event_order_key(event)
+            or self.clock.now_utc_ns() != event.available_ns
+        ):
+            raise ValueError("generated execution retains the current original replay boundary")
+        return self._profile_case(event, case.operands, profile)
+
     def _replay_checked(
         self,
         streams: Sequence[Iterable[ReplayEvent]],
@@ -765,20 +811,7 @@ class BacktestRunner:
             ReplayLoop(streams, self.clock),
             lambda: self._deadline(self.deadline_mono_ns, tuple(completed)),
         ):
-            if (
-                not self.job.experiment.window.start_ns
-                <= event.available_ns
-                < self.job.experiment.window.end_ns
-            ):
-                raise ValueError("job replay stays inside its pre-registered half-open window")
-            self.facts.ingest(event)
-            self._deadline(self.deadline_mono_ns, tuple(completed))
-            if self.finance is not None:
-                self.finance.ingest(
-                    event,
-                    checkpoint=lambda: self._deadline(self.deadline_mono_ns, tuple(completed)),
-                )
-            self._deadline(self.deadline_mono_ns, tuple(completed))
+            self.ingest_replay_event(event, tuple(completed))
             consumed += 1
             operands = addressed.pop(event_order_key(event), None)
             if operands is not None:

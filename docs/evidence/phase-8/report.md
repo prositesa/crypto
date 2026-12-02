@@ -7,6 +7,20 @@ Its own source, integration and acceptance evidence remains required. Native Pha
 
 ## Current work and exit evidence, 2026-12-02
 
+The frozen publication batch T now has **663/663 exact remote matches** on
+`bceb03cc373ed3c2a6faeb85967a98b590009b2c`, with unchanged readback and
+no changed local inputs. Manifest SHA256 is
+`18f74727546b68324156fce0dc4390ffd4628274b34265c3b17d9e59feed2003`.
+This proves its original93843/e008/492b source-bound records, not every later
+result. Official cycle82460 published state with42,640 uploads and no state
+conflicts; its overall exit remains1 because13 code-snapshot refs were rejected
+for missing necessary objects. Those failures and169,224 deletion refusals
+remain visible. `sync-82460-T-publication-proof-20261202.json`, SHA256
+`c15a1f5b545853a09a7d7defdea83c43e4c31315e7bd67f35cf560a10bb8970b`,
+records the measured boundary; that record itself and later work are after T.
+The sole official synchronization continues without a competing watcher or a
+policy override.
+
 PR243 merged the Phase 8 resumption decision into main at `ff69d42420` on December 1.
 PR205 incorporated that merge at `27ef183004` along with the Phase 8 audit fixes at `cc194cf5b8`.
 The ordinary merge `fffc888a24` includes current main `ec3eb9b012`; its conflict

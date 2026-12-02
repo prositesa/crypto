@@ -216,6 +216,7 @@ class CoreIncome:
     model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
     mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
+    fill_count_at_income: Annotated[int | None, Field(exclude_if=_absent_mark)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -892,6 +893,14 @@ class CoreSnapshot:
                 or row.income_type != "FUNDING_FEE"
             ):
                 raise ValueError("snapshot funding native identity/type changed")
+            prefix = row.fill_count_at_income
+            if prefix is not None:
+                if type(prefix) is not int or not 0 <= prefix <= len(self.fills):
+                    raise ValueError("snapshot funding original fill prefix is out of range")
+                if any(fill.utc_ns > row.utc_ns for fill in self.fills[:prefix]) or any(
+                    fill.utc_ns < row.utc_ns for fill in self.fills[prefix:]
+                ):
+                    raise ValueError("snapshot funding original fill prefix time changed")
         if any(
             type(row.amount) is not Decimal
             or not row.amount.is_finite()
@@ -2513,6 +2522,9 @@ class VenueCore:
                 "FUNDING_FEE",
                 model_version=self.model_version,
                 mark_state=self._observed_mark_state(),
+                fill_count_at_income=(
+                    len(self.fills) if self.model_version == _FM2_MODEL_VERSION else None
+                ),
             )
             self._funding_ids.add(transaction_id)
             self.income.append(row)

@@ -8,7 +8,6 @@ The frozen no-TP profile chooses no TP rebasing policy.
 from __future__ import annotations
 
 import asyncio
-from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -28,12 +27,16 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-def test_actual_later_primary_fill_updates_current_quantity_without_rewriting_first_fill(  # noqa: PLR0915 -- One real entry, later native fill and immutable first-fill oracles share one lifetime.
+def test_actual_later_primary_fill_updates_current_quantity_without_rewriting_first_fill(
     tmp_path: Path,
 ) -> None:
-    async def scenario() -> None:  # noqa: PLR0915 -- Keep both actual producer cuts and the direct manager failure causal.
-        async with simulation_case(tmp_path, first_cross=True, initial_depth="0.001",
-            risk_fraction="0.002", remainder_policy=RemainderPolicy.KEEP_UNTIL_EXPIRY,
+    async def scenario() -> None:
+        async with simulation_case(
+            tmp_path,
+            first_cross=True,
+            initial_depth="0.001",
+            risk_fraction="0.002",
+            remainder_policy=RemainderPolicy.KEEP_UNTIL_EXPIRY,
         ) as (job, intent, _source):
             clock, exchange = job.clock, job.exchange
             price = intent.entry_price
@@ -46,26 +49,55 @@ def test_actual_later_primary_fill_updates_current_quantity_without_rewriting_fi
             instrument = profile()
             first_fill = exchange.cores[instrument.key].fills[0]
             assert cover.status is ProtectionStatus.VERIFIED
-            frozen = make_profile(entry_price=first_fill.price,
-                stop=cover.trade.stop.trigger_price, quantity=first_fill.quantity)
-            managed = ManagedTrade(trade_ref=trade_id, entry=intent, profile=frozen,
+            frozen = make_profile(
+                entry_price=first_fill.price,
+                stop=cover.trade.stop.trigger_price,
+                quantity=first_fill.quantity,
+            )
+            managed = ManagedTrade(
+                trade_ref=trade_id,
+                entry=intent,
+                profile=frozen,
                 funding_model=FundingModel.DISCRETE,
-                filters=ManageFilters(tick=instrument.price_tick, step=instrument.quantity_step,
-                    min_qty=instrument.minimum_quantity, min_notional=instrument.minimum_notional,
-                    contract_size=None),
-                fill_ns=clock.now_utc_ns(), entry_client_id=cover.trade.entry_client_id)
+                filters=ManageFilters(
+                    tick=instrument.price_tick,
+                    step=instrument.quantity_step,
+                    min_qty=instrument.minimum_quantity,
+                    min_notional=instrument.minimum_notional,
+                    contract_size=None,
+                ),
+                fill_ns=clock.now_utc_ns(),
+                entry_client_id=cover.trade.entry_client_id,
+            )
             manager, corrected, *_ports = _runtime()
             corrected.now = clock.now_utc_ns()
-            opened = await manager.open(managed, opening_fills=ManagementOpeningFillCut(
-                cursor=ExternalFillCursor(source_ref="MODEL-entry:1", saved_sequence=1,
-                    audit_sequence=1, cumulative_quantity=cover.trade.reduced_quantity),
-                filled_quantity=cover.trade.filled_quantity, open_quantity=cover.trade.open_quantity))
+            opened = await manager.open(
+                managed,
+                opening_fills=ManagementOpeningFillCut(
+                    cursor=ExternalFillCursor(
+                        source_ref="MODEL-entry:1",
+                        saved_sequence=1,
+                        audit_sequence=1,
+                        cumulative_quantity=cover.trade.reduced_quantity,
+                    ),
+                    filled_quantity=cover.trade.filled_quantity,
+                    open_quantity=cover.trade.open_quantity,
+                ),
+            )
             original_ids = cover.trade.entry_client_ids
             first_mono = cover.trade.first_fill_mono_ns
-            await job.advance_to(clock.now_utc_ns()+NS_PER_MS, deadline_ns=deadline)
-            exchange.observe(instrument.key, frame(sequence=2, now=clock.now_utc_ns(),
-                mark=str(price), contract=str(price), bids=((str(price-1), "10"),),
-                asks=((str(price-instrument.price_tick), "10"),)))
+            await job.advance_to(clock.now_utc_ns() + NS_PER_MS, deadline_ns=deadline)
+            exchange.observe(
+                instrument.key,
+                frame(
+                    sequence=2,
+                    now=clock.now_utc_ns(),
+                    mark=str(price),
+                    contract=str(price),
+                    bids=((str(price - 1), "10"),),
+                    asks=((str(price - instrument.price_tick), "10"),),
+                ),
+            )
             await job.advance_to(clock.now_utc_ns(), deadline_ns=deadline)
             assert cover.trade.filled_quantity > opened.state.quantity
             assert cover.trade.open_quantity == abs(exchange.cores[instrument.key].quantity)
@@ -75,13 +107,23 @@ def test_actual_later_primary_fill_updates_current_quantity_without_rewriting_fi
             corrected.now = clock.now_utc_ns()
             # On original905 this actual no-TP case raises
             # MANAGEMENT_CURRENT_OWNED_QUANTITY_UNRECONCILED at the old predicate.
-            updated = await manager.observe_external_fills(trade_id, ManagementOpeningFillCut(
-                cursor=ExternalFillCursor(source_ref="MODEL-entry:2", saved_sequence=2,
-                    audit_sequence=2, cumulative_quantity=cover.trade.reduced_quantity),
-                filled_quantity=cover.trade.filled_quantity, open_quantity=cover.trade.open_quantity))
+            updated = await manager.observe_external_fills(
+                trade_id,
+                ManagementOpeningFillCut(
+                    cursor=ExternalFillCursor(
+                        source_ref="MODEL-entry:2",
+                        saved_sequence=2,
+                        audit_sequence=2,
+                        cumulative_quantity=cover.trade.reduced_quantity,
+                    ),
+                    filled_quantity=cover.trade.filled_quantity,
+                    open_quantity=cover.trade.open_quantity,
+                ),
+            )
             assert updated.remaining_quantity == cover.trade.open_quantity
             assert updated.trade == opened.trade
             assert updated.trade.profile.quantity == first_fill.quantity
             assert updated.trade.profile.entry_price == first_fill.price
-            assert updated.state.state_ver == opened.state.state_ver+1
+            assert updated.state.state_ver == opened.state.state_ver + 1
+
     asyncio.run(scenario())

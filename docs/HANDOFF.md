@@ -164,6 +164,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Open work board
 
+- P11 COMPLETION INTEGRATION / SHARED-SUPPORT 2026-12-02 (Root helper p11_native_manager_owner / ef34 / win-naji), codex/p11-p9-completion-ef34 from db9e000247: source4675 SAME-review CLOSED0/ecffd3b4 has original DIAG102PASS/1FAIL/archive19694de8. Exact592f eight-line pinned-spec fixture resume repaired the attach failure without product changes; actual source089d failed/affected two-module DIAG57PASS/0FAIL/archive5375f409, both6CRC/raw/clean/owned0. Static repair PASS; other23 reviewed pins and all9 source unchanged. The bounded9-source/15-test carrier is ready for actual Root factory adoption, preserving RAW8/MF, reader43, neutral5d, ports/horizon and unpinned held assertions. No overlapping result sum, owner296/21 transfer or native/financial/phase acceptance; actual factory/final-train work stays open at Root.
+
 | Task | Owner | Branch/PR | State and next step |
 |---|---|---|---|
 | SPEEDUP13 shared follow-ups | Root Codex 01a20925 / later owners | Shared P6/tool PRs | P5 source-contained predecessors closed with proof; #11 reviewed51 decisions and #13 exact-source checkpoints are complete. Preserve independent shared additions per docs/evidence/phase-5/pr-disposition.md; no new P5 gate. |

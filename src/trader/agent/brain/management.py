@@ -29,6 +29,8 @@ from trader_domain.brain_records import (
     JournalEntry,
     ManagementReviewRecord,
     ManagementReviewRecordV2,
+    management_call_export,
+    management_completion_time_reason,
 )
 from trader_domain.brain_wire import BrainReason
 from trader_domain.canonical_json import content_id
@@ -96,10 +98,8 @@ def _bound_call(
         and (call.result.provider_id, call.result.account_id, call.result.model, call.attempt)
         == (debit.provider_id, debit.account_id, debit.model_id, debit.attempt)
         and debit.prompt_sha256 == call.prompt_sha256
-        and debit.at_utc_ns
-        <= call.result.started_utc_ns
-        <= call.result.received_utc_ns
-        <= call.at_utc_ns
+        and debit.at_utc_ns <= call.result.started_utc_ns <= call.result.received_utc_ns
+        and (call.completion_receipt is not None or call.result.received_utc_ns <= call.at_utc_ns)
     )
 
 
@@ -108,8 +108,15 @@ def _parsed_call(
 ) -> Parsed | Abstain:
     if isinstance(call, AiCallRecordV4):
         return Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT")
+    receipt = call.completion_receipt
+    if isinstance(request, ManagementReviewRecordV2) and request.operation_horizon is not None:
+        if receipt is None:
+            return Abstain(BrainReason.STALE_RESPONSE, "original management receipt is unavailable")
+        reason = management_completion_time_reason(receipt)
+        if reason is not None:
+            return Abstain(reason, "answer is outside the original native call window")
     if call.check is CheckStatus.PARSED and call.result.output_json is not None:
-        if call.at_utc_ns > call.deadline_utc_ns:
+        if receipt is None and call.at_utc_ns > call.deadline_utc_ns:
             raise JournalBrokenError
         return management_result_of(
             management_pack_from_bytes(request.pack_document.encode("ascii")),
@@ -209,6 +216,13 @@ class ManagementReviewResults:
                 and _bound_call(call, debit, dispatched.record_hash)
             ):
                 raise JournalBrokenError
+            if call.completion_receipt is not None:
+                try:
+                    management_call_export(
+                        original, dispatched, invoked, call.completion_receipt.publication
+                    )
+                except ValueError:
+                    raise JournalBrokenError from None
             parsed = _parsed_call(call, request)
             answer = parsed.answer if isinstance(parsed, Parsed) else None
             if answer is not None and not isinstance(answer, ReviewV2):

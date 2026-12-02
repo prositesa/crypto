@@ -25,6 +25,7 @@ from trader.agent.brain.runtime import (
     RuntimeRefusedError,
     Session,
 )
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import request_id_of
 from trader_domain.brain_invocation import InvocationIntent, InvocationKind
@@ -219,6 +220,7 @@ def test_production_context_is_fsynced_before_send_and_keeps_budget_rules(
                 {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
                 {(P, "forecaster"): old.MODEL},
                 prompt_guard=lambda _text: False,
+                output_guard=brain_output_has_secret,
                 charter_hash=None,
             )
             runtime.bind_invocations(CoreInvocationProducer(journal, clock))
@@ -270,6 +272,7 @@ def test_bound_runtime_refuses_missing_explicit_intent_before_any_debit(
                 {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
                 {(P, "forecaster"): old.MODEL},
                 prompt_guard=lambda _text: False,
+                output_guard=brain_output_has_secret,
                 charter_hash=None,
             )
             producer = CoreInvocationProducer(journal, clock)

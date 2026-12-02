@@ -239,6 +239,8 @@ _INT_KEYS: Final = (  # durations, counts, pages, steps (SC-14.2, AI_AGENT.md, D
     "stream.user.keepalive_s",  # P5 E9, L-G (seconds)
     "stream.user.silence_s",  # P5 E9, L-F (seconds)
     "manage.funding.tau_s",  # P11 OP16: whole funding-lead seconds
+    "manage.review.interval_s",  # P11 OP17: whole cadence seconds
+    "manage.review.max_per_day",  # P11 OP17/K17: calls per day across providers
 )
 _FLOAT_KEYS: Final = (  # ratios are floats, never money (GL 0.5); BX-CFG-14
     "rate.ip_weight_fraction",

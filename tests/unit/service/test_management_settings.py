@@ -54,8 +54,14 @@ EDITABLE_DEFAULTS: Final[tuple[tuple[str, object, str, tuple[str, ...]], ...]] =
     ("name", "expected", "wire", "invalid_wires"),
     EDITABLE_DEFAULTS,
     ids=(
-        "be_r", "funding_tau_s", "trail_activate_r", "trail_m",
-        "weekend_hold", "btc_shock_be", "review_interval_s", "review_max_per_day",
+        "be_r",
+        "funding_tau_s",
+        "trail_activate_r",
+        "trail_m",
+        "weekend_hold",
+        "btc_shock_be",
+        "review_interval_s",
+        "review_max_per_day",
     ),
 )
 def test_editable_management_keys_resolve_with_strict_defaults_and_no_ai_access(
@@ -131,6 +137,41 @@ def _selected_settings(*, weekend_hold: bool = True, btc_shock_be: bool = False)
     return build_settings(
         valid_bootstrap(), tuple(row(registry.resolve(name), wire) for name, wire in supplied)
     )
+
+
+@pytest.mark.parametrize(
+    ("name", "wire"),
+    [
+        ("manage.review.interval_s", "0"),
+        ("manage.review.interval_s", "-1"),
+        ("manage.review.max_per_day", "0"),
+        ("manage.review.max_per_day", "25"),
+    ],
+)
+def test_review_settings_preserve_positive_cadence_and_the_shared_daily_cap(
+    name: str, wire: str
+) -> None:
+    with pytest.raises(ConfigError):
+        build_settings(valid_bootstrap(), (row(default_registry().resolve(name), wire),))
+
+
+def test_review_queue_reads_the_supplied_settings_without_changing_entry_profile() -> None:
+    registry = default_registry()
+    baseline = management_settings(build_settings(valid_bootstrap()))
+    selected = management_settings(
+        build_settings(
+            valid_bootstrap(),
+            (
+                row(registry.resolve("manage.review.interval_s"), "21600"),
+                row(registry.resolve("manage.review.max_per_day"), "12"),
+            ),
+        )
+    )
+    assert (baseline.review_interval_ns, baseline.review_max_per_day) == (14400 * NS_PER_S, 24)
+    assert (selected.review_interval_ns, selected.review_max_per_day) == (21600 * NS_PER_S, 12)
+    assert selected.parameter_values == baseline.parameter_values
+    assert selected.tradfi_weekend_hold == baseline.tradfi_weekend_hold
+    assert selected.btc_shock_be == baseline.btc_shock_be
 
 
 def _profile(*, weekend_hold: bool = True, btc_shock_be: bool = False) -> ExitProfile:

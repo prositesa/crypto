@@ -15,6 +15,8 @@ from trader.config.keys import (
     MANAGE_BE_R,
     MANAGE_BTC_SHOCK_BE,
     MANAGE_FUNDING_TAU_S,
+    MANAGE_REVIEW_INTERVAL_S,
+    MANAGE_REVIEW_MAX_PER_DAY,
     MANAGE_TRADFI_WEEKEND_HOLD,
     MANAGE_TRAIL_ACTIVATE_R,
     MANAGE_TRAIL_M,
@@ -35,11 +37,13 @@ from trader_domain.manage_vocab import ExitProfile
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class ManagementSettings:
-    """The four original ParamValues and two flags selected before entry freeze."""
+    """Frozen profile inputs and the independent current review queue settings."""
 
     parameter_values: tuple[ParamValue, ...]
     tradfi_weekend_hold: bool
     btc_shock_be: bool
+    review_interval_ns: int
+    review_max_per_day: int
 
     @property
     def fixed_numbers(self) -> Mapping[str, Decimal]:
@@ -93,4 +97,6 @@ def management_settings(settings: Settings) -> ManagementSettings:
         parameter_values=values,
         tradfi_weekend_hold=settings.get(MANAGE_TRADFI_WEEKEND_HOLD),
         btc_shock_be=settings.get(MANAGE_BTC_SHOCK_BE),
+        review_interval_ns=settings.get(MANAGE_REVIEW_INTERVAL_S) * NS_PER_S,
+        review_max_per_day=settings.get(MANAGE_REVIEW_MAX_PER_DAY),
     )

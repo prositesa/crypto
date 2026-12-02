@@ -3103,6 +3103,24 @@ PHASE_11_MANAGE_KEYS: Final[tuple[AnyKey, ...]] = (
 )
 """Only the four sourced ParamSpecs and two flags; seven numeric policies stay L0 constants."""
 
+MANAGE_REVIEW_INTERVAL_S: Final = int_key(
+    "manage.review.interval_s",
+    default=14400,
+    ge=1,
+    source="P10-11 PLAN OP17: four-hour review cadence; native positive seconds",
+)
+MANAGE_REVIEW_MAX_PER_DAY: Final = int_key(
+    "manage.review.max_per_day",
+    default=24,
+    ge=1,
+    le=24,
+    source="P10-11 PLAN K17/OP17: at most 24 review calls daily across providers",
+)
+PHASE_11_REVIEW_KEYS: Final[tuple[AnyKey, ...]] = (
+    MANAGE_REVIEW_INTERVAL_S,
+    MANAGE_REVIEW_MAX_PER_DAY,
+)
+
 
 REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *STEP_1B_KEYS,
@@ -3130,6 +3148,7 @@ REGISTERED_KEYS: Final[tuple[AnyKey, ...]] = (
     *LINUX_SERVICE_KEYS,
     *BRAIN_KEYS,
     *PHASE_11_MANAGE_KEYS,
+    *PHASE_11_REVIEW_KEYS,
 )
 
 

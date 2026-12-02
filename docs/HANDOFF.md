@@ -10,7 +10,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
-- P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): actual9e63 bind failed EINVAL before Docker, clean source and cleanup COMPLETE (archive96806443). Reviewed135d reopens the same owned group after NEWNS via original validated parent/name, checks identities/cgroup2 and binds that new mount view; oldFD keeps original ownership/retirement. Seam BEFORE1RED/AFTER48PASS retain exact sources; Root normal-import strict3 and Ruff pass after two test-only narrowings. Root source review CLOSED0. Actual kernel/daemon, IMAGE/build egress and phase acceptance OPEN; no host changes, fallback, limit or deadline increase.
+- P6 ARM ENGINE CHECKPOINT 2026-12-02 (Root Codex 01a23026 / win-naji): actual2ca9 now created private cgroup and started ARM dockerd; RED before API because socket path163bytes exceeded Unix pathname capacity (archive25d87386). Owned cleanup COMPLETE/clean source. Reviewed b566 uses new Root0700 /run/p6-engine only inside existing private tmpfs for host/exec-root/pidfile; artifact/data remain original, no new mount/host write/deadline. Unix bind BEFORE1RED; AFTER23PASS/2fixtureFAIL then test-only2PASS preserve exact associations. Root normal-import strict3/Ruff/format GREEN after alpha-equivalent test-local rename. Source CLOSED0; actual server/runtime/IMAGE and phase acceptance OPEN.
 
 
 

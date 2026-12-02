@@ -234,8 +234,8 @@ def test_engine_binds_owned_subtree_when_fresh_cgroup_mount_is_busy(  # noqa: C9
                 assert "--pidfile=/run/p6-engine/daemon.pid" in daemon_arguments[0]
             else:
                 assert not daemon_arguments
-                expected = "FileExistsError" if case == "runtime_exists" else "ProbeError"
-                assert result["failure"]["type"] == expected
+                expected_type = "FileExistsError" if case == "runtime_exists" else "ProbeError"
+                assert result["failure"]["type"] == expected_type
         elif case in {"owned", "reopen"}:
             assert result.get("private_cgroup") == "CREATED", result.get("failure")
             assert (

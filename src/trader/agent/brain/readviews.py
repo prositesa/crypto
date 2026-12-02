@@ -100,13 +100,14 @@ from trader.agent.brain.daily_snapshots import (
 )
 from trader.agent.brain.pool import PoolRefusedError, original_call_plan
 from trader_domain.brain_catalog import Role
-from trader_domain.brain_ensemble import DecisionSource
+from trader_domain.brain_ensemble import DecisionSource, OutcomeKind
 from trader_domain.brain_ids import MAX_INT64, request_id_of
 from trader_domain.brain_outputs import DecisionV1, Parsed, parse_recorded_output, structured_view
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AiCallPlannedRecord,
     AiCallRecordV3,
+    AiCallRecordV4,
     AiDispatchRecordV3,
     BaselineScoreRecord,
     CalibrationSnapshotRecord,
@@ -500,6 +501,7 @@ class _Journal:
                 AiCallPlannedRecord,
                 AiDispatchRecordV3,
                 AiCallRecordV3,
+                AiCallRecordV4,
             ),
         ):
             self.timing_entries[entry.record_hash] = (position, entry)
@@ -744,19 +746,22 @@ class _Journal:
         if decision.final_call_record_hash is not None:
             call_index, call_entry = self.timing_entries[decision.final_call_record_hash]
             call = call_entry.record
-            if not isinstance(call, AiCallRecordV3) or not opened_index < call_index < position:
+            if not isinstance(call, (AiCallRecordV3, AiCallRecordV4)) or not (
+                opened_index < call_index < position
+            ):
                 raise ValueError("decision FINAL differs")
             dispatch_index, dispatch = self.timing_entries[call.dispatch_record_hash]
             if not isinstance(dispatch.record, AiDispatchRecordV3):
                 raise ValueError("decision debit differs")
             plan_index, planned = self.timing_entries[dispatch.record.planned_record_hash]
             plan = original_call_plan(call, dispatch, planned)
+            facts = call.dispatch if isinstance(call, AiCallRecordV4) else call
             if (
                 not opened_index < plan_index < dispatch_index < call_index
                 or plan.episode_opened_record_hash != decision.episode_opened_record_hash
                 or plan.started_record_hash != opened.started_record_hash
-                or call.pack_sha256 != opened.pack_sha256
-                or (call.cycle_id, call.episode_id, call.symbol, call.pack_ref, call.role)
+                or facts.pack_sha256 != opened.pack_sha256
+                or (facts.cycle_id, facts.episode_id, facts.symbol, facts.pack_ref, facts.role)
                 != (
                     decision.cycle_id,
                     decision.episode_id,
@@ -770,7 +775,11 @@ class _Journal:
                 raise ValueError("decision original FINAL plan differs")
             times.append(call.received.exchange_ms)
             final = decision.outcome.final
-            if final is not None:
+            if isinstance(call, AiCallRecordV4):
+                # A real Core refusal has timing/provenance, never a parsed FINAL vote.
+                if final is not None or decision.outcome.kind is not OutcomeKind.NO_DECISION:
+                    raise ValueError("decision FINAL refusal cannot grant a vote")
+            elif final is not None:
                 # The board keeps the logical attempt-0 vote. The exact actual
                 # attempt remains bound above by its call hash, plan and debit.
                 logical_request_id = request_id_of(

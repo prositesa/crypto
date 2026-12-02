@@ -40,6 +40,21 @@ Authority: master prompt and current user answers, the closing `SIMPLIFY-P17-P20
 
 The seventeen external-project allocation tables in `EXTERNAL-COMPONENTS-20261107`, `HUMMINGBOT-20261108`, `JESSE-20261108` and `AGENT-ENGINE-REFERENCES-20261108` assign no independent project row to Phase19: direct allocated/adopted/reference-only/not-selected/open counts are0/0/0/0/0. The React/TypeScript recovery duties in `PORTAL-REACT-TS-20261108` still apply through the actual P17 producer and qualified asset/dependency inputs; the portal recovery row remains OPEN. This does not dispose of another phase's allocated projects.
 
+## FN29 source and write-prefix association
+
+The read-only comparison is attached to59b218112e17caf448137040b31684dfa6824012/treee2ca8ffe362ea1207af28d1ae394ac240481a4f9 and codec integration8ca2e743b6. P5 H=e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685 retains the original wholeb04924de. Canonical `.cache/integration/p5-final-delta-composition-e5298ce0-20261130/composition.INPUT.json` SHA2563929223c2067a0a131bef33b4096b1bb3a89bbb265f65c0d71c8a33ba4711913 and canonical `docs/evidence/phase-5/exit-evidence.json` SHA256ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1, pointer `/current_final_acceptance/row_evidence/hardening_h2_pass`, record that exact qualified head/passed row for real-child200, lying-flush sentinel, CP-PWR and CP4.
+
+The22 sampled test/helper/recon/runtime/writer/migration/audit Git blobs match H and59b; ordinary WriterConnection, WriterLock.release and original authorizer methods match by AST. Matching bytes do not credit unlisted tests or a new native head. Reader/open/precheck/volume and EJ inputs changed; applying04ad/later staging also changes original lifetime/health inputs and needs affected qualification. Existing dispatch-CP kills recover uninterrupted and do not prove new recovery-write kills.
+
+| Actual new write | Required affected evidence; all new runtime cases UNRUN |
+|---|---|
+| `create_snapshot` | OriginalSQLiteOwner VACUUM in-flight; copy fsync/publication before COMPLETE; marker fsync/link/final-dir-sync. Existing SIGKILL test uses SQLiteFixtureOwner. New test_snapshot_publication_kill.py is assigned only original-owner component prefixes. Any visible COMPLETE must pass actual digest/database/schema/daily checks; the source must reopen with full audit/quick_check. |
+| `_replace_stopped` | Staged/prior copy+fsync, before/after replace+directory fsync, then actual Core next-start audit/reconciliation. Existing tests contain no restore SIGKILL/restart. |
+| `_publish_market` | Quarantine+fsync before replace, replace+dir-sync with original staging and retired sidecars. No current kill/restart publication proof; staging integration is under construction. |
+| `recovery_record` | DATA only, no I/O/runtime consumer or S12/outbox/receipt/cutpoint credit. S12/S13 cuts require actual original producers. |
+
+Do not repeat cancelled60-case/whole-container200/heartbeat-only/checkpoint/migration/EJ/emergency/clock campaigns, ARM emulation, LAN-flush rig or12 power cuts. New EJ behavior still requires its causal cases. Global duplicate0/unprotected0/no-entry-before-S11/chain-audit-quick-check/no-write-after-sync-failure assertions require the actual native PAPER composition; component stores supply none of those totals. One physical flat-PAPER cut and actual REC/MIR/portal scopes remain.
+
 ## One remaining-work list
 
 | Row | Remaining obligation and actual owner/input | State |

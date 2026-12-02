@@ -14,6 +14,7 @@ import pytest
 
 import trader_domain
 from tests.conftest import PROJECT_ROOT
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.support.owned_subprocess import run_owned
 from tests.unit.learn.support.kernel import bounded_stream, kernel_fingerprint
 from trader_domain.learn_seq import (
@@ -371,7 +372,7 @@ def _child_output(seed: str) -> dict[str, Any]:
         cwd=PROJECT_ROOT,
         env=environment,
         encoding="utf-8",
-        timeout_s=120,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert done.returncode == 0, done.stderr
     result: dict[str, Any] = json.loads(done.stdout)

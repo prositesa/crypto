@@ -7,11 +7,12 @@ only native durable-state copying and the actual pre-publication commit differ.
 
 from __future__ import annotations
 
+import asyncio
 from asyncio import Lock as AdmissionLock
 from dataclasses import dataclass
 from threading import Lock
 from types import MappingProxyType
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from trader.risk.clock_source import OwnedClockConfig, _copy_clock_config, _new_clock_snapshot
 from trader.risk.durable_state import (
@@ -66,7 +67,7 @@ from trader.risk.memory_store import (
 )
 from trader.risk.prepared import EntryCommitted, PreparedEntry
 from trader.risk.reservations import Dispatch, Fill, Terminal, Unknown
-from trader.risk.virtual_account import VirtualGenesisUnavailable, _PendingVirtual
+from trader.risk.virtual_account import VirtualGenesisUnavailable, _owned_reading, _PendingVirtual
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import OrderRecord
 from trader_domain.exec_publication import (
@@ -74,27 +75,90 @@ from trader_domain.exec_publication import (
     PreparedOrderOutcome,
     PreparedReconPublication,
 )
+from trader_domain.risk_book import RiskScope
 from trader_domain.risk_intent import IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_ports import AuditWriteError, GateAnswer
-from trader_domain.risk_records import GENESIS_HASH
+from trader_domain.risk_records import (
+    GENESIS_HASH,
+    CapitalAllocationChanged,
+    EventKind,
+    RecordKind,
+    RiskEventRecord,
+    RiskStateRecord,
+    content_hash,
+    plain_object,
+)
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
     ReservationLedger,
     expire,
 )
-from trader_domain.risk_state import StateStatus
+from trader_domain.risk_state import LiveCapitalState, StateStatus
 from trader_domain.risk_verdict import ApprovedProtectionIntent
+from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Mapping
+    from collections.abc import Awaitable, Callable, Mapping
     from contextlib import AbstractAsyncContextManager
+    from decimal import Decimal
 
     from trader.risk.paper_config import PaperConfigurationOwner
     from trader.risk.paper_guard import PaperGuardOwner
     from trader.risk.reservations import LifecycleEvent
     from trader.risk.virtual_account import VirtualAccount
     from trader_domain.risk_state import RiskState
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class CapitalValues:
+    """Target DATA only; the original Core creates the journal reference and revision."""
+
+    mode: Literal["SMALL", "LADDER"]
+    rung: Decimal
+    ai_share: Decimal | None
+    ai_source_ref: str | None
+    step_started_exchange_ms: int
+    drawdown_trip_id: str | None
+    drawdown_resume_ref: str | None
+    step_facts_ref: str | None
+
+    def state(self, *, source_ref: str, revision: int) -> LiveCapitalState:
+        return LiveCapitalState(
+            mode=self.mode,
+            rung=self.rung,
+            ai_share=self.ai_share,
+            ai_source_ref=self.ai_source_ref,
+            step_started_exchange_ms=self.step_started_exchange_ms,
+            drawdown_trip_id=self.drawdown_trip_id,
+            drawdown_resume_ref=self.drawdown_resume_ref,
+            step_facts_ref=self.step_facts_ref,
+            source_ref=source_ref,
+            revision=revision,
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class NativeCapitalPublication:
+    """Coordinates returned by the SAME original financial FULL transaction."""
+
+    sequence: int
+    body_sha256: str
+    risk_head: str
+    audit_sequence: int
+    recorded_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class CapitalCommitted:
+    change: StateEventsCommitted
+    capital: LiveCapitalState
+    publication: NativeCapitalPublication
+
+
+type _CapitalPublisher = Callable[
+    [object, str, bytes, int], Awaitable[NativeCapitalPublication | None]
+]
 
 type _EntryPublisher = Callable[
     [
@@ -128,8 +192,9 @@ class NativeFinancialStore:
     _head: Callable[[], str | None]
     _source: object
     _writer: object
+    _capital: _CapitalPublisher | None
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Existing native operations plus the optional capital operation.
         self,
         load: Callable[[], bytes | None],
         publish: Callable[[str | None, bytes], object],
@@ -139,6 +204,7 @@ class NativeFinancialStore:
         *,
         source: object,
         writer: object,
+        capital: _CapitalPublisher | None = None,
     ) -> None:
         for name, value in (
             ("_load", load),
@@ -148,6 +214,7 @@ class NativeFinancialStore:
             ("_head", head),
             ("_source", source),
             ("_writer", writer),
+            ("_capital", capital),
         ):
             object.__setattr__(self, name, value)
 
@@ -174,6 +241,15 @@ class NativeFinancialStore:
         self._check()
         self._publish(parent, body)
         self._check()
+
+    async def publish_capital(
+        self, parent: str, body: bytes, deadline_ns: int
+    ) -> NativeCapitalPublication | None:
+        """The original physical owner performs the bounded FULL/CAS operation."""
+        operation = self._capital
+        if operation is None:
+            raise InvalidCommit("native capital FULL operation is unavailable")
+        return await operation(self._writer, parent, body, deadline_ns)
 
     def publish_entry(  # noqa: PLR0913, PLR0917 -- Fixed native DATA plus actual lease, never a transaction callback.
         self,
@@ -204,7 +280,7 @@ def native_method_matches(value: object, owner: object, original: object) -> boo
     return callable(value)
 
 
-def _issue_native_financial_store(
+def _issue_native_financial_store(  # noqa: PLR0913 -- Preserve native constructor operands and add the capital port.
     load: Callable[[], bytes | None],
     publish: Callable[[str | None, bytes], object],
     verify: Callable[[], None],
@@ -213,10 +289,11 @@ def _issue_native_financial_store(
     *,
     source: object,
     writer: object,
+    capital: _CapitalPublisher | None = None,
 ) -> NativeFinancialStore:
     verify()
     return NativeFinancialStore(
-        load, publish, verify, publish_entry, head, source=source, writer=writer
+        load, publish, verify, publish_entry, head, source=source, writer=writer, capital=capital
     )
 
 
@@ -477,6 +554,8 @@ class DurableRiskRepository:
             None,
         )
         self._store = store
+        self._capital_clock = configured.clock
+        self._last_capital: CapitalCommitted | None = None
         current = store.load_snapshot()
         if current is None and any(value.status is not StateStatus.UNRESTORED for value in copied):
             raise InvalidCommit("new durable Store requires an UNRESTORED native baseline")
@@ -1051,6 +1130,155 @@ class DurableRiskRepository:
                 self._persist(base, candidate)
                 self._root = candidate
         return applied if published else Stale(self._current(latest, book))
+
+    @property
+    def last_capital(self) -> CapitalCommitted | None:
+        """The last actual FULL acknowledgement, including one settled after cancellation."""
+        with self._publication:
+            return self._last_capital
+
+    def _capital_unit(
+        self, base: _Root, expected: AdmissionStamp, venue: VenueId, values: CapitalValues
+    ) -> tuple[_Root, StateEventsCommitted, LiveCapitalState]:
+        book = base.books[RiskBook.LIVE]
+        scope = RiskScope.of_venue(venue)
+        before = next((state for state in book.states if state.scope == scope), None)
+        if (
+            before is None
+            or not before.durable
+            or before.status is not StateStatus.RESTORED
+            or before.equity_estimated
+            or before.ledger.estimated
+        ):
+            raise InvalidCommit("capital change requires the restored native venue ledger")
+        previous = before.capital_ladder
+        revision = 1 if previous is None else previous.revision + 1
+        source_ref = "capital:" + content_hash(
+            {"head": expected.audit_head, "revision": expected.revision, "venue": venue}
+        )
+        capital = values.state(source_ref=source_ref, revision=revision)
+        if (
+            previous is not None
+            and previous.ai_share is not None
+            and (capital.ai_share is None or capital.ai_share > previous.ai_share)
+        ):
+            raise InvalidCommit("AI share may only tighten its acknowledged predecessor")
+        updated = durable_state(before.model_copy(update={"capital_ladder": capital}))
+        try:
+            at_utc_ns = _owned_reading(base, self._capital_clock)[3]
+        except VirtualGenesisUnavailable as error:
+            raise InvalidCommit("capital change requires the original corrected clock") from error
+        event = RiskEventRecord(
+            record_kind=RecordKind.RISK_EVENT,
+            prev_hash=expected.audit_head,
+            at_utc_ns=at_utc_ns,
+            event=CapitalAllocationChanged(
+                event_kind=EventKind.CAPITAL_ALLOCATION_CHANGED,
+                book=RiskBook.LIVE,
+                actor="SYSTEM",
+                venue=venue,
+                prior_unit_ref=None if previous is None else previous.source_ref,
+                prior_revision=0 if previous is None else previous.revision,
+                capital=plain_object(capital),
+            ),
+        ).sealed()
+        state_record = RiskStateRecord(
+            record_kind=RecordKind.RISK_STATE,
+            prev_hash=event.record_hash,
+            at_utc_ns=at_utc_ns,
+            book=RiskBook.LIVE,
+            state=plain_object(updated),
+        ).sealed()
+        records = _state_audit((event, state_record), expected)
+        states = _states(book, (updated,), records, state_copy=durable_state)
+        _trip_events(book.states, states, records)
+        after = AdmissionStamp(RiskBook.LIVE, expected.revision + 1, state_record.record_hash)
+        result = StateEventsCommitted(expected, after, _state_items(records), states)
+        books = dict(base.books)
+        books[RiskBook.LIVE] = _Book(
+            after.revision, states, book.ledger, book.cash_holds, book.virtual
+        )
+        candidate = _Root(
+            after.audit_head,
+            MappingProxyType(books),
+            base.receipts,
+            base.contexts,
+            (*base.records, *(record.to_json().encode("ascii") for record in records)),
+            base.clock,
+            base.market,
+        )
+        return candidate, result, capital
+
+    async def _commit_capital(
+        self, expected: AdmissionStamp, venue: VenueId, values: CapitalValues, deadline_ns: int
+    ) -> CapitalCommitted | Stale:
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise ValueError("original absolute capital deadline required")
+        if self._capital_clock.monotonic_ns() >= deadline_ns:
+            raise TimeoutError("capital change deadline expired")
+        expected = _stamp(expected)
+        if expected.book is not RiskBook.LIVE or type(venue) is not VenueId:
+            raise InvalidCommit("capital change names its native LIVE venue")
+        base, digest = self._capture_published()
+        current = self._current(base, RiskBook.LIVE)
+        if expected != current:
+            return Stale(current)
+        candidate, change, capital = self._capital_unit(base, expected, venue, values)
+        body = encode_step(base, candidate, digest)
+        with self._publication:
+            if self._digest != digest:
+                return Stale(self._current(self._root, RiskBook.LIVE))
+        # Neither the threading publication lock nor an admission lock spans I/O.
+        publication = await self._store.publish_capital(digest, body, deadline_ns)
+        if publication is None:
+            return Stale(self._current(self._capture_root(), RiskBook.LIVE))
+        committed = CapitalCommitted(change, capital, publication)
+        with self._publication:
+            latest = self._root
+            self._last_capital = committed
+            if self._digest != digest:
+                raise AuditWriteError("capital FULL completed across a different financial root")
+            # Clock/market publications alone neither refuse nor retry capital.
+            self._root = _Root(
+                candidate.head,
+                candidate.books,
+                candidate.receipts,
+                candidate.contexts,
+                candidate.records,
+                latest.clock,
+                latest.market,
+            )
+            self._digest = publication.body_sha256
+        return committed
+
+    async def commit_capital_change(
+        self,
+        expected: AdmissionStamp,
+        venue: VenueId,
+        values: CapitalValues,
+        *,
+        deadline_ns: int,
+    ) -> CapitalCommitted | Stale:
+        """Own one original SYSTEM state/FULL unit through cancellation and installation."""
+        task = asyncio.create_task(self._commit_capital(expected, venue, values, deadline_ns))
+        cancelled: asyncio.CancelledError | None = None
+        while True:
+            try:
+                result = await asyncio.shield(task)
+            except asyncio.CancelledError as error:
+                if task.cancelled():
+                    raise
+                cancelled = error if cancelled is None else cancelled
+            except BaseException as error:
+                if cancelled is not None:
+                    raise BaseExceptionGroup(
+                        "capital cancellation and original FULL failure", [cancelled, error]
+                    ) from None
+                raise
+            else:
+                if cancelled is not None:
+                    raise cancelled
+                return result
 
     def commit_state_events(self, unit: PreparedStateEvents) -> StateEventsCommitted | Stale:
         """Publish one audited state transition of a book by CAS, like commit (task P4-15).

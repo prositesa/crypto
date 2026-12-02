@@ -8,9 +8,15 @@ this port. Current runtime consumers remain separately migrated prerequisites.
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import Protocol
+from typing import Protocol, runtime_checkable
 
-from trader_domain.clock import ClockOffsetPolicy, ClockOffsetState, OffsetEstimate, OffsetReason
+from trader_domain.clock import (
+    ClockOffsetPolicy,
+    ClockOffsetSnapshot,
+    ClockOffsetState,
+    OffsetEstimate,
+    OffsetReason,
+)
 from trader_domain.venues import VenueId
 
 
@@ -137,4 +143,13 @@ class OwnedClockService(Protocol):
 
     async def calibrate_adapter(self) -> OffsetEstimate:
         """Use the adapter's kept-session/warm-up lifecycle and original error rules."""
+        ...
+
+
+@runtime_checkable
+class ClockOffsetSnapshotReader(Protocol):
+    """Read the owned immutable estimator snapshot; no refresh, clock read or authority."""
+
+    def offset_snapshot(self) -> ClockOffsetSnapshot:
+        """Capture the actual current estimator namespace without projecting an estimate."""
         ...

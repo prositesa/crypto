@@ -107,6 +107,7 @@ from trader_domain.risk_ports import (
 )
 from trader_domain.risk_records import (
     GENESIS_HASH,
+    CapitalAllocationChanged,
     KillSwitchEngaged,
     KillSwitchReleased,
     RiskCheckRecord,
@@ -135,7 +136,7 @@ from trader_domain.risk_reservations import (
     reserve,
     revoke,
 )
-from trader_domain.risk_state import RiskState, StateStatus
+from trader_domain.risk_state import LiveCapitalState, RiskState, StateStatus
 from trader_domain.risk_verdict import check_record
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
@@ -1052,7 +1053,50 @@ def _states(
         if len(matches) != 1:
             raise AuditWriteError("state update lacks its exact single state record")
         old[state.scope] = state
-    return tuple(old.values())
+    result = tuple(old.values())
+    _capital_events(book.states, result, audited)
+    return result
+
+
+def _capital_events(
+    before: tuple[RiskState, ...], after: tuple[RiskState, ...], records: tuple[AuditItem, ...]
+) -> None:
+    """Every changed capital slot has its actual SYSTEM event and preserves other money state."""
+    old = {state.scope: state for state in before}
+    changed = {
+        state.scope: state
+        for state in after
+        if state.capital_ladder != old[state.scope].capital_ladder
+    }
+    events = tuple(
+        record.event
+        for record in records
+        if isinstance(record, RiskEventRecord)
+        and isinstance(record.event, CapitalAllocationChanged)
+    )
+    if len(events) != len(changed):
+        raise AuditWriteError("each changed capital slot requires its SYSTEM event")
+    seen: set[RiskScope] = set()
+    for event in events:
+        scope = RiskScope.of_venue(event.venue)
+        prior, current = old.get(scope), changed.get(scope)
+        if prior is None or current is None or scope in seen or current.capital_ladder is None:
+            raise AuditWriteError("capital event requires its one native changed venue slot")
+        seen.add(scope)
+        previous, capital = prior.capital_ladder, current.capital_ladder
+        revision = 0 if previous is None else previous.revision
+        reference = None if previous is None else previous.source_ref
+        if (
+            current.book is not RiskBook.LIVE
+            or event.prior_revision != revision
+            or event.prior_unit_ref != reference
+            or capital.revision != revision + 1
+            or LiveCapitalState.model_validate(event.capital) != capital
+            or current != prior.model_copy(update={"capital_ladder": capital})
+        ):
+            raise AuditWriteError(
+                "capital event changed its predecessor or other native money facts"
+            )
 
 
 def _state_items(records: tuple[AuditItem, ...]) -> tuple[StateItem, ...]:
@@ -1086,7 +1130,9 @@ def _state_audit(
                 raise AuditWriteError("a state unit's events precede its state records")
             event = record.event
             if (
-                not isinstance(event, KillSwitchEngaged | KillSwitchReleased)
+                not isinstance(
+                    event, KillSwitchEngaged | KillSwitchReleased | CapitalAllocationChanged
+                )
                 or event.book is not expected.book
             ):
                 raise AuditWriteError("unsupported or foreign state event")

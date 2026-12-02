@@ -793,25 +793,36 @@ class BrainService:
             await self._close_existing_components()
 
     async def _close_existing_components(self) -> None:
+        primary: BaseException | None = None
         try:
             if self._cycle is not None:
                 await self._cycle.close()
-            await self.runtime.close()
-        finally:
-            if self.order_authorities is not None:
-                self.order_authorities.close()
+        except BaseException as error:  # noqa: BLE001 -- Retain the original Cycle failure until every existing owner closes.
+            primary = error
+        try:
             try:
-                await self.server.close()
+                await self.runtime.close()
             finally:
+                if self.order_authorities is not None:
+                    self.order_authorities.close()
                 try:
-                    if self._packs is not None:
-                        self._packs.close()
+                    await self.server.close()
                 finally:
                     try:
-                        if self.admin is not None:
-                            self.admin.close()
+                        if self._packs is not None:
+                            self._packs.close()
                     finally:
-                        self._journal.close()
+                        try:
+                            if self.admin is not None:
+                                self.admin.close()
+                        finally:
+                            self._journal.close()
+        except BaseException as cleanup:
+            if primary is not None:
+                raise primary from cleanup
+            raise
+        if primary is not None:
+            raise primary
 
 
 def _installation_specs(clock: Clock, log: BrainLog) -> dict[ProviderId, ProviderSpec]:

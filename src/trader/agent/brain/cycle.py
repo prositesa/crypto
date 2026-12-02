@@ -190,6 +190,7 @@ class BrainCycleEngine:
         self._open: tuple[str, str, str, tuple[ForecastRoute, ...]] | None = None
         self._wake = asyncio.Event()
         self._task: asyncio.Task[None] | None = None
+        self._closing_task: asyncio.Task[None] | None = None
         self._closed = False
         self._heap: list[tuple[int, int]] = []
         self._last_exchange_ms: int | None = None
@@ -947,14 +948,33 @@ class BrainCycleEngine:
                 self._refresh_offset(policy)
 
     async def close(self) -> None:
-        if self._closed:
-            return
-        self._closed = True
-        self._wake.set()
-        task, self._task = self._task, None
+        if self._closing_task is None:
+            self._closed = True
+            self._wake.set()
+            task, self._task = self._task, None
+            if task is not None:
+                task.cancel()
+            self._closing_task = asyncio.create_task(self._close_owned(task))
+        await BrainRuntime._join_cleanup(self._closing_task)  # noqa: SLF001 -- Same owned-cleanup join retains failure/cancellation until retirement.
+
+    async def _close_owned(self, task: asyncio.Task[None] | None) -> None:
+        failure: BaseException | None = None
         if task is not None:
-            task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+            (retired,) = await asyncio.gather(task, return_exceptions=True)
+            if isinstance(retired, BaseException) and not isinstance(
+                retired, asyncio.CancelledError
+            ):
+                failure = retired
+        try:
+            await self._close_children()
+        except BaseException as cleanup:
+            if failure is not None:
+                raise failure from cleanup
+            raise
+        if failure is not None:
+            raise failure
+
+    async def _close_children(self) -> None:
         for child in self._batch:
             child.cancel()
         if self._batch:

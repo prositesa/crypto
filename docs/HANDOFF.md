@@ -10,6 +10,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 ENTRY CAPTURE OWNER 2026-12-02 (Root helper p11_exit_reconcile_current / ef34 / win-naji), codex/p11-management-entry-capture-ef34: management_entry.py/direct DATA controls source2321 C0/Linux12 is adopted by Root. Remaining owned producer hunk is paper_plans pre-TX2 capture from the actual Settings/generation/accepted-entry getter. P9 getter f0b source is prepared, owner Linux/review pending; no placeholder/backfill/lifetime serialization. Source7/domain/financial_source remain OMS-owned, runtime remains native-owner; factory/lifetime follows explicit release and coordination.
+
 
 - NOTICE TO SHARED SYNC OWNER Root01a2302b, FROM P11 ef34: actual sync-state668a at02:22UTC byte-matches55/62 explicitly named public records; seven newer records remain pending, later artifacts are additional unverified inputs. Official sync11717/34861 ended LOCK_HELD with locks/refusals preserved. Latest readonly lock has PID78212, modified02:52:49UTC; that process is alive. Historical PID126688 measurements are not current status. Current stage/cause remains unmeasured; continue normal publication without takeover, scheduler changes, filter/deletion overrides or timeout guesses.
 

@@ -6,7 +6,7 @@ function that runs its subject on concrete inputs and returns what it measured; 
 is shown GREEN on the real subject and RED on at least one named mutant (lesson 81).
 """
 
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from decimal import ROUND_HALF_EVEN, Context, Decimal, localcontext
 from fractions import Fraction
@@ -832,6 +832,63 @@ def test_independence_spans_the_registration_boundary() -> None:
         assert boundary_control() == ((PatternVerdict.VALIDATED, "V5"),) * 2
 
 
+def cross_symbol_candidate() -> PatternCandidate:
+    """Only the CROSS-symbol gap is short at the registration boundary.
+
+    Discovery: BTC 88, 91, 94, 97 h; ETH 89 to 98 h; SOL 90 to 99 h (registration at 100 h).
+    Confirmation: BTC at 100 h + 1 ns, then BTC 104, ETH 105, SOL 106, BTC 107, ETH 108, SOL 109 h.
+    BTC's first confirmation event is 3 h + 1 ns after BTC's last discovery event (per symbol:
+    spaced) but only 1 h + 1 ns after SOL's last one at 99 h (across symbols: not spaced).
+    """
+    first = PatternEvent(
+        event_ref="c-btc",
+        symbol="BTCUSDT",
+        at_ns=REGISTERED + 1,
+        outcome_r=D("0.5"),
+        regime=RegimeBucket.UP_NORMAL,
+    )
+    return PatternCandidate(
+        pattern_ref="cross-symbol",
+        registered_ns=REGISTERED,
+        discovery=events(12, start_hour=88),
+        discovery_baseline=baseline(10),
+        confirmation=(first, *events(6, start_hour=104, prefix="c")),
+        confirmation_baseline=baseline(10),
+    )
+
+
+def mutant_global_spacing(
+    before: Sequence[PatternEvent], after: Sequence[PatternEvent], spacing_ns: int
+) -> bool:
+    """Mutant: every symbol's first ``after`` event is compared with the last ``before`` event of
+    ANY symbol (the global maximum): the cross-symbol rule the kernel must not invent."""
+    if not before:
+        return True
+    latest = max(event.at_ns for event in before)
+    first: dict[str, int] = {}
+    for event in after:
+        first.setdefault(event.symbol, event.at_ns)
+    return all(at_ns - latest >= spacing_ns for at_ns in first.values())
+
+
+def cross_symbol_control() -> tuple[PatternVerdict, str]:
+    result = discover_patterns([cross_symbol_candidate()], policy())[0]
+    return result.verdict, result.stage
+
+
+def test_registration_boundary_spacing_is_per_symbol_only() -> None:
+    # The caller thins across symbols (module docstring); the kernel admits this candidate.
+    assert cross_symbol_control() == (PatternVerdict.VALIDATED, "V5")
+    with patched("_spaced_across", mutant_global_spacing):
+        assert cross_symbol_control() == (PatternVerdict.NOT_INDEPENDENT, "V3")
+        # The boundary control alone cannot tell this mutant from the real rule: in both of its
+        # rows the global and the per-symbol last discovery event are SOL's at 99 h.
+        assert boundary_control() == (
+            (PatternVerdict.VALIDATED, "V5"),
+            (PatternVerdict.NOT_INDEPENDENT, "V3"),
+        )
+
+
 # --- MemoryRecord --------------------------------------------------------------------------------
 
 
@@ -947,6 +1004,30 @@ FORGED_WINDOWS: Final[tuple[dict[str, object], ...]] = (
         "upper_r": None,
         "status": MemoryStatus.INSUFFICIENT_DATA,
     },
+    # ESTIMATED numbers window_estimate never writes: one of mean, lower and upper is off the
+    # 1e-12 grid by 1e-13. Each contains its mean, has half-width about 0.1 and n_eff 40, and is
+    # skewed by at most 2E-13 (under MAX_CENTRE_SKEW_QUANTA), so only the grid can refuse it.
+    {
+        "n_eff": D(40),
+        "mean_r": D("0.2000000000001"),
+        "lower_r": D("0.1"),
+        "upper_r": D("0.3"),
+        "status": MemoryStatus.ESTIMATED,
+    },
+    {
+        "n_eff": D(40),
+        "mean_r": D("0.2"),
+        "lower_r": D("0.0999999999999"),
+        "upper_r": D("0.3"),
+        "status": MemoryStatus.ESTIMATED,
+    },
+    {
+        "n_eff": D(40),
+        "mean_r": D("0.2"),
+        "lower_r": D("0.1"),
+        "upper_r": D("0.3000000000001"),
+        "status": MemoryStatus.ESTIMATED,
+    },
 )
 
 
@@ -962,10 +1043,11 @@ def forged_window_control(model: type[WindowEstimate]) -> list[int]:
 
 
 def test_forged_window_is_refused() -> None:
-    assert forged_window_control(WindowEstimate) == [0, 1, 2, 3, 4]
+    assert forged_window_control(WindowEstimate) == [0, 1, 2, 3, 4, 5, 6, 7]
     assert forged_window_control(LaxWindow) == []
     with patched("_centred", lambda *_args: True):
-        assert forged_window_control(WindowEstimate) == [0, 1, 2, 4]
+        assert forged_window_control(WindowEstimate) == [0, 1, 2, 4, 5, 6, 7]
+    # Without the grid the off-grid n_eff (4) and the three off-grid estimates (5-7) pass.
     with patched("_on_grid", lambda _value: True):
         assert forged_window_control(WindowEstimate) == [0, 1, 2, 3]
 

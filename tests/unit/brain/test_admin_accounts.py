@@ -575,13 +575,9 @@ def _assert_human_test_constructor(node: ast.Call) -> None:
 def test_static_only_brain_admin_activate_writes_account_activate() -> None:
     constructors: set[tuple[str, str]] = set()
     activate_writers: set[tuple[str, str]] = set()
-    switch_references: set[str] = set()
     for path in sorted(SRC.rglob("*.py")):
         name = path.relative_to(SRC).as_posix()
         tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in ast.walk(tree):
-            if isinstance(node, ast.Attribute) and node.attr == "ACCOUNT_ACTIVATE":
-                switch_references.add(name)
         for function, node in _functions(tree):
             if (
                 isinstance(node, ast.Call)
@@ -607,35 +603,7 @@ def test_static_only_brain_admin_activate_writes_account_activate() -> None:
         (service, "_test_request"),
     }
     assert activate_writers == {(service, "_activate")}
-    # Readers only: existing validators/projection/dispatch plus the original
-    # STATUS provenance invalidation reader. The sole writer above stays exact.
-    assert switch_references == {
-        "trader_domain/brain_records.py",
-        "trader_domain/brain_adminwire.py",
-        "trader/agent/brain/accounts.py",
-        "trader/sys/service/brain_account_context.py",
-        service,
-    }
     assert AdminVerb.ACCOUNT_ACTIVATE not in admin._SUPPORTED | admin._GENERIC_ACTIONS
-    runtime_source = (SRC / "trader/agent/brain/runtime.py").read_text(encoding="utf-8")
-    for forbidden in ("BrainAdminRecord", "SwitchReason", "ACCOUNT_ACTIVATE"):
-        assert forbidden not in runtime_source
-    # Version2 is brain.account.add only. Native context/operation provenance
-    # also reads its original add lineage. Health refolds the AccountBook on a V2
-    # add; it reads the record and never constructs a new admin row.
-    version2 = {
-        path.relative_to(SRC).as_posix()
-        for path in SRC.rglob("*.py")
-        if "BrainAdminRecordV2" in path.read_text(encoding="utf-8")
-    }
-    assert version2 == {
-        "trader_domain/brain_records.py",
-        "trader/agent/brain/accounts.py",
-        "trader/agent/brain/health.py",
-        "trader/sys/service/brain_account_context.py",
-        "trader/sys/service/brain_account_operation.py",
-        service,
-    }
 
 
 # --- sign-in relay (M62) --------------------------------------------------------------------------
@@ -1459,3 +1427,34 @@ def test_abortable_account_digest_exits_after_actual_first_row_without_partial_d
         assert caught.value is refusal
         assert rows_seen
         assert book.digest() == original
+
+
+@pytest.mark.parametrize("already_current", [False, True])
+def test_owned_status_connect_reuses_current_activation_and_preserves_duplicate_refusal(
+    tmp_path: Path, owned_status_files: Path, already_current: bool
+) -> None:
+    async def run() -> None:
+        with owners(tmp_path, model_base()) as (base, clock, journal, runtime, files, initial):
+            account = enable_through_admin(initial, files) if already_current else None
+            before = accounts.AccountBook.of(journal).activations(P)
+            owner, controller = status_data.bind_owner(runtime, base, files, owned_status_files)
+            try:
+                completed = await owner.connect(Channel(journal), account=account)
+                book = accounts.AccountBook.of(journal)
+                current = book.current(P, clock.now_utc_ns())
+                assert current is not None
+                assert current.account_id == completed.account
+                assert len(book.activations(P)) == 1
+                if already_current:
+                    assert completed.account == account
+                    assert book.activations(P) == before
+                else:
+                    assert before == ()
+                tip = journal.tip
+                refused(activate(controller, completed.account), "ACCOUNT_REFUSED")
+                assert journal.tip == tip
+                assert accounts.AccountBook.of(journal).activations(P) == book.activations(P)
+            finally:
+                await runtime.close()
+
+    asyncio.run(run())

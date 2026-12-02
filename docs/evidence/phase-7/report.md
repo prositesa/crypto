@@ -658,3 +658,17 @@ are outside that delta and remain explicit unresolved evidence, not silently pas
 Three newly measured portal tripwires count two harmless DTO imports and name the former
 read seam; endpoint/peer/role/cleanup still require all real protections. Repair only
 measured affected control setup and keep original source/result associations.
+
+
+OWN2 test-only repair7bdec1c0 is implemented in the isolated failed-controls carrier:
+retire non-authoritative enum/file reader censuses, preserve all actual activation writer
+and dispatch checks; fixture STATUS setup reuses only the actual current AccountBook
+account with no pending switch, then performs the original real sign-in/status protocol.
+Two new behavioral branches preserve one activation and the production duplicate-activate
+ACCOUNT_REFUSED with unchanged journal. Ruff/format/compile and strict normal-import
+mypy pass; failed AUTH_METHOD HTTP is unchanged and awaits Linux. Original4d refusal code
+was not logged; source inference and future observed results remain distinct.
+
+DIAG-P7-B11-7083-BASE-XB completed GREEN for exactly the four named semantic/architecture/
+CSRF baseline nodes on clean7083. This explicit diagnostic enables the three isolated
+x86 mutations once each; it is neither an ordinary focused leg nor phase acceptance.

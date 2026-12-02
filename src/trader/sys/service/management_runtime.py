@@ -12,7 +12,7 @@ from __future__ import annotations
 import asyncio
 import threading
 from copy import deepcopy
-from typing import TYPE_CHECKING, Literal, cast, overload
+from typing import TYPE_CHECKING, Literal, TypedDict, cast, overload
 
 from pydantic import TypeAdapter
 
@@ -57,6 +57,12 @@ if TYPE_CHECKING:
     from trader_domain.management_command import ManagementRequest
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_ports import RiskGate
+
+
+class _OpeningOptions(TypedDict, total=False):
+    opening_fills: ManagementOpeningFillCut
+    take_profit: TpSlice
+
 
 type _JournalResult = (
     bytes
@@ -942,13 +948,20 @@ class NativeManagementRuntime:
         take_profit: TpSlice | None = None,
     ) -> ManagementRecord:
         captured, cut, target = deepcopy((trade, opening_fills, take_profit))
+        options: _OpeningOptions = {}
+        if cut is not None:
+            options["opening_fills"] = cut
+        if target is not None:
+            options["take_profit"] = target
+        key: tuple[object, ...] = ("open", captured, journal_deadline_ns)
+        if options:
+            key = (*key, cut, target)
         return await self._call(
-            ("open", captured, journal_deadline_ns, cut, target),
+            key,
             lambda: self._manager.open(
                 captured,
                 journal_deadline_ns=journal_deadline_ns,
-                opening_fills=cut,
-                take_profit=target,
+                **options,
             ),
             journal_deadline_ns,
         )

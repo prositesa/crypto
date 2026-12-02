@@ -46,7 +46,7 @@ from trader_domain.venue_write_binding import WriteOperation
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from trader.positions.manager import ManagedTrade
+    from trader.positions.manager import ManagedTrade, ManagementRecord
     from trader_domain.manage_vocab import TpSlice
     from trader_domain.venue_models import OrderRequest
 
@@ -299,6 +299,39 @@ def test_same_native_cut_opens_and_replays_through_actual_core_full(tmp_path: Pa
                 )
                 == opened
             )
+            await runtime.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("explicit_none", [False, True])
+def test_legacy_open_keeps_original_underlying_call_shape(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, explicit_none: bool
+) -> None:
+    async def scenario() -> None:
+        async with owner_cases._runtime(tmp_path, ManualClock(0)) as (owner, _store, _writer):
+            runtime, _port = owner_cases._logical(owner)
+            original = runtime._manager.open
+            calls: list[tuple[ManagedTrade, int]] = []
+
+            async def legacy(trade: ManagedTrade, *, journal_deadline_ns: int) -> ManagementRecord:
+                # This actual pre-extension signature intentionally accepts no new kwargs.
+                calls.append((trade, journal_deadline_ns))
+                return await original(trade, journal_deadline_ns=journal_deadline_ns)
+
+            monkeypatch.setattr(runtime._manager, "open", legacy)
+            trade = _trade()
+            if explicit_none:
+                opened = await runtime.open(
+                    trade,
+                    journal_deadline_ns=owner_cases.WAIT_NS,
+                    opening_fills=None,
+                    take_profit=None,
+                )
+            else:
+                opened = await runtime.open(trade, journal_deadline_ns=owner_cases.WAIT_NS)
+            assert calls == [(trade, owner_cases.WAIT_NS)]
+            assert opened.external_fills is None
             await runtime.close()
 
     asyncio.run(scenario())

@@ -40,6 +40,14 @@ without runtime/wire replacement. Static checks cover the actual composed lane. 
 native owner/queue is not connected and remains explicit HOLD. Linux direct controls and
 whole-lane qualification remain OPEN.
 
+LE5 now retains the immutable canonical RuleVersion tuple and its hash in the same original
+AdaptSet/config/audit FULL. Reads bind the specific set/audit history; activation consumes
+persisted versions and preserves parent closure, and restore returns the original tuple.
+The four-path delta is reviewed C0 with 15 controls written but Linux UNRUN. Stored DTOs do
+not establish installed code availability: AdaptBook stays unavailable until the original
+P10/P16 strategy registration and runtime catalogue are joined. RuleVersionId is not a
+StrategyVersionId and no prefix conversion or substitute catalogue is created.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

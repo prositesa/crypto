@@ -34,6 +34,7 @@ from trader_domain.learn_records import (
     TrainingExample,
     TrainingOrigin,
     c1_causes,
+    fill_vwap,
     loss_class,
     shortfall,
 )
@@ -50,7 +51,9 @@ BODY = "0" * 26
 
 
 def changed[T: BaseModel](model: T, **values: object) -> T:
-    return type(model).model_validate(model.model_copy(update=values))
+    fields = {name: getattr(model, name) for name in type(model).model_fields}
+    fields.update(values)
+    return type(model).model_validate(fields)
 
 
 def cash(amount: str, *, funding: bool = False, asset: str = "USDT") -> CashEvent:
@@ -66,15 +69,14 @@ def cash(amount: str, *, funding: bool = False, asset: str = "USDT") -> CashEven
 def execution(
     *,
     side: PositionDirection = PositionDirection.LONG,
-    model: MarginModel = MarginModel.BINANCE_USDM,
     legs: int = 1,
 ) -> ShortfallInput:
     # One entry/exit may be split without changing economics; three exits are multi-TP.
     prices = (D(110),) if legs == 1 else (D(109), D(111)) if legs == 2 else (D(108), D(110), D(112))
     quantity = D(6) / legs
-    asset = "BTC" if model is MarginModel.BINANCE_COINM else "USDT"
+    asset = "USDT"
     return ShortfallInput(
-        margin_model=model,
+        margin_model=MarginModel.BINANCE_USDM,
         side=side,
         settlement_asset=asset,
         contract_multiplier=D(1),
@@ -101,32 +103,18 @@ def execution(
 
 
 @pytest.mark.parametrize("side", [PositionDirection.LONG, PositionDirection.SHORT])
-@pytest.mark.parametrize("model", [MarginModel.BINANCE_USDM, MarginModel.BINANCE_COINM])
 @pytest.mark.parametrize("legs", [1, 2, 3])
-def test_exact_shortfall_identity_for_linear_inverse_partial_multi_tp(
-    side: PositionDirection, model: MarginModel, legs: int
+def test_exact_shortfall_identity_for_linear_partial_multi_tp(
+    side: PositionDirection, legs: int
 ) -> None:
-    data = execution(side=side, model=model, legs=legs)
+    data = execution(side=side, legs=legs)
     result = shortfall(data)
-    inverse = model is MarginModel.BINANCE_COINM
-    # Independent cash-flow oracle: reciprocal principal or quote cash, without midpoint terms.
-    outgoing = sum(
-        (
-            Fraction(x.quantity)
-            * (1 / Fraction(x.fill_price) if inverse else Fraction(x.fill_price))
-            for x in data.exits
-        ),
-        Fraction(),
-    )
+    # Independent cash-flow oracle: quote cash of the fills, without midpoint terms.
+    outgoing = sum((Fraction(x.quantity) * Fraction(x.fill_price) for x in data.exits), Fraction())
     incoming = sum(
-        (
-            Fraction(x.quantity)
-            * (1 / Fraction(x.fill_price) if inverse else Fraction(x.fill_price))
-            for x in data.entries
-        ),
-        Fraction(),
+        (Fraction(x.quantity) * Fraction(x.fill_price) for x in data.entries), Fraction()
     )
-    sign = (1 if side is PositionDirection.LONG else -1) * (-1 if inverse else 1)
+    sign = 1 if side is PositionDirection.LONG else -1
     gross = sign * (outgoing - incoming)
     assert result.gross_pnl.fraction() == gross
     assert result.economic_net_r is not None
@@ -155,33 +143,34 @@ def test_literal_linear_cost_components_and_rebate_are_exact() -> None:
     assert shortfall(rebate).fee_r == ExactRatio(numerator=1, denominator=100)
 
 
-def test_recurring_coin_ratio_and_observed_settlement_are_distinct() -> None:
+def test_recurring_ratio_and_observed_settlement_are_distinct() -> None:
+    # A planned risk of 3 per unit makes every R term a recurring ratio (4/3, 1/3, 5/3).
     data = ShortfallInput(
-        margin_model=MarginModel.BINANCE_COINM,
+        margin_model=MarginModel.BINANCE_USDM,
         side=PositionDirection.LONG,
-        settlement_asset="BTC",
+        settlement_asset="USDT",
         contract_multiplier=D(1),
-        planned_entry=D(3),
-        planned_stop=D(2),
-        decision_mark=D(3),
-        entries=(EntryLeg(quantity=D(1), fill_price=D(3), arrival_mark=D(3), exchange_ns=1),),
-        exits=(ExitLeg(quantity=D(1), fill_price=D(7), decision_mark=D(6), exchange_ns=2),),
+        planned_entry=D(10),
+        planned_stop=D(7),
+        decision_mark=D(10),
+        entries=(EntryLeg(quantity=D(1), fill_price=D(10), arrival_mark=D(10), exchange_ns=1),),
+        exits=(ExitLeg(quantity=D(1), fill_price=D(15), decision_mark=D(14), exchange_ns=2),),
         fees=(),
         funding=(),
-        observed_net_pnl=D("0.19047619"),
+        observed_net_pnl=D("4.99999999"),
         observed_ledger_ref="observed-ledger",
     )
     result = shortfall(data)
-    assert result.risk_unit.fraction() == Fraction(1, 6)
-    assert result.gross_pnl.fraction() == Fraction(4, 21)
-    assert result.signal.fraction() == 1
-    assert result.exit_cost.fraction() == Fraction(1, 7)
+    assert result.risk_unit.fraction() == 3
+    assert result.gross_pnl.fraction() == 5
+    assert result.signal.fraction() == Fraction(4, 3)
+    assert result.exit_cost.fraction() == Fraction(1, 3)
     assert result.economic_net_r is not None
-    assert result.economic_net_r.fraction() == Fraction(8, 7)
+    assert result.economic_net_r.fraction() == Fraction(5, 3)
     assert result.observed_net_r is not None
-    assert result.observed_net_r.fraction() == Fraction("1.14285714")
+    assert result.observed_net_r.fraction() == Fraction("4.99999999") / 3
     assert result.settlement_difference_r is not None
-    assert result.settlement_difference_r.fraction() == Fraction("1.14285714") - Fraction(8, 7)
+    assert result.settlement_difference_r.fraction() == Fraction("4.99999999") / 3 - Fraction(5, 3)
     third = ExactRatio(numerator=1, denominator=3)
     assert third.display() == D("0.3333333333333333333333333333333333")
     assert Fraction(third.display()) != third.fraction()
@@ -199,7 +188,7 @@ def test_missing_cash_never_becomes_zero_or_erases_the_observed_ledger() -> None
 
 
 def test_shortfall_is_independent_of_ambient_decimal_context() -> None:
-    data = execution(model=MarginModel.BINANCE_COINM, legs=3)
+    data = execution(legs=3)
     expected = shortfall(data).canonical_bytes()
     with localcontext() as context:
         context.prec = 2
@@ -212,13 +201,13 @@ def test_shortfall_is_independent_of_ambient_decimal_context() -> None:
 )
 def test_raw_money_rejects_native_coercion_and_unbounded_inputs(corruption: Any) -> None:
     with pytest.raises((TypeError, ValueError)):
-        shortfall(execution().model_copy(update={"planned_entry": corruption}))
+        shortfall(changed(execution(), planned_entry=corruption))
 
 
 @pytest.mark.parametrize(
     "changes",
     [
-        {"fees": (cash("0.1").model_copy(update={"asset": "BTC"}),)},
+        {"fees": (cash("0.1", asset="BTC"),)},
         {"funding": (cash("0.1"),)},
         {"fees": (cash("0.1"), cash("0.1"))},
         {"side": "LONG"},
@@ -232,7 +221,7 @@ def test_raw_money_rejects_native_coercion_and_unbounded_inputs(corruption: Any)
 )
 def test_malformed_or_unbound_execution_facts_fail_closed(changes: dict[str, object]) -> None:
     with pytest.raises((TypeError, ValueError)):
-        shortfall(execution().model_copy(update=changes))
+        shortfall(changed(execution(), **changes))
 
 
 def policy() -> AutopsyPolicy:
@@ -444,8 +433,8 @@ def training_example() -> TrainingExample:
         ),
         execution=ExecutionRecord(
             shortfall_input=data,
-            entry_vwap=D(101),
-            exit_vwap=D(110),
+            entry_vwap=ExactRatio(numerator=101, denominator=1),
+            exit_vwap=ExactRatio(numerator=110, denominator=1),
             rejects=(),
             latency_segment_refs=(),
             protection_incident_refs=(),
@@ -508,14 +497,9 @@ def test_manual_and_missing_quality_still_record_everything_but_are_excluded() -
         changed(example, execution=missing)
 
 
-def test_training_example_revalidates_nested_native_tamper_without_json_rescue() -> None:
-    example = training_example()
-    corrupt = example.execution.shortfall_input.model_copy(update={"side": "LONG"})
-    execution_copy = example.execution.model_copy(update={"shortfall_input": corrupt})
+def test_training_example_requires_a_nonempty_release_reference() -> None:
     with pytest.raises(ValidationError):
-        changed(example, execution=execution_copy)
-    with pytest.raises(ValidationError):
-        changed(example, release_id="")
+        changed(training_example(), release_id="")
 
 
 @pytest.mark.parametrize(
@@ -560,3 +544,329 @@ def test_missing_observed_ledger_cannot_substitute_economic_net_as_actual_return
     assert recorded.outcome.net_r is None
     assert recorded.outcome.shortfall.economic_net_r is not None
     assert recorded.outcome.excluded_from_learning
+
+
+# --- C1 boundaries and UNKNOWN regimes ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"actual_slippage_r": D("0.125")},  # exactly model 0.1 x (1 + 0.25)
+        {"late_entry_extension_r": D(1)},
+        {"stop_distance_atr": D(1)},
+        {"stop_distance_atr": D(3)},
+        {"trade_count": 15},  # exactly baseline 10 x (1 + 0.5)
+    ],
+    ids=["slippage", "late-entry", "stop-min", "stop-max", "overtrading"],
+)
+def test_c1_excess_thresholds_are_strict_at_their_exact_boundary(
+    changes: dict[str, object],
+) -> None:
+    # "More than the allowed excess" fires; exactly the allowance is clean. EARLY_EXIT and NEWS
+    # are inclusive at their thresholds (left_on_table 1R and distance 10 ns fire in the goldens).
+    assert c1_causes(changed(clean_facts(), **changes), policy()).all_clean
+
+
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"expected_regime": RegimeGroup.UNKNOWN, "observed_regime": RegimeGroup.STRESS},
+        {"expected_regime": RegimeGroup.STRESS, "observed_regime": RegimeGroup.UNKNOWN},
+        {"expected_regime": None, "observed_regime": RegimeGroup.STRESS},
+    ],
+)
+def test_an_unknown_regime_is_unknown_never_a_wrong_regime(changes: dict[str, object]) -> None:
+    report = c1_causes(changed(clean_facts(), **changes), policy())
+    assert next(x.incident for x in report.checks if x.cause is CauseCode.WRONG_REGIME) is (
+        Truth.UNKNOWN
+    )
+
+
+def test_c1_report_covers_the_exact_ordered_catalogue() -> None:
+    report = c1_causes(clean_facts(), policy())
+    with pytest.raises(ValidationError, match="exact ordered catalogue"):
+        changed(report, checks=tuple(reversed(report.checks)))
+    with pytest.raises(ValidationError, match="exact ordered catalogue"):
+        changed(report, checks=report.checks[:-1])
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"stop_min_atr": D(4)}, "stop interval is ordered"),
+        ({"good_loss_causes": (CauseCode.NEWS, CauseCode.NEWS)}, "occur once"),
+    ],
+)
+def test_autopsy_policy_refuses_a_reversed_stop_interval_and_repeated_causes(
+    updates: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        changed(policy(), **updates)
+
+
+# --- exact records: ratios, shortfall identity, execution inputs ---------------------------------
+
+
+@pytest.mark.parametrize(
+    ("numerator", "denominator", "message"),
+    [
+        (2, 4, "normalized"),
+        (-1, -3, "greater than 0"),
+        (1, 0, "greater than 0"),
+        (1 << 8193, 1, "allocation bound"),
+    ],
+)
+def test_exact_ratio_is_normalized_with_a_positive_bounded_denominator(
+    numerator: int, denominator: int, message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        ExactRatio(numerator=numerator, denominator=denominator)
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"economic_net_r": ExactRatio(numerator=1, denominator=1)}, "exact component sum"),
+        ({"display_residual": ExactRatio(numerator=1, denominator=1)}, "display residual"),
+        ({"settlement_difference_r": ExactRatio(numerator=1, denominator=1)}, "observed ledger"),
+        ({"settlement_difference_r": None}, "observed ledger"),
+        ({"risk_unit": ExactRatio(numerator=0, denominator=1)}, "risk unit is positive"),
+        ({"fee_r": None}, "missing cash facts"),
+        ({"observed_net_r": None}, "settlement difference requires both"),
+    ],
+)
+def test_a_forged_shortfall_record_is_refused(updates: dict[str, object], message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        changed(shortfall(execution()), **updates)
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"side": PositionDirection.FLAT, "planned_stop": D(90)}, "LONG or SHORT"),
+        ({"planned_stop": D(100)}, "risk unit must be positive"),
+        ({"planned_stop": D(110)}, "long planned stop is on the loss side"),
+        ({"contract_multiplier": D(2)}, "multiplier one"),
+        ({"margin_model": MarginModel.BINANCE_COINM}, "linear contracts only"),
+    ],
+)
+def test_shortfall_input_refuses_flat_zero_risk_wrong_side_stops_multipliers_and_coin_margin(
+    updates: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        changed(execution(), **updates)
+    with pytest.raises(ValidationError, match="short planned stop is on the loss side"):
+        changed(execution(side=PositionDirection.SHORT), planned_stop=D(90))
+
+
+def test_a_contract_sized_swap_keeps_its_contract_multiplier() -> None:
+    # OKX swaps are sized in contracts of ctVal x ctMult coin each (MarginModel.OKX_SWAP).
+    swap = changed(execution(), margin_model=MarginModel.OKX_SWAP)
+    data = changed(swap, contract_multiplier=D("0.01"))
+    unit = shortfall(swap).risk_unit.fraction()
+    assert shortfall(data).risk_unit.fraction() == Fraction(1, 100) * unit
+
+
+def test_vwaps_are_the_exact_quantity_weighted_fills_of_the_legs() -> None:
+    entries = (
+        EntryLeg(quantity=D(1), fill_price=D(100), arrival_mark=D(100), exchange_ns=1),
+        EntryLeg(quantity=D(2), fill_price=D(101), arrival_mark=D(100), exchange_ns=2),
+    )
+    exits = (ExitLeg(quantity=D(3), fill_price=D(110), decision_mark=D(110), exchange_ns=3),)
+    linear = changed(execution(), entries=entries, exits=exits)
+    # Oracle: quantity-weighted price (1 x 100 + 2 x 101) / 3.
+    assert fill_vwap(entries) == Fraction(302, 3)
+    assert fill_vwap(exits) == 110
+    with pytest.raises(ValueError, match="at least one fill"):
+        fill_vwap(())
+    record = training_example().execution
+    recurring = changed(
+        record,
+        shortfall_input=linear,
+        entry_vwap=ExactRatio(numerator=302, denominator=3),
+        exit_vwap=ExactRatio(numerator=110, denominator=1),
+    )
+    assert recurring.entry_vwap.fraction() == Fraction(302, 3)
+    # The whole quantity at the VWAP has the legs' gross economics (330 - 302 = 28).
+    assert shortfall(linear).gross_pnl.fraction() == 3 * (110 - Fraction(302, 3))
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("entry_vwap", ExactRatio(numerator=100, denominator=1)),
+        ("exit_vwap", ExactRatio(numerator=111, denominator=1)),
+        ("entry_vwap", ExactRatio(numerator=304, denominator=3)),
+    ],
+)
+def test_a_vwap_that_contradicts_the_recorded_legs_is_refused(
+    field: str, value: ExactRatio
+) -> None:
+    with pytest.raises(ValidationError, match="quantity-weighted fills"):
+        changed(training_example().execution, **{field: value})
+
+
+# --- the training example binds its own execution -----------------------------------------------
+
+
+def test_the_recorded_shortfall_binds_its_execution_inputs() -> None:
+    example = training_example()
+    data = example.execution.shortfall_input
+    # Same fills, another arrival mark: the gross is equal, the decomposition is forged.
+    forged = shortfall(
+        changed(
+            data,
+            entries=(
+                EntryLeg(quantity=D(6), fill_price=D(101), arrival_mark=D("100.8"), exchange_ns=3),
+            ),
+        )
+    )
+    assert forged.gross_pnl == example.outcome.shortfall.gross_pnl
+    assert forged != example.outcome.shortfall
+    with pytest.raises(ValidationError, match="exact execution inputs"):
+        changed(example, outcome=changed(example.outcome, shortfall=forged))
+
+
+@pytest.mark.parametrize(("field", "value"), [("planned_entry", D(99)), ("planned_stop", D(91))])
+def test_the_frozen_plan_entry_and_stop_bind_the_shortfall_risk(field: str, value: Decimal) -> None:
+    # PLAN 5.1: R_unit uses the PLANNED entry and stop that the plan block froze.
+    example = training_example()
+    with pytest.raises(ValidationError, match="frozen planned entry and stop"):
+        changed(example, plan=changed(example.plan, **{field: value}))
+
+
+def test_the_identity_side_and_instrument_bind_the_execution() -> None:
+    example = training_example()
+    with pytest.raises(ValidationError, match="native instrument and direction"):
+        changed(example, identity=changed(example.identity, side=PositionDirection.SHORT))
+    # Another venue's linear perpetual: a valid identity whose margin model is not the execution's.
+    other = InstrumentKey(ContractVenue.BYBIT_LINEAR, "BTCUSDT")
+    with pytest.raises(ValidationError, match="native instrument and direction"):
+        changed(example, identity=changed(example.identity, key=other, venue=VenueId.BYBIT))
+
+
+@pytest.mark.parametrize(
+    ("plan_id", "family_id"), [("plan", "family"), (None, None)], ids=["both", "neither"]
+)
+def test_an_automated_example_names_exactly_one_plan(
+    plan_id: str | None, family_id: str | None
+) -> None:
+    identity = training_example().identity
+    with pytest.raises(ValidationError, match="exactly one plan"):
+        changed(identity, plan_id=plan_id, plan_family_id=family_id)
+    manual = changed(
+        identity, origin=TrainingOrigin.MANUAL, plan_id=plan_id, plan_family_id=family_id
+    )
+    assert manual.origin is TrainingOrigin.MANUAL
+
+
+@pytest.mark.parametrize(
+    ("updates", "message"),
+    [
+        ({"side": PositionDirection.FLAT}, "non-flat direction"),
+        ({"venue": VenueId.OKX}, "actual venue"),
+    ],
+)
+def test_trade_identity_has_its_actual_venue_and_a_direction(
+    updates: dict[str, object], message: str
+) -> None:
+    with pytest.raises(ValidationError, match=message):
+        changed(training_example().identity, **updates)
+
+
+@pytest.mark.parametrize(
+    "chain",
+    [
+        (MultiplierRecord(name="m_kelly", value=D(1), source_ref="kelly"),),
+        (
+            MultiplierRecord(name="m_learn", value=D(1), source_ref="adapt"),
+            MultiplierRecord(name="m_learn", value=D("0.5"), source_ref="adapt"),
+        ),
+    ],
+    ids=["no-m_learn", "repeated-key"],
+)
+def test_the_multiplier_chain_records_m_learn_once(chain: tuple[MultiplierRecord, ...]) -> None:
+    with pytest.raises(ValidationError, match="including m_learn"):
+        changed(training_example().plan, multiplier_chain=chain)
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [{"probability_down": D(30)}, {"probability_down": None}],
+    ids=["sum-110", "incomplete"],
+)
+def test_a_brain_probability_vector_is_complete_and_sums_to_one_hundred(
+    updates: dict[str, object],
+) -> None:
+    with pytest.raises(ValidationError, match=r"sum to 100|complete or unknown"):
+        changed(training_example().brains[0], **updates)
+    unknown = changed(
+        training_example().brains[0],
+        probability_up=None,
+        probability_flat=None,
+        probability_down=None,
+    )
+    assert unknown.probability_up is None
+
+
+def test_a_brain_role_occurs_once_per_example() -> None:
+    example = training_example()
+    with pytest.raises(ValidationError, match="role occurs once"):
+        changed(example, brains=(example.brains[0], example.brains[0]))
+    bear = changed(example.brains[0], role=Role.BEAR)
+    assert len(changed(example, brains=(example.brains[0], bear)).brains) == 2
+
+
+def _without_cash(field: str) -> dict[str, object]:
+    example = training_example()
+    data = changed(example.execution.shortfall_input, **{field: None})
+    return {
+        "execution": changed(example.execution, shortfall_input=data),
+        "outcome": changed(example.outcome, shortfall=shortfall(data)),
+    }
+
+
+def _without_ledger() -> dict[str, object]:
+    example = training_example()
+    data = changed(
+        example.execution.shortfall_input, observed_net_pnl=None, observed_ledger_ref=None
+    )
+    outcome = changed(
+        example.outcome,
+        observed_pnl=None,
+        observed_pnl_asset=None,
+        net_r=None,
+        shortfall=shortfall(data),
+    )
+    return {"execution": changed(example.execution, shortfall_input=data), "outcome": outcome}
+
+
+@pytest.mark.parametrize(
+    "build",
+    [
+        lambda: {"outcome": changed(training_example().outcome, quality_flags=("stale-book",))},
+        lambda: {"context": changed(training_example().context, dq_verdict=VerdictStatus.FAIL)},
+        lambda: {"context": changed(training_example().context, dq_verdict=VerdictStatus.UNKNOWN)},
+        lambda: _without_cash("fees"),
+        lambda: _without_cash("funding"),
+        _without_ledger,
+    ],
+    ids=["quality-flag", "dq-fail", "dq-unknown", "no-fees", "no-funding", "no-ledger"],
+)
+def test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded(
+    build: Any,
+) -> None:
+    updates: dict[str, object] = build()
+    example = training_example()
+    with pytest.raises(ValidationError, match="excluded"):
+        changed(example, **updates)
+    outcome = updates.get("outcome", example.outcome)
+    assert isinstance(outcome, TradeOutcome)
+    recorded = changed(
+        example, **{**updates, "outcome": changed(outcome, excluded_from_learning=True)}
+    )
+    assert recorded.outcome.excluded_from_learning
+    # WARN is a usable verdict: the clean example with WARN stays in learning.
+    warn = changed(example, context=changed(example.context, dq_verdict=VerdictStatus.WARN))
+    assert not warn.outcome.excluded_from_learning

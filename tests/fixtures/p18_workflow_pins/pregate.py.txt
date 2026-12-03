@@ -909,6 +909,23 @@ def _main_with_oracle(oracle_guard, projection_guard):
         affected.add(browser_test)
         leg_a.add(browser_test)
         io_files.extend(browser_inputs)
+    # These two original tests read the exact non-Python Linux runner recipe.
+    runner_recipe = "scripts/linux-runner.Dockerfile"
+    runner_consumers = (
+        "tests/unit/scaffold/test_linux_gate.py",
+        "tests/unit/scaffold/test_linux_gate_router.py",
+    )
+    if runner_recipe in changed:
+        if runner_recipe not in io_files:
+            io_files.append(runner_recipe)
+        for runner_test in runner_consumers:
+            if runner_test not in tracked:
+                failures.append("changed Linux runner recipe requires the tracked dynamic test: " + runner_test)
+            else:
+                affected.add(runner_test)
+                leg_a.add(runner_test)
+                if runner_test not in io_files:
+                    io_files.append(runner_test)
     affected = sorted(a for a in affected if not any(a.startswith(b + "/") for b in affected if b != a))
     leg_a = sorted(a for a in leg_a if not any(a.startswith(b + "/") for b in leg_a if b != a))
     # 7 async fixture loops (lesson 41) over every tracked test-tree file, committed bytes

@@ -1,9 +1,9 @@
 {
-  "status": "R3_COMPOSED_SOURCE_STATIC_ONLY_LINUX_UNRUN_NOT_QUALIFICATION",
+  "status": "SOURCE_COMPOSED_WITH_EXACT_RUNNER_DYNAMIC_CONSUMERS; REVIEW_STATIC_RUNTIME_PENDING",
   "subject": {
     "file": "pregate.py.txt",
-    "sha256": "8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa",
-    "bytes": 59936
+    "sha256": "905e6ce1b0f938ea4cfece72a3dffcf95db65ae71d7c5dfc078ab194255cb1fa",
+    "bytes": 60721
   },
   "controls": {
     "file": "p5_adopted_pin_controls.py.txt",
@@ -830,7 +830,34 @@
   },
   "child_controls": {
     "file": "historical_pin_child_controls.py.txt",
-    "sha256": "64454c21514b1a8b2f08b18eb15d4dc71a4c9afdc1bca774783850dbf762ebf1",
-    "bytes": 9985
+    "sha256": "305efe418f93da7e064c05f5bb891826c8a3a6faf81abb53607f478fa95500a6",
+    "bytes": 14282
+  },
+  "runner_scope_offer": {
+    "sha256": "4e4504a35ff1ade757eb99140e5a4103ef5db87cda914e344fef9d89eb2d7c5d",
+    "controls": 6,
+    "source": "7751cfc5a45abf48225fbbdd63a8cfe601d5cd80",
+    "trigger": "scripts/linux-runner.Dockerfile",
+    "prior_subject_sha256": "8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa",
+    "all_prior_historical_controls_preserved": true,
+    "behavior": "UNRUN",
+    "original_dynamic_input_proof": [
+      {
+        "blob": "daee8d0762f314d78ee5f1281d6e7ef11ae7d09a",
+        "path": "scripts/linux-runner.Dockerfile",
+        "sha256": "f12c488afafada9fb4d56aebfb90d061442ea77191d6696b0f8db6e2c1b2b7ad"
+      },
+      {
+        "blob": "0dcaec08a8365ce22d3402aa95148762f8e12701",
+        "path": "tests/unit/scaffold/test_linux_gate.py",
+        "sha256": "845e298ff78ce07d63acf507ae70ba2c7dfeef45a165798d243e95d0ec8d6021"
+      },
+      {
+        "blob": "012577589d7c5c3caf3c4b49c6dbc16ca851a20d",
+        "path": "tests/unit/scaffold/test_linux_gate_router.py",
+        "sha256": "f49744589033a6d4713b6723346864f6f021b5373f27f5038e5c8fdf982f8e58"
+      }
+    ],
+    "owner_offer_sha256": "48e5481b5963064ffcdb73e39ee8579db69d4f07cf331879a4c49247e5eebf43"
   }
 }

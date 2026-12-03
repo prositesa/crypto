@@ -10,7 +10,7 @@ import runpy
 import sys
 
 PARENT_CONTROLLER_SHA256 = "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421"
-CHILD_SHA256 = "8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa"
+CHILD_SHA256 = "905e6ce1b0f938ea4cfece72a3dffcf95db65ae71d7c5dfc078ab194255cb1fa"
 TARGET = "src/trader/sys/service/paper_plans.py"
 PRODUCT = "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685"
 EXPECTED = "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
@@ -237,10 +237,30 @@ def source_controls(namespace, subject, repo, read_object, loops, target, expect
     assert active["failures"][0].startswith(f"stale pin {active_consumer}:1:")
 
 
+RUNNER_SCOPE_CASES = [{'changed': ['scripts/linux-runner.Dockerfile'], 'expected_added_A': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'expected_added_B': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'expected_added_io_files': ['scripts/linux-runner.Dockerfile', 'tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'expected_missing_RED': [], 'name': 'exact_recipe_both_tracked', 'tracked_consumers': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py']}, {'changed': ['scripts/linux-runner.Dockerfile'], 'expected_added_A': ['tests/unit/scaffold/test_linux_gate_router.py'], 'expected_added_B': ['tests/unit/scaffold/test_linux_gate_router.py'], 'expected_added_io_files': ['scripts/linux-runner.Dockerfile', 'tests/unit/scaffold/test_linux_gate_router.py'], 'expected_missing_RED': ['tests/unit/scaffold/test_linux_gate.py'], 'name': 'first_consumer_missing', 'tracked_consumers': ['tests/unit/scaffold/test_linux_gate_router.py']}, {'changed': ['scripts/linux-runner.Dockerfile'], 'expected_added_A': ['tests/unit/scaffold/test_linux_gate.py'], 'expected_added_B': ['tests/unit/scaffold/test_linux_gate.py'], 'expected_added_io_files': ['scripts/linux-runner.Dockerfile', 'tests/unit/scaffold/test_linux_gate.py'], 'expected_missing_RED': ['tests/unit/scaffold/test_linux_gate_router.py'], 'name': 'second_consumer_missing', 'tracked_consumers': ['tests/unit/scaffold/test_linux_gate.py']}, {'changed': ['scripts/linux-runner.Dockerfile'], 'expected_added_A': [], 'expected_added_B': [], 'expected_added_io_files': ['scripts/linux-runner.Dockerfile'], 'expected_missing_RED': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'name': 'both_consumers_missing', 'tracked_consumers': []}, {'changed': ['deploy/router/Dockerfile', 'scripts/linux-runner.Dockerfile.bak'], 'expected_added_A': [], 'expected_added_B': [], 'expected_added_io_files': [], 'expected_missing_RED': [], 'name': 'unrelated_recipe_no_trigger', 'tracked_consumers': []}, {'changed': ['scripts/linux-runner.Dockerfile'], 'expected_added_A': [], 'expected_added_B': [], 'expected_added_io_files': [], 'expected_missing_RED': [], 'initial_A': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'initial_B': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'initial_io_files': ['scripts/linux-runner.Dockerfile', 'tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py'], 'name': 'already_selected_no_duplicates', 'tracked_consumers': ['tests/unit/scaffold/test_linux_gate.py', 'tests/unit/scaffold/test_linux_gate_router.py']}]
+
+def runner_recipe_scope_controls(subject):
+    tree = ast.parse(subject.read_text(encoding="utf-8"))
+    operation = next(node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "_main_with_oracle")
+    start = next(i for i, node in enumerate(operation.body) if isinstance(node, ast.Assign) and any(isinstance(target, ast.Name) and target.id == "runner_recipe" for target in node.targets))
+    nodes = operation.body[start:start + 3]
+    assert len(nodes) == 3 and isinstance(nodes[2], ast.If)
+    code = compile(ast.Module(body=nodes, type_ignores=[]), str(subject), "exec")
+    for case in RUNNER_SCOPE_CASES:
+        state = {"changed": set(case["changed"]), "tracked": set(case["tracked_consumers"]), "affected": set(case.get("initial_B", [])), "leg_a": set(case.get("initial_A", [])), "io_files": list(case.get("initial_io_files", [])), "failures": []}
+        exec(code, state)
+        assert state["affected"] == set(case["expected_added_B"]) | set(case.get("initial_B", [])), case["name"]
+        assert state["leg_a"] == set(case["expected_added_A"]) | set(case.get("initial_A", [])), case["name"]
+        assert state["io_files"] == case["expected_added_io_files"], case["name"]
+        expected = ["changed Linux runner recipe requires the tracked dynamic test: " + path for path in case["expected_missing_RED"]]
+        assert state["failures"] == expected, case["name"]
+
+
 if __name__ == "__main__":
     if len(sys.argv) != 4:
         raise SystemExit(
             "usage: historical_pin_child_controls.py PUBLIC_REPO CHILD_SUBJECT ORIGINAL_PARENT_CONTROLLER"
         )
     controls(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
+    runner_recipe_scope_controls(Path(sys.argv[2]))
     print("P12_HISTORICAL_SEVEN_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance")

@@ -14,6 +14,62 @@ PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 an
 specific shared-capacity allocation; historical evidence keeps its original target.
 Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
 
+Current measured repair checkpoint (2026-12-03), still OPEN and diagnostic only:
+
+- Exact a203c2194bc5f290f866fcb07590a3d104b74a4e passed75/76 selected cases
+  in492.98s. The two former terminal post-COMMIT debt controls and complete-fill
+  proof now pass: the decoder carries the original checked reduction projection,
+  not an unproved subset. Its one failure occurred earlier in native leverage
+  setup (readback None), before the retained query. Test-only passive840d955
+  repeated both relevant native-parent cases:2PASS, pytest step102.4s. The unknown
+  setup cause did not recur; no production timeout/cap/guard was changed.
+- Native policy controls passed by bounded association:19PASS on c37 plus the
+  sole repaired storage-fixture case on4bad2b39773fe0179b37f745dca8e2922e7822ed
+  (1PASS20.7s). The original valid SHADOW-to-PAPER DEMOTE/CAS/audit path supplies
+  the old LR44 pin; HOLD cannot create a demotion pin. Unchanged108 catalog and
+  9 export successes retain their own original heads. This is not a20-case run
+  on one new head and grants no HUMAN or financial-effect ACK.
+- Contiguous ENTRY source recovery d41 passed9/10. The remaining control had an
+  invalid leg1 test identity, before recovery code. Test-only5da2bb7441779d1558d52dfac45a28ff7cf0c619
+  repaired that identity and passed the one failed case (1PASS12.6s). Product
+  bytes and all10 case bodies are unchanged. Core progress remains ACK_PENDING
+  until the actual PAPER acknowledgement/current-generation join is composed.
+- The original EVAL_INTERVAL publisher5aefb84327facea2dd7466039b8f27055cf9e18e
+  passed15/16 in23.88s. The remaining test compared the pre-close head with a
+  reopened Core head that legitimately adds SQLITE_STARTUP_GRADE. Test-onlyd946a5d
+  now compares the exact post-open head before/after replay, preserving cold
+  verification, original Stored equality and exactly one interval event. The
+  failed-only follow-up is not claimed passed here.
+- SAME review closed Source C0 on archived PAPER readera7b3aa20e4b773724ff0213f99bf90490c050085:
+  first SQL runs inside the actual read lease and SQL LIMIT respects signed64
+  representation without reducing the caller allocation. Its native DATA keeps
+  exact archived checkpoint/Saved/fills/commission/realized-PnL and quality;
+  missing intent/risk/pre-entry/mode/twin/funding ownership remains explicit.
+- The single original P12 linear initial-risk kernel is received byte-exact
+  (69bcd4fc76670513b79a6a45dc7f69c6885f5e97). Shortfall delegates its existing
+  Fraction expression once; all source/quantity/linear/zero guards and per-horizon
+  role evidence are unchanged. SAME review C0 and scoped static4 PASS; direct
+  literal tests remain UNRUN. No inverse/FX/R-unit custody is inferred.
+
+Original verified archives for these results retain their own scopes and grades:
+native75:7b4121d212f558b6bf6595a44c080bb786641a353192a53c8724bb87648a6a4d;
+passive2:52e88c197fd1164342835a563b698d92704145fd6090db0ff0bf074a83547d94;
+policy1:b1f161d6c96054e2cf323f3edcb651b02ff0f325d2a0c16e7bd71fd8d3ed4bd2;
+ENTRY1:dc13cf17a3d59d424d90c8acf73ae19b0305914008c0bfb1e92646ec2cc259af;
+interval15/1:0650f884369f158b26132797976d3c871efd90116fe21c1bdbe9fe79bf3180c9.
+All have exact clean source, verified member/CRC/bytes and owned Docker0;
+none establishes native test4 or phase acceptance. Historical REDs below remain
+historical and are superseded only by the stated failed/affected association.
+
+The actual P6 owner confirms no per-drain CoreWork allocation supplier exists.
+P14 owns the candidate native learning allocation/lifetime hook; original ENTRY
+custody must be injected before PAPER service start, and learning/retune borrowers
+retire before PAPER/Core. Real production context, native policy/effect owners,
+source-backed C1 values and the qualifying whole/native train remain OPEN.
+Original sync19516 terminated EXIT1 on git write-tree120s; its up57368/conflicts0
+is not a publication proof. Deletion/suffix/size refusals were preserved and the
+sole sync coordinator received the terminal; no competing sync was started.
+
 The latest reviewed source keeps the exact stored ledger ratio in
 `PaperObservation.net_r_exact`; legacy `net_r` remains display DATA, never an
 exact statistical source. Actual stored/page controls cover recurring1/3, absent

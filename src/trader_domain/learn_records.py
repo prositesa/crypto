@@ -29,6 +29,7 @@ from trader_domain.brain_pack import RegimeBucket
 from trader_domain.brain_used_weights import UsedRoleEvidenceV1
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import Asset, PositionDirection
+from trader_domain.initial_risk import linear_initial_risk
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, RecordDecimal, Ref
 from trader_domain.learn_stats import LEARN_CTX, native_decimal
 from trader_domain.manage_vocab import ExitCategory, Truth
@@ -234,8 +235,12 @@ def shortfall(value: ShortfallInput) -> Shortfall:
     sign = 1 if data.side is PositionDirection.LONG else -1
     multiplier = Fraction(data.contract_multiplier)
     total = sum((Fraction(leg.quantity) for leg in data.entries), Fraction())
-    entry = Fraction(data.planned_entry)
-    risk = abs(entry - Fraction(data.planned_stop)) * total * multiplier
+    risk = linear_initial_risk(
+        planned_entry=data.planned_entry,
+        initial_stop=data.planned_stop,
+        quantity=total,
+        contract_multiplier=data.contract_multiplier,
+    )
     decision = Fraction(data.decision_mark)
     arrival = sum(
         (Fraction(x.quantity) * Fraction(x.arrival_mark) for x in data.entries), Fraction()

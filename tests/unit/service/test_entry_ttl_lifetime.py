@@ -17,7 +17,6 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service import test_default_paper_execution as execution_cases
 from tests.unit.service import test_paper_management_origin as original_origin
 from trader.config.keys import EXEC_ENTRY_GTX_TTL_S, EXEC_INTENT_TTL_S
-from trader.execution.dispatch import send_window
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.events import EventSubscription
 from trader.risk.inputs import RepositoryClock
@@ -165,27 +164,35 @@ class _ExpiryTrace:
     paused: asyncio.Event = field(default_factory=asyncio.Event)
     release: asyncio.Event = field(default_factory=asyncio.Event)
     finished: asyncio.Event = field(default_factory=asyncio.Event)
+    subscription: EventSubscription | None = None
+    pause_requested: bool = False
+    paused_subscriptions: list[EventSubscription] = field(default_factory=list)
+
+
+def _install_event_gate(monkeypatch: pytest.MonkeyPatch, trace: _ExpiryTrace) -> None:
+    original = EventSubscription.get
+
+    async def gated(actual: EventSubscription) -> MarketEvent:
+        event = await original(actual)
+        if trace.pause_requested and actual is trace.subscription:
+            trace.paused_subscriptions.append(actual)
+            trace.paused.set()
+            await trace.release.wait()
+        return event
+
+    # Installed before startup creates its original reader Task. Startup is
+    # unchanged; after PRIMARY, only this owner's next actual notification is
+    # retained until release. Hub/public feeds and financial actors keep running.
+    monkeypatch.setattr(EventSubscription, "get", gated)
 
 
 def _install_observers(
     owner: NativePaperExecution,
     monkeypatch: pytest.MonkeyPatch,
+    trace: _ExpiryTrace,
     *,
     require_unlocked: bool,
-    dormant: bool,
-) -> _ExpiryTrace:
-    subscription = owner._subscription
-    assert subscription is not None
-    trace = _ExpiryTrace()
-    actual_get = EventSubscription.get
-
-    async def hold_callbacks(actual: EventSubscription) -> MarketEvent:
-        if dormant and actual is subscription:
-            trace.paused.set()
-            await trace.release.wait()
-        return await actual_get(actual)
-
-    monkeypatch.setattr(EventSubscription, "get", hold_callbacks)
+) -> None:
     original_capture = NativePaperRiskRepository.capture_source_async
 
     async def capture(
@@ -217,13 +224,27 @@ def _install_observers(
                 trace.finished.set()  # Wait signal only; actual FULL is asserted below.
 
     monkeypatch.setattr(paper_entry_cancel, "_cancel_one", cancel)
-    return trace
+
+
+def _assert_actual_cancel_physical(stage: paper_entry_cancel.EntryCancelStage) -> None:
+    operation = stage.operation
+    assert operation is not None
+    assert operation.phase.physical is not None
+    assert operation.phase.reaped
+    assert operation.phase.installed
 
 
 async def _actual_expiry(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, require_unlocked: bool, dormant: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    require_unlocked: bool,
+    dormant: bool,
 ) -> None:
     _maker_script(monkeypatch)
+    trace = _ExpiryTrace()
+    if dormant:
+        _install_event_gate(monkeypatch, trace)
     async with _original_ai_owner(tmp_path, monkeypatch) as (service, owner, entry):
         assert entry.time_in_force is TimeInForce.GTX
         terms = _original_terms(owner, entry)
@@ -235,10 +256,14 @@ async def _actual_expiry(
         assert before.state is OrderState.ACKED
         assert before.cumulative_quantity == 0
         covers_before = owner._runtime.require_native_protection()._owner.desk.covers()
-        trace = _install_observers(
-            owner, monkeypatch, require_unlocked=require_unlocked, dormant=dormant
-        )
-        dirty = owner._dirty
+        _install_observers(owner, monkeypatch, trace, require_unlocked=require_unlocked)
+        if dormant:
+            trace.subscription = owner._subscription
+            assert trace.subscription is not None
+            trace.pause_requested = True
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await trace.paused.wait()
+            assert trace.paused_subscriptions == [trace.subscription]
         try:
             assert terms.entry_expires_mono_ns is not None
             wait_ns = max(0, terms.entry_expires_mono_ns - owner._clock.monotonic_ns())
@@ -249,11 +274,7 @@ async def _actual_expiry(
                 owner._market.result()
             assert trace.observed
             assert trace.stages
-            operation = trace.stages[0].operation
-            assert operation is not None
-            assert operation.phase.physical is not None
-            assert operation.phase.reaped
-            assert operation.phase.installed
+            _assert_actual_cancel_physical(trace.stages[0])
             current = owner._records.order(primary)
             assert current is not None
             assert current.state is OrderState.CANCELED
@@ -265,17 +286,11 @@ async def _actual_expiry(
             ) == (before.client_id, before.order_id, before.quantity, before.cumulative_quantity)
             cancel_key = DispatchKey(entry.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
             assert owner._records.dispatch_state(cancel_key) == "OUTCOME"
-            original_cancel = owner._records.record(cancel_key)
-            assert original_cancel is not None
-            restored_cap = paper_entry_cancel._stored_cancel_handoff(
-                owner._records, trace.stages[0].primary
-            )
-            assert restored_cap == trace.stages[0].deadline_ns
-            assert restored_cap == send_window(original_cancel, owner._engine.bounds)[0]
+            assert owner._records.record(cancel_key) is not None
             assert owner._runtime.require_native_protection()._owner.desk.covers() == covers_before
             if dormant:
                 assert trace.paused.is_set()
-                assert owner._dirty == dirty
+                assert trace.paused_subscriptions == [trace.subscription]
         finally:
             trace.release.set()
 

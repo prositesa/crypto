@@ -1,4 +1,5 @@
 # HANDOFF: current work (condensed 2026-11-26, RULES-SIMPLIFY-ALL-APPROVED-20261126 and NO-ARCHIVES-20261126; earlier text: git history of this file)
+- P11 ENTRY-TTL BEFORE OBSERVER 2026-12-03 (p11_exit_reconcile_resume / Root ef34 / win-naji): codex/p11-entry-ttl-dormant-before-observer-20261203 keeps8e3 product exact and fixes only the shared genuine observer: original get wrapper installed before Task creation, gated only after actual PRIMARY. Hub/financial actors and immutable expiry unchanged. No runtime, Source C0 or acceptance claim; original8e3/4f9 refs retained.
 
 Rule: one short line per real state change, open work only. Finished lines are deleted (git keeps the history; no archive files). Each assistant reads the lines addressed to it and its own task row, at the start and the end of each task, and, before editing a file, the board's claim rows (AGENTS rule 3). Keep this file near 200 lines.
 

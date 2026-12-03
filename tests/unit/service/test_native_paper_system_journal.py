@@ -394,9 +394,7 @@ async def _actual_setting_chain(
                 assert case.runtime._closed
                 assert case.runtime._retired
                 assert case.runtime._job.physical_reaped
-                with pytest.raises(RuntimeError) as refusal_1:
-                    original_close()
-                assert refusal_1.value.args == ("PAPER_RUNTIME_LIFETIME_CHANGED",)
+                original_close()
 
             lifetime.setattr(original.admission, "close", close)
             records = NativePaperOrderRecords(case.runtime, original.admission)

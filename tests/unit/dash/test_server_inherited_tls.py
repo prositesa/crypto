@@ -33,7 +33,7 @@ WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
 _PROCESS_CLEANUP_DEBT: list[object] = []
 SCRIPT = r"""
-import fcntl, json, os, socket, ssl, sys
+import ctypes, fcntl, json, os, resource, socket, ssl, sys
 # Original fixed native graph dependency export. -I never inherits parent paths.
 sys.path[:0] = [
     "/run/trader-trade-portal-control/packages",
@@ -45,8 +45,9 @@ source, mode = int(sys.argv[1]), sys.argv[2]
 os.dup2(source, 7)
 if source != 7:
     os.close(source)
-assert os.getresuid() == (1002, 1002, 1002)
-assert os.getresgid() == (1002, 1002, 1002)
+expected_uid = 1004 if mode == "wrong-uid" else 1002
+assert os.getresuid() == (expected_uid,) * 3
+assert os.getresgid() == (expected_uid,) * 3
 assert os.getgroups() == [1004]
 with open("/proc/self/status", encoding="ascii") as metadata:
     status = dict(line.split(":", 1) for line in metadata if ":" in line)
@@ -66,7 +67,33 @@ def held_fds():
     return found
 before = held_fds()
 assert before == {0, 1, 2, 7}
-assert os.pread(7, 1, 0) == b"-"
+native_prctl = ctypes.CDLL(None, use_errno=True).prctl
+native_prctl.argtypes = [
+    ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong
+]
+native_prctl.restype = ctypes.c_int
+production_reads = []
+original_pread = server.os.pread
+
+def protected_read(fd, count, offset):
+    assert native_prctl(3, 0, 0, 0, 0) == 0
+    assert native_prctl(39, 0, 0, 0, 0) == 1
+    assert resource.getrlimit(resource.RLIMIT_CORE) == (0, 0)
+    assert os.umask(0o077) == 0o077
+    production_reads.append((fd, count, offset))
+    return original_pread(fd, count, offset)
+
+server.os.pread = protected_read
+if mode in {"guard-refused", "wrong-uid"}:
+    def refused_guard():
+        from trader_dash.process_guard import ProcessGuardError
+        if mode == "wrong-uid":
+            raise AssertionError("wrong UID reached irreversible guard")
+        raise ProcessGuardError("DASH_PROCESS_GUARD_REFUSED")
+    def forbidden_ssl(*args, **kwargs):
+        raise AssertionError("refused guard reached private SSL")
+    server.guard_process = refused_guard
+    server.ssl.SSLContext = forbidden_ssl
 if mode == "healthy":
     try:
         with open(sys.argv[3], "rb"):
@@ -91,6 +118,10 @@ try:
 except OSError:
     pass
 assert held_fds() == before - {7}
+if mode in {"guard-refused", "wrong-uid"}:
+    assert production_reads == []
+elif mode == "healthy":
+    assert production_reads
 if mode != "healthy":
     print("HELD", flush=True)
     raise SystemExit(0)
@@ -141,7 +172,7 @@ def bundle(material: bytes, *, sealed: bool = True, readonly: bool = True) -> It
 def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
     compile(SCRIPT, "<inherited-portal-tls-child>", "exec")
     spec = kernel.ServiceSpec(
-        "portal",
+        "scout" if mode == "wrong-uid" else "portal",
         (
             sys.executable,
             "-I",
@@ -351,7 +382,14 @@ def native_fd_refusal(tmp_path: Path, mode: str) -> None:
     if mode == "truncated":
         material = material[:10]
     with bundle(material, sealed=mode != "unsealed", readonly=mode != "write-open") as descriptor:
-        result = _capture(command(descriptor, "held", tmp_path / "absent"), pass_fds=(descriptor,))
+        result = _capture(
+            command(
+                descriptor,
+                mode if mode in {"guard-refused", "wrong-uid"} else "held",
+                tmp_path / "absent",
+            ),
+            pass_fds=(descriptor,),
+        )
     assert result.returncode == 0
     assert result.stdout == b"HELD\n"
 
@@ -372,13 +410,13 @@ def run_native_fd7_controls(directory: Path) -> dict[str, str | int]:
     healthy = directory / "healthy"
     healthy.mkdir(mode=0o700)
     native_uid1002_tls(healthy)
-    for mode in ("unsealed", "write-open", "truncated"):
+    for mode in ("unsealed", "write-open", "truncated", "guard-refused", "wrong-uid"):
         target = directory / mode
         target.mkdir(mode=0o700)
         native_fd_refusal(target, mode)
     return {
         "profile": "OFFICIAL_NATIVE_ROOT_REQUIRED",
-        "cases": 4,
+        "cases": 6,
         "Portal_uid": 1002,
         "Root_uid": 0,
     }

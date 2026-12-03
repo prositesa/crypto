@@ -564,6 +564,29 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
     asyncio.run(scenario())
 
 
+def _native_test_contains_error(root: BaseException, error: BaseException) -> bool:
+    if root is error:
+        return True
+    return isinstance(root, BaseExceptionGroup) and any(
+        _native_test_contains_error(child, error) for child in root.exceptions
+    )
+
+
+@contextmanager
+def _retain_native_test_failure(primary: BaseException | None) -> Iterator[None]:
+    """Keep every actual body/cleanup failure after the original cleanup has run."""
+    try:
+        yield
+    except BaseException as cleanup:  # Every distinct failure remains visible after cleanup.
+        if primary is None or _native_test_contains_error(cleanup, primary):
+            raise
+        if _native_test_contains_error(primary, cleanup):
+            raise primary from primary.__cause__
+        raise BaseExceptionGroup(
+            "native PAPER test body and cleanup failed", [primary, cleanup]
+        ) from None
+
+
 @asynccontextmanager
 async def _native_source_runtime(
     directory: Path, monkeypatch: pytest.MonkeyPatch, *, production_defaults: bool = False
@@ -572,10 +595,13 @@ async def _native_source_runtime(
         _factory_case,
     )
 
-    async with _factory_case(
-        directory, monkeypatch, production_defaults=production_defaults
-    ) as service:
+    manager = _factory_case(directory, monkeypatch, production_defaults=production_defaults)
+    service = await manager.__aenter__()
+    try:
         yield service
+    finally:
+        with _retain_native_test_failure(sys.exception()):
+            await manager.__aexit__(*sys.exc_info())
 
 
 def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(  # noqa: PLR0915 -- Same single cancelled DECISION/FULL boundary, including its owned async scenario.
@@ -681,13 +707,15 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
                 if cancel_task:
                     task.cancel()
                 release.set()
-                try:
-                    if cancel_task:
-                        with suppress(asyncio.CancelledError):
-                            await task
-                finally:
-                    if holder is not None:
-                        await asyncio.to_thread(holder.result)
+                with _retain_native_test_failure(sys.exception()):
+                    try:
+                        if cancel_task:
+                            with suppress(asyncio.CancelledError):
+                                await task
+                    finally:
+                        if holder is not None:
+                            with _retain_native_test_failure(sys.exception()):
+                                await asyncio.to_thread(holder.result)
             assert holder is not None
             assert holder.done.is_set()
             assert not holder._thread.is_alive()
@@ -705,14 +733,17 @@ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit
             ) == [(publication_count + 1,)]  # STATE exists; cancelled DECISION has no FULL.
         finally:
             release.set()
-            if failed_close is None:
-                await manager.__aexit__(*sys.exc_info())
-            else:
-                # The service/factory must retain the original Runtime failure too.
-                # Handling only this exact expected error does not mask a body assertion.
-                with pytest.raises(InvalidCommit, match="lifetime/root/task changed") as repeated:
+            with _retain_native_test_failure(sys.exception()):
+                if failed_close is None:
                     await manager.__aexit__(*sys.exc_info())
-                assert repeated.value is failed_close
+                else:
+                    # The service/factory must retain the original Runtime failure too.
+                    # Handling only this exact expected error does not mask a body assertion.
+                    with pytest.raises(
+                        InvalidCommit, match="lifetime/root/task changed"
+                    ) as repeated:
+                        await manager.__aexit__(*sys.exc_info())
+                    assert repeated.value is failed_close
 
     asyncio.run(scenario())
 
@@ -840,7 +871,13 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
                 )
                 assert rows == [(publication_count + 2,)]
                 assert owner.read(RiskBook.PAPER) == before[0]
-                owner.clock_source().invalidate()
+                # The actual factory owns a Clock bundle. Its original close
+                # publishes the restrictive Clock once; service.close later
+                # joins this same lifetime without invalidating a second time.
+                clock_bundle = service._clock
+                assert clock_bundle is not None
+                await clock_bundle.quiesce()
+                assert clock_bundle.release_ready
                 restrictive = owner._capture_root().clock
                 assert restrictive is not before_clock[0]
                 assert restrictive.snapshot.invalidated
@@ -855,7 +892,8 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
                 assert not _physical_reaped(runtime)
             finally:
                 release.set()
-                await service.close()
+                with _retain_native_test_failure(sys.exception()):
+                    await service.close()
             assert _physical_reaped(runtime)
             assert owner._closed
             assert owner._works == {}

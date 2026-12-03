@@ -106,6 +106,170 @@ def test_native_directory_publication_never_replaces_existing_target(tmp_path: P
         os.close(parent)
 
 
+def test_descriptor_retirement_keeps_primary_and_all_actual_close_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Ordinary Linux DATA descriptors; no projected Root admission."""
+    path = tmp_path / "public-data"
+    path.write_bytes(b"public DATA")
+    descriptors = [os.open(path, os.O_RDONLY | os.O_CLOEXEC) for _ in range(2)]
+    close = os.close
+    primary = ValueError("public DATA publication failure")
+    called: list[int] = []
+
+    def failing_close(fd: int) -> None:
+        called.append(fd)
+        close(fd)
+        raise OSError(errno.EIO, "public DATA close failure")
+
+    def retire_after_failure() -> None:
+        try:
+            raise primary
+        finally:
+            state._close_owned(descriptors)
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "close", failing_close)
+        with pytest.raises(ExceptionGroup, match="descriptor cleanup") as raised:
+            retire_after_failure()
+    assert raised.value.exceptions[0] is primary
+    assert len(raised.value.exceptions) == 3
+    assert called == list(reversed(descriptors))
+    for fd in descriptors:
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+            os.fstat(fd)
+        assert retired.value.errno == errno.EBADF
+
+
+def test_immutable_publication_keeps_fsync_and_retirement_failures(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Exercise native write/unlink/close on UID-owned DATA; not Root publication evidence."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    close, fsync = os.close, os.fsync
+    primary = OSError(errno.EIO, "public DATA file fsync failure")
+    calls: list[int] = []
+
+    def failing_fsync(fd: int) -> None:
+        if fd != parent:
+            raise primary
+        fsync(fd)
+
+    def failing_close(fd: int) -> None:
+        calls.append(fd)
+        close(fd)
+        raise OSError(errno.EIO, "public DATA close failure")
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fsync", failing_fsync)
+            patch.setattr(os, "close", failing_close)
+            with pytest.raises(ExceptionGroup, match="publication cleanup") as raised:
+                state._immutable(parent, "pins.json", b'{"format":1,"pins":{},"seq":1}')
+        assert raised.value.exceptions[0] is primary
+        assert len(calls) == 1
+        assert tuple(tmp_path.iterdir()) == ()
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+            os.fstat(calls[0])
+        assert retired.value.errno == errno.EBADF
+    finally:
+        close(parent)
+
+
+def test_first_identity_failure_closes_fd_and_preserves_unconfirmed_temporary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A failed native fstat grants no authority to unlink the temporary name."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    primary = OSError(errno.EIO, "public DATA identity observation failed")
+    captured: list[int] = []
+
+    def failing_identity(fd: int) -> os.stat_result:
+        captured.append(fd)
+        raise primary
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fstat", failing_identity)
+            with pytest.raises(ExceptionGroup, match="publication cleanup") as raised:
+                state._immutable(parent, "pins.json", b"public DATA")
+        assert raised.value.exceptions[0] is primary
+        assert str(raised.value.exceptions[1]) == "import temporary ownership unconfirmed"
+        assert len(captured) == 1
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+            os.fstat(captured[0])
+        assert retired.value.errno == errno.EBADF
+        residue = tuple(tmp_path.iterdir())
+        assert len(residue) == 1
+        assert residue[0].name != "pins.json"
+        assert residue[0].read_bytes() == b""
+    finally:
+        os.close(parent)
+
+
+@pytest.mark.parametrize("operation", ["directory", "child", "releases", "regular"])
+def test_descriptor_validators_close_when_the_first_observation_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, operation: str
+) -> None:
+    """Native ordinary-UID FD failures; this does not establish Root admission."""
+    (tmp_path / "child").mkdir(mode=0o700)
+    (tmp_path / "releases").mkdir(mode=0o700)
+    (tmp_path / "record").write_bytes(b"public DATA")
+    (tmp_path / "record").chmod(0o400)
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    primary = OSError(errno.EIO, "public DATA first fstat failure")
+    observed: list[int] = []
+
+    def failed(fd: int) -> os.stat_result:
+        observed.append(fd)
+        raise primary
+
+    def invoke() -> int:
+        if operation == "directory":
+            return state._directory(tmp_path, os.getuid(), 0o700)
+        if operation == "child":
+            return state._child_directory(parent, "child", os.getuid())
+        if operation == "releases":
+            return state._release_directory(parent)
+        return state._regular(parent, "record", os.getuid(), 0o400, single=True)
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "fstat", failed)
+            with pytest.raises(OSError, match="public DATA first fstat failure") as raised:
+                invoke()
+        assert raised.value is primary
+        assert len(observed) == 1
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+            os.fstat(observed[0])
+        assert retired.value.errno == errno.EBADF
+        assert os.fstat(parent).st_ino == tmp_path.stat().st_ino
+    finally:
+        os.close(parent)
+
+
+def test_successful_missing_directory_does_not_relabel_its_handled_lookup_as_primary(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY | os.O_CLOEXEC)
+    close = os.close
+    cleanup = OSError(errno.EIO, "public DATA final close failure")
+
+    def failed(fd: int) -> None:
+        close(fd)
+        raise cleanup
+
+    try:
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "close", failed)
+            with pytest.raises(ExceptionGroup, match="publication cleanup") as raised:
+                state._child_directory(parent, "created", os.getuid())
+        assert raised.value.exceptions == (cleanup,)
+        assert (tmp_path / "created").is_dir()
+    finally:
+        close(parent)
+
+
 @pytest.mark.parametrize("stage", ["before-publication", "after-publication"])
 def test_directory_fsync_failure_preserves_honest_native_recovery(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, stage: str

@@ -28,6 +28,7 @@ from trader_domain.recon_model import (
     ReconVerdicts,
     compare,
 )
+from trader_domain.recovered_primary import RecoveredPrimary
 from trader_domain.risk_reservations import (
     ReservationEvent,
     ReservationEventKind,
@@ -352,6 +353,7 @@ class ReconPublicationData:
     ledger_before: ReservationLedger
     ledger_after: ReservationLedger
     lifecycle: tuple[ReconLifecycleData, ...]
+    recovered: tuple[RecoveredPrimary, ...] = ()
 
     def __post_init__(self) -> None:
         if (
@@ -386,6 +388,8 @@ class ReconPublicationData:
             or any(type(row) is not VenueFill for row in self.fills)
             or type(self.lifecycle) is not tuple
             or any(type(row) is not ReconLifecycleData for row in self.lifecycle)
+            or type(self.recovered) is not tuple
+            or any(type(row) is not RecoveredPrimary for row in self.recovered)
         ):
             raise ValueError("reconciliation batch rows must be exact immutable tuples")
         if len({row.key for row in self.orders}) != len(self.orders):

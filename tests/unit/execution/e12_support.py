@@ -77,11 +77,15 @@ position has a real liquidation price below the stop (the plan refuses a stop wi
 
 
 def e12_venue(
-    clock: ManualClock, *, closed_client_id_reusable: bool = False, liquid: bool = True
+    clock: ManualClock,
+    *,
+    closed_client_id_reusable: bool = False,
+    liquid: bool = True,
+    latency_ns: int = 0,
 ) -> SimExchange:
     """The E11 SimExchange instrument with a realistic isolated margin; liquid asks fill the
     IOC entry."""
-    p = profile()
+    p = profile(latency_ns=latency_ns)
     settings = SimSettings(
         scope=p.capabilities.scope,
         profiles=(p,),
@@ -358,6 +362,7 @@ def filled_rig(  # noqa: PLR0915 -- Keep filled/resting/flat seeds on the same o
     facade: bool = False,
     closed_client_id_reusable: bool = False,
     entry_seed: Literal["filled", "resting", "flat"] = "filled",
+    latency_ns: int = 0,
 ) -> E12Rig:
     """An entry filled on SimExchange through the E11 path, its trade and its protection."""
     clock = sim_clock()
@@ -371,7 +376,10 @@ def filled_rig(  # noqa: PLR0915 -- Keep filled/resting/flat seeds on the same o
     journal = MemoryJournal()
     assert entry_seed in {"filled", "resting", "flat"}
     venue = e12_venue(
-        clock, closed_client_id_reusable=closed_client_id_reusable, liquid=entry_seed != "resting"
+        clock,
+        closed_client_id_reusable=closed_client_id_reusable,
+        liquid=entry_seed != "resting",
+        latency_ns=latency_ns,
     )
     sim = SimRig(clock, venue, journal, WRITE_TABLE)
     sink = SystemSink(journal)
@@ -399,6 +407,8 @@ def filled_rig(  # noqa: PLR0915 -- Keep filled/resting/flat seeds on the same o
         assert report.status in {ExecStatus.RECORDED, ExecStatus.UNKNOWN_OUTCOME}, report
         assert report.client_id is not None
         entry_cid = report.client_id
+        if latency_ns:
+            sim.venue.advance_to(clock.now_utc_ns() + latency_ns)
     planned = plan_dispatch(approved, make_spec(), plan_cases.facts(approved))
     assert isinstance(planned, DispatchPlan)
     if entry_seed == "flat":

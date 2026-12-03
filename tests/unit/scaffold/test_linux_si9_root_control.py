@@ -1,21 +1,28 @@
 """Closed-control DATA grammar oracles, not a native Root/Role acceptance receipt."""
 
 import ast
+import builtins
 import copy
 import errno
 import hashlib
+import inspect
 import json
 import os
 import select
 import signal
 import stat
+import symtable
+import sys
+from collections.abc import Iterator
 from contextlib import suppress
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 import pytest
 from scripts import linux_gate as gate
 from scripts import linux_si9_root_control as control
+
+from tests.unit.scaffold.test_hypothesis import REAP_TIMEOUT_S, run_bounded
 
 
 def _report() -> dict[str, Any]:
@@ -874,6 +881,1005 @@ def test_role_uid_preabsence_reads_utf8_name_and_rejects_nonascii_uid_line(
     assert reads == [process / "status"]
 
 
+def test_role_library_rows_are_exactly_the_image_library_files_with_their_copy_modes() -> None:
+    """ROOT_BENCH_LEAF_ACK Q-B11: the installed-role courier lays out every IMAGE library file.
+
+    Each retained module keeps the Dockerfile's own COPY mode and source binding.
+    """
+    docker = (gate.ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
+    modes: dict[str, int] = {}
+    for line in docker.splitlines():
+        words = line.split()
+        if not words or words[0] != "COPY" or words[-1] != "/usr/local/lib/trader-vps/":
+            continue
+        chmod = [
+            int(word.removeprefix("--chmod="), 8) for word in words if word.startswith("--chmod=")
+        ]
+        assert len(chmod) == 1
+        modes.update(
+            dict.fromkeys((word for word in words[1:-1] if not word.startswith("--")), chmod[0])
+        )
+    assert modes == control.ROLE_LIBRARY_MODES
+    assert "safebox_state.py" in modes
+    assert "adv12_keyowner.py" not in modes
+    assert "adv12_pins.py" not in modes
+    assert modes["brain_cli_install.py"] == 0o644  # P7 installer is a required IMAGE library.
+    assert {"deploy/router/" + name for name in modes} <= control.ROLE_REQUIRED_SOURCE
+
+
+def _adv12_source_tree() -> ast.Module:
+    return ast.parse((gate.ROOT / control.ADV12_SOURCE).read_text(encoding="utf-8"))
+
+
+def _adv12_oracle_nodes() -> list[ast.FunctionDef]:
+    return [
+        node
+        for node in _adv12_source_tree().body
+        if isinstance(node, ast.FunctionDef) and node.name in control.ADV12_ORACLE_NAMES
+    ]
+
+
+def _ast_digest(nodes: list[ast.FunctionDef]) -> str:
+    module = ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    return hashlib.sha256(ast.dump(module, include_attributes=False).encode()).hexdigest()
+
+
+def test_adv12_variant_never_combines_with_metadata_and_refuses_before_any_effect(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def forbidden(*_args: object) -> object:
+        pytest.fail("the combined purpose must be refused before any native observation")
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", forbidden, raising=False)
+    monkeypatch.setattr(control, "_RoleSignals", forbidden)
+    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        control.run_installed_role(metadata=True, adv12=True)
+
+
+def test_adv12_preabsence_names_the_closed_live_uid_set_and_the_default_stays_1010() -> None:
+    default = inspect.signature(control._role_uid_preabsence).parameters["uids"].default
+    assert default == frozenset({control.ROLE_UID}) == frozenset({1010})
+    expected = {1010, 1011, 1012, 1013, 1210, *range(1201, 1207), *range(1221, 1227)}
+    assert expected == control.ADV12_UIDS
+    assert 1000 not in control.ADV12_UIDS  # The runner uid is never a preabsence refusal.
+
+
+def _adv12_receipt_body() -> dict[str, Any]:
+    """Codec DATA only: empty observation objects carry no native fact."""
+    return {
+        "format": control.ADV12_RECEIPT_FORMAT,
+        "root_initial_dac_caps": "ABSENT",
+        "observations": {name: {} for name in control.ADV12_CONTROLS},
+    }
+
+
+def test_adv12_receipt_codec_accepts_only_the_closed_canonical_shape() -> None:
+    body = _adv12_receipt_body()
+    assert control._adv12_receipt(_role_bytes(body)) == body
+    body["root_initial_dac_caps"] = "PRESENT"
+    assert control._adv12_receipt(_role_bytes(body)) == body
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "extra-field",
+        "dac-unknown",
+        "dac-bool",
+        "format",
+        "missing-control",
+        "extra-control",
+        "observation-list",
+        "spaced",
+        "duplicate",
+        "oversize",
+        "empty",
+    ],
+)
+def test_adv12_receipt_codec_refuses_every_open_or_noncanonical_case(change: str) -> None:
+    body = _adv12_receipt_body()
+    if change == "extra-field":
+        body["approved"] = True
+    elif change == "dac-unknown":
+        body["root_initial_dac_caps"] = "UNKNOWN"
+    elif change == "dac-bool":
+        body["root_initial_dac_caps"] = True
+    elif change == "format":
+        body["format"] = "linux-gate.adv12-observations.v2"
+    elif change == "missing-control":
+        del body["observations"]["C-WS-ADV12-5"]
+    elif change == "extra-control":
+        body["observations"]["ROOT-INIT-E2E"] = {}
+    elif change == "observation-list":
+        body["observations"]["C-SB-ADV12-1"] = []
+    raw = _role_bytes(body)
+    if change == "spaced":
+        raw = json.dumps(body, sort_keys=True).encode("ascii")
+    elif change == "duplicate":
+        raw = raw[:-1] + b',"format":"' + control.ADV12_RECEIPT_FORMAT.encode("ascii") + b'"}'
+    elif change == "oversize":
+        raw += b" " * control.ADV12_RECEIPT_LIMIT
+    elif change == "empty":
+        raw = b""
+    with pytest.raises(control.ControlError):
+        control._adv12_receipt(raw)
+
+
+def test_adv12_layout_retirement_keeps_a_nonempty_layout_and_removes_an_empty_one(
+    tmp_path: Path,
+) -> None:
+    """Real same-uid local files; no Root, foreign owner or native custody fact."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    timer, writer = os.pipe()  # A never-ready stand-in for the unexpired operation timer.
+    layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
+    try:
+        layout.create()
+        staging = tmp_path / control.ADV12_LAYOUT / ".sbgk.new"
+        staging.mkdir()
+        (staging / "sbgk.key").write_bytes(b"PUBLIC DATA, NOT A KEY")
+        with pytest.raises(control.ControlError):
+            control._adv12_layout_retire(layout, timer)
+        assert layout.created
+        assert layout.entries is None  # Never sealed: nothing was walked, hashed or adopted.
+        assert (staging / "sbgk.key").read_bytes() == b"PUBLIC DATA, NOT A KEY"
+        failure = control._adv12_layout_cleanup(layout, None, timer)
+        assert isinstance(failure, control.ControlError)
+        assert (staging / "sbgk.key").exists()  # Retained as uncertainty, never recovered.
+    finally:
+        layout.close()
+    layout = control._OwnedPrefix(parent, "adv12-empty")
+    try:
+        layout.create()
+        control._adv12_layout_retire(layout, timer)
+        assert not layout.created
+        assert not (tmp_path / "adv12-empty").exists()
+    finally:
+        layout.close()
+        for fd in (parent, timer, writer):
+            os.close(fd)
+
+
+class _LiteralProbe:
+    """DATA stand-in for one literal path's lstat outcome; never a native Root observation."""
+
+    outcomes: ClassVar[dict[str, BaseException | None]] = {}
+
+    def __init__(self, raw: str) -> None:
+        self.raw = raw
+
+    def lstat(self) -> object:
+        outcome = self.outcomes[self.raw]
+        if outcome is not None:
+            raise outcome
+        return object()
+
+
+@pytest.mark.parametrize(
+    ("failure", "word"),
+    [
+        (FileNotFoundError(errno.ENOENT, "DATA"), "ABSENT"),
+        (None, "PRESENT"),
+        (PermissionError(errno.EACCES, "DATA"), "EACCES"),
+        (PermissionError(errno.EPERM, "DATA"), "EPERM"),
+        (NotADirectoryError(errno.ENOTDIR, "DATA"), "ENOTDIR"),
+        (OSError(0, "DATA"), "UNKNOWN"),
+    ],
+)
+def test_adv12_uncapped_after_oracle_words_name_only_file_not_found_as_absence(
+    monkeypatch: pytest.MonkeyPatch, failure: BaseException | None, word: str
+) -> None:
+    """Q1/Q3: an errno word (EACCES above all) is never relabeled ABSENT; no other mapping."""
+    assert control.ADV12_PRODUCTION == ("/data/sb", "/data/si", "/data/si-out")
+    outcomes: dict[str, BaseException | None] = {
+        "/data/sb": FileNotFoundError(errno.ENOENT, "DATA"),
+        "/data/si": failure,
+        "/data/si-out": FileNotFoundError(errno.ENOENT, "DATA"),
+    }
+    monkeypatch.setattr(_LiteralProbe, "outcomes", outcomes)
+    monkeypatch.setattr(control, "Path", _LiteralProbe)
+    assert control._adv12_production_words() == ["ABSENT", word, "ABSENT"]
+
+
+def test_adv12_uncapped_after_oracle_words_propagate_a_non_os_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    outcomes: dict[str, BaseException | None] = dict.fromkeys(
+        control.ADV12_PRODUCTION, RuntimeError("DATA")
+    )
+    monkeypatch.setattr(_LiteralProbe, "outcomes", outcomes)
+    monkeypatch.setattr(control, "Path", _LiteralProbe)
+    with pytest.raises(RuntimeError):
+        control._adv12_production_words()
+
+
+def test_adv12_layout_record_is_the_canonical_creation_identity_and_refuses_an_unborn_layout(
+    tmp_path: Path,
+) -> None:
+    """Real same-uid local directory; the record carries only the birth (dev, ino)."""
+    parent = os.open(tmp_path, os.O_RDONLY | os.O_DIRECTORY)
+    layout = control._OwnedPrefix(parent, control.ADV12_LAYOUT)
+    try:
+        with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+            control._adv12_layout_record(layout)
+        layout.create()
+        assert layout.identity is not None
+        named = (tmp_path / control.ADV12_LAYOUT).lstat()
+        record = control._adv12_layout_record(layout)
+        assert json.loads(record) == {
+            "format": "linux-gate.role-adv12-layout.v1",
+            "dev": named.st_dev,
+            "ino": named.st_ino,
+        }
+        assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
+        canonical = json.dumps(json.loads(record), sort_keys=True, separators=(",", ":"))
+        assert record == canonical.encode("ascii")
+    finally:
+        layout.close()
+        os.close(parent)
+
+
+def _run_installed_role_calls() -> list[str]:
+    """The call names of run_installed_role in source order (static DATA, never executed)."""
+    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
+    entry = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "run_installed_role"
+    )
+    calls = [node for node in ast.walk(entry) if isinstance(node, ast.Call)]
+    calls.sort(key=lambda node: (node.lineno, node.col_offset))
+    return [ast.unparse(node) for node in calls]
+
+
+def test_adv12_harness_records_the_layout_birth_before_the_child_and_checks_absence_after_it() -> (
+    None
+):
+    """Static order: birth record, capped child, uncapped absence, layout retirement, report."""
+    calls = _run_installed_role_calls()
+    record = calls.index(
+        "_role_write(directory, 'adv12-layout.json', _adv12_layout_record(layout), 292, timer)"
+    )
+    oracle = calls.index("_adv12_oracle(work, timer, layout)")
+    after = calls.index("_adv12_production_words()")
+    required = calls.index("require(after_oracle == ['ABSENT', 'ABSENT', 'ABSENT'])")
+    retire = calls.index("_adv12_layout_retire(layout, timer)")
+    assert record < oracle < after < required < retire
+    assert sum(call.startswith("_adv12_production_words(") for call in calls) == 1
+    report = next(call for call in calls if call.startswith("report.update("))
+    assert "literal_data_uncapped_after_oracle=after_oracle" in report
+
+
+# --- Route B (ROOT_ROUTE_B_Q1_Q15_DISPOSITION Q6): static and DATA harness checks only -----------
+
+
+def _route_b_tree() -> ast.Module:
+    return ast.parse((gate.ROOT / control.ROUTE_B_SOURCE).read_text(encoding="utf-8"))
+
+
+def _route_b_nodes() -> list[ast.FunctionDef]:
+    return [
+        node
+        for node in _route_b_tree().body
+        if isinstance(node, ast.FunctionDef) and node.name in control.ROUTE_B_ORACLE_NAMES
+    ]
+
+
+def _route_b_namespace() -> dict[str, Any]:
+    """The pinned functions in the harness's closed namespace (DATA: no native entry is called)."""
+    module = ast.Module(body=list[ast.stmt](_route_b_nodes()), type_ignores=[])
+    flags = __import__("__future__").annotations.compiler_flag  # the harness's compile flag
+    code = compile(module, control.ROUTE_B_SOURCE, "exec", flags=flags)
+    namespace: dict[str, Any] = {
+        "__builtins__": builtins,
+        # The snapshot root, derived from this test's own location (tests/unit/scaffold),
+        # as the native harness derives its work root from its own file.
+        "ROOT": Path(__file__).resolve().parents[3],
+        "Path": Path,
+        "os": os,
+        "stat": __import__("stat"),
+        "json": json,
+        "hashlib": hashlib,
+        "sys": __import__("sys"),
+        "time": __import__("time"),
+        "re": __import__("re"),
+    }
+    assert set(namespace) == control.ROUTE_B_NAMESPACE
+    exec(code, namespace)  # noqa: S102 -- The exact pinned DATA tables only.
+    return namespace
+
+
+def _route_b_receipt(case: str) -> dict[str, Any]:
+    """Codec DATA only: the closed key set of one case; no native fact."""
+    body: dict[str, Any] = dict.fromkeys(control.ROUTE_B_RECEIPT_KEYS[case])
+    body.update(format=control.ROUTE_B_RECEIPT_FORMAT, case=case)
+    body["outcome"] = min(control.ROUTE_B_OUTCOMES[case])
+    return body
+
+
+@pytest.mark.parametrize("case", ["si9b-prepare", "si9b-observe", "si9b-retire"])
+def test_route_b_receipt_codec_accepts_only_its_case_shape_and_closed_outcomes(case: str) -> None:
+    for outcome in sorted(control.ROUTE_B_OUTCOMES[case]):
+        body = _route_b_receipt(case) | {"outcome": outcome}
+        assert control._route_b_receipt(_role_bytes(body), case) == body
+    for other in control.ROUTE_B_CASES:
+        if other != case:
+            with pytest.raises(control.ControlError):
+                control._route_b_receipt(_role_bytes(_route_b_receipt(case)), other)
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        "extra",
+        "missing",
+        "format",
+        "case",
+        "outcome",
+        "outcome-bool",
+        "spaced",
+        "duplicate",
+        "oversize",
+        "empty",
+        "list",
+        "unknown-case",
+    ],
+)
+def test_route_b_receipt_codec_refuses_every_open_or_noncanonical_receipt(change: str) -> None:
+    case = "si9b-observe"
+    body = _route_b_receipt(case)
+    if change == "extra":
+        body["approved"] = True
+    elif change == "missing":
+        del body["observation"]
+    elif change == "format":
+        body["format"] = "linux-gate.si9b-receipt.v2"
+    elif change == "case":
+        body["case"] = "si9b-retire"
+    elif change == "outcome":
+        body["outcome"] = "READY"
+    elif change == "outcome-bool":
+        body["outcome"] = True
+    raw = _role_bytes(body)
+    if change == "spaced":
+        raw = json.dumps(body, sort_keys=True).encode("ascii")
+    elif change == "duplicate":
+        raw = raw[:-1] + b',"case":"si9b-observe"}'
+    elif change == "oversize":
+        raw += b" " * control.ROUTE_B_RECEIPT_LIMIT
+    elif change == "empty":
+        raw = b""
+    elif change == "list":
+        raw = b"[]"
+    with pytest.raises(control.ControlError):
+        control._route_b_receipt(raw, "si9b-exec" if change == "unknown-case" else case)
+
+
+@pytest.mark.parametrize(
+    "argv",
+    [
+        [],
+        ["si9b-prepare", "si9b-observe"],
+        ["si9b-observe", "/data/si9b"],
+        ["si9-fd3", "si9b-retire"],
+        ["sbox-installed-adv12"],
+        ["SI9B-OBSERVE"],
+        ["si9b-exec"],
+    ],
+)
+def test_route_b_main_refuses_every_argv_but_exactly_one_closed_case(
+    monkeypatch: pytest.MonkeyPatch, argv: list[str]
+) -> None:
+    def forbidden(*_args: object) -> dict[str, Any]:
+        pytest.fail("a refused argv must not reach any native case")
+
+    monkeypatch.setattr(control, "run", forbidden)
+    monkeypatch.setattr(control, "run_route_b", forbidden)
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.argv", ["control", *argv])
+    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        control.main()
+
+
+@pytest.mark.parametrize("case", ["si9-fd3", "si9b-prepare", "si9b-observe", "si9b-retire"])
+def test_route_b_main_dispatches_exactly_one_closed_case(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], case: str
+) -> None:
+    """DATA dispatch only: the stand-ins confer no native Root authority."""
+    calls: list[str] = []
+
+    def fd3() -> dict[str, Any]:
+        calls.append(control.CASE)
+        return {"DATA": "fd3"}
+
+    def route_b(name: str) -> dict[str, Any]:
+        calls.append(name)
+        return {"DATA": name}
+
+    monkeypatch.setattr(control, "run", fd3)
+    monkeypatch.setattr(control, "run_route_b", route_b)
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.argv", ["control", case])
+    assert control.main() == 0
+    assert calls == [case]
+    printed = capsys.readouterr().out
+    expected = "fd3" if case == control.CASE else case
+    assert gate.find_result(printed) == {"root_control": {"DATA": expected}}
+
+
+@pytest.mark.parametrize(
+    ("case", "uid"), [("si9b-exec", (0, 0, 0)), ("si9b-observe", (1000, 1000, 1000))]
+)
+def test_route_b_refuses_an_unknown_case_or_foreign_uid_before_any_effect(
+    monkeypatch: pytest.MonkeyPatch, case: str, uid: tuple[int, int, int]
+) -> None:
+    def forbidden(*_args: object) -> object:
+        pytest.fail("refused before any source read, timer or fork")
+
+    monkeypatch.setattr("scripts.linux_si9_root_control.sys.platform", "linux")
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.getresuid", lambda: uid, raising=False)
+    for name in ("protected_hash", "_route_b_oracle", "_timer"):
+        monkeypatch.setattr(control, name, forbidden)
+    monkeypatch.setattr("scripts.linux_si9_root_control.os.fork", forbidden, raising=False)
+    with pytest.raises(control.ControlError, match=r"^SI9_ROOT_CONTROL_REFUSED$"):
+        control.run_route_b(case)
+
+
+def test_route_b_harness_reads_its_pinned_source_once_and_rechecks_every_input_after() -> None:
+    """Static order of run_route_b: pins, oracle, timer, fork, drain, reap, codec, rechecks."""
+    tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
+    entry = next(
+        node
+        for node in tree.body
+        if isinstance(node, ast.FunctionDef) and node.name == "run_route_b"
+    )
+    calls = [node for node in ast.walk(entry) if isinstance(node, ast.Call)]
+    calls.sort(key=lambda node: (node.lineno, node.col_offset))
+    names = [ast.unparse(node.func) for node in calls]
+    order = [
+        "protected_hash",
+        "_route_b_oracle",
+        "_timer",
+        "os.fork",
+        "_route_b_drain",
+        "_wait",
+        "_route_b_receipt",
+        "_retire",
+    ]
+    positions = [names.index(name) for name in order]
+    assert positions == sorted(positions)
+    assert names.count("_role_source_data") == 2  # the oracle source and the KAT, after the reap
+    assert "exec" not in names  # the only exec is _route_b_oracle's fixed captured code
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd and pipe capacity")
+def test_route_b_drain_reads_a_receipt_beyond_the_pipe_capacity_and_refuses_oversize() -> None:
+    """Actual same-UID pipe and timer mechanics; never Root or native acceptance."""
+    for size, accepted in (
+        (control.ROUTE_B_RECEIPT_LIMIT, True),
+        (control.ROUTE_B_RECEIPT_LIMIT + 1, False),
+    ):
+        timer = control._timer(5)
+        reader, writer = os.pipe()
+        pid = os.fork()
+        if pid == 0:  # pragma: no cover -- The writer child reports through the pipe only.
+            code = 1
+            try:
+                os.close(reader)
+                view = memoryview(b"x" * size)
+                while view:
+                    view = view[os.write(writer, view) :]
+                code = 0
+            except OSError:
+                code = 2
+            finally:
+                os._exit(code)
+        os.close(writer)
+        try:
+            if accepted:
+                assert control._route_b_drain(reader, timer) == b"x" * size
+            else:
+                with pytest.raises(control.ControlError):
+                    control._route_b_drain(reader, timer)
+        finally:
+            control._retire((reader, timer), pid, reaped=False)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_route_b_drain_never_outlives_its_case_timer() -> None:
+    timer = control._timer(1)
+    reader, writer = os.pipe()
+    try:
+        assert select.select([timer], [], [], 2)[0] == [timer]
+        with pytest.raises(control.ControlError):
+            control._route_b_drain(reader, timer)
+    finally:
+        control._retire((reader, writer, timer), 0, reaped=True)
+
+
+def derivative_fixture() -> tuple[str, dict[str, Any]]:
+    """Synthetic closed DATA grammar, never a generated archive or native receipt."""
+    inputs = {
+        "format": control.DERIVATIVE_INPUT_FORMAT,
+        "observation_sha256": "a" * 64,
+        "source_inputs": {
+            name: hashlib.sha256((gate.ROOT / name).read_bytes()).hexdigest()
+            for name in control.DERIVATIVE_SOURCE_NAMES
+        },
+        "data_id5": [1, 2, stat.S_IFDIR | 0o750, 1000, 1000],
+        "xfer_id9": [1, 3, stat.S_IFDIR | 0o755, 1000, 1000, 3, 4096, 1, 1],
+        "parent_id9": [
+            1,
+            4,
+            stat.S_IFREG | 0o644,
+            1000,
+            1000,
+            1,
+            control.DERIVATIVE_PARENT_BYTES,
+            1,
+            1,
+        ],
+    }
+    raw = control._derivative_canonical(inputs).decode("ascii")
+    context = control.derivative_context(
+        "native-20261112-000000", [1, 8, stat.S_IFDIR | 0o700, 0, 0], raw
+    )
+    builder = {
+        "format": "si9b.native-metadata-derivative.v1",
+        "source_inputs": inputs["source_inputs"],
+        "parent_archive_sha256": control.DERIVATIVE_PARENT_SHA256,
+        "parent_archive_bytes": control.DERIVATIVE_PARENT_BYTES,
+        "parent_manifest_digest": (
+            "sha256:64914377bd71727b8593c6aa3ee42f81e2477600fdae20064e45ef163e94fbd4"
+        ),
+        "parent_config_digest": (
+            "sha256:8f5f7f7fc2aaea45ecad67b0c07cf071ea19d31a97b96cf80e17b548fe6ee521"
+        ),
+        "config_digest": "sha256:" + "b" * 64,
+        "manifest_digest": "sha256:" + "c" * 64,
+        "index_sha256": "d" * 64,
+        "docker_manifest_sha256": "e" * 64,
+        "archive_sha256": "f" * 64,
+        "archive_bytes": 123,
+        "archive_file": "variant.tar",
+        "output_identity": [1, 6, stat.S_IFREG | 0o600, 1],
+        "layer_count": 31,
+        "layers_sha256": "1" * 64,
+        "diff_ids_sha256": "2" * 64,
+        "free_bytes_before_generation": 5 * 1024**3,
+    }
+    encoded = json.dumps(builder, sort_keys=True, indent=2).encode("utf-8") + b"\n"
+    source = {
+        name: hashlib.sha256((gate.ROOT / "scripts" / name).read_bytes()).hexdigest()
+        for name in ("linux_gate.py", "linux_si9_root_control.py")
+    }
+    ids = {name: inputs[name] for name in ("data_id5", "xfer_id9", "parent_id9")}
+    report = {
+        "format": control.DERIVATIVE_FORMAT,
+        "case": control.DERIVATIVE_CASE,
+        "qualification": control.DERIVATIVE_QUALIFICATION,
+        "source": source,
+        "source_inputs": inputs["source_inputs"],
+        "context": context,
+        "root_uid": [0, 0, 0],
+        "root_gid": [0, 0, 0],
+        "python_version": "3.14.8",
+        "machine": "aarch64",
+        "seconds": 600,
+        "elapsed_ns": 1,
+        "child_pid": 1234,
+        "wait_status": 0,
+        "reaped": True,
+        "before": ids,
+        "after": copy.deepcopy(ids),
+        "builder": builder,
+        "output": {
+            "directory_id9": [1, 5, stat.S_IFDIR | 0o700, 0, 0, 2, 4096, 1, 1],
+            "archive_id9": [1, 6, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1],
+            "receipt_id9": [1, 7, stat.S_IFREG | 0o600, 0, 0, 1, len(encoded), 1, 1],
+            "archive_sha256": builder["archive_sha256"],
+            "archive_bytes": 123,
+            "receipt_sha256": hashlib.sha256(encoded).hexdigest(),
+            "receipt_bytes": len(encoded),
+        },
+    }
+    outer = {
+        "machine": "aarch64",
+        "complete": True,
+        "router": {"run": context["run"]},
+        "steps": {name: {"exit": 0} for name in ("snapshot", "root-control", "snapshot-after")},
+        "root_control": report,
+        "root_control_source": source,
+        "root_control_acceptance_sha256": None,
+        "root_control_derivative_json": raw,
+        "root_control_derivative_context": context,
+        "root_control_derivative_source": inputs["source_inputs"],
+    }
+    return raw, outer
+
+
+def test_derivative_data_grammar_joins_all_fields_without_granting_route_b_acceptance() -> None:
+    raw, result = derivative_fixture()
+    original = copy.deepcopy(result)
+    assert gate.root_control_findings(result) == []
+    assert result == original
+    assert (
+        control._derivative_data(control._derivative_canonical(result["root_control"]["builder"]))
+        == result["root_control"]["builder"]
+    )
+    assert control.derivative_inputs(raw)["format"] != control.ROUTE_B_RECEIPT_FORMAT
+    assert control.ROUTE_B_CASES == ("si9b-prepare", "si9b-observe", "si9b-retire")
+
+
+@pytest.mark.parametrize(
+    ("field", "bad"),
+    [
+        ("format", "READY"),
+        ("source_inputs", {}),
+        ("observation_sha256", "a"),
+        ("data_id5", [True, 2, stat.S_IFDIR | 0o750, 1000, 1000]),
+        (
+            "parent_id9",
+            [1, 4, stat.S_IFIFO | 0o644, 1000, 1000, 1, control.DERIVATIVE_PARENT_BYTES, 1, 1],
+        ),
+        ("destination", "/data/si9b-xfer"),
+        ("command", "build"),
+    ],
+)
+def test_derivative_inputs_refuse_open_or_nonphysical_data(field: str, bad: object) -> None:
+    raw, _result = derivative_fixture()
+    body = json.loads(raw)
+    body[field] = bad
+    with pytest.raises(control.ControlError):
+        control.derivative_inputs(control._derivative_canonical(body).decode("ascii"))
+
+
+@pytest.mark.parametrize(
+    ("path", "bad"),
+    [
+        (("elapsed_ns",), 600_000_000_000),
+        (("reaped",), 1),
+        (("wait_status",), 1),
+        (("qualification",), "READY"),
+        (("context", "destination"), "/data/si9b-xfer"),
+        (("before", "parent_id9"), []),
+        (("after", "xfer_id9"), []),
+        (("source_inputs",), {}),
+        (("source",), {}),
+        (("builder", "layer_count"), 30),
+        (("builder", "parent_archive_sha256"), "0" * 64),
+        (("builder", "archive_file"), "foreign.tar"),
+        (("output", "archive_sha256"), "0" * 64),
+        (("output", "receipt_sha256"), "0" * 64),
+        (("output", "archive_id9"), [1, 99, stat.S_IFREG | 0o600, 0, 0, 1, 123, 1, 1]),
+        (("output", "directory_id9"), [1, 5, stat.S_IFDIR | 0o777, 0, 0, 2, 4096, 1, 1]),
+    ],
+)
+def test_derivative_judge_refuses_each_changed_join(path: tuple[str, ...], bad: object) -> None:
+    _raw, result = derivative_fixture()
+    node = result["root_control"]
+    for part in path[:-1]:
+        node = node[part]
+    node[path[-1]] = bad
+    assert gate.root_control_findings(result)
+
+
+def test_derivative_destination_joins_run_inode_and_root_input() -> None:
+    raw, result = derivative_fixture()
+    context = result["root_control_derivative_context"]
+    same = control.derivative_context(context["run"], context["run_id5"], raw)
+    changed = list(context["run_id5"])
+    changed[1] += 1
+    other = control.derivative_context(context["run"], changed, raw)
+    body = json.loads(raw)
+    body["observation_sha256"] = "f" * 64
+    third = control.derivative_context(
+        context["run"], context["run_id5"], control._derivative_canonical(body).decode("ascii")
+    )
+    assert same == context
+    assert len({context["destination"], other["destination"], third["destination"]}) == 3
+    assert all(
+        Path(value["destination"]).parent == Path("/data") for value in (context, other, third)
+    )
+    with pytest.raises(control.ControlError):
+        control.derivative_context("../foreign", context["run_id5"], raw)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_held_files_reject_replacement_and_never_delete_it(tmp_path: Path) -> None:
+    path, displaced = tmp_path / "input", tmp_path / "original"
+    path.write_bytes(b"original")
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    held = control._DerivativeFiles(timer)
+    try:
+        parent = held.open(str(tmp_path), directory=True, count=5)
+        fd = held.open(path.name, parent)
+        assert control._derivative_hash(fd, timer, 1024) == (
+            hashlib.sha256(b"original").hexdigest(),
+            8,
+        )
+        held.verify()
+        path.rename(displaced)
+        path.write_bytes(b"foreign")
+        with pytest.raises(control.ControlError):
+            held.verify()
+        assert os.pread(fd, 8, 0) == b"original"
+    finally:
+        control._retire((*held.fds, timer), 0, reaped=True)
+    assert path.read_bytes() == b"foreign"
+    assert displaced.read_bytes() == b"original"
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_final_read_keeps_the_original_expired_kernel_timer(tmp_path: Path) -> None:
+    path = tmp_path / "input"
+    path.write_bytes(b"bounded bytes")
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    held = control._DerivativeFiles(timer)
+    try:
+        fd = held.open(str(path))
+        control._derivative_hash(fd, timer, 1024)
+        os.lseek(fd, 1, os.SEEK_SET)
+        os.timerfd_settime_ns(timer, initial=1, interval=0)
+        assert select.select([timer], [], [], 2)[0] == [timer]
+        with pytest.raises(control.ControlError):
+            control._derivative_hash(fd, timer, 1024)
+        assert os.lseek(fd, 0, os.SEEK_CUR) == 1
+        with pytest.raises(control.ControlError):
+            held.verify()
+    finally:
+        control._retire((*held.fds, timer), 0, reaped=True)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_fifo_admission_is_nonblocking_in_owned_subprocess(tmp_path: Path) -> None:
+    path = tmp_path / "fifo"
+    os.mkfifo(path)
+    script = """
+import sys
+from scripts import linux_si9_root_control as control
+timer = control._timer(control.DERIVATIVE_SECONDS)
+held = control._DerivativeFiles(timer)
+try:
+    try:
+        held.open(sys.argv[1])
+    except control.ControlError:
+        print("transport-fifo-refused", flush=True)
+    else:
+        raise AssertionError("FIFO was admitted")
+finally:
+    control._retire((*held.fds, timer), 0, reaped=True)
+"""
+    done = run_bounded(
+        [sys.executable, "-c", script, str(path)],
+        cwd=gate.ROOT,
+        env={**os.environ, "PYTHONUTF8": "1"},
+        timeout_s=REAP_TIMEOUT_S,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert done.stdout.strip() == "transport-fifo-refused"
+    assert stat.S_ISFIFO(path.lstat().st_mode)
+
+
+@pytest.fixture
+def actual_derivative_output(
+    tmp_path: Path,
+) -> Iterator[tuple[control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path]]:
+    """Real owned public bytes, deliberately not an OCI archive or native success receipt."""
+    directory = tmp_path / "si9b-nohc-causal-00000000"
+    directory.mkdir(mode=0o700)
+    directory.chmod(0o700)
+    archive, receipt = directory / "variant.tar", directory / "VARIANT.json"
+    payload = b"public output-custody fixture, not an image\n"
+    archive.write_bytes(payload)
+    archive.chmod(0o600)
+    info = archive.stat()
+    result: dict[str, Any] = {
+        "format": "TEST_ONLY_PUBLIC_BYTES",
+        "archive_sha256": hashlib.sha256(payload).hexdigest(),
+        "archive_bytes": len(payload),
+        "output_identity": [info.st_dev, info.st_ino, info.st_mode, info.st_nlink],
+    }
+    receipt.write_bytes(json.dumps(result, sort_keys=True, indent=2).encode("utf-8") + b"\n")
+    receipt.chmod(0o600)
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    held = control._DerivativeFiles(timer)
+    try:
+        parent = held.open(str(directory), directory=True)
+        fds = (parent, held.open("variant.tar", parent), held.open("VARIANT.json", parent))
+        yield held, fds, result, directory
+    finally:
+        control._retire((*held.fds, timer), 0, reaped=True)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_output_reads_actual_held_bytes_and_receipt(
+    actual_derivative_output: tuple[
+        control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path
+    ],
+) -> None:
+    held, fds, result, directory = actual_derivative_output
+    observed = control._derivative_output_data(held, fds, result)
+    assert (
+        observed["archive_sha256"]
+        == hashlib.sha256((directory / "variant.tar").read_bytes()).hexdigest()
+    )
+    assert (
+        observed["receipt_sha256"]
+        == hashlib.sha256((directory / "VARIANT.json").read_bytes()).hexdigest()
+    )
+    assert observed["archive_id9"] == control._derivative_id(os.fstat(fds[1]))
+    assert observed["receipt_id9"] == control._derivative_id(os.fstat(fds[2]))
+    assert observed["archive_bytes"] == result["archive_bytes"]
+    assert set(directory.iterdir()) == {directory / "variant.tar", directory / "VARIANT.json"}
+    # The actual wrapper still admits only real root ownership; no uid facts are substituted.
+    data_fd = held.open(str(directory.parent), directory=True, count=5)
+    context = {"destination": str(directory)}
+    if os.getuid() == 0 and os.getgid() == 0:
+        assert control._derivative_output(held, data_fd, context, result) == observed
+    else:
+        with pytest.raises(control.ControlError):
+            control._derivative_output(held, data_fd, context, result)
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+@pytest.mark.parametrize(
+    "change", ["archive_hash", "archive_size", "inode", "receipt", "extra", "hardlink"]
+)
+def test_derivative_output_refuses_actual_custody_or_receipt_change(
+    actual_derivative_output: tuple[
+        control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path
+    ],
+    change: str,
+) -> None:
+    held, fds, result, directory = actual_derivative_output
+    if change == "archive_hash":
+        result["archive_sha256"] = "0" * 64
+    elif change == "archive_size":
+        result["archive_bytes"] += 1
+    elif change == "inode":
+        result["output_identity"][1] += 1
+    elif change == "receipt":
+        (directory / "VARIANT.json").write_bytes(b"changed receipt\n")
+    elif change == "extra":
+        (directory / "foreign").write_bytes(b"unowned")
+    else:
+        os.link(directory / "variant.tar", directory.parent / "retained-hardlink")
+    with pytest.raises(control.ControlError):
+        control._derivative_output_data(held, fds, result)
+    assert (directory / "variant.tar").exists()
+    assert (directory / "VARIANT.json").exists()
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_output_rejects_replacement_after_actual_hash(
+    actual_derivative_output: tuple[
+        control._DerivativeFiles, tuple[int, int, int], dict[str, Any], Path
+    ],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    held, fds, result, directory = actual_derivative_output
+    original_hash = control._derivative_hash
+    replaced = False
+
+    def observed_hash(fd: int, timer: int, limit: int) -> tuple[str, int]:
+        nonlocal replaced
+        value = original_hash(fd, timer, limit)
+        if fd == fds[1]:
+            assert not replaced
+            replaced = True
+            archive = directory / "variant.tar"
+            saved = directory.parent / "original-archive"
+            archive.rename(saved)
+            archive.write_bytes(saved.read_bytes())
+            archive.chmod(0o600)
+        return value
+
+    monkeypatch.setattr(control, "_derivative_hash", observed_hash)
+    with pytest.raises(control.ControlError):
+        control._derivative_output_data(held, fds, result)
+    assert replaced
+    assert (directory.parent / "original-archive").exists()
+    assert (directory / "variant.tar").exists()
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+@pytest.mark.parametrize("expire", [False, True])
+def test_derivative_terminal_decision_follows_actual_non_timer_closes(
+    monkeypatch: pytest.MonkeyPatch, expire: bool
+) -> None:
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    original_close = os.close
+    calls: list[int] = []
+
+    def observed_close(fd: int) -> None:
+        calls.append(fd)
+        if fd != timer:
+            os.fstat(timer)  # SAME actual timer stays open throughout non-timer retirement.
+        if fd == reader and expire:
+            os.timerfd_settime_ns(timer, initial=1, interval=0)
+            assert select.select([timer], [], [], 2)[0] == [timer]
+        original_close(fd)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(os, "close", observed_close)
+        if expire:
+            with pytest.raises(control.ControlError, match="RETIREMENT_UNCONFIRMED"):
+                control._derivative_retire((reader, writer), 0, reaped=True, timer=timer)
+        else:
+            elapsed = control._derivative_retire((reader, writer), 0, reaped=True, timer=timer)
+            assert 0 <= elapsed < control.DERIVATIVE_SECONDS * 1_000_000_000
+    assert calls == [reader, writer, timer]
+    for fd in (reader, writer, timer):
+        with pytest.raises(OSError, match="Bad file descriptor") as closed:
+            os.fstat(fd)
+        assert closed.value.errno == errno.EBADF
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+@pytest.mark.parametrize("body_fails", [False, True])
+@pytest.mark.parametrize("close_at", ["reader", "timer"])
+def test_derivative_cleanup_failure_preserves_original_error_and_never_retries(
+    monkeypatch: pytest.MonkeyPatch, body_fails: bool, close_at: str
+) -> None:
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    original_close = os.close
+    original_error = ValueError("original derivative body failure")
+    calls: list[int] = []
+
+    def ambiguous_close(fd: int) -> None:
+        calls.append(fd)
+        original_close(fd)
+        if fd == (reader if close_at == "reader" else timer):
+            raise OSError(errno.EIO, "injected failure after actual owned close")
+
+    def owner() -> None:
+        try:
+            if body_fails:
+                raise original_error
+        finally:
+            control._derivative_retire((reader, writer), 0, reaped=True, timer=timer)
+
+    with monkeypatch.context() as scoped:
+        scoped.setattr(os, "close", ambiguous_close)
+        with pytest.raises((ValueError, control.ControlError)) as failed:
+            owner()
+    if body_fails:
+        assert failed.value is original_error
+    else:
+        assert isinstance(failed.value, control.ControlError)
+    assert any("SI9B_DERIVATIVE_CLEANUP_DEBT" in note for note in failed.value.__notes__)
+    assert failed.value.__cause__ is not None
+    assert calls == [reader, writer, timer]
+    for fd in (reader, writer, timer):
+        with pytest.raises(OSError, match="Bad file descriptor") as closed:
+            os.fstat(fd)
+        assert closed.value.errno == errno.EBADF
+
+
+@pytest.mark.skipif(not hasattr(os, "timerfd_create"), reason="Linux timerfd")
+def test_derivative_failed_body_retires_actual_original_child() -> None:
+    timer = control._timer(control.DERIVATIVE_SECONDS)
+    pid = os.fork()
+    if pid == 0:
+        os._exit(7)
+    original = ValueError("owned child body failed")
+
+    def failed_owner() -> None:
+        try:
+            raise original
+        finally:
+            control._derivative_retire((), pid, reaped=False, timer=timer)
+
+    with pytest.raises(ValueError, match="owned child body failed") as failed:
+        failed_owner()
+    assert failed.value is original
+    with pytest.raises(ChildProcessError):
+        os.waitpid(pid, os.WNOHANG)
+    with pytest.raises(OSError, match="Bad file descriptor") as closed:
+        os.fstat(timer)
+    assert closed.value.errno == errno.EBADF
+
+
 @pytest.mark.parametrize("fault", ["handoff", "primary"])
 def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
@@ -923,3 +1929,175 @@ def test_gate_cohort_actual_owned_fd_handoff_and_primary_survive_close_failure(
         prefix.close()
         real_close(timer)
         real_close(parent)
+
+
+def test_adv12_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
+    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
+    nodes = _adv12_oracle_nodes()
+    source = "from __future__ import annotations\n" + ast.unparse(
+        ast.Module(body=list[ast.stmt](nodes), type_ignores=[])
+    )
+    loaded: set[str] = set()
+
+    def visit(table: symtable.SymbolTable) -> None:
+        for symbol in table.get_symbols():
+            if symbol.is_referenced() and symbol.is_global():
+                loaded.add(symbol.get_name())
+        for child in table.get_children():
+            visit(child)
+
+    for child in symtable.symtable(source, "adv12-oracle", "exec").get_children():
+        visit(child)
+    allowed = control.ADV12_NAMESPACE | set(dir(builtins)) | control.ADV12_ORACLE_NAMES
+    assert loaded <= allowed, sorted(loaded - allowed)
+    assert {"ROOT", "LAYOUT", "LAYOUT_IDENTITY"} <= loaded  # The supplied layout is consumed.
+    imports = (ast.Import, ast.ImportFrom)
+    assert not any(isinstance(node, imports) for function in nodes for node in ast.walk(function))
+
+
+def test_route_b_oracle_loads_only_its_closed_namespace_builtins_and_pinned_names() -> None:
+    """Cheap pre-dispatch free-name check of the exact captured code (lessons 23 and 41)."""
+    source = "from __future__ import annotations\n" + ast.unparse(
+        ast.Module(body=list[ast.stmt](_route_b_nodes()), type_ignores=[])
+    )
+    loaded: set[str] = set()
+
+    def visit(table: symtable.SymbolTable) -> None:
+        for symbol in table.get_symbols():
+            if symbol.is_referenced() and symbol.is_global():
+                loaded.add(symbol.get_name())
+        for child in table.get_children():
+            visit(child)
+
+    for child in symtable.symtable(source, "route-b-oracle", "exec").get_children():
+        visit(child)
+    allowed = control.ROUTE_B_NAMESPACE | set(dir(builtins)) | control.ROUTE_B_ORACLE_NAMES
+    assert loaded <= allowed, sorted(loaded - allowed)
+    assert {"ROOT", "os", "stat", "json", "hashlib", "time", "re", "sys", "Path"} <= loaded
+    imports = (ast.Import, ast.ImportFrom)
+    assert not any(isinstance(n, imports) for f in _route_b_nodes() for n in ast.walk(f))
+
+
+def test_route_b_tables_equal_every_harness_pin_and_refuse_each_change() -> None:
+    tables = _route_b_namespace()["_si9b_tables"]()
+    assert control._route_b_tables_pinned(tables)
+    fixture = (gate.ROOT / control.ROUTE_B_KAT[0]).read_bytes()
+    assert hashlib.sha256(fixture).hexdigest() == control.ROUTE_B_KAT[1]
+    assert control.ROUTE_B_SECONDS == {"si9b-prepare": 600, "si9b-observe": 90, "si9b-retire": 180}
+    assert tuple(control.ROUTE_B_SECONDS) == control.ROUTE_B_CASES
+    assert control.ROUTE_B_LAYOUT == ("/data/si9b", "/data/si9b-xfer")
+    assert control.ROUTE_B_DATA_PINS["w_bound"] == "KEY_MISSING"
+    # Measured by the step-4 Linux x86 qualification (Root Q11), PRE-routeb-5451-A/B.
+    assert control.ROUTE_B_DATA_PINS["post_init_state"] == [
+        "backup",
+        "sbox.db",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    assert control.ROUTE_B_DATA_PINS["post_serve_state"] == [
+        "backup",
+        "journal",
+        "sbox.db",
+        "stars.db",
+        "stars.db-shm",
+        "stars.db-wal",
+        "vault.lock",
+        "vault.tv1",
+        "vault.tv1.prev",
+    ]
+    changed = [
+        tables | {"kat": [control.ROUTE_B_KAT[0], "0" * 64]},
+        tables | {"layout": "si9b-other"},
+        tables | {"xfer": "si9b"},
+        tables | {"data": "/data/s"},
+        tables | {"receipt_limit": control.ROUTE_B_RECEIPT_LIMIT * 2},
+        tables | {"receipt_format": "linux-gate.si9b-receipt.v2"},
+        tables | {"w_bound": "READY"},
+        tables | {"import_line": "entries: 1"},
+        tables | {"sockets": {"link-sbox": "sbox.sock"}},
+        tables | {"post_init_state": ["vault.tv1"]},
+        {name: value for name, value in tables.items() if name != "post_serve_state"},
+        [tables],
+    ]
+    for value in changed:
+        assert not control._route_b_tables_pinned(value)
+
+
+def test_linux_si9_root_control_pins_its_subject_constants() -> None:
+    assert control.ADV12_LAYOUT == "adv12"
+    assert control.ADV12_LAYOUT_FORMAT == "linux-gate.role-adv12-layout.v1"
+    assert control.ADV12_SOURCE == "tests/unit/deploy/test_si9_native_controls.py"
+    assert control.CASE == "si9-fd3"
+    assert control.DERIVATIVE_CASE == "si9b-nohc-build"
+    assert control.DERIVATIVE_FORMAT == "linux-gate.root-control.si9b-nohc-build.v1"
+    assert control.DERIVATIVE_INPUT_FORMAT == "linux-gate.si9b-image-derivative-inputs.v1"
+    assert control.DERIVATIVE_PARENT_BYTES == 168741376
+    assert (
+        control.DERIVATIVE_PARENT_SHA256
+        == "9d92eeda2cc27e9b8a71f4134b575132e5557640fb9b5f7058418ee1ba6ccd9c"
+    )
+    assert control.DERIVATIVE_QUALIFICATION == "NATIVE_IMAGE_DERIVATIVE_DATA_ONLY"
+    assert control.DERIVATIVE_SECONDS == 600
+    assert control.DERIVATIVE_SOURCE_NAMES == (
+        "scripts/deploy/build_si9b_no_healthcheck.py",
+        "scripts/container_checks.py",
+        "scripts/router_test_image.py",
+        "scripts/deploy/build_image_context.py",
+        "scripts/deploy/build_sbox_bootstrap.py",
+        "deploy/router/release_manifest.py",
+    )
+    assert control.ROLE_UID == 1010
+    assert control.ROUTE_B_DATA_PINS == {
+        "w_bound": "KEY_MISSING",
+        "import_line": "entries: 0",
+        "sockets": {"link-attest": "attest.sock", "link-sbox": "sbox.sock"},
+        "post_init_state": ["backup", "sbox.db", "vault.lock", "vault.tv1", "vault.tv1.prev"],
+        "post_serve_state": [
+            "backup",
+            "journal",
+            "sbox.db",
+            "stars.db",
+            "stars.db-shm",
+            "stars.db-wal",
+            "vault.lock",
+            "vault.tv1",
+            "vault.tv1.prev",
+        ],
+    }
+    assert control.ROUTE_B_KAT == (
+        "tests/fixtures/vault/linux_vault_v1.json",
+        "e96062b023ee2f976f43f5dd4fd906833ed610d29945b494761d192d5f4b8447",
+    )
+    assert {
+        "si9b-prepare": frozenset({"PREPARED", "SI9B_PREPARE_REFUSED"}),
+        "si9b-observe": frozenset({"OBSERVED", "SI9B_STATE_UNCLASSIFIED"}),
+        "si9b-retire": frozenset({"RETIRED", "SI9B_RETIRE_REFUSED", "SI9B_RETIRE_RETAINED"}),
+    } == control.ROUTE_B_OUTCOMES
+    assert control.ROUTE_B_RECEIPT_FORMAT == "linux-gate.si9b-receipt.v1"
+    assert control.ROUTE_B_RECEIPT_LIMIT == 262144
+    assert control.ROUTE_B_SOURCE == "tests/unit/deploy/test_si9_route_b_controls.py"
+    assert (
+        frozenset(
+            {
+                1010,
+                1011,
+                1012,
+                1013,
+                1201,
+                1202,
+                1203,
+                1204,
+                1205,
+                1206,
+                1210,
+                1221,
+                1222,
+                1223,
+                1224,
+                1225,
+                1226,
+            }
+        )
+        == control.ADV12_UIDS
+    )

@@ -53,7 +53,7 @@ _PLACEHOLDER: Final = re.compile(r"\{[a-z][a-z0-9_]*\}")
 _LABEL: Final = r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?"
 _HOST: Final = re.compile(rf"{_LABEL}(?:\.{_LABEL})+")
 _MODE: Final = re.compile(r"0[0-7]{3}")
-SCHEMA_ID: Final = re.compile(r"brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}")
+SCHEMA_ID: Final = re.compile(r"(?:brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}|review\.v2)")
 _PATH_PART: Final = re.compile(r"[A-Za-z0-9._-]{1,128}")
 # Brain C23 and AMEND6: preserve the provider order; brn uid is the ai uid plus30.
 _UIDS: Final = MappingProxyType(

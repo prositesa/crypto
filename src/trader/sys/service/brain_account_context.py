@@ -23,32 +23,57 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.runtime import (
+    CurrentStatusIntent,
     RuntimeRefusedError,
     Session,
     StatusContextIOError,
     StatusIntent,
 )
 from trader_domain.brain_catalog import UID_OF, ProviderId
+from trader_domain.brain_ids import CurrentStatusOperationData, current_status_operation_id_of
+from trader_domain.brain_invocation import OriginalCallWindowV1
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
+    AiCallPlannedRecord,
     AiDispatchRecord,
+    AiDispatchRecordV2,
+    AiDispatchRecordV3,
     AiInvocationRecord,
+    AiInvocationRecordV3,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    CandidateRecord,
     CheckpointRecord,
     CheckpointRecordV2,
+    CycleStartedRecordV3,
     DayAnchorRecord,
+    EpisodeOpenedRecord,
+    ExchangeTimingV1,
+    GateVerdict,
     JournalEntry,
+    OriginalDeadlineV1,
     read_entry,
 )
-from trader_domain.brain_wire import BrainInvocationV1, RunnerHello, SignInStart, request_sha256
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainInvocationV1,
+    BrainInvocationV2,
+    ManagementCallRequest,
+    NativeBrainInvocation,
+    RunnerHello,
+    SignInStart,
+    native_invocation,
+    request_sha256,
+)
 from trader_domain.canonical_json import canonical_sha256
+from trader_domain.clock import ClockBracketRead
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Callable, Mapping
 
     from trader_domain.brain_wire import AccountOperationRequestV1
     from trader_domain.clock import Clock
@@ -141,26 +166,25 @@ class PublishedContext:
     context_sha256: str
 
 
-def raw_call_bytes(frame: BrainInvocationV1) -> bytes:
-    """Independent unchanged six-field encoding from the genuine Core composite."""
-    _require(condition=type(frame) is BrainInvocationV1)
-    native = BrainInvocationV1.model_validate(
-        frame.model_dump(mode="python", warnings="error"), strict=True
-    )
+def raw_call_bytes(frame: NativeBrainInvocation) -> bytes:
+    """Independent exact V1/V2 encoding from the original Core composite."""
+    native = native_invocation(frame)
     body = {"system_text": native.request.system_text, "user_text": native.request.user_text}
     if native.output_schema_json is not None:
         body["schema_id"] = native.request.output_schema_id
         body["schema_json"] = native.output_schema_json
-    return _canonical(
-        {
-            "call_id": native.context.call_id,
-            "episode_id": native.context.episode_id,
-            "kind": native.context.kind.value,
-            "role": native.request.role.value,
-            "model": native.request.model_id,
-            "body": body,
-        }
-    )
+    value: dict[str, object] = {
+        "call_id": native.context.call_id,
+        "episode_id": native.context.episode_id,
+        "kind": native.context.kind.value,
+        "role": native.request.role.value,
+        "model": native.request.model_id,
+        "body": body,
+    }
+    if type(native) is BrainInvocationV2:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = native.context.expected_charter_sha256
+    return _canonical(value)
 
 
 def _canonical(value: Mapping[str, object]) -> bytes:
@@ -471,6 +495,123 @@ def _status_provenance(
         )
 
 
+_CURRENT_STATUS_FIELDS: Final = frozenset(
+    {
+        "format",
+        "purpose",
+        "provider_id",
+        "runner_uid",
+        "account_id",
+        "account_add_record_hash",
+        "activation_record_hash",
+        "context_generation",
+        "start_nonce",
+        "boot_id",
+        "time_namespace",
+        "issued_mono_ns",
+        "expires_mono_ns",
+        "stable_installation_sha256",
+        "observed_installation_sha256",
+        "operation_id",
+    }
+)
+
+
+def _current_status_operation(row: Mapping[str, object]) -> CurrentStatusOperationData:
+    _require(condition=type(row["provider_id"]) is str)
+    operation = CurrentStatusOperationData(
+        purpose=cast("str", row["purpose"]),
+        provider=ProviderId(cast("str", row["provider_id"])),
+        account_id=cast("str", row["account_id"]),
+        account_add_record_hash=cast("str", row["account_add_record_hash"]),
+        activation_record_hash=cast("str", row["activation_record_hash"]),
+        context_generation=cast("int", row["context_generation"]),
+        start_nonce=cast("str", row["start_nonce"]),
+        boot_id=cast("str", row["boot_id"]),
+        time_namespace=cast("str", row["time_namespace"]),
+        stable_installation_sha256=cast("str", row["stable_installation_sha256"]),
+    )
+    current_status_operation_id_of(operation)
+    return operation
+
+
+def _current_status_document(data: bytes) -> dict[str, object]:
+    value: object = json.loads(data)
+    _require(condition=type(value) is dict)
+    row = cast("dict[str, object]", value)
+    _require(
+        condition=set(row) == _CURRENT_STATUS_FIELDS
+        and _canonical(row) + b"\n" == data
+        and row["format"] == "brain.account-current-status-context.v1"
+        and row["purpose"] in ("STARTUP", "VERIFIED_VERSION")
+    )
+    operation = _current_status_operation(row)
+    issued, expires = row["issued_mono_ns"], row["expires_mono_ns"]
+    _require(
+        condition=type(row["runner_uid"]) is int
+        and row["runner_uid"] == UID_OF[operation.provider] + 30
+        and type(issued) is int
+        and type(expires) is int
+        and 0 <= issued < expires <= _MAX
+        and expires - issued <= _LIFETIME_NS
+        and row["operation_id"] == current_status_operation_id_of(operation)
+        and type(row["observed_installation_sha256"]) is str
+        and _SHA.fullmatch(row["observed_installation_sha256"]) is not None
+    )
+    return row
+
+
+def _current_status_recovery_provenance(
+    entries: tuple[JournalEntry, ...], provider: ProviderId, row: Mapping[str, object]
+) -> None:
+    operation = _current_status_operation(row)
+    _require(condition=operation.provider is provider)
+    book = AccountBook(entries)
+    account = book.account(provider, operation.account_id)
+    _require(
+        condition=account is not None and account.added_hash == operation.account_add_record_hash
+    )
+    _require(
+        condition=any(
+            (activation.account_id, activation.record_hash, activation.generation)
+            == (
+                operation.account_id,
+                operation.activation_record_hash,
+                operation.context_generation,
+            )
+            for activation in book.activations(provider)
+        )
+    )
+
+
+def _current_status_provenance(
+    entries: tuple[JournalEntry, ...], operation: CurrentStatusOperationData, now: int
+) -> None:
+    current_status_operation_id_of(operation)
+    _require(condition=type(now) is int and 0 <= now <= _MAX)
+    book = AccountBook(entries)
+    account = book.account(operation.provider, operation.account_id)
+    active = book.current(operation.provider, now)
+    _require(
+        condition=account is not None
+        and account.removed_utc_ns is None
+        and account.added_hash == operation.account_add_record_hash
+        and active is not None
+        and (active.account_id, active.record_hash, active.generation)
+        == (operation.account_id, operation.activation_record_hash, operation.context_generation)
+    )
+
+
+def _recovery_status_provenance(
+    entries: tuple[JournalEntry, ...], provider: ProviderId, data: bytes
+) -> None:
+    marker: object = json.loads(data)
+    if type(marker) is dict and marker.get("format") == "brain.account-current-status-context.v1":
+        _current_status_recovery_provenance(entries, provider, _current_status_document(data))
+    else:
+        _recovery_provenance(entries, provider, _status_document(data))
+
+
 def _remove_status(directories: _Directories, candidate: _RecoveryLogin) -> None:
     """Serialized Core owner, exact held inode; never an atomic conditional unlink claim."""
     _check_recovery_candidate(directories, candidate)
@@ -720,6 +861,125 @@ class AccountContextPublisher:
             self._failed = True
             raise StatusContextIOError from None
 
+    def publish_current_status(
+        self,
+        runner: Session,
+        operation: CurrentStatusOperationData,
+        observed_installation_sha256: str,
+        *,
+        deadline_utc_ns: int | None = None,
+    ) -> CurrentStatusIntent:
+        """Publish HUMAN metadata; the original producer owns code/session proof."""
+        try:
+            _require(condition=type(runner) is Session)
+            current_status_operation_id_of(operation)
+            _require(
+                condition=operation.purpose in {"STARTUP", "VERIFIED_VERSION"}
+                and runner.provider_id is operation.provider
+                and runner.peer_uid == UID_OF[operation.provider] + 30
+                and runner.hello.provider_id is operation.provider
+                and runner.hello.start_nonce == operation.start_nonce
+            )
+            entries = self._entries()
+            _current_status_provenance(entries, operation, self.clock.now_utc_ns())
+            measured = self._measured()
+            _require(
+                condition=(operation.boot_id, operation.time_namespace)
+                == (measured.boot_id, measured.time_namespace)
+            )
+            issued, expires = self._window(self.clock.now_utc_ns(), deadline_utc_ns)
+            document: dict[str, object] = {
+                "format": "brain.account-current-status-context.v1",
+                "purpose": operation.purpose,
+                "provider_id": operation.provider.value,
+                "runner_uid": runner.peer_uid,
+                "account_id": operation.account_id,
+                "account_add_record_hash": operation.account_add_record_hash,
+                "activation_record_hash": operation.activation_record_hash,
+                "context_generation": operation.context_generation,
+                "start_nonce": operation.start_nonce,
+                "boot_id": operation.boot_id,
+                "time_namespace": operation.time_namespace,
+                "issued_mono_ns": issued,
+                "expires_mono_ns": expires,
+                "stable_installation_sha256": operation.stable_installation_sha256,
+                "observed_installation_sha256": observed_installation_sha256,
+                "operation_id": current_status_operation_id_of(operation),
+            }
+            raw = _canonical(document) + b"\n"
+            _current_status_document(raw)
+            _require(condition=self._entries() == entries)
+            result = self._publish("status", f"{operation.provider.value}.json", document)
+            return CurrentStatusIntent(
+                operation,
+                result.context_ref,
+                result.context_sha256,
+                observed_installation_sha256,
+                issued,
+                expires,
+            )
+        except (OSError, ValueError, RuntimeError):
+            if self._failed:
+                raise StatusContextIOError from None
+            raise _held() from None
+
+    def check_current_status(self, intent: CurrentStatusIntent) -> None:
+        """Reopen the same current permit; no completed receipt is restored here."""
+        _require(condition=type(intent) is CurrentStatusIntent)
+        intent.__post_init__()
+        entries = self._entries()
+        with ExitStack() as stack:
+            directories = _Directories("status")
+            stack.callback(directories.close)
+            candidate = _recovery_candidate(directories, f"{intent.provider_id.value}.json", stack)
+            _require(condition=candidate is not None)
+            if candidate is None:
+                raise _held()
+            document = _current_status_document(candidate.data)
+            _require(
+                condition=hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256
+                and _current_status_operation(document) == intent.operation
+                and document["observed_installation_sha256"] == intent.observed_installation_sha256
+                and (document["issued_mono_ns"], document["expires_mono_ns"])
+                == (intent.issued_mono_ns, intent.expires_mono_ns)
+            )
+            _current_status_provenance(entries, intent.operation, self.clock.now_utc_ns())
+            measured = self._measured()
+            now = self.clock.monotonic_ns()
+            _require(
+                condition=type(now) is int
+                and intent.issued_mono_ns <= now < intent.expires_mono_ns
+                and (measured.boot_id, measured.time_namespace)
+                == (intent.operation.boot_id, intent.operation.time_namespace)
+            )
+            _check_recovery_candidate(directories, candidate)
+            _require(condition=self._entries() == entries and self._measured() == measured)
+            after = self.clock.monotonic_ns()
+            _require(condition=type(after) is int and now <= after < intent.expires_mono_ns)
+
+    def retire_current_status(self, intent: CurrentStatusIntent) -> None:
+        """Remove only the exact original current permit, preserving foreign/unknown bytes."""
+        try:
+            _require(condition=type(intent) is CurrentStatusIntent)
+            intent.__post_init__()
+            with ExitStack() as stack:
+                directories = _Directories("status")
+                stack.callback(directories.close)
+                candidate = _recovery_candidate(
+                    directories, f"{intent.provider_id.value}.json", stack
+                )
+                if candidate is None:
+                    return
+                document = _current_status_document(candidate.data)
+                _require(
+                    condition=document["operation_id"] == intent.operation_id
+                    and hashlib.sha256(candidate.data).hexdigest() == intent.context_sha256
+                )
+                _remove_status(directories, candidate)
+        except (OSError, ValueError, RuntimeError, KeyError, TypeError):
+            self._failed = True
+            raise StatusContextIOError from None
+
     def recover_statuses(self) -> None:
         """Fresh exclusive Journal owner revokes proven old permits, never resumes them."""
         try:
@@ -733,7 +993,7 @@ class AccountContextPublisher:
                     name = f"{provider.value}.json"
                     candidate = _recovery_candidate(directories, name, stack)
                     if candidate is not None:
-                        _recovery_provenance(entries, provider, _status_document(candidate.data))
+                        _recovery_status_provenance(entries, provider, candidate.data)
                     candidates[name] = candidate
                 for name, candidate in candidates.items():
                     if candidate is None:
@@ -1175,21 +1435,31 @@ class AccountContextPublisher:
                     directories.close()
 
     def publish_invocation(
-        self, frame: BrainInvocationV1, dispatch: JournalEntry, invocation: JournalEntry
+        self, frame: NativeBrainInvocation, dispatch: JournalEntry, invocation: JournalEntry
     ) -> None:
         """Called only after actual AiInvocationRecord append/fsync, before transport."""
         try:
-            _require(condition=type(frame) is BrainInvocationV1)
-            frame = BrainInvocationV1.model_validate(
-                frame.model_dump(mode="python", warnings="error"), strict=True
-            )
+            frame = native_invocation(frame)
             body = raw_call_bytes(frame)
             entries = self._entries()
             _require(condition=type(dispatch) is JournalEntry and type(invocation) is JournalEntry)
             _require(condition=dispatch in entries and invocation in entries)
             debit, record = dispatch.record, invocation.record
-            if type(debit) is not AiDispatchRecord or type(record) is not AiInvocationRecord:
+            if (
+                type(debit) is not AiDispatchRecord
+                and type(debit) is not AiDispatchRecordV2
+                and type(debit) is not AiDispatchRecordV3
+            ) or not isinstance(record, (AiInvocationRecord, AiInvocationRecordV3)):
                 raise _held()
+            _require(
+                condition=(type(frame), type(record))
+                in (
+                    (BrainInvocationV1, AiInvocationRecord),
+                    (BrainInvocationV2, AiInvocationRecordV3),
+                )
+            )
+            if isinstance(record, AiInvocationRecordV3):
+                _require(condition=record.context.expected_charter_sha256 == debit.charter_sha256)
             context, native = frame.context, frame.request
             _require(
                 condition=entries.index(dispatch) < entries.index(invocation)
@@ -1224,8 +1494,17 @@ class AccountContextPublisher:
                     canonical_sha256((native.system_text, native.user_text)),
                 )
             )
-            issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
-            identity = self._measured()
+            _require(
+                condition=(debit.scope if isinstance(debit, AiDispatchRecordV2) else None)
+                == (native.scope if isinstance(native, ManagementCallRequest) else None)
+            )
+            if isinstance(debit, AiDispatchRecordV3):
+                issued, expires, identity = self._ordinary_export_context(
+                    frame, dispatch, invocation, entries
+                )
+            else:
+                issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)
+                identity = self._measured()
             digest = hashlib.sha256(body).hexdigest()
             self._publish(
                 "calls",
@@ -1252,6 +1531,214 @@ class AccountContextPublisher:
             )
         except (OSError, ValueError, RuntimeError):
             raise _held() from None
+
+    def _ordinary_export_context(
+        self,
+        frame: NativeBrainInvocation,
+        dispatch: JournalEntry,
+        invocation: JournalEntry,
+        entries: tuple[JournalEntry, ...],
+    ) -> tuple[int, int, ContextIdentity]:
+        """Limit the unchanged protected export to its actual original role cap."""
+        debit, record = dispatch.record, invocation.record
+        if (
+            not isinstance(frame, BrainInvocationV2)
+            or not isinstance(frame.request, BrainCallRequest)
+            or not isinstance(debit, AiDispatchRecordV3)
+            or not isinstance(record, AiInvocationRecordV3)
+        ):
+            raise _held()
+        plans = [e for e in entries if e.record_hash == debit.planned_record_hash]
+        if len(plans) != 1 or not isinstance(plans[0].record, AiCallPlannedRecord):
+            raise _held()
+        plan = plans[0].record
+        _require(
+            condition=plan.request == frame.request
+            and (plan.provider_id, plan.episode_id, plan.symbol, plan.round_no, plan.attempt)
+            == (debit.provider_id, debit.episode_id, debit.symbol, debit.round_no, debit.attempt)
+            and entries.index(plans[0]) < entries.index(dispatch) < entries.index(invocation)
+        )
+        window = self._ordinary_scope_window(frame, plan, plans[0], entries)
+        timing = assess_owned_call_timing(
+            plan.original_deadline, debit.dispatched, original_window=window
+        )
+        origin = plan.original_deadline.origin.observation
+        captured = self.capture_completion_clock()
+        if (
+            timing.state is not CallTimingState.IN_WINDOW
+            or timing.deadline_mono_ns is None
+            or origin is None
+            or debit.dispatched.observation is None
+            or captured is None
+        ):
+            raise _held()
+        bracket, boot, namespace = captured
+        identity = self._measured()
+        cap = timing.deadline_mono_ns
+        issued = bracket.monotonic_after_ns
+        expires = min(cap, bracket.monotonic_before_ns + _LIFETIME_NS)
+        _require(
+            condition=(window.boot_id, window.time_namespace)
+            == (boot, namespace)
+            == (identity.boot_id, identity.time_namespace)
+            and window.issued_mono_ns == origin.monotonic_ns
+            and window.issued_mono_ns
+            <= debit.dispatched.observation.monotonic_ns
+            <= bracket.monotonic_before_ns
+            <= issued
+            < expires
+            <= cap
+            <= window.expires_mono_ns
+        )
+        return issued, expires, identity
+
+    @staticmethod
+    def _ordinary_scope_window(
+        frame: BrainInvocationV2,
+        plan: AiCallPlannedRecord,
+        planned: JournalEntry,
+        entries: tuple[JournalEntry, ...],
+    ) -> OriginalCallWindowV1:
+        """Read the same physically preceding START/opening already named by the plan."""
+        starts = [e for e in entries if e.record_hash == plan.started_record_hash]
+        if len(starts) != 1 or not isinstance(starts[0].record, CycleStartedRecordV3):
+            raise _held()
+        start = starts[0].record
+        parent = start.original_call_window
+        if parent is None:
+            raise _held()
+        _require(
+            condition=entries.index(starts[0]) < entries.index(planned)
+            and (start.cycle_id, start.pack_sha256, start.pack_ref)
+            == (plan.request.cycle_id, plan.request.pack_sha256, plan.request.pack_ref)
+        )
+        if plan.episode_id is None:
+            _require(
+                condition=frame.context.scope_record_hash == starts[0].record_hash
+                and plan.provider_id in start.providers
+                and plan.original_deadline == start.forecast_deadline
+            )
+            return parent
+        openings = [e for e in entries if e.record_hash == plan.episode_opened_record_hash]
+        if len(openings) != 1 or not isinstance(openings[0].record, EpisodeOpenedRecord):
+            raise _held()
+        opening = openings[0].record
+        candidates = [e for e in entries if e.record_hash == opening.candidate_record_hash]
+        if len(candidates) != 1 or not isinstance(candidates[0].record, CandidateRecord):
+            raise _held()
+        candidate = candidates[0].record
+        window = opening.original_call_window
+        if window is None:
+            raise _held()
+        _require(
+            condition=entries.index(starts[0])
+            < entries.index(candidates[0])
+            < entries.index(openings[0])
+            < entries.index(planned)
+            and opening.started_record_hash == starts[0].record_hash
+            and frame.context.scope_record_hash == candidates[0].record_hash
+            and candidate.verdict is GateVerdict.CANDIDATE
+            and (opening.cycle_id, opening.episode_id, opening.symbol, opening.pack_sha256)
+            == (plan.request.cycle_id, plan.episode_id, plan.symbol, plan.request.pack_sha256)
+            and (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
+            == (plan.request.cycle_id, plan.episode_id, plan.symbol, plan.request.pack_ref)
+            and plan.original_deadline.origin
+            == opening.deadline.origin
+            == start.forecast_deadline.origin
+            and plan.original_deadline.deadline_exch_ms <= opening.deadline.deadline_exch_ms
+            and plan.original_deadline.deadline_utc_ns <= opening.deadline.deadline_utc_ns
+            and plan.provider_id
+            in opening.original_routing.to_routing().chains.get(plan.request.role, ())
+            and window.issued_mono_ns == parent.issued_mono_ns
+            and (window.boot_id, window.time_namespace) == (parent.boot_id, parent.time_namespace)
+            and window.expires_mono_ns <= parent.expires_mono_ns
+        )
+        return window
+
+    def capture_completion_clock(self) -> tuple[ClockBracketRead, str, str] | None:
+        """Capture current clock/domain observations, never receipt or completion proof."""
+        reader = getattr(self.clock, "read_bracket", None)
+        if not callable(reader):
+            return None
+        try:
+            identity = self._measured()
+            bracket = reader()
+            if type(bracket) is not ClockBracketRead or self._measured() != identity:
+                return None
+        except (OSError, RuntimeError, ValueError):
+            return None
+        else:
+            return bracket, identity.boot_id, identity.time_namespace
+
+    def capture_work_call_window(self, operation: OriginalCallWindowV1) -> OriginalCallWindowV1:
+        """Legacy Work name; bound one call by the same original operation window."""
+        captured = self.capture_completion_clock()
+        if captured is None:
+            raise _held()
+        bracket, boot, namespace = captured
+        _require(
+            condition=(boot, namespace) == (operation.boot_id, operation.time_namespace)
+            and operation.issued_mono_ns
+            <= bracket.monotonic_before_ns
+            <= bracket.monotonic_after_ns
+            < operation.expires_mono_ns
+        )
+        expires = min(operation.expires_mono_ns, bracket.monotonic_before_ns + _LIFETIME_NS)
+        _require(condition=bracket.monotonic_after_ns < expires <= _MAX)
+        return OriginalCallWindowV1(
+            issued_mono_ns=bracket.monotonic_after_ns,
+            expires_mono_ns=expires,
+            boot_id=boot,
+            time_namespace=namespace,
+        )
+
+    def capture_original_call_window(
+        self,
+        factory: Callable[[], OriginalDeadlineV1],
+        *,
+        observe: Callable[[], ExchangeTimingV1],
+    ) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]:
+        """Capture one fresh original factory result inside this owner's measured domain.
+
+        Both callbacks are the existing cycle factory and its Runtime observer.
+        This is observation before activity, not completion or publication proof.
+        History without the original pair cannot call this to renew its authority.
+        """
+        before = self.capture_completion_clock()
+        if before is None:
+            raise _held()
+        original = factory()
+        current = observe()
+        after = self.capture_completion_clock()
+        if after is None:
+            raise _held()
+        first, boot, namespace = before
+        last, after_boot, after_namespace = after
+        origin, point = original.origin.observation, current.observation
+        timing = assess_owned_call_timing(original, current)
+        if origin is None or point is None or timing.deadline_mono_ns is None:
+            raise _held()
+        _require(
+            condition=(boot, namespace) == (after_boot, after_namespace)
+            and 0
+            <= first.monotonic_before_ns
+            <= first.monotonic_after_ns
+            <= origin.monotonic_ns
+            <= point.monotonic_ns
+            <= last.monotonic_before_ns
+            <= last.monotonic_after_ns
+            <= _MAX
+            and 0 <= first.host_utc_ns <= _MAX
+            and 0 <= last.host_utc_ns <= _MAX
+            and timing.state is CallTimingState.IN_WINDOW
+            and last.monotonic_after_ns < timing.deadline_mono_ns
+        )
+        return original, OriginalCallWindowV1(
+            issued_mono_ns=origin.monotonic_ns,
+            expires_mono_ns=timing.deadline_mono_ns,
+            boot_id=boot,
+            time_namespace=namespace,
+        )
 
     def publish_login(
         self,

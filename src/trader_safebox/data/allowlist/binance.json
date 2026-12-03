@@ -2636,6 +2636,34 @@
    "rules": [],
    "protect_forms": [],
    "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-R-UM-EXCHANGE-INFO",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/exchangeInfo",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "Official USD-M exchange-information GET weight 1; native perpetual/settlement metadata, no trading authority",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "Official USD-M exchange-information GET weight 1; native perpetual/settlement metadata, no trading authority"
   }
  ],
  "deny": [

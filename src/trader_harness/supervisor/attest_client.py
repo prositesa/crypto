@@ -26,7 +26,13 @@ from weakref import WeakSet
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import AccountId
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, CallPurpose
+from trader_domain.brain_wire import (
+    BrainCallResult,
+    CallPurpose,
+    ManagementCallRequest,
+    NativeBrainRequest,
+    native_request,
+)
 from trader_domain.clock import Clock
 from trader_harness.supervisor import attest_output
 from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
@@ -199,11 +205,9 @@ def decode_fault_payload(data: bytes) -> FaultReply:
     return fault
 
 
-def _request_digest(request: BrainCallRequest) -> str:
-    if type(request) is not BrainCallRequest:
-        raise ClientHeldError("native request required")
+def _request_digest(request: NativeBrainRequest) -> str:
     try:
-        checked = BrainCallRequest.model_validate_json(request.model_dump_json(warnings="error"))
+        checked = native_request(request)
         data = checked.model_dump_json(warnings="error").encode("utf-8")
     except (ValueError, TypeError):
         raise ClientHeldError("invalid native request") from None
@@ -219,9 +223,10 @@ class CallContext:
     call_id: str
     episode_id: str | None
     kind: CallKind | RunKind
-    request: BrainCallRequest = field(repr=False)
+    request: NativeBrainRequest = field(repr=False)
     schema_json: str | None = field(default=None, repr=False)
     probe_only: bool = False
+    expected_charter_sha256: str | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -234,6 +239,18 @@ class CallContext:
         object.__setattr__(self, "_stamp", self._current_stamp())
 
     def _check_invocation(self) -> None:
+        if self.expected_charter_sha256 is not None and (
+            type(self.expected_charter_sha256) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", self.expected_charter_sha256) is None
+            or self.request.purpose is not CallPurpose.DECISION
+        ):
+            raise ClientHeldError("invalid expected charter binding")
+        if type(self.request) is ManagementCallRequest and (
+            self.kind is not CallKind.FINAL
+            or self.probe_only
+            or self.episode_id != self.request.scope.episode_id
+        ):
+            raise ClientHeldError("explicit management FINAL scope required")
         if type(self.provider_id) is not ProviderId or type(self.kind) not in (CallKind, RunKind):
             raise ClientHeldError("invalid explicit invocation context")
         if (
@@ -294,7 +311,7 @@ class CallContext:
             self.probe_only,
         )
 
-    def require(self, request: BrainCallRequest) -> None:
+    def require(self, request: NativeBrainRequest) -> None:
         if self._current_stamp() != self._stamp:
             raise ClientHeldError("request or context changed")
         self._check_invocation()
@@ -392,7 +409,7 @@ class CallContext:
             raise ClientHeldError("pre-spawn refusal is not bound to this invocation")
 
 
-def encode_call_payload(context: CallContext, request: BrainCallRequest) -> bytes:
+def encode_call_payload(context: CallContext, request: NativeBrainRequest) -> bytes:
     """Mirror only the six SI6A request fields, not the brain.sock envelope."""
     if type(context) is not CallContext:
         raise ClientHeldError("native explicit context required")
@@ -412,6 +429,9 @@ def encode_call_payload(context: CallContext, request: BrainCallRequest) -> byte
         "model": _token(request.model_id),
         "body": body,
     }
+    if context.expected_charter_sha256 is not None:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = context.expected_charter_sha256
     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
     )
@@ -475,7 +495,7 @@ class AuthenticatedCallFault:
         raise ClientHeldError("an authenticated exchange is required")
 
     def consume_for(
-        self, request: BrainCallRequest, *, provider_id: ProviderId, account_id: AccountId
+        self, request: NativeBrainRequest, *, provider_id: ProviderId, account_id: AccountId
     ) -> FaultReply:
         if type(self) is not AuthenticatedCallFault:
             raise ClientHeldError("invalid fault receipt")
@@ -532,7 +552,7 @@ class AttestFaultClient:
         self._receipts: WeakSet[AuthenticatedCallFault] = WeakSet()
 
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> AuthenticatedCallFault | BrainCallResult | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         context.require(request)
@@ -582,7 +602,7 @@ class AttestFaultClient:
     def consume_fault(
         self,
         value: AuthenticatedCallFault,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         *,
         provider_id: ProviderId,
         account_id: AccountId,
@@ -763,7 +783,7 @@ class AttestCallClient(AttestFaultClient):
         self._cancel_seconds = None if cancel_timeout_ms is None else _seconds(cancel_timeout_ms)
 
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         context.require(request)
@@ -779,7 +799,7 @@ class AttestCallClient(AttestFaultClient):
         return await self._exchange(request, payload, seconds)
 
     async def execute_probe(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault:
         if not self._context.probe_only or self._context.kind not in (
             RunKind.STATUS,
@@ -792,7 +812,7 @@ class AttestCallClient(AttestFaultClient):
         raise ClientHeldError("probe did not return a probe output")
 
     async def _exchange(
-        self, request: BrainCallRequest, payload: bytes, seconds: float
+        self, request: NativeBrainRequest, payload: bytes, seconds: float
     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         writer: asyncio.StreamWriter | None = None

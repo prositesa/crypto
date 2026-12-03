@@ -461,24 +461,17 @@ class AccountBook:
 
     @classmethod
     def of(cls, journal: BrainJournal, *, abort: Callable[[], None] | None = None) -> AccountBook:
-        """Fresh full native replay; callbacks only abort, never replace any check."""
+        """Project this owner's verified snapshot with the existing bounded per-row aborts."""
         if abort is None:
             if type(journal) is not BrainJournal:
                 raise JournalBrokenError
-            return cls(tuple(read_entry(entry.line()) for entry in BrainJournal.replay(journal)))
+            return cls(journal.replay())
         _abort_if_requested(abort)
         if type(journal) is not BrainJournal:
             raise JournalBrokenError
-        snapshot = BrainJournal.replay(journal)
+        snapshot = journal.replay()
         _abort_if_requested(abort)
-        entries: list[JournalEntry] = []
-        for source in _checked_rows(snapshot, abort):
-            raw = source.line()
-            _abort_if_requested(abort)
-            entry = read_entry(raw)
-            _abort_if_requested(abort)
-            entries.append(entry)
-        result = cls(tuple(entries), abort=abort)
+        result = cls(snapshot, abort=abort)
         _abort_if_requested(abort)
         return result
 

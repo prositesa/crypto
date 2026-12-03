@@ -1,6 +1,10 @@
-"""Process `dash`: local web UI on 127.0.0.1, read-only database access, no keys.
+"""Linux early portal custody, native pairing, protected Core reads and ASGI.
 
-Owner document: DEPLOYMENT_DESKTOP.md section 4.
-Filled in: Phase 17 (AR-P-17).
-Step 1b adds nothing here unless the phase above names Phase 1.
+The actual HTTP factory opens existing device custody as portal uid1002 and
+shares it with security and the pairing endpoint. It starts no TCP listener.
+TLS/default launcher/provision, the real1002/1003 cohort, browser assets and SSE
+remain separate acceptance dependencies; this package grants no trading,
+SafeBox, provider credential or sign-in authority.
+
+Owned by .cache/linux-design/PLAN.md L12 and .cache/brain-design/PLAN.md B11.
 """

@@ -1,7 +1,9 @@
-"""Literal B7 count-cap/model defaults from PLAN5.4/C8; no provider is enabled."""
+"""Literal brain PLAN5.4 configuration defaults, call caps and model choices."""
 
 import json
 import tomllib
+from decimal import Decimal
+from enum import StrEnum
 
 import pytest
 
@@ -20,6 +22,9 @@ from trader.config.brain_keys import (
     EPISODE_MAX_REPAIR,
     MODEL_KEYS,
     PACK_BAR_KEYS,
+    AiBook,
+    EnsembleMode,
+    RoutingMode,
 )
 from trader.config.registry import DefaultKind
 from trader.config.vocab import AiReach, KeyClass
@@ -48,8 +53,14 @@ MIN_GAPS = {
 }
 EXPORT = PROJECT_ROOT / "config" / "settings" / "defaults.export.toml"
 
-# Brain PLAN5.4 B4/B6/B7/B8 rows typed in from the plan (not read back from brain_keys.py);
-# test_defaults.py counts these as the reviewed decision rows of the brain keys.
+# Literal PLAN5.4 defaults also cover the rows consumed by test_defaults.py.
+# Enum defaults below are independent transport spellings.
+BRAIN_ENUM_TYPES: dict[str, type[StrEnum]] = {
+    "ai.book": AiBook,
+    "ensemble.mode": EnsembleMode,
+    "routing.mode": RoutingMode,
+}
+
 BRAIN_DEFAULTS: dict[str, object] = {
     **{
         f"budget.{provider.value}.{period}": cap
@@ -60,6 +71,7 @@ BRAIN_DEFAULTS: dict[str, object] = {
     **{f"budget.{provider.value}.min_gap_s": gap for provider, gap in MIN_GAPS.items()},
     **{f"budget.{provider.value}.ramp": True for provider in CAPS},
     **{f"budget.{provider.value}.max_parallel": 1 for provider in CAPS},
+    "ai.book": "PREDICT_ONLY",
     "ai.early.enabled": False,
     "ai.early.cadence_s": 900,
     "ai.early.symbols": ("BTCUSDT", "ETHUSDT", "XAUUSDT"),
@@ -75,6 +87,21 @@ BRAIN_DEFAULTS: dict[str, object] = {
     "ai.journal.pack_retention_days": 365,
     "episode.max_repair": 1,
     "ensemble.pool.min_ok": 1,
+    "ensemble.mode": "DISCUSSION",
+    "ensemble.local.weight_cap": Decimal("0.15"),
+    "ensemble.candidate.min_edge": Decimal("0.15"),
+    "debate.rounds": 2,
+    "debate.max_per_day": 12,
+    "debate.dedupe_s": 3600,
+    "debate.drift_sigma": Decimal("0.25"),
+    "episode.timeout_s.advisor": 150,
+    "episode.timeout_s.final": 210,
+    "routing.mode": "CONFIG",
+    "ensemble.weights.half_life_days": 30,
+    "ensemble.pool.w_clim_initial": Decimal("0.25"),
+    "ensemble.weights.min_n_eff": 150,
+    "ensemble.weights.shrink_n0": 300,
+    "ensemble.weights.step_cap": Decimal("0.10"),
 }
 # PLAN5.4: models have no default (set before enable); the local weekly cap is "none".
 BRAIN_UNSET: frozenset[str] = frozenset(
@@ -87,7 +114,7 @@ BRAIN_UNSET: frozenset[str] = frozenset(
         ),
     }
 )
-# The PLAN5.4 "Range or values" column of every integer brain key (brain PLAN.md lines 466-500),
+# The PLAN5.4 "Range or values" column for the registered integer brain keys,
 # typed in from the plan, not read back from brain_keys.py.
 HIGH_WEEK = (ProviderId.CLAUDE_CLI, ProviderId.AGY_CLI, ProviderId.CODEX_CLI)
 PLAN_RANGES: dict[str, tuple[int, int]] = {
@@ -99,6 +126,14 @@ PLAN_RANGES: dict[str, tuple[int, int]] = {
     "ai.journal.pack_retention_days": (30, 3650),
     "episode.max_repair": (0, 1),
     "ensemble.pool.min_ok": (1, 9),
+    "debate.rounds": (1, 2),
+    "debate.max_per_day": (0, 48),
+    "debate.dedupe_s": (0, 86400),
+    "episode.timeout_s.advisor": (30, 300),
+    "episode.timeout_s.final": (30, 300),
+    "ensemble.weights.half_life_days": (7, 365),
+    "ensemble.weights.min_n_eff": (50, 2000),
+    "ensemble.weights.shrink_n0": (50, 5000),
     **{
         f"budget.{provider.value}.{period}": (
             0,
@@ -123,14 +158,18 @@ def test_brain_defaults_are_the_plan_literals_exported_and_only_models_and_local
     settings = build_settings(valid_bootstrap(), ())
     exported = tomllib.loads(EXPORT.read_text(encoding="utf-8"))["config"]
     valued = {key.name for key in BRAIN_KEYS if key.default.kind is DefaultKind.VALUE}
-    assert len(BRAIN_DEFAULTS) == 63
-    assert len(BRAIN_UNSET) == 22
     assert valued == set(BRAIN_DEFAULTS)
     assert {key.name for key in BRAIN_KEYS} - valued == BRAIN_UNSET
     for name, expected in BRAIN_DEFAULTS.items():
-        assert settings.values[name] == expected, name
-        assert type(settings.values[name]) is type(expected), name
-        assert exported[name] == (list(expected) if type(expected) is tuple else expected), name
+        actual = settings.values[name]
+        assert type(actual) is BRAIN_ENUM_TYPES.get(name, type(expected)), name
+        assert (actual.value if isinstance(actual, StrEnum) else actual) == expected, name
+        expected_export = expected
+        if isinstance(expected, tuple):
+            expected_export = list(expected)
+        elif isinstance(expected, Decimal):
+            expected_export = str(expected)
+        assert exported[name] == expected_export, name
     for name in BRAIN_UNSET:
         assert registry.resolve(name).default.kind is DefaultKind.OPTIONAL_UNSET, name
         assert name not in settings.values

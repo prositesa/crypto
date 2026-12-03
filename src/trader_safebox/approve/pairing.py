@@ -49,6 +49,7 @@ LABEL_MAX: Final = 40
 TOKEN_MAX: Final = 64
 ADDRESS_MAX: Final = 45
 """The longest IPv6 address text."""
+ROOT_REFERENCE_LEN: Final = 20
 PENDING: Final = "PENDING"
 APPROVED: Final = "APPROVED"
 REJECTED: Final = "REJECTED"
@@ -339,19 +340,86 @@ class Pairing:
         ]  # fmt: skip
 
     def list_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
-        return None if args else {"pending": self.pending(self._clock.now_utc_ns())}
+        if args:
+            return None
+        with self._lock:
+            try:
+                now = self._clock.now_utc_ns()
+                self._expire(now)
+                rows = self._db.execute(
+                    "SELECT pair_code, source_ip, device_label, created_ns, request_id "
+                    "FROM pair_request WHERE state = ? ORDER BY created_ns",
+                    (PENDING,),
+                ).fetchall()
+            except sqlite3.Error:
+                raise PairingError("pairing store unavailable") from None
+        return {"pending": [
+            {"display_id": display(str(row[0])), "source": str(row[1]),
+             "device": str(row[2]), "age_s": (now - int(row[3])) // 10**9,
+             "expected_ref": str(row[4])} for row in rows
+        ]}  # fmt: skip
 
     def approve_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
-        code = _code(args.get("display_id"))
-        if set(args) != {"display_id"} or code is None:
+        """{display_id, expected_ref}: his decision bound to the exact previewed request."""
+        if set(args) != {"display_id", "expected_ref"}:
             return None
-        return self._decide(code, approve=True)
+        return self._conditional_root(args, approve=True)
 
     def reject_root(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
-        code = _code(args.get("display_id"))
-        if set(args) != {"display_id"} or code is None:
+        """{display_id, expected_ref}: his refusal bound to the exact previewed request."""
+        if set(args) != {"display_id", "expected_ref"}:
             return None
-        return self._decide(code, approve=False)
+        return self._conditional_root(args, approve=False)
+
+    def _conditional_root(
+        self, args: Mapping[str, object], *, approve: bool
+    ) -> Mapping[str, object] | None:
+        code = _code(args.get("display_id"))
+        reference = args.get("expected_ref")
+        if (
+            code is None
+            or type(reference) is not str
+            or len(reference) != ROOT_REFERENCE_LEN
+            or not reference.startswith("prq_")
+            or any(ch not in "0123456789abcdef" for ch in reference[4:])
+        ):
+            return None
+        with self._lock:
+            try:
+                self._db.execute("BEGIN IMMEDIATE")
+                try:
+                    # Sample after both the Python lock and SQLite write turn are owned.
+                    now = self._clock.now_utc_ns()
+                    self._expire(now)
+                    found = self._db.execute(
+                        "SELECT source_ip, device_label FROM pair_request "
+                        "WHERE request_id = ? AND pair_code = ? AND state = ? "
+                        "AND expires_ns > ?",
+                        (reference, code, PENDING, now),
+                    ).fetchone()
+                    changed = (
+                        0
+                        if found is None
+                        else self._db.execute(
+                            "UPDATE pair_request SET state = ? WHERE request_id = ? "
+                            "AND pair_code = ? AND state = ? AND expires_ns > ?",
+                            (APPROVED if approve else REJECTED, reference, code, PENDING, now),
+                        ).rowcount
+                    )
+                    self._db.execute("COMMIT")
+                except BaseException:
+                    self._db.execute("ROLLBACK")
+                    raise
+            except sqlite3.Error:
+                raise PairingError("pairing store unavailable") from None
+        if found is None or changed != 1:
+            return {"refused": UNKNOWN}
+        return {
+            "decision": APPROVED if approve else REJECTED,
+            "device": str(found[1]),
+            "display_id": display(code),
+            "source": str(found[0]),
+        }
 
     def _decide(self, code: str, *, approve: bool) -> Mapping[str, object]:
         now = self._clock.now_utc_ns()

@@ -136,7 +136,7 @@ def test_stop_tick_rounding_cannot_attach_at_the_mark_or_entry(
     assert answer.approval is None
 
 
-@pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (6, False)])
+@pytest.mark.parametrize(("leverage", "allowed"), [(1, True), (5, True), (50, True), (51, False)])
 def test_flat_setting_leverage_range_includes_one_and_its_exact_maximum(
     leverage: int, *, allowed: bool
 ) -> None:

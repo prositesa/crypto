@@ -20,6 +20,7 @@ from typing import TYPE_CHECKING, Protocol
 import pytest
 
 from tests.unit.config.support import HUMAN, row, valid_bootstrap
+from trader.agent.brain.accounts import AccountBook
 from trader.config.brain_keys import (
     AI_EARLY_CADENCE_S,
     AI_MAX_CONCURRENT_CALLS,
@@ -117,7 +118,9 @@ def _action(verb: AdminVerb, *, account: str | None = None) -> aw.AdminActionV2:
 
 
 def _applied(reply: aw.AdminReply) -> aw.AdminActionStateV2:
-    assert type(reply) is aw.AdminActionStateV2
+    assert type(reply) is aw.AdminActionStateV2, (
+        reply.code if isinstance(reply, aw.AdminRefusedV2) else "unexpected reply family"
+    )
     assert reply.state == "APPLIED"
     return reply
 
@@ -238,7 +241,12 @@ class StatusOwnerData:
         if account is None:
             account = _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ADD))).account_id
         assert account is not None
-        _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+        book = AccountBook.of(self.runtime.journal)
+        now = self.runtime.clock.now_utc_ns()
+        current = book.current(P, now)
+        if current is None or current.account_id != account or book.waiting(P, now) is not None:
+            _applied(self.controller.handle(_action(AdminVerb.ACCOUNT_ACTIVATE, account=account)))
+        was_enabled = P in self.runtime.settings.enabled
         enabled = self.controller.handle(
             aw.AdminWriteV2(
                 v=2,
@@ -251,7 +259,11 @@ class StatusOwnerData:
             )
         )
         assert type(enabled) is aw.AdminStateV2
-        assert enabled.state == "APPLIED"
+        assert enabled.state == ("CURRENT" if was_enabled else "APPLIED")
+        assert enabled.settings_sha256 == self.controller._files.current_digest
+        enabled_key = PROVIDER_ENABLED_KEYS[list(ProviderId).index(P)]
+        assert any(row.key == enabled_key.name and row.value is True for row in enabled.values)
+        assert P in self.runtime.settings.enabled
         reply = _applied(self.controller.handle(_action(AdminVerb.SIGNIN_START, account=account)))
         sid = reply.session_id
         assert sid is not None

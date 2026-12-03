@@ -16,7 +16,6 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Final
 
-from tests.conftest import PROJECT_ROOT
 from tests.unit.brain.owned_fault_fixture import observe_owned_fixture
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_cli import (
@@ -32,6 +31,7 @@ from trader_domain.brain_cli import (
 from trader_domain.brain_specs import SPECS, model_accepted
 from trader_domain.brain_wire import BrainReason
 
+PROJECT_ROOT = Path(__file__).resolve().parents[3]
 FIXTURES: Final = PROJECT_ROOT / "tests" / "fixtures" / "brain"
 PROVIDERS: Final = (
     ProviderId.CLAUDE_CLI,

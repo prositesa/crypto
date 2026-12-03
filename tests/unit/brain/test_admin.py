@@ -8,10 +8,11 @@ import asyncio
 import hashlib
 import os
 import stat
-from collections.abc import Iterator
+from collections.abc import Callable, Iterable, Iterator
 from contextlib import AsyncExitStack, ExitStack, contextmanager, suppress
 from dataclasses import replace
 from pathlib import Path
+from shutil import copyfile
 from typing import cast
 
 import pytest
@@ -54,6 +55,7 @@ from trader_domain.brain_records import (
     AdminVerb,
     BrainAdminRecord,
     BrainAdminRecordV2,
+    DayAnchorRecord,
     JournalEntry,
     SwitchReason,
 )
@@ -76,11 +78,20 @@ def owners(
     base: Settings | None = None,
     *,
     account_operations: Path | None = None,
+    journal_seed: Path | None = None,
 ) -> Iterator[
     tuple[Settings, ManualClock, BrainJournal, BrainRuntime, admin.SettingsFile, admin.BrainAdmin]
 ]:
     directory = tmp_path / "journal"
     directory.mkdir(mode=0o700)
+    if journal_seed is not None:
+        # The closed public fixture contains daily DATA only, never locks or owners.
+        # copyfile creates independent files; native open below validates and fsyncs
+        # every copied line/file/directory before constructing the fresh owners.
+        for source in sorted(journal_seed.glob("brain-*.jsonl")):
+            target = directory / source.name
+            copyfile(source, target)
+            target.chmod(0o600)
     base = build_settings(valid_bootstrap()) if base is None else base
     clock = ManualClock(old.AT_NS)
     with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
@@ -167,37 +178,33 @@ def operation_controller_data(
     identity_reader = brain._CoreContextIdentityReader()
     identity = identity_reader.measure()
     projection_path, policy_path = operation_files_data(runtime.clock, root, identity)
-
-    def installed_data(clock: Clock, *, max_age_ms: int) -> installation_data.InstallationSnapshot:
-        assert clock is runtime.clock
-        assert max_age_ms == 300_000
-        current = identity_reader.measure()
-        data = projection_path.read_bytes()
-        specs = installation_data.decode_specs(
-            data,
-            now_mono_ns=clock.monotonic_ns(),
-            boot_id=current.boot_id,
-            time_namespace=current.time_namespace,
-            max_age_ms=max_age_ms,
-        )
-        return installation_data.InstallationSnapshot(data, specs)
+    mount = root / "mountinfo-DATA"
+    mount.write_text("1 2 0:3 / /run/trader-brain-installed ro - tmpfs none ro\n", encoding="utf-8")
 
     with pytest.MonkeyPatch.context() as patch:
-        patch.setattr(brain, "installed_snapshot", installed_data)
-        patch.setattr(installation_data, "installed_snapshot", installed_data)
+        # PR196: the original reader runs (codec, double read, freshness, original Clock);
+        # only its native IO leaves are DATA, so the factory's installation census and
+        # NativeHistory hold (brain._bind_installation_owner, as production_brain binds it).
+        patch.setattr(installation_data, "MOUNTINFO", mount)
+        patch.setattr(installation_data, "_boot_id", lambda: identity_reader.measure().boot_id)
+        patch.setattr(
+            installation_data,
+            "_time_namespace",
+            lambda: identity_reader.measure().time_namespace,
+        )
+        patch.setattr(installation_data, "_protected_projection", projection_path.read_bytes)
         patch.setattr(installation_data, "_protected_account_policy", policy_path.read_bytes)
         native_server = server.BrainServer(
             runtime, path=root / "brain.sock", socket_gid=os.getegid()
         )
-        installed = brain._InstallationOwner(runtime, native_server, make_ports([]).log)
-        runtime._bind_installation(installed)
-        native_server.bind_installation(installed)
+        installed = brain._bind_installation_owner(runtime, native_server, make_ports([]).log)
         contexts = AccountContextPublisher(runtime.journal, runtime.clock, identity_reader)
         runtime.bind_login_contexts(contexts)
         runtime.bind_status_contexts(contexts)
         operation = AccountOperationOwner(runtime, contexts)
         operation.recover()
         runtime.bind_account_operation_retirement(operation)
+        installed.initialize()  # The original factory's empty-native-registry baseline.
         controller = admin.BrainAdmin(base, runtime, files, contexts=contexts)
         controller.bind_account_operations(operation)
         try:
@@ -992,6 +999,75 @@ def test_invalid_human_input_cannot_poison_healthy_owner_and_next_valid_write_ap
         assert rows(journal)[0].after_sha256 == applied.settings_sha256
 
 
+def test_human_paper_selection_is_bound_to_actual_reopened_settings(tmp_path: Path) -> None:
+    with owners(tmp_path) as (base, _clock, journal, runtime, files, controller):
+        started = journal.replay()
+        initial = files.current_digest
+        assert files.current_paper_origin() is None
+        result = controller.handle(
+            request(files, changes=(aw.SettingChangeV2(key="ai.book", value="LIVE"),))
+        )
+        assert isinstance(result, aw.AdminRefusedV2)
+        assert result.code == "SETTINGS_REFUSED"
+        assert journal.replay() == started
+        assert files.current_digest == initial
+        assert not (tmp_path / "settings.json").exists()
+
+        paper = aw.SettingChangeV2(key="ai.book", value="PAPER")
+        result = controller.handle(request(files, changes=(paper,)))
+        assert isinstance(result, aw.AdminStateV2)
+        assert (result.state, result.storage_revision) == ("APPLIED", 2)
+        prefix = journal.replay()
+        assert prefix[: len(started)] == started
+        day_anchor, selection = prefix[len(started) :]
+        assert isinstance(day_anchor.record, DayAnchorRecord)
+        assert selection.prev_hash == day_anchor.record_hash
+        row = selection.record
+        assert isinstance(row, BrainAdminRecord)
+        assert row.verb is AdminVerb.CYCLE_SET
+        assert row.actor == "HUMAN"
+        assert row.before_sha256 == initial
+        original = files.current_paper_origin()
+        assert original is not None
+        assert original.book.value == "PAPER"
+        assert original.settings_generation == result.generation == 1
+        assert original.settings_record_hash == result.journal_hash == selection.record_hash
+        assert original.settings_sha256 == result.settings_sha256 == row.after_sha256
+
+        files.close()
+        settings_path = tmp_path / "settings.json"
+        stored = settings_path.read_bytes()
+        restored = admin.SettingsFile(tmp_path, journal, base)
+        try:
+            assert restored.current_paper_origin() == original
+            assert settings_path.read_bytes() == stored
+            owner = admin.BrainAdmin(base, runtime, restored)
+            repeated = owner.handle(request(restored, changes=(paper,)))
+            assert isinstance(repeated, aw.AdminStateV2)
+            assert (
+                repeated.state,
+                repeated.storage_revision,
+                repeated.generation,
+                repeated.journal_hash,
+                repeated.settings_sha256,
+            ) == (
+                "CURRENT",
+                2,
+                original.settings_generation,
+                original.settings_record_hash,
+                original.settings_sha256,
+            )
+            assert (journal.replay(), settings_path.read_bytes()) == (prefix, stored)
+
+            predict = aw.SettingChangeV2(key="ai.book", value="PREDICT_ONLY")
+            result = owner.handle(request(restored, changes=(predict,)))
+            assert isinstance(result, aw.AdminStateV2)
+            assert restored.current_paper_origin() is None
+            assert journal.replay()[: len(prefix)] == prefix
+        finally:
+            restored.close()
+
+
 def test_scalar_v1_cannot_silently_drop_v2_settings_or_acknowledge_effect(tmp_path: Path) -> None:
     with owners(tmp_path) as (_base, _clock, journal, runtime, files, controller):
         before = journal.replay()
@@ -1412,7 +1488,7 @@ def test_actual_runtime_drops_queued_lookup_at_captured_core_frame_deadline_with
 
 
 @pytest.mark.parametrize("frontier", ["settings", "accounts"])
-def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or_queued_read(
+def test_actual_human_lookup_replay_aborts_at_first_native_row_before_any_success_or_queued_read(
     frontier: str,
     account_context_files: Path,  # noqa: F811 -- Explicit imported pytest fixture.
     tmp_path: Path,
@@ -1420,7 +1496,7 @@ def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or
 ) -> None:
     from tests.unit.brain.test_account_operation_current_rpc import lifecycle_files_data  # noqa: PLC0415 -- Existing helper cycle.
     from trader.agent.brain import accounts  # noqa: PLC0415 -- Actual required reply projection.
-    from trader_domain.brain_records import read_entry as native_read  # noqa: PLC0415 -- Delegates unchanged native decoder.
+    from trader_domain.brain_records import read_entry as native_read  # noqa: PLC0415 -- Settings keeps its actual durable decoder.
 
     with owners(tmp_path) as (base, clock, journal, runtime, settings_file, _controller):
         owner, pending, _context, _current = lifecycle_files_data(
@@ -1433,21 +1509,32 @@ def test_actual_human_lookup_replay_aborts_at_first_decode_before_any_success_or
         controller = admin.BrainAdmin(base, runtime, settings_file, contexts=owner.contexts)
         controller.bind_account_operations(owner)
         before = tuple(entry.line() for entry in journal.replay())
-        decoded: list[int] = []
+        observed: list[object] = []
 
         def expires_after_actual_decode(line: bytes, *, position: int = 0) -> JournalEntry:
             entry = native_read(line, position=position)
-            decoded.append(position)
+            observed.append(entry)
             clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
             return entry
 
-        monkeypatch.setattr(
-            admin if frontier == "settings" else accounts, "read_entry", expires_after_actual_decode
-        )
+        if frontier == "settings":
+            monkeypatch.setattr(admin, "read_entry", expires_after_actual_decode)
+        else:
+            actual_rows = accounts._aborting_rows
+
+            def expires_after_actual_row[T](
+                entries: Iterable[T], abort: Callable[[], None]
+            ) -> Iterator[T]:
+                for entry in actual_rows(entries, abort):
+                    observed.append(entry)
+                    clock.advance_ns(runtime.settings.frame_timeout_ms * 1000000)
+                    yield entry
+
+            monkeypatch.setattr(accounts, "_aborting_rows", expires_after_actual_row)
         reply = controller.handle(pending.action)
         assert type(reply) is aw.AdminRefusedV2
-        assert decoded == [0]
-        assert len(before) > len(decoded)
+        assert observed == [journal.replay()[0]]
+        assert len(before) > len(observed)
         assert list(runtime._outbox) == []
         assert owner._lookups == {}
         assert owner._pending == {}

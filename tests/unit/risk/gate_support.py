@@ -332,6 +332,8 @@ def retimed_entry_case(case: FamilyCase, *, now_utc_ns: int) -> FamilyCase:
                 nav_units=equity,
                 reference_capital_usd=equity,
                 fast_realized_pnl_usd=Decimal(0),
+                realized_day_pnl_usd=Decimal(0),
+                total_hwm_nav=Decimal(1),
             ),
         ),
     )

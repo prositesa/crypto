@@ -142,6 +142,8 @@ def _virtual_guard(
                     nav_units=D(10000),
                     reference_capital_usd=D(10000),
                     fast_realized_pnl_usd=D(0),
+                    realized_day_pnl_usd=D(0),
+                    total_hwm_nav=D(1),
                 ),
             ),
             as_of_ns=NOW_UTC_NS,
@@ -1144,9 +1146,13 @@ def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget()
     )
     total_loss = ceiling.values[CeilingKey.TOTAL_LOSS]
     assert isinstance(total_loss, D)
-    for facts_seq, (total, expected) in enumerate(((D(10000), True), (k / 2, False)), start=2):
-        # Historical reference capital controls the lifetime-loss headroom. The
-        # undispatched reservation stays outside the published virtual account.
+    for facts_seq, (high_nav, expected) in enumerate(
+        ((D("1.5"), True), (D("1.65"), False)), start=2
+    ):
+        # The account's independently stated high controls its venue total-loss headroom.
+        # The undispatched reservation stays outside the published virtual account.
+        total = equity * (1 - (1 - total_loss) * high_nav)
+        assert (total > k) is expected
         changed, origin = paper_guard_snapshot(
             PaperAccount(
                 book=RiskBook.PAPER,
@@ -1168,8 +1174,10 @@ def test_coin_wallet_k_consumes_account_headroom_without_reducing_trade_budget()
                         day_start_equity_usd=equity,
                         hwm_nav=D(1),
                         nav_units=equity,
-                        reference_capital_usd=(equity - total) / (1 - total_loss),
+                        reference_capital_usd=equity,
                         fast_realized_pnl_usd=D(0),
+                        realized_day_pnl_usd=D(0),
+                        total_hwm_nav=high_nav,
                     ),
                 ),
                 as_of_ns=NOW_UTC_NS,

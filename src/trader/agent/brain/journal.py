@@ -112,7 +112,7 @@ def _needs_modern_checkpoint(entries: list[JournalEntry]) -> bool:
     """Keep legacy18 closed; existing modern counts also carry new version1 kinds."""
     legacy_kinds = get_args(LegacyRecordKind)
     return any(
-        entry.record.v == TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
+        entry.record.v >= TERMINAL_RECORD_VERSION or entry.record.kind not in legacy_kinds
         for entry in entries
     )
 
@@ -181,6 +181,20 @@ class BrainJournal:
         """An immutable snapshot of the verified, durably recovered native entries."""
         self._healthy()
         return tuple(self._entries)
+
+    def tail_from(self, count: int, tip: str) -> tuple[tuple[JournalEntry, ...], int, str]:
+        """Read the current verified tail only for the caller's exact held prefix."""
+        self._healthy()
+        current_count = len(self._entries)
+        if type(count) is not int or not 0 <= count <= current_count or type(tip) is not str:
+            raise ValueError("journal prefix is unavailable")
+        original_tip = GENESIS_HASH if count == 0 else self._entries[count - 1].record_hash
+        if tip != original_tip:
+            raise ValueError("journal prefix is unavailable")
+        current_tip = (
+            GENESIS_HASH if current_count == 0 else self._entries[current_count - 1].record_hash
+        )
+        return tuple(self._entries[count:current_count]), current_count, current_tip
 
     def append(self, record: JournalRecord) -> JournalEntry:
         """Durably append one strict application record before its downstream effect.
@@ -407,7 +421,7 @@ class BrainJournal:
         return self._file_fd
 
     def _append(self, record: JournalRecord) -> JournalEntry:
-        entry = read_entry(JournalEntry.seal(self.tip, record).line())
+        entry = JournalEntry.seal(self.tip, record)
         body = entry.line() + b"\n"
         fd = self._held_file()
         offset = 0

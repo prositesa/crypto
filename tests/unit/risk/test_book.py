@@ -678,8 +678,8 @@ def test_a_dispatched_reservation_and_its_working_order_count_once() -> None:
     assert kinds == [ExposureKind.RESERVATION]
 
 
-def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
-    coins = ("BTC", "ETH", "SOL", "AVAX", "XRP")
+def test_the_count_cap_allows_an_add_and_refuses_an_eleventh_symbol() -> None:
+    coins = ("BTC", "ETH", "SOL", "AVAX", "XRP", "ADA", "BNB", "DOT", "LINK")
     specs = [coin_spec(coin) for coin in coins]
     gold = coin_spec("XAU")
     reservation = make_reservation(
@@ -698,7 +698,7 @@ def test_the_count_cap_allows_an_add_and_refuses_a_seventh_symbol() -> None:
     )
     terms = make_terms(
         stress_moves={(c, s): STRESS for c in (*coins, "XAU", "DOGE") for s in (LONG, SHORT)},
-        clusters=(("AVAX", "BTC", "DOGE", "ETH", "SOL", "XRP"), ("XAU",)),
+        clusters=(tuple(sorted((*coins, "DOGE"))), ("XAU",)),
     )
     equity = equity_for_sizing(inputs, BINANCE, terms)
     metrics = book_metrics(scope=BINANCE, equity=equity, exposures=book_exposures(inputs, terms))

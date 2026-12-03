@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 from deploy.router import release_manifest as rm
 from scripts.deploy import build_image_context as build
-from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME
+from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, release_distribution
 from tests.conftest import PROJECT_ROOT
 from tests.unit.deploy.test_bundle import wheel
 
@@ -63,7 +63,41 @@ def synthetic_lock(wheels: Mapping[str, bytes]) -> bytes:
     lines = ["--only-binary=:all:", "--require-hashes"]
     for name, content in sorted(wheels.items()):
         distribution, version = name.split("-")[:2]
-        lines.append(distribution + "==" + version + " --hash=sha256:" + rm.digest(content))
+        lines.extend(
+            (distribution + "==" + version + " \\", "    --hash=sha256:" + rm.digest(content))
+        )
+    return ("\n".join(lines) + "\n").encode("ascii")
+
+
+def bootstrap_manifest(source: Mapping[str, bytes]) -> bytes:
+    """Synthetic manifest DATA, including its lock rows; never update real source."""
+    lines = ["format = 1"]
+    names = {
+        name
+        for name in source
+        if name.startswith("src/trader_safebox/")
+        and name != "src/trader_safebox/data/MANIFEST.toml"
+    } | {build.SAFEBOX_LOCK}
+    for name in sorted(names):
+        lines.extend(
+            (
+                "",
+                "[[file]]",
+                "path = " + json.dumps(name),
+                'kind = "FILE"',
+                "sha256 = " + json.dumps(rm.digest(source[name])),
+            )
+        )
+    for row in rm.parse_lock(source[build.SAFEBOX_LOCK]):
+        lines.extend(
+            (
+                "",
+                "[[lock]]",
+                "name = " + json.dumps(row.name),
+                "version = " + json.dumps(row.version),
+                "sha256 = " + json.dumps(sorted(row.hashes)),
+            )
+        )
     return ("\n".join(lines) + "\n").encode("ascii")
 
 
@@ -78,6 +112,7 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
         "deploy/router/" + name: ("synthetic " + name + "\n").encode("ascii")
         for name in build.ROUTER_FILES
     }
+    source["deploy/router/Dockerfile"] = b'LABEL org.opencontainers.image.version="0.2.1"\n'
     source["scripts/deploy/build_sbox_bootstrap.py"] = b"# synthetic builder DATA\n"
     source.update(
         {
@@ -86,6 +121,8 @@ def synthetic(monkeypatch: pytest.MonkeyPatch) -> SyntheticData:
         }
     )
     source[build.SAFEBOX_LOCK] = lock
+    source["src/trader_safebox/attestd/data/deciders.toml"] = b"# synthetic table DATA\n"
+    source["src/trader_safebox/data/MANIFEST.toml"] = bootstrap_manifest(source)
     for path in build.CORE_TABLES.values():
         source[path] = (PROJECT_ROOT / path).read_bytes()
     source["docs/synthetic-tracked-file.md"] = b"tracked DATA, excluded from context\n"
@@ -135,6 +172,9 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
             "safe-box-wheels/safebox.lock",
             "sbox-bootstrap/" + WHEEL_NAME,
             "sbox-bootstrap/source.json",
+            "sbox-bootstrap/release.tar",
+            "sbox-bootstrap/MANIFEST.toml",
+            "sbox-bootstrap/release.json",
             build.CORE_SUBSETS,
         }
         | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
@@ -164,12 +204,12 @@ def test_pure_context_has_only_reviewed_router_and_exact_locked_arm_wheels(
     )
 
 
-def test_account_modules_enter_exact_closed25_context_with_original_pins_and_wheels(
+def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
     synthetic: SyntheticData,
 ) -> None:
     pins = {
         "brain_account_homes.py": (
-            "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+            "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
         ),
         "brain_account_operations.py": (
             "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459"
@@ -188,6 +228,7 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "bootstrap.example.toml",
         "brain_account_homes.py",
         "brain_account_operations.py",
+        "brain_cli_install.py",
         "brain_clock_probe.py",
         "brain_release.py",
         "brain_root_policy.py",
@@ -197,24 +238,34 @@ def test_account_modules_enter_exact_closed25_context_with_original_pins_and_whe
         "brain_startup_coordinator.py",
         "entrypoint.sh",
         "health.sh",
+        "portal_tls.py",
         "profile.sh",
         "release_manifest.py",
         "safebox_state.py",
+        "safebox_tls.py",
+        "safebox_web.py",
+        "sbox_release.py",
+        "sbox_tls_control.py",
+        "sbox_health.py",
         "sshd_config",
         "supervisor.py",
         "supervisor_image.py",
+        "trader_release.py",
         "wrappers.sh",
     }
     assert set(build.ROUTER_FILES) == router
-    assert len(router) == 21
+    assert len(router) == 29
     assert set(output) == router | {
         build.MANIFEST,
         "safe-box-wheels/safebox.lock",
         "sbox-bootstrap/" + WHEEL_NAME,
         "sbox-bootstrap/source.json",
+        "sbox-bootstrap/release.tar",
+        "sbox-bootstrap/MANIFEST.toml",
+        "sbox-bootstrap/release.json",
         build.CORE_SUBSETS,
     } | {"safe-box-wheels/" + name for name in WHEEL_NAMES}
-    assert len(output) == 30
+    assert len(output) == 41
     document = json.loads(output[build.MANIFEST])
     for name, expected in pins.items():
         assert output[name] == source["deploy/router/" + name]
@@ -232,6 +283,25 @@ def test_account_factory_module_cannot_be_missing_from_frozen_context(
 ) -> None:
     source = dict(synthetic.source)
     del source["deploy/router/" + name]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+
+
+def test_cli_installer_module_is_a_required_router_context_input(
+    synthetic: SyntheticData,
+) -> None:
+    """B10 census: the root CLI installer enters the context, and its absence refuses.
+
+    Synthetic bytes only, never the reviewed module, an image build or a native install.
+    Mutant: drop "brain_cli_install.py" from ROUTER_FILES; the complete context then has
+    no such entry (KeyError) and the reduced source assembles without ContextError.
+    """
+    name = "deploy/router/brain_cli_install.py"
+    source = dict(synthetic.source)
+    source[name] = b"synthetic installer DATA\n"
+    output = build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert output["brain_cli_install.py"] == source[name]
+    del source[name]
     with pytest.raises(build.ContextError, match="missing"):
         build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
 
@@ -762,3 +832,171 @@ def test_windows_reader_refuses_changed_native_birth_write_change_or_attributes(
     assert len(opened) == 1
     with pytest.raises(OSError, match=r"\[Errno 9\]"):
         os.fstat(opened[0])
+
+
+def test_image_manifest_binds_original_declared_version_target_and_receiver_bytes(
+    synthetic: SyntheticData,
+) -> None:
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    document = json.loads(output[build.MANIFEST])
+    assert document["image"] == {"version": "0.2.1"}
+    assert document["target"] == {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
+    assert set(document) == {"format", "image", "target", "source", "lock_sha256", "files"}
+    receiver = synthetic.source["deploy/router/trader_release.py"]
+    assert output["trader_release.py"] == receiver
+    assert document["files"]["trader_release.py"] == {
+        "sha256": rm.digest(receiver),
+        "size": len(receiver),
+    }
+    changed = dict(synthetic.source)
+    changed["deploy/router/trader_release.py"] = receiver + b"# changed receiver DATA\n"
+    altered = build.context_files(changed, synthetic.wheels, TARGET, source_head=HEAD)
+    altered_document = json.loads(altered[build.MANIFEST])
+    assert altered_document["image"] == document["image"]
+    assert altered_document["files"]["trader_release.py"] != document["files"]["trader_release.py"]
+    assert altered_document["source"]["inventory_sha256"] != document["source"]["inventory_sha256"]
+
+
+@pytest.mark.parametrize(
+    "dockerfile",
+    [
+        b"# no declared image version\n",
+        (
+            b'LABEL org.opencontainers.image.version="0.2.1"\n'
+            b'LABEL org.opencontainers.image.version="0.2.1"\n'
+        ),
+        b'LABEL org.opencontainers.image.version="0.2.0"\n',
+        b'LABEL org.opencontainers.image.version="0.2.1" extra="foreign"\n',
+        b"LABEL org.opencontainers.image.version='0.2.1'\n",
+        b'# org.opencontainers.image.version="0.2.1"\n',
+        b'RUN echo org.opencontainers.image.version="0.2.1"\n',
+        b'LABEL org.opencontainers.image.version="0.2.1 "\n',
+    ],
+)
+def test_image_version_fault_refuses_before_context_identity_can_be_published(
+    synthetic: SyntheticData, dockerfile: bytes
+) -> None:
+    healthy = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert json.loads(healthy[build.MANIFEST])["image"] == {"version": "0.2.1"}
+    source = dict(synthetic.source)
+    source["deploy/router/Dockerfile"] = dockerfile
+    with pytest.raises(build.ContextError, match="image version declaration"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    restored = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert restored == healthy
+
+
+@pytest.mark.parametrize("dockerfile", ["0.2.1", bytearray(b"0.2.1"), None])
+def test_image_version_requires_original_native_bytes(dockerfile: object) -> None:
+    assert build._image_version(b'LABEL org.opencontainers.image.version="0.2.1"\n') == "0.2.1"
+    with pytest.raises(build.ContextError, match="Dockerfile bytes"):
+        build._image_version(cast("bytes", dockerfile))
+
+
+def test_release_receiver_cannot_be_omitted_from_image_context(synthetic: SyntheticData) -> None:
+    healthy = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert "trader_release.py" in healthy
+    missing = dict(synthetic.source)
+    del missing["deploy/router/trader_release.py"]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(missing, synthetic.wheels, TARGET, source_head=HEAD)
+    assert (
+        build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD) == healthy
+    )
+
+
+def test_context_retains_exact_original_release_and_frozen_source_identity(
+    synthetic: SyntheticData,
+) -> None:
+    archive, manifest, identity = release_distribution(synthetic.source, HEAD)
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    assert output["sbox-bootstrap/release.tar"] == archive
+    assert output["sbox-bootstrap/MANIFEST.toml"] == manifest
+    assert output["sbox-bootstrap/release.json"] == identity
+    assert manifest == synthetic.source["src/trader_safebox/data/MANIFEST.toml"]
+    context = json.loads(output[build.MANIFEST])
+    release = json.loads(identity)
+    assert release["source_head"] == context["source"]["head"]
+    assert release["source_sha256"] == context["source"]["inventory_sha256"]
+    assert release["sv"] == HEAD
+    assert release["archive_sha256"] == rm.digest(archive)
+    assert release["manifest_sha256"] == rm.digest(manifest)
+
+
+@pytest.mark.parametrize("fault", ["changed-source", "missing-invariant", "stale-manifest"])
+def test_invalid_original_release_prevents_context_publication(
+    tmp_path: Path, synthetic: SyntheticData, fault: str
+) -> None:
+    source = dict(synthetic.source)
+    if fault == "changed-source":
+        source["src/trader_safebox/sbx.py"] += b"# changed after freeze\n"
+    elif fault == "missing-invariant":
+        name = "tests/invariants/frozen-release.py"
+        source[name] = b"# frozen test DATA\n"
+        # Include this independently frozen row, then remove the required original byte.
+        manifest = source["src/trader_safebox/data/MANIFEST.toml"]
+        row = (
+            '\n[[file]]\npath = "'
+            + name
+            + '"\nkind = "INVARIANT"\nsha256 = "'
+            + rm.digest(source[name])
+            + '"\n'
+        ).encode("ascii")
+        source["src/trader_safebox/data/MANIFEST.toml"] = manifest + row
+        del source[name]
+    else:
+        source["src/trader_safebox/data/MANIFEST.toml"] = b"format = 1\n"
+    with pytest.raises(build.ContextError, match="SafeBox bootstrap release"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    paths = materialize(tmp_path, SyntheticData(source, synthetic.wheels))
+    destination = tmp_path / "refused-context"
+    with pytest.raises(build.ContextError, match="SafeBox bootstrap release"):
+        paths.produce(destination)
+    assert not destination.exists()
+    assert not list(tmp_path.glob(".*.stage-*"))
+
+
+def test_safebox_web_module_is_a_required_original_image_context_input(
+    synthetic: SyntheticData,
+) -> None:
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    name = "deploy/router/safebox_web.py"
+    assert output["safebox_web.py"] == synthetic.source[name]
+    source = dict(synthetic.source)
+    del source[name]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+
+
+def test_portal_tls_owner_is_required_by_original_context_and_image(
+    synthetic: SyntheticData,
+) -> None:
+    output = build.context_files(synthetic.source, synthetic.wheels, TARGET, source_head=HEAD)
+    name = "deploy/router/portal_tls.py"
+    assert output["portal_tls.py"] == synthetic.source[name]
+    source = dict(synthetic.source)
+    del source[name]
+    with pytest.raises(build.ContextError, match="missing"):
+        build.context_files(source, synthetic.wheels, TARGET, source_head=HEAD)
+    dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_text(encoding="utf-8")
+    assert "COPY --chmod=0644 portal_tls.py safebox_state.py" in dockerfile
+
+
+def test_original_docker_image_installs_context_identity_and_isolated_receiver_namespace() -> None:
+    dockerfile = (PROJECT_ROOT / "deploy/router/Dockerfile").read_bytes()
+    assert build._image_version(dockerfile) == "0.2.1"
+    text = dockerfile.decode("utf-8")
+    assert (
+        "COPY --chown=0:0 --chmod=0444 context-manifest.json /opt/trader/context-manifest.json"
+        in text
+    )
+    assert (
+        "COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py "
+        "/usr/local/lib/trader-vps/" in text
+    )
+    assert (
+        "COPY --chown=0:0 --chmod=0644 trader_release.py release_manifest.py "
+        "/usr/local/lib/python3.14/site-packages/deploy/router/" in text
+    )
+    assert "COPY --chown=0:0 --chmod=0755 trader_release.py /usr/local/sbin/trader-release" in text
+    assert "COPY --chmod=0755 supervisor_image.py /usr/local/sbin/trader-release" not in text

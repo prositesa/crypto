@@ -17,6 +17,9 @@ Owner document: .cache/si-design/PLAN.md 4.4 "Peer authentication variants" (PLA
 - The handshake: each connection opens with a 32-byte server nonce; the peer answers with its
   peer id and an Ed25519 signature over nonce || socket path || peer id; the connection is bound
   to that peer id for its life and the matrix is keyed by it. One verify per connection.
+- Root holds the canonical format 1 table at /data/sb/trust/pins.json (root 0400).
+  PA-1 uses the image-pinned uid identities and needs no PA-2 peer key rows. The daemon
+  parses only bytes of a Root-held descriptor; it never opens that Root path itself.
 - PEER_PINS: the supervisor exports {kind PEER_PINS, entries, seq} signed with the approval key;
   sictl verifies it against the approval key it pinned at first use and refuses a lower seq
   (``verify_peer_pins`` is the check sictl mirrors; no trader package imports this module).
@@ -235,12 +238,13 @@ class PinTable:
         return None if found is None else found.key
 
 
-def _parse_pins(data: bytes) -> PinTable:
+def _parse_pins(data: bytes, peers: Mapping[str, frozenset[str]] = CONTAINER_PEERS) -> PinTable:
     value = _object(data)
     pins = value.get("pins")
     seq = value.get("seq")
     if (
         set(value) != {"format", "pins", "seq"}
+        or type(value["format"]) is not int
         or value["format"] != 1
         or type(seq) is not int
         or seq < 0
@@ -254,13 +258,24 @@ def _parse_pins(data: bytes) -> PinTable:
         container, key = row["container"], row["key"]
         if (
             type(container) is not str
-            or peer_id not in CONTAINER_PEERS.get(container, frozenset())
+            or peer_id not in peers.get(container, frozenset())
             or type(key) is not str
             or _HEX_KEY.fullmatch(key) is None
         ):
             raise PeerAuthError("pins refused")
         kept[peer_id] = Pin(container, key)
     return PinTable(MappingProxyType(kept), seq)
+
+
+def parse_held_pins(data: bytes) -> PinTable:
+    """Root's held format 1 table, including the empty table used by PA-1.
+
+    The bytes come from a Root-held descriptor (at most PINS_MAX_BYTES); they are parsed, never
+    written or extended here. PA-2 rows retain the normal closed peer/container validation.
+    """
+    if type(data) is not bytes or not 0 < len(data) <= PINS_MAX_BYTES:
+        raise PeerAuthError("pins refused")
+    return _parse_pins(data)
 
 
 def _pins_bytes(table: PinTable) -> bytes:

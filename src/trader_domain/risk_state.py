@@ -30,7 +30,7 @@ from trader_domain.guard_wire import (
 )
 from trader_domain.risk_book import RiskScope, ScopeKind
 from trader_domain.risk_codes import RiskCode, catalogue_order
-from trader_domain.risk_inputs import TradeOutcome
+from trader_domain.risk_inputs import RealizedResult, TradeOutcome
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import (
     GENESIS_HASH,
@@ -53,8 +53,8 @@ from trader_domain.venues import InstrumentKey, venue_of
 DAY_NS: Final = SECONDS_PER_DAY * NS_PER_S
 HOUR_S: Final = 3600
 DISAGREEMENT_LIMIT: Final = 3
-DAILY_STEPS: Final = tuple(Decimal(value) for value in (".10", ".12", ".14", ".16", ".18", ".20"))
-DRAWDOWN_STEPS: Final = tuple(Decimal(value) for value in (".15", ".175", ".20", ".225", ".25"))
+DAILY_STEPS: Final = (Decimal(".20"),)
+DRAWDOWN_STEPS: Final = (Decimal(".25"),)
 _DIVISION: Final = Context(prec=50, rounding=ROUND_FLOOR)
 NonnegativeInt = Annotated[StrictInt, Field(ge=0)]
 PositiveInt = Annotated[StrictInt, Field(gt=0)]
@@ -161,6 +161,9 @@ class NavLedger(_Model):
     nav: Rational
     hwm_nav: Rational
     hwm_closed_nav: Rational
+    # Old records did not retain this high across drawdown resumes. None is unknown,
+    # and requires a verified history rebuild rather than inventing a historical high.
+    total_hwm_nav: Rational | None = Field(default=None, exclude_if=lambda value: value is None)
     estimated: StrictBool = False
 
     @classmethod
@@ -172,6 +175,7 @@ class NavLedger(_Model):
             nav=Rational.of(1),
             hwm_nav=Rational.of(1),
             hwm_closed_nav=Rational.of(1),
+            total_hwm_nav=Rational.of(1),
         )
 
     @model_validator(mode="after")
@@ -184,6 +188,11 @@ class NavLedger(_Model):
             not self.estimated and self.hwm_nav.fraction < self.nav.fraction
         ) or self.hwm_closed_nav.fraction <= 0:
             raise ValueError("a HWM cannot be below the current NAV")
+        if self.total_hwm_nav is not None and (
+            self.total_hwm_nav.fraction <= 0
+            or (not self.estimated and self.total_hwm_nav.fraction < self.nav.fraction)
+        ):
+            raise ValueError("the total-loss high is positive and covers the current NAV")
         return self
 
     def mark(
@@ -202,6 +211,9 @@ class NavLedger(_Model):
                 if estimated
                 else Rational.of(max(self.hwm_nav.fraction, nav)),
                 "hwm_closed_nav": Rational.of(closed),
+                "total_hwm_nav": self.total_hwm_nav
+                if estimated or self.total_hwm_nav is None
+                else Rational.of(max(self.total_hwm_nav.fraction, nav)),
                 "estimated": estimated,
             }
         )
@@ -243,6 +255,18 @@ class NavLedger(_Model):
     def drawdown(self) -> Fraction:
         return max(Fraction(0), 1 - self.nav.fraction / self.hwm_nav.fraction)
 
+    @property
+    def total_drawdown(self) -> Fraction:
+        if self.total_hwm_nav is None:
+            raise StateError("the total-loss high needs verified history")
+        return max(Fraction(0), 1 - self.nav.fraction / self.total_hwm_nav.fraction)
+
+    def rebase_total(self) -> Self:
+        """Only the authenticated resume of this venue's total-loss stop resets its high."""
+        if self.nav.fraction <= 0 or self.estimated:
+            raise ResumeRefusedError("total-loss resume needs fresh positive equity")
+        return self.model_copy(update={"total_hwm_nav": self.nav})
+
 
 def _exact_decimal(value: Fraction) -> Decimal:
     number = _DIVISION.divide(Decimal(value.numerator), Decimal(value.denominator))
@@ -254,19 +278,28 @@ def _exact_decimal(value: Fraction) -> Decimal:
 class DayLedger(_Model):
     day_key: NonnegativeInt
     start_nav: Rational
+    start_equity: Annotated[ExactDecimal, Field(ge=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    realized_net: Rational = Field(
+        default=Rational.of(0), exclude_if=lambda value: value.numerator == 0
+    )
     latched: StrictBool = False
 
     @classmethod
-    def start(cls, *, now_ns: int, nav: Rational) -> Self:
-        return cls(day_key=_day_key(now_ns), start_nav=nav)
+    def start(cls, *, now_ns: int, nav: Rational, equity: Decimal | None = None) -> Self:
+        return cls(day_key=_day_key(now_ns), start_nav=nav, start_equity=equity)
 
     def loss(self, nav: Rational) -> Fraction:
-        if self.start_nav.fraction == 0:
-            # An exhausted book stays blocked across midnight; 0/0 cannot release its latch.
+        """Closed-trade net loss / this venue's day-start equity; marks never enter it.
+
+        ``nav`` remains accepted for existing readers; the daily result is independent of it.
+        An old record without the closed-result baseline remains blocked until reconstructed.
+        """
+        del nav
+        if self.start_equity is None or self.start_equity == 0:
             return Fraction(1)
-        if self.start_nav.fraction <= 0:
-            raise StateError("day-start NAV is positive")
-        return max(Fraction(0), 1 - nav.fraction / self.start_nav.fraction)
+        return max(Fraction(0), -self.realized_net.fraction / Fraction(self.start_equity))
 
 
 def _day_key(now_ns: int) -> int:
@@ -279,14 +312,16 @@ class WorkingLimits(_Model):
     """Learning writes these; R8 can only reset/tighten them (A7 and G17)."""
 
     risk_per_trade: Share = Decimal(".005")
-    daily_loss: Share = Decimal(".10")
-    drawdown: Share = Decimal(".15")
+    daily_loss: Share = Decimal(".20")
+    drawdown: Share = Decimal(".25")
     fast: Share = Decimal(".02")
     daily_pending: Share | None = None
     drawdown_pending: Share | None = None
 
 
 def _floor_step(old: Decimal, loss: Fraction, steps: tuple[Decimal, ...]) -> Decimal:
+    if len(steps) == 1:
+        return min(old, steps[0])
     width = Fraction(steps[1]) - Fraction(steps[0])
     eligible = [step for step in steps if Fraction(step) - loss >= width]
     return min(old, eligible[0] if eligible else steps[-1])
@@ -311,6 +346,8 @@ class RiskPolicy(_Model):
     """Documented defaults; callers supply the current effective/working values."""
 
     total_loss_fraction: Share = Decimal(".40")
+    daily_loss_fraction: Share = Decimal(".20")
+    max_drawdown_fraction: Share = Decimal(".25")
     loss_velocity_fraction: Share = Decimal(".015")
     loss_velocity_window_s: PositiveInt = HOUR_S
     max_consecutive_losses: PositiveInt = 10
@@ -325,7 +362,7 @@ class RiskPolicy(_Model):
     drawdown_cool_s: PositiveInt = SECONDS_PER_DAY
     resume_multiplier: Share = Decimal(".5")
     resume_trades: PositiveInt = 5
-    flatten_drawdown: StrictBool = True
+    flatten_drawdown: StrictBool = False
 
 
 class Trip(_Model):
@@ -337,6 +374,9 @@ class Trip(_Model):
     clean_since_ns: NonnegativeInt | None = None
     condition_holds: StrictBool = True
     flatten: StrictBool = False
+    flat_since_ns: NonnegativeInt | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class FaultReport(_Model):
@@ -380,6 +420,7 @@ class RiskState(_Model):
     consecutive_losses: NonnegativeInt = 0
     malformed_streak: NonnegativeInt = 0
     outcomes_seen: tuple[StrictStr, ...] = ()
+    realized_seen: tuple[StrictStr, ...] = Field(default=(), exclude_if=lambda value: not value)
     last_outcome_key: tuple[NonnegativeInt, StrictStr] | None = None
     last_losses: tuple[LastLoss, ...] = ()
     kelly: tuple[KellyBucket, ...] = ()
@@ -414,7 +455,7 @@ class RiskState(_Model):
             durable=durable,
             status=StateStatus.UNRESTORED if durable else StateStatus.FRESH,
             ledger=ledger,
-            day=DayLedger.start(now_ns=now_ns, nav=ledger.nav),
+            day=DayLedger.start(now_ns=now_ns, nav=ledger.nav, equity=equity),
             last_observed_ns=now_ns,
             equity_points=(EquityPoint(at_ns=now_ns, nav=ledger.nav),),
         )
@@ -461,10 +502,19 @@ class RiskObservation(_Model):
     active_conditions: tuple[TripKind, ...] = ()
     faults: tuple[FaultReport, ...] = ()
     outcomes: tuple[TradeOutcome, ...] = ()
+    realized_results: tuple[RealizedResult, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    day_opening_equity: Annotated[ExactDecimal, Field(ge=0)] | None = Field(
+        default=None, exclude_if=_absent
+    )
     estimated: StrictBool = False
     clock_usable: StrictBool = True
     reconciled: StrictBool = True
     brain_delay: StrictBool = False
+    engine_restart_checked: StrictBool = Field(default=False, exclude_if=lambda value: not value)
+    reconciliation_corrected: StrictBool = Field(default=False, exclude_if=lambda value: not value)
+    liquidation_reviewed: StrictBool = Field(default=False, exclude_if=lambda value: not value)
 
 
 class ResumeFacts(_Model):
@@ -475,6 +525,9 @@ class ResumeFacts(_Model):
     brain_delay: StrictBool = False
     guard: GuardFacts | None = None
     clock_usable: StrictBool = True
+    engine_restart_checked: StrictBool = False
+    reconciliation_corrected: StrictBool = False
+    liquidation_reviewed: StrictBool = False
 
 
 class ScopedCommand(_Model):
@@ -496,10 +549,7 @@ class StateTransition(_Model):
 
 _HUMAN_ONLY: Final = frozenset(
     {
-        TripKind.ENGINE_FAULT,
         TripKind.USER_STOP,
-        TripKind.RECON_UNRESOLVED,
-        TripKind.LIQUIDATION,
         TripKind.WITHDRAWALS_ENABLED,
         TripKind.KEY_OR_ACCOUNT_CHANGE,
         TripKind.TOTAL_LOSS,
@@ -568,7 +618,11 @@ def _engage(
 ) -> StateTransition:
     if state.trip(kind, source) is not None:
         return StateTransition(state=state)
-    scope = scope or (RiskScope.aggregate() if kind in _HUMAN_ONLY else state.scope)
+    scope = scope or (
+        RiskScope.aggregate()
+        if kind in _HUMAN_ONLY and kind is not TripKind.TOTAL_LOSS
+        else state.scope
+    )
     trip_id = "trip_" + content_hash(
         {
             "book": state.book.value,
@@ -675,6 +729,26 @@ def _consume_outcomes(state: RiskState, outcomes: tuple[TradeOutcome, ...]) -> R
     )
 
 
+def _consume_realized(state: RiskState, results: tuple[RealizedResult, ...]) -> RiskState:
+    seen = set(state.realized_seen)
+    realized = state.day.realized_net.fraction
+    for result in results:
+        if result.book is not state.book or result.venue not in state.scope.venues:
+            continue
+        if result.at_ns > state.last_observed_ns:
+            raise StateError("a realized result cannot come from the future")
+        if result.event_id in seen:
+            continue
+        seen.add(result.event_id)
+        if _day_key(result.at_ns) == state.day.day_key:
+            realized += Fraction(result.pnl_net)
+    return _updated(
+        state,
+        realized_seen=tuple(sorted(seen)),
+        day=state.day.model_copy(update={"realized_net": Rational.of(realized)}),
+    )
+
+
 def _consume_faults(state: RiskState, observation: RiskObservation) -> RiskState:
     known = set(state.incident_ids)
     reports = list(state.faults)
@@ -723,21 +797,25 @@ def _conditions(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> s
         frozenset({FaultKind.CALC_FAILURE, FaultKind.VERIFIER_FAILURE}),
         obs.now_ns - policy.engine_fault_window_s * NS_PER_S,
     )
-    if engine >= policy.engine_fault_trip_count:
+    if engine >= policy.engine_fault_trip_count and not obs.engine_restart_checked:
         conditions.add(TripKind.ENGINE_FAULT)
     return conditions
 
 
 def _loss_conditions(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> set[TripKind]:
-    # Amendment 7 removed aggregate market-loss trips, including escalation/contagion.
+    # Every exchange has its own loss calculations. Aggregate equity never stops a venue.
     if state.scope.kind is not ScopeKind.VENUE:
-        if not obs.estimated and Fraction(state.ledger.equity) <= (
-            Fraction(state.ledger.reference_capital) * (1 - Fraction(policy.total_loss_fraction))
-        ):
-            return {TripKind.TOTAL_LOSS}
         return set()
     conditions: set[TripKind] = set()
-    if not obs.estimated and state.ledger.drawdown >= Fraction(state.working.drawdown):
+    if (
+        not obs.estimated
+        and state.ledger.total_hwm_nav is not None
+        and state.ledger.total_drawdown >= Fraction(policy.total_loss_fraction)
+    ):
+        conditions.add(TripKind.TOTAL_LOSS)
+    if not obs.estimated and state.ledger.drawdown >= Fraction(
+        min(state.working.drawdown, policy.max_drawdown_fraction)
+    ):
         conditions.add(TripKind.DRAWDOWN)
     if state.consecutive_losses >= policy.max_consecutive_losses:
         conditions.add(TripKind.CONSECUTIVE_LOSSES)
@@ -753,12 +831,22 @@ def _observe(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> Risk
     if obs.now_ns < state.last_observed_ns:
         raise StateError("corrected observation time cannot run backwards")
     ledger = state.ledger
+    day = state.day
     flow_ids = state.flow_ids
     if obs.flow != 0 or obs.reference_flow not in {None, Decimal(0)}:
         if not obs.flow_id:
             raise StateError("a capital flow needs an id")
         if obs.flow_id not in flow_ids:
             ledger = ledger.flow(obs.flow, reference_delta=obs.reference_flow)
+            if day.start_equity is not None:
+                day = day.model_copy(
+                    update={
+                        "start_equity": max(
+                            Decimal(0),
+                            _exact_decimal(Fraction(day.start_equity) + Fraction(obs.flow)),
+                        )
+                    }
+                )
             flow_ids = (*flow_ids, obs.flow_id)
     ledger = ledger.mark(obs.equity, closed_equity=obs.closed_equity, estimated=obs.estimated)
     points = tuple(
@@ -776,13 +864,14 @@ def _observe(state: RiskState, obs: RiskObservation, policy: RiskPolicy) -> Risk
     state = _updated(
         state,
         ledger=ledger,
+        day=day,
         flow_ids=flow_ids,
         equity_points=points,
         outage_started_ns=outage,
         last_observed_ns=obs.now_ns,
         equity_estimated=obs.estimated,
     )
-    return _consume_faults(_consume_outcomes(state, obs.outcomes), obs)
+    return _consume_faults(state, obs)
 
 
 def _pending_working(state: RiskState, *, fresh: bool) -> RiskState:
@@ -818,6 +907,19 @@ def _pending_working(state: RiskState, *, fresh: bool) -> RiskState:
 def _automatic_resumes(
     result: StateTransition, obs: RiskObservation, policy: RiskPolicy
 ) -> StateTransition:
+    trips = tuple(
+        trip.model_copy(
+            update={
+                "flat_since_ns": None
+                if obs.positions_open or not obs.reconciled or obs.estimated
+                else (obs.now_ns if trip.flat_since_ns is None else trip.flat_since_ns)
+            }
+        )
+        if trip.kind is TripKind.DRAWDOWN and trip.source is TripSource.ENGINE
+        else trip
+        for trip in result.state.trips
+    )
+    result = result.model_copy(update={"state": _updated(result.state, trips=trips)})
     for trip in result.state.trips:
         if trip.source is TripSource.GUARD or trip.kind in _HUMAN_ONLY:
             continue
@@ -827,6 +929,9 @@ def _automatic_resumes(
             reconciled=obs.reconciled,
             positions_flat=not obs.positions_open,
             brain_delay=obs.brain_delay,
+            engine_restart_checked=obs.engine_restart_checked,
+            reconciliation_corrected=obs.reconciliation_corrected,
+            liquidation_reviewed=obs.liquidation_reviewed,
         )
         try:
             released = resume(
@@ -858,9 +963,15 @@ def evaluate_trips(
     initial = StateTransition(state=state)
     if _day_key(observation.now_ns) > state.day.day_key:
         initial = release_daily_latch(
-            state, now_ns=observation.now_ns, nav=state.ledger.nav, policy=policy
+            state,
+            now_ns=observation.now_ns,
+            nav=state.ledger.nav,
+            policy=policy,
+            opening_equity=observation.day_opening_equity,
         )
-    state = _pending_working(initial.state, fresh=not observation.estimated)
+    state = _consume_outcomes(initial.state, observation.outcomes)
+    state = _consume_realized(state, observation.realized_results)
+    state = _pending_working(state, fresh=not observation.estimated)
     conditions = _conditions(state, observation, policy) | _loss_conditions(
         state, observation, policy
     )
@@ -884,9 +995,7 @@ def evaluate_trips(
     state = _updated(state, trips=trips)
     result = initial.model_copy(update={"state": state})
     for kind in sorted(conditions, key=lambda item: item.value):
-        flatten = kind is TripKind.TOTAL_LOSS or (
-            kind is TripKind.DRAWDOWN and policy.flatten_drawdown
-        )
+        flatten = kind is TripKind.DRAWDOWN and policy.flatten_drawdown
         if observation.estimated and flatten:
             continue
         result = _combine(
@@ -901,7 +1010,7 @@ def evaluate_trips(
         )
     state = result.state
     if state.scope.kind is ScopeKind.VENUE and state.day.loss(state.ledger.nav) >= Fraction(
-        state.working.daily_loss
+        min(state.working.daily_loss, policy.daily_loss_fraction)
     ):
         result = _combine(result, _latch_daily(state, observation.now_ns))
     return _automatic_resumes(result, observation, policy)
@@ -927,7 +1036,12 @@ def _latch_daily(state: RiskState, now_ns: int) -> StateTransition:
 
 
 def release_daily_latch(
-    state: RiskState, *, now_ns: int, nav: Rational, policy: RiskPolicy
+    state: RiskState,
+    *,
+    now_ns: int,
+    nav: Rational,
+    policy: RiskPolicy,
+    opening_equity: Decimal | None = None,
 ) -> StateTransition:
     """Only a strictly later corrected-clock UTC day clears the engine's daily latch."""
     key = _day_key(now_ns)
@@ -937,7 +1051,9 @@ def release_daily_latch(
         return StateTransition(state=state)
     daily = state.trip(TripKind.DAILY_LOSS)
     trips = tuple(trip for trip in state.trips if daily is None or trip.trip_id != daily.trip_id)
-    day = DayLedger(day_key=key, start_nav=nav)
+    # A late current mark cannot prove the value at midnight. The source supplies its
+    # verified day opening, adjusted for today's flows; unknown remains UNRESTORED.
+    day = DayLedger(day_key=key, start_nav=nav, start_equity=opening_equity)
     working = state.working
     if daily is not None or working.daily_pending is not None:
         working = working.model_copy(update={"daily_loss": DAILY_STEPS[0], "daily_pending": None})
@@ -947,6 +1063,8 @@ def release_daily_latch(
         "trips": trips,
         "last_observed_ns": now_ns,
     }
+    if opening_equity is None:
+        changes["status"] = StateStatus.UNRESTORED
     events: tuple[RiskEvent, ...] = ()
     if daily is not None:
         changes.update(
@@ -1036,11 +1154,20 @@ def _check_resume(trip: Trip, actor: ResumeActor, facts: ResumeFacts, policy: Ri
     if trip.kind in _HUMAN_ONLY:
         if actor is not ResumeActor.HUMAN_SAFEBOX:
             raise ResumeRefusedError("only HUMAN_SAFEBOX may release a human-only stop")
-        if facts.condition_holds:
+        if facts.condition_holds and trip.kind is not TripKind.TOTAL_LOSS:
             raise ResumeRefusedError("the trip condition still holds")
         return
     if trip.kind is TripKind.DAILY_LOSS:
         raise ResumeRefusedError("the daily latch waits for the next UTC day")
+    own_checks = {
+        TripKind.ENGINE_FAULT: facts.engine_restart_checked,
+        TripKind.RECON_UNRESOLVED: facts.reconciliation_corrected,
+        TripKind.LIQUIDATION: facts.liquidation_reviewed,
+    }
+    if trip.kind in own_checks:
+        if facts.condition_holds or not own_checks[trip.kind]:
+            raise ResumeRefusedError("automatic recovery needs its completed own checks")
+        return
     wait, since = _resume_wait(trip, facts, policy)
     if actor is ResumeActor.SYSTEM and facts.now_ns - since < wait * NS_PER_S:
         raise ResumeRefusedError("the full cooldown has not elapsed")
@@ -1051,9 +1178,13 @@ def _check_resume(trip: Trip, actor: ResumeActor, facts: ResumeFacts, policy: Ri
 def _resume_wait(trip: Trip, facts: ResumeFacts, policy: RiskPolicy) -> tuple[int, int]:
     if trip.kind is TripKind.DRAWDOWN:
         if not facts.positions_flat:
-            raise ResumeRefusedError("drawdown resume needs the completed flatten")
+            if facts.condition_holds:
+                raise ResumeRefusedError("drawdown still blocks new entries")
+            return 0, facts.now_ns
         wait = policy.drawdown_cool_s
-        since = trip.started_ns
+        if trip.flat_since_ns is None:
+            raise ResumeRefusedError("drawdown resume needs a continuously flat reconciled book")
+        since = trip.flat_since_ns
     elif trip.kind in _LOSS_TRIPS:
         wait = policy.loss_cool_s
         since = trip.started_ns
@@ -1088,7 +1219,11 @@ def resume(
         raise ResumeRefusedError("drawdown rebase needs fresh marked equity")
     if trip.kind in _HUMAN_ONLY:
         state = _authorize_resume(state, _human_evidence(state, trip, facts), facts)
-    ledger = state.ledger.rebase() if trip.kind is TripKind.DRAWDOWN else state.ledger
+    ledger = state.ledger
+    if trip.kind is TripKind.DRAWDOWN and facts.positions_flat:
+        ledger = ledger.rebase()
+    if trip.kind is TripKind.TOTAL_LOSS:
+        ledger = ledger.rebase_total()
     if state.equity_estimated:
         working = state.working.model_copy(
             update={
@@ -1145,7 +1280,12 @@ def from_record(record: RiskStateRecord) -> RiskState:
         raise RecordIntegrityError("the saved risk state is unreadable") from exc
     if state.book is not record.book:
         raise RecordIntegrityError("the saved state names another book")
-    status = state.status if state.status is StateStatus.UNRESTORED else StateStatus.RESTORED
+    baseline_missing = state.ledger.total_hwm_nav is None or state.day.start_equity is None
+    status = (
+        StateStatus.UNRESTORED
+        if baseline_missing or state.status is StateStatus.UNRESTORED
+        else StateStatus.RESTORED
+    )
     return _updated(state, status=status)
 
 
@@ -1155,7 +1295,13 @@ def establish_restored(
     """Phase 5 supplies a verified history/baseline and a clean reconciliation, never a checksum
     of an UNRESTORED placeholder. Existing counters, trips and idempotency history survive.
     """
-    if not reconciled or now_ns < state.last_observed_ns or day.day_key != _day_key(now_ns):
+    if (
+        not reconciled
+        or now_ns < state.last_observed_ns
+        or day.day_key != _day_key(now_ns)
+        or ledger.total_hwm_nav is None
+        or day.start_equity is None
+    ):
         raise StateError("a restored baseline needs clean current reconciliation and its UTC day")
     return StateTransition(
         state=_updated(
@@ -1289,9 +1435,9 @@ def _guard_latches(state: RiskState, facts: GuardFacts) -> dict[TripKind, RiskSc
             active[TripKind.DRAWDOWN] = state.scope
         if venue.fast_latch:
             active[TripKind.FAST_LOSS] = state.scope
+        if venue.total_latch:
+            active[TripKind.TOTAL_LOSS] = state.scope
     global_latches = {
-        TripKind.TOTAL_LOSS: facts.total_latch,
-        TripKind.FAST_TOTAL_LOSS: facts.fast_latch_total,
         TripKind.SBOX_UNSTABLE: facts.sbox_unstable,
     }
     active.update((kind, RiskScope.aggregate()) for kind, holds in global_latches.items() if holds)
@@ -1335,7 +1481,7 @@ def mirror_guard(
                 source=TripSource.GUARD,
                 now_ns=now_ns,
                 scope=scope,
-                flatten=kind in {TripKind.DRAWDOWN, TripKind.TOTAL_LOSS},
+                flatten=False,
             ),
         )
     for trip in result.state.trips:
@@ -1357,9 +1503,13 @@ def _clear_guard(
         )
         try:
             resume_id = _human_evidence(state, trip, evidence)
+            if state.equity_estimated:
+                return StateTransition(state=state)
+            ledger = state.ledger.rebase_total()
         except ResumeRefusedError:
             return StateTransition(state=state)
         state = _authorize_resume(state, resume_id, evidence)
+        state = _updated(state, ledger=ledger)
     return StateTransition(
         state=_updated(
             state,

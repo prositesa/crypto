@@ -51,6 +51,7 @@ from trader_domain.contract_family import ContractVenue
 from trader_domain.outage_model import BootClass, classify_boot
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_inputs import RealizedResult
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import (
     DAY_NS,
@@ -70,6 +71,7 @@ if TYPE_CHECKING:
 
 NS: Final = 1_000_000_000
 MINUTE_NS: Final = 60 * NS
+OBSERVATION_UTC_DAY_NS: Final = 86_400 * NS
 BOOT_BEFORE: Final = "11111111-2222-4333-8444-555555555555"
 BOOT_AFTER: Final = "99999999-8888-4777-8666-555555555555"
 SIM_BINANCE: Final = (RiskBook.SIMULATION, VenueId.BINANCE)
@@ -243,7 +245,51 @@ def check_midnight_outage() -> None:
         _income("REALIZED_PNL", "-30", midnight, "p-1"),  # exactly 00:00:00.000 of D+1
         _income("COMMISSION", "-1", midnight + 10 * MINUTE_NS, "c-1"),
     )
+    closed_at_midnight = RealizedResult(
+        event_id="closed-p-1",
+        book=RiskBook.SIMULATION,
+        venue=VenueId.BINANCE,
+        at_ns=midnight,
+        pnl_net=D(-31),  # The close p-1 and its allocated commission c-1.
+    )
     committed: list[StateTransition] = []
+    loaded: list[tuple[str, bool, bool, bool, bool, tuple[str, ...]]] = []
+    restore_attempts: list[dict[str, object]] = []
+
+    class ObservedRestore(RecordBookRestore):
+        async def restore(self, *, reconciled: bool, corrected_now_ns: int) -> StateStatus:
+            latest = rig.recon.last
+            verdicts = None if latest is None else latest.verdicts
+            restore_attempts.append(
+                {
+                    "reconciled": reconciled,
+                    "corrected_day": (
+                        corrected_now_ns // OBSERVATION_UTC_DAY_NS
+                        == midnight // OBSERVATION_UTC_DAY_NS
+                    ),
+                    "latest_pass": None if latest is None else latest.kind.value,
+                    "halted": rig.recon.halted,
+                    "account_hold": None if verdicts is None else verdicts.account_entry_hold,
+                    "blocked_count": 0 if verdicts is None else len(verdicts.blocked_keys),
+                    "risk_codes": (
+                        () if verdicts is None else tuple(code.value for code in verdicts.ntc)
+                    ),
+                    "non_match": (
+                        ()
+                        if verdicts is None
+                        else tuple(
+                            sorted(
+                                {
+                                    (row.rule.value, row.kind.value)
+                                    for row in verdicts.verdicts
+                                    if row.kind.value != "MATCH"
+                                }
+                            )
+                        )
+                    ),
+                }
+            )
+            return await super().restore(reconciled=reconciled, corrected_now_ns=corrected_now_ns)
 
     async def facts(at: int) -> BookFacts:
         return BookFacts(
@@ -254,29 +300,51 @@ def check_midnight_outage() -> None:
             unrealized_now=D(-10),
             unrealized_at_midnight=D(5),
             income=rows,
+            realized_results=(closed_at_midnight,),
         )
 
     def load(at: int) -> StateTransition:
         fallback = RiskState.start(
             book=RiskBook.SIMULATION, scope=scope, equity=D(1000), durable=True, now_ns=at
         )
-        return restore_state(record, fallback=fallback, now_ns=at)
+        transition = restore_state(record, fallback=fallback, now_ns=at)
+        state = transition.state
+        loaded.append(
+            (
+                state.status.value,
+                state.day.day_key == at // OBSERVATION_UTC_DAY_NS,
+                state.last_observed_ns <= at,
+                bool(transition.events),
+                state.ledger.total_hwm_nav is not None,
+                tuple(trip.kind.value for trip in state.trips),
+            )
+        )
+        return transition
 
     restores = {
-        RiskBook.SIMULATION: RecordBookRestore(load=load, facts=facts, commit=committed.append)
+        RiskBook.SIMULATION: ObservedRestore(load=load, facts=facts, commit=committed.append)
     }
     ports = replace(started.ports(), corrected_utc_ns=corrected, restores=restores)
     assert ports.clock.now_utc_ns() < midnight <= corrected()
     sequence = RecoverySequence(ports)
     report = asyncio.run(sequence.run())
-    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, report.steps
+    assert report.restored == {RiskBook.SIMULATION: StateStatus.RESTORED}, (
+        f"steps={[(row.step.value, row.outcome) for row in report.steps]!r}\n"
+        f"restore_attempts={restore_attempts!r}\n"
+        "loaded(status,corrected_day,time_order,events,total_hwm,trip_kinds)="
+        f"{loaded!r}\n"
+        f"committed_statuses={[row.state.status.value for row in committed]!r}"
+    )
     state = committed[-1].state
     assert state.status is StateStatus.RESTORED
     assert state.day.day_key == midnight // DAY_NS  # today, by the exchange-corrected clock
     assert state.ledger.equity == D(957)
-    # The day start is 1003 (wallet 998 at 00:00 plus 5 unrealised): the loss booked at
-    # exactly 00:00 counts against today's limit and never vanishes into a new baseline.
-    assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
+    opening_equity = state.day.start_equity
+    assert opening_equity is not None
+    assert opening_equity == D(1003)  # Wallet 998 at 00:00 plus 5 unrealised.
+    assert state.day.loss(state.ledger.nav) == Fraction(31, 1003)
+    marked_drop = Fraction(opening_equity - state.ledger.equity) / Fraction(opening_equity)
+    assert marked_drop == Fraction(46, 1003)
     assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))
 
 

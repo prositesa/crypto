@@ -1,4 +1,4 @@
-"""ENC rules flag every text open without an explicit UTF-8 encoding, and nothing else."""
+"""ENC rules require explicit portable encoding and a statically strict ASCII error policy."""
 
 import pytest
 
@@ -8,6 +8,23 @@ from tests.architecture.rules.sources import parse_source, rules_of, scan_text
 PATH = "from pathlib import Path\n"
 
 VIOLATING: list[tuple[str, str, str]] = [
+    (
+        "ASCII expanded lossy errors",
+        PATH + "options = {'errors': 'ignore'}\nPath('f').read_text(encoding='ascii', **options)\n",
+        "ENC-3",
+    ),
+    (
+        "ASCII expanded positional errors",
+        "options = ['ignore']\nopen('f', 'r', -1, 'ascii', *options)\n",
+        "ENC-3",
+    ),
+    (
+        "ASCII unresolved errors policy",
+        PATH + "def f(options):\n    return Path('f').read_text(encoding='ascii', **options)\n",
+        "ENC-3",
+    ),
+    ("ASCII ignore", PATH + "Path('f').read_text(encoding='ascii', errors='ignore')\n", "ENC-3"),
+    ("ASCII replace positional", PATH + "Path('f').write_text('x', 'ascii', 'replace')\n", "ENC-3"),
     ("open default mode", "open('f')\n", "ENC-1"),
     ("open read mode", "open('f', 'r')\n", "ENC-1"),
     ("open write keyword mode", "open('f', mode='w')\n", "ENC-1"),
@@ -51,6 +68,15 @@ VIOLATING: list[tuple[str, str, str]] = [
 ]
 
 CLEAN: list[tuple[str, str]] = [
+    (
+        "explicit ASCII OS contract",
+        PATH + "Path('/proc/self/status').read_text(encoding='ascii')\n",
+    ),
+    (
+        "strict ASCII protocol fixture",
+        PATH + "Path('f').write_text('123', encoding='ascii', errors='strict')\n",
+    ),
+    ("positional strict ASCII", PATH + "Path('f').read_text('ascii', 'strict')\n"),
     ("utf-8", "open('f', encoding='utf-8')\n"),
     ("write utf-8", "open('f', 'w', encoding='utf-8')\n"),
     ("positional utf-8", "open('f', 'r', -1, 'utf-8')\n"),

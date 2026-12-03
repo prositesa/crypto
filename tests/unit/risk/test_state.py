@@ -11,7 +11,8 @@ from trader_domain.clock import NS_PER_S
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_book import RiskScope
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_intent import IntentEffect
+from trader_domain.risk_inputs import RealizedResult
+from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_records import RecordIntegrityError, RiskStateRecord, verify_chain
 from trader_domain.risk_state import (
     DAY_NS,
@@ -129,9 +130,20 @@ def test_unknown_or_malformed_saved_fields_fail_closed_even_with_recomputed_hash
 
 def test_day_latch_releases_at_exact_corrected_midnight() -> None:
     before = state(now_ns=DAY_NS - NS_PER_S)
-    latched = evaluate_trips(before, observation(now_ns=DAY_NS - 1, equity=D(179)), POLICY).state
+    closed = RealizedResult(
+        event_id="closed",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=DAY_NS - 1,
+        pnl_net=D(-40),
+    )
+    latched = evaluate_trips(
+        before, observation(now_ns=DAY_NS - 1, equity=D(179), realized_results=(closed,)), POLICY
+    ).state
     assert latched.day.latched
-    released = evaluate_trips(latched, observation(now_ns=DAY_NS, equity=D(179)), POLICY)
+    released = evaluate_trips(
+        latched, observation(now_ns=DAY_NS, equity=D(179), day_opening_equity=D(179)), POLICY
+    )
     assert not released.state.day.latched
     assert released.state.day.day_key == 1
     assert released.state.resume_remaining == 5
@@ -147,6 +159,7 @@ def test_midnight_baseline_uses_current_flow_adjusted_mark() -> None:
             equity=D(380),
             flow=D(200),
             flow_id="deposit",
+            day_opening_equity=D(380),
         ),
         POLICY,
     ).state
@@ -196,20 +209,23 @@ def test_limit_rejections_never_count_as_technical_ai_faults() -> None:
     assert result.state.faults == ()
 
 
-def test_total_loss_is_exact_global_and_uses_final_40_percent_threshold() -> None:
-    aggregate = state(scope=RiskScope.aggregate(), equity=D(101))
+def test_total_loss_is_exact_per_venue_and_uses_final_40_percent_threshold() -> None:
+    venue = state(equity=D(101))
     with localcontext() as context:
         context.prec = 2
-        above = evaluate_trips(aggregate, observation(equity=D("60.7")), POLICY)
-        exact = evaluate_trips(aggregate, observation(equity=D("60.6")), POLICY)
+        above = evaluate_trips(venue, observation(equity=D("60.7")), POLICY)
+        exact = evaluate_trips(venue, observation(equity=D("60.6")), POLICY)
     assert above.state.trip(TripKind.TOTAL_LOSS) is None
     assert exact.state.trip(TripKind.TOTAL_LOSS) is not None
-    assert any(command.kind.value == "FLATTEN" for command in exact.commands)
+    assert not any(command.kind.value == "FLATTEN" for command in exact.commands)
+    assert exact.state.trip(TripKind.TOTAL_LOSS).scope == venue.scope  # type: ignore[union-attr]
+    aggregate = state(scope=RiskScope.aggregate(), equity=D(101))
+    assert evaluate_trips(aggregate, observation(equity=D(0)), POLICY).state.trips == ()
 
 
-def test_estimated_equity_can_latch_entries_but_never_flatten_or_total_stop() -> None:
+def test_estimated_equity_never_becomes_realized_daily_loss_or_total_stop() -> None:
     venue = evaluate_trips(state(), observation(equity=D(100), estimated=True), POLICY)
-    assert venue.state.day.latched
+    assert not venue.state.day.latched
     assert venue.state.trip(TripKind.DRAWDOWN) is None
     assert not any(command.kind.value == "FLATTEN" for command in venue.commands)
     aggregate = state(scope=RiskScope.aggregate())
@@ -303,3 +319,108 @@ def test_late_earlier_win_cannot_erase_a_more_recent_loss() -> None:
         evaluate_trips(current, observation(now_ns=NOW + 3, outcomes=(earlier_win,)), POLICY)
     assert current.consecutive_losses == 1
     assert len(current.last_losses) == 1
+
+
+def test_realized_partial_exits_are_per_venue_durable_and_never_repeated_by_trade_outcomes() -> (
+    None
+):
+    closed = RealizedResult(
+        event_id="partial-exit",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=NOW + 1,
+        pnl_net=D(-40),
+    )
+    other = closed.model_copy(update={"event_id": "other", "venue": VenueId.BYBIT})
+    observed = evaluate_trips(
+        state(),
+        observation(now_ns=NOW + 1, equity=D(199), realized_results=(closed, other)),
+        POLICY,
+    ).state
+    assert observed.day.loss(observed.ledger.nav) == Fraction(1, 5)
+    assert observed.day.latched
+    assert observed.realized_seen == ("partial-exit",)
+    restored = from_record(to_record(observed, at_utc_ns=NOW + 1))
+    repeated = evaluate_trips(
+        restored,
+        observation(
+            now_ns=NOW + 2, equity=D(199), realized_results=(closed,), outcomes=(outcome(1, "-1"),)
+        ),
+        POLICY,
+    ).state
+    assert repeated.day.realized_net.fraction == -40
+    assert repeated.consecutive_losses == 1
+
+
+def test_unrealized_move_and_deposit_do_not_change_realized_daily_result() -> None:
+    closed = RealizedResult(
+        event_id="partial",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=NOW,
+        pnl_net=D(-20),
+    )
+    current = evaluate_trips(state(), observation(realized_results=(closed,)), POLICY).state
+    moved = evaluate_trips(current, observation(now_ns=NOW + 1, equity=D(130)), POLICY).state
+    funded = evaluate_trips(
+        moved, observation(now_ns=NOW + 2, equity=D(330), flow=D(200), flow_id="capital"), POLICY
+    ).state
+    assert funded.day.loss(funded.ledger.nav) == Fraction(1, 20)
+    assert not funded.day.latched
+
+
+def test_total_loss_high_survives_drawdown_rebase_and_capital_flows() -> None:
+    ledger = NavLedger.start(D(200)).mark(D(300)).mark(D(225))
+    rebased = ledger.rebase()
+    assert rebased.drawdown == 0
+    assert rebased.total_drawdown == Fraction(1, 4)
+    assert rebased.flow(D(75)).total_drawdown == Fraction(1, 4)
+
+
+def test_legacy_record_without_realized_baseline_or_total_high_stays_unrestored() -> None:
+    original = state(durable=True)
+    fields = original.model_dump(mode="json")
+    del fields["ledger"]["total_hwm_nav"]
+    del fields["day"]["start_equity"]
+    record = to_record(original, at_utc_ns=NOW).model_copy(update={"state": fields}).sealed()
+    restored = from_record(record)
+    assert restored.status is StateStatus.UNRESTORED
+    assert restored.blocks(IntentEffect.RISK_INCREASING)
+    assert not restored.blocks(IntentEffect.RISK_REDUCING)
+
+
+def test_midnight_gap_without_verified_opening_never_uses_a_late_unrealized_gain() -> None:
+    original = state(now_ns=DAY_NS - 1)
+    late = evaluate_trips(
+        original, observation(now_ns=DAY_NS + NS_PER_S, equity=D(400)), POLICY
+    ).state
+    assert late.status is StateStatus.UNRESTORED
+    assert late.day.start_equity is None
+    assert late.blocks(IntentEffect.RISK_INCREASING)
+    assert not late.blocks(IntentEffect.RISK_REDUCING)
+
+
+def test_a_tighter_actual_daily_ceiling_latches_until_midnight_even_after_recovery() -> None:
+    first = RealizedResult(
+        event_id="closed-loss",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=NOW,
+        pnl_net=D(-20),
+    )
+    current_policy = RiskPolicy(daily_loss_fraction=D(".10"))
+    stopped = evaluate_trips(state(), observation(realized_results=(first,)), current_policy).state
+    assert stopped.day.latched
+    recovered = RealizedResult(
+        event_id="closed-gain",
+        book=RiskBook.PAPER,
+        venue=VenueId.BINANCE,
+        at_ns=NOW + 1,
+        pnl_net=D(2),
+    )
+    current = evaluate_trips(
+        stopped, observation(now_ns=NOW + 1, realized_results=(recovered,)), current_policy
+    ).state
+    assert current.day.loss(current.ledger.nav) == Fraction(9, 100)
+    assert current.day.latched
+    assert current.blocks(IntentEffect.RISK_INCREASING)

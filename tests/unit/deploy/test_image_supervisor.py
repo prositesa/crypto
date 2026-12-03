@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import errno
 import json
 import os
 import select
@@ -16,9 +17,15 @@ from typing import TYPE_CHECKING, Literal, cast
 import pytest
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
+from deploy.router import trader_release as native_release
+from tests.unit.control import support
+
+from trader.sys.control.authority import VoidReason
+from trader.sys.service import admin_reads
+from trader_domain import admin_wire
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import Callable, Sequence
 
 
 def test_initial_environment_projection_exact_l6_current_next() -> None:
@@ -252,16 +259,9 @@ def test_tls_subprocess_arguments_are_portal_fixed_env_caps_and_private_umask(
     assert env["HOME"] == "/home/portal"
 
 
-def test_tls_configuration_uses_p256_ip_san_atomic_pair_and_fingerprint_only() -> None:
-    text = Path(image.__file__).read_text(encoding="utf-8")
-    assert '"ec_paramgen_curve:P-256"' in text
-    assert '"subjectAltName=IP:172.31.0.2"' in text
-    assert '"-fingerprint"' in text
-    assert '"-sha256"' in text
-    assert "Path(temporary).rename(target)" in text
-    assert "result.stderr" not in text
-    assert "result.stdout" in text
-    assert "HELD_RELEASE_DECLARATION_UNAVAILABLE" in text
+def test_retired_synchronous_tls_bootstrap_requires_the_native_owner() -> None:
+    with pytest.raises(image.ImageError, match="TLS requires its native Root owner"):
+        image.ensure_tls(cast("image.Kernel", object()))
 
 
 @pytest.mark.parametrize("group", ["market", "risk"])
@@ -786,3 +786,357 @@ def test_source_response_all_fields_are_required(field: str) -> None:
     del data[field]
     with pytest.raises(image.ImageError, match="response refused"):
         image._source_reply(json.dumps(data).encode())
+
+
+@pytest.mark.parametrize("role", ["workshop", "bench", "sbgk", "workshop2"])
+def test_retired_roles_are_refused_before_kernel_io(
+    monkeypatch: pytest.MonkeyPatch, role: str
+) -> None:
+    def forbidden() -> object:
+        raise AssertionError("retired roles must refuse before kernel observation")
+
+    monkeypatch.setattr(image, "load_kernel", forbidden)
+    with pytest.raises(image.ImageError, match="role refused"):
+        image._prepare_role(role)
+
+
+def _release_genuine_live_body(authorized: bool) -> tuple[bytes, str, int]:
+
+    audit, fallback = support.RecordingAudit(), support.RecordingFallback()
+    state = support.authority(audit, fallback)
+    if authorized:
+        package = support.package()
+        state.go_live(consent=support.consent(package), package=package, actor="HUMAN")
+    before = tuple(audit.rows), tuple(fallback.rows)
+    row = admin_reads._authority(state)
+    assert row is not None
+    assert row[0] == ("live_authorized", authorized)
+    assert (tuple(audit.rows), tuple(fallback.rows)) == before
+    request_id = "release-" + "a" * 32
+    reply = admin_wire.ReadReply(
+        v=1, request_id=request_id, verb="live.status", as_of_utc_ns=support.START_NS, rows=(row,)
+    )
+    frame = admin_wire.encode_reply(reply)
+    assert admin_wire.decode_reply(frame) == reply
+    return frame[4:], request_id, support.START_NS
+
+
+@pytest.mark.parametrize("authorized", [False, True])
+def test_release_live_decoder_reads_actual_authority_projection_and_original_wire(
+    authorized: bool,
+) -> None:
+    payload, request_id, stamp = _release_genuine_live_body(authorized=authorized)
+    assert image._release_live_reply(payload, request_id) == (authorized, stamp)
+
+
+def test_release_live_projection_reads_current_original_authority_lifetime_after_stop() -> None:
+
+    state = support.authority()
+    package = support.package()
+    state.go_live(consent=support.consent(package), package=package, actor="HUMAN")
+    request_id = "release-" + "a" * 32
+
+    def payload() -> bytes:
+        row = admin_reads._authority(state)
+        assert row is not None
+        return admin_wire.encode_reply(
+            admin_wire.ReadReply(
+                v=1,
+                request_id=request_id,
+                verb="live.status",
+                as_of_utc_ns=support.START_NS,
+                rows=(row,),
+            )
+        )[4:]
+
+    assert image._release_live_reply(payload(), request_id)[0] is True
+    state.void(VoidReason.EMERGENCY_STOP, actor="HUMAN")
+    stopped = payload()
+    assert image._release_live_reply(stopped, request_id)[0] is False
+    assert b'["stop_live_this_process",true]' in stopped
+    assert b'["emergency_this_process",true]' in stopped
+    state.end_lifetime()
+    assert image._release_live_reply(payload(), request_id)[0] is False
+
+
+@pytest.mark.parametrize(
+    ("field", "value"),
+    [
+        ("v", True),
+        ("v", 2),
+        ("request_id", "foreign-request"),
+        ("verb", "risk.status"),
+        ("as_of_utc_ns", True),
+        ("as_of_utc_ns", -1),
+        ("as_of_utc_ns", 2**63),
+        ("rows", []),
+        ("rows", [[]]),
+        (
+            "rows",
+            [
+                [
+                    ["live_authorized", 0],
+                    ["stop_live_this_process", False],
+                    ["emergency_this_process", False],
+                ]
+            ],
+        ),
+        (
+            "rows",
+            [
+                [
+                    ["live_authorized", None],
+                    ["stop_live_this_process", False],
+                    ["emergency_this_process", False],
+                ]
+            ],
+        ),
+        (
+            "rows",
+            [
+                [
+                    ["live_authorized", False],
+                    ["live_authorized", False],
+                    ["emergency_this_process", False],
+                ]
+            ],
+        ),
+        (
+            "rows",
+            [
+                [
+                    ["live_authorized", False],
+                    ["emergency_this_process", False],
+                    ["stop_live_this_process", False],
+                ]
+            ],
+        ),
+    ],
+)
+def test_release_live_wire_fault_refuses_after_healthy_original_projection(
+    field: str, value: object
+) -> None:
+    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
+    assert image._release_live_reply(payload, request_id) == (False, stamp)
+    document = json.loads(payload)
+    document[field] = value
+    altered = json.dumps(
+        document, sort_keys=True, separators=(",", ":"), ensure_ascii=False
+    ).encode("utf-8")
+    with pytest.raises(image.ImageError, match="IMAGE LIVE"):
+        image._release_live_reply(altered, request_id)
+    assert image._release_live_reply(payload, request_id) == (False, stamp)
+
+
+@pytest.mark.parametrize(
+    "fault", ["extra", "missing", "duplicate", "noncanonical", "trailing", "duplicate-row"]
+)
+def test_release_live_closed_original_wire_rejects_ambiguous_or_extra_fields(fault: str) -> None:
+    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
+    assert image._release_live_reply(payload, request_id) == (False, stamp)
+    document = json.loads(payload)
+    if fault == "extra":
+        document["authority"] = True
+    elif fault == "missing":
+        del document["as_of_utc_ns"]
+    elif fault == "duplicate-row":
+        document["rows"].append(document["rows"][0])
+    if fault == "duplicate":
+        altered = payload.replace(b'"v":1', b'"v":1,"v":1', 1)
+    elif fault == "noncanonical":
+        altered = json.dumps(document, sort_keys=True).encode("utf-8")
+    elif fault == "trailing":
+        altered = payload + b"\n"
+    else:
+        altered = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    with pytest.raises(image.ImageError):
+        image._release_live_reply(altered, request_id)
+    assert image._release_live_reply(payload, request_id) == (False, stamp)
+
+
+def test_release_actual_unavailable_reply_stays_unknown_and_never_becomes_false() -> None:
+
+    request_id = "release-" + "a" * 32
+    original = admin_wire.RefusedReply(
+        v=1, request_id=request_id, verb="refused", code=admin_wire.RefusalCode.UNAVAILABLE
+    )
+    frame = admin_wire.encode_reply(original)
+    assert admin_wire.decode_reply(frame) == original
+    assert image._release_live_reply(frame[4:], request_id) == (None, None)
+    healthy, actual_id, stamp = _release_genuine_live_body(authorized=False)
+    assert image._release_live_reply(healthy, actual_id) == (False, stamp)
+
+
+@pytest.mark.parametrize("code", ["FOREIGN", True, None, "unavailable", "UNAVAILABLE\n"])
+def test_release_live_foreign_refusal_grammar_is_not_treated_as_original_unknown(
+    code: object,
+) -> None:
+
+    request_id = "release-" + "a" * 32
+    frame = admin_wire.encode_reply(
+        admin_wire.RefusedReply(
+            v=1, request_id=request_id, verb="refused", code=admin_wire.RefusalCode.UNAVAILABLE
+        )
+    )
+    assert image._release_live_reply(frame[4:], request_id) == (None, None)
+    document = json.loads(frame[4:])
+    document["code"] = code
+    altered = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
+    with pytest.raises(image.ImageError, match="refusal"):
+        image._release_live_reply(altered, request_id)
+
+
+def test_release_live_old_timestamp_is_preserved_as_metadata_and_never_relabelled_fresh() -> None:
+    payload, request_id, stamp = _release_genuine_live_body(authorized=False)
+    assert image._release_live_reply(payload, request_id) == (False, stamp)
+    document = json.loads(payload)
+    document["as_of_utc_ns"] = 0
+    old = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
+    # The transport must compare this original stamp with its actual request window.
+    # This pure decoder test establishes no native freshness or Root/peer witness.
+    assert image._release_live_reply(old, request_id) == (False, 0)
+    assert image._release_live_reply(payload, request_id) == (False, stamp)
+
+
+def test_release_public_root_owned_file_cleanup_only_failure_never_returns_read_success(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Public coreutils bytes, actual root-owned ancestry: DATA IO mechanics, no native IMAGE facts.
+    path = Path("/usr/bin/true")
+    healthy = image._release_bytes(path, image.MAX_ENV)
+    assert healthy == path.read_bytes()
+    identity = path.stat()
+    original_close = os.close
+    close_error = OSError("injected public-file close failure after actual retirement")
+    attempts: list[int] = []
+    all_attempts: list[int] = []
+    primaries: list[BaseException | None] = []
+
+    def close_once(descriptor: int) -> None:
+        all_attempts.append(descriptor)
+        info = os.fstat(descriptor)
+        original_primary = sys.exception()
+        _release_assert_actual_test_close(original_close, descriptor)
+        if (info.st_dev, info.st_ino) == (identity.st_dev, identity.st_ino):
+            primaries.append(original_primary)
+            attempts.append(descriptor)
+            raise close_error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "close", close_once)
+        with pytest.raises(OSError, match="injected public-file close failure") as caught:
+            image._release_bytes(path, image.MAX_ENV)
+    errors = vars(caught.value).get("release_cleanup_errors")
+    assert caught.value is close_error
+    assert primaries == [None]
+    assert len(attempts) == 1
+    assert all_attempts == attempts
+    assert errors == (("release file", attempts[0], close_error),)
+    assert image._release_bytes(path, image.MAX_ENV) == healthy
+
+
+def test_release_public_file_retains_actual_validation_primary_when_its_close_also_fails(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    path = Path("/usr/bin/true")
+    healthy = image._release_bytes(path, image.MAX_ENV)
+    assert path.stat().st_mode & 0o777 != 0o444
+    with pytest.raises(image.ImageError, match="release file refused"):
+        image._release_bytes(path, image.MAX_ENV, mode=0o444)
+    original_close = os.close
+    identity = path.stat()
+    close_error = OSError("injected secondary public-file close failure")
+    primaries: list[BaseException | None] = []
+    attempts: list[int] = []
+    all_attempts: list[int] = []
+
+    def close_once(descriptor: int) -> None:
+        all_attempts.append(descriptor)
+        info = os.fstat(descriptor)
+        original_primary = sys.exception()
+        _release_assert_actual_test_close(original_close, descriptor)
+        if (info.st_dev, info.st_ino) == (identity.st_dev, identity.st_ino):
+            primaries.append(original_primary)
+            attempts.append(descriptor)
+            raise close_error
+
+    with monkeypatch.context() as patch:
+        patch.setattr(os, "close", close_once)
+        with pytest.raises(image.ImageError, match="release file refused") as caught:
+            image._release_bytes(path, image.MAX_ENV, mode=0o444)
+    errors = vars(caught.value).get("release_cleanup_errors")
+    assert len(primaries) == 1
+    assert caught.value is primaries[0]
+    assert len(attempts) == 1
+    assert all_attempts == attempts
+    assert errors == (("release file", attempts[0], close_error),)
+    assert image._release_bytes(path, image.MAX_ENV) == healthy
+
+
+@pytest.mark.parametrize("fault_name", ["python", "bin", "venv"])
+def test_release_interpreter_validation_primary_survives_all_independent_real_handle_closes(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, fault_name: str
+) -> None:
+    # Genuine ordinary-UID directories/file, not a fake deploy1003 or Root observation.
+    assert os.geteuid() != image.DEPLOY_UID
+    binary_dir = tmp_path / "venv/bin"
+    binary_dir.mkdir(parents=True, mode=0o700)
+    executable = binary_dir / "python"
+    executable.write_bytes(b"ordinary unit-owned non-native executable DATA")
+    executable.chmod(0o500)
+    paths = {"python": executable, "bin": binary_dir, "venv": binary_dir.parent}
+    identities = {name: (path.stat().st_dev, path.stat().st_ino) for name, path in paths.items()}
+    original_close = os.close
+    close_error = OSError("injected selected owned-handle close failure")
+    attempts: list[tuple[int, int]] = []
+    all_attempts: list[int] = []
+    descriptors: dict[tuple[int, int], int] = {}
+    primaries: list[BaseException | None] = []
+    candidate = native_release.Directory(tmp_path, os.geteuid(), os.getegid())
+    try:
+        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
+            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
+
+        def close_once(descriptor: int) -> None:
+            all_attempts.append(descriptor)
+            info = os.fstat(descriptor)
+            identity = info.st_dev, info.st_ino
+            original_primary = sys.exception()
+            _release_assert_actual_test_close(original_close, descriptor)
+            if identity in identities.values():
+                attempts.append(identity)
+                descriptors[identity] = descriptor
+            if identity == identities[fault_name]:
+                primaries.append(original_primary)
+                raise close_error
+
+        with monkeypatch.context() as patch:
+            patch.setattr(os, "close", close_once)
+            with pytest.raises(image.ImageError, match="candidate interpreter refused") as caught:
+                image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
+        errors = vars(caught.value).get("release_cleanup_errors")
+        candidate.check()
+        assert len(primaries) == 1
+        assert caught.value is primaries[0]
+        assert set(attempts) == set(identities.values())
+        assert len(attempts) == len(identities)
+        assert len(all_attempts) == len(identities)
+        assert len(set(all_attempts)) == len(identities)
+        stage = "candidate executable" if fault_name == "python" else "interpreter directory"
+        assert errors == ((stage, descriptors[identities[fault_name]], close_error),)
+        with pytest.raises(image.ImageError, match="candidate interpreter refused"):
+            image._release_candidate_executable(cast("image.Kernel", kernel), candidate)
+    finally:
+        candidate.close()
+
+
+def _release_assert_actual_test_close(close: Callable[[int], None], descriptor: int) -> None:
+    """Real one-attempt retirement before the selected secondary failure, DATA only."""
+    close(descriptor)
+    with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+        os.fstat(descriptor)
+    assert retired.value.errno == errno.EBADF
+
+
+def test_image_supervisor_pins_its_subject_constants_2() -> None:
+    assert image.DEPLOY_UID == 1003

@@ -1,4 +1,4 @@
-"""Native Root peer with missing custody is refused; no positive import approval.
+"""Native Root peer with missing custody is refused; no positive import or init approval.
 
 The unchanged broker sends only bytes. It never constructs general caller FDs.
 Actual three-descriptor/UID1010 positive custody requires the separate Root IMAGE route.
@@ -21,6 +21,7 @@ from trader_safebox.gate.server import Listener, ServerError
 from trader_safebox.vault import import_legacy as importer
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
+from trader_safebox.vault.init_owner import InitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
 
@@ -51,80 +52,15 @@ def forbidden(_lease: AcceptedConnection) -> None:
     raise AssertionError("untrusted constructor handler must not be installed")
 
 
-@pytest.mark.parametrize("verb", ["vault.import_legacy", "init", "restore"])
-def test_real_root_peer_without_three_descriptors_cannot_import_or_initialize(
-    import_root_target: Path, verb: str
-) -> None:
-    assert os.getresuid() == (1000, 1000, 1000)
-    key = VaultKey(b"K" * 32)
-    owner = ImportOwner(KeyIntake(key, None, ()), SystemClock())
-    events = Events()
-    listener = Listener(
-        "root.sock",
-        str(import_root_target),
-        handler=forbidden,
-        events=events,
-        clock=SystemClock(),
-        mode=0o700,
-    )
-    completed = threading.Event()
-    observed: list[tuple[int, int]] = []
-    payload = {
-        "format": "sbox.vault.import-legacy.v1",
-        "source": "/mnt/oldvault",
-        "import_id": "a" * 32,
-    }
-    body = json.dumps(
-        {"v": 1, "verb": verb, "payload": payload}, sort_keys=True, separators=(",", ":")
-    ).encode("ascii")
-    try:
-        listener.start_root_maintenance(SystemClock(), import_owner=owner)
-        actual = listener._handler
-
-        def observed_handler(lease: AcceptedConnection) -> None:
-            observed.append((lease.uid, lease.pid))
-            try:
-                actual(lease)
-            finally:
-                completed.set()
-
-        listener._handler = observed_handler
-        peer = start_sender(
-            0,
-            str(import_root_target),
-            len(body).to_bytes(4, "big") + body,
-            (),
-            0,
-            finish_write=True,
-        )
-        try:
-            pid = peer.ready()
-            wait_for(completed.is_set)
-            wait_for(lambda: listener.connection_count == 0)
-            assert observed == [(0, pid)]
-            assert pid > 0
-            assert events.rows == []
-            assert_live_key(key)
-        finally:
-            peer.close()
-    finally:
-        try:
-            listener.stop()
-        finally:
-            owner.close()
-            key.wipe()
-    assert key.is_wiped
-    assert not import_root_target.exists()
-    assert listener.connection_count == 0
-
-
 @pytest.mark.parametrize("kind", ["callback", "subclass"])
 def test_arbitrary_callback_or_owner_subclass_cannot_bind_import(tmp_path: Path, kind: str) -> None:
     class ForeignOwner(ImportOwner):
         pass
 
     key = VaultKey(b"L" * 32)
-    foreign = ForeignOwner(KeyIntake(key, None, ()), SystemClock())
+    intake = KeyIntake(key, None, ())
+    foreign = ForeignOwner(intake, SystemClock())
+    initializer = InitOwner(intake, SystemClock())
     bad: object = forbidden if kind == "callback" else foreign
     events = Events()
     target = tmp_path / "root.sock"
@@ -138,11 +74,40 @@ def test_arbitrary_callback_or_owner_subclass_cannot_bind_import(tmp_path: Path,
     )
     try:
         with pytest.raises(ServerError, match="maintenance import owner refused"):
-            listener.start_root_maintenance(SystemClock(), import_owner=bad)  # type: ignore[arg-type]  # Deliberate invalid closed API DATA.
+            listener.start_root_maintenance(
+                SystemClock(),
+                import_owner=bad,  # type: ignore[arg-type]  # Deliberate invalid closed API DATA.
+                init_owner=initializer,
+            )
         assert not target.exists()
         assert listener.connection_count == 0
     finally:
+        initializer.close()
         foreign.close()
+        key.wipe()
+    assert key.is_wiped
+
+
+def test_the_import_owner_alone_never_binds_a_root_listener(tmp_path: Path) -> None:
+    """The import verb is composed only with the init owner (serve_root_init)."""
+    key = VaultKey(b"P" * 32)
+    importer = ImportOwner(KeyIntake(key, None, ()), SystemClock())
+    target = tmp_path / "root.sock"
+    listener = Listener(
+        "root.sock",
+        str(target),
+        handler=forbidden,
+        events=Events(),
+        clock=SystemClock(),
+        mode=0o700,
+    )
+    try:
+        with pytest.raises(ServerError, match="maintenance import needs the init owner"):
+            listener.start_root_maintenance(SystemClock(), import_owner=importer)
+        assert not target.exists()
+        assert listener.connection_count == 0
+    finally:
+        importer.close()
         key.wipe()
     assert key.is_wiped
 
@@ -173,3 +138,107 @@ def test_import_source_fd_single_link_guard_uses_actual_inode_without_consuming_
         assert primary.read_bytes() == b"public ciphertext fixture"
     finally:
         os.close(descriptor)
+
+
+# --- SI9 explicit init on the same native root listener (supplement 1c5aa56b C2) ----------------
+
+
+@pytest.mark.parametrize("verb", ["init", "vault.import_legacy", "restore"])
+def test_real_root_peer_without_three_descriptors_never_reaches_the_init_owner(
+    import_root_target: Path, verb: str
+) -> None:
+    assert os.getresuid() == (1000, 1000, 1000)
+    key = VaultKey(b"N" * 32)
+    intake = KeyIntake(key, None, ())
+    importer = ImportOwner(intake, SystemClock())
+    initializer = InitOwner(intake, SystemClock())
+    events = Events()
+    listener = Listener(
+        "root.sock",
+        str(import_root_target),
+        handler=forbidden,
+        events=events,
+        clock=SystemClock(),
+        mode=0o700,
+    )
+    completed = threading.Event()
+    observed: list[tuple[int, int]] = []
+    payload = {
+        "format": "trader.sbox-init-request.v1",
+        "state_id": "a" * 32,
+        "intent_sha256": "b" * 64,
+    }
+    body = json.dumps(
+        {"v": 1, "verb": verb, "payload": payload}, sort_keys=True, separators=(",", ":")
+    ).encode("ascii")
+    try:
+        listener.start_root_maintenance(
+            SystemClock(), import_owner=importer, init_owner=initializer
+        )
+        actual = listener._handler
+
+        def observed_handler(lease: AcceptedConnection) -> None:
+            observed.append((lease.uid, lease.pid))
+            try:
+                actual(lease)
+            finally:
+                completed.set()
+
+        listener._handler = observed_handler
+        peer = start_sender(
+            0,
+            str(import_root_target),
+            len(body).to_bytes(4, "big") + body,
+            (),
+            0,
+            finish_write=True,
+        )
+        try:
+            pid = peer.ready()
+            wait_for(completed.is_set)
+            wait_for(lambda: listener.connection_count == 0)
+            assert observed == [(0, pid)]
+            assert events.rows == []  # a frame refusal, never a handler run or failure
+            assert_live_key(key)
+        finally:
+            peer.close()
+    finally:
+        try:
+            listener.stop()
+        finally:
+            initializer.close()
+            importer.close()
+            key.wipe()
+    assert not import_root_target.exists()
+    assert listener.connection_count == 0
+
+
+@pytest.mark.parametrize("kind", ["callback", "subclass", "import-owner"])
+def test_arbitrary_callback_or_owner_subclass_cannot_bind_init(tmp_path: Path, kind: str) -> None:
+    class ForeignOwner(InitOwner):
+        pass
+
+    key = VaultKey(b"O" * 32)
+    intake = KeyIntake(key, None, ())
+    foreign = ForeignOwner(intake, SystemClock())
+    importer = ImportOwner(intake, SystemClock())
+    bad: object = {"callback": forbidden, "subclass": foreign, "import-owner": importer}[kind]
+    target = tmp_path / "root.sock"
+    listener = Listener(
+        "root.sock",
+        str(target),
+        handler=forbidden,
+        events=Events(),
+        clock=SystemClock(),
+        mode=0o700,
+    )
+    try:
+        with pytest.raises(ServerError, match="maintenance init owner refused"):
+            listener.start_root_maintenance(SystemClock(), init_owner=bad)  # type: ignore[arg-type]  # Deliberate invalid closed API DATA.
+        assert not target.exists()
+        assert listener.connection_count == 0
+    finally:
+        foreign.close()
+        importer.close()
+        key.wipe()
+    assert key.is_wiped

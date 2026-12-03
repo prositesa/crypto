@@ -696,12 +696,11 @@ class FastUse:
 
 @dataclass(frozen=True, slots=True, kw_only=True)
 class FastBudget:
-    """The FAST budget of readme :150 counted across venues (plan 4.4 (d)): at most
-    ``max_trades`` fast trades over every venue together, and a daily fast-path loss cap
-    of ``daily_loss_fraction`` of ``day_start_equity_usd`` (the summed day-start equity the caller
-    chose as the base; a loss cap, never a size). ``uses`` holds each venue's use, at most one per
-    venue; a venue without a row has no fast trade and no fast loss. No value is defaulted here:
-    the caller passes the working limits (P4 AMENDMENTS 6 and 7).
+    """The concurrent FAST commitment cap, applied independently to the selected venue.
+
+    ``uses`` holds each venue's open, working and reserved commitments; an absent row
+    means zero. The old summed daily money fields remain readable historical DATA.
+    The selected venue's guard enforces its own FAST financial budget.
 
     Raises (on construction):
         AggregateError: a count below 1, a fraction outside (0, 1], a negative base, two uses of
@@ -859,11 +858,11 @@ def aggregate_refusals(
     lockers = _manual_lock(candidate, policy.lock_scope, locked)
     if lockers:
         found.append(AggregateRefusal(AggregateRule.MANUAL_LOCK, lockers))
-    if candidate.fast:
-        if fast.trades >= fast.max_trades:
-            found.append(AggregateRefusal(AggregateRule.FAST_POSITIONS, fast.venues_in_use()))
-        if Fraction(fast.day_loss_usd) >= fast.loss_cap_usd:
-            found.append(AggregateRefusal(AggregateRule.FAST_LOSS, fast.venues_in_use()))
+    if (
+        candidate.fast
+        and sum(use.trades for use in fast.uses if use.venue is venue) >= fast.max_trades
+    ):
+        found.append(AggregateRefusal(AggregateRule.FAST_POSITIONS, (venue,)))
     return tuple(found)
 
 

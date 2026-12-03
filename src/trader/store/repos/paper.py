@@ -1196,6 +1196,9 @@ class PaperRepository:
             or self._native_machine_commits.get(work, (None, None))[1] is not work._machine_snapshot
             or receipt.calculation.step is None
             or receipt.digest != sha256(receipt.calculation.step).hexdigest()
+            or (source_commit := self._native_journal_sources.get(work)) is None
+            or source_commit[0] is not receipt.source
+            or (receipt.source is None) != (source_commit[1] is not None)
         ):
             raise RepositoryError("PAPER_NATIVE_ACTUAL_FULL_REGISTRY_RECEIPT_REQUIRED")
 
@@ -2497,34 +2500,44 @@ class PaperRepository:
                         )
                 except _CommitAdmissionStale:
                     return stale()
-                # Context return proves actual FULL. Issue/account BEFORE any
-                # fallible replay, caller observation, expiry or cancellation.
+                # Context return proves actual FULL. Retain a post-FULL source
+                # failure until the original receipt has accounted committed finance.
+                post_source = None
+                post_error: BaseException | None = None
+                try:
+                    after = self._fingerprint(writer)
+                    if (
+                        trusted is not None
+                        and self._trust is trusted
+                        and trusted.writer() is writer
+                        and trusted.fingerprint == before
+                        and after[1] == before[1]
+                    ):
+                        # This Writer's own FULL append extends the verified prefix;
+                        # unchanged sync verifies every newly committed row once.
+                        self._trust = _Trust(weakref.ref(writer), after)
+                    else:
+                        self._trust = None
+                    self._sync(writer, self._financial_scopes)
+                    if retired is not None:
+                        self._install_retired(retired)
+                    post_cut = self._financial_cut
+                    if post_cut is None:
+                        raise RepositoryError("PAPER_NATIVE_POST_FULL_SOURCE_REQUIRED")  # noqa: TRY301 -- Account the actual FULL before re-raising this same failure.
+                    post_source = journal.capture_source(writer, post_cut)
+                except BaseException as error:  # noqa: BLE001 -- A completed FULL survives replay/read failure and observer loss.
+                    post_error = error
                 receipt = _issue_native_paper_commit(
-                    work, captured, calculated, owner, publication_id
+                    work, captured, calculated, owner, publication_id, source=post_source
                 )
                 self._native_commits[work] = receipt
                 self._native_machine_commits[work] = receipt, checkpoint
+                self._native_journal_sources[work] = post_source, post_error
                 work._machine_snapshot = checkpoint
                 work._physical_commit = receipt
                 captured.owner._account_physical(work, receipt)
-                after = self._fingerprint(writer)
-                if (
-                    trusted is not None
-                    and self._trust is trusted
-                    and trusted.writer() is writer
-                    and trusted.fingerprint == before
-                    and after[1] == before[1]
-                ):
-                    # Only this original Writer's confirmed FULL append extended the verified
-                    # prefix (no other connection committed: data_version unchanged); the
-                    # unchanged sync verifies every new row once instead of replaying the whole
-                    # history again (measured 1063-1077 ms after a decision FULL).
-                    self._trust = _Trust(weakref.ref(writer), after)
-                else:
-                    self._trust = None
-                self._sync(writer, self._financial_scopes)
-                if retired is not None:
-                    self._install_retired(retired)
+                if post_error is not None:
+                    raise post_error
             elif self._fingerprint(writer) != before:
                 raise RepositoryConflictError("PAPER_NATIVE_NO_CHANGE_CAPTURE_CHANGED")
             work._publication, work._cut = self._risk_publication, self._financial_cut

@@ -26,7 +26,15 @@ from tests.unit.brain.test_admin_accounts import add, applied
 from tests.unit.brain.test_budget import P
 from tests.unit.brain.test_runtime import Channel
 from tests.unit.service.test_brain_account_context import files as files  # noqa: PLC0414 -- Explicit public pytest fixture re-export requested by ownership contract.
-from tests.unit.service.test_brain_installation_factory import Log, _hello, _settings
+from tests.unit.service.test_brain_account_status import (
+    status_files as status_files,  # noqa: PLC0414 -- Explicit opt-in pytest fixture re-export.
+)
+from tests.unit.service.test_brain_installation_factory import (
+    Log,
+    _hello,
+    _settings,
+    projection_leaves,
+)
 from trader.agent.brain import journal as journal_module
 from trader.agent.brain.accounts import AccountBook, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
@@ -35,7 +43,7 @@ from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
 from trader.sys.service import brain
 from trader.sys.service import brain_account_context as context
 from trader.sys.service.brain_admin import BrainAdmin, SettingsFile
-from trader.sys.service.brain_installation import InstallationSnapshot, InstallationUnavailableError
+from trader.sys.service.brain_installation import InstallationUnavailableError
 from trader.sys.service.brain_packs import PackStore
 from trader_domain import brain_adminwire as aw
 from trader_domain.brain_records import (
@@ -55,6 +63,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from trader.agent.brain.runtime import Session
     from trader.config.settings import Settings
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
@@ -78,14 +87,6 @@ def _factory_inputs(
         assert max_age_ms == 300000
         return {P: replace(SPECS[P], tree_sha256=_TREE)}
 
-    def observed_snapshot(owner_clock: Clock, *, max_age_ms: int) -> InstallationSnapshot:
-        # Stable live-owner DATA, same compiled catalog as the original observation.
-        # This record establishes no protected-file, native mount or CLI authority.
-        return InstallationSnapshot(
-            b"account-factory-live-snapshot-DATA-v1",
-            observed(owner_clock, max_age_ms=max_age_ms),
-        )
-
     def boot_data() -> str:
         measured.append("synthetic-boot-leaf")
         return _BOOT
@@ -95,7 +96,16 @@ def _factory_inputs(
         return "kernel-global"
 
     patch.setattr(brain, "installed_specs", observed)
-    patch.setattr(brain, "installed_snapshot", observed_snapshot)
+    # PR196: the live owner samples the original reader (its census holds); the projection
+    # leaf is the same compiled-catalog observation, on the same boot and clock domain.
+    projection_leaves(
+        clock,
+        patch,
+        tmp_path / "installation-leaves",
+        tree=_TREE,
+        boot_id=_BOOT,
+        time_namespace="kernel-global",
+    )
     patch.setattr(brain, "installation_boot_id", boot_data)
     patch.setattr(brain, "installation_clock_domain", domain_data)
     return settings, clock, measured
@@ -144,6 +154,7 @@ class PublishedBeforeChannel(Channel):
 
 
 @pytest.mark.usefixtures("files")
+@pytest.mark.usefixtures("status_files")
 def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -182,6 +193,7 @@ def test_factory_owns_one_real_context_publisher_and_releases_all_locks(
     "cut", ["reader", "publisher", "settings", "admin", "server", "bind-login", "bind-call"]
 )
 @pytest.mark.usefixtures("files")
+@pytest.mark.usefixtures("status_files")
 def test_factory_constructor_or_binding_refusal_releases_actual_earlier_owners(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -296,6 +308,7 @@ def _restored(settings: Settings, clock: Clock, entry: JournalEntry, account: st
 
 
 @pytest.mark.parametrize("rollover", [False, True])
+@pytest.mark.usefixtures("status_files")
 def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
     files: Path,
     tmp_path: Path,
@@ -306,6 +319,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
         settings, clock, measured = _factory_inputs(tmp_path, monkeypatch)
         service = brain.production_brain(settings, clock, Log())
         journal = service.runtime.journal
+        session: Session | None = None
         witness = FsyncWitness(service, files)
         monkeypatch.setattr(os, "fsync", witness.sync)
         monkeypatch.setattr(journal_module, "_sync", witness.sync)
@@ -316,7 +330,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
             row = AccountBook.of(journal).account(P, account)
             assert row is not None
             channel = PublishedBeforeChannel(journal, files, witness.phases)
-            service.runtime.attach(1131, _hello(), channel)
+            session = service.runtime.attach(1131, _hello(), channel)
             mint_tip = journal.tip
             if rollover:
                 clock.advance_ns(86400 * NS_PER_S)
@@ -337,6 +351,9 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
             service.runtime.signin_cancel(P, reply.session_id)
             assert not path.exists()
         finally:
+            if session is not None:
+                service.runtime.detach(session)  # This fixture owns the direct synthetic borrower.
+                assert service.runtime._sessions.get(P) is not session
             await service.close()
         _restored(settings, clock, entry, account)
         _released(settings, clock)
@@ -345,6 +362,7 @@ def test_actual_admin_fsync_context_then_relay_and_durable_reopen(
 
 
 @pytest.mark.parametrize("failure", ["native-identity", "context-write"])
+@pytest.mark.usefixtures("status_files")
 def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_lineage(
     files: Path,
     tmp_path: Path,
@@ -355,11 +373,12 @@ def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_line
         settings, clock, _measured = _factory_inputs(tmp_path, monkeypatch)
         service = brain.production_brain(settings, clock, Log())
         journal = service.runtime.journal
+        session: Session | None = None
         try:
             assert type(service.admin) is BrainAdmin
             account = add(service.admin)
             channel = Channel(journal)
-            service.runtime.attach(1131, _hello(), channel)
+            session = service.runtime.attach(1131, _hello(), channel)
             mint_tip = journal.tip
 
             def unavailable_domain() -> str:
@@ -398,6 +417,9 @@ def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_line
             )
             assert not service.runtime.available
         finally:
+            if session is not None:
+                service.runtime.detach(session)  # This fixture owns the direct synthetic borrower.
+                assert service.runtime._sessions.get(P) is not session
             await service.close()
         with BrainJournal.open(
             settings.bootstrap.data_path() / "brain/journal",
@@ -410,6 +432,7 @@ def test_fsynced_admin_publication_refusal_has_zero_start_and_retains_exact_line
     asyncio.run(scenario())
 
 
+@pytest.mark.usefixtures("status_files")
 def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_releases_owners(
     files: Path,
     tmp_path: Path,
@@ -421,7 +444,7 @@ def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_relea
         assert type(service.admin) is BrainAdmin
         account = add(service.admin)
         channel = Channel(service.runtime.journal)
-        service.runtime.attach(1131, _hello(), channel)
+        session = service.runtime.attach(1131, _hello(), channel)
         started = applied(service.admin.handle(action(AdminVerb.SIGNIN_START, account=account)))
         assert started.session_id is not None
         await service.runtime._flush()  # Actual START delivery precedes cleanup fault.
@@ -455,6 +478,9 @@ def test_actual_unlink_retirement_debt_relays_cancel_but_never_applied_and_relea
                 ):
                     service.runtime.check_context_retirement()
         finally:
+            service.runtime.detach(session)
+            assert service.runtime._sessions.get(P) is not session
+            assert service.runtime._login_context_failed is True
             with pytest.raises(RuntimeRefusedError, match="LOGIN_CONTEXT_RETIREMENT_UNCONFIRMED"):
                 await service.close()
         # Real cleanup was retried by close after the injected I/O fault was removed;

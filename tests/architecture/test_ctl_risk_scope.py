@@ -461,6 +461,9 @@ def _runtime_probe(script: str) -> tuple[int, list[str]]:
         check=False,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+    for line in result.stdout.splitlines():
+        if line.startswith("CTL_RISK_GATE_OBSERVATION="):
+            sys.stdout.write(line + "\n")
     reports = [
         line.removeprefix(marker) for line in result.stdout.splitlines() if line.startswith(marker)
     ]
@@ -497,22 +500,31 @@ def test_source_labels_are_relative_and_never_reach_generated_or_cache_copies() 
     )
 
 
-def test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter() -> None:
-    code, loaded = _runtime_probe(
-        "from pathlib import Path\n"
-        "from tempfile import TemporaryDirectory\n"
-        "from tests.unit.ctl.risk_support import "
-        "ScenarioRiskWiring,run_risk_check,scenario_intent\n"
-        "with TemporaryDirectory() as directory:\n"
-        "    path=Path(directory)/'intent.json'\n"
-        "    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n"
-        "    wiring=ScenarioRiskWiring()\n"
-        "    result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),"
-        "'--wait-s','10','--equity','10000'])\n"
-        "    assert result_code==0,(result_code,out,err,wiring.results)\n"
-        "    assert wiring.runtime is not None and wiring.hub is not None\n"
-        "    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n"
-        "    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n"
-    )
+def test_actual_public_risk_check_loads_no_credentials_in_a_cold_interpreter(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    # The gate uses ordinary pytest capture/-ra: forwarding to captured parent
+    # stdout alone would still hide the diagnostic when this test passes.
+    with capsys.disabled():
+        code, loaded = _runtime_probe(
+            "from pathlib import Path\n"
+            "from tempfile import TemporaryDirectory\n"
+            "from tests.unit.ctl.risk_support import "
+            "ScenarioRiskWiring,run_risk_check,scenario_intent\n"
+            "from tests.unit.ctl.risk_gate_observer import observe_risk_gates\n"
+            "with TemporaryDirectory() as directory:\n"
+            "    path=Path(directory)/'intent.json'\n"
+            "    path.write_text(scenario_intent().model_dump_json(),encoding='utf-8')\n"
+            "    wiring=ScenarioRiskWiring()\n"
+            "    with observe_risk_gates() as observations:\n"
+            "        result_code,out,err=run_risk_check(wiring,['check','--intent',str(path),"
+            "'--wait-s','10','--equity','10000'])\n"
+            "    print('CTL_RISK_GATE_OBSERVATION=' + json.dumps(observations))\n"
+            "    assert result_code==0,(result_code,out,err,wiring.results)\n"
+            "    assert wiring.runtime is not None and wiring.hub is not None\n"
+            "    assert wiring.hub.live_tasks==0 and not wiring.hub.running\n"
+            "    assert len(wiring.results)==1 and wiring.results[0].verdict.dry_run\n"
+            "    assert observations['valid'],observations\n"
+        )
     assert code == 0
     assert {name for name in loaded if _forbidden(name)} == set()

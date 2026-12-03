@@ -8,7 +8,7 @@ refused; and the few type-level rules of the records hold.
 """
 
 import types
-from dataclasses import MISSING, FrozenInstanceError, fields
+from dataclasses import MISSING, FrozenInstanceError, fields, replace
 from decimal import Decimal
 from hashlib import sha256
 
@@ -94,9 +94,7 @@ def test_nan_infinity_and_non_integer_numbers_are_refused(
 
 def test_a_nan_or_infinite_decimal_has_no_wire_form(module: types.ModuleType) -> None:
     for bad in (Decimal("NaN"), Decimal("sNaN"), Decimal("Infinity"), Decimal("-Infinity")):
-        step = module.LadderStep(
-            scope=module.LadderScope.GLOBAL, ladder=module.Ladder.FAST, step=bad
-        )
+        step = module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=bad)
         with pytest.raises(module.WireError):
             module.encode(step)
 
@@ -206,16 +204,14 @@ def test_a_value_of_the_wrong_type_is_not_encoded(module: types.ModuleType) -> N
         )
         with pytest.raises(module.WireError):
             module.encode(refusal)
-    step = module.LadderStep(scope=module.LadderScope.GLOBAL, ladder=module.Ladder.FAST, step=0.04)
+    step = module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=0.04)
     with pytest.raises(module.WireError):
         module.encode(step)
 
 
 def test_a_decimal_outside_the_exchange_bounds_has_no_wire_form(module: types.ModuleType) -> None:
     for bad in (Decimal("1E+31"), Decimal("1E-31"), Decimal("1." + "1" * 40)):
-        step = module.LadderStep(
-            scope=module.LadderScope.GLOBAL, ladder=module.Ladder.FAST, step=bad
-        )
+        step = module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=bad)
         with pytest.raises(module.WireError):
             module.encode(step)
 
@@ -267,13 +263,15 @@ def test_the_ceiling_view_holds_every_ceiling_key_once(module: types.ModuleType)
         module.CeilingView(**{**_fields(view), "values": swapped})
 
 
-def test_the_fast_ladder_is_global_and_the_others_are_per_venue(module: types.ModuleType) -> None:
-    with pytest.raises(module.WireError):
-        module.LadderStep(scope=_venue(module), ladder=module.Ladder.FAST, step=Decimal("0.02"))
-    with pytest.raises(module.WireError):
-        module.LadderStep(
-            scope=module.LadderScope.GLOBAL, ladder=module.Ladder.DAILY_LOSS, step=Decimal("0.1")
-        )
+def test_every_ladder_is_scoped_to_its_own_venue(module: types.ModuleType) -> None:
+    for ladder in module.Ladder:
+        step = module.LadderStep(scope=_venue(module), ladder=ladder, step=Decimal("0.02"))
+        assert step.scope is _venue(module)
+        if ladder is not module.Ladder.FAST:
+            with pytest.raises(module.WireError):
+                module.LadderStep(
+                    scope=module.LadderScope.GLOBAL, ladder=ladder, step=Decimal("0.02")
+                )
 
 
 def test_an_attested_answer_is_at_most_64_kib(module: types.ModuleType) -> None:
@@ -329,10 +327,37 @@ LEGACY_SAMPLE_SHA256: tuple[tuple[str, str], ...] = (
 )
 
 
+def _legacy_venue(sample: wire.VenueGuardFacts) -> wire.VenueGuardFacts:
+    return replace(
+        sample,
+        total_hwm_nav=None,
+        total_latch=False,
+        headroom_total_usd=None,
+        open_count=None,
+        gap_exposure_usd=None,
+        headroom_gap_usd=None,
+        realized_day_net_usd=None,
+        fast_step=None,
+    )
+
+
+def _legacy_sample(sample: object) -> object:
+    if isinstance(sample, wire.VenueGuardFacts):
+        return _legacy_venue(sample)
+    if isinstance(sample, wire.GuardFacts):
+        return replace(
+            sample, venues={venue: _legacy_venue(row) for venue, row in sample.venues.items()}
+        )
+    if isinstance(sample, wire.LadderStep) and sample.ladder is wire.Ladder.FAST:
+        # Historical wire records remain readable; actual guard step admission is per venue.
+        return replace(sample, scope=wire.LadderScope.GLOBAL)
+    return sample
+
+
 def test_pre_upgrade_samples_keep_their_original_canonical_bytes(
     module: types.ModuleType,
 ) -> None:
-    legacy = samples.every_sample()[:-1]
+    legacy = tuple(_legacy_sample(sample) for sample in samples.every_sample()[:-1])
     assert len(legacy) == len(LEGACY_SAMPLE_SHA256)
     for sample, (name, expected) in zip(legacy, LEGACY_SAMPLE_SHA256, strict=True):
         assert type(sample).__name__ == name
@@ -340,6 +365,51 @@ def test_pre_upgrade_samples_keep_their_original_canonical_bytes(
         assert sha256(data).hexdigest() == expected
         decoded = module.decode(_type(module, sample), data)
         assert module.encode(decoded) == data
+
+
+def test_absent_legacy_financial_facts_remain_unknown(module: types.ModuleType) -> None:
+    old = _legacy_venue(samples.venue_guard_facts(quiet=True))
+    data = wire.encode(old)
+    decoded = module.decode(module.VenueGuardFacts, data)
+    assert decoded.total_hwm_nav is None
+    assert decoded.headroom_total_usd is None
+    assert decoded.realized_day_net_usd is None
+    assert module.encode(decoded) == data
+
+
+@pytest.mark.parametrize("legacy", [False, True])
+def test_own_fast_step_extends_each_prior_financial_schema_independently(
+    module: types.ModuleType,
+    legacy: bool,
+) -> None:
+    prior = samples.venue_guard_facts(quiet=True)
+    if legacy:
+        prior = _legacy_venue(prior)
+    original = wire.encode(prior)
+    assert b'"fast_step"' not in original
+    decoded = module.decode(module.VenueGuardFacts, original)
+    assert decoded.fast_step is None
+    assert module.encode(decoded) == original
+    current = replace(decoded, fast_step=Decimal(".02"))
+    encoded = module.encode(current)
+    assert b'"fast_step":"0.02"' in encoded
+    assert module.encode(module.decode(module.VenueGuardFacts, encoded)) == encoded
+    assert wire.encode(wire.decode(wire.VenueGuardFacts, encoded)) == encoded
+    assert module.encode(replace(current, fast_step=None)) == original
+
+
+@pytest.mark.parametrize(
+    "value",
+    [Decimal(0), Decimal("-.01"), Decimal("1.01"), Decimal("NaN"), Decimal("Infinity"), 0.02, True],
+)
+def test_known_fast_step_refuses_invalid_or_inexact_values(
+    module: types.ModuleType,
+    value: object,
+) -> None:
+    data = wire.encode(samples.venue_guard_facts(quiet=True))
+    current = module.decode(module.VenueGuardFacts, data)
+    with pytest.raises(module.WireError):
+        module.VenueGuardFacts(**(_fields(current) | {"fast_step": value}))
 
 
 @pytest.mark.parametrize("value", [Decimal(0), Decimal(-1), Decimal("5.00"), Decimal("0.125")])

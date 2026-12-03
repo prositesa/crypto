@@ -270,11 +270,13 @@ def test_kl04_no_edge_is_zero_in_live() -> None:
 def test_kl05_active_clamps_the_kelly_value_between_probe_and_the_per_trade_cap() -> None:
     strong = [2] * 30 + [-1] * 30
     start = state("0.05")  # a high cap: only the computed value decides
+    assert TERMS.max_fraction == Decimal("0.10")  # AMENDMENT 7 HUMAN ceiling.
+    tight_terms = dataclasses.replace(TERMS, max_fraction=Decimal("0.005"))
     capped = kelly_cap(
-        start, outcomes(strong), terms=TERMS, now_utc_ns=T0, at_closed_equity_high=False,
+        start, outcomes(strong), terms=tight_terms, now_utc_ns=T0, at_closed_equity_high=False,
         pooled_cap=None,
     )  # fmt: skip
-    assert (capped.phase, capped.cap) == (KellyPhase.ACTIVE, LIMITS.max_risk_per_trade_fraction)
+    assert (capped.phase, capped.cap) == (KellyPhase.ACTIVE, Decimal("0.005"))
     inside = kelly_cap(
         start, outcomes(strong), terms=WIDE_TERMS, now_utc_ns=T0, at_closed_equity_high=False,
         pooled_cap=None,
@@ -417,12 +419,12 @@ def test_vt02_the_vol_brake_is_the_ratio_clamped_to_the_floor_and_one() -> None:
 
 
 def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() -> None:
-    limit = LIMITS.max_drawdown_fraction  # 0.10; start 0.03, floor 0.25
+    limit = LIMITS.max_drawdown_fraction  # 0.25; start 0.03, midpoint 0.14, floor 0.25
     expect = {
         "0": Decimal(1),
         "0.03": Decimal(1),
-        "0.065": Decimal("0.625"),
-        "0.10": Decimal("0.25"),
+        "0.14": Decimal("0.625"),
+        "0.25": Decimal("0.25"),
         "0.5": Decimal("0.25"),
     }
     for drawdown, factor in expect.items():
@@ -435,9 +437,9 @@ def test_vt03_the_drawdown_brake_falls_linearly_from_the_start_to_the_floor() ->
 
 
 def test_the_day_streak_and_resume_brakes_switch_at_their_thresholds() -> None:
-    daily = LIMITS.daily_loss_fraction  # 0.02: the brake starts at a 1% loss
-    assert day_multiplier(day_loss=Decimal("0.0099"), daily_limit=daily, method=METHOD) == 1
-    assert day_multiplier(day_loss=Decimal("0.01"), daily_limit=daily, method=METHOD) == (
+    daily = LIMITS.daily_loss_fraction  # 0.20: the brake starts at a 10% loss
+    assert day_multiplier(day_loss=Decimal("0.0999"), daily_limit=daily, method=METHOD) == 1
+    assert day_multiplier(day_loss=Decimal("0.10"), daily_limit=daily, method=METHOD) == (
         Decimal("0.5")
     )
     assert day_multiplier(day_loss=Decimal("-0.05"), daily_limit=daily, method=METHOD) == 1

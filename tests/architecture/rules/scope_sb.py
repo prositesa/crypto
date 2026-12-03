@@ -832,6 +832,56 @@ SB_GRANTS: tuple[Grant, ...] = (
         SB_PLAN + " 4.8 every state-changing request is a POST; SI8 sbweb (inbound only)",
         "The one inbound method sbweb accepts for his acts; sbweb sends nothing to any venue.",
     ),
+    Grant(
+        "src/trader_safebox/attestd/root_publish.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " 4.4 PA-1; Source17 original1010 default Portal CA",
+        "Publish the original vault-owned public CA; no private key export or new sender.",
+    ),
+    Grant(
+        "src/trader_safebox/vault/tls_ca.py",
+        "SCOPE-CRED",
+        "imports cryptography",
+        SB_PLAN + " 4.4 tls.portal_leaf; Source17 original1010 default Portal CA",
+        "Vault-only CA/key/certificate operations with Bound/FileVault/PA1; "
+        "no Core credential or network permission.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/v5/execution/list'",
+        SB_PLAN + " 4.5 U20 independent economics/recovery; SI6",
+        "Bybit execution-history GET on SafeBox GUARD; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/api/v5/trade/fills-history'",
+        SB_PLAN + " 4.5 U20 independent economics/recovery; SI6",
+        "OKX execution-history GET on SafeBox GUARD; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/api/v5/account/bills-archive'",
+        SB_PLAN + " 4.5 U20 independent economics/recovery; SI6",
+        "OKX posted-cash archive GET on SafeBox GUARD; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/v5/order/history'",
+        SB_PLAN + " 4.5 U20 independent economics/recovery; SI6",
+        "Bybit order-id history GET on SafeBox GUARD; never a write.",
+    ),
+    Grant(
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/api/v5/trade/order'",
+        SB_PLAN + " 4.5 U20 independent economics/recovery; SI6",
+        "OKX instrument/order-id GET on SafeBox GUARD; never a write.",
+    ),
 )
 """Exact owned rows: SI6A local transport and SI3 isolated vault."""
 
@@ -909,6 +959,17 @@ PINNED_SB_RESTRICTED: tuple[tuple[str, str, str], ...] = (
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
     ("src/trader_safebox/approve/web.py", "SCOPE-STREAM", "identifier POST"),
+    ("src/trader_safebox/attestd/root_publish.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/vault/tls_ca.py", "SCOPE-CRED", "imports cryptography"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/execution/list'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/trade/fills-history'"),
+    (
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/api/v5/account/bills-archive'",
+    ),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/history'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
 )
 """Restricted rows (path, rule, detail); SI3 adds four vault rows after SI0."""
 
@@ -1014,6 +1075,15 @@ PINNED_SB_GUARD_STREAM: tuple[tuple[str, str, str], ...] = (
     ),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/order'"),
     ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/fapi/v1/algoOrder'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/execution/list'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/trade/fills-history'"),
+    (
+        "src/trader_safebox/guard/shell.py",
+        "SCOPE-STREAM",
+        "literal '/api/v5/account/bills-archive'",
+    ),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/v5/order/history'"),
+    ("src/trader_safebox/guard/shell.py", "SCOPE-STREAM", "literal '/api/v5/trade/order'"),
 )
 """The SI6 guard read rows of guard/shell.py: the guard's own signed GETs on its GUARD lane (4.5
 U20, 6.D) and the order-status reads of listen after protect (4.4 rule 5 (ii)); each pinned with

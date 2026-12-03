@@ -38,6 +38,7 @@ if TYPE_CHECKING:
         ClockRefreshResult,
         OwnedClockRound,
         OwnedClockService,
+        OwnedExchangeObservation,
         OwnedExchangeTime,
     )
 
@@ -124,6 +125,10 @@ class _ExchangeReader:
     def estimate(self) -> OffsetEstimate:
         self._bundle._require_open()
         return self._original.estimate()
+
+    def observe(self) -> OwnedExchangeObservation:
+        self._bundle._require_open()
+        return self._original.observe()
 
     def corrected_utc_ns(self) -> int:
         self._bundle._require_open()

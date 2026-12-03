@@ -70,7 +70,6 @@ from trader_safebox.wire import (
     GateEnvelope,
     GateOrigin,
     Ladder,
-    LadderScope,
     LiquidityLimits,
     MarginMode,
     PermissionState,
@@ -143,8 +142,8 @@ def steps_at(
     entries = dict(state.entries)
     wanted = {Ladder.RISK_PER_TRADE: risk, Ladder.DAILY_LOSS: daily, Ladder.DRAWDOWN: drawdown}
     for key, entry in state.entries.items():
-        scope, ladder = key
-        value = fast if scope is LadderScope.GLOBAL else wanted.get(ladder)
+        _scope, ladder = key
+        value = fast if ladder is Ladder.FAST else wanted.get(ladder)
         if value is not None:
             index = specs().ladders[ladder].steps.index(D(value))
             entries[key] = replace(entry, index=index)
@@ -273,7 +272,7 @@ def venue(
         equity_adjustment_usd=D(0),
         estimated=False,
         day_start_usd=e,
-        nav=NavLedger(units=e, hwm_nav=D(1)),
+        nav=NavLedger(units=e, hwm_nav=D(1), total_hwm_nav=D(1)),
         reference_usd=e,
         arming_day=ArmingDay(realized_pnl_usd=D(0), fees_usd=D(0), funding_usd=D(0)),
         holdings=(),
@@ -292,6 +291,7 @@ def venue(
         since=SignedSince(w_usd=D(0), arming_w_usd=D(0), new_pairs=0),
         gap_snapshot_usd=None,
         journal_pairs=0,
+        realized_day_net_usd=D(0),
     )
 
 

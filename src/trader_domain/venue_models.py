@@ -34,6 +34,7 @@ from trader_domain.exchange_models import (
     ApiTradingStatus,
     MarginType,
     OrderStatus,
+    PositionSide,
 )
 from trader_domain.exchange_models import (
     OrderKind as OrderStore,
@@ -442,6 +443,11 @@ class VenueAlgo(_ScopedInstrument):
     close_position: StrictBool | None
     update_time_ms: NativeTime | None
     ownership: Ownership
+    price_protect: StrictBool | None = Field(default=None, exclude_if=lambda value: value is None)
+    position_side: PositionSide | None = Field(default=None, exclude_if=lambda value: value is None)
+    empty_child_id_observed: StrictBool | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 class VenueFill(_ScopedInstrument):

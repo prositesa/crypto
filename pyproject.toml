@@ -95,16 +95,26 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 include = ["trader", "trader.*", "trader_*"]
+exclude = ["trader_dash.static", "trader_dash.static.*"]
 
 [tool.setuptools.package-data]
 "*" = ["py.typed"]
 "trader.store" = ["migrations/*.sql"]
+"trader_dash" = [
+  "static/index.html",
+  "static/app.css",
+  "static/app.js",
+  "static/PROVENANCE.json",
+  "static/fonts/ArabicSans.woff2",
+  "static/fonts/OFL.txt",
+]
 "trader_safebox" = [
   "approve/static/app.css",
   "approve/static/app.js",
   "approve/static/index.html",
   "approve/static/pair.html",
   "attestd/data/deciders.toml",
+  "data/BRAIN_CHARTER_V1.txt",
   "data/MANIFEST.toml",
   "data/allowlist/binance.json",
   "data/allowlist/bybit.json",
@@ -700,3 +710,13 @@ forbidden_modules = ["trader.intel", "trader.intel.**", "trader.plans", "trader.
 allow_indirect_imports = false
 as_packages = false
 broken_contract_guidance = "OP0: L0 ports and own package only; trader.sys.service alone composes plans and intel. No ignored imports."
+
+# Brain B6 / AR-B-11: provider adapters use injected ports, never the privileged supervisor.
+[[tool.importlinter.contracts]]
+id = "AR-B-11"
+name = "AR-B-11: providers never import the supervisor"
+type = "forbidden"
+source_modules = ["trader_harness.providers"]
+forbidden_modules = ["trader_harness.supervisor"]
+allow_indirect_imports = false
+broken_contract_guidance = "AR-B-11 / brain PLAN B6: providers use injected ports and never reach the supervisor, including indirect imports."

@@ -75,6 +75,17 @@ _DECODER: Final = json.JSONDecoder(
 )
 
 
+def decode_object(document: bytes) -> dict[str, object]:
+    """One UTF-8 JSON object, with unique keys, finite numbers and exact decimals."""
+    try:
+        value: object = _DECODER.decode(document.decode("utf-8"))
+    except (UnicodeDecodeError, ValueError, RecursionError) as error:
+        raise DecodeError("invalid JSON object") from error
+    if not isinstance(value, dict):
+        raise DecodeError("expected a JSON object")
+    return value
+
+
 @contextmanager
 def quiet_gc(*, reload: bool) -> Iterator[None]:
     """No collection runs while a document is decoded (gc.disable). A table RELOAD (exchangeInfo,

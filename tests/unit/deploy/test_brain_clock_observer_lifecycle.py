@@ -143,6 +143,7 @@ def _synthetic_reaper(
     ordinary.child = kernel.Child(236, -1)
     owner.services = {"sshd": ordinary}
     owner._installation_run = None
+    owner._release_run = None
     owner._source_migration = None
     owner._helper_group = group
     records = {234: (100, 234, 234, 11), 235: (100, 234, 234, 12), 236: (100, 236, 236, 13)}
@@ -232,6 +233,7 @@ def test_close_refuses_retained_group_debt_after_service_row_disappears() -> Non
     owner = object.__new__(kernel.Supervisor)
     owner.services = {}
     owner._installation_run = None
+    owner._release_run = None
     owner._helper_group = kernel._HelperGroup(pid=234, terminal=True)
     with pytest.raises(kernel.SupervisorError, match="live children"):
         owner.close()
@@ -243,6 +245,7 @@ def test_retained_group_debt_does_not_release_kernel_resources(
 ) -> None:
     owner = object.__new__(kernel.Supervisor)
     owner._helper_group = kernel._HelperGroup(pid=234, terminal=True)
+    owner._release_run = None
     closed: list[str] = []
     owner.logs = object.__new__(kernel.LogSink)
     owner.keys = object.__new__(kernel.KeyPayload)

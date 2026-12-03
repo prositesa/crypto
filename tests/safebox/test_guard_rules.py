@@ -28,7 +28,6 @@ from trader_safebox.wire import (
     HumanResume,
     HumanResumeKind,
     Ladder,
-    LadderScope,
     MarginMode,
     PermissionState,
     Venue,
@@ -113,18 +112,9 @@ def test_the_ladders_are_the_g17_steps_and_the_7_day_pace() -> None:
         "0.10",
     ]
     assert [str(s) for s in table.ladders[Ladder.DAILY_LOSS].steps] == [
-        "0.10",
-        "0.12",
-        "0.14",
-        "0.16",
-        "0.18",
         "0.20",
     ]
     assert [str(s) for s in table.ladders[Ladder.DRAWDOWN].steps] == [
-        "0.15",
-        "0.175",
-        "0.20",
-        "0.225",
         "0.25",
     ]
     assert [str(s) for s in table.ladders[Ladder.FAST].steps] == [
@@ -534,20 +524,21 @@ def venue_reset(state: steps.LadderState, day: str, drawdown: str) -> steps.Ladd
     )
 
 
-def test_reset_floor_golden_20_percent_drawdown_at_the_25_percent_step() -> None:
+def test_reset_keeps_the_approved_daily_and_drawdown_limits() -> None:
     state = venue_reset(g.steps_at(risk="0.03", drawdown="0.25"), "0", "0.20")
-    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.225")
-    assert state.is_pending(Venue.BINANCE, Ladder.DRAWDOWN)
+    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.25")
+    assert state.step(Venue.BINANCE, Ladder.DAILY_LOSS) == D("0.20")
+    assert not state.is_pending(Venue.BINANCE, Ladder.DRAWDOWN)
     assert state.step(Venue.BINANCE, Ladder.RISK_PER_TRADE) == D("0.005")
-    assert h_at(state, "160") == D("5.0")
+    assert h_at(state, "160") == D("10.0")
     state = state.fresh_read(Venue.BINANCE, loss("0", "0.124"), g.NOW_NS)
-    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.15")
+    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.25")
     assert not state.is_pending(Venue.BINANCE, Ladder.DRAWDOWN)
 
 
 @pytest.mark.parametrize(
     ("drawdown", "step", "equity", "h"),
-    [("0.16", "0.20", "168", "8.0"), ("0.24", "0.25", "152", "2.0")],
+    [("0.16", "0.25", "168", "18.0"), ("0.24", "0.25", "152", "2.0")],
 )
 def test_reset_floor_goldens(drawdown: str, step: str, equity: str, h: str) -> None:
     state = venue_reset(g.steps_at(drawdown="0.25"), "0", drawdown)
@@ -555,18 +546,18 @@ def test_reset_floor_goldens(drawdown: str, step: str, equity: str, h: str) -> N
     assert h_at(state, equity) == D(h)
 
 
-def test_a_pending_floor_may_only_fall_and_step_request_is_refused_meanwhile() -> None:
+def test_fixed_drawdown_cannot_be_raised_or_lowered_by_a_reset() -> None:
     state = venue_reset(g.steps_at(drawdown="0.25"), "0", "0.16")
-    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.20")
+    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.25")
     worse = state.fresh_read(Venue.BINANCE, loss("0", "0.22"), g.NOW_NS)
-    assert worse.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.20")
+    assert worse.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.25")
     _, refused = worse.up(Venue.BINANCE, Ladder.DRAWDOWN, g.clock(g.NOW_NS + 8 * DAY))
     assert refused == GuardCode.CLIMB_STEP
 
 
-def test_a_daily_latch_with_an_18_percent_drawdown_resets_without_b2() -> None:
-    state = g.steps_at(daily="0.18", drawdown="0.25")
-    d_v = accounting.daily_headroom(step=D("0.18"), day_start=D(200), equity=D(164))
+def test_realized_daily_loss_latches_without_flattening_an_open_book() -> None:
+    state = g.steps_at(daily="0.20", drawdown="0.25")
+    d_v = accounting.daily_headroom(step=D("0.20"), day_start=D(200), realized_net=D(-40))
     condition = latches.VenueCondition(
         daily_headroom=d_v,
         drawdown_headroom=h_at(state, "164"),
@@ -585,8 +576,8 @@ def test_a_daily_latch_with_an_18_percent_drawdown_resets_without_b2() -> None:
     )
     assert [(f.kind, f.flatten) for f in fired] == [(latches.LatchKind.DAILY, False)]
     state = venue_reset(state, "0.18", "0.18")
-    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.225")
-    assert h_at(state, "164") == D("9.0")
+    assert state.step(Venue.BINANCE, Ladder.DRAWDOWN) == D("0.25")
+    assert h_at(state, "164") == D("14.0")
     again = replace(condition, drawdown_headroom=h_at(state, "164"))
     _, more = machine.observe(
         conditions={Venue.BINANCE: again},
@@ -608,11 +599,11 @@ def test_stop_live_resets_every_ladder_without_a_flatten() -> None:
         {Venue.BINANCE: loss("0", "0.18"), Venue.BYBIT: None},
         g.NOW_NS,
     )
-    assert h_at(state, "164") == D("9.0") > 0
-    assert state.step(LadderScope.GLOBAL, Ladder.FAST) == D("0.02")
+    assert h_at(state, "164") == D("14.0") > 0
+    assert state.step(Venue.BINANCE, Ladder.FAST) == D("0.02")
     assert state.step(Venue.BYBIT, Ladder.DRAWDOWN) == D("0.25")  # waits for its fresh read
     state = state.fresh_read(Venue.BYBIT, loss("0", "0"), g.NOW_NS)
-    assert state.step(Venue.BYBIT, Ladder.DRAWDOWN) == D("0.15")
+    assert state.step(Venue.BYBIT, Ladder.DRAWDOWN) == D("0.25")
 
 
 def b3_candidates(f_a: str, f_b: str) -> tuple[accounting.TrimCandidate, ...]:
@@ -635,9 +626,9 @@ def b3_candidates(f_a: str, f_b: str) -> tuple[accounting.TrimCandidate, ...]:
 def b3_budget_after_global_reset() -> Decimal:
     state = g.steps_at(daily="0.20", drawdown="0.25")
     state = state.reset(steps.StopScope.EVERYWHERE, None, {Venue.BINANCE: loss("0", "0")}, g.NOW_NS)
-    assert state.step(Venue.BINANCE, Ladder.DAILY_LOSS) == D("0.10")
+    assert state.step(Venue.BINANCE, Ladder.DAILY_LOSS) == D("0.20")
     daily, drawdown = state.b3_steps(Venue.BINANCE, pre_reset_open=True)
-    d_v = accounting.daily_headroom(step=daily, day_start=D(200), equity=D(200))
+    d_v = accounting.daily_headroom(step=daily, day_start=D(200), realized_net=D(0))
     h_v = accounting.drawdown_headroom(equity=D(200), step=drawdown, hwm_nav=D(1), units=D(200))
     return min(d_v, h_v)
 
@@ -708,7 +699,7 @@ def test_an_untrusted_boot_clock_accepts_no_step_up_and_no_latch_clear(skew: int
     )
     later = g.clock(g.NOW_NS + 2 * DAY, skew_ns=skew)
     assert machine.expire(later) == (machine, ())
-    assert machine.clear_total(later) == (machine, False)
+    assert machine.clear_total(later, venue=Venue.BINANCE) == (machine, False)
 
 
 def test_the_pace_and_the_rest_are_measured_on_the_corrected_clock() -> None:
@@ -717,7 +708,12 @@ def test_the_pace_and_the_rest_are_measured_on_the_corrected_clock() -> None:
     _, refused = stored.up(Venue.BINANCE, Ladder.RISK_PER_TRADE, g.clock(g.NOW_NS - SECOND))
     assert refused == GuardCode.CLIMB_STEP  # its last step up lies in the future
     condition = latches.VenueCondition(
-        daily_headroom=D(1), drawdown_headroom=D(0), fast_headroom=D(1), fresh=True, estimated=False
+        daily_headroom=D(1),
+        drawdown_headroom=D(0),
+        fast_headroom=D(1),
+        fresh=True,
+        estimated=False,
+        flat=True,
     )
     machine, fired = latches.LatchMachine.clear((Venue.BINANCE,)).observe(
         conditions={Venue.BINANCE: condition},
@@ -728,9 +724,10 @@ def test_the_pace_and_the_rest_are_measured_on_the_corrected_clock() -> None:
         now_ns=g.NOW_NS,
         rest_s=86_400,
     )
-    assert [(f.kind, f.flatten) for f in fired] == [(latches.LatchKind.DRAWDOWN, True)]
-    assert machine.expire(g.clock(g.NOW_NS + DAY - SECOND))[1] == ()
-    assert machine.expire(g.clock(g.NOW_NS + DAY))[1] == (Venue.BINANCE,)
+    assert [(f.kind.value, f.flatten) for f in fired] == [("DRAWDOWN", False)]
+    conditions = {Venue.BINANCE: condition}
+    assert machine.expire(g.clock(g.NOW_NS + DAY - SECOND), conditions=conditions)[1] == ()
+    assert machine.expire(g.clock(g.NOW_NS + DAY), conditions=conditions)[1] == (Venue.BINANCE,)
 
 
 def test_a_kraken_daily_latch_leaves_binance_at_its_3_percent_step() -> None:
@@ -784,7 +781,7 @@ def observe(
     item: latches.VenueCondition, total: str = "1", *, fresh_all: bool = True, without: bool = False
 ) -> tuple[latches.LatchMachine, tuple[latches.Fired, ...]]:
     return latches.LatchMachine.clear((Venue.BINANCE,)).observe(
-        conditions={Venue.BINANCE: item},
+        conditions={Venue.BINANCE: replace(item, total_headroom=D(total), fresh=not without)},
         total_headroom=D(total),
         fast_total_headroom=D(1),
         every_venue_fresh=fresh_all,
@@ -799,9 +796,11 @@ def test_d_v_zero_and_t_zero_fire_their_latches_and_estimates_never_trip() -> No
     assert observe(condition(d="0.00000001"))[1] == ()
     total = observe(condition(), total="0")[1]
     assert [(f.kind, f.reset, f.flatten) for f in total] == [
-        (latches.LatchKind.TOTAL, steps.StopScope.EVERYWHERE, True)
+        (latches.LatchKind.TOTAL, steps.StopScope.VENUE, False)
     ]
-    assert observe(condition(), total="0", fresh_all=False)[1] == ()
+    assert [f.kind for f in observe(condition(), total="0", fresh_all=False)[1]] == [
+        latches.LatchKind.TOTAL
+    ]
     assert observe(condition(estimated=True), total="-5")[1] == ()
     assert observe(condition(), total="-5", without=True)[1] == ()
     assert observe(condition(d="-1", h="-1", estimated=True))[1] == ()
@@ -1121,7 +1120,7 @@ def test_the_fifth_gap_entry_is_refused_by_g9g_while_g9_alone_passes_it() -> Non
     assert gap_scene(gap_budget_on=False).code is None
 
 
-def test_a_stale_venues_gap_snapshot_counts_in_g9g() -> None:
+def test_another_venues_gap_snapshot_does_not_spend_this_venues_budget() -> None:
     snapshot = staleness.VenueSnapshot(
         equity_usd=D(200),
         day_start_usd=D(200),
@@ -1133,7 +1132,7 @@ def test_a_stale_venues_gap_snapshot_counts_in_g9g() -> None:
     )
     stale = replace(g.venue(Venue.BYBIT), fresh=False, snapshot=snapshot, gap_snapshot_usd=D(300))
     decision = g.run(g.entry(), g.view(g.venue(), stale))
-    assert decision.code == GuardCode.HEADROOM_GAP
+    assert decision.code is None
     calm = replace(stale, gap_snapshot_usd=D(10))
     assert g.run(g.entry(), g.view(g.venue(), calm)).code is None
 
@@ -1295,17 +1294,21 @@ def test_the_tiny_stop_bypass_is_refused() -> None:
     assert cover.x_pos(position, f_v=FEE, a=A, now_ns=g.NOW_NS) == cover.x_pos(
         plain, f_v=FEE, a=A, now_ns=g.NOW_NS
     )
-    item = replace(g.add_symbol(g.venue(), "XRPUSDT"), holdings=(g.holding(position),))
+    item = replace(
+        g.add_symbol(g.venue(), "XRPUSDT"),
+        holdings=(g.holding(position),),
+        realized_day_net_usd=D(-20),
+    )
     guard_view = g.view(item)
     more = g.run(
         g.entry(symbol="XRPUSDT", coin="XRP", size="3.8"),
         guard_view,
         env=g.envelope(symbol="XRPUSDT"),
-        guard_steps=top(daily="0.10"),
+        guard_steps=top(),
     )
     assert more.code == GuardCode.HEADROOM_DAILY
     assert rules.classify_effect(cancel("tiny"), guard_view) is GateEffect.RISK_REDUCING
-    removal = g.run(cancel("cover"), guard_view, guard_steps=top(daily="0.10"))
+    removal = g.run(cancel("cover"), guard_view, guard_steps=top())
     assert removal.effect is GateEffect.RISK_INCREASING
     assert removal.code == GuardCode.HEADROOM_DAILY
 
@@ -1761,10 +1764,10 @@ def test_k_p_is_counted_once_per_pool() -> None:
     assert rules.venue_at_risk(item, f_v=FEE, a=A, now_ns=g.NOW_NS, q24_usd=False) == D("35.5")
 
 
-def test_the_total_check_refuses_when_reference_capital_is_mostly_lost() -> None:
+def test_another_venues_loss_never_blocks_the_selected_venue() -> None:
     lost = replace(g.venue(Venue.BYBIT, equity="100"), reference_usd=D(1000))
     decision = g.run(g.entry(), g.view(g.venue(), lost))
-    assert (decision.code, decision.kind) == (GuardCode.HEADROOM_TOTAL, RefusalKind.RACE)
+    assert decision.code is None
 
 
 def test_an_add_sums_its_legs_at_the_gate() -> None:
@@ -1780,7 +1783,7 @@ def test_a_stop_on_the_profit_side_of_the_price_is_refused_even_below_the_mark()
     assert (decision.code, decision.kind) == (GuardCode.STOP_SIDE, RefusalKind.CATEGORICAL)
 
 
-def test_a_stale_venue_counts_only_its_snapshot_never_its_live_view() -> None:
+def test_a_stale_other_venue_cannot_spend_the_selected_venues_total_room() -> None:
     snapshot = staleness.VenueSnapshot(
         equity_usd=D(100),
         day_start_usd=D(100),
@@ -1798,7 +1801,7 @@ def test_a_stale_venue_counts_only_its_snapshot_never_its_live_view() -> None:
         gap_snapshot_usd=D(0),
     )
     decision = g.run(g.entry(), g.view(g.venue(), stale))
-    assert decision.code == GuardCode.HEADROOM_TOTAL
+    assert decision.code is None
 
 
 # --- B4 LIQ_BUFFER's arithmetic (QR2-07: measured against S*_pos, never the declared stop) ------

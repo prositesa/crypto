@@ -650,3 +650,36 @@ def test_the_driver_refuses_a_fixture_that_is_not_a_process_run(tmp_path: Path) 
     config.write_text(json.dumps(body), encoding="utf-8")
     with pytest.raises(fake_cli.FakeConfigError, match="only call, watch"):
         fake_cli.main(["fake_cli.py", "--config", str(config)])
+
+
+@ONLY_LINUX
+@pytest.mark.parametrize("leaked", [False, True], ids=["scrubbed", "public-env-leak"])
+def test_public_canary_observer_reads_actual_env_values_without_copying_them(
+    tmp_path: Path, leaked: bool
+) -> None:
+    """A real fake process proves the value scanner bites a controlled parent-env leak."""
+    places = _places(tmp_path)
+    token = "P7_B6_PUBLIC_CANARY_000"
+    launcher = write_fake(
+        tmp_path,
+        _CLAUDE,
+        "S01",
+        observe=places.observe,
+        public_canaries={"GH_TOKEN": token},
+    )
+    run = _run(
+        launcher,
+        _arguments(load(fixture_path(_CLAUDE, "S01"))),
+        _env(_CLAUDE, places, {"GH_TOKEN": token} if leaked else {}),
+        places.cwd,
+        stdin=PROMPT,
+    )
+    assert run.returncode == 0
+    seen = read_observation(places.observe)
+    scans = seen["public_surface_reads"]
+    assert isinstance(scans, dict)
+    assert scans["env"]["hits"] == int(leaked)
+    assert scans["stdin"]["sha256"] == hashlib.sha256(PROMPT).hexdigest()
+    assert all(scans[name]["hits"] == 0 for name in ("argv", "stdin", "cwd"))
+    assert all(scans[name]["reader_pid"] == seen["pid"] for name in scans)
+    assert token not in places.observe.read_text(encoding="utf-8")

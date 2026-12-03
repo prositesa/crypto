@@ -8,12 +8,14 @@ release only after its installed receipt (INSTALLED/VERIFIED, manifest digest,
 version) is consistent, and the watchdog polls at the release's own registry
 heartbeat interval, read exactly as Core reads it. The selector checks
 consistency of deploy-written records; it does not authenticate the producer,
-activate a release or grant authority. Portal is never declared here: no portal
-listener exists. No new manifest/environment knob is invented.
+activate a release or grant authority. Portal uses the same selected release and its
+original bootstrap; the image
+prepares only existing private TLS/device/PairUnix custody before its native role starts.
 """
 
 from __future__ import annotations
 
+import errno
 import fcntl
 import hashlib
 import importlib.util
@@ -28,7 +30,6 @@ import stat
 import struct
 import subprocess
 import sys
-import tempfile
 from contextlib import AbstractContextManager, contextmanager, suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -38,17 +39,32 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator, Mapping, Sequence
     from types import ModuleType
 
+    from deploy.router import portal_tls as portal_tls_types
     from deploy.router import supervisor as kernel_types
+    from deploy.router import trader_release as native_release_types
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+KERNEL_SHA: Final = "1f5c2acbd3b45f4d07ec226c7e59121089f62b160b628bd31fab760a88ea1398"
+_SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+    r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+)
+_SAFEBOX_PAIR_DECISION_WORDS: Final = 3
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 TOOL_RUN: Final = Path("/run/trader-tool")
 STATE: Final = Path("/data/state")
 LOGS: Final = Path("/data/logs")
 PORTAL: Final = Path("/data/portal")
+PORTAL_RUN: Final = Path("/run/trader-portal")
+_PORTAL_RUN_MODE: Final = 0o750
+_PORTAL_DEVICE_FILES: Final = ("devices.json", "devices.lock")
+_PORTAL_DEVICE_INIT: Final = (
+    "from trader_dash.devices import create_portal_devices\n"
+    "from trader_domain.clock import SystemClock\n"
+    "with create_portal_devices(SystemClock()):\n"
+    "    pass\n"
+)
 RELEASES: Final = Path("/data/releases")
 # L10 activation's atomic symlink flip (linux-design PLAN L10); never created here.
 CURRENT: Final = "current"
@@ -90,6 +106,7 @@ BRAINRUN_GID: Final = 1110
 BRAIN_STATE: Final = Path("/data/brain/state")
 BRAIN_LOGS: Final = Path("/data/brain/logs")
 BRAIN_ROLE: Final = Path("/run/brain/role")
+SBOX_HEALTH: Final = Path("/usr/local/bin/trader-sbox-health")
 CORE_BRAIN_LINK: Final = Path("/run/trader-brain")
 CORE_BRAIN_LINK_MODE: Final = 0o710
 SBREL: Final = Path("/run/trader-sbrel")
@@ -112,9 +129,10 @@ _VERSION_RAW_STATUS_MAX: Final = 0xFFFF
 _BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
-_WRAPPERS: Final[dict[str, Literal["vault", "ctl"]]] = {
+_WRAPPERS: Final[dict[str, Literal["vault", "ctl", "safebox"]]] = {
     "--wrapper-vault": "vault",
     "--wrapper-ctl": "ctl",
+    "--wrapper-safebox": "safebox",
 }
 _FINGERPRINT: Final = re.compile(
     r"sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})", re.IGNORECASE
@@ -186,7 +204,14 @@ class Kernel(Protocol):
     source_private_mount: Callable[[], bool]
     _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
     _source_control_piece: Callable[[socket.socket], bytes]
-    run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
+    _ProcCensus: type[kernel_types._ProcCensus]
+    _source_process: Callable[
+        [kernel_types._ProcCensus, int], tuple[tuple[int, int, int, int], tuple[int, ...]]
+    ]
+    _owned_pidfd: Callable[[int], int]
+    _release_selfcheck_argv: Callable[[str], tuple[str, ...]]
+    _release_file_identity: Callable[[os.stat_result], tuple[int, ...]]
+    run_sbox_bootstrap: Callable[..., int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
     WATCHDOG_AGE: int
@@ -538,12 +563,13 @@ def execute_wrapper(
 
 def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
     spec = k.ServiceSpec("portal", argv, directory)
-    result = subprocess.run(  # noqa: S603 -- Fixed local openssl through declared uid/cap drop.
+    result = subprocess.run(  # noqa: S603 -- Fixed local portal bootstrap/OpenSSL through declared uid/cap drop.
         spec.command(),
         cwd=directory,
         env=spec.environment(),
         capture_output=True,
         timeout=30,
+        start_new_session=True,
         check=False,
         umask=0o077,
     )
@@ -553,82 +579,9 @@ def _portal_command(k: Kernel, argv: tuple[str, ...], directory: Path) -> bytes:
 
 
 def ensure_tls(k: Kernel) -> str:
-    """Generate one local P256 pair atomically; never log a key or command error output."""
-    target = PORTAL / "tls"
-    root = k.SafeDirectory(PORTAL, PORTAL_UID)
-    temporary: Path | None = None
-    try:
-        if target.is_symlink():
-            raise ImageError("IMAGE TLS directory refused")
-        if not target.exists():
-            temporary = Path(tempfile.mkdtemp(prefix=".tls-new-", dir=PORTAL))
-            os.chown(temporary, PORTAL_UID, PORTAL_UID)
-            temporary.chmod(0o700)
-            _portal_command(
-                k,
-                (
-                    "/usr/bin/openssl",
-                    "req",
-                    "-x509",
-                    "-newkey",
-                    "ec",
-                    "-pkeyopt",
-                    "ec_paramgen_curve:P-256",
-                    "-nodes",
-                    "-days",
-                    "3650",
-                    "-subj",
-                    "/CN=trader-vps",
-                    "-addext",
-                    "subjectAltName=IP:172.31.0.2",
-                    "-keyout",
-                    str(temporary / "key.pem"),
-                    "-out",
-                    str(temporary / "cert.pem"),
-                ),
-                temporary,
-            )
-            _regular(temporary / "key.pem", PORTAL_UID, 0o600, read=False)
-            _regular(temporary / "cert.pem", PORTAL_UID, 0o600, read=False)
-            root.check()
-            Path(temporary).rename(target)
-            temporary = None
-            os.fsync(root.fd)
-        pair = k.SafeDirectory(target, PORTAL_UID)
-        try:
-            pair.check()
-            _regular(target / "key.pem", PORTAL_UID, 0o600, read=False)
-            _regular(target / "cert.pem", PORTAL_UID, 0o600, read=False)
-        finally:
-            pair.close()
-        fingerprint = (
-            _portal_command(
-                k,
-                (
-                    "/usr/bin/openssl",
-                    "x509",
-                    "-in",
-                    str(target / "cert.pem"),
-                    "-noout",
-                    "-fingerprint",
-                    "-sha256",
-                ),
-                target,
-            )
-            .decode("ascii")
-            .strip()
-        )
-        matched = _FINGERPRINT.fullmatch(fingerprint)
-        if matched is None:
-            raise ImageError("IMAGE TLS fingerprint refused")
-        return matched[1].upper()
-    finally:
-        if temporary is not None:
-            for name in ("key.pem", "cert.pem"):
-                with suppress(FileNotFoundError):
-                    (temporary / name).unlink()
-            temporary.rmdir()
-        root.close()
+    """The old synchronous self-signed bootstrap is retired; native owner is required."""
+    del k
+    raise ImageError("IMAGE Portal TLS requires its native Root owner")
 
 
 @dataclass(frozen=True, slots=True)
@@ -1965,6 +1918,7 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
             helper_cleanup_timeout_ms=configuration.helper_cleanup_timeout_ms,
             installation_owner=configuration.installation_owner,
         )
+        instance.bind_release_channel(cli_only=True)
         instance.listen(SUPCTL_GID)
         instance.serve()
     finally:
@@ -2000,8 +1954,132 @@ def core_groups() -> tuple[int, ...]:
     return (CORESOCK_GID, BRAINRUN_GID)
 
 
+def _portal_runtime_directory(k: Kernel) -> None:
+    """Create only the fixed absent PairUnix directory; existing foreign custody refuses."""
+    parent = k.SafeDirectory(PORTAL_RUN.parent, 0)
+    descriptor = -1
+    primary: BaseException | None = None
+    try:
+        try:
+            os.stat(PORTAL_RUN.name, dir_fd=parent.fd, follow_symlinks=False)
+        except FileNotFoundError:
+            parent.check()
+            os.mkdir(PORTAL_RUN.name, mode=_PORTAL_RUN_MODE, dir_fd=parent.fd)
+            descriptor = os.open(
+                PORTAL_RUN.name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=parent.fd,
+            )
+            os.fchown(descriptor, PORTAL_UID, CORESOCK_GID)
+            os.fchmod(descriptor, _PORTAL_RUN_MODE)
+            os.fsync(descriptor)
+            os.fsync(parent.fd)
+        if descriptor < 0:
+            descriptor = os.open(
+                PORTAL_RUN.name,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                dir_fd=parent.fd,
+            )
+        info = os.fstat(descriptor)
+        parent.check()
+        current = os.stat(PORTAL_RUN.name, dir_fd=parent.fd, follow_symlinks=False)
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+            != (PORTAL_UID, CORESOCK_GID, _PORTAL_RUN_MODE)
+            or (current.st_dev, current.st_ino, current.st_uid, current.st_gid, current.st_mode)
+            != (info.st_dev, info.st_ino, info.st_uid, info.st_gid, info.st_mode)
+        ):
+            raise ImageError("IMAGE portal run custody refused")  # noqa: TRY301 -- Preserve the first failure through native descriptor retirement.
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        errors: list[tuple[str, BaseException]] = []
+        closing, descriptor = descriptor, -1
+        if closing >= 0:
+            try:
+                os.close(closing)
+            except BaseException as failure:  # noqa: BLE001 -- Retire all owned descriptors while preserving cancellation/first failure.
+                errors.append(("runtime directory", failure))
+        try:
+            parent.close()
+        except BaseException as failure:  # noqa: BLE001 -- Retire all owned descriptors while preserving cancellation/first failure.
+            errors.append(("runtime parent", failure))
+        if errors:
+            if primary is None:
+                primary = errors[0][1]
+            for label, cleanup_failure in errors:
+                if primary is not cleanup_failure:
+                    primary.add_note("IMAGE portal cleanup unconfirmed: " + label)
+            vars(primary)["portal_cleanup_errors"] = tuple(errors)
+            raise primary
+
+
+def _portal_device_presence(root: kernel_types.SafeDirectory) -> list[bool]:
+    present = []
+    for name in _PORTAL_DEVICE_FILES:
+        try:
+            leaf = os.stat(name, dir_fd=root.fd, follow_symlinks=False)
+        except FileNotFoundError:
+            present.append(False)
+        else:
+            if not stat.S_ISREG(leaf.st_mode) or (
+                leaf.st_uid,
+                leaf.st_gid,
+                leaf.st_nlink,
+                stat.S_IMODE(leaf.st_mode),
+            ) != (PORTAL_UID, PORTAL_UID, 1, 0o600):
+                raise ImageError("IMAGE portal state custody refused")
+            present.append(True)
+    return present
+
+
+def _portal_device_inputs(k: Kernel, spec: kernel_types.ServiceSpec) -> None:
+    """Only a new empty private state is initialized; existing state belongs to the portal."""
+    release = active_release(k)
+    if release is None or spec.cwd != release.path:
+        raise ImageError("IMAGE portal release changed")
+    root = k.SafeDirectory(PORTAL, PORTAL_UID)
+    primary: BaseException | None = None
+    try:
+        info = os.fstat(root.fd)
+        if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (
+            PORTAL_UID,
+            PORTAL_UID,
+            0o700,
+        ):
+            raise ImageError("IMAGE portal state custody refused")  # noqa: TRY301 -- Keep the first failure through actual native retirement.
+        present = _portal_device_presence(root)
+        if any(present) and not all(present):
+            raise ImageError("IMAGE portal partial state refused")  # noqa: TRY301 -- Never reset partial durable state; retire the owned descriptor.
+        if not any(present):
+            root.check()
+            _portal_command(
+                k,
+                (str(release.path / "venv/bin/python"), "-I", "-B", "-c", _PORTAL_DEVICE_INIT),
+                release.path,
+            )
+            root.check()
+            if not all(_portal_device_presence(root)):
+                raise ImageError("IMAGE portal initialization unconfirmed")  # noqa: TRY301 -- Keep the first failure through actual native retirement.
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        try:
+            root.close()
+        except BaseException as failure:  # noqa: BLE001 -- Native cleanup cannot replace cancellation/first failure.
+            if primary is None:
+                primary = failure
+            elif primary is not failure:
+                primary.add_note("IMAGE portal state cleanup unconfirmed")
+            vars(primary)["portal_cleanup_errors"] = (("state directory", failure),)
+            raise primary  # noqa: B904 -- Preserve exact original exception/cause; secondary close debt is attached.
+
+
 def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
-    """SSH plus Core from the selected release; None (HELD) without an activation."""
+    """SSH, Core and portal from one selected release; None (HELD) without activation."""
     release = active_release(k)
     if release is None:
         return None
@@ -2009,6 +2087,20 @@ def release_services(k: Kernel, *, strict_modes_no: bool) -> Services | None:
         (
             k.ServiceSpec("sshd", _ssh_argv(strict_modes_no=strict_modes_no), Path("/")),
             k.core_service(release.path, BOOTSTRAP, core_groups()),
+            k.ServiceSpec(
+                "portal",
+                (
+                    str(release.path / "venv/bin/python"),
+                    "-I",
+                    "-B",
+                    "-m",
+                    "trader_dash",
+                    "--bootstrap",
+                    str(BOOTSTRAP),
+                ),
+                release.path,
+                (CORESOCK_GID,),
+            ),
         ),
         release.built_utc_ns,
         watchdog_poll(k, release),
@@ -2564,23 +2656,63 @@ def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- 
     return result
 
 
-_CHANNEL_BYTES: Final = (
-    json.dumps(
-        {
-            "format": "trader.sbox-channel.policy.v1",
-            "peer_mode": "uid",
-            "peer_uid": 1010,
-            "socket_path": "/run/trader-sbox/sbox.sock",
-            "frame_deadline_ms": 1000,
-            "max_frame_bytes": 65536,
-            "core_connections": 6,
-            "purposes": ["gate.read", "stream.attach"],
-        },
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("ascii")
-    + b"\n"
+def _channel_bytes(
+    *, write_status: bool, extended: bool = False, session_liveness: bool = False
+) -> bytes:
+    if extended and not write_status:
+        raise ValueError("extended policy requires write.status")
+    if session_liveness and not extended:
+        raise ValueError("session liveness requires extended policy")
+    return (
+        json.dumps(
+            {
+                "format": (
+                    "trader.sbox-channel.policy.v4"
+                    if session_liveness
+                    else "trader.sbox-channel.policy.v3"
+                    if extended
+                    else "trader.sbox-channel.policy.v2"
+                    if write_status
+                    else "trader.sbox-channel.policy.v1"
+                ),
+                "peer_mode": "uid",
+                "peer_uid": 1010,
+                "socket_path": "/run/trader-sbox/sbox.sock",
+                "frame_deadline_ms": 1000,
+                "max_frame_bytes": 65536,
+                "core_connections": 6,
+                "purposes": (
+                    [
+                        "gate.read",
+                        "stream.attach",
+                        "write.status",
+                        "charter.get",
+                        "guard.facts",
+                        "guard.leverage_bound",
+                        "ceilings.get",
+                    ]
+                    + (["stream.session"] if session_liveness else [])
+                    if extended
+                    else ["gate.read", "stream.attach", "write.status"]
+                    if write_status
+                    else ["gate.read", "stream.attach"]
+                ),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        + b"\n"
+    )
+
+
+_EXTENDED_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
+_STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
+# Recognize an existing exact v4 publication during the owned replacement.
+_SESSION_CHANNEL_BYTES: Final = _channel_bytes(
+    write_status=True, extended=True, session_liveness=True
 )
+_CHANNEL_BYTES: Final = _EXTENDED_CHANNEL_BYTES
+_LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
 
 
 def _channel_directory_identity(info: os.stat_result) -> tuple[int, ...]:
@@ -2952,7 +3084,13 @@ class _ImageChannelPolicy:
             raw = os.read(fd, MAX_META + 1)
             if (
                 len(raw) > MAX_META
-                or raw != _CHANNEL_BYTES
+                or raw
+                not in (
+                    _CHANNEL_BYTES,
+                    _SESSION_CHANNEL_BYTES,
+                    _STATUS_CHANNEL_BYTES,
+                    _LEGACY_CHANNEL_BYTES,
+                )
                 or identity != _role_stat(os.fstat(fd))
                 or identity
                 != _role_stat(os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False))
@@ -3082,14 +3220,21 @@ class _ImageChannelPolicy:
             )
 
 
+class PortalTlsModule(Protocol):
+    Owner: type[portal_tls_types.Owner]
+
+
 def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH fallback and independent lifetime retirement.
     k: Kernel,
     declarations: Services | None,
     *,
     strict_modes_no: bool,
     held: str = _HELD,
+    release_channel: bool = False,
 ) -> None:
     require_root()
+    if type(release_channel) is not bool:
+        raise ImageError("IMAGE release composition refused")
     if held not in {_HELD, _HELD_REFUSED}:
         raise ImageError("IMAGE held state refused")
     keys = k.take_root_key(FD3)
@@ -3115,12 +3260,16 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         elif not maintenance:
             sys.stdout.write('{"event":"image","state":"' + held + '"}\n')
             sys.stdout.flush()
-        try:
-            fingerprint = ensure_tls(k)
-        except (OSError, ValueError, subprocess.SubprocessError):
-            sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
-        else:
-            sys.stdout.write("trader-vps: TLS SHA256 fingerprint " + fingerprint + "\n")
+        portal = next((spec for spec in specs if spec.name == "portal"), None)
+        if portal is not None:
+            try:
+                _portal_runtime_directory(k)
+                _portal_device_inputs(k, portal)
+            except (OSError, ValueError, subprocess.SubprocessError) as failure:
+                if getattr(failure, "portal_cleanup_errors", ()):
+                    raise
+                specs = tuple(spec for spec in specs if spec.name != "portal")
+                sys.stdout.write('{"event":"image","state":"PORTAL_UNAVAILABLE"}\n')
         _, _, ticks = _proc(os.getpid())
         # A failed retirement means the Root control store itself is unavailable.
         run.retire_supervisor_pid()
@@ -3180,7 +3329,19 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         )
         if not pid_confirmed:
             instance.refuse_pid_receipt()
+        if not maintenance and any(spec.name == "portal" for spec in specs):
+            try:
+                module = cast(
+                    "PortalTlsModule", _image_module(LIB / "portal_tls.py", "_trader_portal_tls")
+                )
+                owner = module.Owner(cast("portal_tls_types.NativeKernel", k), instance)
+                instance.bind_portal_tls(owner)
+            except (OSError, ValueError):
+                # Portal alone remains HELD; the original SSH/Core graph continues.
+                sys.stdout.write('{"event":"image","state":"TLS_UNAVAILABLE"}\n')
         _bind_source(k, instance, source_directory, specs, maintenance=maintenance)
+        if release_channel:
+            instance.bind_release_channel()
         instance.listen(SUPCTL_GID)
         instance.serve()
     finally:
@@ -3220,9 +3381,23 @@ class SboxImportModule(Protocol):
     ) -> int: ...
 
 
-def _import_legacy(arguments: Sequence[str]) -> int:
-    """The explicit import command uses only the current native SBOX Root owner."""
-    kernel = load_kernel()
+class SboxInitModule(Protocol):
+    def publish_init_pins(self) -> None: ...
+
+    def run_init(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+    def open_init_metadata(self) -> tuple[int, int, int] | None: ...
+
+
+def _sbox_live_role(kernel: Kernel) -> Callable[[], Mapping[str, object]]:
+    """The current native LIVE sbox role record, rechecked on every call."""
 
     def live_role() -> Mapping[str, object]:
         with _role_transaction() as directory:
@@ -3235,6 +3410,13 @@ def _import_legacy(arguments: Sequence[str]) -> int:
                 raise ImageError("IMAGE sbox import role unavailable")
             return dict(record)
 
+    return live_role
+
+
+def _import_legacy(arguments: Sequence[str]) -> int:
+    """The explicit import command uses only the current native SBOX Root owner."""
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
     live_role()
     module = cast("SboxImportModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
     try:
@@ -3243,8 +3425,99 @@ def _import_legacy(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox import unconfirmed") from None
 
 
-def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
-    """Run the fixed Root SBOX import or the activated receipt-consistent VPS wrapper."""
+def _sbox_init_pins(kernel: Kernel, state: SboxInitModule) -> None:
+    """Explicit init step 0: Root publishes PA-1's immutable empty pin table."""
+    try:
+        state.publish_init_pins()
+    except (OSError, ValueError, RuntimeError, kernel.SupervisorError):
+        raise ImageError("IMAGE sbox init held") from None
+
+
+def _sbox_init(arguments: Sequence[str]) -> int:
+    """The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).
+
+    The LIVE sbox role first, then the original IMAGE source authentication; its exact
+    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a
+    confirmed slot, READY or signing permission). safebox_state holds the native custody:
+    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.
+    """
+    if tuple(arguments) != ("init",):
+        raise ImageError("IMAGE safebox command refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    _sbox_init_pins(kernel, module)  # Step 0: no INIT_BASIS/INIT_INTENT without genuine pins.
+    try:
+        return module.run_init(
+            arguments, clock=kernel.NativeClock(), live_role=live_role, basis=basis
+        )
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE sbox init unconfirmed") from None
+
+
+class SboxPairModule(Protocol):
+    def run_pair(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+
+def _sbox_pair(arguments: Sequence[str]) -> int:
+    words = tuple(arguments)
+    if any(type(word) is not str for word in words) or not (
+        words == ("pair", "list")
+        or (
+            len(words) == _SAFEBOX_PAIR_DECISION_WORDS
+            and words[0] == "pair"
+            and words[1] in {"approve", "reject"}
+            and _SAFEBOX_PAIR_DISPLAY.fullmatch(words[2]) is not None
+        )
+    ):
+        raise ImageError("IMAGE pair arguments refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxPairModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    try:
+        return module.run_pair(words, clock=kernel.NativeClock(), live_role=live_role, basis=basis)
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE pair result unconfirmed") from None
+
+
+def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
+    """Run the fixed Root SBOX import/init or the activated receipt-consistent VPS wrapper."""
+    if kind == "safebox":
+        if tuple(arguments) == ("tls-init",):
+            kernel = load_kernel()
+            _sbox_live_role(kernel)()
+            _sbox_program()
+            # Exec the existing wrapper process: no second key-bearing owner,
+            # credential read, subprocess or caller-provided budget/path.
+            command = (
+                "/opt/sbox-bootstrap/venv/bin/python",
+                "-I",
+                "-B",
+                str(LIB / "sbox_tls_control.py"),
+            )
+            os.execve(command[0], command, _ENV)  # noqa: S606 -- Fixed authenticated IMAGE interpreter/helper.
+        if tuple(arguments) == ("approval-key-init",):
+            kernel = load_kernel()
+            live = _sbox_live_role(kernel)
+            role = live()
+            owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+            result = owner.approval_key_init(kernel, role)
+            sys.stdout.write(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+            return 0
+        if arguments and arguments[0] == "pair":
+            return _sbox_pair(arguments)
+        return _sbox_init(arguments)
     if kind == "vault" and arguments and arguments[0] == "import-legacy":
         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
             raise ImageError("IMAGE sbox import command refused")
@@ -3490,9 +3763,9 @@ def _role_owner_live(k: Kernel, record: dict[str, object]) -> bool:
 
 
 def _prepare_role(role: str) -> None:
-    k = load_kernel()
-    if role not in {"vps", "brain", "sbox"}:
+    if type(role) is not str or role not in {"vps", "brain", "sbox"}:
         raise ImageError("IMAGE role refused")
+    k = load_kernel()
     if role == "sbox":
         with suppress(OSError, k.SupervisorError):
             k.sbox_mount_observation()  # Still maintenance-only; no private data is created.
@@ -3565,7 +3838,29 @@ def _require_live_role(k: Kernel, role: str) -> None:
             raise ImageError("IMAGE role unavailable")
 
 
-def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+def _sbox_health() -> None:
+    """Replace this process with the actual trader-sbox-health status reader.
+
+    Called only after the original _require_live_role(k, "sbox") role transaction; the
+    reader keeps its literal 30 s freshness contract and never claims READY by itself.
+    """
+    _regular(SBOX_HEALTH, 0, 0o755, read=False)
+    os.execve(SBOX_HEALTH, (str(SBOX_HEALTH),), _ENV)  # noqa: S606 -- Fixed root-owned IMAGE reader.
+
+
+def _health(k: Kernel, words: tuple[str, ...]) -> int:
+    """The vps liveness or SafeBox health under its original live role check."""
+    if words == ("--health-sbox",):
+        _require_live_role(k, "sbox")
+        _sbox_health()
+        raise ImageError("IMAGE sbox health exec refused")
+    _require_live_role(k, "vps")
+    liveness(k)
+    return 0
+
+
+def _sbox_program() -> bytes:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+    """Authenticate the installed bootstrap; return the exact authenticated source.json bytes."""
     root = Path("/opt/sbox-bootstrap")
     for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
         info = directory.lstat()
@@ -3577,7 +3872,8 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         ):
             raise ImageError("IMAGE sbox bootstrap ancestry refused")
     _regular(root / "venv/bin/python", 0, 0o555, read=False)
-    census = _object(_regular(root / "source.json", 0, 0o444))
+    source = _regular(root / "source.json", 0, 0o444)
+    census = _object(source)
     if (
         set(census) != {"format", "files", "source_files", "source_bytes"}
         or census["format"] != "trader.sbox-bootstrap-source.v1"
@@ -3641,6 +3937,25 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         or "trader_safebox/bootstrap.py" not in expected
     ):
         raise ImageError("IMAGE sbox bootstrap census differs")
+    return source
+
+
+def _sbox_metadata(k: Kernel, *, mounted: bool) -> tuple[int, int, int] | None:
+    """Root-open the finalized init records for slots 4/5/6, or None (no-binding start).
+
+    Opened by Root BEFORE the child drops to 1010; any refusal keeps the existing UNRESTORED
+    maintenance start (no metadata), never a normal start or READY.
+    """
+    if not mounted:
+        return None
+    try:
+        module = cast(
+            "SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state")
+        )
+        return module.open_init_metadata()
+    except (OSError, ValueError, RuntimeError, k.SupervisorError):
+        sys.stderr.write("SBOX_INIT_METADATA_REFUSED\n")
+        return None
 
 
 def _serve_sbox() -> int:
@@ -3659,13 +3974,18 @@ def _serve_sbox() -> int:
     info = run.lstat()
     if (
         not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (1010, 1010, 0o700)
+        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+        not in {(1010, 1010, 0o700), (1010, 1012, 0o750)}
         or run.resolve(strict=True) != run
     ):
         raise ImageError("IMAGE sbox runtime refused")
     keys = k.take_root_key(3)
     try:
-        return k.run_sbox_bootstrap(keys)
+        # The same Root/key owner stays in root-only technical setup until
+        # explicit InitOwner/TLS actions and real preflight permit a fresh start.
+        release_owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+        activation = release_owner.prepare(k)
+        return k.run_sbox_bootstrap(keys, activation=activation)
     finally:
         keys.close()
 
@@ -3711,10 +4031,10 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words and words[0] in _WRAPPERS:
                 return _wrapper(_WRAPPERS[words[0]], words[1:])
             k = load_kernel()
-            if words == ("--health",):
-                _require_live_role(k, "vps")
-                liveness(k)
-                return 0
+            if words and words[0] == "--release-job":
+                return _release_job(k, words[1:])
+            if words in {("--health",), ("--health-sbox",)}:
+                return _health(k, words)
             if words == ("--hup",):
                 _require_live_role(k, "vps")
                 _, ssh_pid = liveness(k)
@@ -3727,9 +4047,11 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
                 declared = release_services(k, strict_modes_no=strict)
             except Exception:  # noqa: BLE001 -- Any release refusal; no key is taken yet.
                 # A refused release never stops SSH; Core stays HELD with a distinct state.
-                run_services(k, None, strict_modes_no=strict, held=_HELD_REFUSED)
+                run_services(
+                    k, None, strict_modes_no=strict, held=_HELD_REFUSED, release_channel=True
+                )
             else:
-                run_services(k, declared, strict_modes_no=strict)
+                run_services(k, declared, strict_modes_no=strict, release_channel=True)
         except Exception:  # noqa: BLE001 -- Never echo native errors, argv, child output or keys.
             sys.stderr.write("IMAGE operation refused\n")
             return 78
@@ -3745,6 +4067,665 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
     except ImageError:
         sys.stderr.write("IMAGE role retirement unconfirmed\n")
         return 78
+
+
+_RELEASE_PAIR: Final = 2
+_RELEASE_JOB_WORDS: Final = 4
+_RELEASE_CONTEXT: Final = Path("/opt/trader/context-manifest.json")
+_RELEASE_PYTHON: Final = Path("/usr/local/bin/python3")
+_RELEASE_NATIVE_LIMIT: Final = 128 * 1024 * 1024
+_RELEASE_WIRE_LIMIT: Final = 256 * 1024
+_RELEASE_EXCHANGE_NS: Final = 5 * NS
+_RELEASE_CONTEXT_KEYS: Final = frozenset(
+    {"format", "image", "target", "source", "lock_sha256", "files"}
+)
+
+
+def _release_bytes(path: Path, maximum: int, *, mode: int | None = None) -> bytes:
+    for directory in (*reversed(path.parent.parents), path.parent):
+        info = directory.lstat()
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or info.st_uid != 0
+            or info.st_mode & 0o022
+            or directory.resolve(strict=True) != directory
+        ):
+            raise ImageError("IMAGE release file ancestry refused")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC)
+    primary: BaseException | None = None
+    try:
+        before = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != 0
+            or before.st_nlink != 1
+            or before.st_mode & 0o022
+            or before.st_size > maximum
+            or (mode is not None and stat.S_IMODE(before.st_mode) != mode)
+            or path.lstat() != before
+        ):
+            raise ImageError("IMAGE release file refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        data = bytearray()
+        while len(data) <= maximum:
+            piece = os.read(descriptor, min(65536, maximum + 1 - len(data)))
+            if not piece:
+                break
+            data.extend(piece)
+        if len(data) > maximum or os.fstat(descriptor) != before or path.lstat() != before:
+            raise ImageError("IMAGE release file changed")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        return bytes(data)
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        try:
+            os.close(descriptor)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+            if primary is None:
+                primary = failure
+            elif primary is not failure:
+                primary.add_note("IMAGE secondary cleanup failure: release file")
+            vars(primary)["release_cleanup_errors"] = (("release file", descriptor, failure),)
+            raise primary from None
+
+
+def _release_image_identity(extra_files: tuple[str, ...] = ()) -> dict[str, object]:
+    require_root()
+    document = _object(_release_bytes(_RELEASE_CONTEXT, MAX_ENV, mode=0o444))
+    if (
+        set(document) != _RELEASE_CONTEXT_KEYS
+        or document["format"] != "trader.image-context.v1"
+        or document["image"] != {"version": "0.2.1"}
+        or document["target"] != {"python": "cp314", "platform": "manylinux_2_41_aarch64"}
+        or sys.platform != "linux"
+        or sys.implementation.cache_tag != "cpython-314"
+        or os.uname().machine != "aarch64"
+        or os.confstr("CS_GNU_LIBC_VERSION") != "glibc 2.41"
+    ):
+        raise ImageError("IMAGE native release target refused")
+    pins = document["files"]
+    if type(pins) is not dict:
+        raise ImageError("IMAGE release source pins refused")
+    namespace = Path("/usr/local/lib/python3.14/site-packages/deploy/router")
+    for name in (
+        "supervisor.py",
+        "supervisor_image.py",
+        "trader_release.py",
+        "release_manifest.py",
+        *extra_files,
+    ):
+        record = pins.get(name)
+        if type(record) is not dict or set(record) != {"sha256", "size"}:
+            raise ImageError("IMAGE release source pin absent")
+        mode = 0o555 if name == "brain_account_homes.py" else 0o644
+        content = _release_bytes(LIB / name, MAX_ENV, mode=mode)
+        if record != {"sha256": hashlib.sha256(content).hexdigest(), "size": len(content)}:
+            raise ImageError("IMAGE release source pin differs")
+        if (
+            name in {"trader_release.py", "release_manifest.py"}
+            and _release_bytes(namespace / name, MAX_ENV, mode=0o644) != content
+        ):
+            raise ImageError("IMAGE isolated release module differs")
+    resolved = _RELEASE_PYTHON.resolve(strict=True)
+    if resolved.parent != _RELEASE_PYTHON.parent:
+        raise ImageError("IMAGE release interpreter path refused")
+    interpreter = _release_bytes(resolved, _RELEASE_NATIVE_LIMIT)
+    return {
+        "image": "0.2.1",
+        "target": document["target"],
+        "python_sha256": hashlib.sha256(interpreter).hexdigest(),
+    }
+
+
+def _release_live_reply(payload: bytes, request_id: str) -> tuple[bool | None, int | None]:
+    value = _object(payload)
+    if (
+        json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+        != payload
+    ):
+        raise ImageError("IMAGE LIVE noncanonical response refused")
+    if type(value.get("v")) is not int or value["v"] != 1 or value.get("request_id") != request_id:
+        raise ImageError("IMAGE LIVE correlation refused")
+    if value.get("verb") == "refused":
+        if (
+            set(value) != {"v", "request_id", "verb", "code"}
+            or type(value["code"]) is not str
+            or value["code"]
+            not in {
+                "BAD_REQUEST",
+                "PEER_REFUSED",
+                "UNAVAILABLE",
+                "LIMIT",
+                "EDIT_ON_SAFE_BOX_PAGE",
+                "CONDITION_HOLDS",
+                "AUDIT_FAILED",
+                "REFUSED",
+            }
+        ):
+            raise ImageError("IMAGE LIVE refusal refused")
+        return None, None
+    if (
+        set(value) != {"v", "request_id", "verb", "as_of_utc_ns", "rows"}
+        or value["verb"] != "live.status"
+    ):
+        raise ImageError("IMAGE LIVE schema refused")
+    stamp = value["as_of_utc_ns"]
+    rows = value["rows"]
+    if type(stamp) is not int or not 0 <= stamp < 2**63 or type(rows) is not list or len(rows) != 1:
+        raise ImageError("IMAGE LIVE metadata refused")
+    row = rows[0]
+    names = ("live_authorized", "stop_live_this_process", "emergency_this_process")
+    if type(row) is not list or len(row) != len(names):
+        raise ImageError("IMAGE LIVE authority unavailable")
+    flags: list[bool] = []
+    for pair, name in zip(row, names, strict=True):
+        if (
+            type(pair) is not list
+            or len(pair) != _RELEASE_PAIR
+            or pair[0] != name
+            or type(pair[1]) is not bool
+        ):
+            raise ImageError("IMAGE LIVE flags refused")
+        flags.append(pair[1])
+    return flags[0], stamp
+
+
+@dataclass(slots=True)
+class _ReleaseCoreBudget:
+    previous: int
+    deadline: int
+
+    def remaining(self, k: Kernel) -> float:
+        now = k.NativeClock.mono_ns()
+        if type(now) is not int or now < self.previous or now >= self.deadline:
+            raise ImageError("IMAGE LIVE deadline refused")
+        self.previous = now
+        return (self.deadline - now) / NS
+
+
+def _release_core_budget(k: Kernel) -> _ReleaseCoreBudget:
+    require_root()
+    started = k.NativeClock.mono_ns()
+    if type(started) is not int or started < 0:
+        raise ImageError("IMAGE Core clock unavailable")
+    return _ReleaseCoreBudget(started, started + _RELEASE_EXCHANGE_NS)
+
+
+@dataclass(frozen=True, slots=True)
+class _ReleaseSchemaFact:
+    database_name: str
+    version: int
+    migration_name: str
+    checksum: str
+    schema_sha256: str
+    observed_utc_ns: int
+
+
+@dataclass(frozen=True, slots=True)
+class _ReleaseCoreRead:
+    live: bool | None
+    schemas: tuple[_ReleaseSchemaFact, ...] | None
+    identity: tuple[int, tuple[int, int, int, int], os.stat_result]
+
+
+def _release_schemas_reply(
+    payload: bytes, request_id: str
+) -> tuple[tuple[_ReleaseSchemaFact, ...] | None, int | None]:
+    """Decode the retained Root-only release.schemas full SchemaFact row ABI."""
+    value = _object(payload)
+    if type(value.get("v")) is not int or value["v"] != 1 or value.get("request_id") != request_id:
+        raise ImageError("IMAGE SCHEMA correlation refused")
+    if value.get("verb") == "refused":
+        if (
+            set(value) != {"v", "request_id", "verb", "code"}
+            or type(value["code"]) is not str
+            or value["code"]
+            not in {
+                "BAD_REQUEST",
+                "PEER_REFUSED",
+                "UNAVAILABLE",
+                "LIMIT",
+                "EDIT_ON_SAFE_BOX_PAGE",
+                "CONDITION_HOLDS",
+                "AUDIT_FAILED",
+                "REFUSED",
+            }
+        ):
+            raise ImageError("IMAGE SCHEMA refusal refused")
+        return None, None
+    if (
+        set(value) != {"v", "request_id", "verb", "as_of_utc_ns", "rows"}
+        or value["verb"] != "release.schemas"
+    ):
+        raise ImageError("IMAGE SCHEMA reply refused")
+    stamp, rows = value["as_of_utc_ns"], value["rows"]
+    databases = ("core.db", "market.db")
+    if (
+        type(stamp) is not int
+        or not 0 <= stamp < 2**63
+        or type(rows) is not list
+        or len(rows) != len(databases)
+    ):
+        raise ImageError("IMAGE SCHEMA metadata refused")
+    names = (
+        "database_name",
+        "version",
+        "migration_name",
+        "checksum",
+        "schema_sha256",
+        "observed_utc_ns",
+    )
+    result: list[_ReleaseSchemaFact] = []
+    for row, database_name in zip(rows, databases, strict=True):
+        if type(row) is not list or len(row) != len(names):
+            raise ImageError("IMAGE SCHEMA fields refused")
+        values: list[object] = []
+        for pair, name in zip(row, names, strict=True):
+            if type(pair) is not list or len(pair) != _RELEASE_PAIR or pair[0] != name:
+                raise ImageError("IMAGE SCHEMA field order refused")
+            values.append(pair[1])
+        database, version, migration_name, checksum, schema_sha256, observed = values
+        if (
+            database != database_name
+            or type(version) is not int
+            or not 1 <= version <= 2**31 - 1
+            or type(migration_name) is not str
+            or not migration_name.startswith(f"{version:04d}_")
+            or re.fullmatch(r"[0-9]{4}_[a-z][a-z0-9_]*\.sql", migration_name) is None
+            or type(checksum) is not str
+            or _RELEASE_DIGEST.fullmatch(checksum) is None
+            or type(schema_sha256) is not str
+            or _RELEASE_DIGEST.fullmatch(schema_sha256) is None
+            or type(observed) is not int
+            or not 0 <= observed <= stamp
+        ):
+            raise ImageError("IMAGE SCHEMA values refused")
+        result.append(
+            _ReleaseSchemaFact(
+                database_name, version, migration_name, checksum, schema_sha256, observed
+            )
+        )
+    return tuple(result), stamp
+
+
+def _release_core_read(  # noqa: C901, PLR0912, PLR0915 -- One native Core peer/frame/EOF/cleanup lifetime.
+    k: Kernel, verb: Literal["live.status", "release.schemas"], budget: _ReleaseCoreBudget
+) -> _ReleaseCoreRead:
+    """One fixed original Core read; no Store, config, vault or authority is opened."""
+    require_root()
+    parent: kernel_types.SafeDirectory | None = None
+    connection: socket.socket | None = None
+    view: kernel_types._ProcCensus | None = None
+    pidfd = -1
+    primary: BaseException | None = None
+    result: _ReleaseCoreRead | None = None
+    started_wall = k.NativeClock.wall_ns()
+
+    def remaining() -> float:
+        return budget.remaining(k)
+
+    def read(size: int) -> bytes:
+        if connection is None:
+            raise ImageError("IMAGE LIVE connection unavailable")
+        data = bytearray()
+        while len(data) < size:
+            connection.settimeout(remaining())
+            piece = connection.recv(size - len(data))
+            if not piece:
+                raise ImageError("IMAGE LIVE incomplete response")
+            data.extend(piece)
+        return bytes(data)
+
+    try:
+        parent = k.SafeDirectory(CORE_RUN, CORE_UID)
+        connection = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        endpoint = CORE_RUN / "core.sock"
+        before = endpoint.lstat()
+        if not stat.S_ISSOCK(before.st_mode) or before.st_uid != CORE_UID:
+            raise ImageError("IMAGE LIVE endpoint refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        connection.settimeout(remaining())
+        connection.connect(str(endpoint))
+        pid, uid, _gid = struct.unpack(
+            "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        )
+        if pid <= 0 or uid != CORE_UID:
+            raise ImageError("IMAGE LIVE native peer refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        pidfd = k._owned_pidfd(pid)  # noqa: SLF001 -- Fixed original native peer/owned handle.
+        view = k._ProcCensus()  # noqa: SLF001 -- Original fixed proc metadata reader.
+        birth, uids = k._source_process(view, pid)  # noqa: SLF001
+        if uids != (CORE_UID,) * 4:
+            raise ImageError("IMAGE LIVE native generation refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        parent.check()
+        if endpoint.lstat() != before:
+            raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        request_id = "release-" + secrets.token_hex(16)
+        body = json.dumps(
+            {"v": 1, "request_id": request_id, "verb": verb},
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        connection.settimeout(remaining())
+        connection.sendall(len(body).to_bytes(4, "big") + body)
+        size = int.from_bytes(read(4), "big")
+        if not 0 < size <= _RELEASE_WIRE_LIMIT:
+            raise ImageError("IMAGE LIVE frame limit refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        payload = read(size)
+        connection.settimeout(remaining())
+        if connection.recv(1):
+            raise ImageError("IMAGE LIVE trailing response refused")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        after, uids = k._source_process(view, pid)  # noqa: SLF001
+        if after != birth or uids != (CORE_UID,) * 4 or select.select([pidfd], [], [], 0)[0]:
+            raise ImageError("IMAGE LIVE peer lifetime changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        parent.check()
+        if endpoint.lstat() != before:
+            raise ImageError("IMAGE LIVE endpoint changed")  # noqa: TRY301 -- Retain this first failure through independent native cleanup.
+        live: bool | None = None
+        schemas: tuple[_ReleaseSchemaFact, ...] | None = None
+        if verb == "live.status":
+            live, stamp = _release_live_reply(payload, request_id)
+        else:
+            schemas, stamp = _release_schemas_reply(payload, request_id)
+        if stamp is not None and not started_wall <= stamp <= k.NativeClock.wall_ns():
+            raise ImageError("IMAGE LIVE stale response refused")  # noqa: TRY301 -- Preserve native validation primary through independent owned cleanup.
+        if schemas is not None and (
+            stamp is None
+            or any(not started_wall <= fact.observed_utc_ns <= stamp for fact in schemas)
+        ):
+            raise ImageError("IMAGE SCHEMA stale observation refused")  # noqa: TRY301 -- Preserve native validation primary through independent owned cleanup.
+        result = _ReleaseCoreRead(live, schemas, (pid, birth, before))
+
+    except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+        primary = failure
+    finally:
+        cleanup_errors: list[tuple[str, BaseException]] = []
+        for label, resource in (
+            ("LIVE socket", connection),
+            ("LIVE parent", parent),
+            ("LIVE proc view", view),
+        ):
+            if resource is None:
+                continue
+            try:
+                resource.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+                cleanup_errors.append((label, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: " + label)
+        if pidfd >= 0:
+            try:
+                os.close(pidfd)
+            except BaseException as failure:  # noqa: BLE001 -- Preserve first failure through independent cleanup.
+                cleanup_errors.append(("LIVE pidfd", failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: LIVE pidfd")
+        if primary is not None and cleanup_errors:
+            vars(primary)["release_cleanup_errors"] = tuple(cleanup_errors)
+    if primary is not None:
+        raise primary
+    remaining()  # Cleanup is inside the original ONE deadline; no fresh budget on success.
+    if result is None:
+        raise ImageError("IMAGE Core observation unavailable")
+    return result
+
+
+def _release_live(k: Kernel) -> bool | None:
+    """Read the current original authority; preserve the existing public helper API."""
+    return _release_core_read(k, "live.status", _release_core_budget(k)).live
+
+
+def _release_metadata(k: Kernel) -> tuple[bool | None, tuple[tuple[str, int], ...] | None]:
+    """One deadline and one actual Core lifetime for both metadata reads and cleanup."""
+    budget = _release_core_budget(k)
+    schema = _release_core_read(k, "release.schemas", budget)
+    if schema.schemas is None:
+        return None, None
+    authority = _release_core_read(k, "live.status", budget)
+    if authority.identity != schema.identity:
+        raise ImageError("IMAGE Core metadata lifetime changed")
+    budget.remaining(k)
+    return authority.live, tuple((fact.database_name, fact.version) for fact in schema.schemas)
+
+
+class _ReleaseCliInstaller(Protocol):
+    CliInstallError: type[ValueError]
+    REFUSALS: frozenset[str]
+
+    def install_from_intake(self, provider: str, version: str) -> dict[str, object]: ...
+
+
+def _release_cli_job(provider: str, version: str) -> int:
+    """Original owned Root child invokes only the actual IMAGE-approved intake installer."""
+    require_root()
+    _release_image_identity(
+        (
+            "brain_cli_install.py",
+            "brain_root_policy.py",
+            "brain_spawn_helper.py",
+            "brain_account_homes.py",
+        )
+    )
+    installer = cast(
+        "_ReleaseCliInstaller",
+        _image_module(LIB / "brain_cli_install.py", "_release_cli_installer"),
+    )
+    try:
+        answer = installer.install_from_intake(provider, version)
+    except installer.CliInstallError as failure:
+        reason = str(failure)
+        if reason not in installer.REFUSALS:
+            raise ImageError("IMAGE CLI refusal unavailable") from None
+        answer = {
+            "provider": provider,
+            "version": version,
+            "status": "CLI_INSTALL_REFUSED",
+            "reason": reason,
+            "cleanup_debt": bool(
+                getattr(failure, "residue", ()) or getattr(failure, "__notes__", ())
+            ),
+        }
+        exit_code = 78
+    else:
+        exit_code = 0
+    sys.stdout.write(json.dumps(answer, separators=(",", ":"), sort_keys=True) + "\n")
+    sys.stdout.flush()
+    return exit_code
+
+
+def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR0912, PLR0915 -- One original Root-to-Core same-birth exec boundary.
+    """One fixed IMAGE child, then exec Core in that SAME owned birth/group for selfcheck."""
+    require_root()
+    if len(words) != _RELEASE_JOB_WORDS:
+        raise ImageError("IMAGE release arguments refused")
+    operation, name, digest, request_id = words
+    if operation == "cli-install":
+        if (
+            name != "claude_cli"
+            or re.fullmatch(r"[0-9][A-Za-z0-9.!+_]{0,99}", digest) is None
+            or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
+        ):
+            raise ImageError("IMAGE CLI arguments refused")
+        return _release_cli_job(name, digest)
+    if (
+        operation not in {"observe", "selfcheck"}
+        or _RELEASE_DIGEST.fullmatch(digest) is None
+        or re.fullmatch(r"[0-9a-f]{32}", request_id) is None
+        or re.fullmatch(r"(?:stage-[0-9a-f]{32}|[0-9][A-Za-z0-9.!+_]{0,99})", name) is None
+    ):
+        raise ImageError("IMAGE release arguments refused")
+    identity = _release_image_identity()
+    # Imports only the actual root-owned namespace copies just matched to IMAGE context bytes.
+    from deploy.router import release_manifest as manifest_format  # noqa: PLC0415
+    from deploy.router import trader_release as native_release  # noqa: PLC0415
+
+    root = native_release.Directory(RELEASES, DEPLOY_UID, CORESOCK_GID)
+    candidate = None
+    primary: BaseException | None = None
+    try:
+        candidate = root.child(name)
+        bundle = candidate.read("bundle.tar", manifest_format.MAX_BUNDLE)
+        if manifest_format.digest(bundle) != digest:
+            raise ImageError("IMAGE release bundle binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        manifest_format.validate_bundle(bundle)
+        files, _ = manifest_format._tar_files(bundle)  # noqa: SLF001 -- Original accepted parser.
+        if candidate.read("manifest.json", manifest_format.MAX_MANIFEST) != files["manifest.json"]:
+            raise ImageError("IMAGE release manifest binding refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        if operation == "observe":
+            try:
+                live, schemas = _release_metadata(k)
+            except (OSError, ValueError):
+                live, schemas = None, None
+            complete = schemas is not None and type(live) is bool
+            answer = {
+                "bundle_sha256": digest,
+                **identity,
+                "live_authorized": live,
+                "schemas": dict(schemas) if complete and schemas is not None else None,
+                "reason": "NATIVE_FACTS_OBSERVED"
+                if complete
+                else (
+                    "SCHEMA_EXPORTS_UNAVAILABLE"
+                    if schemas is None
+                    else "ROOT_OBSERVATION_UNAVAILABLE"
+                ),
+            }
+            sys.stdout.write(json.dumps(answer, separators=(",", ":"), sort_keys=True) + "\n")
+            sys.stdout.flush()
+            return 0
+        try:
+            live = _release_live(k)
+        except (OSError, ValueError):
+            live = None
+        if live is not False:
+            raise ImageError("IMAGE release LIVE posture unavailable")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        executable, executable_identity = _release_candidate_executable(k, candidate)
+        if executable != identity["python_sha256"]:
+            raise ImageError("IMAGE release interpreter differs")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        argv = k._release_selfcheck_argv(name)  # noqa: SLF001 -- Fixed original L8 argv only.
+        prepared = {
+            "event": "root.selfcheck.prepared",
+            "bundle_sha256": digest,
+            "argv_sha256": native_release.argv_hash(argv),
+            "executable_sha256": executable,
+            "executable_identity": executable_identity,
+        }
+        candidate.check()
+        root.check()
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        errors: list[tuple[str, int, BaseException]] = []
+        for label, directory in (("candidate directory", candidate), ("releases directory", root)):
+            if directory is None:
+                continue
+            descriptor = directory.fd
+            try:
+                directory.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                # Its original close may have retired the FD before raising: never retry it.
+                directory.fd = -1
+                errors.append((label, descriptor, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: " + label)
+        if errors:
+            if primary is None:
+                primary = ImageError("IMAGE cleanup unconfirmed")
+            vars(primary)["release_cleanup_errors"] = tuple(errors)
+            raise primary
+    spec = k.ServiceSpec("core", argv, RELEASES / name, core_groups())
+    # Original _child_exec closed fd3 before IMAGE exec; do not accept or deliver a new one.
+    try:
+        fcntl.fcntl(FD3, fcntl.F_GETFD)
+    except OSError as failure:
+        if failure.errno != errno.EBADF:
+            raise
+    else:
+        raise ImageError("IMAGE release key descriptor refused")
+    sys.stdout.write(json.dumps(prepared, separators=(",", ":"), sort_keys=True) + "\n")
+    sys.stdout.flush()
+    os.execve(spec.command()[0], spec.command(), spec.environment())  # noqa: S606 -- Same owned PID/group; fixed Core1001 command.
+    raise ImageError("IMAGE release exec returned")
+
+
+def _release_candidate_executable(  # noqa: PLR0915, C901, PLR0912 -- Finite original source and owned resource lifecycle.
+    k: Kernel, candidate: native_release_types.Directory
+) -> tuple[str, tuple[int, ...]]:
+    opened: list[native_release_types.Directory] = []
+    current = candidate
+    descriptor = -1
+    primary: BaseException | None = None
+    try:
+        for name in ("venv", "bin"):
+            info = os.stat(name, dir_fd=current.fd, follow_symlinks=False)
+            current = current.child(name, group=info.st_gid)
+            opened.append(current)
+        descriptor = os.open(
+            "python", os.O_RDONLY | os.O_NONBLOCK | os.O_NOFOLLOW | os.O_CLOEXEC, dir_fd=current.fd
+        )
+        before = os.fstat(descriptor)
+        expected = k._release_file_identity(before)  # noqa: SLF001 -- Shared exact original native file identity grammar.
+        if (
+            not stat.S_ISREG(before.st_mode)
+            or before.st_uid != DEPLOY_UID
+            or before.st_nlink != 1
+            or before.st_mode & 0o022
+            or not before.st_mode & stat.S_IXUSR
+            or before.st_size > _RELEASE_NATIVE_LIMIT
+        ):
+            raise ImageError("IMAGE candidate interpreter refused")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        content = bytearray()
+        while len(content) <= _RELEASE_NATIVE_LIMIT:
+            piece = os.read(descriptor, min(65536, _RELEASE_NATIVE_LIMIT + 1 - len(content)))
+            if not piece:
+                break
+            content.extend(piece)
+        current.check()
+        candidate.check()
+        if (
+            len(content) > _RELEASE_NATIVE_LIMIT
+            or k._release_file_identity(os.fstat(descriptor)) != expected  # noqa: SLF001
+            or k._release_file_identity(os.stat("python", dir_fd=current.fd, follow_symlinks=False))  # noqa: SLF001 -- Original fixed native file identity, no donor.
+            != expected
+        ):
+            raise ImageError("IMAGE candidate interpreter changed")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
+        return hashlib.sha256(content).hexdigest(), expected
+    except BaseException as failure:
+        primary = failure
+        raise
+    finally:
+        errors: list[tuple[str, int, BaseException]] = []
+        if descriptor >= 0:
+            owned, descriptor = descriptor, -1
+            try:
+                os.close(owned)
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                errors.append(("candidate executable", owned, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: candidate executable")
+        for directory in reversed(opened):
+            owned = directory.fd
+            try:
+                directory.close()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary through independent owned cleanup.
+                directory.fd = -1
+                errors.append(("interpreter directory", owned, failure))
+                if primary is None:
+                    primary = failure
+                elif primary is not failure:
+                    primary.add_note("IMAGE secondary cleanup failure: interpreter directory")
+        if errors:
+            if primary is None:
+                primary = ImageError("IMAGE cleanup unconfirmed")
+            vars(primary)["release_cleanup_errors"] = tuple(errors)
+            raise primary
 
 
 _RUNTIME_POLICY: Final = _runtime_policy_module()

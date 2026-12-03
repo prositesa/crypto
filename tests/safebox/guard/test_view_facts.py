@@ -9,6 +9,7 @@ data"; "Must also: publish every GuardFacts field"; "Must NOT: read core.db or a
 """
 
 import ast
+import json
 from dataclasses import fields, replace
 from decimal import Decimal
 from pathlib import Path
@@ -81,6 +82,85 @@ def test_a_read_that_does_not_match_its_field_map_is_schema_drift() -> None:
         parse_equity(Venue.BYBIT, '{"retCode":0,"result":{}}')
     with pytest.raises(ViewError):
         parse_positions(Venue.OKX, "not json")
+
+
+@pytest.mark.parametrize(
+    ("venue", "field", "valid", "invalid"),
+    [
+        (Venue.BINANCE, "positionSide", "BOTH", "LONG"),
+        (Venue.BYBIT, "positionIdx", 0, 1),
+        (Venue.BYBIT, "positionIdx", 0, False),
+        (Venue.OKX, "posSide", "net", "short"),
+    ],
+)
+@pytest.mark.parametrize("missing", [False, True])
+def test_position_read_refuses_hedge_or_missing_mode(
+    venue: Venue, field: str, valid: object, invalid: object, missing: bool
+) -> None:
+    fake = FakeVenue(venue=venue, balance=D(250))
+    fake.open(SYM, "0.5", "100", leverage=10, liq="90")
+    body = json.loads(fake.positions_body())
+    rows = (
+        body
+        if venue is Venue.BINANCE
+        else body["result"]["list"]
+        if venue is Venue.BYBIT
+        else body["data"]
+    )
+    rows[0][field] = valid
+    assert parse_positions(venue, json.dumps(body))[0].qty == D("0.5")
+    if missing:
+        del rows[0][field]
+    else:
+        rows[0][field] = invalid
+    with pytest.raises(ViewError):
+        parse_positions(venue, json.dumps(body))
+
+
+@pytest.mark.parametrize("venue", tuple(Venue))
+def test_position_read_refuses_duplicate_open_symbols(venue: Venue) -> None:
+    fake = FakeVenue(venue=venue, balance=D(250))
+    fake.open(SYM, "0.5", "100", leverage=10, liq="90")
+    body = json.loads(fake.positions_body())
+    rows = (
+        body
+        if venue is Venue.BINANCE
+        else body["result"]["list"]
+        if venue is Venue.BYBIT
+        else body["data"]
+        if venue is Venue.OKX
+        else body["openPositions"]
+    )
+    if venue is Venue.BYBIT:
+        rows[0]["positionIdx"] = 0
+    rows.append(dict(rows[0]))
+    with pytest.raises(ViewError):
+        parse_positions(venue, json.dumps(body))
+
+
+@pytest.mark.parametrize("cursor", ["next", None, True])
+def test_bybit_positions_refuse_unfinished_page(cursor: object) -> None:
+    fake = FakeVenue(venue=Venue.BYBIT, balance=D(250))
+    fake.open(SYM, "0.5", "100", leverage=10, liq="90")
+    body = json.loads(fake.positions_body())
+    body["result"]["list"][0]["positionIdx"] = 0
+    if cursor is None:
+        del body["result"]["nextPageCursor"]
+    else:
+        body["result"]["nextPageCursor"] = cursor
+    with pytest.raises(ViewError):
+        parse_positions(Venue.BYBIT, json.dumps(body))
+
+
+@pytest.mark.parametrize("venue", [Venue.BYBIT, Venue.KRAKEN])
+def test_position_read_refuses_negative_unsigned_size(venue: Venue) -> None:
+    fake = FakeVenue(venue=venue, balance=D(250))
+    fake.open(SYM, "0.5", "100", leverage=10, liq="90")
+    body = json.loads(fake.positions_body())
+    rows = body["result"]["list"] if venue is Venue.BYBIT else body["openPositions"]
+    rows[0]["size"] = "-0.5"
+    with pytest.raises(ViewError):
+        parse_positions(venue, json.dumps(body))
 
 
 def test_non_stable_collateral_is_reported_not_added() -> None:

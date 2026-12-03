@@ -40,7 +40,9 @@ from pydantic import Field, StrictBool, model_validator
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
 from trader_domain.learn_adapt import ChangeId, ChangePayload, ChangeRecord, ProposalId
 from trader_domain.learn_rollback import (
+    MAJOR_TRIGGER_ORDER,
     TRIGGER_ORDER,
+    MajorTrigger,
     RollbackAction,
     RollbackDecision,
     RollbackEvent,
@@ -59,6 +61,7 @@ EPOCH_TO_MONDAY_NS: Final = 4 * DAY_NS
 """1970-01-01 is a Thursday; 1970-01-05, four days later, is the first Monday."""
 MAX_REPORT_ROWS: Final = 100_000
 """Engineering allocation bound for one report's input rows, not a reporting rule."""
+_REPORT_TRIGGER_ORDER: Final = (*TRIGGER_ORDER, *MAJOR_TRIGGER_ORDER)
 
 
 class ReportKind(StrEnum):
@@ -284,8 +287,8 @@ class ReportRollbackDecision(LabModel):
     change_ref: Ref
     at_ns: Nanoseconds
     component_action: RollbackAction
-    fired: tuple[RollbackTrigger, ...]
-    missing: tuple[RollbackTrigger, ...]
+    fired: tuple[RollbackTrigger | MajorTrigger, ...]
+    missing: tuple[RollbackTrigger | MajorTrigger, ...]
     rollback_refs: tuple[Ref, ...]
     revert_refs: tuple[Ref, ...]
     pause_clock: StrictBool
@@ -302,8 +305,13 @@ class ReportRollbackDecision(LabModel):
 def _decision_fault(row: ReportRollbackDecision) -> str | None:
     """Why a decision row is incoherent, or None."""
     for triggers in (row.fired, row.missing):
-        if triggers != tuple(trigger for trigger in TRIGGER_ORDER if trigger in triggers):
-            return "fired and missing triggers are distinct, in RB1..RB10 order"
+        if triggers != tuple(trigger for trigger in _REPORT_TRIGGER_ORDER if trigger in triggers):
+            order = (
+                "RB1..RB10 then MAJOR order"
+                if any(isinstance(trigger, MajorTrigger) for trigger in triggers)
+                else "RB1..RB10 order"
+            )
+            return f"fired and missing triggers are distinct, in {order}"
     if set(row.fired) & set(row.missing):
         return "a trigger is FIRED or MISSING, never both"
     for refs in (row.rollback_refs, row.revert_refs):

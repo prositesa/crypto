@@ -26,6 +26,7 @@ from tests.unit.promo.test_promotion_policy import (
 from tests.unit.promo.test_promotion_policy import (
     _repo as promotion_repository,
 )
+from tests.unit.promo.test_promotion_repository import _source as storage_source
 from trader.learn.promote.models import (
     PolicyEntry,
     PolicyPin,
@@ -194,6 +195,7 @@ async def _storage_shadow_to_paper(
         member.version_id, member.niche_id, deadline_ns=_deadline(runtime)
     )
     assert before_shadow.state is None
+    original_source = storage_source(runtime)
     shadow_request = PromotionInput(
         version_id=member.version_id,
         niche_id=member.niche_id,
@@ -201,9 +203,9 @@ async def _storage_shadow_to_paper(
         gate=Gate.PAPER_TO_SHADOW,
         policy_ref=old_policy.reference.artifact_id,
         recorded_ns=runtime.clock.now_utc_ns(),
-        family_id="family:synthetic-storage-data",
+        family_id=original_source.family_id,
         candidate_ids=(member.version_id,),
-        sources=(old_policy.reference,),
+        sources=(*original_source.sources, old_policy.reference),
     )
 
     def seed_shadow(
@@ -266,12 +268,16 @@ async def _storage_shadow_to_paper(
     raw_policy = await promotion_repository(runtime).publish(
         members=(member,), deadline_ns=_deadline(runtime)
     )
-    demotion_request = shadow_request.model_copy(
-        update={
-            "policy_ref": raw_policy.reference.artifact_id,
-            "recorded_ns": runtime.clock.now_utc_ns(),
-            "sources": (raw_policy.reference,),
-        }
+    demotion_request = PromotionInput(
+        version_id=member.version_id,
+        niche_id=member.niche_id,
+        trigger=shadow_request.trigger,
+        gate=shadow_request.gate,
+        policy_ref=raw_policy.reference.artifact_id,
+        recorded_ns=runtime.clock.now_utc_ns(),
+        family_id=original_source.family_id,
+        candidate_ids=shadow_request.candidate_ids,
+        sources=(*original_source.sources, raw_policy.reference),
     )
 
     def demote_paper(

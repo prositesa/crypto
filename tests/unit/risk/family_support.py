@@ -107,7 +107,11 @@ def flat_table(spec: InstrumentRiskSpec) -> BracketTable:
         basis=BracketBasis.QUANTITY if spec.is_inverse else BracketBasis.NOTIONAL,
         tiers=(
             BracketTier(
-                floor=D(0), cap=D("1e12"), maint_margin_ratio=D(".005"), cum=D(0), max_leverage=50
+                floor=D(0),
+                cap=D("1000000000000"),
+                maint_margin_ratio=D(".005"),
+                cum=D(0),
+                max_leverage=50,
             ),
         ),
         as_of_utc_ns=None,

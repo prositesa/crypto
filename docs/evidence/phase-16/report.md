@@ -1,12 +1,14 @@
 # Phase 16: PromotionDesk
 
-Status: RESUMED; acceptance OPEN. Owner: Root Codex 01a23746 / win-naji. Branch: claude/p16-lane.
+Status: USER_STOPPED; acceptance OPEN. Owner: Root Codex 01a23746 / win-naji. Branch: claude/p16-lane.
 
 ## Authority and retained source
 
 The learning plan LE13 and its closing AMENDMENT SIMPLIFY-LEARNING-20261126 govern this phase. P16-FINAL-CLOSURE-TEST6-20261202 resumes full closure and assigns new necessary native checks to test6 after official Linux x86. PHASE-EXIT-DEPENDENCY-ONLY-20261202 makes phase15 the formal open prerequisite. Missing real producers remain integration dependencies.
 
 Original lane6db9819ead0e1b586376929b8e3652180dbd6d0f contains six pure promo kernels and their tests. Ordinary merges901ddabb98/a7fa21bc21 preserve that source;5316cdc02e composes published main7b8a6fd85b. PR273 carries this phase. Existing implementation is distinct from runtime or phase acceptance; no retained phase16 GREEN evidence is established.
+
+User STOP/SAVE-SYNC 2026-12-03: all implementation, reviews, tests and native actions stopped. Exact WIP is retained on EVAL114bbf20442814b0223627c23d373ba761ab0f00, VersionEffect6a857c97ca1e1e61a5ff11bf43ed901eb97d0f8d, Portalb3c801796134d98d71adc362e2ee3d75ab259119 and PAPER-portc4545158db125e85de416dced73d123440816ceb. These partial saves are not qualification: EVAL causal controls/final review remain incomplete; native version apply/ACK is not implemented; Portal framework/fixture changes have no new runtime; Core port adoption stopped before runtime/test migration. Original C745 aborted B remains UNKNOWN with its locked frozen checkout preserved. Separate exact selector8c65 has official B1736/A300 GREEN and composition0128 has four diagnostic passes; no native identity/adoption/phase acceptance follows. Git preserves code; the original standard sync preserves eligible cache/workflow/memory, with ZIP exclusions retained. No development resumes until explicit user instruction.
 
 ## Remaining work
 

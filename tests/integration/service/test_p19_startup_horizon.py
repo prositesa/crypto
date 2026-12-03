@@ -248,6 +248,7 @@ def test_completed_initial_full_remains_durable_when_original_owner_is_revoked(
 ) -> None:
     async def scenario() -> None:
         async with actual_initial_case(initial_inputs, monkeypatch) as case:
+            binding = case.financial._origin.bound[0]
             before = await physical_census(case)
             history = await case.paper.native_flat_history()
             deadline = case.runtime._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
@@ -274,7 +275,7 @@ def test_completed_initial_full_remains_durable_when_original_owner_is_revoked(
             assert actual[2:] == before[2:]
             after = await case.paper.native_flat_history()
             assert (after.latest, after.financial) == (history.latest, history.financial)
-            assert not case.financial._origin.bound[0].initial_cuts
-            assert not case.financial._origin.bound[0].operating_pending
+            assert not binding.initial_cuts
+            assert not binding.operating_pending
 
     asyncio.run(scenario())

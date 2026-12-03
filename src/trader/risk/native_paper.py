@@ -1133,6 +1133,8 @@ class NativePaperSourceRead:
     Receipts and the complete machine checkpoint share this source's actual root
     and publication. No later query, independently sampled journal or new digest
     is involved. The receipt tuple retains original requests/approvals unchanged.
+    The optional PAPER risk tuple shares that root; None is legacy missing DATA,
+    never a paying-account, LIVE, niche allocation or financial permission.
     """
 
     source: NativePaperSourceV2
@@ -1140,6 +1142,7 @@ class NativePaperSourceRead:
     risk_digest: str
     machine: NativePaperMachineSnapshot
     receipts: tuple[DecisionReceipt, ...] | None
+    risk_states: tuple[RiskState, ...] | None = None
 
 
 def _read_machine_checkpoint(work: NativePaperWork, digest: str) -> NativePaperMachineSnapshot:
@@ -4449,6 +4452,10 @@ class NativePaperRiskRepository:
                 and captured.source.risk_revision == captured.stamp.revision
                 and captured.source.risk_audit_head == captured.stamp.audit_head
                 and self._root.books[RiskBook.PAPER].ledger == ledger
+                and (
+                    captured.risk_states is None
+                    or captured.risk_states == self._root.books[RiskBook.PAPER].states
+                )
             )
 
     async def capture_source_read_async(
@@ -4563,6 +4570,7 @@ class NativePaperRiskRepository:
                     tuple(root.receipts.values())
                     if max_receipts is not None and len(root.receipts) <= max_receipts
                     else None,
+                    risk_states=root.books[RiskBook.PAPER].states,
                 )
             work._consumed = True  # noqa: SLF001 -- Exact original native owner/work custody.
             work._capture.backend._retire(work, None)  # noqa: SLF001 -- Original issued work/Store receipt custody.

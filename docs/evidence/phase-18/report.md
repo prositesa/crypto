@@ -1,7 +1,7 @@
 # Phase 18 security hardening
 
 Phase status: OPEN. Owner: Root Codex 01a2376f-1d38 / win-naji.
-Source: active integration `codex/p18-shared-admission-20261203` (current main5841 included); original `claude/p18-lane` and bf9069ae6b remain preserved.
+Source: active integration `codex/p18-shared-admission-20261203` (current maina5f5 included); original `claude/p18-lane` and bf9069ae6b remain preserved.
 Decision: P18-RESUME-TEST6-20261202 (PR274, main d0b8f78507).
 Native target: test6, shared with P16 after x86 and official capacity admission.
 Formal phase prerequisites: none (PHASE-EXIT-DEPENDENCY-ONLY-20261202).

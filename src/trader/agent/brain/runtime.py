@@ -25,7 +25,9 @@ from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.check import OutputCheck
+from trader.agent.brain.completion import ordinary_native_binding
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import ProviderBook
@@ -366,6 +368,8 @@ class _Pending:
     completed_status: _CompletedStatus | _CurrentCompletedStatus | None = None
     invocation: NativeBrainInvocation | None = None
     publication: InvocationPublication | None = None
+    effect_closed: bool = False
+    unproven_result_sha256: str | None = None
 
     def retain_publication(
         self, invocation: NativeBrainInvocation, publication: InvocationPublication | None
@@ -842,9 +846,16 @@ class CoreInvocationProducer:
                         ),
                         call_payload_sha256=(
                             sha256(raw_call_bytes(frame)).hexdigest()
-                            if isinstance(request, ManagementCallRequest)
-                            and job.management is not None
-                            and job.management.operation_horizon is not None
+                            if (
+                                isinstance(request, ManagementCallRequest)
+                                and job.management is not None
+                                and job.management.operation_horizon is not None
+                            )
+                            or (
+                                isinstance(debit, AiDispatchRecordV3)
+                                and debit.coordinator_call_window is None
+                                and job.plan is not None
+                            )
                             else None
                         ),
                     )
@@ -3346,6 +3357,7 @@ class BrainRuntime:
                         for p in self._pending.values()
                         if not self._native_management_pending(p)
                         and not isinstance(p.debit, AiDispatchRecordV4)
+                        and not self._ordinary_native_pending(p)
                     ]
                     + [
                         now + max(0, row.charter_deadline_mono_ns - self.clock.monotonic_ns())
@@ -3369,8 +3381,17 @@ class BrainRuntime:
                         if row.phase not in {_StatusPhase.CANCELLING, _StatusPhase.UNKNOWN}
                     ]
                 )
+                ordinary_waits = [
+                    cap - self.clock.monotonic_ns()
+                    for pending in self._pending.values()
+                    if self._ordinary_native_pending(pending)
+                    and not pending.effect_closed
+                    and (cap := self._ordinary_cap(pending)) is not None
+                    and cap > self.clock.monotonic_ns()
+                ]
                 waits = (
-                    ([max(0, min(deadlines) - now)] if deadlines else [])
+                    ordinary_waits
+                    + ([max(0, min(deadlines) - now)] if deadlines else [])
                     + [
                         max(0, p.publication.expires_mono_ns - self.clock.monotonic_ns())
                         for p in self._pending.values()
@@ -3393,8 +3414,70 @@ class BrainRuntime:
         except (JournalBrokenError, ValueError, RuntimeError, BaseExceptionGroup):
             self._fail_calls()
 
+    def _ordinary_native_pending(self, pending: _Pending) -> bool:
+        return (
+            self._invocations is not None
+            and isinstance(pending.debit, AiDispatchRecordV3)
+            and pending.debit.coordinator_call_window is None
+            and pending.debit.provider_id is not ProviderId.OLLAMA
+        )
+
+    def _ordinary_cap(self, pending: _Pending) -> int | None:
+        if not isinstance(pending.debit, AiDispatchRecordV3) or self._invocations is None:
+            return None
+        binding = ordinary_native_binding(self.journal.replay(), pending.debit)
+        if binding is None or self._invocations.work_window_lifetime(binding.window) == "UNKNOWN":
+            return None
+        timing = assess_owned_call_timing(
+            binding.plan.original_deadline,
+            pending.debit.dispatched,
+            original_window=binding.window,
+        )
+        return (
+            None
+            if timing.deadline_mono_ns is None
+            else min(timing.deadline_mono_ns, binding.window.expires_mono_ns)
+        )
+
+    def _ordinary_completion_holds(self, pending: _Pending, native: BrainCallResult) -> bool:
+        if not isinstance(pending.debit, AiDispatchRecordV3):
+            return False
+        completion, frame = native.native_completion, pending.invocation
+        binding = ordinary_native_binding(self.journal.replay(), pending.debit)
+        return (
+            completion is not None
+            and binding is not None
+            and isinstance(frame, BrainInvocationV2)
+            and frame.context == binding.invocation.context
+            and frame.request == binding.plan.request
+            and frame.context.start_nonce == pending.session.hello.start_nonce
+            and frame.context.runner_uid == pending.session.peer_uid
+            and frame.context.provider_id is pending.session.provider_id
+            and completion.call_payload_sha256 == binding.invocation.call_payload_sha256
+            and completion.call_payload_sha256 == sha256(raw_call_bytes(frame)).hexdigest()
+        )
+
     def _expire(self, now: int) -> None:
         for key, pending in tuple(self._pending.items()):
+            if self._ordinary_native_pending(pending):
+                if not pending.effect_closed:
+                    cap = self._ordinary_cap(pending)
+                    if (
+                        cap is None
+                        or self.clock.monotonic_ns() >= cap
+                        or pending.queued.future.done()
+                    ):
+                        pending.effect_closed = True
+                        self._refuse(
+                            pending.queued,
+                            "DEADLINE_ELAPSED"
+                            if cap is not None
+                            else "ORIGINAL_CALL_WINDOW_UNAVAILABLE",
+                        )
+                        if self._canary_event is not None:
+                            self._canary_event.set()
+                # Logical expiry never retires the original physical borrower.
+                continue
             refusal = "DEADLINE_ELAPSED" if now > pending.debit.deadline_utc_ns else None
             if isinstance(pending.debit, AiDispatchRecordV4):
                 lifetime = (
@@ -3554,6 +3637,52 @@ class BrainRuntime:
         )
         return record, parsed
 
+    def _ordinary_checked_result(
+        self,
+        pending: _Pending,
+        native: BrainCallResult,
+        received: ExchangeTimingV1,
+    ) -> Parsed | Abstain | None:
+        cap = self._ordinary_cap(pending)
+        late = (
+            pending.effect_closed
+            or pending.queued.future.done()
+            or (cap is not None and self.clock.monotonic_ns() >= cap)
+        )
+        if late or cap is None:
+            return (
+                Abstain(
+                    BrainReason.LATE if late else BrainReason.STALE_RESPONSE,
+                    "Original ordinary call no longer has semantic authority",
+                )
+                if native.outcome is CallOutcome.OK
+                else Abstain(
+                    native.reason or BrainReason.CLI_ERROR, native.detail_code or "native_abstain"
+                )
+            )
+        parsed = self._checked_result(pending, native, None)
+        if not isinstance(parsed, Parsed) or not isinstance(pending.debit, AiDispatchRecordV3):
+            return parsed
+        binding = ordinary_native_binding(self.journal.replay(), pending.debit)
+        timing = (
+            None
+            if binding is None
+            else assess_owned_call_timing(
+                binding.plan.original_deadline,
+                received,
+                after=pending.debit.dispatched,
+                original_window=binding.window,
+            )
+        )
+        if timing is None or timing.state is not CallTimingState.IN_WINDOW:
+            return Abstain(
+                BrainReason.LATE
+                if timing is not None and timing.state is CallTimingState.LATE
+                else BrainReason.STALE_RESPONSE,
+                "Original ordinary call receipt is outside its owned window",
+            )
+        return parsed
+
     def receive(self, session: Session, result: BrainCallResult) -> CallReceipt | None:
         if isinstance(result, WorkCallResultV2):
             return self._receive_work(session, result)
@@ -3590,6 +3719,12 @@ class BrainRuntime:
                 request_id=native.request_id,
             )
             return None
+        ordinary = self._ordinary_native_pending(pending)
+        if ordinary and not self._ordinary_completion_holds(pending, native):
+            pending.unproven_result_sha256 = canonical_sha256(native.model_dump(mode="python"))
+            pending.effect_closed = True
+            self._refuse(pending.queued, "NATIVE_RETIREMENT_UNCONFIRMED")
+            return None
         core_received_utc_ns = self.clock.now_utc_ns()
         completion_receipt = None
         if self._native_management_pending(pending) and pending.publication is not None:
@@ -3606,8 +3741,12 @@ class BrainRuntime:
                 native.model_reported is not None
                 and native.model_reported != pending.debit.model_id
             )
-            or native.started_utc_ns < pending.debit.at_utc_ns
-            or (completion_receipt is None and native.received_utc_ns > core_received_utc_ns)
+            or (not ordinary and native.started_utc_ns < pending.debit.at_utc_ns)
+            or (
+                not ordinary
+                and completion_receipt is None
+                and native.received_utc_ns > core_received_utc_ns
+            )
         ):
             self.security(
                 SecurityEventKind.FRAME_REFUSED,
@@ -3634,12 +3773,18 @@ class BrainRuntime:
                 output_sha256=native.output_sha256,
                 native_result_sha256=canonical_sha256(native.model_dump(mode="python")),
                 completion_receipt=completion_receipt,
+                native_completion=native.native_completion if ordinary else None,
             )
             return self._complete_call(
                 pending, native, Abstain(BrainReason.INVALID_OUTPUT, "SECRET_IN_OUTPUT"), refused
             )
-        parsed = self._checked_result(pending, native, completion_receipt)
-        parsed = self._timed_answer(pending, parsed, received)
+        parsed = (
+            self._ordinary_checked_result(pending, native, received)
+            if ordinary
+            else self._timed_answer(
+                pending, self._checked_result(pending, native, completion_receipt), received
+            )
+        )
         answered = (
             native.outcome is CallOutcome.OK and pending.debit.purpose is CallPurpose.DECISION
         )
@@ -3839,6 +3984,10 @@ class BrainRuntime:
             return
         pending = self._pending.get(request_id)
         if pending is not None:
+            if self._ordinary_native_pending(pending):
+                # Seal semantic effects before transport yields to an actual reply.
+                pending.effect_closed = True
+                self._refuse(pending.queued, "CANCEL_REQUESTED")
             if isinstance(pending.debit, AiDispatchRecordV4):
                 if not isinstance(pending.invocation, WorkInvocationV2):
                     raise RuntimeRefusedError("WORK_INVOCATION_UNAVAILABLE")
@@ -3869,6 +4018,10 @@ class BrainRuntime:
 
     async def close(self) -> None:
         if self._closing_task is None:
+            for pending in self._pending.values():
+                if self._ordinary_native_pending(pending):
+                    pending.effect_closed = True
+                    self._refuse(pending.queued, "CORE_STOPPED")
             current_error: BaseException | None = None
             try:
                 self._revoke_all_current_statuses()
@@ -5368,7 +5521,14 @@ class BrainRuntime:
             self._refuse(pending.queued, "CORE_STOPPED")
         self._queue.clear()
         self._queued.clear()
-        self._pending.clear()
+        unretired = [
+            key for key, pending in self._pending.items() if self._ordinary_native_pending(pending)
+        ]
+        for key in tuple(self._pending):
+            if key not in unretired:
+                del self._pending[key]
+        if unretired:
+            errors.append(RuntimeRefusedError("NATIVE_RETIREMENT_UNCONFIRMED"))
         try:
             await self._clear_runtime()
         except BaseException as error:  # noqa: BLE001 -- Keep the original cleanup and read-retirement failures together.

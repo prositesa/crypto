@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import weakref
 from dataclasses import dataclass, field, replace
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import TypeAdapter
 
@@ -24,6 +24,7 @@ from trader.risk.native_paper import (
     PaperPrimaryEffectDebt,
     _complete_native_paper_journal_issuer,
     _issue_native_paper_journal,
+    native_entry_cancel_data,
     native_paper_journal_input_type,
     native_paper_system_input_type,
 )
@@ -60,6 +61,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_plans import NativePaperPlans, NativePaperSettingInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
+    from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_codes import RiskCode
     from trader_domain.venue_models import VenueScope
 
@@ -98,6 +100,7 @@ class _ActorTask:
     recovery: bool
     entries: tuple[tuple[DispatchKey, bytes], ...] = ()
     system: bool = False
+    recovery_key: DispatchKey | None = None
 
 
 @dataclass(slots=True, weakref_slot=True, eq=False)
@@ -271,6 +274,28 @@ class NativePaperOrderRecords:
         _enter_task(owner, engine, recovery=False)
         owner.state.tasks[task] = replace(owner.state.tasks[task], system=True)
 
+    def enter_entry_cancel_recovery(self, engine: ExecEngine, key: DispatchKey) -> None:
+        """Existing-row metadata/status role only; reserve_async forbids it sending."""
+        owner = _owned(self)
+        record = self.record(key)
+        if (
+            _engine(self, owner) is not engine
+            or key.purpose is not DispatchPurpose.CANCEL_ENTRY
+            or record is None
+            or record.scope != owner.state.scope
+            or record.key != key
+            or self.order(key) is not None
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_RECOVERY_KEY_REQUIRED")
+        _enter_task(owner, engine, recovery=True)
+        task = asyncio.current_task()
+        if task is None:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_RECOVERY_TASK_REQUIRED")
+        lease = replace(owner.state.tasks[task], system=True, recovery_key=key)
+        owner.state.tasks[task] = lease
+        owner.state.system_recovery[task] = lease
+        _system_recovery_task(self, owner, task)
+
     def enter_entry_cancel_outcome(self, engine: ExecEngine) -> None:
         """Enter only after the real cancel FULL and original terminal QUERY returned."""
         owner = _owned(self)
@@ -403,7 +428,11 @@ class NativePaperOrderRecords:
         _current_task, lease = _task(self, owner, engine)
         if not lease.recovery or type(record) is not DispatchRecord:
             raise InvalidCommit("PAPER_RECORDS_EXACT_RECOVERY_RECORD_REQUIRED")
-        return record.scope == owner.state.scope
+        return record.scope == owner.state.scope and record.key.purpose in {
+            DispatchPurpose.PRIMARY,
+            DispatchPurpose.SETTING_LEVERAGE,
+            DispatchPurpose.CANCEL_ENTRY,
+        }
 
     def load_keys(self) -> tuple[DispatchKey, ...]:
         return tuple(key for key, _body in _snapshot(self).dispatches)
@@ -824,6 +853,11 @@ def _system_recovery_task(
     lease = owner.state.system_recovery.get(task)
     engine = _engine(actor, owner)
     port = owner.state.system
+    recovery_record = (
+        None
+        if type(lease) is not _ActorTask or lease.recovery_key is None
+        else actor.record(lease.recovery_key)
+    )
     if (
         type(lease) is not _ActorTask
         or owner.state.tasks.get(task) is not lease
@@ -831,7 +865,15 @@ def _system_recovery_task(
         or lease.engine() is not engine
         or not lease.recovery
         or not lease.system
-        or engine._submitted
+        or (
+            engine._submitted
+            and (
+                lease.recovery_key is None
+                or lease.recovery_key.purpose is not DispatchPurpose.CANCEL_ENTRY
+                or recovery_record is None
+                or recovery_record.scope != owner.state.scope
+            )
+        )
         or port is None
         or cast("object", engine._system) is not port
     ):
@@ -840,12 +882,40 @@ def _system_recovery_task(
     return lease
 
 
+def _recovery_origin_data(
+    key: DispatchKey,
+    record: DispatchRecord,
+    origin_json: str,
+    machine: NativePaperMachineSnapshot,
+) -> dict[str, Any]:
+    origin = loads_strict(origin_json.encode("ascii"))
+    if type(origin) is not dict:
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_TYPED_ORIGIN_REQUIRED")
+    if key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        data, primary, _initial, _current, _request, original_record = native_entry_cancel_data(
+            origin_json
+        )
+        if (
+            original_record != record
+            or dict(machine.orders).get(primary.key) != data["current_order_json"]
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_RECOVERY_ACTUAL_TARGET_REQUIRED")
+    elif origin.get("format") != "trader.native-setting-origin.v1":
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_TYPED_ORIGIN_REQUIRED")
+    return origin
+
+
 async def _recover_system_created(
     actor: NativePaperOrderRecords, owner: _ActorOwner, task: asyncio.Task[object], key: DispatchKey
 ) -> None:
     lease = _system_recovery_task(actor, owner, task)
-    if type(key) is not DispatchKey or key.purpose is not DispatchPurpose.SETTING_LEVERAGE:
-        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_EXACT_SETTING_KEY_REQUIRED")
+    if type(key) is not DispatchKey or key.purpose not in {
+        DispatchPurpose.SETTING_LEVERAGE,
+        DispatchPurpose.CANCEL_ENTRY,
+    }:
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ORIGINAL_KEY_REQUIRED")
+    if lease.recovery_key is not None and lease.recovery_key != key:
+        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_KEY_CHANGED")
     state = actor.dispatch_state(key)
     if state == "NOT_SENT":
         return
@@ -872,9 +942,7 @@ async def _recover_system_created(
         or type(origin_json) is not str
     ):
         raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ORIGIN_OR_CURRENTNESS_CHANGED")
-    origin = loads_strict(origin_json.encode("ascii"))
-    if type(origin) is not dict or origin.get("format") != "trader.native-setting-origin.v1":
-        raise InvalidCommit("PAPER_SYSTEM_RECOVERY_TYPED_ORIGIN_REQUIRED")
+    origin = _recovery_origin_data(key, record, origin_json, machine)
     # Preserve actual original parent JSON; only this non-SEND phase changes.
     origin["phase"], origin["outcome_json"] = "O2", None
     evidence = LocalEvidence(LocalAction.RESTART_NO_TX2, now)
@@ -894,12 +962,17 @@ async def _recover_system_created(
         deadline,
     )
     owner.state.recovery_captures[captured] = ()
-    async with owner.repository.admission(RiskBook.PAPER):
-        if (
-            not await owner.repository.commit_system_async(captured)
-            or actor.dispatch_state(key) != "NOT_SENT"
-        ):
+    if key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        applied = await owner.repository.commit_system_async(captured)
+        if not applied or actor.dispatch_state(key) != "NOT_SENT":
             raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ACTUAL_O2_FULL_REQUIRED")
+    else:
+        async with owner.repository.admission(RiskBook.PAPER):
+            if (
+                not await owner.repository.commit_system_async(captured)
+                or actor.dispatch_state(key) != "NOT_SENT"
+            ):
+                raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ACTUAL_O2_FULL_REQUIRED")
 
 
 def _system_stage(
@@ -1104,7 +1177,11 @@ def _system_capture_current(  # noqa: C901, PLR0912 -- Keep original recovery/se
             _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION, "_require_system_execution"
         )(captured)
     owner = _cleanup_owned(actor) if current else _retiring_owned(actor)
-    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+    if (
+        captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+        and captured not in owner.state.recovery_captures
+        and captured not in owner.state.finished_recovery
+    ):
         paper_entry_cancel.capture_current(captured, caller=caller, current=current)
         return
     if captured in owner.state.recovery_captures:
@@ -1112,13 +1189,22 @@ def _system_capture_current(  # noqa: C901, PLR0912 -- Keep original recovery/se
             caller and asyncio.current_task() is not task
         ):
             raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CAPTURE_CHANGED")
-        if (
-            captured.phase is not NativePaperSystemPhase.O2
-            or captured.evidence is None
-            or captured.evidence.action is not LocalAction.RESTART_NO_TX2
-            or captured.outcome is not None
+        if captured.phase is NativePaperSystemPhase.O2:
+            if (
+                captured.evidence is None
+                or captured.evidence.action is not LocalAction.RESTART_NO_TX2
+                or captured.outcome is not None
+            ):
+                raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ONLY_ORIGINAL_O2")
+        elif (
+            captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+            and captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
         ):
-            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ONLY_O2")
+            if captured.evidence is not None:
+                raise InvalidCommit("PAPER_ENTRY_CANCEL_RECOVERY_OUTCOME_EVIDENCE_CHANGED")
+            _system_outcome_json(captured)
+        else:
+            raise InvalidCommit("PAPER_SYSTEM_RECOVERY_CLOSED_DATA_PHASE_REQUIRED")
         if current and (
             _system_recovery_task(actor, owner, task) is not captured.lease
             or not same_financial_root(owner.repository._capture_root(), captured.root)
@@ -1158,6 +1244,20 @@ def _system_capture_current(  # noqa: C901, PLR0912 -- Keep original recovery/se
 
 def _system_outcome_json(captured: _NativePaperSystemInput) -> str:
     if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
+        actor = captured.actor()
+        if type(actor) is NativePaperOrderRecords:
+            owner = _retiring_owned(actor)
+            proof = owner.state.recovery_captures.get(captured)
+            if proof is not None:
+                if (
+                    len(proof) != len((None, None))
+                    or captured.outcome is not proof[0]
+                    or type(proof[1]) is not str
+                ):
+                    raise InvalidCommit("PAPER_ENTRY_CANCEL_RECOVERY_ORIGINAL_RESULT_REQUIRED")
+                return paper_entry_cancel.recovered_outcome_json(
+                    captured.origin_json, cast("PaperSaved", proof[0]), proof[1]
+                )
         return paper_entry_cancel.outcome_json(captured)
     _system_capture_current(captured, caller=False, current=True)
     actor, task = captured.actor(), captured.task()
@@ -1187,10 +1287,16 @@ def _setting_source_method(owner: _ActorOwner, name: str) -> tuple[object, Funct
 
 
 def _finish_system_capture(captured: _NativePaperSystemInput) -> None:
-    if captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY:
-        paper_entry_cancel.finish_capture(captured)
-        return
     actor, task = captured.actor(), captured.task()
+    if type(actor) is NativePaperOrderRecords:
+        owned = _retiring_owned(actor)
+        if (
+            captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+            and captured not in owned.state.recovery_captures
+            and captured not in owned.state.finished_recovery
+        ):
+            paper_entry_cancel.finish_capture(captured)
+            return
     if type(actor) is not NativePaperOrderRecords or task is None:
         raise InvalidCommit("PAPER_SYSTEM_FINISH_OWNER_REQUIRED")
     owner = _retiring_owned(actor)

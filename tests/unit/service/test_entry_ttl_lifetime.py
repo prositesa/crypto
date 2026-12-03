@@ -19,11 +19,11 @@ from tests.unit.service import test_paper_management_origin as original_origin
 from trader.config.keys import EXEC_ENTRY_GTX_TTL_S, EXEC_INTENT_TTL_S
 from trader.execution.dispatch import send_window
 from trader.execution.settings_writes import SettingsVerdict
-from trader.marketdata.events import EventSubscription
 from trader.risk.inputs import RepositoryClock
 from trader.risk.native_paper import NativePaperRiskRepository
 from trader.sys.service import paper_entry_cancel
 from trader.sys.service.management_entry_capture import AcceptedManagementEntries
+from trader.sys.service.paper_execution import NativePaperExecution
 from trader.sys.service.paper_service import NativePaperService
 from trader_domain.brain_entry_terms import CapturedEntryTerms
 from trader_domain.brain_outputs import DecisionV1
@@ -44,11 +44,9 @@ if TYPE_CHECKING:
     from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
     from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
-    from trader.marketdata.events import MarketEvent
     from trader.risk.memory_store import AdmissionStamp
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
-    from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_intent import TradeIntent
@@ -165,27 +163,30 @@ class _ExpiryTrace:
     paused: asyncio.Event = field(default_factory=asyncio.Event)
     release: asyncio.Event = field(default_factory=asyncio.Event)
     finished: asyncio.Event = field(default_factory=asyncio.Event)
+    paused_owners: list[NativePaperExecution] = field(default_factory=list)
+
+
+def _pause_original_event_reader(monkeypatch: pytest.MonkeyPatch, trace: _ExpiryTrace) -> None:
+    original = NativePaperExecution._read_events
+
+    async def paused(actual: NativePaperExecution) -> None:
+        trace.paused_owners.append(actual)
+        trace.paused.set()
+        await trace.release.wait()
+        await original(actual)
+
+    # Installed before the original Task is created. It pauses only this dirty
+    # notification reader, never the Hub/public feeds or financial result actor.
+    monkeypatch.setattr(NativePaperExecution, "_read_events", paused)
 
 
 def _install_observers(
     owner: NativePaperExecution,
     monkeypatch: pytest.MonkeyPatch,
+    trace: _ExpiryTrace,
     *,
     require_unlocked: bool,
-    dormant: bool,
-) -> _ExpiryTrace:
-    subscription = owner._subscription
-    assert subscription is not None
-    trace = _ExpiryTrace()
-    actual_get = EventSubscription.get
-
-    async def hold_callbacks(actual: EventSubscription) -> MarketEvent:
-        if dormant and actual is subscription:
-            trace.paused.set()
-            await trace.release.wait()
-        return await actual_get(actual)
-
-    monkeypatch.setattr(EventSubscription, "get", hold_callbacks)
+) -> None:
     original_capture = NativePaperRiskRepository.capture_source_async
 
     async def capture(
@@ -217,13 +218,20 @@ def _install_observers(
                 trace.finished.set()  # Wait signal only; actual FULL is asserted below.
 
     monkeypatch.setattr(paper_entry_cancel, "_cancel_one", cancel)
-    return trace
 
 
 async def _actual_expiry(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, require_unlocked: bool, dormant: bool
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    require_unlocked: bool,
+    dormant: bool,
+    verify_cap: bool = False,
 ) -> None:
     _maker_script(monkeypatch)
+    trace = _ExpiryTrace()
+    if dormant:
+        _pause_original_event_reader(monkeypatch, trace)
     async with _original_ai_owner(tmp_path, monkeypatch) as (service, owner, entry):
         assert entry.time_in_force is TimeInForce.GTX
         terms = _original_terms(owner, entry)
@@ -235,10 +243,11 @@ async def _actual_expiry(
         assert before.state is OrderState.ACKED
         assert before.cumulative_quantity == 0
         covers_before = owner._runtime.require_native_protection()._owner.desk.covers()
-        trace = _install_observers(
-            owner, monkeypatch, require_unlocked=require_unlocked, dormant=dormant
-        )
-        dirty = owner._dirty
+        _install_observers(owner, monkeypatch, trace, require_unlocked=require_unlocked)
+        if dormant:
+            async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                await trace.paused.wait()
+            assert trace.paused_owners == [owner]
         try:
             assert terms.entry_expires_mono_ns is not None
             wait_ns = max(0, terms.entry_expires_mono_ns - owner._clock.monotonic_ns())
@@ -267,15 +276,36 @@ async def _actual_expiry(
             assert owner._records.dispatch_state(cancel_key) == "OUTCOME"
             original_cancel = owner._records.record(cancel_key)
             assert original_cancel is not None
-            restored_cap = paper_entry_cancel._stored_cancel_handoff(
-                owner._records, trace.stages[0].primary
-            )
-            assert restored_cap == trace.stages[0].deadline_ns
-            assert restored_cap == send_window(original_cancel, owner._engine.bounds)[0]
+            if verify_cap:
+                source = trace.stages[0].source
+
+                async def original_cap() -> tuple[int, str, str]:
+                    value = await paper_entry_cancel._stored_cancel_handoff(
+                        owner._records,
+                        trace.stages[0].primary,
+                        source,
+                        deadline_ns=owner._clock.monotonic_ns()
+                        + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
+                    )
+                    assert value is not None
+                    return value
+
+                original = await original_cap()
+                assert original == (
+                    trace.stages[0].deadline_ns,
+                    terms.boot_id,
+                    terms.time_namespace,
+                )
+                old = owner._engine.bounds
+                assert old.gate_timeout_ns > 1
+                monkeypatch.setattr(owner._engine, "_bounds", replace(old, gate_timeout_ns=1))
+                assert send_window(original_cancel, owner._engine.bounds)[0] != original[0]
+                assert await original_cap() == original
+                monkeypatch.setattr(owner._engine, "_bounds", old)
             assert owner._runtime.require_native_protection()._owner.desk.covers() == covers_before
             if dormant:
                 assert trace.paused.is_set()
-                assert owner._dirty == dirty
+                assert trace.paused_owners == [owner]
         finally:
             trace.release.set()
 
@@ -293,3 +323,12 @@ def test_dormant_original_expiry_cancels_without_another_market_callback(
 ) -> None:
     assert crossing_peer.crossed is None
     asyncio.run(_actual_expiry(tmp_path, monkeypatch, require_unlocked=False, dormant=True))
+
+
+def test_original_cancel_cap_is_unchanged_when_registered_bounds_change(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
+) -> None:
+    assert crossing_peer.crossed is None
+    asyncio.run(
+        _actual_expiry(tmp_path, monkeypatch, require_unlocked=True, dormant=True, verify_cap=True)
+    )

@@ -1232,6 +1232,56 @@ class PaperRepository:
             raise RepositoryConflictError("PAPER_PRIMARY_EFFECT_CAPTURE_CHANGED")
         return result
 
+    def _native_entry_cancel_result(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+        operation_id: str,
+        input_digest: str,
+        *,
+        deadline_ns: int,
+    ) -> tuple[DispatchRecord, str, PaperSaved, str] | None:
+        """Read a real committed cancel result, never recreate a physical receipt."""
+        self._home(writer)
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            record, origin = self._native_system_origin(writer, key, expected_machine)
+            if key.purpose is not DispatchPurpose.CANCEL_ENTRY:
+                raise RepositoryConflictError("PAPER_ENTRY_CANCEL_ORIGINAL_KEY_REQUIRED")
+            chain = self._chains.get(_scope(record.scope))
+            index = None if chain is None else chain.operations.get(operation_id)
+            if chain is None or index is None:
+                return None
+            saved = self._saved_at(writer, chain, index)
+            if (
+                saved.transition.scope != record.scope
+                or saved.transition.operation_id != operation_id
+                or saved.transition.operation != "CANCEL_ORDER"
+                or saved.transition.input_digest != input_digest
+                or saved.transition.reply_kind != "ORDER"
+            ):
+                return None
+            journal = self._risk
+            if journal is None:
+                raise RepositoryConflictError("PAPER_ENTRY_CANCEL_ORIGINAL_JOURNAL_REQUIRED")
+            publication = journal.entry_cancel_economic_event(writer, saved)
+            if publication is None:
+                return None
+            return record, origin, saved, publication
+
+    def _native_system_origin_read(
+        self,
+        writer: WriterConnection,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+        *,
+        deadline_ns: int,
+    ) -> tuple[DispatchRecord, str]:
+        """Bound the same original DATA read under the existing Writer policy."""
+        self._home(writer)
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            return self._native_system_origin(writer, key, expected_machine)
+
     def _native_system_origin(
         self,
         writer: WriterConnection,

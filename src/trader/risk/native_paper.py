@@ -1399,10 +1399,9 @@ def _entry_cancel_expiry_data(value: dict[str, Any], primary: DispatchRecord) ->
 
 def _entry_cancel_document(text: str) -> tuple[dict[str, Any], bool]:
     value = loads_strict(text.encode("ascii"))
-    expiry = (
-        isinstance(value, dict)
-        and value.get("format") == "trader.native-paper-entry-cancel-origin.v2"
-    )
+    if not isinstance(value, dict):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_ORIGIN_REQUIRED")
+    expiry = value.get("format") == "trader.native-paper-entry-cancel-origin.v2"
     fields = {
         "format",
         "phase",
@@ -1420,9 +1419,12 @@ def _entry_cancel_document(text: str) -> tuple[dict[str, Any], bool]:
             "expiry_boot_id",
             "expiry_time_namespace",
         }
+        if "cancel_handoff_mono_ns" in value:
+            fields.add("cancel_handoff_mono_ns")
+        if "previous_cancel_json" in value:
+            fields.add("previous_cancel_json")
     if (
-        not isinstance(value, dict)
-        or set(value) != fields
+        set(value) != fields
         or canonical_bytes(value) != text.encode("ascii")
         or value["format"]
         not in {
@@ -1432,7 +1434,8 @@ def _entry_cancel_document(text: str) -> tuple[dict[str, Any], bool]:
         or value["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
         or any(
             type(value[field]) is not str
-            for field in fields - {"outcome_json", "expiry_observed_mono_ns"}
+            for field in fields
+            - {"outcome_json", "expiry_observed_mono_ns", "cancel_handoff_mono_ns"}
         )
         or ((value["phase"] == "PROTECTION_OUTCOME") != (value["outcome_json"] is not None))
     ):
@@ -1446,12 +1449,65 @@ def _entry_cancel_document(text: str) -> tuple[dict[str, Any], bool]:
     }
     if expiry:
         json_fields.add("primary_plan_json")
+        if "previous_cancel_json" in value:
+            json_fields.add("previous_cancel_json")
     for field in json_fields:
         if canonical_bytes(loads_strict(value[field].encode("ascii"))) != value[field].encode(
             "ascii"
         ):
             raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_FIELDS_REQUIRED")
     return value, expiry
+
+
+def _entry_cancel_predecessor_data(
+    value: dict[str, Any], primary: DispatchRecord, record: DispatchRecord
+) -> None:
+    previous_json = value.get("previous_cancel_json")
+    if record.key.attempt:
+        if type(previous_json) is not str:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_PREVIOUS_NOT_SENT_REFERENCE_REQUIRED")
+        previous = DispatchRecord.from_body(loads_strict(previous_json.encode("ascii")))
+        if (
+            previous.key
+            != DispatchKey(
+                primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, record.key.attempt - 1, 0
+            )
+            or previous.scope != primary.scope
+            or previous.instrument != primary.instrument
+            or previous.family != primary.family
+            or previous.origin is not GateOrigin.SYSTEM
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_PREVIOUS_NOT_SENT_OWNER_CHANGED")
+    elif previous_json is not None:
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_FIRST_ATTEMPT_HAS_NO_PREDECESSOR")
+
+
+def _entry_cancel_outcome_data(value: dict[str, Any]) -> None:
+    if value["phase"] == "PROTECTION_OUTCOME":
+        text_outcome = value["outcome_json"]
+        if type(text_outcome) is not str:
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_OUTCOME_REQUIRED")
+        outcome = loads_strict(text_outcome.encode("ascii"))
+        if (
+            not isinstance(outcome, dict)
+            or set(outcome)
+            != {
+                "publication_id",
+                "saved_event_id",
+                "saved_sequence",
+                "transition_sha256",
+                "primary_order_json",
+            }
+            or canonical_bytes(outcome) != text_outcome.encode("ascii")
+            or type(outcome["saved_sequence"]) is not int
+            or outcome["saved_sequence"] < 0
+            or outcome["primary_order_json"] != value["current_order_json"]
+            or any(
+                type(outcome[field]) is not str
+                for field in ("publication_id", "saved_event_id", "transition_sha256")
+            )
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_OUTCOME_FIELDS_REQUIRED")
 
 
 def native_entry_cancel_data(
@@ -1495,7 +1551,9 @@ def native_entry_cancel_data(
             if value["phase"] == "PROTECTION_OUTCOME"
             else ({OrderState.ACKED, OrderState.PARTIALLY_FILLED} if expiry else {OrderState.ACKED})
         )
-        or record.key != DispatchKey(primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
+        or record.key.intent_id != primary.key.intent_id
+        or record.key.purpose is not DispatchPurpose.CANCEL_ENTRY
+        or record.key.slice != 0
         or record.scope != primary.scope
         or record.instrument != primary.instrument
         or record.family != primary.family
@@ -1515,8 +1573,16 @@ def native_entry_cancel_data(
         or request.venue_order_id is not None
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_EXACT_OWN_ZERO_FILL_TARGET_REQUIRED")
+    _entry_cancel_predecessor_data(value, primary, record)
     if expiry:
         _entry_cancel_expiry_data(value, primary)
+        original_cap = value.get("cancel_handoff_mono_ns")
+        if original_cap is not None and (
+            type(original_cap) is not int
+            or original_cap <= value["expiry_observed_mono_ns"]
+            or original_cap >= record.horizon_local_ns
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_CAP_CHANGED")
     wire = decode(WriteRequest, record.canonical_request)
     if (
         wire.params.get("origClientOrderId") != primary.client_id
@@ -1525,32 +1591,30 @@ def native_entry_cancel_data(
         or wire.envelope is not None
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_WIRE_REQUIRED")
-    if value["phase"] == "PROTECTION_OUTCOME":
-        text_outcome = value["outcome_json"]
-        if type(text_outcome) is not str:
-            raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_OUTCOME_REQUIRED")
-        outcome = loads_strict(text_outcome.encode("ascii"))
-        if (
-            not isinstance(outcome, dict)
-            or set(outcome)
-            != {
-                "publication_id",
-                "saved_event_id",
-                "saved_sequence",
-                "transition_sha256",
-                "primary_order_json",
-            }
-            or canonical_bytes(outcome) != text_outcome.encode("ascii")
-            or type(outcome["saved_sequence"]) is not int
-            or outcome["saved_sequence"] < 0
-            or outcome["primary_order_json"] != value["current_order_json"]
-            or any(
-                type(outcome[field]) is not str
-                for field in ("publication_id", "saved_event_id", "transition_sha256")
-            )
-        ):
-            raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_OUTCOME_FIELDS_REQUIRED")
+    _entry_cancel_outcome_data(value)
     return value, primary, initial, current, request, record
+
+
+def _entry_cancel_handoff_data(
+    data: dict[str, Any],
+    record: DispatchRecord,
+    machine: NativePaperMachineSnapshot,
+    phase: NativePaperSystemPhase,
+) -> None:
+    if phase in {NativePaperSystemPhase.TX1, NativePaperSystemPhase.TX2} and (
+        data["format"] == "trader.native-paper-entry-cancel-origin.v2"
+        and type(data.get("cancel_handoff_mono_ns")) is not int
+    ):
+        raise InvalidCommit("PAPER_ENTRY_CANCEL_LEGACY_CAP_UNKNOWN_FOR_SEND")
+    if phase is NativePaperSystemPhase.TX1 and record.key.attempt:
+        previous = DispatchRecord.from_body(
+            loads_strict(data["previous_cancel_json"].encode("ascii"))
+        )
+        if (
+            dict(machine.dispatches).get(previous.key) != data["previous_cancel_json"]
+            or dict(machine.dispatch_states).get(previous.key) != "NOT_SENT"
+        ):
+            raise InvalidCommit("PAPER_ENTRY_CANCEL_NEW_DECISION_REQUIRES_ACTUAL_NOT_SENT")
 
 
 def _prepare_entry_cancel_system(
@@ -1572,6 +1636,7 @@ def _prepare_entry_cancel_system(
     if old is not None and old != data["record_json"]:
         raise InvalidCommit("PAPER_ENTRY_CANCEL_IMMUTABLE_DISPATCH_CHANGED")
     phase, evidence = captured.phase, captured.evidence
+    _entry_cancel_handoff_data(data, record, machine, phase)
     if phase is NativePaperSystemPhase.TX1:
         if evidence is not None or captured.outcome is not None:
             raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_TX1_REQUIRED")
@@ -1591,7 +1656,7 @@ def _prepare_entry_cancel_system(
             old is None
             or state not in {"CREATED", "NOT_SENT"}
             or type(evidence) is not LocalEvidence
-            or evidence.action is not LocalAction.NOT_SENT
+            or evidence.action not in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
             or captured.outcome is not None
         ):
             raise InvalidCommit("PAPER_ENTRY_CANCEL_ORIGINAL_O2_REQUIRED")
@@ -4264,7 +4329,11 @@ class NativePaperRiskRepository:
             if not (
                 captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
                 and isinstance(document, dict)
-                and document.get("format") == "trader.native-paper-entry-cancel-origin.v2"
+                and document.get("format")
+                in {
+                    "trader.native-paper-entry-cancel-origin.v1",
+                    "trader.native-paper-entry-cancel-origin.v2",
+                }
             ):
                 raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_HORIZON_EXPIRED")
             # _check_native_paper_system already checked the actual same-Source

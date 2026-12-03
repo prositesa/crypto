@@ -354,12 +354,19 @@ class NativePaperExecution:
 
     async def _recover_orders(self) -> tuple[ExecutionReport, ...]:
         """Drain real durable effects before the original closed-obligations/S9 check."""
+        await self._engine.resume_system()
+        self._current()
         reports = await self._engine.resume()
         self._current()
         deadline = self._clock.monotonic_ns() + self._wait_ns
         debts = await self._records.pending_primary_effects(deadline_ns=deadline)
         self._current()
-        if not debts:
+        pending_cancels = any(
+            key.purpose is DispatchPurpose.CANCEL_ENTRY
+            and self._records.dispatch_state(key) == "SENT"
+            for key in self._records.load_keys()
+        )
+        if not debts and not pending_cancels:
             return reports
         # The observed fill owns the debt. No delivery, approval, fill or
         # completion is supplied by this caller; each parent is replayed once.
@@ -382,6 +389,10 @@ class NativePaperExecution:
             await receiver.verify(key)
             self._current()
         await receiver.finish()
+        self._current()
+        await paper_entry_cancel.recover_cancel_outcomes(
+            self._records, self._financial, deadline_ns=deadline
+        )
         self._current()
         return reports
 

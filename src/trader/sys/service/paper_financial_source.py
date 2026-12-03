@@ -73,6 +73,7 @@ from trader.risk.native_paper import (
     _NATIVE_PAPER_SYSTEM_EXECUTION_COMPLETION,
     NativePaperPrimaryQueryPreQueueDeadlineError,
     _require_native_paper_system_execution,
+    native_entry_cancel_data,
 )
 from trader.risk.paper_config import _native_configuration_source
 from trader.risk.paper_prepared import _runtime_capture
@@ -3214,6 +3215,10 @@ class NativePaperFinancialSource:
         ):
             raise NativePaperFinancialUnavailableError("PAPER_PRIMARY_ACTUAL_REAPED_FULL_REQUIRED")
         PaperRepository.verify_economic_commit(paper, physical)
+        if isinstance(actual, _EconomicOperation) and actual.entry_cancel is not None:
+            # The same verified physical CANCEL FULL supplies DATA only. No
+            # expired execution cap or caller revocation can authorize a new send.
+            paper_entry_cancel.check_core_data(actual, physical.full.saved.transition)
         _economic_venue_binding(self, actual.binding.venue, allow_closed=True)
         iterator = actual.binding.venue.events()
         if type(iterator) is not AsyncGeneratorType:
@@ -3225,7 +3230,7 @@ class NativePaperFinancialSource:
         runtime.require_current_metadata()
         deadline = (
             actual.deadline_ns
-            if isinstance(actual, _MarketOperation) or actual.entry_cancel is not None
+            if isinstance(actual, _MarketOperation)
             else origin.clock.monotonic_ns()
             + min(origin.read_wait_ns, runtime._report_wait * NS_PER_MS)
         )
@@ -3327,6 +3332,23 @@ class NativePaperFinancialSource:
 
     def _delivery_permission(self, completed: _PrimaryCompletion) -> None:
         operation = completed.operation
+        if isinstance(operation, _EconomicOperation) and operation.entry_cancel is not None:
+            # SAME actual issued/reaped/installed receipt, even if its observer
+            # withdrew. This existing finite collection bound is not send authority.
+            actual = self._check_primary_completion(completed)
+            origin = _CHECK_SOURCE(self, allow_closed=True)
+            PaperRepository.verify_economic_commit(_paper(origin.bound[0]), actual.physical)
+            paper_entry_cancel.check_core_data(operation, actual.saved.transition)
+            if (
+                operation.phase.task is None
+                or operation.phase.task.done()
+                or operation.binding.operations.get(operation.phase.task) is not operation
+                or origin.clock.monotonic_ns() >= actual.deadline_ns
+            ):
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_CANCEL_RECEIPT_COLLECTION_EXPIRED_OR_RETIRED"
+                )
+            return
         if (
             operation.phase.revoked
             or operation.caller.done()
@@ -3769,10 +3791,34 @@ class NativePaperFinancialSource:
                 raise error from cleanup
             raise
 
+    @staticmethod
+    def _check_cancel_receipt_event(
+        operation: _EconomicOperation | _MarketOperation, event: UserEvent
+    ) -> None:
+        if isinstance(operation, _EconomicOperation) and operation.entry_cancel is not None:
+            stage = operation.entry_cancel
+            if isinstance(event, AlgoEvent) or (
+                isinstance(event, OrderEvent)
+                and (
+                    event.execution_type == "TRADE"
+                    or event.status is not OrderStatus.CANCELED
+                    or event.client_id != stage.primary.client_id
+                    or event.key != stage.primary.instrument
+                    or event.stamp.scope != stage.primary.scope
+                )
+            ):
+                # Prior/unrelated financial/protection work remains real debt;
+                # a cancelled order's receipt never grants a fresh venue effect.
+                raise NativePaperFinancialUnavailableError(
+                    "PAPER_CANCEL_RECEIPT_PRIOR_OR_FOREIGN_EFFECT_DEBT"
+                )
+
     async def _observe_reception(
         self, completed: _PrimaryCompletion, received: _PrimaryReception
     ) -> None:
         event = received.event
+        operation = completed.operation
+        self._check_cancel_receipt_event(operation, event)
         repository = completed.operation.binding.owners.repository
         primary = (
             None
@@ -4013,7 +4059,7 @@ class NativePaperFinancialSource:
                 if (
                     asyncio.current_task() is not task
                     or _financial_root_changed(owner.repository, before)
-                    or methods["_snapshot"](actor) is not machine
+                    or methods["_snapshot"](actor) != machine
                     or origin.clock.monotonic_ns() >= deadline
                 ):
                     raise NativePaperFinancialUnavailableError(
@@ -4640,47 +4686,130 @@ class NativePaperFinancialSource:
         paper.owner.call(_in_job_scope(check))
         _bound(self)
 
-    async def read_system_origin(
-        self, actor: object, key: DispatchKey, expected_machine: object, *, deadline_ns: int
+    async def _read_original_system_origin(
+        self,
+        actor: object,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+        *,
+        deadline_ns: int,
     ) -> tuple[DispatchRecord, str]:
-        """Actual verified origin DATA for an already issued non-SEND recovery role."""
+        """Same-Writer original DATA read; this creates no execution permission."""
         origin, binding = _economic_bound(self)
-        economic = binding.economic
-        task = asyncio.current_task()
+        economic, task = binding.economic, asyncio.current_task()
         if economic is None or actor is not economic.records or task is None:
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_SYSTEM_ORIGINAL_RECOVERY_ACTOR_REQUIRED"
-            )
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_ORIGINAL_ACTOR_REQUIRED")
         owner, _engine, methods = _economic_actor(economic, source=self)
-        lease = methods["_system_recovery_task"](actor, owner, task)
         now = origin.clock.monotonic_ns()
-        if type(deadline_ns) is not int or now >= deadline_ns:
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_SYSTEM_RECOVERY_ORIGINAL_HORIZON_REQUIRED"
-            )
+        deadline = min(deadline_ns, now + origin.read_wait_ns)
+        if type(deadline_ns) is not int or now >= deadline:
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_ORIGINAL_READ_BOUND_REQUIRED")
         paper = _paper(binding)
-        method = PaperRepository._native_system_origin
         before = owner.repository._capture_root()
-        if methods["_snapshot"](actor) is not expected_machine:
-            raise NativePaperFinancialUnavailableError(
-                "PAPER_SYSTEM_RECOVERY_ACTUAL_MACHINE_REQUIRED"
-            )
-        async with asyncio.timeout((deadline_ns - now) / 1_000_000_000):
+        if methods["_snapshot"](actor) != expected_machine:
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_ORIGIN_MACHINE_REQUIRED")
+        async with asyncio.timeout((deadline - now) / NS_PER_S):
             result = await paper.owner.run(
-                lambda writer: method(paper, writer, key, expected_machine)
+                lambda writer: PaperRepository._native_system_origin_read(
+                    paper, writer, key, expected_machine, deadline_ns=deadline
+                )
             )
         if (
             asyncio.current_task() is not task
-            or methods["_system_recovery_task"](actor, owner, task) is not lease
             or _financial_root_changed(owner.repository, before)
-            or methods["_snapshot"](actor) is not expected_machine
-            or origin.clock.monotonic_ns() >= deadline_ns
-            or type(result) is not tuple
-            or len(result) != len(("record", "origin_json"))
+            or methods["_snapshot"](actor) != expected_machine
+            or origin.clock.monotonic_ns() >= deadline
+            or len(result) != len((DispatchRecord, str))
             or type(result[0]) is not DispatchRecord
             or type(result[1]) is not str
+            or result[0].key != key
         ):
-            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_RECOVERY_RETURN_CHANGED")
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_ORIGIN_RETURN_CHANGED")
+        return result
+
+    async def read_system_origin(
+        self,
+        actor: object,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+        *,
+        deadline_ns: int,
+    ) -> tuple[DispatchRecord, str]:
+        """Read only under the original non-SEND SYSTEM recovery lease."""
+        _origin, binding = _economic_bound(self)
+        economic, task = binding.economic, asyncio.current_task()
+        if economic is None or actor is not economic.records or task is None:
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_RECOVERY_ACTOR_REQUIRED")
+        owner, _engine, methods = _economic_actor(economic, source=self)
+        lease = methods["_system_recovery_task"](actor, owner, task)
+        result = await self._read_original_system_origin(
+            actor, key, expected_machine, deadline_ns=deadline_ns
+        )
+        if methods["_system_recovery_task"](actor, owner, task) is not lease:
+            raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_RECOVERY_LEASE_CHANGED")
+        return result
+
+    async def read_entry_cancel_origin(
+        self,
+        actor: object,
+        key: DispatchKey,
+        expected_machine: NativePaperMachineSnapshot,
+        *,
+        deadline_ns: int,
+    ) -> tuple[DispatchRecord, str]:
+        """Historical cap/domain DATA only, even when its send authority expired."""
+        if key.purpose is not DispatchPurpose.CANCEL_ENTRY:
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_KEY_REQUIRED")
+        return await self._read_original_system_origin(
+            actor, key, expected_machine, deadline_ns=deadline_ns
+        )
+
+    async def read_entry_cancel_result(
+        self, actor: object, key: DispatchKey, *, deadline_ns: int
+    ) -> tuple[DispatchRecord, str, PaperSaved, str] | None:
+        """Actual original cancel FULL DATA, usable without old send authority."""
+        from trader.adapters.paper.venue import _model_json  # noqa: PLC0415 -- Reuse the existing PAPER operation digest codec; no second constructor.
+        from trader_domain.risk_records import canonical_json  # noqa: PLC0415 -- Same existing codec used by PaperVenue._write.
+
+        origin, binding = _economic_bound(self)
+        economic, task = binding.economic, asyncio.current_task()
+        if (
+            economic is None
+            or actor is not economic.records
+            or task is None
+            or key.purpose is not DispatchPurpose.CANCEL_ENTRY
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_ACTOR_REQUIRED")
+        owner, _engine, methods = _economic_actor(economic, source=self)
+        machine = methods["_snapshot"](actor)
+        record, raw = await self.read_entry_cancel_origin(
+            actor, key, machine, deadline_ns=deadline_ns
+        )
+        _data, _primary, _initial, _current, request, original = native_entry_cancel_data(raw)
+        if original != record:
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_KEY_CHANGED")
+        operation_id = economic.venue._dispatch_id(key)
+        digest = sha256(
+            canonical_json(("CANCEL_ORDER", _model_json(request))).encode("ascii")
+        ).hexdigest()
+        now = origin.clock.monotonic_ns()
+        deadline = min(deadline_ns, now + origin.read_wait_ns)
+        if now >= deadline:
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_READ_EXPIRED")
+        paper = _paper(binding)
+        before = owner.repository._capture_root()
+        result = await paper.owner.run(
+            lambda writer: paper._native_entry_cancel_result(
+                writer, key, machine, operation_id, digest, deadline_ns=deadline
+            )
+        )
+        if (
+            asyncio.current_task() is not task
+            or _financial_root_changed(owner.repository, before)
+            or methods["_snapshot"](actor) != machine
+            or origin.clock.monotonic_ns() >= deadline
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_RETURN_CHANGED")
         return result
 
     def settings_reads(self, venue: PaperVenue) -> _SettingsReadScope:

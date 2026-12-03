@@ -27,6 +27,7 @@ from pydantic import Field
 from trader_domain.candles import CandleKind
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
+from trader_domain.crp3_economics import Crp3ExitObservation
 from trader_domain.exchange_models import (
     AlgoStatus,
     MarginType,
@@ -38,8 +39,9 @@ from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_plan import DispatchPlan
 from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketable_arrival_ns
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
+from trader_domain.lab_input import RiskSourcePublication
 from trader_domain.latency_model import Profile
-from trader_domain.manage_vocab import ManagementIntentState
+from trader_domain.manage_vocab import ManageAction, ManagementIntentState, ManageStep
 from trader_domain.paper_cash import scalar400_exact
 from trader_domain.paper_financial import (
     CoreFastInputs,
@@ -82,7 +84,13 @@ from trader_domain.risk_inputs import (
     WorkingEntry,
     WorkingEntryState,
 )
-from trader_domain.risk_intent import RiskBook, TradeIntent, trade_ref_of_intent
+from trader_domain.risk_intent import (
+    IntentAction,
+    IntentEffect,
+    RiskBook,
+    TradeIntent,
+    trade_ref_of_intent,
+)
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_state import (
@@ -93,7 +101,7 @@ from trader_domain.risk_state import (
     ScopedCommand,
     evaluate_trips,
 )
-from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
 from trader_domain.venue_core import (
     CoreFill,
     CoreMarkObservation,
@@ -105,7 +113,7 @@ from trader_domain.venue_core import (
     MarketFrame,
     VenueCore,
 )
-from trader_domain.venue_models import AlgoType, OrderRequest
+from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import (
@@ -296,6 +304,7 @@ class ReferenceFinancialBoundary:
         "MATCHED_FILL",
         "MATCHED_TERMINAL",
         "ORDER_ADVANCE",
+        "MANAGEMENT",
     ]
     processed_ns: int
     event_ns: int | None
@@ -352,6 +361,48 @@ class ReferenceManagementState:
 
 
 @dataclass(frozen=True, slots=True)
+class ProducedManagementIntent:
+    """Original source, observation and unchanged owner-factory result before dispatch."""
+
+    state: ReferenceManagementState
+    observation: Crp3ExitObservation
+    step: ManageStep
+    intent: TradeIntent
+
+
+@dataclass(frozen=True, slots=True)
+class ManagementRiskDecision:
+    """Actual publication, same-kernel operands and answer, retained once before dispatch."""
+
+    produced: ProducedManagementIntent
+    event: ReplayEvent
+    source_publication: RiskSourcePublication
+    inputs: RiskInputs
+    limits_json: str
+    pre_state: RiskState
+    answer: GateAnswer
+    context_json: str | None
+    context_missing: tuple[str, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class ReferenceManagementExecution:
+    """Original reducing request and its actual native submission prefix.
+
+    A pending row is stored before any native operation. An error keeps that
+    request and any actual native row; neither implies a successful execution.
+    Later fill joins use this same original source and native identity.
+    """
+
+    decision: ManagementRiskDecision
+    request: OrderRequest | CancelRequest
+    submitted_at_ns: int
+    boundary_index: int
+    native_order: CoreOrder | None
+    error_type: str | None
+
+
+@dataclass(frozen=True, slots=True)
 class ReferenceFinanceSnapshot:
     """Current engine plus the exact last decision's account/state/guard projection."""
 
@@ -375,6 +426,9 @@ class ReferenceFinanceSnapshot:
     management_unavailable: Annotated[str | None, Field(exclude_if=lambda value: value is None)] = (
         None
     )
+    management_executions: Annotated[
+        tuple[ReferenceManagementExecution, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -413,6 +467,7 @@ class _Branch:
     management_states: list[ReferenceManagementState] = field(default_factory=list)
     management_entry: tuple[AcceptedRiskOriginal, CoreOrder, int] | None = None
     management_unavailable: str | None = None
+    management_executions: list[ReferenceManagementExecution] = field(default_factory=list)
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -545,6 +600,7 @@ class ReferenceFinance:
                 row.fast_projection,
                 tuple(row.management_states),
                 row.management_unavailable,
+                tuple(row.management_executions),
             )
             for selected, row in self._branches.items()
         )
@@ -589,6 +645,7 @@ class ReferenceFinance:
             "MATCHED_FILL",
             "MATCHED_TERMINAL",
             "ORDER_ADVANCE",
+            "MANAGEMENT",
         ],
         call: Callable[[], T],
         *,
@@ -1037,11 +1094,22 @@ class ReferenceFinance:
             checkpoint()
 
     def _source_order(self, row: _Branch, order: CoreOrder) -> AcceptedRiskOriginal:
-        return next(
+        entries = tuple(
             original
             for original in row.accepted
             if original.intent.intent_id == order.request.dispatch_key.intent_id
         )
+        managed = tuple(
+            execution.decision.produced.state.entry
+            for execution in row.management_executions
+            if execution.native_order is not None
+            and execution.native_order.order_id == order.order_id
+            and execution.native_order.request == order.request
+            and execution.request == order.request
+        )
+        if len(entries) + len(managed) != 1:
+            raise ValueError("ORIGINAL_NATIVE_ORDER_FINANCIAL_SOURCE_UNAVAILABLE")
+        return (*entries, *managed)[0]
 
     def _account(
         self, row: _Branch, original: AccountState, now: int, mark: Decimal
@@ -1414,6 +1482,132 @@ class ReferenceFinance:
         if not any(original.venue_id is VenueId.BINANCE for original in inputs.accounts):
             accounts = (*accounts, account)
         return inputs.model_copy(update={"accounts": accounts}), row.state
+
+    def _management_target(
+        self,
+        decision: ManagementRiskDecision,
+        request: OrderRequest | CancelRequest,
+    ) -> tuple[_Branch, CoreOrder]:
+        """Recheck the actual retained position/order join before a reducing write."""
+        produced = decision.produced
+        source, intent, answer = produced.state, produced.intent, decision.answer
+        row, now = self._branches[source.profile], self.clock.now_utc_ns()
+        entry = row.engine.orders.get(source.entry_order_id)
+        if (
+            self.boundary_limit is None
+            or row.engine.profile.external_match is not None
+            or source.job_sha256 != self._source_sha256
+            or source not in row.management_states
+            or entry is None
+            or entry.ownership is not Ownership.OWN
+            or entry.request.client_id != source.entry_client_id
+            or entry.request.dispatch_key.intent_id != source.entry.intent.intent_id
+            or entry.request.key != intent.instrument_key
+            or request.key != entry.request.key
+            or request.scope != entry.request.scope
+            or request.dispatch_key.intent_id != intent.intent_id
+            or intent.trade_ref != source.trade_ref
+            or decision.pre_state != row.state
+            or decision.inputs.now_utc_ns != now
+            or decision.event.available_ns != now
+            or produced.observation.evaluated_at_ns != now
+            or answer.verdict.intent_id != intent.intent_id
+            or answer.verdict.book is not RiskBook.BACKTEST
+            or answer.verdict.effect is not IntentEffect.RISK_REDUCING
+            or answer.verdict.decision is VerdictDecision.REJECTED
+            or answer.verdict.dry_run
+        ):
+            raise ValueError("ORIGINAL_MANAGEMENT_CURRENT_NATIVE_JOIN_UNAVAILABLE")
+        if isinstance(request, CancelRequest):
+            if (
+                produced.step.action is not ManageAction.CANCEL_ENTRY
+                or intent.action is not IntentAction.CANCEL_ENTRY
+                or intent.target_ref != entry.request.client_id
+                or entry.status not in _ACTIVE
+                or not (
+                    request.client_id == entry.request.client_id
+                    or request.venue_order_id == entry.order_id
+                )
+            ):
+                raise ValueError("ORIGINAL_MANAGEMENT_WORKING_ENTRY_JOIN_UNAVAILABLE")
+        elif (
+            produced.step.action not in {ManageAction.CLOSE, ManageAction.REDUCE}
+            or intent.action not in {IntentAction.CLOSE, IntentAction.REDUCE}
+            or not request.reduce_only
+            or request.side is entry.request.side
+            or request.quantity != produced.step.quantity
+            or not row.management_states
+            or row.management_states[-1] != source
+            or source.quantity != row.engine.quantity.copy_abs()
+            or source.intent_state() is None
+            or row.management_unavailable is not None
+            or source.stop_order_id not in row.engine.algos
+            or row.engine.algos[source.stop_order_id].status is not AlgoStatus.NEW
+            or row.engine.algos[source.stop_order_id].request.trigger_price != source.stop
+        ):
+            raise ValueError("ORIGINAL_MANAGEMENT_HELD_STATE_JOIN_UNAVAILABLE")
+        return row, entry
+
+    def apply_management(
+        self,
+        decision: ManagementRiskDecision,
+        request: OrderRequest | CancelRequest,
+        *,
+        checkpoint: Callable[[], None],
+    ) -> ReferenceManagementExecution:
+        """Submit an original owner-built request and retain its exact native prefix.
+
+        No request, financial amount, permission or identity is constructed here.
+        The pending record precedes the native operation and remains on every
+        cancellation/error path. Later matching uses the existing public native
+        scheduler; accepting a request is not a fill or closure claim.
+        """
+        checkpoint()
+        row, entry = self._management_target(decision, request)
+        index = len(row.management_executions)
+        row.management_executions.append(
+            ReferenceManagementExecution(
+                decision,
+                request,
+                self.clock.now_utc_ns(),
+                len(row.boundaries),
+                None,
+                None,
+            )
+        )
+        native, error_type = None, None
+        try:
+            checkpoint()
+            row.current_event = decision.event
+            native = self._engine_call(
+                row,
+                "MANAGEMENT",
+                partial(row.engine.cancel, entry.order_id)
+                if isinstance(request, CancelRequest)
+                else partial(row.engine.accept, request),
+                source_ref=decision.produced.intent.trigger_ref,
+            )
+        except BaseException as error:
+            error_type = type(error).__name__
+            raise
+        finally:
+            if native is None:
+                candidates = tuple(
+                    order
+                    for order in row.engine.own_orders()
+                    if (
+                        isinstance(request, OrderRequest)
+                        and order.request == request
+                        and order.request.client_id == request.client_id
+                    )
+                    or (isinstance(request, CancelRequest) and order.order_id == entry.order_id)
+                )
+                native = candidates[0] if len(candidates) == 1 else None
+            row.management_executions[index] = replace(
+                row.management_executions[index], native_order=native, error_type=error_type
+            )
+        checkpoint()
+        return row.management_executions[index]
 
     def accept(
         self,

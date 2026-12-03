@@ -8,6 +8,7 @@ constructs TradeIntent nor supplies a risk answer, fill, protection or DB versio
 from dataclasses import asdict, dataclass
 from decimal import Decimal
 
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.crp3_economics import Crp3ExitObservation
 from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.manage_eval import management_intent
@@ -19,12 +20,32 @@ from trader_domain.manage_vocab import (
     ManageStep,
 )
 from trader_domain.plan_eval import Tri
-from trader_domain.risk_intent import TradeIntent, trade_ref_of_intent
+from trader_domain.replay_events import ReplayEvent, event_order_key
+from trader_domain.risk_evaluate import decide
+from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_core import CoreFill
 from trader_domain.venue_models import AlgoType
-from trader_lab.finance import ReferenceFinanceSnapshot, ReferenceManagementState
+from trader_lab.finance import (
+    ManagementRiskDecision,
+    ProducedManagementIntent,
+    ReferenceFinanceSnapshot,
+    ReferenceManagementState,
+)
 from trader_lab.lifecycle import ReferenceEpisodeSource, reference_lifecycle_prefix
+from trader_lab.risk_source import CausalRiskSource
+from trader_lab.runner import BacktestRunner, KernelResult
+
+__all__ = (
+    "ManagementRiskDecision",
+    "ManagementSourceUnavailableError",
+    "ProducedManagementIntent",
+    "ReferenceManagementOrigin",
+    "crp3_exit_steps",
+    "evaluate_management",
+    "held_management_origin",
+    "management_intents_of_exit",
+)
 
 
 class ManagementSourceUnavailableError(ValueError):
@@ -52,14 +73,56 @@ class ReferenceManagementOrigin:
     entry_working: bool
 
 
-@dataclass(frozen=True, slots=True)
-class ProducedManagementIntent:
-    """The original source, observation and unchanged owner-factory result before dispatch."""
+def evaluate_management(
+    produced: ProducedManagementIntent,
+    source: CausalRiskSource,
+    runner: BacktestRunner,
+    event: ReplayEvent,
+    *,
+    completed: tuple[KernelResult, ...],
+) -> ManagementRiskDecision:
+    """Run the original reducing risk kernel without fabricating entry execution facts.
 
-    state: ReferenceManagementState
-    observation: Crp3ExitObservation
-    step: ManageStep
-    intent: TradeIntent
+    The caller retains this returned actual answer before its next immutable
+    checkpoint, as with original entry-intent construction. Missing full audit
+    context is explicit; no fake record predecessor, derived facts or ledger is
+    created to satisfy the complete-entry context constructor.
+    """
+    runner.checkpoint(completed)
+    if (
+        runner.finance is None
+        or runner.clock.now_utc_ns() != event.available_ns
+        or produced.intent.created_utc_ns > event.available_ns
+        or event.key != produced.intent.instrument_key
+    ):
+        raise ManagementSourceUnavailableError("ORIGINAL_MANAGEMENT_CURRENT_BOUNDARY_UNAVAILABLE")
+    snapshot = source.current_snapshot(event_order_key(event), runner.clock)
+    runner.checkpoint(completed)
+    inputs, state = runner.finance.prepare_management(produced.state.profile, snapshot.inputs)
+    runner.checkpoint(completed)
+    answer = decide(
+        produced.intent,
+        inputs,
+        source.limits,
+        state,
+        snapshot.derived,
+        snapshot.policy,
+        aggregate=snapshot.aggregate,
+    )
+    missing: tuple[str, ...] = ("ORIGINAL_RISK_CONTEXT_AUDIT_ANCHOR_UNAVAILABLE",)
+    if snapshot.derived is None:
+        missing = (*missing, "ORIGINAL_DERIVED_INPUTS_UNAVAILABLE")
+    return ManagementRiskDecision(
+        produced,
+        event,
+        snapshot.publication,
+        inputs,
+        canonical_bytes(source.limits.to_record()).decode("ascii"),
+        state,
+        answer,
+        None,
+        missing,
+    )
 
 
 def management_intents_of_exit(

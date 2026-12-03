@@ -121,12 +121,26 @@ def _exit_join(snapshot: ReferenceFinanceSnapshot, episode: _Episode, order: Cor
     if order.ownership in _EXCHANGE_CLOSE:
         # This original flat-seeded R account has exactly the one active entry.
         return order.request.key == episode.order.request.key
-    return any(
+    protected = any(
         algo.child_order_id == order.order_id
         and algo.request.dispatch_key.intent_id == episode.accepted.intent.intent_id
         and algo.request.key == episode.order.request.key
         for algo in snapshot.engine.algos
     )
+    managed = any(
+        execution.error_type is None
+        and execution.native_order is not None
+        and execution.native_order.order_id == order.order_id
+        and execution.native_order.request == order.request
+        and execution.request == order.request
+        and execution.decision.produced.state.entry == episode.accepted
+        and execution.decision.produced.state.entry_order_id == episode.order.order_id
+        and execution.decision.produced.state.profile is snapshot.profile
+        and execution.decision.produced.intent.trade_ref
+        == execution.decision.produced.state.trade_ref
+        for execution in snapshot.management_executions
+    )
+    return protected or managed
 
 
 class _MissingBindingError(ValueError):

@@ -9,6 +9,7 @@ from dataclasses import replace
 from decimal import Decimal
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.unit.lab import FAMILY, KEY
 from tests.unit.lab.management_case import (
@@ -33,12 +34,20 @@ from trader_domain.risk_intent import IntentAction, IntentEffect
 from trader_domain.risk_replay import encode_evaluation_policy
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_core import LiquidityLevel, MarketFrame
-from trader_lab.finance import ReferenceBook
+from trader_lab.finance import (
+    ManagementRiskDecision,
+    ProducedManagementIntent,
+    ReferenceBook,
+    ReferenceFinanceSnapshot,
+)
+from trader_lab.job import decode_recorded_wire, recorded_wire
+from trader_lab.management import ManagementRiskDecision as PublicManagementRiskDecision
 from trader_lab.management import (
     ManagementSourceUnavailableError,
     evaluate_management,
     management_intents_of_exit,
 )
+from trader_lab.management import ProducedManagementIntent as PublicProducedManagementIntent
 from trader_lab.runner import RunnerDeadlineError
 
 D = Decimal
@@ -272,6 +281,50 @@ def test_processing_deadline_retains_the_returned_answer_and_native_prefix() -> 
     assert earlier == case.decisions[0]
     assert earlier.context_json is None
     assert case.entry.runner.clock.now_utc_ns() == replay_ns
+
+
+def test_original_management_decision_codec_and_public_class_identity(
+    exit_case: ManagementExitCase,
+) -> None:
+    assert PublicManagementRiskDecision is ManagementRiskDecision
+    assert PublicProducedManagementIntent is ProducedManagementIntent
+    codec = TypeAdapter(tuple[ManagementRiskDecision, ...])
+    wire = recorded_wire(codec, exit_case.decisions)
+    reopened = decode_recorded_wire(codec, wire)
+    assert reopened == exit_case.decisions
+    for actual, original in zip(reopened, exit_case.decisions, strict=True):
+        assert actual.pre_state == original.pre_state
+        assert actual.source_publication == original.source_publication
+        assert actual.produced.state.first_fill == original.produced.state.first_fill
+        assert actual.context_json is None
+        assert actual.context_missing == original.context_missing
+    assert exit_case.entry.runner.finance is not None
+    snapshot_codec = TypeAdapter(tuple[ReferenceFinanceSnapshot, ...])
+    snapshots = exit_case.entry.runner.finance.snapshots()
+    snapshot_wire = recorded_wire(snapshot_codec, snapshots)
+    assert "management_executions" not in snapshot_wire
+    assert decode_recorded_wire(snapshot_codec, snapshot_wire) == snapshots
+
+
+def test_entry_request_cannot_submit_a_management_decision_without_native_mutation(
+    exit_case: ManagementExitCase,
+) -> None:
+    finance = exit_case.entry.runner.finance
+    assert finance is not None
+    decision = exit_case.decisions[0]
+    before = finance.snapshots()
+    source = decision.produced.state
+    snapshot = next(row for row in before if row.profile is source.profile)
+    original_entry = next(
+        order for order in snapshot.engine.orders if order.order_id == source.entry_order_id
+    )
+    with pytest.raises(ValueError, match="ORIGINAL_MANAGEMENT_CURRENT_NATIVE_JOIN_UNAVAILABLE"):
+        finance.apply_management(
+            decision,
+            original_entry.request,
+            checkpoint=lambda: exit_case.entry.runner.checkpoint(exit_case.entry.completed),
+        )
+    assert finance.snapshots() == before
 
 
 def test_actual_original_fixed_stop_terminal_has_no_positive_management_view() -> None:

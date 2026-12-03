@@ -8,7 +8,9 @@ from typing import Any, cast
 
 import pytest
 
+from tests.security.native_prompt_canaries import native_prompt_canaries
 from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
+from trader.agent.brain.prompts import BP2_BASE_SOURCE, BP2_PORTFOLIO_SOURCE
 from trader.learn.memory import cards as intake
 from trader.learn.memory.cards import (
     CardBatchHoldCode,
@@ -24,6 +26,7 @@ from trader_domain.learn_pack import (
 )
 
 Code = CardBatchHoldCode
+_NATIVE_CANARIES = native_prompt_canaries()
 
 # Independent fixture limits from LE11: five cards, 8 KiB packed JSON, and
 # 64 Ki characters of raw summary. The approved intake derivation allows up to
@@ -226,7 +229,9 @@ def test_secret_shaped_text_never_reaches_a_returned_card_or_error(field: str) -
 
 
 @pytest.mark.parametrize("field", ["summary", "card_id"])
-@pytest.mark.parametrize("marker", [row[1] for row in CANARIES + VENUE_SECRETS])
+@pytest.mark.parametrize(
+    "marker", [row[1] for row in CANARIES + VENUE_SECRETS] + list(_NATIVE_CANARIES)
+)
 def test_original_fn15_canaries_and_venue_shapes_are_held_before_card_projection(
     field: str, marker: str
 ) -> None:
@@ -240,10 +245,10 @@ def test_original_fn15_canaries_and_venue_shapes_are_held_before_card_projection
 def test_scanner_failure_is_a_fixed_hold_without_payload_context(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    def broken(_text: str) -> tuple[object, ...]:
+    def broken(_text: str) -> bool:
         raise RuntimeError("synthetic-private-scanner-error")
 
-    monkeypatch.setattr(intake, "scan_text", broken)
+    monkeypatch.setattr(intake, "looks_like_secret", broken)
     error = _held(_raw([_row()]), {"card-a": b"original artifact a"}, Code.SECRET_REFUSED)
     assert "synthetic-private-scanner-error" not in str(error)
 
@@ -292,3 +297,29 @@ def test_an_absent_source_mapping_is_not_an_empty_verified_selection() -> None:
             b"[]", expected_batch_sha256=_sha(b"[]"), original_card_bytes=cast("Any", None)
         )
     assert caught.value.code is Code.SOURCE_UNAVAILABLE
+
+
+@pytest.mark.parametrize("field", ["card_id", "summary"])
+@pytest.mark.parametrize(
+    "public_text",
+    [
+        "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED",
+        BP2_BASE_SOURCE.artifact,
+        BP2_BASE_SOURCE.source_status,
+        BP2_PORTFOLIO_SOURCE.artifact,
+        BP2_PORTFOLIO_SOURCE.source_status,
+    ],
+)
+def test_original_public_card_data_and_copies_pass_the_original_loader(
+    field: str, public_text: str
+) -> None:
+    for supplied in (public_text, public_text.encode("utf-8").decode("utf-8")):
+        row = _row()
+        row[field] = supplied
+        expected = KnowledgeCard.model_validate(row, strict=True)
+        sources = {expected.card_id: b"original artifact a"}
+        result = _load(_raw([row]), sources)
+        assert result == (expected,)
+        assert getattr(result[0], field) == supplied
+        if field == "summary":
+            assert result[0].packed().summary.text == supplied

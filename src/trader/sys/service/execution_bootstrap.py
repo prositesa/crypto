@@ -113,6 +113,7 @@ if TYPE_CHECKING:
     from trader.sys.service.tool_simulation import ConfiguredSimulationJob
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.brain_entry_terms import CapturedEntryTerms
+    from trader_domain.brain_used_weights import UsedWeightsBundleV1
     from trader_domain.clock import Clock
     from trader_domain.market_models import StreamHost
     from trader_domain.risk_inputs import InstrumentRiskListing
@@ -352,11 +353,12 @@ class ProductionExecutionBootstrap:
         *,
         deadline_ns: int,
         original_entry_terms: CapturedEntryTerms | None = None,
+        used_weights: UsedWeightsBundleV1 | None = None,
     ) -> ToolSubmission:
         if self._closed or self._tool_closed:
             raise RuntimeInputsPendingError("TOOL_EXECUTION_CLOSED")
         if intent.book is RiskBook.SIMULATION:
-            if original_entry_terms is not None:
+            if original_entry_terms is not None or used_weights is not None:
                 raise RuntimeInputsPendingError("TOOL_ENTRY_TERMS_PAPER_ONLY")
             job = self._tool_simulation
             if job is None:
@@ -369,6 +371,13 @@ class ProductionExecutionBootstrap:
             or self._paper_ready_runtime is None
         ):
             raise RuntimeInputsPendingError("PAPER_EXECUTION_STARTUP_REQUIRED")
+        if used_weights is not None:
+            return await service.submit_tool(
+                intent,
+                deadline_ns=deadline_ns,
+                original_entry_terms=original_entry_terms,
+                used_weights=used_weights,
+            )
         if original_entry_terms is None:
             return await service.submit_tool(intent, deadline_ns=deadline_ns)
         return await service.submit_tool(

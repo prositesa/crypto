@@ -74,6 +74,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.brain_entry_terms import CapturedEntryTerms
+    from trader_domain.brain_used_weights import UsedWeightsBundleV1
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
     from trader_domain.paper_ports import PaperSaved
@@ -720,13 +721,22 @@ class NativePaperExecution:
         *,
         deadline_ns: int,
         original_entry_terms: CapturedEntryTerms | None = None,
+        used_weights: UsedWeightsBundleV1 | None = None,
     ) -> ToolSubmission:
         self._admit(intent, deadline_ns)
         if intent.origin is not IntentOrigin.AI:
             raise NativePaperExecutionUnavailable("PAPER_TOOL_AI_ORIGIN_REQUIRED")
-        return await self._retain(
+        operation = (
             self._submit_result(intent, deadline_ns, original_entry_terms=original_entry_terms)
+            if used_weights is None
+            else self._submit_result(
+                intent,
+                deadline_ns,
+                original_entry_terms=original_entry_terms,
+                used_weights=used_weights,
+            )
         )
+        return await self._retain(operation)
 
     async def _submit(self, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:
         return (await self._submit_result(intent, deadline_ns)).report
@@ -737,16 +747,25 @@ class NativePaperExecution:
         deadline_ns: int,
         *,
         original_entry_terms: CapturedEntryTerms | None = None,
+        used_weights: UsedWeightsBundleV1 | None = None,
     ) -> ToolSubmission:
         self._admit(intent, deadline_ns)
         # Merge only this forwarding seam AFTER the native owner's status/result-first fix.
-        captured = (
-            await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
-            if original_entry_terms is None
-            else await self._plans.capture_entry(
-                intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
+        if used_weights is not None:
+            captured = await self._plans.capture_entry(
+                intent,
+                deadline_ns=deadline_ns,
+                original_entry_terms=original_entry_terms,
+                used_weights=used_weights,
             )
-        )
+        else:
+            captured = (
+                await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
+                if original_entry_terms is None
+                else await self._plans.capture_entry(
+                    intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
+                )
+            )
         try:
             result = await self._submit_captured_result(intent, deadline_ns)
             dirty = self._last_market_dirty

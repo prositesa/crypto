@@ -81,6 +81,7 @@ if TYPE_CHECKING:
         _SourceOrigin,
     )
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader_domain.brain_used_weights import UsedWeightsBundleV1
     from trader_domain.paper_config import NativePaperConfigView
     from trader_domain.plan_records import PendingPlanFire
     from trader_domain.venue_profile import VenueProfile
@@ -291,6 +292,7 @@ class NativePaperPlans:
         *,
         deadline_ns: int,
         original_entry_terms: CapturedEntryTerms | None = None,
+        used_weights: UsedWeightsBundleV1 | None = None,
     ) -> _EntryCapture:
         """Capture once in the original retained submit Task, before its locks."""
         owner = self._owned()
@@ -310,9 +312,17 @@ class NativePaperPlans:
             or owner.source.clock.monotonic_ns() >= deadline_ns
         ):
             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
+        if used_weights is not None and original_entry_terms is None:
+            raise NativePaperPlanUnavailableError(
+                "PAPER_PLAN_ORIGINAL_WEIGHTED_ENTRY_TERMS_REQUIRED"
+            )
         _capture_entry_domain(owner, intent, original_entry_terms)
         image, generation = await _capture_management_origin(
-            owner, intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
+            owner,
+            intent,
+            deadline_ns=deadline_ns,
+            original_entry_terms=original_entry_terms,
+            used_weights=used_weights,
         )
         _check_owners(owner)
         if (
@@ -728,6 +738,7 @@ async def _capture_management_origin(
     *,
     deadline_ns: int,
     original_entry_terms: CapturedEntryTerms | None = None,
+    used_weights: UsedWeightsBundleV1 | None = None,
 ) -> tuple[str | None, ConfigurationGeneration | None]:
     """Capture the original AI entry inside its retained operation, before TX1.
 
@@ -749,13 +760,22 @@ async def _capture_management_origin(
     accepted = authorities.accepted_entry(intent.decision_id)
     if accepted is None:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_UNAVAILABLE")
-    captured = (
-        capture_management_entry(owner.source.settings, intent, accepted)
-        if original_entry_terms is None
-        else capture_management_entry(
-            owner.source.settings, intent, accepted, original_entry_terms=original_entry_terms
+    if used_weights is not None:
+        captured = capture_management_entry(
+            owner.source.settings,
+            intent,
+            accepted,
+            original_entry_terms=original_entry_terms,
+            used_weights=used_weights,
         )
-    )
+    else:
+        captured = (
+            capture_management_entry(owner.source.settings, intent, accepted)
+            if original_entry_terms is None
+            else capture_management_entry(
+                owner.source.settings, intent, accepted, original_entry_terms=original_entry_terms
+            )
+        )
     image = management_entry_bytes(captured).decode("ascii")
     after = await owner.source.core.run(owner.source.store.configuration_generation)
     _check_owners(owner)

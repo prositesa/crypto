@@ -74,6 +74,7 @@ if TYPE_CHECKING:
     from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.ai_health import AiHealthPort
     from trader_domain.brain_entry_terms import CapturedEntryTerms
+    from trader_domain.brain_used_weights import UsedWeightsBundleV1
     from trader_domain.risk_intent import TradeIntent
 
     class _ChildParent(Protocol):
@@ -455,8 +456,16 @@ class NativePaperService:
         *,
         deadline_ns: int,
         original_entry_terms: CapturedEntryTerms | None = None,
+        used_weights: UsedWeightsBundleV1 | None = None,
     ) -> ToolSubmission:
         owner = _required_service_execution(self)
+        if used_weights is not None:
+            return await owner.submit_tool(
+                intent,
+                deadline_ns=deadline_ns,
+                original_entry_terms=original_entry_terms,
+                used_weights=used_weights,
+            )
         if original_entry_terms is None:
             return await owner.submit_tool(intent, deadline_ns=deadline_ns)
         return await owner.submit_tool(

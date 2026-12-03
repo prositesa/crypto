@@ -26,6 +26,7 @@ from trader_domain.brain_records import (
     JournalEntry,
     chain,
 )
+from trader_domain.brain_used_weights import UsedWeightsBundleV1
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.learn_adapt import ParamValue
 from trader_domain.manage_params import checked_values
@@ -33,6 +34,8 @@ from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
 
 _FORMAT: Final = "trader.native-management-entry-origin.v1"
 _FORMAT_TERMS: Final = "trader.native-management-entry-origin.v2"
+_FORMAT_WEIGHTS: Final = "trader.native-management-entry-origin.v3"
+_WEIGHT_FIELDS: Final = frozenset({"used_weights_json", "used_weights_sha256"})
 _TERM_FIELDS: Final = frozenset(
     {
         "decision_id",
@@ -91,6 +94,8 @@ class NativeManagementEntryOrigin:
     tradfi_weekend_hold: bool
     btc_shock_be: bool
     original_entry_terms: CapturedEntryTerms | None = None
+    used_weights_json: str | None = None
+    used_weights_sha256: str | None = None
 
     def __post_init__(self) -> None:
         if type(self.intent) is not TradeIntent or type(self.decision) is not DecisionV2:
@@ -120,6 +125,27 @@ class NativeManagementEntryOrigin:
         terms = self.original_entry_terms
         if terms is not None:
             _check_entry_terms(intent, decision, terms)
+        _check_used_weights(self)
+
+
+def _check_used_weights(origin: NativeManagementEntryOrigin) -> UsedWeightsBundleV1 | None:
+    raw, digest = origin.used_weights_json, origin.used_weights_sha256
+    if raw is None and digest is None:
+        return None
+    if type(raw) is not str or type(digest) is not str:
+        raise ValueError("original USED weights require both canonical bytes and hash")
+    TypeAdapter(Sha256Hex).validate_python(digest, strict=True)
+    bundle = UsedWeightsBundleV1.model_validate_json(raw, strict=True)
+    if (
+        bundle.canonical().decode("utf-8") != raw
+        or bundle.sha256() != digest
+        or bundle.original_book is not origin.intent.book
+        or bundle.decision_id != origin.intent.decision_id
+        or bundle.decision.record_hash != origin.decision_record_hash
+        or bundle.final_call.record_hash != origin.final_call_record_hash
+    ):
+        raise ValueError("USED weights differ from the original accepted entry")
+    return bundle
 
 
 def _check_entry_terms(
@@ -157,6 +183,7 @@ def capture_management_entry(
     accepted: tuple[DecisionV2, JournalEntry, JournalEntry],
     *,
     original_entry_terms: CapturedEntryTerms | None = None,
+    used_weights: UsedWeightsBundleV1 | None = None,
 ) -> NativeManagementEntryOrigin:
     """Bind the accepted owner's existing result; no parser or authority fallback."""
     if (
@@ -200,6 +227,17 @@ def capture_management_entry(
     ):
         raise ValueError("management entry references differ from the accepted original decision")
     selected = management_settings(settings)
+    if used_weights is not None:
+        if type(used_weights) is not UsedWeightsBundleV1:
+            raise TypeError("the original USED weights bundle required")
+        if (
+            used_weights.cycle_id != record.cycle_id
+            or used_weights.episode_id != record.episode_id
+            or used_weights.pack_ref != record.outcome.pack_ref
+            or used_weights.decision.prev_hash != decision_entry.prev_hash
+            or used_weights.final_call.prev_hash != final_entry.prev_hash
+        ):
+            raise ValueError("USED weights references differ from the accepted original cut")
     return NativeManagementEntryOrigin(
         intent=intent,
         decision=decision,
@@ -209,6 +247,10 @@ def capture_management_entry(
         tradfi_weekend_hold=selected.tradfi_weekend_hold,
         btc_shock_be=selected.btc_shock_be,
         original_entry_terms=original_entry_terms,
+        used_weights_json=None
+        if used_weights is None
+        else used_weights.canonical().decode("utf-8"),
+        used_weights_sha256=None if used_weights is None else used_weights.sha256(),
     )
 
 
@@ -233,18 +275,27 @@ def management_entry_bytes(origin: NativeManagementEntryOrigin) -> bytes:
         data["original_entry_terms"] = loads_strict(
             TypeAdapter(CapturedEntryTerms).dump_json(origin.original_entry_terms)
         )
+    if origin.used_weights_json is not None:
+        data["format"] = _FORMAT_WEIGHTS
+        data["used_weights_json"] = origin.used_weights_json
+        data["used_weights_sha256"] = origin.used_weights_sha256
     return canonical_bytes(data)
 
 
 def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
     """Read only explicit stored values; absent legacy origins have no reconstruction."""
     data = loads_strict(raw)
-    with_terms = type(data) is dict and data.get("format") == _FORMAT_TERMS
-    expected = _FIELDS | {"original_entry_terms"} if with_terms else _FIELDS
+    with_weights = type(data) is dict and data.get("format") == _FORMAT_WEIGHTS
+    with_terms = type(data) is dict and (
+        data.get("format") == _FORMAT_TERMS or (with_weights and "original_entry_terms" in data)
+    )
+    expected = _FIELDS | ({"original_entry_terms"} if with_terms else set())
+    if with_weights:
+        expected |= _WEIGHT_FIELDS
     if (
         type(data) is not dict
         or set(data) != expected
-        or data["format"] not in {_FORMAT, _FORMAT_TERMS}
+        or data["format"] not in {_FORMAT, _FORMAT_TERMS, _FORMAT_WEIGHTS}
         or canonical_bytes(data) != raw
     ):
         raise ValueError("canonical closed management entry origin required")
@@ -275,6 +326,8 @@ def decode_management_entry(raw: bytes) -> NativeManagementEntryOrigin:
         ),
         btc_shock_be=TypeAdapter(bool).validate_python(data["btc_shock_be"], strict=True),
         original_entry_terms=terms,
+        used_weights_json=None if not with_weights else data["used_weights_json"],
+        used_weights_sha256=None if not with_weights else data["used_weights_sha256"],
     )
     if management_entry_bytes(origin) != raw:
         raise ValueError("management entry origin spelling differs")

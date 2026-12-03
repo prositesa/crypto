@@ -51,6 +51,8 @@ Coherent financial construction is now composed from exact da3 Git bytes:19 prod
 
 The minimal original neutral DATA move is complete with SAME source-C0: original promotion model bytes now live in domain/promotion_models and the three original strategy-registration record bodies in domain/strategy_registration. Old imports reexport the SAME objects and retain all79+16 original bindings; Store changes only its three import modules, preserving every method/SQL/FULL/ID/audit/deadline. Ruff/format/strict7 and AST/compile/namespace PASS. Four independent legacy-wire/digest/API controls are written but LinuxUNRUN. No newer P16 policy/catalogue/monitor/field/bounds behavior is imported; its owner will apply the same factoring to modern bodies serially. Actual remaining DAG/Root-only edges need the original P12 concrete-family injection before full-tree acceptance.
 
+The original management-factory duplication is now removed in the current consumer: PositionManager delegates its sole _prepare call to the accepted public management_intent with the original entry/trade/client/state/step/event/time operands. Only duplicated private _fraction/_intent and newly unused imports are deleted. The original factory preserves exact quantity rounding and clears five entry-only OP2 fields; every other current manager method and horizon/recovery/risk path is unchanged. SAME receiving source-C0 and Ruff/format/strict4/AST PASS. Three existing position tests are the affected Linux scope; runtimeUNRUN. No broader newer manager runtime is imported.
+
 ## Remaining work
 
 | Obligation | Required next evidence |

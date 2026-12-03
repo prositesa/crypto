@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
 
 from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.repos.promotion import PromotionRepository
 from trader.store.settings import SynchronousMode
 from trader_domain.first_live_evidence import (
     FirstLiveEvidenceArtifact,
@@ -304,3 +305,23 @@ class FirstLiveEvidencePublisher:
         if cancelled:
             raise asyncio.CancelledError
         return result
+
+
+def original_first_live_publisher(
+    owner: WriterThread,
+    source: OriginalModeEvidenceSource | None,
+    *,
+    actor: str,
+) -> FirstLiveEvidencePublisher:
+    """Compose original stage custody and gate on the caller's FULL Core owner.
+
+    The mode-evidence owner remains explicit. An empty original promotion cut
+    supplies no assignment and therefore produces UNKNOWN, never a mode grant.
+    """
+    return FirstLiveEvidencePublisher(
+        owner,
+        source,
+        OriginalP16Gate(),
+        stage_source=PromotionRepository(owner),
+        actor=actor,
+    )

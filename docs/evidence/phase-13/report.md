@@ -280,6 +280,15 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   Ruff/format/compile/mypy4 pass. Direct controls and native attachment are UNRUN;
   no missing role, real-position SHADOW protection or external evidence is filled.
 
+- First-live composition now constructs the original PromotionRepository stage
+  reader and original gate. The eight prerequisites are byte-exact from P16's
+  frozen 2e8fd207 offer; previous first-live definitions remain unchanged. Four
+  direct controls retain empty native stage as UNKNOWN through actual FULL and
+  reopen, and retain physical owner/absolute deadline errors. Same integrated
+  source review CLOSED0, Ruff/format/compile/mypy10 pass; execution is UNRUN.
+  Nonempty original stage, mode/intent/twin custody and evidence remain separate
+  actual producers; this factory adds no mode, stage or gate PASS.
+
 - H-6 source reconciliation remains an actual financial prerequisite: the
   current queue STRESS flag does not implement paired T2 2x costs/worse-of,
   adverse-only funding over +/-15 seconds, whole-margin/profile-window

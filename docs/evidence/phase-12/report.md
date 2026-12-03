@@ -28,6 +28,8 @@ The original financial pattern reader/registration projection is integrated from
 
 Passive native execution-time source e419 is now integrated with exact original booking-clock sampling and typed core_content compatibility. Only newly absent execution_times is omitted from original content records; all other legacy None fields remain and known timing metadata binds normally. The same source review accepts this helper/clock scope and its sixteen controls are runtime UNRUN. Full persistent-join compatibility remains OPEN until the existing original-risk, episode and financial-document hash consumers use that same representation and their outer join is qualified. This adds no funding/exposure/cost/margin calculation and does not establish H6/STRESS2.
 
+Original report mark capture ports b06 are integrated byte-identically with scoped source C0 and affected strict static checks passed. They preserve selected native decision/arrival/conditional-trigger observations, explicit missing values and mandatory caller byte/checkpoint bounds. This is the producer leaf only: actual safe post-protection hooks and Shortfall source joins are still under construction and remain unqualified.
+
 ## One remaining-work list
 
 | Scope | Required remaining result |

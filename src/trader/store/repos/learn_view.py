@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Reuse the original Store decoders on their same owned Writer.
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -260,8 +261,17 @@ class LearnViewRepository:
             self._deadline(deadline_ns)
             if writer.transaction_active:
                 raise RepositoryError("LEARN_VIEW_COMMITTED_ROWS_REQUIRED")
-            with writer.transaction():
-                AuditLog(writer, self.clock).verify_new()
+            parent = writer._active_read_budget() is not None
+            transaction = nullcontext() if parent else writer.transaction()
+            budget = (
+                writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+                if parent
+                else writer.read_budget(lambda: self._deadline(deadline_ns))
+            )
+            with transaction, budget:
+                check = writer.check_read_budget
+                check()
+                AuditLog(writer, self.clock, abort_check=check).verify_new()
                 captured = self.clock.now_utc_ns()
                 if type(captured) is not int or captured < 0:
                     raise RepositoryError("LEARN_VIEW_CORE_UTC_UNAVAILABLE")
@@ -297,7 +307,7 @@ class LearnViewRepository:
                 result = []
                 cursor = after_run_id
                 for row in metadata[:limit]:
-                    self._deadline(deadline_ns)
+                    check()
                     projected, cost = self._run(writer, row, cut, MAX_PAGE_BYTES - used)
                     if projected is None:
                         reasons = (*reasons, "PAGE_PAYLOAD_BUDGET")
@@ -305,7 +315,7 @@ class LearnViewRepository:
                     result.append(projected)
                     used += cost
                     cursor = projected.run_id
-                self._deadline(deadline_ns)
+                check()
                 return StoredLearningPage(
                     tuple(result),
                     cursor,
@@ -320,7 +330,9 @@ class LearnViewRepository:
                     reasons,
                 )
 
-        return self.owner.call(read)
+        result = self.owner.call(read)
+        self._deadline(deadline_ns)
+        return result
 
     def _run(
         self, writer: WriterConnection, row: Row, cut: int, available: int

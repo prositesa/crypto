@@ -302,6 +302,18 @@ mapping and the numeric boundary remain explicit HOLD. Both successors have
 the same integrated source-C0 review and affected static passes; no candidate,
 statistical/runtime/native or phase acceptance follows.
 
+The P17-reported LearningCenter deadline gap is now repaired on the original
+LearnViewRepository.page. Normal reads enter the original transaction before a
+read budget; a real existing parent lease is narrowed without opening another
+transaction. Audit verification and SQLite progress use that same immutable
+Core deadline, and the public reader checks it after COMMIT/lease cleanup.
+LearningCenter also checks the original horizon before/after each unchanged
+row projection and before returning the page. SQL, audit cut, cursor, fields,
+amounts and the existing caller-transaction refusal remain unchanged. The same
+integrated source review is C0 and affected Ruff/format/mypy/compile pass.
+Seven new actual Store/L1 SQL, parent-lease, post-COMMIT and projection controls
+are UNRUN; no runtime before/after, native or phase acceptance is claimed.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

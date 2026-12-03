@@ -569,7 +569,11 @@ class BrainCallResult(WireModel):
             raise ValueError("lockdown_ok is false exactly when the reason is LOCKDOWN_VIOLATION")
         if self.quota_until_utc_ns is not None and self.reason is not BrainReason.QUOTA_EXHAUSTED:
             raise ValueError("quota_until_utc_ns belongs to a QUOTA_EXHAUSTED result only")
-        if self.received_utc_ns < self.started_utc_ns:
+        # A physical ordinary companion preserves actual caller UTC labels;
+        # Core still owns the original MONO/peer/INV/effect verdict separately.
+        if self.received_utc_ns < self.started_utc_ns and (
+            self.native_completion is None or type(self) is not BrainCallResult
+        ):
             raise ValueError("received before started")
         if self.exit_code is not None and self.signal is not None:
             raise ValueError("a process ends with an exit code or by a signal, not both")
@@ -856,6 +860,9 @@ class InvocationMetadataV2(WireModel):
     output_schema_id: SchemaId
     schema_sha256: Sha256Hex | None
     expected_charter_sha256: Sha256Hex
+    original_call_window: OriginalCallWindowV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     work_declared_record_hash: Sha256Hex | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -883,6 +890,12 @@ class InvocationMetadataV2(WireModel):
             raise ValueError("WORK metadata declaration differs")
         if self.coordinator_declared_record_hash is not None and self.probe_only:
             raise ValueError("a coordinator is an original decision call")
+        if self.original_call_window is not None and (
+            self.work_declared_record_hash is not None
+            or self.coordinator_declared_record_hash is not None
+            or self.probe_only
+        ):
+            raise ValueError("ordinary window requires its original ordinary context")
         return self
 
 
@@ -913,7 +926,11 @@ def _metadata_consistent(context: NativeInvocationMetadata) -> None:
     if without_schema != (context.schema_sha256 is None):
         raise ValueError("invocation schema presence differs")
     if context.deadline_utc_ns < context.issued_utc_ns and not (
-        isinstance(context, InvocationMetadataV2) and context.work_declared_record_hash is not None
+        isinstance(context, InvocationMetadataV2)
+        and (
+            context.work_declared_record_hash is not None
+            or context.original_call_window is not None
+        )
     ):
         raise ValueError("invocation deadline elapsed")
 
@@ -1056,6 +1073,12 @@ def _invocation_consistent(
         context.kind is not InvocationKind.FINAL or context.episode_id != request.scope.episode_id
     ):
         raise ValueError("management invocation scope differs")
+    if (
+        isinstance(context, InvocationMetadataV2)
+        and context.original_call_window is not None
+        and (type(request) is not BrainCallRequest or request.purpose is not CallPurpose.DECISION)
+    ):
+        raise ValueError("ordinary window needs its original ordinary DECISION request")
     if (schema_json is None) != (context.schema_sha256 is None):
         raise ValueError("invocation schema presence differs")
     if schema_json is not None:
@@ -1100,27 +1123,35 @@ class InvocationReplayGuard:
             raise ValueError("native invocation and clock required")
         native = native_invocation(invocation)
         context = native.context
-        work = isinstance(native, WorkInvocationV2)
-        if isinstance(native, WorkInvocationV2):
-            window = native.call_window
-            if (
-                type(now_mono_ns) is not int
-                or (boot_id, time_namespace) != (window.boot_id, window.time_namespace)
-                or not window.issued_mono_ns <= now_mono_ns < window.expires_mono_ns
-            ):
-                raise ValueError("WORK original native window refused")
+        ordinary_window = (
+            context.original_call_window if isinstance(context, InvocationMetadataV2) else None
+        )
+        window = native.call_window if isinstance(native, WorkInvocationV2) else ordinary_window
+        if window is not None and (
+            type(now_mono_ns) is not int
+            or (boot_id, time_namespace) != (window.boot_id, window.time_namespace)
+            or not window.issued_mono_ns <= now_mono_ns < window.expires_mono_ns
+        ):
+            raise ValueError(
+                "WORK original native window refused"
+                if isinstance(native, WorkInvocationV2)
+                else "ordinary original native window refused"
+            )
         if (
             (context.provider_id, context.runner_uid, context.start_nonce)
             != (self._hello.provider_id, self._uid, self._hello.start_nonce)
-            or (not work and not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns)
-            or (not work and self._last is not None and now_utc_ns < self._last)
+            or (
+                window is None
+                and not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns
+            )
+            or (window is None and self._last is not None and now_utc_ns < self._last)
             or context.call_id in self._seen_calls
             or native.request.request_id in self._seen_requests
         ):
             raise ValueError("invocation binding, time or replay refused")
         self._seen_calls.add(context.call_id)
         self._seen_requests.add(native.request.request_id)
-        if not work:
+        if window is None:
             self._last = now_utc_ns
         return native
 

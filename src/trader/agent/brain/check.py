@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 from pydantic import BaseModel, ValidationError
 from pydantic_core import PydanticSerializationError
 
+from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_management_context import PreparedManagementContext
@@ -31,7 +32,9 @@ from trader_domain.brain_outputs import (
 )
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
+    ExchangeTimingV1,
     ManagementCompletionReceiptV1,
+    OriginalDeadlineV1,
     management_completion_time_reason,
 )
 from trader_domain.brain_wire import (
@@ -48,6 +51,7 @@ from trader_domain.brain_wire import (
 from trader_domain.canonical_json import canonical_sha256
 
 if TYPE_CHECKING:
+    from trader_domain.brain_invocation import OriginalCallWindowV1
     from trader_domain.clock import Clock
 
 
@@ -237,6 +241,48 @@ class OutputCheck:
         reason = management_completion_time_reason(receipt)
         if reason is not None:
             return Abstain(reason, "answer is outside the original native call window")
+        return self._semantic(native)
+
+    def check_ordinary_completion(
+        self,
+        result: BrainCallResult,
+        *,
+        original: OriginalDeadlineV1,
+        dispatched: ExchangeTimingV1,
+        received: ExchangeTimingV1,
+        window: OriginalCallWindowV1,
+    ) -> Parsed | Abstain:
+        """Semantic-only B2 after the owner binds actual INV, completion and native scope."""
+        try:
+            native = _native(result, BrainCallResult)
+            _, now_mono = self._read_clock()
+        except ValueError:
+            return Abstain(BrainReason.INVALID_OUTPUT, "invalid native ordinary result")
+        request = self._request
+        if (
+            type(request) is not BrainCallRequest
+            or native.native_completion is None
+            or (native.request_id, native.provider_id, native.account_id, native.model)
+            != (request.request_id, self._provider, request.account_id, request.model_id)
+        ):
+            return Abstain(BrainReason.INVALID_OUTPUT, "answer belongs to another call")
+        timing = assess_owned_call_timing(
+            original, received, after=dispatched, original_window=window
+        )
+        observation = received.observation
+        if (
+            timing.state is not CallTimingState.IN_WINDOW
+            or observation is None
+            or timing.deadline_mono_ns is None
+            or not self._started_mono_ns <= observation.monotonic_ns <= now_mono
+            or now_mono >= min(timing.deadline_mono_ns, window.expires_mono_ns)
+        ):
+            return Abstain(
+                BrainReason.LATE
+                if timing.state is CallTimingState.LATE
+                else BrainReason.STALE_RESPONSE,
+                "answer is outside the original ordinary call window",
+            )
         return self._semantic(native)
 
     def check_work_completion(

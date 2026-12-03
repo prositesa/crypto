@@ -26,6 +26,7 @@ from weakref import WeakSet
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import MAX_INT64, AccountId
+from trader_domain.brain_invocation import OriginalCallWindowV1
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
@@ -239,6 +240,7 @@ class CallContext:
     probe_only: bool = False
     expected_charter_sha256: str | None = None
     executed_metadata: InvocationMetadataV2 | None = None
+    ordinary_window: OriginalCallWindowV1 | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -279,8 +281,18 @@ class CallContext:
         elif self.executed_metadata is not None:
             raise ClientHeldError("WORK metadata on an ordinary call")
 
+    def _check_ordinary_window(self) -> None:
+        if self.ordinary_window is not None and (
+            type(self.request) is not BrainCallRequest
+            or self.request.purpose is not CallPurpose.DECISION
+            or self.executed_metadata is not None
+            or self.probe_only
+        ):
+            raise ClientHeldError("ordinary operation window on another invocation")
+
     def _check_invocation(self) -> None:
         self._check_work_invocation()
+        self._check_ordinary_window()
         if self.expected_charter_sha256 is not None and (
             type(self.expected_charter_sha256) is not str
             or re.fullmatch(r"[0-9a-f]{64}", self.expected_charter_sha256) is None
@@ -1141,6 +1153,8 @@ class AttestCallClient(AttestFaultClient):
             self._clock,
             executed_metadata=context.executed_metadata,
             operation_start=operation_start,
+            ordinary_window=context.ordinary_window,
+            native_completion=completion,
         )
         if self._native_completion is not None:
             result = BrainCallResult.model_validate(

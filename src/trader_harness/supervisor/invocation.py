@@ -165,6 +165,9 @@ def context_of(invocation: NativeBrainInvocation) -> CallContext:
             else None
         ),
         executed_metadata=native.context if isinstance(native, WorkInvocationV2) else None,
+        ordinary_window=(
+            native.context.original_call_window if isinstance(native, BrainInvocationV2) else None
+        ),
     )
 
 
@@ -418,7 +421,10 @@ class InvocationSession:
             (LinkVerb.WORK_INVOKE_V2, WorkInvocationV2),
         ):
             native = native_invocation(frame.body)
-            if isinstance(native, WorkInvocationV2):
+            if isinstance(native, WorkInvocationV2) or (
+                isinstance(native, BrainInvocationV2)
+                and native.context.original_call_window is not None
+            ):
                 boot, namespace = AccountOperationClient._native_domain()  # noqa: SLF001 -- Existing native identity measurement, no operation/custody reuse.
                 invocation = self._guard.take(
                     native,
@@ -494,9 +500,20 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DISABLED, code, started)
             return
         request = invocation.request
-        if isinstance(invocation, WorkInvocationV2):
+        ordinary_window = (
+            invocation.context.original_call_window
+            if isinstance(invocation, BrainInvocationV2)
+            else None
+        )
+        if isinstance(invocation, WorkInvocationV2) or ordinary_window is not None:
             boot, namespace = AccountOperationClient._native_domain()  # noqa: SLF001 -- Same actual native measurement before execution.
-            window = invocation.call_window
+            window = (
+                invocation.call_window
+                if isinstance(invocation, WorkInvocationV2)
+                else ordinary_window
+            )
+            if window is None:
+                raise InvocationSessionError("original invocation window required")
             if (boot, namespace) != (
                 window.boot_id,
                 window.time_namespace,
@@ -568,6 +585,7 @@ class InvocationSession:
             work_window=invocation.call_window
             if isinstance(invocation, WorkInvocationV2)
             else None,
+            ordinary_window=ordinary_window,
         )
         try:
             async with asyncio.timeout(remaining / NS_PER_S):

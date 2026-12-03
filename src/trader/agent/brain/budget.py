@@ -549,15 +549,26 @@ class CallBudget:
         ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
+        entries, dispatched, completed = self._ledger(now)
+        ordinary = (
+            self._management_slot(held, entries)
+            if isinstance(held, AiDispatchRecordV3)
+            and held.coordinator_call_window is None
+            and self._management_slot is not None
+            else "LEGACY_UTC"
+        )
+        if ordinary == "UNKNOWN":
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
         if held.at_utc_ns > now or (
-            not isinstance(held, AiDispatchRecordV4) and held.deadline_utc_ns < now
+            ordinary != "LIVE"
+            and not isinstance(held, AiDispatchRecordV4)
+            and held.deadline_utc_ns < now
         ):
             raise BudgetRefusedError(BrainReason.LATE)
         held = type(record).model_validate(
             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
         )
         limits = self._settings.budget(held.provider_id)
-        entries, dispatched, completed = self._ledger(now)
         if isinstance(held, AiDispatchRecordV4):
             self._work_plan(held, entries)
         if isinstance(held, AiDispatchRecordV4) and (

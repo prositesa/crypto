@@ -1059,6 +1059,14 @@ class MarketHub:
         """Attach/detach the caller-owned synchronous capture on this existing publisher."""
         self._native_events.set_paper_capture(capture)
 
+    def compare_paper_capture(
+        self,
+        expected: "Callable[[NativeData], RawPaperCapture] | None",
+        replacement: "Callable[[NativeData], RawPaperCapture] | None",
+    ) -> bool:
+        """Attach or detach only the retained callback binding on this owner."""
+        return self._native_events.compare_paper_capture(expected, replacement)
+
     def paper_book_origin(self, key: "InstrumentKey", book: "BookView") -> "BookOrigin | None":
         """Borrow this hub's original keeper metadata; no read or timestamp is renewed."""
         return self._sync.book_origin(key, book)

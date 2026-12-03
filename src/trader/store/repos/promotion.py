@@ -23,11 +23,12 @@ from trader.store.promotion_catalogue import (
     CataloguePage,
 )
 from trader.store.repos.base import outbox_pending
+from trader.store.repos.learn_schedule import LearnScheduleRepository
 from trader.store.repos.strategy import StrategyRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, canonical_sha256
 from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
-from trader_domain.promo_desk import DeskVerdict
+from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
 from trader_domain.promo_stage import Stage, canonical_stage, rung_index
 from trader_domain.promotion_catalogue_port import CatalogueCursorError
 from trader_domain.promotion_models import (
@@ -58,6 +59,7 @@ from trader_domain.promotion_models import (
     PromotionUnavailable,
     PromotionUninitializedResult,
     SourceDocument,
+    SourceKind,
     StoredPromotionCommand,
     StoredPromotionResult,
     UninitializedPromotionResult,
@@ -70,6 +72,7 @@ if TYPE_CHECKING:
     from contextlib import AbstractContextManager
 
     from trader.store.connection import WriterConnection
+    from trader.store.repos.learn_schedule import StoredEvaluationInterval
 
 type PromotionEvaluator = Callable[
     [WriterConnection, PromotionSnapshot, PromotionInput, tuple[SourceDocument, ...]],
@@ -111,6 +114,15 @@ class _CaptureContext:
 class _OperationContext:
     request: StoredPromotionCommand
     result: StoredPromotionResult
+
+
+@dataclass(frozen=True, slots=True)
+class CurrentPromotionCommand:
+    """Current state origin and separate original command context, without a grant."""
+
+    snapshot: PromotionSnapshot
+    state_origin: CatalogueOrigin
+    command_origin: CatalogueOrigin | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -178,6 +190,7 @@ class _CatalogueRead:
     remaining: int
     charged: set[tuple[str, int]] = field(default_factory=set)
     origins: dict[int, CatalogueOrigin] = field(default_factory=dict)
+    max_origin_records: int | None = None
 
     def reserve(self, kind: str, sequence: int, size: object, bound: int) -> None:
         if type(size) is not int or not 0 < size <= bound:
@@ -509,6 +522,8 @@ class PromotionRepository:
     ) -> CatalogueOrigin:
         if sequence in read.origins:
             return read.origins[sequence]
+        if read.max_origin_records is not None and len(read.origins) >= read.max_origin_records:
+            raise CatalogueBudgetError("PROMOTION_CURRENT_COMMAND_RECORD_ALLOCATION_LIMIT")
         if sequence > read.cut.sequence:
             raise AuditIntegrityError("PROMOTION_CATALOGUE_ORIGIN_AFTER_CUT")
         headers = writer.query(
@@ -815,6 +830,123 @@ class PromotionRepository:
         if not writer.transaction_active:
             raise PromotionStoreError("PROMOTION_CALLER_FULL_TRANSACTION_REQUIRED")
         self._audit(writer, deadline_ns).verify_new()
+
+    def _current_command_parent(
+        self, writer: WriterConnection, origin: CatalogueOrigin, version_id: str
+    ) -> tuple[int, int | None] | None:
+        request = origin.request
+        expected_revision: int | None = None
+        if isinstance(request, PromotionMonitorInput):
+            rows = writer.query(
+                "SELECT audit_seq FROM promotion_record WHERE operation_id=? LIMIT 1",
+                (request.promotion_operation_id,),
+            )
+        elif isinstance(origin.result, PromotionBundleResult):
+            changes = tuple(
+                change
+                for change in origin.result.decision.participants
+                if change.state.version_id == version_id
+            )
+            if len(changes) != 1:
+                return None
+            expected_revision = changes[0].expected_revision
+            rows = writer.query(
+                "SELECT audit_seq FROM promotion_state WHERE version_id=? AND revision=? LIMIT 1",
+                (version_id, expected_revision),
+            )
+        else:
+            return None
+        return None if not rows else (_sequence(rows[0][0]), expected_revision)
+
+    def _current_command_origin(
+        self,
+        writer: WriterConnection,
+        state_origin: CatalogueOrigin,
+        version_id: str,
+        niche_id: str,
+        read: _CatalogueRead,
+        deadline_ns: int,
+    ) -> CatalogueOrigin | None:
+        origin = state_origin
+        seen: set[int] = set()
+        while True:
+            self._read_check(writer, deadline_ns)
+            if origin.audit_sequence in seen:
+                raise AuditIntegrityError("PROMOTION_CURRENT_COMMAND_ANCESTRY_CYCLE")
+            seen.add(origin.audit_sequence)
+            request = origin.request
+            if request.niche_id != niche_id:
+                raise AuditIntegrityError("PROMOTION_CURRENT_COMMAND_NICHE_MISMATCH")
+            if (
+                not isinstance(request, PromotionMonitorInput)
+                and version_id in request.candidate_ids
+            ):
+                return origin
+            parent = self._current_command_parent(writer, origin, version_id)
+            if parent is None:
+                return None
+            sequence, expected_revision = parent
+            if sequence >= origin.audit_sequence:
+                raise AuditIntegrityError("PROMOTION_CURRENT_COMMAND_REFERENCE_NOT_PRIOR")
+            origin = self._catalogue_origin(writer, sequence, read, deadline_ns)
+            if expected_revision is not None:
+                if not isinstance(origin.result, PromotionResult):
+                    raise AuditIntegrityError("PROMOTION_CURRENT_COMMAND_PRIOR_STATE_REQUIRED")
+                revision, state = self._original_state(origin.result, version_id)
+                if revision != expected_revision or state.niche_id != niche_id:
+                    raise AuditIntegrityError("PROMOTION_CURRENT_COMMAND_PRIOR_REVISION_CHANGED")
+
+    def current_command_pending(
+        self,
+        writer: WriterConnection,
+        version_id: str,
+        niche_id: str,
+        *,
+        max_origin_records: int,
+        max_origin_bytes: int,
+        deadline_ns: int,
+    ) -> CurrentPromotionCommand | None:
+        """Read exact current state and finite reference-linked command ancestry.
+
+        No latest-command scan, job, transaction, source fact or stage is created.
+        The same caller FULL/read lease and immutable deadline remain installed.
+        """
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise PromotionStoreError("PROMOTION_CALLER_FULL_TRANSACTION_REQUIRED")
+        if (
+            type(max_origin_records) is not int
+            or not 0 <= max_origin_records <= INT64_MAX
+            or type(max_origin_bytes) is not int
+            or not 1 <= max_origin_bytes <= INT64_MAX
+        ):
+            raise PromotionStoreError("PROMOTION_CURRENT_COMMAND_ALLOCATIONS_REQUIRED")
+        with self._read_budget(writer, deadline_ns):
+            cut = self._audit(writer, deadline_ns).verify_new()
+            read = _CatalogueRead(cut, max_origin_bytes, max_origin_records=max_origin_records)
+            captured = self._capture_context(
+                writer,
+                version_id,
+                niche_id,
+                deadline_ns,
+                include_participants=False,
+                catalogue=read,
+            )
+            original = captured.original_state_result
+            if captured.snapshot.state is None:
+                self._read_check(writer, deadline_ns)
+                return None
+            if original is None:
+                raise AuditIntegrityError("PROMOTION_CURRENT_COMMAND_STATE_ORIGIN_MISSING")
+            state_origin = self._catalogue_origin(
+                writer, original.audit_sequence, read, deadline_ns
+            )
+            command = self._current_command_origin(
+                writer, state_origin, version_id, niche_id, read, deadline_ns
+            )
+            self._read_check(writer, deadline_ns)
+            return CurrentPromotionCommand(captured.snapshot, state_origin, command)
 
     def capture_pending(
         self, writer: WriterConnection, version_id: str, niche_id: str, *, deadline_ns: int
@@ -1204,27 +1336,70 @@ class PromotionRepository:
         return await self._run(operation)
 
     def _source_headers(
-        self, writer: WriterConnection, request: StoredPromotionCommand, deadline_ns: int
+        self,
+        writer: WriterConnection,
+        request: StoredPromotionCommand,
+        deadline_ns: int,
+        interval_source: LearnScheduleRepository | None = None,
     ) -> tuple[_SourceHeader, ...]:
         """Reject oversized selected sources before audit verification can decode them."""
         result: list[_SourceHeader] = []
         for reference in request.sources:
             self._deadline(deadline_ns)
+            native_interval = (
+                reference.kind is SourceKind.EVAL_INTERVAL and interval_source is not None
+            )
+            bound = (
+                interval_source.max_event_bytes
+                if native_interval and interval_source is not None
+                else MAX_DOCUMENT_BYTES
+            )
             rows = writer.query(
                 "SELECT action,actor,ts_utc_ns,CASE WHEN typeof(payload_json)='text' "
-                "AND length(CAST(payload_json AS BLOB)) BETWEEN 1 AND ? THEN 1 ELSE 0 END "
-                "FROM audit_log WHERE seq=? LIMIT 1",
-                (MAX_DOCUMENT_BYTES, reference.audit_sequence),
+                "AND length(CAST(payload_json AS BLOB)) BETWEEN 1 AND ? THEN 1 ELSE 0 END,"
+                "payload_hash FROM audit_log WHERE seq=? LIMIT 1",
+                (bound, reference.audit_sequence),
             )
             if not rows:
                 raise PromotionStoreError("PROMOTION_ORIGINAL_SOURCE_UNAVAILABLE")
-            action, actor, recorded_ns, bounded = rows[0]
+            action, actor, recorded_ns, bounded, digest = rows[0]
             if bounded != 1:
                 raise PromotionStoreError("PROMOTION_ORIGINAL_SOURCE_SIZE_REFUSED")
             if type(recorded_ns) is not int or recorded_ns > request.recorded_ns:
                 raise PromotionStoreError("PROMOTION_SOURCE_NOT_AVAILABLE_AS_OF")
+            if native_interval and digest != reference.payload_sha256:
+                raise AuditIntegrityError("PROMOTION_ORIGINAL_SOURCE_HASH_MISMATCH")
             result.append(_SourceHeader(_text(action), _text(actor)))
         return tuple(result)
+
+    def _native_interval_pending(
+        self,
+        writer: WriterConnection,
+        request: StoredPromotionCommand,
+        source: LearnScheduleRepository | None,
+        deadline_ns: int,
+    ) -> StoredEvaluationInterval | None:
+        if source is None or request.trigger is not EvaluationTrigger.EVAL_INTERVAL:
+            return None
+        references = tuple(ref for ref in request.sources if ref.kind is SourceKind.EVAL_INTERVAL)
+        if len(references) != 1:
+            return None
+        reference = references[0]
+        stored = source.read_at_pending(
+            writer, audit_sequence=reference.audit_sequence, deadline_ns=deadline_ns
+        )
+        if stored is None:
+            return None
+        if (
+            reference.artifact_id != stored.artifact_id
+            or reference.payload_sha256 != stored.payload_sha256
+            or request.recorded_ns < stored.recorded_utc_ns
+            or stored.event.payload.get("member")
+            != {"version_id": request.version_id, "niche_id": request.niche_id}
+        ):
+            raise PromotionStoreError("PROMOTION_ORIGINAL_INTERVAL_BINDING_MISMATCH")
+        self._read_check(writer, deadline_ns)
+        return stored
 
     def _sources(
         self,
@@ -1232,11 +1407,16 @@ class PromotionRepository:
         request: StoredPromotionCommand,
         deadline_ns: int,
         headers: tuple[_SourceHeader, ...],
+        interval_source: LearnScheduleRepository | None = None,
     ) -> tuple[SourceDocument, ...]:
         audit = self._audit(writer, deadline_ns)
         result: list[SourceDocument] = []
         for reference, header in zip(request.sources, headers, strict=True):
             self._deadline(deadline_ns)
+            if reference.kind is SourceKind.EVAL_INTERVAL and interval_source is not None:
+                # Original header/hash/time/chain were checked. The actual native
+                # owner decodes this body within its own declared allocation.
+                continue
             payload = audit.payload(reference.audit_sequence)
             self._deadline(deadline_ns)
             if canonical_sha256(payload) != reference.payload_sha256:
@@ -1477,6 +1657,7 @@ class PromotionRepository:
         expected_niche_revision: int,
         evaluator: PromotionEvaluator,
         deadline_ns: int,
+        interval_source: LearnScheduleRepository | None = None,
     ) -> StoredPromotionResult:
         if type(request) is not PromotionInput or not callable(evaluator):
             raise PromotionStoreError("PROMOTION_TYPED_LOCAL_EVALUATOR_REQUIRED")
@@ -1500,6 +1681,7 @@ class PromotionRepository:
             expected_niche_revision=expected_niche_revision,
             evaluator=dispatch,
             deadline_ns=deadline_ns,
+            interval_source=interval_source,
         )
 
     async def start_observe(
@@ -1634,6 +1816,7 @@ class PromotionRepository:
         expected_niche_revision: int,
         evaluator: _CommandEvaluator,
         deadline_ns: int,
+        interval_source: LearnScheduleRepository | None = None,
     ) -> StoredPromotionResult:
         request.canonical_bytes()
         request_hash = canonical_sha256(
@@ -1657,9 +1840,29 @@ class PromotionRepository:
                     evaluator=evaluator,
                     request_hash=request_hash,
                     deadline_ns=deadline_ns,
+                    interval_source=interval_source,
                 )
 
         return await self._run(operation)
+
+    def _replayed_result(
+        self, writer: WriterConnection, operation_id: str, request_hash: str, deadline_ns: int
+    ) -> StoredPromotionResult | None:
+        rows = writer.query(
+            "SELECT request_sha256 FROM promotion_record WHERE operation_id=? LIMIT 1",
+            (operation_id,),
+        )
+        if not rows:
+            return None
+        # Recover saved FULL output before current availability or allocations.
+        self._audit(writer, deadline_ns).verify_new()
+        prior = self._result(writer, operation_id, deadline_ns)
+        if prior is None:
+            raise AuditIntegrityError("PROMOTION_OPERATION_RESULT_MISSING")
+        if rows != [(request_hash,)]:
+            raise PromotionConflictError("PROMOTION_OPERATION_INPUT_CHANGED")
+        self._deadline(deadline_ns)
+        return prior
 
     def _evaluate_pending(  # noqa: PLR0913 -- The original command/CAS/evaluator with its explicit caller FULL.
         self,
@@ -1672,28 +1875,33 @@ class PromotionRepository:
         evaluator: _CommandEvaluator,
         request_hash: str,
         deadline_ns: int,
+        interval_source: LearnScheduleRepository | None = None,
     ) -> StoredPromotionResult:
         self._deadline(deadline_ns)
         self._owned(writer)
         if not writer.transaction_active:
             raise PromotionStoreError("PROMOTION_CALLER_FULL_TRANSACTION_REQUIRED")
-        headers = self._source_headers(writer, request, deadline_ns)
         audit = self._audit(writer, deadline_ns)
-        audit.verify_new()
-        prior = self._result(writer, operation_id, deadline_ns)
+        prior = self._replayed_result(writer, operation_id, request_hash, deadline_ns)
         if prior is not None:
-            rows = writer.query(
-                "SELECT request_sha256 FROM promotion_record WHERE operation_id=? LIMIT 1",
-                (operation_id,),
-            )
-            if rows != [(request_hash,)]:
-                raise PromotionConflictError("PROMOTION_OPERATION_INPUT_CHANGED")
-            self._deadline(deadline_ns)
             return prior
+        if interval_source is not None and (
+            not isinstance(interval_source, LearnScheduleRepository)
+            or interval_source.owner is not self.owner
+            or interval_source.clock is not self.clock
+            or request.trigger is not EvaluationTrigger.EVAL_INTERVAL
+        ):
+            raise PromotionStoreError("PROMOTION_ORIGINAL_INTERVAL_READER_REQUIRED")
+        headers = self._source_headers(writer, request, deadline_ns, interval_source)
+        audit.verify_new()
+        native_interval = self._native_interval_pending(
+            writer, request, interval_source, deadline_ns
+        )
         # Native monitor requests retain their actual original UTC across wall-clock
         # backsteps; fresh policy/source joins still use the unchanged monotonic deadline.
         if (
             not isinstance(request, PromotionMonitorInput)
+            and native_interval is None
             and request.recorded_ns > self.clock.now_utc_ns()
         ):
             raise PromotionStoreError("PROMOTION_INPUT_IN_FUTURE")
@@ -1705,7 +1913,7 @@ class PromotionRepository:
             requested_participants=request.candidate_ids,
         ).snapshot
         self._same(snapshot, revision=expected_revision, niche_revision=expected_niche_revision)
-        sources = self._sources(writer, request, deadline_ns, headers)
+        sources = self._sources(writer, request, deadline_ns, headers, interval_source)
         evaluated_utc_ns = self.clock.now_utc_ns()
         decision = evaluator(writer, snapshot, request, sources)
         if isinstance(decision, PromotionUnavailable):
@@ -1746,13 +1954,17 @@ class PromotionRepository:
         )
         # Monitor metadata carries the exact historical state unchanged; UTC
         # backsteps cannot turn its already-recorded stage cut into a new future write.
-        if not isinstance(request, PromotionMonitorInput) and any(
-            timestamp is not None and timestamp > observed
-            for affected in affected_states
-            for timestamp in (
-                affected.stage_entered_ns,
-                affected.previous_counted_ns,
-                affected.last_demotion_ns,
+        if (
+            not isinstance(request, PromotionMonitorInput)
+            and native_interval is None
+            and any(
+                timestamp is not None and timestamp > observed
+                for affected in affected_states
+                for timestamp in (
+                    affected.stage_entered_ns,
+                    affected.previous_counted_ns,
+                    affected.last_demotion_ns,
+                )
             )
         ):
             raise PromotionStoreError("PROMOTION_STATE_IN_FUTURE")

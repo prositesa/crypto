@@ -90,6 +90,7 @@ class SourceKind(StrEnum):
     LIVE_AUTHORITY = "LIVE_AUTHORITY"
     HUMAN_APPROVAL = "HUMAN_APPROVAL"
     MONITOR = "MONITOR"
+    EVAL_INTERVAL = "EVAL_INTERVAL"
 
 
 # One original registration and PAPER artifact per whole-cohort member, plus

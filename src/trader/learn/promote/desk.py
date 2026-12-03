@@ -25,6 +25,11 @@ from trader.learn.promote.desk_sources import (
     RegisteredStrategy,
     RiskOwnerFacts,
 )
+from trader.learn.promote.interval_source import (
+    PromotionIntervalContext,
+    PromotionIntervalSource,
+    VerifiedPromotionInterval,
+)
 from trader.learn.promote.lab_source import LabSourceContext, load_lab_gate
 from trader.learn.promote.models import (
     AllocationPolicy,
@@ -126,6 +131,7 @@ class _Evaluation:
     now_ns: int
     operation: _Operation
     policy: _Policy | None = None
+    interval: VerifiedPromotionInterval | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -279,8 +285,16 @@ def _conventions(basis: ComparisonBasis) -> tuple[str | None, ...]:
 class CorePromotionDesk:
     """A synchronous evidence consumer; repository methods retain the actual transaction."""
 
-    def __init__(self, repository: PromotionRepository, owners: PromotionOwnerPorts) -> None:
-        self.repository, self.owners = repository, owners
+    def __init__(
+        self,
+        repository: PromotionRepository,
+        owners: PromotionOwnerPorts,
+        *,
+        interval_source: PromotionIntervalSource | None = None,
+    ) -> None:
+        if interval_source is not None and interval_source.promotions is not repository:
+            raise CoreDeskSourceError("PROMOTION_INTERVAL_SAME_REPOSITORY_REQUIRED")
+        self.repository, self.owners, self.interval_source = repository, owners, interval_source
 
     async def evaluate(
         self,
@@ -298,6 +312,10 @@ class CorePromotionDesk:
             expected_niche_revision=expected_niche_revision,
             evaluator=_Operation(self, operation_id, deadline_ns),
             deadline_ns=deadline_ns,
+            interval_source=self.interval_source.schedules
+            if request.trigger is EvaluationTrigger.EVAL_INTERVAL
+            and self.interval_source is not None
+            else None,
         )
 
     async def start_observe(
@@ -337,6 +355,38 @@ class CorePromotionDesk:
         evaluation = _Evaluation(
             request, snapshot, sources, owners, self.repository.clock.now_utc_ns(), operation
         )
+        if request.trigger is EvaluationTrigger.EVAL_INTERVAL:
+            source = self.interval_source
+            if source is None or not isinstance(request, PromotionInput):
+                return self._hold(
+                    evaluation,
+                    "EVAL_INTERVAL_SOURCE_REQUIRED",
+                    ("ORIGINAL_EVAL_INTERVAL_PRODUCER",),
+                )
+            if self._approval(evaluation):
+                # Only the original native approval owner can establish this
+                # effect. Its old EVAL publication is static evidence, not a new
+                # persistence count. A pae_ string grants no exception.
+                missing_interval = source.historical_pending(
+                    writer, request, deadline_ns=operation.deadline_ns
+                )
+                if missing_interval is not None:
+                    return self._hold(
+                        evaluation, "EVAL_INTERVAL_SOURCE_UNAVAILABLE", (missing_interval.name,)
+                    )
+            else:
+                interval = source.verify_pending(
+                    writer,
+                    snapshot,
+                    request,
+                    operation_id=operation.operation_id,
+                    deadline_ns=operation.deadline_ns,
+                )
+                if isinstance(interval, MissingOwner):
+                    return self._hold(
+                        evaluation, "EVAL_INTERVAL_SOURCE_UNAVAILABLE", (interval.name,)
+                    )
+                evaluation = replace(evaluation, interval=interval)
         required = (owners.registry, owners.policy, owners.family) + (
             () if isinstance(request, ObserveStartInput) else (owners.risk,)
         )
@@ -716,6 +766,53 @@ class CorePromotionDesk:
             (_row("bootstrap_registration", met=True),),
         )
 
+    @staticmethod
+    def _transition(gate: Gate) -> tuple[Stage, Stage] | None:
+        return {
+            Gate.LAB_TO_PAPER: (Stage.LAB, Stage.PAPER),
+            Gate.OBSERVE_TO_PAPER: (Stage.OBSERVE, Stage.PAPER),
+            Gate.PAPER_TO_SHADOW: (Stage.PAPER, Stage.SHADOW),
+            Gate.SHADOW_TO_CONTROLLED_LIVE: (Stage.SHADOW, Stage.CONTROLLED_LIVE),
+        }.get(gate)
+
+    @classmethod
+    def interval_command(cls, context: PromotionIntervalContext) -> PromotionInput | MissingOwner:
+        state = context.command.snapshot.state
+        origin = context.command.command_origin
+        if state is None or origin is None:
+            return MissingOwner("ORIGINAL_CURRENT_PROMOTION_COMMAND")
+        original = origin.request
+        if (
+            not isinstance(original, (PromotionInput, ObserveStartInput))
+            or original.family_id is None
+        ):
+            return MissingOwner("ORIGINAL_PROMOTION_COMMAND_FAMILY")
+        stage = canonical_stage(state.stage)
+        if stage in LIVE_TIERS:
+            gate = Gate.CONTROLLED_LIVE_TO_FULL_LIVE
+        else:
+            gates = tuple(
+                candidate
+                for candidate in Gate
+                if (target := cls._transition(candidate)) is not None
+                and target[0] is stage
+                and stage is not Stage.LAB
+            )
+            if len(gates) != 1:
+                return MissingOwner("ORIGINAL_PROMOTION_STAGE_CONTEXT")
+            gate = gates[0]
+        return PromotionInput(
+            version_id=context.member.version_id,
+            niche_id=context.member.niche_id,
+            trigger=EvaluationTrigger.EVAL_INTERVAL,
+            gate=gate,
+            policy_ref=context.policy_reference.artifact_id,
+            recorded_ns=context.interval.recorded_utc_ns,
+            family_id=original.family_id,
+            candidate_ids=original.candidate_ids,
+            sources=PromotionIntervalSource.references(context),
+        )
+
     def _gate(
         self,
         evaluation: _Evaluation,
@@ -732,12 +829,7 @@ class CorePromotionDesk:
         stage = canonical_stage(state.stage)
         if stage in LIVE_TIERS and request.gate is Gate.CONTROLLED_LIVE_TO_FULL_LIVE:
             return self._probation(evaluation, state, niche, policy, risk)
-        target = {
-            Gate.LAB_TO_PAPER: (Stage.LAB, Stage.PAPER),
-            Gate.OBSERVE_TO_PAPER: (Stage.OBSERVE, Stage.PAPER),
-            Gate.PAPER_TO_SHADOW: (Stage.PAPER, Stage.SHADOW),
-            Gate.SHADOW_TO_CONTROLLED_LIVE: (Stage.SHADOW, Stage.CONTROLLED_LIVE),
-        }.get(request.gate)
+        target = self._transition(request.gate)
         if target is None or stage is not target[0]:
             return self._hold(evaluation, "PROMOTION_STAGE_MISMATCH", ("ORIGINAL_STAGE",))
         failure = self._evidence_failure(evaluation, policy, registry, family, target[1])
@@ -998,13 +1090,18 @@ class CorePromotionDesk:
         evaluation: _Evaluation, state: PromotionState, policy: _Policy
     ) -> tuple[int, int | None]:
         interval = _duration(policy.effective.values, "promo.eval_interval_s")
+        proof = evaluation.interval
         counted = (
             evaluation.request.trigger is EvaluationTrigger.EVAL_INTERVAL
-            and counts_toward_persistence(state.previous_counted_ns, evaluation.now_ns, interval)
+            and proof is not None
+            and proof.interval_s == interval
+            and counts_toward_persistence(
+                state.previous_counted_ns, proof.captured_utc_ns, interval
+            )
         )
         return (
             state.persistence_count + int(counted),
-            evaluation.now_ns if counted else state.previous_counted_ns,
+            proof.captured_utc_ns if counted and proof is not None else state.previous_counted_ns,
         )
 
     @staticmethod

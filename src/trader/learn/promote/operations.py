@@ -12,6 +12,7 @@ import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
 
+from trader.learn.promote.desk_sources import MissingOwner
 from trader.learn.promote.models import INT64_MAX, ObserveStartInput, PromotionInput
 from trader_domain.canonical_json import content_id
 
@@ -19,6 +20,13 @@ if TYPE_CHECKING:
     from trader.learn.promote.desk import CorePromotionDesk
     from trader.learn.promote.models import PromotionCommand, StoredPromotionResult
     from trader.store.repos.events import OutboxEvent
+
+
+def promotion_event_operation_id(
+    source_database: Literal["core.db", "paper.db"], event: OutboxEvent
+) -> str:
+    """The existing per-file original event operation identity."""
+    return content_id("pmo_", {"source_database": source_database, "event_id": event.event_id})
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,9 +84,7 @@ class PromotionOperations:
 
     def operation_id(self, event: OutboxEvent) -> str:
         """Native operation identity for this actual per-file delivered event."""
-        return content_id(
-            "pmo_", {"source_database": self.source_database, "event_id": event.event_id}
-        )
+        return promotion_event_operation_id(self.source_database, event)
 
     def _deadline(self, deadline_ns: int) -> None:
         if type(deadline_ns) is not int or deadline_ns < 0:
@@ -94,11 +100,25 @@ class PromotionOperations:
 
     @staticmethod
     def _event_unavailable(kind: str) -> PromotionOperationUnavailable | None:
-        if kind == "EVAL_INTERVAL":
-            return PromotionOperationUnavailable(("ORIGINAL_EVAL_INTERVAL_PRODUCER",))
-        if kind not in ("TRADE_COMPLETED", "STRATEGY_EVALUATION"):
+        if kind not in ("EVAL_INTERVAL", "TRADE_COMPLETED", "STRATEGY_EVALUATION"):
             return PromotionOperationUnavailable(("ORIGINAL_PROMOTION_EVENT_PRODUCER",))
         return None
+
+    async def _prepare_interval(
+        self, event: OutboxEvent, deadline_ns: int
+    ) -> PreparedPromotionOperation | PromotionOperationUnavailable:
+        interval_source = self.desk.interval_source
+        if self.source_database != "core.db" or interval_source is None:
+            return PromotionOperationUnavailable(("ORIGINAL_EVAL_INTERVAL_PRODUCER",))
+        context = await interval_source.prepare(event, deadline_ns=deadline_ns)
+        if isinstance(context, MissingOwner):
+            return PromotionOperationUnavailable((context.name,))
+        request = self.desk.interval_command(context)
+        if isinstance(request, MissingOwner):
+            return PromotionOperationUnavailable((request.name,))
+        return PreparedPromotionOperation(
+            request, context.command.snapshot.revision, context.command.snapshot.niche_revision
+        )
 
     async def consume(
         self, event: OutboxEvent, *, deadline_ns: int
@@ -114,10 +134,13 @@ class PromotionOperations:
         unavailable = self._event_unavailable(event.kind)
         if unavailable is not None:
             return unavailable
-        prepare = self.prepare
-        if prepare is None:
-            return PromotionOperationUnavailable(("ORIGINAL_PROMOTION_SOURCE_JOIN",))
-        prepared = await prepare.prepare(event, deadline_ns=deadline_ns)
+        if event.kind == "EVAL_INTERVAL":
+            prepared = await self._prepare_interval(event, deadline_ns)
+        else:
+            prepare = self.prepare
+            if prepare is None:
+                return PromotionOperationUnavailable(("ORIGINAL_PROMOTION_SOURCE_JOIN",))
+            prepared = await prepare.prepare(event, deadline_ns=deadline_ns)
         self._cancelled()
         self._deadline(deadline_ns)
         if isinstance(prepared, PromotionOperationUnavailable):

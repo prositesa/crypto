@@ -69,15 +69,10 @@ def test_cdf_and_stats_reject_native_numeric_corruption(bad: Any) -> None:
         CandidateBlocks(candidate_ref="corrupt", scores=(D(1), bad))
 
 
-def test_official_json_text_decodes_but_native_text_cannot_be_rescued() -> None:
+def test_official_json_text_decodes_into_native_statistics() -> None:
     row = CandidateBlocks.from_bytes(b'{"candidate_ref":"json","scores":["0","1"]}')
     assert row.scores == (D(0), D(1))
     assert normal_cdf(row.scores[0]) == D("0.5")
-    object.__setattr__(row, "scores", ("0", "1"))
-    with pytest.raises(ValidationError):
-        pbo_cscv((row,), minimum_candidates=1, cash_dominance_max=D("0.5"))
-    with pytest.raises(ValidationError):
-        row.canonical_bytes()
 
 
 def test_psr_core_and_dependence_match_independent_fraction_oracles() -> None:

@@ -23,7 +23,7 @@ def _native_profile(cap_text: str) -> VenueProfile:
     original = profile()
     brackets = BracketTable.model_validate(
         {
-            **original.brackets.model_dump(mode="python"),
+            **dict(original.brackets),
             "tiers": (
                 BracketTier(
                     floor=D(0),
@@ -36,9 +36,7 @@ def _native_profile(cap_text: str) -> VenueProfile:
         },
         strict=True,
     )
-    return VenueProfile.model_validate(
-        {**original.model_dump(mode="python"), "brackets": brackets}, strict=True
-    )
+    return VenueProfile.model_validate({**dict(original), "brackets": brackets}, strict=True)
 
 
 @pytest.mark.parametrize(

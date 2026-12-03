@@ -11,6 +11,7 @@ from typing import Annotated, Final
 
 from pydantic import Field, StrictInt, StrictStr, StringConstraints
 
+from trader.config.ollama_settings import OLLAMA_KEYS
 from trader.config.registry import AnyKey, Key, unset, with_default
 from trader.config.vocab import KeyClass
 from trader_domain.brain_catalog import ProviderId
@@ -172,6 +173,7 @@ PACK_BAR_KEYS: Final = MappingProxyType(
     }
 )
 BRAIN_KEYS: Final[tuple[AnyKey, ...]] = (
+    *OLLAMA_KEYS,
     *CALL_CAP_KEYS.values(),
     *MIN_GAP_KEYS.values(),
     *RAMP_KEYS.values(),

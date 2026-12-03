@@ -1,9 +1,25 @@
 # Phase 8: six providers and local models — acceptance report
 
-Status **OPEN; resumed by the user on 2026-12-03 through full closure on test3**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
+Status **OPEN; USER-PAUSED on 2026-12-03. Save/sync only until an explicit resume**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
 P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20261202
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
+
+User stop/save checkpoint: all P8 source work, reviews and new tests are stopped.
+The exact owned Docker container19e53d077e6c for B7835 was stopped through
+original Docker cancellation; its original qualifier terminal/archive is still
+unproven and is retained, never converted to GREEN. Root H5 partial work is
+saved/pushed asWIP b1533e2f9bc48e305af4b91a235df13df2849fba (14 files), and
+borrowed-fence work as57fc61133fe131ddcdbd02619010d8d6e5b729dc (3 files).
+Private caller foundation021643 and old-receiver WORK compatibilitydc585 are
+also saved/pushed; WORK controls remainUNRUN/unreviewed. The SAME review is
+PAUSED/UNFINISHED atAPPEND70171452 (99615B), preserving recoveryOPEN1+OPEN2.
+Recovery v3 and all49 named public offer files are frozen in the local
+STOP_SAVE_READY_20261203 manifest8fa31c22; no successor fix or native cleanup
+was executed. Native94773 remainsHELD. Source goes through Git and the fixed
+public cache cut through the original synchronizer. Root P6 holds sole manual
+save/sync coordination; no P8 competing pass/watch or lock override exists.
+No phase or deployment acceptance follows this stop.
 
 Current source construction is preserved on the pushed integration carrier
 `de62950a9ffd8bf362f24eb90493f146a78aa069` (code7a6b plus ordinary main).
@@ -11,7 +27,7 @@ It includes the original Root285 installation/disposal repair, LOCAL_RENDER
 closure and process-only restart retirement. All31 declared afterimage subjects
 matched the reviewed inputs. Compile/Ruff/format/strict29 passed. Full pre-gate
 on29 Python inputs passed; original qualifying B7835 derived49 B paths and5 A
-paths and remains frozen/RUNNING. Actual architecture NET/STREAM/package and
+paths; the execution is now user-stopped, with original terminal/archive unproven. Actual architecture NET/STREAM/package and
 existing baseline failures are already recorded; no qualifying B/A or phase
 acceptance is claimed. P6's newer keyless image source still needs bounded
 composition after this frozen run; no old IMAGE admission is transferred.

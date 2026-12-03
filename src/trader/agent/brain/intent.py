@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from decimal import Decimal
 from enum import StrEnum
 
+from trader_domain.brain_entry_terms import CapturedEntryTerms as CapturedEntryTerms  # noqa: PLC0414 -- Public compatibility re-export of the SAME neutral DATA class.
 from trader_domain.brain_outputs import (
     DecisionAction,
     DecisionV1,
@@ -84,23 +85,6 @@ class CoreIntentInputs(CoreIntentMetadata):
     """Core metadata plus the financial book owner's actual registered authority."""
 
     registered_authority: RegisteredAuthority
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class CapturedEntryTerms:
-    """Original terms supplied by the existing execution/management owners.
-
-    Absolute expiry and the monotonic dispatch cap are captured by that owner, not calculated
-    from the model-call deadline or renewed here. This DATA does not claim a durable P11
-    profile: the consumer must retain its actual entry-origin artifact before PRIMARY FULL.
-    """
-
-    decision_id: str
-    entry_ttl_min: int
-    valid_for_min: int
-    max_hold_min: int
-    entry_expires_utc_ns: int
-    dispatch_deadline_mono_ns: int
 
 
 @dataclass(frozen=True, slots=True)

@@ -10,11 +10,13 @@ bootstrap/Intake/ExecEngine; this owner keeps no consumed-id registry.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Awaitable
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader.agent.brain.decision_evidence import OriginalDecisionEvidenceReader
 from trader.agent.brain.runtime import BrainRuntime
+from trader_domain.brain_entry_terms import PreparedBrainEntry
 from trader_domain.brain_outputs import DecisionV1
 from trader_domain.brain_records import (
     AiCallRecord,
@@ -27,6 +29,14 @@ from trader_domain.brain_records import (
 )
 from trader_domain.risk_intent import AuthorityKind, IntentOrigin, RiskBook, TradeIntent
 
+
+@dataclass(frozen=True, slots=True)
+class BrainIntentPreparationHeld:
+    """A concrete preparation absence; it creates neither an intent nor Risk verdict."""
+
+    reason: str
+
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -34,6 +44,7 @@ if TYPE_CHECKING:
     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
     from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
     from trader.sys.service.tool_intake import ToolSubmission
+    from trader_domain.brain_entry_terms import CapturedEntryTerms
     from trader_domain.brain_outputs import DecisionV2
     from trader_domain.brain_pack import EvidencePack
     from trader_domain.clock import Clock
@@ -42,8 +53,12 @@ if TYPE_CHECKING:
 
     # A trusted composition port, not a permission/trigger boolean or a mapper
     # default. The producer must retain its original cap across replay.
+    type IntentPreparation = (
+        PreparedBrainEntry | tuple[TradeIntent, int] | BrainIntentPreparationHeld | None
+    )
     type IntentPreparer = Callable[
-        [DecisionV2, JournalEntry, JournalEntry, EvidencePack], tuple[TradeIntent, int] | None
+        [DecisionV2, JournalEntry, JournalEntry, EvidencePack],
+        IntentPreparation | Awaitable[IntentPreparation],
     ]
     type PreviewPreparer = Callable[
         [DecisionV1, JournalEntry, JournalEntry, EvidencePack], tuple[TradeIntent, int] | None
@@ -68,6 +83,7 @@ class BrainOrderAttempt:
     submission: ToolSubmission | None
     reason: str | None
     risk_reference: JournalEntry | None = None
+    entry_terms: CapturedEntryTerms | None = None
 
 
 class BrainOrderConsumer:
@@ -170,9 +186,9 @@ class BrainOrderConsumer:
             return "BRAIN_ORDER_ORIGINAL_PACK_UNAVAILABLE"
         return accepted, pack
 
-    def _intent(
+    async def _intent(
         self, accepted: AcceptedEntry, pack: EvidencePack
-    ) -> tuple[TradeIntent, int, str] | str:
+    ) -> tuple[TradeIntent, int, str, CapturedEntryTerms | None] | str:
         answer, decision_entry, final_entry = accepted
         decision = decision_entry.record
         if not isinstance(decision, DecisionRecordV2 | DecisionRecordV3):
@@ -181,9 +197,25 @@ class BrainOrderConsumer:
         if prepare is None:
             return "BRAIN_INTENT_INPUTS_UNAVAILABLE"
         prepared = prepare(answer, decision_entry, final_entry, pack)
-        if prepared is None:
-            return "BRAIN_INTENT_INPUTS_UNAVAILABLE"
-        intent, deadline = prepared
+        if isinstance(prepared, Awaitable):
+            prepared = await prepared
+        if prepared is None or isinstance(prepared, BrainIntentPreparationHeld):
+            return "BRAIN_INTENT_INPUTS_UNAVAILABLE" if prepared is None else prepared.reason
+        entry_terms = prepared.entry_terms if isinstance(prepared, PreparedBrainEntry) else None
+        if isinstance(prepared, PreparedBrainEntry):
+            intent, deadline = prepared.intent, prepared.deadline_ns
+            if (
+                entry_terms is None
+                or entry_terms.decision_id != decision.decision_id
+                or entry_terms.entry_expires_mono_ns is None
+                or entry_terms.boot_id is None
+                or entry_terms.time_namespace is None
+                or entry_terms.dispatch_deadline_mono_ns != deadline
+                or deadline > entry_terms.entry_expires_mono_ns
+            ):
+                return "BRAIN_ORIGINAL_ENTRY_HORIZON_UNAVAILABLE"
+        else:
+            intent, deadline = prepared
         if (
             intent.book is not RiskBook.PAPER
             or intent.origin is not IntentOrigin.AI
@@ -194,11 +226,17 @@ class BrainOrderConsumer:
             or intent.action.value != answer.action.value
         ):
             return "BRAIN_INTENT_DECISION_BINDING_REFUSED"
+        reason = self._intent_refusal(intent, deadline)
+        return (
+            reason if reason is not None else (intent, deadline, decision.decision_id, entry_terms)
+        )
+
+    def _intent_refusal(self, intent: TradeIntent, deadline: int) -> str | None:
         if intent.expected_value_r is None:
             return "BRAIN_CORE_NET_EV_UNAVAILABLE"
         if type(deadline) is not int or deadline <= self._clock.monotonic_ns():
             return "BRAIN_INTENT_ORIGINAL_DEADLINE_UNAVAILABLE"
-        return intent, deadline, decision.decision_id
+        return None
 
     def _append_risk(
         self, original: JournalEntry, final: JournalEntry, intent: TradeIntent, verdict: RiskVerdict
@@ -222,7 +260,19 @@ class BrainOrderConsumer:
         intent: TradeIntent,
         deadline: int,
         bootstrap: ProductionExecutionBootstrap,
+        entry_terms: CapturedEntryTerms | None = None,
     ) -> BrainOrderAttempt:
+        if entry_terms is not None:
+            # The existing financial receiver has not yet accepted this typed
+            # transport. Preserve the SAME original horizon before any effect;
+            # never silently replace it with the configured relative GTX TTL.
+            return BrainOrderAttempt(
+                original.record_hash,
+                intent,
+                None,
+                "BRAIN_ENTRY_HORIZON_FORWARDING_UNAVAILABLE",
+                entry_terms=entry_terms,
+            )
         submission = await bootstrap.submit_tool(intent, deadline_ns=deadline)
         verdict = submission.verdict
         if verdict is None:
@@ -317,28 +367,34 @@ class BrainOrderConsumer:
         return task.result()
 
     async def _paper(self, original: JournalEntry) -> BrainOrderAttempt:
-        def held(reason: str, intent: TradeIntent | None = None) -> BrainOrderAttempt:
-            return BrainOrderAttempt(original.record_hash, intent, None, reason)
+        def held(
+            reason: str,
+            intent: TradeIntent | None = None,
+            entry_terms: CapturedEntryTerms | None = None,
+        ) -> BrainOrderAttempt:
+            return BrainOrderAttempt(
+                original.record_hash, intent, None, reason, entry_terms=entry_terms
+            )
 
         found = self._original(original)
         if isinstance(found, str):
             return held(found)
         accepted, pack = found
-        prepared = self._intent(accepted, pack)
+        prepared = await self._intent(accepted, pack)
         if isinstance(prepared, str):
             return held(prepared)
-        intent, deadline, decision_id = prepared
+        intent, deadline, decision_id, entry_terms = prepared
         bootstrap = self._bootstrap
         if bootstrap is None:
-            return held("BRAIN_PAPER_EXECUTION_UNAVAILABLE", intent)
+            return held("BRAIN_PAPER_EXECUTION_UNAVAILABLE", intent, entry_terms)
         if self._is_closed():
-            return held("BRAIN_ORDER_CONSUMER_CLOSED", intent)
+            return held("BRAIN_ORDER_CONSUMER_CLOSED", intent, entry_terms)
         if self._authorities.accepted_entry(decision_id) != accepted:
-            return held("BRAIN_ACCEPTED_ENTRY_CHANGED", intent)
+            return held("BRAIN_ACCEPTED_ENTRY_CHANGED", intent, entry_terms)
         # ONE original submit returns the SAME latest/rechecked actual verdict.
         # There is no preliminary evaluation/reservation or parallel order path.
         task = asyncio.create_task(
-            self._paper_result(original, accepted[2], intent, deadline, bootstrap)
+            self._paper_result(original, accepted[2], intent, deadline, bootstrap, entry_terms)
         )
         await BrainRuntime._join_cleanup(task)  # noqa: SLF001 -- Existing retained borrower cancellation/error semantics.
         return task.result()

@@ -306,3 +306,46 @@ def test_unknown_or_invalid_restart_gap_is_refused_without_loading(gap: object) 
             await current.engine.close()
 
     asyncio.run(scenario())
+
+
+def test_initial_readiness_hold_preserves_the_first_genuine_activation_side_cross() -> None:
+    async def scenario() -> None:
+        current = recovery_rig()
+        try:
+            admitted = await current.book.admit(current.request, inputs=current.inputs)
+            current.resources.problem = "STRICT_TOP_UNAVAILABLE"
+            suspended = await current.book.arm(admitted.plan_id, now_utc_ns=NOW_NS)
+            assert suspended.status is ExecutionPlanStatus.SUSPENDED
+            assert suspended.reason == "STRICT_TOP_UNAVAILABLE"
+            now_ms = NOW_NS // NS_PER_MS
+            await fresh_guards(current, at_ms=now_ms)
+            # A genuine known side at activation, received during the readiness
+            # hold. No evaluator has run, and this original tape is continuous.
+            assert (
+                await deliver(
+                    current,
+                    LastTrade(
+                        current.seq + 1,
+                        current.request.plan.activated_at_ms,
+                        now_ms,
+                        "ETHUSDT",
+                        D("1999"),
+                    ),
+                )
+                == ()
+            )
+            assert current.executor.calls == []
+            current.resources.problem = None
+            armed = await current.book.arm(admitted.plan_id, now_utc_ns=NOW_NS)
+            assert armed.status is ExecutionPlanStatus.ARMED
+            (sent,) = await trade(current, at_ms=now_ms + 1, price="2001")
+            assert sent.submitted
+            assert len(current.executor.calls) == 1
+            pending, _deadline = current.executor.calls[0]
+            assert pending.plan_id == admitted.plan_id
+            assert pending.primary.not_after_utc_ns == admitted.not_after_utc_ns
+            assert len(current.risk.calls) == 1
+        finally:
+            await current.engine.close()
+
+    asyncio.run(scenario())

@@ -12,9 +12,8 @@ from __future__ import annotations
 import asyncio
 import os
 from contextlib import suppress
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Protocol
 
-from trader.learn.lab.model_channel import ChannelBudget, ModelChannelBacktestOwner
 from trader.learn.lab.process import (
     AdmittedRecipe,
     BacktestDeadlines,
@@ -22,17 +21,66 @@ from trader.learn.lab.process import (
     FailedBacktestRun,
     LabBacktestRunError,
     LabBacktestTransport,
+    RuntimeBacktestOwner,
 )
-from trader.sys.service.retained_job import RetainedJob
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
+    from trader.learn.lab.model_channel import ChannelBudget
     from trader.learn.lab.process import FileLabDiagnostics
     from trader.learn.lab.spool import FileLabSpool
     from trader.store.repos.lab import RegisteredBatch
     from trader_domain.clock import Clock
     from trader_domain.lab_worker import WorkerRequest
+
+
+class RetainedOperation[T](Protocol):
+    """Only the original retained operations consumed by this LAB lifetime."""
+
+    def start(self, operation: Callable[[], T], *, deadline_ns: int) -> None: ...
+
+    async def collect(self, *, deadline_ns: int) -> T | None: ...
+
+    async def quiesce(self) -> T | None: ...
+
+    async def reap(self) -> None: ...
+
+    @property
+    def physical_reaped(self) -> bool: ...
+
+    @property
+    def last_error(self) -> str | None: ...
+
+
+class BacktestRuntimeFactory(Protocol):
+    def __call__(  # noqa: PLR0913 -- Original independent Core resource and custody operands.
+        self,
+        spool: FileLabSpool,
+        diagnostics: FileLabDiagnostics,
+        clock: Clock,
+        *,
+        model_path: Path,
+        batch: RegisteredBatch,
+        request: WorkerRequest,
+        budget: ChannelBudget,
+        recipe: AdmittedRecipe,
+        wait_ms: int,
+    ) -> LabBacktestRuntime: ...
+
+
+class BacktestRecoveryFactory(Protocol):
+    def __call__(
+        self,
+        diagnostics: FileLabDiagnostics,
+        clock: Clock,
+        *,
+        batch_id: str,
+        job_sha256: str,
+        deadline_ns: int,
+        wait_ms: int,
+    ) -> LabBacktestRecovery: ...
 
 
 class LabBacktestRuntimeError(RuntimeError):
@@ -42,7 +90,7 @@ class LabBacktestRuntimeError(RuntimeError):
         self,
         result: FailedBacktestRun | None,
         causes: tuple[BaseException, ...],
-        owner: ModelChannelBacktestOwner | None,
+        owner: RuntimeBacktestOwner | None,
     ) -> None:
         super().__init__("LAB_RUNTIME_OPERATION_OR_CLEANUP_FAILED")
         self.result, self.causes, self.owner = result, causes, owner
@@ -60,15 +108,13 @@ class LabBacktestRuntime:
         diagnostics: FileLabDiagnostics,
         clock: Clock,
         *,
-        model_path: Path,
         batch: RegisteredBatch,
         request: WorkerRequest,
         budget: ChannelBudget,
         recipe: AdmittedRecipe,
-        wait_ms: int,
+        make_owner: Callable[[asyncio.AbstractEventLoop], RuntimeBacktestOwner],
+        make_operation: Callable[[], RetainedOperation[None]],
     ) -> None:
-        if type(wait_ms) is not int or wait_ms <= 0:
-            raise ValueError("LAB_RUNTIME_POSITIVE_CALLER_WAIT_REQUIRED")
         if (
             request.job_sha256 not in tuple(job.digest() for job in batch.jobs)
             or request.deadline_utc_ns != batch.deadline_utc_ns
@@ -79,11 +125,12 @@ class LabBacktestRuntime:
             request.deadline_mono_ns, request.delivery_deadline_mono_ns, budget.cleanup_deadline_ns
         )
         self.spool, self.diagnostics, self.clock = spool, diagnostics, clock
-        self.model_path, self.batch, self.request = model_path, batch, request
-        self.budget, self.recipe, self.wait_ms = budget, recipe, wait_ms
+        self.batch, self.request = batch, request
+        self.budget, self.recipe = budget, recipe
+        self._make_owner, self._make_operation = make_owner, make_operation
         self._loop = asyncio.get_running_loop()
-        self._job: RetainedJob[None] | None = None
-        self._owner: ModelChannelBacktestOwner | None = None
+        self._job: RetainedOperation[None] | None = None
+        self._owner: RuntimeBacktestOwner | None = None
         self._signal: CancellationSignal | None = None
         self._recipe_fd: int | None = None
         self._owned_recipe: AdmittedRecipe | None = None
@@ -101,7 +148,7 @@ class LabBacktestRuntime:
             raise RuntimeError("LAB_RUNTIME_LOOP_CHANGED")
 
     def _start(self) -> None:
-        self._job = RetainedJob(self.clock, wait_ms=self.wait_ms)
+        self._job = self._make_operation()
         self._recipe_fd = os.dup(self.recipe.descriptor)
         self._recipe_closed = False
         recipe = AdmittedRecipe(descriptor=self._recipe_fd, sha256=self.recipe.sha256)
@@ -121,9 +168,7 @@ class LabBacktestRuntime:
         errors: list[BaseException] = []
         result: FailedBacktestRun | None = None
         try:
-            self._owner = ModelChannelBacktestOwner(
-                self.model_path, self.clock, self._loop, request=self.request, budget=self.budget
-            )
+            self._owner = self._make_owner(self._loop)
             transport = LabBacktestTransport(
                 self.spool,
                 self.diagnostics,
@@ -280,13 +325,14 @@ class LabBacktestRecovery:
         batch_id: str,
         job_sha256: str,
         deadline_ns: int,
-        wait_ms: int,
+        make_operation: Callable[[], RetainedOperation[FailedBacktestRun | None]],
     ) -> None:
         self.diagnostics, self.clock = diagnostics, clock
         self.batch_id, self.job_sha256 = batch_id, job_sha256
-        self._deadline_ns, self.wait_ms = deadline_ns, wait_ms
+        self._deadline_ns = deadline_ns
+        self._make_operation = make_operation
         self._loop = asyncio.get_running_loop()
-        self._job: RetainedJob[FailedBacktestRun | None] | None = None
+        self._job: RetainedOperation[FailedBacktestRun | None] | None = None
         self._started = self._closed = False
         self._closing: asyncio.Task[None] | None = None
         self._result: FailedBacktestRun | None = None
@@ -351,7 +397,7 @@ class LabBacktestRecovery:
         self._started = True
         admitted = False
         try:
-            self._job = RetainedJob(self.clock, wait_ms=self.wait_ms)
+            self._job = self._make_operation()
             self._job.start(self._operation, deadline_ns=self.deadline_ns)
             admitted = True
             await self._job.collect(deadline_ns=self.deadline_ns)

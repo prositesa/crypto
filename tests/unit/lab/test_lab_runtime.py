@@ -10,7 +10,7 @@ import asyncio
 import hashlib
 import os
 from contextlib import ExitStack, suppress
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 
@@ -38,11 +38,14 @@ from trader.learn.lab.process import (
 )
 from trader.learn.lab.runtime import LabBacktestRuntime, LabBacktestRuntimeError
 from trader.sys.service import model_channel as channel
+from trader.sys.service.lab_runtime import make_backtest_runtime
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable, Sequence
     from pathlib import Path
+
+    from trader.sys.service.retained_job import RetainedJob
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
@@ -55,7 +58,7 @@ def run(scenario: Awaitable[None]) -> None:
 
 
 def assert_pool_joined(runtime: LabBacktestRuntime) -> None:
-    job = runtime._job
+    job = cast("RetainedJob[None] | None", runtime._job)
     assert job is not None
     assert job.physical_reaped
     assert not job.uncollected
@@ -105,7 +108,7 @@ def test_real_async_caller_uses_original_channel_and_recovery_does_not_reopen(
                 request = fixture_request(inputs, clock)
             root = ScriptedRoot(tmp_path / "model.sock", clock, request)
             serving = asyncio.create_task(root.serve())
-            runtime = LabBacktestRuntime(
+            runtime = make_backtest_runtime(
                 spool,
                 evidence,
                 clock,
@@ -133,7 +136,7 @@ def test_real_async_caller_uses_original_channel_and_recovery_does_not_reopen(
                 assert await runtime.close() is result
                 with pytest.raises(RuntimeError, match="ONE_INVOCATION_ONLY"):
                     await runtime.run()
-                recovered = LabBacktestRuntime(
+                recovered = make_backtest_runtime(
                     spool,
                     evidence,
                     clock,
@@ -199,7 +202,7 @@ def test_caller_and_close_cancellation_retain_recipe_job_and_original_cleanup(
                 request = fixture_request(inputs, clock)
             root = ScriptedRoot(tmp_path / "model.sock", clock, request)
             serving = asyncio.create_task(root.serve())
-            runtime = LabBacktestRuntime(
+            runtime = make_backtest_runtime(
                 spool,
                 evidence,
                 clock,
@@ -263,7 +266,7 @@ def test_unknown_original_retirement_retains_actual_partial_and_independent_erro
                 tmp_path / "model.sock", clock, request, proof_change={"worker_pid": 9999}
             )
             serving = asyncio.create_task(root.serve())
-            runtime = LabBacktestRuntime(
+            runtime = make_backtest_runtime(
                 spool,
                 evidence,
                 clock,

@@ -59,6 +59,8 @@ class StudyMeasurementCancelledError(CancelledError):
 
 
 class StudyMeasurementStoppedError(RuntimeError):
+    """Retained DATA may exceed publication caps; it is never a bounded delivery ACK."""
+
     def __init__(self, result: StudyMeasurementsProjection) -> None:
         super().__init__("study measurement stopped")
         self.result = result
@@ -328,27 +330,27 @@ def execute_study_measurements(
                 )
                 for job in spec.batch.jobs
             )
-            return assembly.projection(None)
-        restored = restore_retune_source(spec.batch)
-        design = cpcv_design(spec.batch.registration.experiment.window, packet.cpcv_policy)
-        successful = sum(isinstance(row, JobBundle) for row in outcomes)
-        _require_work(packet, design, successful)
-        assembly.compile()
-        sources = tuple(
-            value for row in packet.sources if (value := assembly.candidate(row)) is not None
-        )
-        measured = measure_retune_study(
-            restored.plan,
-            restored.grid,
-            spec.batch.registration,
-            outcomes=outcomes,
-            sources=sources,
-            cpcv_policy=packet.cpcv_policy,
-            cscv_windows=packet.cscv_windows,
-            bootstrap_policy=packet.bootstrap_policy,
-            cost_policy=packet.cost_policy,
-            checkpoint=checkpoint,
-        )
+        else:
+            restored = restore_retune_source(spec.batch)
+            design = cpcv_design(spec.batch.registration.experiment.window, packet.cpcv_policy)
+            successful = sum(isinstance(row, JobBundle) for row in outcomes)
+            _require_work(packet, design, successful)
+            assembly.compile()
+            sources = tuple(
+                value for row in packet.sources if (value := assembly.candidate(row)) is not None
+            )
+            measured = measure_retune_study(
+                restored.plan,
+                restored.grid,
+                spec.batch.registration,
+                outcomes=outcomes,
+                sources=sources,
+                cpcv_policy=packet.cpcv_policy,
+                cscv_windows=packet.cscv_windows,
+                bootstrap_policy=packet.bootstrap_policy,
+                cost_policy=packet.cost_policy,
+                checkpoint=checkpoint,
+            )
     except RetuneMeasurementCancelledError as error:
         raise StudyMeasurementCancelledError(assembly.projection(error.result)) from error
     except RetuneMeasurementStoppedError as error:

@@ -15,7 +15,6 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from trader.learn.lab.process import immutable_recipe
-from trader.learn.lab.runtime import LabBacktestRecovery, LabBacktestRuntime
 from trader_domain.lab_vocab import INT64_MAX
 
 if TYPE_CHECKING:
@@ -24,6 +23,12 @@ if TYPE_CHECKING:
 
     from trader.learn.lab.model_channel import ChannelBudget
     from trader.learn.lab.process import FailedBacktestRun, FileLabDiagnostics
+    from trader.learn.lab.runtime import (
+        BacktestRecoveryFactory,
+        BacktestRuntimeFactory,
+        LabBacktestRecovery,
+        LabBacktestRuntime,
+    )
     from trader.learn.lab.spool import FileLabSpool
     from trader.learn.lab.study_produce import (
         ExistingGeneratedStudyCandidate,
@@ -123,7 +128,7 @@ async def _settle_recovery_reader(reader: LabBacktestRecovery, causes: list[Base
             return
 
 
-async def recover_generated_retune(
+async def recover_generated_retune(  # noqa: PLR0913 -- Independent custody and Core factory.
     run: RetuneRun,
     spool: FileLabSpool,
     diagnostics: FileLabDiagnostics,
@@ -132,6 +137,7 @@ async def recover_generated_retune(
     request: WorkerRequest,
     read_deadline_ns: int,
     wait_ms: int,
+    make_recovery: BacktestRecoveryFactory,
 ) -> FailedBacktestRun | None:
     """Recover before recipe/worker admission using the caller's unchanged read budget.
 
@@ -139,7 +145,7 @@ async def recover_generated_retune(
     Only an actual spool durability ACK changes the returned failure_durable flag.
     A missing lifecycle is distinct from HELD, unjoined custody or any read error.
     """
-    reader = LabBacktestRecovery(
+    reader = make_recovery(
         diagnostics,
         clock,
         batch_id=run.batch.batch_id,
@@ -257,6 +263,7 @@ async def open_generated_retune_execution(  # noqa: PLR0913 -- Existing independ
     request: WorkerRequest,
     budget: ChannelBudget,
     wait_ms: int,
+    make_runtime: BacktestRuntimeFactory,
 ) -> AsyncIterator[LabBacktestRuntime]:
     """Borrow persisted bytes and expose the actual runtime through complete close.
 
@@ -275,7 +282,7 @@ async def open_generated_retune_execution(  # noqa: PLR0913 -- Existing independ
     with immutable_recipe(
         data, expected_sha256=request.recipe_sha256, max_bytes=request.max_recipe_bytes
     ) as recipe:
-        runtime = LabBacktestRuntime(
+        runtime = make_runtime(
             spool,
             diagnostics,
             clock,

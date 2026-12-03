@@ -13,12 +13,14 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.domain.test_lab_study_measurements import admitted_allocation, study_inputs
+from trader_domain.lab_batch import RegisteredBatch
 from trader_domain.lab_ledger import FailedTrial
 from trader_domain.lab_result_document import FailedOutcomeBinding
 from trader_domain.lab_study_measurements import (
     RetuneMeasurementError,
     StudyCandidateMeasurement,
     StudyMeasurementInput,
+    StudyMeasurementSpec,
 )
 from trader_lab import retune_measurement_wire as wire
 from trader_lab.retune_measurement_wire import (
@@ -211,3 +213,55 @@ def test_external_finance_array_count_is_bounded_before_native_snapshot_decoding
     monkeypatch.setattr(wire, "decode_native_wire", forbidden_work)
     with pytest.raises(RetuneMeasurementError, match="SNAPSHOT_ALLOCATION"):
         execute_study_measurements(spec, packet, checkpoint=lambda: None)
+
+
+@pytest.mark.parametrize("projection_bytes", [1, 8_388_608])
+def test_missing_retune_source_preserves_full_failed_roster_and_same_output_cap(
+    projection_bytes: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, original, packet = study_inputs()
+    batch = RegisteredBatch(
+        registration=original.batch.registration,
+        jobs=original.batch.jobs,
+        policy=original.batch.policy,
+        deadline_utc_ns=original.batch.deadline_utc_ns,
+        source=None,
+    )
+    spec = StudyMeasurementSpec(
+        batch=batch, measurement_code_version=original.measurement_code_version
+    )
+    failures = tuple(
+        FailedTrial(job=job, outcome="ABORTED", reason="DECLARED_ORIGINAL_ABORT")
+        for job in batch.jobs
+    )
+    admitted = StudyMeasurementInput(
+        subject_sha256=spec.digest(),
+        outcomes=failures,
+        sources=(),
+        cpcv_policy=packet.cpcv_policy,
+        cscv_windows=packet.cscv_windows,
+        bootstrap_policy=packet.bootstrap_policy,
+        cost_policy=packet.cost_policy,
+        allocation=admitted_allocation(max_projection_bytes=projection_bytes),
+    )
+    monkeypatch.setattr(wire, "compile_report_shortfall", forbidden_work)
+    monkeypatch.setattr(wire, "measure_retune_study", forbidden_work)
+    if projection_bytes == 1:
+        with pytest.raises(StudyMeasurementStoppedError) as caught:
+            execute_study_measurements(spec, admitted, checkpoint=lambda: None)
+        result = caught.value.result
+        assert len(result.canonical_bytes()) > 1
+    else:
+        result = execute_study_measurements(spec, admitted, checkpoint=lambda: None)
+        assert len(result.canonical_bytes()) <= projection_bytes
+    assert result.design is None
+    assert result.compiled_sources == ()
+    assert result.candidates == tuple(
+        FailedOutcomeBinding(job=row.job.digest(), outcome=row.outcome, reason=row.reason)
+        for row in failures
+    )
+    assert tuple(
+        (row.job, row.component, row.reason) for row in result.source_unavailable
+    ) == tuple(
+        (job.digest(), "CANDIDATE", "RETUNE_REGISTRATION_SOURCE_REQUIRED") for job in batch.jobs
+    )

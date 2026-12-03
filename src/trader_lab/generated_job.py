@@ -16,6 +16,7 @@ from trader_domain.data_manifest import ManifestFile
 from trader_domain.lab_input import GeneratedJobInput
 from trader_domain.replay_events import ReplayEvent
 from trader_lab.archive import ChunkCatalog
+from trader_lab.episode_source import EpisodeSourceRegistration
 from trader_lab.event_archive import EventArchiveReader
 from trader_lab.finance import ReferenceFinanceInput
 from trader_lab.generated_driver import (
@@ -110,6 +111,13 @@ def execute_generated_job(
         allocation=allocation,
         family_rule_spec=packet.family_rule_spec.document_json.encode("utf-8"),
         strategy=packet.strategy,
+        episode_registration=EpisodeSourceRegistration(
+            job=packet.job,
+            batch_id=packet.registered_batch_id,
+            strategy=packet.strategy,
+            definition=packet.definition,
+        ),
+        max_episode_source_bytes=packet.max_episode_source_bytes,
     )
     rows = {source.name: source for source in packet.event_files}
     partial: RunnerCancelledError | RunnerDeadlineError | RunnerExecutionError | None = None

@@ -192,7 +192,7 @@ def compose_crp3_plan(  # noqa: PLR0913 -- Original registration, replay and Cor
             None,
         )
     candle = stamped[-1].candle
-    available_ns = max(stamped[-1].available_ns, filters.snapshot.available_ns)
+    available_ns = max(filters.snapshot.available_ns, *(row.available_ns for row in stamped))
     created_ms = available_ns // NS_PER_MS
     until = min(
         valid_until_ms,

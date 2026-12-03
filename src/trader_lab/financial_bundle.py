@@ -73,7 +73,7 @@ class GeneratedFinancialBundle:
         self._sealed: list[str] = []
         self.wire: str | None = None
         self._references = FinancialEpisodeReferences(
-            registration_source=packet.strategy.registration,
+            registration_source=packet.registered_batch_source,
             paired_result_ref=None,
             registered_pair_ref=None,
             registered_pair_role_ref=None,

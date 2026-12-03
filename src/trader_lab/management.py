@@ -5,7 +5,7 @@ management owner supplies intents and request construction. This module neither
 constructs TradeIntent nor supplies a risk answer, fill, protection or DB version.
 """
 
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from decimal import Decimal
 
 from trader_domain.canonical_json import canonical_bytes
@@ -24,6 +24,7 @@ from trader_domain.replay_events import ReplayEvent, event_order_key
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreFill
 from trader_domain.venue_models import AlgoType
 from trader_lab.finance import (
@@ -33,7 +34,7 @@ from trader_lab.finance import (
     ReferenceManagementState,
 )
 from trader_lab.lifecycle import ReferenceEpisodeSource, reference_lifecycle_prefix
-from trader_lab.risk_source import CausalRiskSource
+from trader_lab.risk_source import CausalRiskSource, require_aggregate
 from trader_lab.runner import BacktestRunner, KernelResult
 
 __all__ = (
@@ -97,6 +98,13 @@ def evaluate_management(
     ):
         raise ManagementSourceUnavailableError("ORIGINAL_MANAGEMENT_CURRENT_BOUNDARY_UNAVAILABLE")
     snapshot = source.current_snapshot(event_order_key(event), runner.clock)
+    runner.finance.capture_report_decision(
+        produced.state.profile,
+        produced.intent,
+        snapshot,
+        boundary=event_order_key(event),
+        query_utc_ns=event.available_ns,
+    )
     runner.checkpoint(completed)
     inputs, state = runner.finance.prepare_management(produced.state.profile, snapshot.inputs)
     runner.checkpoint(completed)
@@ -107,7 +115,7 @@ def evaluate_management(
         state,
         snapshot.derived,
         snapshot.policy,
-        aggregate=snapshot.aggregate,
+        aggregate=require_aggregate(snapshot),
     )
     missing: tuple[str, ...] = ("ORIGINAL_RISK_CONTEXT_AUDIT_ANCHOR_UNAVAILABLE",)
     if snapshot.derived is None:
@@ -197,7 +205,7 @@ def held_management_origin(snapshot: ReferenceFinanceSnapshot) -> ReferenceManag
         entry_client_id=order.request.client_id,
         first_fill_index=first_index,
         first_fill=first,
-        first_fill_sha256=content_hash(asdict(first)),
+        first_fill_sha256=content_hash(core_content(first)),
         trade_ref=trade_ref_of_intent(source.accepted.intent),
         quantity=snapshot.engine.quantity.copy_abs(),
         stop=stop_price,

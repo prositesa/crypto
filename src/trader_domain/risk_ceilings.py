@@ -29,7 +29,9 @@ from enum import StrEnum
 from fractions import Fraction
 from hashlib import sha256
 from types import MappingProxyType
-from typing import Final
+from typing import Annotated, Final
+
+from pydantic import SerializerFunctionWrapHandler, WrapSerializer
 
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.guard_wire import (
@@ -820,14 +822,25 @@ class PaperAccount:
         _boolean(self.fast_latch_total, "fast_latch_total")
 
 
+def _paper_steps_mapping(
+    value: Mapping[VenueId, object], handler: SerializerFunctionWrapHandler
+) -> object:
+    """Keep frozen step maps on their original declared serialization path."""
+    return handler(dict(value))
+
+
 @dataclass(frozen=True, slots=True, kw_only=True)
 class PaperSteps:
     """The mirror/offline guard steps, plus virtual reset-floor state when present."""
 
-    venues: Mapping[VenueId, VenueSteps]
+    venues: Annotated[Mapping[VenueId, VenueSteps], WrapSerializer(_paper_steps_mapping)]
     fast: GlobalSteps
-    pending: Mapping[VenueId, StepsPending] = field(default_factory=dict)
-    b3: Mapping[VenueId, B3Steps] = field(default_factory=dict)
+    pending: Annotated[Mapping[VenueId, StepsPending], WrapSerializer(_paper_steps_mapping)] = (
+        field(default_factory=dict)
+    )
+    b3: Annotated[Mapping[VenueId, B3Steps], WrapSerializer(_paper_steps_mapping)] = field(
+        default_factory=dict
+    )
 
     def __post_init__(self) -> None:
         if not isinstance(self.fast, GlobalSteps):

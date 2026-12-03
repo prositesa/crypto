@@ -37,6 +37,7 @@ from trader_domain.rule_specs import (
 )
 from trader_domain.scan_features import ATR_WINDOW_BARS, bar_primitives
 from trader_domain.scan_vocab import BarState
+from trader_domain.venues import InstrumentKey  # noqa: TC001 -- Runtime TypeAdapter resolves Crp3ExitObservation.key.
 
 if TYPE_CHECKING:
     from trader_domain.crp3_plan import Crp3Setup
@@ -45,7 +46,6 @@ if TYPE_CHECKING:
     from trader_domain.replay_facts import ReplayMarketFacts
     from trader_domain.replay_merge import ReplayClock
     from trader_domain.risk_intent import SizingSpec, TakeProfitSpec, TrailingSpec, WorkingType
-    from trader_domain.venues import InstrumentKey
 
 _REFERENCE: TypeAdapter[str] = TypeAdapter(Ref)
 _NANOSECONDS: TypeAdapter[int] = TypeAdapter(Nanoseconds)

@@ -29,6 +29,7 @@ from trader_domain.crp3_economics import Crp3Economics
 from trader_domain.crp3_plan import Crp3Setup
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, ManifestFile, UniverseRecord
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.lab_input import GeneratedContextPublication
 from trader_domain.lab_spec import JobSpec, TimeWindow
 from trader_domain.latency_model import Profile
 from trader_domain.plan_eval import (
@@ -84,6 +85,9 @@ class NoSignalInputs:
     """Factual-port control: a native print alone never needs setup/intent operands."""
 
     risk: CausalRiskSource
+
+    def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None:
+        return None
 
     def economics_for(self, profile: Profile, plan_id: str) -> Crp3Economics | None:
         raise AssertionError("no accepted entry needs original exit economics")

@@ -22,9 +22,15 @@ from trader_domain.native_wire import native_wire
 from trader_domain.replay_events import event_order_key
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreFill, CoreIncome
-from trader_lab.finance import ReferenceEpisodeManagementSource, ReferenceFinanceSnapshot
+from trader_lab.finance import (
+    ReferenceEpisodeCaptureSource,
+    ReferenceEpisodeManagementSource,
+    ReferenceFinanceSnapshot,
+)
 from trader_lab.lifecycle import BoundReferenceClosureCandidate, reference_lifecycle_prefix
+from trader_lab.report_marks import ReportDecisionMark
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,7 +77,7 @@ def _require_closure(
         or policy is None
         or policy.profile != snapshot.profile.value
         or risk.engine_profile_ref != profile.profile_id
-        or risk.snapshot_sha256 != content_hash(asdict(snapshot.engine))
+        or risk.snapshot_sha256 != content_hash(core_content(snapshot.engine))
         or risk.original.key != profile.key
         or risk.original.settlement_asset != profile.margin_asset
         or risk.order_id != source.entry_order_id
@@ -86,7 +92,7 @@ def _require_closure(
 def _fill(index: int, original: CoreFill) -> FinancialEpisodeFill:
     return FinancialEpisodeFill(
         source_fill_index=index,
-        fill_sha256=content_hash(asdict(original)),
+        fill_sha256=content_hash(core_content(original)),
         order_id=original.order_id,
         exchange_ns=original.utc_ns,
         quantity=original.quantity,
@@ -186,6 +192,61 @@ def financial_management_source(
     )
 
 
+def _episode_capture_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeCaptureSource | None:
+    source = closure.source
+    decisions = tuple(
+        row
+        for row in snapshot.episode_decisions
+        if row.registration.job == job
+        and row.registration.batch_id == closure.original_risk.original.batch_id
+        and row.profile is snapshot.profile
+        and row.intent == source.accepted.intent
+    )
+    if not decisions:
+        return None
+    intent_ids = {
+        source.accepted.intent.intent_id,
+        *(
+            row.produced.intent.intent_id
+            for row in snapshot.management_decisions
+            if row.produced.state.entry == source.accepted
+            and row.produced.state.entry_order_id == source.entry_order_id
+        ),
+    }
+    order_ids = {
+        source.entry_order_id,
+        *(snapshot.engine.fills[index].order_id for index in source.exit_fill_indices),
+    }
+    return ReferenceEpisodeCaptureSource(
+        decisions,
+        tuple(
+            row
+            for row in snapshot.episode_entries
+            if row.decision in decisions and row.native_order_id == source.entry_order_id
+        ),
+        tuple(
+            row
+            for row in snapshot.report_marks
+            if row.profile is snapshot.profile
+            and (
+                row.intent.intent_id in intent_ids
+                if isinstance(row, ReportDecisionMark)
+                else row.order_id in order_ids
+            )
+        ),
+    )
+
+
+def financial_episode_capture_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeCaptureSource | None:
+    """Copy only the actual job/profile/entry's original captured native source prefixes."""
+    _require_closure(job, closure, snapshot)
+    return _episode_capture_source(job, closure, snapshot)
+
+
 def financial_episode_document(
     job: JobSpec,
     closure: BoundReferenceClosureCandidate,
@@ -194,6 +255,7 @@ def financial_episode_document(
 ) -> LabFinancialEpisodeDocument:
     """Copy the existing candidate's exact financial outputs; missing metadata stays missing."""
     management = financial_management_source(job, closure, snapshot)
+    episode = _episode_capture_source(job, closure, snapshot)
     source, profile = closure.source, snapshot.engine.profile
     ending_wallet = source.ending_wallet
     if ending_wallet is None:
@@ -243,6 +305,9 @@ def financial_episode_document(
         management_source_wire=None
         if management is None
         else native_wire(TypeAdapter(ReferenceEpisodeManagementSource), management),
+        episode_source_wire=None
+        if episode is None
+        else native_wire(TypeAdapter(ReferenceEpisodeCaptureSource), episode),
     )
 
 

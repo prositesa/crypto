@@ -6,7 +6,6 @@ separate from the approved worst entry and tightened executable stop. A pending
 request has no risk-unit denominator. Only joined actual entry fills create one.
 """
 
-from dataclasses import asdict
 from decimal import Decimal
 from fractions import Fraction
 from typing import Annotated, Literal
@@ -16,6 +15,7 @@ from pydantic import Field
 from trader_domain.contract_family import ContractFamily, QuantityUnit
 from trader_domain.exchange_models import Asset, PositionDirection, Side
 from trader_domain.exec_ids import DispatchPurpose, Ownership
+from trader_domain.initial_risk import linear_initial_risk
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, Ref
 from trader_domain.latency_model import Profile
@@ -24,6 +24,7 @@ from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE_ACTIONS, RiskBook, TradeIntent, WorkingType
 from trader_domain.risk_records import Sha256Hex, content_hash
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreSnapshot
 from trader_domain.venues import InstrumentKey
 
@@ -201,10 +202,11 @@ def filled_original_risk_unit_candidate(
     quantity = sum((Fraction(fill.quantity) for fill in order.fills), Fraction(0))
     if not 0 < quantity <= Fraction(request.quantity):
         raise ValueError("actual entry fill quantity is positive and cannot exceed its request")
-    risk = (
-        abs(Fraction(original.planned_entry) - Fraction(original.initial_stop))
-        * quantity
-        * Fraction(original.contract_multiplier)
+    risk = linear_initial_risk(
+        planned_entry=original.planned_entry,
+        initial_stop=original.initial_stop,
+        quantity=quantity,
+        contract_multiplier=original.contract_multiplier,
     )
     if risk <= 0:
         raise ValueError("the original planned-risk unit is positive")
@@ -213,11 +215,11 @@ def filled_original_risk_unit_candidate(
         order_id=order.order_id,
         request_sha256=content_hash(request),
         engine_profile_ref=snapshot.profile.profile_id,
-        snapshot_sha256=content_hash(asdict(snapshot)),
+        snapshot_sha256=content_hash(core_content(snapshot)),
         entry_fills=tuple(
             OriginalEntryFill(
                 fill_index=index,
-                fill_sha256=content_hash(asdict(fill)),
+                fill_sha256=content_hash(core_content(fill)),
                 exchange_ns=fill.utc_ns,
                 quantity=fill.quantity,
                 price=fill.price,

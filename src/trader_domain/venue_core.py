@@ -2686,7 +2686,6 @@ class VenueCore:
                         or timing.available_utc_ns > applied.processed_ns
                         or timing.posted_utc_ns > applied.processed_ns
                         or timing.posted_utc_ns != fill.utc_ns
-                        or timing.event_utc_ns < order.ready_ns
                     )
                 ):
                     raise FundingSourceUnavailableError(

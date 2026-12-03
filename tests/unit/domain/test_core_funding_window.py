@@ -247,7 +247,10 @@ def test_source_read_or_unmatched_prefix_never_closes_a_funding_window(missing: 
     if missing == "coverage":
         applied = applied.model_copy(update={"coverage": ()})
     elif missing == "prefix":
-        applied = applied.model_copy(update={"fill_count": len(engine.fills) - 1})
+        # A real later native effect changes the physical prefix after this cut.
+        _fill(
+            engine, clock, tape, at=_FUNDING + 16 * _SECOND, side=Side.BUY, quantity="1", sequence=8
+        )
     elif missing == "genesis":
         original = replace(engine.export_state(), genesis_utc_ns=None)
         engine = VenueCore.restore_snapshot(
@@ -423,10 +426,10 @@ def test_a_caller_future_cut_does_not_replace_actual_native_processing() -> None
     engine, clock, tape = _position_tape()
     applied = _covered(engine, clock, tape)
     clock.advance_ns(123)
-    forged_time = applied.model_copy(update={"processed_ns": clock.now_utc_ns()})
+    unapplied_time = applied.model_copy(update={"processed_ns": clock.now_utc_ns()})
     before = engine.export_state()
     with pytest.raises(ValueError, match="actual drained native financial prefix"):
-        engine.funding_window(_source(engine), forged_time, checkpoint=lambda: None)
+        engine.funding_window(_source(engine), unapplied_time, checkpoint=lambda: None)
     assert engine.export_state() == before
 
 
@@ -584,3 +587,34 @@ def test_all_native_maximum_prefix_ties_are_retained_without_multiple_charges() 
     assert row.funding_settlement.exposure.long_max_fill_prefixes == (1, 3)
     assert row.funding_settlement.exposure.short_max_fill_prefixes == ()
     assert len(engine.income) == 1
+
+
+def test_passive_event_and_receipt_clock_skew_does_not_invent_a_funding_refusal() -> None:
+    engine, clock, tape = _native()
+    observed = frame()
+    engine.observe(observed, book_sequence=1)
+    tape.append(asdict(observed))
+    native = engine.accept(order(engine.profile, quantity="2", price="99", tif=TimeInForce.GTX))
+    clock.advance_ns(_FUNDING + 1_000_000 - clock.now_utc_ns())
+    trade = CoreTrade(
+        1,
+        _FUNDING,
+        D("98.99"),
+        D(1000),
+        Side.SELL,
+        "native-fixture:distinct-original-clocks",
+        available_utc_ns=_FUNDING - 1_000_000,
+    )
+    engine.observe_trade(trade)
+    tape.append(asdict(trade))
+    original = engine.orders[native.order_id].fills[0]
+    assert original.execution_times is not None
+    assert original.execution_times.event_utc_ns == _FUNDING
+    assert original.execution_times.available_utc_ns == _FUNDING - 1_000_000
+    assert original.execution_times.posted_utc_ns == _FUNDING + 1_000_000
+    clock.advance_ns(_LAST + 1 - clock.now_utc_ns())
+    row = engine.funding_window(
+        _source(engine), _covered(engine, clock, tape), checkpoint=lambda: None
+    )
+    assert row.amount == D("-0.2")
+    assert engine.fills[0] == original

@@ -129,8 +129,16 @@ def financial_management_source(
     )
     decisions = tuple(row for row in snapshot.management_decisions if row.produced.state in states)
     exit_orders = {snapshot.engine.fills[index].order_id for index in source.exit_fill_indices}
+    native_orders = {row.order_id: row for row in snapshot.engine.orders}
     for execution in executions:
-        native = execution.native_order
+        # A submitted row remains its original immutable NEW/partial snapshot.
+        # Classification uses the actual later native outcome without replacing
+        # that source or applying any fill before its original matching boundary.
+        native = (
+            None
+            if execution.native_order is None
+            else native_orders.get(execution.native_order.order_id)
+        )
         if (
             execution.error_type is None
             and native is not None

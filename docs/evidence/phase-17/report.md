@@ -492,3 +492,21 @@ The P6 owner proposal d3c6f9ec is still unapplied. It checks only completion
 acceptance/current owner for the two existing status READs. The original
 AdminApi/read ports expose no caller absolute deadline, so that proposal is
 not claimed to propagate one through physical reads or encode/send.
+
+The SAME browser case now adds a missing-status-producer step, source017dec6a,
+proofd3f8fee2/patchb3ba5972. The real HTTPS/Core fixture has no AdminApi status
+producer, so both manual GETs assert native correlated503 refusals and no
+invented flags or risk rows. Mount, reconnect and offline states issue no
+automatic reads. The23 other old nodes and original corpus are preserved.
+The new shared panel class exposed ambiguous old Recovery button selectors;
+only their section qualifier changes, with the remaining Recovery AST exact.
+Compile/Ruff/format/mypy1 and15 new/16 qualified JS syntax checks pass;
+browser behavior and positive installed-status flow remain UNRUN.
+
+The isolated P12 raw producer offer is committed atc8c20e9628, exact3-file
+proof3d2a1b70/patch83063144 fromoriginal3b91. Repo lease is returned to P12
+for its SAME source review. Seventeen existing methods stay unchanged;
+shared private origin raw-capture/CASE changes are explicitly in review.
+One extra rollback-only clock refusal was removed, retaining the original
+absolute deadline. Static checks pass;13 native controls remain UNRUN.
+This offer has not copied a whole LabRepository into the P17 carrier.

@@ -1,5 +1,5 @@
 export { parseJson, PayloadRefused, exchangeSymbol, text } from "../src/json";
-export { decodeDiscussions, decodeMarketPage, decodeMarketDetail } from "../src/protocol";
+export { decodeDiscussions, decodeMarketPage, decodeMarketDetail, latestDiscussion } from "../src/protocol";
 export { advance, decodeFrame, emptyStream, PortalStream } from "../src/stream";
 export { PortalReadClient } from "../src/api";
 export { readTiming, transportBoundMs, displayAgeMs, freshnessStatus, expiryDelayMs } from "../src/freshness";
@@ -10,6 +10,9 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { LearningSourceValue } from "../src/LearningPanel";
 import { RecoverySourceValue } from "../src/RecoveryPanel";
+import { DecisionList, BrainDesk } from "../src/App";
+import type { DiscussionPage } from "../src/protocol";
+import type { Locale } from "../src/i18n";
 import type { Json } from "../src/json";
 /** Test-only rendering of the actual metadata component; production remains static browser assets. */
 export function learningSourceMarkup(value: Json): string {
@@ -17,4 +20,7 @@ export function learningSourceMarkup(value: Json): string {
 }
 export function recoverySourceMarkup(value: Json): string {
   return renderToStaticMarkup(createElement(RecoverySourceValue, { value, locale: "ar" }));
+}
+export function discussionMarkup(value: DiscussionPage, locale: Locale = "en", desk = false): string {
+  return renderToStaticMarkup(createElement(desk ? BrainDesk : DecisionList, { state: { status: "ready", value, error: null, timing: null }, locale }));
 }

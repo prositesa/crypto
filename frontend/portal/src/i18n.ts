@@ -1,5 +1,6 @@
 export type Locale = "ar" | "en";
 const ar = {
+  recordedOpening: "افتتاح مسجل", noRecordedDecision: "لا قرار مسجل في هذه القراءة", openedExchange: "وقت الافتتاح في المنصة", publishedExchange: "وقت النشر في المنصة", originalDeadline: "الموعد الأصلي", deadlineHost: "الموعد الأصلي على ساعة المضيف", deadlineExchange: "الموعد الأصلي على ساعة المنصة", historicalPaperSelection: "اختيار PAPER مسجل", timingSourceDetails: "تفاصيل التوقيت والمراجع الأصلية", timingMissing: "توقيت المنصة غير متاح في السجل", historicalPaperNote: "اختيار PAPER تاريخي؛ لا يبيّن الإذن أو التنفيذ الآن.",
   accounts: "الحساب", accountEquity: "إجمالي القيمة بالدولار", accountDay: "صافي اليوم ٪", aggregateMissing: "لم يصل المنتج الموثق لهذه القيمة؛ لا تُجمع الأصول من المتصفح.", cancelled: "أُلغيت القراءة.",
   closedHistory: "شموع مغلقة · سجل تاريخي", currentCandle: "شمعة التكوين الحالية",
   brand: "منصة التداول", workspace: "مساحة العمل", home: "الرئيسية", markets: "التداول", positions: "المراكز", brains: "العقول", opportunities: "الفرص", learning: "التعلّم", lab: "مختبر الاستراتيجيات", system: "النظام", safety: "الأمان والحدود", more: "المزيد",
@@ -7,6 +8,7 @@ const ar = {
 };
 type Dictionary = { [K in keyof typeof ar]: string };
 const en: Dictionary = {
+  recordedOpening: "Recorded opening", noRecordedDecision: "No decision recorded in this read", openedExchange: "Exchange opening time", publishedExchange: "Exchange publication time", originalDeadline: "Original deadline", deadlineHost: "Original host-clock deadline", deadlineExchange: "Original exchange-clock deadline", historicalPaperSelection: "Recorded PAPER selection", timingSourceDetails: "Original timing and source references", timingMissing: "Exchange timing unavailable in this record", historicalPaperNote: "Historical PAPER selection; it does not show current permission or execution.",
   accounts: "Account", accountEquity: "Total USD equity", accountDay: "Today's net %", aggregateMissing: "The verified producer for this value is unavailable; the browser does not add different assets.", cancelled: "The read was cancelled.",
   closedHistory: "Closed candles · historical record", currentCandle: "Current forming candle",
   brand: "Trading portal", workspace: "Workspace", home: "Home", markets: "Trade", positions: "Positions", brains: "Brains", opportunities: "Opportunities", learning: "Learning", lab: "Strategy lab", system: "System", safety: "Safety and limits", more: "More",

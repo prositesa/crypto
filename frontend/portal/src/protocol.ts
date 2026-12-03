@@ -3,6 +3,8 @@ import {
   oneOf, PayloadRefused, text,
 } from "./json";
 import type { Json } from "./json";
+import { discussionField, discussionFinalOrigin, discussionOpening, discussionTiming, sameDiscussionOrigin } from "./discussion_timing";
+import type { DiscussionFinalOrigin, DiscussionOpening, DiscussionTiming } from "./discussion_timing";
 
 const SHA256 = /^[0-9a-f]{64}$/;
 const ID = "[0-9A-HJKMNP-TV-Z]{26}";
@@ -15,9 +17,13 @@ export interface BrainVote {
   provider: string;
   stance: string | null;
   objection: string | null;
+  accountId: string;
+  requestId: string;
+  structuredHash: string;
 }
 export interface Discussion {
   episodeId: string;
+  cycleId: string;
   symbol: string;
   packRef: string;
   decisionId: string | null;
@@ -28,6 +34,15 @@ export interface Discussion {
   reason: string | null;
   source: string | null;
   votes: readonly BrainVote[];
+  version: 1 | 2 | 3 | null;
+  sourceRecordHash: string | null;
+  opening: DiscussionOpening | null;
+  published: DiscussionTiming | null;
+  episodeOpenedRecordHash: string | null;
+  finalCallRecordHash: string | null;
+  finalOrigin: DiscussionFinalOrigin | null;
+  blocking: readonly string[];
+  relievedBy: string | null;
 }
 export interface DiscussionPage {
   sourceEntryCount: bigint;
@@ -40,14 +55,14 @@ function vote(value: Json | undefined): BrainVote {
   const row = object(value, ["role", "provider", "account_id", "request_id", "stance", "objection_level", "structured_sha256"]);
   const role = oneOf(row.role, ["BULL", "BEAR", "RISK", "FINAL"] as const);
   const provider = oneOf(row.provider, providers);
-  matching(row.account_id, new RegExp(`^acc_${ID}$`));
-  matching(row.request_id, new RegExp(`^req_${ID}$`));
-  matching(row.structured_sha256, SHA256);
+  const accountId = discussionField(row.account_id, new RegExp(`^acc_${ID}$`));
+  const requestId = discussionField(row.request_id, new RegExp(`^req_${ID}$`));
+  const structuredHash = discussionField(row.structured_sha256, SHA256);
   const stance = nullable(row.stance, value => oneOf(value, ["LONG", "SHORT", "HOLD", "NO_TRADE"] as const));
   const objection = nullable(row.objection_level, value => oneOf(value, ["NONE", "MINOR", "MATERIAL", "BLOCKING"] as const));
   if ((role === "FINAL") !== (stance === null && objection === null) ||
       (role !== "FINAL" && (stance === null || objection === null))) throw new PayloadRefused();
-  return { role, provider, stance, objection };
+  return { role, provider, stance, objection, accountId, requestId, structuredHash };
 }
 
 /** Exact browser envelope of P7 GET /api/v1/decisions. No invented opening/publication facts. */
@@ -56,35 +71,50 @@ export function decodeDiscussions(value: Json): DiscussionPage {
   equal(envelope.projection, "private-discussion/v1");
   const view = object(envelope.view, ["source_entry_count", "source_tip_hash", "rows", "total"]);
   const sourceEntryCount = integer(view.source_entry_count);
-  const sourceTipHash = matching(view.source_tip_hash, SHA256);
+  const sourceTipHash = discussionField(view.source_tip_hash, SHA256);
   const total = integer(view.total);
   const seen = new Set<string>();
   const rows = list(view.rows, 128).map(value => {
     const row = object(value, ["episode_id", "cycle_id", "symbol", "pack_ref", "opening", "decision"]);
-    const episodeId = matching(row.episode_id, new RegExp(`^epi_${ID}$`));
-    matching(row.cycle_id, new RegExp(`^cyc_${ID}$`));
+    const episodeId = discussionField(row.episode_id, new RegExp(`^epi_${ID}$`));
+    const cycleId = discussionField(row.cycle_id, new RegExp(`^cyc_${ID}$`));
     if (seen.has(episodeId)) throw new PayloadRefused();
     seen.add(episodeId);
-    const symbol = exchangeSymbol(row.symbol);
-    const packRef = matching(row.pack_ref, PACK);
-    equal(row.opening, null);
+    // Original brain_pack.PackSymbol is narrower than the market exchange symbol.
+    const symbol = discussionField(row.symbol, /^[A-Z0-9]{2,32}$/);
+    const packRef = discussionField(row.pack_ref, PACK);
+    const opening = nullable(row.opening, discussionOpening);
     const result: Discussion = {
-      episodeId, symbol, packRef, decisionId: null, recordedUtcNs: null,
+      episodeId, cycleId, symbol, packRef, decisionId: null, recordedUtcNs: null,
       book: null, kind: null, action: null, reason: null, source: null, votes: [],
+      version: null, sourceRecordHash: null, opening, published: null,
+      episodeOpenedRecordHash: null, finalCallRecordHash: null, finalOrigin: opening?.final_origin ?? null,
+      blocking: [], relievedBy: null,
     };
     if (row.decision === null) return result;
-    const decision = object(row.decision, ["source_record_hash", "at_utc_ns", "version", "decision_id", "mode", "book", "outcome", "published", "episode_opened_record_hash", "final_call_record_hash"]);
-    matching(decision.source_record_hash, SHA256);
-    const version = count(decision.version, 2);
-    if (version !== 1 && version !== 2) throw new PayloadRefused();
+    const decision = object(row.decision, ["source_record_hash", "at_utc_ns", "version", "decision_id", "mode", "book", "outcome", "published", "episode_opened_record_hash", "final_call_record_hash"], ["final_origin"]);
+    result.sourceRecordHash = discussionField(decision.source_record_hash, SHA256);
+    const version = count(decision.version, 3);
+    if (version !== 1 && version !== 2 && version !== 3) throw new PayloadRefused();
+    result.version = version;
     result.recordedUtcNs = integer(decision.at_utc_ns);
-    result.decisionId = matching(decision.decision_id, new RegExp(`^dec_${ID}$`));
-    for (const field of ["published", "episode_opened_record_hash", "final_call_record_hash"]) equal(decision[field], null);
+    result.decisionId = discussionField(decision.decision_id, new RegExp(`^dec_${ID}$`));
+    result.finalOrigin = discussionFinalOrigin(decision.final_origin);
+    if (version === 3) {
+      equal(decision.mode, "EARLY"); equal(decision.book, null);
+      result.published = discussionTiming(decision.published);
+      result.episodeOpenedRecordHash = discussionField(decision.episode_opened_record_hash, SHA256);
+      result.finalCallRecordHash = nullable(decision.final_call_record_hash, v => discussionField(v, SHA256));
+    } else {
+      for (const field of ["published", "episode_opened_record_hash", "final_call_record_hash"]) equal(decision[field], null);
+      if (result.finalOrigin !== null) throw new PayloadRefused();
+    }
     if (version === 1) {
       equal(decision.mode, "EARLY"); equal(decision.book, null); result.book = "HYPOTHETICAL";
-    } else {
+    } else if (version === 2) {
       equal(decision.mode, null); result.book = oneOf(decision.book, ["PAPER", "SIMULATION"] as const);
     }
+    if (result.episodeOpenedRecordHash !== (opening?.source_record_hash ?? null) || !sameDiscussionOrigin(result.finalOrigin, opening?.final_origin ?? null)) throw new PayloadRefused();
     const outcome = object(decision.outcome, ["pack_ref", "symbol", "kind", "action", "source", "reason", "final", "votes", "blocking", "relieved_by"]);
     equal(outcome.pack_ref, packRef); equal(outcome.symbol, symbol);
     result.kind = oneOf(outcome.kind, ["DECIDED", "NO_DECISION"] as const);
@@ -92,10 +122,14 @@ export function decodeDiscussions(value: Json): DiscussionPage {
     result.source = nullable(outcome.source, value => oneOf(value, ["FINAL", "SYSTEM"] as const));
     result.reason = nullable(outcome.reason, value => oneOf(value, ["AI_UNAVAILABLE", "MALFORMED_AI_RESPONSE", "LATE", "STALE_MOVED"] as const));
     const final = nullable(outcome.final, vote);
-    const votes = list(outcome.votes, 128).map(vote);
-    const blocking = list(outcome.blocking, 128).map(value => matching(value, new RegExp(`^req_${ID}$`)));
-    const relieved = nullable(outcome.relieved_by, value => matching(value, new RegExp(`^req_${ID}$`)));
-    if (final !== null && final.role !== "FINAL" || votes.some(value => value.role === "FINAL")) throw new PayloadRefused();
+    // Original tuple fields have no row-count cap. The shared parser/HTTP frame
+    // bounds their allocation; do not drop valid counted votes at an invented128.
+    if (!Array.isArray(outcome.votes) || !Array.isArray(outcome.blocking)) throw new PayloadRefused();
+    const votes = outcome.votes.map(vote);
+    const blocking = outcome.blocking.map(value => discussionField(value, new RegExp(`^req_${ID}$`)));
+    const relieved = nullable(outcome.relieved_by, value => discussionField(value, new RegExp(`^req_${ID}$`)));
+    if ((final !== null && final.role !== "FINAL") || votes.some(value => value.role === "FINAL") ||
+        (version === 3 && final !== null && result.finalCallRecordHash === null)) throw new PayloadRefused();
     if (result.kind === "NO_DECISION") {
       if (result.action !== null || result.source !== null || final !== null || result.reason === null ||
           votes.length > 0 || blocking.length > 0 || relieved !== null) throw new PayloadRefused();
@@ -103,11 +137,15 @@ export function decodeDiscussions(value: Json): DiscussionPage {
       ((blocking.length > 0 && relieved === null) !== (result.source === "SYSTEM")) ||
       (result.source === "SYSTEM" && result.action !== "NO_TRADE")) throw new PayloadRefused();
     result.votes = final === null ? votes : [...votes, final];
+    result.blocking = blocking; result.relievedBy = relieved;
     return result;
   });
   if (BigInt(rows.length) > total || total > sourceEntryCount || (rows.length === 0 && total !== 0n)) throw new PayloadRefused();
   return { sourceEntryCount, sourceTipHash, total, rows };
 }
+
+/** Source order is physical increasing order, regardless of movement in UTC. */
+export function latestDiscussion(page: DiscussionPage | null): Discussion | undefined { return page?.rows.at(-1); }
 
 export interface MarketObservation {
   value: ExactDecimal;

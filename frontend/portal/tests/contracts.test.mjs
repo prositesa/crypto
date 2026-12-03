@@ -8,6 +8,7 @@ import { exchangeSymbol, text } from "../.build/contracts.mjs";
 import { learningQuery, learningPath, decodeLearning } from "../.build/contracts.mjs";
 import { learningSourceMarkup } from "../.build/contracts.mjs";
 import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
+import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -506,7 +507,7 @@ test("the two-row 250/500ms age arithmetic requires a second scheduling pass bef
   assert.deepEqual(delays(1250), [null, 250]);
   assert.deepEqual(delays(1500), [null, null]);
 });
-test("native Chinese symbols survive original universe, detail, discussion and encoded pagination", async () => {
+test("native Chinese market symbols survive universe, detail and pagination while discussions keep original PackSymbol", async () => {
   const symbol = "币安人生USDT";
   const replace = value => JSON.parse(encode(value).replaceAll('"BTCUSDT"', JSON.stringify(symbol)).replaceAll('"BTC"', '"币安人生"'));
   const initial = replace(marketReply()); initial.page.next_after = symbol;
@@ -514,7 +515,7 @@ test("native Chinese symbols survive original universe, detail, discussion and e
   assert.equal(decodeMarketPage(parseJson(encode(initial))).rows[0].symbol, symbol);
   assert.equal(decodeMarketPage(parseJson(encode(initial))).nextAfter, symbol);
   assert.equal(decodeMarketDetail(parseJson(encode(detail)), symbol).symbol, symbol);
-  assert.equal(decodeDiscussions(parseJson(encode(replace(discussionEnvelope())))).rows[0].symbol, symbol);
+  assert.throws(() => decodeDiscussions(parseJson(encode(replace(discussionEnvelope())))), PayloadRefused);
   const requests = [];
   const client = new PortalReadClient(5_000, { now: () => 1, fetch: async input => {
     const url = new URL(input, "https://portal.invalid"); requests.push(url);

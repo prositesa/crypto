@@ -30,7 +30,7 @@ export class PortalReadClient {
   cancel(): void { this.active?.abort(); this.active = null; }
 
   async decisions(): Promise<TimedRead<DiscussionPage>> {
-    return this.get("/api/v1/decisions?limit=64", decodeDiscussions);
+    return this.get("/api/v1/decisions?limit=64", decodeDiscussions, false, "discussion-native");
   }
   async markets(after: string | null = null, revision: bigint | null = null): Promise<TimedRead<MarketPage>> {
     const query = new URLSearchParams({ limit: "64" });

@@ -10,9 +10,9 @@ export class PayloadRefused extends Error {
   constructor() { super("PAYLOAD_REFUSED"); }
 }
 
-export type IntegerMode = "int64" | "recovery-native";
+export type IntegerMode = "int64" | "recovery-native" | "discussion-native";
 export function parseJson(source: string, integerMode: IntegerMode = "int64"): Json {
-  if (integerMode !== "int64" && integerMode !== "recovery-native") throw new PayloadRefused();
+  if (integerMode !== "int64" && integerMode !== "recovery-native" && integerMode !== "discussion-native") throw new PayloadRefused();
   if (new TextEncoder().encode(source).length > MAX_FRAME_BYTES) throw new PayloadRefused();
   let at = 0;
   let nodes = 0;
@@ -75,9 +75,9 @@ export function parseJson(source: string, integerMode: IntegerMode = "int64"): J
     if (match === null || match[0] === "-0" || (integerMode === "int64" && match[0].length > 20)) return refuse();
     at += match[0].length;
     const integer = BigInt(match[0]);
-    // Original recovery payload dataclasses have native unbounded integer fields.
-    // The fixed recovery route opts in; outer refs still pass through integer().
-    if (integerMode === "recovery-native") return integer;
+    // Original recovery/clock DATA has native unbounded integer fields. Only
+    // their fixed routes opt in; outer refs still pass through integer().
+    if (integerMode !== "int64") return integer;
     if (integer < -INT64_MAX - 1n || integer > INT64_MAX) return refuse();
     return integer >= BigInt(Number.MIN_SAFE_INTEGER) && integer <= BigInt(Number.MAX_SAFE_INTEGER)
       ? Number(integer) : integer;

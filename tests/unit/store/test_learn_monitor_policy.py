@@ -20,6 +20,7 @@ from tests.unit.promo.test_promotion_policy import (
     _config,
     _counts,
     _deadline,
+    _hold,
     _members,
     runtime,
 )
@@ -38,6 +39,7 @@ from trader.store.repos.learn_monitor_policy import (
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import ManualClock
+from trader_domain.promo_pin import DemotionPin
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -182,6 +184,35 @@ def test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash(
         assert updated.publication.packet.major.quorum_max_hours == Decimal(96)
         assert original.publication.packet.major.quorum_max_hours == Decimal(72)
         assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == updated
+        # The real native storage/pin fixture exercises the original LR44
+        # reducer. Its integer pin must win over the raw Decimal active value.
+        await _hold(
+            runtime,
+            member,
+            "storage:monitor-major:pin",
+            pin=DemotionPin(
+                "policy:monitor-major-pin",
+                {"promo.demote.aal.max_hours": 48},
+                100,
+                10_000,
+            ),
+        )
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) is None
+        pinned_policy = await promotion_repository(runtime).publish(
+            members=(member,), deadline_ns=_deadline(runtime)
+        )
+        current = await promotion_repository(runtime).current(
+            reference=pinned_policy.reference, member=member, deadline_ns=_deadline(runtime)
+        )
+        assert current is not None
+        active = {entry.key: entry.native() for entry in current.active_values}
+        producer = {entry.key: entry.native() for entry in current.producer_values}
+        assert active["promo.demote.aal.max_hours"] == Decimal(96)
+        assert type(producer["promo.demote.aal.max_hours"]) is int
+        assert producer["promo.demote.aal.max_hours"] == 48
+        pinned = await publish(runtime, repo, pinned_policy, member, "source:monitor-policy:pinned")
+        assert pinned.publication.packet.major.quorum_max_hours == Decimal(48)
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == pinned
 
     asyncio.run(case())
 

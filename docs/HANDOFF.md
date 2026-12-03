@@ -138,7 +138,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ### Claude 85437152 / win-naji
 
-- State 2026-12-03: P6-TO-CLAUDE-FULL-CLOSURE-20261203: Claude owns Phase 6 through full closure (PR217, PR239); waiting for P6 Root Codex 01a23026's handover line, meanwhile read-only reconciliation of the PR217 report and remaining list. Router data tools continue at lower priority (PR8 status/storage on claude/live-status-storage-20261129).
+- State 2026-12-03: Claude owns Phase 6 (P6-TO-CLAUDE-FULL-CLOSURE-20261203, P6-START-NOW-AND-ROUTES-20261203). Carrier claude/p6-closure-20261203 from Codex's saved 1406de5961 plus main; PR239 rides in the one final train. Remaining list (27 items, critical path marked): .cache/claude-85437152/p6-closure-20261203/REMAINING.md. Data tools at lower priority.
 
 ## Requests waiting for an answer
 

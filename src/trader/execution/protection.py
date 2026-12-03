@@ -628,6 +628,28 @@ class _AdjustmentCheckpointOwner(Protocol):
     ) -> None: ...
 
 
+@runtime_checkable
+class _TradeCompletionOwner(ProtectionCheckpointOwner, Protocol):
+    """Retain original machine DATA synchronously; publication remains the native FULL."""
+
+    def retain_trade_completion(
+        self,
+        desk: "ProtectionDesk",
+        transition: tuple[
+            TradeRecord, TradeReconcileEvidence, TradeRecord, tuple[TradeEffectKind, ...]
+        ],
+    ) -> None: ...
+
+
+@runtime_checkable
+class _CheckpointFailureOwner(ProtectionCheckpointOwner, Protocol):
+    """Associate an actual failed call; this observation alone clears no debt."""
+
+    def retain_checkpoint_failure(
+        self, desk: "ProtectionDesk", trade_id: str, generation: int
+    ) -> None: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -651,6 +673,7 @@ class ProtectionDesk:
         self._locks: dict[str, asyncio.Lock] = {}
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
+        self._checkpoint_failure_generation = 0
 
     def _bind_native_checkpoint(self, owner: ProtectionCheckpointOwner) -> None:
         """Bind once; the actual service independently checks this same owner."""
@@ -669,10 +692,15 @@ class ProtectionDesk:
             await owner.checkpoint_protection(self, cover.trade.trade_id)
             completed = True
         finally:
-            # A cancelled/failed observer cannot turn uncertain work into a
-            # durable restoration. Keep the debt; never auto-clear or retry it.
+            # Keep every failed observation. The native owner may later resolve
+            # only this exact call from the original committed Store/barrier.
             if not completed:
                 self._checkpoint_failed = True
+                self._checkpoint_failure_generation += 1
+                if isinstance(owner, _CheckpointFailureOwner):
+                    owner.retain_checkpoint_failure(
+                        self, cover.trade.trade_id, self._checkpoint_failure_generation
+                    )
 
     async def _checkpoint_adjustment(
         self,
@@ -697,8 +725,10 @@ class ProtectionDesk:
             completed = True
         finally:
             # A persisted preparation is not a placed or verified replacement.
+            # This distinct debt is never resolved by terminal-checkpoint cleanup.
             if not completed:
                 self._checkpoint_failed = True
+                self._checkpoint_failure_generation += 1
 
     # --- views -----------------------------------------------------------------------------
     def cover(self, trade_id: str) -> Cover:
@@ -1539,13 +1569,22 @@ class ProtectionDesk:
             return
         cover.status = ProtectionStatus.UNKNOWN
         state, evidence = await self._join(cover)
-        cover.trade, _ = trade_step(cover.trade, TradeReconcileEvidence(evidence, None, None))
-        if state is ProtectionReadState.FLAT and cover.trade.state is TradeState.UNKNOWN:
+        before = cover.trade
+        reconciled = TradeReconcileEvidence(evidence, None, None)
+        after, effects = trade_step(before, reconciled)
+        cover.trade = after
+        if state is ProtectionReadState.FLAT and after.state is TradeState.UNKNOWN:
             # The original machine first makes an unexpected flat UNKNOWN.
             # Confirm with a new actual join; a failed first read is never retried.
             state, evidence = await self._join(cover)
-            cover.trade, _ = trade_step(cover.trade, TradeReconcileEvidence(evidence, None, None))
-        if state is not ProtectionReadState.FLAT or cover.trade.state is not TradeState.CLOSED:
+            before = cover.trade
+            reconciled = TradeReconcileEvidence(evidence, None, None)
+            after, effects = trade_step(before, reconciled)
+            cover.trade = after
+        owner = self._checkpoint_owner
+        if TradeEffectKind.TRADE_COMPLETED in effects and isinstance(owner, _TradeCompletionOwner):
+            owner.retain_trade_completion(self, (before, reconciled, after, effects))
+        if state is not ProtectionReadState.FLAT or after.state is not TradeState.CLOSED:
             await self._checkpoint(cover)
             raise ProtectionError("PROTECTION_NATIVE_FLAT_UNCONFIRMED")
 

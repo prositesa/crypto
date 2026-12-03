@@ -145,7 +145,12 @@ class NativePaperEntryAdmission:
                 admitted._lease = None
 
     def close(self) -> None:
-        _owner(self)
+        """End the captured admission; retirement requests no new readiness."""
+        if self._closed:
+            raise InvalidCommit("PAPER_ADMISSION_UNISSUED_OR_CLOSED_OWNER")
+        owner = self._owner
+        if asyncio.get_running_loop() is not owner.loop:
+            raise InvalidCommit("PAPER_ADMISSION_ORIGINAL_OWNER_CHANGED")
         self._closed = True
 
 

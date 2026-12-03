@@ -1,9 +1,22 @@
 # Phase 8: six providers and local models — acceptance report
 
-Status **OPEN; resumed by user on 2026-12-02 through final closure on test3**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, continues PR205 under
+Status **PAUSED by the user on 2026-12-03; save and synchronize only**. Root Codex `01a2302b / e4de / win-naji`, successor to `01a22ec2`, preserves PR205 under
 P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20261202
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
+
+The user stopped development, tests and review. All P8 helpers stopped; no P8
+Linux/SSH job is active. Grok composition ad77d8cfc18ab9ab3aca5490862febf5c7c0310e
+is saved and pushed, with full static pre-gate EXIT0 and independent source
+review CLOSED0; its Linux scope remains UNRUN. The unapplied SETTINGS/FULL,
+current-settings DATA and Root-publication source proposals are saved in Git at
+4cec5ec75b on codex/p8-ollama-source-offers-20261203. The shared-close OPEN1
+remains unfixed, and the Root proposal retains its measured three formatting
+failures and eleven Ruff findings; compile and strict mypy passed. No source
+repair, runtime allocation or adoption continues during this pause. Original
+94773 target files/locks/frozen source remain HELD. Save/sync monitoring continues
+through the original serial mechanism without changing locks, filters or ZIP
+exclusions; publication is asserted only after named remote-byte verification.
 
 ## Current work and exit evidence, 2026-12-03
 

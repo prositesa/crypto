@@ -458,7 +458,12 @@ def test_native_flow_publication_keeps_reference_and_units_exactly_once() -> Non
     assert a.flow_ids == b.flow_ids == (flow.flow_id,)
 
 
-def test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop() -> None:
+def test_signed_negative_equity_counts_in_the_aggregate_but_stops_only_its_own_venue() -> None:
+    """TOTAL-LOSS-PER-VENUE-HWM-20261127 and RISK-CALCULATIONS-PER-VENUE-20261130: every
+    exchange has its own total-loss stop, which closes nothing, and combined figures are no stop
+    authority. The Kraken account's signed margin equity (100 - 101 = -1 USD) still counts in
+    the aggregate (600 - 1 = 599 USD, not 600), but only the Kraken venue, which lost its whole
+    100 USD start, trips TOTAL_LOSS; the aggregate at 599 of 1,000 USD never stops or flattens."""
 
     case, scope = settlement_case(stale=True, price="1", usd="100")
     account = case[1].accounts[0]
@@ -472,16 +477,29 @@ def test_signed_negative_account_equity_can_publish_the_actual_total_loss_stop()
     scope = replace(
         scope, states=tuple(total if s.scope.venue is None else s for s in scope.states)
     )
+    kraken_scope = RiskScope.of_venue(VenueId.KRAKEN)
+    started = next(s for s in scope.states if s.scope == kraken_scope)
+    assert started.ledger.equity == D(100)
     driver, repository, _, _, _ = native_driver((case[0], inputs, *case[2:]), scope)
     published = asyncio.run(driver.observe(inputs.book))
-    aggregate = next(s for s in published.committed.states_after if s.scope.venue is None)
+    after = published.committed.states_after
+    aggregate = next(s for s in after if s.scope.venue is None)
     assert aggregate.ledger.equity == D(599)
-    assert aggregate.trip(TripKind.TOTAL_LOSS) is not None
+    assert aggregate.trip(TripKind.TOTAL_LOSS) is None
+    # The venue stop: the Kraken venue measures its own loss (the observation floors -1 at 0).
+    kraken = next(s for s in after if s.scope == kraken_scope)
+    assert kraken.ledger.equity == D(0)
+    stop = kraken.trip(TripKind.TOTAL_LOSS)
+    assert stop is not None
+    assert stop.scope == kraken_scope
+    commands = [command for transition in published.transitions for command in transition.commands]
     assert any(
-        command.kind is KillCommand.FLATTEN and command.scope == RiskScope.aggregate()
-        for transition in published.transitions
-        for command in transition.commands
+        command.kind is KillCommand.CANCEL_ENTRIES
+        and command.scope == kraken_scope
+        and command.trip_id == stop.trip_id
+        for command in commands
     )
+    assert not any(command.kind is KillCommand.FLATTEN for command in commands)
     assert repository.read(inputs.book) is not None
 
 

@@ -14,6 +14,8 @@ The resumed common carrier contains saved Root1406 and main9d5; the six released
 
 ## Evidence and implemented repairs
 
+- The user explicitly approved Binance Futures symbol-whitelist N/A while Spot/Margin remain OFF; decisionPR288/headf8462caa is merged and independently main-verified at6091ccc5. The affected seccomp test-only repair on clean d33 now has actual DIAG-P18-SHORT-TEMP-D33-XB-20261203 terminal0:1PASS in5.18s, original filtered Gate/Core components both pass. Existing2003 diagnostic positives remain unchanged. This closes that measured fixture cause only; formal recipe scope/R3 adoption, image/service/native bindings and phase acceptance remain OPEN.
+
 - Native account modes and the existing SafeBox key-result display are now SAME-review source C0/static4: e1cd45a2/1c24da90 andd0dfb333/6d45aae2. The checker reuses original signed GETs, per-symbol complete Bybit observations and the immutable deadline; existing read prefixes suffice. The page renders every fixed problem with Arabic repair steps, preserves unknown activation status, escapes only declared public result fields, and accepts Kraken's original five-field sealed offer with actual supported generation paths. Native producer/UID/policy/drill coupling and behavioral acceptance remain OPEN. The one MANIFEST updates only these four rows/new FILE entries; all foreign rows/kinds/locks remain exact.
 
 - The current selector6/7 content composition preserves the original e816 physical target DATA and current P6 removal of withdrawn CLI/dead helper paths. SAME integrated source review C0 and compile/Ruff/format/strict mypy3 PASS: Gatecab9cfc9, directtest2ea2878b, routertest9a8cb721. This is source only; actual native association/availability/admission remain UNKNOWN.

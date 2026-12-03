@@ -63,6 +63,7 @@ from typing import Final
 
 from trader.marketdata.ingest import IngestSource
 from trader.marketdata.link import LinkFailure
+from trader.marketdata.paper_capture import BookOrigin
 from trader.marketdata.resync import ResyncPolicy, ResyncSettings, ResyncVerdict
 from trader.marketdata.settings import MarketSettings
 from trader.marketdata.state import (
@@ -100,12 +101,13 @@ from trader_domain.order_book import (
     ApplyOutcome,
     BookJoin,
     BookState,
+    BookView,
     DepthDelta,
     DepthSnapshot,
     LocalOrderBook,
     SyncOutcome,
 )
-from trader_domain.venues import require_binance_segment
+from trader_domain.venues import InstrumentKey, require_binance_segment
 
 # ---------------------------------------------------------------------------------------------
 # Engineering bounds (no document id unless stated)
@@ -308,6 +310,7 @@ class SnapshotOutcome:
     fault: MarketRestFault | None
     retry_after_ns: int = 0
     elapsed_ns: int = 0
+    receipt: Receipt | None = None
 
     def __post_init__(self) -> None:
         """Refuse an outcome that is both or neither."""
@@ -419,6 +422,7 @@ class _Build:
     stale_loads: int = 0
     fetch_failures: int = 0
     overflows_seen: int = 0
+    snapshot_origin: tuple[DepthSnapshot, Receipt | None] | None = None
 
 
 class _Generation:
@@ -468,6 +472,7 @@ class _Entry:
         "seeded_ignored",
         "seeded_since_ns",
         "serving",
+        "serving_origin",
         "source_facts_ns",
         "source_receipt_ns",
         "target",
@@ -480,6 +485,7 @@ class _Entry:
         self.generation = generation
         self.target = target
         self.serving: LocalOrderBook | None = None
+        self.serving_origin: BookOrigin | None = None
         self.build: _Build | None = None
         self.topcheck: TopCrossCheck | None = None
         self.verified_ns: int | None = None
@@ -559,6 +565,46 @@ class BookSynchroniser:
     def set_fault_sink(self, sink: LinkFaultSink | None) -> None:
         """Choose who is told when many books of one link broke together; None: nobody."""
         self._fault_sink = sink
+
+    def book_origin(self, key: InstrumentKey, book: BookView) -> BookOrigin | None:
+        """Original reception and active visibility of this serving coordinate.
+
+        Legacy or buffered builds without an exact source join remain unknown.
+        Equal copied views retain the same coordinate. No quality or financial
+        permission is granted by this read-only metadata.
+        """
+        entry = self._active_entry(key.symbol)
+        if (
+            entry is None
+            or key.segment != entry.target.venue
+            or entry.serving is None
+            or not entry.serving.is_usable
+            or book.symbol != key.symbol
+            or book.version != entry.serving.version
+            or book.last_update_id != entry.serving.last_update_id
+        ):
+            return None
+        return entry.serving_origin
+
+    def _book_origin(
+        self,
+        entry: _Entry,
+        book: LocalOrderBook,
+        original: DepthDelta | DepthSnapshot,
+        receipt: Receipt | None,
+    ) -> BookOrigin | None:
+        if book.last_update_id is None:
+            return None
+        return BookOrigin(
+            key=InstrumentKey(entry.target.venue, entry.target.symbol),
+            book_version=book.version,
+            last_update_id=book.last_update_id,
+            receipt=receipt,
+            serving_visible_at_mono_ns=None,
+            connection=entry.generation.link if isinstance(original, DepthDelta) else None,
+            generation=entry.generation.number if isinstance(original, DepthDelta) else None,
+            original=original,
+        )
 
     @property
     def resync_policy(self) -> ResyncPolicy:
@@ -778,6 +824,11 @@ class BookSynchroniser:
                 book = entry.reported()
                 if book is not None:
                     self._attach(entry.target, book)
+                    if entry.serving_origin is not None and entry.serving is book:
+                        entry.serving_origin = replace(
+                            entry.serving_origin,
+                            serving_visible_at_mono_ns=self._clock.monotonic_ns(),
+                        )
             for key in [
                 key for key in self._generations if key[0] == link and key[1] != generation
             ]:
@@ -857,6 +908,13 @@ class BookSynchroniser:
                 return
             entry.build = None
             entry.serving = build.book
+            snapshot_origin = build.snapshot_origin
+            entry.serving_origin = (
+                self._book_origin(entry, build.book, *snapshot_origin)
+                if snapshot_origin is not None
+                and snapshot_origin[0].last_update_id == build.book.last_update_id
+                else None
+            )
             entry.ahead.clear()
             entry.topcheck = TopCrossCheck(self._grace_ns)
             entry.verified_ns = now
@@ -874,6 +932,11 @@ class BookSynchroniser:
             if not entry.generation.standby:
                 self._attach(entry.target, build.book)
                 self._refresh_store(entry)
+                if entry.serving_origin is not None:
+                    entry.serving_origin = replace(
+                        entry.serving_origin,
+                        serving_visible_at_mono_ns=self._clock.monotonic_ns(),
+                    )
             self._complete_source_entry(source_operation, entry, now)
         except BaseException:
             self._source_operations._abort(source_operation)  # noqa: SLF001 - fixed native producer/controller private protocol
@@ -1022,7 +1085,7 @@ class BookSynchroniser:
         serving = entry.serving
         if serving is not None:
             if serving.is_usable:
-                self._apply_serving(entry, serving, delta, now)
+                self._apply_serving(entry, serving, delta, now, receipt=receipt)
             elif entry.build is None:
                 counters.depth_dropped_while_withdrawn += 1  # no rebuild is buffering it yet
         build = entry.build
@@ -1030,7 +1093,13 @@ class BookSynchroniser:
             self._feed_build(entry, build, delta, now)
 
     def _apply_serving(
-        self, entry: _Entry, serving: LocalOrderBook, delta: DepthDelta, now: int
+        self,
+        entry: _Entry,
+        serving: LocalOrderBook,
+        delta: DepthDelta,
+        now: int,
+        *,
+        receipt: Receipt | None = None,
     ) -> None:
         source_operation = self._source_operations._begin(  # noqa: SLF001 - fixed native producer/controller private protocol
             _SourceFamily.BOOK,
@@ -1049,6 +1118,12 @@ class BookSynchroniser:
                 if entry.topcheck is not None and top is not None:
                     entry.topcheck.record_book(delta.last_id, top, now)
                 self._refresh_store(entry)
+                entry.serving_origin = self._book_origin(entry, serving, delta, receipt)
+                if entry.serving_origin is not None and not entry.generation.standby:
+                    entry.serving_origin = replace(
+                        entry.serving_origin,
+                        serving_visible_at_mono_ns=self._clock.monotonic_ns(),
+                    )
                 self._complete_source_entry(source_operation, entry, now)
             elif outcome is ApplyOutcome.IGNORED_OLD:
                 counters.events_ignored_old += 1
@@ -1109,6 +1184,7 @@ class BookSynchroniser:
             loads=0,
             stale_loads=0,
             overflows_seen=0,
+            snapshot_origin=None,
             fetch_after_ns=now + self._fetch_backoff(build.fetch_failures + 1),
         )
         if entry.serving is None:
@@ -1307,6 +1383,7 @@ class BookSynchroniser:
             snapshot = replace(snapshot, requested_limit=request.limit)
         build.loads += 1
         self._counters.snapshots_loaded += 1
+        build.snapshot_origin = (snapshot, outcome.receipt)
         result = build.book.load_snapshot(snapshot)
         if result in (SyncOutcome.SYNCED, SyncOutcome.SEEDED):
             self._finish_build(entry, now)

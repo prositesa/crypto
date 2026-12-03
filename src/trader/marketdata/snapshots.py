@@ -41,6 +41,7 @@ from trader.marketdata.book_sync import (
     SnapshotRequest,
 )
 from trader.marketdata.health import SampleTally
+from trader.marketdata.state import Receipt
 from trader_domain.clock import NS_PER_MS, Clock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.market_ports import MarketRestError, MarketRestFault, Waiter
@@ -272,8 +273,14 @@ class SnapshotScheduler:
             finally:
                 self._in_flight -= 1
             self._completed += 1
+            completed_mono_ns = self._clock.monotonic_ns()
+            # Owned REST completion, never a claim about wire-receive time.
+            receipt = Receipt(mono_ns=completed_mono_ns, utc_ns=self._clock.now_utc_ns())
             return SnapshotOutcome(
-                snapshot=snapshot, fault=None, elapsed_ns=self._clock.monotonic_ns() - began
+                snapshot=snapshot,
+                fault=None,
+                elapsed_ns=completed_mono_ns - began,
+                receipt=receipt,
             )
 
     async def _pace(

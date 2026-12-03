@@ -100,15 +100,18 @@ class LearningService:
                     deadline_ns=admission.deadline_ns, limit=admission.limit
                 )
                 self._on_batch(result)
-                # A held original remains at its cursor until a genuine new wake;
-                # it never becomes a self-retrying loop or a manufactured skip.
-                if result.holds:
+                # A held training event keeps its original cursor. Unavailable
+                # Autopsy/adaptation owners do not stop an advancing LE4 source.
+                if result.training.held_event_id is not None:
                     break
                 advanced = (result.training.through, result.autopsy_through)
                 pending = await self.runtime.has_pending(deadline_ns=admission.deadline_ns)
                 if not pending:
                     break
                 if advanced == previous:
+                    if result.holds:
+                        # Only blocked durable work remains; await a genuine wake.
+                        break
                     raise RuntimeError("LEARNING_SERVICE_ORIGINAL_CURSOR_DID_NOT_ADVANCE")
                 previous = advanced
                 # Every continuation of this drain keeps the SAME admission.

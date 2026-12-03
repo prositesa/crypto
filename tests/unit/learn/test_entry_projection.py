@@ -10,6 +10,8 @@ import pytest
 
 from tests.unit.risk.engine_support import entry_case, without_guard
 from tests.unit.risk.support import ULID_B
+from tests.unit.risk.test_cash_requirement import _fees
+from tests.unit.risk.test_reservation_factory import _case as reservation_case
 from trader_domain import risk_evaluate
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.learn_entry import (
@@ -220,7 +222,11 @@ def test_an_original_dry_run_never_acquires_an_entry_projection() -> None:
 
 
 def test_a_marketable_worst_price_does_not_become_a_planned_entry() -> None:
-    case = changed_intent(entry_case(), order_kind="MARKET", entry_price=None, time_in_force=None)
+    # Reuse the approved MARKET request from test_cash_requirement: the original
+    # 100 notional is above the captured 50 minimum without changing its limits.
+    case = changed_intent(
+        _fees(reservation_case()), order_kind="MARKET", entry_price=None, time_in_force=None
+    )
     intent, verdict, approval, record = produced(case)
     assert intent.order_kind is OrderKind.MARKET
     assert intent.entry_price is None
@@ -229,7 +235,7 @@ def test_a_marketable_worst_price_does_not_become_a_planned_entry() -> None:
     projected = project_entry(intent, verdict, approval, risk_record=record)
     assert projected.intent_sha256 == content_hash(plain_object(intent))
     assert record.intent["entry_price"] is None
-    assert projected.requested_risk_fraction == D("0.00015")
+    assert projected.requested_risk_fraction is None
     assert projected.approved_risk_fraction == verdict.max_loss_fraction
     assert projected.kelly_phase is None
 

@@ -30,7 +30,6 @@ from trader.learn.adapt.book import AdaptBook
 from trader.learn.adapt.models import AdaptControl, HumanPin
 from trader.learn.adapt.rollback import RollbackHeldError
 from trader.learn.gate.models import (
-    GateInput,
     GateResult,
     MonitorInput,
     PaperInput,
@@ -128,7 +127,7 @@ def _actual_gate(
     prefix: str = "scoped",
 ) -> GateResult:
     original = gate_cases.registration() if registration is None else registration
-    payload = RegisterInput(**(original.model_dump() | {"before_hash": base.digest()}))
+    payload = original.model_copy(update={"before_hash": base.digest()})
     source = gate_cases.original(
         payload,
         input_id=prefix + "-register",
@@ -345,11 +344,8 @@ def _world(
         at_ns=monitored_ns,
         source=EvidenceBook.PAPER,
     )
-    monitor = GateInput(
-        **(
-            monitor.model_dump()
-            | {"original_refs": (applied.record.change_id, monitor.source_event_id)}
-        )
+    monitor = monitor.model_copy(
+        update={"original_refs": (applied.record.change_id, monitor.source_event_id)}
     )
     LearnTrainingRepository(owner).retain_gate_input(
         monitor.input_id,
@@ -716,11 +712,8 @@ def test_clear_input_after_actual_ack_cannot_reopen_the_rolled_back_variant(
         at_ns=world.monitored.run.pending_actions[0].recorded_ns,
         source=EvidenceBook.PAPER,
     )
-    clear = GateInput(
-        **(
-            clear.model_dump()
-            | {"original_refs": (world.applied.record.change_id, clear.source_event_id)}
-        )
+    clear = clear.model_copy(
+        update={"original_refs": (world.applied.record.change_id, clear.source_event_id)}
     )
     LearnTrainingRepository(owner).retain_gate_input(
         clear.input_id,
@@ -767,49 +760,35 @@ def test_partial_effect_receipt_keeps_cost_request_pending_and_prevents_second_i
 def _chain_registration(change: ParamChange, *, proposal_body: str) -> RegisterInput:
     original = gate_cases.registration()
     spec = data.changed(original.policies.specs[0], grid_step=D("0.05"))
-    policies = type(original.policies)(
-        **(original.policies.model_dump() | {"specs": (spec,)})
-    ).bind()
-    prereg = type(original.prereg)(
-        **(
-            original.prereg.model_dump()
-            | {
-                "scope": change,
-                "before": change.old,
-                "after": change.new,
-                "variants": (change.new_rule_version_id,),
-                "policy_hash": policies.content_hash,
-            }
-        )
+    policies = original.policies.model_copy(update={"specs": (spec,)}).bind()
+    prereg = original.prereg.model_copy(
+        update={
+            "scope": change,
+            "before": change.old,
+            "after": change.new,
+            "variants": (change.new_rule_version_id,),
+            "policy_hash": policies.content_hash,
+        }
     )
-    candidate = type(original.entry.candidate)(
-        **(
-            original.entry.candidate.model_dump()
-            | {
-                "changes": (change,),
-                "vector_hash": sha256(canonical_bytes({change.name: change.new})).hexdigest(),
-            }
-        )
+    candidate = original.entry.candidate.model_copy(
+        update={
+            "changes": (change,),
+            "vector_hash": sha256(canonical_bytes({change.name: change.new})).hexdigest(),
+        }
     )
-    entry = type(original.entry)(
-        **(
-            original.entry.model_dump()
-            | {
-                "proposal_id": "prp_" + proposal_body * 26,
-                "candidate": candidate,
-            }
-        )
+    entry = original.entry.model_copy(
+        update={
+            "proposal_id": "prp_" + proposal_body * 26,
+            "candidate": candidate,
+        }
     )
-    return RegisterInput(
-        **(
-            original.model_dump()
-            | {
-                "entry": entry,
-                "prereg": prereg,
-                "variant_ref": change.new_rule_version_id,
-                "policies": policies,
-            }
-        )
+    return original.model_copy(
+        update={
+            "entry": entry,
+            "prereg": prereg,
+            "variant_ref": change.new_rule_version_id,
+            "policies": policies,
+        }
     )
 
 
@@ -970,17 +949,14 @@ def test_component_chain_reverses_actual_commits_with_equal_effect_utc_and_raw_c
         at_ns=recorded_ns,
         source=EvidenceBook.PAPER,
     )
-    source = GateInput(
-        **(
-            source.model_dump()
-            | {
-                "original_refs": (
-                    first.record.change_id,
-                    second.record.change_id,
-                    source.source_event_id,
-                ),
-            }
-        )
+    source = source.model_copy(
+        update={
+            "original_refs": (
+                first.record.change_id,
+                second.record.change_id,
+                source.source_event_id,
+            ),
+        }
     )
     training = LearnTrainingRepository(owner)
     training.retain_gate_input(

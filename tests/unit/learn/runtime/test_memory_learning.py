@@ -15,6 +15,7 @@ from tests.unit.learn.runtime.test_gate_runtime import owner
 from tests.unit.learn.runtime.test_learning_runtime import (
     horizon,
     original_cut,
+    original_working_cut,
     pending_children,
     publish,
 )
@@ -435,7 +436,7 @@ def test_actual_later_paper_gap_excludes_an_old_complete_training_snapshot(
 ) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "memory-real-gap") as paper:
-            cut = await original_cut(paper, owner)
+            cut = await original_working_cut(paper, owner)
             repository = LearnTrainingRepository(owner)
             stored = retained(repository, cut=cut)
             result = await MemoryLearning(repository, paper.repo, store=None).produce(

@@ -22,7 +22,33 @@ now references the original sealed risk record containing the USED Kelly snapsho
 when no earlier state-row reference exists; the trace is unchanged, its own hash
 is not written back, and legacy missing traces remain missing. This is a DATA
 reference, not native ENTRY custody. Same integrated source review C0 and scoped
-Ruff/format/compile/mypy PASS; all behavioral controls remain Linux UNRUN.
+Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade below,
+with qualifying/native acceptance still open.
+
+Current measured runtime checkpoint: official Linux x86 DIAG on exact
+`c7055eb026be851e55a789ddff8672f86284eed4` completed **302PASS/54FAIL** in520.87s,
+without deselection. The ten original462a failures do not recur in this selected
+runtime scope. Exact-ratio projection, recorded Kelly references and original
+nested SQL-budget controls executed; the new LearningCenter deadline cases were
+blocked by typed-policy fixture construction. This is DIAGNOSTIC_NOT_QUALIFYING.
+The six failure groups are: six native publisher cases (first failures retain
+COMPLETE_POSITION_FILL_JOIN before terminal retention),24 typed dataclass-copy
+fixture failures,18 unexecuted async entrypoints,3 learning-service drain failures,
+2 restart-gap controls with no actual exposure, and1 MARKET input below minimum.
+The current repair keeps native guards: it fixes the per-component service drain,
+uses original typed fixture copies and synchronous asyncio drivers, and creates
+actual PAPER exposure for the two gap controls. A passive test observer records
+the original position/fill inputs before re-raising the native refusal. Required
+failed/affected follow-up remains UNRUN. The original normalizer NEW2 from017164
+is now composed byte-for-byte; it takes every mandatory original operand and
+mints no identity or context. Runtime source joins remain required.
+
+The original run is retained in canonical `run-logs/DIAG-P14-COMPOSED-C705-XB-20261203.zip`,
+33989B/SHA750012524163d6562c9136d9b08bd13b534e20f2db613b51886b5a9574e4a005.
+The official archive API verified every member/CRC/source byte. The exact owned
+Docker label query returned0/empty; source before/after remained clean and exact.
+No native/SSH work ran. Raw diagnostic records remain available for normal sync;
+the archive keeps the original suffix-policy exclusion.
 
 The current carrier adds executable TrainingRecorder and Core FULL/audit custody,
 Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,

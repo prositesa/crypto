@@ -17,7 +17,7 @@ from tests.unit.service import test_native_paper_market_refresh as market_cases
 from tests.unit.service import test_native_paper_system_journal as system_cases
 from trader.execution.protection import ProtectionError
 from trader.risk.memory_store import InvalidCommit
-from trader.store.audit_db import AuditLog
+from trader.store.audit_db import AuditIntegrityError, AuditLog
 from trader.store.repos import paper_protection as protection_store
 from trader.sys.service import paper_protection_source
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
@@ -32,11 +32,11 @@ if TYPE_CHECKING:
     from trader.store.connection import Row, WriterConnection
     from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper import PaperRepository
-    from trader.store.repos.paper_protection import PaperProtectionOrigin
+    from trader.store.repos.paper_protection import PaperProtectionOrigin, _CheckpointImage
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
     from trader_domain.clock import Clock
     from trader_domain.exec_machine import TradeReconcileEvidence, TradeRecord
-    from trader_domain.paper_ports import PaperSaved
+    from trader_domain.paper_ports import PaperEngineRecord, PaperFillFacts, PaperSaved
 
 initial_inputs = market_cases.initial_inputs
 crossing_peer = market_peer.crossing_peer
@@ -72,6 +72,57 @@ def _publications(
 async def _rows(actual: _ActualSettingChain) -> tuple[tuple[Row, ...], tuple[Row, ...]]:
     owner = actual.original.active.case.paper.owner
     return await owner.run(lambda writer: _publications(writer, owner.clock))
+
+
+def _observe_position_join(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Annotate the original refusal with its actual immutable inputs; never replace it."""
+    original = protection_store._check_cover_position
+
+    def observed(
+        writer: WriterConnection,
+        image: _CheckpointImage,
+        fills: tuple[PaperFillFacts, ...],
+        engine: PaperEngineRecord,
+    ) -> None:
+        try:
+            original(writer, image, fills, engine)
+        except AuditIntegrityError as error:
+            if error.args == ("PAPER_PROTECTION_COMPLETE_POSITION_FILL_JOIN_REQUIRED",):
+                trade = image.trade
+                detail = {
+                    "trade_id": trade.trade_id,
+                    "trade_state": trade.state.value,
+                    "filled_quantity": str(trade.filled_quantity),
+                    "reduced_quantity": str(trade.reduced_quantity),
+                    "entry_client_ids": list(trade.entry_client_ids),
+                    "fill_ids": list(trade.fill_ids),
+                    "intent_id": image.intent_id,
+                    "native_quantity": str(engine.quantity),
+                    "orders": [
+                        {
+                            "order_id": row.order_id,
+                            "client_id": row.request.client_id,
+                            "intent_id": row.request.dispatch_key.intent_id,
+                            "purpose": row.request.dispatch_key.purpose.value,
+                            "reduce_only": row.request.reduce_only,
+                        }
+                        for row in engine.orders
+                    ],
+                    "fills": [
+                        {
+                            "order_id": row.fill.order_id,
+                            "trade_id": row.fill.trade_id,
+                            "client_id": row.fill.client_id,
+                            "side": row.fill.side.value,
+                            "quantity": str(row.fill.quantity),
+                        }
+                        for row in fills
+                    ],
+                }
+                error.add_note("P14_ACTUAL_POSITION_JOIN " + json.dumps(detail, sort_keys=True))
+            raise
+
+    monkeypatch.setattr(protection_store, "_check_cover_position", observed)
 
 
 @dataclass(slots=True)
@@ -254,6 +305,7 @@ def test_actual_paper_stop_publishes_one_completion_in_checkpoint_full(
     crossing_peer: market_peer._CrossingPeer,
 ) -> None:
     async def scenario() -> None:
+        _observe_position_join(monkeypatch)
         fulls = _Fulls()
         fulls.observe(monkeypatch)
         async with market_cases._actual_primary(

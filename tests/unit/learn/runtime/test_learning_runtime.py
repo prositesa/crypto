@@ -19,7 +19,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.learn.runtime.test_autopsy_native import checkpoint
 from tests.unit.learn.runtime.test_gate_runtime import owner
 from tests.unit.learn.test_records import clean_facts, policy, training_example
-from tests.unit.paper import rig
+from tests.unit.paper import order, rig
 from trader.learn.memory.autopsy_ai import AutopsyDeadlineError
 from trader.learn.memory.native_store import NativeAutopsyStore
 from trader.learn.runtime import (
@@ -37,6 +37,7 @@ from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.learn_records import TrainingExample
 from trader_domain.paper_results import eligible_paper_results
 from trader_domain.risk_intent import RiskBook
+from trader_domain.venue_ports import DispatchToken
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -94,6 +95,24 @@ async def original_cut(paper: Rig, core: WriterThread) -> PaperResultBatch:
     assert isinstance(clock, ManualClock)
     clock.step_utc_ns(paper.clock.now_utc_ns() - clock.now_utc_ns())
     return cuts[0]
+
+
+async def original_working_cut(paper: Rig, core: WriterThread) -> PaperResultBatch:
+    """Use actual PAPER exposure so a later restart produces a genuine gap."""
+    await original_cut(paper, core)
+    request = order(paper.settings.profiles[0])
+    await paper.venue.submit_order(
+        DispatchToken(request.dispatch_key), request, deadline_ns=horizon(paper.owner)
+    )
+    paper.inputs.publish()
+    await paper.venue.refresh()
+    cut = paper.repo.result_batches(paper.settings.scope, after=0, limit=256)[-1]
+    assert eligible_paper_results((cut,)) == (cut,)
+    assert cut.saved.transition.state.engines[0].quantity != 0
+    clock = core.clock
+    assert isinstance(clock, ManualClock)
+    clock.step_utc_ns(paper.clock.now_utc_ns() - clock.now_utc_ns())
+    return cut
 
 
 def publish(source: WriterThread, kind: str, payload: dict[str, object]) -> tuple[str, int]:

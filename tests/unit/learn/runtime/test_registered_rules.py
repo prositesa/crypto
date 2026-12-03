@@ -132,7 +132,17 @@ async def resolve(store: ExecutionStoreRuntime, source: StoredCase) -> Registere
     )
 
 
-async def test_actual_factory_registration_joins_specific_original_bytes_without_a_current_grant(
+def test_actual_factory_registration_joins_specific_original_bytes_without_a_current_grant(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    asyncio.run(
+        _check_actual_factory_registration_joins_specific_original_bytes_without_a_current_grant(
+            runtime
+        )
+    )
+
+
+async def _check_actual_factory_registration_joins_specific_original_bytes_without_a_current_grant(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source = await stored(runtime)
@@ -179,7 +189,17 @@ async def test_actual_factory_registration_joins_specific_original_bytes_without
     runtime.core_writer.call(specific, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
-async def test_reopen_reads_the_original_registration_and_specific_retained_source(
+def test_reopen_reads_the_original_registration_and_specific_retained_source(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    asyncio.run(
+        _check_reopen_reads_the_original_registration_and_specific_retained_source(
+            runtime, tmp_path
+        )
+    )
+
+
+async def _check_reopen_reads_the_original_registration_and_specific_retained_source(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     source = await stored(runtime)
@@ -207,7 +227,15 @@ async def test_reopen_reads_the_original_registration_and_specific_retained_sour
 
 
 @pytest.mark.parametrize("identity", ["missing_strategy@v1.0#00000000", "rule-version"])
-async def test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted(
+def test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted(
+    runtime: ExecutionStoreRuntime, identity: str
+) -> None:
+    asyncio.run(
+        _check_missing_native_identity_and_rv_prefix_are_not_converted_or_minted(runtime, identity)
+    )
+
+
+async def _check_missing_native_identity_and_rv_prefix_are_not_converted_or_minted(
     runtime: ExecutionStoreRuntime, identity: str
 ) -> None:
     source = await stored(runtime)
@@ -221,7 +249,15 @@ async def test_missing_native_identity_and_rv_prefix_are_not_converted_or_minted
     assert counts(runtime) == before
 
 
-async def test_native_registration_does_not_supply_an_absent_expected_code_definition(
+def test_native_registration_does_not_supply_an_absent_expected_code_definition(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    asyncio.run(
+        _check_native_registration_does_not_supply_an_absent_expected_code_definition(runtime)
+    )
+
+
+async def _check_native_registration_does_not_supply_an_absent_expected_code_definition(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source = await stored(runtime)
@@ -235,7 +271,17 @@ async def test_native_registration_does_not_supply_an_absent_expected_code_defin
 
 
 @pytest.mark.parametrize("metadata", ["strategy-id", "major", "minor"])
-async def test_an_independent_factory_definition_cannot_replace_registered_metadata(
+def test_an_independent_factory_definition_cannot_replace_registered_metadata(
+    runtime: ExecutionStoreRuntime, metadata: str
+) -> None:
+    asyncio.run(
+        _check_an_independent_factory_definition_cannot_replace_registered_metadata(
+            runtime, metadata
+        )
+    )
+
+
+async def _check_an_independent_factory_definition_cannot_replace_registered_metadata(
     runtime: ExecutionStoreRuntime, metadata: str
 ) -> None:
     source = await stored(runtime)
@@ -255,7 +301,17 @@ async def test_an_independent_factory_definition_cannot_replace_registered_metad
 
 
 @pytest.mark.parametrize("different", ["source-pin", "categorical-selection"])
-async def test_original_factory_content_must_match_both_retained_rule_and_registered_full_hash(
+def test_original_factory_content_must_match_both_retained_rule_and_registered_full_hash(
+    runtime: ExecutionStoreRuntime, different: str
+) -> None:
+    asyncio.run(
+        _check_original_factory_content_must_match_both_retained_rule_and_registered_full_hash(
+            runtime, different
+        )
+    )
+
+
+async def _check_original_factory_content_must_match_both_retained_rule_and_registered_full_hash(
     runtime: ExecutionStoreRuntime, different: str
 ) -> None:
     source = await stored(runtime)
@@ -286,7 +342,15 @@ async def test_original_factory_content_must_match_both_retained_rule_and_regist
 
 
 @pytest.mark.parametrize("external", ["one-minute", "short", "other-operation"])
-async def test_registered_external_definition_is_not_promoted_to_implemented_code(
+def test_registered_external_definition_is_not_promoted_to_implemented_code(
+    runtime: ExecutionStoreRuntime, external: str
+) -> None:
+    asyncio.run(
+        _check_registered_external_definition_is_not_promoted_to_implemented_code(runtime, external)
+    )
+
+
+async def _check_registered_external_definition_is_not_promoted_to_implemented_code(
     runtime: ExecutionStoreRuntime, external: str
 ) -> None:
     _rule, _specs, original = definition_case()
@@ -312,7 +376,15 @@ async def test_registered_external_definition_is_not_promoted_to_implemented_cod
     )
 
 
-async def test_pending_join_requires_the_actual_transaction_and_same_owned_writer(
+def test_pending_join_requires_the_actual_transaction_and_same_owned_writer(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    asyncio.run(
+        _check_pending_join_requires_the_actual_transaction_and_same_owned_writer(runtime, tmp_path)
+    )
+
+
+async def _check_pending_join_requires_the_actual_transaction_and_same_owned_writer(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     source = await stored(runtime)
@@ -353,7 +425,17 @@ async def test_pending_join_requires_the_actual_transaction_and_same_owned_write
         foreign.close()
 
 
-async def test_original_deadline_interrupts_the_actual_native_registration_query(
+def test_original_deadline_interrupts_the_actual_native_registration_query(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asyncio.run(
+        _check_original_deadline_interrupts_the_actual_native_registration_query(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _check_original_deadline_interrupts_the_actual_native_registration_query(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     source = await stored(runtime)
@@ -399,7 +481,13 @@ async def test_original_deadline_interrupts_the_actual_native_registration_query
     assert counts(runtime) == before
 
 
-async def test_pending_join_preserves_the_callers_original_physical_read_lease(
+def test_pending_join_preserves_the_callers_original_physical_read_lease(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    asyncio.run(_check_pending_join_preserves_the_callers_original_physical_read_lease(runtime))
+
+
+async def _check_pending_join_preserves_the_callers_original_physical_read_lease(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     source = await stored(runtime)
@@ -431,7 +519,17 @@ async def test_pending_join_preserves_the_callers_original_physical_read_lease(
 
 
 @pytest.mark.parametrize("query_failure", [False, True])
-async def test_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible(
+def test_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, query_failure: bool
+) -> None:
+    asyncio.run(
+        _check_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible(
+            runtime, monkeypatch, query_failure
+        )
+    )
+
+
+async def _check_cancelled_join_settles_the_actual_reader_and_keeps_its_sql_error_visible(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch, query_failure: bool
 ) -> None:
     source = await stored(runtime)

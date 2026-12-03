@@ -14,7 +14,11 @@ from tests.unit.learn.runtime.test_learning_deadline_forwarding import (
     _assert_original_sql_was_interrupted,
     _expire_during_original_sql,
 )
-from tests.unit.learn.runtime.test_learning_runtime import horizon, original_cut
+from tests.unit.learn.runtime.test_learning_runtime import (
+    horizon,
+    original_cut,
+    original_working_cut,
+)
 from tests.unit.learn.runtime.test_observation_pages import _record
 from tests.unit.learn.runtime.test_paper_observations import quality_bytes
 from tests.unit.learn.runtime.test_training_runtime import external_example
@@ -236,7 +240,7 @@ def test_later_actual_paper_gap_still_filters_original_core_membership_and_forei
 ) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "audited-observation-gap") as paper:
-            paper_cut = await original_cut(paper, owner)
+            paper_cut = await original_working_cut(paper, owner)
             repo = LearnTrainingRepository(owner)
             stored = original_paper_row(repo, paper_cut, 1)
             cut = component_cut(owner)

@@ -22,17 +22,13 @@ from trader.config.keys import (
     MANAGE_TRAIL_M,
 )
 from trader.config.settings import Settings
-from trader_domain.brain_outputs import DecisionV1, DecisionV2
 from trader_domain.clock import NS_PER_S
-from trader_domain.exchange_models import PositionDirection
 from trader_domain.learn_adapt import ParamValue
-from trader_domain.manage_entry import EntryRefusal, entry_exit_profile
 from trader_domain.manage_params import (
     KEY_TRAIL_MIN_INTERVAL_S,
     MANAGE_FIXED_NUMBERS,
     checked_values,
 )
-from trader_domain.manage_vocab import ExitProfile
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -54,31 +50,6 @@ class ManagementSettings:
     def stop_interval_ns(self) -> int:
         """The existing fixed whole-second trailing interval in nanoseconds."""
         return int(MANAGE_FIXED_NUMBERS[KEY_TRAIL_MIN_INTERVAL_S]) * NS_PER_S
-
-    def entry_profile(
-        self,
-        decision: DecisionV1 | DecisionV2,
-        *,
-        fill_price: Decimal,
-        fill_quantity: Decimal,
-        fill_side: PositionDirection,
-        expiry_close_ns: int | None = None,
-        tradfi_session: bool = False,
-        exchange_trail: bool = True,
-    ) -> ExitProfile | EntryRefusal:
-        """Reuse the original actual-fill builder; its result is frozen by the owner."""
-        return entry_exit_profile(
-            decision,
-            fill_price=fill_price,
-            fill_quantity=fill_quantity,
-            fill_side=fill_side,
-            values=self.parameter_values,
-            expiry_close_ns=expiry_close_ns,
-            tradfi_session=tradfi_session,
-            exchange_trail=exchange_trail,
-            tradfi_weekend_hold=self.tradfi_weekend_hold,
-            btc_shock_be=self.btc_shock_be,
-        )
 
 
 def management_settings(settings: Settings) -> ManagementSettings:

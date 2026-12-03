@@ -28,6 +28,7 @@ from trader.sys.service.management_settings import management_settings
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_S
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.manage_entry import entry_exit_profile
 from trader_domain.manage_eval import decide_manage, session_close_due, start_state, trail_placed
 from trader_domain.manage_params import (
     MANAGE_FIXED_NUMBERS,
@@ -178,8 +179,11 @@ def _profile(*, weekend_hold: bool = True, btc_shock_be: bool = False) -> ExitPr
     selected = management_settings(
         _selected_settings(weekend_hold=weekend_hold, btc_shock_be=btc_shock_be)
     )
-    result = selected.entry_profile(
+    result = entry_exit_profile(
         long_decision(),
+        values=selected.parameter_values,
+        tradfi_weekend_hold=selected.tradfi_weekend_hold,
+        btc_shock_be=selected.btc_shock_be,
         fill_price=LONG_FILL,
         fill_quantity=QUANTITY,
         fill_side=PositionDirection.LONG,

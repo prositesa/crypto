@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import TYPE_CHECKING, Final, Protocol, runtime_checkable
+from typing import Final, Protocol, runtime_checkable
 
 from pydantic import TypeAdapter
 
@@ -27,13 +27,8 @@ from trader_domain.brain_records import (
 )
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.learn_adapt import ParamValue
-from trader_domain.manage_entry import EntryRefusal, entry_exit_profile
 from trader_domain.manage_params import checked_values
 from trader_domain.risk_intent import IntentAction, RiskBook, TradeIntent
-
-if TYPE_CHECKING:
-    from trader_domain.exchange_models import PositionDirection
-    from trader_domain.manage_vocab import ExitProfile
 
 _FORMAT: Final = "trader.native-management-entry-origin.v1"
 _ACCEPTED_ENTRY_FIELDS: Final = 3
@@ -106,30 +101,6 @@ class NativeManagementEntryOrigin:
         checked_values(self.parameter_values)
         _check_flag(self.tradfi_weekend_hold)
         _check_flag(self.btc_shock_be)
-
-    def entry_profile(
-        self,
-        *,
-        fill_price: Decimal,
-        fill_quantity: Decimal,
-        fill_side: PositionDirection,
-        expiry_close_ns: int | None = None,
-        tradfi_session: bool = False,
-        exchange_trail: bool = True,
-    ) -> ExitProfile | EntryRefusal:
-        """Use saved entry values and the actual first fill; never reread Settings."""
-        return entry_exit_profile(
-            self.decision,
-            fill_price=fill_price,
-            fill_quantity=fill_quantity,
-            fill_side=fill_side,
-            values=self.parameter_values,
-            expiry_close_ns=expiry_close_ns,
-            tradfi_session=tradfi_session,
-            exchange_trail=exchange_trail,
-            tradfi_weekend_hold=self.tradfi_weekend_hold,
-            btc_shock_be=self.btc_shock_be,
-        )
 
 
 def capture_management_entry(

@@ -23,7 +23,7 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import PositionDirection, Side
 from trader_domain.exec_ids import DispatchPurpose, Ownership
-from trader_domain.manage_entry import EntryRefusal
+from trader_domain.manage_entry import EntryRefusal, entry_exit_profile
 from trader_domain.manage_vocab import ManageFilters
 from trader_domain.plan_fire import split_plan_origin
 from trader_domain.risk_intent import RiskBook
@@ -140,7 +140,8 @@ def protected_primary_trade(
     first = _first_primary_fill(origin.saved, origin.request, origin.fills)
     if first.fill.order_id != origin.order.order_id:
         raise ValueError("MANAGEMENT_FIRST_FILL_NATIVE_ORDER_CHANGED")
-    profile = entry.entry_profile(
+    profile = entry_exit_profile(
+        entry.decision,
         fill_price=first.fill.price,
         fill_quantity=first.fill.quantity,
         fill_side=PositionDirection.LONG
@@ -149,6 +150,9 @@ def protected_primary_trade(
         expiry_close_ns=expiry_close_ns,
         tradfi_session=tradfi_session,
         exchange_trail=exchange_trail,
+        values=entry.parameter_values,
+        tradfi_weekend_hold=entry.tradfi_weekend_hold,
+        btc_shock_be=entry.btc_shock_be,
     )
     if isinstance(profile, EntryRefusal):
         return profile

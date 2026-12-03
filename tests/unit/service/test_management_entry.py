@@ -32,6 +32,7 @@ from trader_domain.brain_specs import SPECS
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.manage_entry import entry_exit_profile
 from trader_domain.manage_vocab import ExitProfile
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import plain_object
@@ -154,14 +155,22 @@ def test_saved_values_build_profile_after_settings_change_without_current_backfi
     origin = decode_management_entry(
         management_entry_bytes(capture_management_entry(_selected_settings(), intent, accepted))
     )
-    frozen = origin.entry_profile(
+    frozen = entry_exit_profile(
+        origin.decision,
+        values=origin.parameter_values,
+        tradfi_weekend_hold=origin.tradfi_weekend_hold,
+        btc_shock_be=origin.btc_shock_be,
         fill_price=Decimal(accepted[0].entry.price_low),
         fill_quantity=Decimal("0.01"),
         fill_side=PositionDirection.LONG,
         tradfi_session=True,
     )
-    current = management_settings(build_settings(valid_bootstrap())).entry_profile(
+    selected = management_settings(build_settings(valid_bootstrap()))
+    current = entry_exit_profile(
         accepted[0],
+        values=selected.parameter_values,
+        tradfi_weekend_hold=selected.tradfi_weekend_hold,
+        btc_shock_be=selected.btc_shock_be,
         fill_price=Decimal(accepted[0].entry.price_low),
         fill_quantity=Decimal("0.01"),
         fill_side=PositionDirection.LONG,

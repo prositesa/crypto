@@ -16,7 +16,7 @@ from typing import TYPE_CHECKING
 from trader.adapters.paper.wire import HashFaultSource, PaperWire
 from trader.admin.ctl.market_source import BinanceMarketSource
 from trader.admin.ctl.virtual_account import _NativePaperConfiguration, _seed_config
-from trader.config.keys import PAPER_FAULT_RATE, PAPER_SEED
+from trader.config.keys import PAPER_FAULT_RATE, PAPER_QUEUE_AHEAD_FACTOR, PAPER_SEED
 from trader.config.rows import ConfigRow
 from trader.config.settings import Settings
 from trader.marketdata.restmeter import MeteredRest
@@ -158,6 +158,11 @@ class NativePaperProfileInputs:
     def fee_selection(self, *, deadline_ns: int) -> PaperFeeSelection:
         self.check_current(deadline_ns=deadline_ns)
         return copy_paper_fee_selection(self._origin.compiled.selection)
+
+    def queue_ahead_factor(self, *, deadline_ns: int) -> Decimal:
+        """The original configured queue factor, without any calibration or permission claim."""
+        self.check_current(deadline_ns=deadline_ns)
+        return self._origin.compiled.settings.get(PAPER_QUEUE_AHEAD_FACTOR)
 
     def risk_selection(self, *, deadline_ns: int) -> PaperRiskSelection:
         self.check_current(deadline_ns=deadline_ns)

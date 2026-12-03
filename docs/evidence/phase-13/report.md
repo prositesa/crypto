@@ -18,10 +18,10 @@ eligible cut was read back at immutable sync-state
 `f120e7b9bf173efff4476740075c177191d63d5e`: 97/97 named files MATCH,
 zero pending/different. This excludes the retained large ZIP and generated DB.
 
-Current construction: repair the measured observer late-attach coverage P2;
-consume the original bounded read-budget seam after the current owner release;
-join original market capture/financial/stage sources and the genuine PAPER
-start/order/FULL/reopen composition. P12 keeps the passive Core writer; P10
+Current construction: the observer late-attach and bounded-read repairs, whole
+native observation lifetime, original gap/FULL deadline and native queue-V2 factory
+are built. Join original RAW/financial/stage suppliers, repair bounded receipt
+reads, and qualify genuine PAPER start/order/FULL/reopen on the composed source. P12 keeps the passive Core writer; P10
 keeps the immutable L2 producer; P16 remains its own owner under its separately published resume.
 The remaining list below stays the single closure list.
 
@@ -199,6 +199,23 @@ separate. Current Scope/legacy fill keys cannot isolate two accounts merely by
 adding a label: paired-state custody is an ABI proposal, with no schema change.
 The original P14 exact net-R projection and P12 numeric bridge will replace the
 legacy display value at the evidence boundary; missing exact facts stay UNKNOWN.
+
+### Original native queue-V2 factory
+
+native_usdm_paper_profile_v2 delegates the original V1 factory with the same
+owned inputs, market, key, RTT age and absolute H. It obtains the queue factor
+from a readonly port on that same current compiled-settings loan, then strictly
+validates the original profile plus the required queue policy and V2 identity.
+Original fees, measured-RTT source, UNCALI label, filters and V1 defaults remain.
+The registry supports factor1.0; factor1.5 is a rejection control.
+
+Same integrated review CLOSED0 and actual compile/Ruff/format/strict mypy3 PASS.
+The six native-input factory cases remain UNRUN. Actual hashes and the NEW2
+postponed-annotation/body-AST-equivalent formatting association are in
+.cache/integration/p13-built-source-20261203/native-v2-factory-applied-association.json.
+Production Source bootstrap still selects V1: the next explicit optional queue
+policy input will select V2 only after these original constructors succeed.
+This component does not claim H6/STRESS2, paired account custody or qualification.
 
 ## Proven source and existing evidence
 

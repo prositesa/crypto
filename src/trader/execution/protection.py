@@ -17,9 +17,10 @@ machines, never from a second local table:
 - venue_protection's native form must be FORM_VALID before a non-Binance native row counts as
   cover (SI4.5 VALID_STOP).
 
-Every operation on one trade runs under that trade's own lock and re-checks the in-flight state
-once the lock is held, so two callers (a tick, a stream event, a Guard job) never send two
-stops or two closes. One whole-position close of a trade is in flight at a time, whatever role
+Every operation on one trade re-checks its in-flight state under the metadata lock. Native
+reception retains its actual Source Task outside that mutex, and other callers wait for that
+same owner, so interleaved callers never send two stops or two closes. One whole-position close
+of a trade is in flight at a time, whatever role
 asked for it; a close that ended without flattening (refused locally, rejected, terminal and
 unfilled) is followed by the NEXT attempt, bounded, and a categorical guard refusal is never
 retried. Every safety close is a reduce-only MARKET (EXECUTION 9.2, 9.4): it cannot open or
@@ -38,6 +39,8 @@ or position is touched, no bulk cancel is used and no margin is ever added.
 """
 
 import asyncio
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
 from dataclasses import dataclass, field, replace
 from decimal import ROUND_FLOOR, Decimal
 from enum import StrEnum
@@ -650,6 +653,21 @@ class _CheckpointFailureOwner(ProtectionCheckpointOwner, Protocol):
     ) -> None: ...
 
 
+@dataclass(frozen=True, slots=True)
+class _NativeOperation:
+    caller: asyncio.Task[object]
+    cover: Cover
+    deadline_ns: int
+    retired: asyncio.Future[None]
+
+
+@runtime_checkable
+class _NativeOperationOwner(ProtectionCheckpointOwner, Protocol):
+    """Re-read the actual task-bound Source stage, without issuing a grant."""
+
+    def native_operation_deadline(self, desk: "ProtectionDesk", trade_id: str) -> int: ...
+
+
 class ProtectionDesk:
     """Protection of every own trade: place, verify, escalate, move and close (EXECUTION 9)."""
 
@@ -671,6 +689,7 @@ class ProtectionDesk:
         self._forms = forms
         self._covers: dict[str, Cover] = {}
         self._locks: dict[str, asyncio.Lock] = {}
+        self._native_operations: dict[str, _NativeOperation] = {}
         self._checkpoint_owner: ProtectionCheckpointOwner | None = None
         self._checkpoint_failed = False
         self._checkpoint_failure_generation = 0
@@ -740,10 +759,111 @@ class ProtectionDesk:
     def covers(self) -> tuple[Cover, ...]:
         return tuple(self._covers.values())
 
-    def _lock(self, trade_id: str) -> asyncio.Lock:
-        """The one lock of a trade: every desk operation on it is serialized (no two stops,
-        no two closes from interleaved callers)."""
-        return self._locks.setdefault(trade_id, asyncio.Lock())
+    @asynccontextmanager
+    async def _lock(self, trade_id: str) -> AsyncIterator[None]:
+        """Serialize metadata, waiting for a retained native owner outside the mutex."""
+        lock = self._locks.setdefault(trade_id, asyncio.Lock())
+        caller = asyncio.current_task()
+        while True:
+            await lock.acquire()
+            pending = self._native_operations.get(trade_id)
+            if pending is None or pending.caller is caller:
+                break
+            lock.release()
+            # Retirement has no financial meaning and does not inherit the owner's result.
+            # The original supervisor still observes that Task's error/cancellation.
+            await asyncio.shield(pending.retired)
+        try:
+            yield
+        finally:
+            lock.release()
+
+    @asynccontextmanager
+    async def native_operation(
+        self, trade_id: str, *, deadline_ns: int | None = None
+    ) -> AsyncIterator[None]:
+        """Reserve one original caller through native delivery and physical retirement."""
+        caller = asyncio.current_task()
+        if caller is None:
+            raise ProtectionError("PROTECTION_NATIVE_OPERATION_TASK_REQUIRED")
+        created = False
+        async with self._lock(trade_id):
+            pending = self._native_operations.get(trade_id)
+            if pending is None:
+                owner = self._checkpoint_owner
+                bound = (
+                    owner.native_operation_deadline(self, trade_id)
+                    if isinstance(owner, _NativeOperationOwner)
+                    else self._deadline()
+                )
+                if deadline_ns is not None:
+                    if type(deadline_ns) is not int or deadline_ns != bound:
+                        raise ProtectionError("PROTECTION_NATIVE_ORIGINAL_HORIZON_CHANGED")
+                    bound = deadline_ns
+                pending = _NativeOperation(
+                    caller, self.cover(trade_id), bound, asyncio.get_running_loop().create_future()
+                )
+                self._native_operations[trade_id] = pending
+                created = True
+            elif deadline_ns is not None and deadline_ns != pending.deadline_ns:
+                raise ProtectionError("PROTECTION_NATIVE_ORIGINAL_HORIZON_CHANGED")
+        try:
+            self._native_current(trade_id, pending)
+            yield
+        finally:
+            if created:
+                # Expiry/revocation cannot skip release after the Source's physical finally.
+                async with self._lock(trade_id):
+                    if self._native_operations.get(trade_id) is not pending:
+                        raise ProtectionError("PROTECTION_NATIVE_OPERATION_OWNER_CHANGED")
+                    del self._native_operations[trade_id]
+                    # Signal only after retiring this exact reservation, on every owner outcome.
+                    pending.retired.set_result(None)
+
+    def _native_current(self, trade_id: str, operation: _NativeOperation) -> None:
+        if (
+            self._native_operations.get(trade_id) is not operation
+            or operation.caller is not asyncio.current_task()
+            or self.cover(trade_id) is not operation.cover
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_OPERATION_OWNER_CHANGED")
+        if self._now() >= operation.deadline_ns:
+            raise ProtectionError("PROTECTION_NATIVE_OPERATION_EXPIRED")
+        owner = self._checkpoint_owner
+        if isinstance(owner, _NativeOperationOwner) and (
+            owner.native_operation_deadline(self, trade_id) != operation.deadline_ns
+        ):
+            raise ProtectionError("PROTECTION_NATIVE_ORIGINAL_HORIZON_CHANGED")
+
+    @staticmethod
+    def _native_governing(cover: Cover) -> tuple[object, ...]:
+        return (
+            cover.binding,
+            cover.trade,
+            cover.algo,
+            cover.deadline_mono_ns,
+            cover.status,
+            cover.attempt,
+            cover.closing,
+            cover.retired,
+            cover.last_algo_progress_mono_ns,
+        )
+
+    async def _native_parent_result(self, cover: Cover, algo: AlgoRecord) -> VenueResult[VenueAlgo]:
+        trade_id = cover.trade.trade_id
+        async with self._lock(trade_id):
+            pending = self._native_operations.get(trade_id)
+            if pending is None:
+                raise ProtectionError("PROTECTION_NATIVE_OPERATION_TASK_REQUIRED")
+            self._native_current(trade_id, pending)
+            governing = self._native_governing(self.cover(trade_id))
+            horizon = self._deadline()
+        result = await self._reads.algo_by_client_id(algo.key, algo.client_id, deadline_ns=horizon)
+        async with self._lock(trade_id):
+            self._native_current(trade_id, pending)
+            if self._native_governing(self.cover(trade_id)) != governing:
+                raise ProtectionError("PROTECTION_NATIVE_GOVERNING_CHANGED")
+        return result
 
     def _now(self) -> int:
         value = self._clock.monotonic_ns()
@@ -752,7 +872,19 @@ class ProtectionDesk:
         return value
 
     def _deadline(self) -> int:
-        return self._now() + self._keys.handoff_ms * NS_PER_MS
+        bound = self._now() + self._keys.handoff_ms * NS_PER_MS
+        caller = asyncio.current_task()
+        return min(
+            bound,
+            min(
+                (
+                    item.deadline_ns
+                    for item in self._native_operations.values()
+                    if item.caller is caller
+                ),
+                default=bound,
+            ),
+        )
 
     # --- the first fill ---------------------------------------------------------------------
     async def protect(
@@ -1510,7 +1642,7 @@ class ProtectionDesk:
         ):
             raise ProtectionError("PROTECTION_NATIVE_DELIVERY_REQUIRED")
         cover = self.cover(trade_id)
-        async with self._lock(trade_id):
+        async with self.native_operation(trade_id):
             trade, algo = cover.trade, cover.algo
             if (event.stamp.scope, event.key) != (trade.scope, trade.key):
                 raise ProtectionError("PROTECTION_NATIVE_DELIVERY_SCOPE_CHANGED")
@@ -1595,9 +1727,7 @@ class ProtectionDesk:
         ):
             raise ProtectionError("PROTECTION_NATIVE_WORKING_CHILD_REQUIRED")
         if any(effect.kind is AlgoEffectKind.VERIFY_ALGO for effect in effects):
-            result = await self._reads.algo_by_client_id(
-                algo.key, algo.client_id, deadline_ns=self._deadline()
-            )
+            result = await self._native_parent_result(cover, algo)
             if (
                 not result.outcome.data_trustworthy
                 or type(result.snapshot) is not VenueAlgo
@@ -1664,9 +1794,7 @@ class ProtectionDesk:
             raise ProtectionError("PROTECTION_NATIVE_CHILD_OWNER_REQUIRED")
         parent_effects: tuple[AlgoEffect, ...] = ()
         if algo.child_order_id != event.order_id:
-            result = await self._reads.algo_by_client_id(
-                algo.key, algo.client_id, deadline_ns=self._deadline()
-            )
+            result = await self._native_parent_result(cover, algo)
             if (
                 not result.outcome.data_trustworthy
                 or type(result.snapshot) is not VenueAlgo

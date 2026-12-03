@@ -358,6 +358,13 @@ class NativePaperProtectionRecords:
         owner.state.engine = weakref.ref(engine)
         owner.state.boot_id, owner.state.bounds = engine._boot_id, replace(engine.bounds)
 
+    def native_operation_deadline(self, desk: ProtectionDesk, trade_id: str) -> int:
+        """Recheck the original Source stage/task lifetime; return its unchanged H."""
+        stage = _source_stage(self)
+        if desk is not stage.desk or trade_id != stage.origin.trade_id:
+            raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_DESK_OPERATION_REQUIRED")
+        return stage.deadline_ns
+
     def check_available(self) -> None:
         _engine(self, _owned(self))
 

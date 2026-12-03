@@ -8,7 +8,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Concrete original native owners, never a caller-supplied port.
 import asyncio
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Never, cast
 
@@ -369,27 +369,33 @@ class NativePaperProtection:
             raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_RETAINED_RECEIVER_REQUIRED")
         stage = None
         failure: BaseException | None = None
-        try:
-            if await source_module.delivery_receipt(owner.binding, captured) is not None:
-                return
-            stage, event, fills = await source_module.begin_market_stage(
-                owner.binding,
-                captured,
-                owner.desk,
-            )
-            child, fills = _stop_child_progress(stage, event, fills)
-            await owner.desk.on_native_event(
-                stage.origin.trade_id, event, fills, working_child=child
-            )
-            # Desk's intermediate checkpoints never consume this delivery. The
-            # original Source issues its terminal capture only after processing.
-            await source_module.finish_market_stage(stage, captured)
-        except BaseException as error:
-            failure = error
-            owner.failures.append(error)
-            raise
-        finally:
-            await _retire_protection(owner, stage, retained, failure)
+        async with AsyncExitStack() as lifetime:
+            try:
+                if await source_module.delivery_receipt(owner.binding, captured) is not None:
+                    return
+                stage, event, fills = await source_module.begin_market_stage(
+                    owner.binding,
+                    captured,
+                    owner.desk,
+                )
+                await lifetime.enter_async_context(
+                    owner.desk.native_operation(
+                        stage.origin.trade_id, deadline_ns=stage.deadline_ns
+                    )
+                )
+                child, fills = _stop_child_progress(stage, event, fills)
+                await owner.desk.on_native_event(
+                    stage.origin.trade_id, event, fills, working_child=child
+                )
+                # Desk's intermediate checkpoints never consume this delivery. The
+                # original Source issues its terminal capture only after processing.
+                await source_module.finish_market_stage(stage, captured)
+            except BaseException as error:
+                failure = error
+                owner.failures.append(error)
+                raise
+            finally:
+                await _retire_protection(owner, stage, retained, failure)
 
     async def close(self) -> None:
         owner = self._owner

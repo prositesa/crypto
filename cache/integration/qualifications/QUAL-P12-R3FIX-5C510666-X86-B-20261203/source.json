@@ -1,0 +1,63 @@
+{
+ "label": "QUAL-P12-R3FIX-5C510666-X86-B-20261203",
+ "head": "5c5106662935c5841620e66db0312f602461b707",
+ "base": "fe3c93f39c1c2ef69a7de8c0d71f71c75904e73b",
+ "leg": "B",
+ "target": "x86",
+ "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p12-guard-r3-map-e4de",
+ "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P12-R3FIX-5C510666-X86-B-20261203",
+ "status": "RED",
+ "leg_launched": true,
+ "owner_pid": 297584,
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P12-R3FIX-5C510666-X86-B-20261203.json",
+ "before": {
+  "utc": "2026-12-03T00:41:05Z",
+  "head": "5c5106662935c5841620e66db0312f602461b707",
+  "tree": "d8d2c793b990e8e40ce593a1bf82113d85ad5d59",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2813,
+  "tracked_index_sha256": "3570a3e2193e4bc5c6bd8a5157450a50e9612243bf65298107c1e8ba1ffe0d82"
+ },
+ "pregate_exit": 0,
+ "scope_plan": {
+  "raw_required": [
+   "tests/unit/scaffold/test_p12_fence_controller.py",
+   "tests/unit/scaffold/test_p12_oracle_controller.py",
+   "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+   "tests/unit/scaffold/test_p19_oracle_controller.py"
+  ],
+  "required": [
+   "tests/unit/scaffold/test_p12_fence_controller.py",
+   "tests/unit/scaffold/test_p12_oracle_controller.py",
+   "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+   "tests/unit/scaffold/test_p19_oracle_controller.py"
+  ],
+  "pregate_stdout_sha256": "237da8dee99944882c1952f89d89f434182ed770a402b8106063a387e6562875",
+  "source_head": "5c5106662935c5841620e66db0312f602461b707",
+  "source_tree": "d8d2c793b990e8e40ce593a1bf82113d85ad5d59",
+  "expanded_parents": [],
+  "excluded": [],
+  "discovery": null,
+  "x86_only_mutation_policy": []
+ },
+ "required": [
+  "tests/unit/scaffold/test_p12_fence_controller.py",
+  "tests/unit/scaffold/test_p12_oracle_controller.py",
+  "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+  "tests/unit/scaffold/test_p19_oracle_controller.py"
+ ],
+ "scope_platform": "x86",
+ "x86_only_mutation_policy": [],
+ "gate_exit": 1,
+ "after": {
+  "utc": "2026-12-03T00:44:11Z",
+  "head": "5c5106662935c5841620e66db0312f602461b707",
+  "tree": "d8d2c793b990e8e40ce593a1bf82113d85ad5d59",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2813,
+  "tracked_index_sha256": "3570a3e2193e4bc5c6bd8a5157450a50e9612243bf65298107c1e8ba1ffe0d82"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
+}

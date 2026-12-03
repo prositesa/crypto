@@ -867,9 +867,9 @@
     "scope": "only six AMENDMENT_5_SCOPE nodes; remaining Root/P11 tests are outside this reuse",
     "limits": "not new qualification, not P5 evidence rewrite or financial/native/phase acceptance"
   },
-  "status": "RESUMED",
-  "phase_status": "OPEN",
-  "explicit_user_resume_required": false,
+  "status": "PAUSED_USER",
+  "phase_status": "OPEN_PAUSED",
+  "explicit_user_resume_required": true,
   "user_stop_save": {
     "status": "USER_STOPPED",
     "phase_status": "OPEN",
@@ -986,7 +986,7 @@
     "decision": "P11-RESUME-TEST-ONLY-20261202",
     "decision_merge": "25cd2983e3ed14e21365ae6cfe4dd7e7c9ecbf24",
     "native_target": "test",
-    "root_head": "a0e287905b34f17b0d32b47934403857d83ee801",
+    "root_head": "ddaf4d87d358f3ad5e53cf7993aca9428dd02d94",
     "root_remote_match": true,
     "source7_carrier": "c20f8ffb36c7f53c7010bc18c2bfd855aff987d1",
     "carrier_static": "Ruff16/format16/strict-mypy16 PASS; not Linux acceptance",
@@ -1021,9 +1021,32 @@
       "facts": "READ direct5 PASS; shutdown registry ownership fixed with original error/debt/horizon retained. Its error oracle, genuine unsettled checkpoint, unproved Guard no-effect and two nested-budget status failures remain distinct.",
       "qualification": false
     },
-    "code_source": "a0e287905b34f17b0d32b47934403857d83ee801",
-    "receiving_runtime_source": "a0059449d54a2e5e3e8752ab53facc35d2400ec9",
-    "receiving_runtime_result": "UNRUN; waiting for admitted shared capacity",
+    "code_source": "e1a64873c0b8572f60df26e7f19dfd96f0ed17e8",
+    "receiving_runtime_source": "cb7d4c4158d7b8cbcf55e7bcc0cf6981f7b3204b",
+    "receiving_runtime_result": {
+      "label": "DIAG-P11-ORDINARY-PAPER-REPAIR-XB-20261203",
+      "session": 56352,
+      "pid": 124804,
+      "terminal": true,
+      "exit": 1,
+      "passed": 0,
+      "failed": 5,
+      "pytest_seconds": 395.01,
+      "source_clean_unchanged": true,
+      "owned_containers": 0,
+      "pregate_run": false,
+      "qualified": false,
+      "native": false,
+      "phase_acceptance": false,
+      "archive_sha256": "939231f32e3f6450d2df50c9794411150fb8a6f02cd032fa74f38d68d2630152",
+      "verified_raw_members": 6,
+      "crc": "PASS",
+      "first_causes": [
+        "two missing current-task ACTIVE observations after READ; exact predicate unresolved",
+        "three original first-fill opened waits time out; Guard/claim not reached"
+      ],
+      "diagnostic_json_sha256": "62a03eccf20c4cec2eb42121533bb42fae9b5d81fbcf91bb15ff15b072dbe03c"
+    },
     "tp_empty_repair": {
       "source": "98129a3bcd7f87d68cbb1639d3c086ca21294c34",
       "review": "C0 bounded source",
@@ -1042,7 +1065,7 @@
       "store_rcu_proof": false
     },
     "receiving_production_base": "eefe42996fb59c00b97e9b8ce481945a0437b0a9",
-    "included_main": "52c99fe3b84e56192306479f03a7007c1c4821cf",
+    "included_main": "d50e38d8004d6b965f0e69c64ee81a4f7336072a",
     "cursor_collector": {
       "source": "905663c244f7abcafd682f663dbd8872b345bc73",
       "receiving": "e3612c029c0f96558434fd8fbbf329d313064d31",
@@ -1142,7 +1165,10 @@
       "process_present": true,
       "holder_start_unknown": true,
       "lock_untouched": true,
-      "publication_verified": false
+      "publication_verified": false,
+      "latest_completed_attempt_session": 61973,
+      "latest_attempt_result": "LOCK_HELD",
+      "current_publication_verified": false
     },
     "portable_management_intent_view": {
       "source": "726743c6093752714e0231e828aeeeb5d05ebe8f",
@@ -1168,6 +1194,85 @@
       "paper_plans": "unchanged; actual P9 before-PRIMARY-FULL/generation/accepted-prefix/profile factory qualification OPEN",
       "financial_acceptance": false,
       "native_acceptance": false
-    }
+    },
+    "ready_factory_restart": {
+      "factory_source": "58bb785fc8e411d3f98d5a9b4d72f915b797f917",
+      "factory_source_review": "C0",
+      "receiving_static_files": 6,
+      "restart_test_source": "01c87c8e4b6e92ccf021378749bcf12b3379cdd7",
+      "runtime": "UNRUN",
+      "code_source": "d177b9133793c1d195abd7b52afc4c2708991f18",
+      "active_observer": "forward original Store observation result and expose retained MARKET error; no proof replacement"
+    },
+    "workflow_inputs_at_runtime_probe": {
+      "qualify": "1c77adb7ee7fda6e12426556f2b7a5b24b9c5edd384380e4882174de0932a6c5",
+      "receipt": "11b80bd44d2ecc0471125469c08ba1a318247533b233529ea2f9d1560865e274",
+      "pregate": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+      "pregate_executed": false
+    },
+    "user_stop_save": {
+      "at_utc": "2026-12-03T02:35:20.920294+00:00",
+      "directive": "STOP_SAVE_SYNC_WAIT_FOR_LOCK",
+      "source_helpers_review_stopped": true,
+      "resume_requires_explicit_user": true,
+      "jobs": {
+        "linux": 0,
+        "native": 0,
+        "ssh": 0
+      },
+      "queued_allocations": "CANCELLED",
+      "review_282f": "INTERRUPTED_NOT_COMPLETE"
+    },
+    "saved_sources": {
+      "root_pause": "ddaf4d87d358f3ad5e53cf7993aca9428dd02d94",
+      "production": "e1a64873c0b8572f60df26e7f19dfd96f0ed17e8",
+      "data_split": {
+        "head": "0d530f5957a2fd8ffbfd2cb47d9827905a864895",
+        "review": "C0",
+        "static": 5
+      },
+      "p9_capture_bridge": {
+        "head": "70bcd07c80553bba07a585a34e9359b4480f1fc3",
+        "base": "cc803be44e5c07d6c964906c6eed114d60c7bc18",
+        "review": "C0",
+        "static": 16,
+        "runtime": "UNRUN",
+        "p9_adoption": "NOT_ADOPTED_AT_STOP",
+        "partial_LE2_not_for_Root_wholefile_copy": true
+      },
+      "tighten_prep": {
+        "head": "282f089b4f14ed80e3ad9969aa499e33984f4590",
+        "static": 13,
+        "review": "INTERRUPTED",
+        "runtime": "UNRUN",
+        "Core_Store_effect_seams": "HELD"
+      },
+      "raw_cancel": "6ca84bb5045f403ae059cc47c92ea33b979b6e7f",
+      "restart_scenario": "01c87c8e4b6e92ccf021378749bcf12b3379cdd7"
+    },
+    "stopped_execution": {
+      "label": "DIAG-P11-AI-PAPER-GENERATION-XB-20261203",
+      "source": "e1a64873c0b8572f60df26e7f19dfd96f0ed17e8",
+      "session": 65564,
+      "observer_cancelled": true,
+      "original_process_metadata": {
+        "pid": 92724,
+        "terminal": false
+      },
+      "original_metadata_unchanged": true,
+      "owned_child_observed_absent": true,
+      "owned_container_observed_absent": true,
+      "owned_container": "5c86e4156f71",
+      "attempted_kill_executed": false,
+      "disposition": "USER_STOP_PARTIAL_RESULT_UNPROVEN",
+      "prefix": "snapshot/install only",
+      "qualified": false,
+      "native": false,
+      "phase_acceptance": false,
+      "archive_sha256": "2c4d6776918457ce707b515396bb798ef187886756e3dce5e5af86fc257163f8",
+      "verified_raw_members": 5,
+      "crc": "PASS"
+    },
+    "publication_required": "Follow existing official sync owner until free/completed; verify named saved bytes. Preserve all locks/refusals and ZIP exclusions; no competing watcher."
   }
 }

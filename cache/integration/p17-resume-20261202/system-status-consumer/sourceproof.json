@@ -1,0 +1,105 @@
+{
+  "source_base": "708e9990d3f814420e0af8b8be9eec4dae09c5d2",
+  "status": "SOURCE_READY_STATIC_ONLY",
+  "files": [
+    {
+      "path": "src/trader_dash/core.py",
+      "before_blob": "2514dccc8aebd4253b36c18b523cdd3c8457959a",
+      "before_sha256": "2abd03c3acea45ff084bbd6fbbe0e4230806fdc0de8f8a4d7100f2bc3650796d",
+      "after_sha256": "287096aa7e4f8064816dac5714ac16a7ec64fbfc6de148964b27c9727455e681",
+      "after_bytes": 45220,
+      "direct_test_functions": []
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "before_blob": "735642ff9d4c6a8e0c2410fb5735c203dfc6c8c3",
+      "before_sha256": "93b29b81afca9fb0fa5b731b1420d9d6286e13e4b61ab9aa3d254fb8e2b3018e",
+      "after_sha256": "818f9769c450e89299111d04b0fc43024e8a4ff40ed5852cd805ab0f371020a0",
+      "after_bytes": 56331,
+      "direct_test_functions": []
+    },
+    {
+      "path": "src/trader_dash/portal_status_http.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "8e7f9c9e28b5bd10abcfafbf5e088b130c4affa7ceb53f4cbfbb9284b46ac504",
+      "after_bytes": 4909,
+      "direct_test_functions": []
+    },
+    {
+      "path": "tests/unit/dash/test_portal_status_http.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "e66dcdbbf8fa2a81c8469d09827ee0f5585ea9d36e2388e76a0fbe6623388a50",
+      "after_bytes": 8153,
+      "direct_test_functions": [
+        "test_only_two_original_empty_query_requests",
+        "test_no_selector_can_supply_status_or_authority",
+        "test_unknown_status_path_refuses",
+        "test_original_fields_nulls_and_native_integer_are_retained",
+        "test_original_refusals_stay_refusals",
+        "test_live_row_has_exactly_the_three_original_ordered_booleans",
+        "test_risk_source_fields_keep_original_types_and_scope",
+        "test_risk_scope_identity_and_nonempty_publication_are_required",
+        "test_other_request_and_reply_families_are_not_status",
+        "test_original_read_permissions_remain_root_and_portal_only",
+        "test_complete_http_wrapper_has_an_explicit_limit_refusal"
+      ]
+    },
+    {
+      "path": "tests/unit/dash/test_core_status.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "6331f25abe257e30761b770a5ed484b583c445f94c98b6150cb45ff9b24864e1",
+      "after_bytes": 9384,
+      "direct_test_functions": [
+        "test_original_core_reads_authority_and_durable_live_publication_without_effect",
+        "test_absent_original_admin_is_unavailable_not_empty_status",
+        "test_inflight_original_read_cancellation_or_client_close_finishes_cleanup",
+        "test_closed_status_client_refuses_before_opening_endpoint",
+        "test_original_status_decoder_refuses_foreign_or_malformed_frames"
+      ]
+    },
+    {
+      "path": "tests/unit/dash/test_http_status.py",
+      "before_blob": null,
+      "before_sha256": null,
+      "after_sha256": "c6cf8e828fe99c857fa93f612c04af7fc95b4b488d3f99fcd2f960f485d01e27",
+      "after_bytes": 8632,
+      "direct_test_functions": [
+        "test_paired_get_retains_original_status_without_store_effects",
+        "test_metadata_and_zero_body_refusals_precede_original_core_read",
+        "test_missing_or_revoked_pair_never_reaches_status_source",
+        "test_pair_revocation_after_genuine_api_await_withholds_original_status",
+        "test_absent_original_source_remains_503_not_empty_success",
+        "test_invalid_native_response_shape_is_503_not_an_http_query_error"
+      ]
+    }
+  ],
+  "patch_sha256": "c1c2ec29f4676cfe2d262b8d85408fc289d4fff5152ae4ee6e4d0ce7ec408d1e",
+  "static": {
+    "compile": "PASS 6 files (Python compile(bytes), no execution)",
+    "ruff": "PASS 6 files --no-cache",
+    "format": "PASS 6 files --check --no-cache",
+    "mypy": "PASS strict project settings, 6 files --no-incremental --cache-dir nul --follow-imports=silent",
+    "diff_check": "PASS tracked two named hunks"
+  },
+  "runtime_tests": "UNRUN",
+  "boundaries": [
+    "Original V1 LiveStatusRequest/RiskStatusRequest and ReadReply/RefusedReply only; original codecs and Core client exchange",
+    "Expected native roles in tests are DATA only; native path/FD/SO_PEERCRED/EOF remain original",
+    "Positive fixture uses original CoreServer/AdminApi/StoreAdminReads/NativeRiskReads/FULL publication and AuthorityState with no grant",
+    "No _AdminLifetime/backend changes; original post-await lifetime/deadline serving release and production qualification remain OPEN",
+    "No frontend/schema/docs/Git/stage/sync writes"
+  ],
+  "api": [
+    "PortalCoreClient.read_status(StatusRequest) -> StatusResponse",
+    "status_http_query(path, raw, *, request_id) -> StatusRequest",
+    "validate_status_response(request, response) -> None",
+    "status_http_response(request, response) -> tuple[int, bytes]"
+  ],
+  "routes": [
+    "/api/v2/system/live",
+    "/api/v2/system/risk"
+  ]
+}

@@ -1,0 +1,122 @@
+diff --git a/deploy/router/brain_account_homes.py b/deploy/router/brain_account_homes.py
+--- a/deploy/router/brain_account_homes.py
++++ b/deploy/router/brain_account_homes.py
+@@ -976,6 +976,29 @@
+         ):
+             raise AccountError("ACCOUNT_CONTEXT_CHANGED")
+ 
++    def call_deadline_ns(self, context: AccountContext, ceiling_ns: int) -> int:
++        """Narrow an existing bound CALL to the same protected absolute expiry."""
++        self.check_context(context)
++        if context.mode != "CALL" or context.kind == "STATUS":
++            raise AccountHeldError("ACCOUNT_CALL_CONTEXT_REQUIRED")
++        stamp = self._stamp()
++        current = decode_context(
++            context.raw,
++            provider=context.provider,
++            account_id=context.account_id,
++            mode=context.mode,
++            kind=context.kind,
++            model=context.model,
++            reference=context.reference,
++            sha256=context.sha256,
++            stamp=stamp,
++        )
++        if current != context:
++            raise AccountError("ACCOUNT_CALL_CONTEXT_CHANGED")
++        if type(ceiling_ns) is not int or not stamp.monotonic_ns < ceiling_ns <= _MAX_INTEGER:
++            raise AccountHeldError("ACCOUNT_CALL_DEADLINE_EXPIRED")
++        return min(ceiling_ns, cast("int", context.values["expires_mono_ns"]))
++
+     def status_remaining_ms(self, context: AccountContext) -> int:
+         if type(context) is not AccountContext or (context.mode, context.kind, context.model) != (
+             "CALL",
+diff --git a/deploy/router/brain_root_policy.py b/deploy/router/brain_root_policy.py
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -93,7 +93,7 @@
+ _BIN_ROOT: Final = Path("/data/bin")
+ _HOME_ROOT: Final = Path("/home/ai")
+ _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
+-_PRODUCTION_HOME_SHA: Final = "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
++_PRODUCTION_HOME_SHA: Final = "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2"
+ _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
+ _PRODUCTION_PROBE_SHA: Final = "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1"
+ _PRODUCTION_MODULE_MODE: Final = 0o555
+@@ -1250,6 +1250,23 @@
+             protocol_version=self.protocol_version,
+         )
+ 
++    def original_call_deadline_ns(self, launch: helper.Launch, ceiling_ns: int) -> int:
++        """Borrow the same current protected CALL owner; never mint an expiry."""
++        self._current()
++        owner, context = self.account_homes, launch.account_context
++        if owner is None or context is None or launch.mode != "CALL" or launch.kind == "STATUS":
++            raise helper.HeldError("native CALL account owner required")
++        try:
++            # The actual _bound_launch/verify_tree path retains this same
++            # AccountContext; its owner rereads and decodes it here before use.
++            original = cast("accounts.AccountContext", context)
++            deadline = owner.call_deadline_ns(original, ceiling_ns)
++        except (accounts.AccountError, OSError):
++            raise helper.HeldError("CALL context unavailable before spawn") from None
++        if type(deadline) is not int:
++            raise helper.HeldError("CALL owner did not return integer nanoseconds")
++        return deadline
++
+     def status_timeout(self, launch: helper.Launch) -> int:
+         owner, context = self.account_homes, launch.account_context
+         if (
+diff --git a/deploy/router/brain_spawn_helper.py b/deploy/router/brain_spawn_helper.py
+--- a/deploy/router/brain_spawn_helper.py
++++ b/deploy/router/brain_spawn_helper.py
+@@ -240,6 +240,12 @@
+     def render(self, launch: Launch, paths: RunPaths) -> Invocation: ...
+ 
+ 
++class CallDeadlineOwner(Protocol):
++    """The actual Root/leased policy producer, never a caller verification flag."""
++
++    def original_call_deadline_ns(self, launch: Launch, ceiling_ns: int) -> int: ...
++
++
+ @dataclass(frozen=True, slots=True)
+ class Exit:
+     reason: str
+@@ -1618,7 +1624,16 @@
+ 
+ def _launch_deadline(policy: RootPolicy, launch: Launch, clock: ClockPort, ceiling_ms: int) -> int:
+     """Original integer-nanosecond launch deadline; no new clock or timeout."""
+-    return _now(clock) + _status_launch_timeout(policy, launch, ceiling_ms) * _MILLISECONDS
++    deadline = _now(clock) + _status_launch_timeout(policy, launch, ceiling_ms) * _MILLISECONDS
++    if launch.mode != "CALL" or launch.kind == "STATUS" or launch.account_context is None:
++        return deadline
++    # Both actual constructor paths implement this explicit producer port:
++    # RootPolicy and its original _LeasedPolicy. No generic RootPolicy protocol
++    # widening, caller flag, attribute census or fallback deadline is involved.
++    selected = cast("CallDeadlineOwner", policy).original_call_deadline_ns(launch, deadline)
++    if type(selected) is not int or not _now(clock) < selected <= deadline:
++        raise HeldError("protected CALL deadline unavailable before spawn")
++    return selected
+ 
+ 
+ def _status_launch_timeout(policy: RootPolicy, launch: Launch, ceiling: int) -> int:
+@@ -2300,6 +2315,18 @@
+         ):
+             raise HeldError("STATUS requires its acknowledged held UID and HOME lease")
+         _require_lock(self.descriptor)
++
++    def original_call_deadline_ns(self, launch: Launch, ceiling_ns: int) -> int:
++        if (
++            self.descriptor is None
++            or self.acknowledged_uid != launch.cli_uid
++            or self.control is not None
++            or self.home_custody is None
++            or self.home_custody is not launch.home_custody
++        ):
++            raise HeldError("CALL deadline requires its original acknowledged UID/HOME lease")
++        _require_lock(self.descriptor)
++        return cast("CallDeadlineOwner", self.policy).original_call_deadline_ns(launch, ceiling_ns)
+ 
+     def status_timeout(self, launch: Launch) -> int:
+         self._status_custody(launch)

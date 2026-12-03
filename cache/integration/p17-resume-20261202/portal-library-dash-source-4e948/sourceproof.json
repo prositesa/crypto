@@ -1,0 +1,174 @@
+{
+  "state": "SOURCE_STATIC_READY_ALL_BEHAVIOR_UNRUN",
+  "claim": "4e9480092b95b2c3bf825c3255c86e1d5336fb6d",
+  "capture_head": "24d555546564b8746665a36bf9f88f78af7025fa",
+  "scope": {
+    "src/trader_dash/portal_library.py": {
+      "bytes": 1491,
+      "sha256": "91575bd4dc13a6a5914dc2b58fb42c99899af646a29192b2baaedfee209343bb",
+      "base": null
+    },
+    "src/trader_dash/portal_library_http.py": {
+      "bytes": 4956,
+      "sha256": "b81abb45339b375dd46e014fe87239e1d9cb798db9cad3616d9e46589e6b8cee",
+      "base": null
+    },
+    "src/trader_dash/app.py": {
+      "bytes": 57398,
+      "sha256": "51de51ebdb7a07864cce0718362918df0626cc18a56345b1b10fb8b31c7b6d45",
+      "base": {
+        "bytes": 56331,
+        "sha256": "818f9769c450e89299111d04b0fc43024e8a4ff40ed5852cd805ab0f371020a0"
+      }
+    },
+    "tests/unit/dash/test_portal_library.py": {
+      "bytes": 3640,
+      "sha256": "02ad0bdb4549d6e59abcd963f768575c852c9f0db4447f507d6686f6ef6591ce",
+      "base": null
+    },
+    "tests/unit/dash/test_http_library.py": {
+      "bytes": 10438,
+      "sha256": "646013b036b657a068dd2f63e567c6acd05f3cf30cfd241ed7d8cea09e60d776",
+      "base": null
+    }
+  },
+  "source_patch": {
+    "bytes": 24976,
+    "sha256": "a917d8c08b1a7f7c4d0db2f02b9b8420a19ea75fab9b9073592d456e908ab5b7"
+  },
+  "original_loader_prerequisite": {
+    "path": "src/trader_dash/assets.py",
+    "bytes": 11957,
+    "sha256": "54688ee0e86b3ca27235ecfef8e9558b0f90398400053d4a3bfdc9b2f768e1ea",
+    "exact_bytes": "assets-prerequisite.py.txt",
+    "source_head": "4e9480092b95b2c3bf825c3255c86e1d5336fb6d",
+    "contract": "_load(specs, *, packaged_parts=(static,)) with original anchored FD ownership; our leaf passes private only",
+    "foreign_P7_prerequisite": "P7 older loader lacks these optional arguments; carry these actual Root bytes/history prerequisite, never copy old P7 loader over Root"
+  },
+  "private_asset": {
+    "path": "src/trader_dash/private/library.json",
+    "bytes": 2874503,
+    "sha256": "23f95d4a744fa8839a221fd29596273d1b7efdb6828008f60a23d01f13036c3f",
+    "owner": "p17_runtime_seams",
+    "publication_source_sha256": "be6caacc35c867898ae29e3f0ebd1c941f86c5a653dd82d69ab0a1f989bc3904",
+    "public_static_route": null
+  },
+  "app_ast_association": {
+    "changed": [
+      "_HTTP.__init__",
+      "_HTTP._request",
+      "_Runtime.lifespan"
+    ],
+    "added": [
+      "_HTTP._library_get"
+    ],
+    "removed": [],
+    "unchanged_original_functions": 68
+  },
+  "api": {
+    "routes": [
+      "GET /api/v2/library/cards",
+      "GET /api/v2/library/methods"
+    ],
+    "selector_keys": [
+      "id",
+      "q",
+      "batch",
+      "kind",
+      "verdict",
+      "evidence_quality",
+      "document",
+      "family",
+      "subfamily",
+      "cursor",
+      "version",
+      "limit"
+    ],
+    "resource": "fixed by exact route",
+    "cursor": "unpadded canonical base64url of original closed LibraryCursor; omitted filter selectors inherit cursor.filters; any explicit filter selector creates full requested scope checked for equality; standalone after/after_id refused",
+    "limit": "original 1..128, not cursor scope; may reduce on continuation",
+    "response": "exact encode_library_page full original wrapper; no added wrapper or truncation",
+    "codes": {
+      "BAD_REQUEST": 400,
+      "CURSOR_CHANGED": 409,
+      "LIMIT": 413,
+      "UNAVAILABLE": 503
+    },
+    "runtime_citations": "original MISSING with discussion_ids/trial_ids null; never fabricated"
+  },
+  "lifetime": {
+    "load": "one PortalLibrary inside original _Runtime.lifespan after real custody/security/pair/client construction, injected into _HTTP",
+    "legacy_fixture": "_HTTP catalogue defaults None, legitimate503",
+    "query": "pure original immutable in-memory page; no Core/Store/SQL/cache calls",
+    "cleanup": "original _load closes all owned descriptors before return; original runtime cleanup and send rechecks unchanged"
+  },
+  "size_RCA": {
+    "before": "fixed65536 query envelope can reject base64 cursor that retains complete valid filter scope from emitted bounded page",
+    "after": "ASGI library selector cap 4*ceil(262144/3)+len(cursor=&limit=128&version=)+64; fixed finite library-only cap; canonical continuation need not repeat filters",
+    "response_cap": 262144,
+    "actual_tighter_network_admission": {
+      "path": "src/trader_dash/server.py",
+      "line": 339,
+      "field": "h11_max_incomplete_event_size",
+      "value": 8192,
+      "status": "unchanged; oversized/incomplete HTTP1 request line can be refused before ASGI; this source does not qualify large network continuations or alter shared request policy"
+    }
+  },
+  "controls": [
+    {
+      "test": "test_installed_private_metadata_is_retained_losslessly_after_one_load",
+      "cases": 1,
+      "proof": "exact installed pin/whole card/source details/canon nulls; allFDs retired; unlink then identical query proves no reread; no private static asset"
+    },
+    {
+      "test": "test_private_asset_integrity_and_fd_retirement",
+      "cases": 4,
+      "proof": "real missing/modified/symlink/hardlink bytes refused by original loader; FD state and legacy asset intact"
+    },
+    {
+      "test": "test_paired_query_returns_exact_original_metadata_without_read_side_effects",
+      "cases": 2,
+      "proof": "actual native fixture/security/cookie/ASGI; cards and methods exact typed page; no-store/no CORS/no device/audit/outbox/Core side effect; private file URLs404"
+    },
+    {
+      "test": "test_cursor_scope_version_resource_and_limit_reduction_use_original_catalogue",
+      "cases": 1,
+      "proof": "actual source batch3 has83 records; genuine2-row filtered cursor→one row without repeating filters; originalversion/resource/filter mismatch409"
+    },
+    {
+      "test": "test_closed_http_selectors_refuse_without_native_read_or_mutation",
+      "cases": 11,
+      "proof": "invalid/duplicate integer, resource override, standaloneafter, noncanonical cursor, invalid percentUTF8, unknown selector400"
+    },
+    {
+      "test": "test_missing_catalogue_is_unavailable_and_full_wrapper_overflow_returns_no_rows",
+      "cases": 1,
+      "proof": "defaultNone503; real source empty-search hugefilter must retain wrapper and refuse413, no invented over-budget catalogue"
+    },
+    {
+      "test": "test_private_catalogue_retains_original_method_body_cookie_and_lifetime_checks",
+      "cases": 6,
+      "proof": "missing/revoked cookie, HEAD/POST, body, retired HTTP owner with no private rows"
+    },
+    {
+      "test": "test_original_revocation_after_status_prevents_private_library_body",
+      "cases": 1,
+      "proof": "real device revocation during original send permits status only, no private body; native client remains unused"
+    }
+  ],
+  "static": {
+    "compile_AST_5": "PASS no module imports/behavior",
+    "ruff_no_cache_5": "PASS",
+    "ruff_format_no_cache_5": "PASS",
+    "strict_mypy_5": "PASS",
+    "strict_mypy_final_HTTP_test_1": "PASS"
+  },
+  "remaining": [
+    "same integrated independent source review pending",
+    "all27 behavioral cases UNRUN; no Windows pytest or native qualification",
+    "P6 exact private package-data row pending; source checkout does not prove installed wheel/image contains private asset",
+    "network8KiB incomplete-event admission unchanged; long continuation network behavior not qualified",
+    "no shipping/deploy/browser/runtime acceptance inherited"
+  ],
+  "preservation": "No other tracked path edited; no assets.py/pyproject/Git/docs/canonical workflow changes; sealed input/framework packets untouched."
+}

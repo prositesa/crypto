@@ -1,0 +1,430 @@
+diff --git a/src/trader_dash/__main__.py b/src/trader_dash/__main__.py
+--- a/src/trader_dash/__main__.py
++++ b/src/trader_dash/__main__.py
+@@ -1,8 +1,21 @@
+ """Original local HTTPS portal entry; no provider, key or trading argument."""
+ 
+ import sys
++from collections.abc import Sequence
+ 
+-from trader_dash.server import main
++from trader_dash.process_guard import ProcessGuardError, guard_process
++
++
++def main(arguments: Sequence[str]) -> int:
++    """Protect this final image before importing the private TLS consumer."""
++    try:
++        guard_process()
++    except ProcessGuardError:
++        return 78
++    from trader_dash.server import main as server_main  # noqa: PLC0415 -- Only after post-exec protection.
++
++    return server_main(arguments)
++
+ 
+ if __name__ == "__main__":
+     raise SystemExit(main(sys.argv[1:]))
+diff --git a/src/trader_dash/process_guard.py b/src/trader_dash/process_guard.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_dash/process_guard.py
+@@ -0,0 +1,63 @@
++"""Native post-exec protection for the final portal process before private TLS intake.
++
++The fixed zero-argument algorithm is reused from the accepted SafeBox bridge.
++This independent stdlib leaf keeps the dashboard process boundary unchanged.
++Original identity, capabilities, groups and descriptor ownership remain with callers.
++"""
++
++import os
++import resource
++import sys
++from typing import Final
++
++_PRIVATE_UMASK: Final = 0o077
++_PR_GET_DUMPABLE: Final = 3
++_PR_SET_DUMPABLE: Final = 4
++_PR_SET_NO_NEW_PRIVS: Final = 38
++_PR_GET_NO_NEW_PRIVS: Final = 39
++_REFUSAL: Final = "DASH_PROCESS_GUARD_REFUSED"
++
++
++class ProcessGuardError(ValueError):
++    """This target's native protections were not established; accept no custody."""
++
++
++def guard_process() -> None:
++    """Set and verify this process's umask077/core0/NNP1/dumpable0 after exec.
++
++    Never change identity, groups, capabilities or descriptors, restore weaker
++    settings, or substitute a parent-process observation for this target.
++    """
++    if sys.platform != "linux":
++        raise ProcessGuardError(_REFUSAL)
++    ready = False
++    library = call = None
++    try:
++        os.umask(_PRIVATE_UMASK)
++        if os.umask(_PRIVATE_UMASK) == _PRIVATE_UMASK:
++            resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
++            if resource.getrlimit(resource.RLIMIT_CORE) == (0, 0):
++                import ctypes  # noqa: PLC0415 -- Fixed native binding stays local to this operation.
++
++                library = ctypes.CDLL(None, use_errno=True)
++                call = library.prctl
++                call.argtypes = [
++                    ctypes.c_int,
++                    ctypes.c_ulong,
++                    ctypes.c_ulong,
++                    ctypes.c_ulong,
++                    ctypes.c_ulong,
++                ]
++                call.restype = ctypes.c_int
++                ready = (
++                    call(_PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) == 0
++                    and call(_PR_GET_NO_NEW_PRIVS, 0, 0, 0, 0) == 1
++                    and call(_PR_SET_DUMPABLE, 0, 0, 0, 0) == 0
++                    and call(_PR_GET_DUMPABLE, 0, 0, 0, 0) == 0
++                )
++    except Exception:  # noqa: BLE001 -- Foreign setup failures become one visible fixed refusal.
++        ready = False
++    finally:
++        del library, call
++    if not ready:
++        raise ProcessGuardError(_REFUSAL) from None
+diff --git a/src/trader_dash/server.py b/src/trader_dash/server.py
+--- a/src/trader_dash/server.py
++++ b/src/trader_dash/server.py
+@@ -22,6 +22,7 @@
+ import uvicorn
+ 
+ from trader_dash.app import create_app
++from trader_dash.process_guard import guard_process
+ from trader_domain.portal_security import DEFAULT_REQUEST_POLICY, PortalRequestPolicy
+ 
+ if TYPE_CHECKING:
+@@ -245,8 +246,8 @@
+         _require(
+             condition=os.getresuid() == (_PORTAL_UID,) * 3 and os.getresgid() == (_PORTAL_UID,) * 3
+         )
+-        info = os.fstat(_TLS_INPUT_FD)
+-        flags = fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)
++        guard_process()
++        info, flags = os.fstat(_TLS_INPUT_FD), fcntl.fcntl(_TLS_INPUT_FD, fcntl.F_GETFL)
+         _require(
+             condition=(
+                 stat.S_ISREG(info.st_mode)
+diff --git a/tests/security/test_dash_process_guard.py b/tests/security/test_dash_process_guard.py
+new file mode 100644
+--- /dev/null
++++ b/tests/security/test_dash_process_guard.py
+@@ -0,0 +1,196 @@
++"""Dashboard process flags in owned Linux children, never the pytest process.
++
++The exec wrapper actually sets dumpable0 before exec; the target measures the
++reset state and then its own guard. This proves the leaf's post-exec behavior,
++not native UID1002 startup, installed IMAGE, key custody or listener readiness.
++"""
++
++import json
++import sys
++
++import pytest
++
++from tests.conftest import PROJECT_ROOT
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.scaffold.test_hypothesis import run_bounded
++from trader_dash import __main__ as entry
++from trader_dash import server
++from trader_dash.process_guard import ProcessGuardError
++
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++_SRC = str(PROJECT_ROOT / "src")
++
++_EXEC_PARENT = r"""
++import ctypes, os, sys
++call = ctypes.CDLL(None, use_errno=True).prctl
++call.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
++call.restype = ctypes.c_int
++if call(4, 0, 0, 0, 0) != 0 or call(3, 0, 0, 0, 0) != 0:
++    raise SystemExit("PARENT_DUMPABLE_REFUSED")
++os.execv(sys.executable, [sys.executable, "-I", "-B", "-c", sys.argv[1], *sys.argv[2:]])
++"""
++
++_TARGET = r"""
++import ctypes, json, os, resource, sys
++sys.path.insert(0, sys.argv[1])
++from trader_dash import process_guard as owner
++
++native = ctypes.CDLL(None, use_errno=True).prctl
++native.argtypes = [ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong]
++native.restype = ctypes.c_int
++before_dumpable = native(3, 0, 0, 0, 0)
++identity = os.getresuid(), os.getresgid(), os.getgroups()
++reader, writer = os.pipe()
++before_fd = os.fstat(reader), os.fstat(writer)
++mode = sys.argv[2]
++canary = "synthetic-foreign-guard-failure"
++
++def fail(*args, **kwargs):
++    raise RuntimeError(canary)
++
++if mode == "umask-error":
++    owner.os.umask = fail
++elif mode == "umask-no-effect":
++    owner.os.umask = lambda value: 0
++elif mode == "limit-error":
++    owner.resource.setrlimit = fail
++elif mode == "limit-no-effect":
++    owner.resource.getrlimit = lambda target: (1, 1)
++elif mode == "library-error":
++    ctypes.CDLL = fail
++elif mode.startswith("prctl-"):
++    fault = {
++        "prctl-nnp-set-error": (38, "error"),
++        "prctl-nnp-set-refused": (38, -1),
++        "prctl-nnp-get-error": (39, "error"),
++        "prctl-nnp-not-set": (39, 0),
++        "prctl-dump-set-error": (4, "error"),
++        "prctl-dump-set-refused": (4, -1),
++        "prctl-dump-get-error": (3, "error"),
++        "prctl-still-dumpable": (3, 1),
++    }[mode]
++    class NativeCall:
++        def __call__(self, option, *args):
++            if option == fault[0]:
++                if fault[1] == "error":
++                    raise RuntimeError(canary)
++                return fault[1]
++            return 1 if option == 39 else 0
++    class NativeLibrary:
++        prctl = NativeCall()
++    ctypes.CDLL = lambda *args, **kwargs: NativeLibrary()
++
++try:
++    try:
++        if mode != "omitted":
++            owner.guard_process()
++        if mode == "native-twice":
++            owner.guard_process()
++    except owner.ProcessGuardError as error:
++        result = {
++            "protected": False,
++            "error_type": type(error).__name__,
++            "message": str(error),
++            "cause_none": error.__cause__ is None,
++            "context_none": error.__context__ is None,
++        }
++    else:
++        result = {
++            "protected": True,
++            "before_dumpable": before_dumpable,
++            "dumpable": native(3, 0, 0, 0, 0),
++            "core": list(resource.getrlimit(resource.RLIMIT_CORE)),
++            "umask": os.umask(0o077),
++            "nnp": native(39, 0, 0, 0, 0),
++            "identity_unchanged": identity == (os.getresuid(), os.getresgid(), os.getgroups()),
++            "fds_unchanged": before_fd == (os.fstat(reader), os.fstat(writer)),
++        }
++    print(json.dumps(result))
++finally:
++    os.close(reader)
++    os.close(writer)
++"""
++
++
++def observe(mode: str) -> dict[str, object]:
++    compile(_EXEC_PARENT, "<dash-post-exec-parent>", "exec")
++    compile(_TARGET, "<dash-post-exec-target>", "exec")
++    result = run_bounded(
++        [sys.executable, "-I", "-B", "-c", _EXEC_PARENT, _TARGET, _SRC, mode],
++        cwd=PROJECT_ROOT,
++        env=None,
++        timeout_s=_WAIT_S,
++    )
++    assert result.returncode == 0, result.stderr
++    assert result.stderr == ""
++    value = json.loads(result.stdout)
++    assert type(value) is dict
++    return value
++
++
++def assert_protected(value: dict[str, object]) -> None:
++    assert value["protected"] is True
++    assert value["before_dumpable"] == 1
++    assert value["dumpable"] == 0
++    assert value["core"] == [0, 0]
++    assert value["umask"] == 0o077
++    assert value["nnp"] == 1
++    assert value["identity_unchanged"] is True
++    assert value["fds_unchanged"] is True
++
++
++@pytest.mark.parametrize("mode", ["native", "native-twice"])
++def test_actual_exec_target_sets_its_own_protections_without_changing_identity_or_fds(
++    mode: str,
++) -> None:
++    assert_protected(observe(mode))
++
++
++def test_a_protected_parent_does_not_substitute_for_the_targets_post_exec_guard() -> None:
++    value = observe("omitted")
++    assert value["before_dumpable"] == value["dumpable"] == 1
++    with pytest.raises(AssertionError):
++        assert_protected(value)
++
++
++@pytest.mark.parametrize(
++    "mode",
++    [
++        "umask-error",
++        "umask-no-effect",
++        "limit-error",
++        "limit-no-effect",
++        "library-error",
++        "prctl-nnp-set-error",
++        "prctl-nnp-set-refused",
++        "prctl-nnp-get-error",
++        "prctl-nnp-not-set",
++        "prctl-dump-set-error",
++        "prctl-dump-set-refused",
++        "prctl-dump-get-error",
++        "prctl-still-dumpable",
++    ],
++)
++def test_every_refused_native_protection_remains_a_fixed_failure(mode: str) -> None:
++    assert observe(mode) == {
++        "protected": False,
++        "error_type": "ProcessGuardError",
++        "message": "DASH_PROCESS_GUARD_REFUSED",
++        "cause_none": True,
++        "context_none": True,
++    }
++
++
++def test_entry_refusal_never_calls_the_private_server(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def refused() -> None:
++        raise ProcessGuardError("DASH_PROCESS_GUARD_REFUSED")
++
++    def never_server(arguments: object) -> int:
++        del arguments
++        raise AssertionError("refused guard reached private server")
++
++    monkeypatch.setattr(entry, "guard_process", refused)
++    monkeypatch.setattr(server, "main", never_server)
++    assert entry.main([]) == 78
+diff --git a/tests/unit/dash/test_server_inherited_tls.py b/tests/unit/dash/test_server_inherited_tls.py
+--- a/tests/unit/dash/test_server_inherited_tls.py
++++ b/tests/unit/dash/test_server_inherited_tls.py
+@@ -33,7 +33,7 @@
+ SEALS = fcntl.F_SEAL_SEAL | fcntl.F_SEAL_WRITE | fcntl.F_SEAL_GROW | fcntl.F_SEAL_SHRINK
+ _PROCESS_CLEANUP_DEBT: list[object] = []
+ SCRIPT = r"""
+-import fcntl, json, os, socket, ssl, sys
++import ctypes, fcntl, json, os, resource, socket, ssl, sys
+ # Original fixed native graph dependency export. -I never inherits parent paths.
+ sys.path[:0] = [
+     "/run/trader-trade-portal-control/packages",
+@@ -45,8 +45,9 @@
+ os.dup2(source, 7)
+ if source != 7:
+     os.close(source)
+-assert os.getresuid() == (1002, 1002, 1002)
+-assert os.getresgid() == (1002, 1002, 1002)
++expected_uid = 1001 if mode == "wrong-uid" else 1002
++assert os.getresuid() == (expected_uid,) * 3
++assert os.getresgid() == (expected_uid,) * 3
+ assert os.getgroups() == [1004]
+ with open("/proc/self/status", encoding="ascii") as metadata:
+     status = dict(line.split(":", 1) for line in metadata if ":" in line)
+@@ -66,7 +67,33 @@
+     return found
+ before = held_fds()
+ assert before == {0, 1, 2, 7}
+-assert os.pread(7, 1, 0) == b"-"
++native_prctl = ctypes.CDLL(None, use_errno=True).prctl
++native_prctl.argtypes = [
++    ctypes.c_int, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong, ctypes.c_ulong
++]
++native_prctl.restype = ctypes.c_int
++production_reads = []
++original_pread = server.os.pread
++
++def protected_read(fd, count, offset):
++    assert native_prctl(3, 0, 0, 0, 0) == 0
++    assert native_prctl(39, 0, 0, 0, 0) == 1
++    assert resource.getrlimit(resource.RLIMIT_CORE) == (0, 0)
++    assert os.umask(0o077) == 0o077
++    production_reads.append((fd, count, offset))
++    return original_pread(fd, count, offset)
++
++server.os.pread = protected_read
++if mode in {"guard-refused", "wrong-uid"}:
++    def refused_guard():
++        from trader_dash.process_guard import ProcessGuardError
++        if mode == "wrong-uid":
++            raise AssertionError("wrong UID reached irreversible guard")
++        raise ProcessGuardError("DASH_PROCESS_GUARD_REFUSED")
++    def forbidden_ssl(*args, **kwargs):
++        raise AssertionError("refused guard reached private SSL")
++    server.guard_process = refused_guard
++    server.ssl.SSLContext = forbidden_ssl
+ if mode == "healthy":
+     try:
+         with open(sys.argv[3], "rb"):
+@@ -91,6 +118,10 @@
+ except OSError:
+     pass
+ assert held_fds() == before - {7}
++if mode in {"guard-refused", "wrong-uid"}:
++    assert production_reads == []
++elif mode == "healthy":
++    assert production_reads
+ if mode != "healthy":
+     print("HELD", flush=True)
+     raise SystemExit(0)
+@@ -139,8 +170,9 @@
+ 
+ 
+ def command(descriptor: int, mode: str, key_path: Path) -> list[str]:
++    compile(SCRIPT, "<inherited-portal-tls-child>", "exec")
+     spec = kernel.ServiceSpec(
+-        "portal",
++        "core" if mode == "wrong-uid" else "portal",
+         (
+             sys.executable,
+             "-I",
+@@ -443,7 +475,14 @@
+     if mode == "truncated":
+         material = material[:10]
+     with bundle(material, sealed=mode != "unsealed", readonly=mode != "write-open") as descriptor:
+-        result = _capture(command(descriptor, "held", tmp_path / "absent"), pass_fds=(descriptor,))
++        result = _capture(
++            command(
++                descriptor,
++                mode if mode in {"guard-refused", "wrong-uid"} else "held",
++                tmp_path / "absent",
++            ),
++            pass_fds=(descriptor,),
++        )
+     assert result.returncode == 0
+     assert result.stdout == b"HELD\n"
+ 
+@@ -468,13 +507,13 @@
+     healthy = directory / "healthy"
+     healthy.mkdir(mode=0o700)
+     native_uid1002_tls(healthy)
+-    for mode in ("unsealed", "write-open", "truncated"):
++    for mode in ("unsealed", "write-open", "truncated", "guard-refused", "wrong-uid"):
+         target = directory / mode
+         target.mkdir(mode=0o700)
+         native_fd_refusal(target, mode)
+     return {
+         "profile": "OFFICIAL_NATIVE_ROOT_REQUIRED",
+-        "cases": 4,
++        "cases": 6,
+         "Portal_uid": 1002,
+         "Root_uid": 0,
+     }

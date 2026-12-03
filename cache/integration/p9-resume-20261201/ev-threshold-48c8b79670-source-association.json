@@ -1,0 +1,136 @@
+{
+  "source": "48c8b79670f16784bb8c8edf98bda1c6af643e0c",
+  "tree": "84cd2ab42e0983de2d1da899e18dca8229d07706",
+  "base": "cc803be44e5c07d6c964906c6eed114d60c7bc18",
+  "claim": "430e8d54b7b918d7218e404a6beae2ea437f8549",
+  "status": "SOURCE_STATIC_PASS_FUNCTIONAL_UNRUN_PENDING_SAME_REVIEW",
+  "scope": "P7 named candidate-only release; no Runtime/consumer/Portal/Native/AI_BOOK/origin/Mode/wire/storage4 changes",
+  "files": {
+    "src/trader/config/brain_keys.py": {
+      "before_blob": "40f7df7777d35136ff7aca646ea0e4200dd7f8e6",
+      "before_sha256": "1668fd2041c567868f50d70ec1a4d614420bc25e992140abbc78fc6c8ea496fc",
+      "after_blob": "fe0488b1cc80fad0fbaef76c17132d11a120b906",
+      "after_sha256": "d6e1de29268b3d6fe440566be2113687e432f4ab37a0930fa6a3083dd59b3744",
+      "bytes": 11087
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "before_blob": "c54ab39675856c194121f6b6b45fc4c3fc171a9a",
+      "before_sha256": "2591737529fcb8031cf90b0a77874a9d922d9b2b2ab49c1036fcd5c9fe07967e",
+      "after_blob": "70c8126b6366cded07969097b525fa82be4cdee3",
+      "after_sha256": "161c3fc2f144aa3ff41e6592a044c06db54c2091e8fbd1e62bba193bec1ff587",
+      "bytes": 56011
+    },
+    "config/settings/defaults.export.toml": {
+      "before_blob": "5f9f5cf35e5b943babc406f6f7d129dbd602ece9",
+      "before_sha256": "8fc5051890023587a740bd25abce4d318647e21d6b07f36b9f7e6ef2fccc6705",
+      "after_blob": "a6703d4bd399237005e3c6cda12df8ebb66c9317",
+      "after_sha256": "f2a00d5979d7cc56a860f5a17ed4f63904cab40acf723910001ec042c65804bb",
+      "bytes": 93719
+    },
+    "tests/unit/config/test_brain_keys.py": {
+      "before_blob": "692f9061ecafd1286a2302c7a651dc75fcfe2acc",
+      "before_sha256": "76e45df680640b80b619dc5adc88a620ba01146c637a6ee0ba23ff170603c9a2",
+      "after_blob": "2890fc38f965ff5bd85401021e27b34992582c09",
+      "after_sha256": "18a82022a330ee997ac587312761614863dbd86c3fb9164e1f24cf7333de4a0f",
+      "bytes": 14400
+    },
+    "tests/unit/brain/test_h_settings.py": {
+      "before_blob": "f222990fbfbbece57d05befb65df5452c41c6114",
+      "before_sha256": "36b4bc0bb5a42b0ddaa7e29e78680249242ea060ff8afbc3e9d644614db0bf5d",
+      "after_blob": "27acf344edecaab9181ce812fe4d8a9acf71b34d",
+      "after_sha256": "a49f1c100b28697d6b034a6a67365500d531e40ecf56f95bb2afa2639b3d04ad",
+      "bytes": 17455
+    },
+    "tests/unit/brain/test_expectancy_settings.py": {
+      "before_blob": null,
+      "before_sha256": null,
+      "after_blob": "51b29d82054cf5a650539726a5a1f5982223aead",
+      "after_sha256": "0d0a20ce27b010e9ef32ccb0816183b340f7e4d30b8e03deccf862be82c64043",
+      "bytes": 8891
+    }
+  },
+  "patch": {
+    "name": "ev-threshold-48c8b79670.patch",
+    "bytes": 14277,
+    "sha256": "45f0c373a0fb158a9f136783815e957438a63b4397e473b15f89c0b74e0f54b3"
+  },
+  "constructor": {
+    "key": "AI_EV_MIN_R: Key[Decimal], ai.ev_min_r, classH/AI reach NEVER, PLAN5.4/B17 default0.10 inclusive0..1; strict decimal text.",
+    "read": "SettingsFile.minimum_net_expectancy_r()->Decimal; SAMEowner.check then existing _merged/_value with same registry/captured base/current override. No expectancy/calibration/entry grant.",
+    "write": "Existing HUMAN AdminWriteV2/CYCLE_SET/BrainAdminRecord/fsync/storage3 path; no new IPC/actor/schema/revision.",
+    "legacy": "Unpersisted additive key omitted in _effective; scopes1/2 disjoint. Explicit HUMAN write materializes under3. AI_BOOK/current_paper_origin preserved."
+  },
+  "static": {
+    "compile5": 0,
+    "toml_literal_and_all_old_values_unchanged": 0,
+    "ruff5": 0,
+    "format5": 0,
+    "strict_follow_imports_normal5": 0,
+    "first_ruff": "One new composite assertion, split into two; no suppression.",
+    "first_format": "One new wrapped call, formatted through Ruff stdin; final format5 passed.",
+    "preserved_old_functions": {
+      "brain_keys": 6,
+      "brain_admin": 60
+    },
+    "no_tests_run_on_windows": true
+  },
+  "direct_controls": [
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_net_ev_threshold_is_bounded_decimal_human_policy_only",
+      "cases": 3,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_human_threshold_write_reopens_and_reads_current_original_owner",
+      "cases": 4,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_default_threshold_read_does_not_publish_or_change_original_settings",
+      "cases": 1,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_threshold_read_requires_current_settings_owner",
+      "cases": 1,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_invalid_human_threshold_does_not_append_or_materialize",
+      "cases": 7,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_threshold_wire_refuses_native_decimal_and_float",
+      "cases": 2,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_original_settings_bytes_keep_legacy_scope_and_unset_threshold",
+      "cases": 2,
+      "execution": "UNRUN"
+    },
+    {
+      "node": "tests/unit/brain/test_expectancy_settings.py::test_threshold_reader_uses_actual_core_value_and_current_human_override",
+      "cases": 1,
+      "execution": "UNRUN"
+    }
+  ],
+  "affected_scope": [
+    "tests/unit/brain/test_expectancy_settings.py",
+    "tests/unit/brain/test_h_settings.py",
+    "tests/unit/brain/test_admin.py",
+    "tests/unit/brain/test_adminwire.py",
+    "tests/unit/config/test_brain_keys.py",
+    "tests/unit/config/test_defaults.py",
+    "tests/unit/config/test_export_and_scan.py",
+    "actual recipient default_registry/build_settings transitive importers and configuration/default consumers through official qualification scope",
+    "Native PAPER configuration/profile identity consumers (paper_configuration._settings_value_identity and paper_profiles) on actual combined recipient; no historical identity rewrite"
+  ],
+  "known_preexisting_static_input_gaps": [
+    "BRAIN_KEYS before source already contains AI_BOOK and OLLAMA_KEYS while old BRAIN_DEFAULTS/default export omit them. Only new EV expectation/export row added; no unrelated expected-key/count repair and no whole-export GREEN claim.",
+    "Before test_h_settings scope3 equality omits already-registered AI_BOOK; only EV H_DEFAULTS row added. Foreign mismatch preserved."
+  ],
+  "qualification": "All21newcases/Linux/native/financial/phase acceptance UNRUN. Threshold supplies policy only; prospective complete native expectancy source/calibration/admission remain separate. Actual captured Core configuration generation/financial identity remains caller obligation.",
+  "sync": "No competing sync under parent sole coordination; parent19249 reported LOCK_HELD. Normal push/remoteMATCH/clean verified."
+}

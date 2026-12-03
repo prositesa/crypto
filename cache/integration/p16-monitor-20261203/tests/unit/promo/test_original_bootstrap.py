@@ -59,6 +59,27 @@ def counts(store: ExecutionStoreRuntime) -> tuple[tuple[object, ...], ...]:
     )
 
 
+def startup_baseline(
+    store: ExecutionStoreRuntime, previous: tuple[tuple[object, ...], ...]
+) -> tuple[tuple[object, ...], ...]:
+    """Opening the original runtime appends its actual startup grade, independently."""
+    current = counts(store)
+    previous_audits, current_audits = previous[0][0], current[0][0]
+    assert type(previous_audits) is type(current_audits) is int
+    assert current_audits > previous_audits
+    assert current[0][1:] == previous[0][1:]
+    ((action, actor, component),) = store.core_writer.call(
+        lambda writer: writer.query(
+            "SELECT action,actor,component FROM audit_log ORDER BY seq DESC LIMIT 1"
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert action == "SQLITE_STARTUP_GRADE"
+    assert actor == "SYSTEM"
+    assert component == "execution.store.startup"
+    return current
+
+
 def assert_observe_assignment(result: ObserveStartResult, recorded_ns: int) -> None:
     assert result.decision.record.verdict is DeskVerdict.PROMOTE
     assert result.decision.record.reason == "OBSERVE_STARTED"
@@ -121,7 +142,7 @@ async def test_public_default_policy_bootstrap_creates_original_observe_cut_and_
         lambda writer: writer.query("SELECT from_stage,to_stage FROM stage_history"),
         wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     ) == [("LAB", "OBSERVE")]
-    committed = counts(runtime)
+    settings, committed = runtime.core_writer.settings, counts(runtime)
     assert (
         await consumer.start_observe(
             original.request,
@@ -134,11 +155,11 @@ async def test_public_default_policy_bootstrap_creates_original_observe_cut_and_
     )
     assert counts(runtime) == committed
     assert effects(runtime) == before
-    settings = runtime.core_writer.settings
     runtime.close()
     reopened = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     try:
         reopened.open_writer(settings, wait_for_dead_holder=True)
+        committed = startup_baseline(reopened, committed)
         recovered = desk(reopened)
         assert (
             await recovered.repository.operation("original-bootstrap", deadline_ns=WAIT_NS)

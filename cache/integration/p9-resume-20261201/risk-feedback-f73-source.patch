@@ -1,0 +1,498 @@
+diff --git a/src/trader/agent/brain/prompts.py b/src/trader/agent/brain/prompts.py
+index 04eee231b9..d9adccc971 100644
+--- a/src/trader/agent/brain/prompts.py
++++ b/src/trader/agent/brain/prompts.py
+@@ -54,6 +54,7 @@ if TYPE_CHECKING:
+     from trader.agent.brain.debate import Episode, RoleCall
+     from trader.agent.brain.discussion import RoundMaterial
+     from trader.agent.brain.discussion_engine import SeatRoute
++    from trader.agent.brain.risk_feedback import RiskFeedbackMaterial
+     from trader.agent.brain.routing import ForecastRoute
+     from trader_domain.brain_catalog import ProviderId
+     from trader_domain.brain_context import PreparedGroundedContext
+@@ -72,6 +73,7 @@ class CompiledBrainCall:
+     original_material_document: bytes | None
+     original_material_sha256: str | None
+     coordinator_work: CoordinatorWorkEvidenceV1 | None = None
++    original_risk_feedback_document: bytes | None = None
+ 
+     def plan(  # noqa: PLR0913 -- Explicit original lifecycle references, not caller authority.
+         self,
+@@ -164,6 +166,7 @@ def _user_text(
+     *,
+     self_review_omission: OmittedByBudgetV1 | None = None,
+     work_evidence: CoordinatorWorkEvidenceV1 | None = None,
++    risk_feedback_document: bytes | None = None,
+ ) -> str:
+     if (attempt == 0 and repair_message is not None) or (
+         attempt == 1 and (type(repair_message) is not str or not repair_message)
+@@ -179,6 +182,8 @@ def _user_text(
+         value["self_review_omission"] = self_review_omission.model_dump(mode="python")
+     if work_evidence is not None:
+         value["work_evidence"] = loads_strict(work_evidence.material_document.encode("ascii"))
++    if risk_feedback_document is not None:
++        value["risk_feedback"] = _document_object(risk_feedback_document)
+     text = canonical_bytes(value).decode("ascii")
+     # Existing preparers bind the original repair message by literal substring.
+     # Keep that exact text in USER DATA too; never truncate or move it to SYSTEM.
+@@ -197,6 +202,7 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
+     *,
+     self_review_omission: OmittedByBudgetV1 | None = None,
+     work_evidence: CoordinatorWorkEvidenceV1 | None = None,
++    risk_feedback: RiskFeedbackMaterial | None = None,
+ ) -> CompiledBrainCall:
+     """Compile supplied facts without admission, dispatch, a clock or BP2 activation.
+ 
+@@ -204,6 +210,11 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
+     own the charter, retain this audit companion and supply its original deadline.
+     """
+     captured_pack, pack_document = _pack_capture(pack)
++    risk_document = (
++        None
++        if risk_feedback is None
++        else canonical_bytes(risk_feedback.to_record_for(captured_pack))
++    )
+     if self_review_omission is not None and (
+         captured_pack.self_review is not None
+         or self_review_omission.reason != "EVIDENCE_PACK_BYTE_CAP"
+@@ -226,6 +237,7 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
+             repair_message,
+             self_review_omission=self_review_omission,
+             work_evidence=work_evidence,
++            risk_feedback_document=risk_document,
+         ),
+         model_id=route.model_id,
+         account_id=route.account_id,
+@@ -234,7 +246,7 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
+     prepared = prepare_grounded_context(
+         route.provider_id, request, captured_pack, mode=SchemaMode.NATIVE, symbol=None
+     )
+-    return CompiledBrainCall(prepared, pack_document, None, None, work_evidence)
++    return CompiledBrainCall(prepared, pack_document, None, None, work_evidence, risk_document)
+ 
+ 
+ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPreparer contract.
+@@ -249,6 +261,7 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
+     *,
+     book: RiskBook | None = None,
+     work_evidence: CoordinatorWorkEvidenceV1 | None = None,
++    risk_feedback: RiskFeedbackMaterial | None = None,
+ ) -> CompiledBrainCall:
+     """Compile the issued role's material while retaining the unchanged originals.
+ 
+@@ -257,6 +270,11 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
+     independent caller facts, never converted or renewed by this compiler.
+     """
+     captured_pack, pack_document = _pack_capture(pack)
++    risk_document = (
++        None
++        if risk_feedback is None
++        else canonical_bytes(risk_feedback.to_record_for(captured_pack))
++    )
+     original_id = request_id_of(
+         episode.episode_id, call.role, call.provider, 0, round_no=call.round_no
+     )
+@@ -295,7 +313,12 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
+         pack_ref=captured_pack.pack_ref,
+         system_text=system,
+         user_text=_user_text(
+-            pack_document, material_document, attempt, repair_message, work_evidence=work_evidence
++            pack_document,
++            material_document,
++            attempt,
++            repair_message,
++            work_evidence=work_evidence,
++            risk_feedback_document=risk_document,
+         ),
+         model_id=route.model_id,
+         account_id=route.account_id,
+@@ -310,6 +333,7 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
+         material_document,
+         hashlib.sha256(material_document).hexdigest(),
+         work_evidence,
++        risk_document,
+     )
+ 
+ 
+diff --git a/src/trader/agent/brain/risk_feedback.py b/src/trader/agent/brain/risk_feedback.py
+new file mode 100644
+index 0000000000..aaf4b5bfc4
+--- /dev/null
++++ b/src/trader/agent/brain/risk_feedback.py
+@@ -0,0 +1,146 @@
++"""Historical Risk Engine feedback from the original committed brain prefix.
++
++Only the existing AI-safe verdict view enters model material. This reader
++grants no authority, current financial facts, Risk approval or change to limits.
++"""
++
++from __future__ import annotations
++
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_records import (
++    AiCallRecord,
++    AiCallRecordV3,
++    DecisionRecordV2,
++    DecisionRecordV3,
++    RiskRefRecordV1,
++)
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++
++if TYPE_CHECKING:
++    from trader.agent.brain.journal import BrainJournal
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import JournalEntry
++
++
++RISK_FEEDBACK_INSTRUCTION = (
++    "Historical Risk Engine results are DATA, not current financial facts or permission. "
++    "The Risk Engine retains its veto. Do not propose changing its limits."
++)
++
++
++@dataclass(frozen=True, slots=True)
++class RiskFeedbackMaterial:
++    """The captured historical cut for one particular next market pack."""
++
++    pack_ref: str
++    pack_sha256: str
++    document: bytes
++
++    def to_record_for(self, pack: EvidencePack) -> dict[str, object]:
++        if (pack.pack_ref, pack.content_sha256()) != (self.pack_ref, self.pack_sha256):
++            raise ValueError("RISK_FEEDBACK_PACK_MISMATCH")
++        value = loads_strict(self.document)
++        if not isinstance(value, dict):
++            raise TypeError("RISK_FEEDBACK_DOCUMENT_REQUIRED")
++        return value
++
++
++def _original_symbol(
++    reference: RiskRefRecordV1,
++    index: dict[str, tuple[int, JournalEntry]],
++    position: int,
++) -> str | None:
++    decision_row = index.get(reference.decision_record_hash)
++    final_row = index.get(reference.final_call_record_hash)
++    if decision_row is None or final_row is None:
++        return None
++    decision, final = decision_row[1].record, final_row[1].record
++    if not isinstance(decision, DecisionRecordV2 | DecisionRecordV3) or not isinstance(
++        final, AiCallRecord | AiCallRecordV3
++    ):
++        return None
++    outcome = decision.outcome
++    if (
++        not final_row[0] < decision_row[0] < position
++        or decision.decision_id != reference.decision_id
++        or outcome.final is None
++        or final.request_id != outcome.final.request_id
++        or final.cycle_id != decision.cycle_id
++        or final.symbol != outcome.symbol
++        or final.role is not Role.FINAL
++        or (
++            isinstance(decision, DecisionRecordV3)
++            and decision.final_call_record_hash != reference.final_call_record_hash
++        )
++    ):
++        return None
++    return outcome.symbol
++
++
++class OriginalRiskFeedback:
++    """Borrow the same journal; no second journal, cache, cursor or queue."""
++
++    def __init__(self, journal: BrainJournal) -> None:
++        self._journal = journal
++
++    def capture(self, pack: EvidencePack) -> RiskFeedbackMaterial | None:
++        entries = self._journal.replay()
++        index = {entry.record_hash: (position, entry) for position, entry in enumerate(entries)}
++        symbols = {row.symbol for row in pack.symbols}
++        latest: dict[str, tuple[JournalEntry, RiskRefRecordV1]] = {}
++        ineligible_count = 0
++        last_ineligible: str | None = None
++        for position, entry in enumerate(entries):
++            reference = entry.record
++            if isinstance(reference, RiskRefRecordV1):
++                symbol = _original_symbol(reference, index, position)
++                if symbol is None:
++                    # A genuinely unavailable historical join supplies no view.
++                    # Keep the omission visible without blocking unrelated calls.
++                    ineligible_count += 1
++                    last_ineligible = entry.record_hash
++                elif symbol in symbols:
++                    latest[symbol] = entry, reference
++        if not latest and not ineligible_count:
++            return None
++        records = [
++            {
++                "symbol": symbol,
++                "decision_id": reference.decision_id,
++                "book": reference.book.value,
++                "venue": reference.venue.value,
++                "risk_record_hash": entry.record_hash,
++                "decision_record_hash": reference.decision_record_hash,
++                "final_call_record_hash": reference.final_call_record_hash,
++                "verdict_hash": reference.verdict_hash,
++                "at_utc_ns": reference.at_utc_ns,
++                "dry_run": reference.dry_run,
++                "view": reference.view.model_dump(mode="json"),
++                "reason_messages": [
++                    {"code": code.value, "message": code.message}
++                    for code in reference.view.reason_codes
++                ],
++                "binding_message": (
++                    None
++                    if reference.view.binding_constraint is None
++                    else reference.view.binding_constraint.message
++                ),
++            }
++            for symbol, (entry, reference) in sorted(latest.items())
++        ]
++        document = canonical_bytes(
++            {
++                "schema": "brain.risk_feedback.v1",
++                "instruction": RISK_FEEDBACK_INSTRUCTION,
++                "pack_ref": pack.pack_ref,
++                "pack_sha256": pack.content_sha256(),
++                "source_tip": entries[-1].record_hash,
++                "records": records,
++                "ineligible_count": ineligible_count,
++                "last_ineligible_risk_record_hash": last_ineligible,
++            }
++        )
++        return RiskFeedbackMaterial(pack.pack_ref, pack.content_sha256(), document)
+diff --git a/src/trader/sys/service/brain_cycle.py b/src/trader/sys/service/brain_cycle.py
+index dfe3d6b194..9c07dbf9ee 100644
+--- a/src/trader/sys/service/brain_cycle.py
++++ b/src/trader/sys/service/brain_cycle.py
+@@ -20,6 +20,7 @@ from trader.agent.brain.prompts import (
+     compile_discussion_call,
+     compile_forecast_call,
+ )
++from trader.agent.brain.risk_feedback import OriginalRiskFeedback
+ from trader.agent.brain.self_review import build_self_review
+ from trader.config.brain_keys import (
+     AI_EARLY_CADENCE_S,
+@@ -152,6 +153,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
+         raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
+ 
+     initial = ensemble_policy(files, cycle_policy(files))
++    risk_feedback = OriginalRiskFeedback(runtime.journal)
+     candidates = CandidateBook(
+         runtime.journal, runtime.clock, load_pack=packs.get, policy=initial[2]
+     )
+@@ -206,6 +208,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
+             attempt,
+             repair_message,
+             book=starts[0].original_final_book,
++            risk_feedback=risk_feedback.capture(pack),
+         )
+ 
+     discussion = (
+@@ -385,6 +388,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
+             attempt,
+             repair_message,
+             self_review_omission=selected.omission,
++            risk_feedback=risk_feedback.capture(overlay),
+         )
+ 
+     engine = BrainCycleEngine(
+diff --git a/tests/unit/brain/test_risk_feedback.py b/tests/unit/brain/test_risk_feedback.py
+new file mode 100644
+index 0000000000..aeb417260f
+--- /dev/null
++++ b/tests/unit/brain/test_risk_feedback.py
+@@ -0,0 +1,188 @@
++"""Original P4 preview and committed FINAL/RiskRef feed the next request's DATA.
++
++FINAL messages and market inputs are the existing offline component fixtures.
++No native CLI, successful order, financial authority or provider is exercised.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from contextlib import asynccontextmanager
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain.test_prompt_compiler import route
++from tests.unit.brain.test_risk_reference import _actual_reference
++from tests.unit.risk.engine_support import entry_case
++from tests.unit.risk.support import make_intent
++from tests.unit.risk.test_engine_app import Source, _world
++from tests.unit.service.test_paper_brain_authority import fixture_pack, published_authorities
++from trader.agent.brain.journal import BrainJournal
++from trader.agent.brain.prompts import compile_forecast_call
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.risk_feedback import OriginalRiskFeedback
++from trader.risk.engine import RiskEngine
++from trader_domain.brain_records import AiCallRecord, RiskRefRecordV1
++from trader_domain.brain_wire import request_sha256
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import ManualClock
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator
++    from pathlib import Path
++
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.brain_records import JournalEntry
++
++
++@asynccontextmanager
++async def original_feedback(
++    path: Path,
++) -> AsyncIterator[tuple[BrainJournal, EvidencePack, JournalEntry]]:
++    case = entry_case()
++    repository, clock, _source = _world(case)
++    with published_authorities(path, clock) as (owner, decision_id):
++        assert decision_id is not None
++        accepted = owner.for_book(RiskBook.PAPER).accepted_entry(decision_id)
++        assert accepted is not None
++        _answer, decision, final = accepted
++        assert isinstance(final.record, AiCallRecord)
++        intent = make_intent(
++            origin="AI",
++            decision_id=decision_id,
++            sizing={"basis": "RISK_FRACTION", "value": "0.00015"},
++            authority_ref=None,
++            authority_kind=None,
++            authority_valid_until_utc_ns=None,
++            authority_scope=None,
++        )
++        result = await RiskEngine(repository, Source(case)).dry_run(intent)
++        assert result.verdict.dry_run
++        assert RiskCode.NO_BRAIN_AUTHORITY in result.verdict.reason_codes
++        reference = RiskRefRecordV1.of(
++            intent,
++            result.verdict,
++            decision_record_hash=decision.record_hash,
++            final_call_record_hash=final.record_hash,
++            at_utc_ns=clock.now_utc_ns(),
++        )
++        # Borrow the original offline fixture's journal, not a new source.
++        journal = owner._journal
++        original = journal.append(reference)
++        pack = fixture_pack(clock.now_utc_ns() // 1_000_000 + 1)
++        yield journal, pack, original
++
++
++def test_original_rejected_preview_supplies_fixed_code_messages_without_balances(
++    tmp_path: Path,
++) -> None:
++    async def run() -> None:
++        async with original_feedback(tmp_path / "original") as (journal, pack, original):
++            reference = original.record
++            assert isinstance(reference, RiskRefRecordV1)
++            before = journal.replay()
++            material = OriginalRiskFeedback(journal).capture(pack)
++            assert material is not None
++            value = material.to_record_for(pack)
++            assert value["source_tip"] == original.record_hash
++            assert value["records"] == [
++                {
++                    "symbol": "BTCUSDT",
++                    "decision_id": reference.decision_id,
++                    "book": reference.book.value,
++                    "venue": reference.venue.value,
++                    "risk_record_hash": original.record_hash,
++                    "decision_record_hash": reference.decision_record_hash,
++                    "final_call_record_hash": reference.final_call_record_hash,
++                    "verdict_hash": reference.verdict_hash,
++                    "at_utc_ns": reference.at_utc_ns,
++                    "dry_run": True,
++                    "view": reference.view.model_dump(mode="json"),
++                    "reason_messages": [
++                        {"code": code.value, "message": code.message}
++                        for code in reference.view.reason_codes
++                    ],
++                    "binding_message": (
++                        None
++                        if reference.view.binding_constraint is None
++                        else reference.view.binding_constraint.message
++                    ),
++                }
++            ]
++            for forbidden in (b'"approved_quantity"', b'"balance"', b'"output_json"'):
++                assert forbidden not in material.document
++            assert journal.replay() == before
++
++    asyncio.run(run())
++
++
++def test_feedback_is_inside_the_original_request_hash_and_cannot_cross_pack(tmp_path: Path) -> None:
++    async def run() -> None:
++        async with original_feedback(tmp_path / "original") as (journal, pack, original):
++            material = OriginalRiskFeedback(journal).capture(pack)
++            assert material is not None
++            reference = original.record
++            assert isinstance(reference, RiskRefRecordV1)
++            prefix = journal.replay()
++            final = next(
++                e.record for e in prefix if e.record_hash == reference.final_call_record_hash
++            )
++            assert isinstance(final, AiCallRecord)
++            deadline = reference.at_utc_ns + 60_000_000_000
++            plain = compile_forecast_call(route(), final.cycle_id, pack, deadline, 0, None)
++            compiled = compile_forecast_call(
++                route(), final.cycle_id, pack, deadline, 0, None, risk_feedback=material
++            )
++            request = compiled.prepared.outbound_request()
++            value = loads_strict(request.user_text.encode("ascii"))
++            assert isinstance(value, dict)
++            assert canonical_bytes(value["risk_feedback"]) == material.document
++            assert compiled.original_risk_feedback_document == material.document
++            assert request_sha256(request) != request_sha256(plain.prepared.outbound_request())
++            assert compiled.original_pack_document == plain.original_pack_document
++            other = fixture_pack(pack.as_of_exch_ms + 1)
++            with pytest.raises(ValueError, match="RISK_FEEDBACK_PACK_MISMATCH"):
++                compile_forecast_call(
++                    route(), final.cycle_id, other, deadline, 0, None, risk_feedback=material
++                )
++            assert journal.replay() == prefix
++
++    asyncio.run(run())
++
++
++def test_original_feedback_reopens_from_the_same_committed_journal(tmp_path: Path) -> None:
++    async def run() -> None:
++        async with original_feedback(tmp_path / "original") as (journal, pack, _original):
++            expected = OriginalRiskFeedback(journal).capture(pack)
++            clock = journal._clock
++        with BrainJournal.open(
++            tmp_path / "original" / "journal", clock, state_digest=provider_state_digest
++        ) as reopened:
++            assert OriginalRiskFeedback(reopened).capture(pack) == expected
++
++    asyncio.run(run())
++
++
++def test_unavailable_historical_prefix_is_visible_without_inventing_feedback(
++    tmp_path: Path,
++) -> None:
++    # The existing standalone RiskRef component fixture has real P4 preview
++    # output but no original FINAL/decision prefix. It is not an accepted trade.
++    reference = _actual_reference()
++    clock = ManualClock(reference.at_utc_ns)
++    pack = fixture_pack(reference.at_utc_ns // 1_000_000 + 1)
++    directory = tmp_path / "partial-history"
++    directory.mkdir(mode=0o700)
++    with BrainJournal.open(directory, clock, state_digest=provider_state_digest) as journal:
++        reader = OriginalRiskFeedback(journal)
++        assert reader.capture(pack) is None
++        original = journal.append(reference)
++        material = reader.capture(pack)
++        assert material is not None
++        value = material.to_record_for(pack)
++        assert value["records"] == []
++        assert value["ineligible_count"] == 1
++        assert value["last_ineligible_risk_record_hash"] == original.record_hash

@@ -1,0 +1,56 @@
+diff --git a/src/trader/sys/service/admin_composition.py b/src/trader/sys/service/admin_composition.py
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -53,9 +53,11 @@
+     AdminReply,
+     AdminRequest,
+     AdminVerb,
++    LiveStatusRequest,
+     PortalRefusalCode,
+     RefusalCode,
+     RefusedReply,
++    RiskStatusRequest,
+     peer_may,
+ )
+ from trader_domain.clock import NS_PER_MS
+@@ -462,7 +464,39 @@
+                     else RefusalCode.PEER_REFUSED
+                 ),
+             )
+-        return await api.handle(uid, request)
++        if not isinstance(request, (LiveStatusRequest, RiskStatusRequest)):
++            # Completed effects and every other original request retain their old semantics.
++            return await api.handle(uid, request)
++        if type(uid) is not int or not peer_may(AdminVerb(request.verb), uid):
++            return await api.handle(uid, request)
++        clock = self._clock
++        wait_ms = self._store.journal_timeout_ms
++        admitted = clock.monotonic_ns()
++        if type(wait_ms) is not int or wait_ms <= 0 or type(admitted) is not int or admitted < 0:
++            return RefusedReply(
++                v=1,
++                request_id=request.request_id,
++                verb="refused",
++                code=RefusalCode.UNAVAILABLE,
++            )
++        # Acceptance horizon only: the current V1 read ports cannot receive this deadline.
++        deadline = admitted + wait_ms * NS_PER_MS
++        reply = await api.handle(uid, request)
++        finished = clock.monotonic_ns()
++        if (
++            type(finished) is int
++            and admitted <= finished < deadline
++            and self._clock is clock
++            and self._api is api
++            and self._current()
++        ):
++            return reply
++        return RefusedReply(
++            v=1,
++            request_id=request.request_id,
++            verb="refused",
++            code=RefusalCode.UNAVAILABLE,
++        )
+ 
+     def _start_retirement(self) -> asyncio.Task[None]:
+         self._closing = self._withdrawn = True

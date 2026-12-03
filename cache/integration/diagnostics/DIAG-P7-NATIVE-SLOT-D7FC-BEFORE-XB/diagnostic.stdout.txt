@@ -1,0 +1,45 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation", "kind": "failed", "fingerprint": "452e53f2f27d72d183f4eb3c94a84f7827420342128985f70ff5ac1ebaabc70b", "lines": ["E   trader_safebox.attestd.spawn_profile.ProfileError: schema ids must be sorted and unique"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation _____
+tests/unit/brain/test_original_window_runtime.py:390: in test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_original_window_runtime.py:385: in run
+    _assert_occupied_while_native_permit_is_current(given, native, window)
+tests/unit/brain/test_original_window_runtime.py:305: in _assert_occupied_while_native_permit_is_current
+    call = bind_call(decode_call(wire), peer_uid=invocation.context.runner_uid, profiles=profiles())
+                                                                                         ^^^^^^^^^^
+tests/safebox/attestd/test_slots.py:21: in profiles
+    return load_profiles(raw.replace(b'tree_sha256 = ""', b'tree_sha256 = "' + b"a" * 64 + b'"'))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader_safebox/attestd/spawn_profile.py:817: in load_profiles
+    return ProfileTable(
+<string>:6: in __init__
+    ???
+src/trader_safebox/attestd/spawn_profile.py:642: in __post_init__
+    _check_schemas(self.schemas)
+src/trader_safebox/attestd/spawn_profile.py:612: in _check_schemas
+    raise ProfileError("schema ids must be sorted and unique")
+E   trader_safebox.attestd.spawn_profile.ProfileError: schema ids must be sorted and unique
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+1 failed in 9.66s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T01:03:18.598842+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 229972, "steps": {"snapshot": {"exit": 0, "seconds": 102.0, "tail": "{\"files\": 3069, \"directories\": 214, \"skipped\": 0}", "files": 3069, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 2.6, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 12.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation", "kind": "failed", "fingerprint": "452e53f2f27d72d183f4eb3c94a84f7827420342128985f70ff5ac1ebaabc70b", "lines": ["E   trader_safebox.attestd.spawn_profile.ProfileError: schema ids must be sorted and unique"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+RED DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB: pytest-B: 3 finding(s)

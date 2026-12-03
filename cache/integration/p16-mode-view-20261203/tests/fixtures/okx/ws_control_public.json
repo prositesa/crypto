@@ -1,0 +1,179 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/public",
+  "params": [
+   {
+    "id": "sub1",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "tickers",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub2",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "bbo-tbt",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub3",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "books5",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub4",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "books",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub5",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "trades",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub6",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "mark-price",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub7",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "funding-rate",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "sub8",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "liquidation-orders",
+      "instType": "SWAP"
+     }
+    ]
+   },
+   {
+    "id": "bad1",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "nosuchchannel",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   {
+    "id": "bad2",
+    "op": "subscribe",
+    "args": [
+     {
+      "channel": "candle1m",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   },
+   "ping",
+   "ping",
+   {
+    "id": "unsub1",
+    "op": "unsubscribe",
+    "args": [
+     {
+      "channel": "bbo-tbt",
+      "instId": "BTC-USDT-SWAP"
+     }
+    ]
+   }
+  ],
+  "captured_utc": "2026-10-15T23:08:52.064Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:50 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27cedcf19a428-JED"
+  },
+  "trimmed": false,
+  "note": "Every frame we SENT and every control frame (subscribe/unsubscribe events, the two 60018 errors - unknown channel and candle1m on /public - and text 'pong' replies), in order.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105732064,
+  "end_local_ms": 1792105790310,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "frames_in_total": 2872,
+  "data_frames_by_channel": {
+   "bbo-tbt": 977,
+   "books": 522,
+   "books5": 430,
+   "funding-rate": 2,
+   "liquidation-orders": 3,
+   "mark-price": 255,
+   "tickers": 352,
+   "trades": 318
+  },
+  "first_data_frame_local_ms": 1792105733419,
+  "frames_not_byte_identical_after_reserialise": 0
+ },
+ "frames": [
+  {"t":1792105733172,"dir":"out","msg":{"id":"sub1","op":"subscribe","args":[{"channel":"tickers","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105733419,"msg":{"id":"sub1","event":"subscribe","arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105734268,"dir":"out","msg":{"id":"sub2","op":"subscribe","args":[{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105734509,"msg":{"id":"sub2","event":"subscribe","arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105735379,"dir":"out","msg":{"id":"sub3","op":"subscribe","args":[{"channel":"books5","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105735621,"msg":{"id":"sub3","event":"subscribe","arg":{"channel":"books5","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105736472,"dir":"out","msg":{"id":"sub4","op":"subscribe","args":[{"channel":"books","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105736713,"msg":{"id":"sub4","event":"subscribe","arg":{"channel":"books","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105737572,"dir":"out","msg":{"id":"sub5","op":"subscribe","args":[{"channel":"trades","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105737812,"msg":{"id":"sub5","event":"subscribe","arg":{"channel":"trades","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105738680,"dir":"out","msg":{"id":"sub6","op":"subscribe","args":[{"channel":"mark-price","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105738924,"msg":{"id":"sub6","event":"subscribe","arg":{"channel":"mark-price","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105739779,"dir":"out","msg":{"id":"sub7","op":"subscribe","args":[{"channel":"funding-rate","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105740021,"msg":{"id":"sub7","event":"subscribe","arg":{"channel":"funding-rate","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}},
+  {"t":1792105740966,"dir":"out","msg":{"id":"sub8","op":"subscribe","args":[{"channel":"liquidation-orders","instType":"SWAP"}]}},
+  {"t":1792105741207,"msg":{"id":"sub8","event":"subscribe","arg":{"channel":"liquidation-orders","instType":"SWAP"},"connId":"b737fa55"}},
+  {"t":1792105742170,"dir":"out","msg":{"id":"bad1","op":"subscribe","args":[{"channel":"nosuchchannel","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105742412,"msg":{"event":"error","msg":"Subscribe failed, wrong URL or channel:nosuchchannel,instId:BTC-USDT-SWAP doesn't exist. Please use the correct URL, channel and parameters referring to API document.","code":"60018","connId":"b737fa55","id":"bad1"}},
+  {"t":1792105743372,"dir":"out","msg":{"id":"bad2","op":"subscribe","args":[{"channel":"candle1m","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105743612,"msg":{"event":"error","msg":"Subscribe failed, wrong URL or channel:candle1m,instId:BTC-USDT-SWAP doesn't exist. Please use the correct URL, channel and parameters referring to API document.","code":"60018","connId":"b737fa55","id":"bad2"}},
+  {"t":1792105744567,"dir":"out","msg":"ping"},
+  {"t":1792105744808,"msg":"pong"},
+  {"t":1792105772066,"dir":"out","msg":"ping"},
+  {"t":1792105772307,"msg":"pong"},
+  {"t":1792105782080,"dir":"out","msg":{"id":"unsub1","op":"unsubscribe","args":[{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"}]}},
+  {"t":1792105782322,"msg":{"id":"unsub1","event":"unsubscribe","arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"connId":"b737fa55"}}
+ ]
+}

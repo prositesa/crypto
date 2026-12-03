@@ -1,0 +1,20 @@
+{
+  "helper_sha256": "8263502a6b0d3b55f82267722104487f46c916c68f81384d87ad6cc6ff4f48a0",
+  "behavior": "UNRUN",
+  "helper_binding_lint": {
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "controller_ruff": {
+    "exit": 1,
+    "stdout": "typing-only-standard-library-import: Move standard library import `collections.abc.Callable` into a type-checking block\n  --> tests\\unit\\scaffold\\test_p19_oracle_reexports.py:13:29\n   |\n11 | import json\n12 | import runpy\n13 | from collections.abc import Callable, Mapping\n   |                             ^^^^^^^^\n14 | from pathlib import Path\n15 | from typing import NotRequired, TypedDict, cast\n   |\nhelp: Move into type-checking block\n\ntyping-only-standard-library-import: Move standard library import `collections.abc.Mapping` into a type-checking block\n  --> tests\\unit\\scaffold\\test_p19_oracle_reexports.py:13:39\n   |\n11 | import json\n12 | import runpy\n13 | from collections.abc import Callable, Mapping\n   |                                       ^^^^^^^\n14 | from pathlib import Path\n15 | from typing import NotRequired, TypedDict, cast\n   |\nhelp: Move into type-checking block\n\nFound 2 errors.\nNo fixes available (2 hidden fixes can be enabled with the `--unsafe-fixes` option).\n",
+    "stderr": ""
+  },
+  "controller_mypy": {
+    "exit": 0,
+    "stdout": "Success: no issues found in 1 source file\r\n",
+    "stderr": ""
+  },
+  "controller_sha256": "03d46711ebd54b848829d31ec066d3c9361719d4d055ae0455a34d7dfa60fee0"
+}

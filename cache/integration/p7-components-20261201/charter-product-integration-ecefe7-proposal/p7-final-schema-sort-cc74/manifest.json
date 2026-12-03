@@ -1,0 +1,113 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_RUNTIME_UNRUN",
+  "base": "cc74e43d45e8dfac748c336c3bf118afe0e99043",
+  "tree": "f8e764240567af2a8d0fee73dbed4005dbf2e9d0",
+  "patch": {
+    "bytes": 3593,
+    "sha256": "3f71243edabe3b760eb767823fd88273b7d96fa71c0fd9d67dda87f49bddf338"
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\p7-final-schema-sort-cc74",
+  "files": {
+    "src/trader_safebox/attestd/data/deciders.toml": {
+      "before": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+      "after": "054a3191230457212ef8c64c8cbf22d02f84e73a907c028ccec2e296997718b6",
+      "before_blob": "a26eb4c3400345b25675fc830e54cf0c5e5bcd96"
+    },
+    "src/trader_domain/brain_specs.py": {
+      "before": "92f2bd3496990a3d70e6d915d5f67f6b9e7259be73647d54f54dc8590ef04102",
+      "after": "848254da90d70a219f8253b875bccb267e105515a5c70b4e927da24f2ed59b63",
+      "before_blob": "c8ee7f87f52226e86363fc9f3ed4d3018c4bce82"
+    },
+    "src/trader_safebox/data/MANIFEST.toml": {
+      "before": "08799c3f315ebe4025d071214e2e65ca072b2d70ca876619a97b3ddc967dc158",
+      "after": "69e4b219b9a23ab3728110e19efba91eedd582cf171eac5460fd2b99eec351ce",
+      "before_blob": "48f21a9be335080872f27a95238e4cdfd960bea4"
+    },
+    "tests/safebox/attestd/test_spawn_profile.py": {
+      "before": "d2abadc1bb9aa4d04178c348d020b57f437a96b285ec33bb349b32a64da538ae",
+      "after": "11cbec780486800f23ce066a06b2a746c0f9feb584be4fa38955f7c6cd883126",
+      "before_blob": "427dbc5b9cb33ccca82782edbeec167f606f8750"
+    },
+    "tests/unit/brain/test_specs.py": {
+      "before": "79efdeade1a6df97ac90d76d50db3e7851192aef1ecacc2eae26e9c1f63ca574",
+      "after": "628db1765c0e1b8d5d933e45c03a130c3bbdf847d08953c3a863512788fafb12",
+      "before_blob": "b0042b420dfa69b3a50e4eda5f08724e332626f4"
+    }
+  },
+  "measured_first_cause": {
+    "diagnostic_source": "d7fc8645996be3edad23deef0449dded871e72b3",
+    "terminal_session": 46512,
+    "exit": 1,
+    "path": "tests/safebox/attestd/test_slots.py profiles -> load_profiles -> spawn_profile._check_schemas",
+    "source": "src/trader_safebox/attestd/spawn_profile.py",
+    "source_sha256": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5",
+    "guard_line": 612,
+    "reason": "ProfileError: schema ids must be sorted and unique",
+    "permit_slot_comparison": "Unreached in preserved BEFORE. New runtime result not inferred."
+  },
+  "bounded_change": {
+    "ordered_before": [
+      "brain.decision.v1",
+      "review.v2",
+      "brain.decision.v2"
+    ],
+    "ordered_after": [
+      "brain.decision.v1",
+      "brain.decision.v2",
+      "review.v2"
+    ],
+    "policy": "Same exactly registered FINAL1, FINAL2 and review.v2. Parsed profile changes in order only; original validators, other kinds, providers/caps and all actual malformed/widened test payloads unchanged.",
+    "hash_scope": "Original profile pin, exact current pin test, and SafeBox manifest paired rows for profile and edited direct test. Git grep of complete preimage digest yields only those three current pin consumers; EXPORT_SOURCE keeps the existing path.",
+    "package": "Future exact wheel/SafeBox image must be built from whichever candidate is adopted. Existing signed/history artifacts and d7fc archived first failure remain immutable."
+  },
+  "failed_affected_controls": [
+    "tests/safebox/attestd/test_spawn_profile.py::test_the_schema_table_lists_every_kind_and_only_known_b2_ids",
+    "tests/safebox/attestd/test_spawn_profile.py::test_widened_or_malformed_r3_rows_fail_closed",
+    "tests/safebox/attestd/test_final_v2_schema_admission.py",
+    "tests/safebox/attestd/test_review_schema_admission.py",
+    "tests/safebox/attestd/test_slots.py::test_exact_host_three_and_provider_one_are_authoritative",
+    "tests/unit/brain/test_specs.py::test_the_authoritative_decider_profile_bytes_are_pinned",
+    "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation on the owned successor BEFORE only"
+  ],
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 6 source files\r\n",
+      "stderr": ""
+    },
+    "compile": {
+      "exit": 0,
+      "paths": [
+        "src/trader_domain/brain_specs.py",
+        "tests/unit/brain/test_specs.py",
+        "tests/safebox/attestd/test_spawn_profile.py"
+      ]
+    },
+    "final_toml_ids": [
+      "brain.decision.v1",
+      "brain.decision.v2",
+      "review.v2"
+    ],
+    "raw_sha256": {
+      "src/trader_domain/brain_specs.py": "848254da90d70a219f8253b875bccb267e105515a5c70b4e927da24f2ed59b63",
+      "tests/unit/brain/test_specs.py": "628db1765c0e1b8d5d933e45c03a130c3bbdf847d08953c3a863512788fafb12",
+      "tests/safebox/attestd/test_spawn_profile.py": "11cbec780486800f23ce066a06b2a746c0f9feb584be4fa38955f7c6cd883126",
+      "src/trader_safebox/attestd/data/deciders.toml": "054a3191230457212ef8c64c8cbf22d02f84e73a907c028ccec2e296997718b6",
+      "src/trader_safebox/data/MANIFEST.toml": "69e4b219b9a23ab3728110e19efba91eedd582cf171eac5460fd2b99eec351ce",
+      "tests/safebox/attestd/test_final_v2_schema_admission.py": "98a9069b4e8d6b16cf2bf4b696b0b1c17e9cbcd5a20fd006cd1d91b4efd194a0",
+      "tests/safebox/attestd/test_review_schema_admission.py": "4e80e08adef8c7f854313c2798c440a8542394737c313c6deb92f0cfb57798ad",
+      "tests/safebox/attestd/test_slots.py": "630365f91de2fb13e5f9805a5265d7bcd694631ec3b57976898a8d30c8f3565f"
+    }
+  },
+  "apply_readback": "Forward and reverse exact LF from cc74 preimage. Standalone standard TOML read, no product parser/test execution on Windows."
+}

@@ -1,0 +1,47 @@
+{
+  "base": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "receiver_before": "0f3f476c6cc181a24927f4bb468fcdd16c4be2cd",
+  "paths": {
+    "src/trader/store/store.py": {
+      "before_sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "after_sha256": "75ab56d548ac3b90fc93d1106842af6dd64c0e22b4f921ee2aaea34f598e4e3b"
+    },
+    "src/trader/store/writer_lock.py": {
+      "before_sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c",
+      "after_sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4"
+    },
+    "src/trader/store/connection.py": {
+      "before_sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d",
+      "after_sha256": "d9b1ea6836aa93d70c8ae9b4783c9f6bf2e2dbee627d4fb60b24c346ce42520b"
+    },
+    "src/trader/store/writer_thread.py": {
+      "before_sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+      "after_sha256": "837ccb2ae46b3be966cf47a33bafd6f5f663288fb8746b7a5d0c5a59068e9d4f"
+    },
+    "src/trader/store/runtime.py": {
+      "before_sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "after_sha256": "a098bbdba465311db79284f2d1ec396636ad34e6e2c14f1e940509977bfe07af"
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before_sha256": "f1c01c490e5fb3d8009d0ae1b8bf10d30e055d5270318f3649ae4cd530b4af26",
+      "after_sha256": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6"
+    }
+  },
+  "runtime": "UNRUN",
+  "ruff": {
+    "exit": 0,
+    "stdout": "All checks passed!\n",
+    "stderr": ""
+  },
+  "format": {
+    "exit": 2,
+    "stdout": "",
+    "stderr": "error: Failed to initialize cache at C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO\\.cache\\ruff: Access is denied. (os error 5)\nruff failed\n  Cause: Failed to create temporary file\n  Cause: The system cannot find the path specified. (os error 3) at path \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\phase19-core-existing-source\\\\CRYPTO\\\\.cache\\\\ruff\\\\0.16.10\\\\.tmp3jnhcJ\"\n"
+  },
+  "mypy": {
+    "exit": 1,
+    "stdout": "src\\trader\\store\\writer_thread.py:70: error: Attribute \"_opening\" already defined on line 47  [no-redef]\r\nsrc\\trader\\store\\writer_thread.py:70: error: Incompatible types in assignment (expression has type \"None\", variable has type \"Future[SchemaFact]\")  [assignment]\r\nsrc\\trader\\store\\writer_thread.py:101: error: Right operand of \"or\" is never evaluated  [unreachable]\r\nsrc\\trader\\store\\writer_thread.py:103: error: Statement is unreachable  [unreachable]\r\nsrc\\trader\\store\\runtime.py:402: error: Left operand of \"or\" is always false  [redundant-expr]\r\nFound 5 errors in 2 files (checked 7 source files)\r\n",
+    "stderr": ""
+  },
+  "test_sha256": "105f96cd41d32e2f4e671e4090d1dd408d7f43bbfef2e812955eea4434e606b5"
+}

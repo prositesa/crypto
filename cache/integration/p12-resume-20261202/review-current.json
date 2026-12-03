@@ -95,6 +95,112 @@
       "effect": "Long/infinite recorded-plan input can continue after the immutable deadline. A final facts ingestion that crosses the deadline can return ReplayResult success if no kernel case performs its own final check.",
       "causal_control": "Use the injected processing clock with a fixed admitted deadline. Advance it past expiry during recorded-event iteration and require no further events/decisions after the next boundary; separately advance it during the final genuine facts.ingest with no AddressedCase and require a deadline exception retaining completed cases.",
       "repair": "Keep production decision kernels, add checked event boundaries for recorded replay and a final replay deadline check. The actual supervisor must separately bound blocking I/O. Preserve the original deadline, completed results and visible errors; add no guessed timeout."
+    },
+    {
+      "id": "P12-CHRONOS-CLEANUP-ORDER",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "1b660724c64eb83f22588b5e5986a21e85a365bc",
+      "title": "Core session cleanup can race the original retained Chronos client cleanup",
+      "locations": [
+        "src/trader/sys/service/model_channel.py:1447",
+        "src/trader/sys/service/model_channel.py:999",
+        "src/trader/intel/chronos_cycle.py:399",
+        "src/trader/intel/chronos_cycle.py:416",
+        "src/trader/intel/chronos_cycle.py:283"
+      ],
+      "cause": "ChronosCycle.process retains a shielded _finish task when its observer is cancelled or its cleanup wait expires. The Core owner catches that outcome and directly starts Session.close without observing that same original cleanup task. Session.close can invoke the same client.close/retire while the retained cycle is still doing so, before original completion collection and retention finish.",
+      "effect": "Independent close/retire/control operations and local read/control disposal can overlap the original cycle cleanup. Its original completed/late/error and persistence ordering is not proved by the outer process returning. Root ACK alone does not establish cycle quiescence.",
+      "source_counterexample": "Hold the actual original client.close/retire await in ChronosCycle._finish after a request; cancel or expire the observer waiting on the shielded cleanup. ChronosCycle.process returns an error with its cleanup still live; Core _process then calls _begin_cleanup -> _cleanup_resources -> session.close -> client.close again before the first cleanup is released.",
+      "causal_control": "Use the actual Unix/scripted peer and original cycle/client, gate its first close with an asyncio event, leave the observer by cancellation or its immutable deadline, and prove no second client/session retirement or handle disposal occurs before the retained original cleanup quiesces. Preserve original completed/late/error DATA and retention ACK order; old686 evidence does not qualify this source.",
+      "repair": "Expose a public ChronosCycle.quiesce operation that observes the same retained shielded cleanup without new work or deadline renewal. Core must retain/settle that quiescence before its same-session close; finite observers keep the original cleanup deadline. Do not reach into private cycle state or clone its lifetime.",
+      "runtime_validation": "UNRUN. Sixteen actual Unix source controls include active collection/None, cancelled quiesce observer, original finish error, repeated cancellation and retained late response. No native/Torch/adoption/phase credit.",
+      "source_review_correction": "The earlier scoped C0 for exact1b660 was premature and is replaced by OPEN. Root has not adopted this source.",
+      "historical_source_status": "OPEN on original1b660; its premature scoped C0 remains retracted and Root had not adopted it.",
+      "repair_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+      "source_followup": "Same retained actual process task settles before public ChronosCycle.quiesce observes its same shielded finish task; only then may owner settlement invoke same-session cleanup. Retention bridge may already have settled that same session. Observer cancellation/timeout does not cancel settlement or renew the original cleanup deadline. None from quiesce while collect is active cannot become disposal because actual process settlement precedes it."
+    },
+    {
+      "id": "P12-REPORT-FEE-OCCURRENCE",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "ccc2923a412c8c73e49d54941b34ed113aa4af12",
+      "title": "Fee source references collapse distinct identical native fill occurrences",
+      "locations": [
+        "src/trader_lab/report_source.py:45",
+        "src/trader_domain/learn_records.py:167"
+      ],
+      "cause": "The report source expects each native fee CashEvent.event_ref to be only fill_sha256. Distinct fills can have identical CoreFill content/hash: same order, UTC, clip quantity, price, maker flag, commission and realized PnL. Their original occurrence identities remain separate source_fill_index / native fill audit indices and trade sequences.",
+      "effect": "ShortfallInput correctly rejects duplicate event references, so a legitimate same-time split-fill financial episode cannot construct its fee source. Giving the two real occurrences distinct references instead fails this producer expected-tuple join.",
+      "source_counterexample": "A real T2 resting native order receives equal-sized maker clips from two distinct original trade sequences at the same available UTC and price. Both indexed entry fills have equal CoreFill content hashes; after a real close the original financial document retains both. Its two actual fee debits cannot pass the current content-hash-only event reference rule.",
+      "causal_control": "Use original native matching to produce that two-print split fill and a real close, then bind the original financial document to ShortfallInput/report_shortfall_source. Require both indexed native fee debits exactly once and unchanged cash/net R.",
+      "repair": "Use the original indexed fill occurrence together with its content hash as source DATA identity, while retaining every actual native field. Do not invent an exchange fee ID, deduplicate real fees, weaken cash-event distinctness or alter the shortfall kernel.",
+      "runtime_validation": "UNRUN; source repair C0 only. ccc exact numeric/statistics hunks remain source C0.",
+      "repair_head": "444db978b4d75429109335f26fd61757d753b4ef",
+      "source_followup": "native_fee_ref uses the original global source_fill_index plus unchanged fill content hash, separating equal native fill occurrences without inventing exchange fee IDs or changing amounts/time/liquidity/asset. Original cash-event distinctness and shortfall kernel stay unchanged. Direct BASE/STRESS controls use actual equal same-time native maker clips with distinct original trade/audit indices and retain both fees exactly once."
+    },
+    {
+      "id": "P12-NESTED-READ-DEADLINE",
+      "priority": "P2",
+      "status": "OPEN",
+      "location_head": "c8c20e9628c486fcd8d135b50d2ac9c8aedd2f0c",
+      "also_affects_source": "ad7b4cc9daf3096f1cc98041a80a464f6158aab7:origin_for_pending",
+      "title": "An active parent read lease does not enforce the shorter child deadline during SQL",
+      "locations": [
+        "src/trader/store/repos/lab.py:1086",
+        "src/trader/store/repos/lab.py:1327"
+      ],
+      "cause": "origin_for_pending and read_publication choose nullcontext when a Writer read budget is already active. Python/decoder checkpoints combine the child deadline, but the installed SQLite progress callback still consults only the original parent budget. A later parent deadline therefore does not interrupt SQL at the shorter immutable child deadline.",
+      "effect": "A long child SQL operation can continue owning the native Writer beyond its actual child deadline, even though a subsequent Python check finally raises. Retaining the parent token/SQL policy alone does not supply the narrower physical deadline.",
+      "source_counterexample": "Install a real parent Writer read lease with a later deadline, call the child origin/publication read with a shorter original deadline, and let an actual SQLite statement cross the child deadline while parent checks still pass. The current installed SQL progress callback does not consult the child, so interruption waits for completion or the later parent deadline.",
+      "causal_control": "Reuse the original Writer nested-budget controls: cross the child deadline inside real SQL progress under an unchanged live parent lease; require the child timeout during that statement, preserve original exception and parent token/policy, and prove the parent lease still governs after exit. Keep old API/SQL/DTO/origin/seal invariants.",
+      "repair": "Use original public narrow_read_budget/read_budget with a guarded full original repository+immutable-deadline physical callback: local reentry flag, deadline-only check on reentry, otherwise original repository+deadline check and finally restore flag. Keep arbitrary original repository budget physically active, Python checks and parent token/authorizer/error restoration. Do not impose an unstated callback identity or repository-lifetime restriction.",
+      "runtime_validation": "UNRUN; reported by P16 source trace and independently confirmed in both exact nullcontext branches and the original Writer progress callback.",
+      "source_review_correction": "Original scoped C0 for ad7/c8 remains historical. Nested physical SQL deadline coverage is reopened; other original read/raw-bounds/NULL/seal/visibility invariants remain source-reviewed.",
+      "source_repair_attempt": "f2b3afea1340fab1376948babf013aef1a7fb9a7 changes both active-parent nullcontext branches to original narrow_read_budget, but is not accepted: origin deadline_check and publication physical_check->deadline_check still invoke self.check_budget, so public writer.check_read_budget alias recurses through the installed narrow callback. Independent branches need the same protection."
+    },
+    {
+      "id": "P12-PATTERN-READ-RECURSION",
+      "priority": "P2",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+      "location_head": "c356febb504508fef5cc96eff23b0c208054d53a",
+      "title": "Independent pattern read callback recursively consults its own installed budget",
+      "locations": [
+        "src/trader/learn/lab/pattern_draws.py:297",
+        "src/trader/learn/lab/pattern_draws.py:255",
+        "src/trader/learn/lab/pattern_draws.py:288"
+      ],
+      "cause": "Without an active parent lease, PatternDrawReader installs writer.read_budget(lambda:self._deadline(H)). _deadline invokes repository.check_budget. The public LabRepository contract accepts writer.check_read_budget as that callback, so the newly installed physical callback re-enters itself through repository.check_budget.",
+      "effect": "A valid same-owner independent read can raise RecursionError at its first body check before reading original source SQL. The already-pure active-parent narrow callback is unaffected.",
+      "source_counterexample": "Inside the real owned Writer callback with no active read lease, construct LabRepository(owner,check_budget=writer.check_read_budget) and invoke the original PatternDrawReader on an actual registered/ingested source under original horizon H. The independent callback becomes _deadline -> repository.check_budget -> writer.check_read_budget -> same callback.",
+      "causal_control": "Preserve the original real-SQL arbitrary repository-budget abort control unchanged (two VM-time checks, statement not completed). Also use same-owner/no-parent LabRepository(check_budget=writer.check_read_budget) to prove valid original source reads without recursion. Require parent token/policy and original audit restoration, unchanged Python repository refusal and SAME horizon H.",
+      "repair": "Preserve the full original independent physical _deadline(H) callback, including arbitrary repository budget. Use a local reentry flag: on callback reentry check only the same original H; otherwise set flag, call original repository+H _deadline, and restore flag in finally. Keep Python check()/_deadline and existing scoped parent branch. Add no callback-identity/origin/scope or repository-lifetime refusal.",
+      "runtime_validation": "UNRUN. New cf02ce3bc94e679a0cc9dec065fd81c7302b0ba8 control uses the actual registered/ingested source with public LabRepository(check_budget=writer.check_read_budget), no active parent, original source/HOLD, unchanged audit and physical lease restoration. Read-only AST comparison confirms all old test ASTs unchanged, including the arbitrary repository VM-abort control. No product import, test, SQL or guard was executed by this reviewer.",
+      "scope": "Only the named callback contract is reopened; this is not a new whole-pattern source review.",
+      "repair_recommendation_correction": "The earlier H-only independent callback suggestion is withdrawn: unchanged test_pattern_draws.py313-372 ending=repository requires the arbitrary original repository callback to abort real SQL at its second physical check before completion. The author stopped before editing source and preserved this original protection.",
+      "repair_head": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+      "source_followup": "The exact independent callback uses a local reentry flag: first entry calls the original full repository+H _deadline, reentry checks only the SAME original H, and finally restores the flag. Arbitrary repository checks remain physically active during SQL; the original pure parent narrow branch is unchanged. No callback identity, origin or repository-lifetime fence is added."
+    },
+    {
+      "id": "P12-CHRONOS-RETENTION-DEADLINE",
+      "priority": "P1",
+      "status": "OPEN",
+      "location_head": "64993db8beeb1d616056109fed1671592d07ecdf",
+      "source_blob": "8f8e7a242f1ddec71981c51ec18d92a00936cfe3",
+      "locations": [
+        "src/trader/sys/service/model_channel.py:1431",
+        "src/trader/sys/service/model_channel.py:1456",
+        "src/trader/sys/service/model_channel.py:209",
+        "src/trader/intel/chronos_cycle.py:317"
+      ],
+      "title": "Chronos retention can start unbounded after its original cleanup deadline has already expired",
+      "cause": "The original ChronosCycle._finish timer surrounds the Core retention bridge. If that timer fires while _retain_cycle is awaiting same-session cleanup through _settle, _settle consumes cancellation and then its original-deadline check raises TimeoutError. _retain_cycle catches the failure, records the actual retained record and unretained debt, then directly awaits external _retain(actual) without another same-deadline bound. The already-fired outer timer supplies no further cancellation.",
+      "effect": "A blocking external async persistence callback can hang the retained finish indefinitely after the immutable cleanup deadline. Actual completed/late DATA remains recorded in memory with unretained debt, but finish/quiescence is no longer bounded by the original timer.",
+      "source_counterexample": "Let Session cleanup remain pending across the original ChronosCycle._finish cleanup timer. Its cancellation is consumed by _settle; the expired original deadline then raises and is caught by _retain_cycle. Supply an external retain callback waiting on an unreleased event. The call at1456 starts after expiry and has no remaining timer to interrupt it.",
+      "causal_control": "Use the original cycle and Core bridge with delayed actual session cleanup, cross the unchanged cleanup deadline inside that bridge, and use a gated external retention callback. Require bounded finish under that same deadline, no post-expiry persistence start, and preservation of actual completed/late/error data and explicit unretained/local custody debt. Include cancellation after retention begins without renewing the deadline.",
+      "repair": "Bound external retention using the SAME immutable cleanup deadline and original _remaining check/wrapper, retaining actual data and explicit unretained debt if admission is already expired. Preserve public quiesce and same-session cleanup ordering; do not create another deadline or infer persistence ACK.",
+      "runtime_validation": "UNRUN. Source counterexample independently traced read-only; no fix source pin was ready when the user stopped work.",
+      "history": "This is separate from P12-CHRONOS-CLEANUP-ORDER. Its64993 source repair remains source-addressed; the new deadline finding reopens the current Chronos source without erasing that earlier repair or historical OPEN/C0 correction."
     }
   ],
   "existing_evidence_association": {
@@ -133,7 +239,7 @@
     "BT0 scanner simplification and BT12 runner are in progress outside fd41 and must return to this same integrated review.",
     "Final-train/current-source/native/phase evidence, external dispositions and release/deploy remain open as in the one phase report."
   ],
-  "next_review": "Inspect the exact R4 and completed global-Core/urllib repair successors and actual available validation in this same review. Recheck remaining runtime/producer/seal binding deltas when ready; preserve the no-new-job resource hold and do not infer phase/native qualification.",
+  "next_review": "Recheck exact guarded full repository+H callback successors for OPEN P12-PATTERN-READ-RECURSION and P12-NESTED-READ-DEADLINE, preserving original real-SQL repository abort controls and valid Writer-check aliases. All tests/runtime remain UNRUN; historical findings/outcomes remain unchanged.",
   "followup_reviews": [
     {
       "head": "db6c5c568328f06366dfa693298b5a3a5050fd65",
@@ -164,5 +270,236 @@
     "composition": "Actual production decide -> plan_dispatch -> FM2 calls are present. Future fill-window rows are isolated from current risk operands. Refusals cannot reach matching; explicit gaps prevent out-of-limit modeled fills from being called executions. No cloned sizing/risk/decision engine was introduced.",
     "remaining_bindings": "PLAN_TO_INTENT, REPLAY_STATISTICS, FINANCIAL_UPDATES, BOOK_RANKING and FULL_FM2 remain explicit. The helper returns kernel results, not a complete sealed strategy job.",
     "additional_input_association_constraint": "Before any qualifying strategy seal, associate actual supplied RiskLimitSet.content_hash/model/data inputs with the original registered S8 JobSpec context. Typed operands alone do not establish that association; current component fixtures still keep declared dummy context hashes. This is a known producer binding while the shell remains explicitly partial, not a claim of completed runtime."
+  },
+  "current_source_association": {
+    "head": "3b91fb3113940db9968ff01277e4675fe6a177f6",
+    "review_id": "P12-INTEGRATED-E4DE-20261202",
+    "source_commits": [
+      {
+        "head": "df32e87c98be3b7515a0b439ba48cf80ed8496e2",
+        "scope": [
+          "src/trader_lab/episode_source.py",
+          "tests/unit/lab/test_episode_source.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "finding_origin": "f27192fa90c83514b4030dc3dd8b79280e8b4267:src/trader_lab/episode_source.py:_p4_cluster",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Original gate-policy mapping age, intent reference and selected instrument precede the existing instrument_coin identity/unit/inverse rules and original cluster lookup. Unavailable facts stay missing; raw publication stamps stay unchanged."
+      },
+      {
+        "head": "4f912e30a4329c09bfb1e9b74d063d32e8a5fd80",
+        "scope": [
+          "src/trader_lab/finance.py",
+          "src/trader_lab/management.py",
+          "src/trader_lab/lifecycle.py",
+          "tests/unit/lab/test_management_risk.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "basis": "Original reducing risk uses the current source and native account. Pending management request precedes public accept/cancel, actual native outcome/error remains retained, and original entry ownership/state/stop/version joins govern the write and later FAST/lifecycle sources."
+      },
+      {
+        "head": "00735cf9fabe8e602db35e14e34eaa954112a30b",
+        "scope": [
+          "src/trader/learn/lab/process.py",
+          "src/trader/learn/lab/runtime.py",
+          "tests/unit/lab/test_lab_runtime_recovery.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "basis": "Existing recovery body and identical-publication fsync retries are shared without Root/recipe/worker admission. Independent immutable read deadline bounds the observer; retained callback/result/error survive cancellation until physical reader join. HELD/error/unread close never implies original-worker release; failure_durable remains false."
+      },
+      {
+        "head": "1b660724c64eb83f22588b5e5986a21e85a365bc",
+        "scope": [
+          "src/trader/sys/service/model_channel.py"
+        ],
+        "verdict": "CHANGES_REQUIRED",
+        "basis": "OPEN: Core must join the original retained Chronos cycle cleanup before same-session/client close. Earlier source C0 is corrected; no runtime acceptance or Root adoption.",
+        "finding": "P12-CHRONOS-CLEANUP-ORDER",
+        "source_repair_successor": "64993db8beeb1d616056109fed1671592d07ecdf"
+      },
+      {
+        "head": "c73760dff3cba3ea3ff05f80c515b1d82de8edfd",
+        "scope": [
+          "src/trader_lab/generated_driver.py",
+          "src/trader_lab/finance.py",
+          "src/trader_lab/financial_document.py",
+          "src/trader_domain/lab_financial_document.py",
+          "tests/unit/lab/test_management_close.py"
+        ],
+        "reused_owner_source": "68095bdb09c757bd2169527fe0b215c0309bea00: original planner/dispatch/system-envelope paths byte-identical",
+        "verdict": "C0_SOURCE_ONLY",
+        "basis": "Actual fill-anchored management source/current original P4 answer reaches the original P11 planner and public Core accept. Seen/working close suppression and max_cases bound the driver; missing compound cancel port refuses before close. Pending request/error is retained before checkpoints, then actual source/ownership/quantity/stop checks govern the write. Flat cleanup names only prior-entry conditional IDs. Original states/executions/indexed boundaries/native rows are selected into nullable canonical management_source_wire under the existing financial record/RunSeal/full-output bounds, without cash/R recomputation."
+      },
+      {
+        "head": "433374651e86997ccefd1f3fd3259aaddc56dc7e",
+        "scope": [
+          "src/trader_domain/venue_funding_policy.py",
+          "tests/unit/lab/test_venue_funding_policy.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "basis": "Pure explicit funding-window/rate selector: BASE settlement point and signed history, inclusive STRESS window and adverse BUY-positive/SELL-negative rate for the original Core funding sign. Missing data remains UNKNOWN without an independently supplied maximum. No exposure/amount/wallet/source-coverage assertion or v1 wire change."
+      },
+      {
+        "head": "c8c20e9628c486fcd8d135b50d2ac9c8aedd2f0c",
+        "scope": [
+          "src/trader/store/repos/lab.py:read_publication and raw-capture helpers",
+          "src/trader_domain/lab_read.py",
+          "tests/unit/store/test_lab_publication_read.py"
+        ],
+        "verdict": "CHANGES_REQUIRED_NESTED_SQL_DEADLINE",
+        "basis": "Original verified cut and indexed ingest metadata precede cumulative metadata-first CASE-bounded source bodies. Shared origin decoding and original RunSeal verify job membership/order/hash; output preserves stored text/NULL outcome/original ingest UTC and coordinates. Same owner/read lease/original deadline, no new transaction/job/metrics. Final Core encoded frame remains a separate required admission.",
+        "validation_debt": "Original new PAPER fixture blocker is source-corrected in test-only a970a9689123f7d9754d1b5ad231b4adf9853e52 to admitted SIMULATION and exact book preservation. Repository/DTO source byte-identical. Actual controls remain UNRUN.",
+        "historical_source_c0": "Initial scoped C0 retained as history; nested physical SQL deadline coverage reopened.",
+        "finding": "P12-NESTED-READ-DEADLINE"
+      },
+      {
+        "head": "64993db8beeb1d616056109fed1671592d07ecdf",
+        "scope": [
+          "src/trader/sys/service/model_channel.py",
+          "src/trader/intel/chronos_cycle.py",
+          "tests/unit/lab/test_chronos_channel.py"
+        ],
+        "verdict": "CHANGES_REQUIRED_NEW_RETENTION_DEADLINE_FINDING",
+        "finding": "P12-CHRONOS-CLEANUP-ORDER",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "blobs": {
+          "core": "8f8e7a242f1ddec71981c51ec18d92a00936cfe3",
+          "cycle": "6df477ea7d023d0285fdfb4e51c1a91389815634",
+          "controls": "fdfee4b9b71d9b57f731d1cfd7ac0a9825164c72"
+        },
+        "basis": "Retained actual operation -> public same-finish quiescence -> same-session disposal ordering blocks the original concurrent-close counterexample. Caller observers keep original cleanup deadline and cannot cancel settlement; completed/error/local custody and persistence debt remain explicit. Original shared Control/Backtest/Fin wire and original nine Cycle methods are preserved.",
+        "runtime_validation": "Sixteen Unix cases UNRUN; no Root/image/model call or runtime/adoption claim.",
+        "historical_scoped_verdict": "C0_SOURCE_ONLY for cleanup-order repair; source history preserved",
+        "current_open_finding": "P12-CHRONOS-RETENTION-DEADLINE",
+        "reopening_basis": "Original cleanup-order repair remains SOURCE_ADDRESSED_PENDING_RUNTIME. Separate unbounded external retention after original bridge timeout is OPEN; runtime UNRUN."
+      },
+      {
+        "head": "ccc2923a412c8c73e49d54941b34ed113aa4af12",
+        "scope": [
+          "src/trader_domain/lab_report.py",
+          "src/trader_domain/lab_report_numeric.py",
+          "src/trader_domain/lab_stats.py",
+          "src/trader_lab/report_source.py",
+          "tests/unit/lab/test_lab_report.py",
+          "tests/unit/lab/test_lab_report_numeric.py",
+          "tests/unit/lab/test_report_source.py"
+        ],
+        "verdict": "CHANGES_REQUIRED",
+        "finding": "P12-REPORT-FEE-OCCURRENCE",
+        "basis": "Exact ratios retain rational totals/grouping/identities/directed thresholds, with conversion only at original Decimal statistical consumers and unchanged legacy Decimal values. Those numeric hunks are source C0. Overall source remains blocked by native fee occurrence identity in report_source. Original cash result, missing costs/source facts and decision/capture authority remain separate; no report/gate acceptance.",
+        "source_repair_successor": "444db978b4d75429109335f26fd61757d753b4ef"
+      },
+      {
+        "head": "34ebf8b4803cc1a6492fc106a1049d84596083c2",
+        "scope": [
+          "src/trader_domain/fill_model.py:adverse_execution_price",
+          "tests/unit/lab/test_adverse_execution_price.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "basis": "Thin public delegation to the unchanged original adverse-price primitive. No new matcher/amount/math or legacy call-path change. Caller matching owns validated operands; controls UNRUN."
+      },
+      {
+        "head": "73f69b5d4491fe8fc97b110f880d076bc8a3dd96",
+        "scope": [
+          "src/trader_domain/venue_delivery.py",
+          "tests/unit/lab/test_venue_delivery.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "source_blob": "c04f0e16421b1df1e93cec62b91a3e013ebafb79",
+        "basis": "Explicit original termination source/availability and settlement due time gate a bounded reconciled 30 closed M1 INDEX mean or original last positive-volume TRADE bar bound to derived epoch end. Exact rational price, key/epoch/family joins, ambiguity/missing facts UNKNOWN and no future observation consumption. No price rounding, wallet/fill/exclusion/delist authority claim.",
+        "test_only_successor": "17cabf704c8e3199ebe0cd55eff2532893d06dd2 corrects exactly two fraction() method calls; product source identical, controls UNRUN."
+      },
+      {
+        "head": "a387be8db3175f8014879ecfc9573d2e85551e28",
+        "source_chain": [
+          "50cc9928700bce7efcafdaf72d293a0c8e5a9b29",
+          "a1f619839830dcd7070462138314f33765051d55",
+          "a387be8db3175f8014879ecfc9573d2e85551e28"
+        ],
+        "scope": [
+          "src/trader_domain/exec_plan.py:released entry cancel ports",
+          "src/trader_lab/finance.py",
+          "src/trader_lab/generated_driver.py",
+          "src/trader_lab/financial_document.py",
+          "tests/unit/lab/test_management_partial_close.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "basis": "Prepared original compound intents and P4 decisions remain retained. Actual close matching settles before the queued cancellation gets fresh current_snapshot/native-account reducing P4 assessment. Original publication/intent/observation timestamps remain unchanged; owned store/target validation and original cancellation planner precede public cancel, preserving protection while entry works. Immutable submitted NEW snapshots stay original while later actual native orders determine financial outcome/source joins.",
+        "runtime_validation": "Eight controls including three delayed native-close/cancel cases UNRUN. No full fresh archive-to-FIRE single-pass worker, native or Store restart acceptance.",
+        "excluded_wip": "Upcoming6b7 episode-capture source is not reviewed or accepted."
+      },
+      {
+        "head": "444db978b4d75429109335f26fd61757d753b4ef",
+        "scope": [
+          "src/trader_lab/report_source.py",
+          "tests/unit/lab/test_report_source.py"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "finding": "P12-REPORT-FEE-OCCURRENCE",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "basis": "Original indexed fill occurrence plus unchanged content hash preserves both equal native fee postings; direct BASE/STRESS original maker-clip controls are causal source controls, UNRUN."
+      },
+      {
+        "head": "c356febb504508fef5cc96eff23b0c208054d53a",
+        "scope": [
+          "src/trader/learn/lab/pattern_draws.py:independent physical callback and original repository callback contract"
+        ],
+        "verdict": "CHANGES_REQUIRED",
+        "finding": "P12-PATTERN-READ-RECURSION",
+        "basis": "OPEN: independent callback recursion needs guarded full repository+H physical checks. Earlier H-only recommendation is withdrawn because it weakens an original real-SQL budget control. Existing pure parent branch remains scoped unchanged."
+      },
+      {
+        "head": "f2b3afea1340fab1376948babf013aef1a7fb9a7",
+        "scope": [
+          "src/trader/store/repos/lab.py:origin_for_pending/read_publication physical callbacks"
+        ],
+        "verdict": "CHANGES_REQUIRED",
+        "finding": "P12-NESTED-READ-DEADLINE",
+        "basis": "Original narrow-read port supplies physical child deadline composition, but callbacks that invoke self.check_budget recurse when the public budget is writer.check_read_budget. Both read/narrow physical paths require guarded full original repository+H checks, preserving arbitrary repository SQL interruption and parent restoration.",
+        "runtime_validation": "UNRUN; exact source inspected, no product import or test execution."
+      },
+      {
+        "head": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+        "scope": [
+          "src/trader/learn/lab/pattern_draws.py:independent physical callback only",
+          "tests/unit/learn/lab/test_pattern_draws.py:new public Writer-alias independent control and unchanged original physical budget controls"
+        ],
+        "verdict": "C0_SOURCE_ONLY",
+        "finding": "P12-PATTERN-READ-RECURSION",
+        "finding_status": "SOURCE_ADDRESSED_PENDING_RUNTIME",
+        "source_sha256": "503854669e0a4902a67638950a43a7b655e5df7536ad5c5792225293786a68cb",
+        "controls_sha256": "1340ffab9da5af8843eb987fca1ab8ea75f67cc354f4c6dacabae8d94469598c",
+        "control_head": "cf02ce3bc94e679a0cc9dec065fd81c7302b0ba8",
+        "basis": "Local guard preserves full original repository+H physical checks, checks only unchanged H on reentry, and restores guard in finally. Parent branch and all prior test ASTs are unchanged. Actual-source/HOLD/audit/lease restoration control inspected, not executed.",
+        "runtime_validation": "UNRUN; no product imports/tests/SQL/guards/jobs launched.",
+        "separate_open_scope": "P12-NESTED-READ-DEADLINE and f2b repository callbacks remain OPEN; this pattern-only repair does not close them."
+      }
+    ],
+    "verdict": "CHANGES_REQUIRED_SCOPED_SOURCE_FINAL_INTEGRATION_PENDING",
+    "jobs_or_tests_launched": false,
+    "runtime_validation": "UNRUN; static results reported by source owners are not runtime or qualification evidence.",
+    "known_open_bindings": [
+      "evaluate_management returns context_json=None with an explicit unavailable audit anchor; full DecisionContextV2 is not constructed in this source.",
+      "Final clean integrated source and actual affected evidence remain required before final review/phase acceptance.",
+      "P15 recovery consumer must verify the original registered job/UTC/recipe SHA and publish the actual original spool failure; reader success alone grants none of those facts.",
+      "New Chronos Unix controls, exact native runtime/Torch/Root integration and actual retention behavior remain UNRUN; prior686 evidence is not qualification of this new source.",
+      "Owner-built P11 management request/native close and sealed source are now wired in c737 source only. Their controls, full fresh archive-to-FIRE worker path and Core DB reopen remain UNRUN/unproved.",
+      "H6 exposure-window booking, gross/cost/liquidation/delivery integration and supplied maximum provenance remain separate OPEN work.",
+      "Chronos cleanup-order finding is source-addressed by64993 but exact new Unix/native/Torch qualification and adoption remain UNRUN/unproved.",
+      "P17 test-only SIMULATION fixture and H6 delivery fraction() assertions are source-corrected only; affected runtime and final Core frame admission remain UNRUN.",
+      "Report assembly still needs actual mark captures and LP5.2 labels/source/grouping; exact numeric support and cost source alone prove no eligible report.",
+      "Delivery selection and adverse-price delegation do not prove H6 exposure, settlement execution, gross/cost/liquidation or Core integration.",
+      "Partial-entry compound close/fresh native cancel is source-wired in a387 with original pending/source/cleanup retention; exact delayed controls and whole runtime integration remain UNRUN/unproved.",
+      "P12-NESTED-READ-DEADLINE is OPEN for active-parent origin_for_pending/read_publication: shorter child SQL deadline needs the released original narrow_read_budget port and exact controls/review.",
+      "Fee occurrence finding is source-addressed by444db with actual new native clip controls still UNRUN; complete report-source/LP5.2 capture integration remains open.",
+      "P12-PATTERN-READ-RECURSION is source-addressed by59d6 with full original physical repository+H checks and unchanged old controls; actual runtime remains UNRUN.",
+      "Root LabRepository nested physical SQL deadline finding remains OPEN pending P16 exact source successor/controls; the pattern callback repair does not close that separate finding.",
+      "Budget repairs must preserve original arbitrary repository checks during SQL as well as immutable H and valid Writer-check aliases; the prior H-only independent suggestion is explicitly withdrawn.",
+      "P12-CHRONOS-RETENTION-DEADLINE is OPEN on64993/8f8e: external retention can begin unbounded after the original cleanup timer was consumed during session cleanup. Earlier cleanup-order source repair/history stays preserved; successor source/runtime pending."
+    ],
+    "test_only_successor": "7061df85b6: through-price fixture correction only; no runtime credit.",
+    "updated_utc": "2026-12-03T02:26:20.484150+00:00",
+    "latest_source_head": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+    "stop_state": "User explicitly stopped work. Completed pattern repair review and new Chronos source finding saved only; no source edits, runtime, tests or sync. No reviewer WIP source edits or pending exec sessions."
   }
 }

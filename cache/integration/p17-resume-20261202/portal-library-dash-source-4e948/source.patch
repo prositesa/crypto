@@ -1,0 +1,637 @@
+diff --git a/src/trader_dash/portal_library.py b/src/trader_dash/portal_library.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_dash/portal_library.py
+@@ -0,0 +1,51 @@
++"""One installed private publication, read by the original anchored asset owner.
++
++The HTTP lifetime retains immutable metadata after all loader descriptors close.
++This internal asset is never a static route, public bundle or runtime cache.
++"""
++
++from __future__ import annotations
++
++from typing import Final
++
++from trader_dash.assets import PortalAssetsHeldError, _load, _Spec
++from trader_domain.portal_library import (
++    LibraryPage,
++    LibraryPublicationError,
++    LibraryQuery,
++    decode_library,
++)
++from trader_domain.portal_security import ResponseKind
++
++LIBRARY_SHA256: Final = "23f95d4a744fa8839a221fd29596273d1b7efdb6828008f60a23d01f13036c3f"
++LIBRARY_BYTES: Final = 2_874_503
++_SPECS: Final = (
++    _Spec(
++        ("library.json",),
++        "private-library",
++        LIBRARY_SHA256,
++        LIBRARY_BYTES,
++        "application/json",
++        ResponseKind.API,
++    ),
++)
++
++
++class PortalLibrary:
++    """Load once inside the owned runtime; query the original immutable catalogue."""
++
++    __slots__ = ("_catalogue",)
++
++    def __init__(self) -> None:
++        try:
++            entries = _load(_SPECS, packaged_parts=("private",))
++            self._catalogue = decode_library(entries[0].body)
++        except (OSError, LibraryPublicationError) as primary:
++            raise PortalAssetsHeldError from primary
++
++    @property
++    def version(self) -> str:
++        return self._catalogue.version
++
++    def query(self, query: LibraryQuery) -> LibraryPage:
++        return self._catalogue.page(query)
+diff --git a/src/trader_dash/portal_library_http.py b/src/trader_dash/portal_library_http.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_dash/portal_library_http.py
+@@ -0,0 +1,134 @@
++"""Closed paired metadata GET selectors over the installed private library."""
++
++from __future__ import annotations
++
++import base64
++import binascii
++import re
++from typing import TYPE_CHECKING, Final
++from urllib.parse import parse_qsl
++
++from pydantic import ValidationError
++
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.health_wire import MAX_FRAME_BYTES
++from trader_domain.portal_library import (
++    LibraryCursor,
++    LibraryFilters,
++    LibraryQuery,
++    LibraryQueryError,
++    LibraryRefusalCode,
++    encode_library_page,
++)
++
++if TYPE_CHECKING:
++    from trader_dash.portal_library import PortalLibrary
++
++LIBRARY_READ_ROUTES: Final = frozenset({"/api/v2/library/cards", "/api/v2/library/methods"})
++# A cursor is contained in a complete bounded page. Its unpadded base64url
++# continuation must fit with the optional original version and maximum limit.
++MAX_LIBRARY_QUERY_BYTES: Final = (
++    4 * ((MAX_FRAME_BYTES + 2) // 3) + len("cursor=&limit=128&version=") + 64
++)
++_FILTERS: Final = frozenset(LibraryFilters.model_fields)
++_SELECTORS: Final = _FILTERS | {"cursor", "version", "limit"}
++_INTEGER: Final = re.compile(r"(?:0|[1-9][0-9]{0,18})", re.ASCII)
++_TOKEN: Final = re.compile(r"[A-Za-z0-9_-]+", re.ASCII)
++_BAD_ESCAPE: Final = re.compile(rb"%(?![0-9a-fA-F]{2})")
++
++
++def _require(*, condition: bool) -> None:
++    if not condition:
++        raise ValueError("PORTAL_LIBRARY_QUERY_REFUSED")
++
++
++def library_cursor_token(cursor: LibraryCursor | None) -> str | None:
++    if cursor is None:
++        return None
++    return (
++        base64.urlsafe_b64encode(canonical_bytes(cursor.model_dump(mode="json")))
++        .rstrip(b"=")
++        .decode("ascii")
++    )
++
++
++def _cursor(text: str) -> LibraryCursor:
++    _require(condition=_TOKEN.fullmatch(text) is not None)
++    try:
++        raw = base64.b64decode(text + "=" * (-len(text) % 4), altchars=b"-_", validate=True)
++        loads_strict(raw)
++        cursor = LibraryCursor.model_validate_json(raw, strict=True)
++    except (binascii.Error, ValidationError, ValueError):
++        raise ValueError("PORTAL_LIBRARY_QUERY_REFUSED") from None
++    _require(condition=library_cursor_token(cursor) == text)
++    return cursor
++
++
++def library_http_query(path: str, raw: bytes) -> LibraryQuery:
++    """The route fixes resource; opaque cursors retain their original scope."""
++    _require(
++        condition=path in LIBRARY_READ_ROUTES
++        and len(raw) <= MAX_LIBRARY_QUERY_BYTES
++        and _BAD_ESCAPE.search(raw) is None
++    )
++    try:
++        pairs = parse_qsl(
++            raw.decode("ascii"),
++            keep_blank_values=True,
++            strict_parsing=True,
++            encoding="utf-8",
++            errors="strict",
++            max_num_fields=len(_SELECTORS),
++        )
++        fields: dict[str, object] = {
++            "resource": "cards" if path.endswith("/cards") else "methods",
++        }
++        filters: dict[str, object] = {}
++        cursor = None
++        seen: set[str] = set()
++        for name, text in pairs:
++            _require(condition=name in _SELECTORS and name not in seen)
++            seen.add(name)
++            if name == "cursor":
++                cursor = _cursor(text)
++            elif name in {"limit", "batch"}:
++                _require(condition=_INTEGER.fullmatch(text) is not None)
++                if name == "batch":
++                    filters[name] = int(text)
++                else:
++                    fields[name] = int(text)
++            elif name in _FILTERS:
++                filters[name] = text
++            else:
++                fields[name] = text
++        fields["cursor"] = cursor
++        # Omission carries the exact filters in the cursor. Any explicit filter
++        # instead creates the complete requested scope, checked by the original catalogue.
++        fields["filters"] = (
++            cursor.filters
++            if cursor is not None and not filters
++            else LibraryFilters.model_validate(filters, strict=True)
++        )
++        return LibraryQuery.model_validate(fields, strict=True)
++    except (UnicodeError, ValidationError, ValueError):
++        raise ValueError("PORTAL_LIBRARY_QUERY_REFUSED") from None
++
++
++def library_http_response(
++    catalogue: PortalLibrary | None, query: LibraryQuery
++) -> tuple[int, bytes]:
++    if catalogue is None:
++        return 503, canonical_bytes({"projection": "private-library/v1", "code": "UNAVAILABLE"})
++    try:
++        # This is already the entire original wrapper. Its full encoded size is
++        # checked by L0; do not return a partial row or add an unchecked wrapper.
++        return 200, encode_library_page(catalogue.query(query))
++    except LibraryQueryError as error:
++        status = {
++            LibraryRefusalCode.BAD_REQUEST: 400,
++            LibraryRefusalCode.CURSOR_CHANGED: 409,
++            LibraryRefusalCode.LIMIT: 413,
++        }[error.code]
++        return status, canonical_bytes(
++            {"projection": "private-library/v1", "code": error.code.value}
++        )
+diff --git a/src/trader_dash/app.py b/src/trader_dash/app.py
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -37,6 +37,12 @@
+     LEARNING_READ_PATH,
+     learning_http_query,
+     learning_http_response,
++)
++from trader_dash.portal_library import PortalLibrary
++from trader_dash.portal_library_http import (
++    LIBRARY_READ_ROUTES,
++    library_http_query,
++    library_http_response,
+ )
+ from trader_dash.portal_recovery_http import (
+     RECOVERY_READ_PATH,
+@@ -398,12 +404,19 @@
+ 
+ 
+ class _HTTP:
+-    def __init__(self, security: PortalSecurity, client: PortalCoreClient) -> None:
++    def __init__(
++        self,
++        security: PortalSecurity,
++        client: PortalCoreClient,
++        *,
++        catalogue: PortalLibrary | None = None,
++    ) -> None:
+         _held(condition=type(security) is PortalSecurity and type(client) is PortalCoreClient)
+         self._security = security
+         self._client = client
+         self._assets = PortalAssets()
+         self._portal_assets: PortalBundle | None = None
++        self._catalogue = catalogue
+         self._closed = self._busy = False
+         self._stream_owners: dict[asyncio.Task[object], HTTPMarketStream] = {}
+         self._stream_tasks: set[asyncio.Task[object]] = set()
+@@ -532,6 +545,8 @@
+             return _Reply(body, status=status)
+ 
+     async def _request(self, value: _Input, receive: Receive) -> _Reply:  # noqa: PLR0911 -- One closed branch per original read/action family.
++        if value.path in LIBRARY_READ_ROUTES:
++            return await self._library_get(value, receive)
+         if value.path in STATUS_READ_ROUTES:
+             return await self._status_get(value, receive)
+         if value.path == RECOVERY_READ_PATH:
+@@ -551,6 +566,20 @@
+         if value.claude is not None:
+             return await self._claude_write(value, value.claude, receive)
+         return await self._get(value, receive)
++
++    async def _library_get(self, value: _Input, receive: Receive) -> _Reply:
++        with self._security.paired_read(value.facts, value.cookie):
++            if (
++                value.headers.get("content-length", "0") != "0"
++                or "transfer-encoding" in value.headers
++            ):
++                self._refuse(policy.RequestRefusal.MALFORMED)
++            await _body(receive, 0)
++            query = library_http_query(value.path, value.query)
++            self._check()
++            status, body = library_http_response(self._catalogue, query)
++            self._check()
++            return _Reply(body, status=status)
+ 
+     async def _status_get(self, value: _Input, receive: Receive) -> _Reply:
+         with self._security.paired_read(value.facts, value.cookie):
+@@ -1323,7 +1352,7 @@
+             security = PortalSecurity(self._custody, self._request_policy)
+             self._pair = PortalPairingServer(self._custody)
+             self._client = PortalCoreClient(self._path)
+-            self._http = _HTTP(security, self._client)
++            self._http = _HTTP(security, self._client, catalogue=PortalLibrary())
+             self._seal(security)
+             await self._pair.start()
+             self._binding()
+diff --git a/tests/unit/dash/test_portal_library.py b/tests/unit/dash/test_portal_library.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/dash/test_portal_library.py
+@@ -0,0 +1,88 @@
++"""Private metadata from the real installed Linux loader, not a runtime cache.
++
++Temporary installed package paths are DATA. These controls do not qualify
++production UID ownership, shipping, browser rendering or native startup.
++"""
++
++from __future__ import annotations
++
++import json
++import os
++import sys
++from hashlib import sha256
++from pathlib import Path
++
++import pytest
++
++from tests.unit.dash.test_assets import _fd_state
++from trader_dash import assets, portal_library
++from trader_domain.portal_library import LibraryCard, LibraryFilters, LibraryQuery
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux installed asset")
++
++
++def install_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++    """Stage exact product bytes using the original package-location fixture seam."""
++    source = Path(assets.__file__).parent
++    package = tmp_path / "installed-library-DATA" / "trader_dash"
++    for spec in assets._SPECS:
++        target = package.joinpath("static", *spec.relative)
++        target.parent.mkdir(parents=True, exist_ok=True)
++        target.write_bytes(source.joinpath("static", *spec.relative).read_bytes())
++    private = package / "private" / "library.json"
++    private.parent.mkdir()
++    private.write_bytes((source / "private" / "library.json").read_bytes())
++    monkeypatch.setattr(assets, "__file__", str(package / "assets.py"))
++    return private
++
++
++@pytest.fixture
++def installed_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++    return install_library(tmp_path, monkeypatch)
++
++
++def test_installed_private_metadata_is_retained_losslessly_after_one_load(
++    installed_library: Path,
++) -> None:
++    raw = installed_library.read_bytes()
++    original = json.loads(raw)
++    before = _fd_state()
++    owner = portal_library.PortalLibrary()
++    assert _fd_state() == before
++    assert owner.version == sha256(raw).hexdigest() == portal_library.LIBRARY_SHA256
++    assert len(raw) == portal_library.LIBRARY_BYTES
++    source = min(original["cards"], key=lambda row: row["id"])
++    query = LibraryQuery(resource="cards", filters=LibraryFilters(id=source["id"]), limit=1)
++    page = owner.query(query)
++    row = page.rows[0]
++    assert isinstance(row, LibraryCard)
++    assert row.model_dump(mode="json", by_alias=True) == source
++    assert json.loads(row.details_json)["id"] == row.id
++    assert json.loads(row.canon_details_json)["home"] == row.canon.home
++    assert row.runtime_citations.status == "MISSING"
++    assert row.runtime_citations.discussion_ids is None
++    assert row.runtime_citations.trial_ids is None
++    installed_library.unlink()
++    assert owner.query(query) == page
++    assert _fd_state() == before
++    assert assets.PortalAssets().select("/private/library.json") is None
++
++
++@pytest.mark.parametrize("failure", ["missing", "changed", "symlink", "hardlink"])
++def test_private_asset_integrity_and_fd_retirement(installed_library: Path, failure: str) -> None:
++    if failure == "missing":
++        installed_library.unlink()
++    elif failure == "changed":
++        raw = installed_library.read_bytes()
++        installed_library.write_bytes(b"!" + raw[1:])
++    elif failure == "symlink":
++        target = installed_library.with_name("outside-DATA.json")
++        installed_library.rename(target)
++        installed_library.symlink_to(target)
++    else:
++        os.link(installed_library, installed_library.with_name("other-DATA.json"))
++    before = _fd_state()
++    with pytest.raises(assets.PortalAssetsHeldError, match=r"^PORTAL_ASSETS_HELD$"):
++        portal_library.PortalLibrary()
++    assert _fd_state() == before
++    assert assets.PortalAssets().select("/") is not None
+diff --git a/tests/unit/dash/test_http_library.py b/tests/unit/dash/test_http_library.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/dash/test_http_library.py
+@@ -0,0 +1,268 @@
++"""Paired private metadata GETs over original custody/Core/ASGI lifetimes.
++
++The native fixture remains real, but the catalogue never asks Core or Store.
++Ordinary-UID mechanics do not qualify native deployment or browser behavior.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import json
++import sys
++from typing import TYPE_CHECKING
++from urllib.parse import urlencode
++
++import pytest
++
++from tests.unit.dash import test_http_reads as reads
++from tests.unit.dash import test_portal_library as library_data
++from trader_dash import app
++from trader_dash.portal_library import PortalLibrary
++from trader_dash.portal_library_http import library_cursor_token
++from trader_dash.security import AdmissionRefusedError
++from trader_domain.health_wire import MAX_FRAME_BYTES
++from trader_domain.portal_devices import token_digest
++from trader_domain.portal_library import (
++    LibraryCard,
++    LibraryFilters,
++    LibraryPage,
++    LibraryQuery,
++    LibraryResource,
++)
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from starlette.types import Message
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Linux paired HTTP")
++_CARDS = "/api/v2/library/cards"
++_METHODS = "/api/v2/library/methods"
++
++
++@pytest.fixture
++def installed_library(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
++    return library_data.install_library(tmp_path, monkeypatch)
++
++
++@pytest.mark.parametrize("resource", ["cards", "methods"])
++def test_paired_query_returns_exact_original_metadata_without_read_side_effects(
++    installed_library: Path,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    resource: LibraryResource,
++) -> None:
++    assert installed_library.is_file()
++
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            catalogue = PortalLibrary()
++            application = app._framework(
++                app._HTTP(value.security, value.native.client, catalogue=catalogue)
++            )
++            before = value.observation()
++            expected = catalogue.query(LibraryQuery(resource=resource, limit=1))
++            reply = await reads.exchange(
++                application, f"/api/v2/library/{resource}?limit=1", cookie=cookie
++            )
++            assert reply.status == 200
++            assert len(reply.body) <= 262_144
++            assert LibraryPage.model_validate_json(reply.body, strict=True) == expected
++            assert reply.headers[b"cache-control"] == b"no-store"
++            assert reply.headers[b"x-frame-options"] == b"DENY"
++            assert b"set-cookie" not in reply.headers
++            assert not any(name.startswith(b"access-control-") for name in reply.headers)
++            for private_path in ("/private/library.json", "/portal/library.json"):
++                private = await reads.exchange(application, private_path, cookie=cookie)
++                assert private.status == 404
++                assert b'"cards"' not in private.body
++            assert before == value.observation()
++
++    asyncio.run(run())
++
++
++def test_cursor_scope_version_resource_and_limit_reduction_use_original_catalogue(
++    installed_library: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    assert installed_library.is_file()
++
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            catalogue = PortalLibrary()
++            application = app._framework(
++                app._HTTP(value.security, value.native.client, catalogue=catalogue)
++            )
++            original = catalogue.query(LibraryQuery(resource="cards", limit=1)).rows[0]
++            assert isinstance(original, LibraryCard)
++            first = catalogue.query(
++                LibraryQuery(
++                    resource="cards", filters=LibraryFilters(batch=original.batch), limit=2
++                )
++            )
++            cursor = first.next_cursor
++            assert cursor is not None
++            token = library_cursor_token(cursor)
++            assert token is not None
++            before = value.observation()
++            reply = await reads.exchange(
++                application, _CARDS + "?" + urlencode({"cursor": token, "limit": 1}), cookie=cookie
++            )
++            assert reply.status == 200
++            page = LibraryPage.model_validate_json(reply.body, strict=True)
++            assert page == catalogue.query(
++                LibraryQuery(resource="cards", filters=cursor.filters, cursor=cursor, limit=1)
++            )
++            assert len(page.rows) == 1
++            assert page.rows[0] not in first.rows
++            for target in (
++                _METHODS + "?" + urlencode({"cursor": token}),
++                _CARDS + "?" + urlencode({"cursor": token, "q": "changed scope DATA"}),
++                _CARDS + "?version=" + ("0" * 64),
++            ):
++                refused = await reads.exchange(application, target, cookie=cookie)
++                assert refused.status == 409
++                assert json.loads(refused.body) == {
++                    "projection": "private-library/v1",
++                    "code": "CURSOR_CHANGED",
++                }
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize(
++    "query",
++    [
++        "limit=0",
++        "limit=129",
++        "limit=01",
++        "limit=1&limit=2",
++        "resource=methods",
++        "after_id=anything",
++        "cursor=abc=",
++        "cursor=!!",
++        "q=%GG",
++        "q=%FF",
++        "unknown=x",
++    ],
++)
++def test_closed_http_selectors_refuse_without_native_read_or_mutation(
++    installed_library: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, query: str
++) -> None:
++    assert installed_library.is_file()
++
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            application = app._framework(
++                app._HTTP(value.security, value.native.client, catalogue=PortalLibrary())
++            )
++            before = value.observation()
++            reply = await reads.exchange(application, _CARDS + "?" + query, cookie=cookie)
++            assert reply.status == 400
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++def test_missing_catalogue_is_unavailable_and_full_wrapper_overflow_returns_no_rows(
++    installed_library: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    assert installed_library.is_file()
++
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            before = value.observation()
++            unavailable = await reads.exchange(
++                value.application, _CARDS + "?limit=1", cookie=cookie
++            )
++            assert unavailable.status == 503
++            assert json.loads(unavailable.body) == {
++                "projection": "private-library/v1",
++                "code": "UNAVAILABLE",
++            }
++            application = app._framework(
++                app._HTTP(value.security, value.native.client, catalogue=PortalLibrary())
++            )
++            # A real empty search still retains its complete original filter in
++            # the wrapper. No fabricated row or fake over-budget catalogue.
++            reply = await reads.exchange(
++                application, _CARDS + "?q=" + "z" * MAX_FRAME_BYTES, cookie=cookie
++            )
++            assert reply.status == 413
++            assert json.loads(reply.body) == {"projection": "private-library/v1", "code": "LIMIT"}
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize(
++    "failure", ["missing-cookie", "HEAD", "POST", "body", "revoked", "retired"]
++)
++def test_private_catalogue_retains_original_method_body_cookie_and_lifetime_checks(
++    installed_library: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
++) -> None:
++    assert installed_library.is_file()
++
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            owner = app._HTTP(value.security, value.native.client, catalogue=PortalLibrary())
++            application = app._framework(owner)
++            if failure == "revoked":
++                value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
++            elif failure == "retired":
++                owner.begin_close()
++            before = value.observation()
++            reply = await reads.exchange(
++                application,
++                _CARDS + "?limit=1",
++                method=failure if failure in {"HEAD", "POST"} else "GET",
++                cookie=None if failure == "missing-cookie" else cookie,
++                body=b"x" if failure == "body" else b"",
++            )
++            assert reply.status == (
++                405
++                if failure in {"HEAD", "POST"}
++                else 400
++                if failure == "body"
++                else 503
++                if failure == "retired"
++                else 403
++            )
++            assert b'"rows"' not in reply.body
++            assert value.observation() == before
++
++    asyncio.run(run())
++
++
++def test_original_revocation_after_status_prevents_private_library_body(
++    installed_library: Path, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    assert installed_library.is_file()
++
++    async def run() -> None:
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            cookie, _csrf = await value.pair()
++            application = app._framework(
++                app._HTTP(value.security, value.native.client, catalogue=PortalLibrary())
++            )
++            sent: list[Message] = []
++
++            async def revoke(message: Message) -> None:
++                sent.append(message)
++                if message["type"] == "http.response.start":
++                    value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
++
++            with pytest.raises(AdmissionRefusedError):
++                await reads.exchange(
++                    application, _CARDS + "?limit=1", cookie=cookie, delivery=revoke
++                )
++            assert tuple(message["type"] for message in sent) == ("http.response.start",)
++            assert value.native.client._cleanup is None
++            assert not value.native.client._busy
++
++    asyncio.run(run())

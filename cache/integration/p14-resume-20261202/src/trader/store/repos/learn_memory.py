@@ -193,7 +193,12 @@ class LearnMemoryRepository:
             transaction = (
                 nullcontext() if active or writer.transaction_active else writer.transaction()
             )
-            with transaction, nullcontext() if active else writer.read_budget(check):
+            with (
+                transaction,
+                writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+                if active
+                else writer.read_budget(check),
+            ):
                 check()
                 AuditLog(writer, self.clock, abort_check=check).verify_new()
                 row = self._latest(writer, snapshot_id)
@@ -299,7 +304,12 @@ class LearnMemoryRepository:
             transaction = (
                 nullcontext() if active or writer.transaction_active else writer.transaction()
             )
-            with transaction, nullcontext() if active else writer.read_budget(check):
+            with (
+                transaction,
+                writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+                if active
+                else writer.read_budget(check),
+            ):
                 AuditLog(writer, self.clock, abort_check=check).verify_new()
                 original = self._lesson_pending(writer, lesson_ref, check=check)
                 return None if original is None else original[0]

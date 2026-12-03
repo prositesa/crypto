@@ -1,0 +1,30 @@
+{
+  "format": 1,
+  "actor_after": {
+    "compile": "PASS all projected Python via compile bytes only",
+    "ruff": "All checks passed!",
+    "format": "4 files already formatted",
+    "mypy": "Success: no issues found in 4 source files",
+    "runtime": "UNRUN",
+    "native": "UNRUN"
+  },
+  "terminal_producer": {
+    "compile": "PASS",
+    "ruff": "All checks passed!",
+    "format": "3 files already formatted",
+    "mypy": "Success: no issues found in 3 source files",
+    "runtime": "UNRUN",
+    "wire": "UNWIRED/UNAPPROVED"
+  },
+  "patch_apply_readonly": {
+    "actor_against_original_e452": "git apply --check EXIT0",
+    "terminal_against_original_e452": "git apply --check EXIT0",
+    "mutations": "none"
+  },
+  "historical_failed_checks_kept": {
+    "mypy_cache_error": "Cache directory PermissionError; uppercase NUL not os.devnull case. Resolved lowercase --cache-dir=nul --no-incremental; type rules unchanged.",
+    "terminal_initial_lint": "missing runtime TerminalReceipt and Callable import + package init dependency. Correct imports and exact public __init__ dependencies supplied; no lint waivers."
+  },
+  "source_review": "Parent SAME integrated reviewer not requested by child",
+  "child_literal": "compile-only PASS; no child execution"
+}

@@ -1,0 +1,99 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -906,32 +906,34 @@
+ 
+         def forwarded(ref, namespace=False, seen=frozenset()):
+             if ref is None:
+-                return False, True
++                return False, True, True
+             if related(ref):
+-                return True, True
++                return True, True, False
+             key = ref, namespace
+             if key in seen:
+-                return False, False
++                return False, False, True
+             if namespace:
+                 tree, name = parsed_module(ref), None
+             else:
+                 if "." not in ref:
+-                    return False, True
++                    return False, True, False
+                 module_name, name = ref.rsplit(".", 1)
+                 tree = parsed_module(module_name)
+             if tree is None:
+-                return False, True
++                return False, True, False
+             seen = seen | {key}
+-            found, stable = False, True
++            found, stable, unknown = False, True, False
+             # This includes actually executed conditional/class-body imports,
+             # but excludes ordinary future function bodies via the existing walk.
+-            for entry in source_executed(tree):
++            executed = tuple(source_executed(tree))
++            for entry in executed:
+                 for alias, target, is_namespace in imported(entry):
+                     if name is not None and alias != name:
+                         continue
+-                    hit, safe = forwarded(target, is_namespace, seen)
+-                    if hit:
+-                        found = True
++                    hit, safe, unproved = forwarded(target, is_namespace, seen)
++                    if hit or unproved:
++                        found |= hit
++                        unknown |= unproved
+                         stable &= safe and source_binding(tree, alias) is entry
+                     elif not safe:
+                         stable = False
+@@ -939,31 +941,31 @@
+                 entry = sole_binding(tree, name)
+                 if isinstance(entry, (ast.Assign, ast.AnnAssign)) and isinstance(entry.value, (ast.Name, ast.Attribute)):
+                     if source_binding(tree, name) is not entry:
+-                        return False, False
++                        return False, False, True
+                     target = source_reference(entry.value, module_name)
+                     if target is None:
+-                        return False, False
+-                    hit, safe = forwarded(target, False, seen)
++                        return False, False, True
++                    hit, safe, unproved = forwarded(target, False, seen)
+                     found |= hit
+                     stable &= safe
+-            return found, stable
+-
+-        executed = tuple(source_executed(module))
+-        for entry in executed:
++                    unknown |= unproved
++                elif not isinstance(entry, (ast.Import, ast.ImportFrom, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)):
++                    # An opaque source value/producer is not an independent class
++                    # declaration. Its importing alias still needs the full proof.
++                    unknown = True
++            else:
++                # A namespace can expose opaque values as well as explicit import
++                # forwards. Preserve UNKNOWN without evaluating those values.
++                unknown |= any(isinstance(entry, (ast.Assign, ast.AnnAssign, ast.AugAssign, ast.NamedExpr))
++                               for entry in executed)
++            return found, stable, unknown
++
++        for entry in source_executed(module):
+             for name, ref, namespace in imported(entry):
+-                hit, safe = forwarded(ref, namespace)
+-                # An unresolved import cannot donate safety to an actual write
+-                # or explicit callback escape through that alias.
+-                touched = any(
+-                    isinstance(value, (ast.Attribute, ast.Subscript))
+-                    and isinstance(value.ctx, (ast.Store, ast.Del)) and source_root(value) == name
+-                    or isinstance(value, ast.Call)
+-                    and (isinstance(value.func, ast.Attribute) and source_root(value.func.value) == name
+-                         or any(isinstance(item, ast.Name) and item.id == name
+-                                for part in [*value.args, *(item.value for item in value.keywords)]
+-                                for item in ast.walk(part)))
+-                    for value in executed)
+-                if not safe or (hit or touched) and source_binding(module, name) is not entry:
++                hit, safe, unknown = forwarded(ref, namespace)
++                # Reuse the complete existing alias/escape proof. Do not enumerate
++                # mutation or call spellings: stored aliases are real dependencies.
++                if not safe or (hit or unknown) and source_binding(module, name) is not entry:
+                     return False
+         return True
+ 

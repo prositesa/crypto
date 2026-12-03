@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-after-9174-01a23026",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+ "leg_launched": true,
  "owner_pid": 127992,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P6-RATE-CUSTODY-2B8F2B10-XB-20261203.json",
  "before": {
   "utc": "2026-12-02T22:59:11Z",
   "head": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
@@ -228,5 +228,16 @@
   "tests/unit/venues/test_non_ascii_symbols.py"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 3,
+ "after": {
+  "utc": "2026-12-03T00:03:48Z",
+  "head": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "tree": "ffaf1d5f910f8242531f45599772200f0c3f33d1",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3125,
+  "tracked_index_sha256": "3e82b6b98f611a3db5d0944a10746a69f12b6c06d0d6d4aa0280fedd14608e02"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

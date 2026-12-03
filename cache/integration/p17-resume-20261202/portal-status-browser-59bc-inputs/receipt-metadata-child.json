@@ -1,0 +1,118 @@
+{
+  "status": "SOURCE_STATIC_READY_ALL_BEHAVIOR_UNRUN",
+  "capture": {
+    "capture_commit": "59bc69d966b87423e4309b12adab32f5f13cad97",
+    "capture_tree": "4b79ab66c3fcd4b4d59c40594c55cc6a8281f011",
+    "current_main_ancestor": "067f5245615513b376b854df41091fcbed0ad11b",
+    "capture_role": "INPUT_PROVENANCE_ONLY_NOT_PERMANENT_RECEIPT_HEAD_GATE"
+  },
+  "parents": {
+    "portal-workflow-composed-20261203": {
+      "sha256": "8d979b556bf118a8f53568321fb30c36a8f146e848f1782c98cb5de309d2237b",
+      "members": 113
+    },
+    "portal-84d-inputs": {
+      "sha256": "f4c4552b7316c66de7843b8361ae87d58cfdc5772f670ff4024d3841a930e157",
+      "members": 17
+    },
+    "portal-recovery-browser-94d-inputs": {
+      "sha256": "6cccae9a66847a7f55ac2fdcc70fced1a82121c11dcbbb256e85a54390a18cff",
+      "members": 14
+    }
+  },
+  "parent_effective_proposal_sha256": "4e768a4eb692e025dc93eab073b12a40c6ca1e8cc714f25a49afe52ebe7cfa1a",
+  "replacement_effective_proposal_sha256": "bc300e775ba0eb19cd29a751c3b5f7a57029426ca183214086e6360a626d2130",
+  "proposal_data_json_patch": [
+    {
+      "op": "test",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_text_sha256",
+      "value": "f8f861c5273c5628a60d7ccdffa0e6a053321717c3b87e488f2bef2d764f5b2b"
+    },
+    {
+      "op": "replace",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_text_sha256",
+      "value": "d3474f2822cdff105c39787cc53c0370f85d77b8da6504c00924ff31be45904d"
+    },
+    {
+      "op": "test",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_bytes",
+      "value": 32838
+    },
+    {
+      "op": "replace",
+      "path": "/source_pins/deps~1profiles~1portal-v2-node-amd64.json/candidate_bytes",
+      "value": 33183
+    },
+    {
+      "op": "test",
+      "path": "/inputs/capture_head",
+      "value": "94d11986e160d80205e8debfd334b650ace461bb"
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/capture_head",
+      "value": "59bc69d966b87423e4309b12adab32f5f13cad97"
+    },
+    {
+      "op": "test",
+      "path": "/inputs/node_product",
+      "value": 87
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/node_product",
+      "value": 90
+    },
+    {
+      "op": "test",
+      "path": "/inputs/browser",
+      "value": 85
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/browser",
+      "value": 88
+    },
+    {
+      "op": "test",
+      "path": "/inputs/fixture_record",
+      "value": 90
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/fixture_record",
+      "value": 93
+    },
+    {
+      "op": "test",
+      "path": "/inputs/exported_controller_union",
+      "value": 94
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/exported_controller_union",
+      "value": 97
+    },
+    {
+      "op": "test",
+      "path": "/inputs/unique_capture_git_inputs",
+      "value": 95
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/unique_capture_git_inputs",
+      "value": 98
+    }
+  ],
+  "controller_before_sha256": "af84b2b7ef40bee770c7a8f98f30f112c927a1fc8ada10838078af7a60f22a7e",
+  "controller_after_sha256": "8ae36b2e2bbaff821dab83da37e93cd3e34283d8540cd1bafcbcff7deb9ecee3",
+  "controller_fixture_constants_only": {
+    "INPUT_RECORD_SHA256": "bcbb541d446b6fee434018539e53bbc4fd72c8bbf9214104217843c448e5873d",
+    "SOURCE_HEAD": "59bc69d966b87423e4309b12adab32f5f13cad97",
+    "MANIFEST_SHA256": "b5f8e5dae23fb63dab7e63e636585f6894af8b5f3086fa967999719b44ae62c9"
+  },
+  "new_node_profile_sha256": "d3474f2822cdff105c39787cc53c0370f85d77b8da6504c00924ff31be45904d",
+  "workflow_function_code_changes": false,
+  "source_head_role": "Informational; fresh actual qualifier/receipt binds its own before.head/after identity",
+  "assembly": "NEW assembly of sealed8d code, parent84d data then94d capture delta then this child; do not modify/reseal parents or apply code blindly to live canonical files."
+}

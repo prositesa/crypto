@@ -16,7 +16,6 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -455,7 +454,11 @@ class LearningRuntime:
                         writer.check_read_budget()
                     self._check(deadline_ns)
 
-                with nullcontext() if active else writer.read_budget(check):
+                with (
+                    writer.narrow_read_budget(lambda: self._check(deadline_ns))
+                    if active
+                    else writer.read_budget(check)
+                ):
                     check()
                     cursor = source.cursor(consumer)
                     after = 0 if cursor is None else cursor[0]

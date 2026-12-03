@@ -1,0 +1,99 @@
+{
+  "base": "0a2bc9523ce7a67bc84af660f5a6883233638404",
+  "before": "35d4fa2f5a1d55e7eda48453b46a38711464f3f0",
+  "checks": {
+    "compile": "PASS3",
+    "format": "PASS3",
+    "mypy_strict_normal": "PASS3",
+    "ruff": "PASS3"
+  },
+  "clamp": "expires=min(exact original plan role mono cap,current bracket.before+existing_LIFETIME_NS); issued=bracket.after; SAME saved START/opening Window + measured BOOT/ns + physical plan/debit/INV/source/offset/nonce/request binding; no current-UTC remaining",
+  "clean": true,
+  "controls": {
+    "after_runtime": "UNRUN",
+    "before_runtime": "UNRUN",
+    "cases": 7,
+    "fixture_note": "Root actual timing.ready/BracketClock/publisher before STATUS-PROBE; parent maxD longer than ownF; default old fixture output unchanged; actual unmodified V2 bytes and original account decoder, no duplicate parser",
+    "native": "UNRUN",
+    "nodes": [
+      "test_actual_protected_export_never_outlives_role_cap_after_allowed_wall_rollback",
+      "test_actual_publisher_current_domain_failure_keeps_original_debit_without_send",
+      "test_actual_publication_elapsed_keeps_original_cleanup_and_never_sends"
+    ],
+    "p7_decoder_witness_source_patch_sha256": "05e4b19204c8f652fed65509717f25577e64ce63e5cadd2e331f8f79b5b9edd5"
+  },
+  "kind": "P9_ORIGINAL_EXPORT_ROLE_CAP_CLAMP_CANDIDATE",
+  "patches": {
+    "before-controls.patch": {
+      "bytes": 13853,
+      "sha256": "ee0f31ba2a13b0577f9152cbb4bbc91ab642281daf3ff16cca44d6a7710573d7"
+    },
+    "full-source.patch": {
+      "bytes": 35658,
+      "sha256": "3dd2b764a99db0cab67f69917f0d15c3d0f567a2292d17990d82d1af11bb5c98"
+    },
+    "publisher-only.patch": {
+      "bytes": 7525,
+      "sha256": "d0da4a37f3c35215a2ee9a1e111cc983c20545870771c3cf5fa6e68ed2f83e5f"
+    }
+  },
+  "paths": {
+    "docs/HANDOFF.md": {
+      "blob": "fe2d095d9a864137a7040a646e0de4633cfb43f5",
+      "sha256": "c0328520e5a7a003a501e098b8aa7688836471cada23ec372f2a5548fa141c55"
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "blob": "be44ef38c0f654c06b0d67438cff127dadf1fae0",
+      "sha256": "79d6cd1e28d6aa27b178b5cf9909efca9568125654387e212f00c811a75c1268"
+    },
+    "tests/unit/brain/test_original_export_clamp.py": {
+      "blob": "0e1afeef8e9d7698a40bee5196494ff759f2080b",
+      "sha256": "831efcd7f5f54d6b1cdb8d370f3a0c5852ed0714da59620c3a489e08563d4c47"
+    },
+    "tests/unit/brain/test_original_window_runtime.py": {
+      "blob": "5351231af7e0c78aaef89b3dab0b85a40e0d60f2",
+      "sha256": "f3ac0c3e531bd14ea28eec2ee1a60e8f235d4a7c4207705b0deaeec79418df2f"
+    }
+  },
+  "remaining": [
+    "SAME integrated review and actual recipient composition",
+    "Official actual Linux BEFORE/AFTER seven controls/affected old Runtime and native controls",
+    "Core Metadata/OutputCheck/AAL wall-step filters outside this one publisher hunk remain open",
+    "Native protected expiry is admission/revalidation only on this source: Root ordinary actor child deadline still uses relative profile ceiling; separate Root source prerequisite and physical drain receipt required before maxparallel/retirement credit"
+  ],
+  "remote_matches": true,
+  "root_e452_publisher_before_blob_exact": true,
+  "source": "e891b087f3d60e0e8f1d19e754559a673aecf9a8",
+  "source_audit": {
+    "existing_publisher_methods_changed": [
+      "AccountContextPublisher.publish_invocation"
+    ],
+    "new_publisher_methods": [
+      "AccountContextPublisher._ordinary_export_context",
+      "AccountContextPublisher._ordinary_scope_window"
+    ],
+    "other_existing_methods_ast_unchanged": 39,
+    "protected_files_byte_equal": {
+      "deploy/router/brain_account_homes.py": true,
+      "deploy/router/brain_root_policy.py": true,
+      "deploy/router/brain_spawn_helper.py": true,
+      "src/trader/agent/brain/budget.py": true,
+      "src/trader/agent/brain/runtime.py": true,
+      "src/trader_domain/brain_invocation.py": true,
+      "src/trader_domain/brain_records.py": true,
+      "src/trader_domain/brain_wire.py": true,
+      "src/trader_safebox/attestd/accounts.py": true,
+      "src/trader_safebox/attestd/execution.py": true,
+      "src/trader_safebox/attestd/helper_client.py": true,
+      "src/trader_safebox/data/MANIFEST.toml": true
+    },
+    "publish_io_identity_clock_cleanup_ast_unchanged": true,
+    "publisher_manifest_registered": false
+  },
+  "sync": {
+    "claim80988": "LOCK_HELD_PRESERVED",
+    "final": "PENDING_NORMAL_ATTEMPT",
+    "old78947": "UNKNOWN_PROCESS_HANDLE_NOT_TERMINAL_PROOF"
+  },
+  "tree": "6d5766eabecf66bae8b00983d275420d09f44816"
+}

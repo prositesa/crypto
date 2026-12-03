@@ -1,0 +1,55 @@
+{
+  "base": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "files": {
+    "src/trader/store/snapshot_census.py": {
+      "offered": "00d9dd80011b83ffb58aaf90c9d6363473bd70af769402c8f220018ab623b627",
+      "receiver": "34cfcccbd0785a8eefd0887df0a19733e91fa1799b8345addf71fc8e43d33d01",
+      "bytes": 13376
+    },
+    "tests/unit/store/test_snapshot_census.py": {
+      "offered": "a5e95846522bbe198e798494234f31c584cb3c757028ea533d4e7183a1160f42",
+      "receiver": "fa51cc856f6371ad5ba76b19dd2ae84247ebab69669b93207aa69e6e19e1b29c",
+      "bytes": 11217
+    }
+  },
+  "lint_findings": [
+    {
+      "file": "src/trader/store/snapshot_census.py",
+      "code": "PLR2004",
+      "row": 86,
+      "message": "Magic value used in comparison, consider replacing `0o600` with a constant variable"
+    },
+    {
+      "file": "src/trader/store/snapshot_census.py",
+      "code": "BLE001",
+      "row": 119,
+      "message": "Do not catch blind exception: `BaseException`"
+    },
+    {
+      "file": "src/trader/store/snapshot_census.py",
+      "code": "PTH208",
+      "row": 166,
+      "message": "Use `pathlib.Path.iterdir()` instead."
+    },
+    {
+      "file": "src/trader/store/snapshot_census.py",
+      "code": "PTH208",
+      "row": 238,
+      "message": "Use `pathlib.Path.iterdir()` instead."
+    },
+    {
+      "file": "tests/unit/store/test_snapshot_census.py",
+      "code": "TC003",
+      "row": 13,
+      "message": "Move standard library import `pathlib.Path` into a type-checking block"
+    },
+    {
+      "file": "tests/unit/store/test_snapshot_census.py",
+      "code": "PT011",
+      "row": 314,
+      "message": "`pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception"
+    }
+  ],
+  "compile": "PASS2",
+  "behavior": "UNRUN"
+}

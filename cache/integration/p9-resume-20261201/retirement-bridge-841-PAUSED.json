@@ -1,0 +1,30 @@
+{
+  "status": "PAUSED_BY_USER_SAVE_ONLY_UNQUALIFIED",
+  "branch": "codex/p9-retirement-bridge-841",
+  "head": "e36313173236cf740fba7270d61a8cec818b9c72",
+  "tree": "678a09e6360f0e50fb830fbfaafbf199554a4b97",
+  "base": "841a6e846d2195d8e624601604376abc5e370083",
+  "source_changes_applied": false,
+  "dirty_paths": [],
+  "source_patch": null,
+  "existing_contract_proposal": {
+    "native_completion_fields": [
+      "call_payload_sha256",
+      "reason",
+      "wait_status",
+      "peak_rss_bytes",
+      "exit_code",
+      "signal"
+    ],
+    "reason_source": "Existing helper_client IMAGE _REASONS: EXITED/RSS_LIMIT/TIMEOUT/CANCELLED/DISCONNECTED/INVALID_CONTROL",
+    "original_binding": "Same authenticated request transport, original Plan/Dispatch3/INV3 payload SHA and original session nonce; field/hash alone never grants retirement.",
+    "delivery": "P7 released candidate-only SAME framed terminal wrapper with nullable original output document; actual terminal only after original successful session.close. No tracked wire changes written.",
+    "pending_budget": "Required same retained Pending through logical expiry, no spin, actual late OK as LATE and actual ABSTAIN reason preserved, proof-aware Budget rebuild. Not implemented."
+  },
+  "preserved_existing_proposal": "native-actor-deadline-e452-proposal/RETIREMENT_AND_PENDING_CONTRACT.json",
+  "last_tool": "Source-apply tool aborted by user, no process/session id returned; save inspection found source tree clean before paused docs-only commit.",
+  "known_running_owned_commands": [],
+  "docker_linux_native_ssh_jobs": 0,
+  "checks": "No implementation checks or runtime executed; no completion or C0 claimed.",
+  "sync": "No sync/watch competitor; Root coordinates official synchronization."
+}

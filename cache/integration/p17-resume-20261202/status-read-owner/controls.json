@@ -1,0 +1,58 @@
+{
+  "status": "PROPOSED_NOT_AUTHORED_OR_RUN",
+  "proposed_path": "tests/unit/service/test_admin_status_lifetime.py",
+  "native_fixture": {
+    "constructors": [
+      "native_admin_settings(tmp_path)",
+      "ManualClock(original explicit fixture UTC)",
+      "ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)",
+      "store.open_writer(core_database_settings(settings.bootstrap.data_path()), wait_for_dead_holder=True)",
+      "SafetyRuntime.provision_fresh(settings, store, owned_emergency_directory).close()",
+      "ProductionExecutionBootstrap(settings, store)",
+      "AdminServerFactory(store, settings=settings, bootstrap=bootstrap)",
+      "factory.bind_lifetime(halted); factory(...); await shield(lifetime._startup)"
+    ],
+    "source": "Actual existing native Safety owner supplies initial false LIVE metadata; provisioning fixture makes no HUMAN consent or GO LIVE grant. Expected role DATA only if Unix path is included.",
+    "suspension": "Wrap original StoreAdminReads.read in the TEST only: await the captured original method, assert the genuine LiveStatusRequest result is non-null and its exact three booleans are false, signal entered, await a FUNCTIONAL bounded release Event, return that same captured object. Do not manufacture a ReadResult, peer, permission, API or publication.",
+    "cleanup": "Always release Event, settle the actual pending task and preserve its exact error; await server.close/factory.reap/bootstrap.reap before original store.close. No detached pending task or cancellation of original physical owner work."
+  },
+  "causal_nodes": [
+    {
+      "name": "test_native_status_read_withdrawn_during_actual_completed_read_is_not_served",
+      "steps": [
+        "Start lifetime.handle(0, LiveStatusRequest(v=1,...)) and await original-read entered",
+        "await actual factory.reap(); assert original authority lifetime retired and writer still owned",
+        "Release held original result",
+        "Expect original RefusedReply/UNAVAILABLE for the same request_id, not the captured successful ReadReply"
+      ],
+      "fails_before": "Existing handle returns the captured successful reply without post-await _current."
+    },
+    {
+      "name": "test_native_status_reply_finishes_at_original_clock_deadline_is_unavailable",
+      "steps": [
+        "Capture started from the SAME actual ManualClock and registered wait; start/hold genuine completed LIVE read",
+        "Advance that Clock by exactly store.journal_timeout_ms * NS_PER_MS; release without consuming the functional wall wait",
+        "Expect original RefusedReply/UNAVAILABLE at finish==deadline; no retry/re-read/audit write"
+      ],
+      "fails_before": "Existing handle returns a successful reply because its asyncio timeout follows wall time, not the advanced source Clock."
+    },
+    {
+      "name": "test_native_status_reply_inside_horizon_keeps_original_result",
+      "steps": [
+        "Hold and release the exact original result without advancing monotonic time or withdrawing its owner",
+        "Expect exact original ReadReply fields/timestamp; audit/outbox unchanged",
+        "A UTC-only step does not by itself change acceptance; no readiness/permission inference"
+      ]
+    },
+    {
+      "name": "test_status_cancellation_and_original_read_error_remain_visible",
+      "steps": [
+        "Cancel the observer during the test suspension and settle it; expect original CancelledError",
+        "Separately raise a retained sentinel error only after the genuine original read completed; expect the identical error object, not UNAVAILABLE",
+        "Always release/drain and prove original owner cleanup; no source callback suppression added"
+      ]
+    }
+  ],
+  "risk_control_limit": "The same branch explicitly includes RiskStatusRequest. A successful native-risk/factory variant must reuse the original P6 restored metadata-publication fixture; absent publication returning UNAVAILABLE is not a causal successful-risk proof. Do not inject an approval/publication or assign _api to counterfeit that fixture.",
+  "generic_effect_limit": "The offer leaves the non-status return await api.handle line intact. Reuse existing completed-FULL/effect/cancellation controls as affected owner qualification; no newly fabricated effect port or LIVE grant is proposed."
+}

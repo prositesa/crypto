@@ -1,0 +1,34 @@
+{
+  "records": {
+    "LegacyRecordKind_literal_AST_unchanged": true,
+    "all_existing_model_class_AST_unchanged": true,
+    "only_existing_class_change": "RecordKind adds RISK_REF; newRiskRefRecordV1 is additional",
+    "reader_revision": 10
+  },
+  "src/trader/agent/brain/decision_evidence.py": {
+    "base_blob": "3357dfcf86629fb786184d19ceb6e0044b8b9615",
+    "changed_old_functions": [
+      "OriginalDecisionEvidenceReader._original"
+    ],
+    "old_functions": 6,
+    "unchanged_old_functions": 5
+  },
+  "src/trader/sys/service/app.py": {
+    "base_blob": "fc0a59994b3a83738aaebb9e0cb26b1e4847f207",
+    "changed_old_functions": [
+      "run_service"
+    ],
+    "old_functions": 50,
+    "unchanged_old_functions": 49
+  },
+  "src/trader/sys/service/brain.py": {
+    "base_blob": "0243c1da62377126bd378377984edb9df6a2f094",
+    "changed_old_functions": [
+      "BrainService.__init__",
+      "BrainService._market_events",
+      "BrainService.close"
+    ],
+    "old_functions": 52,
+    "unchanged_old_functions": 49
+  }
+}

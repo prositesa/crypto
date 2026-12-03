@@ -1,0 +1,439 @@
+# Phase 13 PAPER closure
+
+Status: OPEN. Owner: Root Codex e4de / win-naji, successor on `claude/p13-lane`.
+Native target: `test3`, shared with P7/P8 under the official one-job lock after Linux x86.
+Authority: P13-RESUME-TEST3-20261202, PHASE-EXIT-DEPENDENCY-ONLY-20261202,
+the closing SIMPLIFY-P12-P13 amendment in canonical `.cache/p12-design/PLAN.md`,
+and its later amendments. Closed Phase 5 satisfies the formal dependency.
+
+## Proven source and existing evidence
+
+- Preserved lane `cae1880dc88d8364bbc3d939c8c3229db458ed32` contains twelve
+  pure domain kernels and direct tests. Existing PRE-lane-p13-A/B receipts
+  identify that source and tree `966040fcf`; each records GREEN 2824.
+  ROUTER-lane-p13-B records 2824 but is explicitly DIAGNOSTIC_NOT_QUALIFYING.
+  These receipts do not qualify the amended runtime or the current carrier.
+- Saved r6 successors were composed by ordinary merge: ladder `f265acf32a`
+  (including failsafe r4d/r5a), thinning `b8f5b2769c`, feed `674975c6ad`,
+  gate/evidence `b3730ce074`. Their source and review fixes are reused;
+  their Linux checks and remaining review findings are not recorded as GREEN.
+- Current main is composed before current qualification. No phase GREEN,
+  native runtime acceptance, release or deployment is claimed here.
+- PR262 preserves the current source. Independent source review on `dd0ea3d98d`
+  closed three findings: two remaining canceled internal-record checks and a
+  queue reason that said depleted while ahead remained positive. The successor
+  keeps `NO_FILL` until ahead reaches zero. Review evidence is canonical
+  `.cache/integration/p13-resume-20261202/review.json`.
+- `QUAL-P13-RESUME-XB-20261202`, exact `1277ccb28f`, stopped at PREGATE_RED
+  before pytest: four mypy findings in the new queue pair and numeric fixtures
+  deriving boundaries from their own subject constants. Its clean immutable
+  source and verified archive are retained; owned frozen cleanup completed.
+  The repair preserves constructor input validation, uses independent fixture
+  values and changes no production bound or qualification guard. Repaired-source
+  qualification is required; no test success is inferred from static checks.
+- The subsequent REPAIR-XB/XA attempts on exact `5da61a8352` also stopped
+  at PREGATE_RED before pytest. Mypy passed; four direct Decimal-value contract
+  assertions were still classified as unpinned because the guard does not credit
+  Decimal constructor calls as independent literals. The test-only successor
+  expresses the same values as exact integer ratios (1/100, 1/20, 1/10) and the
+  integer 1,000,000. The unchanged official oracle guard reports zero findings
+  on all lines of both repaired files. No production value or guard changed;
+  repaired-source official qualification remains required.
+
+- In-place FM2 implementation `2d9e3e391d`, composed with current main at
+  `26d334d9a0` / tree `1a2afe3a8af9282908463665214bbf55d9f64d06`, is
+  clean and pushed. The same independent review is CLOSED0 after readiness,
+  Decimal-context and first-book atomicity repairs. Official full static pre-gate
+  exited 0 on that exact head (33 changed Python files, B42/A14 derived paths,
+  fence guard GREEN0). This is static evidence; pytest/native remain UNRUN.
+
+- Actual runtime source `c441cc1bc21c667c8ee0eb0ca2b9ecb7de239a9b` is pushed on PR262.
+  It adds the public T0/T1 already-matched booking port through the original
+  financial preflight/booking, actual source/match times and snapshot once identity;
+  observational calibration with the original LE1/LE6/L8 ports; and one forward-only
+  STRESS Shadow runtime with an original durable sink ACK. The same independent
+  source review is CLOSED0; scoped static checks pass. Linux/native are UNRUN.
+- The BT21 read-view successor consumes the original fresh P14 PaperObservation
+  port and byte-identical approved LE1 kernels. It retains exclusions, versions
+  and source references, builds original lineage episodes and reports native
+  design effect/HAC/effective sample size. Missing genuine STRESS2 and bounded
+  page coverage remain explicitly UNKNOWN; they do not become e-values or PASS.
+  Direct controls are written and source-reviewed CLOSED0, Linux UNRUN.
+
+- Native PAPER gate artifact/codec and original Core FULL AuditLog publisher are
+  pushed at `44e3e77e83494f3780f70afc7612d8a1cc80bb4a`. The original payload
+  hash/sequence receipt follows durable ACK; rollback, cancellation and reopen
+  controls are written. Same source review CLOSED0 and scoped statics pass;
+  Linux remains UNRUN. Missing source/window/STRESS/family facts remain UNKNOWN.
+- The T0/T1 successor now records original expired/rejected no-fill outcomes
+  without zero-quantity fills, reconciles immutable GTD expiry, and consumes
+  original mark event/availability without a fabricated MarketFrame or L2 ID.
+  Native liquidation and signed funding reuse the same financial engine.
+  Causal mark facts survive later observations and snapshot restart; absent
+  mark fields preserve old v1/T2 durable bytes. The same independent review is
+  CLOSED0; scoped Ruff/format/mypy pass; all new functional controls are UNRUN.
+
+- The next implementation adds bounded highwater pagination with original UTC
+  window selection and the exact P14 absolute deadline, native OBSERVE/SHADOW
+  first-LIVE DATA through the shared original P16 gate, and the concrete original
+  Core FULL AuditShadowSink with idempotent append/read/reopen. The same integrated
+  source review is CLOSED0 for these slices; scoped statics pass. Their functional
+  controls are UNRUN. Original stage/archive/learning producer attachment remains
+  OPEN; missing sources stay UNKNOWN, and counterfactual DATA is not SHADOW proof.
+- Official QUAL-P13-RUNTIME-XB-20261202 ended RED on frozen clean
+  `720feb88d3d5154cfa6dd3f7f3b7e20bda2018bc`, base `cae25ccbf64eeaa950fa920aa9db7fe0bb9657ef`.
+  Full pre-gate exited0, derived B58/A14. The earlier full static pre-gate on
+  `0e1832293a` was RED only for a concurrent mutable-property type narrowing in
+  the shadow test; the test-only fresh read repaired it. Runtime B ended with 7641 passed and 33 failed (34 findings including the
+  step exit); source identity is proven clean and unchanged. No phase GREEN.
+
+- Original P14 Reader/TrainingRepository runtime closure is now adopted from
+  `8c2bd361f3636714b66482db5e6f1ba9b819a5dc` (eight exact Python files), with
+  exact SQL6 `47aacb7df9ab820e7504a622c2d084108b231249` and SQL7
+  `aa0e24e4a0bf603c063cd2799bea3807963531b5`. P6 released only registry
+  tuples6/7 and the current PaperRepository result_batches read/deadline method.
+  No old SQL, ordinal, financial body or second writer changed. P9 released its
+  original fifteen-line InvocationPublication DTO append from `6ee3f0321d`;
+  prior source bytes/AST are retained. The same review is CLOSED0, scoped
+  Ruff/format/compile and strict mypy11 pass; runtime remains UNRUN. The single
+  session now uses this actual Core FULL reader and empty-cut UNKNOWN publisher.
+
+- Finite original-engine and Shadow-cap measurement control is built in
+  `tests/unit/paper/test_native_measurements.py`, SHA256
+  `3121c26ae571ed566fdb2304599ab225d8eda2e467ac886560eb9c12eabd6cea`.
+  Its one owned child measures actual CPU/wall/RSS, original Core operations,
+  scheduler readback and fresh loop-governed partial/full cap counts. It preserves
+  the original absolute deadline and records raw results without invented limits.
+  Integrated source review CLOSED0; Ruff/format/mypy and embedded child compile
+  pass. Execution is UNRUN; router identity, deployed role, registered runtime
+  caps, native REST and current SafeBox-hop acceptance remain OPEN.
+
+- Original calibration DTOs now have one neutral definition in
+  `trader_domain.learn_realism`, retaining original record fields/signatures and old adapter
+  aliases. The bounded canonical codec preserves Decimal quantum, ordered source
+  rows and UNKNOWN. Integrated review caught and repaired an exchange-input bound
+  incorrectly applied to a valid 60-digit derived residual. Original calibration
+  driver/LE1/sink semantics are unchanged; source review CLOSED0 and scoped
+  statics pass. Actual P14 LE6 Store custody/adapter and Linux execution remain OPEN.
+
+- Public `core_fast_projection` now exposes the original FAST flag/cash helpers
+  for one actual SIM/BACKTEST book, with explicit caller quote freshness and
+  native cash units. Model2 funding records its genuine fill prefix before
+  liquidation, so later ordinary closes cannot drop earlier FAST funding.
+  The original cash/FX/fee math is retained. Legacy v1 wire is unchanged; old
+  income without causal facts refuses complete-history projection. Same review
+  CLOSED0 and affected statics pass; 32 functional cases are written UNRUN.
+
+- One original `calibration_exclusion` policy now serves both adapter and Core
+  custody. MeanResidualBound and haircut accept genuine finite derived LE1
+  precision through one validator; native exchange-input bounds remain intact.
+  The 60-digit upper-bound regression and nonfinite controls are written UNRUN.
+  Same source review CLOSED0 and scoped Ruff/format/compile/mypy6 pass.
+
+- The six released risk consumers now bind the actual paying-venue ladder
+  state, original event/revision/ACK, policy and inputs to current ledger
+  reference capital. Engine and independent verifier enforce the same native
+  budget through separate original math. Missing/stale/conflicting bindings
+  hold; v1 policy source and absent legacy wire are preserved. Same review
+  CLOSED0 and scoped statics pass; 12 affected controls are written UNRUN.
+  The actual SYSTEM/Core FULL publisher and same-snapshot policy/input bridge
+  are now built and source-reviewed; native activation and genuine observation
+  suppliers remain OPEN.
+
+- B720 functional failure causes are repaired: 16 priced matched-order
+  fixture calls now supply their required GTC (15 failing cases); the one
+  Shadow fixture constructs valid PAPER scope/client/dispatch together (six
+  cases); PaperVenue preparation retains native profile dataclasses instead
+  of dumping them to dictionaries before strict validation (three cases).
+  Numeric/original shadow oracles and restart controls remain intact. Same
+  integrated review CLOSED0 for the one production line; affected statics pass.
+  These 24 controls remain UNRUN on the successor. P16's measured current
+  pre-gate also exposed one inherited native LAB Ref fixture derived from its
+  own MAX_REF_CHARS. It now uses independent literal160 with unchanged
+  assertions/native Ref semantics and no PAPER opaque-namespace change. The owner-released AST-only
+  legacy-source fence and obsolete ladder prose assertion are removed, with
+  literal v1/v2 wire tests and every real risk/replay/validation control kept.
+  The eight architecture/mutation failures now have the exact V2 source repair
+  applied under P13-ORIGINAL-STORE-COMPOSITION-APPROVED-20261203 (decision on
+  main61b0563). Only runtime/first_live compose the original Store; pure engines
+  retain indirect DB/Binance bans and every PAPER path retains its Binance ban.
+  Cleanup errors still propagate, and M5-74 keeps its original RUN/fault/killer.
+  All nine applied file hashes match the reviewed proposal, same integrated
+  source review CLOSED0, Ruff/format/mypy7 pass. Actual controls/mutation remain UNRUN.
+
+- The concrete `OriginalCalibrationSink` and its five direct Store cases are
+  built against the byte-exact original P14 LearnRealismRepository from
+  `fea115a8d161ac9505e8e936d6fe2de7cce030fe` (blob1ec946c78500ee67771ef39991aba52bb56f5567).
+  Its owned shielded task preserves the physical receipt/error through
+  cancellation and the original deadline, including completed expired replay.
+  Three original docstring-only package initializers are adopted exactly.
+  Same integrated source review CLOSED0 and scoped statics pass. SQL9-12 and
+  their registry tuples are now assembled from the released originals: runtime custody,
+  reopening and activation remain UNRUN/OPEN, with no L8 installation claim.
+
+- The real calibrator-to-Store ACK race is repaired: one owned task awaits
+  the actual sink and installs its candidate synchronously before the caller
+  timeout/cancellation is propagated. A successful late FULL cannot lose the
+  local completed batch; a failed Store write installs nothing. The causal
+  control holds native COMMIT after its last deadline check, expires that same
+  caller context, then checks receipt/state and exact expired replay without
+  extra LE1 or SQL work. Same integrated review CLOSED0, affected statics pass;
+  the control is UNRUN pending the original schema and official Linux admission.
+
+- Original Core migrations9/10/11/12 are assembled byte-exactly from P14's
+  frozen owner offer after P6 release. Core1/3/4/5/6/7, all historical SQL,
+  PAPER2 and market5 remain intact; no Core8 or unoffered PAPER8 is added.
+  Paired E4 expectations name the actual thirty tables and Core12/PAPER2,
+  retaining checksum, unknown/future-schema and FULL controls. Same integrated
+  review CLOSED0 and affected statics pass. No SQL or runtime tests have run
+  on Windows; migration/custody qualification is still required on Linux.
+
+- Calibration restart hydration now reads the original P14 c02e6d65 physical
+  exec_step cut through bounded pages and installs the exact completed batches
+  atomically into the existing FillCalibrator. Original observations, Decimal
+  text, bounds, labels and exclusions survive without LE1 recall or another
+  write. Same absolute deadline is checked during validation and before install;
+  exhausted resources/expiry never install a partial window. The old repository
+  body remains byte-exact; its owner tests retain every control with only the
+  missing fixture import wired to the existing actual Core calibration fixture.
+  Same integrated source review CLOSED0; Ruff/format/compile and mypy6 pass.
+  Actual FULL/reopen/expired replay, pagination, resource and expiry controls are
+  written UNRUN. This custody does not install L8 or fabricate source quality.
+
+- Recorded financial wrapper parity is built from the exact original P12
+  ReferenceFinance offer073421 and only its named native import closure. Four
+  original P10 b341 readonly FAST definitions close the actual constructor gap
+  without changing intent fields, IDs or wire defaults. One test drives genuine
+  BACKTEST Risk/DispatchPlan and the original P5 synthetic PAPER public API from
+  recorded order terms, with nonzero maker fill, adverse funding, protective
+  close, exposed-position FULL reopen and four real ReadClient public GET paths
+  behind the transport spy. It independently preserves the refusal of a genuine
+  PAPER GateEnvelope without the original economic Source. No envelope is
+  stripped, book is cast or native Source fabricated. Same integrated review
+  CLOSED0 SOURCE ONLY and Ruff/format/mypy/compile11 pass; execution is UNRUN.
+  Native PAPER Source/Risk positive and SimExchange FM2 parity remain OPEN.
+  Canonical p12-finance-consumption.json SHA256
+  `a185e24f490b4ef51ffa78d01bf7e5b28c48de721dc975332e0cc2e68a34a037`
+  binds the original source and current eleven-file control scope.
+
+- The original capital bridge now emits CapitalAllocationChanged plus its
+  native state record through the same retained physical Writer, DB parent CAS
+  and FULL transaction. It installs the completed financial root while retaining
+  clock/market publications; cash, H1 and existing receipts are unchanged.
+  Policy and Inputs read the actual resulting BookSnapshot. The pure ladder
+  adapter owns no Store or alternate ledger. Eight actual persistence/reopen,
+  deadline, cancellation and affinity-correct concurrent ENTRY controls are
+  built; same integrated source review CLOSED0 and affected statics pass.
+  All are UNRUN. The legacy concurrent ENTRY parent-conflict/Stale mapping and
+  actual StepFacts/review supplier remain OPEN; absent facts stay UNKNOWN.
+
+- The original OP4 e443 RAW/GAP producer is composed by its eleven-path delta;
+  current clock contracts are preserved. The PAPER reader projects original
+  aggregate ID, trade time, quantity, aggressor, receipt and captured clock from
+  the same finite EventSubscription. Actual local post-dequeue failure records
+  sticky subscriber loss before propagating its original error. Thirty-five
+  controls are built. Both new pure PAPER leaves remain inside DB/Binance bans;
+  no Store exception was added. Same review CLOSED0, Ruff/format/mypy15 pass,
+  execution UNRUN. BBO is not L2: immutable full-book/mark/contract capture at
+  the original RAW receipt and WatchControl/service attachment remain OPEN.
+  No latest-book look-ahead, financial-feed eligibility or quality ACK is claimed.
+
+- Original Core preflight admission is reused byte-exactly from P12 98525f12:
+  the same input/sequence/quantity checks now have public pure ports for wrapper
+  validation before any clock/pending financial advancement. Exact-clock checks
+  remain at application; the other sixty-two methods and financial/matching
+  bodies are unchanged. Same integrated source review CLOSED0/static1 pass;
+  SimExchange now consumes only the three original offered wrapper hunks:
+  native book ID forwarding and original trade/availability through public
+  preflight before clock/pending IOC advancement. Other fifty-nine Sim methods
+  are unchanged. Nine public wrapper controls are built; same source review
+  CLOSED0 and Ruff/format/compile/mypy2 pass. Tests and full wrapper/phase
+  qualification remain UNRUN/OPEN.
+
+- The missing eighth exit metric, shadow_non_allowlisted_requests, is now
+  implemented from each original recorded policy verdict. Unmeasured legacy
+  requests remain UNKNOWN; zero requires observed SHADOW requests and known
+  allowed verdicts for every request. A recorded denial remains FAIL beside
+  unknown/unobserved sources. Existing seven checks keep their semantics and
+  order. Same integrated source review CLOSED0, Ruff/format/compile/mypy4 pass;
+  direct controls and affected mutations are UNRUN. Actual runtime collection,
+  native session evidence remains OPEN; the released registry binding is below.
+
+- The live RAW reader now consumes exact normal quantity nq, retaining original
+  q/nq together for audit. Missing nq is UNKNOWN without q fallback; nq zero
+  produces no normal print and no fabricated gap. Bounds/nonfinite inputs refuse
+  and actual post-dequeue losses remain sticky. Same source review CLOSED0,
+  Ruff/format/compile/mypy2 pass; new cases are UNRUN. Archive selection remains
+  an independent actual-header decision under F30a.
+
+- P6's released phase13 registry now names the eight approved metrics plus the
+  unchanged COMMON3, with dependency13-to5 and the LIVE lock preserved. No
+  setting/default/result is added. Same source review CLOSED0/static2 pass;
+  strict boolean/missing/extra/dependency controls are UNRUN. Runtime facts and
+  acceptance remain unmeasured until the actual session records them.
+
+- The bounded transport recorder is built at the original HttpTransport seam.
+  It retains only role, method, path and the original origin/TLS policy verdict;
+  requests, deadlines, responses and owned close remain delegated unchanged.
+  Overflow or an unrecordable path makes the trace incomplete and prevents exit
+  facts from attesting partial counts. Same integrated source review CLOSED0,
+  Ruff/format/compile/mypy4 pass. Direct controls and native attachment are UNRUN;
+  no missing role, real-position SHADOW protection or external evidence is filled.
+
+- First-live composition now constructs the original PromotionRepository stage
+  reader and original gate. The eight prerequisites are byte-exact from P16's
+  frozen 2e8fd207 offer; previous first-live definitions remain unchanged. Four
+  direct controls retain empty native stage as UNKNOWN through actual FULL and
+  reopen, and retain physical owner/absolute deadline errors. Same integrated
+  source review CLOSED0, Ruff/format/compile/mypy10 pass; execution is UNRUN.
+  Nonempty original stage, mode/intent/twin custody and evidence remain separate
+  actual producers; this factory adds no mode, stage or gate PASS.
+
+- Full official static pre-gate on clean current-main carrier 436b21fd91
+  finished RED with two test-only findings; strict mypy passed all 152 changed
+  Python files and no source/fence/pin/async/control error was reported. The
+  repair uses independent limit fixture 1001 for the original bound1000 and
+  UTF-8 for the owned Linux /proc/status read. Assertions, product bounds and
+  measurement behavior are preserved; scoped Ruff/format/compile/mypy2 pass.
+  The original RED log is retained at p13-static-20261203/pregate-436b21.log;
+  successor877374493f passed the full static pre-gate on all152 changed Python
+  files, with derived B85/A30 scopes. Canonical pregate-877374.log/json bind
+  exact source/tree/base and original tool hashes. This is STATIC only;
+  Linux B/A, native train and actual runtime evidence remain UNRUN/OPEN.
+
+- The recorded financial comparison now also drives the actual SimExchange
+  public wrapper for BASE/STRESS. It retains genuine SIM Risk/DispatchPlan
+  envelopes, the same tape/availability/starting capital, and reads public
+  positions/balances/fills/income/protective-stop results at four cuts. The
+  independent Fraction oracle and original PAPER FULL/reopen/refusal controls
+  are unchanged. Scoped Ruff/format/compile/mypy1 pass; the expanded existing
+  case is UNRUN. This proves no native Source, SIM persistence, H-6 STRESS2 or
+  cross-book identity before execution.
+
+- Measured observation coverage now distinguishes a completed actual role
+  operation with zero HTTP from an unbound role. The original request-only API
+  remains compatible; explicit pending/failed/lost coverage cannot attest zero,
+  while measured violations remain FAIL. The owned operation handle retains
+  completed results, original cleanup tasks/errors and the absolute deadline;
+  unused/expired cleanup grants no completed operation, and later explicit
+  cleanup retry cannot erase a failed interval. Recording loss stays scoped to
+  its actual origin. Same integrated review CLOSED0 and scoped static4 pass,
+  including actual local Shadow-engine zero-HTTP and cancellation/cleanup race
+  controls, all UNRUN. Original native observer attachment remains a P6 seam;
+  this source does not prove real-position SHADOW protection or native binding.
+
+- H-6 source reconciliation remains an actual financial prerequisite: the
+  current queue STRESS flag does not implement paired T2 2x costs/worse-of,
+  adverse-only funding over +/-15 seconds, whole-margin/profile-window
+  liquidation, or delivery/delist settlement. The native service still selects
+  v1 and one median RTT/profile. Closing PLAN1687 assigns funding/liquidation
+  to original BT10/H-6; P13 adds no second implementation. The upstream owner
+  is building the original same-engine port; P13 must then bind paired PAPER
+  operations/FULL/recovery and consume one adverse-funding witness. No queue,
+  LAB label, haircut or HYPOTHETICAL outcome proves genuine PAPER STRESS2.
+
+## Current resource hold
+
+P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
+TERMINAL EXIT1, 7641 passed/33 failed. Official result identity is
+PROVEN_CLEAN_AND_UNCHANGED and its frozen worktree was removed. Archive SHA256
+`81262712b7a1c5f7aee3de4b345fa4fbad69a801f8ccc192f2019660f6e0afe9`
+passed one CRC check (16 members). The exact owned Docker label had zero
+containers at `2026-12-02T20:24:29.7974229Z`. Proof is canonical
+`p13-resume-20261202/qualification-720-cleanup.json`; slot2 returned to P6.
+No A or repair job was launched on known RED.
+
+Source repairs and new construction remain UNRUN. Native target remains test3
+after accepted x86, the official shared target lock and explicit capacity
+admission. Prior P6 Native81723/test physical UNKNOWN remains preserved; this
+cleanup says nothing about that foreign run or production.
+
+## Measured first gap
+
+The measured missing path was v1-only settings/transition state and no original
+engine queue/audit consumer. The current package now extends VenueCore and
+PaperVenue in place: explicit opt-in FM2 BASE or STRESS policy, original book
+identity and typed trade input, FIFO shared-print consumption through the
+existing financial preflight/fee booking, native fill audits, atomic queue
+rollback and complete snapshot/strict-codec recovery. Default v1 fields/bytes
+remain unchanged. `PaperVenue.observe_trade` commits the original MARKET
+transition before returning and rejects changed input under a repeated trade
+identity. Direct cases include partial fills, latency-window depth expansion,
+margin refusal, reduce-only/cancel and low-precision recovery; two actual Store
+close/reopen cases cover BASE/STRESS, fees, no-touch and duplicate delivery.
+These cases are written, not yet executed; static checks are not runtime acceptance.
+
+The original-coordinate OP4 RAW/GAP producer and PAPER data reader are now
+composed. Immutable full L2/mark/contract capture at each RAW receipt and the
+WatchControl/service attachment remain missing. Service defaults are still v1;
+this package does not claim native paired PAPER results, genuine calibration,
+complete Lab/Sim parity, native runtime acceptance or full BT18 closure.
+
+## Remaining work and exit evidence
+
+This is the single remaining-work list. Each row remains OPEN until its actual
+producer, test, exact source and accepted evidence are linked here.
+
+| Scope | Required remaining result |
+|---|---|
+| BT17 latency/feed | Original OP4 RAW/GAP producer and PAPER data reader are built, source C0/static only. Bind immutable full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
+| BT18 FM2 | Queue/FillAudit/native booking ports are built, not full H-6. Consume original BT10 same-engine 2x/worse-of, adverse funding +/-15s, whole-margin/profile-window and delivery/delist; then bind native v2 cost/BASE-STRESS latency, paired PAPER FULL outcomes and the required adverse-funding test. No second funding/liquidation engine. |
+| BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and qualify the now-built actual SimExchange FM2 comparison; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
+| Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
+| BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
+| BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |
+| BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |
+| Capital ladder | Runtime/journal, six Risk consumers and actual original SYSTEM/FULL/CAS publisher/same-cut Policy+Inputs are built, source C0/static only; all new controls UNRUN. Original 1000/950 band, four rungs, immediate down, true drawdown release/restart10 and AI tighten-only remain. Bind genuine StepFacts/review supplier, resolve legacy concurrent ENTRY Stale seam and prove native durable activation/recovery; no memory ACK. |
+| BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
+| Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |
+| Exit registry/report | Eight approved L0 metrics and released P6 registry13+COMMON3 are built, source C0/static only. Qualify strict registration controls and bind bounded original transport recorder and actual same-session attachment/publication. No readiness/soak or empty/unknown PASS. Pump report consumes P10 records when delivered. |
+| External components | Close every allocated phase/project comparison or licensed adoption row, preserving the approved default REFERENCE_ONLY and any measured-gap-only adoption. No silent NOT_SELECTED decision. |
+| Qualification | Full pre-gate, affected Linux B and required encoding/file-I/O A, relevant safety, required mutations once per changed subject; one initial whole x86/native final train, then impact-based repairs with explicit old/new association. |
+| Closure | One integrated independent source/evidence review, exact-head PR merge/tree verification, applicable authorized release/deploy, sync and owned cleanup. LIVE and RouterOS remain user acts. |
+
+The required exit targets (not measured passing facts) are `paper_non_get_requests=0`,
+`shadow_order_creating_requests=0`, `paper_to_account_paths=0`,
+`twin_collisions=0` (existing evidence), `gap_replay_goldens_green` (existing
+evidence), `calibration_labels_present` and `void_soak_absent`. The same spy
+session must supply `shadow_non_allowlisted_requests=0`; the real-position
+SHADOW protection/reduction witness is still required. COMMON checks and
+applicable mutation survivors remain obligations. `readiness_computed` is retired.
+
+Seven source comparisons are COMPLETE_SOURCE_COMPARISON / REFERENCE_ONLY,
+with zero runtime adoptions and zero NOT_SELECTED decisions. Canonical packet
+`.cache/integration/p13-resume-20261202/external-comparisons.json`, SHA-256
+`c752a704f0d64660dbb1f51f2dbcde6bc76fe4877eff07fa5705e96650c8d688`, binds
+exact `dd0ea3d98d` / tree `f626dd2768`, upstream revisions/licenses/dependency
+dispositions, local source/test hashes and concrete control nodeids. This is
+completed source analysis, not execution, numerical parity, legal approval or
+whole-phase acceptance. Later fixture repairs retain the same numerical inputs;
+their actual source association must accompany qualification.
+
+| Project | Completed comparison and useful control |
+|---|---|
+| Cryptofeed | Preserve exchange/receipt clocks and aggressor conversion through original quality admission; existing freshness and queue-side controls. [Pinned source](https://github.com/bmoscon/cryptofeed/blob/f3e9096d4606656474f9dce6cf730e6ba7bf680e/cryptofeed/exchanges/binance.py). |
+| CCXT | Unified precision/product conventions do not replace original listing, quantity-unit and native-filter checks. [Pinned precision source](https://github.com/ccxt/ccxt/blob/4e73a0d8e1f48d8c57d0f5fdc5645bc9afba0082/python/ccxt/base/decimal_to_precision.py). |
+| Freqtrade | Dry-run/full-fill assumptions cannot supply our queue, observed latency or durable financial evidence; keep partial/queue/restart controls. [Pinned source](https://github.com/freqtrade/freqtrade/blob/5defb92b6064de80c19c197f7d7668015118f4ba/freqtrade/exchange/exchange.py). |
+| Hummingbot | Reference order/fill accounting, but paper matching assumptions do not prove observed queue priority or our journal recovery. [Pinned paper source](https://github.com/hummingbot/hummingbot/blob/9af100d6822da7d2d0291a906c730ef172284ee2/hummingbot/connector/exchange/paper_trade/paper_trade_exchange.pyx). |
+| Jesse | Offline report conventions do not replace reconciled net PAPER outcomes, explicit fees/funding or book/quality exclusion. [Pinned metrics](https://github.com/jesse-ai/jesse/blob/54f99227fd801b4b90166fcd5be07ac2828f329e/jesse/services/metrics.py). |
+| NautilusTrader | Queue/consumption settings and event tie-breaks must be fixed in a comparison; default touch behavior is not our STRESS oracle. Keep no-touch/consumed-liquidity controls. [Pinned fill models](https://github.com/nautechsystems/nautilus_trader/blob/27a8e54e7ac3c57d6cbf8891f0283dfbaee97317/docs/concepts/backtesting/fill-models.md). |
+| QuantStats | Supply aligned crypto returns and explicit quality exclusions; missing-data/chart and benchmark defaults cannot certify PAPER continuity. No adoption gap established. [Pinned reports](https://github.com/ranaroussi/quantstats/blob/d1a214fb906e76f974f45cdccf923b601c67a756/quantstats/reports.py). |
+
+TA-Lib's test-only indicator oracle and the detailed DuckDB, TradingAgents and
+AI Hedge Fund research-input tasks belong to P12's allocation. Preserve that
+phase's evidence and the closing amendment; do not invent P13 runtime imports
+or duplicate its tests to fill this ledger.
+
+## Ownership and integration
+
+P13 owns its domain leaves/direct tests, the in-place paper adapter/VenueCore
+FM2 package and this evidence. P6 keeps Store, Risk, service composition,
+runner, configuration and existing financial test hunks. P12 keeps lab
+fill/latency/cost/result-record contracts. OP4 uses its existing planned event
+paths; a missing producer is an integration dependency, not authority to add
+a parallel event stream. The original financial `paper_financial._core` now
+forwards the persisted maker queues, fill audits, book sequence and trade
+sequence into the same CoreSnapshot under the earlier named P6 release.
+The historical owner proposal remains in canonical cache; its source gap is
+closed, with current combined financial/runtime acceptance still OPEN.
+Frozen qualifying source remains immutable until terminal.

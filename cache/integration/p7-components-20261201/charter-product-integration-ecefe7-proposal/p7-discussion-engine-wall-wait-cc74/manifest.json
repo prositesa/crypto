@@ -1,0 +1,89 @@
+{
+  "status": "CACHE_ONLY_BEFORE_CONTROL / LINUX_UNRUN / NO_PRODUCT_CHANGES",
+  "exact_base": "cc74e43d45e8dfac748c336c3bf118afe0e99043",
+  "exact_tree": "f8e764240567af2a8d0fee73dbed4005dbf2e9d0",
+  "node": "tests/unit/service/test_discussion_owned_wait.py::test_timed_final_wait_preserves_original_mono_duration_under_forward_wall_step",
+  "test_source_sha256": "5ca60383ff8b38797c50abcac8f339c8e44a10555d758a0bc0054e99cfb6f88a",
+  "patch": {
+    "sha256": "dced6c2e5f4c8a38c468d17ed6a3f40d8bd094459050773771876fd10a138e9c",
+    "bytes": 6252
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\p7-discussion-engine-wall-wait-cc74",
+  "unchanged_source_contracts": {
+    "src/trader/agent/brain/discussion_engine.py": {
+      "sha256": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+      "sites": {
+        "def _call_deadline(": 900,
+        "remaining_ms = order.call.deadline_ms - now": 918,
+        "if remaining_ms < 0 or (deadline is not None and self._utc() > deadline):": 919,
+        "async def _attempt(": 927,
+        "async with asyncio.timeout(max(0, deadline - self._utc()) / NS_PER_S):": 969
+      }
+    },
+    "src/trader/agent/brain/timing.py": {
+      "sha256": "ca269a6b78367af7b98073ab3c0672aa430acc921443e361817fb3dd68d63c71",
+      "sites": {
+        "def deadline_within(": 22
+      }
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "sha256": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c",
+      "sites": {
+        "def submit(": 2994,
+        "async def _read_charter(": 3070
+      }
+    },
+    "src/trader/agent/brain/budget.py": {
+      "sha256": "78de3c67ef32d00e8c06cc39f53cc0c674614d6e8071d44eb658abfc2419080c",
+      "sites": {
+        "def _now(": 257,
+        "def _ledger(": 279
+      }
+    },
+    "src/trader/sys/service/brain_account_context.py": {
+      "sha256": "c126c930229fbbff4bc95f5f1629e5a5e1ae94ce4081ba755006e06f4cf63853",
+      "sites": {
+        "def publish_invocation(": 1431
+      }
+    },
+    "tests/unit/service/paper_v3_fixture.py": {
+      "sha256": "c4de6a7e6b64b70bf19f35a7626a7a68e9e2f4b6f55590419588525141bc33b8",
+      "sites": {
+        "async def production_world(": 757,
+        "async def drive(": 967,
+        "class PendingReader:": 136
+      }
+    }
+  },
+  "cause": {
+    "scope": "Same live DiscussionEngine consumes its actual saved EpisodeOpenedRecord, original window, and exact durable compiled FINAL plan. The test calculates retained per-role allowance from the original owner monotonic origin, not from a new deadline.",
+    "treatment": "After the real Runtime.submit admitted the native FINAL job, inject +2ms wall movement on the same test clock while leaving mono and original scope unchanged. Before injection the raw UTC and retained mono allowances must agree. No timer size is extended and no event loop wake is inserted.",
+    "observation": "Only the FINAL task's first real asyncio.timeout object is captured; the original asyncio timeout factory, returned object, actual scheduling, and Runtime behavior are unchanged. Its entered wait is confirmed during the actual native FINAL receipt, after original Charter read, publication and typed parsed completion.",
+    "expected_before": "Current DiscussionEngine._attempt arms a real wait exactly 2,000,000 ns shorter than the saved per-role owned duration. The primary assertion is the unchanged agreement that a monotonic consumer should meet. No runtime failure is claimed yet.",
+    "separate_unmeasured": "DiscussionEngine._call_deadline still vetoes using raw wall and corrected exchange immediately before submission; this control deliberately shifts AFTER submission to isolate _attempt rather than trying to prove both faults with one intervention."
+  },
+  "hard_preconditions": "Unmodified default PREDICT_ONLY native factory must produce real START, Opening, FINAL plan, keyless declared Charter reply and parsed native FINAL1 receipt. If the actual run refuses earlier, the handoff reason or typed refusal is the first measured result, not a timing reproduction. No PAPER authority or paid call is inferred.",
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    },
+    "compile": {
+      "exit": 0
+    },
+    "input_sha256": "5ca60383ff8b38797c50abcac8f339c8e44a10555d758a0bc0054e99cfb6f88a",
+    "first_ruff": "Postponed pytest type annotation moved into TYPE_CHECKING."
+  },
+  "apply_readback": "Exact raw LF forward/reverse, test path newly absent at base, no product diff."
+}

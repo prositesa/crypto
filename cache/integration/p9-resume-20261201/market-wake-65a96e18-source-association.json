@@ -1,0 +1,84 @@
+{
+  "after_source": "65a96e18c1a9937ebeb1bf03ba7fdf6b76d4940e",
+  "base": "3bd8703598c0e6e14658889779069eee9add53af",
+  "before_control_source": "25288f1a7b8b3004b5a1fcc61c7944005d04dc1d",
+  "branch": "codex/p9-market-wake-repair-3bd",
+  "claim": "fcb7b0109b52ed81a570c13663f9ff10dea178d6",
+  "controls": {
+    "assertions": [
+      "orders initially completes alone",
+      "market is initially pending",
+      "event task returns SAME event, delivered1/pending0, readiness True",
+      "closed feed raises SAME actual FeedClosedError",
+      "both actual tasks done and not cancelled"
+    ],
+    "existing_three_controls": "unchanged; rerun affected module when official Linux allocation exists",
+    "functional_after": "UNRUN",
+    "functional_before": "UNRUN",
+    "node": "tests/unit/service/test_brain_order_waiters.py::test_market_completion_during_order_wake_is_harvested_before_readiness",
+    "parameters": [
+      "event",
+      "closed"
+    ],
+    "producer": "Actual BrainService fixture + public EventBroker/EventSubscription + two actual finite asyncio tasks. Existing cleanup await scheduling wrapper publishes one real event/closes actual feed before original retirement harvest."
+  },
+  "files": [
+    {
+      "after_blob": "2616d4bbf73fc58d83797baecfac7f1df957cb72",
+      "after_bytes": 50679,
+      "after_sha256": "6a48b6ee29db7d7c22a34d915f57a75c45d1ec8669944fc3d15e362dede3aa76",
+      "before_blob": "3d4bd7b3914dab763664c2d0328d2ad6aa88ea22",
+      "before_sha256": "5a063c8a45079c2fb3f59e6c785451ed12984b90acbfde623a1ac1bca1aa1d17",
+      "path": "src/trader/sys/service/brain.py"
+    },
+    {
+      "after_blob": "3023bc1c55b45a3a36ab14d3fe34453538ff8a7e",
+      "after_bytes": 5130,
+      "after_sha256": "2903719991559b7263ff9209e4204f2c2f5c5d1dfea2e2a1dce21ed7dd2c3977",
+      "before_blob": "6bbd316ea87972d1d9b0d169ff5bfb9774353f01",
+      "before_sha256": "a1ec75353d60bf0d73a0ab81f5f9b827d272b397f1da253680ed81e49b378418",
+      "path": "tests/unit/service/test_brain_order_waiters.py"
+    }
+  ],
+  "git": {
+    "push": "terminal0 normal push",
+    "remote_readback": "exact MATCH 65a96e18c1a9937ebeb1bf03ba7fdf6b76d4940e",
+    "status": "clean"
+  },
+  "jobs": {
+    "linux": 0,
+    "native": 0,
+    "ssh": 0
+  },
+  "patch": {
+    "bytes": 4663,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\market-wake-3bd-65a96e18.patch",
+    "sha256": "c9e2eaefde233d7d000f703bea02acfc599fdf47ee5e0e1e3cfc365257fc9735"
+  },
+  "preservation": {
+    "HANDOFF": "byte exact base; temporary claim preserved in Git history",
+    "Risk_preview_missing_port": "unchanged NONE/HOLD; no real financial facade invented",
+    "all_old_BrainService_methods_except_next_market_wake": "AST exact base",
+    "before_production_brain": "byte exact base",
+    "old_waiter_controls": "AST exact base",
+    "other_11_of_original_13_source_paths": "Git exact base"
+  },
+  "review": "Parent SAME source review extension pending; no independent new review or C0/qualification credit",
+  "review_cause": {
+    "classification": "SAME OPEN1; cached initial asyncio.wait market readiness omitted a real event consumed during retirement scheduling",
+    "original_review_sha256": "fdf1848d40b5970efc29fb96351f38c792399d729d118d142ab0d72fd83066a1"
+  },
+  "source_fix": "Read market.done() and not market.cancelled() only after original _finish_market_waiters successfully harvests both actual task results. Existing error/cancellation helper bodies unchanged.",
+  "static": {
+    "after": "compile2/Ruff2/format2/strict follow-imports normal2 PASS",
+    "before_control": "Ruff/format/strict normal1 PASS",
+    "first_control_check": "Ruff3 and format1; corrected type-only import/list parametrization/split assertion; actual FeedPolicy enum checked before freeze"
+  },
+  "sync": {
+    "claim78527": "terminal1 LOCK_HELD",
+    "finish": "not yet launched; preserve lock",
+    "start23339": "terminal1 LOCK_HELD"
+  },
+  "tree": "055499f9c5f7e3bc5018038adfe2db507b5cee5f",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-market-wake-repair-3bd"
+}

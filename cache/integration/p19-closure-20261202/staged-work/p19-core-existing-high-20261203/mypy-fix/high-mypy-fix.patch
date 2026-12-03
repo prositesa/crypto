@@ -1,0 +1,33 @@
+diff --git a/src/trader/store/writer_thread.py b/src/trader/store/writer_thread.py
+--- a/src/trader/store/writer_thread.py
++++ b/src/trader/store/writer_thread.py
+@@ -35,6 +35,8 @@
+ 
+ 
+ class WriterThread:
++    _opening: Future[SchemaFact] | None
++
+     def __init__(
+         self,
+         settings: DatabaseSettings,
+@@ -67,7 +69,7 @@
+         self._owner_thread: threading.Thread | None = None
+         self._closed = False
+         self._reader: ReaderThread | None = None
+-        self._opening: Future[SchemaFact] | None = None
++        self._opening = None
+         self._existing_core_deadline: int | None = None
+         self._existing_close_failure: BaseException | None = None
+         self._existing_core_joined = threading.Event()
+diff --git a/src/trader/store/runtime.py b/src/trader/store/runtime.py
+--- a/src/trader/store/runtime.py
++++ b/src/trader/store/runtime.py
+@@ -399,7 +399,7 @@
+         checked = _settings(settings, "core.db")
+         if wait_for_dead_holder is not True:
+             raise ValueError("WRITER_RECOVERY_WAIT_REQUIRED")
+-        if not callable(check) or type(deadline_ns) is not int:
++        if type(deadline_ns) is not int:
+             raise ValueError("EXISTING_CORE_STARTUP_CONTEXT_REQUIRED")
+         _require_off_loop("EXISTING_CORE_OPEN_ON_EVENT_LOOP_REFUSED")
+         # Serialize only admission with legacy openers; no constructor or I/O under either lock.

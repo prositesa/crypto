@@ -1,0 +1,142 @@
+{
+  "format": 1,
+  "state": "UNAPPLIED_PROPOSAL; OWNER_NATIVE_LEASE_AND_WIRE_CONTRACT_PENDING",
+  "source": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "source_public_only": true,
+  "source_pins": [
+    {
+      "path": "deploy/router/brain_account_homes.py",
+      "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e"
+    },
+    {
+      "path": "deploy/router/brain_spawn_helper.py",
+      "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8"
+    },
+    {
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec"
+    },
+    {
+      "path": "src/trader_safebox/attestd/helper_client.py",
+      "sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d"
+    },
+    {
+      "path": "src/trader_safebox/attestd/execution.py",
+      "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
+    },
+    {
+      "path": "src/trader_safebox/attestd/server.py",
+      "sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63"
+    },
+    {
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "sha256": "0a9cb80cb4dfb57e6e145c9275d510691cc0b42e5623eb6c5d9e78711c5ae4a9"
+    },
+    {
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "sha256": "8bc28dc58d4322c2147b696913bb8ca134689de868938cb03973bfd0bac11785"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "sha256": "03f9dc8d66f24fd89f8bdeb50a7534b221f3eb59098644c8823e0e75a85c1d31"
+    },
+    {
+      "path": "src/trader/agent/brain/budget.py",
+      "sha256": "7531df45c6814c8b070ee89a258929200f8ff83c50ed760ad9bfcffde3882522"
+    }
+  ],
+  "actor_deadline": {
+    "actual_chain": [
+      "RootPolicy._bound_launch retains original AccountHomes.resolve AccountContext",
+      "RootPolicy.verify_tree and original _LeasedPolicy retain actual custody/held UID descriptor",
+      "new RootPolicy.original_call_deadline_ns delegates ONLY to SAME AccountHomes.call_deadline_ns",
+      "AccountHomes.check_context plus fresh _stamp/decode_context revalidate exact raw context/hash + actual BOOT/ns and issued<=now<expires",
+      "existing _now(clock) uses validated integer ns from actual MonotonicClock; no new clock",
+      "_serve_connection calls _launch_deadline before _spawn; original profile absolute deadline narrowed by actual protected expires_mono_ns",
+      "existing _monitor/_terminate/_finish_stage still own TERM/KILL/waitpid/UID-sweep/stage cleanup"
+    ],
+    "applicability": "Every actual bound CALL with supported original protected AccountContext except STATUS, whose existing path remains exact. Includes ordinary PROBE if indistinguishable: no CallPurpose authority inferred from schema/kind/hash. VERSION/unbound, LOGIN/REMOVE retain original paths. WORK/coordinator receive same cap only if original existing Root AccountHomes codec truly supports their context; this patch does NOT widen Root formats or profiles.",
+    "exact_cap": "Publisher e891 must already clamp protected expiry to SAME original per-plan/per-role monotonic cap (not parent maxF,D). Root then takes min(original profile deadline, exact protected expires). Logical expiry never claims physical cleanup.",
+    "changed_methods": [
+      "AccountHomes.call_deadline_ns (new)",
+      "RootPolicy.original_call_deadline_ns (new)",
+      "CallDeadlineOwner protocol (new scoped port)",
+      "_LeasedPolicy.original_call_deadline_ns (new explicit held-owner delegate)",
+      "_launch_deadline (new)",
+      "_serve_connection only existing _spawn deadline expression"
+    ],
+    "paired_hash": "RootPolicy._PRODUCTION_HOME_SHA computed from exact projected AccountHomes bytes; final fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+    "controls": "BEFORE behavior-neutral factor retains old integer deadline expression; same actual RootPolicy Launch/AccountHomes DATA fixtures and identical 6 cases. Cases cover exact sub-ms protected cap, shorter profile cap, expired/deleted/namespace-changed protected fact, literal embedded original constructor child compile-only. Trust-file DATA fixture is NOT native admission or policy READY proof.",
+    "proven": "Source compile/Ruff/format/normal strict types only. No fork/process/runtime/native test executed."
+  },
+  "physical_proof": {
+    "existing_strong_chain": [
+      "Root helper _serve_connection _finish_stage completes actual child termination/reap + UID orphan sweep + stage removal before successful Exit return",
+      "Root serve_connection sends terminal only after that return; cleanup failure sends failure/raises and remains visible",
+      "HelperSession._terminal uses original decode_terminal (requires COMPLETE), waits original same-peer EOF, then sets actual complete",
+      "HelperSession.wait shields SAME native waiter; close closes real owned descriptors and connection; missing cleanup raises/holds",
+      "HelperExecution.execute _collect receives original TerminalReceipt + drained owned pipes; its returned ExecutedCall escapes only AFTER existing finally session.close succeeds",
+      "AttestServer._executed currently awaits original attestation ACK then returns original exact CallOutput header + sealed output FD"
+    ],
+    "proposal_code": [
+      "ExecutedCall.terminal_receipt: actual TerminalReceipt|None defaults None (UNKNOWN), no retired boolean",
+      "HelperExecution.execute passes SAME receipt from _collect; all existing cleanup code unchanged",
+      "new unwired AttestServer._executed_with_terminal retains safe actual terminal bytes through mandatory SAME-request-owner callback BEFORE extra attestation await, calls original _executed exactly once, then wraps its unchanged header/FD; wrapper failure closes owned FD",
+      "new NativeCallTerminalV1.document has closed safe format brain.native-call-terminal.v1, same native encode_call payload SHA, actual reason/wait_status/peak_rss/exit_code/signal and optional exact original CallOutput document + SHA; no answer/stdout/stderr/prompt/free error text",
+      "Existing _Reply/_reply/_executed/native wire encoders and all39 old server function ASTs unchanged; wrapper intentionally not wired"
+    ],
+    "constructor_json_fields": [
+      "format=brain.native-call-terminal.v1",
+      "call_payload_sha256=SHA256(encode_call(actual BoundCall.request))",
+      "call_output_document=exact original encoded CallOutput ASCII bytes as string, or None if later output/attestation unavailable",
+      "call_output_sha256=SHA256(same exact document), or None",
+      "terminal={reason,wait_status,peak_rss_bytes,exit_code,signal} from SAME actual TerminalReceipt"
+    ],
+    "authority_limit": "Typed fields, cleanup labels, exit fields, hashes, expiry and done Futures do not authenticate physical retirement. Only the above real producer + successful close + same authenticated original request transport + exact Core original journal correlation can.",
+    "missing_branches": "Actual pre-spawn refusal/outer timeout/local backend have no original TerminalReceipt in this proposal. They remain UNKNOWN pending their own actual no-start/cleanup producer; never synthesize Root EXIT or parsed authority."
+  },
+  "core_original_binding": {
+    "minimal_proposal": "Existing AiInvocationRecordV3.optional call_payload_sha256 set from SAME already-built ordinary timed native frame BEFORE original INV append; old None omitted/history not backfilled, coordinator WORK/MGT existing paths preserved. No new DTO/window/publication/nonce map.",
+    "required_receiver_binding": [
+      "current authenticated peer/session + original request/provider/account/model",
+      "specific physical Plan/Dispatch/INV hashes + original context nonce/request identity",
+      "INV original call_payload_sha256 equals terminal actual native request payload SHA",
+      "paired original output/result documents remain exact and go through current secret guard before any durable raw output",
+      "missing or ambiguous journal/hash/current identity stays UNKNOWN"
+    ],
+    "not_implemented": "No LinkFrame/result variant/decoder/domain journal-field/persisted terminal receiver is written. SAME native owner wire/carrier and exact existing CALL_RESULT correlation contract need Root/P6 approval first. NativeCallTerminalV1 is producer data, not a caller-verified bit."
+  },
+  "retained_pending_contract": {
+    "existing_owners": [
+      "Runtime._pending original request row",
+      "InvocationSession._active original native task",
+      "original CallBudget charged Dispatch and existing journal result row"
+    ],
+    "logical_expiry": "Settle original caller future with actual DEADLINE_ELAPSED once; keep SAME original Pending/debit/native task until real physical proof. No second pending/graveyard map/queue/scheduler/debit/recall.",
+    "no_spin": "Once original future is settled, omit that SAME retained expired timed Pending from immediate pump cap/wake calculations; await current wake/event/completion. Do not add guessed retry timer or renewal.",
+    "late_result": "Only eventual same authenticated completion with actual producer proof may durably complete original request. If cap is expired, record original actual result with check ABSTAIN/LATE through existing secret-safe spelling; no Parse/Decision/intent/order/retry/new debit. A normal timely actual PARSED completion remains legal.",
+    "budget": "Do NOT free ordinary timed slot merely because original cap is EXPIRED, Future done, local TIMEOUT result exists or native expiry was enforced. Keep UNKNOWN/occupied until same physical proof is durably correlated. Existing _debits completed-by-any-Call and _occupied skip-completed need paired proof-aware ordinary branch; do not silently change legacy/management/WORK.",
+    "journal_once": "Do not append duplicate AiCall3 for the same original request after generic timeout. Prefer one eventual native completion while caller future may have expired earlier. If a semantic record already exists without proof, a separately approved original journal proof association is needed; this proposal does not invent one.",
+    "current_gaps": [
+      "Runtime._expire deletes original Pending at cap",
+      "AttestCallClient local cancellation only closes local exchange, not proof of Root retirement",
+      "InvocationSession outer TIMEOUT/refusal can produce original CALL_RESULT while remote cleanup remains unknown",
+      "Budget currently treats all completion records as done and original EXPIRED cap releases unfinished timed debit",
+      "Runtime late result after pending deletion is UNSOLICITED and not retained as original native evidence"
+    ],
+    "implementation_status": "EXACT REQUIRED CONTRACT ONLY; no incomplete Pending/Budget/nativewire half-fix applied. These paired changes and actual valid-work/late/no-spin/restart causal controls remain OPEN until wire/journal owner approval."
+  },
+  "open_before_any_P9_slot_or_phase_claim": [
+    "P6 Native3 source lease and SAME integrated source review",
+    "original publisher e891 role clamp actual end-to-end control (P7 BEFORE46512 stopped at profile order; permit cap UNREACHED)",
+    "actual bound Root actor fork/expiry/kill/reap/cleanup qualification on assigned native target",
+    "approved safe physical-proof carrier through SAME native CALL_RESULT owner + durable journal correlation",
+    "retained Pending/no-spin/late-noeffect/Budget completed-proof pairing and valid normal PARSED cases",
+    "restart/unknown identity/no-original-window safe behavior, and existing source-time/native-normalizer remaining gates"
+  ],
+  "no_operations": "No Docker/Linux/SSH/native/provider/signin/RouterOS or protected-file reads; no tracked Root source edits, no sync competitors. Proposal is not adoption, C0, native qualification or phase GREEN."
+}

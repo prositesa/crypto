@@ -1,0 +1,359 @@
+--- a/src/trader/config/secret_scan.py
++++ b/src/trader/config/secret_scan.py
+@@ -24,10 +24,26 @@
+ # deals with. Case-insensitive.
+ _MARKERS: Final = re.compile(
+     r"-----BEGIN"  # PEM block
++    # Native envelopes carry unpadded base64url even without an alphanumeric run.
++    r"|(?<![a-z0-9_-])tvk1\.[a-z0-9_-]{43}\.[a-z0-9_-]{6}(?![a-z0-9_-])"
++    r"|(?<![a-z0-9_-])(?:__host-trader_dev|trader_dev|__host-sb_device|__host-sb_pre)"
++    r"""\\*["']?\s*[:=]\s*\\*["']?[a-z0-9_-]{43}(?![a-z0-9_-])"""
+     r"|signature="  # signed query string
+     r"|x-mbx-apikey"  # Binance key header
+     r"|\bbearer\s+[a-z0-9._~+/-]{8,}"  # bearer token
+-    r"|\b(?:api[_-]?key|secret|passw(?:or)?d|token)\s*[=:]"  # name=value assignment
++    # A prefixed name starts after "_" too; quoted names occur in JSON/repr.
++    r"|(?<![a-z0-9])(?:api[_-]?key|secret(?:[_-]?key)?|passw(?:or)?d|passphrase|token)"
++    r"""\\*["']?\s*[=:]"""
++    # Transport header names may be quoted pairs, not only name:value text.
++    r"|(?<![a-z0-9])(?:authorization|x-mbx-apikey|x-bapi-api-key|x-bapi-sign|"
++    r"ok-access-(?:key|sign|passphrase)|authent)"
++    r"""(?:\\*["']?\s*[:=]|\\*["']\s*,)"""
++    r"|(?<![a-z0-9_])(?:gh[pousr]_[a-z0-9]{20,}|github_pat_[a-z0-9_]{20,})"
++    r"(?![a-z0-9_])"
++    r"|(?<![a-z0-9_-])eyj[a-z0-9_-]{2,}\.[a-z0-9_-]{2,}\."
++    r"[a-z0-9_-]{8,}(?![a-z0-9_-])"
++    r"""|(?<![a-z0-9])(?:pair|pairing)[_-]?code\\*["']?\s*[=:]\s*"""
++    r"""\\*["']?[a-z2-7]{8}(?![a-z2-7])"""
+     r"|\bsk-[a-z0-9_-]{20,}"  # API-key style prefix
+     r"|\bakia[0-9a-z]{16}\b",  # cloud access key id
+     re.IGNORECASE,
+@@ -38,7 +54,15 @@
+ # documents (ULID 26, client id 36 with a hyphen, symbol 20). Accepted engineering bound EB-11
+ # (docs/evidence/step-1b/config-deferred-keys-and-bounds.md).
+ LONG_TOKEN_MIN_CHARS: Final = 40
+-_LONG_TOKEN: Final = re.compile(rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}")
++# Preserve the original alphanumeric rule. Standard base64 also uses +/;
++# padded base64url encodes the native 32-byte key as 43 characters and "=".
++# Do not treat every long underscore/hyphen identifier or artifact path as base64.
++_LONG_TOKEN: Final = re.compile(
++    rf"[A-Za-z0-9]{{{LONG_TOKEN_MIN_CHARS},}}"
++    rf"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9+/]{{{LONG_TOKEN_MIN_CHARS},}}"
++    r"={0,2}(?![A-Za-z0-9+/_=-])"
++    r"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9_-]{43}=(?![A-Za-z0-9+/_=-])"
++)
+ 
+ # SECURITY.md section 12: a secret renders as three asterisks everywhere.
+ REDACTED: Final = "***"
+--- a/tests/security/test_prompt_guard.py
++++ b/tests/security/test_prompt_guard.py
+@@ -1,28 +1,52 @@
+-"""FN15 core prompt-guard predicate: synthetic canaries and measured comparison tables.
+-
+-Every table below was produced by running the subjects (``prompt_has_secret``, ``scan_text`` and
+-the currently bound ``looks_like_secret``) and is checked by running them again; no real secret
+-and no wiring. A legitimate shape the scanner refuses is listed as a wiring blocker, not fixed.
++"""FN15 original prompt/config guard and retained scanner comparison controls.
++
++The retained scanner comparison never replaces the original configuration guard.
++Original synthetic canaries must be refused by that bound guard; original public
++prompt constructors and copied text retain their expected outcomes. No provider
++or native authority is created. Historical misses remain in the pre-change Git
++source and phase evidence.
+ """
+ 
+ import ast
+ from collections.abc import Callable, Sequence
++from dataclasses import replace
++from pathlib import Path
+ from typing import Any, Final, cast
+ 
+ import pytest
+ 
+ from tests.conftest import PROJECT_ROOT
++from tests.security.native_prompt_canaries import native_prompt_canaries
+ from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
+ from tests.unit.brain import pack_builders
++from tests.unit.brain import record_builders as old
++from tests.unit.brain.management_builders import DEADLINE_NS, management_pack
++from tests.unit.brain.test_budget import P, policy
++from tests.unit.brain.test_runtime import TREE, probe
++from trader.admin.vault.vaultkey import VaultKey
++from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.prompts import CANDIDATE_ROLE_PROMPTS
+-from trader.config.secret_scan import looks_like_secret
++from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
++from trader.config.secret_scan import looks_like_secret, redact_name, tree_has_secret
+ from trader.obs import prompt_guard
+ from trader.obs.sink_scanner import SecretFinding, SecretKind, scan_text
++from trader.sys.service.recovered_management import recovered_management_job
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_pack import EvidencePack, SelfReview, pack_bytes, pack_sha256
++from trader_domain.brain_records import AiDispatchRecord, SecurityEventKind, SecurityEventRecord
++from trader_domain.brain_specs import CLAUDE_SPEC
++from trader_domain.brain_wire import BrainCallRequest
++from trader_domain.clock import ManualClock
++from trader_domain.portal_devices import (
++    device_token_from_bytes,
++    parse_device_token,
++    set_cookie_header,
++)
+ 
+ _CANARY_TEXTS: Final = tuple(canary for _, canary in CANARIES)
+ _VENUE_TEXTS: Final = tuple(text for _, text, _ in VENUE_SECRETS)
++_NATIVE_CANARIES: Final = native_prompt_canaries()
+ 
+ 
+ def _in_prompt(secret: str) -> str:
+@@ -106,89 +130,30 @@
+         test_every_fn15_canary_and_venue_secret_is_refused()
+ 
+ 
+-# --- (2) the canaries the currently bound configuration guard misses -----------------------------
+-
+-# Aligned with CANARIES: does ``looks_like_secret`` (bound at sys/service/brain.py today) refuse
+-# the bare canary? Measured 2026-11-12 on base 8e709fbb4: it misses 8 of 19.
+-CONFIG_GUARD_REFUSES_CANARY: Final = (
+-    True,  # tvk1 (55 characters: its 43-character run)
+-    True,  # PEM PRIVATE KEY
+-    True,  # RSA PRIVATE KEY
+-    True,  # PKCS#8 PRIVATE KEY
+-    True,  # PEM inside a JSON string
+-    False,  # base64 with "/" (no 40-character alphanumeric run)
+-    False,  # base64url with "_"
+-    True,  # 64 hex
+-    True,  # 64-character key id
+-    False,  # JWT (its parts are shorter than 40)
+-    False,  # ghp_ + 36 characters (the "_" cuts the run below 40)
+-    True,  # sk- token
+-    True,  # WireGuard-shaped key (43 alphanumerics)
+-    True,  # device cookie (43-character value)
+-    False,  # pair_code=
+-    True,  # OPENSSH PRIVATE KEY
+-    False,  # smtp_password= spaced
+-    False,  # smtp_password= unspaced (16 letters)
+-    False,  # app_password= hyphenated
+-)
+-# Aligned with VENUE_SECRETS. It misses 12 of 16: every JSON-quoted or prefixed name
+-# (``\b`` never fires after "_"), the Bybit and OKX key headers and the passphrase.
+-CONFIG_GUARD_REFUSES_VENUE: Final = (
+-    True,  # X-BAPI-API-KEY: (matches api-key:)
+-    True,  # api_key=
+-    False,  # {"api_key": "..."}
+-    False,  # ('X-BAPI-API-KEY', '...')
+-    False,  # hmac_bybit_secret=
+-    False,  # {"hmac_bybit_secret": "..."}
+-    True,  # X-BAPI-SIGN: 64 hex
+-    False,  # OK-ACCESS-KEY:
+-    False,  # venue_okx_api_key=
+-    False,  # {"apiKey": "..."}
+-    False,  # venue_okx_secret=
+-    False,  # {"secret": "..."}
+-    False,  # OK-ACCESS-PASSPHRASE:
+-    False,  # venue_okx_passphrase=
+-    False,  # {"passphrase": "..."}
+-    True,  # OK-ACCESS-SIGN: 44 base64 without "+" or "/"
+-)
+-
+-
+-@pytest.mark.parametrize(
+-    ("texts", "pinned", "missed"),
+-    [
+-        (_CANARY_TEXTS, CONFIG_GUARD_REFUSES_CANARY, 8),
+-        (_VENUE_TEXTS, CONFIG_GUARD_REFUSES_VENUE, 12),
+-    ],
+-)
+-def test_the_configuration_guard_misses_exactly_the_pinned_canaries(
+-    texts: tuple[str, ...], pinned: tuple[bool, ...], missed: int
+-) -> None:
+-    measured = tuple(looks_like_secret(text) for text in texts)
+-    assert measured == pinned
+-    assert measured.count(False) == missed
+-    # The scanner predicate refuses every one of them, the missed ones included.
+-    assert tuple(prompt_guard.prompt_has_secret(text) for text in texts) == (True,) * len(texts)
+-
+-
+-def test_the_seed_named_misses_are_in_the_measured_table() -> None:
+-    """A 36-character ghp_ token, smtp_password=, pair_code=, base64 with + or /."""
+-    missed = {
+-        kind
+-        for (kind, _), refused in zip(CANARIES, CONFIG_GUARD_REFUSES_CANARY, strict=True)
+-        if not refused
+-    }
+-    assert missed == {
+-        SecretKind.ENCODED_SECRET,
+-        SecretKind.JWT,
+-        SecretKind.GITHUB_TOKEN,
+-        SecretKind.PAIRING_CODE,
+-        SecretKind.SMTP_APP_PASSWORD,
+-    }
++# --- (2) the original configuration guard covers the retained canaries ---------------------------
++
++
++@pytest.mark.parametrize("texts", [_CANARY_TEXTS, _VENUE_TEXTS, _NATIVE_CANARIES])
++def test_original_configuration_guard_refuses_bare_embedded_and_copied_canaries(
++    texts: tuple[str, ...],
++) -> None:
++    for text in texts:
++        for supplied in (text, _in_prompt(text)):
++            copied = supplied.encode("utf-8").decode("utf-8")
++            assert looks_like_secret(supplied) is True
++            assert looks_like_secret(copied) is True
++            assert tree_has_secret({"evidence": [copied]}) is True
++            assert tree_has_secret({copied: "ordinary"}) is True
++            shown = redact_name(copied)
++            assert copied not in shown
++            assert looks_like_secret(shown) is False
++
++
++def test_the_original_encoded_alphabet_miss_is_refused_without_a_new_guard() -> None:
++    # This retained seed lacks a 40-character alphanumeric run.
+     plus_slash = "ab+/" * 11
+-    assert (looks_like_secret(plus_slash), prompt_guard.prompt_has_secret(plus_slash)) == (
+-        False,
+-        True,
+-    )
++    assert looks_like_secret(plus_slash) is True
++    assert prompt_guard.prompt_has_secret(plus_slash) is True
+ 
+ 
+ # The other direction: bare markers the configuration guard refuses and the scanner does not.
+@@ -369,6 +334,11 @@
+     assert tuple(finding.kind for finding in scan_text(text)) == kinds, label
+     assert prompt_guard.prompt_has_secret(text) is bool(kinds)
+     assert looks_like_secret(text) is config_refuses
++    copied = text.encode("utf-8").decode("utf-8")
++    assert looks_like_secret(copied) is config_refuses
++    assert tree_has_secret({"evidence": [copied]}) is config_refuses
++    if not config_refuses:
++        assert redact_name(copied) == copied
+ 
+ 
+ def test_the_wiring_blockers_are_exactly_the_refused_legitimate_shapes() -> None:
+@@ -468,3 +438,78 @@
+     source = path.read_text(encoding="utf-8")
+     assert source.count("prompt_guard=looks_like_secret") == 1
+     assert "prompt_has_secret" not in source
++
++
++def test_actual_management_prompt_constructor_and_copies_remain_allowed() -> None:
++    pack = management_pack()
++    job = recovered_management_job(
++        pack,
++        provider_id=P,
++        account_id=pack_builders.ACCOUNT,
++        model_id=old.MODEL,
++        original_request_ref="recover:17:review:1",
++        deadline_utc_ns=DEADLINE_NS,
++    )
++    assert job.management is not None
++    assert job.management.request == job.request
++    assert job.request.user_text == pack.document.decode("ascii")
++    for text in (job.request.system_text, job.request.user_text):
++        copied = text.encode("utf-8").decode("utf-8")
++        assert looks_like_secret(text) is False
++        assert looks_like_secret(copied) is False
++
++
++@pytest.mark.parametrize("field", ["system_text", "user_text"])
++@pytest.mark.parametrize("text", _CANARY_TEXTS + _VENUE_TEXTS + _NATIVE_CANARIES)
++def test_original_runtime_checker_records_fixed_refusal_before_dispatch(
++    tmp_path: Path, field: str, text: str
++) -> None:
++    # Actual BrainJournal/checker; no runner session, HUMAN act or provider is fabricated.
++    clock = ManualClock(old.AT_NS)
++    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
++        runtime = BrainRuntime(
++            journal,
++            clock,
++            policy(),
++            {P: replace(CLAUDE_SPEC, tree_sha256=TREE)},
++            {(P, "forecaster"): old.MODEL},
++            prompt_guard=looks_like_secret,
++            charter_hash=None,
++        )
++        original = probe(clock)
++        unchanged = journal.replay()
++        runtime._check_prompt(original)  # Original valid constructor reaches the same guard.
++        assert journal.replay() == unchanged
++        copied = _in_prompt(text).encode("utf-8").decode("utf-8")
++        request = BrainCallRequest.model_validate(
++            {**original.request.model_dump(), field: copied}, strict=True
++        )
++        before = journal.replay()
++        with pytest.raises(RuntimeRefusedError, match=r"^PROMPT_REFUSED$") as caught:
++            runtime._check_prompt(
++                replace(original, request=request)
++            )  # Original checker; no delivery claim.
++        assert caught.value.args == ("PROMPT_REFUSED",)
++        added = journal.replay()[len(before) :]
++        assert len(added) == 1
++        record = added[0].record
++        assert type(record) is SecurityEventRecord
++        assert record.event is SecurityEventKind.SECRET_IN_PROMPT
++        assert record.request_id == request.request_id
++        assert text not in repr(record)
++        assert not any(isinstance(entry.record, AiDispatchRecord) for entry in added)
++
++
++def test_unpadded_canaries_use_original_key_parser_and_cookie_contracts() -> None:
++    raw = bytes([255]) * 32
++    with VaultKey(raw) as original:
++        text = original.render_text()
++        with VaultKey.parse(text) as parsed:
++            assert parsed == original
++            assert parsed.render_text() == text
++    assert text in _NATIVE_CANARIES
++    token = device_token_from_bytes(raw)
++    assert parse_device_token(token) == token
++    assert len(token) == 43
++    assert "=" not in token
++    assert set_cookie_header(token) in _NATIVE_CANARIES
+--- /dev/null
++++ b/tests/security/native_prompt_canaries.py
+@@ -0,0 +1,44 @@
++"""Synthetic native envelopes for the original prompt/config guard controls.
++
++The factories only use owned ff bytes. These values prove no account, device,
++native custody, HUMAN identity or provider admission.
++"""
++
++import base64
++import json
++
++from trader.admin.vault.vaultkey import VaultKey
++from trader_domain.portal_devices import (
++    DEVICE_COOKIE_NAME,
++    device_token_from_bytes,
++    set_cookie_header,
++)
++from trader_safebox.approve.pairing import TOKEN_BYTES
++from trader_safebox.approve.web import (
++    DEVICE_COOKIE,
++    DEVICE_MAX_AGE_S,
++    PRE_COOKIE,
++    PRE_MAX_AGE_S,
++    set_cookie,
++)
++
++
++def native_prompt_canaries() -> tuple[str, ...]:
++    """Render through the original key and cookie contracts, without any I/O."""
++    raw = bytes([255]) * 32
++    with VaultKey(raw) as key:
++        text = key.render_text()
++    token = device_token_from_bytes(raw)
++    # Pairing uses secrets.token_urlsafe(TOKEN_BYTES); this is its deterministic
++    # encoding of synthetic bytes, with no entropy call or actual paired device.
++    paired = base64.urlsafe_b64encode(bytes([255]) * TOKEN_BYTES).rstrip(b"=").decode("ascii")
++    return (
++        text,
++        f"{DEVICE_COOKIE_NAME}={token}",
++        set_cookie_header(token),
++        json.dumps({DEVICE_COOKIE_NAME: token}),
++        f"{DEVICE_COOKIE}={paired}",
++        f"{PRE_COOKIE}={paired}",
++        set_cookie(DEVICE_COOKIE, paired, DEVICE_MAX_AGE_S),
++        set_cookie(PRE_COOKIE, paired, PRE_MAX_AGE_S),
++    )

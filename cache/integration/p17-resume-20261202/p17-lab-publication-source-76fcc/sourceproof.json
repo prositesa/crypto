@@ -1,0 +1,117 @@
+{
+  "status": "FROZEN_REVIEW_READY_SOURCE_STATIC_ONLY_ALL_BEHAVIOR_UNRUN",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\p17-lab-read-offer\\CRYPTO",
+  "branch": "codex/p17-lab-read-port-20261203",
+  "original_carrier": "3b91fb3113940db9968ff01277e4675fe6a177f6",
+  "claim_commit": "76fcc65eb696a01f70c913a30c7e96f7763562bc",
+  "source_pins": {
+    "src/trader/store/repos/lab.py": {
+      "bytes": 54643,
+      "sha256": "698d9ae6c24d0139900724444d368a84b538d952cda26cb842c3c4e4b8e5413f",
+      "base_sha256": "438c9672041f486808ec997902d37547fad5e4e125968b1fa32eaaf13f2d8e4d"
+    },
+    "src/trader_domain/lab_read.py": {
+      "bytes": 1843,
+      "sha256": "f53d705d71d2d0aa74e35eb6a30d25a197570b99ea3fe4539ba3f72175317571",
+      "base_sha256": null
+    },
+    "tests/unit/store/test_lab_publication_read.py": {
+      "bytes": 16587,
+      "sha256": "95896ef32c757a93c9d8c49cd1362e3fe0a86d77681efa483902b374de098464",
+      "base_sha256": null
+    }
+  },
+  "patch_sha256": "f69bf9fbe1d679cc3b9b7052ab330be88356506c6ff570cfc693b9f836c741aa",
+  "approved_prototype_manifest_sha256": "784e04a3c6d32506b3f3d2f677a30fea8e675100845c85df3feb63bb98d1d985",
+  "approved_DTO_class_ASTs_identical": true,
+  "LabRepository_changed_existing_methods": [
+    "_origin_read"
+  ],
+  "LabRepository_added_methods": [
+    "_read_publication",
+    "read_publication"
+  ],
+  "unchanged_original_method_AST_sha256": {
+    "__init__": "95f5cb10a6aa02d6b93fced1aec5c9a760320ebb78b91911556ccf463f6f35db",
+    "register": "d009e96c92897fea37b39b4f0cc7e736c14b1a21e3b0100b0a33b5282eb93199",
+    "register_ai_proposal": "57d61fa8d5efa014eff377d5abdfc63062de66093f41caa0818c02e3576803bb",
+    "_ai_quota": "1fd1cf029127156a0262215ee4ec033b761327de9e1e18ff8dd8386229e28208",
+    "_register": "1b7ceccb6603751c24d4b1f8d1e04e50425ae8e0cdee5355d534aba1e697e926",
+    "ingest": "b3fe638a55ac5a616372f98b74aa9607a6c4b431ad82a403b28e54f976b0a93e",
+    "import_research": "45f8ef6f332dfb63b396a5d2fd925b619dbfe3b77300f6a8e4e425ca7e785678",
+    "stage": "c70f79299bca01e741b355a00959f8620ccb1f2cc26d5519e2a5eaeba2489a46",
+    "progress": "8423b7d15716d8eb5145afc3509d3009e2ff373a37ec5c803bddb0c1b711f368",
+    "recovery_boundary": "b37342fb7e9e3950de6f8d192350fa7fa7d5f3d317f84773ded411843ac80f6b",
+    "recovery_boundary_at_cut": "f913330dfa810bd661a2f940428221344083ecaa77b6d4836a3df874882469b3",
+    "check_budget": "6abb923e05cffe3a4aa3bc1a33162d3a53df6e588f1ac23aecaf6dda62ab0566",
+    "get": "261a2dfce99e28f295c9f2fba9cfd179bc9bd16b8c06f79ed28efc4712ba5d73",
+    "ingest_at_cut": "391ad0d42c667ddf575ed946a376ccf36e0263e3a2c0988c0da253e69c3666dd",
+    "origin_for": "4712605a3c32427ab4fa102ef7f8c72d08e7f22f03cb6b19ba6d5ca78ab0b298",
+    "origin_for_pending": "39f5f79921178a6507230b712ec1f48d4a18f196b58f353260d0d26a06d424e7",
+    "trial_keys": "47d48c4ab4cac1d6c668ddf69943bf71ac0ba0f2570d62a7cf4d51509436d5a4"
+  },
+  "legacy_ingest_at_cut_AST_unchanged": true,
+  "changed_private_origin_helpers": [
+    "Raw entry bytes retained in _OriginRow",
+    "_origin_row passes original entry text along with its existing decoded value",
+    "_origin_records adds CASE-before-materialization and optional raw capture with original parse/sequence checks",
+    "_origin_read optionally captures batch/entry/outcome/raw records; default legacy branch retains the original call signature and complete original decode/seal validation"
+  ],
+  "contracts": [
+    "Verified original audit prefix and indexed ingest cut visibility precede any lab JSON body materialization",
+    "Result plus selected audit payload lengths debit independent caller source allocation before CASE body selection",
+    "Original batch/entry/nullable outcome/record bytes consume the remaining original origin allocation across advancing pages",
+    "Completed outcome_json remains None; exact original strings returned without financial model reserialization",
+    "Native book and registration source come only from original decoded job/batch; no seal_json/source versions/default authority fabricated",
+    "Original owner.call/read_budget and monotonic deadline; no new Store/reader/TX/job queue or actual pending caller invented",
+    "A single raw field larger than the unchanged frame is refused, while actual final escaped/wrapped Core response admission remains a separate owner obligation"
+  ],
+  "static": {
+    "compile3": "PASS_NO_IMPORTS",
+    "ruff3": "PASS_FULL_CHECK_NO_CACHE",
+    "format3": "PASS",
+    "strict_mypy3": "PASS --cache-dir=nul --follow-imports=silent --strict"
+  },
+  "direct_controls": [
+    {
+      "name": "test_raw_completed_publication_preserves_null_original_book_and_provenance",
+      "line": 160
+    },
+    {
+      "name": "test_failed_or_aborted_publication_keeps_actual_raw_envelope",
+      "line": 207
+    },
+    {
+      "name": "test_future_ingest_is_hidden_before_any_body_uses_a_small_source_allocation",
+      "line": 232
+    },
+    {
+      "name": "test_source_bytes_are_cumulative_and_record_allocation_is_independent",
+      "line": 251
+    },
+    {
+      "name": "test_publication_uses_an_original_verified_core_prefix",
+      "line": 273
+    },
+    {
+      "name": "test_immutable_deadline_is_checked_on_entry_and_after_original_decode",
+      "line": 292
+    },
+    {
+      "name": "test_original_ingest_coordinates_and_raw_text_survive_later_cut_and_reopen",
+      "line": 322
+    },
+    {
+      "name": "test_source_allocation_does_not_claim_final_core_frame_admission",
+      "line": 364
+    }
+  ],
+  "direct_parameterized_cases": 13,
+  "behavior": "UNRUN_NO_SQL_PYTEST_PRODUCT_NODE_DOCKER_SSH_LINUX_EXECUTION",
+  "core_final_frame_binding": "NOT_IMPLEMENTED_BY_THIS_SCOPE_NO_AUTOPASS",
+  "pending_method": "NOT_ADDED_NO_ACTUAL_CALLER_FULL_IN_RELEASED_SCOPE",
+  "git_stage_commit_push_sync": "NONE",
+  "other_worktree_source_changes": "NONE",
+  "source_accepted": false,
+  "phase_accepted": false
+}

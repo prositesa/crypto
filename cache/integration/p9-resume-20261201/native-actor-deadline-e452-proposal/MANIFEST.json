@@ -1,0 +1,403 @@
+{
+  "format": 1,
+  "state": "UNAPPLIED_CACHE_PROPOSAL_NOT_SOURCE_ADOPTED",
+  "original_public_source": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "root_current_readback": "841a6e846d2195d8e624601604376abc5e370083",
+  "tracked_source_edits": false,
+  "native_root_lease": "PENDING_P6_OWNER",
+  "code_source": "exact e452 public bytes plus bounded proposed hunks only",
+  "packages": [
+    {
+      "name": "actor-before-controls.patch",
+      "bytes": 7083,
+      "sha256": "629cf2cc26773dab4d8fe144690af873e955c97b3fa6b63c6997b28ea52b6fc6",
+      "paths": [
+        {
+          "path": "deploy/router/brain_spawn_helper.py",
+          "before": {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "bytes": 119127,
+            "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+            "git_blob": "566f881c233d026f4d4959598029c8f06dd65db0"
+          },
+          "after": {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "bytes": 119372,
+            "sha256": "d7a8bb9006b4ce6d1a654dcff1eacb344709b38808bcb422319d5bcacf6c37b8",
+            "git_blob": "8b5fd8d8ea9f2b53ede59eafa682fb192bff8331"
+          },
+          "function_delta": {
+            "added": [
+              "_launch_deadline"
+            ],
+            "removed": [],
+            "changed": [
+              "_serve_connection"
+            ],
+            "unchanged_count": 165
+          }
+        },
+        {
+          "path": "tests/unit/deploy/test_brain_call_deadline.py",
+          "before": null,
+          "after": {
+            "path": "tests/unit/deploy/test_brain_call_deadline.py",
+            "bytes": 5711,
+            "sha256": "e13a8dbdf60f66322f0cfc8c49d1b738a1208ec752d256e25d7a99d51071de96",
+            "git_blob": "563587670e5b8ae0bddec44a3acdfd628f52a833"
+          },
+          "function_delta": {
+            "added": [
+              "OriginalClock.__init__",
+              "OriginalClock.monotonic_ns",
+              "original_call",
+              "original_call.read",
+              "test_actual_bound_call_deadline_is_original_protected_ns",
+              "test_current_original_owner_fact_missing_holds_before_fork",
+              "test_embedded_root_constructor_control_compiles",
+              "test_original_profile_ceiling_can_only_narrow"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "actor-deadline-source.patch",
+      "bytes": 12494,
+      "sha256": "ca351ec87da46aac3012fb22a71320d7fef643b3ef0e970f6a036fb3f996ad82",
+      "paths": [
+        {
+          "path": "deploy/router/brain_account_homes.py",
+          "before": {
+            "path": "deploy/router/brain_account_homes.py",
+            "bytes": 41692,
+            "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+            "git_blob": "b1d234313bff8699f1a765b43be9bac258559d6b"
+          },
+          "after": {
+            "path": "deploy/router/brain_account_homes.py",
+            "bytes": 42737,
+            "sha256": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+            "git_blob": "3a93c3151ac269cbbf9f189ba06f0c6fb172d76c"
+          },
+          "function_delta": {
+            "added": [
+              "AccountHomes.call_deadline_ns"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 54
+          }
+        },
+        {
+          "path": "deploy/router/brain_root_policy.py",
+          "before": {
+            "path": "deploy/router/brain_root_policy.py",
+            "bytes": 78305,
+            "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+            "git_blob": "8b87bd694e190bc62dab7d38fb0763a996a882df"
+          },
+          "after": {
+            "path": "deploy/router/brain_root_policy.py",
+            "bytes": 79318,
+            "sha256": "d7766ceb17a8d5f22a0faecdd6d9c93d0c23a607861793327640867123113d5b",
+            "git_blob": "04a5850b9486c0fdc93f577e1f778aeb9ea297d8"
+          },
+          "function_delta": {
+            "added": [
+              "RootPolicy.original_call_deadline_ns"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 84
+          }
+        },
+        {
+          "path": "deploy/router/brain_spawn_helper.py",
+          "before": {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "bytes": 119127,
+            "sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+            "git_blob": "566f881c233d026f4d4959598029c8f06dd65db0"
+          },
+          "after": {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "bytes": 120770,
+            "sha256": "3d5c6ba5ad25f9943608cb8c27d7771dc4d2d23470c3273011f0275f7d25b247",
+            "git_blob": "b7df1185e961eb8a5331f36a0893a42087ed1f5b"
+          },
+          "function_delta": {
+            "added": [
+              "CallDeadlineOwner.original_call_deadline_ns",
+              "_LeasedPolicy.original_call_deadline_ns",
+              "_launch_deadline"
+            ],
+            "removed": [],
+            "changed": [
+              "_serve_connection"
+            ],
+            "unchanged_count": 165
+          }
+        },
+        {
+          "path": "tests/unit/deploy/test_brain_call_deadline.py",
+          "before": null,
+          "after": {
+            "path": "tests/unit/deploy/test_brain_call_deadline.py",
+            "bytes": 5711,
+            "sha256": "e13a8dbdf60f66322f0cfc8c49d1b738a1208ec752d256e25d7a99d51071de96",
+            "git_blob": "563587670e5b8ae0bddec44a3acdfd628f52a833"
+          },
+          "function_delta": {
+            "added": [
+              "OriginalClock.__init__",
+              "OriginalClock.monotonic_ns",
+              "original_call",
+              "original_call.read",
+              "test_actual_bound_call_deadline_is_original_protected_ns",
+              "test_current_original_owner_fact_missing_holds_before_fork",
+              "test_embedded_root_constructor_control_compiles",
+              "test_original_profile_ceiling_can_only_narrow"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 0
+          }
+        }
+      ]
+    },
+    {
+      "name": "actor-after-from-before.patch",
+      "bytes": 6065,
+      "sha256": "9353ce003bd4ecc7611163fcadebcc8a68dd9176d019a67729b774ad1adec3fd",
+      "paths": [
+        {
+          "path": "deploy/router/brain_account_homes.py",
+          "before": {
+            "path": "deploy/router/brain_account_homes.py",
+            "bytes": 41692,
+            "sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+            "git_blob": "b1d234313bff8699f1a765b43be9bac258559d6b"
+          },
+          "after": {
+            "path": "deploy/router/brain_account_homes.py",
+            "bytes": 42737,
+            "sha256": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+            "git_blob": "3a93c3151ac269cbbf9f189ba06f0c6fb172d76c"
+          },
+          "function_delta": {
+            "added": [
+              "AccountHomes.call_deadline_ns"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 54
+          }
+        },
+        {
+          "path": "deploy/router/brain_root_policy.py",
+          "before": {
+            "path": "deploy/router/brain_root_policy.py",
+            "bytes": 78305,
+            "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+            "git_blob": "8b87bd694e190bc62dab7d38fb0763a996a882df"
+          },
+          "after": {
+            "path": "deploy/router/brain_root_policy.py",
+            "bytes": 79318,
+            "sha256": "d7766ceb17a8d5f22a0faecdd6d9c93d0c23a607861793327640867123113d5b",
+            "git_blob": "04a5850b9486c0fdc93f577e1f778aeb9ea297d8"
+          },
+          "function_delta": {
+            "added": [
+              "RootPolicy.original_call_deadline_ns"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 84
+          }
+        },
+        {
+          "path": "deploy/router/brain_spawn_helper.py",
+          "before": {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "bytes": 119372,
+            "sha256": "d7a8bb9006b4ce6d1a654dcff1eacb344709b38808bcb422319d5bcacf6c37b8",
+            "git_blob": "8b5fd8d8ea9f2b53ede59eafa682fb192bff8331"
+          },
+          "after": {
+            "path": "deploy/router/brain_spawn_helper.py",
+            "bytes": 120770,
+            "sha256": "3d5c6ba5ad25f9943608cb8c27d7771dc4d2d23470c3273011f0275f7d25b247",
+            "git_blob": "b7df1185e961eb8a5331f36a0893a42087ed1f5b"
+          },
+          "function_delta": {
+            "added": [
+              "CallDeadlineOwner.original_call_deadline_ns",
+              "_LeasedPolicy.original_call_deadline_ns"
+            ],
+            "removed": [],
+            "changed": [
+              "_launch_deadline"
+            ],
+            "unchanged_count": 166
+          }
+        }
+      ]
+    },
+    {
+      "name": "post-close-terminal-producer-PROPOSAL.patch",
+      "bytes": 8386,
+      "sha256": "f9800502b7cc97e8ca6f3127ff0b376d0868e381eec996ec74566d4b1567f5f0",
+      "paths": [
+        {
+          "path": "src/trader_safebox/attestd/execution.py",
+          "before": {
+            "path": "src/trader_safebox/attestd/execution.py",
+            "bytes": 16120,
+            "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd",
+            "git_blob": "e71730bac56018fb5ea8241233b6442eaa05ef92"
+          },
+          "after": {
+            "path": "src/trader_safebox/attestd/execution.py",
+            "bytes": 16259,
+            "sha256": "ec54ac12b814d020053d996d7bbf40c396f57efe529a8ca18151e56ae7de1b00",
+            "git_blob": "945e60b461b7cd1f363459902ec8b7a0b9c4b97b"
+          },
+          "function_delta": {
+            "added": [],
+            "removed": [],
+            "changed": [
+              "HelperExecution.execute"
+            ],
+            "unchanged_count": 15
+          }
+        },
+        {
+          "path": "src/trader_safebox/attestd/server.py",
+          "before": {
+            "path": "src/trader_safebox/attestd/server.py",
+            "bytes": 41158,
+            "sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63",
+            "git_blob": "785964af4c7bad13e3cadb8dfcd8e877f220fb7c"
+          },
+          "after": {
+            "path": "src/trader_safebox/attestd/server.py",
+            "bytes": 42823,
+            "sha256": "72092814a62dac6042c37bcce60b99337f7f3b9215e12033f13495953db580e9",
+            "git_blob": "e3218ae0f595f511ccd883c5478528d7d98d72dd"
+          },
+          "function_delta": {
+            "added": [
+              "AttestServer._executed_with_terminal"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 39
+          }
+        },
+        {
+          "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+          "before": null,
+          "after": {
+            "path": "src/trader_safebox/attestd/native_terminal_contract_proposal.py",
+            "bytes": 2830,
+            "sha256": "8e779a4deb97cc92c1f57826f756ca354af267adc01510f48dd01df99c116b34",
+            "git_blob": "2ba177c252de2d54083c32035e5be8ba6392c29a"
+          },
+          "function_delta": {
+            "added": [
+              "NativeCallTerminalV1.document",
+              "from_closed_execution"
+            ],
+            "removed": [],
+            "changed": [],
+            "unchanged_count": 0
+          }
+        },
+        {
+          "path": "src/trader_safebox/data/MANIFEST.toml",
+          "before": {
+            "path": "src/trader_safebox/data/MANIFEST.toml",
+            "bytes": 51332,
+            "sha256": "5b05e82eaad4015d16e2d9ff2b0b876d2cc2a8e7809c05fcfe16e302628a87c2",
+            "git_blob": "1e5573b3d64b4a182937964ec7729af9054f341d"
+          },
+          "after": {
+            "path": "src/trader_safebox/data/MANIFEST.toml",
+            "bytes": 51506,
+            "sha256": "19a353cb1ab4093d07483ac6c4232a1317ad9e855bc49d4ac80171ef017313f1",
+            "git_blob": "4d1cb50256ee54589475505f9e32e702024a4a18"
+          }
+        }
+      ]
+    },
+    {
+      "name": "ordinary-invocation-payload-sha-PROPOSAL.patch",
+      "bytes": 1185,
+      "sha256": "a271f5c49603925794105c77920416f77c802ab86614097b91c9dbc699eb0dfc",
+      "paths": [
+        {
+          "path": "src/trader/agent/brain/runtime.py",
+          "before": {
+            "path": "src/trader/agent/brain/runtime.py",
+            "bytes": 255379,
+            "sha256": "6eaca92be6937e09eee4f69ffc31678fb3d79a7812c66b01a889c4003a34b429",
+            "git_blob": "f0b39c7636887316eae28930eff4c01e5b35ac0f"
+          },
+          "after": {
+            "path": "src/trader/agent/brain/runtime.py",
+            "bytes": 255711,
+            "sha256": "57c424ea9830106157d0026b0d1cbda2d41bcb351d281c7b5a6233ba93c21662",
+            "git_blob": "3aab023215788eba16db4c7ec96675c81b57b6f0"
+          },
+          "function_delta": {
+            "added": [],
+            "removed": [],
+            "changed": [
+              "CoreInvocationProducer.produce"
+            ],
+            "unchanged_count": 233
+          }
+        }
+      ]
+    }
+  ],
+  "embedded_child": [
+    {
+      "name": "ROOT_CONSTRUCTOR_CONTROL",
+      "sha256": "7c598eac543fc37b2e740619e97075faae2e6d84def82c9307d64e701be6f630",
+      "bytes": 815,
+      "compile": "PASS",
+      "execution": "UNRUN"
+    }
+  ],
+  "paired_home_sha256": "fcbc82927e3d7cacee67e08c2515cbc55c849f0109405ab3d2cbd9528b97d2a2",
+  "checks": {
+    "actor_after": "compile/Ruff/format/strict normal mypy4 PASS; no application execution",
+    "actor_before": "compile/Ruff/format/strict normal mypy4 PASS (prior retained check); no application execution",
+    "terminal_producer": "compile/Ruff/format/strict normal mypy3 PASS; no application execution",
+    "core_invocation": "compile only; no native wire implementation",
+    "runtime_tests": "UNRUN",
+    "linux": "UNRUN",
+    "native": "UNRUN",
+    "independent_review": "NOT_REQUESTED; parent SAME cohort reviewer owns next review"
+  },
+  "no_sync_competitor": true,
+  "prior_owned_sync_sessions": {
+    "78947": "UNKNOWN_PROCESS_ID; not terminal proof",
+    "53952": "UNKNOWN_PROCESS_ID; not terminal proof",
+    "80988": "LOCK_HELD terminal",
+    "38493": "LOCK_HELD terminal"
+  },
+  "owned_formatter_incident": {
+    "pid": 546828,
+    "parent_pid": 125696,
+    "command": "ruff format --no-cache --stdin-filename deploy/router/brain_account_homes.py -",
+    "state": "verified same identity then CIM Terminate return0; own session25231 exit1 captured; no foreign processes touched",
+    "resolved_check": "escalated source-only formatter + final Ruff/format/mypy4 PASS"
+  }
+}

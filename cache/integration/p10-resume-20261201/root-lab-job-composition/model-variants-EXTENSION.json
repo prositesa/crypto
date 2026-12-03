@@ -1,0 +1,986 @@
+{
+  "composition": {
+    "current_primary_reference_only": "7d9be4358f; no merge or receipt update",
+    "mode": "P6 adopts only named content with actual current Root/P8 source and remeasures final composed kernel + IMAGE KERNEL_SHA; never whole-file copy or whole merge of the P6-parent candidate",
+    "root_incoming_pin": "33c8ce7d31be65d62d1221cc3ae2cbc1d4ee3d1066a7a5ae91bb0fdc6afaade0"
+  },
+  "consumed_model_transport_source": {
+    "chronos_manifest_backend_sha256": "4b5da7450e5740fceb813845c1841736c541e5b733824566cfdfcd4fd46b7ac5",
+    "commit": "7d796862eb60f5072f0a7b8194531df2ecd17626",
+    "copied_source": false,
+    "domain_codec_sha256": "f6ae30505e4bd1a67ab5763c0b0b0aee190f2b99f3eb1f3f3859b4a3a2e88478",
+    "model_worker_sha256": "4a1d064ed9713337bb123935009bdebeae2840119ea8751a03c2921bb8623eb4"
+  },
+  "files": [
+    {
+      "after": {
+        "blob": "fe992fa00da391a1893477dba2562b53134b2034",
+        "bytes": 268153,
+        "sha256": "33c8ce7d31be65d62d1221cc3ae2cbc1d4ee3d1066a7a5ae91bb0fdc6afaade0"
+      },
+      "before": {
+        "blob": "95243b2b851aecc58b49f5cc4f1d8d954fead433",
+        "bytes": 263145,
+        "sha256": "858a6892b6772aac9ab03078d411850997b589c55fb42b409be5881b485b815a"
+      },
+      "changed_named_definitions": [
+        {
+          "after": {
+            "ast_sha256": "83f36831c7586315503ec85875de3e8fe0ce298286b30b1b7bdc8583ec51e641",
+            "end_line": 2678,
+            "line": 2648
+          },
+          "before": null,
+          "name": "ChronosModel"
+        },
+        {
+          "after": {
+            "ast_sha256": "12e2f43d6de7b0008ca0838f61525e7f34a9412ace39a477c6ad84ef679c35dd",
+            "end_line": 2678,
+            "line": 2654
+          },
+          "before": null,
+          "name": "ChronosModel.__post_init__"
+        },
+        {
+          "after": {
+            "ast_sha256": "8d4fc14f46c729b6205917ddcc96fe2c37641218413031aeedf2bd9078d5af99",
+            "end_line": 2725,
+            "line": 2682
+          },
+          "before": {
+            "ast_sha256": "5ab21cfc97fbde1003758bb6506c752ec9202721fa65fa95ea3d3ae9f927cf34",
+            "end_line": 2636,
+            "line": 2601
+          },
+          "name": "ModelPolicy"
+        },
+        {
+          "after": {
+            "ast_sha256": "cd0c4c10f424b114844e32741e081d289da91d942cafc18235cd5b4d1b6d908b",
+            "end_line": 2725,
+            "line": 2692
+          },
+          "before": {
+            "ast_sha256": "a6ab4ae4d8b8bd44a409e9ac6f224c43806fb316d728abb8db6e1afe12ac6a47",
+            "end_line": 2636,
+            "line": 2609
+          },
+          "name": "ModelPolicy.__post_init__"
+        },
+        {
+          "after": {
+            "ast_sha256": "da14a7d9d77999cc758bbbbabdf5331389bc60c0406cde0353590ddf835027a8",
+            "end_line": 2644,
+            "line": 2642
+          },
+          "before": null,
+          "name": "ModelWorkload"
+        },
+        {
+          "after": {
+            "ast_sha256": "40df7974ece038b4ee9be08a3a09b90599e0fc79ded0e473189d8953d5562dcc",
+            "end_line": 419,
+            "line": 297
+          },
+          "before": {
+            "ast_sha256": "2209c481a8b86cfff90140b26faa3c3d7a9188afaf5044ad7c56f2f23fa7aa52",
+            "end_line": 415,
+            "line": 297
+          },
+          "name": "ServiceSpec"
+        },
+        {
+          "after": {
+            "ast_sha256": "38a81f4b2a58e3f2d44add868e8b5b9006f6479c84167453ed2f86a5c466b20e",
+            "end_line": 362,
+            "line": 341
+          },
+          "before": {
+            "ast_sha256": "c5c2084168c6722f01bef64df41dc478a0ab5e28e95ddcdc3a6e3c4980bf922c",
+            "end_line": 358,
+            "line": 341
+          },
+          "name": "ServiceSpec._lab_fields"
+        },
+        {
+          "after": {
+            "ast_sha256": "90d905dfaa1c98c5faa57a481af386d6fe866b198097285febe971192a68de5f",
+            "end_line": 5759,
+            "line": 3802
+          },
+          "before": {
+            "ast_sha256": "f516c6888472e39475d1da236d32dab2448d1a22a2f634d4e6970eda19d927eb",
+            "end_line": 5640,
+            "line": 3685
+          },
+          "name": "Supervisor"
+        },
+        {
+          "after": {
+            "ast_sha256": "63ebd49e506c37d9dc8ab5d3f342dfc26b17b2fb9ce17a316568c7b74b3214ba",
+            "end_line": 4418,
+            "line": 4355
+          },
+          "before": {
+            "ast_sha256": "8c8fb4e014c4a10b0bc8b96e6123fdec08bcb55447cfd0172e651e653bbb884b",
+            "end_line": 4299,
+            "line": 4238
+          },
+          "name": "Supervisor.start"
+        },
+        {
+          "after": {
+            "ast_sha256": "64d774307781fb8017aba7740cd8861bebbebbeccafe8d34a7511988ec30943b",
+            "end_line": 3316,
+            "line": 2765
+          },
+          "before": {
+            "ast_sha256": "cfb5fdeaf9312685330049c6b953ea07349b6cebdc3c1aebcf20c2cb6cb17cd4",
+            "end_line": 3199,
+            "line": 2674
+          },
+          "name": "_ModelChannel"
+        },
+        {
+          "after": {
+            "ast_sha256": "602e2f7508f1814cc19efd0e76351df8a3db4ca792b612191b1801a8d54d8d9a",
+            "end_line": 2876,
+            "line": 2860
+          },
+          "before": null,
+          "name": "_ModelChannel._model_selection"
+        },
+        {
+          "after": {
+            "ast_sha256": "4154e33204a705ca3f79a23e260549baaab3d04047580868378c2838530a70e3",
+            "end_line": 2915,
+            "line": 2878
+          },
+          "before": {
+            "ast_sha256": "0700b558e39ef297de07176d96f805ac1f35b3131becacf6a96ae841f4edcd35",
+            "end_line": 2804,
+            "line": 2769
+          },
+          "name": "_ModelChannel._open"
+        },
+        {
+          "after": {
+            "ast_sha256": "b028ed51c0f2c6068aa0bd0965a2041482d7afe5d4613ca9dc865ca894d76524",
+            "end_line": 3295,
+            "line": 3277
+          },
+          "before": {
+            "ast_sha256": "c159e55199f41461ab2af407ba12e88e7b32e3fc481fd0a0806a68645981d4d4",
+            "end_line": 3178,
+            "line": 3166
+          },
+          "name": "_ModelChannel._publish_opened"
+        },
+        {
+          "after": {
+            "ast_sha256": "58a804bcace03105837a22b679c28444374ae265f6a44476fcb1ed4f34d1e488",
+            "end_line": 2762,
+            "line": 2742
+          },
+          "before": {
+            "ast_sha256": "9cf46fd0d870c4e04877358a87a89e0c2d90220d61ae7e14f820811b2f95cde9",
+            "end_line": 2671,
+            "line": 2653
+          },
+          "name": "_ModelSession"
+        },
+        {
+          "after": {
+            "ast_sha256": "5db579e82f76b192bf7d424c9f933f627aaf712ef82c504fd1527fb39d4dfdee",
+            "end_line": 1158,
+            "line": 1088
+          },
+          "before": {
+            "ast_sha256": "1383426bffa9d6734a6ad37568f4300c39e5f19508e282dd7857a82610df496b",
+            "end_line": 1140,
+            "line": 1071
+          },
+          "name": "_child_exec"
+        },
+        {
+          "after": {
+            "ast_sha256": "012572e9d5a20e515b6348cfd5e55f0e3411d181bb51c5b4523af41022d3916f",
+            "end_line": 2171,
+            "line": 2026
+          },
+          "before": {
+            "ast_sha256": "6fa515b055c2d64264ebdb01b5fbec56a0cf9da566a5340b176490000489262c",
+            "end_line": 2139,
+            "line": 2008
+          },
+          "name": "_fork_exec"
+        },
+        {
+          "after": {
+            "ast_sha256": "794acf2b7ffea0cd620624c992b55e042c1b3ae2cf7860a9e828e2747acecf59",
+            "end_line": 1026,
+            "line": 1016
+          },
+          "before": null,
+          "name": "_lab_model_io"
+        },
+        {
+          "after": {
+            "ast_sha256": "a0c7cdee090b794aa89898d5922ce2b5966c70dbbe8ffb68716435f98cd2d4c1",
+            "end_line": 2221,
+            "line": 2179
+          },
+          "before": {
+            "ast_sha256": "dc14d1a877bf89122e3c75280c4f63cedca4c390206086775b905c268205fd18",
+            "end_line": 2179,
+            "line": 2147
+          },
+          "name": "_service_child"
+        }
+      ],
+      "path": "deploy/router/supervisor.py"
+    },
+    {
+      "after": {
+        "blob": "cf6b17ae12575394ae477ff9e31d37cbd47e455f",
+        "bytes": 215806,
+        "sha256": "10d0e3b82eb650125061cb5ed723b95725ac9a09ace2cc8bc172c706ffa8f14a"
+      },
+      "before": {
+        "blob": "ba65024fa62ae38c5fbb7290dd23cf343ca1ac15",
+        "bytes": 210793,
+        "sha256": "a0d494b36daf48bdb2729450adc3d2067e95ce4b802b4cc99bdc8a2ca56c805b"
+      },
+      "changed_named_definitions": [
+        {
+          "after": {
+            "ast_sha256": "e8b96cfbf417b1574d0a2a7513a49712e754cb4dc8bdc61a47500f1ea8c459ce",
+            "end_line": 231,
+            "line": 194
+          },
+          "before": {
+            "ast_sha256": "1a8bf65ea22adf7b987c9e3c50b69348a3cc4ca7d0583d87a80043352464fd50",
+            "end_line": 230,
+            "line": 194
+          },
+          "name": "Kernel"
+        },
+        {
+          "after": {
+            "ast_sha256": "dbf1eb2befb7e93580da83a8aa8f16dd7bf722e3fb937c324bfb00c591f93734",
+            "end_line": 1080,
+            "line": 1075
+          },
+          "before": null,
+          "name": "_ModelDeclaration"
+        },
+        {
+          "after": {
+            "ast_sha256": "a5a99ef3e42da189fb1c694b2ca3432932ac42a22d2fa0f349a6d1706e93d258",
+            "end_line": 1031,
+            "line": 1014
+          },
+          "before": null,
+          "name": "_base_lab_service"
+        },
+        {
+          "after": {
+            "ast_sha256": "641312bd3447a2edbcbdbe3e0324a01eb54b4be65cf50f841c16ae760c189a93",
+            "end_line": 1149,
+            "line": 1126
+          },
+          "before": null,
+          "name": "_chronos_manifest_fields"
+        },
+        {
+          "after": {
+            "ast_sha256": "d4940a9bac42f437a073815b6492462cc7ede117baf1ffbe5a97e0b193587adc",
+            "end_line": 1261,
+            "line": 1247
+          },
+          "before": null,
+          "name": "_chronos_service"
+        },
+        {
+          "after": {
+            "ast_sha256": "a9f8a80c7f16f40c78f180cdb1ec89fc1137df25dc34effd7f57b83124d6e990",
+            "end_line": 1228,
+            "line": 1155
+          },
+          "before": null,
+          "name": "_model_declaration"
+        },
+        {
+          "after": {
+            "ast_sha256": "98b7fc087a45c7659ff0b9fc74a1bc67ce0d2f8b3241c7f42cfdc651221db2f0",
+            "end_line": 1123,
+            "line": 1083
+          },
+          "before": null,
+          "name": "_model_metadata"
+        },
+        {
+          "after": {
+            "ast_sha256": "a96bfa3398bd16e841fdde8061e9c9cb206bb9013c3d5dfe251aaaae59536f78",
+            "end_line": 1071,
+            "line": 1034
+          },
+          "before": {
+            "ast_sha256": "7bb2742cf2ece660612a6cb2127c187376ded271593758a8bfcfb5c50440fda4",
+            "end_line": 1041,
+            "line": 1012
+          },
+          "name": "lab_service"
+        },
+        {
+          "after": {
+            "ast_sha256": "fafca3860416789e7d8f9a5ea55d949586003f59247c26738fc7ec53f831c036",
+            "end_line": 1244,
+            "line": 1231
+          },
+          "before": {
+            "ast_sha256": "aba4946463aaaa0fe7161ba32ce4118aa16d02e74b32b18d35f81ed58d9d9da2",
+            "end_line": 1135,
+            "line": 1044
+          },
+          "name": "model_service"
+        }
+      ],
+      "path": "deploy/router/supervisor_image.py"
+    },
+    {
+      "after": {
+        "blob": "e01576da5080f11ec0725c0165872e15e75a34ba",
+        "bytes": 8352,
+        "sha256": "28b11b40db5a99f97a678c54b1bd2861123a8d54fd1eef5a484a032648861a3c"
+      },
+      "before": {
+        "blob": "345ee7a6d44eedbf9b6d129d8bcda8cc71e948d6",
+        "bytes": 8202,
+        "sha256": "56e6d042620d74d3ef8a7024dc7ae7eb7a1ae90bc686807a8751d296e55de7b9"
+      },
+      "changed_named_definitions": [
+        {
+          "after": {
+            "ast_sha256": "5fbc0384503bb44edb5a29b025ee028cc2dda7bbc988da100d3ba4bdb226fbca",
+            "end_line": 69,
+            "line": 64
+          },
+          "before": {
+            "ast_sha256": "2970fb6a8dfde9ceb7fc604707a646ea17e97ffd443710fe394c660749d5cd49",
+            "end_line": 67,
+            "line": 62
+          },
+          "name": "LabSandboxPolicy"
+        },
+        {
+          "after": {
+            "ast_sha256": "9a4b784b0c106826a0aed4dfab0011f3122bbcc5c904f30d2a0fdea5e4ab58bc",
+            "end_line": 69,
+            "line": 67
+          },
+          "before": {
+            "ast_sha256": "cb3e500eac1a2dd9d0be7a7dd22541acce9635f580ba1250af9652df7a5e94a1",
+            "end_line": 67,
+            "line": 65
+          },
+          "name": "LabSandboxPolicy.__post_init__"
+        },
+        {
+          "after": {
+            "ast_sha256": "34b1d1f5260771ee8f14450c340e4fdd6fc5b42e5bd0b50f923aac9407771597",
+            "end_line": 241,
+            "line": 198
+          },
+          "before": {
+            "ast_sha256": "c7d7420ae608001fe1804164450bc351bfdf87575b719ed41e43c1ca32d3c56d",
+            "end_line": 239,
+            "line": 196
+          },
+          "name": "apply_lab_sandbox"
+        }
+      ],
+      "path": "deploy/router/lab_sandbox.py"
+    },
+    {
+      "after": {
+        "blob": "a112fb4e4ce247f5efd39b3455d60b9fa6859be7",
+        "bytes": 9591,
+        "sha256": "8767d36219d91f08022757357d6c3f6e54a63f5c2e4cc40bbf577bd55e605491"
+      },
+      "before": {
+        "blob": "46094a68b38768ba5350a58be72471c177de2201",
+        "bytes": 8894,
+        "sha256": "9d816ef25769b97d309d9ebc8f6f019ea6520976b5f364136fdd64715916b931"
+      },
+      "changed_named_definitions": [
+        {
+          "after": {
+            "ast_sha256": "578adccdf4637b4c7f3a54be8a6f4dea5e390173e43423c779e193ae0b50a483",
+            "end_line": 172,
+            "line": 167
+          },
+          "before": {
+            "ast_sha256": "cecf0c79cbbb44575271b5399dbbed3ef6df88c1f2938bffeb4c213ae23a7968",
+            "end_line": 172,
+            "line": 167
+          },
+          "name": "command"
+        },
+        {
+          "after": {
+            "ast_sha256": "ad84d54be7746c7e5cba88b22f33d7de3adcebf86d6e2598c7c3483ea7600843",
+            "end_line": 199,
+            "line": 190
+          },
+          "before": {
+            "ast_sha256": "ed3c1067398830ae4c505fad95b3e4fdf62b451c681fb36c1b289dcdf355d6bc",
+            "end_line": 195,
+            "line": 188
+          },
+          "name": "test_actual_kernel_installation_failure_stops_before_exec_and_remains_visible"
+        },
+        {
+          "after": {
+            "ast_sha256": "3610637a60125d1a907dacabe2fe47e0de338e54c9d4072940a2c393807b997a",
+            "end_line": 186,
+            "line": 176
+          },
+          "before": {
+            "ast_sha256": "9fabf6224199943ecd5eab794c49e6afe5e2d81d2e15f7baef870e8050809fcf",
+            "end_line": 185,
+            "line": 175
+          },
+          "name": "test_filter_survives_exec_and_denies_network_while_original_pipe_and_file_io_work"
+        },
+        {
+          "after": {
+            "ast_sha256": "b76471eaf57c90e7a862e666cb279ad5f0f0daaf6f4f70b33985b13bf3ece80e",
+            "end_line": 218,
+            "line": 214
+          },
+          "before": null,
+          "name": "test_unknown_workload_refuses_before_kernel_install_or_exec"
+        },
+        {
+          "after": {
+            "ast_sha256": "431ca1d1623aa7629c07dec6343f0d4243cd74f204610eadc3021b45ab0f8429",
+            "end_line": 211,
+            "line": 204
+          },
+          "before": {
+            "ast_sha256": "7032aba830ffed9de9864dd0720f8953ed69549ae7fb688a9cd08b6617e6e9dd",
+            "end_line": 206,
+            "line": 199
+          },
+          "name": "test_unsupported_syscall_range_and_compat_cannot_bypass_native_filter"
+        }
+      ],
+      "path": "tests/unit/deploy/test_lab_sandbox.py"
+    },
+    {
+      "after": {
+        "blob": "9be9351e7c02e54a40487a1c91ac6191412a73df",
+        "bytes": 7355,
+        "sha256": "c08a6cd6d7aa6e23215c0171e747abc48d5adf9e7f203673f0bd44b299e89730"
+      },
+      "before": {
+        "blob": "dd84d6fc9e04fd83dda9fc24d1bfcb9cf61bb295",
+        "bytes": 7033,
+        "sha256": "8bdba27cf77b2680d6cd4c983c5766a5513b7de5600b9f5694f3896a409589be"
+      },
+      "changed_named_definitions": [
+        {
+          "after": {
+            "ast_sha256": "cbbdaca7bbcb7bbb6bcc14a3b30bb17cca834c8bb22c668ac013328a95db863d",
+            "end_line": 112,
+            "line": 67
+          },
+          "before": {
+            "ast_sha256": "5348fef454f6cf1c1fa7c6264aac1607546b632e07ffc273bd542cb260c32326",
+            "end_line": 101,
+            "line": 62
+          },
+          "name": "model_owner"
+        },
+        {
+          "after": {
+            "ast_sha256": "540ab2540b9439edbae489156565c6843fbe6f10b836e9da648274e4fe0f7120",
+            "end_line": 46,
+            "line": 45
+          },
+          "before": null,
+          "name": "restrict_model"
+        }
+      ],
+      "path": "tests/unit/deploy/test_model_worker_supervisor.py"
+    },
+    {
+      "after": {
+        "blob": "286415f46e4b5579cc0cc839eae1cf08c464c12a",
+        "bytes": 7123,
+        "sha256": "6f711e89c348aa709d53f08153f96e9831cf9b4675932f3910e5365347636d0d"
+      },
+      "before": {
+        "blob": "61ecaa70ef3a5fea835bdda55ce378bfd42345e1",
+        "bytes": 6315,
+        "sha256": "b056209ab4d3561fc7a8eb2bb5fcbef7fd587855f466b2af3220f0f4e8ee993e"
+      },
+      "changed_named_definitions": [
+        {
+          "after": null,
+          "before": {
+            "ast_sha256": "ddb6696113f677fd7021041900f393fda579cc642e105112f8ec79b7c7b12d27",
+            "end_line": 174,
+            "line": 163
+          },
+          "name": "test_fin_two_fd_path_keeps_socketpair_available"
+        },
+        {
+          "after": {
+            "ast_sha256": "e32cfe6506a109abd459cfc40fd27675d4d1b5b4cfa99ef92d7136888c989734",
+            "end_line": 190,
+            "line": 179
+          },
+          "before": null,
+          "name": "test_two_fifo_model_start_requires_real_nnp_and_denies_all_socket_families"
+        }
+      ],
+      "path": "tests/unit/deploy/test_lab_sandbox_supervisor.py"
+    },
+    {
+      "after": {
+        "blob": "f3d079bcde2e13b44b7dc2a137dc20d6515e6dd6",
+        "bytes": 21295,
+        "sha256": "087d0f719a45bc316367fa84c21455e3fa905b27888471608ffd87bca232b6a2"
+      },
+      "before": null,
+      "changed_named_definitions": [
+        {
+          "after": {
+            "ast_sha256": "52ae8ad21e862e721d4c17d7d331ed7bb39727b37f052b37fd2459c05b9f636d",
+            "end_line": 443,
+            "line": 389
+          },
+          "before": null,
+          "name": "ImageControls"
+        },
+        {
+          "after": {
+            "ast_sha256": "215bcf0cf393c8c92e43c23ad79b04922c1c7920cfc583e0f3876633fde99b27",
+            "end_line": 412,
+            "line": 390
+          },
+          "before": null,
+          "name": "ImageControls.__init__"
+        },
+        {
+          "after": {
+            "ast_sha256": "a00d21e8b898f2f54e2ca8bc94fa39049da3f1af5948f55a8f90aff4e95f9c98",
+            "end_line": 428,
+            "line": 425
+          },
+          "before": null,
+          "name": "ImageControls.jobs"
+        },
+        {
+          "after": {
+            "ast_sha256": "003a72c1d74d719e28ca4193f4dddd53a2f3be4c0296a1f3cddf5319c7521d82",
+            "end_line": 423,
+            "line": 421
+          },
+          "before": null,
+          "name": "ImageControls.module"
+        },
+        {
+          "after": {
+            "ast_sha256": "65e54faaf23ed15e481d9eadac130c650cbc9981c2170982683f16dc6bd94466",
+            "end_line": 443,
+            "line": 430
+          },
+          "before": null,
+          "name": "ImageControls.profile"
+        },
+        {
+          "after": {
+            "ast_sha256": "083b9891a58171bdd366e482ed214d6f6c686f3cac53e3838a63814fd1092f91",
+            "end_line": 418,
+            "line": 415
+          },
+          "before": null,
+          "name": "ImageControls.regular"
+        },
+        {
+          "after": {
+            "ast_sha256": "2c6c5ff01e34fff8f2c5c23669b984c1f88f6e694afe0299f88a815813d3b7b4",
+            "end_line": 137,
+            "line": 108
+          },
+          "before": null,
+          "name": "assert_ready_header"
+        },
+        {
+          "after": {
+            "ast_sha256": "7e5dca56d34f6ca59d60d452b58faca2586ab1ed86eadcf20c555c1484b114ca",
+            "end_line": 386,
+            "line": 377
+          },
+          "before": null,
+          "name": "chronos_manifest"
+        },
+        {
+          "after": {
+            "ast_sha256": "9b9f883e29231ec4231e9ec065d459c06c058e99c4690da4d924e15124ca3cab",
+            "end_line": 350,
+            "line": 329
+          },
+          "before": null,
+          "name": "deny_model_install"
+        },
+        {
+          "after": {
+            "ast_sha256": "eed986daa83063c79ab089dd31af2878a7b479c4d552be90710f7492d075487d",
+            "end_line": 80,
+            "line": 77
+          },
+          "before": null,
+          "name": "encoded"
+        },
+        {
+          "after": {
+            "ast_sha256": "738f0f32bb2cf1f581491bf669acabc27cd7371910c0fe2014d1a9faec6d4741",
+            "end_line": 97,
+            "line": 83
+          },
+          "before": null,
+          "name": "metadata"
+        },
+        {
+          "after": {
+            "ast_sha256": "112c6c1fa40e2f126dd28bec852104a9ecc35a4db0e22b4ae416d6ff292f1661",
+            "end_line": 105,
+            "line": 100
+          },
+          "before": null,
+          "name": "rights"
+        },
+        {
+          "after": {
+            "ast_sha256": "d2a0939de5bf5cdc0431d224ff25e4704f6ecd48e1e01c85a8252185eb63f109",
+            "end_line": 580,
+            "line": 572
+          },
+          "before": null,
+          "name": "test_chronos_profile_refuses_wrong_native_manifest_types"
+        },
+        {
+          "after": {
+            "ast_sha256": "a94a57b93e02fc7f92824a5a59f8d34c8f89c722811a929e2216d3fa4ad33773",
+            "end_line": 517,
+            "line": 446
+          },
+          "before": null,
+          "name": "test_image_uses_fixed_driver_argv_and_original_manifest_hash_shapes"
+        },
+        {
+          "after": {
+            "ast_sha256": "df0226ce03624cb3fe9563bb45cbab063c20fac62299a5df8b41753f5af4c467",
+            "end_line": 277,
+            "line": 238
+          },
+          "before": null,
+          "name": "test_missing_chronos_is_unavailable_before_pipe_creation_without_fin_substitution"
+        },
+        {
+          "after": {
+            "ast_sha256": "12d346f28b91a2ae2f40c8eab1bb339e881a2d481d95964d19cb71cef5613650",
+            "end_line": 326,
+            "line": 280
+          },
+          "before": null,
+          "name": "test_model_branch_refuses_socket_and_missing_filter_before_any_fork"
+        },
+        {
+          "after": {
+            "ast_sha256": "011e8cc8ec615db90dca9cd099bcd96212c8d2ea573e5f2ab8b878a36217b52a",
+            "end_line": 374,
+            "line": 353
+          },
+          "before": null,
+          "name": "test_model_filter_install_failure_is_visible_on_original_stderr_before_exec"
+        },
+        {
+          "after": {
+            "ast_sha256": "7d7531324975e6e35e28d3e005b6472acd7b39e1ace3bc3279e559feb6cb28fd",
+            "end_line": 235,
+            "line": 225
+          },
+          "before": null,
+          "name": "test_model_selector_refuses_open_extensions_outside_its_closed_schema"
+        },
+        {
+          "after": {
+            "ast_sha256": "cb9284352dd4634d86e8037f2348dc0a45c58689bafdd022356b18271d32793c",
+            "end_line": 565,
+            "line": 522
+          },
+          "before": null,
+          "name": "test_optional_chronos_cannot_disable_valid_fin_or_backtest_or_substitute_fin"
+        },
+        {
+          "after": {
+            "ast_sha256": "b81edef91201caf184710566205af2727c0f99831390f8b6c9ea4199fe9e00d6",
+            "end_line": 211,
+            "line": 141
+          },
+          "before": null,
+          "name": "test_original_channel_selects_one_model_and_transfers_exact_bound_fifo_header"
+        }
+      ],
+      "path": "tests/unit/deploy/test_model_variants.py"
+    }
+  ],
+  "immutable_previous_manifests": {
+    "MANIFEST.json": "9106ca7e0de419aaf48d8ee11594e81433c4ab7f7b8bbb9272f756312fd12cac",
+    "context-EXTENSION.json": "b5b8ae6f85c69f7b3d6dc6722859431cfdc891508aad8e92fb12805a7557e75f",
+    "sandbox-EXTENSION.json": "eacf73d2f689676618a5816e1628f767ea55708e7c84fd809edf42a50943364a"
+  },
+  "incoming_fixed_leaf": {
+    "commit": "5aca0e3a2e45c8cbfac7a1236779810b86cec592",
+    "paths": [
+      "deploy/router/lab_sandbox.py",
+      "tests/unit/deploy/test_lab_sandbox.py"
+    ],
+    "status": "Exact accepted leaf/test bytes; same native deny tables/filter mechanics; MODEL_INFERENCE and BACKTEST_JOB only"
+  },
+  "open_obligations": [
+    "Linux x86 and native qualification/testing",
+    "Real FinBERT/Chronos Torch/model runtime under this new two-FIFO NoNet profile",
+    "Actual architecture-specific CPU dependency locks/complete wheel closure/assets",
+    "Installed IMAGE/root/library/mount/UID/GID/capability admission",
+    "P12 current Core bridge and P9 original-receipt numeric cycle/annex binding",
+    "Final composed source/image/hash qualification and authorized deployment"
+  ],
+  "patch": {
+    "bytes": 58674,
+    "name": "model-variants-29c16334-to-b073502a84a7.patch",
+    "scope": "Only the exact seven named source/test paths; no HANDOFF, assets, dependencies, Gate, Core, current P6/P8 or whole-root replacement",
+    "sha256": "79f31d7812673cb4129d12c390ddfa2ef2f033d873abf88cbce67bef6947d9ed"
+  },
+  "protocol": {
+    "backtest": "Existing open_job/BACKTEST_JOB, WorkerRequest, four FDs, job_started, metadata and physical retirement path unchanged",
+    "chronos_opened": {
+      "field_count": 12,
+      "fields": [
+        "op",
+        "workload",
+        "generation",
+        "worker_uid",
+        "worker_pid",
+        "model_id",
+        "model_revision",
+        "runtime_sha256",
+        "max_request_bytes",
+        "max_response_bytes",
+        "retained_results",
+        "control_max_bytes"
+      ],
+      "model_id": "Configured exact manifest identity, rechecked by the pinned worker and Core codec",
+      "model_revision": "Original manifest revision",
+      "op": "opened",
+      "workload": "CHRONOS_BOLT"
+    },
+    "chronos_ready": {
+      "count": 8,
+      "fields": [
+        "kind",
+        "model_id",
+        "model_revision",
+        "runtime_sha256",
+        "worker_uid",
+        "worker_pid",
+        "max_request_bytes",
+        "max_response_bytes"
+      ],
+      "kind": "chronos.worker.ready.v1"
+    },
+    "encoding": "One bounded JSONL control operation with exact closed field sets; bounds are explicit installed allocations",
+    "endpoint": "Same original model.sock and Supervisor; no second server/thread/launcher",
+    "fin_opened": {
+      "field_count": 10,
+      "fields": [
+        "op",
+        "generation",
+        "worker_uid",
+        "worker_pid",
+        "model",
+        "runtime_sha256",
+        "max_request_bytes",
+        "max_response_bytes",
+        "retained_results",
+        "control_max_bytes"
+      ],
+      "model": "Existing SentimentModel record; old field/argv shapes unchanged",
+      "op": "opened"
+    },
+    "fin_ready": {
+      "count": 7,
+      "fields": [
+        "kind",
+        "model",
+        "runtime_sha256",
+        "worker_uid",
+        "worker_pid",
+        "max_request_bytes",
+        "max_response_bytes"
+      ],
+      "kind": "news.sentiment.ready.v1"
+    },
+    "legacy_fin_open": {
+      "fields": [
+        "op",
+        "deadline_ns",
+        "cleanup_deadline_ns"
+      ],
+      "input_rights": 0,
+      "op": "open",
+      "selection": "FINBERT; existing three-field request unchanged"
+    },
+    "opened_is_not_ready": "Root opened proves OS/configuration binding only. Core still requires the actual loaded worker Ready and matching runtime/model/frame identity",
+    "retire_request": {
+      "binding": "Exact original generation/PID; deadline cannot extend original cleanup bound",
+      "fields": [
+        "op",
+        "generation",
+        "worker_pid",
+        "deadline_ns"
+      ],
+      "op": "retire"
+    },
+    "retired_response": {
+      "complete": true,
+      "field_count": 4,
+      "fields": [
+        "op",
+        "generation",
+        "worker_pid",
+        "complete"
+      ],
+      "op": "retired",
+      "proof": "Same original actual reaping/closed-pipe/debt-free guards; no EOF/kill-sent/timeout success",
+      "worker_pid": "Actual original PID; None allowed only before any child started, never a post-open physical proof"
+    },
+    "rights": {
+      "core_order": [
+        "O_RDONLY CoreRead FIFO",
+        "O_WRONLY CoreWrite FIFO"
+      ],
+      "count": 2,
+      "lab_slots": {
+        "8": "O_RDONLY request FIFO",
+        "9": "O_WRONLY response FIFO"
+      },
+      "policy": "Strict actual FIFO direction; no inherited sockets or privileged input/metadata/private/listener rights"
+    },
+    "selected_model_open": {
+      "fields": [
+        "op",
+        "deadline_ns",
+        "cleanup_deadline_ns",
+        "workload"
+      ],
+      "input_rights": 0,
+      "op": "open",
+      "workload": [
+        "FINBERT",
+        "CHRONOS_BOLT"
+      ]
+    },
+    "shared_opened_identity": "Positive native generation/worker_uid/worker_pid and explicit frame/retention/control bounds; UID/PID from actual original owner, not worker JSON"
+  },
+  "schema": "p10.root-lab-model-variants-extension.v1",
+  "session_lifetime": {
+    "clock": "Use original captured session processing/cleanup deadlines; no renewed clock/deadline or availability inferred from configuration",
+    "core_owner": "P12 owns src/trader/sys/service/model_channel.py at71a2a4ea33989d108738c92fe2398a104fb4af11 (SHA5317456858edaf39d6e2d7bfa50f261dea2b89ee7a4021c5fba222c1678baac7); no Core file copied or edited here",
+    "metadata": "New session.model_metadata/model_workload binds selected immutable declaration. Existing public_metadata remains BACKTEST-only",
+    "required_bridge": "P12 bridge must settle SAME actual Session.close after client.close, retaining all completed/late DATA and any control/read-transport cleanup debt before mandatory retention returns/acknowledgement. Physical Root ACK alone is not Core disposal; never recursively use Session.close as client retirement callback or close read transport early",
+    "spec": "One original Lab Runtime selects fixed Fin or Chronos spec for this birth and restores original row.spec in finally; parent pipe copies closed by original owner"
+  },
+  "source": {
+    "after": "b073502a84a70da2d215ff4c34e1ed3f1ef624ca",
+    "before": "29c16334e90ae45b0ff62714ebb0ab901ba5e3fe",
+    "branch": "codex/p10-model-variants-e4de",
+    "commit_metadata": [
+      "b073502a84a70da2d215ff4c34e1ed3f1ef624ca",
+      "65d6e7f48e9a7ada09a0a8f3b8f6dc6c76fec36d",
+      "967d32310b3723f458908532ef4da60926334c18",
+      "2026-12-03T03:16:25+03:00",
+      "Bind closed model variants and inference sandbox to original Lab owner"
+    ],
+    "parent": "967d32310b3723f458908532ef4da60926334c18",
+    "publication": "NORMAL_PUSH_REMOTE_MATCH_CLEAN",
+    "tree": "65d6e7f48e9a7ada09a0a8f3b8f6dc6c76fec36d"
+  },
+  "source_only": true,
+  "source_review": {
+    "accepted_patch_sha256": "79f31d7812673cb4129d12c390ddfa2ef2f033d873abf88cbce67bef6947d9ed",
+    "findings": 0,
+    "limits": "SOURCE ONLY. No test execution, model import/inference, OS/IMAGE admission or runtime qualification",
+    "result": "SAME_INTEGRATED_REVIEW_SOURCE_C0_CLOSED0"
+  },
+  "synchronization": "No sync invoked during the current Arming author attempt; Root assigns the next official sync. No watch/lock/process lifecycle action",
+  "trusted_image": {
+    "argv_chronos": "Same fixed module/mandatory arguments, adding only --workload CHRONOS_BOLT",
+    "argv_fin": "Existing python -I -B -m trader_lab.model_worker and exact original mandatory arguments unchanged",
+    "chronos_manifest_fields": [
+      "model_id",
+      "revision",
+      "weights_sha256",
+      "weights_bytes",
+      "config_sha256",
+      "config_bytes",
+      "runtime_wheels"
+    ],
+    "custody": "Same _regular/_model_path/trusted module loader/actual RO mount/installed role observations; no model library imported by Root",
+    "docker_context": "Existing29 Docker copies lab_job.py/lab_sandbox.py; accepted a9d67e441eb6db231b75f77a34d09764d81d5301 context extension remains separate and immutable",
+    "fin_manifest_fields": [
+      "model",
+      "files",
+      "runtime_wheels"
+    ],
+    "manifest_identity": "Exact canonical native JSON SHA input and row order, matching original manifest codecs; not an artifact/runtime qualification",
+    "optional_chronos": "Missing/malformed/control-incompatible Chronos stays unavailable and cannot disable valid Fin/BACKTEST or silently substitute Fin for a Chronos request",
+    "preserved": "BACKTEST four-FD sandbox and original commands/groups/caps/limits/Root/P8 hooks",
+    "profile_fields_exact": [
+      "python",
+      "model_directory",
+      "manifest",
+      "threads",
+      "nproc",
+      "max_manifest_bytes",
+      "max_request_bytes",
+      "max_response_bytes",
+      "retained_results",
+      "control_max_bytes",
+      "frame_timeout_ms"
+    ],
+    "profile_paths": {
+      "CHRONOS_BOLT": "/usr/local/lib/trader-vps/chronos-worker.json",
+      "FINBERT": "/usr/local/lib/trader-vps/model-worker.json"
+    },
+    "sandbox": "Trusted fixed parent-loaded apply_lab_sandbox(LabSandboxPolicy(workload=MODEL_INFERENCE)); actual child SET_NNP38 then GET39==1, after original FD closure and before fixed exec; byte-identical accepted filter",
+    "selection": "One fixed _model_declaration helper; profile paths/workload/module/UID/FDs are source choices, never request parameters",
+    "values": "Every path/thread/process/byte/control/frame allocation supplied explicitly; no invented production values"
+  },
+  "validation": {
+    "compile": "GREEN7 plus10 identified embedded Python strings",
+    "format": "GREEN7",
+    "mypy": "GREEN9 including actual BACKTEST fixture importers; affected new test recheck GREEN",
+    "new_direct_static_cases": 24,
+    "new_direct_test_nodes": 8,
+    "ruff": "GREEN7",
+    "test_execution": "UNRUN",
+    "windows": "Development/static only"
+  }
+}

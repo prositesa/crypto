@@ -1,0 +1,49 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -743,6 +743,12 @@
+ 
+             return plain(call.args[0])
+ 
++        def trusted_metadata_call(call):
++            # This exact decorator must already prove the complete plain metadata
++            # class shape. No general call or namespace-import exception is granted.
++            return any(isinstance(definition, ast.ClassDef) and call in definition.decorator_list
++                       and trusted_dataclass(call, definition) for definition in executed)
++
+         for child in executed:
+             if isinstance(child, ast.ImportFrom) and any(item.name == "*" for item in child.names):
+                 return None
+@@ -760,7 +766,8 @@
+                     # Metadata constructors can invoke a user annotation hook even
+                     # when the class has no ordinary captured field annotation.
+                     captures |= any(dataclass_factory(value) for value in child.decorator_list)
+-                if any(tracked(value) or captures and not (identity_decorator(value) or trusted_dataclass(value, child)
++                if any(tracked(value) and not trusted_dataclass(value, child)
++                       or captures and not (identity_decorator(value) or trusted_dataclass(value, child)
+                        or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and builtin_name(value, {"property"}))
+                        for value in child.decorator_list):
+@@ -771,7 +778,8 @@
+                         return None
+             if isinstance(child, ast.Call):
+                 escaped = [*child.args, *(keyword.value for keyword in child.keywords), child.func]
+-                if any(tracked(value) for value in escaped) and not plain_constructor(child):
++                if (any(tracked(value) for value in escaped) and not plain_constructor(child)
++                        and not trusted_metadata_call(child)):
+                     return None
+             if isinstance(child, ast.Call) and isinstance(child.func, ast.Name):
+                 if child.func.id in {"exec", "eval", "globals", "locals", "vars", "__import__"}:
+@@ -950,9 +958,10 @@
+                     isinstance(value, (ast.Attribute, ast.Subscript))
+                     and isinstance(value.ctx, (ast.Store, ast.Del)) and source_root(value) == name
+                     or isinstance(value, ast.Call)
+-                    and any(isinstance(item, ast.Name) and item.id == name
+-                            for part in [*value.args, *(item.value for item in value.keywords)]
+-                            for item in ast.walk(part))
++                    and (isinstance(value.func, ast.Attribute) and source_root(value.func.value) == name
++                         or any(isinstance(item, ast.Name) and item.id == name
++                                for part in [*value.args, *(item.value for item in value.keywords)]
++                                for item in ast.walk(part)))
+                     for value in executed)
+                 if not safe or (hit or touched) and source_binding(module, name) is not entry:
+                     return False

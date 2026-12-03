@@ -1,0 +1,5 @@
+The official runner now accepts the user-assigned test6 and test7 names through its existing closed selector, preserving production exclusion, UID/image checks and physical target locks. The two new rows and their direct controls are unchanged from the original reviewed candidate. PR265's test4/test5 work remains independent.
+
+Exact source e816543e35a4bff15ea9cba3be166968f568c078 includes current main by ordinary merge. The complete static pre-gate and official Linux x86 B7 passed: 2199 tests passed; the one original SI5 latency test is router-only and skipped on x86. Leg A is empty. Receipt QUAL-P16-TARGET67-95A-XB-20261203 is TERMINAL/PROVEN_CLEAN_AND_UNCHANGED; verified archive SHA256 cba62d14cef590021dffeb9e40312774a11b0bf63846679d997aa4618a04d0f8. The owned frozen worktree and labelled Docker container were removed, and capacity was returned.
+
+This remains a draft pending the original owner's adoption/control readback. Actual native inventory, hostname/IP association, test6/test7 availability and native qualification are still unproven. No SSH/native job, capacity grant, RouterOS change or phase acceptance is claimed.

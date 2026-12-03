@@ -1,0 +1,32 @@
+{
+  "status": "BOUNDED_RULE5_REPAIR_STATIC_READY_ALL_BEHAVIOR_UNRUN",
+  "parent_manifest_sha256": "fb6e71d4491faafde845f808d0ba77cb01a980cf779dbecd0530fa0a74c359b0",
+  "parent_patch_sha256": "f69bf9fbe1d679cc3b9b7052ab330be88356506c6ff570cfc693b9f836c741aa",
+  "source_path": "src/trader/store/repos/lab.py",
+  "before_sha256": "698d9ae6c24d0139900724444d368a84b538d952cda26cb842c3c4e4b8e5413f",
+  "after_sha256": "76f7cbef1e820b476e37c528ff57dd2b5b1ead387df957c46745d0c7fd65bf73",
+  "delta_sha256": "38fd77abf5f91b0b86ca0d0c0913a1ab2b2ee8cef5d76a89c1251881774105d2",
+  "finding": "Extraneous per-reader rollback comparison duplicated the actual Clock monotonic contract and refused solely on injected movement. Original Lab publication contract needs its immutable deadline, not that extra history fence. Removed only last state/nonlocal/update and now<last comparison.",
+  "retained": "now>=deadline_ns, native integer/nonnegative domain, original owner/read lease/check_budget/source allocations/final return check unchanged.",
+  "full_module_AST_diff_equals_only_explicit_state_and_movement_predicate_removals": true,
+  "DTO_and_direct_test_unchanged": {
+    "src/trader_domain/lab_read.py": "f53d705d71d2d0aa74e35eb6a30d25a197570b99ea3fe4539ba3f72175317571",
+    "tests/unit/store/test_lab_publication_read.py": "95896ef32c757a93c9d8c49cd1362e3fe0a86d77681efa483902b374de098464"
+  },
+  "test_impact": "Existing deadline control expires the real monotonic deadline at entry and after decode. None expects sole movement refusal; no test edits/campaign.",
+  "shared_CASE_scope_fact": {
+    "helper": "_origin_records",
+    "unchanged_from_sealed_parent": true,
+    "default_legacy_path_also_uses_new_CASE": true,
+    "valid_work_reason": "Original page metadata requires nonnegative sizes with sum<=remaining before query. Each stable original row therefore satisfies CASE length<=remaining and yields identical text. Original decoder/sequence/count/size/seal checks remain.",
+    "claim_limit": "Only17 existing LabRepository methods are AST-identical to3b91. Module-level private helpers changed in parent and require P12 same-source review; no all-module-functions-unchanged claim."
+  },
+  "static": {
+    "compile_repo_and_direct_test": "PASS_NO_IMPORTS",
+    "ruff_repo_and_direct_test": "PASS",
+    "format_repo_and_direct_test": "PASS",
+    "strict_mypy_repo_and_direct_test": "PASS_2_FILES"
+  },
+  "source_or_behavior_acceptance": false,
+  "runtime_SQL_pytest_Git_sync": "NONE"
+}

@@ -1,0 +1,73 @@
+{
+  "status": "PROJECT_UNKNOWN_AND_EXECUTED_CLASS_VALUE_REVIEW_SUCCESSOR_UNREVIEWED_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_05aa_sha256": "05aa8002b6ea4b3fd6661b94d22cd8e74adf423203ff85d935754482a32ce0eb",
+  "files": {
+    "candidate.py": "d66adf1bb85517a30d83160eaa212d340b2cc932d0543d6533c670bcef279ad7",
+    "candidate.patch": "05b1f039cbb7708b8b120d42200c8de833b3993711caef65b267070539bef738",
+    "namespace-fix.patch": "71bf6404de00c5f43c2445f22b4dce8135e456e512c8d6f5c6f387ede5f93f44",
+    "reexport_controls.json": "7b29ddbb16e93f42648db1f26eb155aa692b298fdc2617f034d36270e496ceb7",
+    "test_p19_oracle_reexports.py": "9f080c9cf2c3db3c9424189e8620d430e675b07ada8dc760419fa77e8c96ba5f"
+  },
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "measured_review_causes": {
+    "missing_project": "tree=None previously erased UNKNOWN for an unavailable PROJECT binding, so no original alias proof ran.",
+    "class_member_capture": "ClassDef was declared independent even when its executed A=Code.A field retained the exact proved member."
+  },
+  "repairs": {
+    "missing_project": "Unavailable PROJECT refs remain UNKNOWN, with no callback/default-None/map changes.",
+    "class_namespace": "Finite actual field/default/decorator expressions use existing reference/forwarding/binding proof; namespaces retaining proved Enum members or unavailable/unsupported project refs require original alias proof. No field values are evaluated.",
+    "scope_preservation": "Annotation-only fields and ordinary future method bodies are excluded. Unrelated opaque config/classmethod metadata is not mislabeled Enum capture. Already-read module-cache facts identify unavailable references without a relative resolver or path waiver."
+  },
+  "ast_scope": {
+    "changed_vs_05aa": [
+      "source_reexport_safe"
+    ],
+    "source_binding_trusted_metadata_and_star": "AST_IDENTICAL_TO05AA",
+    "source_collection_import_order_and_cycles": "AST_IDENTICAL_TO05AA",
+    "strict_read_module_map": "UNCHANGED_905DA",
+    "controller_vs_23c3": "ONLY_TWO_PIN_VALUES_CHANGED",
+    "other_parent_module_ast": "IDENTICAL"
+  },
+  "controls": {
+    "old97": "IDENTICAL_OBJECTS_AND_EXPECTATIONS; old files untouched",
+    "new20": [
+      "missing_project_alias_stored_mutator_called",
+      "missing_project_alias_unused",
+      "missing_project_alias_stored_mutator_uncalled",
+      "missing_project_alias_future_call_only",
+      "missing_project_namespace_stored_mutator_called",
+      "missing_project_namespace_stored_mutator_uncalled",
+      "class_executed_member_field_stored_mutator_called",
+      "class_executed_member_field_stored_mutator_uncalled",
+      "class_executed_member_field_future_call_only",
+      "class_executed_member_field_unused",
+      "class_annotation_only_is_not_executed_member_field",
+      "class_uncalled_future_body_is_not_executed_member_field",
+      "class_literal_field_is_unrelated_metadata",
+      "class_unrelated_config_metadata_is_not_enum_capture",
+      "class_missing_project_field_stored_mutator_called",
+      "class_missing_project_field_stored_mutator_uncalled",
+      "class_actual_method_default_member_stored_mutator_called",
+      "class_actual_method_default_member_stored_mutator_uncalled",
+      "class_nested_executed_field_stored_mutator_called",
+      "class_nested_executed_field_stored_mutator_uncalled"
+    ],
+    "total": 117,
+    "positive": 43,
+    "negative": 74
+  },
+  "source_only_checks": {
+    "compile": "PASS_HELPER_CONTROLLER_AND_ALL117_LITERAL_FIXTURES_NOEXECUTION",
+    "apply_check": "PASS6923_TO_CHILD_AND05AA_TO_CHILD",
+    "ruff": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "mypy": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "behavior": "UNRUN_WINDOWS_SOURCE_ONLY"
+  },
+  "history": {
+    "prior_05aa_sourceproof_sha256": "25aa96a1646d08260e79b1fd4063d0b5e485a695a7d2770af3dafa9bf1987a32",
+    "prior_controller_sha256": "23c3be42c8ac036635f85f08c9cf569a3ac0b7bd4b4653608f4ba7c1a415c192",
+    "interpretation": "Historical review/static results keep their exact old identities; no earlier PASS is relabeled to this successor."
+  },
+  "composition": "SAME reviewer; P12 ONE isolated composer/pin owner. Original359/277 plus new117 target ONE helper. Parent6923/actual905da/old expectations unchanged. No live/canonical adoption or product/runtime job."
+}

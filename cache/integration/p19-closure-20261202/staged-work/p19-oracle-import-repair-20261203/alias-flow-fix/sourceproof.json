@@ -1,0 +1,57 @@
+{
+  "status": "FULL_UNKNOWN_ALIAS_PROOF_REVIEW_SUCCESSOR_UNREVIEWED_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_2796_sha256": "2796e557ba8c88f73943a8f2ead109556a273e8f0512c294981404749849b104",
+  "files": {
+    "candidate.py": "05aa8002b6ea4b3fd6661b94d22cd8e74adf423203ff85d935754482a32ce0eb",
+    "candidate.patch": "288ef7af19ab9b569f5d141a5cef9fe077775440cc1615cc581d57bf09d10a5d",
+    "alias-flow-fix.patch": "50ebb19354e8229bea99a824ab2f0f4cf533632db3ad7ce7dece739e165e5f4d",
+    "reexport_controls.json": "b79412919e0c2ec2feb24b6430b2d0977613e274141e9195e69f8829addaeb7e",
+    "test_p19_oracle_reexports.py": "23c3be42c8ac036635f85f08c9cf569a3ac0b7bd4b4653608f4ba7c1a415c192"
+  },
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "measured_review_cause": "The spelling-specific touched gate never invoked the original binding proof after a mutator receiver was stored in an assignment alias. The original proof already follows this dependency and rejects the later executed call.",
+  "repair": "Remove touched enumeration entirely. Finite forwarding reports UNKNOWN for unsupported import targets or unresolved value/producer bindings from available source; namespaces retain UNKNOWN exports without executing them. Related or UNKNOWN imports must pass full existing source_binding, so alias chains and actual calls use the one original proof, while stored-but-uncalled and future-only flows remain permitted. Independent class/function declarations remain unrelated to the finite Enum refs.",
+  "ast_scope": {
+    "changed_vs_2796": [
+      "source_reexport_safe"
+    ],
+    "source_binding_including_exact_trusted_metadata": "AST_IDENTICAL_TO2796",
+    "source_collection_import_order_cycle_proof": "AST_IDENTICAL_TO2796",
+    "original_star_refusal": "RETAINED_IN_UNCHANGED_SOURCE_BINDING",
+    "touched_spellings_gate": "REMOVED",
+    "controller_vs_cf839": "ONLY_TWO_PIN_VALUES_CHANGED",
+    "other_parent_module_ast": "IDENTICAL"
+  },
+  "controls": {
+    "old87": "IDENTICAL_OBJECTS_AND_EXPECTATIONS; every old packet untouched",
+    "new10": [
+      "relative_stored_receiver_mutator_called",
+      "relative_stored_receiver_mutator_uncalled",
+      "relative_stored_receiver_mutator_future_call",
+      "relative_namespace_stored_receiver_mutator_called",
+      "relative_namespace_stored_receiver_mutator_uncalled",
+      "relative_namespace_stored_receiver_mutator_future_call",
+      "opaque_absolute_alias_stored_receiver_called",
+      "opaque_absolute_alias_stored_receiver_uncalled",
+      "opaque_namespace_stored_receiver_called",
+      "opaque_namespace_stored_receiver_uncalled"
+    ],
+    "total": 97,
+    "positive": 29,
+    "negative": 68
+  },
+  "source_only_checks": {
+    "compile": "PASS_HELPER_CONTROLLER_AND_ALL97_LITERAL_FIXTURES_NOEXECUTION",
+    "apply_check": "PASS6923_TO_CHILD_AND2796_TO_CHILD",
+    "ruff": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "mypy": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "behavior": "UNRUN_WINDOWS_SOURCE_ONLY"
+  },
+  "history": {
+    "prior_2796_sourceproof_sha256": "8f38dc9e4084117330ad3433ec41126408ad9037cb7adb44ac17d75ce801ed75",
+    "prior_controller_sha256": "cf839076bde85d676d5918fbd29926d6e8194cb3173c68648a72885f4ab46842",
+    "interpretation": "Prior review/static receipts remain historical with their exact source/controller pins; none is relabeled to this successor."
+  },
+  "composition": "SAME reviewer; P12 sole unified composer/pin owner. Original359/277 and new97 target ONE exact helper. Actual905da map and all old expectations unchanged. No live adoption, product import, runtime job or outside write."
+}

@@ -1,0 +1,9 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base origin/main merge-base f70c728c3, HEAD d853fa30e, 46 changed files (4 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-d853fa30e0-3dc0tktl
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD GREEN net_new=0 files_red=0 shim=0 (base 0) real=0 head=d853fa30e0
+PREGATE RED:
+ - stale pin tests/fixtures/p19_workflow_guards/source.json:37: holds an earlier sha256 of tests/fixtures/p19_workflow_guards/actual_power_35b_sources.json (7792d910f254...), committed is 905da4a07046...
+ - stale pin tests/fixtures/p19_workflow_guards/source.json:133: holds an earlier sha256 of tests/fixtures/p19_workflow_guards/actual_power_35b_sources.json (7792d910f254...), committed is 905da4a07046...

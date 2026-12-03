@@ -1,0 +1,125 @@
+{
+  "base": "5fca95b9d6991ced41b3bfddf5ec72d161c1eb3b",
+  "donor": "b4a8f4b82793b2165684a1c5b947018e45bb3b73",
+  "scope": {
+    "src/trader_dash/__main__.py": {
+      "before": {
+        "sha256": "a9d22d39c88591dcc1074c01cec6327f276c0f664e63409de11b37aef2be3332",
+        "bytes": 197,
+        "git_blob": "9c2fb6845efa72b01eae0ae43f40d8cca5475d93"
+      },
+      "after": {
+        "sha256": "eb861f7f4cbba3f483f0f346b3fc03d354a35239eb601b4f7fc2f2bf4d5aa628",
+        "bytes": 617,
+        "git_blob": "fd3afe79275af7cbbc968582b7893108a7aeb4dc"
+      }
+    },
+    "src/trader_dash/process_guard.py": {
+      "before": null,
+      "after": {
+        "sha256": "fd9ef86ba01c6b63890555d8723986a920af85540b6f4d8b4d066197bff621f8",
+        "bytes": 2341,
+        "git_blob": "7d13fd6a84149a7cfc41c64a48572d0cbc7a064f"
+      }
+    },
+    "src/trader_dash/server.py": {
+      "before": {
+        "sha256": "de5b7237aa46909de4dd02c85a6afa40b44f342a9f1b6e025f9bbed83d76f950",
+        "bytes": 13661,
+        "git_blob": "538701f1870767b7243bb6f067e8c50a18929fa3"
+      },
+      "after": {
+        "sha256": "d4f837c0fd5f2bda3bd075cee32ecbc8edb228a907057c98841237853cdee478",
+        "bytes": 13729,
+        "git_blob": "5383d36c23f187a1514a1ef5f399d6d73c98272c"
+      }
+    },
+    "tests/security/test_dash_process_guard.py": {
+      "before": null,
+      "after": {
+        "sha256": "c95d624863a1e80f5294fb7bf630e987947cf6075064332d6b4a0e4b8385f6be",
+        "bytes": 6424,
+        "git_blob": "f983d711bef8fad4da2982b2e9bb7ca6fa51d78a"
+      }
+    },
+    "tests/unit/dash/test_server_inherited_tls.py": {
+      "before": {
+        "sha256": "c949844cb080a55577bf13da1d4c20f2ac4e9d883eb5d5f97a5440bfd611d358",
+        "bytes": 18737,
+        "git_blob": "718d8f27c252e52a3ad04a713862369d6fac0f85"
+      },
+      "after": {
+        "sha256": "48915a29f608970165ee7a8df8528c255fe8d1f741cf47d10525bf525045d0f8",
+        "bytes": 20279,
+        "git_blob": "6c76f781f082641fd8750dad095fe24be83645e2"
+      }
+    }
+  },
+  "donor_before": {
+    "src/trader_dash/__main__.py": {
+      "sha256": "a9d22d39c88591dcc1074c01cec6327f276c0f664e63409de11b37aef2be3332",
+      "bytes": 197,
+      "git_blob": "9c2fb6845efa72b01eae0ae43f40d8cca5475d93"
+    },
+    "src/trader_dash/server.py": {
+      "sha256": "7c19ab5b0dfb13dc66aaca4475752dd10f6f53c6d51fc266b276e25fc84e8e90",
+      "bytes": 13029,
+      "git_blob": "07fb30def4c6775d3c1826745196fc9028ab5234"
+    },
+    "tests/unit/dash/test_server_inherited_tls.py": {
+      "sha256": "070af5abfae804f14f46c045d48b59bf471ab18b32ae91ab6e1dfea39e28fe6c",
+      "bytes": 15030,
+      "git_blob": "5334870caf946437256109f2a94ee32f5d304b28"
+    }
+  },
+  "source_patch": {
+    "sha256": "93b27ac98d4c57c1147e052daf8f21f56bc5d909beff2baa0883cff8df00e850",
+    "bytes": 15257,
+    "git_blob": "2a9b3b977608771c01957362960db476c0a264ea"
+  },
+  "root_p6_courier_only": {
+    "path": "scripts/linux_trade_portal_control.py",
+    "before": {
+      "sha256": "f0f6919763361240dd2bca1e9ce287e38fb0dcb9432e3a236cfb6a7b0b575a04",
+      "bytes": 75578,
+      "git_blob": "5f79d4dc2403edbda14e774212e3a8e0ff7ac7f1"
+    },
+    "after": {
+      "sha256": "b30df8912e66d9cf7fca5ddc0279b4f11d6d38c0af9a44894ab1fc2b587f8e3e",
+      "bytes": 75662,
+      "git_blob": "97a14c8e8c94bedd94d9aeb2ee5572c4644b2f57"
+    },
+    "patch": {
+      "sha256": "c4836bf82ce47d5af2e08cfd138900446c69bf76bc19832c4392b73671792cbf",
+      "bytes": 1566,
+      "git_blob": "413223bca273de4f6b0f74c5aaf48da2f633ca30"
+    },
+    "status": "PROPOSED_UNAPPLIED"
+  },
+  "static_compile": [
+    "src/trader_dash/__main__.py",
+    "src/trader_dash/process_guard.py",
+    "src/trader_dash/server.py",
+    "tests/security/test_dash_process_guard.py",
+    "tests/security/test_dash_process_guard.py:_EXEC_PARENT",
+    "tests/security/test_dash_process_guard.py:_TARGET",
+    "tests/unit/dash/test_server_inherited_tls.py",
+    "tests/unit/dash/test_server_inherited_tls.py:SCRIPT"
+  ],
+  "retained": "Only named server intake and native TLS case hunks in existing files; whole new leaves exact donor. Wrong-UID DATA uses existing core UID/GID1001 because 5fca has no scout; same drop and no production role change.",
+  "runtime": "UNRUN",
+  "first_static_candidate": {
+    "source_patch": {
+      "sha256": "5ff63d7930ba0769f9483f9698a0979fc75931058474ade0afd45e429675d46d",
+      "bytes": 15098,
+      "git_blob": "4abea1cc09f8682e259d7974f87166bdfc5a5409"
+    },
+    "strict_normal_exit": 0,
+    "strict_normal_source_count": 5,
+    "ruff_format_exit": 0,
+    "ruff_check_exit": 1,
+    "first_real_failure": "server._inherited_tls_context 51 statements (limit 50)",
+    "other_diagnostics": "Scratch absolute filenames did not match original tests/**/*.py per-file ignores.",
+    "measured_source_fix": "Same-order fstat/fcntl tuple form from exact P18 donor."
+  }
+}

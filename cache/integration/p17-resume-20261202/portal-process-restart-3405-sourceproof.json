@@ -1,0 +1,20 @@
+{
+  "status": "SOURCE_STATIC_ONLY_RUNTIME_UNRUN",
+  "receiver_parent": "454dfbd5f386604752f16ff9baf41854e3269de0",
+  "offer_commit": "0c8176060141d363f667e1de916c74beddce012e",
+  "offer_sha256": "e8e23fe07d12c15fd258d4c58b24e278cddb2100ce22e3689a922911a0cf9554",
+  "path": "tests/integration/test_portal_recovery_restart.py",
+  "source_sha256": "3405015597812b85e78e1d60bd7690c634571bec98534136f7eac31348c386ce",
+  "source_bytes": 23443,
+  "owned_subprocess_sha256": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
+  "checks": {
+    "source_compile": "PASS",
+    "embedded_child_compile": "PASS",
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "strict_mypy_actual_receiver": "PASS_1_SOURCE_FILE"
+  },
+  "scope": "SAME one case, real owned Core backend child PID exit/relaunch and native peer/cut, parent portal survives; no app.main/PAPER/S12/S11/PID1/installed UID/TLS acceptance",
+  "runtime": "UNRUN",
+  "windows_process_test_executed": false
+}

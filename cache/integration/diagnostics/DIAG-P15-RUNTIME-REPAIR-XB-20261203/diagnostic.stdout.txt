@@ -1,0 +1,60 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/learn/test_retune_runtime.py tests/unit/lab/test_retune.py tests/unit/store/test_lab_result_document.py tests/unit/learn/runtime/test_retune_intake.py
+F.......F.....FFF..................                                      [100%]
+=================================== FAILURES ===================================
+____ test_actual_worker_failure_commit_restart_and_original_spool_recovery _____
+tests/unit/learn/test_retune_runtime.py:329: in test_actual_worker_failure_commit_restart_and_original_spool_recovery
+    assert observed.status == "INCOMPLETE"
+E   AssertionError: assert 'ERROR' == 'INCOMPLETE'
+E     
+E     - INCOMPLETE
+E     + ERROR
+_ test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed _
+tests/unit/lab/test_retune.py:67: in test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed
+    assert result.outcomes[0].reason == "P12_WORKER_INCOMPLETE", (
+E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)
+E   assert 'P12_WORKER_ERROR' == 'P12_WORKER_INCOMPLETE'
+E     
+E     - P12_WORKER_INCOMPLETE
+E     + P12_WORKER_ERROR
+_ test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[cancel] _
+tests/unit/lab/test_retune.py:184: in test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan
+    assert outcome.outcome == "ABORTED", (
+E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)
+E   assert 'FAILED' == 'ABORTED'
+E     
+E     - ABORTED
+E     + FAILED
+_ test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[mono] _
+tests/unit/lab/test_retune.py:184: in test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan
+    assert outcome.outcome == "ABORTED", (
+E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)
+E   assert 'FAILED' == 'ABORTED'
+E     
+E     - ABORTED
+E     + FAILED
+_ test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[utc] _
+tests/unit/lab/test_retune.py:184: in test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan
+    assert outcome.outcome == "ABORTED", (
+E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)
+E   assert 'FAILED' == 'ABORTED'
+E     
+E     - ABORTED
+E     + FAILED
+=========================== short test summary info ============================
+FAILED tests/unit/learn/test_retune_runtime.py::test_actual_worker_failure_commit_restart_and_original_spool_recovery
+FAILED tests/unit/lab/test_retune.py::test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed
+FAILED tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[cancel]
+FAILED tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[mono]
+FAILED tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[utc]
+5 failed, 30 passed in 14.42s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T02:04:30.515009+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 157444, "steps": {"snapshot": {"exit": 0, "seconds": 85.3, "tail": "{\"files\": 2981, \"directories\": 221, \"skipped\": 0}", "files": 2981, "directories": 221, "skipped": 0}, "install": {"exit": 0, "seconds": 2.7, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 17.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5, "passed": 30}, "deselected": 0, "failures": [{"id": "tests/unit/learn/test_retune_runtime.py::test_actual_worker_failure_commit_restart_and_original_spool_recovery", "kind": "failed", "fingerprint": "6a496adca9e8bda4ac49812919a67eac3a2e58231620a2f587256f6e23baadab", "lines": ["E   AssertionError: assert 'ERROR' == 'INCOMPLETE'", "E", "E     - INCOMPLETE", "E     + ERROR"]}, {"id": "tests/unit/lab/test_retune.py::test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed", "kind": "failed", "fingerprint": "f7704c770156082bda7c40c2e4c052b1d872113264475b4887f03f4d911070c1", "lines": ["E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)", "E   assert 'P12_WORKER_ERROR' == 'P12_WORKER_INCOMPLETE'", "E", "E     - P12_WORKER_INCOMPLETE", "E     + P12_WORKER_ERROR"]}, {"id": "tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[cancel]", "kind": "failed", "fingerprint": "fde30938cbf34805ef4c771bb41b43d2ed827796f337045d11b3a90752b2616c", "lines": ["E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)", "E   assert 'FAILED' == 'ABORTED'", "E", "E     - ABORTED", "E     + FAILED"]}, {"id": "tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[mono]", "kind": "failed", "fingerprint": "fde30938cbf34805ef4c771bb41b43d2ed827796f337045d11b3a90752b2616c", "lines": ["E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)", "E   assert 'FAILED' == 'ABORTED'", "E", "E     - ABORTED", "E     + FAILED"]}, {"id": "tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[utc]", "kind": "failed", "fingerprint": "fde30938cbf34805ef4c771bb41b43d2ed827796f337045d11b3a90752b2616c", "lines": ["E   AssertionError: ('ERROR', 'EXECUTE', 'ValueError', True, True)", "E   assert 'FAILED' == 'ABORTED'", "E", "E     - ABORTED", "E     + FAILED"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/learn/test_retune_runtime.py::test_actual_worker_failure_commit_restart_and_original_spool_recovery
+  - failed: tests/unit/lab/test_retune.py::test_the_study_executes_original_kernels_and_keeps_incomplete_results_failed
+  - failed: tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[cancel]
+  - failed: tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[mono]
+  - failed: tests/unit/lab/test_retune.py::test_stopping_inside_real_risk_keeps_the_completed_case_and_original_plan[utc]
+RED DIAG-P15-RUNTIME-REPAIR-XB-20261203: pytest-B: 6 finding(s)

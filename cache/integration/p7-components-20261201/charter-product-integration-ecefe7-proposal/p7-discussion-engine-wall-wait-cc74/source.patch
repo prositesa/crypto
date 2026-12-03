@@ -1,0 +1,143 @@
+diff --git a/tests/unit/service/test_discussion_owned_wait.py b/tests/unit/service/test_discussion_owned_wait.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/service/test_discussion_owned_wait.py
+@@ -0,0 +1,138 @@
++"""A BEFORE control over the real timed discussion wait with declared clock DATA."""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from tests.unit.service import paper_v3_fixture as actual
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Original native account fixture.
++from trader.agent.brain.timing import deadline_within
++from trader.config.brain_keys import AiBook
++from trader_domain.brain_catalog import Role
++from trader_domain.brain_outputs import Parsed
++from trader_domain.brain_records import AiCallPlannedRecord, AiCallRecordV3, EpisodeOpenedRecord
++from trader_domain.clock import NS_PER_MS, NS_PER_S
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    import pytest
++
++    from trader.agent.brain.runtime import BrainJob, CallReceipt
++    from trader_domain.brain_wire import BrainCallRequest
++
++
++@dataclass(slots=True)
++class _ArmedWait:
++    task: asyncio.Task[object]
++    original_remaining_ns: int
++    request_id: str
++    delay_ns: int | None = None
++    owner: asyncio.Timeout | None = None
++    armed_when: float | None = None
++
++
++def _original_remaining(given: actual._P9ProducerWorld4, plan: AiCallPlannedRecord) -> int:
++    entries = given.journal.replay()
++    assert any(entry.record == plan for entry in entries)
++    opening = next(
++        entry.record for entry in entries if entry.record_hash == plan.episode_opened_record_hash
++    )
++    assert isinstance(opening, EpisodeOpenedRecord)
++    window = opening.original_call_window
++    assert window is not None
++    original = deadline_within(opening.deadline, plan.original_deadline.deadline_exch_ms)
++    assert original == plan.original_deadline
++    origin = original.origin.observation
++    assert origin is not None
++    cap = origin.monotonic_ns + original.deadline_utc_ns - origin.host_utc_ns
++    now = given.clock.monotonic_ns()
++    assert window.issued_mono_ns == origin.monotonic_ns <= now < cap <= window.expires_mono_ns
++    return cap - now
++
++
++def test_timed_final_wait_preserves_original_mono_duration_under_forward_wall_step(
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        charter = actual.PendingReader()
++        charter.release.set()
++        async with actual.production_world(
++            tmp_path,
++            owned_status_files,
++            ai_book=AiBook.PREDICT_ONLY,
++            native_invocations=True,
++            charter_reader=charter,
++        ) as (given, cycle, pack, boundary):
++            observations: list[_ArmedWait] = []
++            submit = given.runtime.submit
++            timeout = asyncio.timeout
++
++            def clock_after_original_submit(job: BrainJob) -> asyncio.Future[CallReceipt]:
++                future = submit(job)
++                if job.request.role is Role.FINAL:
++                    assert not observations
++                    plan = job.plan
++                    assert isinstance(plan, AiCallPlannedRecord)
++                    task = asyncio.current_task()
++                    assert task is not None
++                    original = _original_remaining(given, plan)
++                    assert original > 2 * NS_PER_MS
++                    observations.append(_ArmedWait(task, original, job.request.request_id))
++                    utc, mono = given.clock.now_utc_ns(), given.clock.monotonic_ns()
++                    assert plan.original_deadline.deadline_utc_ns - utc == original
++                    given.clock.step_utc_ns(2 * NS_PER_MS)
++                    assert (given.clock.now_utc_ns(), given.clock.monotonic_ns()) == (
++                        utc + 2 * NS_PER_MS,
++                        mono,
++                    )
++                return future
++
++            def observe_original_timeout(delay: float | None) -> asyncio.Timeout:
++                owner = timeout(delay)
++                if observations:
++                    sample = observations[0]
++                    if asyncio.current_task() is sample.task and sample.owner is None:
++                        assert delay is not None
++                        sample.delay_ns = round(delay * NS_PER_S)
++                        sample.owner = owner
++                return owner
++
++            def on_result(request: BrainCallRequest, receipt: CallReceipt) -> None:
++                if request.role is Role.FINAL:
++                    (sample,) = observations
++                    assert request.request_id == sample.request_id
++                    assert isinstance(receipt.parsed, Parsed), receipt.parsed
++                    call = next(
++                        entry.record
++                        for entry in given.journal.replay()
++                        if entry.record_hash == receipt.journal_hash
++                    )
++                    assert isinstance(call, AiCallRecordV3)
++                    assert sample.owner is not None
++                    sample.armed_when = sample.owner.when()
++
++            with monkeypatch.context() as external:
++                external.setattr(given.runtime, "submit", clock_after_original_submit)
++                external.setattr(asyncio, "timeout", observe_original_timeout)
++                produced = await actual.drive(
++                    given,
++                    cycle,
++                    pack,
++                    boundary,
++                    final_schema="brain.decision.v1",
++                    after_answer=on_result,
++                )
++
++            assert produced.result.handoff_reason is None
++            assert len(produced.finals) == 1
++            (sample,) = observations
++            assert sample.armed_when is not None
++            assert sample.delay_ns == sample.original_remaining_ns, (
++                f"armed wait {sample.delay_ns} ns; retained monotonic allowance "
++                f"{sample.original_remaining_ns} ns"
++            )
++
++    asyncio.run(run())

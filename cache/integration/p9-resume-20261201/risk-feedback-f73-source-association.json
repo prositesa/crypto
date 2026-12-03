@@ -1,0 +1,34 @@
+{
+  "base": "841a6e846d2195d8e624601604376abc5e370083",
+  "claim": "f73d9147c",
+  "status": "STATIC_PASS_FUNCTIONAL_UNRUN",
+  "files": {
+    "src/trader/agent/brain/risk_feedback.py": {
+      "sha256": "77eff94a26f69ba9a688c971510b8b02508745ff9f406babd68c3e8d68730ce6"
+    },
+    "src/trader/agent/brain/prompts.py": {
+      "sha256": "3339b7fa76c77de6efa238ff94ea2b9b5896f8a7ae4de26665afbc6696ec4d85",
+      "before_sha256": "109bc5401d2dc65917d957b57fb5d9ef4c84d561e4267c663bafc7a6a14873b3"
+    },
+    "src/trader/sys/service/brain_cycle.py": {
+      "sha256": "1a50f99622145ae696cc9279deaf8b313af48c41221b4ca992889b95e2052185",
+      "before_sha256": "f2cd950fe076ab72461d089097fc450355430658427a231a393895d0f60c8262"
+    },
+    "tests/unit/brain/test_risk_feedback.py": {
+      "sha256": "3bead2942954b26f604a07a3eff8e5b51be19b734de85085d409dc626bb8ae66"
+    }
+  },
+  "patch_sha256": "3271a164576451b209cd1e1e0bf82199e0258f15c8609fb353edaa54081a445a",
+  "patch_bytes": 22058,
+  "static": {
+    "compile4": 0,
+    "ruff4": 0,
+    "format4": 0,
+    "strict_normal_mypy4": 0
+  },
+  "functional": "4 new actual P4 preview/committed prefix/next request hash/partial history/reopen cases UNRUN. Production driver consumers are both original forecast and discussion preparers; no new calls, kind, journal, queue or pack schema.",
+  "original_wording": "RiskCode.message is the existing HA-02 fixed-sentence API; no parallel code catalogue.",
+  "retention": "The exact annex is inside BrainCallRequest.user_text before request/prompt hashes and the original AiCallPlannedRecord.request append. Companion bytes stay attached to CompiledBrainCall.",
+  "ineligible": "Missing historical joins yield an explicit bounded omission; no invented view and no poisoning unrelated valid calls.",
+  "review": "SAME integrated review pending; no native/financial/phase acceptance"
+}

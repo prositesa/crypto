@@ -1,0 +1,41 @@
+{
+  "status": "FUTURE_DIRECT_CONTROLS_PLAN_ONLY_ALL_BEHAVIOR_UNRUN",
+  "tests": [
+    {
+      "name": "completed_original_raw_publication",
+      "source": "Actual P12 preregistered batch + TrialDelivery + original ingest FULL fixture",
+      "oracle": "outcome_json is None; entry/result/all record texts equal original SQLite text byte-for-byte; seal_sha256 equals original RunEntry; specific LAB_INGESTED seq/hash/UTC stays original across a later cut; book/provenance comes from original job/batch."
+    },
+    {
+      "name": "failed_aborted_native_envelope",
+      "source": "Original FailedTrial ingested through actual repository",
+      "oracle": "Stored nonnull outcome JSON unchanged; seal hash remains None and raw records empty. No reconstructed TrialDelivery/JSON/financial values."
+    },
+    {
+      "name": "future_large_ingest_before_materialization",
+      "source": "Two actual original ingests around a verified cut, later valid source exceeds small caller allocation",
+      "oracle": "Earlier cut returns None for later batch without byte-limit/decoder failure; later cut exposes same original source and enforces allocation. Causally distinguishes metadata-first visibility from decode-before-filter."
+    },
+    {
+      "name": "independent_cumulative_bytes_and_record_count",
+      "source": "Original fixture with independently measured raw source sizes",
+      "oracle": "Separate allocation below cumulative total fails when individual bodies fit; enough source bytes succeeds. Record allocation remains independent. NULL outcome counts zero; UTF8 lengths count bytes. Never derive budget from len(data)."
+    },
+    {
+      "name": "original_codec_binding",
+      "source": "Real native fixtures and original job/trial/outcome/seal decoders",
+      "oracle": "Original binding/seal validation remains active; raw text retained before validation, no replacement financial codec/class."
+    },
+    {
+      "name": "original_cut_owner_and_deadline",
+      "source": "Original Store WriterThread/AuditLog/read_budget and immutable deadline",
+      "oracle": "Wrong cut/hash/owner refuses; queued/start/late checks cannot renew deadline. Pending retains same physical lease/no nested call or newTX and preserves callerFULL. OutsideFULL uses original read job without write/audit append."
+    },
+    {
+      "name": "source_budget_is_not_frame_budget",
+      "source": "Original publication fits caller source allocation but escaping/wrapper exceeds262144 encoded bytes",
+      "oracle": "Actual original Core final encode admission refuses explicitly; no truncation/slim/modelreserialization/recomputed metrics/larger frame."
+    }
+  ],
+  "scope": "Repo/direct-domain source controls planned only; no frontend/HTTP/Core source/phase acceptance"
+}

@@ -1,0 +1,34 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation", "kind": "failed", "fingerprint": "17bd91f7dd405133817460d5b5eebb793a82e7f88ef51478522ecb36d60e7e65", "lines": ["E   AssertionError: attestd permit expires at 2022000000; original cap is 2020000000; Runtime still holds 0 slots", "E   assert (not True or 0 == 1)"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_____ test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation _____
+tests/unit/brain/test_original_window_runtime.py:390: in test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+    asyncio.run(run())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/brain/test_original_window_runtime.py:385: in run
+    _assert_occupied_while_native_permit_is_current(given, native, window)
+tests/unit/brain/test_original_window_runtime.py:340: in _assert_occupied_while_native_permit_is_current
+    assert not still_current or in_flight == 1, (
+E   AssertionError: attestd permit expires at 2022000000; original cap is 2020000000; Runtime still holds 0 slots
+E   assert (not True or 0 == 1)
+=========================== short test summary info ============================
+FAILED tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+1 failed in 11.52s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T02:00:45.434880+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 227952, "steps": {"snapshot": {"exit": 0, "seconds": 83.4, "tail": "{\"files\": 3069, \"directories\": 214, \"skipped\": 0}", "files": 3069, "directories": 214, "skipped": 0}, "install": {"exit": 0, "seconds": 3.4, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 14.9, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation", "kind": "failed", "fingerprint": "17bd91f7dd405133817460d5b5eebb793a82e7f88ef51478522ecb36d60e7e65", "lines": ["E   AssertionError: attestd permit expires at 2022000000; original cap is 2020000000; Runtime still holds 0 slots", "E   assert (not True or 0 == 1)"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation
+RED DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB: pytest-B: 3 finding(s)

@@ -1,0 +1,55 @@
+{
+  "status": "EXACT_FROZEN_GIT_METADATA_ONLY_NO_ADOPTION",
+  "capture": {
+    "capture_commit": "94d11986e160d80205e8debfd334b650ace461bb",
+    "capture_tree": "c54cad483c50a06b964cd43a9797af0cf2d9d422",
+    "capture_commit_role": "INPUT_PROVENANCE_ONLY_NOT_A_FUTURE_HEAD_EQUALITY_GATE",
+    "future_frozen_head": "Original future qualifier/receipt ident binds its own before/after HEAD/tree and full pre-gate; unchanged relevant inputs may be reused across later backend-only commits"
+  },
+  "parent_inputs_sha256": "7baa29bdf04c11cb4390f48f55716ad0d98ce6b60eb52b71f7adffec4d7032c8",
+  "groups": {
+    "node_product_inputs": {
+      "count": 87,
+      "changed_paths": []
+    },
+    "browser_portal_v2_inputs": {
+      "count": 85,
+      "changed_paths": [
+        "tests/browser/portal_v2.py"
+      ]
+    },
+    "legacy_browser_inputs": {
+      "count": 3,
+      "changed_paths": []
+    },
+    "browser_record_union_inputs": {
+      "count": 90,
+      "changed_paths": [
+        "tests/browser/portal_v2.py"
+      ]
+    },
+    "direct_bundle_pin_proof": {
+      "count": 79,
+      "changed_paths": []
+    }
+  },
+  "changed_component_files": {
+    "tests/browser/portal_v2.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "5818735a80101790e292d09e479855e95c66eeb9",
+        "bytes": 29905,
+        "sha256": "48b3c0cc7bad88e9fa797c7d3dfbe214fa7100c749e72e3ea79be5ff83b89dfb"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "415706428366628048232e633b3d21bac3fd8123",
+        "bytes": 36643,
+        "sha256": "27c752ee9bb6bf05f9ee4df68a903eff20b41599106ae3716b102a5a60f75b69"
+      }
+    }
+  },
+  "scope_membership_unchanged": true,
+  "product_frontend_and_backend_identical_to_commit": "19de1b36fb847fc8b4d82aac73cb64cc44e62356",
+  "all_81_product_git_blobs_match_existing_staged_and_committed_proof": true
+}

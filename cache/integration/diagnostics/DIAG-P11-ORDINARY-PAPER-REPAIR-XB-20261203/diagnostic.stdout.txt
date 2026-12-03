@@ -1,0 +1,210 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_paper_management_origin.py::test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel
+P11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "f28b185827d89e453e70b83bd2b592da43e365e396a29207490682afe1ecfac4", "publication_id": "f386446eb77f0011088c926478b54a591def895ccf43c3b6c840bb856eb5cbfd", "purpose": "SETTING_LEVERAGE"}
+FFP11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "1caffd2492eb2cfc2203a7e0165fcc7f4e15b742f224b737895c60b314e14cd4", "publication_id": "d065c9636761681fd431a24a25885d0204e4a083f3ddc81af684b62402335dad", "purpose": "SETTING_LEVERAGE"}
+FP11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "c171977652bdca7cafbf6dd70a9de2210b379fd6bccd920454d8a603a5f6d08b", "publication_id": "844a5ba873c5444b0181f507798c6f9fe4deff0d1cc4af9854a21151ab442650", "purpose": "SETTING_LEVERAGE"}
+FP11-NORMAL-SYSTEM-TX1 {"audit_sequence": 24, "intent_id": "ti_0SVNVCA29TJSA0J128V40R4S10", "intent_json_sha256": "601d46c3a53dfc4861ecf43258ad94ddf9e2beff679b588f233e15c58b983e1f", "publication_id": "a8912744b69307c45d389f927cba430a91c379747a6f0ea5f8f8847ea506d70b", "purpose": "SETTING_LEVERAGE"}
+F                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child _
+tests/unit/service/test_paper_management_origin.py:1756: in test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1693: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1443: in scenario
+    submitted = await service.submit_tool(entry, deadline_ns=deadline)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:448: in submit_tool
+    return await owner.submit_tool(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:692: in submit_tool
+    return await self._retain(self._submit_result(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:671: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:701: in _submit_result
+    result = await self._submit_captured_result(intent, deadline_ns)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:716: in _submit_captured_result
+    await self._observe_market(deadline_ns)
+src/trader/sys/service/paper_execution.py:591: in _observe_market
+    result = await self._financial.observe_settings_market(
+src/trader/sys/service/paper_financial_source.py:2202: in observe_settings_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="SETTINGS")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2273: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2502: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2433: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+_________ test_original_ai_primary_reaches_ordinary_management_writer __________
+tests/unit/service/test_paper_management_origin.py:1702: in test_original_ai_primary_reaches_ordinary_management_writer
+    _run_original_ai_management(tmp_path, monkeypatch, crossing_peer, capfd)
+tests/unit/service/test_paper_management_origin.py:1693: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1437: in scenario
+    prepared_settings = await service.prepare_settings(entry, deadline_ns=deadline)
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_service.py:458: in prepare_settings
+    return await owner.prepare_settings(intent, deadline_ns=deadline_ns)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:751: in prepare_settings
+    return await self._retain(self._prepare_settings(intent, deadline_ns))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:671: in _retain
+    result = await asyncio.shield(task)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_execution.py:756: in _prepare_settings
+    await self._observe_market(deadline_ns)
+src/trader/sys/service/paper_execution.py:585: in _observe_market
+    result = await self._financial.observe_flat_market(
+src/trader/sys/service/paper_financial_source.py:2192: in observe_flat_market
+    return await self._observe_market(runtime, deadline_ns=deadline_ns, route="FLAT")
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2273: in _observe_market
+    raise outcome.error
+src/trader/sys/service/paper_financial_source.py:2502: in _run_market
+    operation = await self._new_market_operation(pending)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/trader/sys/service/paper_financial_source.py:2433: in _new_market_operation
+    raise NativePaperFinancialUnavailableError("PAPER_MARKET_CURRENT_ACTIVE_REQUIRED")
+E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED
+___ test_actual_guard_during_second_paper_capture_holds_ordinary_management ____
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_paper_management_origin.py:1716: in test_actual_guard_during_second_paper_capture_holds_ordinary_management
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1693: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1451: in scenario
+    await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+__ test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False] __
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_paper_management_origin.py:1729: in test_actual_claim_retains_late_full_after_guard_and_observer_cancel
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1693: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1451: in scenario
+    await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+__ test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True] ___
+/usr/local/lib/python3.14/asyncio/tasks.py:486: in wait_for
+    return await fut
+           ^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/locks.py:213: in wait
+    await fut
+E   asyncio.exceptions.CancelledError
+
+The above exception was the direct cause of the following exception:
+tests/unit/service/test_paper_management_origin.py:1729: in test_actual_claim_retains_late_full_after_guard_and_observer_cancel
+    _run_original_ai_management(
+tests/unit/service/test_paper_management_origin.py:1693: in _run_original_ai_management
+    asyncio.run(scenario())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_paper_management_origin.py:1451: in scenario
+    await asyncio.wait_for(
+/usr/local/lib/python3.14/asyncio/tasks.py:485: in wait_for
+    async with timeouts.timeout(timeout):
+               ^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/timeouts.py:115: in __aexit__
+    raise TimeoutError from exc_val
+E   TimeoutError
+----------------------------- Captured stdout call -----------------------------
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+P11-NORMAL-PRIMARY-SOURCE-DIFFERENCE {"changed_fields": ["owned_trades_json"]}
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child
+FAILED tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]
+FAILED tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]
+5 failed in 395.01s (0:06:35)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T00:22:55.064871+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 500408, "steps": {"snapshot": {"exit": 0, "seconds": 80.5, "tail": "{\"files\": 2918, \"directories\": 215, \"skipped\": 0}", "files": 2918, "directories": 215, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 398.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 5}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_paper_management_origin.py::test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer", "kind": "failed", "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5", "lines": ["E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}, {"id": "tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]", "kind": "failed", "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1", "lines": ["E   asyncio.exceptions.CancelledError", "E   TimeoutError"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child
+  - failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]
+  - failed: tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]
+RED DIAG-P11-ORDINARY-PAPER-REPAIR-XB-20261203: pytest-B: 7 finding(s)

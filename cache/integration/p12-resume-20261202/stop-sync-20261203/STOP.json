@@ -1,0 +1,370 @@
+{
+  "code_publication": {
+    "critical_direct_refs": {
+      "refs/heads/claude/p12-lane": "3f54b837d1d0de8c3dec542d0bbbec84fa54036f",
+      "refs/heads/codex/p12-backtest-runner-e4de": "e8ac32f2f29a45f4d406da40cb8aa23ef2577631",
+      "refs/heads/codex/p12-execution-times-e4de": "134dfc46a918ec4448e6caeddc2b02615598659e",
+      "refs/heads/codex/p12-pattern-join-e4de": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+      "refs/heads/codex/p16-lab-read-budget-20261203": "355d3d75113b296297236ce7e927706cf717cf32"
+    },
+    "missing": {},
+    "status": "ALL_35_P12_HEADS_REMOTE_REACHABLE",
+    "verified_utc": "2026-12-03T02:36:32.776123+00:00"
+  },
+  "format": "P12_STOP_SYNC_V1",
+  "instruction": "STOP construction and synchronize all current phase work; monitor held official sync lock until publication, without breaking it.",
+  "main_source_checkpoint": "3357b45fe66c92f0e6617aee80ef3390b2fee7e6",
+  "memory": "Original shared memory is covered by official sync; status remains in HANDOFF, not a parallel memory index.",
+  "pause_commit": "3f54b837d1d0de8c3dec542d0bbbec84fa54036f",
+  "phase_acceptance": false,
+  "recorded_utc": "2026-12-03T02:32:22.386244+00:00",
+  "review": {
+    "bytes": 49665,
+    "open": [
+      "P12-NESTED-READ-DEADLINE",
+      "P12-CHRONOS-RETENTION-DEADLINE"
+    ],
+    "path": "cache/integration/p12-resume-20261202/review-current.json",
+    "sha256": "968b8ec94e0b8f1ad055aae955f30679c2c286cfdfbe4bf5a5829470ceaedda5"
+  },
+  "runtime": "No active owned qualification/native jobs; historical RED/UNKNOWN and foreign held locks are preserved.",
+  "separate_unadopted": {
+    "capture_runner": {
+      "head": "e8ac32f2f29a45f4d406da40cb8aa23ef2577631",
+      "status": "PARTIAL_UNREVIEWED_RUNTIME_UNRUN"
+    },
+    "external_lab_read_budget": {
+      "branch": "codex/p16-lab-read-budget-20261203",
+      "head": "355d3d75113b296297236ce7e927706cf717cf32",
+      "owner_lease_returned": true,
+      "status": "PARTIAL_UNREVIEWED_RUFF2_FINDINGS_NO_RUNTIME"
+    },
+    "passive_core_times": {
+      "head": "134dfc46a918ec4448e6caeddc2b02615598659e",
+      "status": "PARTIAL_UNREVIEWED_NO_TEST_OR_PRODUCER"
+    },
+    "pattern_join": {
+      "head": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+      "status": "SOURCE_ADDRESSED_PENDING_RUNTIME_NOT_ROOT_ADOPTED"
+    }
+  },
+  "source_branches": {
+    "codex/p12-backtest-runner-e4de": "e8ac32f2f29a45f4d406da40cb8aa23ef2577631",
+    "codex/p12-channel-debt-e4de": "8bf0e49e49789fd40acc1e025ae6e463c4b92400",
+    "codex/p12-chronos-core-e4de": "64993db8beeb1d616056109fed1671592d07ecdf",
+    "codex/p12-contained-p11-audits-ef34": "82ee98bc0b8609bc3bbd83133f4185b4114b4ba8",
+    "codex/p12-continue-decision-20261202": "ae443b681167d2bc99dbe0d318b9f1b86f5ebe27",
+    "codex/p12-core-job-channel-e4de": "ae84fae9eb066d87a7ac1a5451c88071a5cd7524",
+    "codex/p12-core-runtime-e4de": "315130556befc2f93cf8724aeb6403a0854b7322",
+    "codex/p12-episode-source-e4de": "df32e87c98be3b7515a0b439ba48cf80ed8496e2",
+    "codex/p12-execution-times-e4de": "134dfc46a918ec4448e6caeddc2b02615598659e",
+    "codex/p12-family-input-e4de": "86f27591aa0e4ab98c05a4769085bd616ce2b696",
+    "codex/p12-financial-document-e4de": "9d6c0b012b6ae2952d6d45db45ad34612a582e75",
+    "codex/p12-gate-report-e4de": "77d7667807bd9e3dbb711ad1e08fc3bf238c20c5",
+    "codex/p12-guard-controller-e4de": "a907e0afcc04fbbccaf30477ae440ba9bc568de3",
+    "codex/p12-guard-r2-e4de": "34c800d1ec4930e31626389ebabf22b7e1f521f1",
+    "codex/p12-guard-r3-e4de": "f6c3d3a1866a776f38daef5156ccdf173a6465b1",
+    "codex/p12-guard-r3-map-e4de": "5c5106662935c5841620e66db0312f602461b707",
+    "codex/p12-h6-policy-e4de": "17cabf704c8e3199ebe0cd55eff2532893d06dd2",
+    "codex/p12-ingest-cut-e4de": "459632947d201a0b13cb9690cfd62cea78ca1249",
+    "codex/p12-lab-job-leaf-e4de": "59a0b607ff5048f93abd2064521e2603c2febb18",
+    "codex/p12-lab-sandbox-e4de": "05ec22fa815b4a4a31464cbe4b3f03cce5f35912",
+    "codex/p12-lab-static-e4de": "3570093eb8c6f8926953d53f33c62e53e97af504",
+    "codex/p12-ledger-e4de": "db6c5c568328f06366dfa693298b5a3a5050fd65",
+    "codex/p12-local-importer-e4de": "6899d8d67497529fc0399b15259e2d50633f4e69",
+    "codex/p12-origin-e4de": "6661bd0993b94b6b78c870b27f034d56b3263787",
+    "codex/p12-pattern-join-e4de": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+    "codex/p12-proposal-e4de": "6115ff3613ce7b2f88628564bcc760c4e8e40010",
+    "codex/p12-recipe-controls-e4de": "1b61502939c264f9ae4d6c52bf595396c49d9f77",
+    "codex/p12-recorded-batches-e4de": "4f2f66b1553f865581b82b1f6094106a857c84bb",
+    "codex/p12-recovery-runtime-e4de": "00735cf9fabe8e602db35e14e34eaa954112a30b",
+    "codex/p12-report-replay-e4de": "856c0ef14b870a769ca4190bccad374140ad5a72",
+    "codex/p12-runtime-e4de": "37ed241ea2137af56ac1ef17e865e9f8b929158c",
+    "codex/p12-simulation-e4de": "98525f12c2142c8ea73d7b5a42989c0be5870516",
+    "codex/p12-spool-e4de": "dd0b54b2a8c51e3c1da341c95f53caaf2122f40b",
+    "codex/p12-trade-identity-e4de": "cdd1c6913957ddb23d83218e95163612162e9d16",
+    "codex/p12-worker-e4de": "3f54b837d1d0de8c3dec542d0bbbec84fa54036f"
+  },
+  "state": "STOPPED_SAVE_SYNC_ONLY",
+  "sync": {
+    "coordinator": "P8 with Root P6; P10 existing waiter35852",
+    "force_break_or_blanket_deletion": false,
+    "new_waiter_started_by_p12": false,
+    "status": "AWAITING_EXISTING_OFFICIAL_COORDINATED_PASS"
+  },
+  "user_date": "2026-12-03",
+  "worktrees": [
+    {
+      "branch": "codex/p12-chronos-core-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "64993db8beeb1d616056109fed1671592d07ecdf",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-chronos-core-e4de"
+    },
+    {
+      "branch": "codex/p12-episode-source-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "df32e87c98be3b7515a0b439ba48cf80ed8496e2",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-episode-source-e4de"
+    },
+    {
+      "branch": "codex/p12-execution-times-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "134dfc46a918ec4448e6caeddc2b02615598659e",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-execution-times-e4de"
+    },
+    {
+      "branch": "codex/p12-gate-report-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "77d7667807bd9e3dbb711ad1e08fc3bf238c20c5",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-gate-report-e4de"
+    },
+    {
+      "branch": "codex/p12-guard-controller-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "a907e0afcc04fbbccaf30477ae440ba9bc568de3",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-guard-controller-e4de"
+    },
+    {
+      "branch": "codex/p12-guard-r2-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "34c800d1ec4930e31626389ebabf22b7e1f521f1",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-guard-r2-e4de"
+    },
+    {
+      "branch": "codex/p12-guard-r3-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "f6c3d3a1866a776f38daef5156ccdf173a6465b1",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-guard-r3-e4de"
+    },
+    {
+      "branch": "codex/p12-guard-r3-map-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "5c5106662935c5841620e66db0312f602461b707",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-guard-r3-map-e4de"
+    },
+    {
+      "branch": "codex/p12-h6-policy-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "17cabf704c8e3199ebe0cd55eff2532893d06dd2",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-h6-policy-e4de"
+    },
+    {
+      "branch": "codex/p12-origin-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "6661bd0993b94b6b78c870b27f034d56b3263787",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-origin-e4de"
+    },
+    {
+      "branch": "codex/p12-pattern-join-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "59d6c28c94a1dc6d483ce8b202bceb7333a37fb0",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-pattern-join-e4de"
+    },
+    {
+      "branch": "codex/p12-proposal-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "6115ff3613ce7b2f88628564bcc760c4e8e40010",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-proposal-e4de"
+    },
+    {
+      "branch": "codex/p12-recipe-controls-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "1b61502939c264f9ae4d6c52bf595396c49d9f77",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-recipe-controls-e4de"
+    },
+    {
+      "branch": "codex/p12-recovery-runtime-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "00735cf9fabe8e602db35e14e34eaa954112a30b",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-recovery-runtime-e4de"
+    },
+    {
+      "branch": "codex/p12-simulation-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "98525f12c2142c8ea73d7b5a42989c0be5870516",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-simulation-e4de"
+    },
+    {
+      "branch": "codex/p12-spool-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "dd0b54b2a8c51e3c1da341c95f53caaf2122f40b",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-spool-e4de"
+    },
+    {
+      "branch": "codex/p12-worker-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "3f54b837d1d0de8c3dec542d0bbbec84fa54036f",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/.codex/worktrees/e4de/CRYPTO/.cache/p12-worker-e4de"
+    },
+    {
+      "branch": "codex/p12-continue-decision-20261202",
+      "dirty": [],
+      "error": "",
+      "head": "ae443b681167d2bc99dbe0d318b9f1b86f5ebe27",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.cache/integration/p12-decision-e4de-20261202"
+    },
+    {
+      "branch": "codex/p12-channel-debt-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "8bf0e49e49789fd40acc1e025ae6e463c4b92400",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-channel-debt-e4de"
+    },
+    {
+      "branch": "codex/p12-core-job-channel-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "ae84fae9eb066d87a7ac1a5451c88071a5cd7524",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-core-job-channel-e4de"
+    },
+    {
+      "branch": "codex/p12-core-runtime-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "315130556befc2f93cf8724aeb6403a0854b7322",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-core-runtime-e4de"
+    },
+    {
+      "branch": "codex/p12-family-input-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "86f27591aa0e4ab98c05a4769085bd616ce2b696",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-family-input-e4de"
+    },
+    {
+      "branch": "codex/p12-financial-document-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "9d6c0b012b6ae2952d6d45db45ad34612a582e75",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-financial-document-e4de"
+    },
+    {
+      "branch": "codex/p12-local-importer-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "6899d8d67497529fc0399b15259e2d50633f4e69",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-importer-e4de"
+    },
+    {
+      "branch": "codex/p12-ingest-cut-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "459632947d201a0b13cb9690cfd62cea78ca1249",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-ingest-cut-e4de"
+    },
+    {
+      "branch": "codex/p12-lab-job-leaf-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "59a0b607ff5048f93abd2064521e2603c2febb18",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-lab-job-leaf-e4de"
+    },
+    {
+      "branch": "codex/p12-lab-sandbox-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "05ec22fa815b4a4a31464cbe4b3f03cce5f35912",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-lab-sandbox-e4de"
+    },
+    {
+      "branch": "codex/p12-lab-static-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "3570093eb8c6f8926953d53f33c62e53e97af504",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-lab-static-e4de"
+    },
+    {
+      "branch": "codex/p12-ledger-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "db6c5c568328f06366dfa693298b5a3a5050fd65",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-ledger-e4de"
+    },
+    {
+      "branch": "codex/p12-recorded-batches-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "4f2f66b1553f865581b82b1f6094106a857c84bb",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-recorded-batches-e4de"
+    },
+    {
+      "branch": "codex/p12-report-replay-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "856c0ef14b870a769ca4190bccad374140ad5a72",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-report-e4de"
+    },
+    {
+      "branch": "codex/p12-backtest-runner-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "e8ac32f2f29a45f4d406da40cb8aa23ef2577631",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-runner-e4de"
+    },
+    {
+      "branch": "codex/p12-runtime-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "37ed241ea2137af56ac1ef17e865e9f8b929158c",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-runtime-e4de"
+    },
+    {
+      "branch": "codex/p12-trade-identity-e4de",
+      "dirty": [],
+      "error": "",
+      "head": "cdd1c6913957ddb23d83218e95163612162e9d16",
+      "status_exit": 0,
+      "worktree": "C:/Users/NSDAA/CRYPTO/.claude/worktrees/p12-trade-identity-e4de"
+    }
+  ]
+}

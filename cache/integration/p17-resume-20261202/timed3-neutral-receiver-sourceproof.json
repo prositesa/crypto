@@ -1,0 +1,40 @@
+{
+  "status": "SOURCE_CLOSED0_STATIC3_BEHAVIOR_UNRUN",
+  "receiver_head": "84b0df22991e21c16d766c2b645e2e311213583c",
+  "receiver_tree": "93649822be335e7404ccddeda31bc845ff1c8bc2",
+  "parent": "1685f3aea5b44f5c1c6ab5427280974f51e20642",
+  "p9_owner_source": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "p7_supplier": "9ea45edcbdaf3385ccaf8f9fca8a32fe8ea2bef2",
+  "proposal_manifest_sha256": "6f68e51d3d7d534b57fc77e1dd038e2ed85de0e5f2324c73ed8437c302c2ade3",
+  "bounded_corrections": [
+    "Original OffsetObservation/OffsetSample imports omitted by proposal",
+    "Five blank lines only; model AST unchanged"
+  ],
+  "source": {
+    "src/trader_domain/brain_records.py": {
+      "sha256": "73d8ef7a8526ed48c419839fedfd05f3dc38f5aff563ef6f54b3193b046cbcf3",
+      "bytes": 99465,
+      "blob": "666507ece44f2caf5703265cd7a5dd5d05315304"
+    },
+    "src/trader_domain/clock_service.py": {
+      "sha256": "bb805d745c76445a40aa1fddff3cfba5ab71967a82f4841e2f1a8140ee2c32e0",
+      "bytes": 7060,
+      "blob": "67184dedfaf2d93c8a593742c8232bcb4c2fa658"
+    },
+    "src/trader_domain/brain_portal_view.py": {
+      "sha256": "e7ed186665d4ab4f4b0f233a6e3d990b6af703ed57d8cc783e41cc441a188944",
+      "bytes": 12541,
+      "blob": "108660803732b70d9217f2aa3df86da3e0f9de1b"
+    }
+  },
+  "patch_sha256": "fb0a81e2db7f633dd231798a312aea7e05bf80cf27872f398faa6c8f6b85b781",
+  "checks": {
+    "compile": 3,
+    "ruff": "PASS",
+    "format": "PASS",
+    "strict_mypy_actual_receiver": 3,
+    "same_integrated_source_review": "C0"
+  },
+  "journal_families_maps_versions_producer_adopted": false,
+  "runtime": "UNRUN"
+}

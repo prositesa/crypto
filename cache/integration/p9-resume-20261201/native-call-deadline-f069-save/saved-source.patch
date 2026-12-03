@@ -1,0 +1,368 @@
+diff --git a/deploy/router/brain_account_homes.py b/deploy/router/brain_account_homes.py
+index cbd7e67341..b23235b633 100644
+--- a/deploy/router/brain_account_homes.py
++++ b/deploy/router/brain_account_homes.py
+@@ -1047,6 +1047,29 @@ class AccountHomes:
+         ):
+             raise AccountError("ACCOUNT_CONTEXT_CHANGED")
+ 
++    def call_deadline_ns(self, context: AccountContext, ceiling_ns: int) -> int:
++        """Narrow an existing bound CALL to the same protected absolute expiry."""
++        self.check_context(context)
++        if context.mode != "CALL" or context.kind == "STATUS":
++            raise AccountHeldError("ACCOUNT_CALL_CONTEXT_REQUIRED")
++        stamp = self._stamp()
++        current = decode_context(
++            context.raw,
++            provider=context.provider,
++            account_id=context.account_id,
++            mode=context.mode,
++            kind=context.kind,
++            model=context.model,
++            reference=context.reference,
++            sha256=context.sha256,
++            stamp=stamp,
++        )
++        if current != context:
++            raise AccountError("ACCOUNT_CALL_CONTEXT_CHANGED")
++        if type(ceiling_ns) is not int or not stamp.monotonic_ns < ceiling_ns <= _MAX_INTEGER:
++            raise AccountHeldError("ACCOUNT_CALL_DEADLINE_EXPIRED")
++        return min(ceiling_ns, cast("int", context.values["expires_mono_ns"]))
++
+     def status_remaining_ms(self, context: AccountContext) -> int:
+         if type(context) is not AccountContext or (context.mode, context.kind, context.model) != (
+             "CALL",
+diff --git a/deploy/router/brain_root_policy.py b/deploy/router/brain_root_policy.py
+index 3670617b1d..de7b580f89 100644
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -93,7 +93,7 @@ _RELEASE_ROOT: Final = Path("/opt/brain-sb")
+ _BIN_ROOT: Final = Path("/data/bin")
+ _HOME_ROOT: Final = Path("/home/ai")
+ _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
+-_PRODUCTION_HOME_SHA: Final = "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
++_PRODUCTION_HOME_SHA: Final = "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677"
+ _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
+ _PRODUCTION_PROBE_SHA: Final = "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1"
+ _PRODUCTION_MODULE_MODE: Final = 0o555
+@@ -1252,6 +1252,23 @@ class RootPolicy:
+             protocol_version=self.protocol_version,
+         )
+ 
++    def original_call_deadline_ns(self, launch: helper.Launch, ceiling_ns: int) -> int:
++        """Borrow the same current protected CALL owner; never mint an expiry."""
++        self._current()
++        owner, context = self.account_homes, launch.account_context
++        if owner is None or context is None or launch.mode != "CALL" or launch.kind == "STATUS":
++            raise helper.HeldError("native CALL account owner required")
++        try:
++            # The actual _bound_launch/verify_tree path retains this same
++            # AccountContext; its owner rereads and decodes it here before use.
++            original = cast("accounts.AccountContext", context)
++            deadline = owner.call_deadline_ns(original, ceiling_ns)
++        except (accounts.AccountError, OSError):
++            raise helper.HeldError("CALL context unavailable before spawn") from None
++        if type(deadline) is not int:
++            raise helper.HeldError("CALL owner did not return integer nanoseconds")
++        return deadline
++
+     def status_timeout(self, launch: helper.Launch) -> int:
+         owner, context = self.account_homes, launch.account_context
+         if (
+diff --git a/deploy/router/brain_spawn_helper.py b/deploy/router/brain_spawn_helper.py
+index 32a1a320af..7bfdae2b86 100644
+--- a/deploy/router/brain_spawn_helper.py
++++ b/deploy/router/brain_spawn_helper.py
+@@ -254,6 +254,12 @@ class RootPolicy(Protocol):
+     def render(self, launch: Launch, paths: RunPaths) -> Invocation: ...
+ 
+ 
++class CallDeadlineOwner(Protocol):
++    """The actual Root/leased policy producer, never a caller verification flag."""
++
++    def original_call_deadline_ns(self, launch: Launch, ceiling_ns: int) -> int: ...
++
++
+ @dataclass(frozen=True, slots=True)
+ class Exit:
+     reason: str
+@@ -1593,7 +1599,7 @@ def _serve_connection(  # noqa: C901, PLR0912, PLR0915 -- Retain legacy supervis
+             launch,
+             paths,
+             invocation,
+-            _now(clock) + _status_launch_timeout(policy, launch, timeout) * _MILLISECONDS,
++            _launch_deadline(policy, launch, clock, timeout),
+         )
+         exchange.child = child
+         _ready(child, connection, clock)
+@@ -1638,6 +1644,20 @@ def _status_result(policy: RootPolicy, launch: Launch, result: Exit) -> Exit:
+     return result
+ 
+ 
++def _launch_deadline(policy: RootPolicy, launch: Launch, clock: ClockPort, ceiling_ms: int) -> int:
++    """Original integer-nanosecond launch deadline; no new clock or timeout."""
++    deadline = _now(clock) + _status_launch_timeout(policy, launch, ceiling_ms) * _MILLISECONDS
++    if launch.mode != "CALL" or launch.kind == "STATUS" or launch.account_context is None:
++        return deadline
++    # Both actual constructor paths implement this explicit producer port:
++    # RootPolicy and its original _LeasedPolicy. No generic RootPolicy protocol
++    # widening, caller flag, attribute census or fallback deadline is involved.
++    selected = cast("CallDeadlineOwner", policy).original_call_deadline_ns(launch, deadline)
++    if type(selected) is not int or not _now(clock) < selected <= deadline:
++        raise HeldError("protected CALL deadline unavailable before spawn")
++    return selected
++
++
+ def _status_launch_timeout(policy: RootPolicy, launch: Launch, ceiling: int) -> int:
+     if launch.mode == "CALL" and launch.kind == "STATUS":
+         return _status_timeout(policy, launch, ceiling)
+@@ -2320,6 +2340,18 @@ class _LeasedPolicy:
+             raise HeldError("STATUS requires its acknowledged held UID and HOME lease")
+         _require_lock(self.descriptor)
+ 
++    def original_call_deadline_ns(self, launch: Launch, ceiling_ns: int) -> int:
++        if (
++            self.descriptor is None
++            or self.acknowledged_uid != launch.cli_uid
++            or self.control is not None
++            or self.home_custody is None
++            or self.home_custody is not launch.home_custody
++        ):
++            raise HeldError("CALL deadline requires its original acknowledged UID/HOME lease")
++        _require_lock(self.descriptor)
++        return cast("CallDeadlineOwner", self.policy).original_call_deadline_ns(launch, ceiling_ns)
++
+     def status_timeout(self, launch: Launch) -> int:
+         self._status_custody(launch)
+         ceiling = launch.timeout_ms
+diff --git a/tests/unit/deploy/test_brain_call_deadline.py b/tests/unit/deploy/test_brain_call_deadline.py
+new file mode 100644
+index 0000000000..563587670e
+--- /dev/null
++++ b/tests/unit/deploy/test_brain_call_deadline.py
+@@ -0,0 +1,153 @@
++# ruff: noqa: INP001
++"""Bound Root deadline DATA controls, not policy/OS/provider approval.
++
++The original installed-table fixture injects only test trust-file custody. The
++original AccountHomes fixture borrows real read/decode/stamp methods over an
++owned public DATA file. No _current/READY shortcut or process is substituted.
++Actual kernel/Root/private mount/CLI/drain qualification remains separate.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++import pytest
++from deploy.router import brain_account_homes as homes
++from deploy.router import brain_root_policy as policy
++from deploy.router import brain_spawn_helper as helper
++from tests.unit.deploy import test_brain_root_policy as table
++from tests.unit.deploy import test_brain_status_root as status
++from tests.unit.deploy.test_brain_root_policy import installed_table as installed_table  # noqa: PLC0414 -- Original real policy/table constructor fixture.
++from tests.unit.deploy.test_brain_status_root import context_data as context_data  # noqa: PLC0414 -- Original real AccountHomes methods and owned-file DATA port.
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++@dataclass
++class OriginalCall:
++    selected: policy.RootPolicy
++    launch: helper.Launch
++    data: status.ContextData
++    expires_ns: int
++
++
++class OriginalClock:
++    def __init__(self, current: list[int]) -> None:
++        self.current = current
++
++    def monotonic_ns(self) -> int:
++        return self.current[0]
++
++
++@pytest.fixture
++def original_call(
++    installed_table: tuple[Path, Path],
++    context_data: status.ContextData,
++    monkeypatch: pytest.MonkeyPatch,
++) -> OriginalCall:
++    row = table._table_context_row("CALL")
++    row.update(
++        boot_id=status._BOOT,
++        time_namespace="kernel-global",
++        issued_mono_ns=status._ISSUED,
++        expires_mono_ns=context_data.clock[0] + 30_000_003,
++    )
++    raw = status._raw(row)
++    context_data.path.chmod(0o600)
++    context_data.path.write_bytes(raw)
++    context_data.path.chmod(0o444)
++    reference = table._table_context_ref("CALL")
++
++    def read(actual: str) -> bytes:
++        assert actual == reference
++        return context_data.path.read_bytes()
++
++    monkeypatch.setattr(homes, "_read_context", read)
++    selected = policy.RootPolicy.from_paths(installed_table[0])
++    selected.account_homes = context_data.owner
++    request = json.loads(table._table_request())
++    request["context_sha256"] = hashlib.sha256(raw).hexdigest()
++    launch = selected.resolve(json.dumps(request, ensure_ascii=True).encode("ascii"))
++    assert isinstance(launch.account_context, homes.AccountContext)
++    assert launch.account_context.raw == raw
++    expiry = row["expires_mono_ns"]
++    assert type(expiry) is int
++    return OriginalCall(selected, launch, context_data, expiry)
++
++
++def test_actual_bound_call_deadline_is_original_protected_ns(original_call: OriginalCall) -> None:
++    given = original_call
++    ceiling = given.launch.timeout_ms
++    assert type(ceiling) is int
++    actual = helper._launch_deadline(
++        given.selected, given.launch, OriginalClock(given.data.clock), ceiling
++    )
++    assert actual == given.expires_ns
++    assert actual % 1_000_000 != 0  # No rounding or relative-ms rebasing.
++
++
++def test_original_profile_ceiling_can_only_narrow(original_call: OriginalCall) -> None:
++    given = original_call
++    ceiling = 7  # An existing caller ceiling below this declared 30ms DATA expiry.
++    expected = given.data.clock[0] + ceiling * 1_000_000
++    assert expected < given.expires_ns
++    assert (
++        helper._launch_deadline(
++            given.selected, given.launch, OriginalClock(given.data.clock), ceiling
++        )
++        == expected
++    )
++
++
++@pytest.mark.parametrize("missing", ["expired", "file", "namespace"])
++def test_current_original_owner_fact_missing_holds_before_fork(
++    original_call: OriginalCall, monkeypatch: pytest.MonkeyPatch, missing: str
++) -> None:
++    given = original_call
++    if missing == "expired":
++        given.data.clock[0] = given.expires_ns
++    elif missing == "file":
++        given.data.path.unlink()
++    else:
++
++        def changed() -> homes.KernelStamp:
++            return homes.KernelStamp(status._BOOT, "time:[8]", given.data.clock[0])
++
++        monkeypatch.setattr(given.data.owner, "_stamp", changed)
++    ceiling = given.launch.timeout_ms
++    assert type(ceiling) is int
++    with pytest.raises(helper.HeldError):
++        helper._launch_deadline(
++            given.selected, given.launch, OriginalClock(given.data.clock), ceiling
++        )
++
++
++# Supplemental native root constructor code only. It is compiled as build input
++# here; no Windows/native launch or implicit root selector is performed.
++ROOT_CONSTRUCTOR_CONTROL = r"""
++import json
++import os
++from pathlib import Path
++import pytest
++from deploy.router import brain_account_homes as homes
++from tests.unit.deploy import test_brain_account_homes as original
++
++if os.geteuid() != 0:
++    raise RuntimeError("ROOT_CALL_DEADLINE_CONTROL_REQUIRES_ORIGINAL_ROOT_BROKER")
++with original._root_catalog_fixture() as (owner, lease, directory):
++    context = original._decode(original._row("CALL"))
++    # This uses the actual AccountHomes constructor and original root catalog
++    # fixture. Kernel/context IO remains declared DATA, never provider approval.
++    deadline = owner.call_deadline_ns(context, 1_000_000_000)
++    assert deadline == context.values["expires_mono_ns"]
++    assert os.fstat(lease).st_ino > 0
++    print(json.dumps({"control": "ROOT_CALL_DEADLINE_DATA", "deadline_ns": deadline}))
++"""
++
++
++def test_embedded_root_constructor_control_compiles() -> None:
++    compile(ROOT_CONSTRUCTOR_CONTROL, "root-call-deadline-control", "exec")
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 24233f7c25..90baac10fb 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -47,10 +47,10 @@ _CAP = 8192
+ _OP_SECONDS = 5
+ _NATIVE_SECONDS = 45
+ _PINS = {
+-    "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
++    "brain_spawn_helper.py": "30e27fea6398e87f20c832193dcbbe6194887adc14cef91a004143449d1e58a6",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+-    "brain_root_policy.py": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
+-    "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
++    "brain_root_policy.py": "22ca1f7538591bd125c43f03cb782dc8df54569ad84c97491727efe9827fda05",
++    "brain_account_homes.py": "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+     ),
+diff --git a/tests/unit/deploy/test_brain_status_cancel_native.py b/tests/unit/deploy/test_brain_status_cancel_native.py
+index 79689828ea..37541c4575 100644
+--- a/tests/unit/deploy/test_brain_status_cancel_native.py
++++ b/tests/unit/deploy/test_brain_status_cancel_native.py
+@@ -43,9 +43,9 @@ from tests.unit.deploy import test_brain_spawn_helper as native  # noqa: E402
+ from trader_domain.clock import SystemClock  # noqa: E402
+ 
+ _PINS = {
+-    "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+-    "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+-    "brain_root_policy.py": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
++    "brain_spawn_helper.py": "30e27fea6398e87f20c832193dcbbe6194887adc14cef91a004143449d1e58a6",
++    "brain_account_homes.py": "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677",
++    "brain_root_policy.py": "22ca1f7538591bd125c43f03cb782dc8df54569ad84c97491727efe9827fda05",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/deploy/test_image_context.py b/tests/unit/deploy/test_image_context.py
+index a936100c26..81922ee858 100644
+--- a/tests/unit/deploy/test_image_context.py
++++ b/tests/unit/deploy/test_image_context.py
+@@ -209,7 +209,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
+ ) -> None:
+     pins = {
+         "brain_account_homes.py": (
+-            "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
++            "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677"
+         ),
+         "brain_account_operations.py": (
+             "fa50336be2ffec5de45458143d67af06946b4c3033f6bb9544eef315b3045459"
+diff --git a/tests/unit/scaffold/test_linux_cli_install_control.py b/tests/unit/scaffold/test_linux_cli_install_control.py
+index ca338ee04e..33da31d457 100644
+--- a/tests/unit/scaffold/test_linux_cli_install_control.py
++++ b/tests/unit/scaffold/test_linux_cli_install_control.py
+@@ -320,16 +320,16 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
+             "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
+         ),
+         "deploy/router/brain_root_policy.py": (
+-            "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59"
++            "22ca1f7538591bd125c43f03cb782dc8df54569ad84c97491727efe9827fda05"
+         ),
+         "deploy/router/brain_spawn_helper.py": (
+-            "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
++            "30e27fea6398e87f20c832193dcbbe6194887adc14cef91a004143449d1e58a6"
+         ),
+         "deploy/router/trader_release.py": (
+             "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"
+         ),
+         "deploy/router/brain_account_homes.py": (
+-            "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
++            "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677"
+         ),
+         "deploy/router/release_manifest.py": (
+             "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"

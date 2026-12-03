@@ -1,0 +1,474 @@
+"""P6/B6 explicit invocation loop on one authenticated Core connection.
+
+Brain AMENDMENT6 and SI4.7: the loop owns its real BrainLinkClient, including
+the HELLO/nonce and deny-only replay guard. It never accepts injected peer/ACK
+claims, guesses legacy identifiers, queues model work, switches accounts or
+retries. Startup facts and sign-in/status/canary producers belong to composition.
+"""
+
+import asyncio
+import os
+from collections.abc import Mapping
+from dataclasses import dataclass, replace
+from pathlib import Path
+from types import MappingProxyType
+from typing import Final
+
+from trader_domain.brain_catalog import UID_OF
+from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_invocation import InvocationKind
+from trader_domain.brain_specs import ProviderSpec
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainInvocationV1,
+    BrainReason,
+    CallCancel,
+    CallOutcome,
+    CallUsage,
+    InvocationReplayGuard,
+    LinkFrame,
+    LinkVerb,
+    RunnerHello,
+)
+from trader_domain.clock import NS_PER_S, Clock
+from trader_harness.supervisor.attest_client import (
+    AttestCallClient,
+    AuthenticatedCallFault,
+    CallContext,
+    ClientHeldError,
+)
+from trader_harness.supervisor.attest_output import CallKind, PreSpawnFault, RunKind
+from trader_harness.supervisor.attest_result import ProbeOutput
+from trader_harness.supervisor.link import BrainLinkClient
+from trader_harness.supervisor.runner import AdmissionRefusal, BrainRunner, RunnerScope
+
+_MS: Final = 1000
+_LOCAL_KIND: Final[Mapping[InvocationKind, CallKind | RunKind]] = MappingProxyType(
+    {
+        InvocationKind.FORECASTER: RunKind.FORECASTER,
+        InvocationKind.ADVISOR: RunKind.ADVISOR,
+        InvocationKind.BULL: CallKind.BULL,
+        InvocationKind.BEAR: CallKind.BEAR,
+        InvocationKind.RISK: CallKind.RISK,
+        InvocationKind.FINAL: CallKind.FINAL,
+        InvocationKind.PROBE: RunKind.PROBE,
+        InvocationKind.STATUS: RunKind.STATUS,
+        InvocationKind.VERSION: RunKind.VERSION,
+    }
+)
+_CONTROL_TO_RUNNER: Final = frozenset(
+    {
+        LinkVerb.SIGNIN_START,
+        LinkVerb.SIGNIN_CODE,
+        LinkVerb.SIGNIN_CANCEL,
+        LinkVerb.SIGNOUT,
+        LinkVerb.ACCOUNT_CHECK,
+    }
+)
+_CONTROL_TO_CORE: Final = frozenset(
+    {LinkVerb.SIGNIN_EVENT, LinkVerb.STATUS_REPORT, LinkVerb.INSTALL_EVENT}
+)
+
+
+class InvocationSessionError(RuntimeError):
+    """Fixed local refusal; no request, relay code, output or foreign error text."""
+
+
+@dataclass(frozen=True, slots=True)
+class RunnerInstallation:
+    """Installed provider only; no selected account or credential-binding claim.
+
+    Each eventual account comes from the exact authenticated Core invocation,
+    after Core's AccountBook admission and durable dispatch. A canary for an added
+    account never latches that account for later calls or selects another one.
+    """
+
+    spec: ProviderSpec
+    account_home: Path
+
+    def __post_init__(self) -> None:
+        if type(self.spec) is not ProviderSpec:
+            raise InvocationSessionError("native installed provider required")
+        expected = Path("/home/ai") / self.spec.provider.value.removesuffix("_cli")
+        if self.account_home != expected:
+            raise InvocationSessionError("fixed provider home required")
+
+
+def _positive(value: object) -> int:
+    if type(value) is not int or not 0 < value <= MAX_INT64:
+        raise InvocationSessionError("explicit positive transport limits required")
+    return value
+
+
+def _absolute(value: object) -> Path:
+    if not isinstance(value, Path) or not value.is_absolute():
+        raise InvocationSessionError("absolute transport paths required")
+    return value
+
+
+@dataclass(frozen=True, slots=True)
+class InvocationTransport:
+    """Trusted composition settings; no frame may replace any of these fields."""
+
+    core_endpoint: Path
+    core_frame_timeout_ms: int
+    attest_endpoint: Path
+    attest_exchange_timeout_ms: int
+    run_root: Path
+    cancel_timeout_ms: int
+    control_queue_size: int
+
+    def __post_init__(self) -> None:
+        for path in (self.core_endpoint, self.attest_endpoint, self.run_root):
+            _absolute(path)
+        for value in (
+            self.core_frame_timeout_ms,
+            self.attest_exchange_timeout_ms,
+            self.cancel_timeout_ms,
+            self.control_queue_size,
+        ):
+            _positive(value)
+
+
+def context_of(invocation: BrainInvocationV1) -> CallContext:
+    """Pure DATA adapter, never authentication; production calls it only after receive/guard."""
+    if type(invocation) is not BrainInvocationV1:
+        raise ClientHeldError("native composite invocation required")
+    native = BrainInvocationV1.model_validate_json(invocation.model_dump_json(warnings="error"))
+    metadata = native.context
+    return CallContext(
+        provider_id=metadata.provider_id,
+        runner_uid=metadata.runner_uid,
+        call_id=metadata.call_id,
+        episode_id=metadata.episode_id,
+        kind=_LOCAL_KIND[metadata.kind],
+        request=native.request,
+        schema_json=native.output_schema_json,
+        probe_only=metadata.probe_only,
+    )
+
+
+def refusal_result(
+    invocation: BrainInvocationV1,
+    hello: RunnerHello,
+    refusal: AdmissionRefusal,
+    clock: Clock,
+    started: tuple[int, int],
+) -> BrainCallResult:
+    """A local ABSTAIN, with actual local times and unknown process/usage facts.
+
+    Local admission time is not a claim that a CLI spawned. There is no exit,
+    signal, output, stderr digest or estimated token/cost observation to invent.
+    """
+    now, mono = clock.now_utc_ns(), clock.monotonic_ns()
+    if (
+        type(now) is not int
+        or type(mono) is not int
+        or not started[0] <= now <= MAX_INT64
+        or mono < started[1]
+    ):
+        raise InvocationSessionError("local refusal clock regressed")
+    native = invocation.request
+    return BrainCallResult(
+        request_id=native.request_id,
+        outcome=CallOutcome.ABSTAIN,
+        reason=refusal.reason,
+        detail_code=refusal.detail_code,
+        provider_id=hello.provider_id,
+        account_id=native.account_id,
+        model=native.model_id,
+        model_reported=None,
+        cli_version=hello.cli_version,
+        output_json=None,
+        output_sha256=None,
+        started_utc_ns=started[0],
+        received_utc_ns=now,
+        latency_ms=(mono - started[1]) // 1_000_000,
+        usage=CallUsage(
+            input_tokens=None,
+            cached_input_tokens=None,
+            output_tokens=None,
+            reasoning_tokens=None,
+            cost_usd_estimate=None,
+        ),
+        exit_code=None,
+        signal=None,
+        stderr_sha256=None,
+        quota_until_utc_ns=None,
+        lockdown_ok=refusal.reason is not BrainReason.LOCKDOWN_VIOLATION,
+    )
+
+
+class _WorkPort:
+    """STATUS/VERSION outputs never masquerade as BrainRunner work results."""
+
+    def __init__(self, client: AttestCallClient) -> None:
+        self._client = client
+
+    async def execute(
+        self, request: BrainCallRequest
+    ) -> BrainCallResult | AuthenticatedCallFault | PreSpawnFault:
+        value = await self._client.execute(request)
+        if isinstance(value, ProbeOutput):
+            raise ClientHeldError("startup probe output cannot be a work result")
+        return value
+
+
+@dataclass(slots=True)
+class _Active:
+    invocation: BrainInvocationV1
+    task: asyncio.Task[None]
+    started: tuple[int, int]
+    reply_started: bool = False
+
+
+class InvocationSession:
+    """One fixed account, one native Core link, one reader and at most one work task.
+
+    Ordinary tests can prove data checks and native wrong-UID denial. Positive
+    Core authentication requires the real uid1001/runner controlled fixture.
+    No test port, link implementation, peer uid or ACK flag is injectable here.
+    """
+
+    def __init__(
+        self,
+        scope: RunnerScope | RunnerInstallation,
+        hello: RunnerHello,
+        clock: Clock,
+        transport: InvocationTransport,
+    ) -> None:
+        if type(scope) not in {RunnerScope, RunnerInstallation} or type(hello) is not RunnerHello:
+            raise InvocationSessionError("native runner startup context required")
+        if type(transport) is not InvocationTransport:
+            raise InvocationSessionError("explicit invocation transport required")
+        scope.__post_init__()
+        transport.__post_init__()
+        native = RunnerHello.model_validate_json(hello.model_dump_json(warnings="error"))
+        if (scope.spec.provider, scope.spec.version_pin, scope.spec.tree_sha256) != (
+            native.provider_id,
+            native.cli_version,
+            native.tree_sha256,
+        ):
+            raise InvocationSessionError("startup scope and measured hello differ")
+        self._scope = (
+            RunnerScope(replace(scope.spec), scope.account_id, scope.account_home)
+            if type(scope) is RunnerScope
+            else RunnerInstallation(replace(scope.spec), scope.account_home)
+        )
+        self._hello, self._clock, self._transport = native, clock, replace(transport)
+        self._uid = UID_OF[native.provider_id] + 30
+        self._link = BrainLinkClient(
+            native,
+            clock,
+            frame_timeout_ms=transport.core_frame_timeout_ms,
+            endpoint=transport.core_endpoint,
+        )
+        self._guard = InvocationReplayGuard(native, self._uid)
+        self._controls: asyncio.Queue[LinkFrame | None] = asyncio.Queue(
+            transport.control_queue_size
+        )
+        self._active: _Active | None = None
+        self._receive: asyncio.Task[LinkFrame] | None = None
+        self._connected = self._attempted = self._running = self._closed = False
+        self.last_refusal: str | None = None
+
+    async def connect(self) -> None:
+        if self._attempted or self._closed:
+            raise InvocationSessionError("invocation session already used")
+        self._attempted = True
+        if os.geteuid() != self._uid:
+            raise InvocationSessionError("native runner uid required")
+        await self._link.connect()
+        self._connected = True
+
+    def control_ready(self) -> bool:
+        """Observe already received DATA without consuming or authenticating it.
+
+        Queue.put_nowait leaves its item queued while a woken get task has not
+        resumed. A consumer task.done() flag alone misses that scheduling window.
+        """
+        return not self._controls.empty()
+
+    async def next_control(self) -> LinkFrame:
+        """Bounded authenticated relay only; consumer must forget pasted codes promptly."""
+        frame = await self._controls.get()
+        if frame is None:
+            self._controls.put_nowait(None)
+            raise InvocationSessionError("invocation session closed")
+        return frame
+
+    async def send_control(self, frame: LinkFrame) -> None:
+        if not self._connected or self._closed:
+            raise InvocationSessionError("authenticated invocation session required")
+        if type(frame) is not LinkFrame or frame.verb not in _CONTROL_TO_CORE:
+            raise InvocationSessionError("control reply verb refused")
+        await self._link.send(frame)
+
+    async def run(self) -> None:
+        """Sole native receive pump; no reconnect, work backlog or inferred legacy context."""
+        if not self._connected or self._running or self._closed:
+            raise InvocationSessionError("authenticated unused invocation pump required")
+        self._running = True
+        self._receive = asyncio.create_task(self._link.receive())
+        try:
+            while not self._closed:
+                tasks: set[asyncio.Task[object]] = {self._receive}
+                active = self._active
+                if active is not None:
+                    tasks.add(active.task)
+                done, _pending = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+                if active is not None and active.task in done:
+                    await active.task
+                    self._active = None
+                if self._receive in done:
+                    frame = self._receive.result()
+                    self._receive = None
+                    await self._frame(frame)
+                    if not self._closed:
+                        self._receive = asyncio.create_task(self._link.receive())
+        finally:
+            await self.aclose()
+
+    async def _frame(self, frame: LinkFrame) -> None:
+        if not self._connected or self._closed or not self._link.acknowledged:
+            raise InvocationSessionError("authenticated invocation session required")
+        if type(frame) is not LinkFrame:
+            raise InvocationSessionError("native invocation frame required")
+        frame.__post_init__()
+        if frame.verb is LinkVerb.CALL_INVOKE and type(frame.body) is BrainInvocationV1:
+            invocation = self._guard.take(frame.body, self._clock.now_utc_ns())
+            started = (self._clock.now_utc_ns(), self._clock.monotonic_ns())
+            if self._active is not None:
+                await self._refuse(invocation, BrainReason.SLOT_BUSY, "runner_slot_busy", started)
+                return
+            self._active = _Active(
+                invocation, asyncio.create_task(self._work(invocation, started)), started
+            )
+        elif frame.verb is LinkVerb.CALL_CANCEL and type(frame.body) is CallCancel:
+            await self._cancel(frame.body.request_id)
+        elif frame.verb in _CONTROL_TO_RUNNER:
+            try:
+                self._controls.put_nowait(frame)
+            except asyncio.QueueFull:
+                raise InvocationSessionError("control relay queue full") from None
+        else:
+            raise InvocationSessionError("legacy or unsupported invocation verb refused")
+
+    async def _refuse(
+        self,
+        invocation: BrainInvocationV1,
+        reason: BrainReason,
+        code: str,
+        started: tuple[int, int],
+    ) -> None:
+        result = refusal_result(
+            invocation, self._hello, AdmissionRefusal(reason, code), self._clock, started
+        )
+        self._mark_reply(invocation)
+        await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
+
+    def _mark_reply(self, invocation: BrainInvocationV1) -> None:
+        active = self._active
+        if active is not None and active.invocation is invocation:
+            active.reply_started = True
+
+    async def _work(self, invocation: BrainInvocationV1, started: tuple[int, int]) -> None:
+        kind = invocation.context.kind
+        if kind in {InvocationKind.ADVISOR, InvocationKind.STATUS, InvocationKind.VERSION}:
+            code = (
+                "advisor_producer_unavailable"
+                if kind is InvocationKind.ADVISOR
+                else "startup_probe_owner_required"
+            )
+            await self._refuse(invocation, BrainReason.DISABLED, code, started)
+            return
+        request = invocation.request
+        remaining = request.deadline_utc_ns - self._clock.now_utc_ns()
+        if remaining <= 0:
+            await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
+            return
+        context = context_of(invocation)
+        client = AttestCallClient(
+            context,
+            self._clock,
+            endpoint=self._transport.attest_endpoint,
+            frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
+            cancel_timeout_ms=self._transport.cancel_timeout_ms,
+        )
+        runner = BrainRunner(self._call_scope(invocation), self._clock, _WorkPort(client))
+        try:
+            async with asyncio.timeout(remaining / NS_PER_S):
+                result = await runner.run(
+                    request, run_dir=self._transport.run_root / context.call_id
+                )
+        except asyncio.CancelledError:
+            if self._closed:
+                raise
+            result = AdmissionRefusal(BrainReason.CANCELLED, "core_cancelled")
+        except TimeoutError:
+            result = AdmissionRefusal(BrainReason.TIMEOUT, "invocation_deadline")
+        if isinstance(result, AdmissionRefusal):
+            result = refusal_result(invocation, self._hello, result, self._clock, started)
+        self._mark_reply(invocation)
+        await self._link.send(LinkFrame(LinkVerb.CALL_RESULT, result))
+
+    def _call_scope(self, invocation: BrainInvocationV1) -> RunnerScope:
+        """Internal DATA adapter reached only after native receive and the guard.
+
+        This authenticates Core's requested account, not the official CLI login
+        stored in HOME. SAFE_BOX's separate account-binding owner still proves
+        that custody. Fixed-scope callers keep their original refusal semantics.
+        """
+        scope = self._scope
+        if type(scope) is RunnerScope:
+            return scope
+        return RunnerScope(scope.spec, invocation.request.account_id, scope.account_home)
+
+    async def _cancel(self, request_id: str) -> bool:
+        active = self._active
+        if active is None or active.invocation.request.request_id != request_id:
+            self.last_refusal = "cancel_unmatched"
+            return False
+        await self._stop(active.task)
+        if active.task.cancelled() and not active.reply_started and not self._closed:
+            # Cancellation can win before a freshly created task first runs.
+            # No reply started in that case; produce exactly one local refusal.
+            await self._refuse(
+                active.invocation, BrainReason.CANCELLED, "core_cancelled", active.started
+            )
+        self._active = None
+        return True
+
+    async def _stop(self, task: asyncio.Task[object]) -> None:
+        if not task.done():
+            task.cancel()
+        done, _pending = await asyncio.wait({task}, timeout=self._transport.cancel_timeout_ms / _MS)
+        if not done:
+            raise InvocationSessionError("invocation cancellation did not finish")
+        if not task.cancelled() and task.exception() is not None:
+            # A finished failed task owns no further cleanup. The receive pump
+            # observes its failure; shutdown must still stop the other task.
+            self.last_refusal = "invocation_task_failed"
+
+    async def aclose(self) -> None:
+        if self._closed:
+            return
+        self._closed, self._connected = True, False
+        tasks: list[asyncio.Task[object]] = []
+        if self._receive is not None:
+            tasks.append(self._receive)
+        if self._active is not None:
+            tasks.append(self._active.task)
+        try:
+            for task in tasks:
+                await self._stop(task)
+        finally:
+            try:
+                async with asyncio.timeout(self._transport.cancel_timeout_ms / _MS):
+                    await self._link.aclose()
+            finally:
+                self._active = self._receive = None
+                while not self._controls.empty():
+                    self._controls.get_nowait()
+                self._controls.put_nowait(None)

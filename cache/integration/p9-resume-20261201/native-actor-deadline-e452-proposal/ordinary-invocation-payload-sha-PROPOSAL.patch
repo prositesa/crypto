@@ -1,0 +1,23 @@
+diff --git a/src/trader/agent/brain/runtime.py b/src/trader/agent/brain/runtime.py
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -844,9 +844,16 @@
+                         ),
+                         call_payload_sha256=(
+                             sha256(raw_call_bytes(frame)).hexdigest()
+-                            if isinstance(request, ManagementCallRequest)
+-                            and job.management is not None
+-                            and job.management.operation_horizon is not None
++                            if (
++                                isinstance(request, ManagementCallRequest)
++                                and job.management is not None
++                                and job.management.operation_horizon is not None
++                            )
++                            or (
++                                isinstance(debit, AiDispatchRecordV3)
++                                and job.plan is not None
++                                and job.plan.coordinator_work is None
++                            )
+                             else None
+                         ),
+                     )

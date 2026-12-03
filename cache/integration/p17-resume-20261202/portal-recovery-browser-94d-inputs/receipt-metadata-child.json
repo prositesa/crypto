@@ -1,0 +1,88 @@
+{
+  "schema": "p17.portal-recovery-browser-94d-metadata-child.v1",
+  "capture": {
+    "capture_commit": "94d11986e160d80205e8debfd334b650ace461bb",
+    "capture_tree": "c54cad483c50a06b964cd43a9797af0cf2d9d422",
+    "capture_commit_role": "INPUT_PROVENANCE_ONLY_NOT_A_FUTURE_HEAD_EQUALITY_GATE",
+    "future_frozen_head": "Original future qualifier/receipt ident binds its own before/after HEAD/tree and full pre-gate; unchanged relevant inputs may be reused across later backend-only commits"
+  },
+  "status": "METADATA_OVERLAY_ONLY_NO_GRANT_OR_ADOPTION",
+  "parent_input_packet_manifest_sha256": "f4c4552b7316c66de7843b8361ae87d58cfdc5772f670ff4024d3841a930e157",
+  "parent_framework_manifest_sha256": "8d979b556bf118a8f53568321fb30c36a8f146e848f1782c98cb5de309d2237b",
+  "parent_metadata_sha256": "036969c8c9825df5d0718dc881428ba046fa08749d9ee5959fe6a3fa98389d54",
+  "parent_metadata_json_patch": [
+    {
+      "op": "test",
+      "path": "/capture/capture_commit",
+      "value": "19de1b36fb847fc8b4d82aac73cb64cc44e62356"
+    },
+    {
+      "op": "replace",
+      "path": "/capture/capture_commit",
+      "value": "94d11986e160d80205e8debfd334b650ace461bb"
+    },
+    {
+      "op": "test",
+      "path": "/capture/capture_tree",
+      "value": "9ade8ddf7c25e2896c62fd0eda2d9771f1e2f4a8"
+    },
+    {
+      "op": "replace",
+      "path": "/capture/capture_tree",
+      "value": "c54cad483c50a06b964cd43a9797af0cf2d9d422"
+    },
+    {
+      "op": "test",
+      "path": "/controller_fixture_constants_only/INPUT_RECORD_SHA256",
+      "value": "f4134ddabe46c0ba92953e6c1e2c57467833b3cf22adcfe36c15cb90afe40311"
+    },
+    {
+      "op": "replace",
+      "path": "/controller_fixture_constants_only/INPUT_RECORD_SHA256",
+      "value": "c98f5ca3bb724958fdf5abe4acb8af20500cb245e1db880a998851a7ac56f0f6"
+    },
+    {
+      "op": "test",
+      "path": "/controller_fixture_constants_only/SOURCE_HEAD",
+      "value": "19de1b36fb847fc8b4d82aac73cb64cc44e62356"
+    },
+    {
+      "op": "replace",
+      "path": "/controller_fixture_constants_only/SOURCE_HEAD",
+      "value": "94d11986e160d80205e8debfd334b650ace461bb"
+    }
+  ],
+  "controller_fixture_constants_only": {
+    "INPUT_RECORD_SHA256": "c98f5ca3bb724958fdf5abe4acb8af20500cb245e1db880a998851a7ac56f0f6",
+    "SOURCE_HEAD": "94d11986e160d80205e8debfd334b650ace461bb",
+    "MANIFEST_SHA256": "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65"
+  },
+  "effective_parent_proposal_sha256": "91b3167eedb34230533d55fd5a0e963893a47cfeae3d9d944d6258c52b6e403a",
+  "effective_child_proposal_sha256": "4e768a4eb692e025dc93eab073b12a40c6ca1e8cc714f25a49afe52ebe7cfa1a",
+  "proposal_capture_json_patch": [
+    {
+      "op": "test",
+      "path": "/inputs/capture_head",
+      "value": "19de1b36fb847fc8b4d82aac73cb64cc44e62356"
+    },
+    {
+      "op": "replace",
+      "path": "/inputs/capture_head",
+      "value": "94d11986e160d80205e8debfd334b650ace461bb"
+    }
+  ],
+  "controller_before_sha256": "4e92c69de6d4767226fcf44c1786d96e2a943c8f89b0873d55e7b518ffc532a0",
+  "controller_after_sha256": "af84b2b7ef40bee770c7a8f98f30f112c927a1fc8ada10838078af7a60f22a7e",
+  "retained_node_profile_sha256": "f8f861c5273c5628a60d7ccdffa0e6a053321717c3b87e488f2bef2d764f5b2b",
+  "retained_node_profile_source_head": "19de1b36fb847fc8b4d82aac73cb64cc44e62356",
+  "no_node_profile_or_workflow_code_patch": true,
+  "assembly": "Apply parent84d data overlays once to sealed8d in a NEW owner assembly; then apply this child record and two controller constant replacements. Export exact named frozen Git inputs at94d. Preserve sealed parents.",
+  "proposal_capture_only": {
+    "parent_effective_capture_head": "19de1b36fb847fc8b4d82aac73cb64cc44e62356",
+    "replacement_capture_head": "94d11986e160d80205e8debfd334b650ace461bb",
+    "all_counts_unchanged": true,
+    "all_workflow_source_pins_unchanged": true
+  },
+  "future_receipt_head": "Actual fresh frozen qualifier/receipt before HEAD and unchanged after identity; capture94d is not a permanent equality gate",
+  "behavior": "ALL_NEW_RECOVERY_BROWSER_BEHAVIOR_UNRUN_NO_OLD_PASS_INHERITANCE"
+}

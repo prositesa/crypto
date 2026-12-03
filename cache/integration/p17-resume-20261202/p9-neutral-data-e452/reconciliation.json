@@ -1,0 +1,313 @@
+{
+  "status": "READ_ONLY_CACHE_PROPOSAL_NO_SOURCE_ADOPTION_ALL_BEHAVIOR_UNRUN",
+  "source_pins": {
+    "root": {
+      "head": "94d11986e160d80205e8debfd334b650ace461bb",
+      "files": {
+        "src/trader_domain/brain_records.py": {
+          "bytes": 92455,
+          "sha256": "1c0125d2c5961189022172aa8dc8646c8c54984332d1df6d819cb3ff97858e47"
+        },
+        "src/trader_domain/clock_service.py": {
+          "bytes": 5383,
+          "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f"
+        },
+        "src/trader_domain/brain_portal_view.py": {
+          "bytes": 10667,
+          "sha256": "a0bf905e2207ca3977385500ff540757bfca7cfc519b5a3d4af0f66a58eee714"
+        }
+      }
+    },
+    "p7": {
+      "head": "9ea45edcbdaf3385ccaf8f9fca8a32fe8ea2bef2",
+      "files": {
+        "src/trader_domain/brain_records.py": {
+          "bytes": 141329,
+          "sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517"
+        },
+        "src/trader_domain/clock_service.py": {
+          "bytes": 7426,
+          "sha256": "3f208b19bf28a70c0ca93063af266e43280f8ac19b5da2b2e303317ad1012767"
+        },
+        "src/trader_domain/brain_portal_view.py": {
+          "bytes": 12779,
+          "sha256": "2e64a4fbf987ca550fa17f73d72c74a8150c2c111892eb44598397de96bf659a"
+        }
+      }
+    },
+    "p9": {
+      "head": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+      "files": {
+        "src/trader_domain/brain_records.py": {
+          "bytes": 163089,
+          "sha256": "acbdc21d7b6234f3892866ab7f37ee9e0a548802e9e4bb0fa84bf23707062afa"
+        },
+        "src/trader_domain/clock_service.py": {
+          "bytes": 7426,
+          "sha256": "3f208b19bf28a70c0ca93063af266e43280f8ac19b5da2b2e303317ad1012767"
+        }
+      }
+    }
+  },
+  "neutral_classes": {
+    "ClockSampleV1": {
+      "supplier_path": "src/trader_domain/brain_records.py",
+      "supplier_start_line": 2375,
+      "supplier_end_line": 2409,
+      "exact_fragment_sha256": "e59fb26afab58d2ada2a1824dfe86738382776b0ba235a4f12817c8e3dd58bce",
+      "p7_class_ast_identical": true,
+      "fields": [
+        {
+          "name": "offset_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "rtt_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "uncertainty_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "anchor_utc_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "anchor_mono_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "server_time_ms",
+          "type": "StrictInt",
+          "default": null
+        }
+      ]
+    },
+    "ClockEstimateV1": {
+      "supplier_path": "src/trader_domain/brain_records.py",
+      "supplier_start_line": 2412,
+      "supplier_end_line": 2447,
+      "exact_fragment_sha256": "cde1157ff69f570081b5df3f7aaa6acec0b31072c9383aab40b35c6abd97a9ca",
+      "p7_class_ast_identical": true,
+      "fields": [
+        {
+          "name": "state",
+          "type": "ClockOffsetState",
+          "default": null
+        },
+        {
+          "name": "reasons",
+          "type": "tuple[OffsetReason, ...]",
+          "default": null
+        },
+        {
+          "name": "offset_ns",
+          "type": "StrictInt | None",
+          "default": null
+        },
+        {
+          "name": "uncertainty_ns",
+          "type": "Annotated[StrictInt, Field(ge=0)] | None",
+          "default": null
+        },
+        {
+          "name": "rtt_ns",
+          "type": "Annotated[StrictInt, Field(ge=0)] | None",
+          "default": null
+        },
+        {
+          "name": "sample_age_ns",
+          "type": "StrictInt | None",
+          "default": null
+        },
+        {
+          "name": "samples_usable",
+          "type": "Annotated[StrictInt, Field(ge=0)]",
+          "default": null
+        },
+        {
+          "name": "samples_held",
+          "type": "Annotated[StrictInt, Field(ge=0)]",
+          "default": null
+        }
+      ]
+    },
+    "ExchangeObservationV1": {
+      "supplier_path": "src/trader_domain/brain_records.py",
+      "supplier_start_line": 2450,
+      "supplier_end_line": 2486,
+      "exact_fragment_sha256": "b7280df05783c687aced78c4191c5851cf699a8e9c9ce6842d8d299ce64be7a2",
+      "p7_class_ast_identical": true,
+      "fields": [
+        {
+          "name": "source",
+          "type": "VenueId",
+          "default": null
+        },
+        {
+          "name": "host_utc_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "monotonic_ns",
+          "type": "StrictInt",
+          "default": null
+        },
+        {
+          "name": "selected_sample",
+          "type": "ClockSampleV1 | None",
+          "default": null
+        },
+        {
+          "name": "estimate",
+          "type": "ClockEstimateV1",
+          "default": null
+        }
+      ]
+    },
+    "ExchangeTimingV1": {
+      "supplier_path": "src/trader_domain/brain_records.py",
+      "supplier_start_line": 2489,
+      "supplier_end_line": 2533,
+      "exact_fragment_sha256": "633d1d038f4f5290b4c44d032b672afbf26624e58fa7e6576924d89049806128",
+      "p7_class_ast_identical": true,
+      "fields": [
+        {
+          "name": "observation",
+          "type": "ExchangeObservationV1 | None",
+          "default": null
+        },
+        {
+          "name": "exchange_ms",
+          "type": "ExchMs | None",
+          "default": null
+        },
+        {
+          "name": "unavailable_reason",
+          "type": "TimingUnavailableReason | None",
+          "default": null
+        }
+      ]
+    },
+    "OriginalDeadlineV1": {
+      "supplier_path": "src/trader_domain/brain_records.py",
+      "supplier_start_line": 2536,
+      "supplier_end_line": 2547,
+      "exact_fragment_sha256": "2a1509df5e6e679c0c9471d07625d5ae3f89d9082b23cd6b148bf162c991c719",
+      "p7_class_ast_identical": true,
+      "fields": [
+        {
+          "name": "deadline_utc_ns",
+          "type": "UtcNs",
+          "default": null
+        },
+        {
+          "name": "deadline_exch_ms",
+          "type": "ExchMs",
+          "default": null
+        },
+        {
+          "name": "origin",
+          "type": "ExchangeTimingV1",
+          "default": null
+        }
+      ]
+    },
+    "FinalDecisionOrigin": {
+      "supplier_path": "src/trader_domain/brain_records.py",
+      "supplier_start_line": 2893,
+      "supplier_end_line": 2906,
+      "exact_fragment_sha256": "f1a86e2eea65c120535710bbbe486e0a9203188bebd7276aa8a5cd69c79d0a73",
+      "p7_class_ast_identical": true,
+      "fields": [
+        {
+          "name": "book",
+          "type": "Literal[RiskBook.PAPER]",
+          "default": "RiskBook.PAPER"
+        },
+        {
+          "name": "settings_generation",
+          "type": "Annotated[StrictInt, Field(gt=0, le=MAX_INT64)]",
+          "default": null
+        },
+        {
+          "name": "settings_record_hash",
+          "type": "Sha256Hex",
+          "default": null
+        },
+        {
+          "name": "settings_sha256",
+          "type": "Sha256Hex",
+          "default": null
+        }
+      ]
+    }
+  },
+  "actual_name_mismatch": "Released description mentions OffsetSampleSnapshotV1/OffsetEstimateSnapshotV1, but e452 and P7 9ea45 actually define ClockSampleV1/ClockEstimateV1. Keep actual original names; no invented compatibility aliases.",
+  "required_new_imports_records": [
+    "NS_PER_MS",
+    "ClockOffsetState",
+    "OffsetEstimate",
+    "OffsetObservation",
+    "OffsetReason",
+    "OffsetSample",
+    "OwnedExchangeObservation",
+    "RiskBook",
+    "VenueId"
+  ],
+  "only_required_new_alias": "TimingUnavailableReason",
+  "required_new_imports_clock_service": [
+    "OffsetObservation",
+    "OffsetSample"
+  ],
+  "clock_service_new_class": "OwnedExchangeObservation(source: VenueId, point: OffsetObservation), original frozen slots dataclass and detach/copy validation",
+  "existing_copy_estimate_and_clock_ports_unchanged": true,
+  "whole_clock_arithmetic_module_identical_root_p7_p9": true,
+  "not_needed": [
+    "BeforeValidator",
+    "_native_timing_version",
+    "TimingVersion1",
+    "TimingVersion3",
+    "ClockBracketRead",
+    "ObservedExchangeTime",
+    "Clock source/provider/producer changes",
+    "new records or record map/revision",
+    "brain_ids or brain_wire alias relocation",
+    "AiBook action DTOs",
+    "AdminStateV2 storage/settings revision3"
+  ],
+  "minimal_source_paths_neutral_only": [
+    "src/trader_domain/brain_records.py",
+    "src/trader_domain/clock_service.py"
+  ],
+  "separate_minimal_p7_timed_dto_path": "src/trader_domain/brain_portal_view.py",
+  "brain_adminwire_timed_changes_needed": false,
+  "api_contract": "Existing AdminDiscussionReadV2/StateV2 tagged read and original262144-byte native frame unchanged; DTO model changes only. No producer or journal v3 support created.",
+  "actual_constructor_facts": [
+    "RecordModel remains frozen/strict/extra-forbid/no floats; each nullable field with no default is still required as a field.",
+    "Sample snapshots use original six native-int OffsetSample fields and original constructor validation.",
+    "Estimate snapshots retain ordered OffsetReason tuple, state, nullable offset/uncertainty/rtt/age and nonnegative held/usable counts; no current clock read.",
+    "OwnedExchangeObservation takes actual VenueId and OffsetObservation, detaches optional OffsetSample and uses existing exact _copy_estimate; missing sample/reasons remain unchanged.",
+    "ExchangeTiming requires SOURCE_UNAVAILABLE iff observation missing; unavailable signing correction retains observation and OFFSET_UNAVAILABLE; usable correction must equal floor((host_utc_ns+offset_ns)/NS_PER_MS).",
+    "OriginalDeadline requires supplied bounded UTC/exchange pair and origin with known exchange_ms; it never projects/renews/reconstructs a missing deadline.",
+    "FinalDecisionOrigin requires PAPER and positive bounded settings_generation plus settings_record_hash/settings_sha256; GENESIS_HASH is refused. This DATA type does not issue HUMAN authority.",
+    "Timed v3 DTO needs EARLY/bookNone/published/opening-ref and final-call-ref when outcome.final is present. Original code does not forbid a final-call-ref solely because outcome.final is absent; preserve exact original validator.",
+    "Legacy DTO1/2 keep timed refs and origin null; row keeps source symbol/pack and opening-ref/final-origin equality; original closed frame/page bounds unchanged."
+  ],
+  "static": {
+    "three_proposed_modules_compile": "PASS_NO_IMPORTS",
+    "all_existing_non_DTO_definitions_unchanged_AST": true,
+    "six_neutral_class_ASTs_equal_original_P7_and_P9": true,
+    "same_original_OwnedExchangeObservation_AST": true,
+    "unchanged_record_registries_versions": true
+  },
+  "behavior": "UNRUN",
+  "tracked_or_canonical_written": false
+}

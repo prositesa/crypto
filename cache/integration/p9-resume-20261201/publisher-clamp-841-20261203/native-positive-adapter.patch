@@ -1,0 +1,224 @@
+diff --git a/tests/unit/brain/test_original_timing_runtime.py b/tests/unit/brain/test_original_timing_runtime.py
+index 39cefad036..437de8c4c0 100644
+--- a/tests/unit/brain/test_original_timing_runtime.py
++++ b/tests/unit/brain/test_original_timing_runtime.py
+@@ -289,95 +289,134 @@ def test_original_plan_debit_core_receipt_and_result_remain_one_durable_chain(
+     asyncio.run(run())
+ 
+ 
+-def test_original_v3_dispatch_publishes_the_actual_native_call_export(
++def test_original_v3_dispatch_publishes_the_actual_native_call_export(  # noqa: PLR0915 -- Original assertions and real Cycle lifetime stay together.
+     tmp_path: Path, owned_status_files: Path
+ ) -> None:
+     """Real journal/export mechanics over declared keyless unit DATA, not native custody."""
++    from tests.unit.brain.test_original_window_consumers import _original_native_chain  # noqa: PLC0415 -- Avoid the existing fixture module's import cycle.
++    from tests.unit.brain.test_original_window_producer import BracketClock, cycle  # noqa: PLC0415 -- Same original factory; no fabricated saved window.
+ 
+-    async def run() -> None:
+-        async with ready(tmp_path, owned_status_files, native_invocations=True) as rig:
+-            _compiled, original = rig.compiled()
+-            job = replace(original, invocation=InvocationIntent.forecast())
+-            future = rig.runtime.submit(job)
+-            frame = await frame_before_terminal(rig.channel.sent, future)
+-            assert frame.verb is LinkVerb.CALL_INVOKE_V2
+-            assert isinstance(frame.body, BrainInvocationV2)
+-            assert frame.body.request == job.request
+-            entries = rig.journal.replay()
+-            debit = next(
+-                entry
+-                for entry in entries
+-                if isinstance(entry.record, AiDispatchRecordV3)
+-                and entry.record.request_id == job.request.request_id
+-            )
+-            invocation = next(
+-                entry
+-                for entry in entries
+-                if isinstance(entry.record, AiInvocationRecordV3)
+-                and entry.record.request_id == job.request.request_id
+-            )
+-            assert isinstance(debit.record, AiDispatchRecordV3)
+-            assert isinstance(invocation.record, AiInvocationRecordV3)
+-            assert invocation.record.context == frame.body.context
+-            assert frame.body.context.dispatch_record_hash == debit.record_hash
+-            assert frame.body.context.expected_charter_sha256 == debit.record.charter_sha256
+-            assert job.plan is not None
+-            planned = next(
+-                entry for entry in entries if entry.record_hash == debit.record.planned_record_hash
+-            )
+-            assert planned.record == job.plan
+-            assert entries.index(planned) < entries.index(debit) < entries.index(invocation)
+-            payload_sha = hashlib.sha256(raw_call_bytes(frame.body)).hexdigest()
+-            name = f"{frame.body.context.call_id}.{payload_sha}.json"
+-            raw = (owned_status_files / "calls" / name).read_bytes()
+-            document = read_call_export(raw)
+-            publication = rig.runtime._pending[job.request.request_id].publication
+-            assert publication is not None
+-            assert publication.context_ref == f"calls/{name}"
+-            assert publication.context_sha256 == hashlib.sha256(raw).hexdigest()
+-            assert document["call_payload_sha256"] == publication.call_payload_sha256 == payload_sha
+-            assert (
+-                document["dispatch_record_hash"],
+-                document["invocation_record_hash"],
+-                document["request_sha256"],
+-                document["start_nonce"],
+-                document["runner_uid"],
+-                document["provider_id"],
+-                document["account_id"],
+-            ) == (
+-                debit.record_hash,
+-                invocation.record_hash,
+-                request_sha256(job.request),
+-                rig.connected.session.hello.start_nonce,
+-                rig.connected.session.peer_uid,
+-                job.provider_id.value,
+-                job.request.account_id,
+-            )
+-            assert document["boot_id"] == publication.boot_id
+-            assert document["time_namespace"] == publication.time_namespace
+-            assert (
+-                document["issued_mono_ns"] == publication.issued_mono_ns == rig.clock.monotonic_ns()
+-            )
+-            expected_cap = min(
+-                CALL_EXPORT_MAX_LIFETIME_NS,
+-                job.request.deadline_utc_ns - rig.clock.now_utc_ns(),
+-            )
+-            assert publication.expires_mono_ns == publication.issued_mono_ns + expected_cap
+-            assert document["expires_mono_ns"] == publication.expires_mono_ns
+-            assert job.pack is not None
+-            text = json.dumps(packs.forecast_answer(job.pack))
+-            result = rig.connected.answer(
+-                rig.clock,
+-                job,
+-                output_json=text,
+-                output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+-            )
+-            receipt = rig.runtime.receive(rig.connected.session, result)
+-            assert receipt is await asyncio.wait_for(future, WAIT_S)
+-            assert receipt is not None
+-            assert isinstance(receipt.parsed, Parsed)
+-            assert rig.runtime.budget.view(P).hour == 2
+-            assert rig.runtime.budget.view(P).in_flight == 0
++    async def run() -> None:  # noqa: PLR0915 -- The same original journal/export assertions stay within their owned Cycle lifetime.
++        async with ready(
++            tmp_path, owned_status_files, native_invocations=True, clock=BracketClock(old.AT_NS)
++        ) as rig:
++            engine, _policy = cycle(rig)
++            engine.bind_original_timing()
++            task = asyncio.create_task(engine.run_boundary(packs.AS_OF_MS))
++            try:
++                frame = await frame_before_terminal(rig.channel.sent, task)
++                assert frame.verb is LinkVerb.CALL_INVOKE_V2
++                assert isinstance(frame.body, BrainInvocationV2)
++                _start, original_plan, _window = _original_native_chain(rig, frame.body)
++                pack = packs.evidence_pack()
++                job = BrainJob(
++                    P,
++                    original_plan.request,
++                    None,
++                    None,
++                    0,
++                    0,
++                    pack,
++                    None,
++                    InvocationIntent.forecast(),
++                    plan=original_plan,
++                )
++                future = rig.runtime._pending[job.request.request_id].queued.future
++                assert frame.body.request == job.request
++                entries = rig.journal.replay()
++                debit = next(
++                    entry
++                    for entry in entries
++                    if isinstance(entry.record, AiDispatchRecordV3)
++                    and entry.record.request_id == job.request.request_id
++                )
++                invocation = next(
++                    entry
++                    for entry in entries
++                    if isinstance(entry.record, AiInvocationRecordV3)
++                    and entry.record.request_id == job.request.request_id
++                )
++                assert isinstance(debit.record, AiDispatchRecordV3)
++                assert isinstance(invocation.record, AiInvocationRecordV3)
++                assert invocation.record.context == frame.body.context
++                assert frame.body.context.dispatch_record_hash == debit.record_hash
++                assert frame.body.context.expected_charter_sha256 == debit.record.charter_sha256
++                assert job.plan is not None
++                planned = next(
++                    entry
++                    for entry in entries
++                    if entry.record_hash == debit.record.planned_record_hash
++                )
++                assert planned.record == job.plan
++                assert entries.index(planned) < entries.index(debit) < entries.index(invocation)
++                payload_sha = hashlib.sha256(raw_call_bytes(frame.body)).hexdigest()
++                name = f"{frame.body.context.call_id}.{payload_sha}.json"
++                raw = (owned_status_files / "calls" / name).read_bytes()
++                document = read_call_export(raw)
++                publication = rig.runtime._pending[job.request.request_id].publication
++                assert publication is not None
++                assert publication.context_ref == f"calls/{name}"
++                assert publication.context_sha256 == hashlib.sha256(raw).hexdigest()
++                assert (
++                    document["call_payload_sha256"]
++                    == publication.call_payload_sha256
++                    == payload_sha
++                )
++                assert (
++                    document["dispatch_record_hash"],
++                    document["invocation_record_hash"],
++                    document["request_sha256"],
++                    document["start_nonce"],
++                    document["runner_uid"],
++                    document["provider_id"],
++                    document["account_id"],
++                ) == (
++                    debit.record_hash,
++                    invocation.record_hash,
++                    request_sha256(job.request),
++                    rig.connected.session.hello.start_nonce,
++                    rig.connected.session.peer_uid,
++                    job.provider_id.value,
++                    job.request.account_id,
++                )
++                assert document["boot_id"] == publication.boot_id
++                assert document["time_namespace"] == publication.time_namespace
++                assert (
++                    document["issued_mono_ns"]
++                    == publication.issued_mono_ns
++                    == rig.clock.monotonic_ns()
++                )
++                expected_cap = min(
++                    CALL_EXPORT_MAX_LIFETIME_NS,
++                    job.request.deadline_utc_ns - rig.clock.now_utc_ns(),
++                )
++                assert publication.expires_mono_ns == publication.issued_mono_ns + expected_cap
++                assert document["expires_mono_ns"] == publication.expires_mono_ns
++                assert job.pack is not None
++                text = json.dumps(packs.forecast_answer(job.pack))
++                result = rig.connected.answer(
++                    rig.clock,
++                    job,
++                    output_json=text,
++                    output_sha256=hashlib.sha256(text.encode()).hexdigest(),
++                )
++                receipt = rig.runtime.receive(rig.connected.session, result)
++                assert receipt is await asyncio.wait_for(future, WAIT_S)
++                assert receipt is not None
++                assert isinstance(receipt.parsed, Parsed)
++                assert rig.runtime.budget.view(P).hour == 2
++                assert rig.runtime.budget.view(P).in_flight == 0
++                assert (await asyncio.wait_for(task, WAIT_S)).state == "COMPLETE"
++            finally:
++                try:
++                    if not task.done():
++                        task.cancel()
++                        with suppress(asyncio.CancelledError):
++                            await task
++                    else:
++                        task.result()
++                finally:
++                    await engine.close()
+ 
+     asyncio.run(run())
+ 

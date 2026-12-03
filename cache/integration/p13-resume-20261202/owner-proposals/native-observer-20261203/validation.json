@@ -1,0 +1,146 @@
+{
+  "status": "PROPOSAL_UNAPPLIED",
+  "tests": "UNRUN",
+  "source_import_execution": false,
+  "compile": "PASS",
+  "checks": [
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "--stdin-filename",
+        "src/trader/adapters/base/transport/protocol.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "--stdin-filename",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "--stdin-filename",
+        "src/trader/adapters/paper/transport_spy.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--output-format",
+        "concise",
+        "--stdin-filename",
+        "tests/contract/transport/test_attempt_observation.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--config",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-resume-20261202\\pyproject.toml",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\src\\trader\\adapters\\base\\transport\\protocol.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\src\\trader\\adapters\\base\\transport\\httpx2_transport.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\src\\trader\\adapters\\paper\\transport_spy.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\tests\\contract\\transport\\test_attempt_observation.py"
+      ],
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/python.exe",
+        "-m",
+        "mypy",
+        "--no-incremental",
+        "--follow-imports=silent",
+        "--cache-dir",
+        "nul",
+        "--shadow-file",
+        "src/trader/adapters/base/transport/protocol.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\src\\trader\\adapters\\base\\transport\\protocol.py",
+        "--shadow-file",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\src\\trader\\adapters\\base\\transport\\httpx2_transport.py",
+        "--shadow-file",
+        "src/trader/adapters/paper/transport_spy.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\src\\trader\\adapters\\paper\\transport_spy.py",
+        "src/trader/adapters/base/transport/protocol.py",
+        "src/trader/adapters/base/transport/httpx2_transport.py",
+        "src/trader/adapters/paper/transport_spy.py",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\afterimages\\tests\\contract\\transport\\test_attempt_observation.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "git",
+        "apply",
+        "--check",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p13-transport-observer-proposal-20261203\\native-observer.patch"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "httpx_unchanged_methods": [
+    "__init__",
+    "open_session",
+    "close_session",
+    "_drop_client",
+    "aclose",
+    "_guarded",
+    "_new_client",
+    "_exchange",
+    "_send_on",
+    "_collect",
+    "_to_fault"
+  ],
+  "constructor_factory_security_unchanged": true,
+  "author_files_unchanged": [
+    "src/trader/adapters/base/transport/protocol.py",
+    "src/trader/adapters/base/transport/httpx2_transport.py",
+    "src/trader/adapters/paper/transport_spy.py",
+    "src/trader/adapters/base/transport/factory.py",
+    "src/trader/adapters/base/transport/wire.py",
+    "src/trader/sys/service/paper_service.py",
+    "src/trader/sys/service/paper_clock.py"
+  ]
+}

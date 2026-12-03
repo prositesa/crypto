@@ -1,0 +1,266 @@
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -184,6 +184,17 @@
+     canonical_sha256,
+     loads_strict,
+ )
++from trader_domain.clock import (
++    NS_PER_MS,
++    ClockOffsetState,
++    OffsetEstimate,
++    OffsetObservation,
++    OffsetReason,
++    OffsetSample,
++)
++from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import VenueId
+ 
+ TERMINAL_RECORD_VERSION: Final = 2
+ CHARTER_INVOCATION_RECORD_VERSION: Final = 3
+@@ -2173,6 +2184,195 @@
+         return self
+ 
+ 
++TimingUnavailableReason = Literal["SOURCE_UNAVAILABLE", "OFFSET_UNAVAILABLE"]
++
++
++class ClockSampleV1(RecordModel):
++    """Exact supplied sample DATA; no measurement, installation or source authority."""
++
++    offset_ns: StrictInt
++    rtt_ns: StrictInt
++    uncertainty_ns: StrictInt
++    anchor_utc_ns: StrictInt
++    anchor_mono_ns: StrictInt
++    server_time_ms: StrictInt
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        self.to_sample()
++        return self
++
++    @classmethod
++    def from_sample(cls, sample: OffsetSample) -> Self:
++        return cls(
++            offset_ns=sample.offset_ns,
++            rtt_ns=sample.rtt_ns,
++            uncertainty_ns=sample.uncertainty_ns,
++            anchor_utc_ns=sample.anchor_utc_ns,
++            anchor_mono_ns=sample.anchor_mono_ns,
++            server_time_ms=sample.server_time_ms,
++        )
++
++    def to_sample(self) -> OffsetSample:
++        return OffsetSample(
++            self.offset_ns,
++            self.rtt_ns,
++            self.uncertainty_ns,
++            self.anchor_utc_ns,
++            self.anchor_mono_ns,
++            self.server_time_ms,
++        )
++
++class ClockEstimateV1(RecordModel):
++    """The existing estimate fields, including unavailable values and original reasons."""
++
++    state: ClockOffsetState
++    reasons: tuple[OffsetReason, ...]
++    offset_ns: StrictInt | None
++    uncertainty_ns: Annotated[StrictInt, Field(ge=0)] | None
++    rtt_ns: Annotated[StrictInt, Field(ge=0)] | None
++    sample_age_ns: StrictInt | None
++    samples_usable: Annotated[StrictInt, Field(ge=0)]
++    samples_held: Annotated[StrictInt, Field(ge=0)]
++
++    @classmethod
++    def from_estimate(cls, estimate: OffsetEstimate) -> Self:
++        return cls(
++            state=estimate.state,
++            reasons=estimate.reasons,
++            offset_ns=estimate.offset_ns,
++            uncertainty_ns=estimate.uncertainty_ns,
++            rtt_ns=estimate.rtt_ns,
++            sample_age_ns=estimate.sample_age_ns,
++            samples_usable=estimate.samples_usable,
++            samples_held=estimate.samples_held,
++        )
++
++    def to_estimate(self) -> OffsetEstimate:
++        return OffsetEstimate(
++            self.state,
++            self.reasons,
++            self.offset_ns,
++            self.uncertainty_ns,
++            self.rtt_ns,
++            self.sample_age_ns,
++            self.samples_usable,
++            self.samples_held,
++        )
++
++class ExchangeObservationV1(RecordModel):
++    """A detached copy of one actual owner capture, never simultaneous-read proof."""
++
++    source: VenueId
++    host_utc_ns: StrictInt
++    monotonic_ns: StrictInt
++    selected_sample: ClockSampleV1 | None
++    estimate: ClockEstimateV1
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        self.to_owned()
++        return self
++
++    @classmethod
++    def from_owned(cls, observed: OwnedExchangeObservation) -> Self:
++        point = observed.point
++        return cls(
++            source=observed.source,
++            host_utc_ns=point.host_utc_ns,
++            monotonic_ns=point.monotonic_ns,
++            selected_sample=None
++            if point.selected_sample is None
++            else ClockSampleV1.from_sample(point.selected_sample),
++            estimate=ClockEstimateV1.from_estimate(point.estimate),
++        )
++
++    def to_owned(self) -> OwnedExchangeObservation:
++        return OwnedExchangeObservation(
++            self.source,
++            OffsetObservation(
++                self.host_utc_ns,
++                self.monotonic_ns,
++                None if self.selected_sample is None else self.selected_sample.to_sample(),
++                self.estimate.to_estimate(),
++            ),
++        )
++
++class ExchangeTimingV1(RecordModel):
++    """One captured point's correction or explicit missing timing; no host fallback."""
++
++    observation: ExchangeObservationV1 | None
++    exchange_ms: ExchMs | None
++    unavailable_reason: TimingUnavailableReason | None
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        if self.observation is None:
++            if self.exchange_ms is not None or self.unavailable_reason != "SOURCE_UNAVAILABLE":
++                raise ValueError("missing observation needs explicit source unavailability")
++            return self
++        estimate = self.observation.estimate.to_estimate()
++        if not estimate.usable_for_signing or estimate.offset_ns is None:
++            if self.exchange_ms is not None or self.unavailable_reason != "OFFSET_UNAVAILABLE":
++                raise ValueError("unavailable correction keeps its original observation")
++            return self
++        expected = (self.observation.host_utc_ns + estimate.offset_ns) // NS_PER_MS
++        if self.exchange_ms != expected or self.unavailable_reason is not None:
++            raise ValueError("exchange time differs from its captured correction")
++        return self
++
++    @classmethod
++    def from_owned(cls, observed: OwnedExchangeObservation) -> Self:
++        snapshot = ExchangeObservationV1.from_owned(observed)
++        estimate = snapshot.estimate.to_estimate()
++        if not estimate.usable_for_signing or estimate.offset_ns is None:
++            return cls(
++                observation=snapshot, exchange_ms=None, unavailable_reason="OFFSET_UNAVAILABLE"
++            )
++        return cls(
++            observation=snapshot,
++            exchange_ms=(snapshot.host_utc_ns + estimate.offset_ns) // NS_PER_MS,
++            unavailable_reason=None,
++        )
++
++    @classmethod
++    def unavailable(
++        cls,
++        reason: TimingUnavailableReason,
++        *,
++        observation: ExchangeObservationV1 | None = None,
++    ) -> Self:
++        return cls(observation=observation, exchange_ms=None, unavailable_reason=reason)
++
++class OriginalDeadlineV1(RecordModel):
++    """Producer-supplied original pair; this codec never projects or renews a deadline."""
++
++    deadline_utc_ns: UtcNs
++    deadline_exch_ms: ExchMs
++    origin: ExchangeTimingV1
++
++    @model_validator(mode="after")
++    def _consistent(self) -> Self:
++        if self.origin.exchange_ms is None:
++            raise ValueError("an original deadline pair needs its actual known origin")
++        return self
++
++class FinalDecisionOrigin(RecordModel):
++    """An actual durable HUMAN PAPER selection at the original cycle start."""
++
++    book: Literal[RiskBook.PAPER] = RiskBook.PAPER
++    settings_generation: Annotated[StrictInt, Field(gt=0, le=MAX_INT64)]
++    settings_record_hash: Sha256Hex
++    settings_sha256: Sha256Hex
++
++    @field_validator("settings_record_hash")
++    @classmethod
++    def persisted_settings(cls, value: str) -> str:
++        if value == GENESIS_HASH:
++            raise ValueError("PAPER requires a persisted HUMAN settings record")
++        return value
++
++
+ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
+     {
+         RecordKind.CYCLE_STARTED: CycleStartedRecord,
+--- a/src/trader_domain/clock_service.py
++++ b/src/trader_domain/clock_service.py
+@@ -80,6 +80,47 @@
+         object.__setattr__(self, "estimate", _copy_estimate(self.estimate))
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class OwnedExchangeObservation:
++    """One actual source and detached point projection, not ENTRY authority.
++
++    The host readings retain their actual sequential observation; they are not
++    simultaneous. A missing selected sample stays missing, including its
++    original estimate/reasons. No current clock read or fallback occurs here.
++    """
++
++    source: VenueId
++    point: OffsetObservation
++
++    def __post_init__(self) -> None:
++        if type(self.source) is not VenueId:
++            raise TypeError("observation source must be an exact VenueId")
++        point = self.point
++        if type(point) is not OffsetObservation:
++            raise TypeError("an exact OffsetObservation is required")
++        if type(point.host_utc_ns) is not int or type(point.monotonic_ns) is not int:
++            raise TypeError("observation host readings must be native integer nanoseconds")
++        sample = point.selected_sample
++        if sample is not None:
++            if type(sample) is not OffsetSample:
++                raise TypeError("observation sample must be an exact OffsetSample or None")
++            sample = OffsetSample(
++                sample.offset_ns,
++                sample.rtt_ns,
++                sample.uncertainty_ns,
++                sample.anchor_utc_ns,
++                sample.anchor_mono_ns,
++                sample.server_time_ms,
++            )
++        object.__setattr__(
++            self,
++            "point",
++            OffsetObservation(
++                point.host_utc_ns, point.monotonic_ns, sample, _copy_estimate(point.estimate)
++            ),
++        )
++
++
+ class OwnedExchangeTime(Protocol):
+     """Read-only clock source; signing usability is distinct from ENTRY health."""
+ 

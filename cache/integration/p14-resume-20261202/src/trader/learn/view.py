@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader.learn.gate.models import EpochState, GateResult, GateRun
-from trader.learn.memory.native_store import original_owner_job
+from trader.learn.memory.native_store import original_deadline, original_owner_job
 from trader.store.audit_db import AuditIntegrityError
 from trader.store.repos.learn_view import MAX_PAGE_BYTES, MAX_ROW_BYTES, MAX_ROWS
 from trader_domain.learn_stage import ProbationVerdict
@@ -217,8 +217,13 @@ class LearningCenter:
             ),
             deadline_ns=deadline_ns,
         )
-        return LearningViewPage(
-            runs=tuple(_project(row) for row in original.rows),
+        rows = []
+        for row in original.rows:
+            original_deadline(self.repository.clock, deadline_ns)
+            rows.append(_project(row))
+            original_deadline(self.repository.clock, deadline_ns)
+        result = LearningViewPage(
+            runs=tuple(rows),
             next_cursor=original.next_cursor,
             has_more=original.has_more,
             scanned_count=original.scanned_count,
@@ -230,3 +235,5 @@ class LearningCenter:
             missing_reasons=original.reasons,
             source_payload_bytes=original.payload_bytes,
         )
+        original_deadline(self.repository.clock, deadline_ns)
+        return result

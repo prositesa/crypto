@@ -1,0 +1,26 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.git/sync-state/machine\" ] && sh \"$CLAUDE_PROJECT_DIR/scripts/sync_hook.sh\" start; exit 0",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ -f \"$CLAUDE_PROJECT_DIR/.git/sync-state/machine\" ] && sh \"$CLAUDE_PROJECT_DIR/scripts/sync_hook.sh\" stop; exit 0",
+            "timeout": 180
+          }
+        ]
+      }
+    ]
+  }
+}

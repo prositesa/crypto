@@ -1,0 +1,37 @@
+{
+  "backend_lifetime_postawait_owner_hook": "OPEN_P6_NOT_EDITED",
+  "checks": "compile/Ruff/format/strictmypy6 PASS; affected test-only repair compile/Ruff/format/strictmypy1 PASS",
+  "parent_proof_sha256": "d5a4fbdeab4aecbc4a3dc8c39338d96843b70fbef4869264ea5ef41d7d2a3298",
+  "patch_sha256": "057e2afa9914700aa9012fc4cb560bea02e0962367aa32a849513dbeea0b758f",
+  "receiver_parent": "b8bd336716b13934f158726a19854f68054a2059",
+  "review": "SAME_PRODUCTION3_C0; TEST_ONLY_ORIGIN_ORACLE_REPAIRED",
+  "runtime": "UNRUN",
+  "source": {
+    "src/trader_dash/app.py": {
+      "bytes": 56331,
+      "sha256": "818f9769c450e89299111d04b0fc43024e8a4ff40ed5852cd805ab0f371020a0"
+    },
+    "src/trader_dash/core.py": {
+      "bytes": 45220,
+      "sha256": "287096aa7e4f8064816dac5714ac16a7ec64fbfc6de148964b27c9727455e681"
+    },
+    "src/trader_dash/portal_status_http.py": {
+      "bytes": 4909,
+      "sha256": "8e7f9c9e28b5bd10abcfafbf5e088b130c4affa7ceb53f4cbfbb9284b46ac504"
+    },
+    "tests/unit/dash/test_core_status.py": {
+      "bytes": 9384,
+      "sha256": "6331f25abe257e30761b770a5ed484b583c445f94c98b6150cb45ff9b24864e1"
+    },
+    "tests/unit/dash/test_http_status.py": {
+      "bytes": 8859,
+      "sha256": "d7ef36dee205832efa187cf3af6221844bc8d825af17b6f3b4d70f880beb43bf"
+    },
+    "tests/unit/dash/test_portal_status_http.py": {
+      "bytes": 8153,
+      "sha256": "e66dcdbbf8fa2a81c8469d09827ee0f5585ea9d36e2388e76a0fbe6623388a50"
+    }
+  },
+  "status": "SCOPED_SOURCE_CLOSED0_STATIC_PASS_BEHAVIOR_UNRUN",
+  "test_only_correction": "Foreign Origin by itself is allowed for original authenticated READ; Sec-Fetch-Site cross-site refusal preserved. No production policy tightening."
+}

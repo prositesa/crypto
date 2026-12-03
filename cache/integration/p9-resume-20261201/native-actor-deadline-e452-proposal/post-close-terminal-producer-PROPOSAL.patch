@@ -1,0 +1,213 @@
+diff --git a/src/trader_safebox/attestd/execution.py b/src/trader_safebox/attestd/execution.py
+--- a/src/trader_safebox/attestd/execution.py
++++ b/src/trader_safebox/attestd/execution.py
+@@ -336,7 +336,14 @@
+             ):
+                 raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
+             return ExecutedCall(
+-                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
++                rendered,
++                drained,
++                receipt.exit_code,
++                receipt.signal,
++                stop,
++                start,
++                now(self.clock),
++                terminal_receipt=receipt,
+             )
+         except BaseException:
+             cleanup = asyncio.create_task(session.close())
+diff --git a/src/trader_safebox/attestd/server.py b/src/trader_safebox/attestd/server.py
+--- a/src/trader_safebox/attestd/server.py
++++ b/src/trader_safebox/attestd/server.py
+@@ -27,6 +27,7 @@
+ import re
+ import socket
+ import struct
++from collections.abc import Callable
+ from dataclasses import dataclass, replace
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+@@ -40,13 +41,19 @@
+ from trader_safebox.attestd.answer import extract_answer
+ from trader_safebox.attestd.call_fault_execution import ObservedToolFault
+ from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
+-from trader_safebox.attestd.helper_client import HelperError, HelperHeldError, now
++from trader_safebox.attestd.helper_client import (
++    HelperError,
++    HelperHeldError,
++    TerminalReceipt,
++    now,
++)
+ from trader_safebox.attestd.live_watch import LiveScan, watch_for
+ from trader_safebox.attestd.local_render_protocol import (
+     LocalRenderReplyV1,
+     LocalRenderRequestV1,
+     encode_local_rendered,
+ )
++from trader_safebox.attestd.native_terminal_contract_proposal import from_closed_execution
+ from trader_safebox.attestd.output import OutputError, seal_output
+ from trader_safebox.attestd.output import digest as sha256_hex
+ from trader_safebox.attestd.protocol import (
+@@ -136,6 +143,16 @@
+     stop: OutputStop | None
+     t_start_ns: int
+     t_end_ns: int
++    terminal_receipt: TerminalReceipt | None = None
++
++
++@dataclass(frozen=True, slots=True)
++class ClosedExecutedReply:
++    """UNAPPLIED internal wrapper; no change to _Reply or any wire encoder."""
++
++    output_document: bytes
++    output_descriptor: int
++    terminal_document: bytes
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -535,6 +552,33 @@
+         # No await after the descriptor exists: it is returned or never created.
+         return data, seal_output(drained.stdout, drained.stderr)
+ 
++    async def _executed_with_terminal(
++        self,
++        call: BoundCall,
++        value: ExecutedCall,
++        attestation: AttestationPort,
++        *,
++        retain_terminal: Callable[[bytes], None],
++    ) -> ClosedExecutedReply:
++        """Proposal only: exactly one original output/ack, then safe proof bytes.
++
++        The current _reply remains unchanged until its wire contract is approved.
++        After _executed seals a descriptor, no await or second output occurs.
++        """
++        # The original call owner must retain this exact pre-attestation proof
++        # before an additional await. It is not a completed model/financial result.
++        terminal_before_attestation = from_closed_execution(call, value, None)
++        retain_terminal(terminal_before_attestation.document())
++        body, descriptor = await self._executed(call, value, attestation)
++        if descriptor is None:
++            raise ServiceRefusedError("executed output descriptor unavailable")
++        try:
++            attached = from_closed_execution(call, value, body)
++            return ClosedExecutedReply(body, descriptor, attached.document())
++        except BaseException:
++            os.close(descriptor)
++            raise
++
+     async def _reply(self, call: BoundCall) -> _Reply:
+         """The reply payload and, for CallOutput only, the sealed output descriptor."""
+         self._ready()
+diff --git a/src/trader_safebox/attestd/native_terminal_contract_proposal.py b/src/trader_safebox/attestd/native_terminal_contract_proposal.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_safebox/attestd/native_terminal_contract_proposal.py
+@@ -0,0 +1,75 @@
++"""UNAPPLIED constructor/bytes proposal; no product import, wire or authority.
++
++Only the actual HelperExecution returned value after successful session.close
++can supply its retained TerminalReceipt. Plain DATA/default None is UNKNOWN.
++The existing output and result bytes remain untouched. This safe side document
++contains no stdout/stderr, model answer, prompt, validator text or free error.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader_safebox.attestd.helper_client import HelperHeldError, TerminalReceipt
++from trader_safebox.attestd.protocol import BoundCall, encode_call
++
++if TYPE_CHECKING:
++    from trader_safebox.attestd.server import ExecutedCall
++
++
++@dataclass(frozen=True, slots=True)
++class NativeCallTerminalV1:
++    """DATA carrier only; its original authenticated producer/context is required."""
++
++    call_payload_sha256: str
++    terminal: TerminalReceipt
++    call_output_document: bytes | None = None
++
++    def document(self) -> bytes:
++        receipt = self.terminal
++        body = {
++            "format": "brain.native-call-terminal.v1",
++            "call_payload_sha256": self.call_payload_sha256,
++            "call_output_document": (
++                None
++                if self.call_output_document is None
++                else self.call_output_document.decode("ascii")
++            ),
++            "call_output_sha256": (
++                None
++                if self.call_output_document is None
++                else hashlib.sha256(self.call_output_document).hexdigest()
++            ),
++            "terminal": {
++                "reason": receipt.reason,
++                "wait_status": receipt.wait_status,
++                "peak_rss_bytes": receipt.peak_rss_bytes,
++                "exit_code": receipt.exit_code,
++                "signal": receipt.signal,
++            },
++        }
++        return json.dumps(
++            body, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
++        ).encode("ascii")
++
++
++def from_closed_execution(
++    call: BoundCall, value: ExecutedCall, output_document: bytes | None
++) -> NativeCallTerminalV1:
++    """The same _executed owner supplies its unchanged exact output bytes.
++
++    This function does not authenticate DATA or field presence. Only the real
++    native owner after HelperSession.close can produce this wrapper; transport
++    and Core must bind original context/payload and no hash alone grants it.
++    """
++    terminal = value.terminal_receipt
++    if terminal is None:
++        raise HelperHeldError("actual original native terminal receipt unavailable")
++    return NativeCallTerminalV1(
++        call_payload_sha256=hashlib.sha256(encode_call(call.request)).hexdigest(),
++        terminal=terminal,
++        call_output_document=output_document,
++    )
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -718,7 +718,7 @@
+ [[file]]
+ path = "src/trader_safebox/attestd/server.py"
+ kind = "FILE"
+-sha256 = "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63"
++sha256 = "72092814a62dac6042c37bcce60b99337f7f3b9215e12033f13495953db580e9"
+ 
+ 
+ [[file]]
+@@ -1528,7 +1528,7 @@
+ [[file]]
+ path = "src/trader_safebox/attestd/execution.py"
+ kind = "FILE"
+-sha256 = "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
++sha256 = "ec54ac12b814d020053d996d7bbf40c396f57efe529a8ca18151e56ae7de1b00"
+ 
+ 
+ [[file]]
+@@ -2038,3 +2038,9 @@
+ path = "tests/safebox/attestd/test_local_render_execution.py"
+ kind = "FILE"
+ sha256 = "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c"
++
++
++[[file]]
++path = "src/trader_safebox/attestd/native_terminal_contract_proposal.py"
++kind = "FILE"
++sha256 = "8e779a4deb97cc92c1f57826f756ca354af267adc01510f48dd01df99c116b34"

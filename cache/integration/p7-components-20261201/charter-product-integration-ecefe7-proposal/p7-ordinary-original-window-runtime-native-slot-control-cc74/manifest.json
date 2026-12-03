@@ -1,0 +1,71 @@
+{
+  "status": "CACHE_ONLY_BEFORE_CONTROL / LINUX_UNRUN / NO_PRODUCER_CHANGES",
+  "recipient": "cc74e43d45e8dfac748c336c3bf118afe0e99043",
+  "prerequisite": {
+    "source_patch": "84fe0f9148bc5eca328fe68477e4dac54023a22047f0f9113e4124846ccf3bc9",
+    "manifest": "39189e20b7d2ddf1a1a21e99c44b60594dddd8830b2344c4e5c2ebf4bdedfbef"
+  },
+  "path": "tests/unit/brain/test_original_window_runtime.py",
+  "node": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation",
+  "before_sha256": "8fe1604261859879c3fff1d2e085ac7dc10f2cecded74e14aeed40b6956c22c1",
+  "after_sha256": "b6e1e457d91c0ef8553758b52fcdbf41dd791a0622597f7057ab87cc7d0f776f",
+  "patch": {
+    "bytes": 9447,
+    "sha256": "05e4b19204c8f652fed65509717f25577e64ce63e5cadd2e331f8f79b5b9edd5"
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\p7-ordinary-original-window-runtime-native-slot-control-cc74",
+  "source_protection": "Only this existing test control is patched atop 84fe. Original P9 return and P7 Runtime, Budget, domain records, publisher, ATT and fixtures unchanged.",
+  "causal_test": {
+    "start": "The existing BracketClock is seeded before STATUS/PROBE at actual configured forecast end less 2s C9 margin and the existing 20ms AAL allowance. Actual Cycle._original_deadline/_start_record, real Core publisher's identity-bound pair and existing compiled forecast/body establish START/PLAN.",
+    "intervention": "After the actual existing Charter-read request reports the original mono cap and before release, advance both clocks 3ms, then step wall backward 2ms. Actual UTC still increases 1ms. No recapture, no arbitrary 150s advancement, no timer or loop wake change.",
+    "publication": "Actual protected-path unit fixture and real Core send; wait for the actual frame or propagate the original future refusal. Compute exact native raw V2 hash from that frame, read the same owned export file, bind the actual payload in attestd and require successful decode at dispatch plus positive original C9 startup allowance.",
+    "comparison": "At the exact original cap, read Budget.view, re-read same raw bytes, and run the actual attestd account-context decoder with unchanged frame/boot/namespace and only the current time changed. A current permit requires one occupied slot.",
+    "before_prediction": "Subject prediction only: current _window uses min(issue+package lifetime, request deadline) - current wall + current mono. The late-tail request uses its earlier absolute deadline and the -2ms wall step yields stored expiry 2ms beyond original mono cap. The 84fe classifier marks that same V3 at cap EXPIRED, so expected observable contradiction is accepted published permit with in_flight=0."
+  },
+  "first_possible_blockers": "If source/Charter/routing refuses before publication the actual Runtime future surfaces its fixed code. A bad profile/frame/digest/C9 budget fails the pre-cap positive, not counted as expired. No failure has been observed at runtime. This does not assert OS-bound helper launch, real retirement or release of any new native capability; the seeded table and diagnostic Clock are declared test DATA. A successor that proves physical retirement by removing the file must demonstrate that proof separately; disappearance is not accepted as expiry.",
+  "original_native_sites": {
+    "publisher": {
+      "sha256": "c126c930229fbbff4bc95f5f1629e5a5e1ae94ce4081ba755006e06f4cf63853",
+      "sites": {
+        "def _window(": 689,
+        "expires = before + deadline - now": 705,
+        "issued, expires = self._window(context.issued_utc_ns, context.deadline_utc_ns)": 1495
+      }
+    },
+    "consumer": {
+      "sha256": "d0481a659ca24dfc2bd678025d123da6ca026cdd8afb163b40a7a737d727254f",
+      "sites": {
+        "def _decode(": 123,
+        "or not 0 <= issued <= clock_ns < expires <= _MAX_NS": 165
+      }
+    },
+    "launch_margin": {
+      "sha256": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5",
+      "sites": {
+        "_DEADLINE_MARGIN_MS: Final": 44,
+        "def timeout_budget_ms(": 580
+      }
+    }
+  },
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    },
+    "compile": 0,
+    "input_sha256": "b6e1e457d91c0ef8553758b52fcdbf41dd791a0622597f7057ab87cc7d0f776f",
+    "first_ruff": "Import sorting and wrapping of one newly authored line; fixed only in test control."
+  },
+  "apply_readback": "Scoped patch forward/reverse raw LF verified; product inputs still exact 84fe."
+}

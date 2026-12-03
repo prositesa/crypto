@@ -1,0 +1,86 @@
+{
+  "status": "UNAPPLIED_OWNER_PROPOSAL",
+  "source_base": "4066ccc717094599139437e607f77c15c66fd873",
+  "scope": [
+    "src/trader/sys/service/admin_composition.py imports LiveStatusRequest/RiskStatusRequest; _AdminLifetime.handle status-only completion acceptance"
+  ],
+  "before": [
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "blob": "0fd422d0d5162fb8733bb73330cf52ad7a390c4a",
+      "sha256": "58dec07fffe9293f20b170cf2348892a56767d20bf6e936c7f57e55fcc3d9a18",
+      "working_equals_before": true
+    },
+    {
+      "path": "src/trader/admin/api/api.py",
+      "blob": "70fe279f75f92d5925dcc7f79932b29d5e3f607f",
+      "sha256": "0c92603e0f16465c9ecc78d9adba8de59435c7179faa51e23cfd0c2feb59d17b",
+      "working_equals_before": true
+    },
+    {
+      "path": "src/trader/sys/service/admin_reads.py",
+      "blob": "87ca809df4b8c21aabf4212ac8599bfd02075f2a",
+      "sha256": "18ced7b376969e8d818601bfc5daf258afd44fc2cd7887d088301a1c65314ac9",
+      "working_equals_before": true
+    },
+    {
+      "path": "src/trader/sys/service/native_risk_reads.py",
+      "blob": "fd8b92bb7949c25ada1a91eafc456cab8fa59f82",
+      "sha256": "8fefdc897d0deeb33433f86024451c48c2064d9b39a887cc69442cb5a84d35c3",
+      "working_equals_before": true
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "blob": "77bffe9226ec4888aaea968aa4d92e9bf7b578f8",
+      "sha256": "d5f629dfe6acf6be337471114bf822f278690d106c7f04e56e37b3c618917a1a",
+      "working_equals_before": true
+    }
+  ],
+  "candidate_sha256": "f771ebead4f6cdd1f669c81ac931f93246e258732bc26c236148849b892fe75f",
+  "patch_sha256": "d3c6f9ec2c37a5e78508ae672bfee07534f8537a5a9bc833f5d2ad66b2917741",
+  "static": {
+    "compile": "PASS in-memory candidate bytes",
+    "ruff_check": "PASS --no-cache --stdin-filename original source path",
+    "ruff_format": "PASS --check --no-cache --stdin-filename original source path",
+    "mypy": "UNRUN for unapplied candidate",
+    "runtime": "UNRUN"
+  },
+  "preserved": [
+    "No tracked source/tests/Git mutations",
+    "Same original Store Clock, original registered wait captured once",
+    "No added timeout, wait conversion, reader budget, retry, lock or I/O",
+    "No catch around original api.handle: cancellation/errors remain visible",
+    "Every non-status request uses the original direct await; completed writes/FULL results are untouched",
+    "Unadmitted status peer retains original AdminApi refusal before read facts",
+    "Original request_id and original V1 UNAVAILABLE refusal only"
+  ],
+  "acceptance_scope": "Admission-to-handler-finish only; captured API/current owner and exact source Clock must remain current, admitted <= finished < deadline. Does not propagate caller deadline into physical read or server encoding.",
+  "port_gap": {
+    "unpropagated": true,
+    "facts": [
+      "AdminApi.handle(uid, request) and AdminReads.read(request) have no caller deadline parameter.",
+      "StoreAdminReads.read derives an asyncio timeout from its registered duration; it cannot consume an absolute Clock deadline.",
+      "RiskReadPort.states()/NativeRiskReads.states() accept no deadline; NativeRiskReads derives a local started+registered-wait horizon.",
+      "CoreServer._answer_admin encodes after handler return and has no original Clock/deadline object. This patch does not claim an encode/send acceptance horizon or physical reader retirement at the outer deadline."
+    ],
+    "finite_wider_signature_outline_only": [
+      {
+        "seam": "AdminApi.handle, status-only branch",
+        "needed": "Accept and forward the caller-supplied keyword deadline_ns: int; keep generic effect/complete-FULL paths unchanged. No default/reminted horizon is proposed."
+      },
+      {
+        "seam": "AdminReads.read protocol + StoreAdminReads.read, status-only branch",
+        "needed": "Carry that same deadline_ns: int into the original read/projection/encoding checks; retain original registered duration only as its existing resource bound, not a new deadline."
+      },
+      {
+        "seam": "RiskReadPort.states + NativeRiskReads.states",
+        "needed": "Receive unchanged deadline_ns: int; use it for capture/fresh-head/final acceptance on the original Clock, rather than generating a later source deadline."
+      },
+      {
+        "seam": "CoreServer._answer_admin, status-only response if end-to-send acceptance is required",
+        "needed": "Owner must choose a typed acceptance/encode seam carrying the same deadline and original native peer/current checks; no second Clock, new wait or source proposal here."
+      }
+    ]
+  },
+  "controls_file": "controls.json"
+}

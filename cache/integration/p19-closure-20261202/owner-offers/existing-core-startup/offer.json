@@ -1,0 +1,168 @@
+{
+  "status": "STATIC_ONLY_CANDIDATE_RUNTIME_UNRUN",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-existing-core-tests\\CRYPTO",
+  "source_head": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "published_root_claim": "4e941bc067",
+  "target_path": "tests/unit/service/test_existing_core_startup.py",
+  "new_target_absent_at_capture": true,
+  "candidate": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-existing-core-tests-20261203\\test_existing_core_startup.py",
+    "sha256": "4ff095afc564e05bf967adc22129f29967950155a30e63489a1bfb956887ee9d",
+    "bytes": 8139
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-existing-core-tests-20261203\\existing-core-startup.patch",
+    "sha256": "f91d612ab50ac56e92e7c4d4aca5e831ab6f6d62480c5b631398bfb6b5ceadec",
+    "bytes": 8556
+  },
+  "source_pins": {
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "sha256": "22ceeee0dcc82f59ab4a11fac6f5d2a0d62b114ea0d5065deba74ef4bd802b7a",
+      "bytes": 51177
+    },
+    "src/trader/store/runtime.py": {
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+      "bytes": 26073
+    },
+    "src/trader/store/store.py": {
+      "sha256": "6468dd1c4acafbc06133faf19db15eb6e083241df87742e2316d0667c7c2b98a",
+      "bytes": 24932
+    },
+    "src/trader/store/connection.py": {
+      "sha256": "8a073d64b8f09ca2acca25432f7ecd2edf9d8f59af572a1bc3d78bd10bf34b61",
+      "bytes": 62380
+    },
+    "src/trader/store/database_file.py": {
+      "sha256": "d2ebb03385908682b54ff150559806b3d4386e618805c8ceae6bff16a79ef3a7",
+      "bytes": 16342
+    },
+    "src/trader/store/migrate.py": {
+      "sha256": "0cfc5a8f335371c7f4bd9f5d75eff5f018b34b5579a4d287222ce5d7e0e5b525",
+      "bytes": 8091
+    },
+    "src/trader/store/market_schema.py": {
+      "sha256": "a7b1a8a6e8cf606d6370bb4cf11a375fec948b3bae37e4f7db3d66786cb94126",
+      "bytes": 36464
+    },
+    "src/trader/store/audit_db.py": {
+      "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c",
+      "bytes": 23558
+    },
+    "src/trader/store/writer_thread.py": {
+      "sha256": "558b6585005c6f5a00c13f891ccc4892ed6bd0ca9a0e50da502d1e34375a2c19",
+      "bytes": 25042
+    },
+    "src/trader/store/writer_lock.py": {
+      "sha256": "6e934c33501258ce74630eaae98f857133b08bc369325541941038f9f9ec6d79",
+      "bytes": 21697
+    },
+    "src/trader/store/settings.py": {
+      "sha256": "dcfa46ff91bf89681a7156198ba1d83f560291286a0b947f63b40a41df211c1f",
+      "bytes": 3326
+    },
+    "tests/unit/service/test_app.py": {
+      "sha256": "9c4ac1cafbf89983044e3b22ac9ca194176382a9c92b164d8661b7d3d3138987",
+      "bytes": 65453
+    },
+    "tests/unit/store/support.py": {
+      "sha256": "233a677940683811443a225ce7abb7da2339f437020cccda56fe358e587f4491",
+      "bytes": 16441
+    },
+    "tests/support/journal_wait.py": {
+      "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820",
+      "bytes": 1295
+    }
+  },
+  "checks": [
+    {
+      "name": "ruff_check",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-existing-core-tests\\CRYPTO\\tests\\unit\\service\\test_existing_core_startup.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "name": "ruff_format",
+      "argv": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "--stdin-filename",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-existing-core-tests\\CRYPTO\\tests\\unit\\service\\test_existing_core_startup.py",
+        "-"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "AST_and_compile",
+      "status": "PASS",
+      "test_functions": [
+        "test_normal_prepare_missing_core_refuses_before_database_or_lock_creation",
+        "test_normal_key_missing_preflight_preserves_existing_core_audit_sentinel"
+      ],
+      "embedded_child_strings": 0
+    },
+    {
+      "name": "git_apply_check",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "name": "mypy_focused",
+      "status": "PASS",
+      "stdout": "Success: no issues found in 1 source file",
+      "arguments": [
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-existing-core-tests-20261203\\test_existing_core_startup.py"
+      ],
+      "config": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-existing-core-tests\\CRYPTO\\pyproject.toml",
+      "mypy_path": [
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-existing-core-tests\\CRYPTO\\src",
+        "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-existing-core-tests\\CRYPTO"
+      ]
+    }
+  ],
+  "environment_note": "Initial mypy cache creation under the allowed candidate directory raised WinError 5 before analysis; supported os.devnull cache disables cache output. No ACL or foreign cache changes. Ruff final checks used byte stdin, avoiding Windows text-mode LF-to-CRLF pipe translation.",
+  "candidate_repair": "One actual mypy no-any-return diagnostic in the delegating sqlite3.connect observer was repaired with an explicit sqlite3.Connection local annotation; the original native call and return object are unchanged.",
+  "negative_expectation": "Expected RED by a544 source inspection only: original prepare opens Core through Store.create=True and sqlite mode=rwc before vault assessment. No measured test RED is claimed. Expected public refusal is existing StoreError/DATABASE_MISSING; prepare currently propagates the original StoreError unwrapped.",
+  "positive_scope": "Original Store/FULL/registered migration/Audit sentinel and valid preseeded FULL-migrated Market; distinct normal prepare with KEY_MISSING; original full Audit verification and public payload/prefix reads, unchanged Core inode, original kernel WriterLock reacquisition only after worker reap and Store close.",
+  "custody": "Only cache candidate/patch/metadata written in allowed e4de; receiver source unchanged. Root applies and Git commits separately through AUTO_REVIEW. No credentials/protected files read.",
+  "limits": [
+    "No product import, product/test/child execution, pytest, Linux, Docker, network, SSH, sync, push or source change performed.",
+    "Unit MountSource models a local data mount; no native NVMe or storage timing qualification.",
+    "KEY_MISSING is an input only; no PAPER order, S11, protection, startup-complete, readiness or Phase19 GREEN claim.",
+    "Functional waits reuse FUNCTIONAL_JOURNAL_WAIT_MS; the registered production preflight deadline is unchanged."
+  ],
+  "head": "ac1457a5d7f5bc1c883249de477ef3f80768d51b",
+  "base": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "source_sha256": "4ff095afc564e05bf967adc22129f29967950155a30e63489a1bfb956887ee9d",
+  "patch_sha256": "8b04d097b617b9f4634bad7dca87bd8ff041d8f4af4e9600d1151aeae5a79ba4",
+  "root_checks": [
+    "exacta544/noexistingpath",
+    "frozencandidate+patchhash",
+    "sourcecompile/twotests",
+    "Rufflint/format",
+    "onepath+diffcheck",
+    "committed+pushed"
+  ],
+  "type_check_reuse": "Exact staged one-file focused strict mypy PASS with cache-dir nul; unchanged bytes applied, no redundant repeat",
+  "expected_negative": "Expected RED by source inspection only: normal prepare calls create=True/O_CREAT/rwc before vault; never executed or counted as measured RED",
+  "runtime": "UNRUN; no product/pytest/native/child/SQLite execution on Windows",
+  "product_source_changed": false,
+  "qualification_ready": false
+}

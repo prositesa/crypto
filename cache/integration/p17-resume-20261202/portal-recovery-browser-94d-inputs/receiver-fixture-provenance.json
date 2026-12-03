@@ -1,0 +1,672 @@
+{
+  "status": "FROZEN_GIT_SOURCE_ONLY_NO_BEHAVIOR",
+  "capture": {
+    "capture_commit": "94d11986e160d80205e8debfd334b650ace461bb",
+    "capture_tree": "c54cad483c50a06b964cd43a9797af0cf2d9d422",
+    "capture_commit_role": "INPUT_PROVENANCE_ONLY_NOT_A_FUTURE_HEAD_EQUALITY_GATE",
+    "future_frozen_head": "Original future qualifier/receipt ident binds its own before/after HEAD/tree and full pre-gate; unchanged relevant inputs may be reused across later backend-only commits"
+  },
+  "prior_capture_commit": "19de1b36fb847fc8b4d82aac73cb64cc44e62356",
+  "groups": {
+    "receiver_source": [
+      "src/trader_dash/core.py",
+      "src/trader_dash/app.py",
+      "src/trader/sys/service/server.py",
+      "src/trader/sys/service/admin_composition.py",
+      "src/trader_domain/admin_wire.py",
+      "src/trader_domain/portal_wire_schema.py",
+      "src/trader/sys/power/recovery_record.py",
+      "src/trader/admin/api/portal_recovery.py",
+      "src/trader_dash/portal_recovery_http.py",
+      "src/trader_domain/portal_recovery_wire.py",
+      "src/trader_domain/recovery_record.py",
+      "src/trader/store/repos/portal_recovery.py",
+      "src/trader/sys/service/paper_reads.py"
+    ],
+    "original_browser_fixture_source": [
+      "tests/unit/dash/test_http_accounts.py",
+      "tests/unit/dash/test_app.py",
+      "tests/unit/dash/test_http_reads.py",
+      "tests/browser/portal_v2.py",
+      "src/trader/admin/api/portal_accounts.py",
+      "src/trader_dash/portal_account_http.py",
+      "src/trader_domain/portal_account_wire.py"
+    ],
+    "recovery_affected_control_source": [
+      "tests/unit/domain/test_portal_recovery_wire.py",
+      "tests/unit/admin_api/test_portal_recovery.py",
+      "tests/unit/store/test_portal_recovery.py",
+      "tests/unit/dash/test_http_recovery.py",
+      "tests/unit/service/test_server_recovery.py",
+      "tests/unit/service/test_recovery_factory.py"
+    ],
+    "original_frame_source": [
+      "src/trader_domain/health_wire.py"
+    ]
+  },
+  "unchanged_count": 25,
+  "changed_count": 2,
+  "files": {
+    "src/trader/admin/api/portal_accounts.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "c8a9b93600560d8cc3bea3188afde48ff43accf9",
+        "bytes": 7496,
+        "sha256": "078dff98c2fff2a619b299c89d1b7c5548df2d51331bf222f29eb55ca1a0d9f9"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "c8a9b93600560d8cc3bea3188afde48ff43accf9",
+        "bytes": 7496,
+        "sha256": "078dff98c2fff2a619b299c89d1b7c5548df2d51331bf222f29eb55ca1a0d9f9"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader/admin/api/portal_recovery.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "9797e2050f39a8e8e5d573ef641e00f1c914babf",
+        "bytes": 8864,
+        "sha256": "b419c1198e1469dc7f945bff27fb92faeb980981c79bb458bc646078af93459a"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "9797e2050f39a8e8e5d573ef641e00f1c914babf",
+        "bytes": 8864,
+        "sha256": "b419c1198e1469dc7f945bff27fb92faeb980981c79bb458bc646078af93459a"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader/store/repos/portal_recovery.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "8435e9e5ee9a643eaa83a49f1c81ce2e6b7a08b0",
+        "bytes": 13621,
+        "sha256": "43455b18725a67feebb958bdfc2afca931d19496b849de6814eae171acf3c1b4"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "8435e9e5ee9a643eaa83a49f1c81ce2e6b7a08b0",
+        "bytes": 13621,
+        "sha256": "43455b18725a67feebb958bdfc2afca931d19496b849de6814eae171acf3c1b4"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader/sys/power/recovery_record.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "5b5dbf94bf0d553f0e31334da5e6e92d22e2d7b1",
+        "bytes": 520,
+        "sha256": "b685882fec63b01e8d298eb0b8b23ebfce81b821524809e63b3dbaf8e91f9d14"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "5b5dbf94bf0d553f0e31334da5e6e92d22e2d7b1",
+        "bytes": 520,
+        "sha256": "b685882fec63b01e8d298eb0b8b23ebfce81b821524809e63b3dbaf8e91f9d14"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader/sys/service/admin_composition.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "0fd422d0d5162fb8733bb73330cf52ad7a390c4a",
+        "bytes": 26900,
+        "sha256": "58dec07fffe9293f20b170cf2348892a56767d20bf6e936c7f57e55fcc3d9a18"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "0fd422d0d5162fb8733bb73330cf52ad7a390c4a",
+        "bytes": 26900,
+        "sha256": "58dec07fffe9293f20b170cf2348892a56767d20bf6e936c7f57e55fcc3d9a18"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader/sys/service/paper_reads.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "7d0955caf39185fd8de40535181947896c97e4cc",
+        "bytes": 5164,
+        "sha256": "d229c283809f3b56d61dd21ca870b0d747e6ca3a25040e49e762d3b2a2d86e31"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "7d0955caf39185fd8de40535181947896c97e4cc",
+        "bytes": 5164,
+        "sha256": "d229c283809f3b56d61dd21ca870b0d747e6ca3a25040e49e762d3b2a2d86e31"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader/sys/service/server.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "77bffe9226ec4888aaea968aa4d92e9bf7b578f8",
+        "bytes": 73820,
+        "sha256": "d5f629dfe6acf6be337471114bf822f278690d106c7f04e56e37b3c618917a1a"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "77bffe9226ec4888aaea968aa4d92e9bf7b578f8",
+        "bytes": 73820,
+        "sha256": "d5f629dfe6acf6be337471114bf822f278690d106c7f04e56e37b3c618917a1a"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_dash/app.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "735642ff9d4c6a8e0c2410fb5735c203dfc6c8c3",
+        "bytes": 55386,
+        "sha256": "93b29b81afca9fb0fa5b731b1420d9d6286e13e4b61ab9aa3d254fb8e2b3018e"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "735642ff9d4c6a8e0c2410fb5735c203dfc6c8c3",
+        "bytes": 55386,
+        "sha256": "93b29b81afca9fb0fa5b731b1420d9d6286e13e4b61ab9aa3d254fb8e2b3018e"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_dash/core.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "2514dccc8aebd4253b36c18b523cdd3c8457959a",
+        "bytes": 44064,
+        "sha256": "2abd03c3acea45ff084bbd6fbbe0e4230806fdc0de8f8a4d7100f2bc3650796d"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "2514dccc8aebd4253b36c18b523cdd3c8457959a",
+        "bytes": 44064,
+        "sha256": "2abd03c3acea45ff084bbd6fbbe0e4230806fdc0de8f8a4d7100f2bc3650796d"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_dash/portal_account_http.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "bf8c8b3af78b6496f38eadadfcf913ec44346781",
+        "bytes": 5521,
+        "sha256": "05f44e14334970e3208ffe9360befed6af40c41c6cdf51ef1682152151912cb8"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "bf8c8b3af78b6496f38eadadfcf913ec44346781",
+        "bytes": 5521,
+        "sha256": "05f44e14334970e3208ffe9360befed6af40c41c6cdf51ef1682152151912cb8"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_dash/portal_recovery_http.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "b9eaf51539b92b43c2854efac648095c8c6cc5ef",
+        "bytes": 4694,
+        "sha256": "a3141176e7899cc0bb2fee014334d2046ac814753bd75eb3a99d4f17f3e72ea7"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "b9eaf51539b92b43c2854efac648095c8c6cc5ef",
+        "bytes": 4694,
+        "sha256": "a3141176e7899cc0bb2fee014334d2046ac814753bd75eb3a99d4f17f3e72ea7"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_domain/admin_wire.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "917a48061263614f4f15452f61c3c2cf75495547",
+        "bytes": 35668,
+        "sha256": "37a2ad00ade098f8cc474d140e84459c06c9a96c94c9ec425f5d5cdbe2255827"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "917a48061263614f4f15452f61c3c2cf75495547",
+        "bytes": 35668,
+        "sha256": "37a2ad00ade098f8cc474d140e84459c06c9a96c94c9ec425f5d5cdbe2255827"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_domain/health_wire.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "fa67488314351d15a2a665d909ac22994e1af1df",
+        "bytes": 23346,
+        "sha256": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "fa67488314351d15a2a665d909ac22994e1af1df",
+        "bytes": 23346,
+        "sha256": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_domain/portal_account_wire.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "dff7b93869d52d638b49ae8b5ff18255d55a4cac",
+        "bytes": 11447,
+        "sha256": "d4670a3fbdf72796dff549cbd315b4315e6c9a70a27324210765c4cc2f7eea43"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "dff7b93869d52d638b49ae8b5ff18255d55a4cac",
+        "bytes": 11447,
+        "sha256": "d4670a3fbdf72796dff549cbd315b4315e6c9a70a27324210765c4cc2f7eea43"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_domain/portal_recovery_wire.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "6ff4fb4f062ec1077bf61706ff5c83c8d2cf6880",
+        "bytes": 8797,
+        "sha256": "3265e265f2797626d702c99c0409d97197df091370022af650bd7ee715f8c488"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "6ff4fb4f062ec1077bf61706ff5c83c8d2cf6880",
+        "bytes": 8797,
+        "sha256": "3265e265f2797626d702c99c0409d97197df091370022af650bd7ee715f8c488"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_domain/portal_wire_schema.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "e5f1d14f7daeac4403b00d051be00f1819ab0c93",
+        "bytes": 8591,
+        "sha256": "54ce55468bd511bfad1a1fb81e421d31680d37f8d763250012b0a45789765ac7"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "e5f1d14f7daeac4403b00d051be00f1819ab0c93",
+        "bytes": 8591,
+        "sha256": "54ce55468bd511bfad1a1fb81e421d31680d37f8d763250012b0a45789765ac7"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "src/trader_domain/recovery_record.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "4f61b8ac3edfcdf84eb0e8291fd378c581808d1b",
+        "bytes": 5064,
+        "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "4f61b8ac3edfcdf84eb0e8291fd378c581808d1b",
+        "bytes": 5064,
+        "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/browser/portal_v2.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "5818735a80101790e292d09e479855e95c66eeb9",
+        "bytes": 29905,
+        "sha256": "48b3c0cc7bad88e9fa797c7d3dfbe214fa7100c749e72e3ea79be5ff83b89dfb"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "415706428366628048232e633b3d21bac3fd8123",
+        "bytes": 36643,
+        "sha256": "27c752ee9bb6bf05f9ee4df68a903eff20b41599106ae3716b102a5a60f75b69"
+      },
+      "change": "CHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": true,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": true,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/admin_api/test_portal_recovery.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "5f5733316129cd80971ad297ebe9e26831b27e07",
+        "bytes": 7562,
+        "sha256": "f4b336b19e3e3657c36b86d8e41ce6b5bfe7e3a5380db4d88801e23d8c7fbcdd"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "5f5733316129cd80971ad297ebe9e26831b27e07",
+        "bytes": 7562,
+        "sha256": "f4b336b19e3e3657c36b86d8e41ce6b5bfe7e3a5380db4d88801e23d8c7fbcdd"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/dash/test_app.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "ec0565739c2dd5c508ceba700349142a632cc0a2",
+        "bytes": 17887,
+        "sha256": "16ff3cf8bffacc3a4052b2c4fbc5a247fd21a401799ebf23a530ef0c2ff56829"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "ec0565739c2dd5c508ceba700349142a632cc0a2",
+        "bytes": 17887,
+        "sha256": "16ff3cf8bffacc3a4052b2c4fbc5a247fd21a401799ebf23a530ef0c2ff56829"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/dash/test_http_accounts.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "6745dfb8a263b9a0501f651ffe3186d5bf78c399",
+        "bytes": 9859,
+        "sha256": "4308a0a9493b3b13d21fcf6f8a08abb7d7e888f729d391894293adca57dc6c58"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "74ec74489bb7f8a1a0cd51f4e99f976bc03ff994",
+        "bytes": 10910,
+        "sha256": "206d29d2aba25b171a1122201eab3266762824d82c3867883036803d1b0b23b8"
+      },
+      "change": "CHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/dash/test_http_reads.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "76dd8c695dfc1c7be43b68655a3fdb010a858a62",
+        "bytes": 20329,
+        "sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "76dd8c695dfc1c7be43b68655a3fdb010a858a62",
+        "bytes": 20329,
+        "sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/dash/test_http_recovery.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "16adf667fee9d7472ad72124bbd5561a53783911",
+        "bytes": 10942,
+        "sha256": "191588f7c9f6f37ec09e353698f59c2aee2d8cf77eef671cce2440c9ab52ca15"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "16adf667fee9d7472ad72124bbd5561a53783911",
+        "bytes": 10942,
+        "sha256": "191588f7c9f6f37ec09e353698f59c2aee2d8cf77eef671cce2440c9ab52ca15"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/domain/test_portal_recovery_wire.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "0e6354662b70cb2ae214d98833f5bda2f413a402",
+        "bytes": 17127,
+        "sha256": "e15a559a3f91540a6f79d1b79881d45b7f0e6f4cf834795a1befc38ec701d140"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "0e6354662b70cb2ae214d98833f5bda2f413a402",
+        "bytes": 17127,
+        "sha256": "e15a559a3f91540a6f79d1b79881d45b7f0e6f4cf834795a1befc38ec701d140"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/service/test_recovery_factory.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "dce323a604ca7e532910663e23bd04c63b569c3e",
+        "bytes": 14769,
+        "sha256": "bc38cb17e38b5bbaf68a74964a35696aba1cfe402e17e31d6cc390071b305cd0"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "dce323a604ca7e532910663e23bd04c63b569c3e",
+        "bytes": 14769,
+        "sha256": "bc38cb17e38b5bbaf68a74964a35696aba1cfe402e17e31d6cc390071b305cd0"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/service/test_server_recovery.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "91121de14f2f1b664e724584b9c054ae21ed5423",
+        "bytes": 10100,
+        "sha256": "63251f8107a5ddd49f35c30e40c6ba532da535b3006132b55f58f83681386362"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "91121de14f2f1b664e724584b9c054ae21ed5423",
+        "bytes": 10100,
+        "sha256": "63251f8107a5ddd49f35c30e40c6ba532da535b3006132b55f58f83681386362"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    },
+    "tests/unit/store/test_portal_recovery.py": {
+      "before": {
+        "mode": "100644",
+        "git_blob": "18b2464fde5a05baaa9a46148da32d4a83721afc",
+        "bytes": 18025,
+        "sha256": "4dcc11a01cfb1722e4bedbf1a6e47cdc84072bd19cf9057e166ebf98cecc15dd"
+      },
+      "after": {
+        "mode": "100644",
+        "git_blob": "18b2464fde5a05baaa9a46148da32d4a83721afc",
+        "bytes": 18025,
+        "sha256": "4dcc11a01cfb1722e4bedbf1a6e47cdc84072bd19cf9057e166ebf98cecc15dd"
+      },
+      "change": "UNCHANGED",
+      "component_membership": {
+        "node_product_inputs": false,
+        "browser_portal_v2_inputs": false,
+        "legacy_browser_inputs": false,
+        "browser_record_union_inputs": false,
+        "direct_bundle_pin_proof": false
+      }
+    }
+  },
+  "recovery_api_unchanged": {
+    "http_method": "GET",
+    "path": "/api/v2/recovery/observations",
+    "read_verb": "recovery.observations",
+    "wire_version": 2,
+    "book": "PAPER",
+    "native_spec_kind": "read",
+    "native_spec_peers": [
+      0,
+      1002
+    ],
+    "native_confirmation_source": "PortalConfirmation.NONE",
+    "chain": "paired HTTP -> original PortalCoreClient -> CoreServer optional recovery hook -> original Admin lifetime/dispatcher/repository -> original audited publication reader",
+    "authority": "READ-ONLY observations; no recovery/resume/HUMAN authority granted"
+  },
+  "separate_p19_source_only": {
+    "path": "tests/integration/test_portal_recovery_restart.py",
+    "pin": {
+      "mode": "100644",
+      "git_blob": "6339a08170f48309d3b0af85f61758df49c9a00c",
+      "bytes": 11830,
+      "sha256": "20357eb566b047edba848799e35fd1840c69476f9803340a5bf1d2450d5d25e1"
+    },
+    "in_node_browser_fixture_input_groups": false,
+    "role": "P19_SOURCE_ONLY_CHILD_PID_UPGRADE_OWNER_NOT_BROWSER_OR_NODE_ACCEPTANCE"
+  },
+  "new_browser_assertions": "Genuine Recovery DOM, actual retained publication source cut and offline state; behavior UNRUN"
+}

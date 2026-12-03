@@ -1,0 +1,229 @@
+diff --git a/tests/unit/brain/test_original_window_runtime.py b/tests/unit/brain/test_original_window_runtime.py
+--- a/tests/unit/brain/test_original_window_runtime.py
++++ b/tests/unit/brain/test_original_window_runtime.py
+@@ -3,22 +3,25 @@
+ from __future__ import annotations
+ 
+ import asyncio
++import hashlib
+ import json
+ from contextlib import asynccontextmanager, suppress
+ from typing import TYPE_CHECKING
+ 
+ import pytest
+ 
++from tests.safebox.attestd.test_slots import profiles
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.brain import pack_builders as packs
+ from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_original_window_p7_owner import BracketClock
+ from tests.unit.service import brain_status_fixture as status_data
+ from tests.unit.service import paper_v3_fixture as fixture
+ from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Original keyless directory fixture.
+ from trader.agent.brain.prompts import compile_forecast_call
+ from trader.agent.brain.runtime import BrainJob, RuntimeRefusedError
+ from trader.agent.brain.timing import deadline_at_exchange
+-from trader.sys.service.brain_account_context import ContextIdentity
++from trader.sys.service.brain_account_context import ContextIdentity, raw_call_bytes
+ from trader_domain.brain_ids import cycle_id_of
+ from trader_domain.brain_invocation import InvocationIntent
+ from trader_domain.brain_outputs import Parsed
+@@ -28,13 +31,19 @@
+     CyclePolicySnapshotV1,
+     CycleStartedRecordV3,
+ )
+-from trader_domain.clock import NS_PER_MS
++from trader_domain.brain_wire import BrainInvocationV2, LinkVerb
++from trader_domain.canonical_json import loads_strict
++from trader_domain.clock import NS_PER_MS, WALL_CLOCK_ALLOWANCE_NS
++from trader_safebox.attestd.accounts import AccountContextError, _decode
++from trader_safebox.attestd.protocol import bind_call, decode_call
++from trader_safebox.attestd.spawn_profile import _DEADLINE_MARGIN_MS
+ 
+ if TYPE_CHECKING:
+     from collections.abc import AsyncIterator
+     from pathlib import Path
+ 
+     from trader.agent.brain.runtime import CallReceipt
++    from trader_domain.brain_invocation import OriginalCallWindowV1
+     from trader_domain.brain_records import OriginalDeadlineV1
+     from trader_domain.brain_wire import BrainCallRequest
+ 
+@@ -111,24 +120,28 @@
+     )
+ 
+ 
++async def _before_terminal[T](observed: asyncio.Task[T], future: asyncio.Future[CallReceipt]) -> T:
++    try:
++        done, _ = await asyncio.wait(
++            (observed, future), timeout=_WAIT_S, return_when=asyncio.FIRST_COMPLETED
++        )
++        if future in done:
++            future.result()
++        assert observed in done, "Core ended before reaching the expected admission stage"
++        return observed.result()
++    finally:
++        if not observed.done():
++            observed.cancel()
++            with suppress(asyncio.CancelledError):
++                await observed
++
++
+ async def _invocation(
+     given: fixture._P9ProducerWorld4, future: asyncio.Future[CallReceipt]
+ ) -> BrainCallRequest:
+     channel = given.channels[P]
+-    frame = asyncio.create_task(channel.sent.get())
+-    try:
+-        done, _ = await asyncio.wait(
+-            (frame, future), timeout=_WAIT_S, return_when=asyncio.FIRST_COMPLETED
+-        )
+-        if future in done:
+-            future.result()
+-        assert frame in done, "Core returned without sending the original invocation"
+-        return channel.request_sent(frame.result(), probe_request=False)
+-    finally:
+-        if not frame.done():
+-            frame.cancel()
+-            with suppress(asyncio.CancelledError):
+-                await frame
++    frame = await _before_terminal(asyncio.create_task(channel.sent.get()), future)
++    return channel.request_sent(frame, probe_request=False)
+ 
+ 
+ def test_old_start_without_original_window_holds_before_plan_append(
+@@ -244,3 +257,134 @@
+             future.cancel()
+ 
+     asyncio.run(run())
++
++
++def _actual_late_forecast(
++    given: fixture._P9ProducerWorld4, boundary: int
++) -> tuple[BrainJob, OriginalCallWindowV1]:
++    policy = given.cycle._policy()
++    pack = given.pack
++    original = given.runtime._invocations
++    assert original is not None
++    deadline, window = original.capture_original_call_window(
++        lambda: given.cycle._original_deadline(boundary, policy),
++        observe=given.runtime.observe_timing,
++    )
++    cycle_id = cycle_id_of(boundary)
++    routes = given.runtime.forecast_routes()
++    start = given.cycle._start_record(
++        cycle_id, boundary, pack, routes, policy, deadline, original_call_window=window
++    )
++    compiled = compile_forecast_call(routes[0], cycle_id, pack, deadline.deadline_utc_ns, 0, None)
++    plan = compiled.plan(
++        provider_id=P,
++        episode_id=None,
++        symbol=None,
++        round_no=0,
++        attempt=0,
++        started_record_hash=start.record_hash,
++        episode_opened_record_hash=None,
++        original_deadline=deadline,
++        at_utc_ns=given.clock.now_utc_ns(),
++    )
++    return (
++        BrainJob(
++            P, plan.request, None, None, 0, 0, pack, None, InvocationIntent.forecast(), plan=plan
++        ),
++        window,
++    )
++
++
++def _assert_occupied_while_native_permit_is_current(
++    given: fixture._P9ProducerWorld4, invocation: BrainInvocationV2, window: OriginalCallWindowV1
++) -> None:
++    wire = raw_call_bytes(invocation)
++    digest = hashlib.sha256(wire).hexdigest()
++    path = given.status_owner.root / "calls" / f"{invocation.context.call_id}.{digest}.json"
++    raw = path.read_bytes()
++    call = bind_call(decode_call(wire), peer_uid=invocation.context.runner_uid, profiles=profiles())
++    metadata = loads_strict(raw)
++    assert isinstance(metadata, dict)
++    expiry = metadata["expires_mono_ns"]
++    assert type(expiry) is int
++
++    def permit(at: int) -> None:
++        binding = _decode(
++            raw,
++            call.profile,
++            clock_ns=at,
++            boot_id=window.boot_id,
++            time_namespace=window.time_namespace,
++            call=call,
++        )
++        assert binding.account_id == invocation.request.account_id
++
++    now = given.clock.monotonic_ns()
++    permit(now)  # Unrelated codec/profile/path failures cannot look like an expired permit.
++    assert (
++        call.profile.timeout_budget_ms(
++            category=call.request.kind.value, remaining_ms=(expiry - now) // NS_PER_MS
++        )
++        > 0
++    )
++    assert given.runtime.budget.view(P).in_flight == 1
++    given.clock.advance_ns(window.expires_mono_ns - now)
++    in_flight = given.runtime.budget.view(P).in_flight
++    assert path.read_bytes() == raw
++    try:
++        permit(given.clock.monotonic_ns())
++    except AccountContextError:
++        still_current = False
++    else:
++        still_current = True
++    assert not still_current or in_flight == 1, (
++        f"attestd permit expires at {expiry}; original cap is {window.expires_mono_ns}; "
++        f"Runtime still holds {in_flight} slots"
++    )
++
++
++def test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation(
++    tmp_path: Path, owned_status_files: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        boundary = packs.AS_OF_MS
++        # Seed all fixture records near the original 30s offset + 600s forecast cutoff.
++        end = (boundary + 630_000) * NS_PER_MS
++        seed = end - _DEADLINE_MARGIN_MS * NS_PER_MS - WALL_CLOCK_ALLOWANCE_NS
++        reader = fixture.PendingReader()
++        with monkeypatch.context() as declared:
++            declared.setattr(fixture, "BracketClock", lambda _start: BracketClock(seed))
++            async with fixture._p9_59_world(
++                tmp_path,
++                owned_status_files,
++                initial_snapshots=False,
++                charter_reader=reader,
++                native_invocations=True,
++            ) as given:
++                job, window = _actual_late_forecast(given, boundary)
++                assert job.request.deadline_utc_ns == end
++                future = given.runtime.submit(job)
++                try:
++                    entered = await _before_terminal(
++                        asyncio.create_task(reader.entered.get()), future
++                    )
++                    assert entered == window.expires_mono_ns
++                    # Positive progress of both clocks from the actual budget anchor; only
++                    # their relationship changes within the existing 20ms AAL allowance.
++                    given.clock.advance_ns(3 * NS_PER_MS)
++                    given.clock.step_utc_ns(-2 * NS_PER_MS)
++                    assert given.clock.now_utc_ns() == seed + NS_PER_MS
++                    reader.release.set()
++                    sent = await _before_terminal(
++                        asyncio.create_task(given.channels[P].sent.get()), future
++                    )
++                    assert sent.verb is LinkVerb.CALL_INVOKE_V2
++                    native = sent.body
++                    assert isinstance(native, BrainInvocationV2)
++                    assert native.request == job.request
++                    _assert_occupied_while_native_permit_is_current(given, native, window)
++                finally:
++                    reader.release.set()
++                    future.cancel()
++
++    asyncio.run(run())

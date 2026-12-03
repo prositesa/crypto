@@ -24,7 +24,6 @@ from tests.unit.store.test_learn_realism import (
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.base import RepositoryError
-from trader.store.repos.events import MAX_EVENT_BATCH
 from trader.store.writer_thread import WriterThread
 from trader_domain.clock import ManualClock
 from trader_domain.fill_calibration import CalibrationLabel
@@ -233,7 +232,7 @@ def test_total_byte_stop_preserves_first_unread_step_for_continuation_including_
     [
         {"limit": 0},
         {"limit": True},
-        {"limit": MAX_EVENT_BATCH + 1},
+        {"limit": 1001},
         {"max_total_bytes": 0},
         {"max_total_bytes": True},
         {"after_sequence": -1},

@@ -1,0 +1,137 @@
+{
+  "actual_facts": [
+    "Runtime._expire refuses and deletes original pending; receive late current-peer result records UNSOLICITED_RESULT then drops it rather than AI_CALL",
+    "Budget._debits marks generic AI_CALL1/2/3/4/5 completed; _occupied skips completed without an ordinary native physical-retirement proof",
+    "Positive actual HelperExecution.execute awaits real helper TerminalReceipt and drained IO, finally awaits session.close before native CallOutput returns",
+    "AttestCallClient._exchange cancellation closes local socket/descriptors; this does not join remote native cleanup",
+    "InvocationSession._work catches outer TIMEOUT and sends local refusal_result; BrainRunner._call maps execution exceptions to local refusal; these can precede remote physical cleanup",
+    "BrainCallResult has no closed retirement/actual-native-completion variant: exit/signal/stderr SHA are optional and generic source fields, not a newly invented boolean proof"
+  ],
+  "bounded_runtime_proposal_not_written": "Keep the original existing Pending/ledger occupation UNKNOWN after logical cap while native cleanup/receipt remains unknown; settle its future without adding a second/graveyard map; remove already-logically-expired pending from the immediate wake schedule so it waits for actual events. Journal a genuinely correlated late original native terminal proof as LATE/nonfinancial completion without recall or another debit. Budget may release only on actual original owner retirement proof; preserve legal normal PARSED completion. Exact producer handoff and durable variant remain to be defined by Root/native owner.",
+  "files": {
+    "src/trader/agent/brain/budget.py": {
+      "blob": "570cbb7dcc7117863e0980a9514c0a8524040402",
+      "members": [
+        {
+          "line": 88,
+          "name": "_debits",
+          "sha256": "08d9ccda71dcbc39716b0d1a6bb1ab867069cef3a41431310d2654abb6ba7898"
+        },
+        {
+          "line": 375,
+          "name": "_occupied",
+          "sha256": "7d040ec22e10639a417eebad900230e5cc42276e86fb8145c155d75baeb4dc02"
+        }
+      ],
+      "sha256": "7531df45c6814c8b070ee89a258929200f8ff83c50ed760ad9bfcffde3882522"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "blob": "b47cf8c2a746f517ce712453485c8ef1bff0a517",
+      "members": [
+        {
+          "line": 3396,
+          "name": "_expire",
+          "sha256": "1217421ffff4cc0a6b0c33352d2c6074fd4426c460d4e44981d07a9bf4cf34eb"
+        },
+        {
+          "line": 3557,
+          "name": "receive",
+          "sha256": "458d7f113f52b0ffbdbb589fc52824030b4a6d1aa1d75f247f6f32da740b2aeb"
+        },
+        {
+          "line": 4435,
+          "name": "_complete_call",
+          "sha256": "1f54cbef1fb654f6ccc368af6827dec001a3f1b5045857605b71538099c50024"
+        }
+      ],
+      "sha256": "03f9dc8d66f24fd89f8bdeb50a7534b221f3eb59098644c8823e0e75a85c1d31"
+    },
+    "src/trader_domain/brain_wire.py": {
+      "blob": "7463c6cc4f4abdd7bf23cc6ca61b525ebe7a5818",
+      "members": [
+        {
+          "line": 461,
+          "name": "BrainCallResult",
+          "sha256": "7fcaf47bbdccdfe9bfdcf5da643e5a76dad1118e1277b19177da92f26196ca23"
+        }
+      ],
+      "sha256": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd"
+    },
+    "src/trader_harness/supervisor/attest_client.py": {
+      "blob": "c601e02dfa322b36786fd44fb44707de4bf9cfe0",
+      "members": [
+        {
+          "line": 949,
+          "name": "_exchange",
+          "sha256": "66a8a924fd108ef932e6073f2ae668417ef58999c2116291b4d2b0de980f7674"
+        }
+      ],
+      "sha256": "0a9cb80cb4dfb57e6e145c9275d510691cc0b42e5623eb6c5d9e78711c5ae4a9"
+    },
+    "src/trader_harness/supervisor/invocation.py": {
+      "blob": "19d8b41e85e96d28ce15d983ab5c6932b50b370a",
+      "members": [
+        {
+          "line": 171,
+          "name": "refusal_result",
+          "sha256": "fc67380d897aa66c91ff2c218d9f1e2ddd9841e8d4dc30bca106442a98fd60c4"
+        },
+        {
+          "line": 486,
+          "name": "_work",
+          "sha256": "203b4940dcd0e9622814c68eb64fff6ee0551b3ee08e34bf48a467e1357f1a35"
+        }
+      ],
+      "sha256": "8bc28dc58d4322c2147b696913bb8ca134689de868938cb03973bfd0bac11785"
+    },
+    "src/trader_harness/supervisor/runner.py": {
+      "blob": "c2389dd000c7c9a15b4e05ae4d55ab0916bf9a3a",
+      "members": [
+        {
+          "line": 275,
+          "name": "_call",
+          "sha256": "d1c0923a83aca9319ed49c1a247fe807e5bc110c09e129af108ab89e1d5870d4"
+        }
+      ],
+      "sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01"
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "blob": "e71730bac56018fb5ea8241233b6442eaa05ef92",
+      "members": [
+        {
+          "line": 299,
+          "name": "execute",
+          "sha256": "293d7bcdd7705e18a9df97f81a61572fa73cc4bc657de013c3cccc775525121f"
+        }
+      ],
+      "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "blob": "aba35724d7dcadbf956bafd1a635262edfb2812c",
+      "members": [
+        {
+          "line": 542,
+          "name": "close",
+          "sha256": "328e512d2034d374ccf534b5297b1ec9f9171e777cd7fc5abb49135a8edf6e4b"
+        },
+        {
+          "line": 884,
+          "name": "wait",
+          "sha256": "50bee751bd8d1feb0b71ac6f5c137dc516f848c2649021394c462924666dffcd"
+        },
+        {
+          "line": 910,
+          "name": "close",
+          "sha256": "b62a302a547e70567bab1600ee650c21b6c563af2ab64da19241d259d0d936b2"
+        }
+      ],
+      "sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d"
+    }
+  },
+  "kind": "P9_READ_ONLY_ORIGINAL_NATIVE_RETIREMENT_CONTRACT_GAP",
+  "minimal_missing_owner_contract": "Borrow the SAME actual native HelperSession TerminalReceipt plus successful close/IO-drain (or actual authenticated known pre-spawn COMPLETE) through its original CallOutput/Root scope owner, bound to original call_id/request SHA/dispatch hash/INV hash/protected payload context. Preserve raw/output secrecy. Core must not infer physical retirement from logical expiry, generic TIMEOUT/ABSTAIN, future/socket absence or optional field presence. No new protocol/schema is implemented or assumed here.",
+  "publisher_clamp_piece": "e891b087f3d60e0e8f1d19e754559a673aecf9a8",
+  "qualification": "READ_ONLY_SOURCE_FINDINGS_NOT_RUNTIME_OR_NATIVE_ACCEPTANCE",
+  "runtime_candidate_conditional": "a9ee7dadffff49862884361e033ce22a22967737",
+  "source": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a"
+}

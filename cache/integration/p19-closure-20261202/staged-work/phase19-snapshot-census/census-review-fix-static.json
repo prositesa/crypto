@@ -1,0 +1,22 @@
+{
+  "behavior": "UNRUN",
+  "paths": {
+    "src/trader/store/snapshot_census.py": "c842592cf6039f86f0505cb6f1cfcdd583371586dda87ed4bcc721e0ec706224",
+    "tests/unit/store/test_snapshot_census.py": "ce50083de393c2ad9984a05af8465587f1789934b8651bbfc6849db53f3351a7"
+  },
+  "ruff": {
+    "exit": 1,
+    "stdout": "[\n  {\n    \"cell\": null,\n    \"code\": \"PT011\",\n    \"end_location\": {\n      \"column\": 35,\n      \"row\": 364\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\phase19-snapshot-census\\\\CRYPTO\\\\tests\\\\unit\\\\store\\\\test_snapshot_census.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 28,\n      \"row\": 364\n    },\n    \"message\": \"`pytest.raises(OSError)` is too broad, set the `match` parameter or use a more specific exception\",\n    \"name\": \"pytest-raises-too-broad\",\n    \"noqa_row\": 364,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/pytest-raises-too-broad\"\n  },\n  {\n    \"cell\": null,\n    \"code\": \"PLR0915\",\n    \"end_location\": {\n      \"column\": 76,\n      \"row\": 445\n    },\n    \"filename\": \"C:\\\\Users\\\\NSDAA\\\\.codex\\\\worktrees\\\\phase19-snapshot-census\\\\CRYPTO\\\\tests\\\\unit\\\\store\\\\test_snapshot_census.py\",\n    \"fix\": null,\n    \"location\": {\n      \"column\": 5,\n      \"row\": 445\n    },\n    \"message\": \"Too many statements (52 > 50)\",\n    \"name\": \"too-many-statements\",\n    \"noqa_row\": 445,\n    \"severity\": \"error\",\n    \"url\": \"https://docs.astral.sh/ruff/rules/too-many-statements\"\n  }\n]",
+    "stderr": ""
+  },
+  "format": {
+    "exit": 0,
+    "stdout": "2 files already formatted\n",
+    "stderr": ""
+  },
+  "mypy": {
+    "exit": 1,
+    "stdout": "tests\\unit\\store\\test_snapshot_census.py:515: error: Non-overlapping equality check (left operand type: \"tuple[str, str]\", right operand type: \"tuple[str, str, str, str]\")  [comparison-overlap]\r\ntests\\unit\\store\\test_snapshot_census.py:516: error: Statement is unreachable  [unreachable]\r\nFound 2 errors in 1 file (checked 2 source files)\r\n",
+    "stderr": ""
+  }
+}

@@ -1,0 +1,968 @@
+{
+  "schema": "p7.completed-evidence-cutoff.v1",
+  "captured_utc": "2026-12-03T02:38:53.605020+00:00",
+  "input_only": true,
+  "policy_source_sha256": "9b61d5de629171f060a1fab25daca52867f38ff4a3f21489912d251a81220aa0",
+  "approved_input_count": 102,
+  "eligible_input_count": 102,
+  "eligible_input_bytes": 1056374,
+  "eligible_unique_git_blobs": 82,
+  "eligible_by_group": {
+    "native_slot_terminal_metadata": 4,
+    "p7_component_packets_and_reports": 96,
+    "ready_continuation_and_memory": 2
+  },
+  "prior_path_overlaps": 0,
+  "revised_prior_state_paths": [],
+  "prior_cutoffs": [
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-20261202.json",
+      "sha256": "0fe69d11c47face6ac94f4bfbac20384a6ecefca2e18792ef68adec543c69ecd"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-capture-c8b9-outside7083-20261202.json",
+      "sha256": "7d760c1b438dcf733c6ae8a9bc25895b64e30ad02c406d301d9aceec1deff3f3"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-disc-own2-mutants-20261202.json",
+      "sha256": "3b7ea150a4d96f7c2b68745e76967a9d5528778ba1128547cea228684a1cf414"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-enable-r10-decision-20261202.json",
+      "sha256": "fba52208f850dcec54afc463eacc36eae77b671c482c818340bf16579deaeb82"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-localapt-scope-contracts-20261202.json",
+      "sha256": "5a4c01fd9d04c26215de8fea48ecb90430b4b919dc0d8a7d37f72e46c88d3624"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-p5-b11-20261202.json",
+      "sha256": "e6bbaea23aa16d82e779d94830335756d9155a708067f340a2d2aef6f431bfe8"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-paper-risk-gate-20261202.json",
+      "sha256": "3739a9fb31f1ea5ca23e5fa1bb29f1c18af026f0186eb7f6f2e8b03bedc929ae"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-row1612-browser-repairs-20261202.json",
+      "sha256": "30171516f06fe05f990e59fcb217a8bbd82eb277f3a057004a14f1064f9ad4c3"
+    },
+    {
+      "manifest": ".cache/integration/p7-browser-20261202/completed-evidence-cutoff-user-stop-save-20261202.json",
+      "sha256": "e8b1a55f8e443edc6dcc121cee35e2b59dbb52e48315f457ff30d69505981d13"
+    }
+  ],
+  "prior_immutable_associations": [
+    {
+      "ref": "b18243c88b7e65a747249651b9ec79615399f01a",
+      "existing_proof": "103/103 historical fixed inputs/manifest and then-current memory association"
+    },
+    {
+      "ref": "0a8bf98e6700fcf26735133b3e92704f307ee915",
+      "existing_proof": "221/221 historical nine-packet cut association"
+    }
+  ],
+  "current_exact_blob_reuse_counts": {
+    "0a8bf98e6700fcf26735133b3e92704f307ee915": 217,
+    "prior_fixed_cut_exact_blob": 366
+  },
+  "policy_exclusions": [
+    {
+      "path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-42b48d35/trader_desktop-0.0.0.dev0-py3-none-any.whl",
+      "bytes": 4746376,
+      "reason": "excluded suffix"
+    },
+    {
+      "path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/trader_desktop-0.0.0.dev0-py3-none-any.whl",
+      "bytes": 4855600,
+      "reason": "excluded suffix"
+    },
+    {
+      "path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-7bfe8956/trader_desktop-0.0.0.dev0-py3-none-any.whl",
+      "bytes": 4847508,
+      "reason": "excluded suffix"
+    },
+    {
+      "path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-9ea45edc/trader_desktop-0.0.0.dev0-py3-none-any.whl",
+      "bytes": 4855601,
+      "reason": "excluded suffix"
+    },
+    {
+      "path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-f3a81f26/trader_desktop-0.0.0.dev0-py3-none-any.whl",
+      "bytes": 4747594,
+      "reason": "excluded suffix"
+    }
+  ],
+  "scope_exclusions": [
+    {
+      "reason": "excluded directory",
+      "metadata_count": 11
+    },
+    {
+      "reason": "fixed manifest/current revision handled separately",
+      "metadata_count": 10
+    },
+    {
+      "reason": "not a completed evidence directory",
+      "metadata_count": 20
+    },
+    {
+      "reason": "not a completed evidence file or source/payload copy",
+      "metadata_count": 96
+    },
+    {
+      "reason": "preexisting outside current stop packets",
+      "metadata_count": 84
+    },
+    {
+      "reason": "raw diagnostic stdout/stderr not opened",
+      "metadata_count": 4
+    },
+    {
+      "reason": "raw run stdout/stderr not opened",
+      "metadata_count": 346
+    }
+  ],
+  "unknown_inputs": [],
+  "native_slot_external_summary_associations": [
+    {
+      "label": "DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB",
+      "source_summary_path": "C:/Users/NSDAA/Documents/Codex/2026-12-03/p7-native-slot-before/.cache/linux-gate/DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB/run-0001/summary.json",
+      "source_summary_bytes": 1450,
+      "source_summary_observation": "source worktree regular summary exists; outside canonical sync roots; contents not opened or copied",
+      "known_canonical_archive_path": ".cache/integration/run-logs/DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB.zip",
+      "archive_state": "excluded suffix; existing verified archive association is retained in ready continuation"
+    },
+    {
+      "label": "DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB",
+      "source_summary_path": "C:/Users/NSDAA/Documents/Codex/2026-12-03/p7-native-slot-before/.cache/linux-gate/DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB/run-0001/summary.json",
+      "source_summary_bytes": 1513,
+      "source_summary_observation": "source worktree regular summary exists; outside canonical sync roots; contents not opened or copied",
+      "known_canonical_archive_path": ".cache/integration/run-logs/DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB.zip",
+      "archive_state": "excluded suffix; existing verified archive association is retained in ready continuation"
+    }
+  ],
+  "scope_notes": [
+    "User STOP. Save/sync only. Current code belongs to Git carrier a4ff2cd04588e65bdd576a2bb4d20c236201471f; this manifest expects no runtime pass.",
+    "Only regular inputs in two owned P7 packet roots, four exact native diagnostic metadata files, and the READY continuation and memory revisions. Current candidates matching any earlier immutable Git object are reused by path and exact content.",
+    "No source worktree, bootstrap/secret/protected payload, archive, wheel, raw official stdout/stderr or temporary projection is included. Earlier source/proposal history stays in place."
+  ],
+  "items": [
+    {
+      "group": "native_slot_terminal_metadata",
+      "path": ".cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB/diagnostic.json",
+      "state_path": "cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB/diagnostic.json",
+      "bytes": 398,
+      "sha256": "ce9d524dbccacee5cf46ceaa2a6ad742a536bcd54dc4d7e5367c4ff3ccf1659c",
+      "git_blob": "6ef08771f52ed8595f2e60ebff0dad303ac1ddbc"
+    },
+    {
+      "group": "native_slot_terminal_metadata",
+      "path": ".cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB/diagnostic.process.json",
+      "state_path": "cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "2151967c26d42358bb230c9104318db7b9cae595e591a08968017848f9cb767c",
+      "git_blob": "b4294ba6d636810c1cb9fcf4218213c179b6768d"
+    },
+    {
+      "group": "native_slot_terminal_metadata",
+      "path": ".cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB/diagnostic.json",
+      "state_path": "cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB/diagnostic.json",
+      "bytes": 400,
+      "sha256": "ee1514743a9ea4dcb05e84c6c57c1d5cd0f874d8e83286be83cee9f4eeb7656f",
+      "git_blob": "48c090858c421c8c707e9abde8972257bea212ba"
+    },
+    {
+      "group": "native_slot_terminal_metadata",
+      "path": ".cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB/diagnostic.process.json",
+      "state_path": "cache/integration/diagnostics/DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB/diagnostic.process.json",
+      "bytes": 49,
+      "sha256": "ad0d5e66d12bc70fea48dde7331a5347c66830973ef6f65fde04d1be744a697c",
+      "git_blob": "65fdd07776a5be67b729754ae0681d46ef5f535e"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/original-window-cycle-opening-design-7246.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/original-window-cycle-opening-design-7246.json",
+      "bytes": 10743,
+      "sha256": "55041dea9ff2c2dd50ac029b70199bafbdd0c55154f4155654ad687a36a63b0c",
+      "git_blob": "6771f2e472b3b22704773388c997fd205f5a3d14"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-discussion-engine-wall-wait-cc74/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-discussion-engine-wall-wait-cc74/manifest.json",
+      "bytes": 4795,
+      "sha256": "ce11755bbbdcb62bc765618ec9356e15ba32426f4a620fed7d69de911a629856",
+      "git_blob": "0e2d67be27f6b3b91b3103924375679956296a56"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-discussion-engine-wall-wait-cc74/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-discussion-engine-wall-wait-cc74/source.patch",
+      "bytes": 6252,
+      "sha256": "dced6c2e5f4c8a38c468d17ed6a3f40d8bd094459050773771876fd10a138e9c",
+      "git_blob": "b5c5767980010774b6d13526de89326011b67b67"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-final-schema-sort-cc74/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-final-schema-sort-cc74/manifest.json",
+      "bytes": 5827,
+      "sha256": "07108c24d6bd00b6cb75075127b326ec5e8bf4168b899c4518a79ca158cc54af",
+      "git_blob": "690d0f4b7015a51971ae3da700b26db345e5e89b"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-final-schema-sort-cc74/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-final-schema-sort-cc74/source.patch",
+      "bytes": 3593,
+      "sha256": "3f71243edabe3b760eb767823fd88273b7d96fa71c0fd9d67dda87f49bddf338",
+      "git_blob": "8e8818dce6d597d0e40c13c4abfd6c82c61a2ef8"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-native-publisher-v3-a5c/actual-static-result.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-native-publisher-v3-a5c/actual-static-result.json",
+      "bytes": 1048,
+      "sha256": "c32a42edd1d379fb61b8448e774e52187b00566627162e4efd5d822734dbf75c",
+      "git_blob": "ddd5f4ad5f26a6a4310548f3e0360d05ce91339c"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-cc74/integrated-review.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-cc74/integrated-review.json",
+      "bytes": 1702,
+      "sha256": "826b90a2cc0bdcaed4b83fbd6e43085f0758aca0788578f57ce223da21fe6136",
+      "git_blob": "a711ddfaed1a2dfb1f4502847a26194941550cdd"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-cc74/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-cc74/manifest.json",
+      "bytes": 7991,
+      "sha256": "39189e20b7d2ddf1a1a21e99c44b60594dddd8830b2344c4e5c2ebf4bdedfbef",
+      "git_blob": "11459a217ffc35d6e4fc603a84b57a0a5c1239dd"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-cc74/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-cc74/source.patch",
+      "bytes": 39425,
+      "sha256": "84fe0f9148bc5eca328fe68477e4dac54023a22047f0f9113e4124846ccf3bc9",
+      "git_blob": "83f90fa1560ed823e09eaad011c2f3a71f0fa5cb"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-native-slot-control-cc74/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-native-slot-control-cc74/manifest.json",
+      "bytes": 4804,
+      "sha256": "2d8babe31ebc22067fab0c3cb9af63f2fd176df1addb1603c56ff9509e0f56a8",
+      "git_blob": "a0b98d692dd4b1b770789b8e750e00e1eb2c469d"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-native-slot-control-cc74/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-ordinary-original-window-runtime-native-slot-control-cc74/source.patch",
+      "bytes": 9447,
+      "sha256": "05e4b19204c8f652fed65509717f25577e64ce63e5cadd2e331f8f79b5b9edd5",
+      "git_blob": "1dcd774e080c63578708a2326d3e302878b0350e"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-cycle-opening-7f0c/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-cycle-opening-7f0c/manifest.json",
+      "bytes": 6294,
+      "sha256": "240be784d918d787d3058decb816a758929a5376668e09e7256863708d463713",
+      "git_blob": "d0efe7b91bdfc0209a9fa4380a2e83445a05f6e3"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-cycle-opening-7f0c/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-cycle-opening-7f0c/source.patch",
+      "bytes": 33951,
+      "sha256": "4b1d1b96ab204b7483e9a32926fe59278f09b0c97df8563702c7a832e3c29d80",
+      "git_blob": "350946ac691154aa52eb732f558e4f92ca4828ab"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-owner-3e4c-actual/actual-static-result.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-owner-3e4c-actual/actual-static-result.json",
+      "bytes": 1140,
+      "sha256": "e8005db636e6f2ee5d57490d4da4823f829b6a3c588685f839a600b005abed6e",
+      "git_blob": "369c0f2206afd8f11f863493a56174f949988a52"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/consumer-three-source.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/consumer-three-source.json",
+      "bytes": 1089,
+      "sha256": "880cb5a414b047b0d21180c901b967b6d3ece40f8f36d1b7595ef985d3226b06",
+      "git_blob": "524ea74b7b14a799b40f26e35e4e4d44048fcfb2"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/consumer-three-source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/consumer-three-source.patch",
+      "bytes": 14976,
+      "sha256": "358b9115daef818bdd408337a1fab9e8187d25d083ae57d6f57e9dc54fd9549a",
+      "git_blob": "f1b5831666712ca67f5b74933fc8daf8109ce015"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/manifest.json",
+      "bytes": 5152,
+      "sha256": "70b87495019e708c3027415f3d74482359030aa6efc5e8cc1ca39816bd4488b9",
+      "git_blob": "191a84f64452fa2c196a992af013f9b30f35b226"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-original-window-route-and-book-7f0c/source.patch",
+      "bytes": 16631,
+      "sha256": "b65222f24594e56a34d362d82a32d0cf478593b2f51102ffcdc5843cac41062a",
+      "git_blob": "e4395272714f09ca18d0291202a7a1bc7539142a"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-full-restart-constructor-proposal.md",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-full-restart-constructor-proposal.md",
+      "bytes": 7891,
+      "sha256": "87204c99c1f604f28014f32eec354ca5b035402f8250365478799dc96e15ca25",
+      "git_blob": "e952577d9123988d4e0f79e7e348f5b8be9c11fd"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/actual-static-result.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/actual-static-result.json",
+      "bytes": 1223,
+      "sha256": "e03a2e1cedac64565e9b76588acb95ae0ad66da4ca76f020b845d81f08bb6fe8",
+      "git_blob": "f86c6baf0f4e24c57fb8f33b9fe279885ac40008"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/final-static.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/final-static.json",
+      "bytes": 652,
+      "sha256": "5c67c4490540709de99934091cb2e46ed6ba2cb599c5372d50f24c649140de8b",
+      "git_blob": "83d92967d555df3cb99de93fb2092a435270b555"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format-check.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format-check.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format-check.stdout.txt",
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "git_blob": "5e122f397b6d5d61b45621051851165eadce6a78"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/format.stdout.txt",
+      "bytes": 19,
+      "sha256": "413a709001976657cb743636fd34e48fc41d8d302d665460d3f874b3313da127",
+      "git_blob": "3110eee6fdcf112be64f64b680ff5662f027ab39"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/manifest.json",
+      "bytes": 986,
+      "sha256": "657899854adcc1771af8d0d4a12f9400745fb7e436643f300b2f63db08579569",
+      "git_blob": "2e542a8bea111902c9841caa27141a72807b2ff9"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/ruff.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/ruff.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/ruff.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/ruff.stdout.txt",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "git_blob": "1f5f344d054fae10f39140fb7199c99321d9190a"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/semantic-proof.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/semantic-proof.json",
+      "bytes": 349,
+      "sha256": "46e410748d40f3f8a376faaa579e4f7c42f45924eca331811380b91586748144",
+      "git_blob": "53e40c2b487d905e5bc3b06204ca1416eb02b4e3"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/source.patch",
+      "bytes": 2646,
+      "sha256": "12c990a97c5ca4a649f3e5b67c71c04d8a15023589a1c487c6409affb48e2da8",
+      "git_blob": "a2831af77fd7c4a838976a706a2b4606c8fb009c"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/strict-normal.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-paper-reader-owned-timing-72463/strict-normal.txt",
+      "bytes": 44,
+      "sha256": "281a094c39385b4d7b53e5db635f52158036861433c2a4975b9039e77a627a24",
+      "git_blob": "e303212559eb5cb50876ab5afa44e2ecb9cf6adf"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/inputs.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/inputs.json",
+      "bytes": 4850,
+      "sha256": "b5bb2cf4a2fbe83d8f4360a976dffa774609657ee314944fc1d883fc1aaf0401",
+      "git_blob": "0ae02f9b43e3f2025aa6bba6a7c21333dd450229"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/integrated-review.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/integrated-review.json",
+      "bytes": 1814,
+      "sha256": "519f403137068cb70a745ae39c4781f6ac77c9f8e527b83c4f9fd4b1f59e3a93",
+      "git_blob": "74c7bfc299259854ceee22f6d7bfb56fb5407ee7"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy-final-server.stderr",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy-final-server.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy-final-server.stdout",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy-final-server.stdout",
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "git_blob": "7df7328cfcc9aac186481be267e27a28345d2911"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy.stderr",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy.stderr",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy.stdout",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/mypy.stdout",
+      "bytes": 44,
+      "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+      "git_blob": "7c966e0ceeaf5833f3449664690345e5826f212e"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/root-p6-courier-proposed.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/root-p6-courier-proposed.patch",
+      "bytes": 1566,
+      "sha256": "c4836bf82ce47d5af2e08cfd138900446c69bf76bc19832c4392b73671792cbf",
+      "git_blob": "413223bca273de4f6b0f74c5aaf48da2f633ca30"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/source.patch",
+      "bytes": 15257,
+      "sha256": "93b27ac98d4c57c1147e052daf8f21f56bc5d909beff2baa0883cff8df00e850",
+      "git_blob": "2a9b3b977608771c01957362960db476c0a264ea"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/static-result.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-portal-process-guard-b4a8/static-result.json",
+      "bytes": 2652,
+      "sha256": "55aacd986cfdfed15ffbd0cfb260ab08440d13b62b061fb7c76737b3a8da9a25",
+      "git_blob": "10ed2455b35b9a72a703b7de766928cc2334ff62"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-format.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-format.txt",
+      "bytes": 27,
+      "sha256": "3fa62c94b1301255f0c64c429c668a4fabc4cb9d3848edb2790b607266d16092",
+      "git_blob": "0486d464a1ec5ee6a4212c157b9dc5ca49d21888"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-mypy.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-mypy.txt",
+      "bytes": 44,
+      "sha256": "7aefcacc6d445354a115cf76fcdea696165be7ad8cf9b86a60ea98727c6e96f6",
+      "git_blob": "bbcecd39a67ac0ab35adc7eab480f483744e30ed"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-ruff.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-ruff.txt",
+      "bytes": 20,
+      "sha256": "a4443afdcfb6d7363adb285762515ccf7cf50473b1a05c20c1a50f6bed4d26b0",
+      "git_blob": "7f6ba294132e156ccce54256b2567c8763f1b628"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-static-result.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/actual-root-static-result.json",
+      "bytes": 1652,
+      "sha256": "db6f95035bb8307169fa4771a38148035e44cd91705fcbf3fbaa83e2ed620823",
+      "git_blob": "eaf3862363266a20f3dc523986f76976b7c81099"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/combined-draft-manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/combined-draft-manifest.json",
+      "bytes": 1390,
+      "sha256": "07547854b69f6ec1d9d199aef9fb0e0e8b1831b497dda9a42ed4813723bc6cca",
+      "git_blob": "508b5de739479cc5e5ac3f48a77cc5e817b600b6"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/combined-source-test.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/combined-source-test.patch",
+      "bytes": 7186,
+      "sha256": "1372049b0bdf2f5427d1a05dec24973788e93939819eb643d51d5a0d46465826",
+      "git_blob": "034a5e3e6a4ca4de647ea33e0f8ea2afca189746"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/final-static.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/final-static.json",
+      "bytes": 1403,
+      "sha256": "2f40cbc2c8c56bf904a6fec38b391c8a2184858f72672174e25b5fac674ca08c",
+      "git_blob": "a40ed72ae781f4d45db697c33bc0841ef2230c0d"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/format-check.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/format-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/format-check.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/format-check.stdout.txt",
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "git_blob": "5e122f397b6d5d61b45621051851165eadce6a78"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/inputs.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/inputs.json",
+      "bytes": 1065,
+      "sha256": "d61b8d52c771ef77aacca77d93a4a10ea3ce0dba1e24e3bcb6fdfe73fd75c285",
+      "git_blob": "fbe2c2f2e2b2c2cae9bf5c1503cd8c8e7797b298"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/ruff.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/ruff.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/ruff.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/ruff.stdout.txt",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "git_blob": "1f5f344d054fae10f39140fb7199c99321d9190a"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/source.patch",
+      "bytes": 638,
+      "sha256": "fc1a1640b9d85d569113efc2a6ae96b2123be4f399e00bdf8e0fca94367708a5",
+      "git_blob": "df58ce3ba01369f469c8ca6e290a3da564430fd2"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/strict-normal.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/default-book-oracle-successor/strict-normal.txt",
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "git_blob": "7df7328cfcc9aac186481be267e27a28345d2911"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-inputs.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-inputs.json",
+      "bytes": 1196,
+      "sha256": "6825c3ecdf135e20e1471fd182c0eadb7b2426af92af97e105dc6ead0f656505",
+      "git_blob": "b61b8745f189d8f4656874b1c01229c6563ac172"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-manifest.json",
+      "bytes": 2371,
+      "sha256": "ae6631929b62c7c0c86f6e27aa88f27c290f512abc5f8f7ff09d9f24364dd280",
+      "git_blob": "a0547cb374db3903835abdc9f37a2887780c0491"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-source-test.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-source-test.patch",
+      "bytes": 8394,
+      "sha256": "79a08d1527f663693cd16c77dc917e1b1e6bded1837b6a5b5f48b7ea6c5b14a8",
+      "git_blob": "478c5ec0ed3806c20e92964e646944ee5376f185"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v2-inputs.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v2-inputs.json",
+      "bytes": 568,
+      "sha256": "b812ee828c809fb131d459065a4053537f09ed165c7601cea89a3a8de4f3f6ba",
+      "git_blob": "84ff635dcf7cb22014f55ee07dc56eb6958f7121"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v2-source-test.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v2-source-test.patch",
+      "bytes": 8452,
+      "sha256": "3f45cb24834c36d9420a705e9883964c774bde7399b6374efd0118fafd5fe877",
+      "git_blob": "3a2948d68aec923376798e9a56fbaca25824140f"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v2-strict-normal.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v2-strict-normal.txt",
+      "bytes": 277,
+      "sha256": "b9fd6781eb11a53bf53f621db768a0e3e32a6d05ae1f5d4bd7744d0bef6235e1",
+      "git_blob": "0872da3f09ae7c0d1295a7e5ec6c8e6ef3491e90"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v3-inputs.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v3-inputs.json",
+      "bytes": 383,
+      "sha256": "c1885d72f12f8797c97601036dbb1dd030ff4d3882b2c305724e1a61efc368d7",
+      "git_blob": "761a2ce94cbffb80056a9602afdf57583d2de900"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v3-source-test.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v3-source-test.patch",
+      "bytes": 8507,
+      "sha256": "3bb7d1488f0de7a0ae5ad4e7d22aea2e2b16bd287d5ca705b05f663b5f82c627",
+      "git_blob": "19f27554bb15ce98572f1b49cdfe5c9f273a5d42"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v3-strict-normal.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/final-v3-strict-normal.txt",
+      "bytes": 44,
+      "sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+      "git_blob": "be039eab13f26906e9936ceb482063d5cade6436"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format-check.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format-check.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format-check.stdout.txt",
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "git_blob": "5e122f397b6d5d61b45621051851165eadce6a78"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/format.stdout.txt",
+      "bytes": 22,
+      "sha256": "d807f3580f2470a7fe15ad89e1a6c08e4166ffe1e33d94152d605f0c46d21bfa",
+      "git_blob": "851cc66af728b86508364f4f9cd02966ee8b548d"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/integrated-strict-normal.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/integrated-strict-normal.txt",
+      "bytes": 277,
+      "sha256": "e5da49429f8c796a15b7ec98f99d51b4031a6904eafd6433716bbf20ccd616e3",
+      "git_blob": "f32737c322bd46552d974162b2f0b7854811170d"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/ruff.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/ruff.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/ruff.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/ruff.stdout.txt",
+      "bytes": 19,
+      "sha256": "82b3e6a6c090a57601d22943bd23fca9218d1031dbe5a7b754092f9a156b4f18",
+      "git_blob": "1f5f344d054fae10f39140fb7199c99321d9190a"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/source-only-manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/source-only-manifest.json",
+      "bytes": 1293,
+      "sha256": "d306484674d2c8880dd6f5cadf60ce8a767e8e992f60f0342543b145fb5a0037",
+      "git_blob": "dd45b75e6c83ca002212d69fb31e31dffd604bd5"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/source-only-strict-normal.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/source-only-strict-normal.txt",
+      "bytes": 43,
+      "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+      "git_blob": "7df7328cfcc9aac186481be267e27a28345d2911"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/source-only.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/source-only.patch",
+      "bytes": 1831,
+      "sha256": "c0710a2bf9a815e73c6889fb63f561abe0e660aa6dc0828617722ff4436957f5",
+      "git_blob": "94ed98e3ef9ba2027e400157550b8f3671656722"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/test-only.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-predict-only-discussion-7f0c/test-only.patch",
+      "bytes": 5355,
+      "sha256": "15139d78600de5989422d8ee56da8a3a6c01c5a8eb1381afc801bb29ba4d8377",
+      "git_blob": "c59e2699db512275e7411aaaa320f172763aadf1"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/app-only.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/app-only.patch",
+      "bytes": 871,
+      "sha256": "2b809950f0506ee0aaacf2a09efc7142cec88f8a7b5312f45aca1e0185a80d89",
+      "git_blob": "3e72230aab4b478f8cfdacdd62d8ca4b0808085f"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/final-association.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/final-association.json",
+      "bytes": 2451,
+      "sha256": "6b02a0e437dafa2abd51c57c93ad1ad421d6fae1f3df30262f6c86ceed9b9bd9",
+      "git_blob": "72d9f391537eb09e1a31ec3eb1c06d1705fd8421"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format-check.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format-check.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format-check.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format-check.stdout.txt",
+      "bytes": 25,
+      "sha256": "fd2299c9f1c6dc869070883e281051bfe93aacf66c1a3b0069f45b4aa410ca50",
+      "git_blob": "5e122f397b6d5d61b45621051851165eadce6a78"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/format.stdout.txt",
+      "bytes": 19,
+      "sha256": "413a709001976657cb743636fd34e48fc41d8d302d665460d3f874b3313da127",
+      "git_blob": "3110eee6fdcf112be64f64b680ff5662f027ab39"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/manifest.json",
+      "bytes": 3394,
+      "sha256": "0ebad69ca3e6c5c94498aadcc368a410fd0f1912de7b69689aa93f09be901cc2",
+      "git_blob": "fdf4dd5e3e59166930f14bd613c7d41e607da5cf"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/ruff.stderr.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/ruff.stderr.txt",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "git_blob": "e69de29bb2d1d6434b8b29ae775ad8c2e48c5391"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/ruff.stdout.txt",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-app-7f0c/ruff.stdout.txt",
+      "bytes": 169,
+      "sha256": "fbc325525c93a1ffdbcbb1981d983b4935fad0db3454cd5042087164662cfbad",
+      "git_blob": "45470f61d1ca0e06490ef127e573b1254a586671"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c-causal/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c-causal/manifest.json",
+      "bytes": 4275,
+      "sha256": "a0b7fd23cb83f9b86166da281171aa2cdac43455c7d366cde49c9f080951f6a0",
+      "git_blob": "1a43f37f0fd4c8cce144bca547f1fc74d1d2c3b3"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c-causal/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c-causal/source.patch",
+      "bytes": 8223,
+      "sha256": "3087096b78d1ed97f69e740aad970f89dbbe45d5973f689e6bb3b2debb790196",
+      "git_blob": "2c01f0c6f3c317b6dc2eb2ce4b65ef4e1b322e2f"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c/manifest.json",
+      "bytes": 7470,
+      "sha256": "c02a089426b28ecd3db3eb8bcfb1f581f5b5b7e14cb3a7e46b8869cc80a6f0cc",
+      "git_blob": "ddc497968e16555e165696884fb47ec9b43b4ac4"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-promotion-revocation-core-7f0c/source.patch",
+      "bytes": 20916,
+      "sha256": "0e90e53d4cd1aa4c45fe7abfb78ca20f68c6e46458dd569dabcd5787c3baf641",
+      "git_blob": "ed6a3a595274cdcd415db8f771bd513154fa633d"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-discussion-supplier-9ea45e/delivery.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-discussion-supplier-9ea45e/delivery.json",
+      "bytes": 17399,
+      "sha256": "b7ad64185d6c0bfbf35cc330d8316db7ba2778b4a59a27914d5621c17fcf0dee",
+      "git_blob": "f48ac8ea1ed381ed2de4eaff43726bb8f5d52f6a"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-admission-a2b8/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-admission-a2b8/manifest.json",
+      "bytes": 6205,
+      "sha256": "414125d9510b1fef24d819e8ee3557b17883d889010a24e07d0d37de7987a3eb",
+      "git_blob": "6525b4b429107a3293221c981ee6391b86e5efbd"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-admission-a2b8/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-admission-a2b8/source.patch",
+      "bytes": 9099,
+      "sha256": "e2d46a3b2926ef5d1e05f5a820c1ba8573b2ccc5d345b02562af02f0824e02c9",
+      "git_blob": "f090edac08089f0f0c560b5416571129727134dc"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-charter-queue-7246/manifest.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-charter-queue-7246/manifest.json",
+      "bytes": 3226,
+      "sha256": "2efbf928ee4d675d1544472c32ced2e7c7b015b3dd0858085670b160b52bced9",
+      "git_blob": "4ca1a3389c18cbb14acf5c6a664f02fbad1911c7"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-charter-queue-7246/source.patch",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/p7-timed-runtime-charter-queue-7246/source.patch",
+      "bytes": 6773,
+      "sha256": "166b46fe2edffa24249d470f0c6037ed280893330efbf542696620804b46a278",
+      "git_blob": "6524d14f16007e005bd0359275780e9cd7df567a"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/build.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/build.json",
+      "bytes": 241182,
+      "sha256": "3494d8948a36f9315531ec41c5fd8d633e336dcc9c92c10847ddaf49765e6c67",
+      "git_blob": "5af835383c320b5079dac27f1ec4b5747af6c144"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/cleanup.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/cleanup.json",
+      "bytes": 792,
+      "sha256": "78a47751f1478a8082986d897a22a3e4a6867b4a6d4b0fbe643a8f671f30a69b",
+      "git_blob": "9b3f85b46cb23d3c9d260459fdc720cedef2643f"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/input-metadata.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-5fca95b9/input-metadata.json",
+      "bytes": 131947,
+      "sha256": "0ff7995f64d1af04be14210a4eb90f9b76b60d611514b6c9d95b433a5663f92f",
+      "git_blob": "4d57215c758179d68c6942186cfbf324beb16c78"
+    },
+    {
+      "group": "p7_component_packets_and_reports",
+      "path": ".cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-9ea45edc/build.json",
+      "state_path": "cache/integration/p7-components-20261201/charter-product-integration-ecefe7-proposal/package-build-9ea45edc/build.json",
+      "bytes": 237975,
+      "sha256": "1c75ceba878947ac6133c4d37dae88e081819198056f66fc688e8f4b181b87b9",
+      "git_blob": "9808e4e3e412e897fb5452ff5178b9d9297754b8"
+    },
+    {
+      "group": "ready_continuation_and_memory",
+      "path": ".cache/integration/p7-browser-20261202/continuation.json",
+      "state_path": "cache/integration/p7-browser-20261202/continuation.json",
+      "bytes": 69485,
+      "sha256": "3603405379967d6a87f927c2edd01250e50ecd685f4265b459a4bc7c56d17def",
+      "git_blob": "d7260d5ff9cd4fca486e700aac8394b20f1c4508"
+    },
+    {
+      "group": "ready_continuation_and_memory",
+      "path": "C:/Users/NSDAA/.claude/projects/C--Users-NSDAA-CRYPTO/memory/project_pr-workflow.md",
+      "state_path": "claude-memory/project_pr-workflow.md",
+      "bytes": 16073,
+      "sha256": "3f0b2a266d947282eb7e9531dc1ea67c1a5806de16af863105350b89a94c2393",
+      "git_blob": "4d98290b6deffb8233125d4cfb087bb6cde12e66"
+    }
+  ]
+}

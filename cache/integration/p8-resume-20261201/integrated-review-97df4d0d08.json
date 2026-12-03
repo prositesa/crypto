@@ -2657,6 +2657,318 @@
         "One canonical followup29 CAS append after exact194092/86fd6001/28. All28 prior followups/root fields remain unchanged; the b14/d90 OPEN1 is retained before->after in this same record rather than inventing an earlier canonical OPEN29 write.",
         "This is bounded source closure only. New review bytes are not claimed synchronized, and actual exact-source qualification/cleanup remains necessary."
       ]
+    },
+    {
+      "reviewed_utc": "2026-12-03T00:00:26.547231+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review, no production/test authoring",
+      "verdict": "CLOSED0 bounded five-value/five-version Ollama settings intent DATA leaf source only, associated with actual merged7bd; all runtime and Linux controls remain UNRUN in this review",
+      "scope": "One new 78-line DATA model and its direct control definitions on immutable4dd, followed by the ordinary current-main merge7bd with the two new files byte-exact4dd. This does not authorize or qualify the absent authenticated SETTINGS writer, HUMAN producer, settings mutation or current-device lifecycle.",
+      "prior_review": {
+        "bytes": 204015,
+        "sha256": "a087e33392d5cd366aba7657f8db2defefa9c1a9e97bf394850ab4a93d031dc8",
+        "followups": 29,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "candidate": {
+        "initial_head": "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411",
+        "initial_tree": "0d46c0b199094cac5b758e9a3fd336a1a05fe37a",
+        "initial_base": "007ea1c22a7837e0bf94d17e8a14c47cbf050500",
+        "merged_head": "7bd00f4d65254fc3bc4f63781846624ef2e2f630",
+        "merged_tree": "f8e9e4d6359368a03e234dad8dd09c57767c4602",
+        "ordinary_current_main_parent": "f70c728c3755a34f4fd1a371e35e6974e2b9bfc2",
+        "parents": [
+          "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411",
+          "f70c728c3755a34f4fd1a371e35e6974e2b9bfc2"
+        ],
+        "branch": "codex/p8-ollama-settings-intent-20261203",
+        "identity": "Actual merged HEAD/tree, clean checkout and exact remote branch7bd independently read back before this CAS. An earlier pre-write guard stopped on the in-progress merge; no canonical/lock/temp write occurred then.",
+        "merge_association": "Independent git diff --quiet4dd..7bd for the two DATA paths returned0. The complete4dd..7bd change list is docs/HANDOFF.md, docs/spec/operations.md, docs/spec/readme-answers.md and tests/unit/config/test_posture_and_phase_gate.py; no existing product path changed. The foreign documentation/exit-consumer merge is preserved rather than claimed as a new DATA runtime qualification."
+      },
+      "checked": {
+        "closed_DATA_and_bounds": "OllamaSettingsIntent has exactly values and expected_versions. Both nested records require all five fixed integer fields. Frozen strict extra-forbid models introduce no default, actor, authenticated purpose, frame header, provider/profile, grant, writer or execution effect. All five engineering bounds match actual existing transport_policy._validate_ollama_limits: num_thread1..16, num_ctx1..131072, num_predict1..32768, timeout_s60..900, max_response_bytes1..4194304.",
+        "versions_and_absence": "All five expected versions are strict integers0..2**63-1. Actual Settings.DEFAULT_VERSION is0 when no row exists, while actual ConfigRow.version starts at1. This DATA carries expectations only; it cannot create version-zero rows, authenticate writes or choose operational H defaults.",
+        "canonical_binding": "canonical_bytes and body_sha256 use the shared encoder on model_dump(mode=python), binding all ten explicit public inputs. from_bytes accepts exact nonempty bytes only under existing health_wire.MAX_FRAME_BYTES=262144, validates the strict schema, then requires exact canonical bytes. Existing shared decoder and strict fields refuse duplicate keys, floats/exponents, malformed Unicode, unknown/missing/coerced fields and noncanonical whitespace/order.",
+        "actual_deep_JSON_boundary": "Actual canonical_json.loads_strict was read in full. It decodes UTF-8, computes nesting_depth with a nonrecursive bracket scan and refuses depths above MAX_NESTING32 BEFORE json.loads. The recursive parser is additionally wrapped in except(ValueError,RecursionError), converted into CanonicalJsonError, which derives from ValueError. from_bytes normalizes that family to the fixed OllamaSettingsIntentError args OLLAMA_SETTINGS_INTENT_REFUSED with suppressed cause; deeply nested raw JSON does not require an extra catch in this leaf. No blanket exception suppression or cancelled counterfeit-origin fence is added.",
+        "direct_control_definitions": "Read the independent literal golden bytes/digest, each-of-ten-input binding differences, both engineering edges, strict integer/coercion refusal, expected absence/version edges, missing/extra/scope denial, nested frozen/detached input, and malformed/noncanonical/oversize decoder controls. These definitions were not executed by this reviewer. No model_construct/object.__setattr__, own-code/DATA counterfeit or defining-origin guard is added.",
+        "source_and_merge_preservation": "Actual base-to4dd changes comprise only the new DATA source, new direct tests and the existing owned HANDOFF row. Actual4dd-to7bd changes comprise only the stated three documents and existing exit-consumer test. All seven pinned source/dependency files below are raw-Git byte-exact4dd and7bd. There is no I/O, clock, process, cancellation, cleanup or external lifetime introduced by this leaf."
+      },
+      "source_pins": [
+        {
+          "path": "src/trader_domain/ollama_settings_write.py",
+          "bytes": 2765,
+          "sha256": "fb3c7f88b4eb5d65ec969ea3afcc3f257b47e883b301b11cbe917247b1bf220b",
+          "same_raw_bytes_in_merged_successor": true
+        },
+        {
+          "path": "tests/unit/domain/test_ollama_settings_write.py",
+          "bytes": 8299,
+          "sha256": "201fea3f173591e25d65c2e9e7119e304d04fa77e734a93e6a06b3ee70ccfb31",
+          "same_raw_bytes_in_merged_successor": true
+        },
+        {
+          "path": "src/trader_domain/canonical_json.py",
+          "bytes": 10559,
+          "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+          "same_raw_bytes_in_merged_successor": true
+        },
+        {
+          "path": "src/trader_domain/health_wire.py",
+          "bytes": 23346,
+          "sha256": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123",
+          "same_raw_bytes_in_merged_successor": true
+        },
+        {
+          "path": "src/trader/config/settings.py",
+          "bytes": 11903,
+          "sha256": "ac97430864bc334b22387a365083dc9db964c43103aa1af2b37856f55c0d6163",
+          "same_raw_bytes_in_merged_successor": true
+        },
+        {
+          "path": "src/trader/config/rows.py",
+          "bytes": 2848,
+          "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b",
+          "same_raw_bytes_in_merged_successor": true
+        },
+        {
+          "path": "src/trader_safebox/attestd/transport_policy.py",
+          "bytes": 9411,
+          "sha256": "683013b2cf6cddf2f6e48e5135796c77ac5af40ebbf6e9bf5b88c42e591165c4",
+          "same_raw_bytes_in_merged_successor": true
+        }
+      ],
+      "validation_limits": [
+        "Source/Git/standard-library JSON-record reads and this CAS only; no project imports, Windows/Linux tests, SSH, probes, jobs, sync, privileged cleanup or production/test/tool mutations.",
+        "Author-reported compile/format/Ruff/strict mypy2 PASS is retained as reported, not rerun here. Parent current7bd full pre-gate is separate; this review does not predict its terminal result. Direct controls, runtime and Native remain UNRUN in this review.",
+        "The leaf produces no HUMAN authority, authenticated SETTINGS purpose, writer transaction, current-device lifecycle, H producer, BOOTSTRAP/default/profile grant, local-server readiness or phase GREEN.",
+        "Original P6 cleanup evidence investigation was read-only and grants no test3 namespace/files/lock cleanup. Global94773 retirement remains distinct from target debtHELD."
+      ],
+      "limits": [
+        "One CAS followup30 after exact204015/a087e333/29. All prior root fields and29 followups remain unchanged; the source C0 is bounded to actual4dd DATA and its byte-exact association with7bd.",
+        "No parallel report, Root publisher proposal acceptance, Native/runtime/phase acceptance or synchronized-publication claim follows."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-03T01:05:02.532315+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review; no offer production/test authoring and no runtime launch",
+      "verdict": "CLOSED0_SOURCE_ONLY for unapplied private Ollama persistence offer after bounded deferred-admission deadline repair; separate non-qualifying Grok x86 DIAG evidence association only",
+      "prior_review": {
+        "bytes": 212217,
+        "sha256": "fc9613b7262114f8be33d6537640042aa91dfc7fee77708bc23865da5afee4ba",
+        "followups": 30,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "scope": "Actual two-new-file persistence OFFER text and its original9174 API contracts, not installed code or a HUMAN writer. This same followup separately associates the completed GrokC677 x86 DIAG with previously reviewed component29; it grants no qualifying receipt, Native execution or target cleanup.",
+      "source_findings": [],
+      "historical_finding_and_repair": {
+        "id": "OLLAMA-SETTINGS-DEFERRED-ADMISSION-DEADLINE",
+        "severity": "Bounded stale queue-admission/I-O defect; no five-row write or HUMAN authority bypass was demonstrated",
+        "before_status": "OPEN1 reported from actual initial offer8e11acada953. _prepare checked the deadline when the job was constructed, but _join could later create a Task(owner.run(...)) after expiry. Actual original WriterThread._work performs require_full PRAGMA/file/lock checks before invoking _operation and its existing deadline guard. Thus an already-expired deferred first join could submit original Writer work and begin those checks, contrary to the no-expired-entry claim; the guard inside _operation already prevented the five-row write.",
+        "before_pins": [
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\before-open1-8e11acada953\\ollama_settings.py.txt",
+            "bytes": 11310,
+            "sha256": "8e11acada953bea8f6fac2ab947716a65be8cdabd49365008e4b9aa348681502"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\before-open1-8e11acada953\\test_ollama_settings.py.txt",
+            "bytes": 12587,
+            "sha256": "f6e9df1dac184f982c691f6d4d527d9ec2e5d369eaebc96fd5e19846f25a017e"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\before-open1-8e11acada953\\ollama-settings-private-persistence.offer.patch",
+            "bytes": 24642,
+            "sha256": "9aabbf16d8a632b85de30c0f4f4f27270624d486f5232a69b2f01263e749b7bd"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\before-open1-8e11acada953\\SOURCE_RETURN.json",
+            "bytes": 10462,
+            "sha256": "afd5e4f1ee1032197938d320aec73e65ff6a4df19296ff6e1f22e13b2bb20bc1"
+          }
+        ],
+        "after_status": "CLOSED0_SOURCE_ONLY_OFFER_UNAPPLIED",
+        "closure": "_join still creates exactly one retained owned Task, now targeting _run_owned. That coroutine checks the SAME immutable absolute deadline immediately before await repository.owner.run, with no suspension between the check and entering the original run implementation. Actual9174 WriterThread.run evaluates _submit_work synchronously inside asyncio.wrap_future before its first await. _submit_work uses the existing short metadata lock and ThreadPoolExecutor.submit; it does not await queue capacity/completion and no new queue, worker or timer is added. The check makes submission fresh at that boundary; it is not an atomic clock guarantee throughout lock acquisition/OS scheduling. Expiry after admission remains handled by the unchanged _operation/_pending guards.",
+        "controls": "New delayed-first-join controls cover exactly-at-deadline and+1ns, and the scheduled-late-owned-task control advances the actual ManualClock before calling the genuine original _run_owned. They count and forward actual owner._submit_work through the genuine SQLite Writer fixture; zero submissions and retained same timeout identity are asserted. All controls remain UNRUN.",
+        "preservation": "Independent AST comparison: of18 old source definitions/classes/methods only _SettingsWrite._join changes and only _run_owned is added. All14 old test/helper definitions, including11 old test functions, are AST-exact. The only added test definitions are the forwarding _submissions helper and the two deadline controls. All original FULL/postcommit/cancellation/result/row-version logic remains exact."
+      },
+      "offer": {
+        "status": "OFFER_ONLY_UNAPPLIED",
+        "root_base": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+        "intent_dependency": "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411",
+        "new_paths": [
+          "src/trader/store/repos/ollama_settings.py",
+          "tests/unit/store/test_ollama_settings.py"
+        ],
+        "new_paths_absent_at_root9174": true,
+        "successor_pins": [
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\ollama_settings.py.txt",
+            "bytes": 11625,
+            "sha256": "c18e45f5f9788781bd29f4d71c4d58be8aeeb7b7bd86b67ad194fb6105f16af9"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\test_ollama_settings.py.txt",
+            "bytes": 15890,
+            "sha256": "e8888215e8589aa073695513be81dde4228e2b0fbf1dc072f6fc771c26e93bed"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\ollama-settings-private-persistence.offer.patch",
+            "bytes": 28346,
+            "sha256": "e417b9d7c6fc38972a18b095374adf10a12daa3e3d2bcf2df836046a0b98917a"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\open1-deadline.successor.patch",
+            "bytes": 5533,
+            "sha256": "4e51242374937d53893ff6a62f6ce50b4d9c54df346140b721a3323b876b1fa1"
+          },
+          {
+            "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-ollama-settings-repository-offer-20261203\\SOURCE_RETURN.json",
+            "bytes": 13249,
+            "sha256": "80b4dcb215c28493da63bdf2512142c64687b4b62a37faa3c800d669fcb0fc60"
+          }
+        ],
+        "original_api_pins": {
+          "src/trader/store/writer_thread.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+            "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+          },
+          "src/trader/store/connection.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+            "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+          },
+          "src/trader/store/migrate.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "72bb7755309de6f3284ad4f0a75c16dc75520d6f",
+            "sha256": "6cbc321a2c8feb525bf84c0f22bb909492709033734f05da8b66d4a893524c1e"
+          },
+          "src/trader/store/audit_db.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "d4c0d7d153a34ec2a89083d14ddab811a867ef03",
+            "sha256": "3a18a15867a09fbf96e02b9be65cb682193fcc68aa5fa37175cec8e207ef3a8c"
+          },
+          "src/trader/store/repos/base.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "e18d01175a3bdb51d4451c327a79d2f5720dbb19",
+            "sha256": "506a0cf3542cf10b58e60276fe346924f8fb8bd687ed626bbeddbc5545493c3a"
+          },
+          "src/trader/store/repos/configuration.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "f864be086fb2175c42c1414d96ea98e919a9ebf6",
+            "sha256": "2dd978bd74f37c65571b7c8ea4e4e522f07a9b9cd511b28e99d9f0716c7ea2b1"
+          },
+          "src/trader/store/repos/models.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "8f18b5a0e6a50501ff47572b96ddbb99d146e1a6",
+            "sha256": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3"
+          },
+          "src/trader/config/rows.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "1744b50d5a3b1859f12cb4ebf6d39f483f870a99",
+            "sha256": "23ba7b637dd7aae16dce47a1b44ac3ac4e32a3c132227dad2aa75419e764b25b"
+          },
+          "src/trader/config/vocab.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "19e44d0556d8cdd5d145d6bb2508f0819c356da2",
+            "sha256": "206dd72f8adec1b910e5d8e2ecb7fe34b0d1382f1b33da841025769485013876"
+          },
+          "src/trader/admin/native_configuration.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "27e55401a151e302c67348135c71fe9e3773ebb6",
+            "sha256": "447329d7220d00f3195e82114512375ab5d9f3087803e7d7f3c02673a2b0ac8b"
+          },
+          "tests/unit/store/e4_support.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "f2afcdea2d10590fcb8724bcbf5ee5490d91c5d8",
+            "sha256": "91daf92f289f30e2ec997ee6f84f2c5fcdd79c484c00632c6abac4d2161ec6f5"
+          },
+          "tests/unit/store/runtime_support.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "28dfe61f8df2e67280f3ca04ca8f8d30754e7e25",
+            "sha256": "5041ba3330461bbe55feaebb1261112bb3f2ba44a8da6c85e08ea5d8428845da"
+          },
+          "tests/unit/store/test_native_configuration.py": {
+            "source": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+            "blob": "da3ef5a4bcbf21be482b785dac4cfc993c6c3731",
+            "sha256": "7c9307110f6257beaf65a963f77d8370a4523b6938b636f5a09d1214fe9e4538"
+          }
+        },
+        "all13_original_blob_and_SHA_pins_independently_matched": true
+      },
+      "checked": {
+        "ownership_and_original_FULL": "The primitive borrows the original Core WriterThread; _owned uses the actual owning thread/connection and same Clock, then require_full rechecks original synchronous mode/PRAGMA, held Store lock and file identity. _pending additionally requires the actual active transaction. _operation uses the original BEGIN IMMEDIATE/COMMIT context, which refuses nesting; it returns _Persisted only after that context exits. _Pending is a distinct immutable type with no completed-commit claim. No Store, schema, connection, executor, caller actor/auth callback or grant is created.",
+        "atomic_versions_and_source_SQL": "Five fixed key/version pairs are checked within the SAME original FULL using bound SQL and latest key version. Absence means0; actual previous version/audit_seq must be positive native ints and the previous original audited document is read through the existing reader. A mismatch conflicts even if current values/hash/audit match; the maximum SQL63 version refuses rather than overflows. No cross-job result inference or open key/SQL selector is introduced.",
+        "audit_before_effect_and_original_readback": "The existing AuditLog verifies the chain under the original Writer read budget. Each fixed H row first appends a complete configuration_row plus intent/effect_hash using append_pending, then uses original insert_pending and _original_row to read back exact canonical original bytes. All five belong to one transaction. Existing transaction rollback propagates actual precommit/readback/insert failures; no success is fabricated for a failed/uncertain original FULL. Postcommit clock movement does not create a new false failure in this primitive.",
+        "HUMAN_metadata_is_not_authority": "ConfigRow.ActorRef(HUMAN) and AuditContext(HUMAN,config.ollama.private) are fixed stored row/audit DATA only. The offer has no ingress, authenticated SETTINGS purpose, issuer, actual device/current-FULL admission producer or Core handler, and cannot establish those facts from metadata. A future original authenticated session must own the SAME Writer/FULL, call _pending, and perform its genuine live admission/device recheck before effects and before COMMIT. Its absence remains HOLD; this source C0 is not authority to use _operation as a HUMAN ingress.",
+        "result_error_and_cancel_lifetime": "Repeated/concurrent _join calls share one original Writer.run Task and never resubmit. Caller cancellation is caught while shielding that task; actual completion is consumed and cached before re-raising caller cancellation. Original Writer failure remains the same error with a fixed cancellation note, after the original FULL outcome; same-job rejoin returns the retained same receipt/error. A new stale job must conflict. No Future absence is treated as physical Writer retirement, and no new cancellation/cleanup manager or guessed duration is added.",
+        "currentM59_and_scope": "All13 supplied original blob/SHA pins were independently checked at Root9174, including NativeConfigurationRepository and native_configuration.py blob27e55401a151e302c67348135c71fe9e3773ebb6. No current M59 owner file is edited or replaced with the historical1f0 variant. Only the two absent/new offer paths are proposed; Source pins/release/policy/Core/Root remain untouched.",
+        "direct_control_source": "Read all original11 test functions and the two added deadline definitions. The fixture creates an actual core.db WriterThread with native Store/migrations and closes the owner. Real insert/readback failure controls exercise original rollback; queued cancellation and completion-after-cancel controls retain actual result/error. No fake database or authentication assertion is used. These persistence tests were not imported or executed."
+      },
+      "separate_Grok_x86_DIAG_evidence_association": {
+        "packet": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\grok-bootstrap-c677-diag-result-20261203.json",
+          "bytes": 1677,
+          "sha256": "8ac6a20898a6dff88cd1ccd19bbaf19ad28fa5e9cec9fe5f4bb7a8288bf1ab60"
+        },
+        "source": {
+          "head": "c677876776be8dfcaeac220137537e366eb4212a",
+          "tree": "4f7b6839dff707bb5f681caf4996a79fb934678d",
+          "reviewed_component_head": "3a92eccd94145775e3b878ceb5098fa1fba3728d",
+          "association": "Independent git diff --quiet3a92..c677 for scripts/linux_gate.py and tests/unit/scaffold/test_linux_gate_router.py returned0. The source tree object matches the packet; no full unrelated main review is implied."
+        },
+        "actual_terminal": {
+          "label": "DIAG-P8-GROK-BOOTSTRAP-C677-XB",
+          "session": 24642,
+          "process": {
+            "pid": 126316,
+            "terminal": true,
+            "exit": 0
+          },
+          "status": "DIAGNOSTIC_NOT_QUALIFYING",
+          "target": "x86",
+          "leg": "B",
+          "exit": 0,
+          "head_before": "c677876776be8dfcaeac220137537e366eb4212a",
+          "head_after": "c677876776be8dfcaeac220137537e366eb4212a",
+          "status_before": [],
+          "status_after": [],
+          "machine": "x86_64",
+          "python": "3.14.8",
+          "pytest_report": {
+            "exit_status": 0,
+            "outcomes": {
+              "passed": 30
+            },
+            "deselected": 0,
+            "failures": [],
+            "skips": {},
+            "skip_ids": {}
+          },
+          "summary_findings": []
+        },
+        "archive": {
+          "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P8-GROK-BOOTSTRAP-C677-XB.zip",
+          "bytes": 3342,
+          "sha256": "e23f38e3b943429a2f21d01df966b8ed4dd5aa146ed5548efb5a096847ef7405",
+          "members": 6,
+          "all_member_CRC_verified": true
+        },
+        "owned_cleanup_boundary": "The small Root packet reports the exact owned Docker label query exit0/rows[] and period RETURNED_TO_P6. This reviewer read the existing evidence only and did not query Docker or perform cleanup; no frozen qualifying source was created. HEAD/status unchanged is the diagnostic observation, not a qualifying full source receipt.",
+        "not_credited": [
+          "qualification",
+          "Native/ELF/Grok subject execution on test3",
+          "phase acceptance",
+          "historical94773 target namespace/files/locks cleanup",
+          "Root publication/HUMAN/settings runtime"
+        ],
+        "historical_limits": "Native94773 original UNKNOWN/refusal/frozen/target-held/locks remain unchanged. Global-period disposition is separate and does not free the target. Prior component29 source C0 is preserved and this DIAG30 result is associated without retagging it as qualification."
+      },
+      "limits": [
+        "Persistence source and controls remain an UNAPPLIED offer and all persistence runtime/Linux tests UNRUN. Author-reported compile/Ruff/mypy PASS is recorded as reported, not re-executed. Parent Store/path release and actual sequential integration/qualification remain necessary.",
+        "No source/test/tool edits, project imports, Windows/Linux tests, SSH, sync, process/namespace probes, credential/protected data reads, runtime allocation or cleanup performed by this review. Existing small public evidence ZIP was hashed and all six CRCs checked only.",
+        "One CAS31 append to the existing canonical review after exact212217/fc9613b7/30. All30 prior followups/root fields are preserved; no new parallel review/report, installed writer, HUMAN/default/profile/Root grant, qualifying receipt or phase GREEN is claimed. New review bytes are not claimed remotely synchronized."
+      ]
     }
   ]
 }

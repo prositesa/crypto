@@ -1,0 +1,73 @@
+{
+  "source": "7bd00f4d65254fc3bc4f63781846624ef2e2f630",
+  "tree": "f8e9e4d6359368a03e234dad8dd09c57767c4602",
+  "data_source": "4dd39cd61fcc29ba0f1e074900adf49e6a1ca411",
+  "base": "1f0cb1469fd2b478fad08997e455b86eb000e745",
+  "current_main": "f70c728c3755a34f4fd1a371e35e6974e2b9bfc2",
+  "matrix": {
+    "src/trader_domain/ollama_settings_write.py": {
+      "blob": "35dbc0a2079aa9604311702ebca29bbf9e96bb98",
+      "bytes": 2765,
+      "sha256": "fb3c7f88b4eb5d65ec969ea3afcc3f257b47e883b301b11cbe917247b1bf220b"
+    },
+    "tests/unit/domain/test_ollama_settings_write.py": {
+      "blob": "449d25b70ec0c1f2de48377fabc4582e7064cd4c",
+      "bytes": 8299,
+      "sha256": "201fea3f173591e25d65c2e9e7119e304d04fa77e734a93e6a06b3ee70ccfb31"
+    }
+  },
+  "patch": {
+    "bytes": 11851,
+    "sha256": "b483b3875ee889f9e4e22e91e31bc912f1a6737214986f1afeadf2377caacb69"
+  },
+  "contract": {
+    "constructor": "OllamaSettingsIntent(values: OllamaSettingsValues, expected_versions: OllamaSettingsVersions)",
+    "required_value_fields": [
+      "num_thread",
+      "num_ctx",
+      "num_predict",
+      "timeout_s",
+      "max_response_bytes"
+    ],
+    "required_version_fields": "same five; 0=absent as original Settings.DEFAULT_VERSION, stored rows begin1",
+    "api": [
+      "canonical_bytes()",
+      "body_sha256",
+      "from_bytes(bytes)"
+    ],
+    "authority": "VALIDATED_DATA_ONLY",
+    "no": [
+      "actor",
+      "purpose",
+      "challenge/frame/header",
+      "write",
+      "operating defaults",
+      "HUMAN grant",
+      "Root/peer/profile admission"
+    ]
+  },
+  "preservation": "New2 files only; all existing product/pins/MF unchanged. Merge adds3docs+currentmain verifier contract row; 4dd->7bd new2rawGitbytes exact.",
+  "review": {
+    "file": "p8-resume-20261201/integrated-review-97df4d0d08.json",
+    "followup": 30,
+    "bytes": 212217,
+    "sha256": "fc9613b7262114f8be33d6537640042aa91dfc7fee77708bc23865da5afee4ba",
+    "status": "SOURCE_CLOSED0"
+  },
+  "pregate": {
+    "session": 26569,
+    "exit": 0,
+    "B": [
+      "tests/architecture",
+      "tests/unit/config/test_posture_and_phase_gate.py",
+      "tests/unit/domain/test_ollama_settings_write.py"
+    ],
+    "A": [
+      "tests/unit/domain/test_ollama_settings_write.py"
+    ]
+  },
+  "runtime": "UNRUN; no Linux/SSH/native requested by this packet",
+  "qualification_accepted": false,
+  "phase_accepted": false,
+  "privileged_chain": "Actual authenticated SETTINGS issuer/FULL audited materialization/current-H5 producer/Root before-first-publish bridge remain absent and require original owner composition; no DATA->authority conversion."
+}

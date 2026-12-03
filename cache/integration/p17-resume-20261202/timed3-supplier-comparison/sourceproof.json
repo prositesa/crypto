@@ -1,0 +1,283 @@
+{
+  "status": "SEALED_READONLY_COMPARISON_AND_PENDING_MINIMAL_OWNER_OFFER_NO_SOURCE_ADOPTION",
+  "delivery": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\charter-product-integration-ecefe7-proposal\\p7-timed-discussion-supplier-9ea45e\\delivery.json",
+    "bytes": 17399,
+    "sha256": "b7ad64185d6c0bfbf35cc330d8316db7ba2778b4a59a27914d5621c17fcf0dee",
+    "commit": "9ea45edcbdaf3385ccaf8f9fca8a32fe8ea2bef2",
+    "tree": "8bf6e7f4c5713d7fa80ff1976fd02159c0521972",
+    "verified_named_files": 12,
+    "verified_definition_spans": 38,
+    "verification": "Reuse completed exact Git-blob/SHA/span verification; packet bytes reverified unchanged during this seal."
+  },
+  "receiver": {
+    "before": "19de1b36fb847fc8b4d82aac73cb64cc44e62356",
+    "after": "91e96c43a11f7ae864f687acd05b3959025c555a",
+    "relevant_paths_stable": [
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "receiver_blob": "40f2fcecb99bc79b860ef80fe0d5824c88ca1b33",
+        "after_blob": "40f2fcecb99bc79b860ef80fe0d5824c88ca1b33",
+        "sha256": "1c0125d2c5961189022172aa8dc8646c8c54984332d1df6d819cb3ff97858e47",
+        "identical": true
+      },
+      {
+        "path": "src/trader_domain/brain_portal_view.py",
+        "receiver_blob": "d40a36813b26cec7633bac6b9f6031619333554b",
+        "after_blob": "d40a36813b26cec7633bac6b9f6031619333554b",
+        "sha256": "a0bf905e2207ca3977385500ff540757bfca7cfc519b5a3d4af0f66a58eee714",
+        "identical": true
+      },
+      {
+        "path": "src/trader/agent/brain/readviews.py",
+        "receiver_blob": "be384d5d9ba4340ce183988fd4488be710f4178b",
+        "after_blob": "be384d5d9ba4340ce183988fd4488be710f4178b",
+        "sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+        "identical": true
+      },
+      {
+        "path": "src/trader_domain/clock_service.py",
+        "receiver_blob": "be57bad45d1e316635a93fd50c98f51d1bafc93e",
+        "after_blob": "be57bad45d1e316635a93fd50c98f51d1bafc93e",
+        "sha256": "0fdfc54c104e5c7560636420c52ec8f4302a1f831e37a7939a4188dfa411f81f",
+        "identical": true
+      },
+      {
+        "path": "src/trader_domain/brain_invocation.py",
+        "receiver_blob": "4e0168134109984ef8e171b3a67c2351f86a2fc7",
+        "after_blob": "4e0168134109984ef8e171b3a67c2351f86a2fc7",
+        "sha256": "aeb30c332950ab28c5391a8bdf4fb5de89ea055eac5ecdcf298f2713bdfac266",
+        "identical": true
+      }
+    ]
+  },
+  "data_only_minimal_offer": {
+    "purpose": "Only original DTO decoding prerequisites for ExchangeTimingV1/OriginalDeadlineV1/FinalDecisionOrigin; separate from producing/replaying timed journal records.",
+    "status": "P9 actual minimal owner offer/release still PENDING; no shared source lease is inferred.",
+    "original_definitions": [
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "TimingUnavailableReason",
+        "first": 2329,
+        "last": 2329,
+        "sha256": "47b355a1dda7dc79f984782017b3e9b4d030e10d24ea9284fda43bf4f946d143"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "ClockSampleV1",
+        "first": 2332,
+        "last": 2366,
+        "sha256": "e59fb26afab58d2ada2a1824dfe86738382776b0ba235a4f12817c8e3dd58bce"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "ClockEstimateV1",
+        "first": 2369,
+        "last": 2404,
+        "sha256": "cde1157ff69f570081b5df3f7aaa6acec0b31072c9383aab40b35c6abd97a9ca"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "ExchangeObservationV1",
+        "first": 2407,
+        "last": 2443,
+        "sha256": "b7280df05783c687aced78c4191c5851cf699a8e9c9ce6842d8d299ce64be7a2"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "ExchangeTimingV1",
+        "first": 2446,
+        "last": 2490,
+        "sha256": "633d1d038f4f5290b4c44d032b672afbf26624e58fa7e6576924d89049806128"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "OriginalDeadlineV1",
+        "first": 2493,
+        "last": 2504,
+        "sha256": "2a1509df5e6e679c0c9471d07625d5ae3f89d9082b23cd6b148bf162c991c719"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "FinalDecisionOrigin",
+        "first": 2774,
+        "last": 2787,
+        "sha256": "f1a86e2eea65c120535710bbbe486e0a9203188bebd7276aa8a5cd69c79d0a73"
+      },
+      {
+        "path": "src/trader_domain/clock_service.py",
+        "definition": "OwnedExchangeObservation",
+        "first": 91,
+        "last": 129,
+        "sha256": "d727d8584d121035381a0bcbc39f5b704c1f7c85b2b7f72f6c84e9517ae76067"
+      }
+    ],
+    "brain_records_missing_imports": {
+      "NS_PER_MS": "trader_domain.clock",
+      "ClockOffsetState": "trader_domain.clock",
+      "OffsetEstimate": "trader_domain.clock",
+      "OffsetObservation": "trader_domain.clock",
+      "OffsetReason": "trader_domain.clock",
+      "OffsetSample": "trader_domain.clock",
+      "OwnedExchangeObservation": "trader_domain.clock_service",
+      "RiskBook": "trader_domain.risk_intent",
+      "VenueId": "trader_domain.venues"
+    },
+    "clock_service_missing_imports": {
+      "OffsetObservation": "trader_domain.clock",
+      "OffsetSample": "trader_domain.clock"
+    },
+    "reuse_existing_exact_definitions": [
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "RecordModel",
+        "existing_ast_identical": true,
+        "first": 457,
+        "last": 466,
+        "sha256": "4afe250ee85c2f654e494204097310dda2be83537331ef11a3eddfc93f228580"
+      },
+      {
+        "path": "src/trader_domain/brain_records.py",
+        "definition": "ExchMs",
+        "existing_ast_identical": true,
+        "first": 435,
+        "last": 435,
+        "sha256": "9a0f23ff69d70ed3f88b100004e128985afe17274982bfedbe50b65ba7a2117f"
+      },
+      {
+        "path": "src/trader_domain/clock_service.py",
+        "definition": "_copy_estimate",
+        "existing_ast_identical": true,
+        "first": 41,
+        "last": 65,
+        "sha256": "7169da482c17d5d27bc58a86297754a312f1979c29b7999b3f0ad724728700dc"
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "definition": "OffsetSample",
+        "existing_ast_identical": true,
+        "first": 328,
+        "last": 372,
+        "sha256": "12f1f6bb0407596a0433fa811812b2aa9285624a4121a97250198af355e5f407"
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "definition": "OffsetEstimate",
+        "existing_ast_identical": true,
+        "first": 375,
+        "last": 405,
+        "sha256": "010b403904f4e2813807f79c36977da766b386fe2dc4593a105816082f3a1706"
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "definition": "OffsetObservation",
+        "existing_ast_identical": true,
+        "first": 408,
+        "last": 419,
+        "sha256": "bbbad739afb8927a9ab50503d50717810bd86511d38bf1dd115fc3b5d07ff598"
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "definition": "ClockOffsetState",
+        "existing_ast_identical": true,
+        "first": 220,
+        "last": 225,
+        "sha256": "3cc771ad690b0c52ef55572dafaf9371d21b6c77b90c98a168bb26175f8351dd"
+      },
+      {
+        "path": "src/trader_domain/clock.py",
+        "definition": "OffsetReason",
+        "existing_ast_identical": true,
+        "first": 228,
+        "last": 242,
+        "sha256": "b033885c74d75606556b0daf75cd61a1c332738f64c12b3ec40fc876819ca44b"
+      }
+    ],
+    "not_needed_for_this_data_closure": [
+      "TimingVersion1/3 and _native_timing_version",
+      "OriginalCallWindowV1",
+      "CyclePolicySnapshotV1/EnsemblePolicySnapshotV1/RoutingSnapshotV1",
+      "OriginalSingleScopeV1",
+      "AiDispatchRecordV3/AiCallRecordV3/AiCallRecordV4 or ManagementCompletionReceiptV1/publication_data",
+      "CycleStartedRecordV3/EpisodeOpenedRecord/DecisionRecordV3",
+      "RecordKind/RECORD_MODELS/RECORD_PAIRS/RECORD_READER_REVISION/record_capability_sha256",
+      "ObservedExchangeTime protocol, clock refresh/install/binding, producers, journal checkpoint changes"
+    ],
+    "callgraph": "ExchangeTimingV1 -> ExchangeObservationV1 -> ClockSampleV1/ClockEstimateV1 -> OwnedExchangeObservation -> existing _copy_estimate/OffsetSample/OffsetObservation. OriginalDeadlineV1 -> ExchangeTimingV1. FinalDecisionOrigin -> existing RecordModel/scalars/RiskBook only.",
+    "constraints": "Consume exact original definitions in existing owner modules; no new parallel module/type, parser, fake issuer, origin grant or source/runtime capability."
+  },
+  "separate_missing_native_producer_scope": {
+    "six_record_types": [
+      "CycleStartedRecordV3",
+      "EpisodeOpenedRecord",
+      "DecisionRecordV3",
+      "AiDispatchRecordV3",
+      "AiCallRecordV3",
+      "AiCallRecordV4"
+    ],
+    "additional_original_prerequisites": [
+      "timing version helpers",
+      "cycle/ensemble/routing snapshots",
+      "OriginalSingleScopeV1",
+      "brain_invocation.OriginalCallWindowV1",
+      "ManagementCompletionReceiptV1/publication_data for V4",
+      "actual producer/retained call/timing observer composition"
+    ],
+    "closed_reader_pairs": {
+      "receiver": 32,
+      "supplier": 48,
+      "ordinal_both": 10,
+      "timed_additions": [
+        "EPISODE_OPENED/1",
+        "CYCLE_STARTED/3",
+        "DECISION/3",
+        "AI_DISPATCH/3",
+        "AI_CALL/3",
+        "AI_CALL/4"
+      ],
+      "rule": "Original pair/capability and modern checkpoint adoption requires owner coordination; no ordinal/version cast or wholesale48-pair map copying."
+    }
+  },
+  "minimal_read_consumer_hunks_after_owner_release": [
+    {
+      "path": "src/trader_domain/brain_portal_view.py",
+      "scope": "Imports3 DATA types, timed version constant, PortalDiscussionOpening, PortalDiscussionDecisionV3 fields/validator and PortalDiscussionRow opening/hash/origin binding. Exclude unrelated adjacent PortalAiBook State/Write."
+    },
+    {
+      "path": "src/trader/agent/brain/readviews.py",
+      "scope": "Only after separate native producer/reader adoption: original record imports, typed facts/row/state/index/fold, _discussion_opening/_timed_discussion and _start union. discussion_view itself unchanged."
+    },
+    {
+      "path": "tests/unit/domain/test_private_discussion.py",
+      "scope": "Original timed codec node/imports once native DATA definitions available; old legacy controls remain."
+    }
+  ],
+  "existing_transport_unchanged_ast": [
+    "DiscussionRead",
+    "PortalDiscussionView",
+    "BrainReadProjection.discussion_view",
+    "AdminDiscussionReadV2",
+    "AdminDiscussionStateV2",
+    "brain_adminwire.decode_request/encode_reply/decode_reply",
+    "BrainAdmin.bind_discussion_projection/_discussion_read",
+    "BrainJournal.tail_from",
+    "CoreServer._admin_frame",
+    "PortalCoreClient.read_discussions"
+  ],
+  "do_not_copy": [
+    "Whole supplier branch or brain_records.py",
+    "Whole supplier app.py/core.py, which would remove current P17 account/Learning/recovery routes",
+    "P7 legacy app.js",
+    "Unrelated PortalAiBook write settings or baseline/management/Daily producer changes"
+  ],
+  "typed_contract": {
+    "file": "typed-consumer-contract.json",
+    "bytes": 16349,
+    "sha256": "cb4d2c9a8771bf6bfca3ca18f4c55054341d0133091b62d1bed9e01fd535db2a"
+  },
+  "next_bounded_owner_lease": {
+    "owner_offer": "P9 release only listed original brain_records DATA definitions/alias/imports and clock_service OwnedExchangeObservation/imports; P7 supplied source pins, ownership approval pending.",
+    "consumer_after_release": "P17 typed DTO/direct codec consumer + new frontend protocol/test hunks as separately claimed. Full readviews/native journal/producer/capability remains separately owner-held."
+  },
+  "execution": "Only these two canonical cache JSON files written. No source/Git/stage/sync mutations, code copying/adoption, new types, build/tests/runtime/Linux/SSH/Node/browser operations; no new acceptance."
+}

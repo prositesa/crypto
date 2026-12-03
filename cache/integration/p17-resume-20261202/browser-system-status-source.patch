@@ -1,0 +1,249 @@
+diff --git a/tests/browser/portal_v2.py b/tests/browser/portal_v2.py
+index 4157064283..8ef7bd074e 100644
+--- a/tests/browser/portal_v2.py
++++ b/tests/browser/portal_v2.py
+@@ -330,6 +330,7 @@ async def _run(
+                     observer = await _observer(browser, origin)
+                     try:
+                         session = await _open(observer, origin, value)
++                        await _system_status_unavailable_ui(observer, session)
+                         await _recovery_ui(observer, session, writer)
+                         as_of = await _balances_and_expiry(observer, session, writer)
+                         await _localization(observer, session, as_of)
+@@ -409,6 +410,131 @@ async def _open(browser: ObservedCDP, origin: str, value: HTTPData) -> str:
+     return session
+ 
+ 
++async def _system_status_unavailable_ui(  # noqa: PLR0915 -- One bounded genuine missing-producer/manual/offline sequence.
++    browser: ObservedCDP, session: str
++) -> None:
++    """This fixture has no AdminApi: original V1 refusal only, no positive status source."""
++    routes = ("/api/v2/system/live", "/api/v2/system/risk")
++    panel = ".learning-panel[aria-label='قراءات حالة النظام']"
++    root = "document.querySelector(" + json.dumps(panel) + ")"
++    assert not any(route in browser.requests for route in routes)
++    await browser.observe("window.location.hash='system'", session)
++    await browser.until(root + "?.querySelectorAll('.table-controls button').length===2", session)
++    assert await browser.observe(
++        root
++        + ".querySelectorAll('p[role=status]').length===2 && [..."
++        + root
++        + ".querySelectorAll('p[role=status]')].every(e=>e.textContent.includes('لم تُقرأ'))",
++        session,
++    )
++    assert await browser.observe(
++        "[...document.querySelectorAll('.safety-bar button')].length===3 && "
++        "[...document.querySelectorAll('.safety-bar button')].every(e=>e.disabled)",
++        session,
++    )
++    authority = await browser.observe(
++        "JSON.stringify([...document.querySelectorAll('.safety-bar button')]"
++        ".map(e=>[e.textContent,e.disabled]))",
++        session,
++    )
++    assert isinstance(authority, str)
++    assert not any(route in browser.requests for route in routes)
++    for index, route in enumerate(routes):
++        await browser.click(
++            panel + f" > .card:nth-of-type({index + 1}) .table-controls button:first-child",
++            session,
++        )
++        await browser.until(
++            root + f".querySelectorAll('p[role=status]')[{index}]"
++            ".textContent.includes('تعذّر قراءة البيانات')",
++            session,
++        )
++        requests = [key for key, path in browser.request_paths.items() if path == route]
++        assert len(requests) == 1
++        reply = await browser.call(
++            "Network.getResponseBody", {"requestId": requests[0]}, session=session
++        )
++        body = (
++            base64.b64decode(reply["body"], validate=True)
++            if reply["base64Encoded"]
++            else reply["body"].encode("utf-8")
++        )
++        assert 0 < len(body) <= 262_144
++        value = json.loads(body)
++        assert set(value) == {"projection", "data"}
++        assert value["projection"] == "private-system-status/v1"
++        data = value["data"]
++        assert set(data) == {"v", "request_id", "verb", "code"}
++        assert type(data["v"]) is int
++        assert data["v"] == 1
++        assert data["verb"] == "refused"
++        assert data["code"] == "UNAVAILABLE"
++        # Original HTTP owner mints this request identity; original Core refusal echoes it.
++        assert type(data["request_id"]) is str
++        assert len(data["request_id"]) == 32
++        assert all(char in "0123456789abcdef" for char in data["request_id"])
++        assert (route, 503) in browser.responses
++        assert browser.headers[route]["cache-control"] == "no-store"
++        assert browser.headers[route]["content-type"].split(";", 1)[0] == "application/json"
++        assert await browser.observe(
++            "!" + root + ".querySelector('.learning-summary,tbody,.source-reference') && "
++            "document.querySelector('.safety-bar').textContent.includes('حالة التشغيل غير متاحة')",
++            session,
++        )
++        if index == 0:
++            assert routes[1] not in browser.requests
++            assert await browser.observe(
++                root + ".querySelectorAll('p[role=status]')[1].textContent.includes('لم تُقرأ')",
++                session,
++            )
++    counts = tuple(browser.requests.count(route) for route in routes)
++    assert counts == (1, 1)
++    try:
++        await browser.call(
++            "Network.emulateNetworkConditions",
++            {"offline": True, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1},
++            session=session,
++        )
++        await browser.until(
++            "!navigator.onLine && [..."
++            + root
++            + ".querySelectorAll('.table-controls button')].every(e=>e.disabled)",
++            session,
++        )
++    finally:
++        primary = sys.exception()
++        try:
++            await browser.call(
++                "Network.emulateNetworkConditions",
++                {"offline": False, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1},
++                session=session,
++            )
++        except BaseException as secondary:
++            if primary is not None and primary is not secondary:
++                raise primary from secondary
++            raise
++    await browser.until(
++        "navigator.onLine && [..."
++        + root
++        + ".querySelectorAll('.table-controls button')].every(e=>!e.disabled)",
++        session,
++    )
++    assert tuple(browser.requests.count(route) for route in routes) == counts
++    assert await browser.observe(
++        "JSON.stringify([...document.querySelectorAll('.safety-bar button')]"
++        ".map(e=>[e.textContent,e.disabled]))===" + json.dumps(authority),
++        session,
++    )
++    assert await browser.observe(
++        "[..." + root + ".querySelectorAll('p[role=status]')]"
++        ".every(e=>e.textContent.includes('تعذّر قراءة البيانات'))",
++        session,
++    )
++    await browser.observe("window.location.hash='accounts'", session)
++    await browser.until("document.querySelector('.account-panel .account-form')", session)
++    assert tuple(browser.requests.count(route) for route in routes) == counts
++
++
+ async def _read(browser: CDP, session: str) -> None:
+     await browser.click(_READ, session)
+     await browser.until("document.querySelector('.account-panel tbody tr')", session)
+@@ -445,7 +571,8 @@ async def _recovery_body(browser: ObservedCDP, session: str) -> dict[str, Any]:
+ 
+ async def _recovery_limit(browser: CDP, session: str, limit: int) -> None:
+     await browser.observe(
+-        "(()=>{const e=document.querySelector('.learning-panel input[type=number]');"
++        "(()=>{const e=document.querySelector("
++        "'.learning-panel:has(input[type=number]) input[type=number]');"
+         "Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,"
+         + json.dumps(str(limit))
+         + ");e.dispatchEvent(new Event('input',{bubbles:true}));return true})()",
+@@ -463,9 +590,14 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+     first_seq = _recovery_sequence(writer, first[1][0])
+     second_seq = _recovery_sequence(writer, second[1][0])
+     await browser.observe("window.location.hash='system'", session)
+-    await browser.until("document.querySelector('.learning-panel input[type=number]')", session)
++    await browser.until(
++        "document.querySelector('.learning-panel:has(input[type=number]) input[type=number]')",
++        session,
++    )
+     await _recovery_limit(browser, session, 1)
+-    await browser.click(".learning-panel .table-controls button:first-of-type", session)
++    await browser.click(
++        ".learning-panel:has(input[type=number]) .table-controls button:first-of-type", session
++    )
+     await browser.until(
+         "document.querySelector('.learning-run h3 bdi')?.textContent==="
+         + json.dumps(str(first_seq)),
+@@ -484,8 +616,10 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+         session,
+     )
+     assert await browser.observe(
+-        "!window.__recovery_xss && !document.querySelector('.learning-panel img,"
+-        ".learning-panel script,.learning-panel iframe')",
++        "!window.__recovery_xss && !document.querySelector("
++        "'.learning-panel:has(input[type=number]) img,"
++        ".learning-panel:has(input[type=number]) script,"
++        ".learning-panel:has(input[type=number]) iframe')",
+         session,
+     )
+ 
+@@ -493,7 +627,9 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+     third_seq = _recovery_sequence(writer, third[1][0])
+     after_publish = _census(writer)
+     await _recovery_limit(browser, session, 2)
+-    await browser.click(".learning-panel .pagination button:last-child", session)
++    await browser.click(
++        ".learning-panel:has(input[type=number]) .pagination button:last-child", session
++    )
+     await browser.until(
+         "document.querySelector('.learning-run h3 bdi')?.textContent==="
+         + json.dumps(str(second_seq)),
+@@ -506,16 +642,20 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+     assert [row["event_id"] for row in continued["rows"]] == [second[1][0]]
+     assert continued["next_cursor"] is None
+     requests_before_previous = browser.requests.count(_RECOVERY)
+-    await browser.click(".learning-panel .pagination button:first-child", session)
++    await browser.click(
++        ".learning-panel:has(input[type=number]) .pagination button:first-child", session
++    )
+     await browser.until(
+         "document.querySelector('.learning-run h3 bdi')?.textContent==="
+         + json.dumps(str(first_seq)),
+         session,
+     )
+     assert browser.requests.count(_RECOVERY) == requests_before_previous
+-    await browser.click(".learning-panel .table-controls button:nth-of-type(2)", session)
++    await browser.click(
++        ".learning-panel:has(input[type=number]) .table-controls button:nth-of-type(2)", session
++    )
+     await browser.until(
+-        "document.querySelector('.learning-panel').textContent.includes("
++        "document.querySelector('.learning-panel:has(input[type=number])').textContent.includes("
+         + json.dumps(after_publish[0].row_hash)
+         + ")",
+         session,
+@@ -524,7 +664,9 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+     assert fresh["cut"]["row_hash"] == after_publish[0].row_hash
+     assert fresh["cut"]["outbox_sequence"] == third_seq
+     assert fresh["cut"] != initial["cut"]
+-    await browser.click(".learning-panel .pagination button:last-child", session)
++    await browser.click(
++        ".learning-panel:has(input[type=number]) .pagination button:last-child", session
++    )
+     await browser.until("document.querySelectorAll('.learning-run').length===2", session)
+     latest = await _recovery_body(browser, session)
+     assert latest["cut"] == fresh["cut"]
+@@ -537,7 +679,8 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+         session=session,
+     )
+     await browser.until(
+-        "!navigator.onLine && document.querySelector('.learning-panel p.account-unknown')",
++        "!navigator.onLine && document.querySelector("
++        "'.learning-panel:has(input[type=number]) p.account-unknown')",
+         session,
+     )
+     assert await browser.observe("document.querySelectorAll('.learning-run').length===2", session)
+@@ -548,7 +691,7 @@ async def _recovery_ui(  # noqa: PLR0915 -- One original source/cut/navigation/o
+     )
+     await browser.until(
+         "navigator.onLine && !document.querySelector("
+-        "'.learning-panel .table-controls button').disabled",
++        "'.learning-panel:has(input[type=number]) .table-controls button').disabled",
+         session,
+     )
+     assert browser.requests.count(_RECOVERY) == request_count

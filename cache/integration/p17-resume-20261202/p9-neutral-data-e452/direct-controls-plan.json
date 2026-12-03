@@ -1,0 +1,26 @@
+{
+  "status": "FOLLOWUP_DIRECT_CONTROLS_PLAN_ONLY_NO_TEST_SOURCE_OR_EXECUTION",
+  "supplier_existing_span": {
+    "path": "tests/unit/domain/test_private_discussion.py",
+    "head": "9ea45edcbdaf3385ccaf8f9fca8a32fe8ea2bef2",
+    "decorator_start_line": 114,
+    "function_start_line": 115,
+    "end_line": 189,
+    "function": "test_timed_discussion_codec_preserves_original_opening_and_optional_paper_origin",
+    "self_contained_with_existing_root_legacy_builder": true,
+    "producer_or_v3_journal_import_needed": false,
+    "coverage": "Original typed timing/DTO/aw codec positive with optional origin and missing-origin join refusal; no extreme signed clock/unknown/full joins"
+  },
+  "recommended_new_single_path_if_own_controls_preferred": "tests/unit/domain/test_private_discussion_timed_data.py",
+  "root_claim_needed_before_source_write": true,
+  "controls": [
+    "Literal timing oracle: +/-2**80 native offset with host=1700000000000000123-offset, native OffsetSample and OffsetEstimate(NO_TRADE,(OFFSET_ALARM,),...) through OwnedExchangeObservation/ExchangeTiming. Expect exchange_ms=1700000000000 exactly; preserve signed offset/host/sample text/numeric data and no ENTRY credit.",
+    "Original SOURCE_UNAVAILABLE with no observation and OFFSET_UNAVAILABLE with selected_sample=None/ordered original reasons retain all unknown/null fields through aw encode/decode; unavailable origin cannot construct OriginalDeadline. No current-clock read or invented pair.",
+    "P7-shaped Opening/Decision/Row with actual supplied deadline/ref/settings origin: aw AdminDiscussionStateV2 roundtrip retains same query/request ID and typed nested data; canonical bytes retain omission of final_origin whenNone. Typed v3 is DTO-only, not a journal v3 record.",
+    "Mutate opening hash, decision opening-ref, final_origin identity, source symbol or pack one at a time; actual row validation refuses each mismatched join. Known final outcome without final-call ref refuses. Native bool version3 and extra authority fields refuse.",
+    "Original v1/v2 request golden bytes and unknown/null decision DTO fields unchanged, existing closed discussion request tag/query semantics unchanged. Existing scalar262144 frame refusal controls reused; no cap widening."
+  ],
+  "runtime": "UNRUN",
+  "qualification": "NONE",
+  "source_written": false
+}

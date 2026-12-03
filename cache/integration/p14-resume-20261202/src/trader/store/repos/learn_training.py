@@ -7,7 +7,6 @@ All effects use the existing FULL writer and its append-only audit/outbox.
 from __future__ import annotations
 
 import hashlib
-from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -476,51 +475,52 @@ class LearnTrainingRepository:
             raise RepositoryError("MEMORY_ORIGINAL_CORE_TRANSACTION_REQUIRED")
         if writer._active_read_budget() is None:  # noqa: SLF001 -- Store-owned pending read preserves its caller's physical lease.
             raise RepositoryError("MEMORY_ORIGINAL_READ_BUDGET_REQUIRED")
-        writer.check_read_budget()
-        document = loads_strict(snapshot_json)
-        if not isinstance(document, dict):
-            raise RepositoryError("MEMORY_SNAPSHOT_DOCUMENT_REQUIRED")
-        sources, cut = document.get("sources"), document.get("cut")
-        if not isinstance(sources, list) or not isinstance(cut, dict):
-            raise RepositoryError("MEMORY_SOURCE_CUT_REQUIRED")
-        as_of, highwater = cut.get("as_of_ns"), cut.get("training_audit_highwater")
-        if type(as_of) is not int or type(highwater) is not int or min(as_of, highwater) < 0:
-            raise RepositoryError("MEMORY_SOURCE_CUT_REFUSED")
-        seen: set[str] = set()
-        for item in sources:
-            self._deadline(deadline_ns)
+        with writer.narrow_read_budget(lambda: self._deadline(deadline_ns)):
             writer.check_read_budget()
-            if not isinstance(item, dict):
-                raise RepositoryError("MEMORY_ORIGINAL_SOURCE_REQUIRED")
-            reference = AutopsyExampleRef.from_bytes(canonical_bytes(item.get("example_ref")))
-            if reference.example_id in seen:
-                raise RepositoryError("MEMORY_SOURCE_DUPLICATE")
-            seen.add(reference.example_id)
-            original = self._training(writer, reference.example_id)
-            if original is None or reference != AutopsyExampleRef.of(original.example):
-                raise RepositoryError("MEMORY_ORIGINAL_EXAMPLE_CHANGED")
-            projected = project_paper_observation(
-                original.example,
-                source_event_id=original.source_event_id,
-                source_sha256=original.source_sha256,
-                recorded_ns=original.recorded_ns,
-                closed_utc_ns=original.closed_utc_ns,
-                quality_json=original.quality_json,
-                exclusions=original.exclusions,
-                as_of_ns=as_of,
-            )
-            observation = PaperObservation.from_bytes(canonical_bytes(item.get("observation")))
-            if projected is None or observation != projected:
-                raise RepositoryError("MEMORY_ORIGINAL_OBSERVATION_CHANGED")
-            sequence = writer.query(
-                "SELECT audit_seq FROM training_example WHERE example_id=?",
-                (reference.example_id,),
-            )[0][0]
-            if type(sequence) is not int or sequence > highwater:
-                raise RepositoryError("MEMORY_SOURCE_AFTER_TRAINING_CUT")
-            self._memory_autopsy_pending(writer, original, item)
-            self._deadline(deadline_ns)
-            writer.check_read_budget()
+            document = loads_strict(snapshot_json)
+            if not isinstance(document, dict):
+                raise RepositoryError("MEMORY_SNAPSHOT_DOCUMENT_REQUIRED")
+            sources, cut = document.get("sources"), document.get("cut")
+            if not isinstance(sources, list) or not isinstance(cut, dict):
+                raise RepositoryError("MEMORY_SOURCE_CUT_REQUIRED")
+            as_of, highwater = cut.get("as_of_ns"), cut.get("training_audit_highwater")
+            if type(as_of) is not int or type(highwater) is not int or min(as_of, highwater) < 0:
+                raise RepositoryError("MEMORY_SOURCE_CUT_REFUSED")
+            seen: set[str] = set()
+            for item in sources:
+                self._deadline(deadline_ns)
+                writer.check_read_budget()
+                if not isinstance(item, dict):
+                    raise RepositoryError("MEMORY_ORIGINAL_SOURCE_REQUIRED")
+                reference = AutopsyExampleRef.from_bytes(canonical_bytes(item.get("example_ref")))
+                if reference.example_id in seen:
+                    raise RepositoryError("MEMORY_SOURCE_DUPLICATE")
+                seen.add(reference.example_id)
+                original = self._training(writer, reference.example_id)
+                if original is None or reference != AutopsyExampleRef.of(original.example):
+                    raise RepositoryError("MEMORY_ORIGINAL_EXAMPLE_CHANGED")
+                projected = project_paper_observation(
+                    original.example,
+                    source_event_id=original.source_event_id,
+                    source_sha256=original.source_sha256,
+                    recorded_ns=original.recorded_ns,
+                    closed_utc_ns=original.closed_utc_ns,
+                    quality_json=original.quality_json,
+                    exclusions=original.exclusions,
+                    as_of_ns=as_of,
+                )
+                observation = PaperObservation.from_bytes(canonical_bytes(item.get("observation")))
+                if projected is None or observation != projected:
+                    raise RepositoryError("MEMORY_ORIGINAL_OBSERVATION_CHANGED")
+                sequence = writer.query(
+                    "SELECT audit_seq FROM training_example WHERE example_id=?",
+                    (reference.example_id,),
+                )[0][0]
+                if type(sequence) is not int or sequence > highwater:
+                    raise RepositoryError("MEMORY_SOURCE_AFTER_TRAINING_CUT")
+                self._memory_autopsy_pending(writer, original, item)
+                self._deadline(deadline_ns)
+                writer.check_read_budget()
 
     def _memory_autopsy_pending(
         self, writer: WriterConnection, original: StoredTraining, item: dict[str, object]
@@ -1149,13 +1149,16 @@ class LearnTrainingRepository:
                 raise RepositoryError("TRAINING_COMMITTED_PAGE_REQUIRED")
             active = writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the caller's physical lease and original deadline.
 
-            def check() -> None:
-                if active:
-                    writer.check_read_budget()
+            def child_check() -> None:
                 self._deadline(deadline_ns)
 
-            budget = nullcontext() if active else writer.read_budget(check)
+            budget = (
+                writer.narrow_read_budget(child_check)
+                if active
+                else writer.read_budget(child_check)
+            )
             with budget:
+                check = writer.check_read_budget
                 check()
                 require_full(writer)
                 verified = AuditLog(writer, self.clock, abort_check=check).verify_new()

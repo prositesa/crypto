@@ -1,0 +1,848 @@
+diff --git a/deploy/router/brain_root_policy.py b/deploy/router/brain_root_policy.py
+index 50664d9bfd..3670617b1d 100644
+--- a/deploy/router/brain_root_policy.py
++++ b/deploy/router/brain_root_policy.py
+@@ -991,7 +991,9 @@ class RootPolicy:
+         if any(list(ids) != sorted(set(ids)) for ids in self.schemas.values()):
+             raise helper.HelperError("approved schema ids must be sorted and unique")
+         if any(
+-            _SCHEMA.fullmatch(item) is None for ids in self.schemas.values() for item in ids
++            item != "review.v2" and _SCHEMA.fullmatch(item) is None
++            for ids in self.schemas.values()
++            for item in ids
+         ) or any(self.schemas[name] for name in ("STATUS", "VERSION")):
+             raise helper.HelperError("approved schema rows refused")
+ 
+diff --git a/scripts/linux_cli_install_control.py b/scripts/linux_cli_install_control.py
+index ccb6c110eb..37cac23589 100644
+--- a/scripts/linux_cli_install_control.py
++++ b/scripts/linux_cli_install_control.py
+@@ -43,7 +43,7 @@ SOURCE_PINS = {
+         "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
+     ),
+     "deploy/router/brain_root_policy.py": (
+-        "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
++        "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59"
+     ),
+     "deploy/router/brain_spawn_helper.py": (
+         "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
+diff --git a/src/trader/sys/service/paper_execution.py b/src/trader/sys/service/paper_execution.py
+index 1710952c32..ed32e28d0e 100644
+--- a/src/trader/sys/service/paper_execution.py
++++ b/src/trader/sys/service/paper_execution.py
+@@ -8,6 +8,7 @@ from __future__ import annotations
+ 
+ import asyncio
+ import weakref
++from contextlib import asynccontextmanager
+ from fractions import Fraction
+ from functools import partial
+ from typing import TYPE_CHECKING, Never
+@@ -53,7 +54,7 @@ from trader_domain.venue_models import VenueScope
+ from trader_domain.venues import VenueId
+ 
+ if TYPE_CHECKING:
+-    from collections.abc import Coroutine
++    from collections.abc import AsyncIterator, Coroutine
+ 
+     from trader.config.settings import Settings
+     from trader.execution.engine import ExecutionReport
+@@ -290,6 +291,7 @@ class NativePaperExecution:
+         self._wait_ns = paper_processing_wait_ms(report_wait) * NS_PER_MS
+         self._facts_max_age_ns = observation_facts_max_age_ns(parts.settings)
+         self._lock = asyncio.Lock()
++        self._operation_tail: asyncio.Future[None] | None = None
+         self._wake = asyncio.Event()
+         self._subscription: EventSubscription | None = None
+         self._startup = self._recovery = None
+@@ -470,7 +472,7 @@ class NativePaperExecution:
+         await self._wait_public_keys(deadline)
+         if self._is_closed():
+             return
+-        async with self._lock:
++        async with self._operation_turn():
+             if self._is_closed():
+                 return
+             await self._observe_market(deadline)
+@@ -533,7 +535,7 @@ class NativePaperExecution:
+             self._wake.clear()
+             if self._is_closed():
+                 return
+-            async with self._lock:
++            async with self._operation_turn():
+                 if self._is_closed():
+                     return
+                 if self._dirty == self._observed_dirty:
+@@ -617,6 +619,30 @@ class NativePaperExecution:
+         ):
+             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE")
+ 
++    @asynccontextmanager
++    async def _operation_turn(self) -> AsyncIterator[None]:
++        """Reserve FIFO ownership briefly; wait and perform original work outside the lock."""
++        async with self._lock:
++            previous = self._operation_tail
++            finished: asyncio.Future[None] = self._loop.create_future()
++            self._operation_tail = finished
++
++        def retire(_previous: asyncio.Future[None] | None = None) -> None:
++            if not finished.done():
++                finished.set_result(None)
++            if self._operation_tail is finished:
++                self._operation_tail = None
++
++        try:
++            if previous is not None:
++                await asyncio.shield(previous)
++            yield
++        finally:
++            if previous is not None and not previous.done():
++                previous.add_done_callback(retire)
++            else:
++                retire()
++
+     async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:
+         requests = self._requests
+         task = self._loop.create_task(operation)
+@@ -654,7 +680,7 @@ class NativePaperExecution:
+     async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
+         from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
+ 
+-        async with self._lock:
++        async with self._operation_turn():
+             self._admit(intent, deadline_ns)
+             await self._observe_market(deadline_ns)
+             # FRESH-FACTS-AT-RECHECK-20261121: every read the risk engine must take again (a
+@@ -680,7 +706,7 @@ class NativePaperExecution:
+         return await self._retain(self._evaluate(intent, deadline_ns))
+ 
+     async def _evaluate(self, intent: TradeIntent, deadline_ns: int) -> IntakeResult:
+-        async with self._lock:
++        async with self._operation_turn():
+             self._admit(intent, deadline_ns)
+             await self._observe_market(deadline_ns)
+             return await self._intake.evaluate(intent, self._occupancy.occupied(intent))
+@@ -690,7 +716,7 @@ class NativePaperExecution:
+         return await self._retain(self._prepare_settings(intent, deadline_ns))
+ 
+     async def _prepare_settings(self, intent: TradeIntent, deadline_ns: int) -> SettingsOutcome:
+-        async with self._lock:
++        async with self._operation_turn():
+             self._admit(intent, deadline_ns)
+             await self._observe_market(deadline_ns)
+             await self._intake.evaluate(intent, self._occupancy.occupied(intent))
+diff --git a/tests/unit/deploy/test_brain_clock_daemon_relay.py b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+index 0d5455e66b..24233f7c25 100644
+--- a/tests/unit/deploy/test_brain_clock_daemon_relay.py
++++ b/tests/unit/deploy/test_brain_clock_daemon_relay.py
+@@ -49,7 +49,7 @@ _NATIVE_SECONDS = 45
+ _PINS = {
+     "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+-    "brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
++    "brain_root_policy.py": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
+     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/deploy/test_brain_root_policy.py b/tests/unit/deploy/test_brain_root_policy.py
+index 799c36a24e..b4c1adb465 100644
+--- a/tests/unit/deploy/test_brain_root_policy.py
++++ b/tests/unit/deploy/test_brain_root_policy.py
+@@ -906,3 +906,54 @@ if __name__ == "__main__":
+     if sys.argv[1:] != ["--root-native-policy"]:
+         raise RuntimeError("explicit --root-native-policy fixture mode required")
+     _native_policy_main()
++
++
++def test_declared_management_review_schema_is_accepted_in_the_actual_table(
++    installed_table: tuple[Path, Path],
++) -> None:
++    release, _table = installed_table
++    selected = policy.RootPolicy.from_paths(release)
++    assert selected.schemas["FINAL"] == ("brain.decision.v1", "review.v2")
++    assert selected.schemas["STATUS"] == selected.schemas["VERSION"] == ()
++
++
++@pytest.mark.parametrize(
++    "schema",
++    [
++        "review.v1",
++        "review.v3",
++        "review.v02",
++        "Review.v2",
++        "review.V2",
++        "review.v2.extra",
++        "review.v2suffix",
++    ],
++)
++def test_other_review_schema_ids_remain_refused_in_a_sorted_bound_table(
++    installed_table: tuple[Path, Path],
++    schema: str,
++) -> None:
++    release, table = installed_table
++    original = table.read_text(encoding="utf-8")
++    before = 'FINAL = ["brain.decision.v1", "review.v2"]'
++    assert original.count(before) == 1
++    replacement = "FINAL = " + json.dumps(sorted(("brain.decision.v1", schema)))
++    table.write_text(original.replace(before, replacement, 1), encoding="utf-8")
++    _receipt(release, table)
++    with pytest.raises(helper.HelperError, match="approved schema rows refused"):
++        policy.RootPolicy.from_paths(release)
++
++
++@pytest.mark.parametrize("kind", ["STATUS", "VERSION"])
++def test_management_review_schema_does_not_populate_schema_free_kinds(
++    installed_table: tuple[Path, Path],
++    kind: str,
++) -> None:
++    release, table = installed_table
++    original = table.read_text(encoding="utf-8")
++    before = kind + " = []"
++    assert original.count(before) == 1
++    table.write_text(original.replace(before, kind + ' = ["review.v2"]', 1), encoding="utf-8")
++    _receipt(release, table)
++    with pytest.raises(helper.HelperError, match="approved schema rows refused"):
++        policy.RootPolicy.from_paths(release)
+diff --git a/tests/unit/deploy/test_brain_status_cancel_native.py b/tests/unit/deploy/test_brain_status_cancel_native.py
+index cb87bb90d4..79689828ea 100644
+--- a/tests/unit/deploy/test_brain_status_cancel_native.py
++++ b/tests/unit/deploy/test_brain_status_cancel_native.py
+@@ -45,7 +45,7 @@ from trader_domain.clock import SystemClock  # noqa: E402
+ _PINS = {
+     "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+-    "brain_root_policy.py": "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c",
++    "brain_root_policy.py": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
+     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
+     "brain_startup_coordinator.py": (
+         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
+diff --git a/tests/unit/risk/strategies.py b/tests/unit/risk/strategies.py
+index 016af4e296..c2d9fb6471 100644
+--- a/tests/unit/risk/strategies.py
++++ b/tests/unit/risk/strategies.py
+@@ -1269,6 +1269,8 @@ def _mv_account(item: MvVenue, rows: Sequence[MvRow]) -> tuple[AccountState, Pap
+         nav_units=item.equity,
+         reference_capital_usd=item.equity,
+         fast_realized_pnl_usd=Decimal(0),
++        realized_day_pnl_usd=Decimal(0),
++        total_hwm_nav=Decimal(1),
+     )
+     return account, guard
+ 
+diff --git a/tests/unit/risk/test_engine_app.py b/tests/unit/risk/test_engine_app.py
+index 5cb93cd8c2..f2969e73d6 100644
+--- a/tests/unit/risk/test_engine_app.py
++++ b/tests/unit/risk/test_engine_app.py
+@@ -801,6 +801,8 @@ def _paper_guard(case: FamilyCase, authorities: StaticAuthorities | None) -> Sta
+                 nav_units=D(10_000),
+                 reference_capital_usd=D(10_000),
+                 fast_realized_pnl_usd=D(0),
++                realized_day_pnl_usd=D(0),
++                total_hwm_nav=D(1),
+             ),
+         ),
+         as_of_ns=NOW_UTC_NS,
+diff --git a/tests/unit/risk/test_native_paper_prepared_entry.py b/tests/unit/risk/test_native_paper_prepared_entry.py
+index 34d9daf445..5a207cf8c4 100644
+--- a/tests/unit/risk/test_native_paper_prepared_entry.py
++++ b/tests/unit/risk/test_native_paper_prepared_entry.py
+@@ -1,8 +1,8 @@
+ """Real native PAPER retained-refusal leases; not executable ENTRY/TX1 proof.
+ 
+-The economic fixture declares its original component input. A real audited refusal
+-is issued by RiskEngine, never an invented approval or prepared decision. Genuine
+-G1/S9 approved-entry integration remains a separate prerequisite.
++Local controls use the original public/Core/PAPER service startup. A real audited
++refusal is issued by RiskEngine, never an invented approval or prepared decision.
++Approved-entry integration remains a separate prerequisite.
+ """
+ 
+ import asyncio
+@@ -21,6 +21,7 @@ from tests.unit.risk.engine_support import entry_case, on_book
+ from tests.unit.service.test_app import settings_at
+ from tests.unit.service.test_paper_runtime import (
+     _existing_financial_store,
++    _native_source_runtime,
+     _physical_reaped,
+     _started,
+     _UnavailablePreview,
+@@ -34,6 +35,7 @@ from trader.risk.native_paper import NativePaperRiskRepository
+ from trader.risk.paper_prepared import NativePaperPreparedEntry
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.service.paper_runtime import NativePaperRuntime
++from trader.sys.service.paper_service import NativePaperService
+ from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
+ from trader_domain.risk_intent import RiskBook, TradeIntent
+ 
+@@ -89,11 +91,33 @@ async def _native_case(
+     assert _physical_reaped(runtime)
+ 
+ 
++@asynccontextmanager
++async def _genuine_native_case(
++    directory: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> AsyncIterator[tuple[NativePaperService, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
++    async with _native_source_runtime(directory, monkeypatch) as service:
++        runtime = service.runtime
++        assert runtime is not None
++        try:
++            repository = await _started(runtime)
++            yield (
++                service,
++                repository,
++                RiskEngine(repository, _UnavailablePreview()),
++                on_book(entry_case(), RiskBook.PAPER)[0],
++            )
++        finally:
++            await service.close()
++        assert _physical_reaped(runtime)
++
++
+ def test_paper_preparation_requires_actual_retained_committed_receipt(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
+             before = repository._capture_root()
+             with pytest.raises(InvalidCommit, match="RETAINED_COMMITTED_RECEIPT_REQUIRED"):
+                 async with engine.prepare_paper_entry(intent):
+@@ -105,10 +129,11 @@ def test_paper_preparation_requires_actual_retained_committed_receipt(
+ 
+ 
+ def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
+             answer = await engine.evaluate(intent)
+             receipt = repository.lookup(EvaluationRequest(intent))
+             assert receipt is not None
+@@ -130,7 +155,7 @@ def test_paper_preparation_retains_actual_audited_refusal_without_new_publicatio
+ 
+ 
+ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+-    financial_case: _FinancialCase, monkeypatch: pytest.MonkeyPatch
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """The lease is judged by content (PRICE-MOVES-LIMIT-ORDERS-20261119): a clock-only
+     successor of the same financial Root keeps it, an invalidated clock still refuses.
+@@ -140,7 +165,7 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+     """
+ 
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
+             answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+                 before = repository._capture_root()
+@@ -159,10 +184,11 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(
+ 
+ 
+ def test_paper_prepared_foreign_task_has_no_lease(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, _, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, _, engine, intent):
+             answer = await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+ 
+@@ -177,13 +203,16 @@ def test_paper_prepared_foreign_task_has_no_lease(
+ 
+ 
+ def test_paper_prepared_closed_runtime_withdraws_retained_lease(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (runtime, _, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (service, _, engine, intent):
++            runtime = service.runtime
++            assert runtime is not None
+             await engine.evaluate(intent)
+             async with engine.prepare_paper_entry(intent) as prepared:
+-                await runtime.close()
++                await service.close()
+                 with pytest.raises(
+                     (InvalidCommit, RuntimeError), match=r"LEASE_CHANGED|LIFETIME_CHANGED"
+                 ):
+@@ -194,10 +223,11 @@ def test_paper_prepared_closed_runtime_withdraws_retained_lease(
+ 
+ 
+ def test_paper_prepared_observer_cancellation_retires_exact_lease(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, _, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, _, engine, intent):
+             await engine.evaluate(intent)
+             entered = asyncio.Event()
+             observed: list[weakref.ReferenceType[NativePaperPreparedEntry]] = []
+@@ -228,10 +258,11 @@ def test_paper_prepared_observer_cancellation_retires_exact_lease(
+ 
+ 
+ def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
+             await engine.evaluate(intent)
+             before = repository._capture_root()
+             lock = repository._admissions[RiskBook.PAPER]
+@@ -259,10 +290,11 @@ def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
+ 
+ 
+ def test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception(
+-    financial_case: _FinancialCase,
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def scenario() -> None:
+-        async with _native_case(financial_case) as (_, repository, engine, intent):
++        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
+             answer = await engine.evaluate(intent)
+             before = repository._capture_root()
+             entered = asyncio.Event()
+diff --git a/tests/unit/risk/test_r10_mutation_controls.py b/tests/unit/risk/test_r10_mutation_controls.py
+index 5b1da71fcd..a67ad1fa3f 100644
+--- a/tests/unit/risk/test_r10_mutation_controls.py
++++ b/tests/unit/risk/test_r10_mutation_controls.py
+@@ -269,6 +269,8 @@ def _canary_case(
+                 nav_units=D(10_000),
+                 reference_capital_usd=D(10_000),
+                 fast_realized_pnl_usd=D(0),
++                realized_day_pnl_usd=D(0),
++                total_hwm_nav=D(1),
+             ),
+         ),
+     )
+diff --git a/tests/unit/risk/test_reservation_factory.py b/tests/unit/risk/test_reservation_factory.py
+index 9f10f5a6b6..896765cd18 100644
+--- a/tests/unit/risk/test_reservation_factory.py
++++ b/tests/unit/risk/test_reservation_factory.py
+@@ -154,6 +154,8 @@ def _okx_case(*, domain_active: bool = True) -> FamilyCase:
+                     nav_units=D(10_000),
+                     reference_capital_usd=D(10_000),
+                     fast_realized_pnl_usd=D(0),
++                    realized_day_pnl_usd=D(0),
++                    total_hwm_nav=D(1),
+                 ),
+             ),
+         ),
+diff --git a/tests/unit/scaffold/test_linux_cli_install_control.py b/tests/unit/scaffold/test_linux_cli_install_control.py
+index a2ca1a764a..ca338ee04e 100644
+--- a/tests/unit/scaffold/test_linux_cli_install_control.py
++++ b/tests/unit/scaffold/test_linux_cli_install_control.py
+@@ -320,7 +320,7 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
+             "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
+         ),
+         "deploy/router/brain_root_policy.py": (
+-            "d767df33e093fedd70660a5eacad77f2ef79f5e374dfa4beebb5dc2c2362087c"
++            "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59"
+         ),
+         "deploy/router/brain_spawn_helper.py": (
+             "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
+diff --git a/tests/unit/service/test_default_paper_execution.py b/tests/unit/service/test_default_paper_execution.py
+index 69b688396d..d2d93eff34 100644
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -1584,3 +1584,125 @@ async def _retire_request_observer[T](
+         if primary is not None:
+             secondary.insert(0, primary)
+         raise BaseExceptionGroup("request observer cleanup", secondary) from None
++
++
++def test_actual_market_writer_wait_does_not_hold_execution_lock(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """The original Writer pause must not retain a facade lock across I/O."""
++
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++            await service.start_execution()
++            with _pause_request_market(owner) as (entered, release):
++                intent = _actual_new_intent(owner)
++                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++                observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                try:
++                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    assert not owner._lock.locked()
++                finally:
++                    release.set()
++                    await observer
++
++    run_async(scenario())
++
++
++def test_actual_requests_keep_fifo_after_waiting_observer_is_cancelled(  # noqa: PLR0915 -- One genuine owner lifecycle.
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:  # noqa: PLR0915 -- Preserve order and physical release in one lifetime.
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++            await service.start_execution()
++            original = type(owner._intake).evaluate
++            code = original.__code__
++            monitor = sys.monitoring
++            tool = next(index for index in range(6) if monitor.get_tool(index) is None)
++            seen: list[asyncio.Task[object]] = []
++
++            def entered_intake(actual: object, _offset: int) -> None:
++                task = asyncio.current_task()
++                if actual is code and task in owner._requests:
++                    assert task is not None
++                    seen.append(task)
++
++            monitor.use_tool_id(tool, "actual-paper-intake-order")
++            previous = monitor.register_callback(tool, monitor.events.PY_START, entered_intake)
++            local = monitor.get_local_events(tool, code)
++            monitor.set_local_events(tool, code, monitor.events.PY_START)
++            try:
++                with _pause_request_market(owner) as (entered, release):
++                    intent = _actual_new_intent(owner)
++                    deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++                    first = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                    second = third = None
++                    try:
++                        assert await asyncio.to_thread(
++                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++                        )
++                        (first_owned,) = owner._requests
++                        second = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                        await asyncio.sleep(0)
++                        await asyncio.sleep(0)
++                        (second_owned,) = owner._requests - {first_owned}
++                        second.cancel()
++                        with pytest.raises(asyncio.CancelledError):
++                            await second
++                        third = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                        await asyncio.sleep(0)
++                        await asyncio.sleep(0)
++                        (third_owned,) = owner._requests - {first_owned, second_owned}
++                        assert not second_owned.done()
++                        assert not third_owned.done()
++                    finally:
++                        release.set()
++                        first_result = await first
++                        if third is not None:
++                            third_result = await third
++                    second_result = await asyncio.shield(second_owned)
++                    assert seen == [first_owned, second_owned, third_owned]
++                    assert not first_result.replayed
++                    assert second_result.replayed
++                    assert third_result.replayed
++                    assert first_result.answer is not None
++                    assert first_result.answer is second_result.answer is third_result.answer
++            finally:
++                monitor.set_local_events(tool, code, local)
++                monitor.register_callback(tool, monitor.events.PY_START, previous)
++                monitor.free_tool_id(tool)
++                assert type(owner._intake).evaluate is original
++
++    run_async(scenario())
++
++
++def test_cancelled_waiting_operation_does_not_release_live_predecessor(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
++            await service.start_execution()
++            with _pause_request_market(owner) as (entered, release):
++                intent = _actual_new_intent(owner)
++                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++                first = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                waiting = third = None
++                try:
++                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    waiting = asyncio.create_task(owner._evaluate(intent, deadline))
++                    await asyncio.sleep(0)
++                    third = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
++                    await asyncio.sleep(0)
++                    await asyncio.sleep(0)
++                    waiting.cancel()
++                    with pytest.raises(asyncio.CancelledError):
++                        await waiting
++                    await asyncio.sleep(0)
++                    assert not third.done()
++                    assert owner.pending == 2
++                finally:
++                    release.set()
++                    await first
++                    if third is not None:
++                        await third
++
++    run_async(scenario())
+diff --git a/tests/unit/service/test_paper_runtime.py b/tests/unit/service/test_paper_runtime.py
+index 48aa6d8041..7af9f7b65d 100644
+--- a/tests/unit/service/test_paper_runtime.py
++++ b/tests/unit/service/test_paper_runtime.py
+@@ -6,8 +6,8 @@ import sqlite3
+ import sys
+ import threading
+ import weakref
+-from collections.abc import Iterator
+-from contextlib import closing, contextmanager
++from collections.abc import AsyncIterator, Iterator
++from contextlib import asynccontextmanager, closing, contextmanager
+ from dataclasses import replace
+ from decimal import Decimal
+ from pathlib import Path
+@@ -26,7 +26,11 @@ from tests.unit.store.runtime_support import Background, HeldWriter, queued_jobs
+ from tests.unit.store.test_e4_paper import _DeclaredFinancialData
+ from tests.unit.store.test_native_configuration import _seed_data
+ from trader.admin.ctl.market_source import _make_configuration_reader
+-from trader.config.keys import EXEC_REPORT_WAIT_MS, PAPER_FEE_MAKER_RATE, PHASE_5_JOURNAL_KEYS
++from trader.config.keys import (
++    EXEC_REPORT_WAIT_MS,
++    PAPER_FEE_MAKER_RATE,
++    PHASE_5_JOURNAL_KEYS,
++)
+ from trader.config.registry import Key
+ from trader.config.rows import ConfigRow
+ from trader.config.settings import Settings, build_settings
+@@ -64,6 +68,7 @@ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.store.writer_thread import WriterThread
+ from trader.sys.service.paper_configuration import NativePaperConfiguration
+ from trader.sys.service.paper_runtime import NativePaperRuntime
++from trader.sys.service.paper_service import NativePaperService
+ from trader_domain.clock import ClockOffsetPolicy, SystemClock
+ from trader_domain.paper_config import PaperConfigAvailability
+ from trader_domain.paper_financial import (
+@@ -421,23 +426,41 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path:
+         asyncio.run(scenario())
+ 
+ 
+-def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
+-    tmp_path: Path,
+-) -> None:
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
++@asynccontextmanager
++async def _native_source_runtime(
++    directory: Path, monkeypatch: pytest.MonkeyPatch
++) -> AsyncIterator[NativePaperService]:
++    from tests.unit.service.test_native_paper_inputs import (  # noqa: PLC0415 -- Original positive startup; avoid the existing test-fixture import cycle.
++        _factory_case,
+     )
+-    with _financial(tmp_path) as (paper, clock_config):
+ 
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
++    async with _factory_case(directory, monkeypatch) as service:
++        yield service
++
++
++def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def scenario() -> None:
++        async with _native_source_runtime(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert runtime is not None
+             try:
+                 owner = await _started(runtime)
+                 assert owner is not None
++                paper = runtime._opened_paper
++                assert paper is not None
++                predecessor = await asyncio.to_thread(paper.restore_native_risk)
++                before = owner.read(RiskBook.PAPER)
++                assert before is not None
++                assert owner.read(RiskBook.LIVE) is None
++                publications = await paper.owner.run(
++                    lambda writer: writer.query(
++                        "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
++                    )
++                )
++                publication_count = publications[0][0]
++                assert isinstance(publication_count, int)
+                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
+                 engine = RiskEngine(owner, _UnavailablePreview())
+                 answer = await engine.evaluate(intent)
+@@ -446,30 +469,35 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
+                 receipt = owner.lookup(EvaluationRequest(intent))
+                 assert receipt is not None
+                 assert receipt.answer == answer
+-                assert receipt.after.revision == receipt.before.revision + 1 == 1
++                # Native STATE observation precedes this distinct DECISION FULL.
++                assert receipt.before.revision == before.stamp.revision + 1
++                assert receipt.after.revision == receipt.before.revision + 1
+                 assert len(receipt.records) == 1
+                 assert engine.audit_failures == 0
+                 snapshot = owner.read(RiskBook.PAPER)
+                 assert snapshot is not None
+                 source = await owner.capture_source_async(snapshot.stamp)
+-                assert source.risk_revision == 1
++                assert source.risk_revision == receipt.after.revision
+                 assert source.risk_audit_head == receipt.records[-1].record_hash
+-                assert source.economic_source == native_source()
+-                assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
++                assert source.economic_source == predecessor.source.economic_source
++                assert all(row.status is StateStatus.RESTORED for row in before.states)
++                assert all(row.status is StateStatus.RESTORED for row in snapshot.states)
++                assert owner.read(RiskBook.LIVE) is None
+                 # Original idempotence: no second publication/record for the same intent.
+                 assert await engine.evaluate(intent) == answer
+                 assert owner.read(RiskBook.PAPER) == snapshot
+             finally:
+-                await runtime.close()
++                await service.close()
+             assert _physical_reaped(runtime)
++            assert await asyncio.to_thread(
++                paper.owner.call,
++                lambda writer: writer.query(
++                    "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
++                ),
++                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++            ) == [(publication_count + 2,)]
+ 
+-        asyncio.run(scenario())
+-        assert paper.owner.call(
+-            lambda writer: writer.query(
+-                "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+-            ),
+-            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+-        ) == [(2,)]
++    asyncio.run(scenario())
+ 
+ 
+ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all(
+@@ -480,13 +508,6 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+     the whole history (measured 1063-1077 ms after a decision FULL, DIAG-PATHNEXT-ec82b564-B2).
+     The committed state read back is the same: receipt, revision, audit head and idempotence.
+     Mutant: drop the trust extension (full replay after every FULL) -> the reset count is RED."""
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
+     resets: list[str] = []
+     original_reset = PaperRepository._reset
+ 
+@@ -494,13 +515,15 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+         resets.append(threading.current_thread().name)
+         original_reset(self)
+ 
+-    with _financial(tmp_path) as (paper, clock_config):
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
++    async def scenario() -> None:
++        async with _native_source_runtime(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert runtime is not None
+             try:
+                 owner = await _started(runtime)
+                 assert owner is not None
++                before = owner.read(RiskBook.PAPER)
++                assert before is not None
+                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
+                 engine = RiskEngine(owner, _UnavailablePreview())
+                 monkeypatch.setattr(PaperRepository, "_reset", counted_reset)
+@@ -510,22 +533,24 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
+                 receipt = owner.lookup(EvaluationRequest(intent))
+                 assert receipt is not None
+                 assert receipt.answer == answer
+-                assert receipt.after.revision == receipt.before.revision + 1 == 1
++                # Native STATE observation precedes this distinct DECISION FULL.
++                assert receipt.before.revision == before.stamp.revision + 1
++                assert receipt.after.revision == receipt.before.revision + 1
+                 snapshot = owner.read(RiskBook.PAPER)
+                 assert snapshot is not None
+                 source = await owner.capture_source_async(snapshot.stamp)
+-                assert source.risk_revision == 1
++                assert source.risk_revision == receipt.after.revision
+                 assert source.risk_audit_head == receipt.records[-1].record_hash
+                 assert await engine.evaluate(intent) == answer
+             finally:
+-                await runtime.close()
++                await service.close()
+             assert _physical_reaped(runtime)
+ 
+-        asyncio.run(scenario())
++    asyncio.run(scenario())
+ 
+ 
+ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement(
+-    tmp_path: Path,
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+     """CONTENT-NOT-POINTER-ON-ORDER-PATH-20261122: the TX1 plan, its later currentness check and
+     the pre-entry setting compare the Root's financial content and the durable financial
+@@ -534,36 +559,38 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
+     FULL (a committed decision) refuses. Mutant: pointer identity -> the second assertion is RED."""
+     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
+ 
+-    settings = _functional_paper_runtime_settings(
+-        tmp_path / "settings",
+-        (
+-            next(key for key in PHASE_5_JOURNAL_KEYS if key.name == "exec.journal.db_timeout_ms"),
+-            EXEC_REPORT_WAIT_MS,
+-        ),
+-    )
+-    with _financial(tmp_path) as (paper, financial_clock):
+-        system_clock = financial_clock.clock
+-        assert type(system_clock) is SystemClock
+-        clock_config = replace(financial_clock, time_source=_DeclaredPublicClock(system_clock))
+-
+-        async def scenario() -> None:
+-            runtime = NativePaperRuntime(settings, paper, clock_config)
++    async def scenario() -> None:
++        async with _native_source_runtime(tmp_path, monkeypatch) as service:
++            runtime = service.runtime
++            assert runtime is not None
+             try:
+                 owner = await _started(runtime)
+                 assert owner is not None
+                 root, coordinate = owner._root_and_coordinate()
+                 assert plans_module._financially_unmoved(owner, root, coordinate)
+-                await owner.clock_source().probe_once()
++                native_clock = service.clock_bundle
++                assert native_clock is not None
++                await native_clock.service.refresh_round()
++                assert native_clock.service.estimate().usable_for_signing
+                 assert owner._capture_root() is not root  # a real volatile replacement
+                 assert plans_module._financially_unmoved(owner, root, coordinate)
+                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
+-                await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
++                answer = await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
++                assert answer.approval is None
++                assert answer.protection_approval is None
++                receipt = owner.lookup(EvaluationRequest(intent))
++                assert receipt is not None
++                assert receipt.answer == answer
++                assert receipt.after.revision == receipt.before.revision + 1
++                source = await owner.capture_source_async(receipt.after)
++                assert source.risk_revision == receipt.after.revision
++                assert source.risk_audit_head == receipt.records[-1].record_hash
+                 assert not plans_module._financially_unmoved(owner, root, coordinate)
+             finally:
+-                await runtime.close()
++                await service.close()
+             assert _physical_reaped(runtime)
+ 
+-        asyncio.run(scenario())
++    asyncio.run(scenario())
+ 
+ 
+ def test_cancelled_real_risk_publication_retains_writer_then_refuses_late_commit(

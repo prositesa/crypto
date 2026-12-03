@@ -1,0 +1,230 @@
+{
+  "APIs": {
+    "app": "Existing close_brain_dependents first seals actual BrainService orders, then exact original tool.close->bootstrap.quiesce_tool_books->brain_owned.aclose; initialized brain=None so startup failures do not read an unbound closure.",
+    "consumer": "BrainOrderConsumer(journal,clock,authorities=actualBrainOrderAuthorities,load_pack,bootstrap=None,prepare=None,preview:BrainRiskPreview|None=None); notify/advance/close/require_service_binding/last_run. No new worker/queue/timer/book/ledger.",
+    "mapper": "Existing618 financial projection retained; CoreIntentMetadata plus subclass CoreIntentInputs with registered authority. Explicit preview_intent_of(actualDecisionV1,core,entry_terms) retains same V1 and all authority fields None; no V1-to-V2 conversion/assumed arming.",
+    "paper": "ONE actual bootstrap.submit_tool only; no preliminary evaluate/reservation. Same returned/rechecked RiskVerdict and report retained. Actual result and RISK_REF append live inside same retained child, so observer cancellation does not drop completed result/reference. Unknown Core EV blocks entry before submit.",
+    "preview_ports": "BrainRiskPreview(gate:existingRiskGate,prepare:actualCorePreviewPreparer). Production remains UNBOUND/HOLD until P6 retained current-book/deadline/lifetime source exists. No direct private Gate getter binding.",
+    "reader": "OriginalDecisionEvidence appends answer:DecisionV1|DecisionV2 and final_call:JournalEntry, borrowed from SAME existing final_subjects subject; no second parse/owner/hash or changed old fields.",
+    "replay": "Actual journal RISK_REF is read once per finite prefix pass; replay is DATA audit reuse, not physical retirement or authority. No second consumed-ID ledger/queue. Native financial durable effect dedup remains original ExecEngine/Store.",
+    "risk_ref": "RiskRefRecordV1.of(actualTradeIntent,actualRiskVerdict,decision_record_hash,final_call_record_hash,at_utc_ns)->RiskRefRecordV1; existing verdict_hash is native verdict ID; AiRiskView existing fractions/R/closed codes only. No financial/retirement/receipt grant.",
+    "service": "One original Runtime callback dirties authority before orders.notify. bind_orders once allows legitimate post-start binding. Same _market_events task races finite market/order waiters; actual completed child errors harvested after all joins; only accepted exact own cancellation token/count is exempt. begin_close_orders seals before financial quiescence."
+  },
+  "base": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "branch": "codex/p9-risk-ref-consumer-e452",
+  "consumer_source_inventory": [
+    "BrainJournal._native_record uses generic current registry; _needs_modern_checkpoint routes new nonLegacy kind to existing modern counts.",
+    "Provider/account projections filter ProviderState/Admin/AccountOperation; RiskRef is not account readiness or activity.",
+    "CallBudget native debit/result classifiers select dispatch/call families; RiskRef creates no reserve/refund/quota completion.",
+    "BrainJournalHealth._fold selects actual call/provider/admin types; new genuine Risk rejection append/health control authored, UNRUN.",
+    "Cycle/Discussion/Pool classifiers select their explicit START/Plan/Call/Prediction/Decision families; no RiskRef vote or model recall.",
+    "Readviews _Journal._take line538 logs only Prediction/Candidate/Decision families; RiskRef never enters decision _LOG_RANK or public log raw payload.",
+    "Canary/current-status/installation/management source projections remain explicit original record families; no RiskRef promotion/readiness.",
+    "No automatic canary_schedule_history module exists in actual e452; stale earlier path was not falsely claimed checked.",
+    "Actual safe-box MANIFEST contains no rows matching these owned changed subjects; manifest/locks/pins untouched."
+  ],
+  "files": [
+    {
+      "after_blob": "ab8fdb723c6d91bd3da4073a1330d4120ca14d9a",
+      "before_blob": "3357dfcf86629fb786184d19ceb6e0044b8b9615",
+      "bytes": 12954,
+      "path": "src/trader/agent/brain/decision_evidence.py",
+      "sha256": "a80be966082992b7cc77710c411f316fac83ae2a6b70bd0f22dc1a1eff414600"
+    },
+    {
+      "after_blob": "a2a6da70d67edbd0517adc4a9aa4d1cc30b66684",
+      "before_blob": null,
+      "bytes": 11536,
+      "path": "src/trader/agent/brain/intent.py",
+      "sha256": "a951addbbfa820f0f894aebbce9c00ba67a4e381964ff67cd2c9d09107970174"
+    },
+    {
+      "after_blob": "07bac3654c4e192fb1731c603a8ee4f097f07092",
+      "before_blob": "fc0a59994b3a83738aaebb9e0cb26b1e4847f207",
+      "bytes": 41309,
+      "path": "src/trader/sys/service/app.py",
+      "sha256": "339d27c14f7f6b1ffac9dc502e7e95da2c202f5223b94caebca7532f3f4674b1"
+    },
+    {
+      "after_blob": "3d4bd7b3914dab763664c2d0328d2ad6aa88ea22",
+      "before_blob": "0243c1da62377126bd378377984edb9df6a2f094",
+      "bytes": 50693,
+      "path": "src/trader/sys/service/brain.py",
+      "sha256": "5a063c8a45079c2fb3f59e6c785451ed12984b90acbfde623a1ac1bca1aa1d17"
+    },
+    {
+      "after_blob": "b4605bbf02a7d9f0e88cd016c67e89d908ed30da",
+      "before_blob": null,
+      "bytes": 15239,
+      "path": "src/trader/sys/service/brain_orders.py",
+      "sha256": "6c89c92706173d7de7f3f9d6a3ea7ac740cc7b0118be400d306d61acba58095f"
+    },
+    {
+      "after_blob": "6f579b4ee0f815e47b1f10eeb587c95a943d4305",
+      "before_blob": "7ced4a86e72d635a39fbf539ab6f537ecbb748d2",
+      "bytes": 165469,
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": "40077adb4f8b4d3fe0f68fffb4a24bcadf0dffd122a1425677c92904b3023707"
+    },
+    {
+      "after_blob": "67f228a7df55ac5c995442c82dcc811ebd1d39da",
+      "before_blob": "09a58fbbb452b8dd2f8cf2b261ebd3f3409ea240",
+      "bytes": 40510,
+      "path": "tests/unit/brain/record_builders.py",
+      "sha256": "76c5f50b23956958a480142af262c3efec82665ef5c39b696375bb4324283b54"
+    },
+    {
+      "after_blob": "17327c9364da94ef25e89a8627265c5e9723c8fe",
+      "before_blob": "6fd2acbdbbca277b1765a9e30c9b41e1d65ad601",
+      "bytes": 9778,
+      "path": "tests/unit/brain/test_decision_evidence.py",
+      "sha256": "e43bdda182cee01f2297d19ac0cff735eff23fa615d24d3bbfa40e3c6b6638aa"
+    },
+    {
+      "after_blob": "03921664e5940aea38bc0880470b5d4c50021f08",
+      "before_blob": null,
+      "bytes": 11271,
+      "path": "tests/unit/brain/test_intent.py",
+      "sha256": "4f5062fde0fecf577c562d98ebc27b5469a443381efd5f46172bd9f064e68dc3"
+    },
+    {
+      "after_blob": "739e72d85d88985a3d9e634c0c3ff01f289681d0",
+      "before_blob": null,
+      "bytes": 5528,
+      "path": "tests/unit/brain/test_risk_reference.py",
+      "sha256": "0b87e5414bfa69f2e04037c305323f5e447e41b66b44abd0b77e331a18f18fa4"
+    },
+    {
+      "after_blob": "a198b4e2df60ff995d5e2f86f1966122b10ffa0c",
+      "before_blob": "20aa8e186aecd8a0dd3b518bf89ee1109be869fe",
+      "bytes": 17026,
+      "path": "tests/unit/brain/test_work_native_codec.py",
+      "sha256": "893c0b55e05716cefab0543678b740aa3fbe5808368baac8ff5de211e52cc080"
+    },
+    {
+      "after_blob": "6bbd316ea87972d1d9b0d169ff5bfb9774353f01",
+      "before_blob": null,
+      "bytes": 2258,
+      "path": "tests/unit/service/test_brain_order_waiters.py",
+      "sha256": "a1ec75353d60bf0d73a0ab81f5f9b827d272b397f1da253680ed81e49b378418"
+    },
+    {
+      "after_blob": "7a8f240699c94c566307ce62083463504e23a89e",
+      "before_blob": null,
+      "bytes": 8952,
+      "path": "tests/unit/service/test_brain_orders.py",
+      "sha256": "bec82be2b91d64a166d856a2fdfaa90690aa0164a0edccd1ea944e6044344a1c"
+    }
+  ],
+  "head": "3bd8703598c0e6e14658889779069eee9add53af",
+  "inherited_baseline_gaps": [
+    "e452 baseline record tests still expect historical48/globalkind32 despite actual pre-change54/33; preserved as independent inherited oracle mismatch, not silently converted to a pass. New WORK current54 assertion updated to55 plus explicit RiskRef pair.",
+    "Actual final_subjects/RawReader current UTC chronology guards and source-wide cross-day BrainJournal rollback remain owner Time work; no UTC backdating/projection/timeout extension added."
+  ],
+  "leases": [
+    "P6 original Root296f candidate-only NEW ordinary mapper/brain_orders and bounded completion-close hooks",
+    "P7 candidate-only BrainService one callback fanout/late bind/SAME market task advance/seal-before-close",
+    "ParentRoot RISK_REF additive model/kind/current reader10 pair, existing all-kind sample",
+    "ParentRoot explicit answer/final_call reader extension preserving old fields and one parser",
+    "ParentRoot app close hook first seal plus necessary None initialization before startup-failure cleanup"
+  ],
+  "proofs": [
+    {
+      "bytes": 1061,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\risk-ref-consumer-e452-preservation.json",
+      "sha256": "681a7ff6ba6ff8689bc9079a525219b010388579880324d818ce9b479d9885eb"
+    },
+    {
+      "bytes": 1774,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\risk-ref-reader9-3be6521-contract.json",
+      "sha256": "538867b034652eecb28aa86aedf7c0c30c50c7f46684ee221a612041410fa1b1"
+    },
+    {
+      "bytes": 2038,
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\risk-ref-historical-reader-parent.json",
+      "sha256": "430c4e966104dc189410838457b7f99d13028f9298d427ee6e41b7aff008a555"
+    }
+  ],
+  "reader_compatibility": {
+    "LegacyRecordKind18": "exact unchanged AST",
+    "actual_reader9": "3be6521a63e2be36d0350bd5f2f2df45df57d41d,31pairs,blobf60b497a,d3d7a7c41ecbef2b89d3da993378d83c97beb71370df8a675ff7c0c2af702f37; source statically inspected, historical module never executed. RISK_REF absent; current default map does not define a reader9 capability.",
+    "all_old_record_model_class_AST": "unchanged; RecordKind appended new member only",
+    "current_pairs": 55,
+    "current_revision": 10,
+    "new_pair": "RISK_REF/1 only",
+    "oldbytes": "No old class/serializer changed; existing legacy goldens remain in affected scope, execution UNRUN.",
+    "wrong_candidate_parent": "145e parent807 is actually reader10/32, preserved separately; never labelled31."
+  },
+  "remaining_actual_dependencies": [
+    "P6 original retained dry-run current financial book/deadline/drain facade and factory binding; optional Gate default remains missing/HOLD.",
+    "P11 actual NativeManagementEntryOrigin original frozen profile before PRIMARY FULL; no fake ref/hash/bool stand-in.",
+    "Actual Core metadata/routing/immutable execution terms and genuine conditional-plan pre-Risk FIRE for triggers/zones; mapper supported subset is not whole B17.",
+    "Independent net-profit target prospective complete native evidence/admission and actual fresh ai.ev_min_r threshold; current None EV HOLD does not substitute that producer/gate.",
+    "Required next-pack risk_feedback carrier absent in current pack/prompts; NO schema/literal widen done, parent coordinates original carrier before hashes.",
+    "Actual current-main composition, SAME independent review, failed/affected functional x86/native, PAPER full/restart/idempotency/manual/outage/malformed controls and whole phase final train remain OPEN."
+  ],
+  "review": "Parent SAME review-b64543 stream pending; no independent second review created and no C0/native/phase credit inferred.",
+  "scope": "Actual finite source implementation of original Risk audit plus same-task decision consumer; not a complete/activated B16/B17 financial bridge or phase acceptance.",
+  "source_only_boundaries": "P4 test book/time/listing case is retained on its original axis; synthetic audit refs prove Risk/codec component only. Never mix it with actual FINAL fixture time or claim native/current-user facts. No paid/model/sign-in/credentials/RouterOS/production side effects.",
+  "static": {
+    "compile13": "PASS exactfinal",
+    "first_failure": "Ruff9 and mypy2 measured. Fixed bounded helper return/argument/statement structure without guard waivers; actual ManualClock ctor and awaited return corrected. One local BLE001 reason only collects/rethrows every joined BaseException after all retirement. Later Ruff2 doc-length/set-order style repaired; no runtime credit.",
+    "format13": "PASS exactfinal",
+    "preservation": "App49/50, rawReader5/6, BrainService49/52 old funcs exact; only released old funcs differ. All old record model classes and Legacy18 alias exact.",
+    "ruff": "PASS bounded12 plus paired raw-reader1, source identical across composition",
+    "strict_mypy": "PASS bounded12 plus paired raw-reader1 with --strict --follow-imports=normal; no Any/cast/ignore introduced"
+  },
+  "sync": {
+    "claim": "5be0ebcb8 saved before source; prior9690 and claim22442 terminal LOCK_HELD preserved",
+    "final": "Official finish sync to be attempted only after this receipt has finished writing; no global mutable cache publication claimed."
+  },
+  "tests": [
+    {
+      "nodes": [
+        "test_mapping_keeps_actual_listing_core_metadata_and_original_unrepresented_terms",
+        "test_more_confidence_never_changes_requested_size_or_intent_identity",
+        "test_short_projection_preserves_short_stop_and_ordered_targets",
+        "test_replay_keeps_id_but_distinct_actual_occurrence_has_distinct_id",
+        "test_unsupported_decision_keeps_its_plan_instead_of_immediate_entry",
+        "test_no_trade_needs_no_entry_terms_and_does_not_mint_an_intent_or_verdict",
+        "test_missing_execution_terms_do_not_drop_duration",
+        "test_external_authority_statement_cannot_replace_the_registered_copy",
+        "test_actual_core_ratios_are_retained",
+        "test_external_model_book_cannot_choose_the_core_execution_book",
+        "test_actual_v1_preview_retains_the_original_proposal_without_promoting_authority",
+        "test_original_conditional_v1_preview_remains_with_the_plan_owner"
+      ],
+      "path": "tests/unit/brain/test_intent.py",
+      "status": "ALL functional pytest/Linux/native UNRUN"
+    },
+    {
+      "nodes": [
+        "test_current_risk_audit_pair_does_not_widen_the_frozen_reader9_grammar",
+        "test_actual_risk_rejection_roundtrips_only_the_existing_safe_ai_view",
+        "test_risk_reference_durable_reopen_keeps_native_id_without_ai_fault"
+      ],
+      "path": "tests/unit/brain/test_risk_reference.py",
+      "status": "ALL functional pytest/Linux/native UNRUN"
+    },
+    {
+      "nodes": [
+        "test_completed_market_error_keeps_identity_after_the_other_waiter_retires",
+        "test_only_the_service_own_cancellation_is_expected",
+        "test_preexisting_unexpected_waiter_cancellation_is_visible"
+      ],
+      "path": "tests/unit/service/test_brain_order_waiters.py",
+      "status": "ALL functional pytest/Linux/native UNRUN"
+    },
+    {
+      "nodes": [
+        "test_original_accepted_entry_without_intent_inputs_is_held_without_effect",
+        "test_idle_human_predict_only_revokes_the_same_original_entry_before_the_next_pass",
+        "test_close_seals_the_same_consumer_without_manufacturing_an_order"
+      ],
+      "path": "tests/unit/service/test_brain_orders.py",
+      "status": "ALL functional pytest/Linux/native UNRUN"
+    }
+  ],
+  "tree": "daed161d4436768d793858e8c23c735ce7f3edf5",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-risk-ref-consumer-e452"
+}

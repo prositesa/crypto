@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P8-GROK-BOOTSTRAP-C677-XB",
+ "head": "c677876776be8dfcaeac220137537e366eb4212a",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-03T00:38:59.383668+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 114336,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 109.9,
+   "tail": "{\"files\": 3071, \"directories\": 212, \"skipped\": 0}",
+   "files": 3071,
+   "directories": 212,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 5.2,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 30
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

@@ -1,0 +1,143 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -743,6 +743,12 @@
+ 
+             return plain(call.args[0])
+ 
++        def trusted_metadata_call(call):
++            # This exact decorator must already prove the complete plain metadata
++            # class shape. No general call or namespace-import exception is granted.
++            return any(isinstance(definition, ast.ClassDef) and call in definition.decorator_list
++                       and trusted_dataclass(call, definition) for definition in executed)
++
+         for child in executed:
+             if isinstance(child, ast.ImportFrom) and any(item.name == "*" for item in child.names):
+                 return None
+@@ -760,7 +766,8 @@
+                     # Metadata constructors can invoke a user annotation hook even
+                     # when the class has no ordinary captured field annotation.
+                     captures |= any(dataclass_factory(value) for value in child.decorator_list)
+-                if any(tracked(value) or captures and not (identity_decorator(value) or trusted_dataclass(value, child)
++                if any(tracked(value) and not trusted_dataclass(value, child)
++                       or captures and not (identity_decorator(value) or trusted_dataclass(value, child)
+                        or isinstance(child, (ast.FunctionDef, ast.AsyncFunctionDef))
+                        and builtin_name(value, {"property"}))
+                        for value in child.decorator_list):
+@@ -771,7 +778,8 @@
+                         return None
+             if isinstance(child, ast.Call):
+                 escaped = [*child.args, *(keyword.value for keyword in child.keywords), child.func]
+-                if any(tracked(value) for value in escaped) and not plain_constructor(child):
++                if (any(tracked(value) for value in escaped) and not plain_constructor(child)
++                        and not trusted_metadata_call(child)):
+                     return None
+             if isinstance(child, ast.Call) and isinstance(child.func, ast.Name):
+                 if child.func.id in {"exec", "eval", "globals", "locals", "vars", "__import__"}:
+@@ -873,6 +881,92 @@
+             return source_collection(ref, seen, node.lineno if ref and ref.rsplit(".", 1)[0] == module_name else None)
+         return None
+ 
++    def source_reexport_safe(module, result):
++        # Only finite absolute import/alias paths are followed. Each intermediate
++        # keeps the existing binding/escape proof; no callable or value is run.
++        members = result[1]
++        owners = {value.rsplit(".", 1)[0] for value in members}
++
++        def related(ref):
++            return ref in members or any(owner == ref or owner.startswith(ref + ".")
++                                         or ref.startswith(owner + ".") for owner in owners)
++
++        def imported(entry):
++            if isinstance(entry, ast.ImportFrom):
++                # Relative/unsupported imports still bind real local aliases.
++                # Keep their names UNKNOWN; never infer a relative target.
++                return [(item.asname or item.name,
++                         entry.module + "." + item.name if entry.module and not entry.level else None, False)
++                        for item in entry.names if item.name != "*"]
++            if isinstance(entry, ast.Import):
++                return [(item.asname or item.name.split(".")[0],
++                         item.name if item.asname else item.name.split(".")[0], True)
++                        for item in entry.names]
++            return []
++
++        def forwarded(ref, namespace=False, seen=frozenset()):
++            if ref is None:
++                return False, True
++            if related(ref):
++                return True, True
++            key = ref, namespace
++            if key in seen:
++                return False, False
++            if namespace:
++                tree, name = parsed_module(ref), None
++            else:
++                if "." not in ref:
++                    return False, True
++                module_name, name = ref.rsplit(".", 1)
++                tree = parsed_module(module_name)
++            if tree is None:
++                return False, True
++            seen = seen | {key}
++            found, stable = False, True
++            # This includes actually executed conditional/class-body imports,
++            # but excludes ordinary future function bodies via the existing walk.
++            for entry in source_executed(tree):
++                for alias, target, is_namespace in imported(entry):
++                    if name is not None and alias != name:
++                        continue
++                    hit, safe = forwarded(target, is_namespace, seen)
++                    if hit:
++                        found = True
++                        stable &= safe and source_binding(tree, alias) is entry
++                    elif not safe:
++                        stable = False
++            if name is not None:
++                entry = sole_binding(tree, name)
++                if isinstance(entry, (ast.Assign, ast.AnnAssign)) and isinstance(entry.value, (ast.Name, ast.Attribute)):
++                    if source_binding(tree, name) is not entry:
++                        return False, False
++                    target = source_reference(entry.value, module_name)
++                    if target is None:
++                        return False, False
++                    hit, safe = forwarded(target, False, seen)
++                    found |= hit
++                    stable &= safe
++            return found, stable
++
++        executed = tuple(source_executed(module))
++        for entry in executed:
++            for name, ref, namespace in imported(entry):
++                hit, safe = forwarded(ref, namespace)
++                # An unresolved import cannot donate safety to an actual write
++                # or explicit callback escape through that alias.
++                touched = any(
++                    isinstance(value, (ast.Attribute, ast.Subscript))
++                    and isinstance(value.ctx, (ast.Store, ast.Del)) and source_root(value) == name
++                    or isinstance(value, ast.Call)
++                    and (isinstance(value.func, ast.Attribute) and source_root(value.func.value) == name
++                         or any(isinstance(item, ast.Name) and item.id == name
++                                for part in [*value.args, *(item.value for item in value.keywords)]
++                                for item in ast.walk(part)))
++                    for value in executed)
++                if not safe or (hit or touched) and source_binding(module, name) is not entry:
++                    return False
++        return True
++
+     def source_collection(ref, seen=frozenset(), before=None):
+         if not ref or ref in seen or "." not in ref:
+             return None
+@@ -881,6 +975,14 @@
+         if module is None:
+             return None
+         entry = source_binding(module, name)
++        if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
++            if before is not None and entry.lineno >= before:
++                return None
++            item = next((item for item in entry.names if (item.asname or item.name) == name), None)
++            if item is None or item.name == "*":
++                return None
++            result = source_collection(entry.module + "." + item.name, seen | {ref})
++            return result if result is not None and source_reexport_safe(module, result) else None
+         if not isinstance(entry, (ast.Assign, ast.AnnAssign)) or entry.value is None:
+             return None
+         targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]

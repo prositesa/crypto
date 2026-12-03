@@ -1,0 +1,28 @@
+--- a/tests/unit/service/test_default_paper_execution.py
++++ b/tests/unit/service/test_default_paper_execution.py
+@@ -7,7 +7,7 @@
+ import sys
+ from contextlib import AsyncExitStack, asynccontextmanager, contextmanager, nullcontext
+ from types import FunctionType
+-from typing import TYPE_CHECKING
++from typing import TYPE_CHECKING, cast
+ 
+ import pytest
+ 
+@@ -63,6 +63,7 @@
+     from pathlib import Path
+     from threading import Event
+ 
++    from trader.execution.intake import IntakeResult
+     from trader.store.connection import WriterConnection
+ 
+ 
+@@ -1659,7 +1660,7 @@
+                         first_result = await first
+                         if third is not None:
+                             third_result = await third
+-                    second_result = await asyncio.shield(second_owned)
++                    second_result = cast("IntakeResult", await asyncio.shield(second_owned))
+                     assert seen == [first_owned, second_owned, third_owned]
+                     assert not first_result.replayed
+                     assert second_result.replayed

@@ -1,0 +1,173 @@
+{
+  "status": "AUTHORED_STATIC_HIGH_ONLY_PENDING_FROZEN_LOW_TYPECHECK",
+  "base": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO",
+  "observed_receiver_head": "0f3f476c6cc181a24927f4bb468fcdd16c4be2cd",
+  "published_claim": "8006607bf7",
+  "files": {
+    "src/trader/store/writer_thread.py": {
+      "before": {
+        "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+        "bytes": 15693,
+        "lines": 361
+      },
+      "candidate": {
+        "sha256": "837ccb2ae46b3be966cf47a33bafd6f5f663288fb8746b7a5d0c5a59068e9d4f",
+        "bytes": 21442,
+        "lines": 490
+      },
+      "changed_existing_methods": [
+        "__init__",
+        "_open",
+        "read_snapshot",
+        "close"
+      ],
+      "added_methods": [
+        "_initialize",
+        "prepare_existing_core",
+        "start_existing_core",
+        "_finish_opening",
+        "_open_existing_core",
+        "owns_current_thread",
+        "existing_core_debt",
+        "_close_existing_core",
+        "_remember_existing_close_failures"
+      ],
+      "ast_compile": "PASS",
+      "legacy_open_SQL_body_AST_exact_after_one_actual_Thread_capture": true
+    },
+    "src/trader/store/runtime.py": {
+      "before": {
+        "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5",
+        "bytes": 26073,
+        "lines": 606
+      },
+      "candidate": {
+        "sha256": "a098bbdba465311db79284f2d1ec396636ad34e6e2c14f1e940509977bfe07af",
+        "bytes": 35073,
+        "lines": 811
+      },
+      "changed_existing_methods": [
+        "__init__",
+        "open_writer",
+        "close"
+      ],
+      "added_methods": [
+        "open_existing_core",
+        "_existing_core_check",
+        "_record_existing_core_startup",
+        "_publish_existing_core",
+        "_retire_failed_core_opening",
+        "_close_legacy",
+        "_refuse_existing_core_self_join",
+        "_close_existing_core"
+      ],
+      "ast_compile": "PASS",
+      "legacy_close_body_AST_exact": true
+    },
+    "src/trader/sys/service/execution_bootstrap.py": {
+      "before": {
+        "sha256": "f1c01c490e5fb3d8009d0ae1b8bf10d30e055d5270318f3649ae4cd530b4af26",
+        "bytes": 52584,
+        "lines": 1168
+      },
+      "candidate": {
+        "sha256": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6",
+        "bytes": 53001,
+        "lines": 1178
+      },
+      "changed_existing_methods": [
+        "prepare"
+      ],
+      "added_methods": [],
+      "ast_compile": "PASS"
+    }
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\core-existing-high.patch",
+    "sha256": "8487a8e91fe60f9b02a876d454d47b287c938f5bda6f47a0053dfa49e06087ff",
+    "bytes": 23046,
+    "lines": 539
+  },
+  "checks": [
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "tool": "ruff_check",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "tool": "ruff_format",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "tool": "ruff_check",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "tool": "ruff_format",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "tool": "ruff_check",
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "tool": "ruff_format",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "tool": "git_apply_check",
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "mypy": {
+    "status": "UNRUN_PENDING_EXACT_FROZEN_LOW3",
+    "required_real_shadows": [
+      "src/trader/store/store.py",
+      "src/trader/store/writer_lock.py",
+      "src/trader/store/connection.py"
+    ],
+    "no_fabricated_stubs_or_imports": true
+  },
+  "actual_contract": {
+    "runtime": "open_existing_core(settings, *, wait_for_dead_holder, check, deadline_ns) -> SchemaFact",
+    "low_store": "Store.open_existing_core(settings, *, wait_for_dead_holder, check, deadline_ns) -> WriterConnection",
+    "low_context": "with writer.existing_core_startup(check, deadline_ns=same_absolute)",
+    "owner_admission": "prepare_existing_core initializes SAME executor without submission; Runtime retains actual owner on ticket BEFORE instance start_existing_core submits original fixed native opening.",
+    "schema": "Original quick_check then observe_schema must be non-None; original migrate handles registered older schema under same real startup context; no empty initialization.",
+    "grade_audit": "Original FULL transaction and AuditLog.append_pending preserve SQLITE_STARTUP_GRADE contract; context checks immediately before original COMMIT.",
+    "budget": "prepare captures ONE absolute deadline before original RetainedJob.start; passes same deadline and revocation check through all Core scopes, no renewal.",
+    "close": "New existing-Core close revokes then coalesces real terminal outcome, joins opening off-lock, snapshots previously-admitted original PAPER/Market owners under short metadata locks, performs all physical close outside locks.",
+    "self_join": "Actual native Thread identity / original ReaderThread ownership and existing Market worker id are checked before any coalesced wait, including partial opener.",
+    "failure": "Ticket retains original failure, completed SchemaFact, actual owner and cleanup error. Physical retirement_failure is distinct from historical outcome and uses Store raw/FD/borrower debt plus confirmed original pool joins.",
+    "legacy": "Runtime original close body AST exact after extraction; legacy open adds pending-ticket admission refusal only. Writer SQL/migration open body AST exact after one actual Thread capture; common constructor/partial-reader retirement extraction adds no alternate writer."
+  },
+  "low_integration_read": "Read exact initial staged low APIs and reported genuine pin-FD scope-exit issue to low owner; low owner confirmed keeping pin across entire live SQLite lifetime. Final low bytes and combined mypy association remain pending; initial mutable low source is not qualification evidence.",
+  "scope": "ONLY three candidate source copies, patch and proof in allowed e4de cache. No receiver/source/test/HANDOFF/Git writes; Root applies exact bytes through AUTO_REVIEW.",
+  "execution": "All product imports, SQL, product tests, child execution, pytest, Linux, Docker, network, SSH, sync and push UNRUN.",
+  "limits": [
+    "Not an independent review or C0/qualification/Phase19 GREEN claim.",
+    "Missing-Core negative was expected RED from prior source inspection, never measured test RED.",
+    "Root owns ac145 direct tests and new actual opening/close/deadline controls; no test files changed here.",
+    "Native failure/FD/lock/cancel/deadline safety and actual Linux B/A remain unqualified."
+  ]
+}

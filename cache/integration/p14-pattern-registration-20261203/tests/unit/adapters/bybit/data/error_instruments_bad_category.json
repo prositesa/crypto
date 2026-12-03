@@ -1,0 +1,33 @@
+{
+ "header": {
+  "source_url": "https://api.bybit.com/v5/market/instruments-info?category=bogus",
+  "params": {
+   "category": "bogus"
+  },
+  "captured_utc": "2026-10-15T23:07:15.345Z",
+  "http_status": 200,
+  "response_headers_subset": {
+   "Content-Type": "application/json; charset=utf-8",
+   "Content-Length": "137",
+   "Connection": "close",
+   "Date": "Thu, 15 Oct 2026 23:07:14 GMT",
+   "x-cld-src": "Loc-A",
+   "Ret_code": "10001",
+   "Traceid": "48c386670bf8d9e2178ef1e7bf87c887",
+   "Timenow": "1792105634411",
+   "Server": "Openresty",
+   "X-Cache": "Miss from cloudfront",
+   "X-Amz-Cf-Pop": "JED50-P4"
+  },
+  "trimmed": false,
+  "note": "category=bogus: HTTP 200, retCode 10001 'Illegal category', result keeps its list shape (empty).",
+  "method": "GET",
+  "keyless": true,
+  "local_send_ms": 1792105635345,
+  "local_recv_ms": 1792105635686,
+  "rtt_ms": 340.7,
+  "original_body_bytes": 137,
+  "body_vs_wire": "byte-identical"
+ },
+ "body": {"retCode":10001,"retMsg":"Illegal category","result":{"category":"","list":[],"nextPageCursor":""},"retExtInfo":{},"time":1792105634411}
+}

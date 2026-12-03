@@ -1,0 +1,74 @@
+{
+  "inputs": {
+    "sha256": "b5bb2cf4a2fbe83d8f4360a976dffa774609657ee314944fc1d883fc1aaf0401",
+    "bytes": 4850
+  },
+  "apply_check": {
+    "exit": 0,
+    "source_and_separate_courier": true
+  },
+  "compile": {
+    "exit": 0,
+    "compiled": [
+      "src/trader_dash/__main__.py",
+      "src/trader_dash/process_guard.py",
+      "src/trader_dash/server.py",
+      "tests/security/test_dash_process_guard.py",
+      "tests/security/test_dash_process_guard.py:_EXEC_PARENT",
+      "tests/security/test_dash_process_guard.py:_TARGET",
+      "tests/unit/dash/test_server_inherited_tls.py",
+      "tests/unit/dash/test_server_inherited_tls.py:SCRIPT"
+    ],
+    "paired_courier_proposal_compiled": true
+  },
+  "ruff": {
+    "check_exit": 0,
+    "format_exit": 0,
+    "affected_paths": 5,
+    "config": "5fca pyproject.toml"
+  },
+  "strict_normal_imports": {
+    "initial_five_exit": 0,
+    "final_changed_server_after_tuple_exit": 0,
+    "outputs": {
+      "mypy.stdout": {
+        "sha256": "718df785efbbd4b57e63b5f64aff2c5b5592e433447681f759b307f97a3ec96a",
+        "bytes": 44
+      },
+      "mypy.stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      },
+      "mypy-final-server.stdout": {
+        "sha256": "8e63ae22e8213e327a5e9cbd584067681681bd8ef7f25c869877887ccdcfc4ff",
+        "bytes": 43
+      },
+      "mypy-final-server.stderr": {
+        "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "bytes": 0
+      }
+    }
+  },
+  "current_consumers": {
+    "native_courier": {
+      "path": "scripts/linux_trade_portal_control.py",
+      "source16_fixture": 37,
+      "export_guard_leaf": 370,
+      "source16_runtime_required_input": 869,
+      "inherited_tls_count": 1321,
+      "data_window_count": 4,
+      "source16_sibling_fixture_unchanged": true,
+      "proposal_unapplied": true
+    },
+    "ordinary": [
+      "tests/security/test_dash_process_guard.py",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py::test_protected_auxiliary_helpers_load_with_cached_partial_regular_tests_package",
+      "tests/unit/scaffold/test_linux_trade_portal_control.py::test_native_fixture_imports_from_exact_declared_export_without_rest_dataset"
+    ],
+    "native": "Original closed core-trade-portal inherited_tls control, no alternate launcher.",
+    "packaging": "pyproject native package discovery includes trader_dash Python modules; new source leaf has no package-data row.",
+    "historical": "docs/evidence/phase-7/report.md:402 retains original c949 TLS16 source evidence."
+  },
+  "runtime": "UNRUN",
+  "product_mutation": false
+}

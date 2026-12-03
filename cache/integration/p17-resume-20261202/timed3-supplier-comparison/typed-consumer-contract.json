@@ -1,0 +1,427 @@
+{
+  "status": "EXACT_SUPPLIER_HTTP_CONTRACT_SOURCE_ONLY_NOT_RECEIVER_TIMED_PRODUCER_ACCEPTANCE",
+  "supplier_commit": "9ea45edcbdaf3385ccaf8f9fca8a32fe8ea2bef2",
+  "supplier_tree": "8bf6e7f4c5713d7fa80ff1976fd02159c0521972",
+  "delivery_sha256": "b7ad64185d6c0bfbf35cc330d8316db7ba2778b4a59a27914d5621c17fcf0dee",
+  "http": {
+    "method": "GET",
+    "path": "/api/v1/decisions",
+    "paired_private": true,
+    "query": {
+      "allowed_names": [
+        "limit"
+      ],
+      "duplicates": false,
+      "default_limit": 64,
+      "min_limit": 1,
+      "max_limit": 128,
+      "grammar": "single canonical positive ASCII integer, no leading zero",
+      "other_fields": "refused"
+    },
+    "envelope": {
+      "projection": "private-discussion/v1",
+      "view": "PortalDiscussionView"
+    },
+    "ordering": "last bounded maintained rows in increasing physical source order; never UTC-sort or manufacture another cursor/epoch"
+  },
+  "native_transport": {
+    "request": "AdminDiscussionReadV2",
+    "request_verb": "brain.discussion",
+    "reply": "AdminDiscussionStateV2",
+    "reply_verb": "brain.reply",
+    "version": 2,
+    "projection": "private-discussion/v1",
+    "query": "DiscussionRead(limit)",
+    "endpoint": "original protected core.sock",
+    "checks": "original request_id/version/projection/query/peer checks plus EOF and owned cleanup unchanged",
+    "body_max_bytes": 262144,
+    "header_bytes": 4,
+    "legacy_generic_read": "CAPABILITY_UNAVAILABLE; no V2/type/version fallback"
+  },
+  "original_models": {
+    "DiscussionRead": {
+      "source_path": "src/trader_domain/brain_portal_view.py",
+      "source_definition": {
+        "first": 275,
+        "last": 280,
+        "sha256": "d325fb4331dad11e149cafdf8b4adddfb4fc7e1e25d7fded87681b5ddc66f92a"
+      },
+      "fields": {
+        "limit": "Annotated[int, Field(strict=True, ge=1, le=MAX_PRIVATE_PAGE_ROWS)]"
+      }
+    },
+    "PortalDiscussionOpening": {
+      "source_path": "src/trader_domain/brain_portal_view.py",
+      "source_definition": {
+        "first": 283,
+        "last": 292,
+        "sha256": "956ff3c8978a2ce357c29792416a94204108cf7ac01295e659aaf6302d232e97"
+      },
+      "fields": {
+        "source_record_hash": "Sha256Hex",
+        "at_utc_ns": "_UInt",
+        "opened": "ExchangeTimingV1",
+        "deadline": "OriginalDeadlineV1",
+        "started_record_hash": "Sha256Hex",
+        "candidate_record_hash": "Sha256Hex",
+        "final_origin": "FinalDecisionOrigin | None"
+      }
+    },
+    "PortalDiscussionDecision": {
+      "source_path": "src/trader_domain/brain_portal_view.py",
+      "source_definition": {
+        "first": 295,
+        "last": 348,
+        "sha256": "4fdd16cc7eb648a2f9fa12622389c9766e15ec8c53704f8ca37be234a2621353"
+      },
+      "fields": {
+        "source_record_hash": "Sha256Hex",
+        "at_utc_ns": "_UInt",
+        "version": "Literal[1, 2, 3]",
+        "decision_id": "DecisionId",
+        "mode": "DecisionMode | None",
+        "book": "Literal['PAPER', 'SIMULATION'] | None",
+        "outcome": "OutcomeView",
+        "published": "ExchangeTimingV1 | None",
+        "episode_opened_record_hash": "Sha256Hex | None",
+        "final_call_record_hash": "Sha256Hex | None",
+        "final_origin": "FinalDecisionOrigin | None"
+      }
+    },
+    "PortalDiscussionRow": {
+      "source_path": "src/trader_domain/brain_portal_view.py",
+      "source_definition": {
+        "first": 351,
+        "last": 374,
+        "sha256": "aed5bab9d51c72cc145b65cb33e2c2e53b4d04c816671397fb28108edca56782"
+      },
+      "fields": {
+        "episode_id": "EpisodeId",
+        "cycle_id": "CycleId",
+        "symbol": "PackSymbol",
+        "pack_ref": "PackRef",
+        "opening": "PortalDiscussionOpening | None",
+        "decision": "PortalDiscussionDecision | None"
+      }
+    },
+    "PortalDiscussionView": {
+      "source_path": "src/trader_domain/brain_portal_view.py",
+      "source_definition": {
+        "first": 377,
+        "last": 391,
+        "sha256": "d7778a4101d1b216d880216f16de5f61fbaf572e7beb18ec8c6f3ebbf8cbe383"
+      },
+      "fields": {
+        "source_entry_count": "_UInt",
+        "source_tip_hash": "Sha256Hex",
+        "rows": "Annotated[tuple[PortalDiscussionRow, ...], Field(max_length=MAX_PRIVATE_PAGE_ROWS)]",
+        "total": "_UInt"
+      }
+    },
+    "ClockSampleV1": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 2332,
+        "last": 2366,
+        "sha256": "e59fb26afab58d2ada2a1824dfe86738382776b0ba235a4f12817c8e3dd58bce"
+      },
+      "fields": {
+        "offset_ns": "StrictInt",
+        "rtt_ns": "StrictInt",
+        "uncertainty_ns": "StrictInt",
+        "anchor_utc_ns": "StrictInt",
+        "anchor_mono_ns": "StrictInt",
+        "server_time_ms": "StrictInt"
+      }
+    },
+    "ClockEstimateV1": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 2369,
+        "last": 2404,
+        "sha256": "cde1157ff69f570081b5df3f7aaa6acec0b31072c9383aab40b35c6abd97a9ca"
+      },
+      "fields": {
+        "state": "ClockOffsetState",
+        "reasons": "tuple[OffsetReason, ...]",
+        "offset_ns": "StrictInt | None",
+        "uncertainty_ns": "Annotated[StrictInt, Field(ge=0)] | None",
+        "rtt_ns": "Annotated[StrictInt, Field(ge=0)] | None",
+        "sample_age_ns": "StrictInt | None",
+        "samples_usable": "Annotated[StrictInt, Field(ge=0)]",
+        "samples_held": "Annotated[StrictInt, Field(ge=0)]"
+      }
+    },
+    "ExchangeObservationV1": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 2407,
+        "last": 2443,
+        "sha256": "b7280df05783c687aced78c4191c5851cf699a8e9c9ce6842d8d299ce64be7a2"
+      },
+      "fields": {
+        "source": "VenueId",
+        "host_utc_ns": "StrictInt",
+        "monotonic_ns": "StrictInt",
+        "selected_sample": "ClockSampleV1 | None",
+        "estimate": "ClockEstimateV1"
+      }
+    },
+    "ExchangeTimingV1": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 2446,
+        "last": 2490,
+        "sha256": "633d1d038f4f5290b4c44d032b672afbf26624e58fa7e6576924d89049806128"
+      },
+      "fields": {
+        "observation": "ExchangeObservationV1 | None",
+        "exchange_ms": "ExchMs | None",
+        "unavailable_reason": "TimingUnavailableReason | None"
+      }
+    },
+    "OriginalDeadlineV1": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 2493,
+        "last": 2504,
+        "sha256": "2a1509df5e6e679c0c9471d07625d5ae3f89d9082b23cd6b148bf162c991c719"
+      },
+      "fields": {
+        "deadline_utc_ns": "UtcNs",
+        "deadline_exch_ms": "ExchMs",
+        "origin": "ExchangeTimingV1"
+      }
+    },
+    "FinalDecisionOrigin": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 2774,
+        "last": 2787,
+        "sha256": "f1a86e2eea65c120535710bbbe486e0a9203188bebd7276aa8a5cd69c79d0a73"
+      },
+      "fields": {
+        "book": "Literal[RiskBook.PAPER]",
+        "settings_generation": "Annotated[StrictInt, Field(gt=0, le=MAX_INT64)]",
+        "settings_record_hash": "Sha256Hex",
+        "settings_sha256": "Sha256Hex"
+      }
+    },
+    "VoteView": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 1583,
+        "last": 1603,
+        "sha256": "31235932e08f52836d628bdc3ffae0f17d2faff46ec877721bbc7d8b9f478ad1"
+      },
+      "fields": {
+        "role": "Role",
+        "provider": "ProviderId",
+        "account_id": "AccountId",
+        "request_id": "RequestId",
+        "stance": "Stance | None",
+        "objection_level": "ObjectionLevel | None",
+        "structured_sha256": "Sha256Hex"
+      }
+    },
+    "OutcomeView": {
+      "source_path": "src/trader_domain/brain_records.py",
+      "source_definition": {
+        "first": 1606,
+        "last": 1641,
+        "sha256": "61f9fe83cca8a4472b540dbe4d78f6925b3c260efa04f7b8ed4e55a97dde5649"
+      },
+      "fields": {
+        "pack_ref": "PackRef",
+        "symbol": "PackSymbol",
+        "kind": "OutcomeKind",
+        "action": "DecisionAction | None",
+        "source": "DecisionSource | None",
+        "reason": "NoDecisionReason | None",
+        "final": "VoteView | None",
+        "votes": "tuple[VoteView, ...]",
+        "blocking": "tuple[RequestId, ...]",
+        "relieved_by": "RequestId | None"
+      }
+    }
+  },
+  "enums": {
+    "ProviderId": [
+      "claude_cli",
+      "codex_cli",
+      "agy_cli",
+      "ollama",
+      "anthropic_api",
+      "openai_api",
+      "gemini_api",
+      "grok_cli",
+      "copilot_cli",
+      "kimi_cli",
+      "vibe_cli"
+    ],
+    "VenueId": [
+      "BINANCE",
+      "BYBIT",
+      "OKX",
+      "KRAKEN"
+    ],
+    "ClockOffsetState": [
+      "OK",
+      "DEGRADED",
+      "NO_TRADE"
+    ],
+    "OffsetReason": [
+      "NO_SAMPLE",
+      "INVALIDATED",
+      "SAMPLES_STALE",
+      "CLOCK_STEPPED",
+      "OFFSET_ALARM",
+      "OFFSET_UNRESOLVED",
+      "UNCERTAINTY_TOO_LARGE",
+      "OFFSET_NEAR_ALARM",
+      "UNCERTAINTY_ELEVATED",
+      "RESYNC_OVERDUE",
+      "SERVER_TIME_INVALID",
+      "RTT_NEGATIVE"
+    ],
+    "OutcomeKind": [
+      "DECIDED",
+      "NO_DECISION"
+    ],
+    "DecisionSource": [
+      "FINAL",
+      "SYSTEM"
+    ],
+    "NoDecisionReason": [
+      "AI_UNAVAILABLE",
+      "MALFORMED_AI_RESPONSE",
+      "LATE",
+      "STALE_MOVED"
+    ],
+    "DecisionAction": [
+      "ENTER_LONG",
+      "ENTER_SHORT",
+      "NO_TRADE"
+    ],
+    "Stance": [
+      "LONG",
+      "SHORT",
+      "HOLD",
+      "NO_TRADE",
+      "ABSTAIN"
+    ],
+    "ObjectionLevel": [
+      "NONE",
+      "MINOR",
+      "MATERIAL",
+      "BLOCKING"
+    ],
+    "VoteRole": [
+      "BULL",
+      "BEAR",
+      "RISK",
+      "FINAL"
+    ],
+    "TimingUnavailableReason": [
+      "SOURCE_UNAVAILABLE",
+      "OFFSET_UNAVAILABLE"
+    ]
+  },
+  "scalars": {
+    "_UInt_UtcNs_ExchMs": {
+      "json": "native integer, no bool/float",
+      "min": "0",
+      "max": "9223372036854775807",
+      "frontend": "lossless bigint"
+    },
+    "StrictInt": {
+      "json": "native signed integer, no bool/float",
+      "min": null,
+      "max": null,
+      "frontend": "lossless bigint; do not reuse unsigned-int64 helper indiscriminately"
+    },
+    "Sha256Hex": {
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "PackSymbol": {
+      "pattern": "^[A-Z0-9]{2,32}$"
+    },
+    "CycleId": {
+      "pattern": "^cyc_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "EpisodeId": {
+      "pattern": "^epi_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "DecisionId": {
+      "pattern": "^dec_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "RequestId": {
+      "pattern": "^req_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "AccountId": {
+      "pattern": "^acc_[0-9A-HJKMNP-TV-Z]{26}$"
+    },
+    "PackRef": {
+      "pattern": "^pk_[0-9a-f]{16}$"
+    }
+  },
+  "presence_and_arrays": {
+    "closed_objects": "Original DTO/RecordModel strict and extra-forbid; no omitted required field or new opaque object",
+    "nullable_required": [
+      "PortalDiscussionRow.opening",
+      "PortalDiscussionRow.decision",
+      "PortalDiscussionDecision.mode",
+      "PortalDiscussionDecision.book",
+      "PortalDiscussionDecision.published",
+      "PortalDiscussionDecision.episode_opened_record_hash",
+      "PortalDiscussionDecision.final_call_record_hash",
+      "ExchangeTimingV1.observation",
+      "ExchangeTimingV1.exchange_ms",
+      "ExchangeTimingV1.unavailable_reason",
+      "ExchangeObservationV1.selected_sample"
+    ],
+    "final_origin": "Only optional DTO field here: omitted when None; canonical present value is exact FinalDecisionOrigin object, with book included as PAPER",
+    "max_rows": 128,
+    "view_count_relation": "len(rows)<=total<=source_entry_count; empty rows implies total0",
+    "votes_and_blocking": "Original tuple/JSON-array fields have no separate max_length in VoteView/OutcomeView. Preserve actual full-frame bound; do not invent another fact-scope limit."
+  },
+  "version_rules": {
+    "1": "EARLY; book null; opening/published/opening-reference/FINAL-reference null; final_origin omitted.",
+    "2": "mode null; explicit PAPER or SIMULATION book; opening/published/opening-reference/FINAL-reference null; final_origin omitted.",
+    "3": "EARLY; book null; published non-null ExchangeTimingV1 and opening-reference non-null; row opening required by exact hash binding. Existing FINAL vote requires non-null original final_call_record_hash. A missing FINAL may retain its nullable original call reference. Never cast3 to2.",
+    "predecision": "opening can be present while decision is null; this is an actual opening observation, not an invented decision."
+  },
+  "bindings": [
+    "Row cycle/episode/symbol/pack identity remains original; outcome.symbol and outcome.pack_ref must match row.",
+    "decision.episode_opened_record_hash equals opening.source_record_hash; absent opening only matches null legacy reference.",
+    "decision.final_origin equals opening.final_origin, including both absent. The read projection also joins original candidate/start hashes and validates actual FINAL call lineage.",
+    "FinalDecisionOrigin is optional historical PAPER selection DATA: settings_generation native1..INT64_MAX, settings_record_hash lowerhex64 and not genesis, settings_sha256 lowerhex64. No uid/permission/current grant/execution/readiness follows.",
+    "No new sort by UTC, assumed deadline extension, publication-id epoch or money/retry authority."
+  ],
+  "timing_semantics": [
+    "ExchangeTimingV1 observation absent => exchange_ms null and SOURCE_UNAVAILABLE.",
+    "Observation present but original estimate unusable => exchange_ms null and OFFSET_UNAVAILABLE; retain original observation.",
+    "Known timing has exchange_ms from original host UTC plus original offset and unavailable_reason null. Never relabel host UTC as exchange time or recompute current clock evidence in browser.",
+    "OriginalDeadlineV1 retains deadline_utc_ns/deadline_exch_ms/origin; origin.exchange_ms must be known. No read renews or shifts it.",
+    "ClockSampleV1 effective native checks: rtt_ns,uncertainty_ns,anchor_mono_ns>=0; server_time_ms>0; offset_ns and anchor_utc_ns signed. No additional int64 limit.",
+    "ClockEstimateV1 effective nested checks through original OwnedExchangeObservation->_copy_estimate: uncertainty_ns/rtt_ns/sample_age_ns nullable nonnegative; samples_usable/samples_held nonnegative; offset_ns nullable signed. No additional int64 limit. This corrects earlier provisional sample-age signed note.",
+    "ExchangeObservationV1 host_utc_ns/monotonic_ns are native signed integers under this DATA codec. Preserve actual fields; do not add unsigned/int64 restrictions not in original constructor.",
+    "ClockOffsetState.NO_TRADE and historical reasons are facts, not present entry/readiness permission. Known correction does not require stateOK."
+  ],
+  "outcome_semantics": [
+    "DECIDED requires action/source/final non-null and reason null; NO_DECISION requires action/source/final null and reason non-null, with votes/blocking empty and relieved_by null.",
+    "FINAL VoteView role FINAL has stance/objection null; advisor votes are BULL/BEAR/RISK with non-null stance/objection and no ABSTAIN.",
+    "Standing blocking without relief iff source SYSTEM; SYSTEM action is NO_TRADE. No raw answers/prompts/tokens or financial/current execution state is emitted."
+  ],
+  "unshipped": {
+    "candidate_horizon_s": "UNSHIPPED; omit. CandidateRecord.horizon_s exists but supplied opening DTO does not expose it.",
+    "final_holding_period": "UNSHIPPED in this HTTP summary. Original structured decision Horizon.max_hold_min is distinct from candidate forecast horizon; VoteView/OutcomeView carry refs, not that plan body. Do not infer either from the other."
+  },
+  "frontend_scoped_consumer_paths": [
+    "frontend/portal/src/protocol.ts",
+    "frontend/portal/tests/entry.ts",
+    "frontend/portal/tests/contracts.test.mjs"
+  ],
+  "foreign_paths": "P7 legacy src/trader_dash/static/app.js remains untouched; no supplier app.py/core.py wholefile replacement.",
+  "acceptance": "Contract documentation only; no source adoption, build/tests/runtime/native role/factory/serving/phase acceptance."
+}

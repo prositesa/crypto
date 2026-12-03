@@ -1,0 +1,48 @@
+{
+  "status": "RELATIVE_ALIAS_REVIEW_SUCCESSOR_UNREVIEWED_UNRUN",
+  "parent_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+  "prior_5bd_sha256": "5bdc7f907876c61820645ec6e66ea65072085f78ad432da9e200840b820f6253",
+  "files": {
+    "candidate.py": "ebc9db34cb377127f9182ab463731e4257e41fe79b01e060a8cffc4480405bff",
+    "candidate.patch": "ac13c900df5252266b524c8b9700c82d55ecb6659785fc68eda851b3bc7d1b09",
+    "relative-fix.patch": "b660467ac91f766cec3b6fea551964b5e8bdf2b6c01452af5297f78deb94abef",
+    "reexport_controls.json": "fbbd14cc2924bee0adec2ff4209f6ad388386fdba61f4df3be196f17abd9ab89",
+    "test_p19_oracle_reexports.py": "591ad597bafbb3b6ac549677d3a136bcb167652ab7270deaf6862eebc5b4b6c7"
+  },
+  "actual_context_sha256": "905da4a07046f4b4ffae956a6ffe5f61c32bacc9da746556ccaa844e5c2e30b4",
+  "measured_review_cause": "imported(entry) dropped every relative ImportFrom, losing actual local alias names before explicit mutation/argument-escape checks.",
+  "repair": "Every non-star ImportFrom keeps its actual local alias. Unsupported/relative targets are None (UNKNOWN), with no relative resolver. Existing source_binding must reject actual writes or explicit callback-argument escape through those aliases; unused and ordinary uncalled future aliases remain permitted.",
+  "ast_scope": "Only source_reexport_safe changed from5bd: imported names retained as UNKNOWN and forwarded(None) remains unresolved. Parent6923/source_collection/import ordering/cycles/old proofs unchanged.",
+  "controls": {
+    "old59": "IDENTICAL_OBJECTS_AND_EXPECTATIONS; original files untouched",
+    "new10": [
+      "relative_secondary_alias_unused",
+      "relative_secondary_alias_actual_mutation",
+      "relative_secondary_alias_callback_escape",
+      "relative_secondary_alias_uncalled_future_mutator",
+      "relative_secondary_uncalled_future_import",
+      "relative_secondary_conditional_import_actual_mutation",
+      "relative_secondary_class_body_import_actual_mutation",
+      "relative_secondary_namespace_unused",
+      "relative_secondary_namespace_actual_mutation",
+      "relative_secondary_namespace_callback_escape"
+    ],
+    "total": 69,
+    "positive": 19,
+    "negative": 50
+  },
+  "checks": {
+    "compile": "PASS_HELPER_CONTROLLER_ALL69_LITERAL_FIXTURES_SOURCE_ONLY",
+    "apply_check": "PASS6923_TO_CHILD_AND5BD_TO_CHILD",
+    "ruff": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "mypy": "UNRUN_SUCCESSOR_ROOT_APPROVED_PATH_REQUIRED",
+    "guard_control_execution": "UNRUN_WINDOWS_SOURCE_ONLY"
+  },
+  "history": {
+    "prior_5bd_sourceproof_sha256": "aa1d47927db597f798fbecc235ae2db5fe582562c784fdbf2eb4dc78ee0ea24d",
+    "prior_5bd_controller_sha256": "945aeb046804c84912b0e2ef5fe22598d4e199214a7956f45e479ed7de7b0b1e",
+    "v1_root_static_sha256": "55f0add4f1824e1c3398bd6816d49fc74651fad182f5a5e44c0b18610d7fffdf",
+    "interpretation": "All historical records retain their original source/controller identities; no earlier PASS is relabeled to this successor."
+  },
+  "composition": "SAME reviewer and P12 sole unified composer/pin owner. No live/canonical adoption or job. All original359/277 and new69 must target ONE exact helper while actual905da map and old expectations stay unchanged."
+}

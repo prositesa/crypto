@@ -1,0 +1,44 @@
+{
+  "status": "METADATA_STATIC_READY_NO_BEHAVIOR_CREDIT",
+  "capture": {
+    "capture_commit": "94d11986e160d80205e8debfd334b650ace461bb",
+    "capture_tree": "c54cad483c50a06b964cd43a9797af0cf2d9d422",
+    "capture_commit_role": "INPUT_PROVENANCE_ONLY_NOT_A_FUTURE_HEAD_EQUALITY_GATE",
+    "future_frozen_head": "Original future qualifier/receipt ident binds its own before/after HEAD/tree and full pre-gate; unchanged relevant inputs may be reused across later backend-only commits"
+  },
+  "git_product_paths_identical_to19de": true,
+  "all_81_product_proof_paths_identical": true,
+  "all_87_node_inputs_identical_profile_retained": true,
+  "component_scope_memberships_and_counts_unchanged": true,
+  "only_browser_component_input_changed": "tests/browser/portal_v2.py",
+  "only_receiver_fixture_provenance_changes": [
+    "tests/browser/portal_v2.py",
+    "tests/unit/dash/test_http_accounts.py"
+  ],
+  "separate_p19_integration_source_only_sha256": "20357eb566b047edba848799e35fd1840c69476f9803340a5bf1d2450d5d25e1",
+  "control_changed_top_constants": [
+    "INPUT_RECORD_SHA256",
+    "SOURCE_HEAD"
+  ],
+  "all_controller_function_class_asts_identical": true,
+  "controller_single_hunk_patch_roundtrip_exact_bytes": true,
+  "metadata_and_effective_proposal_json_patch_roundtrip": true,
+  "compile_builder_and_data_overlay": "PASS_NO_IMPORT_OR_EXECUTION",
+  "ruff_E9_F_builder": "All checks passed!",
+  "ruff_E9_F_data_overlay": "All checks passed!",
+  "sealed_parents_reverified_members": {
+    "portal-84d-inputs": 17,
+    "portal-workflow-composed-20261203": 113
+  },
+  "c0_needs": [
+    "Review this exact input/provenance and two-constant child; prior113 framework C0 is preserved, not forked or inherited as new behavior.",
+    "Associate parent SAME C0/static2+JS15 source-only proof fd3bf135/135ffd21 to exact94d browser+HTTP fixture Git bytes.",
+    "Owner assembly/admission must bind actual fresh frozen HEAD/full pre-gate/receipt before-after identity; no permanent capture94d equality gate.",
+    "New Recovery DOM/retained sourcecut/offline behavior and all updated browser qualification remain UNRUN; old browser pass proves none of them.",
+    "P19 integration child PID upgrade remains a separate source-only component and owner work."
+  ],
+  "workflow_code_changes": false,
+  "node_profile_changes": false,
+  "canonical_or_tracked_writes": false,
+  "runtime": "UNRUN"
+}

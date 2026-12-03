@@ -1,0 +1,79 @@
+{
+  "status": "NARROW_PRESTART_CANCELLATION_SUCCESSOR_FROZEN_STATIC_ONLY",
+  "receiver": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-core-existing-source\\CRYPTO",
+  "files": {
+    "src/trader/store/reader_thread.py": {
+      "before": {
+        "sha256": "be7b01c2f73ffb078d13ffa10ca2aa56a045aa015f8b9ecc1f2d287eed2e41dd",
+        "bytes": 14209,
+        "lines": 354
+      },
+      "candidate": {
+        "sha256": "e489d8586998021bb792b39e8b248f06a88eea925fb4481d7b5033e98d4f95e8",
+        "bytes": 14424,
+        "lines": 358
+      },
+      "only_changed_method": "_claim_work",
+      "all_other_methods_including_expiration_filter_AST_exact": true
+    },
+    "tests/unit/store/test_existing_core_reader_retirement.py": {
+      "before": {
+        "sha256": "b5bf93b905b1aae81de42f8fa4b708d3bb10b7cfe575cf7e8b2784cab7770732",
+        "bytes": 13606,
+        "lines": 357
+      },
+      "candidate": {
+        "sha256": "cedeb120247be58684941364d7528491d688bf97026a105396b8ff217a05935a",
+        "bytes": 17164,
+        "lines": 450
+      },
+      "original_failure_and_healthy_helpers_AST_unchanged": true,
+      "declared_parameter_cases": 7
+    }
+  },
+  "unchanged_actual_receiver_context": {
+    "src/trader/store/writer_thread.py": "bc003bcfe79c98f75f19f81ac91f4e165b2a4116173b570f6245f5037ff654d1",
+    "src/trader/store/runtime.py": "635f384a2043d55b8165b59678b5aa1376b6e93c5e2d18620695b8889602ab50",
+    "src/trader/sys/service/execution_bootstrap.py": "982ae2a6363f87ba8275b208e20e43980c862a6eac6e456476077422990eefd6",
+    "src/trader/store/store.py": "2a448f808b9552f3bb3b9085e34790d974b7b96f404e7e89bb1c08f3530e2c5c",
+    "src/trader/store/connection.py": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718",
+    "src/trader/store/writer_lock.py": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4"
+  },
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\prestart-fix\\prestart-cancellation.patch",
+    "sha256": "dbb1ebcb66dd3e3bf9b9d72953a01bd2f3a712fe4535a23474d2e0ebc9e01dcc",
+    "bytes": 6378,
+    "lines": 152
+  },
+  "parent_packet_sourceproof_sha256": "cce50d37db3c125c6e404729dd6b9fbb61e25c688fcf2ad772761d9c872be99a",
+  "measured_review_finding": "Same reviewer closed prior Core1/2 and genuine-debt part of3; actual admitted read cancelled before worker claim raised plain TimeoutError, retained by _work and treated as independent close failure despite zero native read handles/debt. Root baseline11 static PASS /27 behavior cases UNRUN; those associations remain unchanged.",
+  "source_repair": "Only _claim_work changes: mismatched active-job identity or _failed still raises original plain TimeoutError first. Only the same actual admitted Event being cooperatively cancelled selects _ExistingReadExpiredError for existing-Core. Legacy reader cancellation remains original TimeoutError. No blanket TimeoutError filtering; retirement filter and all other ReaderThread methods AST exact. No writer/runtime/low source changes.",
+  "causal_controls": "Two added modes hold the actual original one-worker reader executor with a bounded Event job; a delegating native submit observer proves the real read was admitted and queued. One mode cancels its async observer; the other relies only on real close setting cancellation. Background original Writer.close enters a delegating actual reader-pool shutdown barrier BEFORE worker release. Real Future remains pending with no Store/Reader handles. Release/join actual pool, assert original Future retains TimeoutError while healthy close succeeds, then reacquire original WriterLock through kernel. Existing independent late storage/progress/uncertain-close cases remain AST unchanged.",
+  "static": {
+    "AST_compile_2": "PASS",
+    "Ruff_lint_2": "PASS",
+    "Ruff_format_2": "PASS",
+    "git_apply_check_actual_receiver": "PASS",
+    "strict_focused_actual_shadow_mypy_2": {
+      "status": "PASS",
+      "stdout": "Success: no issues found in 2 source files",
+      "flags": [
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "nul"
+      ],
+      "reader_shadow": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-high-20261203\\prestart-fix\\src\\trader\\store\\reader_thread.py",
+      "targets": [
+        "src/trader/store/reader_thread.py",
+        "tests/unit/store/test_existing_core_reader_retirement.py"
+      ],
+      "context": "Actual receiver final low/source context pinned above; no fabricated stubs or lower shadows."
+    },
+    "embedded_child_strings": 0,
+    "self_child_module_compile": "PASS"
+  },
+  "custody": "Only successor Reader source copy, same claimed test copy, patch and proof in allowed e4de cache. Original be7/b5bf frozen packet unchanged; no receiver/outside/Git/HANDOFF/runtime writes or runtime/SQL/product import/child/pytest/Linux/sync/push execution.",
+  "limits": "All seven declared behavior cases UNRUN. Root must apply/recheck combined source and same reviewer association; no C0/qualification/PAPER/S11/phase GREEN claim."
+}

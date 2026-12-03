@@ -1,0 +1,149 @@
+{
+  "base_before_preserved": "841a6e846d2195d8e624601604376abc5e370083",
+  "branch": "codex/p9-orders-window-controls-841",
+  "cases": [
+    "test_original_accepted_entry_without_intent_inputs_is_held_without_effect",
+    "test_idle_human_predict_only_revokes_the_same_original_entry_before_the_next_pass",
+    "test_close_seals_the_same_consumer_without_manufacturing_an_order[entry]",
+    "test_close_seals_the_same_consumer_without_manufacturing_an_order[no_trade]"
+  ],
+  "claim": "7bfe90a7065898d959ba416dd6e8e8d71bcec842",
+  "classification": "TEST-ONLY constructor precondition repair; prior missing owner/bracket was read-only source finding, not a measured Linux failure",
+  "constructor_chain": [
+    "orders.original_decision passes original BracketClock(old.AT_NS) and native_invocations=True explicitly",
+    "production_world forwards same clock/native opt-in to hb1.world",
+    "world binds original CoreInvocationProducer(journal,same clock,publisher=same status owner.publisher) before any session/start",
+    "opt-in PROBEs carry original InvocationIntent.probe and actual BrainInvocationV1 request; default legacy branches/asserts remain",
+    "actual production_cycle captures window through same real producer/bracket/identity owner before START/dispatch",
+    "local finite driver consumes genuine CALL_INVOKE_V2; never relabels frame or supplies START/Decision/authority"
+  ],
+  "default_scope": "Only local orders helper opts into new supplier args; all existing defaults/old assertions unchanged. Supplier importer inventory does not imply a global fixture repair/qualification campaign. Other prior callers keep their original current source preconditions.",
+  "files": [
+    {
+      "after_blob": "e970611f5db57e2a2fc0d8bb420cd04d021b5f97",
+      "after_bytes": 22230,
+      "after_sha256": "5c75013583dfef63d804ee63b2e7c952fb499091d960682d5aa728d65b68c98e",
+      "before_blob": "7070d8bdedf6e81e4d55c67f6ece3a12c34f5334",
+      "before_sha256": "d905710d5d0ac4d371db14175973c0be6acd595dbc12d55246d7e4f9c1b75b33",
+      "changed_existing_helpers": [
+        "production_world"
+      ],
+      "new_helpers": [],
+      "old_assertions_defaults": "exact preserved",
+      "path": "tests/unit/brain/test_candidate_discussion_production.py"
+    },
+    {
+      "after_blob": "05d0d44d1b5dcc56f20110d9f8e238db459d09cf",
+      "after_bytes": 23044,
+      "after_sha256": "7f379e8269bcb7a75e3a31a6a9a65f3114568eab32986de1f2977b5cbd7d4d67",
+      "before_blob": "8169a6c5c86d6ec9b01fad39e00a4bf64c99c3f7",
+      "before_sha256": "9517bef9ea4eacd7dad7565f77913776590bea6ca3121b23555517ed7d86dbe8",
+      "changed_existing_helpers": [
+        "activate_probes",
+        "world"
+      ],
+      "new_helpers": [],
+      "old_assertions_defaults": "exact preserved",
+      "path": "tests/unit/brain/test_hb1_actual_producers.py"
+    },
+    {
+      "after_blob": "3ee700ad154f33292898d7eb584d5dc92eafae18",
+      "after_bytes": 21316,
+      "after_sha256": "6e5a150f129345cf7dbabf78791b364a88fded9d7153f196f0924dac5ad3d8c4",
+      "before_blob": "1fe315c9fc613f6d16b03eb4aab2a218604f1903",
+      "before_sha256": "8780303aaf0f1d294b1840555ce7446f89246764c5627d5b426e4bebd88ccd14",
+      "changed_existing_helpers": [
+        "accepted_probe",
+        "connect_grok"
+      ],
+      "new_helpers": [],
+      "old_assertions_defaults": "exact preserved",
+      "path": "tests/unit/brain/test_hb1_final_fallback.py"
+    },
+    {
+      "after_blob": "9b6e63e77419fdd82ea731bf226aa8518c760374",
+      "after_bytes": 16219,
+      "after_sha256": "c0a5a7fb59371c888e1fcf9b232069096623146acce6c02fd5a1e08778e4c327",
+      "before_blob": "7a8f240699c94c566307ce62083463504e23a89e",
+      "before_sha256": "bec82be2b91d64a166d856a2fdfaa90690aa0164a0edccd1ea944e6044344a1c",
+      "changed_existing_helpers": [
+        "original_decision"
+      ],
+      "new_helpers": [
+        "_drive_original_final",
+        "_original_native_request",
+        "_reply_to_original_invocation"
+      ],
+      "old_assertions_defaults": "exact preserved",
+      "path": "tests/unit/service/test_brain_orders.py"
+    }
+  ],
+  "functional": "ALL4 cases UNRUN; no Windows pytest, Linux/native/SSH/test4 launches",
+  "git": {
+    "push": "terminal0 normal push",
+    "remote": "346c4268f9cf5333b587d7f38b9d05f9749c60dc\trefs/heads/codex/p9-orders-window-controls-841",
+    "status": "clean"
+  },
+  "leases": "Parent released exact clock/native supplier args, same publisher Core producer before connect/start, native PROBE helper extension, local actual V2 driver only",
+  "native_join_assertions": [
+    "actual START original window and Opening same-issued/boot/ns narrowed child",
+    "physical START<Plan<debit<INV<Call3",
+    "same frame request, request SHA, dispatch hash and expected Charter hash",
+    "actual calls/call_id.payloadSHA.json decoded by existing read_call_export",
+    "same original pending publication context ref/SHA/payloadSHA/INV+dispatch hashes and boot/ns",
+    "actual Runtime receipt/call3 dispatch ref and original FINAL result retained"
+  ],
+  "patch": {
+    "bytes": 20915,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\orders-window-controls-841-346c4268.patch",
+    "sha256": "9d45e10ddeb9c68a0cf2b83e5e527fbb7491da347f1dea75cd3abf397d0bd16b"
+  },
+  "preservation": {
+    "HANDOFF": "byte exact841; own claim saved in Git history",
+    "Runtime/records/pack/prompts/production_cycle/RiskFeedback": "unchanged",
+    "all_old_test_bodies": "AST exact841; only named original_decision helper now borrows new actual fixture opt-in",
+    "missing_actual_sources": "P6 retained dry-run/P11 actual entry/EV admission remain HOLD; no intent/order/approval fabricated",
+    "production_src": "ALL Git exact841",
+    "shared_final_driver": "unchanged test_final_v2_production.drive; local genuine V2 driver only"
+  },
+  "review": "Test-only work; no new independent review or source/financial credit",
+  "source": "346c4268f9cf5333b587d7f38b9d05f9749c60dc",
+  "static": {
+    "final": "compile4/Ruff4/format4/strict normal imports4 PASS",
+    "first": "Ruff2 on optional world args/statements and format1; fixed scoped lifecycle style exemption and exact formatter output",
+    "formatter": "original atomic write AccessDenied preserved; Ruff stdin stdout written only after AST equality, then final check passed"
+  },
+  "supplier_importers": {
+    "tests.unit.brain.test_candidate_discussion_production": [
+      "tests/unit/brain/test_decision_evidence.py",
+      "tests/unit/brain/test_decision_publication_notification.py",
+      "tests/unit/brain/test_ensemble_modes.py",
+      "tests/unit/brain/test_final_v2_production.py",
+      "tests/unit/brain/test_human_book_production.py",
+      "tests/unit/service/test_brain_final_labels.py",
+      "tests/unit/service/test_brain_final_label_failures.py",
+      "tests/unit/service/test_brain_orders.py"
+    ],
+    "tests.unit.brain.test_hb1_actual_producers": [
+      "tests/unit/brain/test_calibration_original_chain.py",
+      "tests/unit/brain/test_candidate_discussion_production.py",
+      "tests/unit/brain/test_candidate_production.py",
+      "tests/unit/brain/test_decision_evidence_invocations.py",
+      "tests/unit/brain/test_ensemble_modes.py",
+      "tests/unit/brain/test_final_v2_production.py",
+      "tests/unit/brain/test_hb1_final_fallback.py",
+      "tests/unit/brain/test_readviews_refusal_reopen.py",
+      "tests/unit/service/test_brain_orders.py"
+    ],
+    "tests.unit.brain.test_hb1_final_fallback": [
+      "tests/unit/brain/test_candidate_discussion_production.py",
+      "tests/unit/brain/test_candidate_production.py",
+      "tests/unit/brain/test_decision_evidence_invocations.py",
+      "tests/unit/brain/test_ensemble_modes.py",
+      "tests/unit/brain/test_readviews_refusal_reopen.py"
+    ]
+  },
+  "sync": "No competitor launched per parent; prior official terminal LOCK_HELD preserved; global cache publication not claimed",
+  "tree": "9399bc0eb9fa346eeb335264119f26a6bb8c0995",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-orders-window-controls-841"
+}

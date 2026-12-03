@@ -1,5 +1,12 @@
 # Phase 14: learning engine
 
+USER STOP 2026-12-03: product work and helpers are paused until an explicit resume.
+Only preserving and synchronizing the existing work is active. Product source d0ee58063d
+is pushed; the older uncommitted entry/report/Autopsy drafts are saved unchanged as
+161353120d, 7fb7dc38a7 and 8c5e796b96 on their own paused branches. All source-only
+and UNRUN limits below remain; none becomes phase acceptance. The user explicitly
+authorized waiting for the original sync lock to release, without breaking it.
+
 RESUMED under P14-RESUME-TEST4-20261202. Continue actual implementation on the same
 PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 and
 specific shared-capacity allocation; historical evidence keeps its original target.
@@ -55,9 +62,12 @@ original constructor through P15 8b3cd87189. Research version/set identities now
 the original pre-issue source, parent/spec/full parameter vector and actual study/candidate
 identities, excluding current clocks. LAB manifests reuse the original incumbent/cell
 transition and preserve OFF/THROTTLED cells and all unrelated references. P12 released
-the minimal original RegistrationSource class under its same qualified name; direct
-fixtures replace missing retune-only dependencies. This four-path composition from
-698d0b0422 is source-C0/static-pass, with 18 test functions UNRUN. These DATA factories
+the minimal original RegistrationSource class; the single class and unchanged validator
+now live in source_document.py from original successor ab33c46215, with legacy lab_spec
+imports re-exporting the same object. Direct fixtures replace missing retune-only
+dependencies, without adding S8 or JobSpec to this source closure. The research
+composition and bounded shared-type move are source-C0/static-pass; 18 test functions
+remain UNRUN. These DATA factories
 supply no automatic version class/label, activation or installed-code authority.
 
 NativeRegisteredRules now reads the original P16 registration and the specific P14
@@ -104,6 +114,36 @@ invert twice. Complete ACK is terminal for that variant. Independent review corr
 refusal and reverse ordering to use original audited event sequence; the six-path source is C0
 and 15 direct cases are Linux UNRUN. The P16 additive MAJOR reducer and P15 bounded original-event
 reader are composed by their original commits, without claiming their producer/consumer joins.
+
+The shared monitor-policy packet now binds all original rollback and MAJOR operands
+plus their specific Core source references in one canonical content identity, excluding
+both nested policy_hash fields before assigning the common digest. It preserves an
+optional legacy gate reference independently, supplies no policy values and grants no
+source or HUMAN authority. The integrated review closed a nested-serialization defect:
+both policy fields retain their original JSON Decimal text inside parent models, so
+the parent cannot normalize quantum/exponents while keeping the old content hash.
+Exact successor 4377d9e20 is source-C0/static-pass; 38 cases, including the actual
+LabModel parent roundtrip, remain Linux UNRUN. The old source witness 89060dddd3
+is retained without any before/after runtime claim. The native immutable policy
+publisher/effective H configuration capture, P16 enrollment and actual restriction
+effects remain missing or owner integrations; a packet cannot replace those facts.
+The eight missing rollback H key declarations are now built in config/learn_policy_keys.py
+through the original factory callbacks, without a parser or import cycle. The typed
+projection requires validated values and an explicit policy hash; the frequency check
+preserves partial-registry behavior. Accepted literals and bounds come from PLAN5.7/
+section7 and OriginalRollbackPolicy. Source a5adeb641e is reviewed C0/static-pass with
+45 cases Linux UNRUN. Central registry/default export/consistency wiring and the native
+configuration reader remain owner-held; these definitions are not activated defaults
+or a native policy publisher.
+
+MINOR and MAJOR consumers now share the original five-field action identity, status
+priority and pending-action reducer in gate/actions.py. ChangeGate delegates its
+existing logic; original stage, source and RULE_PARAM checks remain unchanged.
+Unavailable native evidence is distinct from an observed clear decision, and neither
+clears unapplied work. The shared reducer also keeps different change_ref scopes
+separate, retaining both original envelopes even when two OFF action keys coincide.
+The integrated source review is C0 and affected static checks pass; ten original-kernel
+cases are Linux UNRUN. These helpers create no effect, ACK, native authority or FSM.
 
 The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
 Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
@@ -195,7 +235,11 @@ COMMIT barrier after the final check, are Linux UNRUN; no runtime before/after r
 P6 explicitly released candidate-only P13 consumption of the exact Core9/10/11/12 tuples
 and original owner DDL. This removes the source assembly hold, without runtime acceptance.
 The two historical pre-gate pin rows are source-reviewed C0 and routed, by P6 instruction,
-to P12's next isolated tool successor; the loaded canonical tools remain unchanged.
+to P12's isolated R3 successor. P12 now reports frozen READY85e404c533, subject
+SHA8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa,
+source-C0 and official isolated static session24178 EXIT0/B4-A4. Behavioral Linux
+qualification and adoption remain with P6; the loaded canonical tools stay unchanged.
+This is no current-carrier whole-static or runtime acceptance.
 
 The repository now exposes steps_page for actual persisted calibration batches at a fixed
 physical exec_step cut. It reads only sequence/length metadata before the caller byte budget,
@@ -222,6 +266,60 @@ delivery. A separate measured producer/schema issue remains: SQL7 and record_tra
 compare original PaperOperationClock close UTC with Core recording UTC. Clock
 backsteps alone must not reject a completed trade; the original SQL7 is preserved
 while its bounded forward-migration correction is coordinated with the Store owner.
+
+The original financial pattern-source adapter is now built on the actual P12 financial
+carrier, published as beacf326ba42e3334285ef15922c371bf208f0d4. Its two-file delta
+reads specific sealed FinancialEpisodeRecord values through original receipt/origin
+APIs and binds job, run seal, batch/registration, risk, exact R ratio, currencies,
+cost/model references, window and seed. BACKTEST/HYPOTHETICAL/profile remain explicit.
+It neither converts USD to R nor interprets BASE/STRESS as a matched role or 2x costs.
+The actual preregistered role/stratum/discovery-confirmation/time and numeric-boundary
+contracts are still missing, so candidate stays None/HOLD and no sampler is invented.
+The continuing source review is C0/static-pass; 13 cases are UNRUN. This is a
+published owner-source offer on the P12 carrier, not an imported whole P12 dependency
+tree or proof that its financial producer is called by the real worker.
+The original posted-step resource control also now uses independent literal1001
+from P13 877374493f for the existing1000 limit; repository/DDL/calls are unchanged.
+
+The source-measured child-deadline SQL gap is now repaired in ten learning read
+consumers: memory capture/lesson, calibration step/observation/step pages, RuleVersion
+provenance, registered-rule binding, audit-cut training, pending memory sources and
+runtime pending reads. They consume the exact P15 narrow_read_budget operation from
+5f6c202afd; all 64 existing connection operations are unchanged. The original parent
+permission/token/progress handler remains, parent checks run first, shorter child
+checks reach the same SQLite VM, child failure clears only its own error and an
+observed parent failure stays sticky. Write, completed replay and standalone read
+paths retain their original behavior. The same integrated review is source-C0;
+affected Ruff/format/mypy/compile pass. The 25 new actual synchronous-consumer cases,
+13 original narrow-read cases and original audit-cut causal case are UNRUN; no
+runtime before/after, latency, native or phase acceptance is claimed.
+
+Two bounded financial-source successors are now published on the actual P12
+carrier, preserving beacf326 rather than importing its whole closure here.
+c356febb504508fef5cc96eff23b0c208054d53a narrows the original PatternDrawReader
+child horizon without recursively re-entering a public repository budget; its
+16 pattern and13 original narrow-read controls remain UNRUN.
+ce86507bcc1ff05acf396e5832664a1128fbd11b adds only typed registration metadata
+and its direct controls, using the same original RegistrationSource, exact
+JobSpec identities and supplied public-owner receipts/cuts. Its source deadline
+repair stops between original job digests;12 controls remain UNRUN. Opaque
+pair/role/stratum refs never become a matching grammar or executed supplier.
+Specific registration proof, matching execution, discovery/confirmation clock
+mapping and the numeric boundary remain explicit HOLD. Both successors have
+the same integrated source-C0 review and affected static passes; no candidate,
+statistical/runtime/native or phase acceptance follows.
+
+The P17-reported LearningCenter deadline gap is now repaired on the original
+LearnViewRepository.page. Normal reads enter the original transaction before a
+read budget; a real existing parent lease is narrowed without opening another
+transaction. Audit verification and SQLite progress use that same immutable
+Core deadline, and the public reader checks it after COMMIT/lease cleanup.
+LearningCenter also checks the original horizon before/after each unchanged
+row projection and before returning the page. SQL, audit cut, cursor, fields,
+amounts and the existing caller-transaction refusal remain unchanged. The same
+integrated source review is C0 and affected Ruff/format/mypy/compile pass.
+Seven new actual Store/L1 SQL, parent-lease, post-COMMIT and projection controls
+are UNRUN; no runtime before/after, native or phase acceptance is claimed.
 
 ## Existing source and evidence
 

@@ -1,0 +1,153 @@
+{
+  "actual_chain": [
+    "AccountBindings._decode checks protected issued<=currentMono<expires + native payload SHA/start nonce/UID/boot/time namespace and returns AccountBinding without expiry",
+    "HelperClient._request carries SAME original account_id/context_ref/context_sha256 after native BoundCall/RenderedPrompt validation; start_call revalidates and uses profile.outer_timeout_ms",
+    "RootPolicy.resolve/_bound_launch rereads SAME protected export through AccountHomes.resolve and attaches immutable AccountContext(raw/ref/SHA/values) to Launch",
+    "_prepare_bound_launch retains SAME context object plus actual custody; _revalidate_launch rechecks tree/account/peer",
+    "Root run spawn passes now+_status_launch_timeout(...); only STATUS narrows via actual protected remaining; ordinary CALL returns ceiling",
+    "_monitor stops only at child.deadline, exit or control; therefore protected admission expiry is not proven actor end or drain"
+  ],
+  "current_root_ref": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "files": {
+    "deploy/router/brain_account_homes.py": {
+      "blob": "b1d234313bff8699f1a765b43be9bac258559d6b",
+      "constructors": [
+        {
+          "line": 228,
+          "name": "AccountContext",
+          "source_sha256": "180379073f9053faf542041398955b5fe5dd751f7cf479b07d04daab47f6b7aa"
+        },
+        {
+          "line": 331,
+          "name": "decode_context",
+          "source_sha256": "1fb204aad7f9442db701e269ab70ba63473a03b2559c497138ee215658fc45ee"
+        },
+        {
+          "line": 963,
+          "name": "check_context",
+          "source_sha256": "95a655103b3420e385ea320807eda8031c6a2d298eb251d24490993668ed14a6"
+        }
+      ],
+      "raw_sha256": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
+      "same_current_root_e452": true
+    },
+    "deploy/router/brain_root_policy.py": {
+      "blob": "8b87bd694e190bc62dab7d38fb0763a996a882df",
+      "constructors": [
+        {
+          "line": 1078,
+          "name": "resolve",
+          "source_sha256": "d12250e5dbbb958c6aa555b5995ff80965951b0502cdb4bf1ed0824b6b8a6cac"
+        },
+        {
+          "line": 1123,
+          "name": "_bound_launch",
+          "source_sha256": "1ab72ed36b3c25f459fc5e8380f775a2b23d866185f9ff9c9d7216ec9de8918a"
+        },
+        {
+          "line": 1291,
+          "name": "_call",
+          "source_sha256": "1e6e864adb907069025b3235834ddb91b722d083d2ea8a626dafedffdfb87922"
+        },
+        {
+          "line": 1350,
+          "name": "verify_tree",
+          "source_sha256": "b7ab3a296c3e37a5516223af972532c01059f7369962b3f12a0fedee72dae627"
+        }
+      ],
+      "raw_sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "same_current_root_e452": true
+    },
+    "deploy/router/brain_spawn_helper.py": {
+      "blob": "566f881c233d026f4d4959598029c8f06dd65db0",
+      "constructors": [
+        {
+          "line": 188,
+          "name": "Launch",
+          "source_sha256": "dbe5eeae5b3a493e91427bad2c0c1d4645c1b87d06ae6cb798af67837dd698fa"
+        },
+        {
+          "line": 964,
+          "name": "_spawn",
+          "source_sha256": "03a5d510bce36240fc2c96f28387de6e71f44826f7971439129d442c52b95458"
+        },
+        {
+          "line": 1412,
+          "name": "_monitor",
+          "source_sha256": "69abb02730b5c2f1c56ca9e3c1d2156baa7baf42eaaff5ebae6aa07cdf27fcdc"
+        },
+        {
+          "line": 1619,
+          "name": "_status_launch_timeout",
+          "source_sha256": "acbbebd3e36a613665a98916ff41d392461bba390b49a1b7f4cdf4d21b2dcd71"
+        },
+        {
+          "line": 1667,
+          "name": "_revalidate_launch",
+          "source_sha256": "3226fe691ec450ad790b20ce668c03654c3235828ce0bc90117bb218db301b08"
+        },
+        {
+          "line": 1675,
+          "name": "_prepare_bound_launch",
+          "source_sha256": "99c80713ccf316d542cc7948d5dc152861eb5444bd8d7d76dca5672daf6c1dee"
+        }
+      ],
+      "raw_sha256": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+      "same_current_root_e452": true
+    },
+    "src/trader_safebox/attestd/accounts.py": {
+      "blob": "d50f7d141f701849f6ad342deeb9da58ed3918ae",
+      "constructors": [
+        {
+          "line": 134,
+          "name": "_decode",
+          "source_sha256": "c09d2fbf49f8b4ac6df27db2bb721d56ecb92d1bc0b34836da77290b72a6396b"
+        },
+        {
+          "line": 666,
+          "name": "for_call",
+          "source_sha256": "aa4e5c863e117077035b408914e1255a7dea44d675aa4d35f68b174a1e09a55c"
+        },
+        {
+          "line": 684,
+          "name": "revalidate",
+          "source_sha256": "57f947e58a66f746778b4acc0ff42c8ab0bf5b7c1a84996b0629b88e17cfa08b"
+        }
+      ],
+      "raw_sha256": "d51c5d70c06c173561cc662e20e6d22de8ba8d8a0dcb5246cfcd216fd1decebd",
+      "same_current_root_e452": false
+    },
+    "src/trader_safebox/attestd/execution.py": {
+      "blob": "273ca1669d42722ccf4ed544112c440ded9a1fd9",
+      "constructors": [
+        {
+          "line": 246,
+          "name": "execute",
+          "source_sha256": "293d7bcdd7705e18a9df97f81a61572fa73cc4bc657de013c3cccc775525121f"
+        }
+      ],
+      "raw_sha256": "2970996727766e327086f6ad6cac5a70cd57cc162e765639935d5462fa26b7e9",
+      "same_current_root_e452": false
+    },
+    "src/trader_safebox/attestd/helper_client.py": {
+      "blob": "aba35724d7dcadbf956bafd1a635262edfb2812c",
+      "constructors": [
+        {
+          "line": 752,
+          "name": "_request",
+          "source_sha256": "b6baf9608cc0d5d93aabd7efb3f127a1fd0f252d42057b4ea0934ece6ebafb44"
+        },
+        {
+          "line": 1437,
+          "name": "start_call",
+          "source_sha256": "663e478f756c393734cd2d8c826ab6b25c4f15399a16ddcf4a9c5b30c0b0a804"
+        }
+      ],
+      "raw_sha256": "85214fc68855d80139e79b368e5e786cc07af6c3a15c7580e47aa55b2cb2eb4d",
+      "same_current_root_e452": true
+    }
+  },
+  "kind": "READ_ONLY_NATIVE_ORIGINAL_EXPIRY_TO_ACTOR_DEADLINE_HANDOFF",
+  "minimal_proposal": "Root owner can read SAME Launch.account_context original protected expires via existing AccountHomes current stamp/redecode/check_context before fork and narrow existing absolute child.deadline to min(current existing ceiling, actual protected expires). No new wire/WindowDTO/clock/timeout field or caller boolean. Preserve VERSION/LOGIN/STATUS/WORK and all Root authentication/custody/UID/tree/nonce/request hash/revalidation. Actual _monitor/_terminate/group reaping/receipt must still demonstrate physical retirement before Core slot release. This is proposal only; no native files modified.",
+  "source_ref": "0a2bc9523ce7a67bc84af660f5a6883233638404"
+}

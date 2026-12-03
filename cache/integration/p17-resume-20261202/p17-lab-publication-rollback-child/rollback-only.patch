@@ -1,0 +1,24 @@
+--- a/src/trader/store/repos/lab.py
++++ b/src/trader/store/repos/lab.py
+@@ -1060,20 +1060,12 @@
+             raise ValueError("LAB_PUBLICATION_ALLOCATIONS_REQUIRED")
+         if type(deadline_ns) is not int or deadline_ns < 0:
+             raise ValueError("LAB_PUBLICATION_ORIGINAL_DEADLINE_REQUIRED")
+-        last: int | None = None
+ 
+         def deadline_check() -> int:
+-            nonlocal last
+             self.check_budget()
+             now = self.owner.clock.monotonic_ns()
+-            if (
+-                type(now) is not int
+-                or now < 0
+-                or (last is not None and now < last)
+-                or now >= deadline_ns
+-            ):
++            if type(now) is not int or now < 0 or now >= deadline_ns:
+                 raise TimeoutError("LAB_PUBLICATION_ORIGINAL_DEADLINE_ENDED")
+-            last = now
+             return now
+ 
+         now = deadline_check()

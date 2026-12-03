@@ -1,0 +1,46 @@
+--- a/self_oracle_guard.py
++++ b/self_oracle_guard.py
+@@ -873,6 +873,28 @@
+             return source_collection(ref, seen, node.lineno if ref and ref.rsplit(".", 1)[0] == module_name else None)
+         return None
+ 
++    def source_reexport_safe(module, result):
++        # Check only aliases of the finite proved Enum owners/member references.
++        # A forwarding module may execute a mutation through a separately imported
++        # class or namespace, even when its collection binding itself is unchanged.
++        members = result[1]
++        owners = {value.rsplit(".", 1)[0] for value in members}
++        for entry in module.body:
++            imported = []
++            if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
++                imported = [(item.asname or item.name, entry.module + "." + item.name)
++                            for item in entry.names if item.name != "*"]
++            elif isinstance(entry, ast.Import):
++                imported = [(item.asname or item.name.split(".")[0],
++                             item.name if item.asname else item.name.split(".")[0])
++                            for item in entry.names]
++            for name, imported_ref in imported:
++                if (imported_ref in members or any(owner == imported_ref or owner.startswith(imported_ref + ".")
++                                                  for owner in owners)):
++                    if source_binding(module, name) is None:
++                        return False
++        return True
++
+     def source_collection(ref, seen=frozenset(), before=None):
+         if not ref or ref in seen or "." not in ref:
+             return None
+@@ -881,6 +903,14 @@
+         if module is None:
+             return None
+         entry = source_binding(module, name)
++        if isinstance(entry, ast.ImportFrom) and entry.module and not entry.level:
++            if before is not None and entry.lineno >= before:
++                return None
++            item = next((item for item in entry.names if (item.asname or item.name) == name), None)
++            if item is None or item.name == "*":
++                return None
++            result = source_collection(entry.module + "." + item.name, seen | {ref})
++            return result if result is not None and source_reexport_safe(module, result) else None
+         if not isinstance(entry, (ast.Assign, ast.AnnAssign)) or entry.value is None:
+             return None
+         targets = entry.targets if isinstance(entry, ast.Assign) else [entry.target]

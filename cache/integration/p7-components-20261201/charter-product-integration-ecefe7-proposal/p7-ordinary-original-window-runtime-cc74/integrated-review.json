@@ -1,0 +1,25 @@
+{
+  "schema": "p7-integrated-source-review.v1",
+  "subject_patch_sha256": "84fe0f9148bc5eca328fe68477e4dac54023a22047f0f9113e4124846ccf3bc9",
+  "manifest_sha256": "39189e20b7d2ddf1a1a21e99c44b60594dddd8830b2344c4e5c2ebf4bdedfbef",
+  "recipient": "cc74e43d45e8dfac748c336c3bf118afe0e99043",
+  "status": "OPEN_UNAPPLIED",
+  "findings": [
+    {
+      "id": "NATIVE_SLOT_PUBLICATION_CAP_MISMATCH",
+      "cause": "Runtime can classify V3 expired at logical original mono cap while current AccountContextPublisher._window derives persisted native expiry from current wall and can retain authorization beyond that cap after an allowed small rollback. Actual attestd checks persisted expiry; logical expiry alone does not prove native authorization or physical work retired.",
+      "required": "Pair native publication with the same actual per-plan immutable monotonic cap/current domain, or retain occupation until actual publication expiry/physical retirement is proved. Preserve one owner and all original bindings. No estimate from now or allowance widening.",
+      "owner": "P9 original producer author; candidate-only P7 named CoreInvocationProducer/AccountContextPublisher hunks released",
+      "causal_control": "P7 compatibility author preparing real native FS/publication/clock input/Budget control; execution UNRUN"
+    }
+  ],
+  "checked_preserved": [
+    "legacy V1/V2/MGT/PROBE and AAL branches",
+    "both queued and pending ordinary mono expiry wake lists",
+    "no UTC retry invented for LIVE/UNKNOWN native saturation",
+    "same existing P7 plan scope and HUMAN PAPER origin",
+    "same original publisher owner/completion delegate"
+  ],
+  "runtime": "UNRUN",
+  "phase_accepted": false
+}

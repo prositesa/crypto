@@ -1,0 +1,77 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P12-R3FIX-5C510666-X86-B-20261203",
+ "label": "QUAL-P12-R3FIX-5C510666-X86-B-20261203",
+ "command": [
+  "scripts/linux_gate.py",
+  "pytest",
+  "--leg",
+  "B",
+  "--label",
+  "QUAL-P12-R3FIX-5C510666-X86-B-20261203",
+  "--",
+  "tests/unit/scaffold/test_p12_fence_controller.py",
+  "tests/unit/scaffold/test_p12_oracle_controller.py",
+  "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+  "tests/unit/scaffold/test_p19_oracle_controller.py"
+ ],
+ "before": {
+  "utc": "2026-12-03T00:42:55Z",
+  "head": "5c5106662935c5841620e66db0312f602461b707",
+  "tree": "d8d2c793b990e8e40ce593a1bf82113d85ad5d59",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2813,
+  "tracked_index_sha256": "3570a3e2193e4bc5c6bd8a5157450a50e9612243bf65298107c1e8ba1ffe0d82"
+ },
+ "after": {
+  "utc": "2026-12-03T00:44:03Z",
+  "head": "5c5106662935c5841620e66db0312f602461b707",
+  "tree": "d8d2c793b990e8e40ce593a1bf82113d85ad5d59",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 2813,
+  "tracked_index_sha256": "3570a3e2193e4bc5c6bd8a5157450a50e9612243bf65298107c1e8ba1ffe0d82"
+ },
+ "scope": {
+  "base": "fe3c93f39c1c2ef69a7de8c0d71f71c75904e73b",
+  "delta": true,
+  "leg": "B",
+  "required": [
+   "tests/unit/scaffold/test_p12_fence_controller.py",
+   "tests/unit/scaffold/test_p12_oracle_controller.py",
+   "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+   "tests/unit/scaffold/test_p19_oracle_controller.py"
+  ],
+  "scope_plan": {
+   "raw_required": [
+    "tests/unit/scaffold/test_p12_fence_controller.py",
+    "tests/unit/scaffold/test_p12_oracle_controller.py",
+    "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+    "tests/unit/scaffold/test_p19_oracle_controller.py"
+   ],
+   "required": [
+    "tests/unit/scaffold/test_p12_fence_controller.py",
+    "tests/unit/scaffold/test_p12_oracle_controller.py",
+    "tests/unit/scaffold/test_p18_pregate_adoption_controller.py",
+    "tests/unit/scaffold/test_p19_oracle_controller.py"
+   ],
+   "pregate_stdout_sha256": "237da8dee99944882c1952f89d89f434182ed770a402b8106063a387e6562875",
+   "source_head": "5c5106662935c5841620e66db0312f602461b707",
+   "source_tree": "d8d2c793b990e8e40ce593a1bf82113d85ad5d59",
+   "expanded_parents": [],
+   "excluded": [],
+   "discovery": null,
+   "x86_only_mutation_policy": []
+  },
+  "platform": "x86",
+  "x86_only_mutation_policy": []
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [
+  "RED QUAL-P12-R3FIX-5C510666-X86-B-20261203: pytest-B: 2 finding(s)"
+ ],
+ "worktree_lock": "locked",
+ "child_pid": 530928
+}

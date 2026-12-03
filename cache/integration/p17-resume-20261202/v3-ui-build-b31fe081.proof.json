@@ -1,0 +1,1853 @@
+{
+  "Git_mutations": "None by this child",
+  "build": {
+    "esbuild": "0.28.2",
+    "mode": "production",
+    "node": "26.5.1"
+  },
+  "capture_current_HEAD": "93e5566e35bd77d7fd847c701f5210b596cdd3dd",
+  "capture_current_tree": "2cf5d8db8f5f1c058df66c3ec87a5939b1f5b23d",
+  "capture_semantics": "Working product source build plus HEAD/index readback only. Not a clean frozen qualification receipt. Root stages and verifies exact Git blobs separately. Unrelated Python WIP is not a production input.",
+  "catalog": {
+    "bytes": 10650,
+    "path": "src/trader_dash/portal_bundle.py",
+    "preserved_non_catalog_AST_sha256": "cc1cb12517a2127e6bccb3b10d521afb95e62b76e11f0f6bda88231896c48044",
+    "sha256": "83ad151d2e6493f8a7af8f2e2946cf06266b5f8a7fe8339c0e7ec7c3835da0a9"
+  },
+  "checks": {
+    "Linux_runtime": "UNRUN",
+    "MJS_syntax": "PASS_REUSED_SAME_FROZEN_SOURCE",
+    "Node_behavior": "UNRUN",
+    "Ruff": "PASS",
+    "Ruff_format": "PASS",
+    "browser": "UNRUN",
+    "catalog_source_output_readback": "PASS",
+    "contracts_compile": "PASS_REUSED_SAME_FROZEN_SOURCE",
+    "mypy_two_files": "PASS",
+    "production_build": "PASS_ONE_BUILD",
+    "protected_before_after": "PASS",
+    "python_compile_without_execution": "PASS",
+    "typescript": "PASS_REUSED_SAME_FROZEN_SOURCE"
+  },
+  "counts": {
+    "catalog_entries_including_manifest": 27,
+    "coherent_product_and_tests": 82,
+    "payload_bytes": 1985095,
+    "payloads": 26,
+    "previous_sources": 50,
+    "source_plus_outputs": 78,
+    "sources": 51
+  },
+  "direct_test_pin": {
+    "bytes": 11720,
+    "only_manifest_literal_changed": true,
+    "path": "tests/unit/dash/test_portal_bundle.py",
+    "sha256": "d95f9deb345258aa1019059f991e279e136ae71b4647e727ff86e53b46bbef15"
+  },
+  "kind": "P17_V3_DEVELOPMENT_BUILD_SOURCE_ONLY",
+  "manifest": {
+    "bytes": 33126,
+    "path": "frontend/portal/dist/assets.manifest.json",
+    "sha256": "b31fe08177742ed336914014741af58d11728295bab839a2ae78582e78798e8e"
+  },
+  "outputs": {
+    "frontend/portal/dist/THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2685,
+      "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+    },
+    "frontend/portal/dist/assets.manifest.json": {
+      "bytes": 33126,
+      "sha256": "b31fe08177742ed336914014741af58d11728295bab839a2ae78582e78798e8e"
+    },
+    "frontend/portal/dist/assets/chunk-CILUXAR6.js": {
+      "bytes": 196414,
+      "sha256": "19ae72aa33d8ced5f3a3d369a2dc4245b10e23eb5c2c1a9e7c9c917de86e4ea3"
+    },
+    "frontend/portal/dist/assets/chunk-IB3OMPMT.js": {
+      "bytes": 577,
+      "sha256": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331"
+    },
+    "frontend/portal/dist/assets/portal-GFAFOHKS.css": {
+      "bytes": 16856,
+      "sha256": "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3"
+    },
+    "frontend/portal/dist/assets/portal-VVPLZJF4.js": {
+      "bytes": 402917,
+      "sha256": "086f5c9f1e94ca0483fc84f6b3478cb27b42ce6805001c5198d144047b82498a"
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": {
+      "bytes": 235924,
+      "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": {
+      "bytes": 242100,
+      "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": {
+      "bytes": 244616,
+      "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": {
+      "bytes": 246992,
+      "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+    },
+    "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": {
+      "bytes": 307592,
+      "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+    },
+    "frontend/portal/dist/index.html": {
+      "bytes": 687,
+      "sha256": "929289ee120c05e6abb2f697a5195201378abd45e0373e2853b50b661c485ced"
+    },
+    "frontend/portal/dist/licenses/csstype.txt": {
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    "frontend/portal/dist/licenses/esbuild.txt": {
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    "frontend/portal/dist/licenses/fancy-canvas.txt": {
+      "bytes": 1060,
+      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+    },
+    "frontend/portal/dist/licenses/ibm-plex-sans-arabic.OFL.txt": {
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    "frontend/portal/dist/licenses/lightweight-charts.NOTICE": {
+      "bytes": 101,
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    "frontend/portal/dist/licenses/lightweight-charts.txt": {
+      "bytes": 11347,
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    "frontend/portal/dist/licenses/noto-naskh-arabic.OFL.txt": {
+      "bytes": 4382,
+      "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+    },
+    "frontend/portal/dist/licenses/react-dom.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/dist/licenses/react.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/dist/licenses/scheduler.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/dist/licenses/tslib.txt": {
+      "bytes": 655,
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    "frontend/portal/dist/licenses/types-react-dom.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/dist/licenses/types-react.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/dist/licenses/typescript.NOTICE": {
+      "bytes": 48860,
+      "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+    },
+    "frontend/portal/dist/licenses/typescript.txt": {
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    }
+  },
+  "payload_delta": {
+    "changed": [
+      "frontend/portal/dist/index.html"
+    ],
+    "new": [
+      "frontend/portal/dist/assets/portal-VVPLZJF4.js"
+    ],
+    "removed": [
+      "frontend/portal/dist/assets/portal-XDVV6E62.js"
+    ],
+    "unchanged": [
+      "frontend/portal/dist/assets/chunk-CILUXAR6.js",
+      "frontend/portal/dist/assets/chunk-IB3OMPMT.js",
+      "frontend/portal/dist/assets/portal-GFAFOHKS.css",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf",
+      "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf",
+      "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf",
+      "frontend/portal/dist/licenses/csstype.txt",
+      "frontend/portal/dist/licenses/esbuild.txt",
+      "frontend/portal/dist/licenses/fancy-canvas.txt",
+      "frontend/portal/dist/licenses/ibm-plex-sans-arabic.OFL.txt",
+      "frontend/portal/dist/licenses/lightweight-charts.NOTICE",
+      "frontend/portal/dist/licenses/lightweight-charts.txt",
+      "frontend/portal/dist/licenses/noto-naskh-arabic.OFL.txt",
+      "frontend/portal/dist/licenses/react-dom.txt",
+      "frontend/portal/dist/licenses/react.txt",
+      "frontend/portal/dist/licenses/scheduler.txt",
+      "frontend/portal/dist/licenses/tslib.txt",
+      "frontend/portal/dist/licenses/types-react-dom.txt",
+      "frontend/portal/dist/licenses/types-react.txt",
+      "frontend/portal/dist/licenses/typescript.NOTICE",
+      "frontend/portal/dist/licenses/typescript.txt",
+      "frontend/portal/dist/THIRD-PARTY-NOTICES.txt"
+    ]
+  },
+  "protected_after": {
+    "frontend/portal/.gitattributes": {
+      "bytes": 184,
+      "sha256": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a"
+    },
+    "frontend/portal/.npmrc": {
+      "bytes": 59,
+      "sha256": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86"
+    },
+    "frontend/portal/build.mjs": {
+      "bytes": 11953,
+      "sha256": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0"
+    },
+    "frontend/portal/font-sources.json": {
+      "bytes": 6253,
+      "sha256": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26"
+    },
+    "frontend/portal/header-contract.json": {
+      "bytes": 852,
+      "sha256": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef"
+    },
+    "frontend/portal/package-lock.json": {
+      "bytes": 29819,
+      "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be"
+    },
+    "frontend/portal/package.json": {
+      "bytes": 613,
+      "sha256": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764"
+    },
+    "frontend/portal/public/THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2685,
+      "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": {
+      "bytes": 235924,
+      "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": {
+      "bytes": 242100,
+      "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": {
+      "bytes": 244616,
+      "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": {
+      "bytes": 246992,
+      "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+    },
+    "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": {
+      "bytes": 307592,
+      "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+    },
+    "frontend/portal/public/licenses/csstype.txt": {
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    "frontend/portal/public/licenses/esbuild.txt": {
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    "frontend/portal/public/licenses/fancy-canvas.txt": {
+      "bytes": 1060,
+      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+    },
+    "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt": {
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    "frontend/portal/public/licenses/lightweight-charts.NOTICE": {
+      "bytes": 101,
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    "frontend/portal/public/licenses/lightweight-charts.txt": {
+      "bytes": 11347,
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt": {
+      "bytes": 4382,
+      "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+    },
+    "frontend/portal/public/licenses/react-dom.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/react.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/scheduler.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/tslib.txt": {
+      "bytes": 655,
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    "frontend/portal/public/licenses/types-react-dom.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/public/licenses/types-react.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/public/licenses/typescript.NOTICE": {
+      "bytes": 48860,
+      "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+    },
+    "frontend/portal/public/licenses/typescript.txt": {
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    "frontend/portal/src/fonts.css": {
+      "bytes": 1316,
+      "sha256": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0"
+    },
+    "frontend/portal/src/untrusted_text.ts": {
+      "bytes": 1902,
+      "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+    },
+    "frontend/portal/tests/untrusted_text.corpus.json": {
+      "bytes": 31069,
+      "sha256": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc"
+    },
+    "frontend/portal/tests/untrusted_text.test.mjs": {
+      "bytes": 1226,
+      "sha256": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1"
+    },
+    "src/trader_dash/static/PROVENANCE.json": {
+      "bytes": 10422,
+      "sha256": "b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917"
+    },
+    "src/trader_dash/static/app.css": {
+      "bytes": 16771,
+      "sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7"
+    },
+    "src/trader_dash/static/app.js": {
+      "bytes": 80131,
+      "sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63"
+    },
+    "src/trader_dash/static/fonts/ArabicSans.woff2": {
+      "bytes": 165960,
+      "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669"
+    },
+    "src/trader_dash/static/fonts/OFL.txt": {
+      "bytes": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    "src/trader_dash/static/index.html": {
+      "bytes": 23031,
+      "sha256": "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522"
+    }
+  },
+  "protected_before": {
+    "frontend/portal/.gitattributes": {
+      "bytes": 184,
+      "sha256": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a"
+    },
+    "frontend/portal/.npmrc": {
+      "bytes": 59,
+      "sha256": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86"
+    },
+    "frontend/portal/build.mjs": {
+      "bytes": 11953,
+      "sha256": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0"
+    },
+    "frontend/portal/font-sources.json": {
+      "bytes": 6253,
+      "sha256": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26"
+    },
+    "frontend/portal/header-contract.json": {
+      "bytes": 852,
+      "sha256": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef"
+    },
+    "frontend/portal/package-lock.json": {
+      "bytes": 29819,
+      "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be"
+    },
+    "frontend/portal/package.json": {
+      "bytes": 613,
+      "sha256": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764"
+    },
+    "frontend/portal/public/THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2685,
+      "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": {
+      "bytes": 235924,
+      "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": {
+      "bytes": 242100,
+      "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": {
+      "bytes": 244616,
+      "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": {
+      "bytes": 246992,
+      "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+    },
+    "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": {
+      "bytes": 307592,
+      "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+    },
+    "frontend/portal/public/licenses/csstype.txt": {
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    "frontend/portal/public/licenses/esbuild.txt": {
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    "frontend/portal/public/licenses/fancy-canvas.txt": {
+      "bytes": 1060,
+      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+    },
+    "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt": {
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    "frontend/portal/public/licenses/lightweight-charts.NOTICE": {
+      "bytes": 101,
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    "frontend/portal/public/licenses/lightweight-charts.txt": {
+      "bytes": 11347,
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt": {
+      "bytes": 4382,
+      "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+    },
+    "frontend/portal/public/licenses/react-dom.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/react.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/scheduler.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/tslib.txt": {
+      "bytes": 655,
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    "frontend/portal/public/licenses/types-react-dom.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/public/licenses/types-react.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/public/licenses/typescript.NOTICE": {
+      "bytes": 48860,
+      "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+    },
+    "frontend/portal/public/licenses/typescript.txt": {
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    "frontend/portal/src/fonts.css": {
+      "bytes": 1316,
+      "sha256": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0"
+    },
+    "frontend/portal/src/untrusted_text.ts": {
+      "bytes": 1902,
+      "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+    },
+    "frontend/portal/tests/untrusted_text.corpus.json": {
+      "bytes": 31069,
+      "sha256": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc"
+    },
+    "frontend/portal/tests/untrusted_text.test.mjs": {
+      "bytes": 1226,
+      "sha256": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1"
+    },
+    "src/trader_dash/static/PROVENANCE.json": {
+      "bytes": 10422,
+      "sha256": "b28839e1f10f0a170b8984f04bf38f673967a48a780f41df0b104668ed515917"
+    },
+    "src/trader_dash/static/app.css": {
+      "bytes": 16771,
+      "sha256": "82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7"
+    },
+    "src/trader_dash/static/app.js": {
+      "bytes": 80131,
+      "sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63"
+    },
+    "src/trader_dash/static/fonts/ArabicSans.woff2": {
+      "bytes": 165960,
+      "sha256": "ce85091f020920b65762b387b194ef59457ea5b25b760f2dcc35240a94bb8669"
+    },
+    "src/trader_dash/static/fonts/OFL.txt": {
+      "bytes": 4382,
+      "sha256": "07fc70bfeb985cc1a87a8587d0a0c80bab11c86c9dc3fd95b6f0cb332f983e96"
+    },
+    "src/trader_dash/static/index.html": {
+      "bytes": 23031,
+      "sha256": "a40256e2aa2198d5e5bbe546c5e1aa930bb20cce10e34d8584f00eea141b8522"
+    }
+  },
+  "schema": 1,
+  "sources": {
+    "frontend/portal/.gitattributes": {
+      "bytes": 184,
+      "sha256": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a"
+    },
+    "frontend/portal/.npmrc": {
+      "bytes": 59,
+      "sha256": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86"
+    },
+    "frontend/portal/build.mjs": {
+      "bytes": 11953,
+      "sha256": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0"
+    },
+    "frontend/portal/font-sources.json": {
+      "bytes": 6253,
+      "sha256": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26"
+    },
+    "frontend/portal/header-contract.json": {
+      "bytes": 852,
+      "sha256": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef"
+    },
+    "frontend/portal/index.html": {
+      "bytes": 549,
+      "sha256": "a77ac813a958ce8864067dee0d61f9d724de4d6c73f151d77ace456271e6f61b"
+    },
+    "frontend/portal/package-lock.json": {
+      "bytes": 29819,
+      "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be"
+    },
+    "frontend/portal/package.json": {
+      "bytes": 613,
+      "sha256": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764"
+    },
+    "frontend/portal/public/THIRD-PARTY-NOTICES.txt": {
+      "bytes": 2685,
+      "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": {
+      "bytes": 235924,
+      "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": {
+      "bytes": 242100,
+      "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": {
+      "bytes": 244616,
+      "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": {
+      "bytes": 246992,
+      "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+    },
+    "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": {
+      "bytes": 307592,
+      "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+    },
+    "frontend/portal/public/licenses/csstype.txt": {
+      "bytes": 1062,
+      "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+    },
+    "frontend/portal/public/licenses/esbuild.txt": {
+      "bytes": 1069,
+      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+    },
+    "frontend/portal/public/licenses/fancy-canvas.txt": {
+      "bytes": 1060,
+      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+    },
+    "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt": {
+      "bytes": 4456,
+      "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+    },
+    "frontend/portal/public/licenses/lightweight-charts.NOTICE": {
+      "bytes": 101,
+      "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+    },
+    "frontend/portal/public/licenses/lightweight-charts.txt": {
+      "bytes": 11347,
+      "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+    },
+    "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt": {
+      "bytes": 4382,
+      "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+    },
+    "frontend/portal/public/licenses/react-dom.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/react.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/scheduler.txt": {
+      "bytes": 1088,
+      "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+    },
+    "frontend/portal/public/licenses/tslib.txt": {
+      "bytes": 655,
+      "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+    },
+    "frontend/portal/public/licenses/types-react-dom.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/public/licenses/types-react.txt": {
+      "bytes": 1141,
+      "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+    },
+    "frontend/portal/public/licenses/typescript.NOTICE": {
+      "bytes": 48860,
+      "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+    },
+    "frontend/portal/public/licenses/typescript.txt": {
+      "bytes": 9197,
+      "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+    },
+    "frontend/portal/src/AccountPanel.tsx": {
+      "bytes": 17653,
+      "sha256": "25f191ba0e15820e96690115f755008136f8e5ce91c384bb66030debb47502f5"
+    },
+    "frontend/portal/src/App.tsx": {
+      "bytes": 28815,
+      "sha256": "738cf2b7741aa28bfc04e808da113fcab359caa72fe8e292b61c3d554f8a4ed4"
+    },
+    "frontend/portal/src/Chart.tsx": {
+      "bytes": 3168,
+      "sha256": "a6c22ac2a8c2784aa56bebc3d89e84d8036a031c7ae8a3e34d4c5b5cf87108e9"
+    },
+    "frontend/portal/src/LearningPanel.tsx": {
+      "bytes": 14766,
+      "sha256": "2304c41df9dc5981100cc65460255baa2b2bfdf37f7fe6c1a577e1e9200ed618"
+    },
+    "frontend/portal/src/RecoveryPanel.tsx": {
+      "bytes": 12407,
+      "sha256": "1da886631a7caf2d81713c6a765e21df4056f642af54508cbb8fc14188534997"
+    },
+    "frontend/portal/src/account.ts": {
+      "bytes": 14708,
+      "sha256": "aa0af940a9f14e2001d898046f2d8b8691524ed050126ccb5fb43638754c06c5"
+    },
+    "frontend/portal/src/api.ts": {
+      "bytes": 7777,
+      "sha256": "81ec1698e7c125cac2dabb0842baf5b40222ee509f3a11de092906f57c976ead"
+    },
+    "frontend/portal/src/assets.d.ts": {
+      "bytes": 24,
+      "sha256": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa"
+    },
+    "frontend/portal/src/discussion_timing.ts": {
+      "bytes": 7888,
+      "sha256": "281bf41c432fc6837130bbc00745b547d24fad2b7536d36da745609805315870"
+    },
+    "frontend/portal/src/fonts.css": {
+      "bytes": 1316,
+      "sha256": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0"
+    },
+    "frontend/portal/src/freshness.ts": {
+      "bytes": 2307,
+      "sha256": "6e21c2f7da54efe4712821607da8ebca00a4c6752927fd37bbc22d7b9713cc70"
+    },
+    "frontend/portal/src/i18n.ts": {
+      "bytes": 14094,
+      "sha256": "75e8e6705af8241ddad4198eddb28e97365755816cda614f950c1abadc060914"
+    },
+    "frontend/portal/src/json.ts": {
+      "bytes": 6739,
+      "sha256": "19728109cdeec1b2a53b601142cf11532b0563eddbbbcc4a578236aa310e261e"
+    },
+    "frontend/portal/src/learning.ts": {
+      "bytes": 50661,
+      "sha256": "ec4aa61543842a550c4af11a6578a88e524adad23a8feff6ab1f5e6b862531a1"
+    },
+    "frontend/portal/src/main.tsx": {
+      "bytes": 1056,
+      "sha256": "103eb4fbb15ebc35c0959d171fed2cbdb260deea1fa52dd1fafee67695482d4e"
+    },
+    "frontend/portal/src/portal.css": {
+      "bytes": 18273,
+      "sha256": "fb7839ec5bc0277b222ec5a358421f4899cb5cc64f7333fccde798ac3bcea169"
+    },
+    "frontend/portal/src/protocol.ts": {
+      "bytes": 18980,
+      "sha256": "14bc119c411aa8a69404e1c6d458da6aca78fd751299c2d1d5e0261905064185"
+    },
+    "frontend/portal/src/recovery.ts": {
+      "bytes": 23101,
+      "sha256": "69f233bcf6eb1574f5f49ef3fe7e594bc29e0c8907d2b9516022637bb01ffe67"
+    },
+    "frontend/portal/src/statement_links.tsx": {
+      "bytes": 1900,
+      "sha256": "035a76ea0f541f15f8262a77a4402a5a14e9ab69c74bb26c795b5098969472f2"
+    },
+    "frontend/portal/src/stream.ts": {
+      "bytes": 13957,
+      "sha256": "de233041ea44241a0de6100dd3c97a7122c13f546cd2f340866fbf1995d34968"
+    },
+    "frontend/portal/src/untrusted_text.ts": {
+      "bytes": 1902,
+      "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+    },
+    "frontend/portal/tsconfig.json": {
+      "bytes": 545,
+      "sha256": "9972d1892d9800c4534c4b126b209b37a3924150b0dc594a8edf70a360cbed62"
+    }
+  },
+  "working_HEAD_index_readback": {
+    "frontend/portal/.gitattributes": {
+      "HEAD": {
+        "bytes": 184,
+        "sha256": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a"
+      },
+      "index": {
+        "bytes": 184,
+        "sha256": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a"
+      },
+      "working": {
+        "bytes": 184,
+        "sha256": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a"
+      }
+    },
+    "frontend/portal/.npmrc": {
+      "HEAD": {
+        "bytes": 59,
+        "sha256": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86"
+      },
+      "index": {
+        "bytes": 59,
+        "sha256": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86"
+      },
+      "working": {
+        "bytes": 59,
+        "sha256": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86"
+      }
+    },
+    "frontend/portal/build.mjs": {
+      "HEAD": {
+        "bytes": 11953,
+        "sha256": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0"
+      },
+      "index": {
+        "bytes": 11953,
+        "sha256": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0"
+      },
+      "working": {
+        "bytes": 11953,
+        "sha256": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0"
+      }
+    },
+    "frontend/portal/dist/THIRD-PARTY-NOTICES.txt": {
+      "HEAD": {
+        "bytes": 2685,
+        "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+      },
+      "index": {
+        "bytes": 2685,
+        "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+      },
+      "working": {
+        "bytes": 2685,
+        "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+      }
+    },
+    "frontend/portal/dist/assets.manifest.json": {
+      "HEAD": {
+        "bytes": 33026,
+        "sha256": "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65"
+      },
+      "index": {
+        "bytes": 33026,
+        "sha256": "84d74f112a74756b9a06aa56626849186b85d05a7d5dc0311cf917263fa12a65"
+      },
+      "working": {
+        "bytes": 33126,
+        "sha256": "b31fe08177742ed336914014741af58d11728295bab839a2ae78582e78798e8e"
+      }
+    },
+    "frontend/portal/dist/assets/chunk-CILUXAR6.js": {
+      "HEAD": {
+        "bytes": 196414,
+        "sha256": "19ae72aa33d8ced5f3a3d369a2dc4245b10e23eb5c2c1a9e7c9c917de86e4ea3"
+      },
+      "index": {
+        "bytes": 196414,
+        "sha256": "19ae72aa33d8ced5f3a3d369a2dc4245b10e23eb5c2c1a9e7c9c917de86e4ea3"
+      },
+      "working": {
+        "bytes": 196414,
+        "sha256": "19ae72aa33d8ced5f3a3d369a2dc4245b10e23eb5c2c1a9e7c9c917de86e4ea3"
+      }
+    },
+    "frontend/portal/dist/assets/chunk-IB3OMPMT.js": {
+      "HEAD": {
+        "bytes": 577,
+        "sha256": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331"
+      },
+      "index": {
+        "bytes": 577,
+        "sha256": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331"
+      },
+      "working": {
+        "bytes": 577,
+        "sha256": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331"
+      }
+    },
+    "frontend/portal/dist/assets/portal-GFAFOHKS.css": {
+      "HEAD": {
+        "bytes": 16856,
+        "sha256": "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3"
+      },
+      "index": {
+        "bytes": 16856,
+        "sha256": "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3"
+      },
+      "working": {
+        "bytes": 16856,
+        "sha256": "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3"
+      }
+    },
+    "frontend/portal/dist/assets/portal-VVPLZJF4.js": {
+      "HEAD": null,
+      "index": null,
+      "working": {
+        "bytes": 402917,
+        "sha256": "086f5c9f1e94ca0483fc84f6b3478cb27b42ce6805001c5198d144047b82498a"
+      }
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": {
+      "HEAD": {
+        "bytes": 235924,
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+      },
+      "index": {
+        "bytes": 235924,
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+      },
+      "working": {
+        "bytes": 235924,
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+      }
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": {
+      "HEAD": {
+        "bytes": 242100,
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+      },
+      "index": {
+        "bytes": 242100,
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+      },
+      "working": {
+        "bytes": 242100,
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+      }
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": {
+      "HEAD": {
+        "bytes": 244616,
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+      },
+      "index": {
+        "bytes": 244616,
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+      },
+      "working": {
+        "bytes": 244616,
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+      }
+    },
+    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": {
+      "HEAD": {
+        "bytes": 246992,
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+      },
+      "index": {
+        "bytes": 246992,
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+      },
+      "working": {
+        "bytes": 246992,
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+      }
+    },
+    "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": {
+      "HEAD": {
+        "bytes": 307592,
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+      },
+      "index": {
+        "bytes": 307592,
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+      },
+      "working": {
+        "bytes": 307592,
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+      }
+    },
+    "frontend/portal/dist/index.html": {
+      "HEAD": {
+        "bytes": 687,
+        "sha256": "c13118d757ea55b14f74521f9a9213fe29e7e79b61710c9e6fb2208bc4e87dfc"
+      },
+      "index": {
+        "bytes": 687,
+        "sha256": "c13118d757ea55b14f74521f9a9213fe29e7e79b61710c9e6fb2208bc4e87dfc"
+      },
+      "working": {
+        "bytes": 687,
+        "sha256": "929289ee120c05e6abb2f697a5195201378abd45e0373e2853b50b661c485ced"
+      }
+    },
+    "frontend/portal/dist/licenses/csstype.txt": {
+      "HEAD": {
+        "bytes": 1062,
+        "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+      },
+      "index": {
+        "bytes": 1062,
+        "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+      },
+      "working": {
+        "bytes": 1062,
+        "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+      }
+    },
+    "frontend/portal/dist/licenses/esbuild.txt": {
+      "HEAD": {
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+      },
+      "index": {
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+      },
+      "working": {
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+      }
+    },
+    "frontend/portal/dist/licenses/fancy-canvas.txt": {
+      "HEAD": {
+        "bytes": 1060,
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      },
+      "index": {
+        "bytes": 1060,
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      },
+      "working": {
+        "bytes": 1060,
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      }
+    },
+    "frontend/portal/dist/licenses/ibm-plex-sans-arabic.OFL.txt": {
+      "HEAD": {
+        "bytes": 4456,
+        "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+      },
+      "index": {
+        "bytes": 4456,
+        "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+      },
+      "working": {
+        "bytes": 4456,
+        "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+      }
+    },
+    "frontend/portal/dist/licenses/lightweight-charts.NOTICE": {
+      "HEAD": {
+        "bytes": 101,
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      },
+      "index": {
+        "bytes": 101,
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      },
+      "working": {
+        "bytes": 101,
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      }
+    },
+    "frontend/portal/dist/licenses/lightweight-charts.txt": {
+      "HEAD": {
+        "bytes": 11347,
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      },
+      "index": {
+        "bytes": 11347,
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      },
+      "working": {
+        "bytes": 11347,
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      }
+    },
+    "frontend/portal/dist/licenses/noto-naskh-arabic.OFL.txt": {
+      "HEAD": {
+        "bytes": 4382,
+        "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+      },
+      "index": {
+        "bytes": 4382,
+        "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+      },
+      "working": {
+        "bytes": 4382,
+        "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+      }
+    },
+    "frontend/portal/dist/licenses/react-dom.txt": {
+      "HEAD": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "index": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "working": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      }
+    },
+    "frontend/portal/dist/licenses/react.txt": {
+      "HEAD": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "index": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "working": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      }
+    },
+    "frontend/portal/dist/licenses/scheduler.txt": {
+      "HEAD": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "index": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "working": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      }
+    },
+    "frontend/portal/dist/licenses/tslib.txt": {
+      "HEAD": {
+        "bytes": 655,
+        "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      },
+      "index": {
+        "bytes": 655,
+        "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      },
+      "working": {
+        "bytes": 655,
+        "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      }
+    },
+    "frontend/portal/dist/licenses/types-react-dom.txt": {
+      "HEAD": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "index": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "working": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    },
+    "frontend/portal/dist/licenses/types-react.txt": {
+      "HEAD": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "index": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "working": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    },
+    "frontend/portal/dist/licenses/typescript.NOTICE": {
+      "HEAD": {
+        "bytes": 48860,
+        "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+      },
+      "index": {
+        "bytes": 48860,
+        "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+      },
+      "working": {
+        "bytes": 48860,
+        "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+      }
+    },
+    "frontend/portal/dist/licenses/typescript.txt": {
+      "HEAD": {
+        "bytes": 9197,
+        "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+      },
+      "index": {
+        "bytes": 9197,
+        "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+      },
+      "working": {
+        "bytes": 9197,
+        "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+      }
+    },
+    "frontend/portal/font-sources.json": {
+      "HEAD": {
+        "bytes": 6253,
+        "sha256": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26"
+      },
+      "index": {
+        "bytes": 6253,
+        "sha256": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26"
+      },
+      "working": {
+        "bytes": 6253,
+        "sha256": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26"
+      }
+    },
+    "frontend/portal/header-contract.json": {
+      "HEAD": {
+        "bytes": 852,
+        "sha256": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef"
+      },
+      "index": {
+        "bytes": 852,
+        "sha256": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef"
+      },
+      "working": {
+        "bytes": 852,
+        "sha256": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef"
+      }
+    },
+    "frontend/portal/index.html": {
+      "HEAD": {
+        "bytes": 549,
+        "sha256": "a77ac813a958ce8864067dee0d61f9d724de4d6c73f151d77ace456271e6f61b"
+      },
+      "index": {
+        "bytes": 549,
+        "sha256": "a77ac813a958ce8864067dee0d61f9d724de4d6c73f151d77ace456271e6f61b"
+      },
+      "working": {
+        "bytes": 549,
+        "sha256": "a77ac813a958ce8864067dee0d61f9d724de4d6c73f151d77ace456271e6f61b"
+      }
+    },
+    "frontend/portal/package-lock.json": {
+      "HEAD": {
+        "bytes": 29819,
+        "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be"
+      },
+      "index": {
+        "bytes": 29819,
+        "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be"
+      },
+      "working": {
+        "bytes": 29819,
+        "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be"
+      }
+    },
+    "frontend/portal/package.json": {
+      "HEAD": {
+        "bytes": 613,
+        "sha256": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764"
+      },
+      "index": {
+        "bytes": 613,
+        "sha256": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764"
+      },
+      "working": {
+        "bytes": 613,
+        "sha256": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764"
+      }
+    },
+    "frontend/portal/public/THIRD-PARTY-NOTICES.txt": {
+      "HEAD": {
+        "bytes": 2685,
+        "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+      },
+      "index": {
+        "bytes": 2685,
+        "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+      },
+      "working": {
+        "bytes": 2685,
+        "sha256": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec"
+      }
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": {
+      "HEAD": {
+        "bytes": 235924,
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+      },
+      "index": {
+        "bytes": 235924,
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+      },
+      "working": {
+        "bytes": 235924,
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9"
+      }
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": {
+      "HEAD": {
+        "bytes": 242100,
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+      },
+      "index": {
+        "bytes": 242100,
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+      },
+      "working": {
+        "bytes": 242100,
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74"
+      }
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": {
+      "HEAD": {
+        "bytes": 244616,
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+      },
+      "index": {
+        "bytes": 244616,
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+      },
+      "working": {
+        "bytes": 244616,
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467"
+      }
+    },
+    "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": {
+      "HEAD": {
+        "bytes": 246992,
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+      },
+      "index": {
+        "bytes": 246992,
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+      },
+      "working": {
+        "bytes": 246992,
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f"
+      }
+    },
+    "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": {
+      "HEAD": {
+        "bytes": 307592,
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+      },
+      "index": {
+        "bytes": 307592,
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+      },
+      "working": {
+        "bytes": 307592,
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f"
+      }
+    },
+    "frontend/portal/public/licenses/csstype.txt": {
+      "HEAD": {
+        "bytes": 1062,
+        "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+      },
+      "index": {
+        "bytes": 1062,
+        "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+      },
+      "working": {
+        "bytes": 1062,
+        "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
+      }
+    },
+    "frontend/portal/public/licenses/esbuild.txt": {
+      "HEAD": {
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+      },
+      "index": {
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+      },
+      "working": {
+        "bytes": 1069,
+        "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
+      }
+    },
+    "frontend/portal/public/licenses/fancy-canvas.txt": {
+      "HEAD": {
+        "bytes": 1060,
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      },
+      "index": {
+        "bytes": 1060,
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      },
+      "working": {
+        "bytes": 1060,
+        "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18"
+      }
+    },
+    "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt": {
+      "HEAD": {
+        "bytes": 4456,
+        "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+      },
+      "index": {
+        "bytes": 4456,
+        "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+      },
+      "working": {
+        "bytes": 4456,
+        "sha256": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da"
+      }
+    },
+    "frontend/portal/public/licenses/lightweight-charts.NOTICE": {
+      "HEAD": {
+        "bytes": 101,
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      },
+      "index": {
+        "bytes": 101,
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      },
+      "working": {
+        "bytes": 101,
+        "sha256": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e"
+      }
+    },
+    "frontend/portal/public/licenses/lightweight-charts.txt": {
+      "HEAD": {
+        "bytes": 11347,
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      },
+      "index": {
+        "bytes": 11347,
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      },
+      "working": {
+        "bytes": 11347,
+        "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
+      }
+    },
+    "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt": {
+      "HEAD": {
+        "bytes": 4382,
+        "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+      },
+      "index": {
+        "bytes": 4382,
+        "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+      },
+      "working": {
+        "bytes": 4382,
+        "sha256": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af"
+      }
+    },
+    "frontend/portal/public/licenses/react-dom.txt": {
+      "HEAD": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "index": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "working": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      }
+    },
+    "frontend/portal/public/licenses/react.txt": {
+      "HEAD": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "index": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "working": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      }
+    },
+    "frontend/portal/public/licenses/scheduler.txt": {
+      "HEAD": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "index": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      },
+      "working": {
+        "bytes": 1088,
+        "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
+      }
+    },
+    "frontend/portal/public/licenses/tslib.txt": {
+      "HEAD": {
+        "bytes": 655,
+        "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      },
+      "index": {
+        "bytes": 655,
+        "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      },
+      "working": {
+        "bytes": 655,
+        "sha256": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751"
+      }
+    },
+    "frontend/portal/public/licenses/types-react-dom.txt": {
+      "HEAD": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "index": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "working": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    },
+    "frontend/portal/public/licenses/types-react.txt": {
+      "HEAD": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "index": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      },
+      "working": {
+        "bytes": 1141,
+        "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
+      }
+    },
+    "frontend/portal/public/licenses/typescript.NOTICE": {
+      "HEAD": {
+        "bytes": 48860,
+        "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+      },
+      "index": {
+        "bytes": 48860,
+        "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+      },
+      "working": {
+        "bytes": 48860,
+        "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
+      }
+    },
+    "frontend/portal/public/licenses/typescript.txt": {
+      "HEAD": {
+        "bytes": 9197,
+        "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+      },
+      "index": {
+        "bytes": 9197,
+        "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+      },
+      "working": {
+        "bytes": 9197,
+        "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
+      }
+    },
+    "frontend/portal/src/AccountPanel.tsx": {
+      "HEAD": {
+        "bytes": 17653,
+        "sha256": "25f191ba0e15820e96690115f755008136f8e5ce91c384bb66030debb47502f5"
+      },
+      "index": {
+        "bytes": 17653,
+        "sha256": "25f191ba0e15820e96690115f755008136f8e5ce91c384bb66030debb47502f5"
+      },
+      "working": {
+        "bytes": 17653,
+        "sha256": "25f191ba0e15820e96690115f755008136f8e5ce91c384bb66030debb47502f5"
+      }
+    },
+    "frontend/portal/src/App.tsx": {
+      "HEAD": {
+        "bytes": 25188,
+        "sha256": "2294cebc4a7329c537ef926349b63c556f5e8d83be8c0f333ee44931ac8e15a9"
+      },
+      "index": {
+        "bytes": 25188,
+        "sha256": "2294cebc4a7329c537ef926349b63c556f5e8d83be8c0f333ee44931ac8e15a9"
+      },
+      "working": {
+        "bytes": 28815,
+        "sha256": "738cf2b7741aa28bfc04e808da113fcab359caa72fe8e292b61c3d554f8a4ed4"
+      }
+    },
+    "frontend/portal/src/Chart.tsx": {
+      "HEAD": {
+        "bytes": 3168,
+        "sha256": "a6c22ac2a8c2784aa56bebc3d89e84d8036a031c7ae8a3e34d4c5b5cf87108e9"
+      },
+      "index": {
+        "bytes": 3168,
+        "sha256": "a6c22ac2a8c2784aa56bebc3d89e84d8036a031c7ae8a3e34d4c5b5cf87108e9"
+      },
+      "working": {
+        "bytes": 3168,
+        "sha256": "a6c22ac2a8c2784aa56bebc3d89e84d8036a031c7ae8a3e34d4c5b5cf87108e9"
+      }
+    },
+    "frontend/portal/src/LearningPanel.tsx": {
+      "HEAD": {
+        "bytes": 14766,
+        "sha256": "2304c41df9dc5981100cc65460255baa2b2bfdf37f7fe6c1a577e1e9200ed618"
+      },
+      "index": {
+        "bytes": 14766,
+        "sha256": "2304c41df9dc5981100cc65460255baa2b2bfdf37f7fe6c1a577e1e9200ed618"
+      },
+      "working": {
+        "bytes": 14766,
+        "sha256": "2304c41df9dc5981100cc65460255baa2b2bfdf37f7fe6c1a577e1e9200ed618"
+      }
+    },
+    "frontend/portal/src/RecoveryPanel.tsx": {
+      "HEAD": {
+        "bytes": 12407,
+        "sha256": "1da886631a7caf2d81713c6a765e21df4056f642af54508cbb8fc14188534997"
+      },
+      "index": {
+        "bytes": 12407,
+        "sha256": "1da886631a7caf2d81713c6a765e21df4056f642af54508cbb8fc14188534997"
+      },
+      "working": {
+        "bytes": 12407,
+        "sha256": "1da886631a7caf2d81713c6a765e21df4056f642af54508cbb8fc14188534997"
+      }
+    },
+    "frontend/portal/src/account.ts": {
+      "HEAD": {
+        "bytes": 14708,
+        "sha256": "aa0af940a9f14e2001d898046f2d8b8691524ed050126ccb5fb43638754c06c5"
+      },
+      "index": {
+        "bytes": 14708,
+        "sha256": "aa0af940a9f14e2001d898046f2d8b8691524ed050126ccb5fb43638754c06c5"
+      },
+      "working": {
+        "bytes": 14708,
+        "sha256": "aa0af940a9f14e2001d898046f2d8b8691524ed050126ccb5fb43638754c06c5"
+      }
+    },
+    "frontend/portal/src/api.ts": {
+      "HEAD": {
+        "bytes": 7749,
+        "sha256": "1384547ccffc8b7df63f7595f404f347eb2ca276809759dda7212d285a8a4693"
+      },
+      "index": {
+        "bytes": 7749,
+        "sha256": "1384547ccffc8b7df63f7595f404f347eb2ca276809759dda7212d285a8a4693"
+      },
+      "working": {
+        "bytes": 7777,
+        "sha256": "81ec1698e7c125cac2dabb0842baf5b40222ee509f3a11de092906f57c976ead"
+      }
+    },
+    "frontend/portal/src/assets.d.ts": {
+      "HEAD": {
+        "bytes": 24,
+        "sha256": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa"
+      },
+      "index": {
+        "bytes": 24,
+        "sha256": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa"
+      },
+      "working": {
+        "bytes": 24,
+        "sha256": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa"
+      }
+    },
+    "frontend/portal/src/discussion_timing.ts": {
+      "HEAD": null,
+      "index": null,
+      "working": {
+        "bytes": 7888,
+        "sha256": "281bf41c432fc6837130bbc00745b547d24fad2b7536d36da745609805315870"
+      }
+    },
+    "frontend/portal/src/fonts.css": {
+      "HEAD": {
+        "bytes": 1316,
+        "sha256": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0"
+      },
+      "index": {
+        "bytes": 1316,
+        "sha256": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0"
+      },
+      "working": {
+        "bytes": 1316,
+        "sha256": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0"
+      }
+    },
+    "frontend/portal/src/freshness.ts": {
+      "HEAD": {
+        "bytes": 2307,
+        "sha256": "6e21c2f7da54efe4712821607da8ebca00a4c6752927fd37bbc22d7b9713cc70"
+      },
+      "index": {
+        "bytes": 2307,
+        "sha256": "6e21c2f7da54efe4712821607da8ebca00a4c6752927fd37bbc22d7b9713cc70"
+      },
+      "working": {
+        "bytes": 2307,
+        "sha256": "6e21c2f7da54efe4712821607da8ebca00a4c6752927fd37bbc22d7b9713cc70"
+      }
+    },
+    "frontend/portal/src/i18n.ts": {
+      "HEAD": {
+        "bytes": 12730,
+        "sha256": "c1762d936c56d3ccf61b94093a5e59d92aac2fdcd537e6fde0f4b58de5a99263"
+      },
+      "index": {
+        "bytes": 12730,
+        "sha256": "c1762d936c56d3ccf61b94093a5e59d92aac2fdcd537e6fde0f4b58de5a99263"
+      },
+      "working": {
+        "bytes": 14094,
+        "sha256": "75e8e6705af8241ddad4198eddb28e97365755816cda614f950c1abadc060914"
+      }
+    },
+    "frontend/portal/src/json.ts": {
+      "HEAD": {
+        "bytes": 6700,
+        "sha256": "36153758673e24af75500b7efab2a451e1842d5e8bfcdb8216e385905e532e23"
+      },
+      "index": {
+        "bytes": 6700,
+        "sha256": "36153758673e24af75500b7efab2a451e1842d5e8bfcdb8216e385905e532e23"
+      },
+      "working": {
+        "bytes": 6739,
+        "sha256": "19728109cdeec1b2a53b601142cf11532b0563eddbbbcc4a578236aa310e261e"
+      }
+    },
+    "frontend/portal/src/learning.ts": {
+      "HEAD": {
+        "bytes": 50661,
+        "sha256": "ec4aa61543842a550c4af11a6578a88e524adad23a8feff6ab1f5e6b862531a1"
+      },
+      "index": {
+        "bytes": 50661,
+        "sha256": "ec4aa61543842a550c4af11a6578a88e524adad23a8feff6ab1f5e6b862531a1"
+      },
+      "working": {
+        "bytes": 50661,
+        "sha256": "ec4aa61543842a550c4af11a6578a88e524adad23a8feff6ab1f5e6b862531a1"
+      }
+    },
+    "frontend/portal/src/main.tsx": {
+      "HEAD": {
+        "bytes": 1056,
+        "sha256": "103eb4fbb15ebc35c0959d171fed2cbdb260deea1fa52dd1fafee67695482d4e"
+      },
+      "index": {
+        "bytes": 1056,
+        "sha256": "103eb4fbb15ebc35c0959d171fed2cbdb260deea1fa52dd1fafee67695482d4e"
+      },
+      "working": {
+        "bytes": 1056,
+        "sha256": "103eb4fbb15ebc35c0959d171fed2cbdb260deea1fa52dd1fafee67695482d4e"
+      }
+    },
+    "frontend/portal/src/portal.css": {
+      "HEAD": {
+        "bytes": 18273,
+        "sha256": "fb7839ec5bc0277b222ec5a358421f4899cb5cc64f7333fccde798ac3bcea169"
+      },
+      "index": {
+        "bytes": 18273,
+        "sha256": "fb7839ec5bc0277b222ec5a358421f4899cb5cc64f7333fccde798ac3bcea169"
+      },
+      "working": {
+        "bytes": 18273,
+        "sha256": "fb7839ec5bc0277b222ec5a358421f4899cb5cc64f7333fccde798ac3bcea169"
+      }
+    },
+    "frontend/portal/src/protocol.ts": {
+      "HEAD": {
+        "bytes": 16207,
+        "sha256": "5674f322099ef78c0a2e32f699326814a58982cee50ef7e32b173e41186bc280"
+      },
+      "index": {
+        "bytes": 16207,
+        "sha256": "5674f322099ef78c0a2e32f699326814a58982cee50ef7e32b173e41186bc280"
+      },
+      "working": {
+        "bytes": 18980,
+        "sha256": "14bc119c411aa8a69404e1c6d458da6aca78fd751299c2d1d5e0261905064185"
+      }
+    },
+    "frontend/portal/src/recovery.ts": {
+      "HEAD": {
+        "bytes": 23101,
+        "sha256": "69f233bcf6eb1574f5f49ef3fe7e594bc29e0c8907d2b9516022637bb01ffe67"
+      },
+      "index": {
+        "bytes": 23101,
+        "sha256": "69f233bcf6eb1574f5f49ef3fe7e594bc29e0c8907d2b9516022637bb01ffe67"
+      },
+      "working": {
+        "bytes": 23101,
+        "sha256": "69f233bcf6eb1574f5f49ef3fe7e594bc29e0c8907d2b9516022637bb01ffe67"
+      }
+    },
+    "frontend/portal/src/statement_links.tsx": {
+      "HEAD": {
+        "bytes": 1900,
+        "sha256": "035a76ea0f541f15f8262a77a4402a5a14e9ab69c74bb26c795b5098969472f2"
+      },
+      "index": {
+        "bytes": 1900,
+        "sha256": "035a76ea0f541f15f8262a77a4402a5a14e9ab69c74bb26c795b5098969472f2"
+      },
+      "working": {
+        "bytes": 1900,
+        "sha256": "035a76ea0f541f15f8262a77a4402a5a14e9ab69c74bb26c795b5098969472f2"
+      }
+    },
+    "frontend/portal/src/stream.ts": {
+      "HEAD": {
+        "bytes": 13957,
+        "sha256": "de233041ea44241a0de6100dd3c97a7122c13f546cd2f340866fbf1995d34968"
+      },
+      "index": {
+        "bytes": 13957,
+        "sha256": "de233041ea44241a0de6100dd3c97a7122c13f546cd2f340866fbf1995d34968"
+      },
+      "working": {
+        "bytes": 13957,
+        "sha256": "de233041ea44241a0de6100dd3c97a7122c13f546cd2f340866fbf1995d34968"
+      }
+    },
+    "frontend/portal/src/untrusted_text.ts": {
+      "HEAD": {
+        "bytes": 1902,
+        "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+      },
+      "index": {
+        "bytes": 1902,
+        "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+      },
+      "working": {
+        "bytes": 1902,
+        "sha256": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200"
+      }
+    },
+    "frontend/portal/tests/contracts.test.mjs": {
+      "HEAD": {
+        "bytes": 65383,
+        "sha256": "c023c2fa3b693304dadc5ede1a0d12fcad503c2a303ca9ae2dd7e68e1c07ff39"
+      },
+      "index": {
+        "bytes": 65383,
+        "sha256": "c023c2fa3b693304dadc5ede1a0d12fcad503c2a303ca9ae2dd7e68e1c07ff39"
+      },
+      "working": {
+        "bytes": 81669,
+        "sha256": "740b2e62744f5bbfe1901cbca18e693769fe3555c184d5e61fdd3027e4f5cd20"
+      }
+    },
+    "frontend/portal/tests/entry.ts": {
+      "HEAD": {
+        "bytes": 1361,
+        "sha256": "ee8dcb15387f3349aef4816ec8504f1e5c9aa3bb030479c153c4bf2b68c3f871"
+      },
+      "index": {
+        "bytes": 1361,
+        "sha256": "ee8dcb15387f3349aef4816ec8504f1e5c9aa3bb030479c153c4bf2b68c3f871"
+      },
+      "working": {
+        "bytes": 1789,
+        "sha256": "61565e712c826fe72214074366a254ef32d274389d1bf3036d8c8e50c8ffb926"
+      }
+    },
+    "frontend/portal/tsconfig.json": {
+      "HEAD": {
+        "bytes": 545,
+        "sha256": "9972d1892d9800c4534c4b126b209b37a3924150b0dc594a8edf70a360cbed62"
+      },
+      "index": {
+        "bytes": 545,
+        "sha256": "9972d1892d9800c4534c4b126b209b37a3924150b0dc594a8edf70a360cbed62"
+      },
+      "working": {
+        "bytes": 545,
+        "sha256": "9972d1892d9800c4534c4b126b209b37a3924150b0dc594a8edf70a360cbed62"
+      }
+    },
+    "src/trader_dash/portal_bundle.py": {
+      "HEAD": {
+        "bytes": 10650,
+        "sha256": "b2d3583356d0094490cbec62797be56f1166f0672b3298765509c544a0686ca8"
+      },
+      "index": {
+        "bytes": 10650,
+        "sha256": "b2d3583356d0094490cbec62797be56f1166f0672b3298765509c544a0686ca8"
+      },
+      "working": {
+        "bytes": 10650,
+        "sha256": "83ad151d2e6493f8a7af8f2e2946cf06266b5f8a7fe8339c0e7ec7c3835da0a9"
+      }
+    },
+    "tests/unit/dash/test_portal_bundle.py": {
+      "HEAD": {
+        "bytes": 11720,
+        "sha256": "b52fdea4aaeafb8322ca932f2c80eb32b62b4b868d1991eb5f0cc3a533ab687d"
+      },
+      "index": {
+        "bytes": 11720,
+        "sha256": "b52fdea4aaeafb8322ca932f2c80eb32b62b4b868d1991eb5f0cc3a533ab687d"
+      },
+      "working": {
+        "bytes": 11720,
+        "sha256": "d95f9deb345258aa1019059f991e279e136ae71b4647e727ff86e53b46bbef15"
+      }
+    }
+  }
+}

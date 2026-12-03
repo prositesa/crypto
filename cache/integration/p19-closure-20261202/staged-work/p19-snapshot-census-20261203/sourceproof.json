@@ -1,0 +1,25 @@
+{
+  "baseline": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "claim": "2ced517a94127f1cb212c9eda3a62080d392db9c",
+  "status": "candidate-only; product behavior UNRUN",
+  "files": {
+    "src/trader/store/snapshot_census.py": {
+      "sha256": "00d9dd80011b83ffb58aaf90c9d6363473bd70af769402c8f220018ab623b627",
+      "bytes": 13234,
+      "compile": "PASS"
+    },
+    "tests/unit/store/test_snapshot_census.py": {
+      "sha256": "a5e95846522bbe198e798494234f31c584cb3c757028ea533d4e7183a1160f42",
+      "bytes": 11145,
+      "compile": "PASS"
+    }
+  },
+  "ruff_format_mypy": "UNPROVEN: restricted tool executable stalls, including formatting timeout60s; Root will run original tools through auto_review",
+  "controls": 10,
+  "limits": [
+    "no runtime/app binding",
+    "no new retention policy",
+    "no incomplete/refused/foreign/pending cleanup",
+    "no phase acceptance"
+  ]
+}

@@ -1,0 +1,83 @@
+{
+ "schema": "diagnostic-archive-and-cleanup-v1",
+ "label": "DIAG-P6-RATE-CANCEL-9672-XB-20261203",
+ "classification": "DIAGNOSTIC_NOT_QUALIFYING",
+ "terminal": {
+  "process_exit": 0,
+  "gate_verdict": "GREEN",
+  "passed": 2,
+  "failed": 0,
+  "skipped": 0,
+  "deselected": 0,
+  "pytest_reported_seconds": 1.5,
+  "gate_pytest_step_seconds": 3.8,
+  "started_utc": "2026-12-03T02:09:31.469005+00:00"
+ },
+ "source": {
+  "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-rate-cancel-f069-01a23026",
+  "head_before": "9672e4c2b8d79c051d4a0102f5eae38b3b0166df",
+  "head_after": "9672e4c2b8d79c051d4a0102f5eae38b3b0166df",
+  "tree": "35181099276171348f4918f1bb18b8ac61783de6",
+  "status_before": [],
+  "status_after": [],
+  "independent_current_status": [],
+  "unchanged": true,
+  "retained": true
+ },
+ "archive": {
+  "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\run-logs\\DIAG-P6-RATE-CANCEL-9672-XB-20261203.zip",
+  "sha256": "18215aabbbbb4e26831e54e7dcf6550c46eacd372503e22c06ab19205dac9275",
+  "bytes": 2689,
+  "member_count": 6,
+  "crc_verified": true,
+  "independent_raw_source_match": true,
+  "members": {
+   "workflow/diagnostic.json": {
+    "bytes": 392,
+    "sha256": "0938c7c72cf19b000ac2470bed05ff2d9ce8767a79044754ef2a1488d5dc7fa0"
+   },
+   "workflow/diagnostic.process.json": {
+    "bytes": 49,
+    "sha256": "e214681dc453114ea73d24b0c45f88f5a319ed1ea615d3c9ff264e595506aef6"
+   },
+   "workflow/diagnostic.stderr.txt": {
+    "bytes": 0,
+    "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+   },
+   "workflow/diagnostic.stdout.txt": {
+    "bytes": 1116,
+    "sha256": "12397e9fb3877a82f83490b633d93f1cc96d15ef0fc6c852d0d28a6040de4cda"
+   },
+   "linux-gate/run-0001/pytest-B.log": {
+    "bytes": 1062,
+    "sha256": "87dc6908885b4c6ee5342189bfcb999f43fe2ee358cfd2a7d1502abaa714faa7"
+   },
+   "linux-gate/run-0001/summary.json": {
+    "bytes": 796,
+    "sha256": "b8d68a6f9e3479bdf043eedcfe4cec2d14924d2cc0297a887d56d455a0e99c35"
+   }
+  },
+  "official_archive_owner": "C:/Users/NSDAA/CRYPTO/_wf/claude-85437152/qualify.py::archive_logs",
+  "official_archive_owner_sha256": "1c77adb7ee7fda6e12426556f2b7a5b24b9c5edd384380e4882174de0932a6c5"
+ },
+ "owned_docker": {
+  "command": [
+   "docker",
+   "ps",
+   "-aq",
+   "--filter",
+   "label=trader.linux-gate.label=DIAG-P6-RATE-CANCEL-9672-XB-20261203"
+  ],
+  "exit": 0,
+  "ids": [],
+  "count": 0,
+  "stderr": "",
+  "observed_utc": "2026-12-03T02:26:29.362921+00:00"
+ },
+ "period_returned": true,
+ "period_returned_at_utc": "2026-12-03T02:26:29.362921+00:00",
+ "new_job_launched": false,
+ "source_edits": false,
+ "sync_started": false,
+ "phase_acceptance": false
+}

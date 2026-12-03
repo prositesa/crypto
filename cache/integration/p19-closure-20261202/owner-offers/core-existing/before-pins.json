@@ -1,0 +1,39 @@
+{
+  "base": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "paths": [
+    {
+      "path": "src/trader/store/store.py",
+      "git_blob": "91995e936a8b1711917c859e50d40af90f4d2603",
+      "sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "git_blob": "f804c051b3bfa0dd15a85ee6223d53f6c07f3a3b",
+      "sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c"
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "git_blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+      "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d"
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "git_blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+      "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7"
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "git_blob": "84690e03795bd76166d9b039e4594c4da50cb4a7",
+      "sha256": "9f40c1fbd88ed8cfa2baa564edaea88968da6ce631c8e03f99c7bc5d0afb26f5"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "git_blob": "5203844c5e40c8b949a438f2cd66035463d3c8b5",
+      "sha256": "f1c01c490e5fb3d8009d0ae1b8bf10d30e055d5270318f3649ae4cd530b4af26"
+    }
+  ],
+  "status": "P6_RELEASED_CANDIDATE_ONLY_NO_ACTOR_APPLY",
+  "low": "store/lock/connection",
+  "high": "writer_thread/runtime/ONEBootstrap.prepare",
+  "runtime": "UNRUN"
+}

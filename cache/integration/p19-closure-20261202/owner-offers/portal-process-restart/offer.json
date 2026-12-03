@@ -1,0 +1,34 @@
+{
+  "receiver_commit": "91e96c43a11f7ae864f687acd05b3959025c555a",
+  "claim_commit": "e10e574de8",
+  "target": "tests/integration/test_portal_recovery_restart.py",
+  "selector": "tests/integration/test_portal_recovery_restart.py::test_same_portal_client_reconnects_after_core_restart_with_retained_dual_cut",
+  "base_source_sha256": "20357eb566b047edba848799e35fd1840c69476f9803340a5bf1d2450d5d25e1",
+  "base_blob": "6339a08170f48309d3b0af85f61758df49c9a00c",
+  "candidate_sha256": "3405015597812b85e78e1d60bd7690c634571bec98534136f7eac31348c386ce",
+  "candidate_blob": "b6aa205e95b55670411bf02bca81a3df648aaa65",
+  "patch_sha256": "91ff8256cefb8fbf656650409b627ca1143b97e399c2f22dd8fb87e6ffc304e2",
+  "checks": {
+    "AST_compile": "PASS",
+    "embedded_child_compile": "PASS",
+    "ruff_check_exact_target_stdin": "PASS",
+    "ruff_format_check_exact_target_byte_stdin": "PASS",
+    "mypy_strict_follow_imports_silent_shadow_file": "PASS"
+  },
+  "mypy_command": "mypy --strict --follow-imports=silent --no-incremental --cache-dir nul --shadow-file tests/integration/test_portal_recovery_restart.py <candidate> tests/integration/test_portal_recovery_restart.py",
+  "runtime": "UNRUN; no product/child/pytest/network execution on Windows",
+  "scope": "Real original Core backend child PID exit/relaunch; same original Portal client/application/custody; no app.main/fullPAPER/S12/S11/PID1/installed1002/TLS claim",
+  "head": "0c8176060141d363f667e1de916c74beddce012e",
+  "base": "91e96c43a11f7ae864f687acd05b3959025c555a",
+  "source_sha256": "3405015597812b85e78e1d60bd7690c634571bec98534136f7eac31348c386ce",
+  "root_checks": [
+    "exactreceiver91e+old20357",
+    "frozennew340501",
+    "one original test remains",
+    "source/childcompile",
+    "Ruffcheck+format",
+    "netonefile+diffcheck",
+    "committed+pushed"
+  ],
+  "my_py_reuse": "Exact frozen candidate focused --strict --follow-imports=silent --shadow-file on same receiver API passed by helper; root kept exact bytes, no repeat needed"
+}

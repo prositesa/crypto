@@ -508,7 +508,12 @@ class LearnRealismRepository:
             transaction = (
                 nullcontext() if active or writer.transaction_active else writer.transaction()
             )
-            with transaction, nullcontext() if active else writer.read_budget(check):
+            with (
+                transaction,
+                writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+                if active
+                else writer.read_budget(check),
+            ):
                 check()
                 AuditLog(writer, self.clock, abort_check=check).verify_new()
                 row = self._step_row(writer, batch_ref)
@@ -557,7 +562,12 @@ class LearnRealismRepository:
             transaction = (
                 nullcontext() if active or writer.transaction_active else writer.transaction()
             )
-            with transaction, nullcontext() if active else writer.read_budget(check):
+            with (
+                transaction,
+                writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+                if active
+                else writer.read_budget(check),
+            ):
                 check()
                 AuditLog(writer, self.clock, abort_check=check).verify_new()
                 last = writer.query("SELECT COALESCE(MAX(sequence),0) FROM exec_step")[0][0]
@@ -637,7 +647,12 @@ class LearnRealismRepository:
             transaction = (
                 nullcontext() if active or writer.transaction_active else writer.transaction()
             )
-            with transaction, nullcontext() if active else writer.read_budget(check):
+            with (
+                transaction,
+                writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
+                if active
+                else writer.read_budget(check),
+            ):
                 check()
                 AuditLog(writer, self.clock, abort_check=check).verify_new()
                 last = writer.query("SELECT COALESCE(MAX(sequence),0) FROM exec_step")[0][0]

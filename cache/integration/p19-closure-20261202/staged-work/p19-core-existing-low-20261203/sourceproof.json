@@ -1,0 +1,76 @@
+{
+  "utc": "2026-12-03T00:47:36.045059+00:00",
+  "base": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "release": "Root8006607bf7/P6 candidate-only low3; staged source ONLY, no receiver/Git apply",
+  "pins": [
+    {
+      "path": "src/trader/store/store.py",
+      "candidate_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\candidate\\src\\trader\\store\\store.py",
+      "base_sha256": "1c153a42346fb1e19ab72d660d3231653fed4171adb4cd9d18feab85d2b7c905",
+      "candidate_sha256": "75ab56d548ac3b90fc93d1106842af6dd64c0e22b4f921ee2aaea34f598e4e3b",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "candidate_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\candidate\\src\\trader\\store\\writer_lock.py",
+      "base_sha256": "c254adecfa6eb6868351702cec78461b68e88d551a703db45a251675f1671d4c",
+      "candidate_sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "candidate_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\candidate\\src\\trader\\store\\connection.py",
+      "base_sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d",
+      "candidate_sha256": "d9b1ea6836aa93d70c8ae9b4783c9f6bf2e2dbee627d4fb60b24c346ce42520b",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\core-existing-low.patch",
+    "sha256": "153bc17f30edfc22e92e185331125c7c3160b83e343fde82f7c48a175e04da00"
+  },
+  "source_checks": {
+    "ruff": "PASS3 through stdin with actual original package filenames",
+    "format": "PASS3 candidate source formatter; frozen SHA unchanged",
+    "mypy": "PASS3 strict --follow-imports=silent --no-incremental --cache-dir nul with actual three shadow-files; no stubs/import execution",
+    "environmental_attempts": "Two earlier mypy cache mkdir failures before analysis: WinError5. No escalation or outside write; supported os.devnull metadata disable allowed exact source analysis."
+  },
+  "controls_offer": {
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\controls\\test_existing_core_open.py",
+    "proposed_path": "tests/unit/store/test_existing_core_open.py",
+    "sha256": "03314b6a0cf63c6c9530f386795bb056f4531e883e2930f3f2acbf98d7b2e74e",
+    "ast": "PASS",
+    "compile": "PASS",
+    "ruff_exit": 0,
+    "ruff_stdout": "All checks passed!\n",
+    "ruff_stderr": "",
+    "state": "UNAPPLIED/UNRUN separate new-test proposal, not included in the leased3 source patch",
+    "cases": [
+      "actual native SQLite closes BEFORE original pin FD; pin survives both high startup scopes",
+      "same immutable deadline before original COMMIT; ordinary timeout rolls back and physically retires",
+      "empty/unversioned original Core refuses initialization and preserves original bytes/rows"
+    ]
+  },
+  "ownership": "Missing Core resolves before FD/sidecar. Valid Core may create original sidecar. All raw SQLite/pin/lock custody remains until physical retirement; failed close never retries, failed fsync never authorizes mutation. Ordinary constructor/close paths unchanged without new context.",
+  "runtime": "UNRUN; no product imports/pytest/Linux/SSH/target probe/sync",
+  "selected_store_ordering_child": {
+    "path": "src/trader/store/store.py",
+    "parent_v1_sha256": "75ab56d548ac3b90fc93d1106842af6dd64c0e22b4f921ee2aaea34f598e4e3b",
+    "candidate_path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\ordering-fix\\src\\trader\\store\\store.py",
+    "candidate_sha256": "a425998914d3e98ea5cfb009a955e39b5e2401d23c1232f5ea5497b0f3384a9c",
+    "patch": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p19-core-existing-low-20261203\\ordering-fix\\store-pin-after-kernel.patch",
+    "patch_sha256": "b164b23afcf76aab4e5547d883afea86d50f837eccc3d15269347ade358719bd",
+    "ast": "PASS",
+    "compile": "PASS",
+    "ruff_exit": 0,
+    "ruff_stdout": "All checks passed!\n",
+    "ruff_stderr": "",
+    "scope": "Root ACKed new-path ordering only: metadata UID/identity before sidecar; actual exclusive kernel before first Core pin FD. API unchanged. Frozen low-v1 copies unchanged.",
+    "runtime": "UNRUN; Root applies/reviews/runs affected actual-source static checks"
+  },
+  "review": "Use ACKed ordering-fix Store child a425, NOT immutable v1 Store75ab. Other low2 remain frozen. Ready for SAME integrated review; Root affected/combined static includes the child. No C0 or phase acceptance claimed.",
+  "integration": "Root to compose exact low3 + high3 and run original combined source checks; latest high pins are separate owner evidence"
+}

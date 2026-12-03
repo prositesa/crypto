@@ -1,0 +1,1834 @@
+diff --git a/src/trader/agent/brain/decision_evidence.py b/src/trader/agent/brain/decision_evidence.py
+index 3357dfcf86..ab8fdb723c 100644
+--- a/src/trader/agent/brain/decision_evidence.py
++++ b/src/trader/agent/brain/decision_evidence.py
+@@ -40,6 +40,7 @@ from trader_domain.brain_wire import CallPurpose
+ if TYPE_CHECKING:
+     from trader.agent.brain.journal import BrainJournal
+     from trader.agent.brain.labels import PackLoader
++    from trader_domain.brain_outputs import DecisionV1, DecisionV2
+     from trader_domain.brain_pack import EvidencePack
+ 
+ 
+@@ -72,6 +73,8 @@ class OriginalDecisionEvidence:
+     snapshots: tuple[JournalEntry, ...] | None
+     snapshot_cut_exch_ms: int | None
+     snapshot_reason: str | None
++    answer: DecisionV1 | DecisionV2
++    final_call: JournalEntry
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -337,4 +340,6 @@ class OriginalDecisionEvidenceReader:
+             snapshots,
+             cut,
+             reason,
++            subject.answer,
++            by_hash[subject.final_call_record_hash],
+         )
+diff --git a/src/trader/agent/brain/intent.py b/src/trader/agent/brain/intent.py
+new file mode 100644
+index 0000000000..a2a6da70d6
+--- /dev/null
++++ b/src/trader/agent/brain/intent.py
+@@ -0,0 +1,308 @@
++"""Pure B16 projection of an accepted ordinary FINAL into the existing L0 intent.
++
++This module chooses no listing, price, trigger occurrence, budget, execution expiry or book.
++Those are original Core inputs. A mapped result retains the same decision and the execution
++owner's captured terms because TradeIntent does not represent entry TTL or holding duration.
++It is structural input for the existing Risk/Intake path, never approval to submit an order.
++Conditional triggers, a price zone and unsupported entry forms need the original plan owner.
++"""
++
++from dataclasses import dataclass
++from decimal import Decimal
++from enum import StrEnum
++
++from trader_domain.brain_outputs import (
++    DecisionAction,
++    DecisionV1,
++    DecisionV2,
++    EntryKind,
++    EntryTimeInForce,
++)
++from trader_domain.candles import Timeframe
++from trader_domain.contract_family import ContractFamily, decimal_text
++from trader_domain.exchange_models import MarginType, PositionDirection
++from trader_domain.guard_wire import AuthorityKind as RegisteredKind
++from trader_domain.guard_wire import RegisteredAuthority
++from trader_domain.risk_intent import (
++    NEW_TRADE,
++    NO_TARGET,
++    AuthorityKind,
++    AuthorityScope,
++    IntentAction,
++    IntentOrigin,
++    OrderKind,
++    RiskBook,
++    SizingBasis,
++    TimeInForce,
++    TradeIntent,
++    WorkingType,
++)
++from trader_domain.venues import InstrumentKey
++
++
++class IntentHold(StrEnum):
++    """An input the pure projection cannot truthfully supply or represent."""
++
++    ENTRY_TERMS_UNAVAILABLE = "BRAIN_ENTRY_TERMS_UNAVAILABLE"
++    ENTRY_TERMS_MISMATCH = "BRAIN_ENTRY_TERMS_MISMATCH"
++    CONDITIONAL_PLAN_REQUIRED = "BRAIN_CONDITIONAL_PLAN_REQUIRED"
++    PRICE_ZONE_REQUIRES_PLAN = "BRAIN_PRICE_ZONE_REQUIRES_PLAN"
++    ENTRY_KIND_UNSUPPORTED = "BRAIN_ENTRY_KIND_UNSUPPORTED"
++    ENTRY_TIF_UNSUPPORTED = "BRAIN_ENTRY_TIF_UNSUPPORTED"
++    REFERENCE_SYMBOL_MISMATCH = "BRAIN_REFERENCE_SYMBOL_MISMATCH"
++    LISTING_FAMILY_UNKNOWN = "BRAIN_LISTING_FAMILY_UNKNOWN"
++    REGISTERED_AUTHORITY_MISMATCH = "BRAIN_REGISTERED_AUTHORITY_MISMATCH"
++    BOOK_MISMATCH = "BRAIN_BOOK_MISMATCH"
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CoreIntentMetadata:
++    """Actual Core metadata, routing and registered authority, supplied by their owners.
++
++    ``trigger_ref`` names the original entry occurrence. It must distinguish different
++    decisions: the program's IntentKey intentionally excludes decision_id and timestamps.
++    The optional ratios are Core analysis; there is no fallback to model-stated ratios.
++    """
++
++    book: RiskBook
++    strategy_version_id: str
++    decision_id: str
++    opportunity_id: str | None
++    trigger_ref: str
++    instrument: InstrumentKey
++    reference_symbol: str
++    contract_family: ContractFamily
++    created_utc_ns: int
++    margin_type_pref: MarginType | None
++    evidence_refs: tuple[str, ...]
++    risk_reward: Decimal | None
++    expected_value_r: Decimal | None
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CoreIntentInputs(CoreIntentMetadata):
++    """Core metadata plus the financial book owner's actual registered authority."""
++
++    registered_authority: RegisteredAuthority
++
++
++@dataclass(frozen=True, slots=True, kw_only=True)
++class CapturedEntryTerms:
++    """Original terms supplied by the existing execution/management owners.
++
++    Absolute expiry and the monotonic dispatch cap are captured by that owner, not calculated
++    from the model-call deadline or renewed here. This DATA does not claim a durable P11
++    profile: the consumer must retain its actual entry-origin artifact before PRIMARY FULL.
++    """
++
++    decision_id: str
++    entry_ttl_min: int
++    valid_for_min: int
++    max_hold_min: int
++    entry_expires_utc_ns: int
++    dispatch_deadline_mono_ns: int
++
++
++@dataclass(frozen=True, slots=True)
++class HeldIntent:
++    """No intent is produced; keep this reason with the original decision."""
++
++    reason: IntentHold
++
++
++@dataclass(frozen=True, slots=True)
++class NoTrade:
++    """An actual NO_TRADE decision has no entry or invented Risk verdict."""
++
++    decision: DecisionV1 | DecisionV2
++
++
++@dataclass(frozen=True, slots=True)
++class MappedDecision:
++    """L0 input plus all original terms its schema cannot carry; not financial authority."""
++
++    intent: TradeIntent
++    decision: DecisionV1 | DecisionV2
++    entry_terms: CapturedEntryTerms
++
++
++def intent_of(
++    decision: DecisionV2,
++    *,
++    core: CoreIntentInputs,
++    entry_terms: CapturedEntryTerms | None,
++) -> MappedDecision | HeldIntent | NoTrade:
++    """Map the immediate, single-price LIMIT/GTX subset without executing or approving it.
++
++    Existing L0 validation rejects malformed Core fields. A technically valid but unsupported
++    decision returns a typed HOLD rather than losing its trigger, price-zone or duration.
++    """
++    if decision.action is DecisionAction.NO_TRADE:
++        return NoTrade(decision)
++    if entry_terms is None:
++        return HeldIntent(IntentHold.ENTRY_TERMS_UNAVAILABLE)
++    reason = _unsupported(decision, core, entry_terms)
++    if reason is not None:
++        return HeldIntent(reason)
++    authority = core.registered_authority
++    body = _request_fields(decision, core)
++    body.update(
++        authority_ref=core.decision_id,
++        authority_kind=AuthorityKind.PLAN,
++        authority_valid_until_utc_ns=authority.valid_until_utc_ns,
++        authority_scope=AuthorityScope(
++            symbols=authority.symbols,
++            clusters=(),
++            families=authority.families,
++            excluded_symbols=authority.excluded_symbols,
++            sides=tuple(PositionDirection(side.value) for side in authority.sides),
++        ),
++    )
++    intent = TradeIntent.model_validate(body)
++    return MappedDecision(intent, decision, entry_terms)
++
++
++def preview_intent_of(
++    decision: DecisionV1,
++    *,
++    core: CoreIntentMetadata,
++    entry_terms: CapturedEntryTerms | None,
++) -> MappedDecision | HeldIntent | NoTrade:
++    """Read-only actual EARLY proposal for the original current-book Risk dry run.
++
++    The original V1 object is retained. No authority is supplied or promoted,
++    including when the metadata subclass also carries a registered authority.
++    A genuine NO_BRAIN_AUTHORITY rejection is an ordinary Risk result.
++    """
++    if decision.action is DecisionAction.NO_TRADE:
++        return NoTrade(decision)
++    if entry_terms is None:
++        return HeldIntent(IntentHold.ENTRY_TERMS_UNAVAILABLE)
++    reason = _unsupported_plan(decision, core, entry_terms)
++    if reason is not None:
++        return HeldIntent(reason)
++    intent = TradeIntent.model_validate(_request_fields(decision, core))
++    return MappedDecision(intent, decision, entry_terms)
++
++
++def _request_fields(
++    decision: DecisionV1 | DecisionV2, core: CoreIntentMetadata
++) -> dict[str, object]:
++    """One monetary projection; authority stays absent until the financial path adds it."""
++    return {
++        "book": core.book,
++        "origin": IntentOrigin.AI,
++        "strategy_version_id": core.strategy_version_id,
++        "decision_id": core.decision_id,
++        "opportunity_id": core.opportunity_id,
++        "venue": core.instrument.segment,
++        "symbol": core.instrument.symbol,
++        "reference_symbol": core.reference_symbol,
++        "action": IntentAction(decision.action.value),
++        "trade_ref": NEW_TRADE,
++        "target_ref": NO_TARGET,
++        "trigger_ref": core.trigger_ref,
++        "leg": 0,
++        "order_kind": OrderKind.LIMIT,
++        "entry_price": decision.entry.price,
++        "time_in_force": TimeInForce.GTX,
++        "sizing": {
++            "basis": SizingBasis(decision.sizing.basis.value),
++            "value": decision.sizing.value,
++        },
++        "reduce_fraction": None,
++        "leverage_request": decision.leverage_request,
++        "margin_type_pref": core.margin_type_pref,
++        "protection": _protection(decision),
++        "invalidation_price": decision.invalidation.price or None,
++        "timeframe": Timeframe(decision.horizon.timeframe.value),
++        "raw_confidence": decimal_text(Decimal(decision.probability_pct) / Decimal(100)),
++        "risk_reward": core.risk_reward,
++        "expected_value_r": core.expected_value_r,
++        "evidence_refs": core.evidence_refs,
++        "authority_ref": None,
++        "authority_kind": None,
++        "authority_valid_until_utc_ns": None,
++        "authority_scope": None,
++        "created_utc_ns": core.created_utc_ns,
++    }
++
++
++def _unsupported(
++    decision: DecisionV2, core: CoreIntentInputs, terms: CapturedEntryTerms
++) -> IntentHold | None:
++    if core.book is not decision.book:
++        return IntentHold.BOOK_MISMATCH
++    reason = _unsupported_plan(decision, core, terms)
++    if reason is not None:
++        return reason
++    if not _authority_matches(decision, core):
++        return IntentHold.REGISTERED_AUTHORITY_MISMATCH
++    return None
++
++
++def _unsupported_plan(
++    decision: DecisionV1 | DecisionV2, core: CoreIntentMetadata, terms: CapturedEntryTerms
++) -> IntentHold | None:
++    entry = decision.entry
++    checks = (
++        (bool(decision.triggers), IntentHold.CONDITIONAL_PLAN_REQUIRED),
++        (entry.order_kind is not EntryKind.LIMIT, IntentHold.ENTRY_KIND_UNSUPPORTED),
++        (entry.time_in_force is not EntryTimeInForce.GTX, IntentHold.ENTRY_TIF_UNSUPPORTED),
++        (
++            not Decimal(entry.price_low) == Decimal(entry.price) == Decimal(entry.price_high),
++            IntentHold.PRICE_ZONE_REQUIRES_PLAN,
++        ),
++        (not _terms_match(decision, core, terms), IntentHold.ENTRY_TERMS_MISMATCH),
++        (core.reference_symbol != decision.symbol, IntentHold.REFERENCE_SYMBOL_MISMATCH),
++        (not core.contract_family.is_known, IntentHold.LISTING_FAMILY_UNKNOWN),
++    )
++    return next((reason for refused, reason in checks if refused), None)
++
++
++def _terms_match(
++    decision: DecisionV1 | DecisionV2, core: CoreIntentMetadata, terms: CapturedEntryTerms
++) -> bool:
++    return (
++        terms.decision_id == core.decision_id
++        and terms.entry_ttl_min == decision.entry.ttl_min
++        and terms.valid_for_min == decision.valid_for_min
++        and terms.max_hold_min == decision.horizon.max_hold_min
++        and terms.entry_expires_utc_ns > 0
++        and terms.dispatch_deadline_mono_ns > 0
++    )
++
++
++def _authority_matches(decision: DecisionV2, core: CoreIntentInputs) -> bool:
++    """Keep the registered copy; a model's declaration never becomes that registration."""
++    statement = decision.authority
++    actual = core.registered_authority
++    return (
++        statement is not None
++        and actual.kind is RegisteredKind.PLAN
++        and actual.symbols == statement.symbols
++        and actual.families == statement.families
++        and actual.excluded_symbols == statement.excluded_symbols
++        and actual.exclude_venues == statement.exclude_venues
++        and actual.sides == statement.sides
++        and actual.size_factor == Decimal(statement.size_factor)
++        and actual.valid_until_utc_ns == statement.valid_until_utc_ms * 1_000_000
++        and core.instrument.venue not in actual.exclude_venues
++    )
++
++
++def _protection(decision: DecisionV1 | DecisionV2) -> dict[str, object]:
++    return {
++        "stop": {
++            "trigger_price": decision.stop.price,
++            "working_type": WorkingType(decision.stop.working_type.value),
++        },
++        "take_profits": [
++            {
++                "trigger_price": level.price,
++                "fraction_of_position": decimal_text(Decimal(level.fraction_pct) / Decimal(100)),
++            }
++            for level in decision.take_profits
++        ],
++        "trailing": None,
++    }
+diff --git a/src/trader/sys/service/app.py b/src/trader/sys/service/app.py
+index fc0a59994b..07bac3654c 100644
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -773,8 +773,11 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
+                 )
+                 if type(server) is CoreServer:
+                     brain_owned = AsyncExitStack()
++                    brain: BrainService | None = None
+ 
+                     async def close_brain_dependents() -> None:
++                        if brain is not None:
++                            brain.begin_close_orders()
+                         if resources.tool is not None:
+                             await resources.tool.close()
+                         if ports.bootstrap is not None:
+diff --git a/src/trader/sys/service/brain.py b/src/trader/sys/service/brain.py
+index 0243c1da62..3d4bd7b391 100644
+--- a/src/trader/sys/service/brain.py
++++ b/src/trader/sys/service/brain.py
+@@ -64,7 +64,7 @@ from trader.sys.service.brain_status_listener import BrainStatusListener
+ from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
+ from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
+ from trader_domain.brain_ids import MAX_INT64
+-from trader_domain.brain_records import ExchangeTimingV1
++from trader_domain.brain_records import ExchangeTimingV1, JournalEntry
+ from trader_domain.brain_specs import SPECS
+ from trader_domain.clock import NS_PER_MS
+ from trader_domain.clock_service import ObservedExchangeTime
+@@ -79,6 +79,7 @@ if TYPE_CHECKING:
+     from trader.marketdata.events import EventSubscription
+     from trader.sys.service.brain_account_context import ContextIdentityReader
+     from trader.sys.service.brain_labels import OrdinaryLabelOwner
++    from trader.sys.service.brain_orders import BrainOrderConsumer
+     from trader_domain.brain_catalog import ProviderId
+     from trader_domain.brain_specs import ProviderSpec
+     from trader_domain.brain_wire import RunnerHello
+@@ -530,9 +531,11 @@ class BrainService:
+                 ),
+             )
+         )
++        self._orders: BrainOrderConsumer | None = None
++        self._orders_event = asyncio.Event()
+         if self.order_authorities is not None:
+             runtime.bind_order_decision_consumer(self.order_authorities.observe_result)
+-            runtime.bind_decision_consumer(self.order_authorities.observe_decision)
++            runtime.bind_decision_consumer(self._decision_published)
+         self.admin = admin
+         self._settings_file = settings_file
+         if settings_file is not None:
+@@ -580,6 +583,94 @@ class BrainService:
+         """Production composition supplies its actual SafeBox reader before start."""
+         self.runtime.bind_charter_reader(_CoreCharterReader(reader))
+ 
++    def _decision_published(self, entry: JournalEntry) -> None:
++        """One Runtime callback: dirty the same authority owner, then wake its borrower."""
++        if self.order_authorities is not None:
++            self.order_authorities.observe_decision(entry)
++        if self._orders is not None:
++            self._orders.notify(entry)
++            self._orders_event.set()
++
++    def bind_orders(self, owner: BrainOrderConsumer) -> None:
++        """Bind the actual borrower once, including after legitimate late PAPER startup."""
++        if self._orders is not None or self._closed:
++            raise RuntimeRefusedError("BRAIN_ORDERS_ALREADY_BOUND_OR_CLOSED")
++        owner.require_service_binding(self._journal, self.runtime.clock, self.order_authorities)
++        self._orders = owner
++        self._orders_event.set()
++
++    def begin_close_orders(self) -> None:
++        """Seal order admission before the existing financial owners begin quiescence."""
++        if self._orders is not None:
++            self._orders.close()
++        self._orders_event.set()
++
++    async def _advance_orders(self) -> None:
++        if not self._closed and self._orders is not None:
++            await self._orders.advance()
++
++    async def _next_market_wake(self, events: EventSubscription) -> bool:
++        """Two finite waiters, retired before the existing event task continues."""
++        market = asyncio.create_task(events.get())
++        orders = asyncio.create_task(self._orders_event.wait())
++        try:
++            done, _pending = await asyncio.wait(
++                (market, orders), return_when=asyncio.FIRST_COMPLETED
++            )
++            market_ready = market in done
++            if orders in done:
++                self._orders_event.clear()
++        except BaseException as primary:
++            await self._finish_market_waiters((market, orders), primary)
++            raise
++        await self._finish_market_waiters((market, orders))
++        return market_ready
++
++    async def _finish_market_waiters(
++        self, tasks: tuple[asyncio.Task[object], ...], primary: BaseException | None = None
++    ) -> None:
++        cleanup = asyncio.create_task(self._retire_market_waiters(tasks))
++        try:
++            await BrainRuntime._join_cleanup(cleanup)  # noqa: SLF001 -- Same retained cleanup/cancellation contract, not another worker.
++        except BaseException as error:
++            if primary is None or primary is error:
++                raise
++            if isinstance(primary, asyncio.CancelledError):
++                raise BaseExceptionGroup("CLEANUP_AND_CANCELLATION", (error, primary)) from None
++            raise primary from error
++
++    @staticmethod
++    async def _retire_market_waiters(tasks: tuple[asyncio.Task[object], ...]) -> None:
++        token = object()
++        cancelled = {
++            task: task.cancel(token) for task in tasks if not task.done() and not task.cancelling()
++        }
++        await asyncio.gather(*tasks, return_exceptions=True)
++        failures: list[BaseException] = []
++        for task in tasks:
++            try:
++                task.result()
++            except BaseException as error:  # noqa: BLE001 -- Raise the same joined errors after every waiter has retired.
++                if (
++                    cancelled.get(task)
++                    and isinstance(error, asyncio.CancelledError)
++                    and error.args == (token,)
++                    and task.cancelling() == 1
++                ):
++                    continue
++                failures.append(error)
++        if len(failures) == 1:
++            raise failures[0]
++        if failures:
++            raise BaseExceptionGroup("BRAIN_MARKET_WAIT_FAILURES", failures)
++
++    async def _market_wake(self, events: EventSubscription) -> bool:
++        while not self._closed:
++            if await self._next_market_wake(events):
++                return True
++            await self._advance_orders()
++        return False
++
+     @property
+     def daily_snapshot_result(self) -> DailySnapshotRun | None:
+         """Last immutable daily-run DATA from the existing market notification owner."""
+@@ -709,8 +800,8 @@ class BrainService:
+             if self._baselines is not None and self._baseline_maintenance_generation < 0:
+                 await self._baselines.advance()
+                 self._baseline_maintenance_generation = self._baselines.maintenance_generation
+-            while True:
+-                await events.get()
++            await self._advance_orders()
++            while await self._market_wake(events):
+                 if self._labels is not None:
+                     await self._labels.advance()
+                 if self._final_labels is not None and not self._closed:
+@@ -725,6 +816,7 @@ class BrainService:
+                     if generation != self._baseline_maintenance_generation:
+                         await self._baselines.advance()
+                         self._baseline_maintenance_generation = generation
++                await self._advance_orders()
+         except FeedClosedError as error:
+             if initialized is not None and not initialized.done():
+                 initialized.set_exception(error)
+@@ -776,6 +868,7 @@ class BrainService:
+     async def close(self) -> None:
+         if self._closing_task is None:
+             self._closed = True
++            self.begin_close_orders()
+             if self._labels is not None:
+                 # Close label admission before cancelling/joining its actual task.
+                 self._labels.close()
+diff --git a/src/trader/sys/service/brain_orders.py b/src/trader/sys/service/brain_orders.py
+new file mode 100644
+index 0000000000..b4605bbf02
+--- /dev/null
++++ b/src/trader/sys/service/brain_orders.py
+@@ -0,0 +1,359 @@
++"""Borrow accepted original decisions for the existing PAPER execution owner.
++
++This caller neither interprets triggers nor chooses identity, venue, size or a
++deadline. The actual plan/intent producer must supply those facts, including
++entry TTL and hold semantics, before it is bound here. Missing composition is a
++visible HOLD. Risk and durable PRIMARY deduplication remain with the original
++bootstrap/Intake/ExecEngine; this owner keeps no consumed-id registry.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from dataclasses import dataclass
++from typing import TYPE_CHECKING
++
++from trader.agent.brain.decision_evidence import OriginalDecisionEvidenceReader
++from trader.agent.brain.runtime import BrainRuntime
++from trader_domain.brain_outputs import DecisionV1
++from trader_domain.brain_records import (
++    AiCallRecord,
++    AiCallRecordV3,
++    DecisionRecord,
++    DecisionRecordV2,
++    DecisionRecordV3,
++    JournalEntry,
++    RiskRefRecordV1,
++)
++from trader_domain.risk_intent import AuthorityKind, IntentOrigin, RiskBook, TradeIntent
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader.agent.brain.journal import BrainJournal
++    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++    from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
++    from trader.sys.service.tool_intake import ToolSubmission
++    from trader_domain.brain_outputs import DecisionV2
++    from trader_domain.brain_pack import EvidencePack
++    from trader_domain.clock import Clock
++    from trader_domain.risk_ports import RiskGate
++    from trader_domain.risk_verdict import RiskVerdict
++
++    # A trusted composition port, not a permission/trigger boolean or a mapper
++    # default. The producer must retain its original cap across replay.
++    type IntentPreparer = Callable[
++        [DecisionV2, JournalEntry, JournalEntry, EvidencePack], tuple[TradeIntent, int] | None
++    ]
++    type PreviewPreparer = Callable[
++        [DecisionV1, JournalEntry, JournalEntry, EvidencePack], tuple[TradeIntent, int] | None
++    ]
++    type AcceptedEntry = tuple[DecisionV2, JournalEntry, JournalEntry]
++
++
++@dataclass(frozen=True, slots=True)
++class BrainRiskPreview:
++    """Borrow existing RiskGate and the actual Core preview preparer, not a new gate."""
++
++    gate: RiskGate
++    prepare: PreviewPreparer
++
++
++@dataclass(frozen=True, slots=True)
++class BrainOrderAttempt:
++    """Observed DATA only; a missing verdict/report grants no financial authority."""
++
++    decision_record_hash: str
++    intent: TradeIntent | None
++    submission: ToolSubmission | None
++    reason: str | None
++    risk_reference: JournalEntry | None = None
++
++
++class BrainOrderConsumer:
++    """One caller-owned pass; the service's existing task supplies its lifetime."""
++
++    def __init__(
++        self,
++        journal: BrainJournal,
++        clock: Clock,
++        *,
++        authorities: BrainOrderAuthorities,
++        load_pack: Callable[[str], EvidencePack | None],
++        bootstrap: ProductionExecutionBootstrap | None = None,
++        prepare: IntentPreparer | None = None,
++        preview: BrainRiskPreview | None = None,
++    ) -> None:
++        self._journal, self._clock = journal, clock
++        self._authority_owner, self._load_pack = authorities, load_pack
++        self._authorities = authorities.for_book(RiskBook.PAPER)
++        self._original_evidence = OriginalDecisionEvidenceReader(journal, load_pack)
++        self._preview_gate = None if preview is None else preview.gate
++        self._prepare_preview = None if preview is None else preview.prepare
++        self._bootstrap, self._prepare = bootstrap, prepare
++        self.changed = asyncio.Event()
++        self._closed = self._running = False
++        self._last_run: tuple[BrainOrderAttempt, ...] = ()
++
++    def require_service_binding(
++        self, journal: BrainJournal, clock: Clock, authorities: BrainOrderAuthorities | None
++    ) -> None:
++        """The actual service borrows this same journal/clock/authority owner once."""
++        if (
++            journal is not self._journal
++            or clock is not self._clock
++            or authorities is not self._authority_owner
++            or self._closed
++        ):
++            raise RuntimeError("BRAIN_ORDER_SERVICE_OWNER_MISMATCH")
++
++    @property
++    def last_run(self) -> tuple[BrainOrderAttempt, ...]:
++        return self._last_run
++
++    def notify(self, entry: JournalEntry) -> None:
++        """Wake a reread only; the notification itself is not accepted authority."""
++        if not self._closed and isinstance(
++            entry.record, DecisionRecord | DecisionRecordV2 | DecisionRecordV3
++        ):
++            self.changed.set()
++
++    def close(self) -> None:
++        """Seal admission before the same owning task is cancelled and joined."""
++        self._closed = True
++        self.changed.set()
++
++    def _is_closed(self) -> bool:
++        # Admission may close while the caller awaits an original PAPER operation.
++        return self._closed
++
++    async def advance(self) -> tuple[BrainOrderAttempt, ...]:
++        if self._is_closed():
++            return ()
++        if self._running:
++            raise RuntimeError("BRAIN_ORDER_PASS_BUSY")
++        self._running = True
++        self.changed.clear()
++        try:
++            result: list[BrainOrderAttempt] = []
++            entries = self._journal.replay()
++            references: dict[str, JournalEntry] = {}
++            for entry in entries:
++                if isinstance(entry.record, RiskRefRecordV1):
++                    references.setdefault(entry.record.decision_record_hash, entry)
++            for entry in entries:
++                if self._is_closed():
++                    break
++                if isinstance(entry.record, DecisionRecord | DecisionRecordV2 | DecisionRecordV3):
++                    result.append(await self._entry(entry, references.get(entry.record_hash)))
++            self._last_run = tuple(result)
++            return self._last_run
++        finally:
++            self._running = False
++
++    def _original(self, original: JournalEntry) -> tuple[AcceptedEntry, EvidencePack] | str:
++        decision = original.record
++        if not isinstance(decision, DecisionRecordV2 | DecisionRecordV3):
++            raise TypeError("BRAIN_ORDER_DECISION_REQUIRED")
++        accepted = self._authorities.accepted_entry(decision.decision_id)
++        if accepted is None:
++            return "BRAIN_ACCEPTED_ENTRY_UNAVAILABLE"
++        answer, decision_entry, final_entry = accepted
++        final = final_entry.record
++        if decision_entry != original or not isinstance(final, AiCallRecord | AiCallRecordV3):
++            return "BRAIN_ORDER_ORIGINAL_JOIN_UNAVAILABLE"
++        pack = None if final.pack_sha256 is None else self._load_pack(final.pack_sha256)
++        if pack is None or (pack.content_sha256(), pack.pack_ref) != (
++            final.pack_sha256,
++            answer.pack_hash,
++        ):
++            return "BRAIN_ORDER_ORIGINAL_PACK_UNAVAILABLE"
++        return accepted, pack
++
++    def _intent(
++        self, accepted: AcceptedEntry, pack: EvidencePack
++    ) -> tuple[TradeIntent, int, str] | str:
++        answer, decision_entry, final_entry = accepted
++        decision = decision_entry.record
++        if not isinstance(decision, DecisionRecordV2 | DecisionRecordV3):
++            raise TypeError("BRAIN_ORDER_DECISION_REQUIRED")
++        prepare = self._prepare
++        if prepare is None:
++            return "BRAIN_INTENT_INPUTS_UNAVAILABLE"
++        prepared = prepare(answer, decision_entry, final_entry, pack)
++        if prepared is None:
++            return "BRAIN_INTENT_INPUTS_UNAVAILABLE"
++        intent, deadline = prepared
++        if (
++            intent.book is not RiskBook.PAPER
++            or intent.origin is not IntentOrigin.AI
++            or intent.decision_id != decision.decision_id
++            or intent.authority_ref != decision.decision_id
++            or intent.authority_kind is not AuthorityKind.PLAN
++            or intent.reference_symbol != answer.symbol
++            or intent.action.value != answer.action.value
++        ):
++            return "BRAIN_INTENT_DECISION_BINDING_REFUSED"
++        if intent.expected_value_r is None:
++            return "BRAIN_CORE_NET_EV_UNAVAILABLE"
++        if type(deadline) is not int or deadline <= self._clock.monotonic_ns():
++            return "BRAIN_INTENT_ORIGINAL_DEADLINE_UNAVAILABLE"
++        return intent, deadline, decision.decision_id
++
++    def _append_risk(
++        self, original: JournalEntry, final: JournalEntry, intent: TradeIntent, verdict: RiskVerdict
++    ) -> JournalEntry:
++        # Actual append return means completed fsync. A failure remains visible;
++        # a notification/future/digest never substitutes for this result.
++        return self._journal.append(
++            RiskRefRecordV1.of(
++                intent,
++                verdict,
++                decision_record_hash=original.record_hash,
++                final_call_record_hash=final.record_hash,
++                at_utc_ns=self._clock.now_utc_ns(),
++            )
++        )
++
++    async def _paper_result(
++        self,
++        original: JournalEntry,
++        final: JournalEntry,
++        intent: TradeIntent,
++        deadline: int,
++        bootstrap: ProductionExecutionBootstrap,
++    ) -> BrainOrderAttempt:
++        submission = await bootstrap.submit_tool(intent, deadline_ns=deadline)
++        verdict = submission.verdict
++        if verdict is None:
++            return BrainOrderAttempt(
++                original.record_hash, intent, submission, "BRAIN_RISK_VERDICT_UNAVAILABLE"
++            )
++        reference = self._append_risk(original, final, intent, verdict)
++        return BrainOrderAttempt(original.record_hash, intent, submission, None, reference)
++
++    async def _preview_result(
++        self,
++        original: JournalEntry,
++        final: JournalEntry,
++        intent: TradeIntent,
++        gate: RiskGate,
++    ) -> BrainOrderAttempt:
++        answer = await gate.dry_run(intent)
++        if not answer.verdict.dry_run:
++            raise RuntimeError("BRAIN_ORIGINAL_DRY_RUN_REQUIRED")
++        reference = self._append_risk(original, final, intent, answer.verdict)
++        return BrainOrderAttempt(original.record_hash, intent, None, None, reference)
++
++    def _original_early(
++        self, original: JournalEntry
++    ) -> tuple[DecisionV1, JournalEntry, EvidencePack] | str:
++        record = original.record
++        if not isinstance(record, DecisionRecordV3) or record.final_origin is not None:
++            return "BRAIN_ACCEPTED_ENTRY_UNAVAILABLE"
++        evidence = self._original_evidence.get(original.record_hash, decision_id=record.decision_id)
++        if evidence is None:
++            return "BRAIN_ORIGINAL_EARLY_EVIDENCE_UNAVAILABLE"
++        answer = evidence.answer
++        if not isinstance(answer, DecisionV1):
++            return "BRAIN_EARLY_FINAL_V1_UNAVAILABLE"
++        return answer, evidence.final_call, evidence.pack
++
++    def _preview_intent(
++        self,
++        original: JournalEntry,
++        answer: DecisionV1,
++        final: JournalEntry,
++        pack: EvidencePack,
++    ) -> tuple[TradeIntent, int] | str:
++        record = original.record
++        prepare = self._prepare_preview
++        if prepare is None or not isinstance(record, DecisionRecordV3):
++            return "BRAIN_CURRENT_BOOK_DRY_RUN_UNAVAILABLE"
++        prepared = prepare(answer, original, final, pack)
++        if prepared is None:
++            return "BRAIN_PREVIEW_INPUTS_UNAVAILABLE"
++        intent, deadline = prepared
++        if (
++            intent.origin is not IntentOrigin.AI
++            or intent.decision_id != record.decision_id
++            or intent.reference_symbol != answer.symbol
++            or intent.action.value != answer.action.value
++            or any(
++                value is not None
++                for value in (
++                    intent.authority_ref,
++                    intent.authority_kind,
++                    intent.authority_scope,
++                    intent.authority_valid_until_utc_ns,
++                )
++            )
++            or deadline <= self._clock.monotonic_ns()
++        ):
++            return "BRAIN_ORIGINAL_EARLY_INTENT_UNAVAILABLE"
++        return intent, deadline
++
++    async def _early(self, original: JournalEntry) -> BrainOrderAttempt:
++        def held(reason: str) -> BrainOrderAttempt:
++            return BrainOrderAttempt(original.record_hash, None, None, reason)
++
++        found = self._original_early(original)
++        if isinstance(found, str):
++            return held(found)
++        answer, final, pack = found
++        if not answer.is_entry:
++            return held("BRAIN_NO_TRADE")
++        gate = self._preview_gate
++        if gate is None:
++            return held("BRAIN_CURRENT_BOOK_DRY_RUN_UNAVAILABLE")
++        prepared = self._preview_intent(original, answer, final, pack)
++        if isinstance(prepared, str):
++            return held(prepared)
++        intent, _deadline = prepared
++        if self._is_closed():
++            return held("BRAIN_ORDER_CONSUMER_CLOSED")
++        task = asyncio.create_task(self._preview_result(original, final, intent, gate))
++        await BrainRuntime._join_cleanup(task)  # noqa: SLF001 -- Same retained original borrower contract.
++        return task.result()
++
++    async def _paper(self, original: JournalEntry) -> BrainOrderAttempt:
++        def held(reason: str, intent: TradeIntent | None = None) -> BrainOrderAttempt:
++            return BrainOrderAttempt(original.record_hash, intent, None, reason)
++
++        found = self._original(original)
++        if isinstance(found, str):
++            return held(found)
++        accepted, pack = found
++        prepared = self._intent(accepted, pack)
++        if isinstance(prepared, str):
++            return held(prepared)
++        intent, deadline, decision_id = prepared
++        bootstrap = self._bootstrap
++        if bootstrap is None:
++            return held("BRAIN_PAPER_EXECUTION_UNAVAILABLE", intent)
++        if self._is_closed():
++            return held("BRAIN_ORDER_CONSUMER_CLOSED", intent)
++        if self._authorities.accepted_entry(decision_id) != accepted:
++            return held("BRAIN_ACCEPTED_ENTRY_CHANGED", intent)
++        # ONE original submit returns the SAME latest/rechecked actual verdict.
++        # There is no preliminary evaluation/reservation or parallel order path.
++        task = asyncio.create_task(
++            self._paper_result(original, accepted[2], intent, deadline, bootstrap)
++        )
++        await BrainRuntime._join_cleanup(task)  # noqa: SLF001 -- Existing retained borrower cancellation/error semantics.
++        return task.result()
++
++    async def _entry(
++        self, original: JournalEntry, reference: JournalEntry | None
++    ) -> BrainOrderAttempt:
++        if reference is not None:
++            return BrainOrderAttempt(
++                original.record_hash, None, None, "BRAIN_RISK_REFERENCE_REPLAY", reference
++            )
++        if isinstance(original.record, DecisionRecord):
++            return BrainOrderAttempt(
++                original.record_hash, None, None, "BRAIN_ORIGINAL_EARLY_EVIDENCE_UNAVAILABLE"
++            )
++        if isinstance(original.record, DecisionRecordV3) and original.record.final_origin is None:
++            return await self._early(original)
++        return await self._paper(original)
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index 7ced4a86e7..6f579b4ee0 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -242,9 +242,10 @@ from trader_domain.clock import (
+     OffsetSample,
+ )
+ from trader_domain.clock_service import OwnedExchangeObservation
+-from trader_domain.contract_family import SessionGroup
++from trader_domain.contract_family import ContractVenue, SessionGroup
+ from trader_domain.management_horizon import ManagementOperationHorizonV1
+-from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_intent import RiskBook, TradeIntent
++from trader_domain.risk_verdict import AiRiskView, RiskVerdict
+ from trader_domain.venues import VenueId
+ 
+ TERMINAL_RECORD_VERSION: Final = 2
+@@ -317,6 +318,7 @@ class RecordKind(StrEnum):
+     BASELINE_MODEL = "BASELINE_MODEL"
+     BASELINE_SCORE = "BASELINE_SCORE"
+     WORK_DECLARED = "WORK_DECLARED"
++    RISK_REF = "RISK_REF"
+ 
+ 
+ class AbortReason(StrEnum):
+@@ -3775,6 +3777,64 @@ class BaselineScoreRecord(JournalRecord):
+         return self
+ 
+ 
++class RiskRefRecordV1(JournalRecord):
++    """Original Risk result bound to a physical FINAL and decision, not order authority.
++
++    ``verdict_hash`` is the RiskVerdict's existing native identifier. The view is
++    its existing D-02 projection: fractions, R and closed codes, never balances.
++    Missing native risk-record/limit facts stay absent rather than fabricated.
++    """
++
++    kind: Literal[RecordKind.RISK_REF] = RecordKind.RISK_REF
++    v: Literal[1] = 1
++    decision_id: DecisionId
++    decision_record_hash: Sha256Hex
++    final_call_record_hash: Sha256Hex
++    intent_id: Annotated[StrictStr, Field(pattern=r"^ti_[0-9A-HJKMNP-TV-Z]{26}$")]
++    book: RiskBook
++    venue: ContractVenue
++    verdict_hash: Sha256Hex
++    limit_set_hash: Sha256Hex | None
++    inputs_hash: Sha256Hex
++    engine_version: Annotated[StrictStr, Field(min_length=1, max_length=32)]
++    dry_run: StrictBool
++    view: AiRiskView
++
++    @classmethod
++    def of(
++        cls,
++        intent: TradeIntent,
++        verdict: RiskVerdict,
++        *,
++        decision_record_hash: str,
++        final_call_record_hash: str,
++        at_utc_ns: int,
++    ) -> Self:
++        """Borrow the same actual returned verdict; no recomputation or receipt mint."""
++        if (
++            intent.decision_id is None
++            or verdict.intent_id != intent.intent_id
++            or verdict.book is not intent.book
++            or verdict.venue is not intent.venue
++        ):
++            raise ValueError("original Risk verdict differs from its brain intent")
++        return cls(
++            at_utc_ns=at_utc_ns,
++            decision_id=intent.decision_id,
++            decision_record_hash=decision_record_hash,
++            final_call_record_hash=final_call_record_hash,
++            intent_id=verdict.intent_id,
++            book=verdict.book,
++            venue=verdict.venue,
++            verdict_hash=verdict.verdict_hash,
++            limit_set_hash=verdict.limit_set_hash,
++            inputs_hash=verdict.inputs_hash,
++            engine_version=verdict.engine_version,
++            dry_run=verdict.dry_run,
++            view=AiRiskView.of(verdict),
++        )
++
++
+ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
+     {
+         RecordKind.CYCLE_STARTED: CycleStartedRecord,
+@@ -3810,6 +3870,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
+         RecordKind.BASELINE_MODEL: BaselineModelRecord,
+         RecordKind.BASELINE_SCORE: BaselineScoreRecord,
+         RecordKind.WORK_DECLARED: WorkDeclaredRecordV1,
++        RecordKind.RISK_REF: RiskRefRecordV1,
+     }
+ )
+ """The model of every record kind; a kind without a model is a test failure."""
+@@ -3822,6 +3883,8 @@ Revision10 is the explicit registered pair union: original timing, Daily publica
+ Core output refusal,
+ native expected charter binding, original MANAGEMENT operation horizon, four baseline records
+ ordinary label evidence/publication and hypothetical FINAL event labels.
++RISK_REF/version1 adds the original Risk verdict's safe audit projection,
++without financial authority.
+ All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
+ Its exact closed pair capability must be combined with the released ordinary timing pairs.
+ Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.
+diff --git a/tests/unit/brain/record_builders.py b/tests/unit/brain/record_builders.py
+index 09a58fbbb4..67f228a7df 100644
+--- a/tests/unit/brain/record_builders.py
++++ b/tests/unit/brain/record_builders.py
+@@ -48,6 +48,7 @@ from trader_domain.brain_ensemble import (
+ from trader_domain.brain_ids import (
+     CurrentStatusOperationData,
+     current_status_operation_id_of,
++    decision_id_of,
+     episode_id_of,
+     request_id_of,
+ )
+@@ -111,6 +112,7 @@ from trader_domain.brain_records import (
+     ProviderBookState,
+     ProviderStateRecord,
+     RecordKind,
++    RiskRefRecordV1,
+     RoutingSnapshotV1,
+     ScorePolicySnapshotV1,
+     ScoreRecord,
+@@ -154,7 +156,11 @@ from trader_domain.clock import (
+     OffsetSample,
+ )
+ from trader_domain.clock_service import OwnedExchangeObservation
++from trader_domain.contract_family import ContractVenue
+ from trader_domain.market_quality import VerdictStatus
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_intent import RiskBook
++from trader_domain.risk_verdict import AiRiskView, VerdictDecision
+ from trader_domain.venues import VenueId
+ 
+ AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
+@@ -455,9 +461,39 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
+     records.append(daily_snapshot_plan())
+     records.extend(baseline_records(at=AT_NS).values())
+     records.append(work_record_samples()[0])
++    records.append(risk_reference_sample())
+     return {record.kind: record for record in records}
+ 
+ 
++def risk_reference_sample() -> RiskRefRecordV1:
++    """Codec DATA only; these sample refs claim no actual Risk or FINAL admission."""
++    return RiskRefRecordV1(
++        at_utc_ns=AT_NS,
++        decision_id=decision_id_of(episode_id_of(CYCLE, SYMBOL)),
++        decision_record_hash=OTHER_SHA,
++        final_call_record_hash=EMPTY_SHA,
++        intent_id="ti_00000000000000000000000000",
++        book=RiskBook.PAPER,
++        venue=ContractVenue.USD_M,
++        verdict_hash=OTHER_SHA,
++        limit_set_hash=None,
++        inputs_hash=EMPTY_SHA,
++        engine_version="p4-r10",
++        dry_run=True,
++        view=AiRiskView(
++            decision=VerdictDecision.REJECTED,
++            reason_codes=(RiskCode.NO_BRAIN_AUTHORITY,),
++            binding_constraint=None,
++            approved_risk_fraction=None,
++            approved_notional_fraction=None,
++            worst_case_loss_r=None,
++            effective_leverage=None,
++            liq_distance_fraction=None,
++            headroom=(),
++        ),
++    )
++
++
+ def ordinary_plan_samples(
+     started: CycleStartedRecord,
+ ) -> tuple[EpisodeOpenedRecord, AiCallPlannedRecord]:
+diff --git a/tests/unit/brain/test_decision_evidence.py b/tests/unit/brain/test_decision_evidence.py
+index 6fd2acbdbb..17327c9364 100644
+--- a/tests/unit/brain/test_decision_evidence.py
++++ b/tests/unit/brain/test_decision_evidence.py
+@@ -21,6 +21,7 @@ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
+ from trader.sys.service.brain_packs import PackStore
+ from trader_domain.brain_catalog import Role
++from trader_domain.brain_outputs import Parsed
+ from trader_domain.brain_records import (
+     AiCallPlannedRecord,
+     AiCallRecordV3,
+@@ -86,6 +87,11 @@ def test_original_production_roles_and_independent_weights_survive_later_publica
+             reader = OriginalDecisionEvidenceReader(given.journal, given.store.get)
+             evidence = reader.get(decision_hash, decision_id=decision.decision_id)
+             assert evidence is not None
++            parsed = actual.finals[0].receipt.parsed
++            assert isinstance(parsed, Parsed)
++            assert evidence.answer == parsed.answer
++            assert evidence.final_call.record_hash == actual.finals[0].receipt.journal_hash
++            assert evidence.final_call in evidence.calls
+             assert evidence.decision.record == decision
+             assert isinstance(evidence.decision.record, DecisionRecordV3)
+             assert isinstance(evidence.started.record, CycleStartedRecordV3)
+@@ -183,6 +189,8 @@ def test_original_production_roles_and_independent_weights_survive_later_publica
+             assert restored is not None
+             assert restored.prefix == entries
+             assert restored.calls == evidence.calls
++            assert restored.answer == evidence.answer
++            assert restored.final_call == evidence.final_call
+ 
+     asyncio.run(run())
+ 
+diff --git a/tests/unit/brain/test_intent.py b/tests/unit/brain/test_intent.py
+new file mode 100644
+index 0000000000..03921664e5
+--- /dev/null
++++ b/tests/unit/brain/test_intent.py
+@@ -0,0 +1,280 @@
++"""Ordinary FINAL projection preserves financial requests and unsupported plan semantics."""
++
++from dataclasses import replace
++from decimal import Decimal
++
++import pytest
++
++from tests.unit.brain.pack_builders import (
++    PRICE_CROSS,
++    changed,
++    decision_answer,
++    evidence_pack,
++    no_trade_answer,
++    trigger,
++)
++from trader.agent.brain.intent import (
++    CapturedEntryTerms,
++    CoreIntentInputs,
++    HeldIntent,
++    IntentHold,
++    MappedDecision,
++    NoTrade,
++    intent_of,
++    preview_intent_of,
++)
++from trader_domain.brain_outputs import DecisionV1, DecisionV2
++from trader_domain.contract_family import ContractFamily, ContractVenue
++from trader_domain.exchange_models import MarginType
++from trader_domain.guard_wire import AuthorityKind, AuthoritySide, RegisteredAuthority
++from trader_domain.risk_intent import IntentAction, RiskBook
++from trader_domain.venues import InstrumentKey
++
++DECISION_ID = "dec_01ARZ3NDEKTSV4RRFFQ69G5FAV"
++OTHER_DECISION_ID = "dec_01ARZ3NDEKTSV4RRFFQ69G5FAW"
++NOW = 1_700_000_000_000_000_000
++UNTIL_MS = 1_800_000_000_000
++
++
++def _decision(*, no_trade: bool = False) -> DecisionV2:
++    pack = evidence_pack()
++    raw = no_trade_answer(pack) if no_trade else decision_answer(pack)
++    raw.update(schema_id="brain.decision.v2", book="PAPER")
++    if no_trade:
++        raw["authority"] = None
++    else:
++        raw = changed(raw, "entry.price_low", "66900")
++        raw = changed(raw, "entry.price_high", "66900")
++        raw = changed(raw, "entry.time_in_force", "GTX")
++        raw["triggers"] = []
++        raw["authority"] = {
++            "kind": "PLAN",
++            "symbols": ["BTCUSDT"],
++            "families": [],
++            "excluded_symbols": [],
++            "exclude_venues": [],
++            "sides": ["LONG"],
++            "size_factor": "0.75",
++            "valid_until_utc_ms": UNTIL_MS,
++        }
++    return DecisionV2.model_validate(raw)
++
++
++def _core() -> CoreIntentInputs:
++    return CoreIntentInputs(
++        book=RiskBook.PAPER,
++        strategy_version_id="ordinary_final@v1.0#1234abcd",
++        decision_id=DECISION_ID,
++        opportunity_id="opp_01ARZ3NDEKTSV4RRFFQ69G5FAV",
++        trigger_ref=f"final:{DECISION_ID}:entry:0",
++        instrument=InstrumentKey(ContractVenue.OKX_SWAP, "BTC-USDT-SWAP"),
++        reference_symbol="BTCUSDT",
++        contract_family=ContractFamily.CRYPTO_PERPETUAL,
++        registered_authority=RegisteredAuthority(
++            kind=AuthorityKind.PLAN,
++            symbols=("BTCUSDT",),
++            families=(),
++            excluded_symbols=(),
++            exclude_venues=(),
++            sides=(AuthoritySide.LONG,),
++            size_factor=Decimal("0.75"),
++            valid_until_utc_ns=UNTIL_MS * 1_000_000,
++        ),
++        created_utc_ns=NOW,
++        margin_type_pref=MarginType.ISOLATED,
++        evidence_refs=("brain:decision:original", "pack:original"),
++        risk_reward=None,
++        expected_value_r=None,
++    )
++
++
++def _terms(answer: DecisionV1 | DecisionV2) -> CapturedEntryTerms:
++    return CapturedEntryTerms(
++        decision_id=DECISION_ID,
++        entry_ttl_min=answer.entry.ttl_min,
++        valid_for_min=answer.valid_for_min,
++        max_hold_min=answer.horizon.max_hold_min,
++        entry_expires_utc_ns=NOW + 1_800_000_000_000,
++        dispatch_deadline_mono_ns=9_000_000_000,
++    )
++
++
++def _mapped(answer: DecisionV2, core: CoreIntentInputs | None = None) -> MappedDecision:
++    result = intent_of(answer, core=core or _core(), entry_terms=_terms(answer))
++    assert isinstance(result, MappedDecision), result
++    return result
++
++
++def test_mapping_keeps_actual_listing_core_metadata_and_original_unrepresented_terms() -> None:
++    answer, core = _decision(), _core()
++    terms = _terms(answer)
++    result = intent_of(answer, core=core, entry_terms=terms)
++    assert isinstance(result, MappedDecision)
++    assert result.decision is answer
++    assert result.entry_terms is terms
++    intent = result.intent
++    assert intent.book is RiskBook.PAPER
++    assert intent.instrument_key == InstrumentKey(ContractVenue.OKX_SWAP, "BTC-USDT-SWAP")
++    assert intent.reference_symbol == "BTCUSDT"
++    assert intent.decision_id == DECISION_ID
++    assert intent.strategy_version_id == "ordinary_final@v1.0#1234abcd"
++    assert (intent.trade_ref, intent.target_ref, intent.leg) == ("NEW", "NONE", 0)
++    assert intent.action is IntentAction.ENTER_LONG
++    assert intent.created_utc_ns == NOW
++    assert intent.trigger_ref == f"final:{DECISION_ID}:entry:0"
++    assert intent.entry_price == Decimal(66900)
++    assert intent.time_in_force == "GTX"
++    assert intent.sizing is not None
++    assert intent.sizing.value == Decimal("0.005")
++    assert intent.protection is not None
++    assert intent.protection.stop is not None
++    assert intent.protection.stop.trigger_price == Decimal(66000)
++    assert intent.protection.stop.working_type == "MARK_PRICE"
++    assert [
++        (item.trigger_price, item.fraction_of_position) for item in intent.protection.take_profits
++    ] == [
++        (Decimal(68000), Decimal("0.6")),
++        (Decimal(69000), Decimal("0.4")),
++    ]
++    assert intent.protection.trailing is None
++    assert intent.invalidation_price == Decimal(66200)
++    assert intent.raw_confidence == Decimal("0.58")
++    assert intent.risk_reward is None
++    assert intent.expected_value_r is None
++    assert intent.authority_ref == DECISION_ID
++    assert intent.authority_valid_until_utc_ns == UNTIL_MS * 1_000_000
++    assert intent.evidence_refs == core.evidence_refs
++    assert (terms.entry_ttl_min, terms.valid_for_min, terms.max_hold_min) == (30, 120, 240)
++
++
++def test_more_confidence_never_changes_requested_size_or_intent_identity() -> None:
++    answer = _decision()
++    raw = answer.model_dump(mode="json")
++    raw["confidence_pct"], raw["probability_pct"] = 99, 99
++    changed_answer = DecisionV2.model_validate(raw)
++    first, second = _mapped(answer), _mapped(changed_answer)
++    assert first.intent.sizing == second.intent.sizing
++    assert first.intent.intent_id == second.intent.intent_id
++    assert second.intent.raw_confidence == Decimal("0.99")
++    assert second.intent.risk_reward is None
++    assert second.intent.expected_value_r is None
++
++
++def test_short_projection_preserves_short_stop_and_ordered_targets() -> None:
++    raw = _decision().model_dump(mode="json")
++    raw.update(action="ENTER_SHORT")
++    raw = changed(raw, "stop.price", "68000")
++    raw = changed(raw, "take_profits.0.price", "66000")
++    raw = changed(raw, "take_profits.1.price", "65000")
++    raw = changed(raw, "invalidation.price", "67000")
++    raw = changed(raw, "authority.sides", ["SHORT"])
++    answer = DecisionV2.model_validate(raw)
++    core = _core()
++    core = replace(
++        core, registered_authority=replace(core.registered_authority, sides=(AuthoritySide.SHORT,))
++    )
++    result = _mapped(answer, core)
++    assert result.intent.action is IntentAction.ENTER_SHORT
++    assert result.intent.protection is not None
++    assert result.intent.protection.stop is not None
++    assert result.intent.protection.stop.trigger_price == Decimal(68000)
++    assert tuple(item.trigger_price for item in result.intent.protection.take_profits) == (
++        Decimal(66000),
++        Decimal(65000),
++    )
++
++
++def test_replay_keeps_id_but_distinct_actual_occurrence_has_distinct_id() -> None:
++    answer = _decision()
++    first = _mapped(answer)
++    assert _mapped(answer).intent.intent_id == first.intent.intent_id
++    other = replace(
++        _core(), decision_id=OTHER_DECISION_ID, trigger_ref=f"final:{OTHER_DECISION_ID}:entry:0"
++    )
++    terms = replace(_terms(answer), decision_id=OTHER_DECISION_ID)
++    second = intent_of(answer, core=other, entry_terms=terms)
++    assert isinstance(second, MappedDecision)
++    assert second.intent.intent_id != first.intent.intent_id
++
++
++@pytest.mark.parametrize(
++    ("path", "value", "reason"),
++    [
++        ("entry.price_low", "66800", IntentHold.PRICE_ZONE_REQUIRES_PLAN),
++        ("entry.time_in_force", "GTC", IntentHold.ENTRY_TIF_UNSUPPORTED),
++        ("triggers", [trigger("PRICE_CROSS", **PRICE_CROSS)], IntentHold.CONDITIONAL_PLAN_REQUIRED),
++    ],
++)
++def test_unsupported_decision_keeps_its_plan_instead_of_immediate_entry(
++    path: str, value: object, reason: IntentHold
++) -> None:
++    raw = changed(_decision().model_dump(mode="json"), path, value)
++    answer = DecisionV2.model_validate(raw)
++    result = intent_of(answer, core=_core(), entry_terms=_terms(answer))
++    assert result == HeldIntent(reason)
++
++
++def test_no_trade_needs_no_entry_terms_and_does_not_mint_an_intent_or_verdict() -> None:
++    answer = _decision(no_trade=True)
++    result = intent_of(answer, core=_core(), entry_terms=None)
++    assert isinstance(result, NoTrade)
++    assert result.decision is answer
++
++
++def test_missing_execution_terms_do_not_drop_duration() -> None:
++    answer = _decision()
++    assert intent_of(answer, core=_core(), entry_terms=None) == HeldIntent(
++        IntentHold.ENTRY_TERMS_UNAVAILABLE
++    )
++
++
++def test_external_authority_statement_cannot_replace_the_registered_copy() -> None:
++    answer, core = _decision(), _core()
++    raw = changed(answer.model_dump(mode="json"), "authority.size_factor", "0.5")
++    external_answer = DecisionV2.model_validate(raw)
++    assert intent_of(external_answer, core=core, entry_terms=_terms(external_answer)) == HeldIntent(
++        IntentHold.REGISTERED_AUTHORITY_MISMATCH
++    )
++
++
++def test_actual_core_ratios_are_retained() -> None:
++    answer = _decision()
++    core = replace(_core(), risk_reward=Decimal("1.7"), expected_value_r=Decimal("-0.2"))
++    result = _mapped(answer, core)
++    assert result.intent.risk_reward == Decimal("1.7")
++    assert result.intent.expected_value_r == Decimal("-0.2")
++
++
++def test_external_model_book_cannot_choose_the_core_execution_book() -> None:
++    raw = _decision().model_dump(mode="json")
++    raw["book"] = "SIMULATION"
++    answer = DecisionV2.model_validate(raw)
++    result = intent_of(answer, core=_core(), entry_terms=_terms(answer))
++    assert result == HeldIntent(IntentHold.BOOK_MISMATCH)
++
++
++def test_actual_v1_preview_retains_the_original_proposal_without_promoting_authority() -> None:
++    raw = decision_answer(evidence_pack())
++    raw = changed(raw, "entry.price_low", "66900")
++    raw = changed(raw, "entry.price_high", "66900")
++    raw = changed(raw, "entry.time_in_force", "GTX")
++    raw["triggers"] = []
++    answer = DecisionV1.model_validate(raw)
++    result = preview_intent_of(answer, core=_core(), entry_terms=_terms(answer))
++    assert isinstance(result, MappedDecision)
++    assert result.decision is answer
++    assert result.intent.book is RiskBook.PAPER
++    assert result.intent.decision_id == DECISION_ID
++    assert result.intent.authority_ref is None
++    assert result.intent.authority_kind is None
++    assert result.intent.authority_scope is None
++    assert result.intent.authority_valid_until_utc_ns is None
++    assert result.intent.sizing is not None
++    assert result.intent.sizing.value == Decimal("0.005")
++    assert result.entry_terms.max_hold_min == 240
++
++
++def test_original_conditional_v1_preview_remains_with_the_plan_owner() -> None:
++    answer = DecisionV1.model_validate(decision_answer(evidence_pack()))
++    result = preview_intent_of(answer, core=_core(), entry_terms=_terms(answer))
++    assert result == HeldIntent(IntentHold.CONDITIONAL_PLAN_REQUIRED)
+diff --git a/tests/unit/brain/test_risk_reference.py b/tests/unit/brain/test_risk_reference.py
+new file mode 100644
+index 0000000000..739e72d85d
+--- /dev/null
++++ b/tests/unit/brain/test_risk_reference.py
+@@ -0,0 +1,152 @@
++"""Actual P4 preview -> existing AI view -> native brain audit codec and reopen.
++
++The Risk fixture's own current book/time/listing are retained. Synthetic journal
++refs here prove the audit component, not an actual FINAL-to-Risk native join.
++P4's existing no-reservation/no-write preview proof is reused, not reimplemented.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++from tests.unit.brain.test_journal import state_digest
++from tests.unit.risk.engine_support import entry_case
++from tests.unit.risk.support import make_intent
++from tests.unit.risk.test_engine_app import Source, _world
++from trader.agent.brain.health import BrainJournalHealth
++from trader.agent.brain.journal import BrainJournal
++from trader.risk.engine import RiskEngine
++from trader_domain.brain_records import (
++    GENESIS_HASH,
++    RECORD_PAIRS,
++    RECORD_READER_REVISION,
++    JournalEntry,
++    RecordKind,
++    RiskRefRecordV1,
++    read_entry,
++)
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_S, ManualClock
++from trader_domain.risk_codes import RiskCode
++from trader_domain.risk_verdict import AiRiskView
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++# Exact wire grammar of reader9 source3be6521, blobf60b497a, statically inspected.
++# This does not execute an old module or identify classes by their defining origin.
++HISTORICAL_READER9_PAIRS = frozenset(
++    {
++        ("ACCOUNT_OPERATION", 1),
++        ("AI_CALL", 1),
++        ("AI_CALL", 2),
++        ("AI_DISPATCH", 1),
++        ("AI_DISPATCH", 2),
++        ("AI_INVOCATION", 2),
++        ("BRAIN_ADMIN", 1),
++        ("BRAIN_ADMIN", 2),
++        ("CALIBRATION_SNAPSHOT", 1),
++        ("CANARY_VERDICT", 1),
++        ("CANDIDATE", 1),
++        ("CHECKPOINT", 1),
++        ("CHECKPOINT", 2),
++        ("CYCLE_ABORTED", 1),
++        ("CYCLE_FINISHED", 2),
++        ("CYCLE_SKIPPED", 1),
++        ("CYCLE_STARTED", 1),
++        ("CYCLE_STARTED", 2),
++        ("DAY_ANCHOR", 1),
++        ("DECISION", 1),
++        ("DECISION", 2),
++        ("INSTALLATION_OBSERVATION", 1),
++        ("MANAGEMENT_REVIEW", 1),
++        ("OUTCOME_LABEL", 1),
++        ("POOL", 1),
++        ("PREDICTION", 1),
++        ("PROVIDER_STATE", 1),
++        ("SCORE", 1),
++        ("SECURITY_EVENT", 1),
++        ("VERSION_STATUS_CONSUMPTION", 1),
++        ("WEIGHT_SNAPSHOT", 1),
++    }
++)
++
++
++def test_current_risk_audit_pair_does_not_widen_the_frozen_reader9_grammar() -> None:
++    current = {(kind.value, version) for kind, version in RECORD_PAIRS}
++    assert len(HISTORICAL_READER9_PAIRS) == 31
++    assert current >= HISTORICAL_READER9_PAIRS
++    assert ("RISK_REF", 1) not in HISTORICAL_READER9_PAIRS
++    assert ("RISK_REF", 1) in current
++    assert len(current) == 55
++    assert RECORD_READER_REVISION == 10
++
++
++def _actual_reference() -> RiskRefRecordV1:
++    async def run() -> RiskRefRecordV1:
++        case = entry_case()
++        repository, _clock, _time_source = _world(case)
++        intent = make_intent(
++            origin="AI",
++            sizing={"basis": "RISK_FRACTION", "value": "0.00015"},
++            authority_ref=None,
++            authority_kind=None,
++            authority_valid_until_utc_ns=None,
++            authority_scope=None,
++        )
++        answer = await RiskEngine(repository, Source(case)).dry_run(intent)
++        assert answer.verdict.dry_run
++        assert RiskCode.NO_BRAIN_AUTHORITY in answer.verdict.reason_codes
++        record = RiskRefRecordV1.of(
++            intent,
++            answer.verdict,
++            decision_record_hash="1" * 64,
++            final_call_record_hash="2" * 64,
++            at_utc_ns=case[1].now_utc_ns,
++        )
++        assert record.verdict_hash == answer.verdict.verdict_hash
++        assert record.limit_set_hash == answer.verdict.limit_set_hash
++        assert record.inputs_hash == answer.verdict.inputs_hash
++        assert record.view == AiRiskView.of(answer.verdict)
++        return record
++
++    return asyncio.run(run())
++
++
++def test_actual_risk_rejection_roundtrips_only_the_existing_safe_ai_view() -> None:
++    record = _actual_reference()
++    entry = JournalEntry.seal(GENESIS_HASH, record)
++    assert read_entry(entry.line()) == entry
++    assert RECORD_READER_REVISION == 10
++    assert RECORD_PAIRS[RecordKind.RISK_REF, 1] is RiskRefRecordV1
++    body = canonical_bytes(record.body())
++    for forbidden in (
++        b'"approved_quantity"',
++        b'"approved_notional_usd"',
++        b'"margin_asset"',
++        b'"output_json"',
++    ):
++        assert forbidden not in body
++
++
++def test_risk_reference_durable_reopen_keeps_native_id_without_ai_fault(tmp_path: Path) -> None:
++    record = _actual_reference()
++    clock = ManualClock(record.at_utc_ns)
++    directory = tmp_path / "brain-risk-journal"
++    directory.mkdir(mode=0o700)
++    with BrainJournal.open(directory, clock, state_digest=state_digest) as journal:
++        health = BrainJournalHealth(journal, clock, evidence_max_age_ns=NS_PER_S, recover_hold_ns=0)
++        before = health.facts()
++        original = journal.append(record)
++        assert health.facts() == before
++        assert not health.facts().malformed_ai_response
++        journal.checkpoint()
++    with BrainJournal.open(directory, clock, state_digest=state_digest) as restored:
++        references = tuple(
++            entry for entry in restored.replay() if isinstance(entry.record, RiskRefRecordV1)
++        )
++        assert references == (original,)
++        assert isinstance(references[0].record, RiskRefRecordV1)
++        assert references[0].record.verdict_hash == record.verdict_hash
+diff --git a/tests/unit/brain/test_work_native_codec.py b/tests/unit/brain/test_work_native_codec.py
+index 20aa8e186a..a198b4e2df 100644
+--- a/tests/unit/brain/test_work_native_codec.py
++++ b/tests/unit/brain/test_work_native_codec.py
+@@ -367,7 +367,8 @@ def test_new_work_record_pairs_roundtrip_under_the_existing_reader() -> None:
+     samples = records.work_record_samples()
+     assert {(sample.kind, sample.v) for sample in samples} == expected
+     assert RECORD_READER_REVISION == 10
+-    assert len(RECORD_PAIRS) == 54
++    assert len(RECORD_PAIRS) == 55
++    assert (RecordKind.RISK_REF, 1) in RECORD_PAIRS
+     for sample in samples:
+         assert RECORD_PAIRS[sample.kind, sample.v] is type(sample)
+         entry = JournalEntry.seal(GENESIS_HASH, sample)
+diff --git a/tests/unit/service/test_brain_order_waiters.py b/tests/unit/service/test_brain_order_waiters.py
+new file mode 100644
+index 0000000000..6bbd316ea8
+--- /dev/null
++++ b/tests/unit/service/test_brain_order_waiters.py
+@@ -0,0 +1,68 @@
++"""Real finite wait tasks preserve errors and retire before the same service continues."""
++
++import asyncio
++from collections.abc import Awaitable
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader.sys.service.brain import BrainService
++
++
++def _run(operation: Awaitable[None]) -> None:
++    async def bounded() -> None:
++        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
++            await operation
++
++    asyncio.run(bounded())
++
++
++def test_completed_market_error_keeps_identity_after_the_other_waiter_retires() -> None:
++    async def run() -> None:
++        error = OSError("synthetic market receive failed")
++        entered, retired = asyncio.Event(), asyncio.Event()
++
++        async def market() -> object:
++            raise error
++
++        async def orders() -> object:
++            entered.set()
++            try:
++                return await asyncio.Event().wait()
++            finally:
++                retired.set()
++
++        first, second = asyncio.create_task(market()), asyncio.create_task(orders())
++        await entered.wait()
++        with pytest.raises(OSError, match="synthetic market receive failed") as caught:
++            await BrainService._retire_market_waiters((first, second))
++        assert caught.value is error
++        assert first.done()
++        assert second.done()
++        assert retired.is_set()
++
++    _run(run())
++
++
++def test_only_the_service_own_cancellation_is_expected() -> None:
++    async def run() -> None:
++        first = asyncio.create_task(asyncio.Event().wait())
++        second = asyncio.create_task(asyncio.Event().wait())
++        await BrainService._retire_market_waiters((first, second))
++        assert first.cancelled()
++        assert second.cancelled()
++
++    _run(run())
++
++
++def test_preexisting_unexpected_waiter_cancellation_is_visible() -> None:
++    async def run() -> None:
++        first = asyncio.create_task(asyncio.Event().wait())
++        second = asyncio.create_task(asyncio.Event().wait())
++        first.cancel("external-cancellation")
++        with pytest.raises(asyncio.CancelledError, match="external-cancellation"):
++            await BrainService._retire_market_waiters((first, second))
++        assert first.done()
++        assert second.done()
++
++    _run(run())
+diff --git a/tests/unit/service/test_brain_orders.py b/tests/unit/service/test_brain_orders.py
+new file mode 100644
+index 0000000000..7a8f240699
+--- /dev/null
++++ b/tests/unit/service/test_brain_orders.py
+@@ -0,0 +1,205 @@
++"""Real FINAL producer and authority owner exercise the caller's missing-input HOLD.
++
++The existing Runtime/STATUS/PROBE, HUMAN SettingsFile, PackStore and physical
++journal own the original chain. Model transport, clocks and observations are
++declared unit DATA. No TradeIntent, mapper, bootstrap or successful execution is
++supplied; these controls prove no native model, PAPER order or financial grant.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from contextlib import asynccontextmanager
++from typing import TYPE_CHECKING, Literal
++
++import pytest
++
++from tests.unit.brain.test_candidate_discussion_production import production_world
++from tests.unit.brain.test_final_v2_production import drive
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Reuse the actual opt-in STATUS file fixture.
++from trader.config.brain_keys import AI_BOOK, AiBook
++from trader.sys.service.brain_orders import BrainOrderConsumer
++from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
++from trader_domain import brain_adminwire as aw
++from trader_domain.brain_outputs import DecisionAction, DecisionV2, Parsed
++from trader_domain.brain_records import AdminVerb, DecisionRecordV3
++from trader_domain.brain_specs import SPECS
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator
++    from pathlib import Path
++
++    from tests.unit.brain.test_hb1_actual_producers import ProducerWorld
++    from trader.sys.service.paper_brain_authority import BookBrainAuthorities
++    from trader_domain.brain_records import JournalEntry
++
++
++@asynccontextmanager
++async def original_decision(
++    path: Path,
++    root: Path,
++    *,
++    mode: Literal["entry", "no_trade"] = "entry",
++) -> AsyncIterator[tuple[ProducerWorld, BrainOrderConsumer, BookBrainAuthorities, JournalEntry]]:
++    """Borrow one actual producer result; no fixture inserts an accepted decision."""
++    async with production_world(path, root) as (given, cycle, pack, boundary):
++        actual = await drive(given, cycle, pack, boundary, mode=mode)
++        assert actual.result.state == "COMPLETE"
++        assert actual.result.handoff_reason is None
++        assert len(actual.finals) == 1
++        checked = actual.finals[0].receipt.parsed
++        assert isinstance(checked, Parsed)
++        assert isinstance(checked.answer, DecisionV2)
++        assert checked.answer.action is (
++            DecisionAction.NO_TRADE if mode == "no_trade" else DecisionAction.ENTER_LONG
++        )
++        (digest,) = actual.result.decision_record_hashes
++        entry = next(row for row in given.journal.replay() if row.record_hash == digest)
++        assert isinstance(entry.record, DecisionRecordV3)
++        assert entry.record.final_origin == given.files.current_paper_origin()
++        assert entry.record.final_origin is not None
++        assert given.store.get(pack.content_sha256()) == pack
++        owner = BrainOrderAuthorities(
++            given.journal,
++            given.store,
++            given.clock,
++            SPECS,
++            current_paper_origin=given.files.current_paper_origin,
++        )
++        book = owner.for_book(RiskBook.PAPER)
++        consumer = BrainOrderConsumer(
++            given.journal,
++            given.clock,
++            authorities=owner,
++            load_pack=given.store.get,
++        )
++        try:
++            yield given, consumer, book, entry
++        finally:
++            consumer.close()
++            owner.close()
++
++
++def test_original_accepted_entry_without_intent_inputs_is_held_without_effect(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with original_decision(tmp_path, owned_status_files) as (
++            given,
++            consumer,
++            book,
++            entry,
++        ):
++            assert isinstance(entry.record, DecisionRecordV3)
++            accepted = book.accepted_entry(entry.record.decision_id)
++            assert accepted is not None
++            answer, decision, final = accepted
++            assert decision == entry
++            assert final.record_hash == entry.record.final_call_record_hash
++            assert answer.book is RiskBook.PAPER
++            assert answer.action is DecisionAction.ENTER_LONG
++            before = given.journal.replay()
++            consumer.notify(entry)
++            assert consumer.changed.is_set()
++            (attempt,) = await consumer.advance()
++            assert not consumer.changed.is_set()
++            assert attempt.decision_record_hash == entry.record_hash
++            assert attempt.reason == "BRAIN_INTENT_INPUTS_UNAVAILABLE"
++            assert attempt.intent is None
++            assert attempt.submission is None
++            assert consumer.last_run == (attempt,)
++            # A notification or second pass is no consumption/authority ledger.
++            consumer.notify(entry)
++            assert await consumer.advance() == (attempt,)
++            assert book.accepted_entry(entry.record.decision_id) == accepted
++            assert given.journal.replay() == before
++            assert all(channel.sent.empty() for channel in given.channels.values())
++
++    asyncio.run(run())
++
++
++def test_idle_human_predict_only_revokes_the_same_original_entry_before_the_next_pass(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with original_decision(tmp_path, owned_status_files) as (
++            given,
++            consumer,
++            book,
++            entry,
++        ):
++            assert isinstance(entry.record, DecisionRecordV3)
++            assert book.accepted_entry(entry.record.decision_id) is not None
++            (before_attempt,) = await consumer.advance()
++            assert before_attempt.reason == "BRAIN_INTENT_INPUTS_UNAVAILABLE"
++            assert not given.runtime._pending
++            assert all(row[3].future.done() for row in given.runtime._queue)
++            original = given.journal.replay()
++            reply = given.status_owner.controller.handle(
++                aw.AdminWriteV2(
++                    v=2,
++                    request_id="brain-orders-predict-only-HUMAN-DATA",
++                    verb=AdminVerb.CYCLE_SET,
++                    device_id="synthetic-human-device",
++                    provider_id=None,
++                    if_settings_sha256=given.files.current_digest,
++                    changes=(
++                        aw.SettingChangeV2(key=AI_BOOK.name, value=AiBook.PREDICT_ONLY.value),
++                    ),
++                )
++            )
++            assert isinstance(reply, aw.AdminStateV2)
++            assert reply.state == "APPLIED"
++            assert given.files.current_paper_origin() is None
++            assert book.accepted_entry(entry.record.decision_id) is None
++            after_write = given.journal.replay()
++            assert after_write[: len(original)] == original
++            consumer.notify(entry)
++            (attempt,) = await consumer.advance()
++            assert attempt.decision_record_hash == entry.record_hash
++            assert attempt.reason == "BRAIN_ACCEPTED_ENTRY_UNAVAILABLE"
++            assert attempt.intent is None
++            assert attempt.submission is None
++            assert consumer.last_run == (attempt,)
++            assert given.journal.replay() == after_write
++            assert all(channel.sent.empty() for channel in given.channels.values())
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("mode", ["entry", "no_trade"])
++def test_close_seals_the_same_consumer_without_manufacturing_an_order(
++    tmp_path: Path, owned_status_files: Path, mode: Literal["entry", "no_trade"]
++) -> None:
++    async def run() -> None:
++        async with original_decision(tmp_path, owned_status_files, mode=mode) as (
++            given,
++            consumer,
++            book,
++            entry,
++        ):
++            assert isinstance(entry.record, DecisionRecordV3)
++            accepted = book.accepted_entry(entry.record.decision_id)
++            assert (accepted is None) is (mode == "no_trade")
++            before = given.journal.replay()
++            (attempt,) = await consumer.advance()
++            assert attempt.reason == (
++                "BRAIN_ACCEPTED_ENTRY_UNAVAILABLE"
++                if mode == "no_trade"
++                else "BRAIN_INTENT_INPUTS_UNAVAILABLE"
++            )
++            assert attempt.intent is None
++            assert attempt.submission is None
++            consumer.close()
++            consumer.close()
++            consumer.notify(entry)
++            assert consumer.changed.is_set()
++            assert await consumer.advance() == ()
++            assert consumer.last_run == (attempt,)
++            # The closed borrower leaves its original authority owner readable.
++            assert book.accepted_entry(entry.record.decision_id) == accepted
++            assert given.journal.replay() == before
++            assert all(channel.sent.empty() for channel in given.channels.values())
++
++    asyncio.run(run())

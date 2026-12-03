@@ -1,0 +1,43 @@
+{
+  "base": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "after": "b7f618a8f821ac91d333e4dc5a983b0e19f3648c",
+  "patch_sha256": "d41be34006a90f3999733a0fe665209754c54188ea56f81c7e86916d6f9a0df3",
+  "files": {
+    "src/trader/sys/service/paper_execution.py": {
+      "before": {
+        "blob": "1710952c32196738156869853fa389a754ff3728",
+        "sha256": "d0c149f4c13af5ce8c375b156f305a11e4db12c336ea439b536ca0b514c76f7f"
+      },
+      "after": {
+        "blob": "ed32e28d0eb3e1fdc56449429a7acd465047af03",
+        "sha256": "2e28e8a51f38d18789c6fe3f799ad2be6cd9a7a4fee97b40496c76fd9750622a"
+      }
+    },
+    "tests/unit/service/test_default_paper_execution.py": {
+      "before": {
+        "blob": "69b688396deee9c37fdf15a05d45fc20ff747678",
+        "sha256": "4c68153e1ea4a4cf5bf25dadb118f24ba859e91bfeb22a33b0a6fd6cf36bbd64"
+      },
+      "after": {
+        "blob": "d2d93eff3491af919fbff775f0664d43068fd210",
+        "sha256": "821f523c746fe507e5049cc1161c1b5c3e50854bbf4ce6a45547e6b41414034c"
+      }
+    }
+  },
+  "association": {
+    "DIAG-P6-PAPER-LOCK-BEFORE-XB-20261203": {
+      "head": "e057c726c6d81dfbb11644c115a44e9c36f135e7",
+      "exit": 1,
+      "archive_sha256": "f7b064aca65528fa50f97747d0626bf12ef18c2c25258aaf8ae9e317835c4d9e",
+      "cleanup_rows": 0
+    },
+    "DIAG-P6-PAPER-LOCK-AFTER-XB-20261203": {
+      "head": "b7f618a8f821ac91d333e4dc5a983b0e19f3648c",
+      "exit": 0,
+      "archive_sha256": "10c3bc7c2809203719f7b51d515cc68efbda66aa5b695b1845e68ecb1033ed2a",
+      "cleanup_rows": 0
+    }
+  },
+  "qualifying": false,
+  "verification": "private-index apply reproduces both after blobs"
+}

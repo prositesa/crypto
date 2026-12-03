@@ -1,0 +1,55 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/hardening/h3/test_write_paths.py tests/safebox/gate/test_custody_read.py tests/safebox/vault/test_custody_inventory.py tests/unit/adapters/binance/test_trade_face.py tests/unit/domain/test_custody_inventory.py tests/unit/service/test_native_startup_partial_read.py tests/unit/service/test_native_write_owner.py tests/unit/service/test_trade_rates.py tests/unit/transport/test_custody_read.py tests/unit/transport/test_rate_before_send.py tests/unit/transport/test_rate_cancel_after_reply.py tests/unit/transport/test_sbox_close_owner.py tests/unit/transport/test_sbox_retained_close.py
+........................................................................ [ 22%]
+........................................................................ [ 44%]
+........................................................................ [ 66%]
+........................................................................ [ 88%]
+.........................F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot]", "kind": "failed", "fingerprint": "b2b02b7be8b3aa39b1d677052f265665e586c025805a96d30b49f5ba1edaedb8", "lines": ["E   assert None is not None", "E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x?>.retirement_failure"]}
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct]", "kind": "failed", "fingerprint": "b2b02b7be8b3aa39b1d677052f265665e586c025805a96d30b49f5ba1edaedb8", "lines": ["E   assert None is not None", "E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x?>.retirement_failure"]}
+...........                                   [100%]
+=================================== FAILURES ===================================
+_ test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot] _
+tests/unit/transport/test_rate_cancel_after_reply.py:184: in test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt
+    asyncio.run(exercise())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/transport/test_rate_cancel_after_reply.py:148: in exercise
+    assert client.retirement_failure is not None
+E   assert None is not None
+E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x7379d5a0f3e0>.retirement_failure
+_ test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct] _
+tests/unit/transport/test_rate_cancel_after_reply.py:184: in test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt
+    asyncio.run(exercise())
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/transport/test_rate_cancel_after_reply.py:148: in exercise
+    assert client.retirement_failure is not None
+E   assert None is not None
+E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x7379d5a0ee60>.retirement_failure
+=========================== short test summary info ============================
+FAILED tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot]
+FAILED tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct]
+2 failed, 324 passed in 132.75s (0:02:12)
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-03T01:49:38.733326+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 279616, "steps": {"snapshot": {"exit": 0, "seconds": 32.9, "tail": "{\"files\": 3126, \"directories\": 213, \"skipped\": 0}", "files": 3126, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 2.9, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 136.0, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 2, "passed": 324}, "deselected": 0, "failures": [{"id": "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot]", "kind": "failed", "fingerprint": "b2b02b7be8b3aa39b1d677052f265665e586c025805a96d30b49f5ba1edaedb8", "lines": ["E   assert None is not None", "E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x?>.retirement_failure"]}, {"id": "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct]", "kind": "failed", "fingerprint": "b2b02b7be8b3aa39b1d677052f265665e586c025805a96d30b49f5ba1edaedb8", "lines": ["E   assert None is not None", "E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x?>.retirement_failure"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot]
+  - failed: tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct]
+RED DIAG-P6-RATE-CUSTODY-DIRECT-F069-XB-20261203: pytest-B: 3 finding(s)

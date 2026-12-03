@@ -1,0 +1,85 @@
+{
+  "state": "SOURCE_FROZEN_SOURCE_REVIEW_PENDING_RUNTIME_UNRUN",
+  "branch": "codex/p9-publisher-clamp-841",
+  "base": "841a6e846d2195d8e624601604376abc5e370083",
+  "claim": "4209558bf",
+  "before_source_with_controls": "b814cd487a",
+  "publisher_source": "022d4019be",
+  "source": "9830d574002bef6918016bf56b2128edb396c392",
+  "tree": "c8ca948df5814a2f604a172f08d6bc08635514b9",
+  "source_byte_exact_donor": "e891b087f3d60e0e8f1d19e754559a673aecf9a8 publisher only; no donor Runtime/test helpers",
+  "rows": [
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "before_sha256": "dc62d5c110903a3ee14bd512bafc9ae54cabd0cd9ccb07470fc34bef031eecb5",
+      "after_sha256": "79d6cd1e28d6aa27b178b5cf9909efca9568125654387e212f00c811a75c1268",
+      "after_git_blob": "be44ef38c0f654c06b0d67438cff127dadf1fae0"
+    },
+    {
+      "path": "tests/unit/brain/test_original_export_clamp.py",
+      "before_sha256": null,
+      "after_sha256": "d8f7f7f49b9cb7d5e950b44bdda66fa528b7bdada0ae1c4fe89417079816decb",
+      "after_git_blob": "555657103ed7d2538c5fe84786c9a762fed190cb"
+    },
+    {
+      "path": "tests/unit/brain/test_original_timing_runtime.py",
+      "before_sha256": "f69ac5ee7a74e1d203bdd18ccaa52906fc18472f0cd3d37a97f8f467a6b9dca7",
+      "after_sha256": "a90d698fe9e9836e21477f0f60b73f441d4caa7c0d18b10ee72542a7b47a563e",
+      "after_git_blob": "437de8c4c0281fa849828af1f8ea3529480c4cc0"
+    }
+  ],
+  "patches": [
+    {
+      "name": "publisher-only.patch",
+      "paths": [
+        "src/trader/sys/service/brain_account_context.py"
+      ],
+      "bytes": 7525,
+      "sha256": "d0da4a37f3c35215a2ee9a1e111cc983c20545870771c3cf5fa6e68ed2f83e5f"
+    },
+    {
+      "name": "direct-controls.patch",
+      "paths": [
+        "tests/unit/brain/test_original_export_clamp.py"
+      ],
+      "bytes": 13985,
+      "sha256": "0c0ae85afa0bfd773dc36d0d60d17c10b8502420bb7a1bb3b9060e569b7ef945"
+    },
+    {
+      "name": "native-positive-adapter.patch",
+      "paths": [
+        "tests/unit/brain/test_original_timing_runtime.py"
+      ],
+      "bytes": 11590,
+      "sha256": "df23722a022183a6603f647dc7de289b7b10184b0065598d4e9beed719883cca"
+    },
+    {
+      "name": "source-and-controls.patch",
+      "paths": [
+        "src/trader/sys/service/brain_account_context.py",
+        "tests/unit/brain/test_original_export_clamp.py",
+        "tests/unit/brain/test_original_timing_runtime.py"
+      ],
+      "bytes": 33100,
+      "sha256": "0550fa18257bd0fb6be03b33a2e34221de0faee1065672f4fd06fb7cbefa2741"
+    }
+  ],
+  "constructor": "Actual BrainCycleEngine.run_boundary + existing BracketClock + original Core capture_original_call_window + actual compiler and physical START/Plan/Dispatch/INV; current original_timing_runtime.ready factory, not an a9 supplier",
+  "tests": {
+    "new": "3 nodes /7cases; permitted2ms rollback originalcap + same-byte original attest _decode permit; actual current BOOT/ns/unavailable; before/after-rename elapsed. No direct Window/native frame fabrication.",
+    "adapted_existing": "One named native-positive function uses actual Cycle/factory/chain; 27/27 original assertion ASTs retained. All other existing function/class ASTs exact. Local PLR0915 only preserves original assertions and owned Cycle cleanup; no source-check/test waiver.",
+    "before": "b814 retained unchanged no-clamp source; functional UNRUN, no RED claim",
+    "all_functional_linux_native": "UNRUN"
+  },
+  "checks": {
+    "before": "compile/Ruff/format/strict normal1 PASS (initial WireModel closure attr failure then fixed by comparing original typed plan.request.account_id)",
+    "publisher_pair": "compile/Ruff/format/strict normal2 PASS",
+    "final_affected": "compile/Ruff/format/strict normal3 PASS",
+    "git_diff_check": "PASS",
+    "review": "No child review; parent SAME reviewer owns it",
+    "protected": "All src/deploy except original service publisher byte-exact base841; WORK54/Coordinator/MGT/PROBE/legacy/frame/Runtime/Budget/Actor3 unchanged. All prior publisher functions other than publish_invocation AST exact; two new helpers."
+  },
+  "admission_only": "Protected expiry/native permit is not physical actor termination, cleanup proof or slot retirement. Actual Root Actor3 and terminal/Pending contract remain OPEN. No budget in_flight/slot_lifetime assertions in new controls.",
+  "manifest": "Service publisher not registered; no SafeBox MF row changed",
+  "operations": "No runtime/Windows tests/Linux/Docker/SSH/native/signin/paid/RouterOS/sync competitor or Root shared source writes. Official parent sync owns publication."
+}

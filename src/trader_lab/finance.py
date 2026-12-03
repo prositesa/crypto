@@ -36,7 +36,11 @@ from trader_domain.exchange_models import (
     Side,
 )
 from trader_domain.exec_ids import DispatchPurpose, Ownership
-from trader_domain.exec_plan import DispatchPlan, plan_management_order
+from trader_domain.exec_plan import (
+    DispatchPlan,
+    plan_management_entry_cancel,
+    plan_management_order,
+)
 from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketable_arrival_ns
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.lab_input import RiskSourcePublication
@@ -114,7 +118,7 @@ from trader_domain.venue_core import (
     MarketFrame,
     VenueCore,
 )
-from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest
+from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, OrderStore
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
 from trader_domain.virtual_account import (
@@ -412,6 +416,12 @@ class ReferenceEpisodeManagementSource:
     indexed_boundaries: tuple[tuple[int, ReferenceFinancialBoundary], ...]
     native_orders: tuple[CoreOrder, ...]
     native_algos: tuple[CoreAlgo, ...]
+    prepared: Annotated[
+        tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    decisions: Annotated[
+        tuple[ManagementRiskDecision, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -440,6 +450,12 @@ class ReferenceFinanceSnapshot:
     )
     management_executions: Annotated[
         tuple[ReferenceManagementExecution, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    management_prepared: Annotated[
+        tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    management_decisions: Annotated[
+        tuple[ManagementRiskDecision, ...], Field(exclude_if=lambda value: not value)
     ] = ()
 
 
@@ -480,6 +496,8 @@ class _Branch:
     management_entry: tuple[AcceptedRiskOriginal, CoreOrder, int] | None = None
     management_unavailable: str | None = None
     management_executions: list[ReferenceManagementExecution] = field(default_factory=list)
+    management_prepared: list[ProducedManagementIntent] = field(default_factory=list)
+    management_decisions: list[ManagementRiskDecision] = field(default_factory=list)
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -613,6 +631,8 @@ class ReferenceFinance:
                 tuple(row.management_states),
                 row.management_unavailable,
                 tuple(row.management_executions),
+                tuple(row.management_prepared),
+                tuple(row.management_decisions),
             )
             for selected, row in self._branches.items()
         )
@@ -636,6 +656,19 @@ class ReferenceFinance:
     def management_executions(self, selected: Profile) -> tuple[ReferenceManagementExecution, ...]:
         """Read the actual bounded submission prefix without copying native financial history."""
         return tuple(self._branches[selected].management_executions)
+
+    def retain_management_intents(self, produced: tuple[ProducedManagementIntent, ...]) -> None:
+        """Retain completed original factory DATA before the caller's next checkpoint."""
+        for original in produced:
+            pending = self._branches[original.state.profile].management_prepared
+            if original not in pending:
+                pending.append(original)
+
+    def retain_management_decision(self, decision: ManagementRiskDecision) -> None:
+        """Keep actual P4 results, including a rejection with no native submission."""
+        decisions = self._branches[decision.produced.state.profile].management_decisions
+        if decision not in decisions:
+            decisions.append(decision)
 
     def working_management_orders(self, selected: Profile) -> tuple[CoreOrder, ...]:
         """Original owned management orders that the same engine still reports active."""
@@ -1571,7 +1604,7 @@ class ReferenceFinance:
             or decision.pre_state != row.state
             or decision.inputs.now_utc_ns != now
             or decision.event.available_ns != now
-            or produced.observation.evaluated_at_ns != now
+            or produced.observation.evaluated_at_ns > now
             or answer.verdict.intent_id != intent.intent_id
             or answer.verdict.book is not RiskBook.BACKTEST
             or answer.verdict.effect is not IntentEffect.RISK_REDUCING
@@ -1583,6 +1616,7 @@ class ReferenceFinance:
             if (
                 produced.step.action is not ManageAction.CANCEL_ENTRY
                 or intent.action is not IntentAction.CANCEL_ENTRY
+                or request.store is not OrderStore.ORDER
                 or intent.target_ref != entry.request.client_id
                 or entry.status not in _ACTIVE
                 or not (
@@ -1593,6 +1627,7 @@ class ReferenceFinance:
                 raise ValueError("ORIGINAL_MANAGEMENT_WORKING_ENTRY_JOIN_UNAVAILABLE")
         elif (
             produced.step.action not in {ManageAction.CLOSE, ManageAction.REDUCE}
+            or produced.observation.evaluated_at_ns != now
             or intent.action not in {IntentAction.CLOSE, IntentAction.REDUCE}
             or not request.reduce_only
             or request.side is entry.request.side
@@ -1620,6 +1655,16 @@ class ReferenceFinance:
             scope=original.scope,
             key=original.key,
             entry_side=original.side,
+        )
+
+    def management_entry_cancel(self, decision: ManagementRiskDecision) -> CancelRequest:
+        """Use the owner planner; CancelRequest has no envelope or synthetic authority."""
+        source = decision.produced.state
+        original = self._branches[source.profile].engine.orders[source.entry_order_id].request
+        return plan_management_entry_cancel(
+            original_request=original,
+            intent=decision.produced.intent,
+            step=decision.produced.step,
         )
 
     def apply_management(

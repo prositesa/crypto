@@ -512,6 +512,7 @@ def _finance(
     fired_at: AggTradePrint,
     *,
     future_books: tuple[ReferenceBook, ...],
+    native_latency_ns: int,
 ) -> ReferenceFinanceInput:
     # Only the real original P4 answer selects leverage. The runner subsequently
     # computes the answer again on its own per-profile native account/guard.
@@ -539,6 +540,7 @@ def _finance(
             "maximum_quantity": spec.max_qty,
             "minimum_notional": spec.min_notional,
             "maker_fee": fees.maker_rate,
+            "latency_ns": native_latency_ns,
             "taker_fee": fees.taker_rate,
             "brackets": facts.inputs.brackets[0],
             "maker_queue": QueuePolicy("BASE", D(1), spec.step),
@@ -607,11 +609,18 @@ def _execute_entry(  # noqa: PLR0913 -- Actual original inputs, allocation and c
     additional_financial_boundaries: int,
     future_books: tuple[ReferenceBook, ...],
     cancelled: Callable[[], bool] | None,
+    native_latency_ns: int,
 ) -> tuple[BacktestRunner, AddressedCase, tuple[KernelResult, ...]]:
     addressed = address_generated_intent(source, produced, facts)
     fired_at = prefix[-1]
     assert isinstance(fired_at, AggTradePrint)
-    finance = _finance(facts, produced, fired_at, future_books=future_books)
+    finance = _finance(
+        facts,
+        produced,
+        fired_at,
+        future_books=future_books,
+        native_latency_ns=native_latency_ns,
+    )
     # Separate finite financial-call budget: each declared input reaches two
     # worlds; one original book/world, one submit/world and one STOP ACK/world
     # are additional public calls. The later exit driver gets its own allocation.
@@ -653,6 +662,7 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     entry_print_quantity: Decimal = Decimal(100),
     remainder_policy: RemainderPolicy = RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
     cancelled: Callable[[], bool] | None = None,
+    native_latency_ns: int = 0,
 ) -> ManagementEntryCase:
     """Actual M15 generated entry, retained at its first native fill and STOP ACK."""
     if type(additional_financial_boundaries) is not int or additional_financial_boundaries < 0:
@@ -878,6 +888,7 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
         additional_financial_boundaries=additional_financial_boundaries,
         future_books=future_books,
         cancelled=cancelled,
+        native_latency_ns=native_latency_ns,
     )
     return ManagementEntryCase(
         source,
@@ -1132,7 +1143,13 @@ def management_exit_case(
     )
 
 
-def management_partial_exit_case() -> ManagementExitCase:
+def management_partial_exit_case(
+    *,
+    additional_financial_boundaries: int = 0,
+    cancelled: Callable[[], bool] | None = None,
+    native_latency_ns: int = 0,
+    following_events: tuple[ReplayEvent, ...] = (),
+) -> ManagementExitCase:
     """An original BASE queue partial emits CLOSE then CANCEL_ENTRY before GTX TTL.
 
     STRESS has no at-price fill or management state. The original registered
@@ -1162,13 +1179,15 @@ def management_partial_exit_case() -> ManagementExitCase:
         501,
     )
     entry = management_entry_case(
-        future_events=events,
+        future_events=(*events, *following_events),
         future_books=(book,),
         s_atr=D("2.5"),
         entry_print_price=D("103.00"),
         entry_print_quantity=D("10.001"),
         remainder_policy=RemainderPolicy.KEEP_UNTIL_EXPIRY,
-        additional_financial_boundaries=2 * len(events) + 2,
+        additional_financial_boundaries=2 * len(events) + 2 + additional_financial_boundaries,
+        cancelled=cancelled,
+        native_latency_ns=native_latency_ns,
     )
     assert entry.runner.finance is not None
     state = entry.runner.finance.management_state(Profile.BASE)

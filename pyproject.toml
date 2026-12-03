@@ -73,6 +73,11 @@ ctl = []
 # lab: backtest and simulation workers (AR-T-10); no pandas in the core path.
 lab = [
   "numpy==2.5.3",
+  "torch==2.9.1+cpu",
+  "transformers==4.57.1",
+  "tokenizers==0.22.1",
+  "safetensors==0.6.2",
+  "chronos-forecasting==2.3.2",
 ]
 # The ui-shell group (PySide6 tray and toast shell, AR-T-11) and pywin32 (AR-T-08) left on
 # 2026-10-15: the product is Linux only and the GUI toolkit follows the dashboard decision, a web

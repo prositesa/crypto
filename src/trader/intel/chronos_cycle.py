@@ -167,6 +167,15 @@ class ChronosCycle:
     def retained(self, cycle_ref: str) -> RetainedChronosCycle | None:
         return self._records.get(cycle_ref)
 
+    async def quiesce(self) -> RetainedChronosCycle | None:
+        """Observe the existing finish task without starting, cancelling or acknowledging work.
+
+        None means no finish task exists; it is not a disposal proof while a
+        process/collect call remains active. The owner must settle that call first.
+        """
+        task = self._cleanup
+        return None if task is None else await asyncio.shield(task)
+
     def acknowledge(self, cycle_ref: str) -> None:
         if cycle_ref not in self._retained:
             raise RuntimeError("cycle retention/physical cleanup is not complete")

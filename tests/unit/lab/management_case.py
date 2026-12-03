@@ -1139,12 +1139,15 @@ def management_exit_events() -> tuple[ReplayEvent, ...]:
     )
 
 
-def management_risk_source(entry: ManagementEntryCase) -> CausalRiskSource:
+def management_risk_source(
+    entry: ManagementEntryCase, *, markets: tuple[MarketFacts, ...] = ()
+) -> CausalRiskSource:
     """Preserve an original partial publication made at the actual first-fill cut.
 
     Its missing entry-only observations are intentional native DATA. They are
-    not filled with the entry's old market, guard or incident records. The only
-    later timestamp projection is RiskInputs.now_utc_ns in current_snapshot.
+    not filled with the entry's old market, guard or incident records. Explicit
+    supplied markets remain unchanged DATA. The only later timestamp projection
+    is RiskInputs.now_utc_ns in current_snapshot.
     """
     observed_ns = entry.filled_at.available_ns
     inputs = RiskInputs(
@@ -1168,7 +1171,7 @@ def management_risk_source(entry: ManagementEntryCase) -> CausalRiskSource:
         instruments=(),
         brackets=(),
         fees=(),
-        markets=(),
+        markets=markets,
         reservations=(),
         outcomes=(),
         live_authorization=None,
@@ -1235,6 +1238,7 @@ def management_exit_case(
     additional_financial_boundaries: int = 0,
     cancelled: Callable[[], bool] | None = None,
     episode_source_bytes: int | None = None,
+    management_markets: tuple[MarketFacts, ...] = (),
 ) -> ManagementExitCase:
     """Real entry -> original channel exit -> original management factory -> P4.
 
@@ -1274,7 +1278,7 @@ def management_exit_case(
         assert all(
             isinstance(event, BarClosed) and event.candle.low > state.stop for event in events
         )
-    source = management_risk_source(entry)
+    source = management_risk_source(entry, markets=management_markets)
     for event in ReplayLoop((events,), entry.runner.clock):
         entry.runner.ingest_replay_event(event, entry.completed)
     observations: list[Crp3ExitObservation] = []

@@ -15,22 +15,39 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.unit.lab import FAMILY, KEY
-from tests.unit.lab.management_case import FRAME, ManagementEntryCase, management_entry_case
+from tests.unit.lab.management_case import (
+    FRAME,
+    ManagementEntryCase,
+    management_entry_case,
+    management_exit_case,
+    management_exit_events,
+)
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_crp3_plan import MINUTES, composer_case
 from tests.unit.lab.test_financial_document import closure, references
 from tests.unit.lab.test_generated_worker import generated_batch
+from tests.unit.lab.test_management_close import controller
 from tests.unit.lab.test_reference_finance import finance_case
 from tests.unit.lab.test_reference_lifecycle import closed_source
 from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.exchange_models import OrderStatus
 from trader_domain.lab_bundle import JobBundle, decode_bundle
 from trader_domain.lab_financial_document import LabFinancialEpisodeDocument
 from trader_domain.latency_model import Profile
 from trader_domain.learn_records import shortfall
+from trader_domain.market_quality import DataState
 from trader_domain.native_wire import decode_native_wire, native_wire
 from trader_domain.replay_events import AggTradePrint, ReplayEvent, event_order_key
 from trader_domain.replay_merge import ReplayClock, ReplayLoop
+from trader_domain.risk_inputs import (
+    LiquidityFacts,
+    LiquiditySource,
+    MarketFacts,
+    MarkSample,
+    SymbolQuality,
+)
 from trader_domain.risk_records import content_hash
+from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_content import core_content
 from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
 from trader_lab import report_source
@@ -42,7 +59,7 @@ from trader_lab.finance import (
 )
 from trader_lab.financial_document import financial_episode_document, financial_episode_record
 from trader_lab.lifecycle import bind_reference_closure_candidate, reference_lifecycle_prefix
-from trader_lab.report_marks import ReportArrivalMark, ReportExitMark
+from trader_lab.report_marks import ReportArrivalMark, ReportDecisionMark, ReportExitMark
 from trader_lab.runner import RunnerCancelledError, RunnerDeadlineError
 from trader_lab.shortfall_capture import compile_report_shortfall
 
@@ -276,6 +293,99 @@ def test_foreign_commission_fact_needs_an_original_conversion(
     assert result.source is None
     assert result.missing == ("ORIGINAL_COMMISSION_CONVERSION_UNAVAILABLE",)
     assert snapshots[0].engine.quantity == 0
+
+
+def management_mark(query_ns: int, *, future: bool) -> MarketFacts:
+    """Declare a partial native market input, without supplying entry health."""
+    return MarketFacts(
+        symbol=KEY.symbol,
+        venue=KEY.segment,
+        mark=MarkSample(
+            mark_price=D("99.73"),
+            index_price=D("99.73"),
+            funding_rate=None,
+            next_funding_ms=query_ns // NS_PER_MS + FRAME.milliseconds,
+            as_of_utc_ns=query_ns + NS_PER_MS if future else query_ns,
+        ),
+        last_price=None,
+        last_price_as_of_utc_ns=None,
+        quality=SymbolQuality(
+            symbol=KEY.symbol,
+            venue=KEY.segment,
+            state=DataState.UNKNOWN,
+            excluded=False,
+            provisional=False,
+            gate_open=False,
+            book_judged=False,
+            ntc_codes=(),
+            as_of_utc_ns=query_ns,
+        ),
+        liquidity=LiquidityFacts(
+            symbol=KEY.symbol,
+            source=LiquiditySource.MARKET_VIEW,
+            volume=None,
+            top=None,
+            depth=None,
+            impact=None,
+        ),
+        series=None,
+        sessions=None,
+        sessions_as_of_utc_ns=None,
+        integrity=None,
+    )
+
+
+@pytest.mark.parametrize("future", [False, True])
+def test_actual_management_close_preserves_future_mark_data_without_reporting_it(
+    future: bool,
+) -> None:
+    query_ns = management_exit_events()[-1].available_ns
+    market = management_mark(query_ns, future=future)
+    case = management_exit_case(
+        additional_financial_boundaries=4,
+        episode_source_bytes=EPISODE_SOURCE_CAP,
+        management_markets=(market,),
+    )
+    driver = controller(case)
+    for profile in (Profile.BASE, Profile.STRESS):
+        driver.manage_at(profile, case.boundary)
+    finance = case.entry.runner.finance
+    assert finance is not None
+    for snapshot in finance.snapshots():
+        (execution,) = snapshot.management_executions
+        assert execution.decision.answer.verdict.decision is not VerdictDecision.REJECTED
+        assert execution.error_type is None
+        assert execution.native_order is not None
+        assert execution.native_order.status is OrderStatus.FILLED
+        assert snapshot.engine.quantity == 0
+        marks = tuple(
+            row
+            for row in snapshot.report_marks
+            if isinstance(row, ReportDecisionMark)
+            and row.intent == execution.decision.produced.intent
+        )
+        (captured,) = marks
+        assert captured.mark == market.mark
+        assert captured.missing == ()
+        assert captured.query_utc_ns == query_ns
+        assert captured.risk_publication.available_ns <= query_ns
+        document, decision = original_document(case.entry, snapshot)
+        result = compile_report_shortfall(
+            document,
+            snapshot,
+            decision=decision,
+            max_source_bytes=COMPILED_SOURCE_CAP,
+            checkpoint=lambda: case.entry.runner.checkpoint(case.entry.completed),
+        )
+        if future:
+            assert result.source is None
+            assert result.missing == ("ORIGINAL_DECISION_MARK_NOT_YET_CAUSAL",)
+        else:
+            assert result.source is not None
+            assert result.missing == ()
+            assert {row.decision_mark for row in result.source.execution.exits} == {D("99.73")}
+        assert captured.mark == market.mark
+        assert snapshot.engine.quantity == 0
 
 
 @pytest.mark.parametrize("stop", ["cancel", "deadline"])

@@ -79,6 +79,8 @@ def _decision_price(
         or source.risk_publication.available_ns > query_ns
     ):
         return None, "ORIGINAL_DECISION_MARK_BOUNDARY_UNAVAILABLE"
+    if mark.as_of_utc_ns > query_ns:
+        return None, "ORIGINAL_DECISION_MARK_NOT_YET_CAUSAL"
     return mark.mark_price, None
 
 

@@ -38,9 +38,15 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractRecord, ContractVenue
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, ManifestFile
 from trader_domain.exchange_models import to_decimal
+from trader_domain.event_archive import (
+    EncodedEventArchive,
+    EventArchiveAssociation,
+    encode_event_archive,
+)
 from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS, LabLabel
 from trader_domain.market_models import Listing
 from trader_domain.market_quality import DataState
+from trader_domain.recorded_source import RecordedGap as RecordedGap
 from trader_domain.replay_events import (
     AggTradePrint,
     AvailabilityPolicy,
@@ -219,18 +225,6 @@ class RecordedRow:
     event: ReplayEvent | None
     labels: tuple[LabLabel, ...]
     trade: RecordedTrade | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class RecordedGap:
-    """Recorder-host UTC interval, without an invented exchange-clock conversion."""
-
-    from_ns: int
-    to_ns: int | None
-    received_ns: int
-    connection: str | None
-    symbols: tuple[str, ...]
-    stopped_ns: int | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1237,3 +1231,34 @@ def _json_rows(
         rows.append(result)
         issues.update(missing)
     return rows, [], issues
+
+
+def encode_recorded_batch(
+    batch: RecordedBatch,
+    *,
+    max_bytes: int,
+    max_line_bytes: int,
+    max_events: int,
+    checkpoint: Callable[[], None],
+) -> EncodedEventArchive:
+    """Publish the original decoded coverage facts beside their normalized events."""
+    archive = encode_event_archive(
+        batch.source,
+        batch.replay_events(),
+        max_bytes=max_bytes,
+        max_line_bytes=max_line_bytes,
+        max_events=max_events,
+        checkpoint=checkpoint,
+    )
+    association = EventArchiveAssociation(
+        source=batch.source,
+        normalized=archive.normalized,
+        row_count=archive.row_count,
+        gaps=batch.gaps,
+        issues=batch.issues,
+        quality=batch.quality,
+        coverage_sources=batch.coverage_sources,
+        covered_intervals=batch.covered_intervals,
+        coverage_manifest_hash=batch.coverage_manifest_hash,
+    )
+    return replace(archive, association=association)

@@ -7,15 +7,44 @@ canonical JSONL framing; it does not infer trades, clocks, coverage or source tr
 import hashlib
 from collections.abc import Callable, Generator, Iterable
 from dataclasses import dataclass
+from typing import Annotated, Literal
+
+from pydantic import Field, StrictInt
 
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.data_manifest import DataManifest, ManifestFile
+from trader_domain.lab_vocab import LabModel
+from trader_domain.market_quality import DataState
+from trader_domain.recorded_source import RecordedGap
 from trader_domain.replay_events import ReplayEvent, event_order_key, parse_event
+from trader_domain.risk_records import Sha256Hex
+from trader_domain.venues import InstrumentKey
 
 
 def require_bound(value: int) -> None:
     if type(value) is not int or value <= 0:
         raise ValueError("event archive allocations are explicit positive native integers")
+
+
+class EventArchiveAssociation(LabModel):
+    """Original publication facts, without a coverage or financial-consumption grant."""
+
+    format: Literal["P12_EVENT_ARCHIVE_V1"] = "P12_EVENT_ARCHIVE_V1"
+    source: ManifestFile
+    normalized: ManifestFile
+    row_count: Annotated[StrictInt, Field(gt=0)]
+    gaps: tuple[RecordedGap, ...] = Field(default=(), exclude_if=lambda value: not value)
+    issues: tuple[str, ...] = Field(default=(), exclude_if=lambda value: not value)
+    quality: DataState | None = Field(default=None, exclude_if=lambda value: value is None)
+    coverage_sources: tuple[ManifestFile, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    covered_intervals: tuple[tuple[InstrumentKey, int, int], ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
+    coverage_manifest_hash: Sha256Hex | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -24,9 +53,12 @@ class EncodedEventArchive:
     normalized: ManifestFile
     data: bytes
     row_count: int
+    association: EventArchiveAssociation | None = None
 
     def record_bytes(self) -> bytes:
         """Retain the actual source/derived-file association beside publication."""
+        if self.association is not None:
+            return self.association.canonical_bytes()
         return canonical_bytes(
             {
                 "format": "P12_EVENT_ARCHIVE_V1",
@@ -34,6 +66,19 @@ class EncodedEventArchive:
                 "normalized": self.normalized.model_dump(mode="json"),
                 "row_count": self.row_count,
             }
+        )
+
+    def record_manifest(self) -> ManifestFile:
+        """The metadata bytes can be included in the original DataManifest Merkle root."""
+        data = self.record_bytes()
+        digest = hashlib.sha256(data).hexdigest()
+        return ManifestFile(
+            name="imports/" + digest + ".json",
+            sha256=digest,
+            size_bytes=len(data),
+            epoch_ids=self.source.epoch_ids,
+            start_ns=self.source.start_ns,
+            end_ns=self.source.end_ns,
         )
 
 
@@ -91,6 +136,7 @@ def iter_event_archive(
     max_line_bytes: int,
     max_events: int,
     checkpoint: Callable[[], None],
+    parsed: Callable[[ReplayEvent, int, int, bytes], None] | None = None,
 ) -> Generator[ReplayEvent]:
     """Digest before parsing, then one original typed event at a time.
 
@@ -127,6 +173,8 @@ def iter_event_archive(
         ):
             raise ValueError("event archive violates its actual epoch, interval or replay order")
         previous, offset, count = key, end + 1, count + 1
+        if parsed is not None:
+            parsed(event, offset, count, raw + b"\n")
         checkpoint()
         yield event
     checkpoint()

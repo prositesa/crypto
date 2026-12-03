@@ -159,7 +159,7 @@ STATUS_TEXT: Final = {
     429: "Too Many Requests", 500: "Internal Server Error", 502: "Bad Gateway",
 }  # fmt: skip
 SLOT: Final = re.compile(r"\{\{(csrf|phrase|sections)\}\}")
-INTAKE_VENUES: Final = frozenset({"bybit", "okx"})
+INTAKE_VENUES: Final = frozenset({"bybit", "okx", "kraken"})
 """vault/intake.py's venues (lower case in the offer, the HKDF info and the AAD)."""
 INTAKE_PURPOSES: Final = ("CONNECT", "RENEW")
 INTAKE_ID: Final = re.compile(r"[0-9a-f]{32}\Z", re.ASCII)
@@ -675,6 +675,119 @@ def _non_positive(value: object) -> bool:
         return False
 
 
+_KEY_JOBS: Final = {
+    "IDLE": "بانتظار إدخال المفتاح",
+    "PREPARED": "المفتاح جاهز للفحص",
+    "CHECKING": "الفحص جارٍ",
+    "CHECKED": "نجح الفحص؛ التفعيل بانتظارك",
+    "CHECK_FAILED": "تعذّر اجتياز الفحص",
+    "ACTIVATING": "التفعيل جارٍ",
+    "ACTIVE": "المفتاح مفعّل",
+    "ACTIVATION_UNKNOWN": "نتيجة التفعيل غير مؤكدة؛ لم يثبت اكتمال العملية",
+    "RECOVERY_UNKNOWN": "يلزم فحص جديد لإثبات نتيجة التفعيل السابق",
+    "KEY_ENTRY_UNAVAILABLE": "ربط المفاتيح غير متاح بعد",
+}
+_KEY_PROBLEMS: Final = {
+    "PERMISSION_READ_FAILED": "تحقق من معرّف المفتاح والتوقيع والوقت واتصال المنصة، ثم أعد الفحص.",
+    "PERMISSIONS_NOT_OFF": "أوقف السحب والتحويل وكل صلاحية لا يستخدمها البوت في إعدادات المفتاح.",
+    "FIXED_IP_REQUIRED": "أضف عنوان الخروج الثابت المعتمد إلى قائمة IP المسموح بها للمفتاح.",
+    "ACCOUNT_IDENTITY_UNPROVEN": (
+        "تعذر إثبات هوية الحساب أو المفتاح من القراءة الموقعة؛ تحقق من إعداداته ثم أعد الفحص."
+    ),
+    "TRADING_PERMISSION_REQUIRED": "فعّل صلاحية تداول العقود اللازمة للبوت في إعدادات المفتاح.",
+    "TRADING_PERMISSION_UNPROVEN": (
+        "لم تثبت القراءة صلاحية تداول العقود؛ راجع إعدادات المفتاح ثم أعد الفحص."
+    ),
+    "UNUSED_PERMISSIONS_NOT_OFF": (
+        "عطّل صلاحيات Spot وMargin والسحب والتحويل وكل صلاحية غير لازمة للبوت."
+    ),
+    "SYMBOL_WHITELIST_UNPROVEN": (
+        "لم تثبت حالة قائمة الرموز؛ الميزة موثقة لدى Binance لتداول "
+        "Spot وMargin فقط، وشرط التفعيل يحتاج حسمًا."
+    ),
+    "KEY_EXPIRED": "المنصة ترفض صلاحية المفتاح المنتهية؛ جدده من موقعها ثم أعد الفحص.",
+    "ACCOUNT_MODE_UNPROVEN": (
+        "تعذر إثبات وضع الحساب من قراءته الموقعة؛ راجع وضع الحساب في المنصة ثم أعد الفحص."
+    ),
+    "POSITION_MODE_UNPROVEN": (
+        "تعذر إثبات وضع المراكز لكل رمز متاح للبوت؛ تحقق من وضع المراكز ثم أعد الفحص."
+    ),
+    "BN_ONE_WAY_REQUIRED": "غيّر وضع مراكز Binance إلى One-way من موقع المنصة ثم أعد الفحص.",
+    "BN_SINGLE_ASSET_REQUIRED": "غيّر Binance إلى Single-asset من موقع المنصة ثم أعد الفحص.",
+    "BY_ISOLATED_MARGIN_REQUIRED": (
+        "غيّر حساب Bybit إلى Isolated Margin من موقع المنصة ثم أعد الفحص."
+    ),
+    "BY_ONE_WAY_REQUIRED": "غيّر رموز العقود المستخدمة في Bybit إلى One-way ثم أعد الفحص.",
+    "OKX_FUTURES_REQUIRED": "اختر Futures mode لحساب OKX من موقع المنصة ثم أعد الفحص.",
+    "OKX_NET_MODE_REQUIRED": "غيّر وضع المراكز في OKX إلى Net mode ثم أعد الفحص.",
+    "POSITION_RECONCILIATION": (
+        "المراكز المقروءة لا تطابق المراكز المحمية المعروفة؛ راجع الحساب والمراكز قبل إعادة الفحص."
+    ),
+    "CANDIDATE_PROTECTION_UNPROVEN": (
+        "لم تثبت حماية مراكز الحساب الجديد؛ راجع أوامر الحماية ثم أعد الفحص."
+    ),
+    "OWNERSHIP_UNAVAILABLE": (
+        "تعذر إثبات ملكية المراكز؛ أبقِ الحماية قائمة وأعد الفحص بعد اكتمال المطابقة."
+    ),
+    "PLACEMENT_UNRESOLVED": "نتيجة أمر سابق غير محسومة؛ انتظر إثبات نتيجته قبل إعادة الفحص.",
+    "ENTRY_PENDING": "يوجد أمر دخول قيد التنفيذ؛ انتظر حسمه ثم أعد الفحص.",
+    "ENTRY_OPEN": "يوجد أمر دخول مفتوح؛ راجعه في المنصة قبل إعادة الفحص.",
+    "OPEN_ORDERS_READ_FAILED": (
+        "تعذرت قراءة جميع الأوامر المفتوحة؛ تحقق من الاتصال والصلاحيات ثم أعد الفحص."
+    ),
+    "OPEN_ORDERS_UNPROVEN": "لم تكتمل مطابقة الأوامر المفتوحة؛ راجعها ثم أعد الفحص.",
+    "CANDIDATE_ENTRY_OPEN": "يوجد أمر دخول في الحساب الجديد؛ راجعه قبل تفعيل المفتاح.",
+    "PROTECTION_UNRESOLVED": (
+        "نتيجة إجراء حماية غير محسومة؛ أبقِ الحماية الحالية وانتظر إثبات النتيجة."
+    ),
+    "PROTECTION_UNPROVEN": "لم تثبت حماية كل مركز؛ راجع أوامر الحماية قبل إعادة الفحص.",
+    "CHECK_DEADLINE": "انتهت مهلة الفحص؛ تحقق من اتصال المنصة ثم اضغط الفحص مجددًا.",
+    "MODE_READ_DEADLINE": "انتهت المهلة قبل إثبات أوضاع الحساب؛ تحقق من الاتصال ثم أعد الفحص.",
+    "NATIVE_KEY_OPERATION_FAILED": (
+        "تعذر إتمام عملية المفتاح؛ راجع حالة المنصة ثم أعد الفحص دون افتراض نجاح التفعيل."
+    ),
+}
+_KEY_READ_NAMES: Final = {
+    "EQUITY": "الرصيد",
+    "POSITIONS": "المراكز",
+    "PROTECT": "أوامر الحماية",
+    "LEVERAGE": "الرافعة",
+}
+_KEY_UNKNOWN: Final = "تعذر تفسير نتيجة الفحص؛ أبقِ الحماية الحالية وأعد الفحص."
+
+
+def _key_result(answer: Mapping[str, object]) -> str:
+    """Render only native fixed findings and explicitly public result fields."""
+    job = answer.get("job")
+    label = _KEY_JOBS.get(job, _KEY_UNKNOWN) if type(job) is str else _KEY_UNKNOWN
+    rows = _row("آخر فحص للمفتاح", label)
+    identity, expiry = answer.get("identity"), answer.get("reported_expiry")
+    if type(identity) is str and identity:
+        rows += _row("هوية المفتاح أو الحساب العامة", identity, ltr=True)
+    if type(expiry) is str and expiry:
+        rows += _row("تاريخ الانتهاء الذي أبلغت عنه المنصة", expiry, ltr=True)
+    problems = answer.get("problems")
+    if not isinstance(problems, list):
+        return rows
+    fixes: list[str] = []
+    for code in problems:
+        fix = _KEY_PROBLEMS.get(code) if type(code) is str else None
+        if fix is None and type(code) is str:
+            for kind, name in _KEY_READ_NAMES.items():
+                if code == kind + "_READ_FAILED":
+                    fix = f"تعذرت قراءة {name}؛ تحقق من اتصال المنصة والصلاحيات ثم أعد الفحص."
+                elif code == kind + "_SCHEMA":
+                    fix = f"تعذر تفسير قراءة {name} من المنصة؛ أعد الفحص بعد معالجة اختلاف واجهتها."
+        fix = fix or _KEY_UNKNOWN
+        if fix not in fixes:
+            fixes.append(fix)
+    if fixes:
+        rows += (
+            '<ul class="key-problems">' + "".join(f"<li>{_e(fix)}</li>" for fix in fixes) + "</ul>"
+        )
+    return rows
+
+
 def _venue_card(name: str, answer: Mapping[str, object] | None) -> str:
     title = f'<h3 dir="ltr">{_e(name)}</h3>'
     if answer is None or not _available(answer):
@@ -693,7 +806,7 @@ def _venue_card(name: str, answer: Mapping[str, object] | None) -> str:
     job = ""
     poll = ""
     if "job" in answer:
-        job = _row("آخر فحص للمفتاح", _scalar("job", answer.get("job")))
+        job = _key_result(answer)
         poll = f' data-poll="venue" data-v="{_e(name)}"'
     return (
         f'<div class="venue" id="venue-{_e(name)}"{poll}>{title}{_rows(answer, VENUE_ROWS)}{job}'
@@ -818,6 +931,8 @@ def _key_wizard(name: str, answer: Mapping[str, object] | None) -> str:
         "إرسال المعرّف",
         extra=f' data-v="{_e(name)}"',
     )
+    if name not in {"BINANCE", "BYBIT"}:
+        generated = ""
     offer = _offer(answer)
     sealed = _sealed_form(name, offer) if offer is not None else ""
     labels = ("بدء ربط مختوم", "بدء تجديد مختوم")
@@ -826,16 +941,22 @@ def _key_wizard(name: str, answer: Mapping[str, object] | None) -> str:
                 confirm=f"{label} {name}؟")
         for purpose, label in zip(INTAKE_PURPOSES, labels, strict=True)
     )  # fmt: skip
+    if name.lower() not in INTAKE_VENUES:
+        begin = ""
+    generate = (
+        _button("توليد مفتاح داخل الصندوق", "key.generate", one,
+                confirm=f"تولّد مفتاحاً جديداً لـ {name}؟", show="public_key")
+        if name in {"BINANCE", "BYBIT"} else ""
+    )  # fmt: skip
     return (
         f'<div class="venue keys" data-v="{_e(name)}"><h3 dir="ltr">{_e(name)}</h3>'
-        + _button("توليد مفتاح داخل الصندوق", "key.generate", one,
-                  confirm=f"تولّد مفتاحاً جديداً لـ {name}؟", show="public_key")
+        + generate
         + generated
         + begin
         + sealed
         + _button("فحص كامل للقراءة", "key.check", one, confirm=f"تفحص مفتاح {name}؟", job="venue")
         + _button("فحص ذاتي", "key.selftest", one, confirm=f"فحص ذاتي لـ {name}؟", job="venue")
-        + _button("تفعيل (تبديل ذري)", "key.activate", one, confirm=f"تفعّل مفتاح {name}؟")
+        + _button("تفعيل المفتاح", "key.activate", one, confirm=f"تفعّل مفتاح {name}؟")
         + _button("إلغاء", "key.cancel", one, confirm="تلغي هذا الربط؟")
         + _button("فصل", "key.disconnect", one, typed=name,
                   confirm=f"اكتب {name} لتفصل المفتاح (يُرفض إن كان هناك مركز أو أمر)")

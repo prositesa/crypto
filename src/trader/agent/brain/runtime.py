@@ -109,6 +109,7 @@ from trader_domain.brain_wire import (
     SignInState,
     SignOut,
     StateEffect,
+    WorkCallRequestV2,
     native_request,
     request_sha256,
 )
@@ -467,11 +468,14 @@ class SignInView:
     expires_utc_ns: int | None
 
 
-def _request(value: object) -> NativeBrainRequest:
+def _request(value: object) -> BrainCallRequest | ManagementCallRequest:
     try:
-        return native_request(value)
+        request = native_request(value)
     except (ValueError, TypeError):
         raise RuntimeRefusedError("NATIVE_REQUEST_REQUIRED") from None
+    if isinstance(request, WorkCallRequestV2):
+        raise RuntimeRefusedError("REQ2_WIRE_JOURNAL_CAPABILITY_UNAVAILABLE")
+    return request
 
 
 class CoreInvocationProducer:
@@ -648,6 +652,7 @@ class CoreInvocationProducer:
 
     def check(self, job: BrainJob) -> None:
         """Validate explicit intent and real lifecycle BEFORE the unchanged debit."""
+        _request(job.request)
         self._scope(job, self._entries())
 
     @staticmethod

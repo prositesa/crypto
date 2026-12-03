@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 PAPER RESTART/CLAIM 2026-12-03 (p11_native_manager_owner / Codex ef34 / win-naji): isolated codex/p11-native-paper-restart-ef34 from Roota0e owns NEW tests/unit/service/test_paper_management_restart_acceptance.py only, reusing actual public PAPER service/accepted-AI entry/manager/Risk/CorePending/ordinary SYSTEM and original Store files. One start-to-fill-to-FULL-to-reopen scenario; no source/support edits, fake approvals/profile/second manager or additional campaign. Windows static only; no tests/Linux/SSH/native until Root allocation. Real first failure and unreached steps stay explicit; Root keeps the one phase remaining list.
+
 
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 

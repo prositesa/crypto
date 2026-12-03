@@ -7,6 +7,8 @@ from fractions import Fraction
 import pytest
 
 from tests.unit.lab.test_reference_finance import finance_case, runner
+from trader_domain import lab_risk_unit as risk_module
+from trader_domain.initial_risk import linear_initial_risk
 from trader_domain.lab_risk_unit import (
     FilledOriginalRiskUnitCandidate,
     OriginalRiskUnitCandidate,
@@ -118,3 +120,32 @@ def test_actual_pending_request_keeps_risk_unit_unknown_and_counterfactuals_do_n
     _, other, _ = original_candidate(profile=Profile.BASE)
     with pytest.raises(ValueError, match="BASE/STRESS counterfactual"):
         filled_original_risk_unit_candidate(candidate, other.engine, order_id=order_id)
+
+
+def test_actual_partial_lr11_delegates_original_plan_and_filled_quantity(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    candidate, snapshot, order_id = original_candidate(partial=True)
+    calls: list[tuple[Decimal, Decimal, Fraction, Decimal]] = []
+
+    def capture(
+        *,
+        planned_entry: Decimal,
+        initial_stop: Decimal,
+        quantity: Fraction,
+        contract_multiplier: Decimal,
+    ) -> Fraction:
+        calls.append((planned_entry, initial_stop, quantity, contract_multiplier))
+        return linear_initial_risk(
+            planned_entry=planned_entry,
+            initial_stop=initial_stop,
+            quantity=quantity,
+            contract_multiplier=contract_multiplier,
+        )
+
+    monkeypatch.setattr(risk_module, "linear_initial_risk", capture)
+    filled = filled_original_risk_unit_candidate(candidate, snapshot.engine, order_id=order_id)
+    assert calls == [(D("82760.00"), D("81518.60"), Fraction(1, 1000), D(1))]
+    assert filled is not None
+    assert filled.actual_entry_quantity.fraction() == Fraction(1, 1000)
+    assert filled.risk_unit.fraction() == Fraction(6207, 5000)

@@ -7,11 +7,13 @@ from typing import Any
 import pytest
 from pydantic import BaseModel, ValidationError
 
+from trader_domain import learn_records as records_module
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_outputs import ObjectionLevel, Stance
 from trader_domain.brain_pack import RegimeBucket
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.initial_risk import linear_initial_risk
 from trader_domain.learn_records import (
     AutopsyPolicy,
     C1Facts,
@@ -870,3 +872,60 @@ def test_a_quality_tainted_or_cash_incomplete_example_is_recorded_but_excluded(
     # WARN is a usable verdict: the clean example with WARN stays in learning.
     warn = changed(example, context=changed(example.context, dq_verdict=VerdictStatus.WARN))
     assert not warn.outcome.excluded_from_learning
+
+
+def test_contract_shortfall_delegates_original_prices_and_total_filled_contracts(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    data = ShortfallInput(
+        margin_model=MarginModel.OKX_SWAP,
+        side=PositionDirection.LONG,
+        settlement_asset="USDT",
+        contract_multiplier=D("0.01"),
+        planned_entry=D(100),
+        planned_stop=D(90),
+        decision_mark=D(100),
+        entries=(
+            EntryLeg(
+                quantity=D("1.5"),
+                fill_price=D(101),
+                arrival_mark=D("100.5"),
+                exchange_ns=1,
+            ),
+            EntryLeg(
+                quantity=D("2.5"),
+                fill_price=D(102),
+                arrival_mark=D(101),
+                exchange_ns=2,
+            ),
+        ),
+        exits=(ExitLeg(quantity=D(4), fill_price=D(110), decision_mark=D(111), exchange_ns=3),),
+        fees=(),
+        funding=(),
+        observed_net_pnl=None,
+        observed_ledger_ref=None,
+    )
+    calls: list[tuple[Decimal, Decimal, Fraction, Decimal]] = []
+
+    def capture(
+        *,
+        planned_entry: Decimal,
+        initial_stop: Decimal,
+        quantity: Fraction,
+        contract_multiplier: Decimal,
+    ) -> Fraction:
+        calls.append((planned_entry, initial_stop, quantity, contract_multiplier))
+        return linear_initial_risk(
+            planned_entry=planned_entry,
+            initial_stop=initial_stop,
+            quantity=quantity,
+            contract_multiplier=contract_multiplier,
+        )
+
+    monkeypatch.setattr(records_module, "linear_initial_risk", capture)
+    result = records_module.shortfall(data)
+    assert calls == [(D(100), D(90), Fraction(4), D("0.01"))]
+    assert result.risk_unit.fraction() == Fraction(2, 5)
+    assert result.gross_pnl.fraction() == Fraction(67, 200)
+    assert result.economic_net_r is not None
+    assert result.economic_net_r.fraction() == Fraction(67, 80)

@@ -15,6 +15,7 @@ from pydantic import Field
 from trader_domain.contract_family import ContractFamily, QuantityUnit
 from trader_domain.exchange_models import Asset, PositionDirection, Side
 from trader_domain.exec_ids import DispatchPurpose, Ownership
+from trader_domain.initial_risk import linear_initial_risk
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import LabModel, Nanoseconds, RawDecimal, Ref
 from trader_domain.latency_model import Profile
@@ -201,10 +202,11 @@ def filled_original_risk_unit_candidate(
     quantity = sum((Fraction(fill.quantity) for fill in order.fills), Fraction(0))
     if not 0 < quantity <= Fraction(request.quantity):
         raise ValueError("actual entry fill quantity is positive and cannot exceed its request")
-    risk = (
-        abs(Fraction(original.planned_entry) - Fraction(original.initial_stop))
-        * quantity
-        * Fraction(original.contract_multiplier)
+    risk = linear_initial_risk(
+        planned_entry=original.planned_entry,
+        initial_stop=original.initial_stop,
+        quantity=quantity,
+        contract_multiplier=original.contract_multiplier,
     )
     if risk <= 0:
         raise ValueError("the original planned-risk unit is positive")

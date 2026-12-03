@@ -1269,6 +1269,8 @@ def _mv_account(item: MvVenue, rows: Sequence[MvRow]) -> tuple[AccountState, Pap
         nav_units=item.equity,
         reference_capital_usd=item.equity,
         fast_realized_pnl_usd=Decimal(0),
+        realized_day_pnl_usd=Decimal(0),
+        total_hwm_nav=Decimal(1),
     )
     return account, guard
 

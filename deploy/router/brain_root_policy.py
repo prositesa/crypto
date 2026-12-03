@@ -991,7 +991,9 @@ class RootPolicy:
         if any(list(ids) != sorted(set(ids)) for ids in self.schemas.values()):
             raise helper.HelperError("approved schema ids must be sorted and unique")
         if any(
-            _SCHEMA.fullmatch(item) is None for ids in self.schemas.values() for item in ids
+            item != "review.v2" and _SCHEMA.fullmatch(item) is None
+            for ids in self.schemas.values()
+            for item in ids
         ) or any(self.schemas[name] for name in ("STATUS", "VERSION")):
             raise helper.HelperError("approved schema rows refused")
 

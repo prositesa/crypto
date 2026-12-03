@@ -154,6 +154,8 @@ def _okx_case(*, domain_active: bool = True) -> FamilyCase:
                     nav_units=D(10_000),
                     reference_capital_usd=D(10_000),
                     fast_realized_pnl_usd=D(0),
+                    realized_day_pnl_usd=D(0),
+                    total_hwm_nav=D(1),
                 ),
             ),
         ),
@@ -317,7 +319,17 @@ def test_genuine_short_uses_positive_initial_margin_not_a_different_opening_cash
 
 
 def test_clipped_entry_reserves_actual_approved_quantity_not_the_requested_size() -> None:
-    case = _case(notional=D(3000))
+    from tests.unit.risk.support import make_limits  # noqa: PLC0415 -- This scenario owns its limits.
+    from trader_domain.risk_limits import LIMIT_FAMILIES, family_key  # noqa: PLC0415 -- Consistent family caps.
+
+    base = _case(notional=D(3000))
+    limits = make_limits(
+        {
+            "risk.limits.max_leverage": 5,
+            **{family_key(family, "max_leverage"): 5 for family in LIMIT_FAMILIES},
+        }
+    )
+    case: FamilyCase = (base[0], base[1], limits, base[3], base[4], base[5])
     context, answer = _bundle(case)
     assert answer.verdict.decision is VerdictDecision.APPROVED_CLIPPED
     assert answer.approval is not None

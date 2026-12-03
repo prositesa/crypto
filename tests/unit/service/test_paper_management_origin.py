@@ -844,11 +844,23 @@ async def _actual_management_tx1(
 async def _cross_actual_entry(owner: NativePaperExecution, peer: market_peer._CrossingPeer) -> None:
     saved = owner._plans._owned().venue._saved
     assert saved is not None
-    assert saved.transition.operation == "SUBMIT_ORDER"
     (engine,) = saved.transition.state.engines
     (order,) = engine.orders
     assert order.status.value == "NEW"
     assert order.request.price is not None
+    # MARKET can legitimately publish after PRIMARY. Follow that exact admitted
+    # order in the current image and its durable dispatch, not the last operation.
+    request = order.request
+    assert request.dispatch_key.purpose is DispatchPurpose.PRIMARY
+    record = owner._records.record(request.dispatch_key)
+    assert record is not None
+    assert record.key == request.dispatch_key
+    assert record.scope == request.scope
+    assert record.client_id == request.client_id
+    assert record.instrument == request.key == engine.profile.key
+    assert record.quantity == request.quantity
+    assert record.side is request.side
+    assert not record.reduce_only
     before = owner._hub.view.book("BTCUSDT", 1)
     assert before is not None
     bid, ask = peer.arm(order.request.price, engine.profile.price_tick)

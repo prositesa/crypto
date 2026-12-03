@@ -533,3 +533,130 @@ def test_an_existing_original_kelly_state_row_reference_is_retained() -> None:
     assert projected.kelly_state_ref != record.record_hash
     assert projected.used_risk_trace == trace
     assert record.used_risk_trace == trace
+
+
+def trace_with_recorded_multipliers(
+    trace: UsedRiskTrace, multipliers: tuple[UsedRiskMultiplier, ...]
+) -> UsedRiskTrace:
+    """Consistent explicit TRACE UNITDATA, not a claim that Risk captured these values."""
+    effective = effective_risk_fraction(
+        requested=trace.requested_risk_fraction,
+        kelly_cap=trace.kelly_cap,
+        per_trade_cap=trace.per_trade_cap,
+        multipliers=tuple(item.value for item in multipliers),
+        reentry_cap=trace.reentry_cap,
+    )
+    return trace.model_copy(
+        update={
+            "multipliers": multipliers,
+            "brake": effective.brake,
+            "effective_risk_fraction": effective.fraction,
+            "binding_constraint": effective.binding,
+        }
+    )
+
+
+@pytest.mark.parametrize("value", [D(0), D("0.5"), D(1)], ids=["zero", "half", "one"])
+def test_sealed_named_learning_operand_is_copied_without_default_or_reordering(
+    value: Decimal,
+) -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    multipliers = (
+        original.multipliers[0],
+        UsedRiskMultiplier(name="m_learn", value=value),
+        original.multipliers[1],
+    )
+    trace = trace_with_recorded_multipliers(original, multipliers)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.m_learn == value
+    assert projected.multiplier_chain == trace.multipliers == multipliers
+    assert projected.used_risk_trace == record.used_risk_trace == trace
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED not in projected.missing
+    assert EntryRiskProjection.from_bytes(projected.canonical_bytes()) == projected
+
+
+@pytest.mark.parametrize("recorded_trace", [False, True], ids=["legacy-none", "other-names"])
+def test_learning_operand_stays_missing_without_its_exact_recorded_name(
+    recorded_trace: bool,
+) -> None:
+    originals = produced()
+    if recorded_trace:
+        original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+        trace = trace_with_recorded_multipliers(original, original.multipliers)
+        originals = sealed_trace_inputs(originals, trace)
+    intent, verdict, approval, record = originals
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.m_learn is None
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED in projected.missing
+    assert (projected.used_risk_trace is not None) is recorded_trace
+
+
+@pytest.mark.parametrize("values", [(D("0.5"), D("0.5")), (D(0), D(1))], ids=["equal", "different"])
+def test_duplicate_original_learning_operands_are_ambiguous_even_when_values_agree(
+    values: tuple[Decimal, Decimal],
+) -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    multipliers = original.multipliers + tuple(
+        UsedRiskMultiplier(name="m_learn", value=value) for value in values
+    )
+    trace = trace_with_recorded_multipliers(original, multipliers)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    with pytest.raises(EntryProjectionError, match="ENTRY_ORIGINAL_M_LEARN_AMBIGUOUS"):
+        project_entry(intent, verdict, approval, risk_record=record)
+
+
+def test_recorded_learning_operand_retains_native_exact_width_in_projection_wire() -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    value = D("0." + "9" * 60)
+    multipliers = (*original.multipliers, UsedRiskMultiplier(name="m_learn", value=value))
+    trace = trace_with_recorded_multipliers(original, multipliers)
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    wire = projected.canonical_bytes()
+    reopened = EntryRiskProjection.from_bytes(wire)
+
+    assert projected.m_learn == value
+    assert reopened.m_learn is not None
+    assert reopened.m_learn.as_tuple() == value.as_tuple()
+    assert f'"m_learn":"{value}"'.encode("ascii") in wire
+    assert reopened.multiplier_chain == trace.multipliers
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED not in reopened.missing
+
+
+@pytest.mark.parametrize("mismatch", ["recorded-verdict", "approval-trace"])
+def test_named_learning_operand_still_requires_same_sealed_record_and_approval(
+    mismatch: str,
+) -> None:
+    originals = produced()
+    original = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    trace = trace_with_recorded_multipliers(
+        original, (*original.multipliers, UsedRiskMultiplier(name="m_learn", value=D("0.5")))
+    )
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    if mismatch == "recorded-verdict":
+        record = originals[3]
+        error = "ENTRY_ORIGINAL_VERDICT_CHANGED"
+    else:
+        other = trace_with_recorded_multipliers(
+            original,
+            (*original.multipliers, UsedRiskMultiplier(name="m_learn", value=D("0.25"))),
+        )
+        approval = ApprovedOrderIntent.model_validate(
+            approval.model_dump() | {"used_risk_trace": other, "approval_hash": ""}
+        ).sealed()
+        error = "ENTRY_APPROVAL_USED_RISK_TRACE_CHANGED"
+    approval.verify()
+    record.verify()
+
+    with pytest.raises(EntryProjectionError, match=error):
+        project_entry(intent, verdict, approval, risk_record=record)

@@ -8,6 +8,7 @@ publish snapshots. The independent oracle supplies no retention input.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import TYPE_CHECKING
 
 from tests.unit.brain import test_scores as inputs
@@ -28,7 +29,11 @@ from trader.agent.brain.scores import (
 )
 from trader.sys.service.brain_labels import published_label
 from trader_domain.brain_baseline_state import BaselineLabelEvidenceV1, BaselinePageV1
-from trader_domain.brain_calibration import CalibrationSource
+from trader_domain.brain_calibration import (
+    CalibrationSource,
+    calibrate_cell,
+    successor_calibration_prior,
+)
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import cycle_id_of
 from trader_domain.brain_pack import PackSession
@@ -525,4 +530,81 @@ def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
         joined = scored_join(prefix, load_pack=packs.get, as_of_ms=as_of_ms)
         assert all(isinstance(age, int) for _, age in joined.seen)
         assert not any(cell.model_id in unknown_models for cell, _ in joined.seen)
+        assert journal.replay() == prefix
+
+
+def test_current_unobserved_cell_keeps_the_real_predecessors_calibration_prior(
+    tmp_path: Path,
+) -> None:
+    """Actual current selection can borrow evidence before its first FORECAST."""
+    packs: dict[str, EvidencePack] = {}
+    clock = ManualClock(inputs.boundary(0) * NS_PER_MS)
+    observations = Observations(clock)
+    with BrainJournal.open(tmp_path, clock, state_digest=provider_state_digest) as journal:
+        for index, model in enumerate((OPUS, HAIKU)):
+            _append_generation(
+                journal,
+                clock,
+                packs,
+                index,
+                inputs.Answer(
+                    inputs.A,
+                    model=model,
+                    cli_version=CLI,
+                    h1=(90, 5, 5) if model == OPUS else (60, 20, 20),
+                    horizons=(),
+                ),
+            )
+        ready = inputs.ready_ms(1, inputs.HOUR_S)
+        clock.advance_ns(ready * NS_PER_MS - clock.now_utc_ns())
+        labels = _publish_observed_labels(journal, clock, packs, observations, (OPUS, HAIKU))
+        assert len(labels) == 4
+        prefix = journal.replay()
+        assert not any(
+            isinstance(entry.record, PredictionRecord) and entry.record.model_id == SONNET
+            for entry in prefix
+        )
+        as_of_ms = clock.now_utc_ns() // NS_PER_MS
+        original = score_books(
+            prefix,
+            load_pack=packs.get,
+            as_of_ms=as_of_ms,
+            at_utc_ns=clock.now_utc_ns(),
+            policy=POLICY,
+        )
+        assert original.calibration is not None
+        parents = {
+            cell.cell.horizon_s: cell
+            for cell in original.calibration.snapshot.cells
+            if cell.cell.model_id == HAIKU
+        }
+        current = forecast_roster_cells(inputs.A, SONNET, CLI)
+        assert set(parents) == {cell.horizon_s for cell in current}
+        actual = score_books(
+            prefix,
+            load_pack=packs.get,
+            as_of_ms=as_of_ms,
+            at_utc_ns=clock.now_utc_ns(),
+            policy=POLICY,
+            forecasts=ForecastCells(current=current),
+        )
+        assert actual.calibration is not None
+        maps = {cell.cell: cell for cell in actual.calibration.snapshot.cells}
+        assert set(maps) == {
+            *(cell.cell for cell in original.calibration.snapshot.cells),
+            *current,
+        }
+        for cell in current:
+            expected = calibrate_cell(
+                cell,
+                (),
+                n_eff=Decimal(0),
+                as_of_ms=as_of_ms,
+                prior=successor_calibration_prior(parents[cell.horizon_s]),
+                min_n_eff=POLICY.weights.min_n_eff,
+            )
+            assert maps[cell] == expected
+            assert maps[cell].source is CalibrationSource.PRIOR
+            if cell.horizon_s == inputs.HOUR_S:
+                assert maps[cell].n_eff > 0
         assert journal.replay() == prefix

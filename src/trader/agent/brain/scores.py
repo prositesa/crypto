@@ -857,6 +857,7 @@ def _calibrations(
     forecasts: ForecastCells,
 ) -> list[CellCalibration]:
     maps: list[CellCalibration] = []
+    current = {_cell_key(cell) for cell in forecasts.current}
     for chain in _chains(seen, forecasts.current, forecasts.retained):
         before: CellCalibration | None = None
         for key in chain:
@@ -871,15 +872,24 @@ def _calibrations(
                 for item in by_cell.get(key, ())
                 if item.row.probs is not None and item.row.outcome is not None
             ]
-            before = calibrate_cell(
+            observed = seen[key][1] is not None
+            # Membership alone has no predecessor evidence. The actual selected
+            # current cell may inherit from the real observed chain before its
+            # first FORECAST, but cannot itself advance that chain without one.
+            inherit = observed or key in current
+            computed = calibrate_cell(
                 scores[key].cell,
                 rows,
                 n_eff=scores[key].skill_all.n_eff,
                 as_of_ms=as_of_ms,
-                prior=None if before is None else successor_calibration_prior(before),
+                prior=(
+                    None if before is None or not inherit else successor_calibration_prior(before)
+                ),
                 min_n_eff=policy.weights.min_n_eff,
             )
-            maps.append(before)
+            maps.append(computed)
+            if observed:
+                before = computed
     return maps
 
 

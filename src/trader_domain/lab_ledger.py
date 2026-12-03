@@ -20,6 +20,7 @@ from trader_domain.lab_stats import (
     MAX_CANDIDATES,
     MAX_SERIES,
     CandidateBlocks,
+    PboEstimate,
     SearchSize,
     correlation_clusters,
     deflation_report,
@@ -302,6 +303,18 @@ def core_metrics(
     population: TrialPopulation | None = None,
 ) -> tuple[CoreMetric, ...]:
     """Compute once in core. N includes every outcome; no passing-only selection or metric copy."""
+    return core_metrics_with_pbo(outcomes, entries, history, policy, population=population)[0]
+
+
+def core_metrics_with_pbo(
+    outcomes: tuple[TrialOutcome, ...],
+    entries: tuple[RunEntry | ResearchImport, ...],
+    history: tuple[TrialStatistics, ...],
+    policy: StatisticalPolicy,
+    *,
+    population: TrialPopulation | None = None,
+) -> tuple[tuple[CoreMetric, ...], PboEstimate | None]:
+    """Retain the original once-computed CSCV evidence beside its authoritative metrics."""
     keys = {trial_id(counted_trial(entry)): counted_trial(entry) for entry in entries}
     current = tuple(
         trial_statistics(outcome) for outcome in outcomes if isinstance(outcome, TrialDelivery)
@@ -317,6 +330,7 @@ def core_metrics(
                 blocks.append(CandidateBlocks(candidate_ref=outcome.job.trial_ref, scores=scores))
     complete = len(blocks) == len(outcomes)
     pbo = None
+    pbo_result: PboEstimate | None = None
     if complete:
         pbo_result = pbo_cscv(
             tuple(blocks),
@@ -371,4 +385,4 @@ def core_metrics(
                     pbo=pbo,
                 )
             )
-    return tuple(result)
+    return tuple(result), pbo_result

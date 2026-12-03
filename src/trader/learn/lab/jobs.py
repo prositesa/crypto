@@ -9,7 +9,13 @@ from asyncio import CancelledError
 from collections.abc import Callable
 from typing import Protocol
 
-from trader.store.repos.lab import BatchCursor, IngestResult, LabRepository, RegisteredBatch
+from trader.store.repos.lab import (
+    BatchCursor,
+    IngestResult,
+    LabRepository,
+    RegisteredBatch,
+    ResultCompletion,
+)
 from trader_domain.lab_ledger import TrialOutcome
 from trader_domain.lab_result_document import BatchResultDocument
 
@@ -45,8 +51,14 @@ class LabCoordinator:
         *,
         after_commit: Callable[[], None] | None = None,
         result_document: BatchResultDocument | None = None,
+        result_completion: ResultCompletion | None = None,
     ) -> IngestResult:
-        result = self.repository.ingest(batch_id, outcomes, result_document=result_document)
+        result = self.repository.ingest(
+            batch_id,
+            outcomes,
+            result_document=result_document,
+            result_completion=result_completion,
+        )
         try:
             if after_commit is not None:
                 after_commit()

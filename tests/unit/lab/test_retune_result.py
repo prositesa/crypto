@@ -21,6 +21,9 @@ from trader_domain.lab_retune_gate import RetuneGatePolicy, StudyNumbers
 from trader_domain.lab_retune_grid import RetuneAxis, RetuneGridPolicy, retune_grid
 from trader_domain.lab_retune_grid_codec import grid_sha256
 from trader_domain.lab_retune_plan import RetuneStudyPlan, plan_retune_study
+from trader_domain.lab_retune_result import (
+    build_retune_study_document as domain_build_retune_study_document,
+)
 from trader_domain.lab_retune_schedule import NS_PER_DAY, RetuneSchedulePolicy
 from trader_domain.lab_retune_study import EvaluationFailure, RetuneStudyResult, reduce_study
 from trader_domain.lab_spec import ExperimentSpec, TimeWindow
@@ -97,6 +100,7 @@ def original_inputs(lineage_id: str) -> Inputs:
 
 
 def test_original_result_bytes_and_all_failed_trials_are_bound_to_one_batch() -> None:
+    assert build_retune_study_document is domain_build_retune_study_document
     batch, result, outcomes = original_inputs("crp1_pump_follow")
     assert batch.source is not None
     assert result.proposals == ()

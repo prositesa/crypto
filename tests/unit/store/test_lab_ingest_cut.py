@@ -96,7 +96,7 @@ def test_late_completion_is_hidden_at_old_cut_and_original_receipt_survives_late
     )
     latest = audit_head(lab_owner, clock)
     assert latest.sequence > original_anchor.sequence
-    for name in ("core_metrics", "core_report", "ingest_verdict", "trial_statistics"):
+    for name in ("core_metrics_with_pbo", "core_report", "ingest_verdict", "trial_statistics"):
         monkeypatch.setattr(lab_module, name, no_recalculation)
     assert repository.ingest_at_cut(earlier.batch_id, through_audit=latest) == receipt
     assert repository.ingest_at_cut(earlier.batch_id, through_audit=old_cut) is None

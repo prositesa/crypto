@@ -69,6 +69,7 @@ from trader_domain.venue_models import (
     AlgoStatus,
     AmendRequest,
     CancelRequest,
+    CapabilityStatus,
     ConfigKind,
     OrderRequest,
     OrderStatus,
@@ -211,6 +212,13 @@ class PaperVenue:
 
     def capabilities(self, key: InstrumentKey) -> VenueCapabilities:
         return self._profile(key).capabilities
+
+    def reducing_stop_coexistence(self, key: InstrumentKey) -> CapabilityStatus:
+        """Read the configured original Core model fact without cloning an engine."""
+        profile = self._profile(key)
+        if profile.capabilities.scope != self.scope:
+            return CapabilityStatus.UNVERIFIED
+        return VenueCore.reducing_stop_coexistence(profile)
 
     def _profile(self, key: InstrumentKey) -> VenueProfile:
         if type(key) is not InstrumentKey:

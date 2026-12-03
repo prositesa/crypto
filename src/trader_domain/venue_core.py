@@ -481,6 +481,23 @@ class CoreSnapshot:
 class VenueCore:
     """One isolated instrument; shared engine for Sim and the later Paper adapter."""
 
+    @staticmethod
+    def reducing_stop_coexistence(profile: VenueProfile) -> CapabilityStatus:
+        """Local-model semantics for distinct valid reducing STOP_MARKET ids.
+
+        ``conditional`` retains every existing algo when inserting a different
+        valid id. This fact grants neither free slots nor request acceptance,
+        and makes no claim about LIVE or BACKTEST execution.
+        """
+        caps = profile.capabilities
+        if (
+            caps.scope.book not in {RiskBook.SIMULATION, RiskBook.PAPER}
+            or caps.scope.segment is not profile.key.segment
+            or caps.algo_params_verified is not True
+        ):
+            return CapabilityStatus.UNVERIFIED
+        return CapabilityStatus.VERIFIED
+
     def __init__(
         self,
         profile: VenueProfile,

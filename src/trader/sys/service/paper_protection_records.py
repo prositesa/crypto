@@ -69,7 +69,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.clock import Clock
     from trader_domain.exec_ids import DispatchKey
-    from trader_domain.exec_machine import OrderEvidence
+    from trader_domain.exec_machine import OrderEvidence, TradeCommandEvidence
     from trader_domain.management_command import ManagementRequest
     from trader_domain.venue_models import VenueFill
 
@@ -489,6 +489,21 @@ class NativePaperProtectionRecords:
     async def checkpoint_protection(self, desk: ProtectionDesk, trade_id: str) -> None:
         source, operation = _source_method(_owned(self), "checkpoint_protection_for")
         await operation(source, self, desk, trade_id)
+
+    async def checkpoint_adjustment(
+        self,
+        desk: ProtectionDesk,
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> int:
+        source, operation = _source_method(_owned(self), "checkpoint_adjustment_for")
+        return cast(
+            "int",
+            await operation(source, self, desk, before, evidence, moved, deadline_ns=deadline_ns),
+        )
 
     async def record_outcome(self) -> None:
         owner = _owned(self)

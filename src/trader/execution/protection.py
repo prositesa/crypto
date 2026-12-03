@@ -616,7 +616,7 @@ class _AdjustmentCheckpointOwner(Protocol):
         moved: TradeRecord,
         *,
         deadline_ns: int,
-    ) -> None: ...
+    ) -> int | None: ...
 
 
 class ProtectionDesk:

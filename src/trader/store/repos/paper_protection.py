@@ -23,6 +23,7 @@ from trader.risk.memory_store import EvaluationRequest, RecheckRequest, _request
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.connection import _NATIVE_STORE_HEALTH_CONNECTION
 from trader.store.repos.base import RepositoryConflictError, outbox_pending
+from trader.store.repos.events import MAX_EVENT_BATCH
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND
 from trader.store.repos.paper_risk import (
     PAPER_PRIMARY_EFFECT_COMPLETION_V2_ACTION,
@@ -62,10 +63,13 @@ from trader_domain.management_command import ManagementRequest
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.paper_protection import (
+    PaperStopAdjustmentPreparation,
     PrimaryPlanFields,
     primary_plan_document,
     primary_plan_fields,
     protection_journal_data,
+    stop_adjustment_preparation,
+    stop_adjustment_preparation_bytes,
 )
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import IntentEffect, RiskBook, WorkingType
@@ -89,6 +93,7 @@ if TYPE_CHECKING:
     from trader_domain.venue_models import VenueScope
 
 PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
+PAPER_PROTECTION_ADJUSTMENT_PREPARATION_V1 = "PAPER_PROTECTION_ADJUSTMENT_PREPARATION_V1"
 _RECORD_HASH_HEX_LENGTH = 64
 
 _ALGO_OR_ORDER_EVENT_ADAPTER: TypeAdapter[AlgoEvent | OrderEvent] = TypeAdapter(
@@ -1921,6 +1926,204 @@ def capture_management_origin(  # noqa: PLR0913 -- Original Core row DATA and ex
     )
 
 
+def _management_adjustment_command_bytes(command: ManagementRequest) -> bytes:
+    return canonical_bytes(loads_strict(TypeAdapter(ManagementRequest).dump_json(command)))
+
+
+def _management_adjustment_event(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    event_id: str,
+) -> tuple[OutboxEvent, PaperStopAdjustmentPreparation]:
+    journal = paper._risk
+    if journal is None:
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_NATIVE_JOURNAL_REQUIRED")
+    event = journal._event(writer, event_id)
+    if (
+        event.kind != PAPER_PROTECTION_ADJUSTMENT_PREPARATION_V1
+        or AuditLog(writer, paper.owner.clock).payload(event.audit_sequence) != event.payload
+    ):
+        raise AuditIntegrityError("PAPER_MANAGEMENT_ADJUSTMENT_AUDIT_CHANGED")
+    prepared = stop_adjustment_preparation(canonical_bytes(event.payload))
+    return event, prepared
+
+
+def read_management_adjustment(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    command: ManagementRequest,
+) -> tuple[OutboxEvent, PaperStopAdjustmentPreparation] | None:
+    """Read the first original preparation even after its action cap or before TX1.
+
+    This is committed-history DATA. No fresh clock, replacement window or new
+    command is derived from the absence of a SYSTEM dispatch.
+    """
+    paper._home(writer)
+    if (
+        type(command) is not ManagementRequest
+        or not paper.owner.audit_connection_is_owned(writer)
+        or paper._risk is None
+    ):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_ORIGINAL_WRITER_REQUIRED")
+    writer.check_read_budget()
+    first: tuple[OutboxEvent, PaperStopAdjustmentPreparation] | None = None
+    after = 0
+    expected = _management_adjustment_command_bytes(command)
+    # The original caller has entered its existing Writer budget and replayed
+    # _sync. Validate the known-kind history before treating any missing id or
+    # unsupported schema as absence; no SQL JSON predicate may skip such a row.
+    while rows := writer.query(
+        "SELECT seq,event_id FROM event_outbox WHERE kind=? AND seq>? ORDER BY seq LIMIT ?",
+        (PAPER_PROTECTION_ADJUSTMENT_PREPARATION_V1, after, MAX_EVENT_BATCH),
+    ):
+        for row in read_items(writer, rows):
+            if (
+                len(row) != 2  # noqa: PLR2004 -- The existing query selects seq and event_id.
+                or type(row[0]) is not int
+                or row[0] <= after
+                or type(row[1]) is not str
+            ):
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ADJUSTMENT_ORIGINAL_EVENT_REQUIRED")
+            event, prepared = _management_adjustment_event(paper, writer, row[1])
+            if event.sequence != row[0]:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ADJUSTMENT_EVENT_SEQUENCE_CHANGED")
+            after = event.sequence
+            if prepared.management_risk_check.intent_id != command.intent.intent_id:
+                continue
+            if _management_adjustment_command_bytes(prepared.management_command) != expected:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ADJUSTMENT_ORIGINAL_COMMAND_CHANGED")
+            if first is None:
+                first = event, prepared
+            else:
+                _check_management_adjustment_binding(first[1], prepared)
+    return first
+
+
+def _check_management_adjustment_binding(
+    original: PaperStopAdjustmentPreparation, proposed: PaperStopAdjustmentPreparation
+) -> None:
+    # A later observation cannot replace the original cap or preparation facts.
+    # Only the immutable command/origin/Risk/Core identity must still be the same.
+    if (
+        _management_adjustment_command_bytes(original.management_command)
+        != _management_adjustment_command_bytes(proposed.management_command)
+        or original.primary_publication_id != proposed.primary_publication_id
+        or original.event_ordinal != proposed.event_ordinal
+        or original.management_risk_check.to_json() != proposed.management_risk_check.to_json()
+        or original.management_risk_prior_record_hash != proposed.management_risk_prior_record_hash
+        or original.core_record_ref != proposed.core_record_ref
+        or original.core_record_revision != proposed.core_record_revision
+        or original.core_record_sha256 != proposed.core_record_sha256
+        or (original.boot_id, original.time_namespace)
+        != (proposed.boot_id, proposed.time_namespace)
+    ):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_ORIGINAL_BINDING_CHANGED")
+
+
+def _check_management_adjustment_predecessor(
+    paper: PaperRepository, writer: WriterConnection, prepared: PaperStopAdjustmentPreparation
+) -> None:
+    origin = capture_management_origin(
+        paper,
+        writer,
+        prepared.management_command,
+        risk_record_hash=prepared.management_risk_check.record_hash,
+        core_record_ref=prepared.core_record_ref,
+        core_record_revision=prepared.core_record_revision,
+        core_record_sha256=prepared.core_record_sha256,
+        replacement_deadline_mono_ns=prepared.replacement_deadline_mono_ns,
+    )
+    if (
+        (origin.publication_id, origin.event_ordinal)
+        != (prepared.primary_publication_id, prepared.event_ordinal)
+        or origin.management_risk_check != prepared.management_risk_check
+        or origin.management_risk_prior_record_hash != prepared.management_risk_prior_record_hash
+    ):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_ORIGINAL_ORIGIN_CHANGED")
+    previous = latest_checkpoint(paper, writer, origin)
+    if previous is None or previous[1] != prepared.before_cover_json.encode("ascii"):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_CURRENT_PREDECESSOR_CHANGED")
+    image = _checkpoint_image(paper, writer, previous[1])
+    saved = paper._financial_saved
+    if (
+        image.status != "VERIFIED"
+        or image.unsettled
+        or image.trade != prepared.before
+        or saved is None
+        or saved.transition.scope != prepared.before.scope
+    ):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_VERIFIED_PREDECESSOR_REQUIRED")
+    _check_checkpoint_cover(paper, writer, image, saved, "PROTECTION_CHECKPOINT_VERIFIED")
+
+
+def _check_new_management_adjustment(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    source: _NativeFlatSource,
+    captured: object,
+    prepared: PaperStopAdjustmentPreparation,
+    encoded: bytes,
+) -> None:
+    fresh = source.check_management_adjustment_preparation(captured, writer)
+    if (
+        type(fresh) is not PaperStopAdjustmentPreparation
+        or stop_adjustment_preparation_bytes(fresh) != encoded
+    ):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_CAPTURE_CHANGED")
+    now = paper.owner.clock.monotonic_ns()
+    if (
+        type(now) is not int
+        or now < prepared.prepared_mono_ns
+        or now >= prepared.replacement_deadline_mono_ns
+    ):
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_ORIGINAL_CAP_EXPIRED")
+
+
+def publish_management_adjustment(
+    paper: PaperRepository, writer: WriterConnection, captured: object
+) -> tuple[OutboxEvent, PaperStopAdjustmentPreparation]:
+    """Keep one unexecuted preparation in its first actual owned Writer FULL."""
+    paper._home(writer)
+    if writer.transaction_active:
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_COMMITTED_SOURCE_REQUIRED")
+    source = _checkpoint_source(paper)
+    prepared = source.management_adjustment_preparation(captured, writer)
+    if type(prepared) is not PaperStopAdjustmentPreparation:
+        raise RepositoryConflictError("PAPER_MANAGEMENT_ADJUSTMENT_NATIVE_PREPARATION_REQUIRED")
+    deadline = source.management_adjustment_read_deadline(captured, writer)
+    budget = read_check(paper, writer, deadline)
+    with writer.read_budget(budget):
+        paper._sync(writer, paper._financial_scopes)
+        original = read_management_adjustment(paper, writer, prepared.management_command)
+        if original is not None:
+            _check_management_adjustment_binding(original[1], prepared)
+            return original
+        encoded = stop_adjustment_preparation_bytes(prepared)
+        _check_new_management_adjustment(paper, writer, source, captured, prepared, encoded)
+        _check_management_adjustment_predecessor(paper, writer, prepared)
+    payload = plain_object(loads_strict(encoded))
+    with writer.transaction(), writer.read_budget(budget):
+        # This callback is synchronous and DB-only. Its original Core/clock
+        # admission is rechecked before this first metadata append.
+        _check_new_management_adjustment(paper, writer, source, captured, prepared, encoded)
+        context = AuditContext("SYSTEM", "paper.protection.adjustment.prepared", RiskBook.PAPER)
+        audit = AuditLog(writer, paper.owner.clock).append_pending(
+            PAPER_PROTECTION_ADJUSTMENT_PREPARATION_V1, payload, context
+        )
+        event_id = outbox_pending(
+            writer,
+            paper.owner.clock,
+            context,
+            PAPER_PROTECTION_ADJUSTMENT_PREPARATION_V1,
+            payload,
+            audit.sequence,
+        )
+        result = _management_adjustment_event(paper, writer, event_id)
+        if result[1] != prepared:
+            raise AuditIntegrityError("PAPER_MANAGEMENT_ADJUSTMENT_PREPARED_FULL_CHANGED")
+    return result
+
+
 def _checkpoint_effect_completion(
     journal: PaperRiskRepository,
     writer: WriterConnection,
@@ -2218,6 +2421,9 @@ def read_management_status(
         and key.purpose is purposes[command.step.action]
     )
     if not matches:
+        prepared = read_management_adjustment(paper, writer, command)
+        if prepared is not None:
+            return "PREPARED", prepared[0].audit_sequence, None, None
         return None, current.audit_sequence, None, None
     if len(matches) != 1:
         return "UNKNOWN", current.audit_sequence, None, None

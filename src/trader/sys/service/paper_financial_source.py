@@ -228,8 +228,10 @@ if TYPE_CHECKING:
         _ReceiverQuery,
     )
     from trader.sys.service.retained_job import RetainedJob
+    from trader_domain.exec_machine import TradeCommandEvidence, TradeRecord
     from trader_domain.market_models import HubQuoteStatistics24hRead
     from trader_domain.paper_financial import PaperNativeProjection
+    from trader_domain.paper_protection import PaperStopAdjustmentPreparation
     from trader_domain.risk_inputs import NativePaperSourceV2
     from trader_domain.risk_records import RiskEventRecord, RiskStateRecord
     from trader_domain.venue_models import VenueScope
@@ -2667,6 +2669,46 @@ class NativePaperFinancialSource:
 
     async def checkpoint_protection_for(self, actor: object, desk: object, trade_id: str) -> None:
         await _protection_operation("checkpoint_protection")(actor, desk, trade_id)
+
+    async def checkpoint_adjustment_for(
+        self,
+        actor: object,
+        desk: object,
+        before: TradeRecord,
+        evidence: TradeCommandEvidence,
+        moved: TradeRecord,
+        *,
+        deadline_ns: int,
+    ) -> int:
+        return cast(
+            "int",
+            await _protection_operation("checkpoint_adjustment")(
+                actor, desk, before, evidence, moved, deadline_ns=deadline_ns
+            ),
+        )
+
+    def management_adjustment_preparation(
+        self, captured: object, writer: WriterConnection
+    ) -> PaperStopAdjustmentPreparation:
+        return cast(
+            "PaperStopAdjustmentPreparation",
+            _protection_operation("adjustment_preparation")(self, captured, writer),
+        )
+
+    def check_management_adjustment_preparation(
+        self, captured: object, writer: WriterConnection
+    ) -> PaperStopAdjustmentPreparation:
+        return cast(
+            "PaperStopAdjustmentPreparation",
+            _protection_operation("check_adjustment_preparation")(self, captured, writer),
+        )
+
+    def management_adjustment_read_deadline(
+        self, captured: object, writer: WriterConnection
+    ) -> int:
+        return cast(
+            "int", _protection_operation("adjustment_read_deadline")(self, captured, writer)
+        )
 
     def protection_outcome_payload(self, actor: object, proof: object, *, deadline_ns: int) -> str:
         return cast(

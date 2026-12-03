@@ -36,7 +36,7 @@ from trader_domain.exchange_models import (
     Side,
 )
 from trader_domain.exec_ids import DispatchPurpose, Ownership
-from trader_domain.exec_plan import DispatchPlan
+from trader_domain.exec_plan import DispatchPlan, plan_management_order
 from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketable_arrival_ns
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.lab_input import RiskSourcePublication
@@ -103,6 +103,7 @@ from trader_domain.risk_state import (
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
 from trader_domain.venue_core import (
+    CoreAlgo,
     CoreFill,
     CoreMarkObservation,
     CoreMatchedEnd,
@@ -403,6 +404,17 @@ class ReferenceManagementExecution:
 
 
 @dataclass(frozen=True, slots=True)
+class ReferenceEpisodeManagementSource:
+    """Original episode-selected native records; no accounting or authority is inferred."""
+
+    states: tuple[ReferenceManagementState, ...]
+    executions: tuple[ReferenceManagementExecution, ...]
+    indexed_boundaries: tuple[tuple[int, ReferenceFinancialBoundary], ...]
+    native_orders: tuple[CoreOrder, ...]
+    native_algos: tuple[CoreAlgo, ...]
+
+
+@dataclass(frozen=True, slots=True)
 class ReferenceFinanceSnapshot:
     """Current engine plus the exact last decision's account/state/guard projection."""
 
@@ -620,6 +632,24 @@ class ReferenceFinance:
         if state.intent_state() is None:
             raise ValueError("ORIGINAL_MANAGEMENT_FIXED_STOP_UNAVAILABLE")
         return state
+
+    def management_executions(self, selected: Profile) -> tuple[ReferenceManagementExecution, ...]:
+        """Read the actual bounded submission prefix without copying native financial history."""
+        return tuple(self._branches[selected].management_executions)
+
+    def working_management_orders(self, selected: Profile) -> tuple[CoreOrder, ...]:
+        """Original owned management orders that the same engine still reports active."""
+        row = self._branches[selected]
+        identities = {
+            item.native_order.order_id
+            for item in row.management_executions
+            if item.native_order is not None and isinstance(item.request, OrderRequest)
+        }
+        return tuple(
+            order
+            for order in row.engine.own_orders()
+            if order.order_id in identities and order.status in _ACTIVE
+        )
 
     def position(self, selected: Profile) -> ReferenceProfilePosition:
         """Read actual public quantity/orders without exporting growing fill/income history."""
@@ -859,6 +889,33 @@ class ReferenceFinance:
             )
             row.attached.add(identity)
 
+    def _cleanup_flat(self, row: _Branch, checkpoint: Callable[[], None]) -> None:
+        """Cancel this actual closed entry's remaining native protection through Core.
+
+        A working entry can still create exposure, so it retains its protection.
+        No external order or conditional is adopted and no cancellation request
+        or LIVE authority is synthesized for this ephemeral native account.
+        """
+        if row.engine.quantity or any(_working_entries(row.engine.own_orders())):
+            return
+        source = row.management_states[-1] if row.management_states else None
+        if source is None or source.quantity:
+            return
+        for algo in tuple(row.engine.algos.values()):
+            if (
+                algo.status is AlgoStatus.NEW
+                and algo.request.key == source.entry.intent.instrument_key
+                and algo.request.dispatch_key.intent_id == source.entry.intent.intent_id
+            ):
+                checkpoint()
+                self._engine_call(
+                    row,
+                    "CANCEL",
+                    partial(row.engine.cancel_conditional, algo.algo_id),
+                    source_ref=algo.algo_id,
+                )
+                checkpoint()
+
     def ingest(self, event: ReplayEvent, *, checkpoint: Callable[[], None]) -> None:
         """Consume original book boundaries, then this actual trade/funding event."""
         checkpoint()
@@ -888,6 +945,7 @@ class ReferenceFinance:
                 checkpoint()
                 self._attach_stops(row)
                 checkpoint()
+                self._cleanup_flat(row, checkpoint)
             self._next_book = book = next(self._books, None)
         if book is not None and book.before_event in self._seen_boundaries:
             raise ValueError("recorded book boundaries must retain their actual source order")
@@ -962,6 +1020,7 @@ class ReferenceFinance:
             checkpoint()
             self._attach_stops(row)
             checkpoint()
+            self._cleanup_flat(row, checkpoint)
 
         if isinstance(event, FundingSettled):
             self._funding = event
@@ -989,6 +1048,7 @@ class ReferenceFinance:
         checkpoint()
         self._attach_stops(row)
         checkpoint()
+        self._cleanup_flat(row, checkpoint)
 
     def finish(self) -> None:
         if self._next_book is not None:
@@ -1052,6 +1112,7 @@ class ReferenceFinance:
                     checkpoint()
                     self._attach_stops(row)
                     checkpoint()
+                    self._cleanup_flat(row, checkpoint)
                 finally:
                     row.current_event = original_event
 
@@ -1548,6 +1609,19 @@ class ReferenceFinance:
             raise ValueError("ORIGINAL_MANAGEMENT_HELD_STATE_JOIN_UNAVAILABLE")
         return row, entry
 
+    def management_order(self, decision: ManagementRiskDecision) -> OrderRequest:
+        """Use the one owner planner with the actual original native entry operands."""
+        source = decision.produced.state
+        original = self._branches[source.profile].engine.orders[source.entry_order_id].request
+        return plan_management_order(
+            original_request=original,
+            intent=decision.produced.intent,
+            step=decision.produced.step,
+            scope=original.scope,
+            key=original.key,
+            entry_side=original.side,
+        )
+
     def apply_management(
         self,
         decision: ManagementRiskDecision,
@@ -1562,8 +1636,7 @@ class ReferenceFinance:
         cancellation/error path. Later matching uses the existing public native
         scheduler; accepting a request is not a fill or closure claim.
         """
-        checkpoint()
-        row, entry = self._management_target(decision, request)
+        row = self._branches[decision.produced.state.profile]
         index = len(row.management_executions)
         row.management_executions.append(
             ReferenceManagementExecution(
@@ -1575,9 +1648,10 @@ class ReferenceFinance:
                 None,
             )
         )
-        native, error_type = None, None
+        native, error_type, entry = None, None, None
         try:
             checkpoint()
+            row, entry = self._management_target(decision, request)
             row.current_event = decision.event
             native = self._engine_call(
                 row,
@@ -1600,13 +1674,18 @@ class ReferenceFinance:
                         and order.request == request
                         and order.request.client_id == request.client_id
                     )
-                    or (isinstance(request, CancelRequest) and order.order_id == entry.order_id)
+                    or (
+                        isinstance(request, CancelRequest)
+                        and entry is not None
+                        and order.order_id == entry.order_id
+                    )
                 )
                 native = candidates[0] if len(candidates) == 1 else None
             row.management_executions[index] = replace(
                 row.management_executions[index], native_order=native, error_type=error_type
             )
         checkpoint()
+        self._cleanup_flat(row, checkpoint)
         return row.management_executions[index]
 
     def accept(

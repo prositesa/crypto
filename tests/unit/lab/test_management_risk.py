@@ -322,9 +322,8 @@ def test_original_management_decision_codec_and_public_class_identity(
     assert decode_recorded_wire(snapshot_codec, snapshot_wire) == snapshots
 
 
-def test_entry_request_cannot_submit_a_management_decision_without_native_mutation(
-    exit_case: ManagementExitCase,
-) -> None:
+def test_entry_request_cannot_submit_a_management_decision_without_native_mutation() -> None:
+    exit_case = management_exit_case()
     finance = exit_case.entry.runner.finance
     assert finance is not None
     decision = exit_case.decisions[0]
@@ -340,7 +339,17 @@ def test_entry_request_cannot_submit_a_management_decision_without_native_mutati
             original_entry.request,
             checkpoint=lambda: exit_case.entry.runner.checkpoint(exit_case.entry.completed),
         )
-    assert finance.snapshots() == before
+    after = finance.snapshots()
+    for actual, original in zip(after, before, strict=True):
+        assert actual.engine == original.engine
+        assert actual.boundaries == original.boundaries
+        if actual.profile is source.profile:
+            (refused,) = actual.management_executions
+            assert refused.decision == decision
+            assert refused.request == original_entry.request
+            assert refused.error_type == "ValueError"
+        else:
+            assert actual.management_executions == original.management_executions
 
 
 def test_actual_original_fixed_stop_terminal_has_no_positive_management_view() -> None:

@@ -8,6 +8,8 @@ original missing bindings remain present, including any native trade-custody gap
 
 from dataclasses import asdict, dataclass
 
+from pydantic import TypeAdapter
+
 from trader_domain.lab_financial_document import (
     FinancialEpisodeFill,
     FinancialEpisodeFunding,
@@ -16,10 +18,11 @@ from trader_domain.lab_financial_document import (
 )
 from trader_domain.lab_records import FinancialEpisodeRecord
 from trader_domain.lab_spec import JobSpec, RegistrationSource
+from trader_domain.native_wire import native_wire
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_core import CoreFill, CoreIncome
-from trader_lab.finance import ReferenceFinanceSnapshot
+from trader_lab.finance import ReferenceEpisodeManagementSource, ReferenceFinanceSnapshot
 from trader_lab.lifecycle import BoundReferenceClosureCandidate, reference_lifecycle_prefix
 
 
@@ -104,6 +107,67 @@ def _funding(index: int, original: CoreIncome) -> FinancialEpisodeFunding:
     )
 
 
+def financial_management_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeManagementSource | None:
+    """Copy this original entry's actual source, including no-fill/error/cancel records."""
+    _require_closure(job, closure, snapshot)
+    source = closure.source
+    states = tuple(
+        row
+        for row in snapshot.management_states
+        if row.job_sha256 == job.digest()
+        and row.profile is snapshot.profile
+        and row.entry == source.accepted
+        and row.entry_order_id == source.entry_order_id
+    )
+    if not states:
+        return None
+    executions = tuple(
+        row for row in snapshot.management_executions if row.decision.produced.state in states
+    )
+    exit_orders = {snapshot.engine.fills[index].order_id for index in source.exit_fill_indices}
+    for execution in executions:
+        native = execution.native_order
+        if (
+            execution.error_type is None
+            and native is not None
+            and native.request.reduce_only
+            and native.fills
+            and native.order_id not in exit_orders
+        ):
+            raise ValueError("original successful management close joins its actual episode exits")
+    algos = tuple(
+        row
+        for row in snapshot.engine.algos
+        if row.request.key == source.accepted.intent.instrument_key
+        and row.request.dispatch_key.intent_id == source.accepted.intent.intent_id
+    )
+    identities = {
+        source.entry_order_id,
+        *exit_orders,
+        *(row.native_order.order_id for row in executions if row.native_order is not None),
+        *(row.child_order_id for row in algos if row.child_order_id is not None),
+    }
+    orders = tuple(row for row in snapshot.engine.orders if row.order_id in identities)
+    last = max(
+        source.last_boundary,
+        *(row.boundary_index for row in states),
+        *(row.boundary_index for row in executions),
+    )
+    return ReferenceEpisodeManagementSource(
+        states,
+        executions,
+        tuple(
+            (index, row)
+            for index, row in enumerate(snapshot.boundaries)
+            if source.first_boundary <= index <= last
+        ),
+        orders,
+        algos,
+    )
+
+
 def financial_episode_document(
     job: JobSpec,
     closure: BoundReferenceClosureCandidate,
@@ -111,7 +175,7 @@ def financial_episode_document(
     references: FinancialEpisodeReferences,
 ) -> LabFinancialEpisodeDocument:
     """Copy the existing candidate's exact financial outputs; missing metadata stays missing."""
-    _require_closure(job, closure, snapshot)
+    management = financial_management_source(job, closure, snapshot)
     source, profile = closure.source, snapshot.engine.profile
     ending_wallet = source.ending_wallet
     if ending_wallet is None:
@@ -158,6 +222,9 @@ def financial_episode_document(
         source_sha256=references.source_sha256,
         missing_bindings=closure.missing_bindings,
         missing_facts=references.missing_facts(),
+        management_source_wire=None
+        if management is None
+        else native_wire(TypeAdapter(ReferenceEpisodeManagementSource), management),
     )
 
 

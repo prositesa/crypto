@@ -9,7 +9,7 @@ BASE/STRESS identifies the execution profile; it is never an incumbent/variant r
 from enum import StrEnum
 from typing import Annotated, Final, Literal, Self
 
-from pydantic import Field, StrictBool, model_validator
+from pydantic import Field, StrictBool, StrictStr, field_validator, model_validator
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import Asset
@@ -121,6 +121,19 @@ class LabFinancialEpisodeDocument(LabModel):
     source_sha256: Sha256Hex | None
     missing_bindings: tuple[Ref, ...]
     missing_facts: tuple[FinancialEpisodeMissing, ...]
+    management_source_wire: Annotated[
+        StrictStr | None, Field(exclude_if=lambda value: value is None)
+    ] = None
+
+    @field_validator("management_source_wire")
+    @classmethod
+    def _canonical_management_source(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        raw = value.encode("utf-8")
+        if canonical_bytes(loads_strict(raw)) != raw:
+            raise ValueError("original management source uses its canonical native wire bytes")
+        return value
 
     @model_validator(mode="after")
     def _original_join(self) -> Self:

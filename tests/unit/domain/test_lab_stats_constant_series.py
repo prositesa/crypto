@@ -71,10 +71,10 @@ def test_decimal_representations_compare_as_exact_values() -> None:
 
 
 def test_nonconstant_original_moment_and_pw_goldens_stay_nonconstant() -> None:
-    moments = raw_moments((D(1), D(2), D(3)))
+    moments = raw_moments((D(-1), D(1)))
     assert moments is not None
-    assert (moments.mean, moments.sample_variance, moments.sharpe) == (D(2), D(1), D(2))
-    assert (moments.skewness, moments.kurtosis) == (D(0), D("1.5"))
+    assert (moments.mean, moments.sample_variance, moments.sharpe) == (D(0), D(2), D(0))
+    assert (moments.skewness, moments.kurtosis) == (D(0), D(1))
     estimate = politis_white_block(tuple(map(D, range(64))), minimum=5, maximum=100)
     assert estimate is not None
     assert (estimate.selected, estimate.bandwidth, estimate.natural_cap) == (11, 13, 22)

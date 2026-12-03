@@ -1,13 +1,15 @@
 """Pure policy-packet DATA and bounded external wire; no native source/publisher claim."""
 
 import hashlib
+from dataclasses import replace
 from decimal import Decimal
 from typing import Any
 
 import pytest
 
 from trader_domain import learn_monitor_policy as monitor
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.lab_vocab import LabModel
 from trader_domain.learn_monitor_policy import (
     MonitorPolicyGateRef,
     MonitorPolicyPacket,
@@ -19,6 +21,10 @@ from trader_domain.learn_monitor_policy import (
 from trader_domain.learn_rollback import MajorPolicy, RollbackPolicy
 
 WIRE_BOUND = 32_768
+
+
+class PolicyParent(LabModel):
+    packet: MonitorPolicyPacket
 
 
 def rollback(policy_hash: str = "aa" * 32) -> RollbackPolicy:
@@ -372,3 +378,24 @@ def test_explicit_byte_bound_rejects_oversize_before_parsing(
             ValueError, match="MONITOR_POLICY_EXPLICIT_POSITIVE_BYTE_BOUND_REQUIRED"
         ):
             encode_monitor_policy(actual, max_bytes=invalid_bound)
+
+
+def test_original_parent_codec_keeps_nested_packet_wire_and_decimal_quantum() -> None:
+    original = replace(
+        rollback(), cost_ratio_max=Decimal("1E+3"), slip_cap_share_max=Decimal("0.20")
+    )
+    frozen = freeze_monitor_policy(original, major(), sources=sources(), legacy_gate_ref=gate())
+    direct = encode_monitor_policy(frozen, max_bytes=WIRE_BOUND)
+    assert b'"cost_ratio_max":"1E+3"' in direct
+    assert b'"slip_cap_share_max":"0.20"' in direct
+    parent = PolicyParent(packet=frozen)
+    nested = parent.canonical_bytes()
+    assert nested == canonical_bytes({"packet": loads_strict(direct)})
+    restored = PolicyParent.from_bytes(nested)
+    assert encode_monitor_policy(restored.packet, max_bytes=WIRE_BOUND) == direct
+    assert restored.packet.rollback.cost_ratio_max.as_tuple() == original.cost_ratio_max.as_tuple()
+    assert (
+        restored.packet.rollback.slip_cap_share_max.as_tuple()
+        == original.slip_cap_share_max.as_tuple()
+    )
+    assert restored.packet.content_sha256 == frozen.content_sha256

@@ -8,9 +8,9 @@ source remains unavailable; hashes and references do not release HOLD.
 
 from dataclasses import replace
 from hashlib import sha256
-from typing import Annotated, Final, Literal, Self
+from typing import Annotated, Final, Literal, Self, cast
 
-from pydantic import Field, StrictInt, TypeAdapter, model_validator
+from pydantic import Field, StrictInt, TypeAdapter, field_serializer, model_validator
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Ref
@@ -90,6 +90,18 @@ class MonitorPolicyPacket(LabModel):
     ]
     legacy_gate_ref: MonitorPolicyGateRef | None
     content_sha256: Sha256Hex
+
+    # Parent LabModels dump Python values through plain_object. Keep the original
+    # JSON Decimal strings there too, before that parent can normalize their quantum.
+    @field_serializer("rollback", when_used="always")
+    def _rollback_json(self, value: RollbackPolicy) -> dict[str, object]:
+        return cast(
+            "dict[str, object]", _ROLLBACK.dump_python(value, mode="json", warnings="error")
+        )
+
+    @field_serializer("major", when_used="always")
+    def _major_json(self, value: MajorPolicy) -> dict[str, object]:
+        return cast("dict[str, object]", _MAJOR.dump_python(value, mode="json", warnings="error"))
 
     @model_validator(mode="after")
     def _binding(self) -> Self:

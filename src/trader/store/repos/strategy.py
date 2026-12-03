@@ -13,19 +13,19 @@ import hashlib
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from trader.learn.promote.catalogue import CatalogueBudgetError
-from trader.learn.promote.models import INT64_MAX, MAX_DOCUMENT_BYTES
-from trader.learn.promote.strategy_registration import (
-    RegisteredRuleSource,
-    StrategyRegistration,
-    StrategyRegistrationReceipt,
-)
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
+from trader.store.promotion_catalogue import CatalogueBudgetError
 from trader.store.repos.learn_adapt import LearnAdaptRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.learn_adapt import RuleVersion
+from trader_domain.promotion_models import INT64_MAX, MAX_DOCUMENT_BYTES
+from trader_domain.strategy_registration import (
+    RegisteredRuleSource,
+    StrategyRegistration,
+    StrategyRegistrationReceipt,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable

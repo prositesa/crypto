@@ -26,6 +26,8 @@ Stop checkpoint: main source3357b45fe6 is retained; capture/runner e8ac32f2f29a4
 
 The original financial pattern reader/registration projection is integrated from reviewed59d with all five source/test files byte-identical. Its guarded repository callback keeps arbitrary physical read budgets and original deadlines without recursive alias entry. Independent matching definitions, original role/time facts and the genuine draw supplier remain HOLD; a BASE/STRESS profile is not a discovery/confirmation role. No sampler or financial formula is added, and all authored controls remain runtime UNRUN.
 
+Passive native execution-time source e419 is now integrated with exact original booking-clock sampling and typed core_content compatibility. Only newly absent execution_times is omitted from original content records; all other legacy None fields remain and known timing metadata binds normally. The same source review accepts this helper/clock scope and its sixteen controls are runtime UNRUN. Full persistent-join compatibility remains OPEN until the existing original-risk, episode and financial-document hash consumers use that same representation and their outer join is qualified. This adds no funding/exposure/cost/margin calculation and does not establish H6/STRESS2.
+
 ## One remaining-work list
 
 | Scope | Required remaining result |

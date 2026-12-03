@@ -307,6 +307,7 @@ class ServiceSpec:
     lab_job_fds: tuple[int, int, int, int] | None = None
     lab_limits: LabLimits | None = None
     lab_sandbox: Callable[[], None] | None = None
+    event_archive_root: Path | None = None
 
     def __post_init__(self) -> None:
         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
@@ -339,6 +340,11 @@ class ServiceSpec:
         self._lab_fields()
 
     def _lab_fields(self) -> None:
+        _lab_event_archive_path(self.event_archive_root)
+        if self.event_archive_root is not None and (
+            self.name != "lab" or self.lab_job_fds is None or self.model_io_fds is not None
+        ):
+            raise SupervisorError("event archive belongs only to the actual BACKTEST job channel")
         model = self.name == "lab" and self.model_io_fds is not None
         channel = self.lab_job_fds is not None or model
         if channel and not callable(self.lab_sandbox):
@@ -375,6 +381,12 @@ class ServiceSpec:
                 "TRANSFORMERS_OFFLINE": "1",
                 "HF_HUB_DISABLE_TELEMETRY": "1",
             }
+        if (
+            self.name == "lab"
+            and self.lab_job_fds is not None
+            and self.event_archive_root is not None
+        ):
+            environment["TRADER_LAB_EVENT_ARCHIVE_ROOT"] = str(self.event_archive_root)
         return environment
 
     def command(self) -> tuple[str, ...]:
@@ -1024,6 +1036,17 @@ def _lab_model_io(descriptors: tuple[int, int] | None) -> None:
             or fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE != expected
         ):
             raise SupervisorError("Lab model requires read-only/write-only FIFO descriptors")
+
+
+def _lab_event_archive_path(value: object) -> None:
+    """Native trusted declaration shape; IMAGE owns actual directory/mount metadata checks."""
+    if value is not None and (
+        not isinstance(value, Path)
+        or not value.is_absolute()
+        or ".." in value.parts
+        or "\x00" in os.fspath(value)
+    ):
+        raise SupervisorError("event archive requires an explicit absolute IMAGE path")
 
 
 def _lab_job_io(descriptors: object) -> None:
@@ -2595,8 +2618,10 @@ class LabJobLaunch:
     delivery_deadline_ns: int
     cleanup_deadline_ns: int
     lab_sandbox: Callable[[], None] | None = None
+    event_archive_root: Path | None = None
 
     def __post_init__(self) -> None:
+        _lab_event_archive_path(self.event_archive_root)
         if not callable(self.lab_sandbox):
             raise SupervisorError("BACKTEST requires its trusted IMAGE syscall policy")
         if (
@@ -2974,6 +2999,7 @@ class _ModelChannel:
                 lab_job_fds=(owned[0], owned[1], output_write, stderr_write),
                 lab_limits=launch.limits,
                 lab_sandbox=launch.lab_sandbox,
+                event_archive_root=launch.event_archive_root,
             )
             self.owner.start(row, current)
         finally:

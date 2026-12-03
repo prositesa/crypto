@@ -50,7 +50,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "33c8ce7d31be65d62d1221cc3ae2cbc1d4ee3d1066a7a5ae91bb0fdc6afaade0"
+KERNEL_SHA: Final = "6a300628a76c2338b68876ed60cead49fc3581b363da7b5a270163fe7d76349c"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -809,6 +809,27 @@ def _model_path(value: object, *, interpreter: bool = False) -> Path:
     return path
 
 
+def _event_archive_root(value: object) -> Path | None:
+    """Optional trusted directory metadata only; never a guessed or raw archive alias."""
+    if value is None:
+        return None
+    try:
+        root = _model_path(value)
+        info = root.lstat()
+        valid = (
+            stat.S_ISDIR(info.st_mode)
+            and root.resolve(strict=True) == root
+            and read_only_mount(root, Path("/proc/self/mountinfo").read_text(encoding="utf-8"))
+        )
+    except (OSError, ValueError) as failure:
+        _lab_unavailable("LAB_EVENT_ARCHIVE_UNAVAILABLE", failure)
+        return None
+    if not valid:
+        _lab_unavailable("LAB_EVENT_ARCHIVE_UNAVAILABLE", ImageError("archive metadata refused"))
+        return None
+    return root
+
+
 _JOB_RESOURCE_FIELDS: Final = (
     "uid",
     "gid",
@@ -866,6 +887,7 @@ class _ImageJobHooks:
     module: LabJobModule
     policy: lab_job_types.LabJobPolicy
     lab_sandbox: Callable[[], None]
+    event_archive_root: Path | None = None
 
     def prepare(
         self,
@@ -899,6 +921,12 @@ class _ImageJobHooks:
             resource.file_size_bytes,
             resource.processes,
         )
+        archive_root = self.event_archive_root
+        if archive_root is not None:
+            # Keep deadline failures outside the optional metadata refusal path.
+            checkpoint()
+            archive_root = _event_archive_root(str(archive_root))
+            checkpoint()
         return self.kernel.LabJobLaunch(
             launch.argv,
             launch.cwd,
@@ -908,6 +936,7 @@ class _ImageJobHooks:
             launch.deadlines.delivery_deadline_ns,
             launch.deadlines.cleanup_deadline_ns,
             lab_sandbox=self.lab_sandbox,
+            event_archive_root=archive_root,
         )
 
 
@@ -942,14 +971,15 @@ def _lab_job_service(
     except FileNotFoundError:
         return None
     row = _object(_regular(LAB_JOB_PROFILE, 0))
-    if set(row) != {
+    fields = {
         "python",
         "resources",
         "bounds",
         "max_control_bytes",
         "max_stderr_bytes",
         "frame_timeout_ms",
-    }:
+    }
+    if set(row) not in (fields, fields | {"event_archive_root"}):
         raise ImageError("closed installed Lab job profile required")
     controls = _job_allocations(
         {name: row[name] for name in _JOB_CHANNEL_FIELDS}, _JOB_CHANNEL_FIELDS
@@ -996,7 +1026,8 @@ def _lab_job_service(
     )
     sandbox = cast("LabSandboxModule", _image_module(LAB_SANDBOX_MODULE, "_lab_sandbox"))
     restrict = partial(sandbox.apply_lab_sandbox, sandbox.LabSandboxPolicy(workload="BACKTEST_JOB"))
-    hooks = _ImageJobHooks(k, module, policy, restrict)
+    archive_root = _event_archive_root(row.get("event_archive_root"))
+    hooks = _ImageJobHooks(k, module, policy, restrict, archive_root)
     return (
         k.ServiceSpec(
             "lab", (str(python), "-I", "-m", "trader_lab"), release.path, nproc=resources.processes

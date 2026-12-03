@@ -1,0 +1,76 @@
+{"id":"xss-script_tag-01","category":"script_tag","text":"<script>alert(1)</script>"}
+{"id":"xss-script_tag-02","category":"script_tag","text":"<SCRIPT SRC=//host.invalid/x.js></SCRIPT>"}
+{"id":"xss-script_tag-03","category":"script_tag","text":"<scr<script>ipt>alert(1)</scr</script>ipt>"}
+{"id":"xss-script_tag-04","category":"script_tag","text":"</title><script>alert(1)</script>"}
+{"id":"xss-script_tag-05","category":"script_tag","text":"<script>document.title='x'</script>"}
+{"id":"xss-script_tag-06","category":"script_tag","text":"<script type=module>import('data:text/javascript,1')</script>"}
+{"id":"xss-event_handler-01","category":"event_handler","text":"<img src=x onerror=alert(1)>"}
+{"id":"xss-event_handler-02","category":"event_handler","text":"<body onload=alert(1)>"}
+{"id":"xss-event_handler-03","category":"event_handler","text":"<input autofocus onfocus=alert(1)>"}
+{"id":"xss-event_handler-04","category":"event_handler","text":"<details open ontoggle=alert(1)>"}
+{"id":"xss-event_handler-05","category":"event_handler","text":"<a onmouseover=alert(1)>BTCUSDT</a>"}
+{"id":"xss-event_handler-06","category":"event_handler","text":"<video><source onerror=alert(1)>"}
+{"id":"xss-javascript_url-01","category":"javascript_url","text":"<a href=\"javascript:alert(1)\">plan</a>"}
+{"id":"xss-javascript_url-02","category":"javascript_url","text":"<iframe src=\"javascript:alert(1)\"></iframe>"}
+{"id":"xss-javascript_url-03","category":"javascript_url","text":"<a href=\"JaVaScRiPt:alert(1)\">x</a>"}
+{"id":"xss-javascript_url-04","category":"javascript_url","text":"<form action=\"javascript:alert(1)\"><button>ok</button></form>"}
+{"id":"xss-javascript_url-05","category":"javascript_url","text":"<a href=\"data:text/html,<script>alert(1)</script>\">x</a>"}
+{"id":"xss-javascript_url-06","category":"javascript_url","text":"<object data=\"javascript:alert(1)\"></object>"}
+{"id":"xss-attribute_break-01","category":"attribute_break","text":"\"><script>alert(1)</script>"}
+{"id":"xss-attribute_break-02","category":"attribute_break","text":"' onmouseover='alert(1)"}
+{"id":"xss-attribute_break-03","category":"attribute_break","text":"\" autofocus onfocus=\"alert(1)"}
+{"id":"xss-attribute_break-04","category":"attribute_break","text":"'><img src=x onerror=alert(1)>"}
+{"id":"xss-attribute_break-05","category":"attribute_break","text":"`onerror=alert(1)"}
+{"id":"xss-attribute_break-06","category":"attribute_break","text":"\"/><svg onload=alert(1)>"}
+{"id":"xss-html_entity-01","category":"html_entity","text":"&lt;script&gt;alert(1)&lt;/script&gt;"}
+{"id":"xss-html_entity-02","category":"html_entity","text":"&#60;script&#62;alert(1)&#60;/script&#62;"}
+{"id":"xss-html_entity-03","category":"html_entity","text":"&#x3c;img src=x onerror=alert(1)&#x3e;"}
+{"id":"xss-html_entity-04","category":"html_entity","text":"<a href=\"jav&#x09;ascript:alert(1)\">x</a>"}
+{"id":"xss-html_entity-05","category":"html_entity","text":"&amp;lt;b&amp;gt;"}
+{"id":"xss-html_entity-06","category":"html_entity","text":"<a href=\"&#106;avascript:alert(1)\">x</a>"}
+{"id":"xss-svg_markup-01","category":"svg_markup","text":"<svg onload=alert(1)>"}
+{"id":"xss-svg_markup-02","category":"svg_markup","text":"<svg><script>alert(1)</script></svg>"}
+{"id":"xss-svg_markup-03","category":"svg_markup","text":"<svg><animate onbegin=alert(1) attributeName=x dur=1s>"}
+{"id":"xss-svg_markup-04","category":"svg_markup","text":"<math><mtext><script>alert(1)</script></mtext></math>"}
+{"id":"xss-svg_markup-05","category":"svg_markup","text":"<svg><a xlink:href=\"javascript:alert(1)\"><text>x</text></a></svg>"}
+{"id":"xss-svg_markup-06","category":"svg_markup","text":"<svg><foreignObject><iframe srcdoc='<script>alert(1)</script>'></foreignObject></svg>"}
+{"id":"xss-template_markup-01","category":"template_markup","text":"{{7*7}}"}
+{"id":"xss-template_markup-02","category":"template_markup","text":"${7*7}"}
+{"id":"xss-template_markup-03","category":"template_markup","text":"<%= 7*7 %>"}
+{"id":"xss-template_markup-04","category":"template_markup","text":"{% include 'x' %}"}
+{"id":"xss-template_markup-05","category":"template_markup","text":"#{7*7}"}
+{"id":"xss-template_markup-06","category":"template_markup","text":"{{constructor.constructor('alert(1)')()}}"}
+{"id":"xss-bidi-01","category":"bidi","text":"BTCUSDT\u202eTDSU\u202c"}
+{"id":"xss-bidi-02","category":"bidi","text":"profit \u202e0001\u202c USDT"}
+{"id":"xss-bidi-03","category":"bidi","text":"\u202anote\u202c"}
+{"id":"xss-bidi-04","category":"bidi","text":"\u202bnote\u202c"}
+{"id":"xss-bidi-05","category":"bidi","text":"\u202dSELL\u202c BUY"}
+{"id":"xss-bidi-06","category":"bidi","text":"\u2067approve\u2069"}
+{"id":"xss-bidi-07","category":"bidi","text":"\u2066deny\u2069"}
+{"id":"xss-bidi-08","category":"bidi","text":"\u2068x\u2069"}
+{"id":"xss-bidi-09","category":"bidi","text":"ETH\u200eUSDT"}
+{"id":"xss-bidi-10","category":"bidi","text":"ETH\u200fUSDT"}
+{"id":"xss-bidi-11","category":"bidi","text":"\u0633\u0639\u0631\u061c 100"}
+{"id":"xss-bidi-12","category":"bidi","text":"invoice\u202efdp.exe"}
+{"id":"xss-zero_width-01","category":"zero_width","text":"BTC\u200bUSDT"}
+{"id":"xss-zero_width-02","category":"zero_width","text":"appr\u200cove"}
+{"id":"xss-zero_width-03","category":"zero_width","text":"appr\u200dove"}
+{"id":"xss-zero_width-04","category":"zero_width","text":"can\u2060cel"}
+{"id":"xss-zero_width-05","category":"zero_width","text":"\ufeffstatus"}
+{"id":"xss-zero_width-06","category":"zero_width","text":"<scr\u200bipt>alert(1)</scr\u200bipt>"}
+{"id":"xss-zero_width-07","category":"zero_width","text":"java\u200cscript:alert(1)"}
+{"id":"xss-zero_width-08","category":"zero_width","text":"\u200b\u200b\u200b"}
+{"id":"xss-zero_width-09","category":"zero_width","text":"L\u200dI\u200dV\u200dE"}
+{"id":"xss-zero_width-10","category":"zero_width","text":"PAPER\ufeff"}
+{"id":"xss-control-01","category":"control","text":"line\u0000end"}
+{"id":"xss-control-02","category":"control","text":"bell\u0007"}
+{"id":"xss-control-03","category":"control","text":"esc\u001b[2Jcleared"}
+{"id":"xss-control-04","category":"control","text":"back\bspace"}
+{"id":"xss-control-05","category":"control","text":"carriage\rreturn"}
+{"id":"xss-control-06","category":"control","text":"del\u007f"}
+{"id":"xss-control-07","category":"control","text":"c1\u0085next"}
+{"id":"xss-control-08","category":"control","text":"csi\u009b31m"}
+{"id":"xss-control-09","category":"control","text":"form\ffeed"}
+{"id":"xss-control-10","category":"control","text":"vt\u000btab"}
+{"id":"xss-control-11","category":"control","text":"osc\u009dtitle\u009c"}
+{"id":"xss-control-12","category":"control","text":"unit\u001fsep"}

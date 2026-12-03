@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import sqlite3
 import threading
 from typing import TYPE_CHECKING
 
@@ -234,5 +235,55 @@ def test_physical_child_sql_expiry_restores_the_original_owner_parent_lease(
             check=_check(owner, parent_deadline, TimeoutError("original parent read expired")),
         ) == [(1,)]
         assert await owner.run(lambda writer: writer._active_read_budget()) is None
+
+    asyncio.run(scenario())
+
+
+def test_primary_sql_error_remains_visible_after_native_metadata_deadline(
+    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        await owner.run(lambda writer: _append(writer, owner, "original prefix before SQL failure"))
+        deadline = clock.monotonic_ns() + _WAIT_NS
+        expiry = TimeoutError("original post-error metadata read horizon expired")
+        original_publish = NativeAuditPrefix.publish
+        primary: list[sqlite3.Error] = []
+        handles: list[WriterConnection] = []
+        postlude_errors: list[BaseException | None] = []
+
+        def missing_table(writer: WriterConnection) -> object:
+            handles.append(writer)
+            try:
+                return writer.query("SELECT * FROM original_missing_owner_read_table")
+            except sqlite3.Error as error:
+                assert clock.monotonic_ns() < deadline
+                assert writer._read_budget_error is None
+                primary.append(error)
+                raise
+
+        def original_retirement(prefix: NativeAuditPrefix) -> None:
+            if prefix is owner._audit_prefix:
+                assert primary
+                clock.advance_ns(deadline - clock.monotonic_ns())
+                original_publish(prefix)
+                postlude_errors.append(handles[0]._read_budget_error)
+            else:
+                original_publish(prefix)
+
+        with monkeypatch.context() as retirement:
+            retirement.setattr(NativeAuditPrefix, "publish", original_retirement)
+            with pytest.raises(BaseExceptionGroup) as caught:
+                await owner.run_read(missing_table, check=_check(owner, deadline, expiry))
+        assert len(caught.value.exceptions) == 2
+        assert primary[0].sqlite_errorcode == 1  # Native SQLITE_ERROR, independent wire value.
+        assert caught.value.exceptions[0] is primary[0]
+        assert caught.value.exceptions[1] is expiry
+        assert postlude_errors == [expiry]
+        assert await owner.run(lambda writer: writer._active_read_budget()) is None
+        assert owner.observe_configuration(clock.monotonic_ns() + _WAIT_NS) is not None
+        sequence = await owner.run(lambda writer: _append(writer, owner, "legacy FULL restored"))
+        assert await owner.run(lambda writer: AuditLog(writer, clock).payload(sequence)) == {
+            "marker": "legacy FULL restored"
+        }
 
     asyncio.run(scenario())

@@ -160,8 +160,26 @@ class WriterThread:
                     if writer._active_read_budget() is not None  # noqa: SLF001 -- Same owned native Writer lease.
                     else writer.read_budget(read_check)
                 )
-                with budget:
-                    return self._work(operation)
+                primary_sql: sqlite3.Error | None = None
+
+                def read_operation(handle: WriterConnection) -> T:
+                    nonlocal primary_sql
+                    try:
+                        return operation(handle)
+                    except sqlite3.Error as error:
+                        if handle._read_budget_error is None:  # noqa: SLF001 -- Original Writer's actual VM/deadline translation state.
+                            primary_sql = error
+                        raise
+
+                try:
+                    with budget:
+                        return self._work(read_operation)
+                except BaseException as error:
+                    if primary_sql is not None and error is not primary_sql:
+                        raise BaseExceptionGroup(
+                            "Original owner read SQL and cleanup both failed", [primary_sql, error]
+                        ) from None
+                    raise
             return self._work(operation)
         finally:
             # Retire before Future.set_result can wake the caller. Otherwise an

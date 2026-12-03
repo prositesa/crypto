@@ -13,7 +13,7 @@ transfers, credentials, configuration other than limits, or any AI path; no verb
 material, a signature, signed bytes or a listenKey (AMENDMENT 5 section 8). The MV22 venue.*
 verbs join this table with MV22. Phase 17 FN0 pins its own verbs at the end of this module
 (``PORTAL_VERB_SPECS``, P17 PLAN 4.4), among them the portal's settings.set; they are not in
-``VERB_RULES`` and core.sock serves none of them until its handler task lands.
+``VERB_RULES`` only as their handlers land; FN21 serves audit.verify with its existing read peers.
 
 Read replies carry ``rows``: each row an ordered tuple of (field, value) pairs whose values are
 closed scalars (text, integer, boolean or null; decimals travel as text). AdminApi maps the
@@ -92,6 +92,7 @@ class AdminVerb(StrEnum):
     LIMITS_SET = "limits.set"
     RECON_RESOLVE = "recon.resolve"
     RELEASE_SCHEMAS = "release.schemas"
+    AUDIT_VERIFY = "audit.verify"
 
 
 @dataclass(frozen=True, slots=True)
@@ -109,6 +110,7 @@ _RELEASE_READ: Final = VerbRule(VerbKind.READ, frozenset({ROOT_UID}), Confirmati
 VERB_RULES: Final = MappingProxyType(
     {
         AdminVerb.RELEASE_SCHEMAS: _RELEASE_READ,
+        AdminVerb.AUDIT_VERIFY: _READ,
         AdminVerb.ACCOUNT_SNAPSHOT: _READ,
         AdminVerb.ACCOUNT_SUBSCRIBE: _READ,
         AdminVerb.ORDERS_LIST: _READ,
@@ -282,6 +284,12 @@ class ReleaseSchemasRequest(_Request):
     verb: Literal["release.schemas"]
 
 
+class AuditVerifyRequest(_Request):
+    """Full original chain only; no caller mode or checkpoint."""
+
+    verb: Literal["audit.verify"]
+
+
 class LiveStopRequest(_Request):
     """One click: the press itself is the confirmation."""
 
@@ -351,6 +359,7 @@ class ReadReply(_Wire):
         "risk.status",
         "safebox.status",
         "release.schemas",
+        "audit.verify",
     ]
     as_of_utc_ns: _Nat
     rows: Annotated[tuple[Row, ...], Field(max_length=MAX_ROWS)]
@@ -371,6 +380,22 @@ class ReadReply(_Wire):
             raise ValueError("release schemas needs the exact database pair")
         for row, name in zip(self.rows, _RELEASE_DATABASES, strict=True):
             _release_schema_row(row, name)
+        return self
+
+    @model_validator(mode="after")
+    def audit_verification_row(self) -> Self:
+        if self.verb != "audit.verify":
+            return self
+        fields = ("database_name", "sequence", "row_hash", "verified_utc_ns", "elapsed_ns", "full")
+        if len(self.rows) != 1 or tuple(name for name, _ in self.rows[0]) != fields:
+            raise ValueError("audit verification fields differ")
+        database, sequence, digest, verified, elapsed, full = (value for _, value in self.rows[0])
+        if database != "core.db" or not _schema_integer(sequence, 0) or not _schema_hash(digest):
+            raise ValueError("audit verification head differs")
+        if not _schema_integer(verified, 0) or not _schema_integer(elapsed, 0) or full is not True:
+            raise ValueError("audit verification facts differ")
+        if self.as_of_utc_ns != verified:
+            raise ValueError("audit verification timestamp differs")
         return self
 
 
@@ -416,6 +441,7 @@ AdminRequest = (
     | RiskStatusRequest
     | SafeboxStatusRequest
     | ReleaseSchemasRequest
+    | AuditVerifyRequest
     | LiveStopRequest
     | EmergencyStopRequest
     | EmergencyCloseOutRequest
@@ -497,8 +523,8 @@ def peer_may(verb: AdminVerb, uid: int) -> bool:
 
 # Phase 17 FN0 (P17 PLAN 4.4): declarative permission pins of the portal verbs; no handlers or
 # payload schemas yet. Complex manual-order payload schemas need their own producer contracts and
-# are not invented here. These verbs are disjoint from AdminVerb, so rule_of and peer_may refuse
-# them.
+# are not invented here. Only audit.verify has an implemented AdminVerb handler; the other
+# pending portal verbs remain outside rule_of and peer_may.
 
 
 class PortalVerb(StrEnum):

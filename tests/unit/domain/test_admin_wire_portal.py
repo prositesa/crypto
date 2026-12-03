@@ -142,9 +142,16 @@ def test_verb_table_is_immutable() -> None:
         mutable[PortalVerb.WIZARD_STATUS] = PORTAL_VERB_SPECS[PortalVerb.WIZARD_STATUS]
 
 
-def test_portal_pins_stay_apart_from_the_served_phase_5_verbs() -> None:
-    assert not {verb.value for verb in PortalVerb} & {verb.value for verb in AdminVerb}
+def test_only_implemented_audit_verification_joins_the_served_verbs() -> None:
+    assert {verb.value for verb in PortalVerb} & {verb.value for verb in AdminVerb} == {
+        "audit.verify"
+    }
     for verb in PortalVerb:
+        if verb is PortalVerb.AUDIT_VERIFY:
+            rule = rule_of(verb.value)
+            assert rule is not None
+            assert rule.peers == PORTAL_VERB_SPECS[verb].peers
+            continue
         assert rule_of(verb.value) is None
         for uid in (0, 1000, 1002, 1003):
             assert not peer_may(verb, uid)  # type: ignore[arg-type]

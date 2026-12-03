@@ -7,7 +7,8 @@ speaks admin_wire over one Unix connection and prints the reply.
 
 Commands: ``status`` (live.status), ``risk`` (risk.status), ``orders`` (orders.list),
 ``positions`` (account.snapshot), ``recon`` (recon.report), ``journal`` (journal.tail),
-``live stop`` (one click), and ``emergency stop``, ``close-all`` and ``cancel-entries``, which
+``audit verify`` (fresh full chain), ``live stop`` (one click), and ``emergency stop``,
+``close-all`` and ``cancel-entries``, which
 need ``--confirm`` (the one confirmation of 4.3; without it nothing is sent). No command
 exists for GO LIVE, limits or resume: those are his acts on the safe-box page or the portal.
 
@@ -29,6 +30,7 @@ from trader_domain.admin_wire import (
     AccountUpdate,
     AdminReply,
     AdminRequest,
+    AuditVerifyRequest,
     DoneReply,
     EmergencyCancelEntriesRequest,
     EmergencyCloseOutRequest,
@@ -79,6 +81,8 @@ def _parser() -> argparse.ArgumentParser:
     recon.add_argument("--venue", required=True, choices=[v.value for v in VenueId])
     journal = commands.add_parser("journal")
     journal.add_argument("--limit", type=int, default=50)
+    audit = commands.add_parser("audit")
+    audit.add_argument("action", choices=["verify"])
     live = commands.add_parser("live")
     live.add_argument("action", choices=["stop"])
     emergency = commands.add_parser("emergency")
@@ -127,6 +131,8 @@ def _request(  # noqa: PLR0911 - one return per command
         return JournalTailRequest.model_validate(
             {**base, "verb": "journal.tail", "limit": arguments.limit}
         )
+    if command == "audit":
+        return AuditVerifyRequest.model_validate({**base, "verb": "audit.verify"})
     if command == "live":
         return LiveStopRequest.model_validate({**base, "verb": "live.stop"})
     if not arguments.confirm:

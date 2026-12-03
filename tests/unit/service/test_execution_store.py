@@ -16,6 +16,7 @@ from types import MappingProxyType, SimpleNamespace
 
 import pytest
 
+from tests.security.log_support import core_diagnostic_sinks as core_diagnostic_sinks  # noqa: PLC0414 -- Opt-in fixture.
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import row
 from tests.unit.service.test_app import make_ports, settings_at
@@ -67,6 +68,7 @@ def assert_writer_released(settings: Settings, ports: app.ServicePorts) -> None:
         reopened.close()
 
 
+@pytest.mark.usefixtures("core_diagnostic_sinks")
 def test_production_factory_binds_actual_runtime_with_validated_registered_wait_budget(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

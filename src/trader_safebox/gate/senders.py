@@ -43,6 +43,7 @@ from trader_safebox.sign import SignedRequest, SigningRefusedError, binance, byb
 from trader_safebox.vault.clock import Clock
 from trader_safebox.vault.errors import VaultError
 from trader_safebox.vault.keys import HmacSigningKey, KeyCustodyShape, KeyManager, SigningKey
+from trader_safebox.vault.prepared import PreparedKeySource
 from trader_safebox.venues import CanonicalRequest, Kind
 from trader_safebox.wire import FaultPhase, Venue
 
@@ -148,6 +149,23 @@ class VaultKeys:
                 return None
             self._keys[venue] = found
             return found
+
+    def prepare_staged(self, venue: Venue) -> PreparedKeySource | None:
+        """Load an asymmetric candidate for private checks without changing active keys."""
+        if venue in self._hmac:
+            return None
+        holder: SigningKey | None = None
+        candidate: PreparedKeySource | None = None
+        try:
+            holder = self._manager.signer(KEY_LABELS[venue], staged=True)
+            candidate = PreparedKeySource(venue=venue, holder=holder)
+        except (VaultError, ValueError):
+            return None
+        else:
+            return candidate
+        finally:
+            if candidate is None and holder is not None:
+                holder.close()
 
     def drop(self, venue: Venue) -> None:
         """Forget and wipe a venue's key (a rotation's safe point loads the new one)."""

@@ -14,6 +14,7 @@ from trader_domain.admin_wire import (
     AdminReply,
     AdminRequest,
     AdminVerb,
+    AuditVerifyRequest,
     Confirmation,
     DoneReply,
     EmergencyCancelEntriesRequest,
@@ -78,6 +79,7 @@ def test_the_verb_list_is_pinned_to_4_3_as_amended() -> None:
         "limits.set",
         "recon.resolve",
         "release.schemas",
+        "audit.verify",
     ]
     assert set(admin_wire.VERB_RULES) == set(AdminVerb)
     assert not {v.value for v in AdminVerb} & set(READ_ONLY_VERBS)
@@ -108,7 +110,7 @@ def test_no_verb_exists_for_the_forbidden_paths(verb: str) -> None:
 
 def test_the_peer_matrix_is_exact() -> None:
     reads = {v for v, r in admin_wire.VERB_RULES.items() if r.kind is VerbKind.READ}
-    assert len(reads) == 11
+    assert len(reads) == 12
     expected = {verb: {0, 1002} for verb in AdminVerb}
     expected[AdminVerb.RELEASE_SCHEMAS] = {0}
     expected[AdminVerb.LIVE_STOP] = {0, 1002, 1003}
@@ -189,6 +191,7 @@ REQUESTS: list[AdminRequest] = [
         venue=VenueId.OKX,
         reason=REASON,
     ),
+    AuditVerifyRequest(v=1, request_id="r19", verb="audit.verify"),
 ]
 
 

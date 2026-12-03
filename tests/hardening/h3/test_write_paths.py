@@ -746,12 +746,25 @@ def test_every_admin_verb_on_the_composed_admin_api_leaves_no_byte(
     for request in taw.REQUESTS:
         peers = VERB_RULES[AdminVerb(request.verb)].peers
         assert peers, request.verb
-        # Closed codec DATA for this metadata verb; every other port answer stays unchanged.
-        ports.read_result = (
-            ReadResult(13, taw._release_rows())
-            if request.verb == "release.schemas"
-            else ReadResult(7, ((("state", "ACKED"),),))
-        )
+        # Closed codec DATA only; this in-memory row claims no actual Store verification.
+        if request.verb == "release.schemas":
+            ports.read_result = ReadResult(13, taw._release_rows())
+        elif request.verb == "audit.verify":
+            ports.read_result = ReadResult(
+                7,
+                (
+                    (
+                        ("database_name", "core.db"),
+                        ("sequence", 0),
+                        ("row_hash", "0" * 64),
+                        ("verified_utc_ns", 7),
+                        ("elapsed_ns", 0),
+                        ("full", True),
+                    ),
+                ),
+            )
+        else:
+            ports.read_result = ReadResult(7, ((("state", "ACKED"),),))
         reply = asyncio.run(admin.handle(min(peers), request))
         assert reply is not None
         answered.add(request.verb)

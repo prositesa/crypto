@@ -16,6 +16,7 @@ import re
 from typing import TYPE_CHECKING, Protocol
 
 from trader.admin.api.api import ReadResult
+from trader.admin.audit.verification import AuditVerification, VerificationBusyError
 from trader.store.audit_db import AuditIntegrityError, now
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError, SchemaFact
@@ -29,6 +30,7 @@ from trader_domain.admin_wire import (
     MAX_ROWS,
     MAX_TEXT,
     AdminRequest,
+    AuditVerifyRequest,
     FillsListRequest,
     JournalTailRequest,
     LiveStatusRequest,
@@ -388,6 +390,7 @@ class StoreAdminReads:
         risk: RiskReadPort | None = None,
         integrity: IntegrityObserver | None = None,
         schemas: SchemaReads | None = None,
+        audit: AuditVerification | None = None,
     ) -> None:
         if type(timeout_ms) is not int or timeout_ms <= 0:
             raise AdminReadError("ADMIN_READ_WAIT_REQUIRED")
@@ -400,6 +403,11 @@ class StoreAdminReads:
             raise AdminReadError("ADMIN_INTEGRITY_OBSERVER_REQUIRED")
         if schemas is not None and schemas.core_owner is not owner:
             raise AdminReadError("ADMIN_SCHEMA_OWNER_REQUIRED")
+        if audit is not None and (
+            type(audit) is not AuditVerification or audit.core_owner is not owner
+        ):
+            raise AdminReadError("ADMIN_AUDIT_OWNER_REQUIRED")
+        self._audit = audit
         self._schemas = schemas
         self._repository = AdminReadRepository(owner, timeout_ms=timeout_ms)
         self._timeout_ms = timeout_ms
@@ -435,7 +443,23 @@ class StoreAdminReads:
         )
         return ReadResult(now(self._clock), rows)
 
+    async def _audit_status(self) -> ReadResult | None:
+        if self._audit is None:
+            return None
+        receipt = await self._audit.verify(full=True)
+        row = _row(
+            database_name=receipt.head.database_name,
+            sequence=receipt.head.sequence,
+            row_hash=receipt.head.row_hash,
+            verified_utc_ns=receipt.verified_utc_ns,
+            elapsed_ns=receipt.elapsed_ns,
+            full=receipt.full,
+        )
+        return ReadResult(receipt.verified_utc_ns, (row,))
+
     async def _status(self, checked: AdminRequest) -> ReadResult | None:
+        if isinstance(checked, AuditVerifyRequest):
+            return await self._audit_status()
         if isinstance(checked, ReleaseSchemasRequest):
             return await self._schemas_status()
         if isinstance(checked, LiveStatusRequest) and self._authority is not None:
@@ -471,6 +495,7 @@ class StoreAdminReads:
                     LiveStatusRequest,
                     RiskStatusRequest,
                     ReleaseSchemasRequest,
+                    AuditVerifyRequest,
                 ),
             ):
                 return None
@@ -480,19 +505,27 @@ class StoreAdminReads:
                 and checked.book is not RiskBook.LIVE
             ):
                 return None
-            async with asyncio.timeout(self._timeout_ms / 1000):
-                result = await self._read(checked)
-                if result is None:
-                    return None
-                encode_reply(
-                    ReadReply(
-                        v=1,
-                        request_id=checked.request_id,
-                        verb=checked.verb,
-                        as_of_utc_ns=result.as_of_utc_ns,
-                        rows=result.rows,
-                    )
+            if isinstance(checked, AuditVerifyRequest):
+                # The same verifier owns its explicit native read deadline and cancellation drain.
+                result = await self._audit_status()
+            else:
+                async with asyncio.timeout(self._timeout_ms / 1000):
+                    result = await self._read(checked)
+            if result is None:
+                return None
+            encode_reply(
+                ReadReply(
+                    v=1,
+                    request_id=checked.request_id,
+                    verb=checked.verb,
+                    as_of_utc_ns=result.as_of_utc_ns,
+                    rows=result.rows,
                 )
+            )
+        except BaseExceptionGroup as failure:
+            if verb == "audit.verify" and failure.subgroup(AuditIntegrityError) is not None:
+                self._integrity_failed(verb)
+            raise
         except AuditIntegrityError:
             if verb is not None:
                 self._integrity_failed(verb)
@@ -503,6 +536,7 @@ class StoreAdminReads:
             StoreError,
             MigrationError,
             WriterClosedError,
+            VerificationBusyError,
             TimeoutError,
             ValueError,
             TypeError,

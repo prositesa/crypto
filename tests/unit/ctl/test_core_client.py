@@ -59,6 +59,7 @@ def run(words: list[str], send: Recorder) -> tuple[int, str]:
         (["positions"], "account.snapshot"),
         (["recon", "--venue", "BYBIT"], "recon.report"),
         (["journal", "--limit", "5"], "journal.tail"),
+        (["audit", "verify"], "audit.verify"),
         (["live", "stop"], "live.stop"),
         (["emergency", "stop", "--confirm"], "emergency.stop"),
         (["close-all", "--confirm"], "emergency.close_all"),

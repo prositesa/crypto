@@ -122,7 +122,7 @@ if TYPE_CHECKING:
     from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper import PaperRepository
     from trader.store.repos.paper_risk import PaperRiskRepository
-    from trader.store.runtime import ExecutionStoreRuntime
+    from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
     from trader.sys.service.management_runtime import (
         NativeManagementAdmission,
         NativeManagementRuntime,
@@ -533,6 +533,38 @@ def _record_original_primary_query_source(
         return actual
 
     monkeypatch.setattr(paper, "_primary_query_source", observed)
+
+
+def _record_actual_configuration_observation(
+    owner: NativePaperExecution, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Expose missing/changed original Core observations without replacing a result."""
+    store = owner._origin.store
+    core = store.core_writer
+    original = store.observe_configuration
+
+    def observed(
+        baseline: ConfigurationGeneration, *, deadline_ns: int
+    ) -> ConfigurationGeneration | None:
+        actual = original(baseline, deadline_ns=deadline_ns)
+        if actual is None or actual != baseline:
+            print(  # noqa: T201 -- Only original observation availability/lifetime booleans, never values or credentials.
+                "P11-NORMAL-CONFIGURATION-OBSERVATION "
+                + json.dumps(
+                    {
+                        "result": "MISSING" if actual is None else "CHANGED",
+                        "within_original_deadline": store.clock.monotonic_ns() < deadline_ns,
+                        "same_core_owner": store._core is core,
+                        "core_closed": core.closed,
+                        "same_clock": core.clock is store.clock,
+                    },
+                    sort_keys=True,
+                ),
+                flush=True,
+            )
+        return actual
+
+    monkeypatch.setattr(store, "observe_configuration", observed)
 
 
 def _record_original_collect(
@@ -1408,6 +1440,7 @@ def _run_original_ai_management(  # noqa: C901, PLR0913, PLR0915 -- One shared a
                 ) as (service, owner),
             ):
                 await service.start_execution()
+                _record_actual_configuration_observation(owner, monkeypatch)
                 _record_original_primary_query_source(owner, monkeypatch)
                 (
                     published_script,

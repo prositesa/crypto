@@ -29,6 +29,8 @@ Public L0 ManagementIntentState(*, quantity, stop, state_ver) at726743c609 permi
 
 The existing NativeManagementEntryOrigin/capture/codec definitions are extracted atd02d92d848 into management_entry_capture.py, with same-object old-name reexports. Six definitions, four constants and all eight remaining composition bodies preserve their original AST; PaperPlans is unchanged. Source C0 and receiving Ruff/format/strict8 PASS. The class module name changes, while persisted JSON remains unchanged; no management-origin pickle consumer was found. P9 still needs its actual accepted-prefix/current Settings/profile/factory and before-FULL runtime qualification.
 
+The original reducing OrderRequest builder is now shared as `exec_plan.plan_management_order` at58bb785fc8, with the same `system_envelope` definition reexported by Core and actual PAPER service delegation. Core book boundaries and all Risk/Guard/H/FULL/admission checks remain unchanged; BACKTEST is raw DATA only. SAME source review C0, receiving Ruff/format/strict6 PASS. The independent PAPER parity case and raw invalid-input controls remain Linux UNRUN. New scenario01c87c8e4b reuses the original service/order path, requires an executed flat close plus settled protection and closed Core FULL, then physically closes/reopens the SAME files and recovers the exact result with zero SYSTEM resends. Its source/static1 passes; no successful FULL/restart execution is yet claimed.
+
 ## Source and authority
 
 - Continue PR28, `codex/p11-position-management`, owned by Root Codex ef34 / win-naji.

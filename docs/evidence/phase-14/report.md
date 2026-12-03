@@ -25,6 +25,28 @@ reference, not native ENTRY custody. Same integrated source review C0 and scoped
 Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade below,
 with qualifying/native acceptance still open.
 
+The bounded terminal follow-up on exact1f3d8929e85cb9c5d72c4b2883f002350f226ab4
+completed **3PASS/2FAIL** in166.43s, without skips/deselection. Both original
+native PPS cancellation variants and the direct native stop fill-ID join now pass.
+The two genuine terminal reconciliation controls still fail after actual
+completion/CLOSED persistence: the original decoder raises
+PAPER_PROTECTION_ORIGINAL_FILL_PLAN_IMAGE_CHANGED. The opening PRIMARY origin
+contains opening fills, while a completed checkpoint also contains verified
+reductions; the owner is carrying the original checked reduction proof through
+that decoder. Equality is not being weakened to an unproved subset. Source3 and
+its real causal/safety controls remain under construction/review. Original
+archive11300B/7members,
+SHA56a0205065f61c3804a84452d656bff2e0c2bcbc820fe55e81dd27b25a0b0f71,
+verified source/CRC/bytes and ownedDocker0, no native/SSH. Diagnostic grade only.
+
+Whole official static check on exacta5c329c5f44e186ae4d5305c4192ea1d17351c35
+checked203 Python files; typing/style/fence checks passed. It remains RED only
+for three historical closed-P5 source pins (exit-evidence rows1609,1647,1683).
+Their original hashes/evidence were preserved. The one shared workflow owner is
+repairing the original historical-reference classification; no ledger repin or
+alternate qualification path is used. Canonical log is
+.cache/integration/p14-resume-20261203/static-a5c329c5/pregate.log.
+
 Latest failed/affected Linux result on exact
 `94eb705feab1751cbfc2c90451a4b928da1c3bb4`: **176PASS/0FAIL** in37.76s,
 with no skips or deselection. This executed the repaired canonical ENTRY custody
@@ -56,15 +78,18 @@ The original stdout is102,368,108B because pytest expanded nested owner assertio
 it stays canonical/local under the existing25MiB file policy, and the ZIP remains
 excluded by its suffix. Future owned assertions will report bounded scalar facts.
 
-The separate native MonitorPolicy publisher on the actual P16 carrier27c521
-completed diagnostic5PASS/10FAIL. The measured first cause is absent original
-P16 catalog declarations for three MAJOR durations; the Source owner is adding
-those approved HUMAN keys, without runtime fallback or unpinned active values.
-The four-leaf publisher deadline repairs and exact native int-to-Decimal bridge
-are reviewed source C0; original20-case follow-up requires that actual catalog.
-Its archive8233B/SHAcb55dab9ce63343e94c65e1239253ad0dd590967898812b6fff9eca37acf6b7d
-and exact clean source/ownedDocker0 are retained. Earlier custody/clock/config
-342PASS results below retain their original diagnostic scope.
+The native MonitorPolicy follow-up on actual P16 carrier7d5811 completed
+**126PASS/2FAIL** in69.69s, without skips/deselection. The original absent
+three-duration cause is repaired by the owner's b514 declarations; all108
+original catalog cases passed. Two own controls supplied a non-Decimal LR44 pin
+and expected presentation scale before the original PolicyEntry canonical codec.
+The test-only successor1677 uses the actual native contracts; product source is
+byte-identical. Its20 affected controls plus9 original export controls are frozen
+for the official follow-up, with no outcome inferred here. Original RED archive
+5682B/7members/SHA690ba28a00401546a1c48b27811e8ec83be256e454fc1fa35958859efc70cd49,
+exact clean source/ownedDocker0 verified, no native/SSH. The prior27c521
+5PASS/10FAIL archivecb55dab9 remains historical. No HUMAN issuer/effect ACK or
+phase acceptance follows from catalog or DATA publisher checks.
 
 Latest failed/affected checkpoint: original Linux x86 diagnostic on exact
 `cc496a6e67da2384549d71930f04f71612e69145` completed **342PASS/0FAIL** in62.90s,

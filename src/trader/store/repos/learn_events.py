@@ -162,7 +162,11 @@ def _read_event(
     audit_raw = audit_text.encode("utf-8")
     if len(raw) != event_size or len(audit_raw) != audit_size:
         raise AuditIntegrityError("LEARN_EVENT_ORIGINAL_AUDIT_MISMATCH")
-    event, original = _object(raw), _object(audit_raw)
+    writer.check_read_budget()
+    event = _object(raw)
+    writer.check_read_budget()
+    original = _object(audit_raw)
+    writer.check_read_budget()
     if (
         event.get("event_id") != identity
         or event.get("sequence") != sequence
@@ -170,7 +174,9 @@ def _read_event(
         or canonical_bytes(original.get("adaptation_event")) != canonical_bytes(event)
     ):
         raise AuditIntegrityError("LEARN_EVENT_ORIGINAL_AUDIT_MISMATCH")
+    writer.check_read_budget()
     inputs = _change_inputs(event)
+    writer.check_read_budget()
     if inputs.change is not None and action != "ADAPT_ACTIVATED":
         raise AuditIntegrityError("LEARN_EVENT_ORIGINAL_AUDIT_MISMATCH")
     return LearnEvent(
@@ -205,10 +211,8 @@ class LearnEventsRepository:
         self._deadline(deadline_ns)
 
         def read(writer: WriterConnection) -> LearnEventCut:
-            with writer.transaction():
-                audit = AuditLog(
-                    writer, self.clock, abort_check=lambda: self._deadline(deadline_ns)
-                )
+            with writer.transaction(), writer.read_budget(lambda: self._deadline(deadline_ns)):
+                audit = AuditLog(writer, self.clock, abort_check=writer.check_read_budget)
                 head = audit.verify_new()
                 rows = writer.query(
                     "SELECT sequence FROM learn_adapt_event WHERE audit_seq<=? "
@@ -219,7 +223,7 @@ class LearnEventsRepository:
                 if type(through) is not int or through < 0:
                     raise AuditIntegrityError("LEARN_EVENT_ORIGINAL_AUDIT_MISMATCH")
                 captured = LearnEventCut(head, through, now(self.clock))
-                self._deadline(deadline_ns)
+                writer.check_read_budget()
                 return captured
 
         return await self.owner.run(read)
@@ -249,10 +253,8 @@ class LearnEventsRepository:
             raise RepositoryError("LEARN_EVENT_READ_BOUNDS_REFUSED")
 
         def operation(writer: WriterConnection) -> LearnEventPage:
-            with writer.transaction():
-                audit = AuditLog(
-                    writer, self.clock, abort_check=lambda: self._deadline(deadline_ns)
-                )
+            with writer.transaction(), writer.read_budget(lambda: self._deadline(deadline_ns)):
+                audit = AuditLog(writer, self.clock, abort_check=writer.check_read_budget)
                 audit.verify_new()
                 anchor = (
                     [(GENESIS_HASH,)]
@@ -273,7 +275,7 @@ class LearnEventsRepository:
                 remaining = max_total_bytes
                 events: list[LearnEvent] = []
                 for sequence, audit_sequence, event_size, audit_size in rows[:limit]:
-                    self._deadline(deadline_ns)
+                    writer.check_read_budget()
                     if (
                         not isinstance(sequence, int)
                         or sequence < 0
@@ -291,7 +293,7 @@ class LearnEventsRepository:
                         _read_event(writer, sequence, audit_sequence, event_size, audit_size)
                     )
                     remaining -= event_size + audit_size
-                self._deadline(deadline_ns)
+                writer.check_read_budget()
                 through = after_sequence if not events else events[-1].sequence
                 return LearnEventPage(
                     cut, after_sequence, through, tuple(events), len(rows) > limit

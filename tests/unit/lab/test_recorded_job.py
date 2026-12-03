@@ -18,7 +18,8 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, ManifestFile, UniverseRecord
 from trader_domain.exec_plan import PlanFacts
-from trader_domain.guard_wire import GuardFacts
+from trader_domain.guard_wire import AuthorityKind as RegisteredKind
+from trader_domain.guard_wire import AuthoritySide, GuardFacts, RegisteredAuthority
 from trader_domain.learn_adapt import ParamSpec, ParamValue
 from trader_domain.learn_vocab import Direction
 from trader_domain.plan_eval import (
@@ -31,11 +32,14 @@ from trader_domain.plan_eval import (
     GuardUpdate,
     LastTrade,
     PlanContext,
+    intent_of_plan,
     run_plans,
 )
+from trader_domain.plan_intent import PLAN_ECONOMIC_FIELDS, PlanAuthority, PlanIntentIds, PlanIntentSeed
 from trader_domain.plan_vocab import AdmittedPlan, admit_plan, plan_record
 from trader_domain.replay_events import event_order_key
 from trader_domain.risk_evaluate import decide
+from trader_domain.risk_intent import AuthorityKind, RiskBook, TimeInForce
 from trader_domain.risk_records import GENESIS_HASH, content_hash
 from trader_domain.risk_replay import DecisionContextV2
 from trader_lab.job import (
@@ -69,15 +73,109 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
     )
     assert isinstance(plan, AdmittedPlan)
     template = make_intent()
-    intent = operands.intent.model_copy(
+    guards = (
+        ("GLOBAL", GuardName.DATA_OK),
+        (plan.spec.symbol, GuardName.DATA_OK),
+        (plan.spec.symbol, GuardName.EXEC_OK),
+        (plan.spec.symbol, GuardName.FLAT),
+        (plan.spec.symbol, GuardName.LIQ_OK),
+        (plan.spec.symbol, GuardName.TF_OK),
+    )
+    guard_events = tuple(
+        GuardUpdate(seq, now - 2, now - 2, symbol, guard, holds=True)
+        for seq, (symbol, guard) in enumerate(guards)
+    )
+    guard_rows = tuple(
+        RecordedTriggerInput(
+            kind="GuardUpdate",
+            event_wire=recorded_wire(
+                TypeAdapter(GuardUpdate),
+                guard,
+            ),
+            source_key=None,
+        )
+        for guard in guard_events
+    )
+    previous = original_event.model_copy(
         update={
-            "origin": template.origin,
-            "authority_kind": template.authority_kind,
-            "authority_ref": template.authority_ref,
-            "authority_scope": template.authority_scope,
-            "trigger_ref": f"{plan.plan_id}#1",
-            "authority_valid_until_utc_ns": plan.spec.valid_until_ms * NS_PER_MS,
+            "seq": len(guards),
+            "price": original_event.price - 1,
+            "exchange_ns": original_event.exchange_ns - NS_PER_MS,
+            "available_ns": original_event.available_ns - NS_PER_MS,
+            "trade_id": "original-previous-print",
         }
+    )
+    event = original_event.model_copy(update={"seq": len(guards) + 1})
+    trade_events = tuple(
+        LastTrade(
+            row.seq,
+            row.exchange_ns // NS_PER_MS,
+            row.available_ns // NS_PER_MS,
+            plan.spec.symbol,
+            row.price,
+        )
+        for row in (previous, event)
+    )
+    trade_rows = tuple(
+        RecordedTriggerInput(
+            kind="LastTrade",
+            event_wire=recorded_wire(
+                TypeAdapter(LastTrade),
+                trade,
+            ),
+            source_key=event_order_key(row),
+        )
+        for row, trade in zip((previous, event), trade_events, strict=True)
+    )
+    plan_context = PlanContext(
+        AdaptCell(CellState.ON, "synthetic-adapt"),
+        CostFacts(D(1), D(0), D(1)),
+        CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
+    )
+    decisions = run_plans(
+        (plan,), (*guard_events, *trade_events), {plan.plan_id: plan_context}
+    )
+    assert tuple((row.kind, row.seq) for row in decisions) == ((DecisionKind.FIRE, event.seq),)
+    assert template.authority_scope is not None
+    authority = PlanAuthority(
+        reference=template.decision_id,
+        registered=RegisteredAuthority(
+            kind=RegisteredKind.PLAN,
+            symbols=(plan.spec.symbol,),
+            families=(),
+            excluded_symbols=(),
+            exclude_venues=(),
+            sides=(AuthoritySide.LONG,),
+            size_factor=D(1),
+            valid_until_utc_ns=plan.spec.valid_until_ms * NS_PER_MS,
+        ),
+        scope=template.authority_scope,
+        coverage=None,
+    )
+    assert operands.policy is not None
+    economics = {key: value for key, value in dict(operands.intent).items() if key in PLAN_ECONOMIC_FIELDS}
+    economics["time_in_force"] = TimeInForce.GTX
+    seed = PlanIntentSeed(
+        book=RiskBook.BACKTEST,
+        instrument=event.key,
+        authority_kind=AuthorityKind.PLAN,
+        economics=economics,
+        now_utc_ns=event.available_ns,
+        fire_ref_price=event.price,
+        adapt_set_id=decisions[0].adapt_set_id,
+        authority_margin_ns=operands.policy.authority_margin_ns,
+    )
+    # New declared capture at this actual FIRE, never a retimed saved intent.
+    intent = intent_of_plan(
+        plan,
+        authority,
+        seed,
+        PlanIntentIds(
+            strategy_version_id=template.strategy_version_id,
+            decision_id=template.decision_id,
+            opportunity_id=template.opportunity_id,
+            occurrence=1,
+        ),
     )
     execution = replace(
         operands.execution,
@@ -87,7 +185,6 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
     assert operands.limits is not None
     assert operands.state is not None
     assert operands.derived is not None
-    assert operands.policy is not None
     assert isinstance(operands.policy.guard, GuardFacts)
     context = DecisionContextV2.capture(
         intent,
@@ -108,58 +205,7 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
         ),
         release_sha256=content_hash("synthetic original release reference"),
         record_prev_hash=GENESIS_HASH,
-        record_at_utc_ns=original_event.available_ns,
-    )
-    guards = (
-        ("GLOBAL", GuardName.DATA_OK),
-        (intent.reference_symbol, GuardName.DATA_OK),
-        (intent.reference_symbol, GuardName.EXEC_OK),
-        (intent.reference_symbol, GuardName.FLAT),
-        (intent.reference_symbol, GuardName.LIQ_OK),
-        (intent.reference_symbol, GuardName.TF_OK),
-    )
-    guard_rows = tuple(
-        RecordedTriggerInput(
-            kind="GuardUpdate",
-            event_wire=recorded_wire(
-                TypeAdapter(GuardUpdate),
-                GuardUpdate(seq, now - 2, now - 2, symbol, guard, holds=True),
-            ),
-            source_key=None,
-        )
-        for seq, (symbol, guard) in enumerate(guards)
-    )
-    previous = original_event.model_copy(
-        update={
-            "seq": len(guards),
-            "price": original_event.price - 1,
-            "exchange_ns": original_event.exchange_ns - NS_PER_MS,
-            "available_ns": original_event.available_ns - NS_PER_MS,
-            "trade_id": "original-previous-print",
-        }
-    )
-    event = original_event.model_copy(update={"seq": len(guards) + 1})
-    trade_rows = tuple(
-        RecordedTriggerInput(
-            kind="LastTrade",
-            event_wire=recorded_wire(
-                TypeAdapter(LastTrade),
-                LastTrade(
-                    row.seq,
-                    row.exchange_ns // NS_PER_MS,
-                    row.available_ns // NS_PER_MS,
-                    intent.reference_symbol,
-                    row.price,
-                ),
-            ),
-            source_key=event_order_key(row),
-        )
-        for row in (previous, event)
-    )
-    plan_context = PlanContext(
-        AdaptCell(CellState.ON, "synthetic-adapt"),
-        CostFacts(D(1), D(0), D(1)),
-        CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
+        record_at_utc_ns=event.available_ns,
     )
     wires = tuple(row.canonical_bytes().decode("ascii") for row in (previous, event))
     raw = b"".join(wire.encode("ascii") + b"\n" for wire in wires)

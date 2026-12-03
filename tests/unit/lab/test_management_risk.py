@@ -109,6 +109,13 @@ def test_actual_closed_bar_channel_exit_uses_original_fill_and_factory(
             row for row in entry.runner.finance.snapshots() if row.profile is state.profile
         )
         assert len(snapshot.engine.fills) == 1
+        (audit,) = snapshot.engine.fill_audits
+        assert audit.reason == "TRADE_THROUGH"
+        assert audit.source_event_ref == entry.filled_at.trade_id
+        assert audit.trade_sequence == entry.filled_at.seq
+        assert state.entry.intent.entry_price is not None
+        assert entry.filled_at.price < state.entry.intent.entry_price
+        assert state.first_fill.price == state.entry.intent.entry_price
         assert snapshot.engine.quantity == state.quantity
         assert snapshot.engine.quantity > 0
         assert state.state_ver == 0

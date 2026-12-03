@@ -694,7 +694,11 @@ def management_entry_case(
         source_ref="synthetic-original-management-maker-print",
         seq=MINUTES + 3,
         trade_id="synthetic-original-management-maker-print",
-        price=D("103.00"),
+        # Original FM2 Rule A: a real through-price print fills both BASE and
+        # STRESS. At-price prints may fill only BASE; they cannot supply a
+        # fabricated STRESS first fill. VenueCore retains the original GTX
+        # limit as the execution price, distinct from this native trade DATA.
+        price=D("102.99"),
         quantity=D(100),
         buyer_maker=True,
     )

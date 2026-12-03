@@ -182,7 +182,15 @@ class OwnedCallSession:
         if self._finished:
             return
         failed = self._release_descriptors()
-        await _join_owner(self._completion)
+        try:
+            await _join_owner(self._completion)
+        except BaseException as error:
+            if failed:
+                raise BaseExceptionGroup(
+                    "session owner and descriptor cleanup",
+                    [error, ExecutionHeldError("session descriptor cleanup failed")],
+                ) from None
+            raise
         if failed:
             raise ExecutionHeldError("session descriptor cleanup failed")
         self._finished = True
@@ -254,16 +262,29 @@ class ToolFaultExecution:
             raise ExecutionHeldError("trusted pipe factory unavailable")
         session: OwnedCallSession | None = None
         claimed = False
+        primary: BaseException | None = None
         try:
             session = _native_session(await factory.open(call))
             session.claim()
             claimed = True
             await session.observe(call)
-        except asyncio.CancelledError:
+        except asyncio.CancelledError as error:
+            primary = error
             raise
         except Exception:  # noqa: BLE001 - generic failures are HELD, never a tool event
-            raise ExecutionHeldError("owned execution unavailable") from None
+            primary = ExecutionHeldError("owned execution unavailable")
+            raise primary from None
+        except BaseException as error:
+            primary = error
+            raise
         finally:
             if session is not None and claimed:
-                await session.finish()
+                try:
+                    await session.finish()
+                except BaseException as error:
+                    if primary is not None:
+                        raise BaseExceptionGroup(
+                            "owned execution and session cleanup", [primary, error]
+                        ) from None
+                    raise
         return ObservedToolFault(session, call)

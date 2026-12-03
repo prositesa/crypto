@@ -17,12 +17,21 @@ from trader.store import Store
 from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
 from trader.store.database_file import resolve_database_file
 from trader.store.errors import StoreError, StoreRefusal
-from trader.store.migrate import MigrationError, SchemaFact, migrate, observe_schema, require_full
+from trader.store.migrate import (
+    MigrationError,
+    SchemaFact,
+    SchemaKind,
+    migrate,
+    migrations,
+    observe_schema,
+    require_full,
+)
 from trader.store.reader_thread import ReaderThread
 from trader.store.snapshot_cycle import SnapshotCycle
 from trader.store.snapshot_owner import SQLiteSnapshotOwner
-from trader.store.snapshots import MissingSnapshotHookError
-from trader_domain.clock import NS_PER_S
+from trader.store.snapshots import MissingSnapshotHookError, SnapshotBudget
+from trader_domain.backup_model import PreActivationReason, PreActivationRequest
+from trader_domain.clock import NS_PER_MS, NS_PER_S
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -31,8 +40,7 @@ if TYPE_CHECKING:
 
     from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.settings import DatabaseSettings
-    from trader.store.snapshots import SnapshotBudget, SnapshotResult
-    from trader_domain.backup_model import PreActivationRequest
+    from trader.store.snapshots import SnapshotResult
     from trader_domain.clock import Clock
 
 
@@ -77,6 +85,11 @@ class WriterThread:
         self._reader: ReaderThread | None = None
         self._opening = None
         self._existing_core_deadline: int | None = None
+        self._existing_core_cancellation = threading.Event()
+        self._snapshot_directory: Path | None = None
+        self._snapshot_owner_uid: int | None = None
+        self._premigration_cycle: SnapshotCycle | None = None
+        self._premigration_retirement_error: BaseException | None = None
         self._existing_close_failure: BaseException | None = None
         self._existing_core_joined = threading.Event()
         self._audit_metadata_lock = threading.Lock()
@@ -96,11 +109,19 @@ class WriterThread:
         *,
         store_factory: Callable[[], Store],
         deadline_ns: int,
+        snapshot_directory: Path | None = None,
+        snapshot_owner_uid: int | None = None,
+        cancellation: threading.Event | None = None,
     ) -> Self:
         """Initialize the original owner without admitting native opening work."""
+        if (snapshot_directory is None) != (snapshot_owner_uid is None):
+            raise ValueError("snapshot directory and process UID are required together")
         self = cls.__new__(cls)
         self._initialize(settings, clock, store_factory)
         self._existing_core_deadline = deadline_ns
+        self._snapshot_directory, self._snapshot_owner_uid = snapshot_directory, snapshot_owner_uid
+        if cancellation is not None:
+            self._existing_core_cancellation = cancellation
         return self
 
     def start_existing_core(self, *, check: Callable[[], None]) -> SchemaFact:
@@ -182,8 +203,11 @@ class WriterThread:
         self._writer = writer
         with writer.existing_core_startup(check, deadline_ns=deadline_ns):
             writer._quick_check()  # noqa: SLF001 -- Original S1, on its own native thread.
-            if observe_schema(writer, self.clock) is None:
+            present = observe_schema(writer, self.clock)
+            if present is None:
                 raise StoreError(StoreRefusal.DATABASE_MISSING, "registered existing Core required")
+            self._snapshot_before_migration(store, writer, present, check, deadline_ns)
+            check()
             # Older registered schemas still use the original FULL migration transaction.
             observed = migrate(writer, self.clock)
             self._database = resolve_database_file(self.settings.path, create=False)
@@ -191,6 +215,61 @@ class WriterThread:
             self._health_writer = writer
             check()
         return observed
+
+    def _snapshot_before_migration(
+        self,
+        store: Store,
+        writer: WriterConnection,
+        present: SchemaFact,
+        check: Callable[[], None],
+        deadline_ns: int,
+    ) -> None:
+        if not any(item.version > present.version for item in migrations(SchemaKind.CORE)):
+            return
+        directory, owner_uid = self._snapshot_directory, self._snapshot_owner_uid
+        if directory is None or owner_uid is None:
+            raise MissingSnapshotHookError("pending Core migration requires its snapshot root")
+        check()
+        observed_utc_ns = self.clock.now_utc_ns()
+        if type(observed_utc_ns) is not int or observed_utc_ns < 0:
+            raise ValueError("snapshot UTC clock refused")
+        created_utc_ms = observed_utc_ns // NS_PER_MS
+        source = resolve_database_file(self.settings.path, create=False)
+        sqlite_owner = SQLiteSnapshotOwner(store, self.settings, failure_owner=writer)
+        cycle = self._premigration_cycle = SnapshotCycle(
+            source=source,
+            settings=self.settings,
+            expected_schema=present,
+            directory=directory,
+            owner_uid=owner_uid,
+            sqlite_owner=sqlite_owner,
+            failure_owner=writer,
+        )
+        budget = SnapshotBudget(self.clock, deadline_ns, self._existing_core_cancellation)
+        primary: BaseException | None = None
+        try:
+            cycle.before_change(
+                request=PreActivationRequest(PreActivationReason.MIGRATION, created_utc_ms),
+                created_utc_ms=created_utc_ms,
+                budget=budget,
+            )
+        except BaseException as error:
+            primary = error
+            raise
+        finally:
+            # Retire this startup-only producer on the SAME original Writer executor.
+            # Preserve its old-schema observations; this grants no Daily/Audit credit.
+            try:
+                cycle.close()
+            except BaseException as cleanup:
+                self._premigration_retirement_error = cleanup
+                writer.record_existing_core_failure(cleanup)
+                if primary is not None and cleanup is not primary:
+                    raise BaseExceptionGroup(
+                        "pre-migration snapshot and retirement failed", [primary, cleanup]
+                    ) from None
+                raise
+        check()
 
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
         if self._writer is None or threading.get_ident() != self._owner:
@@ -466,6 +545,8 @@ class WriterThread:
         return result
 
     def _close(self) -> None:
+        if self._premigration_retirement_error is not None:
+            raise self._premigration_retirement_error
         if self._store is not None:
             self._store.close()
         self._store = None
@@ -518,6 +599,7 @@ class WriterThread:
         if self.owns_current_thread():
             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
         self._closed = True
+        self._existing_core_cancellation.set()
         failures: list[BaseException] = []
         reader_joined = self._retire_existing_reader(failures)
         # An unjoined/uncertain read borrower keeps the mutable Store/raw/pin/lock untouched.

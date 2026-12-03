@@ -8,9 +8,11 @@ sources; a Binance public hub never stands in for another venue or active accoun
 from __future__ import annotations
 
 import asyncio
+import os
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from functools import partial
+from pathlib import Path
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.base.sbox_client import SignedVenueClient
@@ -714,6 +716,8 @@ class ProductionExecutionBootstrap:
                     wait_for_dead_holder=True,
                     check=check_preflight,
                     deadline_ns=deadline_ns,
+                    snapshot_directory=Path(self._settings.bootstrap.paths.backups_dir),
+                    snapshot_owner_uid=os.geteuid(),
                 )
                 check_preflight()
                 grade = self._store.grade()

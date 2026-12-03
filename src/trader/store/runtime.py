@@ -36,6 +36,7 @@ from trader_domain.risk_intent import RiskBook
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from pathlib import Path
 
     from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.grade import SqliteGradeRecord
@@ -90,6 +91,7 @@ class _CoreOpening:
 
     caller_thread: int = field(default_factory=get_ident)
     done: Event = field(default_factory=Event)
+    cancelled: Event = field(default_factory=Event)
     owner: WriterThread | None = None
     fact: SchemaFact | None = None
     failure: BaseException | None = None
@@ -394,6 +396,8 @@ class ExecutionStoreRuntime:
         wait_for_dead_holder: bool,
         check: Callable[[], None],
         deadline_ns: int,
+        snapshot_directory: Path | None = None,
+        snapshot_owner_uid: int | None = None,
     ) -> SchemaFact:
         """Normal startup: one retained existing Core opening, with the caller's fixed budget."""
         checked = _settings(settings, "core.db")
@@ -418,6 +422,9 @@ class ExecutionStoreRuntime:
                 self.clock,
                 store_factory=self._make_store,
                 deadline_ns=deadline_ns,
+                snapshot_directory=snapshot_directory,
+                snapshot_owner_uid=snapshot_owner_uid,
+                cancellation=opening.cancelled,
             )
             with self._lifetime:
                 opening.owner = owner
@@ -446,7 +453,7 @@ class ExecutionStoreRuntime:
             check()
             with self._lifetime:
                 revoked = self._closed or self._existing_core_opening is not opening
-            if revoked:
+            if revoked or opening.cancelled.is_set():
                 raise WriterClosedError("EXISTING_CORE_OPEN_REVOKED")
             now = self.clock.monotonic_ns()
             if type(now) is not int or now < 0 or now >= deadline_ns:
@@ -763,6 +770,7 @@ class ExecutionStoreRuntime:
             if closing is None:
                 closing = self._existing_core_close = Future()
                 self._closed = True
+                opening.cancelled.set()
         if not first:
             closing.result()
             return

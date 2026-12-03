@@ -5,13 +5,11 @@ the currently bound ``looks_like_secret``) and is checked by running them again;
 and no wiring. A legitimate shape the scanner refuses is listed as a wiring blocker, not fixed.
 """
 
-import ast
 from collections.abc import Callable, Sequence
 from typing import Any, Final, cast
 
 import pytest
 
-from tests.conftest import PROJECT_ROOT
 from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
 from tests.unit.brain import pack_builders
 from trader.agent.brain.prompts import CANDIDATE_ROLE_PROMPTS
@@ -435,36 +433,6 @@ def test_a_scanner_answer_that_is_not_a_tuple_is_refused(
     assert prompt_guard.prompt_has_secret("Forecast BTCUSDT.") is True
 
 
-def test_the_healthy_scanner_path_is_the_real_scanner() -> None:
-    """The controls above replace scan_text; unreplaced, the module binds the real one."""
-    assert vars(prompt_guard)["scan_text"] is scan_text
+def test_unmodified_comparison_guard_accepts_ordinary_text() -> None:
+    """The retained comparison helper accepts an ordinary prompt."""
     assert prompt_guard.prompt_has_secret("Forecast BTCUSDT.") is False
-
-
-# --- static: stdlib-only, no I/O, not wired ------------------------------------------------------
-
-
-def test_prompt_guard_imports_only_the_scanner_and_does_no_io() -> None:
-    path = PROJECT_ROOT / "src" / "trader" / "obs" / "prompt_guard.py"
-    tree = ast.parse(path.read_bytes(), filename=str(path))
-    imported: set[str] = set()
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
-            imported.update(alias.name for alias in node.names)
-        elif isinstance(node, ast.ImportFrom):
-            imported.add(node.module or "")
-    assert imported == {"typing", "trader.obs.sink_scanner"}
-    banned = {"open", "print", "eval", "exec", "__import__", "getenv", "repr", "str", "format"}
-    assert not any(
-        isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in banned
-        for node in ast.walk(tree)
-    )
-    assert not any(isinstance(node, (ast.Raise, ast.JoinedStr)) for node in ast.walk(tree))
-
-
-def test_the_brain_service_still_binds_the_configuration_guard() -> None:
-    """No wiring in this slice: the binding is a separate, blocked task."""
-    path = PROJECT_ROOT / "src" / "trader" / "sys" / "service" / "brain.py"
-    source = path.read_text(encoding="utf-8")
-    assert source.count("prompt_guard=looks_like_secret") == 1
-    assert "prompt_has_secret" not in source

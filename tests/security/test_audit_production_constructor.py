@@ -34,61 +34,63 @@ def core_group_data(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(grp, "getgrnam", group)
 
 
-@pytest.mark.asyncio
 @pytest.mark.parametrize("configured", [False, True])
 @pytest.mark.usefixtures("core_group_data", "core_diagnostic_sinks")
-async def test_actual_production_constructor_keeps_absence_or_publishes_same_native_owner(
+def test_actual_production_constructor_keeps_absence_or_publishes_same_native_owner(
     tmp_path: Path, configured: bool
 ) -> None:
-    settings = settings_at(tmp_path)
-    anchors = tmp_path / "anchors"
-    if configured:
-        anchors.mkdir(mode=0o700)
-    descriptor = app.KeyDescriptor(None)
-    ports = app.production_ports(
-        settings,
-        descriptor,
-        app.JsonLog(io.StringIO()),
-        audit_verify_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
-        audit_anchor_directory=anchors if configured else None,
-        audit_anchor_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
-        audit_mail_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
-    )
-    store, bootstrap = ports.store, ports.bootstrap
-    assert type(store) is ExecutionStoreRuntime
-    assert type(bootstrap) is ProductionExecutionBootstrap
-    assert ports.wiring is bootstrap
-    assert ports.protection is bootstrap
-    assert bootstrap.metadata_audit() is None
-    vault_data = VaultStateData()
-    vault_data.release.set()
-    try:
-        await bootstrap.prepare(vault_data)
-        writer = await asyncio.to_thread(lambda: store.core_writer)
-        verifier = bootstrap.metadata_audit()
+    async def scenario() -> None:
+        settings = settings_at(tmp_path)
+        anchors = tmp_path / "anchors"
         if configured:
-            assert type(verifier) is AuditVerification
-            assert verifier.core_owner is writer
-            await asyncio.to_thread(_seed, writer)
-            receipt = await verifier.verify(full=True)
-            assert receipt.full
-            assert receipt.head.sequence >= 1
-            assert bootstrap.metadata_audit() is verifier
-            assert verifier.retained_failure is None
-        else:
-            assert verifier is None
-            assert bootstrap._audit_config is None
-            assert not anchors.exists()
-        assert type(ports.vault) is app.NativeVault
-        assert ports.vault._production is None
-        assert descriptor.value is None
-    finally:
+            anchors.mkdir(mode=0o700)
+        descriptor = app.KeyDescriptor(None)
+        ports = app.production_ports(
+            settings,
+            descriptor,
+            app.JsonLog(io.StringIO()),
+            audit_verify_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
+            audit_anchor_directory=anchors if configured else None,
+            audit_anchor_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
+            audit_mail_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS if configured else None,
+        )
+        store, bootstrap = ports.store, ports.bootstrap
+        assert type(store) is ExecutionStoreRuntime
+        assert type(bootstrap) is ProductionExecutionBootstrap
+        assert ports.wiring is bootstrap
+        assert ports.protection is bootstrap
+        assert bootstrap.metadata_audit() is None
+        vault_data = VaultStateData()
+        vault_data.release.set()
         try:
-            await _retire(bootstrap, store)
+            await bootstrap.prepare(vault_data)
+            writer = await asyncio.to_thread(lambda: store.core_writer)
+            verifier = bootstrap.metadata_audit()
+            if configured:
+                assert type(verifier) is AuditVerification
+                assert verifier.core_owner is writer
+                await asyncio.to_thread(_seed, writer)
+                receipt = await verifier.verify(full=True)
+                assert receipt.full
+                assert receipt.head.sequence >= 1
+                assert bootstrap.metadata_audit() is verifier
+                assert verifier.retained_failure is None
+            else:
+                assert verifier is None
+                assert bootstrap._audit_config is None
+                assert not anchors.exists()
+            assert type(ports.vault) is app.NativeVault
+            assert ports.vault._production is None
+            assert descriptor.value is None
         finally:
-            ports.vault.close()
-    assert bootstrap.workers_retired
-    assert bootstrap.metadata_audit() is None
+            try:
+                await _retire(bootstrap, store)
+            finally:
+                ports.vault.close()
+        assert bootstrap.workers_retired
+        assert bootstrap.metadata_audit() is None
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("present", range(1, 15))

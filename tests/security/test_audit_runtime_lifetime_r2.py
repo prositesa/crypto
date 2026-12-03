@@ -84,172 +84,186 @@ def _client(server: CoreServer) -> tuple[asyncio.Task[None], MemoryWriter]:
     return task, writer
 
 
-@pytest.mark.asyncio
-async def test_manual_full_read_uses_same_verifier_budget_beyond_distinct_sql_deadline(  # noqa: PLR0915 -- One actual Store/API/server budget and cleanup lifetime.
+def test_manual_full_read_uses_same_verifier_budget_beyond_distinct_sql_deadline(  # noqa: PLR0915 -- Preserve the original causal async body under the synchronous test driver.
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    bootstrap, store, vault, _anchors = _owners(tmp_path)
-    entered, release = Event(), Event()
-    original = AuditLog._checked_row
+    async def scenario() -> None:  # noqa: PLR0915 -- One actual Store/API/server budget and cleanup lifetime.
+        bootstrap, store, vault, _anchors = _owners(tmp_path)
+        entered, release = Event(), Event()
+        original = AuditLog._checked_row
 
-    def held(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        entered.set()
-        if not release.wait(WAIT_S):
-            raise TimeoutError("synthetic audit release absent")
-        return original(audit, head, values)
+        def held(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
+            entered.set()
+            if not release.wait(WAIT_S):
+                raise TimeoutError("synthetic audit release absent")
+            return original(audit, head, values)
 
-    server: CoreServer | None = None
-    client: asyncio.Task[None] | None = None
-    timer: asyncio.TimerHandle | None = None
-    try:
-        await bootstrap.prepare(vault)
-        verifier = bootstrap.metadata_audit()
-        assert type(verifier) is AuditVerification
-        writer = verifier.core_owner
-        assert writer is await asyncio.to_thread(lambda: store.core_writer)
-        await asyncio.to_thread(_seed, writer)
-        api = await asyncio.to_thread(compose_admin, store, audit=verifier)
-        server = CoreServer(
-            FakePublicHub(), health, path=tmp_path / "audit.sock", socket_gid=os.getgid(), admin=api
-        )
-        server.before_disposal(bootstrap.reap)
-        monkeypatch.setattr(AuditLog, "_checked_row", held)
-        client, output = _client(server)
-        assert await asyncio.to_thread(entered.wait, WAIT_S)
-        # The exact original J expires before release. Old outer-J cancellation
-        # completes the real read but converts its valid result to UNAVAILABLE.
-        sql_deadline = asyncio.Event()
-        timer = asyncio.get_running_loop().call_later(
-            store.journal_timeout_ms / 1000, sql_deadline.set
-        )
-        await asyncio.wait_for(sql_deadline.wait(), timeout=WAIT_S)
-        assert not client.done()
-        assert _completed(verifier) is None
-        release.set()
-        await asyncio.wait_for(asyncio.shield(client), timeout=WAIT_S)
-        reply = decode_reply(b"".join(output.data))
-        assert type(reply) is ReadReply
-        receipt = verifier.last_completed
-        assert receipt is not None
-        assert receipt.full
-        assert dict(reply.rows[0])["row_hash"] == receipt.head.row_hash
-        assert reply.as_of_utc_ns == receipt.verified_utc_ns
-        assert verifier.retained_failure is None
-        assert verifier is bootstrap.metadata_audit()
-        await server.close()
-        assert output.closed
-        assert server.active_clients == 0
-        assert not server.shutdown_debt
-        assert bootstrap.workers_retired
-    finally:
-        if timer is not None:
-            timer.cancel()
-        release.set()
-        if client is not None:
-            await asyncio.gather(client, return_exceptions=True)
+        server: CoreServer | None = None
+        client: asyncio.Task[None] | None = None
+        timer: asyncio.TimerHandle | None = None
         try:
-            if server is not None:
-                await server.close()
+            await bootstrap.prepare(vault)
+            verifier = bootstrap.metadata_audit()
+            assert type(verifier) is AuditVerification
+            writer = verifier.core_owner
+            assert writer is await asyncio.to_thread(lambda: store.core_writer)
+            await asyncio.to_thread(_seed, writer)
+            api = await asyncio.to_thread(compose_admin, store, audit=verifier)
+            server = CoreServer(
+                FakePublicHub(),
+                health,
+                path=tmp_path / "audit.sock",
+                socket_gid=os.getgid(),
+                admin=api,
+            )
+            server.before_disposal(bootstrap.reap)
+            monkeypatch.setattr(AuditLog, "_checked_row", held)
+            client, output = _client(server)
+            assert await asyncio.to_thread(entered.wait, WAIT_S)
+            # The exact original J expires before release. Old outer-J cancellation
+            # completes the real read but converts its valid result to UNAVAILABLE.
+            sql_deadline = asyncio.Event()
+            timer = asyncio.get_running_loop().call_later(
+                store.journal_timeout_ms / 1000, sql_deadline.set
+            )
+            await asyncio.wait_for(sql_deadline.wait(), timeout=WAIT_S)
+            assert not client.done()
+            assert _completed(verifier) is None
+            release.set()
+            await asyncio.wait_for(asyncio.shield(client), timeout=WAIT_S)
+            reply = decode_reply(b"".join(output.data))
+            assert type(reply) is ReadReply
+            receipt = verifier.last_completed
+            assert receipt is not None
+            assert receipt.full
+            assert dict(reply.rows[0])["row_hash"] == receipt.head.row_hash
+            assert reply.as_of_utc_ns == receipt.verified_utc_ns
+            assert verifier.retained_failure is None
+            assert verifier is bootstrap.metadata_audit()
+            await server.close()
+            assert output.closed
+            assert server.active_clients == 0
+            assert not server.shutdown_debt
+            assert bootstrap.workers_retired
         finally:
-            await _retire(bootstrap, store)
-
-
-@pytest.mark.asyncio
-async def test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure(  # noqa: PLR0915 -- One actual cancelled client, physical read and retained owner retirement.
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    bootstrap, store, vault, _anchors = _owners(tmp_path)
-    entered, release = Event(), Event()
-    original = AuditLog._checked_row
-    checked: list[int] = []
-
-    def held(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
-        checked.append(head.sequence)
-        entered.set()
-        if not release.wait(WAIT_S):
-            raise TimeoutError("synthetic audit release absent")
-        return original(audit, head, values)
-
-    server: CoreServer | None = None
-    client: asyncio.Task[None] | None = None
-    close: asyncio.Task[None] | None = None
-    close_failure: BaseExceptionGroup[BaseException] | None = None
-    try:
-        await bootstrap.prepare(vault)
-        verifier = bootstrap.metadata_audit()
-        assert type(verifier) is AuditVerification
-        writer = verifier.core_owner
-        await asyncio.to_thread(_seed, writer)
-        previous = await verifier.verify(full=True)
-        await asyncio.to_thread(tamper, writer)
-        seen: list[str] = []
-        api = await asyncio.to_thread(compose_admin, store, audit=verifier, integrity=seen.append)
-        server = CoreServer(
-            FakePublicHub(), health, path=tmp_path / "audit.sock", socket_gid=os.getgid(), admin=api
-        )
-        server.before_disposal(bootstrap.reap)
-        monkeypatch.setattr(AuditLog, "_checked_row", held)
-        client, output = _client(server)
-        assert await asyncio.to_thread(entered.wait, WAIT_S)
-        close = asyncio.create_task(server.close())
-        # Exactly two scheduler turns let close create its retained cleanup task
-        # and that original task cancel clients before it awaits their gather.
-        await asyncio.sleep(0)  # guard-ok: one fixed server-close scheduling turn.
-        await asyncio.sleep(0)  # guard-ok: one fixed retained-cleanup scheduling turn.
-        assert client.cancelling()
-        assert not close.done()
-        assert not writer.closed
-        release.set()
-        with pytest.raises(BaseExceptionGroup) as observed:
-            await asyncio.wait_for(asyncio.shield(close), timeout=WAIT_S)
-        close_failure = observed.value
-        retained = verifier.retained_failure
-        assert retained is not None
-        assert len(retained.exceptions) == 2
-        assert isinstance(retained.exceptions[0], asyncio.CancelledError)
-        assert isinstance(retained.exceptions[1], AuditIntegrityError)
-        assert seen == ["audit.verify"]
-        assert client.done()
-        assert client.exception() is retained
-        assert output.closed
-        assert output.data == []
-        assert server.active_clients == 0
-        assert server.shutdown_debt
-        assert close_failure.subgroup(AuditIntegrityError) is not None
-        assert close_failure.subgroup(asyncio.CancelledError) is not None
-        assert bootstrap.workers_retired
-        assert verifier.last_completed is previous
-        before = tuple(checked)
-        for _ in range(3):
-            refused = await api.handle(1002, command())
-            assert type(refused) is RefusedReply
-            assert refused.code is RefusalCode.UNAVAILABLE
-            with pytest.raises(
-                VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"
-            ):
-                await verifier.verify(full=True)
-            assert verifier.retained_failure is retained
-            assert tuple(checked) == before
-            assert len(retained.exceptions) == 2
-        assert not writer.closed
-    finally:
-        release.set()
-        if client is not None:
-            await asyncio.gather(client, return_exceptions=True)
-        if close is not None:
-            await asyncio.gather(close, return_exceptions=True)
-        try:
-            if server is not None:
-                if close_failure is None:
+            if timer is not None:
+                timer.cancel()
+            release.set()
+            if client is not None:
+                await asyncio.gather(client, return_exceptions=True)
+            try:
+                if server is not None:
                     await server.close()
-                else:
-                    with pytest.raises(BaseExceptionGroup) as again:
-                        await server.close()
-                    assert again.value is close_failure
-        finally:
-            if close_failure is None:
+            finally:
                 await _retire(bootstrap, store)
-            else:
-                with pytest.raises(BaseExceptionGroup) as retirement:
+
+    asyncio.run(scenario())
+
+
+def test_original_client_gather_drains_and_reap_observes_one_sticky_actual_failure(  # noqa: PLR0915 -- Preserve the original causal async body under the synchronous test driver.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- One actual cancelled client, physical read and retained owner retirement.
+        bootstrap, store, vault, _anchors = _owners(tmp_path)
+        entered, release = Event(), Event()
+        original = AuditLog._checked_row
+        checked: list[int] = []
+
+        def held(audit: AuditLog, head: AuditHead, values: tuple[object, ...]) -> AuditHead:
+            checked.append(head.sequence)
+            entered.set()
+            if not release.wait(WAIT_S):
+                raise TimeoutError("synthetic audit release absent")
+            return original(audit, head, values)
+
+        server: CoreServer | None = None
+        client: asyncio.Task[None] | None = None
+        close: asyncio.Task[None] | None = None
+        close_failure: BaseExceptionGroup[BaseException] | None = None
+        try:
+            await bootstrap.prepare(vault)
+            verifier = bootstrap.metadata_audit()
+            assert type(verifier) is AuditVerification
+            writer = verifier.core_owner
+            await asyncio.to_thread(_seed, writer)
+            previous = await verifier.verify(full=True)
+            await asyncio.to_thread(tamper, writer)
+            seen: list[str] = []
+            api = await asyncio.to_thread(
+                compose_admin, store, audit=verifier, integrity=seen.append
+            )
+            server = CoreServer(
+                FakePublicHub(),
+                health,
+                path=tmp_path / "audit.sock",
+                socket_gid=os.getgid(),
+                admin=api,
+            )
+            server.before_disposal(bootstrap.reap)
+            monkeypatch.setattr(AuditLog, "_checked_row", held)
+            client, output = _client(server)
+            assert await asyncio.to_thread(entered.wait, WAIT_S)
+            close = asyncio.create_task(server.close())
+            # Exactly two scheduler turns let close create its retained cleanup task
+            # and that original task cancel clients before it awaits their gather.
+            await asyncio.sleep(0)  # guard-ok: one fixed server-close scheduling turn.
+            await asyncio.sleep(0)  # guard-ok: one fixed retained-cleanup scheduling turn.
+            assert client.cancelling()
+            assert not close.done()
+            assert not writer.closed
+            release.set()
+            with pytest.raises(BaseExceptionGroup) as observed:
+                await asyncio.wait_for(asyncio.shield(close), timeout=WAIT_S)
+            close_failure = observed.value
+            retained = verifier.retained_failure
+            assert retained is not None
+            assert len(retained.exceptions) == 2
+            assert isinstance(retained.exceptions[0], asyncio.CancelledError)
+            assert isinstance(retained.exceptions[1], AuditIntegrityError)
+            assert seen == ["audit.verify"]
+            assert client.done()
+            assert client.exception() is retained
+            assert output.closed
+            assert output.data == []
+            assert server.active_clients == 0
+            assert server.shutdown_debt
+            assert close_failure.subgroup(AuditIntegrityError) is not None
+            assert close_failure.subgroup(asyncio.CancelledError) is not None
+            assert bootstrap.workers_retired
+            assert verifier.last_completed is previous
+            before = tuple(checked)
+            for _ in range(3):
+                refused = await api.handle(1002, command())
+                assert type(refused) is RefusedReply
+                assert refused.code is RefusalCode.UNAVAILABLE
+                with pytest.raises(
+                    VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"
+                ):
+                    await verifier.verify(full=True)
+                assert verifier.retained_failure is retained
+                assert tuple(checked) == before
+                assert len(retained.exceptions) == 2
+            assert not writer.closed
+        finally:
+            release.set()
+            if client is not None:
+                await asyncio.gather(client, return_exceptions=True)
+            if close is not None:
+                await asyncio.gather(close, return_exceptions=True)
+            try:
+                if server is not None:
+                    if close_failure is None:
+                        await server.close()
+                    else:
+                        with pytest.raises(BaseExceptionGroup) as again:
+                            await server.close()
+                        assert again.value is close_failure
+            finally:
+                if close_failure is None:
                     await _retire(bootstrap, store)
-                assert retirement.value.subgroup(AuditIntegrityError) is not None
+                else:
+                    with pytest.raises(BaseExceptionGroup) as retirement:
+                        await _retire(bootstrap, store)
+                    assert retirement.value.subgroup(AuditIntegrityError) is not None
+
+    asyncio.run(scenario())

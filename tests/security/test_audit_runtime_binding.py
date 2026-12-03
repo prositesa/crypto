@@ -117,6 +117,7 @@ def test_publication_waits_for_original_preflight_then_daily_anchor_uses_same_wr
     async def scenario() -> None:
         preflight = asyncio.create_task(bootstrap.prepare(vault))
         try:
+            (tmp_path / "mail").mkdir()
             async with actual_mail(tmp_path / "mail") as served:
                 _bind_mail_opener(bootstrap, served.opener, monkeypatch)
                 assert await asyncio.to_thread(vault.entered.wait, WAIT_S)

@@ -686,6 +686,45 @@ including architecture/census checks, socket lifetime, financial/test operands,
 native Source/FULL and an Audit read ownership error. No failure is removed or
 called repaired merely because later source exists.
 
+## Original Core publication ports and measured fixture repairs
+
+The actual PAPER and first-LIVE artifact builders now receive neutral typed
+publication ports. Physical AuditLog/SQL/FULL work lives in one Core repository;
+Core service factories compose the borrowed original WriterThread, stage source
+and original kernels. The original payload/action/actor/component/book/hash SELECT,
+receipt, caller deadline and actual completed-result/cancellation semantics remain.
+There is no new table, financial writer, thread or lock across I/O.
+
+Both adapter modules import neither Store nor the Core factory. Callers use
+trader.sys.service.paper_reports.paper_gate_publisher or
+first_live_evidence_publisher/original_first_live_publisher; the latter preserves
+its original arguments at the new Core composition path. The nine existing
+constructor/factory sites were migrated. Same integrated review closed the
+content and narrow retained-task helper extraction; the parent holds its actual
+task before waiting and installs FULL receipt before propagating interruption.
+Compile11, strict mypy11 and affected Ruff/format composition pass. New eight
+Core FULL controls remain UNRUN; no AR-P05 Linux acceptance is inferred. The
+separate existing PromotionRepository-to-Learn model cycle requires the original
+P16 neutral-model offer, which its owner is preparing from exact2dd source.
+
+The four transport teardown errors were traced to actual server-side accepted
+sockets. The fixture now closes its accepted socket in finally and always
+decrements its counter; all36 other methods and the observer tests are unchanged.
+P12 independently traced the FAST oracle to its actual liquidation boundary:
+collateral11 leaves zero after funding and does not liquidate at the assumed100.
+The fixture alone now uses13, leaving2 and producing the original computed100
+boundary and exact expected -53/4. All prefix/fill/liquidation/flat/dispatch/oracle
+assertions remain. No financial math, warning filter, timer or guard changed.
+These repairs pass static checks but their Linux cases remain UNRUN.
+
+The separate P17 PAPER account reader prototype is explicitly CHANGES_REQUIRED:
+prefix-only admission misses original historical risk/economic/protection reads.
+Only a selected public frame is proposed, with no authorities, execution permits
+or full-cut serialization. Shared raw-read admission and after-FULL notification
+are not implemented or accepted here; no cache bypass or whole-DB-size gate
+replaces the original verification. The interface construction proceeds under
+its own owner without inventing balance/coverage/readiness facts.
+
 ## Remaining work and exit evidence
 
 This is the single remaining-work list. Each row remains OPEN until its actual

@@ -21,10 +21,11 @@ from tests.unit.domain.test_paper_report import (
 )
 from trader.adapters.paper import runtime as publication
 from trader.adapters.paper.evidence import EvidenceClipPolicy, PaperEvidenceView
-from trader.adapters.paper.runtime import PaperGatePublication, PaperGatePublisher
+from trader.adapters.paper.runtime import PaperGatePublication
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.paper_reports import paper_gate_publisher
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.learn_observations import (
@@ -51,6 +52,7 @@ if TYPE_CHECKING:
     from collections.abc import Awaitable
     from pathlib import Path
 
+    from trader.adapters.paper.runtime import PaperGatePublisher
     from trader_domain.paper_evidence import PaperEvidence
     from trader_domain.paper_gate import PaperGateFacts, PaperGateThresholds, PaperGateVerdict
 
@@ -146,7 +148,7 @@ def publisher(reader: Reader, owner: WriterThread) -> PaperGatePublisher:
     view = PaperEvidenceView(
         reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), 0), max_pages=1, max_rows=100
     )
-    return PaperGatePublisher(view, owner, actor="SYSTEM")
+    return paper_gate_publisher(view, owner, actor="SYSTEM")
 
 
 def current_receipt(runtime: PaperGatePublisher) -> PaperGateReceipt | None:
@@ -458,7 +460,7 @@ def test_original_scan_deadline_stops_before_page_two_and_before_audit_append(
             view = PaperEvidenceView(
                 reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), 0), max_pages=2, max_rows=100
             )
-            runtime = PaperGatePublisher(view, owner, actor="SYSTEM")
+            runtime = paper_gate_publisher(view, owner, actor="SYSTEM")
             with pytest.raises(
                 TimeoutError, match="original PAPER report publication deadline expired"
             ):

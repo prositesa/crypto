@@ -499,8 +499,11 @@ class LoopbackServer:
                     return
             self.behaviour(Conn(sock, number, self))
         finally:
-            with self._lock:
-                self._current -= 1
+            try:
+                sock.close()
+            finally:
+                with self._lock:
+                    self._current -= 1
 
     def __enter__(self) -> Self:
         self.start()

@@ -8,26 +8,21 @@ producers remain explicit UNKNOWN DATA, which is still durably reportable.
 
 from __future__ import annotations
 
-import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, Protocol
 
-from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.repos.promotion import PromotionRepository
-from trader.store.settings import SynchronousMode
 from trader_domain.first_live_evidence import (
     FirstLiveEvidenceArtifact,
     FirstLiveEvidenceBatch,
     FirstLiveMode,
     FirstLiveModeInterval,
 )
-from trader_domain.paper_report import PaperGateReceipt, PaperReportWindow
 from trader_domain.promo_criteria import Gate, GateEvaluation, evaluate_gate
-from trader_domain.risk_intent import RiskBook, StrategyVersionId
 
 if TYPE_CHECKING:
-    from trader.store.connection import WriterConnection
-    from trader.store.writer_thread import WriterThread
+    from trader_domain.paper_publication import FirstLivePublicationWriter
+    from trader_domain.paper_report import PaperGateReceipt, PaperReportWindow
+    from trader_domain.risk_intent import StrategyVersionId
 
 
 class OriginalStageAssignment(Protocol):
@@ -137,29 +132,19 @@ class FirstLivePublication:
 class FirstLiveEvidencePublisher:
     def __init__(
         self,
-        owner: WriterThread,
+        writer: FirstLivePublicationWriter,
         source: OriginalModeEvidenceSource | None,
         kernel: OriginalFirstLiveGate | None,
         *,
         stage_source: OriginalStageAssignmentSource | None,
-        actor: str,
     ) -> None:
-        if (
-            owner.settings.path.name != "core.db"
-            or owner.settings.synchronous is not SynchronousMode.FULL
-        ):
-            raise ValueError("first-LIVE DATA requires the original Core FULL writer")
-        self._owner, self._source, self._kernel = owner, source, kernel
+        self._writer, self._source, self._kernel = writer, source, kernel
         self._stage_source = stage_source
-        self._context = AuditContext(actor, "FIRST_LIVE_EVIDENCE")
-        self._pending: asyncio.Task[PaperGateReceipt] | None = None
         self._publishing = False
-        self._receipt: PaperGateReceipt | None = None
-        self._error: BaseException | None = None
 
     @property
     def receipt(self) -> PaperGateReceipt | None:
-        return self._receipt
+        return self._writer.receipt
 
     @property
     def pending(self) -> bool:
@@ -167,10 +152,10 @@ class FirstLiveEvidencePublisher:
 
     @property
     def error(self) -> BaseException | None:
-        return self._error
+        return self._writer.error
 
     def _deadline(self, deadline_ns: int) -> None:
-        if type(deadline_ns) is not int or self._owner.clock.monotonic_ns() >= deadline_ns:
+        if type(deadline_ns) is not int or self._writer.clock.monotonic_ns() >= deadline_ns:
             raise TimeoutError("original first-LIVE evidence deadline expired")
 
     async def build(
@@ -257,71 +242,4 @@ class FirstLiveEvidencePublisher:
         self, request: FirstLivePublication, *, deadline_ns: int
     ) -> PaperGateReceipt:
         artifact = await self.build(request, deadline_ns=deadline_ns)
-        payload = artifact.payload()
-
-        def operation(writer: WriterConnection) -> PaperGateReceipt:
-            self._deadline(deadline_ns)
-            audit = AuditLog(writer, self._owner.clock)
-            with writer.transaction():
-                self._deadline(deadline_ns)
-                context = AuditContext(
-                    self._context.actor,
-                    self._context.component,
-                    RiskBook.PAPER if request.mode is FirstLiveMode.SHADOW else None,
-                )
-                head = audit.append_pending(artifact.kind, payload, context)
-                rows = writer.query(
-                    "SELECT payload_hash FROM audit_log WHERE seq=?", (head.sequence,)
-                )
-                digest = rows[0][0]
-                if type(digest) is not str:
-                    raise TypeError("original audit payload hash is unavailable")
-                receipt = PaperGateReceipt(
-                    artifact_id=artifact.artifact_id,
-                    audit_sequence=head.sequence,
-                    payload_sha256=digest,
-                )
-                self._deadline(deadline_ns)
-            return receipt
-
-        task = asyncio.create_task(self._owner.run(operation))
-        self._pending = task
-        cancelled = False
-        try:
-            while not task.done():
-                try:
-                    await asyncio.shield(task)
-                except asyncio.CancelledError:
-                    if task.cancelled():
-                        task.result()
-                    cancelled = True
-            result = task.result()
-            self._receipt = result
-        except BaseException as error:
-            self._error = error
-            raise
-        finally:
-            self._pending = None
-        if cancelled:
-            raise asyncio.CancelledError
-        return result
-
-
-def original_first_live_publisher(
-    owner: WriterThread,
-    source: OriginalModeEvidenceSource | None,
-    *,
-    actor: str,
-) -> FirstLiveEvidencePublisher:
-    """Compose original stage custody and gate on the caller's FULL Core owner.
-
-    The mode-evidence owner remains explicit. An empty original promotion cut
-    supplies no assignment and therefore produces UNKNOWN, never a mode grant.
-    """
-    return FirstLiveEvidencePublisher(
-        owner,
-        source,
-        OriginalP16Gate(),
-        stage_source=PromotionRepository(owner),
-        actor=actor,
-    )
+        return await self._writer.append_first_live(artifact, deadline_ns=deadline_ns)

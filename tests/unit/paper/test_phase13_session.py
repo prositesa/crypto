@@ -21,7 +21,7 @@ from tests.unit.shadow import RUN, request, study
 from tests.unit.sim import NOW, frame
 from trader.adapters.paper.evidence import EvidenceClipPolicy, PaperEvidenceView
 from trader.adapters.paper.market import PaperMarket
-from trader.adapters.paper.runtime import PaperGatePublication, PaperGatePublisher
+from trader.adapters.paper.runtime import PaperGatePublication
 from trader.adapters.paper.settings import PaperCapital, PaperSettings
 from trader.adapters.paper.venue import PaperVenue
 from trader.adapters.paper.wire import PaperWire
@@ -35,6 +35,7 @@ from trader.store.migrate import paper_database_settings
 from trader.store.repos.learn_training import LearnTrainingRepository
 from trader.store.repos.paper import PaperRepository
 from trader.store.writer_thread import WriterThread
+from trader.sys.service.paper_reports import paper_gate_publisher
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ClockOffsetEstimator, ManualClock, OffsetSample
 from trader_domain.exchange_models import OrderStatus, Side, TimeInForce
@@ -402,7 +403,7 @@ async def publish_empty_paper_cut(session: Session, owner: WriterThread) -> Pape
     view = PaperEvidenceView(
         reader, EvidenceClipPolicy(Decimal(-3), Decimal(3), None), max_pages=2, max_rows=16
     )
-    publisher = PaperGatePublisher(view, owner, actor="SYSTEM")
+    publisher = paper_gate_publisher(view, owner, actor="SYSTEM")
     receipt = await publisher.publish(empty_paper_request(session), deadline_ns=session.deadline_ns)
     assert publisher.receipt == receipt
     assert not publisher.pending

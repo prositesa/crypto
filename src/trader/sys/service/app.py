@@ -1,9 +1,11 @@
-"""Actual Linux Core lifetime: one writer, native vault STATE and public MarketHub.
+"""Actual Linux Core lifetime: one writer, keyless custody and public MarketHub.
 
 Owner: Linux port L8. The guarded entry imports this composition after hardening.
 The real execution Store owns migrations, the single writer and audit startup.
 Observed schema metadata does not complete preflight or grant trading authority.
 Authenticated settings-row composition remains separate from this bootstrap.
+Core holds no exchange key, vault or signing path (P6R-08, SI9 single key custody: the keys
+live only in the SafeBox); it accepts ``--bootstrap PATH`` only.
 """
 
 import asyncio
@@ -15,10 +17,10 @@ import stat
 import sys
 from collections.abc import Callable, Sequence
 from contextlib import AsyncExitStack, closing, suppress
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 from types import TracebackType
-from typing import TYPE_CHECKING, Final, Literal, Protocol, Self, TextIO
+from typing import Final, Literal, Protocol, Self, TextIO
 
 from trader.adapters.base.transport import PatternScrubber
 from trader.admin.ctl.market_wiring import MarketWiring
@@ -60,13 +62,9 @@ from trader_domain.clock import NS_PER_S, Clock, SystemClock
 from trader_domain.clock_service import OwnedExchangeTime
 from trader_domain.health_wire import CoreHealth
 
-if TYPE_CHECKING:
-    from trader.admin.vault.production import ProductionVault
-
 EXIT_OK: Final = 0
 EXIT_TEMPORARY: Final = 75
 EXIT_CONFIG: Final = 78
-_FD_MAX: Final = 2**31 - 1
 _OPTION_WORDS: Final = 2
 _PROVISION_WORDS: Final = 3
 HEARTBEAT_NAME: Final = "core.alive"
@@ -88,8 +86,27 @@ class StorePort(Protocol):
 
 
 class VaultAssessment(Protocol):
+    """The ``vault_state`` the health wire still carries for portal compatibility."""
+
     def state(self) -> str: ...
     def close(self) -> None: ...
+
+
+KEYLESS_VAULT_STATE: Final = "ABSENT"
+"""The one fixed ``vault_state`` of the keyless Core (P6R-08): no vault exists in this container."""
+
+
+class KeylessVault:
+    """Core's fixed vault report: it holds no key, vault or signing path, so nothing is assessed."""
+
+    def state(self) -> str:
+        return KEYLESS_VAULT_STATE
+
+    def close(self) -> None:
+        """Nothing is held, so nothing is released."""
+
+    def __repr__(self) -> str:
+        return "<KeylessVault>"
 
 
 class ServerPort(Protocol):
@@ -122,73 +139,17 @@ class JsonLog:
     def __init__(self, stream: TextIO) -> None:
         self._stream = stream
         self._scrubber = PatternScrubber()
-        self._mask: Callable[[str], str] | None = None
-
-    def bind_masker(self, mask: Callable[[str], str] | None) -> None:
-        """Use the actual native custody mask without copying its registered material."""
-        self._mask = mask
 
     def emit(self, event: str, **fields: str | int | None) -> None:
         record: dict[str, str | int | None] = {}
         for name, value in {"event": event, **fields}.items():
             if isinstance(value, str):
-                masked = value if self._mask is None else self._mask(value)
-                record[name] = self._scrubber.scrub(masked)
+                record[name] = self._scrubber.scrub(value)
             else:
                 record[name] = value
         line = json.dumps(record, ensure_ascii=True, separators=(",", ":"))
         self._stream.write(line + "\n")
         self._stream.flush()
-
-
-@dataclass(slots=True, repr=False)
-class KeyDescriptor:
-    """Descriptor metadata only; custody transfers exactly once to the native intake."""
-
-    value: int | None
-
-    def take(self) -> int | None:
-        result, self.value = self.value, None
-        return result
-
-    def close(self) -> None:
-        descriptor = self.take()
-        if descriptor is not None:
-            with suppress(OSError):
-                os.close(descriptor)
-
-
-class NativeVault:
-    """Lazy native composition after Store preflight; no secret/key in repr or output."""
-
-    def __init__(self, clock: Clock, descriptor: KeyDescriptor, log: JsonLog) -> None:
-        self._clock = clock
-        self._log = log
-        self._descriptor = descriptor
-        self._production: ProductionVault | None = None
-
-    def state(self) -> str:
-        from trader.admin.vault.filevault import assess  # noqa: PLC0415 -- Guarded lazy custody.
-        from trader.admin.vault.production import production_vault  # noqa: PLC0415
-
-        if self._production is None:
-            self._production = production_vault(self._clock, key_fd=self._descriptor.take())
-            self._log.bind_masker(self._production.masker.mask)
-        owner = self._production
-        return assess(
-            owner.directory,
-            owner.file_keys,
-            expected_uid=owner.expected_uid,
-            namespace=owner.namespace,
-        ).state.value
-
-    def close(self) -> None:
-        self._descriptor.close()
-        self._production = None
-        self._log.bind_masker(None)
-
-    def __repr__(self) -> str:
-        return "<NativeVault>"
 
 
 @dataclass(frozen=True, slots=True, repr=False)
@@ -217,7 +178,7 @@ def _journal_timeout_ms(settings: Settings) -> int:
     return value
 
 
-def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog) -> ServicePorts:
+def production_ports(settings: Settings, log: JsonLog) -> ServicePorts:
     """Bind actual native owners; no injected policy, fake engine or readiness flag."""
     timeout_ms = _journal_timeout_ms(settings)
     clock = SystemClock()
@@ -227,7 +188,7 @@ def production_ports(settings: Settings, descriptor: KeyDescriptor, log: JsonLog
         clock=clock,
         store=store,
         wiring=bootstrap,
-        vault=NativeVault(clock, descriptor, log),
+        vault=KeylessVault(),
         socket_gid=grp.getgrnam("coresock").gr_gid,
         log=log,
         server_factory=AdminServerFactory(store, settings=settings, bootstrap=bootstrap),
@@ -360,16 +321,15 @@ class HealthState:
             ts_utc_ns=self.ports.clock.now_utc_ns(),
             ts_mono_ns=self.ports.clock.monotonic_ns(),
             service_state=self.service_state,
-            # The native default never waits on Writer/key I/O from this loop.
+            # The native default never waits on Writer I/O from this loop.
             # No fresh nonblocking observation means UNKNOWN, not old health.
             store_state=(
                 "UNKNOWN"
                 if self.ports.bootstrap is not None
                 else self.ports.store.grade().grade.value
             ),
-            vault_state=(
-                "UNKNOWN" if self.ports.bootstrap is not None else self.ports.vault.state()
-            ),
+            # Keyless Core (P6R-08): the native port answers one fixed value without I/O.
+            vault_state=self.ports.vault.state(),
             preflight_state="UNVERIFIED",
             non_flat=non_flat,
             last_protect_verified_ns=verified,
@@ -982,32 +942,17 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
 @dataclass(frozen=True, slots=True)
 class Arguments:
     bootstrap: Path
-    descriptor: int | None = field(repr=False)
 
 
 def parse_arguments(arguments: Sequence[str]) -> Arguments:
-    """Accept metadata only; refusals never echo option values or foreign text."""
+    """Accept ``--bootstrap PATH`` only; refusals never echo option values or foreign text.
+
+    Core takes no key (P6R-08): ``--vault-key-fd`` and every other option is refused.
+    """
     words = tuple(arguments)
-    values: dict[str, str] = {}
-    while words:
-        if (
-            len(words) < _OPTION_WORDS
-            or words[0] not in {"--bootstrap", "--vault-key-fd"}
-            or words[0] in values
-        ):
-            raise ValueError("invalid service arguments")
-        values[words[0]], words = words[1], words[2:]
-    if "--bootstrap" not in values:
-        raise ValueError("bootstrap is required")
-    number = values.get("--vault-key-fd")
-    if number is not None and (
-        not number.isascii()
-        or not number.isdecimal()
-        or len(number) > len(str(_FD_MAX))
-        or int(number) > _FD_MAX
-    ):
-        raise ValueError("invalid key descriptor metadata")
-    return Arguments(Path(values["--bootstrap"]), None if number is None else int(number))
+    if len(words) != _OPTION_WORDS or words[0] != "--bootstrap":
+        raise ValueError("invalid service arguments")
+    return Arguments(Path(words[1]))
 
 
 def _load_configuration(parsed: Arguments) -> Settings:
@@ -1065,13 +1010,10 @@ def main(arguments: Sequence[str]) -> int:
 
         return emergency(tuple(arguments), JsonLog(sys.stdout))
     log = JsonLog(sys.stdout)
-    descriptor = KeyDescriptor(None)
     try:
         try:
-            parsed = parse_arguments(arguments)
-            descriptor.value = parsed.descriptor
-            settings = _load_configuration(parsed)
-            ports = production_ports(settings, descriptor, log)
+            settings = _load_configuration(parse_arguments(arguments))
+            ports = production_ports(settings, log)
         except (ConfigError, ValueError):
             log.emit("service", state="CONFIGURATION_REFUSED")
             return EXIT_CONFIG
@@ -1080,5 +1022,3 @@ def main(arguments: Sequence[str]) -> int:
         with suppress(OSError, ValueError):
             log.emit("service", state="TEMPORARY_REFUSAL")
         return EXIT_TEMPORARY
-    finally:
-        descriptor.close()

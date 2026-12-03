@@ -28,7 +28,7 @@ from trader_domain.native_wire import native_wire
 from trader_domain.plan_eval import DecisionKind
 from trader_domain.replay_merge import OrderKey
 from trader_domain.risk_book import BookError
-from trader_domain.risk_inputs import InstrumentRiskSpec
+from trader_domain.risk_inputs import CoinMatch, InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import Sha256Hex, content_hash
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
@@ -129,12 +129,17 @@ def _hour(at_ns: int) -> int:
 
 
 def _p4_cluster(
-    risk: "NativeRiskSnapshot | None", intent: TradeIntent
+    risk: "NativeRiskSnapshot | None", intent: TradeIntent, at_ns: int
 ) -> tuple[str | None, str | None, tuple[EpisodeSourceMissing, ...]]:
     if risk is None:
         return None, None, (EpisodeSourceMissing.COIN, EpisodeSourceMissing.CLUSTER)
     mapping = risk.inputs.coin_mapping(intent.instrument_key)
-    if mapping is None or mapping.coin is None:
+    if (
+        mapping is None
+        or mapping.coin is None
+        or mapping.match is not CoinMatch.MATCHED
+        or mapping.as_of_ms * NS_PER_MS > at_ns
+    ):
         return None, None, (EpisodeSourceMissing.COIN, EpisodeSourceMissing.CLUSTER)
     try:
         cluster = risk.policy.book_terms.cluster_of(mapping.coin)
@@ -176,9 +181,11 @@ def capture_episode_decision(  # noqa: PLR0913 -- Independent admitted source ob
         job.context.book is not RiskBook.BACKTEST
         or intent.book is not RiskBook.BACKTEST
         or strategy.job_sha256 != job.digest()
+        or projection.job_sha256 != job.digest()
         or strategy.definition_sha256 != definition.content_sha256()
         or intent.strategy_version_id != strategy.strategy_version_id
         or job.parameters_sha256 != content_hash(definition.param_values)
+        or job.experiment.param_spec_sha256 != content_hash(definition.param_specs)
         or fire.decision.kind is not DecisionKind.FIRE
         or fire.occurrence != produced.ids.occurrence
         or intent.trigger_ref != f"{fire.plan.plan_id}#{fire.occurrence}"
@@ -189,6 +196,8 @@ def capture_episode_decision(  # noqa: PLR0913 -- Independent admitted source ob
         or request is None
         or request.plan != fire.plan.spec
         or request.version.rule_version_id != definition.rule_version_id
+        or request.version.lineage_id != definition.lineage_id
+        or request.version.params != definition.param_values
     ):
         raise ValueError("episode decision retains its original registered setup/FIRE/intent")
     boundary = projection.replay_boundary
@@ -203,7 +212,7 @@ def capture_episode_decision(  # noqa: PLR0913 -- Independent admitted source ob
         or risk.inputs.book is not RiskBook.BACKTEST
     ):
         raise ValueError("episode risk publication cannot follow its original decision")
-    coin, cluster, cluster_missing = _p4_cluster(risk, intent)
+    coin, cluster, cluster_missing = _p4_cluster(risk, intent, event.available_ns)
     missing = tuple(
         item
         for item, absent in (

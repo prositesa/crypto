@@ -31,6 +31,7 @@ from trader_domain.plan_eval import TriggerParams
 from trader_domain.replay_events import event_order_key
 from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.replay_merge import ReplayClock
+from trader_domain.risk_inputs import CoinMatch
 from trader_domain.risk_records import content_hash
 from trader_domain.strategy_definition import CodeRuleDefinition
 from trader_domain.venues import InstrumentKey
@@ -162,7 +163,7 @@ def test_actual_original_setup_fire_intent_and_publication_bytes_are_retained(
 ) -> None:
     case = source_case(monkeypatch)
     source = capture(case)
-    assert source.intent is case.produced.intent
+    assert source.intent == case.produced.intent
     assert source.plan_id == case.produced.fire.plan.plan_id
     assert source.occurrence == case.produced.fire.occurrence
     assert case.setup.request is not None
@@ -294,3 +295,34 @@ def test_a_genuine_unrelated_native_accept_cannot_be_attached_to_the_generated_f
             max_source_bytes=SOURCE_CAP,
             checkpoint=lambda: None,
         )
+
+
+@pytest.mark.parametrize("unavailable", ["UNMAPPED", "FUTURE"])
+def test_unmatched_or_future_coin_mapping_never_becomes_a_point_in_time_cluster(
+    monkeypatch: pytest.MonkeyPatch, unavailable: str
+) -> None:
+    case = source_case(monkeypatch)
+    _, original, _, _, _, _ = entry_case()
+    mapping = original.coin_mappings[0]
+    if unavailable == "UNMAPPED":
+        mapping = mapping.model_copy(update={"match": CoinMatch.UNMAPPED})
+    else:
+        observed_ms = case.produced.fire.projection.raw_event.available_ns // NS_PER_MS
+        mapping = mapping.model_copy(update={"as_of_ms": observed_ms + 1})
+    inputs = case.risk.inputs.model_copy(update={"coin_mappings": (mapping,)})
+    publication = RiskSourcePublication.capture(
+        before_event=case.risk.publication.before_event,
+        source_ref=case.risk.publication.source_ref,
+        available_ns=case.risk.publication.available_ns,
+        inputs=inputs,
+        policy=case.risk.policy,
+        observation=case.risk.observation,
+        derived=case.risk.derived,
+        aggregate=case.risk.aggregate,
+    )
+    source = capture(replace(case, risk=replace(case.risk, publication=publication, inputs=inputs)))
+    assert source.risk_publication == publication
+    assert source.p4_coin is None
+    assert source.p4_cluster_ref is None
+    assert EpisodeSourceMissing.COIN in source.missing
+    assert EpisodeSourceMissing.CLUSTER in source.missing

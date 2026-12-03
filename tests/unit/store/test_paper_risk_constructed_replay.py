@@ -63,11 +63,7 @@ def test_constructed_event_replay_preserves_full_bytes_and_independent_data(
             second = PaperRiskEvent.from_bytes(raw)
             assert first == second == value
             assert first.to_bytes() == second.to_bytes() == raw
-            assert (
-                first.model_fields_set
-                == second.model_fields_set
-                == set(PaperRiskEvent.model_fields)
-            )
+            assert first.model_fields_set == second.model_fields_set
             assert first is not second
             assert first is not value
             assert second is not value

@@ -128,6 +128,7 @@ from trader.store.repos.base import (
 )
 from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
+from trader.store.repos.paper_entry_used import EntryUsedSourcePage, read_entry_used_page
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
     PAPER_CONFIGURATION_EVENT_KIND,
@@ -800,6 +801,20 @@ class PaperRepository:
                 )
 
         return check
+
+    async def entry_used_page(
+        self, *, after_sequence: int, limit: int, deadline_ns: int
+    ) -> EntryUsedSourcePage:
+        """One bounded original PAPER prefix; no Core cursor/receipt or financial permission."""
+        owner = self.owner
+
+        def read(writer: WriterConnection) -> EntryUsedSourcePage:
+            with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+                if self.owner is not owner or writer.transaction_active:
+                    raise RepositoryConflictError("PAPER_ENTRY_USED_COMMITTED_SOURCE_REQUIRED")
+                return read_entry_used_page(writer, after_sequence=after_sequence, limit=limit)
+
+        return await owner.run(read)
 
     async def native_flat_history(self, *, deadline_ns: int | None = None) -> _NativeFlatHistory:
         """ONE actual same-Writer startup census, without blocking the caller loop."""
@@ -2432,6 +2447,11 @@ class PaperRepository:
                     risk_json=raw.decode("ascii"),
                     risk_payload_sha256=sha256(raw).hexdigest(),
                     risk_audit_sequences=(),
+                    entry_risk_record_hash=(
+                        work.entry(caller=False).capture.known.records[-1].record_hash
+                        if work._kind is NativePaperWorkKind.ENTRY
+                        else None
+                    ),
                     dispatch_previous_sha256=None,
                     dispatch_json=(
                         canonical_bytes(work.entry(caller=False).data.record.body()).decode("ascii")

@@ -287,6 +287,9 @@ class PaperRiskEvent(BaseModel):
     risk_json: StrictStr | None
     risk_payload_sha256: Digest | None
     risk_audit_sequences: tuple[SequenceNumber, ...]
+    entry_risk_record_hash: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dispatch_previous_sha256: Digest | None
     dispatch_json: StrictStr | None
     effects: dict[StrictStr, object] = Field(max_length=0)
@@ -328,6 +331,14 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ORIGINAL_PAPER_DISPATCH_REQUIRED")
             if genesis:
                 raise ValueError("PAPER_RISK_GENESIS_CANNOT_DISPATCH")
+        return self
+
+    @model_validator(mode="after")
+    def entry_check_binding(self) -> Self:
+        # The already-sealed decision precedes ENTRY. This is a replay locator,
+        # never a new check, financial permission or the publication's own hash.
+        if self.entry_risk_record_hash is not None and self.operation != "ENTRY":
+            raise ValueError("PAPER_RISK_ENTRY_CHECK_LOCATOR_ONLY_ON_ENTRY")
         return self
 
     @model_validator(mode="after")

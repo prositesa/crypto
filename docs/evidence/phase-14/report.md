@@ -260,6 +260,20 @@ compare original PaperOperationClock close UTC with Core recording UTC. Clock
 backsteps alone must not reject a completed trade; the original SQL7 is preserved
 while its bounded forward-migration correction is coordinated with the Store owner.
 
+The original financial pattern-source adapter is now built on the actual P12 financial
+carrier, published as beacf326ba42e3334285ef15922c371bf208f0d4. Its two-file delta
+reads specific sealed FinancialEpisodeRecord values through original receipt/origin
+APIs and binds job, run seal, batch/registration, risk, exact R ratio, currencies,
+cost/model references, window and seed. BACKTEST/HYPOTHETICAL/profile remain explicit.
+It neither converts USD to R nor interprets BASE/STRESS as a matched role or 2x costs.
+The actual preregistered role/stratum/discovery-confirmation/time and numeric-boundary
+contracts are still missing, so candidate stays None/HOLD and no sampler is invented.
+The continuing source review is C0/static-pass; 13 cases are UNRUN. This is a
+published owner-source offer on the P12 carrier, not an imported whole P12 dependency
+tree or proof that its financial producer is called by the real worker.
+The original posted-step resource control also now uses independent literal1001
+from P13 877374493f for the existing1000 limit; repository/DDL/calls are unchanged.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

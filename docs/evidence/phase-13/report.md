@@ -296,7 +296,10 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   UTF-8 for the owned Linux /proc/status read. Assertions, product bounds and
   measurement behavior are preserved; scoped Ruff/format/compile/mypy2 pass.
   The original RED log is retained at p13-static-20261203/pregate-436b21.log;
-  full successor pre-gate and runtime qualification are still required.
+  successor877374493f passed the full static pre-gate on all152 changed Python
+  files, with derived B85/A30 scopes. Canonical pregate-877374.log/json bind
+  exact source/tree/base and original tool hashes. This is STATIC only;
+  Linux B/A, native train and actual runtime evidence remain UNRUN/OPEN.
 
 - H-6 source reconciliation remains an actual financial prerequisite: the
   current queue STRESS flag does not implement paired T2 2x costs/worse-of,

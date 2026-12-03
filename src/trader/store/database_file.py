@@ -352,3 +352,31 @@ def resolve_database_file(path: Path, *, create: bool) -> DatabaseFile:
     if sidecars:
         raise StoreError(StoreRefusal.PATH_INVALID, f"{path}: " + "; ".join(sidecars))
     return DatabaseFile(path=resolved, device=status.st_dev, inode=status.st_ino)
+
+
+def require_initial_core_path(path: Path) -> Path:
+    """A canonical, absent Core name; never open an existing file or create a parent.
+
+    This is only a metadata check. The initializing Store must still create with
+    O_EXCL while holding the original writer lock; this check cannot grant creation.
+    """
+    if path.name != "core.db":
+        raise StoreError(StoreRefusal.INVALID_ARGUMENT, "initial Core path required")
+    try:
+        resolve_database_file(path, create=False)
+    except StoreError as error:
+        if error.refusal is not StoreRefusal.DATABASE_MISSING:
+            raise
+    else:
+        raise StoreError(StoreRefusal.OPEN_FAILED, "Core already exists; initialization refused")
+    require_initial_core_sidecars_absent(path)
+    return path
+
+
+def require_initial_core_sidecars_absent(path: Path) -> None:
+    """Never initialize a missing Core alongside retained SQLite history artifacts."""
+    for sidecar in sqlite_sidecar_paths(path):
+        if _lstat_or_none(sidecar) is not None:
+            raise StoreError(
+                StoreRefusal.PATH_INVALID, "initial Core SQLite sidecar already exists"
+            )

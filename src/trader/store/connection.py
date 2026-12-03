@@ -33,6 +33,7 @@ from pydantic import BaseModel, ConfigDict
 
 from trader.store.authorizer import SnapshotVacuumAuthorizer, WriterAuthorizer, read_only_authorizer
 from trader.store.constants import (
+    DATABASE_FILE_MODE,
     FOREIGN_KEYS_ON,
     JOURNAL_MODE_WAL,
     MS_PER_S,
@@ -41,7 +42,7 @@ from trader.store.constants import (
     SYNCHRONOUS_FULL_CODE,
     SYNCHRONOUS_NORMAL_CODE,
 )
-from trader.store.database_file import DatabaseFile, sqlite_sidecar_paths
+from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import (
     ReadOnlyViolationError,
     StatementRefusedError,
@@ -253,6 +254,10 @@ class _ExistingCoreOpen:
         self.database: DatabaseFile | None = None
         self.pin_fd: int | None = None
         self.pin_close_attempted = False
+        self.initial_directory: Path | None = None
+        self.initial_directory_key: tuple[int, int] | None = None
+        self.initial_directory_fd: int | None = None
+        self.initial_directory_close_attempted = False
         self.lock: WriterLock | None = None
         self.raw: sqlite3.Connection | None = None
         self.raw_close_attempted = False
@@ -334,6 +339,88 @@ class _ExistingCoreOpen:
             or database.problems()
         ):
             raise StoreError(StoreRefusal.PATH_INVALID, "existing Core file identity changed")
+        self.verify_initial_directory()
+
+    def create_initial_file(self, path: Path) -> DatabaseFile:
+        """Retain the original directory and O_EXCL creator before any fallible inspection.
+
+        The caller already owns the original kernel writer lock. The creator is
+        the Core pin until the original SQLite connection has physically retired.
+        No existing file is opened, replaced, removed or treated as a new database.
+        """
+        self.check()
+        if self.pin_fd is not None or self.initial_directory_fd is not None:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "initial Core custody already held")
+        self.initial_directory = path.parent
+        self.initial_directory_fd = os.open(
+            path.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+        )
+        directory = os.fstat(self.initial_directory_fd)
+        self.initial_directory_key = (directory.st_dev, directory.st_ino)
+        self.verify_initial_directory()
+        self.check()
+        self.pin_fd = os.open(
+            path.name,
+            os.O_RDWR | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+            DATABASE_FILE_MODE,
+            dir_fd=self.initial_directory_fd,
+        )
+        database = resolve_database_file(path, create=False)
+        self.database = database
+        self.verify_file()
+        self.check()
+        return database
+
+    def verify_initial_directory(self) -> None:
+        """The retained creation directory must still be the original canonical parent."""
+        directory, key = self.initial_directory, self.initial_directory_key
+        if directory is None or key is None:
+            return
+        named = directory.lstat()
+        if (
+            not stat.S_ISDIR(named.st_mode)
+            or (named.st_dev, named.st_ino) != key
+            or os.path.realpath(directory) != str(directory)
+        ):
+            raise StoreError(StoreRefusal.PATH_INVALID, "initial Core directory identity changed")
+        if self.initial_directory_fd is not None:
+            held = os.fstat(self.initial_directory_fd)
+            if not stat.S_ISDIR(held.st_mode) or (held.st_dev, held.st_ino) != key:
+                raise StoreError(StoreRefusal.PATH_INVALID, "initial Core directory FD changed")
+
+    def flush_initial_file(self) -> None:
+        """Flush the owned empty file and both new names before mutable SQLite work."""
+        self.check()
+        self.verify_file()
+        pin, directory = self.pin_fd, self.initial_directory_fd
+        if pin is None or directory is None:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "initial Core descriptors required")
+        for fd in (pin, directory):
+            self.check()
+            try:
+                os.fsync(fd)
+            except OSError as error:
+                self.poison(error)
+                raise
+        self.check()
+        self.verify_file()
+        cleanup = self.close_initial_directory()
+        if cleanup is not None:
+            raise cleanup
+
+    def close_initial_directory(self) -> BaseException | None:
+        fd = self.initial_directory_fd
+        if fd is None or self.initial_directory_close_attempted:
+            return None
+        self.initial_directory_close_attempted = True
+        try:
+            os.close(fd)
+        except BaseException as error:  # noqa: BLE001 -- An uncertain close retains actual directory custody.
+            self.record(error)
+            return error
+        else:
+            self.initial_directory_fd = None
+            return None
 
     def _progress(self) -> int:
         try:
@@ -390,6 +477,7 @@ class _ExistingCoreOpen:
             or any(reader.existing_core_retirement_failed for reader in self.readers)
             or (self.raw_close_attempted and self.raw is not None)
             or (self.pin_close_attempted and self.pin_fd is not None)
+            or (self.initial_directory_close_attempted and self.initial_directory_fd is not None)
         )
 
     def require_usable(self) -> None:
@@ -429,6 +517,9 @@ class _ExistingCoreOpen:
             self.callback_error = None
             if self.raw is None and not self.borrowers:
                 cleanup = self.close_pin()
+                if cleanup is not None:
+                    failures.append(cleanup)
+                cleanup = self.close_initial_directory()
                 if cleanup is not None:
                     failures.append(cleanup)
         if len(failures) == 1:
@@ -478,6 +569,7 @@ class _ExistingCoreOpen:
             or any(not reader.closed for reader in self.readers)
             or self.raw is not None
             or self.pin_fd is not None
+            or self.initial_directory_fd is not None
             or (self.lock is not None and self.lock.existing_core_debt)
         )
 
@@ -494,10 +586,14 @@ class _ExistingCoreOpen:
             cleanup = self.close_pin()
             if cleanup is not None:
                 self.close_errors.append(cleanup)
+            cleanup = self.close_initial_directory()
+            if cleanup is not None:
+                self.close_errors.append(cleanup)
         if (
             not self.borrowers
             and self.raw is None
             and self.pin_fd is None
+            and self.initial_directory_fd is None
             and self.lock is not None
         ):
             try:
@@ -1019,7 +1115,7 @@ class WriterConnection:
         *,
         operation: _ExistingCoreOpen,
     ) -> Self:
-        """One fixed rw Core connection, after the original registered-schema probe."""
+        """One fixed rw Core connection after Store inspection or exclusive creation."""
         if settings.path.name != "core.db" or settings.synchronous is not SynchronousMode.FULL:
             raise StoreError(StoreRefusal.INVALID_ARGUMENT, "existing FULL Core required")
         operation.check()

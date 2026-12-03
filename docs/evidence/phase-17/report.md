@@ -683,3 +683,16 @@ check its actual unavailable response, admission/body/method/refusal, revoke
 while awaiting and send-time revocation. They supply no missing P6 registration
 or fake native producer. Actual positive factory/source/installed-role binding
 remains OPEN; all newly authored transport/HTTP behavior UNRUN.
+
+Third official x86 diagnostic DIAG-P17-READ-PROMOTION-C68-B-20261203 is terminal
+exit1 on cleanc68bd98784, head/status unchanged:196PASS/3FAIL/14setup errors,
+47.5s pytest. This is non-qualifying. The new promotion wire/API/HTTP controls,
+RecoveryH and recovered native reads completed; no positive missing Core
+producer is inferred. Three account failures are test metadata/negative-framing:
+Pydantic now requires type(row).model_fields, and deliberate float JSON must
+reach the unchanged wire decoder rather than be rejected by its test serializer.
+Fourteen statement API cases could not set up the original owner because its
+clock/data_dir fixtures were not imported. Both owned test files are corrected,
+Ruff/format/mypy2 PASS; actual repair behavior remains UNRUN. Source association
+is canonical account-test-repair-c68/sourceproof.json. Reuse196 only for actual
+unchanged scope; failed/affected cases still require Linux rerun.

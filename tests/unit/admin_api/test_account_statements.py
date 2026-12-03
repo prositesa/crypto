@@ -4,6 +4,8 @@ import asyncio
 
 import pytest
 
+from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 -- Original deterministic fixture.
+from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- Original native owner dependency.
 from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Pytest fixture.
 from tests.unit.store.test_account_statements import repository
 from tests.unit.store.test_portal_account_reads import deadline, income

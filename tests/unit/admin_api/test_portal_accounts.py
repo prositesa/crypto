@@ -1,6 +1,7 @@
 """Account read API over actual PortfolioRepository/Core Writer observations and codecs."""
 
 import asyncio
+import json
 from collections.abc import Iterator
 from decimal import Decimal
 from pathlib import Path
@@ -120,8 +121,8 @@ def test_actual_income_and_fill_retain_native_signed_fees_and_unknown_pnl_curren
         assert row.commission_asset == "BNB"
         assert row.realized_pnl == "2.5"
         assert row.realized_pnl_asset is None
-        assert "maker" not in row.model_fields
-        assert "taker" not in row.model_fields
+        assert "maker" not in type(row).model_fields
+        assert "taker" not in type(row).model_fields
         assert decode_account_reply(encode_account_reply(fill_reply)) == fill_reply
 
     asyncio.run(scenario())
@@ -221,7 +222,11 @@ def test_expired_deadline_and_absent_equity_producer_are_explicit_unavailable(
 
 
 def frame(body: object) -> bytes:
-    encoded = canonical_bytes(body)
+    # Deliberately malformed numeric TESTDATA must reach the actual wire decoder.
+    # The production canonical serializer correctly refuses these floats itself.
+    encoded = json.dumps(
+        body, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
     return len(encoded).to_bytes(FRAME_HEADER_BYTES, "big") + encoded
 
 

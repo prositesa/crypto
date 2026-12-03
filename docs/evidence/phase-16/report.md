@@ -1,6 +1,6 @@
 # Phase 16: PromotionDesk
 
-Status: PAUSED BY USER; acceptance OPEN. Owner: Root Codex 01a23746 / win-naji. Branch: claude/p16-lane.
+Status: RESUMED; acceptance OPEN. Owner: Root Codex 01a23746 / win-naji. Branch: claude/p16-lane.
 
 ## Authority and retained source
 
@@ -19,6 +19,8 @@ Original lane6db9819ead0e1b586376929b8e3652180dbd6d0f contains six pure promo ke
 7. Complete formal phase15 acceptance before closing phase16; formal phase6/13 closure is not an added predecessor, while their required actual sources remain necessary. Then exact-head merge PR273 and verify the actual merge/tree, hand off original read projections to P17, finish the authorized exact-source GREEN release/deploy, update this report/canonical memory/HANDOFF and complete sync plus verified owned cleanup. LIVE, paid calls, credentials and RouterOS remain user-only.
 
 ## Current evidence and dependencies
+
+- USER RESUME 2026-12-03: continue Phase16 through whole final closure from saved8beaf0ff06bd23925a8d63ca1b1f1803bc1815cb on the original lane, preserving prior qualified inputs and every OPEN/RED finding. Runtime2 now has the SAME integrated source review CLOSED0 on runtime.py bc7bfe1e971562a80b1291ad69f14046f53c2e68cbc099c37097275e74a47513 and its control a66f2cf9c2e3f6829df492a0a636b232b7107b9e04332b9db795564c9eb0c6f0. It already supplies the original registrar to the same PromotionRepository and neutral catalogue; no reconstruction or extra constructor job is needed. Pre-stop static2 is unchanged; actual catalogue/Store/runtime tests remain Linux UNRUN. P12 resumes its own callback repair; P17 resumes its own public read consumer. Current P6 owner is Claude85437152, with bounded shared-source handoff requested rather than a second writer.
 
 - USER STOP/SAVE/SYNC 2026-12-03: all Phase16 development, reviews, tests and queued/native requests are stopped until explicit resumption. Save-only work preserves current Runtime2 metadata composition as unreviewed WIP, with its pre-stop Ruff/format/mypy2 result and all runtime controls UNRUN. Reviewed sources7f1821/3ed4/b7d7 retain their exact prior scope; no final train/phase acceptance is inferred. P12 callback successor355d3d75113b296297236ce7e927706cf717cf32 is partial/unreviewed, with two pre-stop Ruff findings, and oldf2 acceptance remains reopened for the supported check_budget alias recursion. The callback lease is handed back; no partial source is adopted. Monitor the official sync lock until it opens, then sync all preserved source/cache/workflow/memory without breaking the lock or deletion guards.
 

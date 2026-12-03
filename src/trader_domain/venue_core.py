@@ -145,6 +145,24 @@ def _absent_mark(value: object) -> bool:
 
 
 @dataclass(frozen=True, slots=True)
+class CoreExecutionTimes:
+    """Original print UTC domains, retained passively alongside a model2 fill.
+
+    Event and availability are supplied by the actual source producer; posting
+    is the original Core clock at booking. None on the containing fill means
+    these facts were not supplied, not that one domain equals another.
+    """
+
+    event_utc_ns: int
+    available_utc_ns: int
+    posted_utc_ns: int
+
+    def __post_init__(self) -> None:
+        for value in (self.event_utc_ns, self.available_utc_ns, self.posted_utc_ns):
+            _time(value)
+
+
+@dataclass(frozen=True, slots=True)
 class CoreFill:
     order_id: str
     quantity: Decimal
@@ -162,6 +180,7 @@ class CoreFill:
     liquidation_price_source: LiquidationPriceSource | None = None
     gap_replay: bool = False
     mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
+    execution_times: Annotated[CoreExecutionTimes | None, Field(exclude_if=_absent_mark)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -233,10 +252,13 @@ class CoreTrade:
     quantity: Decimal
     aggressor: Side
     source_event_ref: str
+    available_utc_ns: Annotated[int | None, Field(exclude_if=_absent_mark)] = None
 
     def __post_init__(self) -> None:
         _time(self.sequence)
         _time(self.event_utc_ns)
+        if self.available_utc_ns is not None:
+            _time(self.available_utc_ns)
         _money(self.price, positive=True)
         _money(self.quantity, positive=True)
         if self.sequence > MAX_INT64:
@@ -276,6 +298,7 @@ class CoreFillAudit:
     ahead_after: Decimal
     reason: QueueReason | None
     utc_ns: int
+    execution_times: Annotated[CoreExecutionTimes | None, Field(exclude_if=_absent_mark)] = None
 
     def __post_init__(self) -> None:
         for value in (self.fill_index, self.book_sequence, self.utc_ns):
@@ -1766,6 +1789,16 @@ class VenueCore:
             collateral,
         )
 
+    def _execution_times(self) -> CoreExecutionTimes | None:
+        trade = self._active_trade
+        if (
+            self.model_version != _FM2_MODEL_VERSION
+            or trade is None
+            or trade.available_utc_ns is None
+        ):
+            return None
+        return CoreExecutionTimes(trade.event_utc_ns, trade.available_utc_ns, self._now())
+
     def _fill(
         self,
         row: CoreOrder,
@@ -1811,6 +1844,7 @@ class VenueCore:
                 ),
                 gap_replay=gap_replay,
                 mark_state=self._observed_mark_state() if liquidation else None,
+                execution_times=self._execution_times(),
             )
             self.fills.append(fill)
             self._audit_fill(fill)
@@ -1864,6 +1898,7 @@ class VenueCore:
                 ahead_after=_ZERO if queued is None else queued[1],
                 reason=None if queued is None else queued[2],
                 utc_ns=fill.utc_ns,
+                execution_times=fill.execution_times,
             )
         )
 

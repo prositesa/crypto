@@ -10,6 +10,8 @@ import type { DiscussionTiming } from "./discussion_timing";
 import type { Json } from "./json";
 import { CandleChart } from "./Chart";
 import { AccountPanel } from "./AccountPanel";
+import { PaperAccountLive } from "./PaperAccountLive";
+import type { StreamPolicy } from "./stream";
 import { LearningPanel } from "./LearningPanel";
 import { RecoveryPanel } from "./RecoveryPanel";
 import { SystemStatusPanel } from "./SystemStatusPanel";
@@ -22,6 +24,8 @@ import type { ReadTiming, TimedRead } from "./freshness";
 // Initial candidate reuses the supplier's _TIMEOUT_S=5.0. Router qualification must
 // measure the HTTP path before this value is accepted; no latency claim is made.
 const client = new PortalReadClient(5_000);
+// Exactly one extra browser cancellation lane, with the existing client configuration.
+const paperClient = client.newReadLane();
 const pages = ["home", "accounts", "markets", "positions", "brains", "opportunities", "learning", "library", "lab", "safety", "system"] as const;
 type Page = typeof pages[number];
 interface ReadState<T> { status: "unavailable" | "loading" | "ready" | "failed"; value: T | null; error: ReadError | null; timing: ReadTiming | null }
@@ -145,7 +149,7 @@ export function BrainDesk({ state, locale }: { state: ReadState<DiscussionPage>;
   </>;
 }
 
-export function App() {
+export function App({ paperPolicy = null }: { readonly paperPolicy?: StreamPolicy | null } = {}) {
   const [locale, setLocale] = useState<Locale>("ar");
   const [page, setPage] = useState<Page>(currentPage);
   const [tickNow, setNow] = useState(() => performance.now());
@@ -290,7 +294,7 @@ export function App() {
       <Card title={t.benchmark}><div className="benchmark-row"><span>{t.benchmarkDaily}</span><strong><Digits>10%</Digits></strong></div><div className="benchmark-row"><span>{t.benchmarkEquity}</span><strong><Digits>30,000,000 USD</Digits></strong></div><p className="muted">{t.percentageUnknown}</p><small>{t.benchmarkOnly}</small></Card></div>
     <div className="two-column"><Card title={t.brains}><BrainDesk state={decisions} locale={locale} /></Card><Card title={t.latestDecisions}><DecisionList state={decisions} locale={locale} /></Card></div>
   </>;
-  else if (page === "accounts") content = <><AccountPanel client={client} locale={locale} now={now} available={displayAvailable} /><Card title={t.statements}><Empty>{t.statementsUnknown}</Empty></Card></>;
+  else if (page === "accounts") content = <><AccountPanel client={client} locale={locale} now={now} available={displayAvailable} /><PaperAccountLive client={paperClient} locale={locale} available={displayAvailable} policy={paperPolicy} /><Card title={t.statements}><Empty>{t.statementsUnknown}</Empty></Card></>;
   else if (page === "brains") content = <><Card title={t.discussion}><BrainDesk state={decisions} locale={locale} /></Card><Card title={t.latestDecisions}><DecisionList state={decisions} locale={locale} /></Card></>;
   else if (page === "markets") content = <>
     <p className="subtle-note">{t.marketRead}</p><ReadNotice state={market} locale={locale} />

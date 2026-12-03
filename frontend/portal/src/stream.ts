@@ -1,6 +1,8 @@
 /** P17 portal_stream.py v1. No account or financial projection is inferred from generic rows. */
 import { equal, integer, list, matching, object, oneOf, parseJson, PayloadRefused, text } from "./json";
 import type { Json } from "./json";
+import { paperScope } from "./paper_account_transport";
+import type { PaperScope } from "./paper_account_transport";
 
 export const DATA_TOPICS = ["account", "orders", "fills", "positions", "risk", "notify", "marks", "book"] as const;
 export type DataTopic = typeof DATA_TOPICS[number];
@@ -92,6 +94,7 @@ export interface StreamPolicy {
 export interface StreamOptions {
   topics: readonly DataTopic[];
   policy: StreamPolicy;
+  readonly paperScope?: PaperScope;
   onFrame: (frame: StreamFrame, state: StreamState) => void;
   onState: (state: "connecting" | "connected" | "disconnected" | "hidden" | "stopped") => void;
 }
@@ -104,6 +107,7 @@ let active: PortalStream | null = null;
 
 export class PortalStream {
   private state = emptyStream();
+  private readonly paperScope: PaperScope | undefined;
   private controller: AbortController | null = null;
   private reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   private deadTimer: ReturnType<typeof setTimeout> | null = null;
@@ -121,6 +125,7 @@ export class PortalStream {
   }
 
   constructor(private readonly options: StreamOptions) {
+    this.paperScope = options.paperScope === undefined ? undefined : paperScope(options.paperScope as unknown as Json);
     if (options.topics.length === 0 || options.topics.length > DATA_TOPICS.length ||
         new Set(options.topics).size !== options.topics.length || options.topics.some(value => !DATA_TOPICS.includes(value)) ||
         !Number.isSafeInteger(options.policy.clientDeadMs) || options.policy.clientDeadMs <= 0 || options.policy.clientDeadMs > 2_147_483_647 ||
@@ -190,6 +195,10 @@ export class PortalStream {
       const headers: Record<string, string> = { Accept: "text/event-stream" };
       if (this.resumeId !== null) headers["Last-Event-ID"] = this.resumeId;
       const query = new URLSearchParams({ topics: this.options.topics.join(",") });
+      if (this.paperScope !== undefined) {
+        query.set("paper_venue_id", this.paperScope.venue_id);
+        query.set("paper_segment", this.paperScope.segment);
+      }
       const response = await fetch(`/api/v1/stream?${query}`, {
         method: "GET", headers, credentials: "same-origin", cache: "no-store",
         redirect: "error", referrerPolicy: "no-referrer", signal: controller.signal,

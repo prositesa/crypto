@@ -21,6 +21,9 @@ from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
     from trader.sys.service.tool_intake import ToolIntake
+    from contextlib import AbstractAsyncContextManager
+
+    from trader.sys.service.paper_account_events import PaperAccountEventStream
 
 from trader.admin.api.portal_accounts import PortalAccountReadApi
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
@@ -33,6 +36,7 @@ from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import portal_account_wire as paw
+from trader_domain import portal_paper_events_wire as pew
 from trader_domain import portal_learning_wire as plw
 from trader_domain import portal_paper_wire as papw
 from trader_domain import portal_promotion_wire as ppw
@@ -134,6 +138,12 @@ class PortalAccountHandler(Protocol):
     async def handle_account_v2(
         self, uid: int, request: paw.AccountReadRequestV2
     ) -> paw.AccountReadResponseV2: ...
+
+
+class PortalPaperEventsHandler(Protocol):
+    def open_paper_events(
+        self, uid: int, request: pew.PaperAccountSubscribeV2
+    ) -> "AbstractAsyncContextManager[PaperAccountEventStream]": ...
 
 
 class PortalLearningHandler(Protocol):
@@ -368,6 +378,19 @@ async def _close_writer(writer: asyncio.StreamWriter) -> None:
         writer.transport.abort()
 
 
+def _paper_subscription_request(frame: bytes) -> pew.PaperAccountSubscribeV2 | None:
+    try:
+        document = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError) as error:
+        raise WireError("PAPER subscription document refused") from error
+    if not isinstance(document, dict) or document.get("verb") != "account.subscribe":
+        return None
+    version = document.get("v")
+    if type(version) is int and version == 1:
+        return None
+    return pew.decode_paper_subscribe(frame)
+
+
 class CoreServer:
     """One owner, one event loop. start/close never start/stop the supplied hub."""
 
@@ -381,6 +404,7 @@ class CoreServer:
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
         admin: AdminHandler | None = None,
         portal_paper: PortalPaperHandler | None = None,
+        portal_paper_events: PortalPaperEventsHandler | None = None,
         portal_accounts: PortalAccountHandler | None = None,
         portal_learning: PortalLearningHandler | None = None,
         portal_recovery: PortalRecoveryHandler | None = None,
@@ -405,6 +429,7 @@ class CoreServer:
         self._allowed = allowed_uids
         self._admin = admin
         self._portal_paper = portal_paper
+        self._portal_paper_events = portal_paper_events
         self._portal_accounts = portal_accounts
         self._portal_learning = portal_learning
         self._portal_recovery = portal_recovery
@@ -422,6 +447,11 @@ class CoreServer:
         self._close_complete = False
         self._before_disposal: Callable[[], Awaitable[None]] | None = None
         self._dependents_registered = False
+
+    def bind_portal_paper_events(self, handler: PortalPaperEventsHandler) -> None:
+        if self._start_attempted or self._closing or self._portal_paper_events is not None:
+            raise RuntimeError("PAPER event handler already bound, started or closed")
+        self._portal_paper_events = handler
 
     def bind_portal_paper(self, handler: PortalPaperHandler) -> None:
         if self._portal_paper is not None or self._closing or self._start_attempted:
@@ -533,9 +563,9 @@ class CoreServer:
         return self._signin_current(native, identity)
 
     @staticmethod
-    async def _retire_signin_waits(
+    async def _retire_signin_waits[T](
         disconnect: asyncio.Task[bytes],
-        changed: asyncio.Task[bool] | None,
+        changed: asyncio.Task[T] | None,
     ) -> None:
         owned = (disconnect,) if changed is None else (disconnect, changed)
         for task in owned:
@@ -628,10 +658,10 @@ class CoreServer:
         finally:
             await self._finish_signin_waits(disconnect, changed, sys.exception())
 
-    async def _finish_signin_waits(
+    async def _finish_signin_waits[T](
         self,
         disconnect: asyncio.Task[bytes],
-        changed: asyncio.Task[bool] | None,
+        changed: asyncio.Task[T] | None,
         primary: BaseException | None,
     ) -> None:
         """Join completed results even if the caller cancels again during retirement."""
@@ -907,6 +937,10 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
+            paper_subscription = _paper_subscription_request(frame)
+            if paper_subscription is not None:
+                await self._answer_paper_events(reader, writer, identity, native, paper_subscription)
+                return
             if await self._portal_read_frame(frame, writer, identity, native):
                 return
             if await self._admin_frame(frame, identity, native, writer, reader=reader):
@@ -935,6 +969,62 @@ class CoreServer:
         finally:
             self._writers.discard(writer)
             await _close_writer(writer)
+
+    async def _paper_events_refused(
+        self, writer: asyncio.StreamWriter, native: PeerSocket, identity: PeerIdentity,
+        request: pew.PaperAccountSubscribeV2, code: admin_wire.RefusalCode,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        reply = admin_wire.RefusedReply(
+            v=1, request_id=request.request_id, verb="refused", code=code
+        )
+        writer.write(admin_wire.encode_reply(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_paper_events(
+        self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter,
+        identity: PeerIdentity, native: PeerSocket, request: pew.PaperAccountSubscribeV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        rule = admin_wire.rule_of(admin_wire.AdminVerb.ACCOUNT_SUBSCRIBE.value)
+        if rule.kind is not admin_wire.VerbKind.READ or identity.uid not in rule.peers:
+            await self._paper_events_refused(
+                writer, native, identity, request, admin_wire.RefusalCode.PEER_REFUSED
+            )
+            return
+        handler = self._portal_paper_events
+        if handler is None:
+            await self._paper_events_refused(
+                writer, native, identity, request, admin_wire.RefusalCode.UNAVAILABLE
+            )
+            return
+        disconnect = asyncio.create_task(reader.read(1))
+        changed: asyncio.Task[admin_wire.AccountUpdate] | None = None
+        sequence = 0
+        try:
+            async with handler.open_paper_events(identity.uid, request) as source:
+                while self._account_current(native, identity):
+                    changed = asyncio.create_task(source.next())
+                    done, _pending = await asyncio.wait(
+                        (disconnect, changed), return_when=asyncio.FIRST_COMPLETED
+                    )
+                    if disconnect in done:
+                        disconnect.result()
+                        return
+                    reply = changed.result()
+                    changed = None
+                    if not self._account_current(native, identity):
+                        return
+                    pew.paper_update_generation(request, reply, expected_seq=sequence)
+                    writer.write(admin_wire.encode_reply(reply))
+                    async with asyncio.timeout(WRITE_TIMEOUT_S):
+                        await writer.drain()
+                    sequence += 1
+        finally:
+            await self._finish_signin_waits(disconnect, changed, sys.exception())
 
     async def _portal_read_frame(
         self,

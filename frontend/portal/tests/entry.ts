@@ -60,3 +60,13 @@ export function promotionNavigationMarkup(history: PromotionHistory<TimedRead<Pr
 export function recoveryNavigationMarkup(history: RecoveryHistory<TimedRead<RecoveryPage>>, locale: Locale = "en", available = true): string {
   return renderToStaticMarkup(createElement(RecoveryNavigation, { history, locale, available, loading: false, previous: () => {}, next: () => {} }));
 }
+
+export { decodePaperAccountPayload } from "../src/paper_account";
+export { paperPageQuery, paperScope, paperAccountPath, paperCutSha256, decodePaperAccount } from "../src/paper_account_transport";
+export { PaperAccountController, paperAccountDirty, paperHistoryAppend } from "../src/paper_account_live";
+import { PaperAccountPanel } from "../src/PaperAccountPanel";
+import type { PaperAccountFrame } from "../src/paper_account";
+import type { PaperHistory } from "../src/paper_account_live";
+export function paperAccountMarkup(frame: PaperAccountFrame, history: PaperHistory, unavailable = false): string {
+  return renderToStaticMarkup(createElement(PaperAccountPanel, { frame, history, locale: "en", status: unavailable ? "disconnected" : "ready" }));
+}

@@ -23,6 +23,7 @@ if TYPE_CHECKING:
     from starlette.types import Message, Receive, Send
 
     from trader_dash.core import _MarketChannel, _SignInChannel
+    from trader_dash.paper_account_channel import PaperAccountChannel
     from trader_dash.security import PortalSecurity
 
 PATH: Final = "/api/v1/market/stream"
@@ -97,7 +98,7 @@ class HTTPMarketStream:
         self._details = details
         self._display_client = self._client if details else None
 
-        self._channel: _MarketChannel | _SignInChannel | None = None
+        self._channel: _MarketChannel | _SignInChannel | PaperAccountChannel | None = None
         self._operation: asyncio.Task[object] | None = None
         self._disconnect: asyncio.Task[None] | None = None
         self._watcher: asyncio.Task[None] | None = None

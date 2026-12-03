@@ -17,6 +17,9 @@ import type { LibraryPage, LibraryQuery } from "./library";
 import { decodePromotion, promotionPath, promotionQuery, PromotionRequestLimitError } from "./promotion";
 import type { PromotionPage, PromotionQuery } from "./promotion";
 
+import { decodePaperAccount, paperAccountPath } from "./paper_account_transport";
+import type { PaperReadQuery, PaperReadPage, PaperScopesPage } from "./paper_account_transport";
+
 export type ReadError = "UNAVAILABLE" | "AUTH_REQUIRED" | "PAGE_CHANGED" | "INVALID_RESPONSE" | "DEADLINE" | "CANCELLED" | "BAD_REQUEST" | "LIMIT";
 export class PortalReadError extends Error {
   constructor(readonly code: ReadError) { super(code); }
@@ -34,6 +37,9 @@ export class PortalReadClient {
     if (!Number.isSafeInteger(requestDeadlineMs) || requestDeadlineMs <= 0 || requestDeadlineMs > 2_147_483_647) throw new PayloadRefused();
   }
   cancel(): void { this.active?.abort(); this.active = null; }
+
+  /** Separate cancellation lane with the SAME configured deadline, transport and browser custody. */
+  newReadLane(): PortalReadClient { return new PortalReadClient(this.requestDeadlineMs, this.transport); }
 
   async decisions(): Promise<TimedRead<DiscussionPage>> {
     return this.get("/api/v1/decisions?limit=64", decodeDiscussions, false, "discussion-native");
@@ -134,6 +140,19 @@ export class PortalReadClient {
         return decoded;
       }
       const expected = decoded.detail === "CURSOR_CHANGED" ? 409 : decoded.code === "PEER_REFUSED" ? 403 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
+      if (status !== expected) throw new PayloadRefused();
+      throw new PortalReadError(status === 409 ? "PAGE_CHANGED" : status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
+    }, true);
+  }
+
+  async paperAccount(query: PaperReadQuery): Promise<TimedRead<PaperReadPage | PaperScopesPage>> {
+    return this.get(paperAccountPath(query), async (value, status) => {
+      const decoded = await decodePaperAccount(value, query);
+      if (decoded.kind !== "refused") {
+        if (status !== 200) throw new PayloadRefused();
+        return decoded;
+      }
+      const expected = decoded.code === "CURSOR_CHANGED" ? 409 : decoded.code === "PEER_REFUSED" ? 403 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
       if (status !== expected) throw new PayloadRefused();
       throw new PortalReadError(status === 409 ? "PAGE_CHANGED" : status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
     }, true);

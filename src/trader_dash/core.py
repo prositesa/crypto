@@ -25,6 +25,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain import portal_account_wire as paw
 from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_paper_wire as papw
 from trader_domain import portal_promotion_wire as ppw
 from trader_domain import portal_recovery_wire as prw
 from trader_domain.brain_catalog import ProviderId
@@ -44,8 +45,10 @@ if TYPE_CHECKING:
     from types import TracebackType
     from typing import Self
 
+    from trader_dash.paper_account_channel import PaperAccountChannel
     from trader_domain import trade_display as td
     from trader_domain.brain_portal_view import PortalLastState
+    from trader_domain.venue_models import VenueScope
 
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
@@ -63,6 +66,7 @@ type _BrainReadReply = (
 )
 type _PrivateReadRequest = (
     _BrainReadRequest
+    | papw.PaperAccountRequestV2
     | paw.AccountReadRequestV2
     | plw.LearningReadRequestV2
     | prw.RecoveryReadRequestV2
@@ -71,6 +75,7 @@ type _PrivateReadRequest = (
 )
 type _PrivateReadReply = (
     _BrainReadReply
+    | papw.PaperAccountResponseV2
     | paw.AccountReadResponseV2
     | plw.LearningReadResponseV2
     | prw.RecoveryReadResponseV2
@@ -286,7 +291,7 @@ def _write_reply(
     return reply
 
 
-def _read_response(message: _PrivateReadRequest, frame: bytes) -> _PrivateReadReply:
+def _read_response(message: _PrivateReadRequest, frame: bytes) -> _PrivateReadReply:  # noqa: PLR0911 -- One explicit decoder per closed original read family.
     if isinstance(message, sw.LiveStatusRequest | sw.RiskStatusRequest):
         status = sw.decode_reply(frame)
         if not isinstance(status, sw.ReadReply | sw.RefusedReply):
@@ -296,6 +301,10 @@ def _read_response(message: _PrivateReadRequest, frame: bytes) -> _PrivateReadRe
         except ValueError:
             raise PortalCoreRefusedError from None
         return status
+    if isinstance(message, papw.PaperAccountRequestV2):
+        paper = papw.decode_paper_account_reply(frame)
+        papw.validate_paper_account_response(message, paper)
+        return paper
     if isinstance(message, paw.AccountReadRequestV2):
         account = paw.decode_account_reply(frame)
         paw.validate_account_response(message, account)
@@ -350,6 +359,7 @@ class PortalCoreClient:
         self._operation: asyncio.Task[object] | None = None
         self._market_channel: _MarketChannel | None = None
         self._signin_channel: _SignInChannel | None = None
+        self._paper_channel: PaperAccountChannel | None = None
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))
@@ -429,6 +439,13 @@ class PortalCoreClient:
             raise PortalCoreRefusedError
         return reply.view
 
+    async def read_paper(self, query: papw.PaperAccountRequestV2) -> papw.PaperAccountResponseV2:
+        """Read only the closed PAPER snapshot/scopes family on the original private exchange."""
+        _require(condition=type(query) is papw.PaperAccountRequestV2)
+        reply = await self._read_reply(query)
+        _require(condition=not self._closed)
+        return reply
+
     async def read_account(self, query: paw.AccountReadRequestV2) -> paw.AccountReadResponseV2:
         """Read the exact native account query through this original private exchange.
 
@@ -474,6 +491,11 @@ class PortalCoreClient:
     async def _read_reply(self, message: _BrainReadRequest) -> _BrainReadReply: ...
 
     @overload
+    async def _read_reply(
+        self, message: papw.PaperAccountRequestV2
+    ) -> papw.PaperAccountResponseV2: ...
+
+    @overload
     async def _read_reply(self, message: paw.AccountReadRequestV2) -> paw.AccountReadResponseV2: ...
 
     @overload
@@ -506,6 +528,8 @@ class PortalCoreClient:
         )
         if isinstance(message, sw.LiveStatusRequest | sw.RiskStatusRequest):
             frame = sw.encode_request(message)
+        elif isinstance(message, papw.PaperAccountRequestV2):
+            frame = papw.encode_paper_account_request(message)
         elif isinstance(message, paw.AccountReadRequestV2):
             frame = paw.encode_account_request(message)
         elif isinstance(message, plw.LearningReadRequestV2):
@@ -777,6 +801,15 @@ class PortalCoreClient:
         self._market_channel = channel
         return channel
 
+    def subscribe_paper(self, scope: VenueScope) -> PaperAccountChannel:
+        """Reserve one metadata child, independently of the original scalar read slot."""
+        from trader_dash.paper_account_channel import PaperAccountChannel  # noqa: PLC0415 -- Named channel imports the original Core helpers after this module is initialized.
+
+        _require(condition=not self._closed and self._paper_channel is None)
+        channel = PaperAccountChannel(self, scope)
+        self._paper_channel = channel
+        return channel
+
     def subscribe_signin(self, account_id: str, session_id: str) -> _SignInChannel:
         _require(condition=not self._closed and self._signin_channel is None)
         channel = _SignInChannel(self, account_id, session_id)
@@ -785,7 +818,7 @@ class PortalCoreClient:
 
     async def close(self) -> None:
         self.begin_close()
-        channels = (self._market_channel, self._signin_channel)
+        channels = (self._market_channel, self._signin_channel, self._paper_channel)
 
         async def close_channels() -> None:
             results = await asyncio.gather(

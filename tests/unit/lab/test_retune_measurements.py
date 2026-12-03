@@ -279,7 +279,7 @@ def case(
     grid_policy = RetuneGridPolicy(max_params=1, max_candidates=3)
     grid = retune_grid(axes, grid_policy)
     plan = plan_retune_study(
-        lineage_id="synthetic-math-lineage",
+        lineage_id="crp3_synthetic_math",
         at_ns=SLOT_NS,
         last_run_ns=SLOT_NS - 7 * NS_PER_DAY,
         new_trades=100,

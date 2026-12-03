@@ -21,7 +21,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.learn.lab.jobs import LabCoordinator
-    from trader.store.repos.lab import IngestResult
+    from trader.store.repos.lab import IngestResult, ResultCompletion
     from trader_domain.lab_ledger import StatisticalPolicy, TrialOutcome
     from trader_domain.lab_result_document import BatchResultDocument
     from trader_domain.lab_retune_gate import RetuneGatePolicy
@@ -179,12 +179,17 @@ class RetuneStudyRuntime:
         outcomes: tuple[TrialOutcome, ...],
         *,
         result_document: BatchResultDocument | None = None,
+        result_completion: ResultCompletion | None = None,
         after_commit: Callable[[], None] | None = None,
     ) -> RetuneRun:
         """Commit every sealed/failed/aborted job through the original all-grid transaction."""
         self.resume(batch_id)
         self.coordinator.finish(
-            batch_id, outcomes, result_document=result_document, after_commit=after_commit
+            batch_id,
+            outcomes,
+            result_document=result_document,
+            result_completion=result_completion,
+            after_commit=after_commit,
         )
         return self.resume(batch_id)
 

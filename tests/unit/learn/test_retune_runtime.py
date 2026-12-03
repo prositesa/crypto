@@ -9,10 +9,10 @@ import hashlib
 import os
 from collections.abc import Iterator
 from contextlib import ExitStack, contextmanager
-from dataclasses import replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from pydantic import TypeAdapter
@@ -64,6 +64,13 @@ from trader_lab.retune import RetuneExecution, RetuneStudy
 from trader_lab.retune_result import build_retune_study_document
 from trader_lab.runner import KernelResult, RecordedPlanReplay
 from trader_lab.worker import WorkerRequest
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader_domain.lab_ledger import CoreMetric, TrialOutcome
+    from trader_domain.lab_records import ReportRecord
+    from trader_domain.lab_stats import PboEstimate
 
 __all__ = ["clock", "data_dir", "lab_owner"]
 
@@ -390,6 +397,58 @@ def _assert_retune_restart(  # noqa: PLR0913 -- Original restart inputs.
         restarted.close()
 
 
+@dataclass
+class _OriginalFailureCompletion:
+    """Observe the actual initial FULL facts and retain the original failure document."""
+
+    batch: RegisteredBatch
+    outcomes: "tuple[TrialOutcome, ...]"
+    document: BatchResultDocument
+    metrics: "list[tuple[CoreMetric, ...]]" = field(default_factory=list)
+
+    def __call__(
+        self,
+        *,
+        batch: RegisteredBatch,
+        outcomes: "tuple[TrialOutcome, ...]",
+        metrics: "tuple[CoreMetric, ...]",
+        reports: "tuple[ReportRecord, ...]",
+        pbo: "PboEstimate | None",
+    ) -> BatchResultDocument:
+        assert batch == self.batch
+        assert outcomes == self.outcomes
+        assert len(metrics) == len(batch.jobs)
+        assert all(row.global_trials == len(batch.jobs) for row in metrics)
+        assert reports == ()
+        assert pbo is None
+        self.metrics.append(metrics)
+        return self.document
+
+    def assert_original_replay(
+        self,
+        runtime: RetuneStudyRuntime,
+        committed: IngestResult,
+        result: RetuneStudyResult,
+        policy: RetuneGatePolicy,
+        after_commit: "Callable[[], None]",
+    ) -> None:
+        assert self.metrics == [committed.metrics]
+        with pytest.raises(RuntimeError, match="after actual FULL commit"):
+            runtime.finish(
+                self.batch.batch_id,
+                self.outcomes,
+                result_document=self.document,
+                after_commit=after_commit,
+            )
+        assert runtime.resume(self.batch.batch_id).committed == committed
+        assert self.metrics == [committed.metrics]
+        assert committed.result_document == self.document
+        assert runtime.read_result(self.batch.batch_id, policy=policy) == result
+        assert result.proposals == ()
+        assert (committed.completed, committed.failed, committed.global_trial_count) == (0, 1, 1)
+        assert all(row.dsr_global is None for row in committed.metrics)
+
+
 def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
     lab_owner: WriterThread,
     data_dir: Path,
@@ -451,6 +510,8 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
             spool, started, execution, gate_policy
         )
 
+    completion = _OriginalFailureCompletion(started.batch, execution.outcomes, result_document)
+
     def interrupted_after_commit() -> None:
         raise RuntimeError("synthetic stop after actual FULL commit")
 
@@ -458,16 +519,14 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
         runtime.finish(
             batch.batch_id,
             execution.outcomes,
-            result_document=result_document,
+            result_completion=completion,
             after_commit=interrupted_after_commit,
         )
     committed = repository.get(batch.batch_id).result
     assert committed is not None
-    assert committed.result_document == result_document
-    assert runtime.read_result(batch.batch_id, policy=gate_policy) == result
-    assert result.proposals == ()
-    assert (committed.completed, committed.failed, committed.global_trial_count) == (0, 1, 1)
-    assert all(row.dsr_global is None for row in committed.metrics)
+    completion.assert_original_replay(
+        runtime, committed, result, gate_policy, interrupted_after_commit
+    )
     assert retired == []
     assert spool.batch(batch.batch_id).deadline_utc_ns == batch.deadline_utc_ns
     assert repository.get(batch.batch_id).stages == ("SPOOLED",)

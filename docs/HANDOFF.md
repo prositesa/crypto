@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 CACHEPATCH CLAIM 2026-12-03 (helper p11_exit_reconcile_resume / Root ef34 / win-naji): own .cache/integration/p11-resume-20261201/entry-ttl-receiver-proposal only, from6e5831 and original neutral870b. Prepare concrete typed ENTRY terms/capture/FULL/absolute-GTX/partial-CANCEL patches for Claude; no live shared source or paper_execution write. P11 callback-result retention is separately owned by p11_native_manager_owner; both financial receivers remain proposals until named shared release/review.
+
 
 
 

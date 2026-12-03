@@ -520,6 +520,8 @@ class DecisionContext(_Stored):
             raise ValueError("v1 cannot store configured settlement policy; use v2")
         if policy.live_ladder is not None:
             raise ValueError("v1 cannot store capital allocation policy; use v2")
+        if policy.fast_limits is not None:
+            raise ValueError("v1 cannot store the FAST limits; use v2 or v3")
         payload = _Payload.model_validate(
             plain_object(
                 {

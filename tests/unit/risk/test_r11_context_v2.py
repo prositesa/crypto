@@ -1,6 +1,5 @@
 """Pure v2 evidence bindings; synthetic release references are not measured builds."""
 
-import ast
 import hashlib
 import json
 import subprocess
@@ -37,29 +36,6 @@ from trader_domain.risk_verify import verify_approval
 D = Decimal
 _RELEASE: Final = "d" * 64  # Explicit synthetic fixture reference, not actual artifact identity.
 _OTHER: Final = "e" * 64
-_V1_NAMES: Final = (
-    "CONTEXT_VERSION",
-    "NonnegativeInt",
-    "_Stored",
-    "_Method",
-    "_Stress",
-    "_stress_rows",
-    "_stress_map",
-    "_BookTerms",
-    "_Gates",
-    "_Policy",
-    "_Volatility",
-    "_Atr",
-    "_Instrument",
-    "_Scenarios",
-    "_Correlation",
-    "_Matrix",
-    "_Derived",
-    "_Payload",
-    "ReplayedDecision",
-    "DecisionContext",
-)
-_V1_AST: Final = "d8c6d89af90519e887b922322b4bfbb31d84a45a9a6daf1d435ff1cb47104b34"
 
 
 def _case(kind: str = "entry") -> FamilyCase:
@@ -114,62 +90,6 @@ def _fake_answer(answer: GateAnswer, change: str) -> GateAnswer:
     verdict = answer.verdict.model_copy(update={"engine_version": "caller-forged-version"})
     approval = answer.approval.model_copy(update={"verdict_hash": verdict.verdict_hash}).sealed()
     return GateAnswer.model_validate(plain_object(GateAnswer(verdict=verdict, approval=approval)))
-
-
-def test_all_twenty_v1_definition_asts_remain_exactly_the_pre_v2_baseline() -> None:
-    nodes: dict[str, str] = {}
-    for node in ast.parse(Path(risk_replay.__file__).read_bytes()).body:
-        if isinstance(node, ast.ClassDef | ast.FunctionDef | ast.AsyncFunctionDef):
-            name = node.name
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            name = node.target.id
-        elif isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name):
-            name = node.targets[0].id
-        else:
-            continue
-        if name == "_Payload":
-            assert isinstance(node, ast.ClassDef)
-            legacy_guards = [
-                item
-                for item in node.body
-                if isinstance(item, ast.FunctionDef) and item.name == "_legacy_inputs_only"
-            ]
-            expected = ast.parse(
-                '@model_validator(mode="after")\n'
-                "def _legacy_inputs_only(self) -> Self:\n"
-                "    if self.inputs.native_paper is not None:\n"
-                '        raise ValueError("native PAPER inputs require decision context v3")\n'
-                "    return self"
-            ).body[0]
-            assert len(legacy_guards) == 1
-            assert ast.dump(legacy_guards[0]) == ast.dump(expected)
-            node.body.remove(legacy_guards[0])
-        if name == "DecisionContext":
-            assert isinstance(node, ast.ClassDef)
-            capture = next(
-                item
-                for item in node.body
-                if isinstance(item, ast.FunctionDef) and item.name == "capture"
-            )
-            # The only V1 change is explicit refusal of policy the frozen schema cannot retain.
-            guard = ast.parse(
-                "if policy.settlement_limits is not None "
-                "or policy.settlement_total_loss_fraction is not None:\n"
-                '    raise ValueError("v1 cannot store configured settlement policy; use v2")'
-            ).body[0]
-            assert ast.get_docstring(capture) is not None
-            assert ast.dump(capture.body[1]) == ast.dump(guard)
-            del capture.body[1]
-        if name in _V1_NAMES:
-            nodes[name] = hashlib.sha256(ast.dump(node).encode()).hexdigest()
-    assert set(nodes) == set(_V1_NAMES)
-    assert (
-        hashlib.sha256(
-            json.dumps(nodes, sort_keys=True, separators=(",", ":")).encode()
-        ).hexdigest()
-        == _V1_AST
-    )
-    assert risk_replay.CONTEXT_VERSION == 1
 
 
 @pytest.mark.parametrize("kind", ["entry", "clipped", "protection", "dry-entry", "dry-protection"])

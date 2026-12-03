@@ -8,6 +8,11 @@ stop). Their books are built by construction on one to three venues (``strategie
 of 10 to 1,000,000 USD, a multiplier coin, stale venues) and judged against the Fraction oracle
 of ``strategies.oracle_rows`` (P4 R7 rows from the raw facts); no engine helper supplies an
 expected value. The RK-T06 variant on three venues is in test_engine_evaluate.py.
+
+Phase 10 task OP2 appends its five properties at the end (the FAST share, the size factor, the
+LOWER_BOUND depth metamorphic, the kept leverage and the inverse: every reduction, close and
+tightening passes an exhausted fast budget); its examples and boundary goldens are in
+test_op2_financial.py; input fixtures use the current validated schemas.
 """
 
 import hashlib
@@ -15,7 +20,7 @@ import math
 from dataclasses import replace
 from decimal import ROUND_CEILING, ROUND_DOWN, ROUND_FLOOR, Decimal
 from fractions import Fraction
-from typing import Final
+from typing import Any, Final
 
 import pytest
 from hypothesis import event, example, given, settings
@@ -23,7 +28,7 @@ from hypothesis import strategies as st
 
 from tests.safebox import samples
 from tests.unit.risk.engine_support import entry_case
-from tests.unit.risk.family_support import family_case, family_spec
+from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import (
     LVA_ID,
     NOW_UTC_NS,
@@ -32,6 +37,7 @@ from tests.unit.risk.input_support import (
     make_reservation,
     make_vau,
 )
+from tests.unit.risk.op2_support import authorised, fast_limits, fast_use, with_partial_depth
 from tests.unit.risk.strategies import (
     CanaryDraw,
     CeilingDraw,
@@ -66,6 +72,7 @@ from tests.unit.risk.strategies import (
     paper_guard_account,
 )
 from tests.unit.risk.support import PER_TRADE_KEY, TRADE_ID, ULID_B, make_limits
+from tests.unit.risk.test_op2_financial import changed
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily
 from trader_domain.exchange_models import MarginType, PositionDirection
@@ -104,7 +111,15 @@ from trader_domain.risk_inputs import (
     VenueActivationFacts,
     VenueStateName,
 )
-from trader_domain.risk_intent import IntentAction, LiveStage, OrderKind, RiskBook, TradeIntent
+from trader_domain.risk_intent import (
+    AuthorityKind,
+    IntentAction,
+    IntentEffect,
+    LiveStage,
+    OrderKind,
+    RiskBook,
+    TradeIntent,
+)
 from trader_domain.risk_limits import LIMIT_FAMILIES, LimitSetStatus, RiskLimitSet, family_key
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_sizing import kelly_cap, kelly_start, kelly_terms
@@ -2170,3 +2185,305 @@ def test_kr12_stale_quote_total_stop_uses_last_price_and_fresh_account(
     crossed = 292 + usd <= 480
     assert (transition.state.trip(TripKind.TOTAL_LOSS) is not None) is crossed
     assert any(command.kind is KillCommand.FLATTEN for command in transition.commands) is crossed
+
+
+# --- Phase 10 task OP2 (.cache/p10-design/PLAN.md: "Properties added to P4's existing files") ---
+# The case is op2_support.authorised: engine_support.entry_case as an AI ENTER_LONG under a brain
+# PLAN (NORMAL) or ARMING (FAST) authority, with the FAST limits 0.5, 2 and 0.005. Expected values
+# come from Fraction oracles stated here (the step parity of a half, the guard's leverage line).
+
+_OP2_ENTRY: Final = Fraction("82760.00")
+_OP2_BEST_ASK: Final = Fraction("82784.40")
+_OP2_M_EFF: Final = Fraction("0.010")
+_OP2_APPROVED: Final = frozenset({VerdictDecision.APPROVED, VerdictDecision.APPROVED_CLIPPED})
+
+
+def _op2_quantity(answer: GateAnswer) -> Fraction:
+    return Fraction(answer.verdict.approved_quantity or D(0))
+
+
+def _op2_protection(stop: Decimal) -> dict[str, object]:
+    return {
+        "stop": {"trigger_price": format(stop, "f"), "working_type": "MARK_PRICE"},
+        "take_profits": [],
+        "trailing": None,
+    }
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    value=st.integers(min_value=1, max_value=200).map(lambda bp: D(bp).scaleb(-4)),
+    stop=st.integers(min_value=790, max_value=826).map(lambda hundreds: D(hundreds * 100)),
+    registered=st.sampled_from((D(1), D("0.75"), D("0.5"), D("0.25"))),
+)
+@example(value=D("0.005"), stop=D("81518.60"), registered=D(1))
+@example(value=D("0.0001"), stop=D("81518.60"), registered=D(1))
+@example(value=D("0.02"), stop=D(82600), registered=D(1))
+@example(value=D("0.02"), stop=D(79000), registered=D("0.25"))
+def test_op2_a_fast_approval_risks_at_most_half_of_the_normal_one(
+    value: Decimal, stop: Decimal, registered: Decimal
+) -> None:
+    """OP2: for the same inputs (requested risk, stop distance, the brains' factor), the FAST
+    approval is never larger than the NORMAL one (every cap and fence is the same, the FAST risk
+    budget half), and when the risk budget sets the NORMAL size its approved risk is at most
+    0.5 x the NORMAL approved risk (a half floored to the step never exceeds half of the floored
+    whole). When another cap binds NORMAL only the first holds (plan text: the FAST share of
+    0.5, the default, is the property; a share s < 1 floored to the step can exceed s x the
+    floored whole). The account equity is not drawn: it enters the risk budget only as value x
+    equity, which the drawn value already spans, and the other caps are fixed in USD."""
+    changes: dict[str, Any] = {"protection": _op2_protection(stop)}
+    normal = evaluate(
+        *authorised(
+            AuthorityKind.PLAN, value=format(value, "f"), registered_factor=registered, **changes
+        )
+    )
+    fast = evaluate(
+        *authorised(
+            AuthorityKind.ARMING, value=format(value, "f"), registered_factor=registered, **changes
+        )
+    )
+    assert _op2_quantity(fast) <= _op2_quantity(normal)
+    risk_bound = normal.approval is not None and normal.verdict.binding_constraint in {
+        None,
+        RiskCode.LIMIT_RISK_PER_TRADE,
+    }
+    if risk_bound or normal.approval is None:
+        assert _op2_quantity(fast) <= _op2_quantity(normal) / 2
+        normal_risk = Fraction(normal.verdict.max_loss_fraction or D(0))
+        fast_risk = Fraction(fast.verdict.max_loss_fraction or D(0))
+        assert fast_risk <= normal_risk / 2
+    event("normal risk-bound" if risk_bound else "normal bound elsewhere or refused")
+    event("fast refused" if fast.approval is None else "fast approved")
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    factor=st.integers(min_value=1, max_value=100).map(lambda pc: D(pc).scaleb(-2)),
+    registered=st.sampled_from((D(1), D("0.75"), D("0.5"))),
+)
+@example(factor=D(1), registered=D(1))
+@example(factor=D("0.01"), registered=D("0.5"))
+def test_op2_a_size_factor_below_one_never_enlarges_an_approval(
+    factor: Decimal, registered: Decimal
+) -> None:
+    """OP2: an approval with authority_size_factor f <= 1 is never larger than with 1."""
+    whole = evaluate(*authorised(registered_factor=registered, recorded_factor="1"))
+    part = evaluate(*authorised(registered_factor=registered, recorded_factor=format(factor, "f")))
+    assert _op2_quantity(part) <= _op2_quantity(whole)
+    event("shrunk" if _op2_quantity(part) < _op2_quantity(whole) else "unchanged")
+
+
+def _op2_market(case: FamilyCase, *, book_judged: bool, beside: str) -> FamilyCase:
+    """``case`` with the candidate's ``book_judged`` and, ``beside`` its depth facts, a sample
+    the gate does not take: read 6 s ago (snapshot age 5 s, price age 10 s) or over 2% of the
+    mid (band 0.5%), with 1,000,000 USD of asks."""
+    intent, inputs, limits, state, derived, policy = case
+    (market,) = inputs.markets
+    quality = changed(market.quality, book_judged=book_judged)
+    liquidity = market.liquidity
+    if beside != "nothing":
+        sample = entry_case()[1].markets[0].liquidity.depth
+        assert sample is not None
+        update: dict[str, object] = {"ask_notional": D(1_000_000)}
+        if beside == "a stale sample":
+            update["as_of_utc_ns"] = inputs.now_utc_ns - 6_000_000_000
+        else:
+            update["band_fraction"] = D("0.02")
+        liquidity = changed(liquidity, depth=changed(sample, **update))
+    market = changed(market, quality=quality, liquidity=liquidity)
+    return intent, changed(inputs, markets=(market,)), limits, state, derived, policy
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    bound=st.integers(min_value=1, max_value=400).map(lambda hundreds: D(hundreds * 100)),
+    extra=st.integers(min_value=0, max_value=400).map(lambda hundreds: D(hundreds * 100)),
+    exact_truth=st.booleans(),
+    book_judged=st.booleans(),
+    beside=st.sampled_from(("nothing", "a stale sample", "a wide-band sample")),
+)
+@example(bound=D(5000), extra=D(0), exact_truth=True, book_judged=True, beside="nothing")
+@example(bound=D(500), extra=D(4500), exact_truth=False, book_judged=False, beside="nothing")
+@example(bound=D(1000), extra=D(0), exact_truth=False, book_judged=True, beside="a stale sample")
+@example(
+    bound=D(1000), extra=D(0), exact_truth=False, book_judged=False, beside="a wide-band sample"
+)
+def test_op2_lower_bound_metamorphic_more_true_depth_never_shrinks_an_approval(
+    bound: Decimal, extra: Decimal, *, exact_truth: bool, book_judged: bool, beside: str
+) -> None:
+    """OP2 LOWER_BOUND: for any true depth D >= the lower bound d, approved(d) <= approved(D),
+    whether D is read exact or as a larger lower bound, for a pair with a judged local book and
+    for a warm pair without one (K28); approved(d) never exceeds the cap 10% x d at the best ask
+    (the bound is used as it is, never extrapolated), and a sample the gate does not take beside
+    the facts changes nothing (it never sets the depth cap)."""
+    low = evaluate(
+        *_op2_market(
+            with_partial_depth(authorised(), ask_usd=bound), book_judged=book_judged, beside=beside
+        )
+    )
+    true = evaluate(
+        *_op2_market(
+            with_partial_depth(authorised(), ask_usd=bound + extra, exact=exact_truth),
+            book_judged=book_judged,
+            beside="nothing",
+        )
+    )
+    alone = evaluate(
+        *_op2_market(
+            with_partial_depth(authorised(), ask_usd=bound),
+            book_judged=book_judged,
+            beside="nothing",
+        )
+    )
+    assert _op2_quantity(low) == _op2_quantity(alone)
+    assert _op2_quantity(low) <= _op2_quantity(true)
+    assert _op2_quantity(low) * _OP2_BEST_ASK <= Fraction(bound) / 10
+    event("depth binds" if low.verdict.binding_constraint is RiskCode.DEPTH_TOO_THIN else "free")
+    event("warm pair" if not book_judged else "judged book")
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    in_force=st.integers(min_value=1, max_value=10),
+    stop=st.integers(min_value=790, max_value=820).map(lambda hundreds: D(hundreds * 100)),
+)
+@example(in_force=5, stop=D(79000))
+@example(in_force=4, stop=D(79000))
+@example(in_force=3, stop=D(82000))
+def test_op2_the_kept_leverage_never_breaks_the_liquidation_rule_or_exceeds_l_hi(
+    in_force: int, stop: Decimal
+) -> None:
+    """OP2 item 6 (Q10): the FAST approval keeps the leverage in force or L*, with the same size
+    as without one; its liquidation lies at least the required distance away; and it never
+    exceeds L_hi, which is at most the family cap 5 and the guard's line
+    floor((1 - 4d) / (4d + m_eff)) for d = (entry - stop) / entry (B = 3, m_eff = 0.010)."""
+    protection: dict[str, object] = {
+        "stop": {"trigger_price": format(stop, "f"), "working_type": "MARK_PRICE"},
+        "take_profits": [],
+        "trailing": None,
+    }
+    plain = evaluate(*authorised(protection=protection))
+    kept = evaluate(*authorised(protection=protection, leverage_in_force=in_force))
+    assert plain.verdict.decision in _OP2_APPROVED, plain.verdict.reason_codes
+    assert kept.verdict.approved_quantity == plain.verdict.approved_quantity
+    leverage = kept.verdict.effective_leverage
+    assert leverage in {plain.verdict.effective_leverage, in_force}
+    d = (_OP2_ENTRY - Fraction(stop)) / _OP2_ENTRY
+    line = (1 - 4 * d) // (4 * d + _OP2_M_EFF)
+    assert leverage is not None
+    assert leverage <= min(5, line)
+    event("kept" if leverage == in_force != plain.verdict.effective_leverage else "L*")
+    distance, required = kept.verdict.liq_distance_fraction, kept.verdict.liq_required_fraction
+    assert required is not None
+    assert distance is None or distance >= required
+
+
+_OP2_REDUCTIONS: Final = ("REDUCE", "CLOSE", "MOVE_PROTECTION")
+
+
+def _op2_reduction(
+    action: str,
+    *,
+    held: Decimal,
+    fraction: Decimal,
+    stop: Decimal,
+    limits: str,
+    use: tuple[int, Decimal],
+) -> FamilyCase:
+    """A risk-reducing ``action`` of a held FAST trade (``held`` BTC long from 82,760.00, stop
+    81,518.60) under its arming, the book's FAST budget exhausted by ``use`` (open trades, the
+    day's FAST loss) and the FAST limits ``limits`` (unknown, the defaults, or 0 trades)."""
+    fast = {"unknown": None, "default": fast_limits(), "closed": fast_limits(max_open_positions=0)}
+    intent, inputs, limits_set, state, derived, policy = authorised(
+        limits=fast[limits], use=fast_use(open_trades=use[0], day_loss_usd=use[1])
+    )
+    (account,) = inputs.accounts
+    position = make_position(quantity=held)
+    inputs = changed(inputs, accounts=(changed(account, positions=(position,)),))
+    document: dict[str, Any] = intent.model_dump(mode="json") | {
+        "action": action,
+        "trade_ref": TRADE_ID,
+        "leg": 2,
+        "sizing": None,
+        "leverage_request": None,
+        "margin_type_pref": None,
+        "invalidation_price": None,
+        "entry_price": None,
+        "time_in_force": None,
+    }
+    if action == "MOVE_PROTECTION":
+        document |= {"order_kind": None, "protection": _op2_protection(stop)}
+    else:
+        document |= {"order_kind": "MARKET", "protection": None, "timeframe": None}
+        if action == "REDUCE":
+            document["reduce_fraction"] = format(fraction, "f")
+    reduction = TradeIntent.model_validate(document)
+    assert reduction.fast_budget
+    return reduction, inputs, limits_set, state, derived, policy
+
+
+@settings(max_examples=mv_examples(4))
+@given(
+    action=st.sampled_from(_OP2_REDUCTIONS),
+    held=st.integers(min_value=1, max_value=30).map(lambda steps: D(steps).scaleb(-3)),
+    fraction=st.integers(min_value=1, max_value=99).map(lambda pc: D(pc).scaleb(-2)),
+    stop=st.integers(min_value=815_187, max_value=826_000).map(lambda tenths: D(tenths).scaleb(-1)),
+    limits=st.sampled_from(("unknown", "default", "closed")),
+    open_trades=st.integers(min_value=2, max_value=50),
+    day_loss=st.integers(min_value=50, max_value=1_000_000).map(D),
+)
+@example(
+    action="REDUCE",
+    held=D("0.009"),
+    fraction=D("0.5"),
+    stop=D(82000),
+    limits="default",
+    open_trades=2,
+    day_loss=D(50),
+)
+@example(
+    action="MOVE_PROTECTION",
+    held=D("0.030"),
+    fraction=D("0.5"),
+    stop=D("81518.70"),
+    limits="closed",
+    open_trades=9,
+    day_loss=D(10_000),
+)
+@example(
+    action="CLOSE",
+    held=D("0.001"),
+    fraction=D("0.01"),
+    stop=D(82600),
+    limits="unknown",
+    open_trades=50,
+    day_loss=D(1_000_000),
+)
+def test_op2_inverse_every_reduction_close_and_tightening_passes_an_exhausted_fast_budget(
+    action: str,
+    held: Decimal,
+    fraction: Decimal,
+    stop: Decimal,
+    limits: str,
+    open_trades: int,
+    day_loss: Decimal,
+) -> None:
+    """OP2 inverse property (plan: "every REDUCE, CLOSE and tightening is still APPROVED with
+    the fast budget exhausted"): whatever the held size, the reduced share, the tighter stop
+    (above the held 81,518.60, below the mark), the FAST limits (unknown, the defaults, or 0
+    trades) and the exhausted FAST facts (at least 2 open trades, at least the 50 USD cap lost),
+    a reduction of a FAST trade is APPROVED with no code."""
+    answer = evaluate(
+        *_op2_reduction(
+            action,
+            held=held,
+            fraction=fraction,
+            stop=stop,
+            limits=limits,
+            use=(open_trades, day_loss),
+        )
+    )
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.verdict.decision is VerdictDecision.APPROVED
+    assert answer.verdict.reason_codes == ()
+    event(f"{action} under {limits} limits")

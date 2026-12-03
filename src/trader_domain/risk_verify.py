@@ -919,11 +919,13 @@ class _RawGates:
 
     def _fast_budget(self) -> None:
         """OP2 item 4 again, for a FAST-class intent: known limits, known and fresh book facts,
-        room under the open-trade limit for a new trade; the day's loss is the ``_Check``'s."""
+        room under the open-trade limit for a new trade; zero closes every increase. The day's
+        loss is the ``_Check``'s."""
         if not self.intent.fast_budget:
             return
         limits, use = _known(self.policy.fast_limits), _known(self.inputs.fast_use)
         _require(self._fresh(use.as_of_utc_ns, self.policy.book_terms.max_account_age_ns))
+        _require(limits.max_open_positions > 0)
         if self.intent.action in _NEW_TRADES:
             _require(use.open_trades < limits.max_open_positions)
 

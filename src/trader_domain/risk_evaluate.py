@@ -1794,13 +1794,15 @@ class _GateRun:
             )
 
     def fast_budget(self) -> None:
-        """Phase 10 task OP2 item 4, for an intent whose recorded budget class is FAST: its hard
-        limits, his ceiling and the book's FAST facts must be known, the facts no older than the
-        account age (else CALC_FAILURE); a NEW trade needs its open FAST trades below
-        ``max_open_positions`` (``RISK.FAST_POSITIONS_MAX``; an ADD, a replacement or a protection
-        move opens none); and every risk-increasing FAST intent needs the realised FAST loss of
-        the decision's UTC day below ``fast_daily_cap`` x the day-start equity
-        (``RISK.FAST_DAILY_LOSS``, until the next UTC day). A reduction never comes here."""
+        """Phase 10 task OP2 item 4, for an intent whose budget class is FAST (derived from its
+        authority kind, K38): its hard limits, his ceiling and the book's FAST facts must be
+        known, the facts no older than the account age (else CALC_FAILURE); a NEW trade needs its
+        open FAST trades below ``max_open_positions`` (``RISK.FAST_POSITIONS_MAX``; an ADD, a
+        replacement or a protection move opens none), and a limit of 0 closes the fast path, so
+        then every risk-increasing FAST intent is refused with that code; and every
+        risk-increasing FAST intent needs the realised FAST loss of the decision's UTC day below
+        ``fast_daily_cap`` x the day-start equity (``RISK.FAST_DAILY_LOSS``, until the next UTC
+        day). A reduction never comes here."""
         if not self.intent.fast_budget:
             return
         limits, use, ceiling = self.policy.fast_limits, self.inputs.fast_use, self.policy.ceiling
@@ -1813,7 +1815,7 @@ class _GateRun:
             self.codes.add(RiskCode.CALC_FAILURE)
             self.notes.add("fast budget: UNKNOWN")
             return
-        if self.intent.action in NEW_TRADE_ACTIONS:
+        if self.intent.action in NEW_TRADE_ACTIONS or limits.max_open_positions == 0:
             self.require(use.open_trades < limits.max_open_positions, RiskCode.FAST_POSITIONS_MAX)
         try:
             cap = fast_daily_cap(limits, self.state, ceiling)

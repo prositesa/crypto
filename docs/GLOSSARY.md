@@ -1082,6 +1082,13 @@ Kraken plan KR1 (P4 amendment 10) appends five codes after the amendments 8 and 
 | `RISK.INSTRUMENT_DISLOCATED` | R | the venue reports this instrument as dislocated; entries only |
 | `RISK.VENUE_POSITION_CAP` | R/C | the venue's position, market open-interest or share cap clips or refuses the quantity |
 
+Phase 10 task OP2 (the FAST hard limits `risk.limits.fast.*`, brain plan AMENDMENT 4) appends two codes after the Phase 5 E1 codes, in this order. Both apply to risk-increasing intents whose budget class is FAST, which the engine derives from the authority kind whatever the intent records (every ARMING-authorized entry and the lab's assumed arming, K38); reductions, cancellations and protection tightenings never read them. A FAST entry whose fast limits or fast-budget facts are unknown is refused `RISK.CALC_FAILURE`.
+
+| Code | Kind | Meaning |
+|---|---|---|
+| `RISK.FAST_POSITIONS_MAX` | R | a new FAST trade while the FAST trades open, working or reserved are at `risk.limits.fast.max_open_positions`; with that limit at 0 (the fast path closed), every risk-increasing FAST intent |
+| `RISK.FAST_DAILY_LOSS` | R | the realised FAST loss of the UTC day (exchange clock) is at min(`risk.limits.fast.daily_loss_fraction`, the working fast limit, the ceiling `FAST_DAILY_LOSS`) x the day-start equity; it holds until the next UTC day |
+
 Ceiling-guard race codes (Phase 4 plan amendment 8; `trader_domain.guard_wire.GuardCode`). Their classification is `RefusalKind.RACE`; they never count as a categorical guard disagreement.
 
 | Code | Kind | Meaning |

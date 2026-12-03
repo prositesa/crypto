@@ -22,6 +22,7 @@ from tests.unit.risk.input_support import (
     make_reservation,
     make_vau,
 )
+from tests.unit.risk.op2_support import fast_limits, fast_use
 from tests.unit.risk.state_support import state
 from tests.unit.risk.support import (
     ARMING_ID,
@@ -33,6 +34,7 @@ from tests.unit.risk.support import (
     make_method,
     make_verdict,
 )
+from tests.unit.risk.test_op2_financial import changed as validated_fields
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import PositionDirection
@@ -1386,6 +1388,7 @@ def test_missing_provenance_and_wrong_snapshot_fail_even_with_valid_seals() -> N
 
 _LAB = IntentAuthorityKind.LAB_ASSUMED_ARMED
 _LAB_BOOKS = (RiskBook.BACKTEST, RiskBook.SIMULATION)
+_WHOLE_SHARE: Final = fast_limits(risk_fraction_of_normal=D(1))
 _Case = tuple[TradeIntent, RiskInputs, RiskLimitSet, RiskState, DerivedInputs, EvaluationPolicy]
 
 
@@ -1397,6 +1400,9 @@ def _authorised(
     The guard's registry speaks its own kinds (guard_wire.AuthorityKind: PLAN, ARMING, TWO_LEG,
     DRILL) and has none for the lab's assumption: the arming the lab assumes is registered as an
     ARMING (risk_intent.REGISTERED_KIND). ``registry`` registers another kind under the same id.
+    Since Phase 10 task OP2 (K38) an arming, and the lab's assumption of one, draws on the user's
+    FAST hard limits: the case carries them, at the whole share of the normal risk so every size
+    is the one approved before OP2, and the book's FAST facts (a plan never reads them).
     """
     _, inputs, limits, _, derived, policy, _ = _case()
     assert policy.ceiling is not None
@@ -1422,8 +1428,8 @@ def _authorised(
         valid_until_utc_ns=intent.authority_valid_until_utc_ns,
     )
     snapshot, origin = _virtual_guard(book, policy.ceiling, {ref: registered})
-    policy = replace(policy, guard=snapshot, guard_origin=origin)
-    inputs = inputs.model_copy(update={"book": book})
+    policy = replace(policy, guard=snapshot, guard_origin=origin, fast_limits=_WHOLE_SHARE)
+    inputs = validated_fields(inputs, book=book, fast_use=fast_use())
     current = state(book=book, equity=D(10_000), now_ns=NOW_UTC_NS)
     return intent, inputs, limits, current, derived, policy
 

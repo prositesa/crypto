@@ -234,11 +234,6 @@ class NativePaperExecution:
         self._runtime, self._preview = runtime, preview
         self._bundle, self._financial, self._hub = bundle, financial, hub
         self._origin = origin
-        if management is not None and (
-            management._owner._store is not origin.store  # noqa: SLF001 -- Concrete same-owner composition.
-            or management._manager._risk is not preview.risk  # noqa: SLF001 -- Same actual Risk, never a substitute.
-        ):
-            raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_SAME_NATIVE_OWNERS_REQUIRED")
         self._management = management
         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
         self._loop = asyncio.get_running_loop()
@@ -248,6 +243,7 @@ class NativePaperExecution:
         self._facts_max_age_ns = observation_facts_max_age_ns(parts.settings)
         self._lock = asyncio.Lock()
         self._operation_tail: asyncio.Future[None] | None = None
+        self._operation_caller: asyncio.Task[object] | None = None
         self._wake = asyncio.Event()
         self._subscription: EventSubscription | None = None
         self._startup = self._recovery = None
@@ -316,7 +312,19 @@ class NativePaperExecution:
         self._settings = NativePaperSettings(
             runtime=runtime, records=self._records, plans=self._plans
         )
+        self._bind_management_owner()
         financial.bind_entry(self._records, self._plans, self._prices)
+
+    def _bind_management_owner(self) -> None:
+        management = self._management
+        if management is None:
+            return
+        if (
+            management._owner._store is not self._origin.store  # noqa: SLF001 -- Concrete same-owner composition.
+            or management._manager._risk is not self._preview.risk  # noqa: SLF001 -- Same actual Risk, never a substitute.
+        ):
+            raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_SAME_NATIVE_OWNERS_REQUIRED")
+        management._owner.bind_native_execution(self)  # noqa: SLF001 -- Join the paired original Core and PAPER owners, not a new queue.
 
     def _current(self, *, retiring: bool = False) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -517,8 +525,8 @@ class NativePaperExecution:
                 raise
 
     async def _bind_management(self, deadline_ns: int) -> None:
-        # This runs on the same original request/MARKET Task after both native
-        # serialization locks have exited. A DB wait is never a financial horizon.
+        # Core operations enter the existing FIFO in their own retained Task.
+        # This caller must not hold that turn while awaiting a new Core Task.
         task = asyncio.current_task()
         if task is not self._market and task not in self._requests:
             raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_RETAINED_CALLER_REQUIRED")
@@ -644,6 +652,13 @@ class NativePaperExecution:
     @asynccontextmanager
     async def _operation_turn(self) -> AsyncIterator[None]:
         """Reserve FIFO ownership briefly; wait and perform original work outside the lock."""
+        self._current(retiring=True)
+        caller = asyncio.current_task()
+        if caller is None:
+            raise NativePaperExecutionUnavailable("PAPER_EXECUTION_TURN_TASK_REQUIRED")
+        if self._operation_caller is caller:
+            yield
+            return
         async with self._lock:
             previous = self._operation_tail
             finished: asyncio.Future[None] = self._loop.create_future()
@@ -655,11 +670,16 @@ class NativePaperExecution:
             if self._operation_tail is finished:
                 self._operation_tail = None
 
+        entered = False
         try:
             if previous is not None:
                 await asyncio.shield(previous)
+            self._operation_caller = caller
+            entered = True
             yield
         finally:
+            if entered and self._operation_caller is caller:
+                self._operation_caller = None
             if previous is not None and not previous.done():
                 previous.add_done_callback(retire)
             else:

@@ -11,6 +11,8 @@ from __future__ import annotations
 
 import asyncio
 import threading
+import weakref
+from contextlib import asynccontextmanager
 from copy import deepcopy
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, TypedDict, cast, overload
@@ -37,7 +39,7 @@ from trader_domain.manage_vocab import ManageAction
 from trader_domain.risk_intent import RiskBook, TradeRef
 
 if TYPE_CHECKING:
-    from collections.abc import Awaitable, Callable
+    from collections.abc import AsyncIterator, Awaitable, Callable
     from decimal import Decimal
 
     from trader.config.settings import Settings
@@ -53,6 +55,7 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
     from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
+    from trader.sys.service.paper_execution import NativePaperExecution
     from trader_domain.clock import Clock
     from trader_domain.manage_vocab import TpSlice
     from trader_domain.management_command import ManagementRequest
@@ -349,6 +352,33 @@ class NativeManagementJournalOwner:
         self._cleanup: asyncio.Task[None] | None = None
         self._admission_lock = threading.Lock()
         self._admission: NativeManagementAdmission | None = None
+        self._native_execution: weakref.ReferenceType[NativePaperExecution] | None = None
+
+    def bind_native_execution(self, execution: NativePaperExecution) -> None:
+        """Share the paired PAPER owner's existing turn; never create a financial task."""
+        self._same_loop()
+        if (
+            execution._management is None
+            or execution._management._owner is not self
+            or execution._origin.store is not self._store
+            or execution._loop is not self._loop
+        ):
+            raise RuntimeError("MANAGEMENT_PAIRED_NATIVE_EXECUTION_REQUIRED")
+        if self._native_execution is not None and self._native_execution() is not execution:
+            raise RuntimeError("MANAGEMENT_NATIVE_EXECUTION_OWNER_CHANGED")
+        self._native_execution = weakref.ref(execution)
+
+    @asynccontextmanager
+    async def native_sequence(self) -> AsyncIterator[None]:
+        """Retain actual operation ownership, with no mutex held across I/O."""
+        if self._native_execution is None:
+            yield
+            return
+        execution = self._native_execution()
+        if execution is None:
+            raise RuntimeError("MANAGEMENT_NATIVE_EXECUTION_RELEASED")
+        async with execution._operation_turn():
+            yield
 
     def _same_loop(self) -> None:
         if asyncio.get_running_loop() is not self._loop:
@@ -556,6 +586,18 @@ class NativeManagementJournalOwner:
         )
 
     async def read_recovery_refs(
+        self,
+        *,
+        book: RiskBook,
+        segment: ContractVenue,
+        deadline_ns: int,
+    ) -> tuple[str, ...]:
+        async with self.native_sequence():
+            return await self._read_recovery_refs_current(
+                book=book, segment=segment, deadline_ns=deadline_ns
+            )
+
+    async def _read_recovery_refs_current(
         self,
         *,
         book: RiskBook,
@@ -902,6 +944,12 @@ class NativeManagementRuntime:
         if self._owner._job is None or self._owner._caller is asyncio.current_task():
             await self._owner.drain_original()
 
+    async def _invoke_financial[T: _ManagementResult](
+        self, operation: Callable[[], Awaitable[T]]
+    ) -> T:
+        async with self._owner.native_sequence():
+            return await self._invoke(operation)
+
     async def _invoke[T: _ManagementResult](self, operation: Callable[[], Awaitable[T]]) -> T:
         try:
             result = await operation()
@@ -970,7 +1018,9 @@ class NativeManagementRuntime:
                 raise NativeManagementBusyError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")
             self._owner._admit(journal_deadline_ns)
             self._key = key
-            self._job = self._owner._loop.create_task(self._invoke(operation), eager_start=False)
+            self._job = self._owner._loop.create_task(
+                self._invoke_financial(operation), eager_start=False
+            )
             self._job.add_done_callback(_observe)
         elif self._key != key:
             raise NativeManagementBusyError("MANAGEMENT_RUNTIME_COMPLETION_UNCOLLECTED")

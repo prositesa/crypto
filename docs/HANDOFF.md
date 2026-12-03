@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 REDUCING-PLAN OWNER 2026-12-03 (Root helper p11_core_admission / ef34 / win-naji), codex/p11-management-order-plan-ef34 from Root3fe49b099e: P6 RELEASED only exec_plan.plan_management_order, one canonical system_envelope move with explicit Core re-export, and paper_protection._run_management delegation plus direct controls. Same construction/actual envelope, required raw intent-step action match; no approval/H/clock/Math/SAFETY/EMERGENCY grant. Core book_letter BACKTEST refusal and all real Risk/Source/Guard/admission/FULL, P14 retainer/E19 blocks remain unchanged. Static-only; no tests/Linux/SSH/native launch; SAME integrated review by Root.
+
 
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 

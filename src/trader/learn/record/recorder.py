@@ -17,12 +17,15 @@ if TYPE_CHECKING:
 
 
 class PaperResultSource(Protocol):
+    """Legacy tuples may omit a horizon; native consumers forward their original deadline."""
+
     def result_batches(
         self,
         scope: VenueScope,
         *,
         after: int,
         limit: int,
+        deadline_ns: int | None = None,
     ) -> tuple[PaperResultBatch, ...]: ...
 
 
@@ -49,6 +52,8 @@ class TrainingRecorder:
         self,
         event: OutboxEvent,
         example: TrainingExample,
+        *,
+        deadline_ns: int,
     ) -> tuple[bytes, tuple[str, ...]]:
         reasons = set()
         if example.identity.origin is TrainingOrigin.MANUAL:
@@ -66,7 +71,9 @@ class TrainingRecorder:
             venue_id=example.identity.venue,
             segment=example.identity.key.segment,
         )
-        batches = self.paper_results.result_batches(scope, after=sequence - 1, limit=1)
+        batches = self.paper_results.result_batches(
+            scope, after=sequence - 1, limit=1, deadline_ns=deadline_ns
+        )
         matching = tuple(
             batch
             for batch in batches
@@ -128,7 +135,7 @@ class TrainingRecorder:
             example = TrainingExample.from_bytes(canonical_bytes(original))
             if example.identity.book is not RiskBook.PAPER:
                 raise ValueError("TRAINING_PAPER_SOURCE_REQUIRED")
-            quality, reasons = self._quality(event, example)
+            quality, reasons = self._quality(event, example, deadline_ns=deadline_ns)
             # A real saved PAPER cut supplies the comparable UTC close instant.
             proof = loads_strict(quality)
             if not isinstance(proof, dict) or type(proof.get("closed_utc_ns")) is not int:

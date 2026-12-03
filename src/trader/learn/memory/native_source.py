@@ -51,7 +51,7 @@ class NativePaperResults(Protocol):
     owner: WriterThread
 
     def result_batches(
-        self, scope: VenueScope, *, after: int, limit: int
+        self, scope: VenueScope, *, after: int, limit: int, deadline_ns: int | None = None
     ) -> tuple[PaperResultBatch, ...]: ...
 
 
@@ -96,7 +96,9 @@ class NativeAutopsySource:
         batches = await original_owner_job(
             self.paper.owner,
             self.repository.clock,
-            lambda: self.paper.result_batches(scope, after=sequence - 1, limit=1),
+            lambda: self.paper.result_batches(
+                scope, after=sequence - 1, limit=1, deadline_ns=deadline_ns
+            ),
             deadline_ns=deadline_ns,
         )
         matches = tuple(

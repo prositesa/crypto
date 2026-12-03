@@ -15,14 +15,17 @@ from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError, outbox_pending
 from trader_domain.brain_autopsy import AutopsyExampleRef, AutopsyStorePass1Ref
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.learn_autopsy import AutopsyJob, AutopsyStage, Pass1Input
 from trader_domain.learn_observations import PaperObservationPage, project_paper_observation
 from trader_domain.learn_records import TrainingExample
 from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader.store.audit_db import AuditHead
     from trader.store.connection import Row, WriterConnection
     from trader.store.writer_thread import WriterThread
 
@@ -85,6 +88,7 @@ class StoredTraining:
     exclusions: tuple[str, ...]
     source_json: bytes
     quality_json: bytes
+    audit_sequence: int | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -96,6 +100,18 @@ class StoredTrainingPage:
     has_more: bool
     scanned_count: int
     as_of_ns: int
+    training_audit_highwater: int
+
+
+@dataclass(frozen=True, slots=True)
+class StoredTrainingAuditPage:
+    """Raw training membership at one verified Core audit row, not a LAB cohort."""
+
+    rows: tuple[StoredTraining, ...]
+    cut: AuditHead
+    next_cursor: str
+    has_more: bool
+    scanned_count: int
     training_audit_highwater: int
 
 
@@ -219,6 +235,7 @@ class LearnTrainingRepository:
                     exclusions,
                     source_json,
                     quality_json,
+                    audit.sequence,
                 )
 
         return self.owner.call(write)
@@ -283,6 +300,7 @@ class LearnTrainingRepository:
             tuple(exclusions),
             source.encode("ascii"),
             quality.encode("ascii"),
+            sequence,
         )
 
     def get_training(self, example_id: str) -> StoredTraining | None:
@@ -983,3 +1001,108 @@ class LearnTrainingRepository:
                 return body
 
         return self.owner.call(write)
+
+    def training_page_at_audit_cut(
+        self,
+        *,
+        book: RiskBook,
+        through_audit: AuditHead,
+        deadline_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+    ) -> StoredTrainingAuditPage:
+        """Read committed membership at the caller's specific original Core audit row.
+
+        The verified seq/hash/database identify a causal Core prefix only. The
+        caller's original LAB receipt, not this page, supplies a LAB association.
+        Raw PAPER-close and Core-recording clocks never decide this membership.
+        """
+        _training_audit_page_bounds(book, through_audit, after_id, limit)
+        self._deadline(deadline_ns)
+
+        def read(writer: WriterConnection) -> StoredTrainingAuditPage:
+            self._deadline(deadline_ns)
+            if not self.owner.audit_connection_is_owned(writer):
+                raise RepositoryError("TRAINING_ORIGINAL_CORE_WRITER_REQUIRED")
+            if writer.transaction_active:
+                raise RepositoryError("TRAINING_COMMITTED_PAGE_REQUIRED")
+            active = writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the caller's physical lease and original deadline.
+
+            def child_check() -> None:
+                self._deadline(deadline_ns)
+
+            budget = (
+                writer.narrow_read_budget(child_check)
+                if active
+                else writer.read_budget(child_check)
+            )
+            with budget:
+                check = writer.check_read_budget
+                check()
+                require_full(writer)
+                verified = AuditLog(writer, self.clock, abort_check=check).verify_new()
+                anchor = (
+                    [("core.db", GENESIS_HASH)]
+                    if through_audit.sequence == 0
+                    else writer.query(
+                        "SELECT database_name,row_hash FROM audit_log WHERE seq=? LIMIT 1",
+                        (through_audit.sequence,),
+                    )
+                )
+                if through_audit.sequence > verified.sequence or anchor != [
+                    (through_audit.database_name, through_audit.row_hash)
+                ]:
+                    raise RepositoryError("TRAINING_CORE_AUDIT_CUT_REFUSED")
+                observed = writer.query(
+                    "SELECT COALESCE(MAX(audit_seq),0) FROM training_example "
+                    "WHERE book=? AND audit_seq<=?",
+                    (book.value, through_audit.sequence),
+                )[0][0]
+                if type(observed) is not int or not 0 <= observed <= through_audit.sequence:
+                    raise AuditIntegrityError("TRAINING_AUDIT_HIGHWATER_INVALID")
+                identifiers = writer.query(
+                    "SELECT example_id FROM training_example WHERE book=? AND audit_seq<=? "
+                    "AND example_id>? ORDER BY example_id LIMIT ?",
+                    (book.value, through_audit.sequence, after_id, limit + 1),
+                )
+                selected = identifiers[:limit]
+                rows: list[StoredTraining] = []
+                for (example_id,) in selected:
+                    check()
+                    if type(example_id) is not str:
+                        raise AuditIntegrityError("TRAINING_ROW_INVALID")
+                    row = self._training(writer, example_id, abort_check=check)
+                    if (
+                        row is None
+                        or row.audit_sequence is None
+                        or not 1 <= row.audit_sequence <= through_audit.sequence
+                    ):
+                        raise AuditIntegrityError("TRAINING_ORIGINAL_AUDIT_ROW_REQUIRED")
+                    rows.append(row)
+                check()
+                return StoredTrainingAuditPage(
+                    rows=tuple(rows),
+                    cut=through_audit,
+                    next_cursor=after_id if not selected else str(selected[-1][0]),
+                    has_more=len(identifiers) > limit,
+                    scanned_count=len(selected),
+                    training_audit_highwater=observed,
+                )
+
+        return self.owner.call(read)
+
+
+def _training_audit_page_bounds(
+    book: RiskBook, through_audit: AuditHead, after_id: str, limit: int
+) -> None:
+    if book is not RiskBook.PAPER:
+        raise RepositoryError("TRAINING_BOOK_OR_CUT_REFUSED")
+    if type(limit) is not int or not 1 <= limit <= _MAX_BATCH or type(after_id) is not str:
+        raise RepositoryError("TRAINING_BATCH_REFUSED")
+    if (
+        through_audit.database_name != "core.db"
+        or type(through_audit.sequence) is not int
+        or not 0 <= through_audit.sequence <= INT64_MAX
+    ):
+        raise RepositoryError("TRAINING_CORE_AUDIT_CUT_REFUSED")
+    _digest(through_audit.row_hash)

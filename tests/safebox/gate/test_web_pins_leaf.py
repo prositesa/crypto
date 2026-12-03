@@ -9,7 +9,7 @@ import socket
 import stat
 import sys
 import threading
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from pathlib import Path
 
 import pytest
@@ -24,7 +24,14 @@ from trader_safebox import fsio
 from trader_safebox.gate import bench, decoder, peerauth
 from trader_safebox.gate.admission import Admission, AdmissionError
 from trader_safebox.gate.peers import socket_policy
-from trader_safebox.gate.portal import ISSUE_EVERY_NS, PortalCa, PortalLeaf, build_leaf
+from trader_safebox.gate.portal import (
+    ISSUE_EVERY_NS,
+    Leaf,
+    PortalCa,
+    PortalLeaf,
+    _csr_key,
+    sign_leaf,
+)
 from trader_safebox.gate.stops import Stops, UnstableLatch
 from trader_safebox.gate.web import Devices, WebActs, serve_web
 from trader_safebox.ledger import Ledger, LedgerKind
@@ -133,6 +140,11 @@ def make_ca() -> PortalCa:
     return PortalCa(key, certificate)
 
 
+def ca_issuer(ca: PortalCa) -> Callable[[str, int], Leaf]:
+    """A test CA as the handler's one issuer: the production CSR check and leaf builder."""
+    return lambda csr_pem, now_ns: sign_leaf(_csr_key(csr_pem), ca, now_ns)
+
+
 def csr(
     key: ec.EllipticCurvePrivateKey | ed25519.Ed25519PrivateKey, cn: str = "evil.example"
 ) -> str:
@@ -148,7 +160,7 @@ def csr(
 def test_the_leaf_ignores_the_csr_and_is_built_by_sbox() -> None:
     ca = make_ca()
     now_ns = 1_798_761_600_000_000_000
-    leaf = build_leaf(csr(ec.generate_private_key(ec.SECP256R1())), ca, now_ns)
+    leaf = ca_issuer(ca)(csr(ec.generate_private_key(ec.SECP256R1())), now_ns)
     certificate = x509.load_pem_x509_certificate(leaf.pem.encode())
     assert certificate.subject.rfc4514_string() == "CN=trader-portal"
     san = certificate.extensions.get_extension_for_class(x509.SubjectAlternativeName)
@@ -175,7 +187,7 @@ def test_the_leaf_ignores_the_csr_and_is_built_by_sbox() -> None:
 )
 def test_only_an_ec_p256_key_is_accepted(key: ec.EllipticCurvePrivateKey) -> None:
     ledger = Ledger(Path(":memory:"), clock=FakeClock())
-    handler = PortalLeaf(make_ca(), ledger, FakeClock())
+    handler = PortalLeaf(ledger, FakeClock(), issuer=ca_issuer(make_ca()))
     peer, lease = lease_for("sbox.sock", "root")
     assert handler(lease, {"csr_pem": csr(key)}) == {"refused": "CSR"}
     lease.close()
@@ -191,7 +203,7 @@ def test_portal_core_and_deploy_are_refused_and_root_once_a_day(ledger: Ledger) 
         lease.close()
         peer.close()
     clock = FakeClock(utc_ns=1_798_761_600_000_000_000)
-    handler = PortalLeaf(make_ca(), ledger, clock)
+    handler = PortalLeaf(ledger, clock, issuer=ca_issuer(make_ca()))
     peer, lease = lease_for("sbox.sock", "root")
     lease.require_verb("tls.portal_leaf")
     first = handler(lease, {"csr_pem": csr(ec.generate_private_key(ec.SECP256R1()))})

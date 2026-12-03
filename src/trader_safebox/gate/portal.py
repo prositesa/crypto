@@ -10,8 +10,8 @@ Owner document: .cache/si-design/PLAN.md 4.4, the tls.portal_leaf row: root (the
     receipt e-mail with the fingerprint and notAfter); an URGENT e-mail when no request has come
     by notAfter - 21 days (``due``).
 
-The CA is a seam (``PortalCa``): its key and certificate come from the safe box's trust store
-(the name-constrained CA of 4.8). Q25 is unanswered, so no name is added.
+The handler's one issuer is the safe box's name-constrained CA of 4.8 (vault/tls_ca
+``TlsCa.issue_portal_leaf``, which signs with ``PortalCa``). Q25 is unanswered, so no name is added.
 
 The CSR check (``_proven_csr``), the server-leaf profile (``leaf_extensions``) and the builder
 (``sign_leaf``) are the safe box's one implementation: vault/tls_ca builds and checks the sbweb
@@ -175,30 +175,19 @@ def sign_leaf(
     return Leaf(pem, hashlib.sha256(der).hexdigest(), not_after_ns)
 
 
-def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
-    """The portal leaf sbox builds: nothing of the CSR is used but its proven public key."""
-    return sign_leaf(_csr_key(csr_pem), ca, now_ns)
-
-
 class PortalLeaf:
     """The tls.portal_leaf handler (root only by the matrix) and the notAfter watch."""
 
     def __init__(
         self,
-        ca: PortalCa | None,
         ledger: Ledger,
         clock: Clock,
         *,
-        issuer: Callable[[str, int], Leaf] | None = None,
+        issuer: Callable[[str, int], Leaf],
         outbox: "Outbox | None" = None,
         public_ca: Callable[[], Mapping[str, str]] | None = None,
     ) -> None:
-        if (ca is None) == (issuer is None):
-            raise ValueError("exactly one portal issuer is required")
-        if ca is not None:
-            self._issue: Callable[[str, int], Leaf] = lambda csr, now: build_leaf(csr, ca, now)
-        elif issuer is not None:
-            self._issue = issuer
+        self._issue = issuer
         self._ledger = ledger
         self._outbox = outbox
         self._public_ca = public_ca

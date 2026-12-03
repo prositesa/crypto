@@ -71,7 +71,7 @@ from trader_safebox.gate.http import Origins
 from trader_safebox.gate.journal import BOOT_ID, Journal
 from trader_safebox.gate.peerauth import PEER_AUTH, PinTable, load_pins
 from trader_safebox.gate.peers import socket_policy
-from trader_safebox.gate.portal import Leaf, PortalCa, PortalLeaf
+from trader_safebox.gate.portal import Leaf, PortalLeaf
 from trader_safebox.gate.relay import Relay, VerbHandler, serve_sbox
 from trader_safebox.gate.rootsock import (
     ATTEST_SOCKET,
@@ -236,7 +236,6 @@ class Seams:
     """Where each allow-listed host connects (production: the host on 443; rehearsal: loopback)."""
     context: TlsContext | None = None
     move_guard: MoveGuard = field(default_factory=MoveGuard)
-    portal_ca: PortalCa | None = None
     portal_issuer: Callable[[str, int], Leaf] | None = None
     portal_public_ca: Callable[[], Mapping[str, str]] | None = None
     attest_handlers: Mapping[str, TableHandler] = field(default_factory=dict)
@@ -475,9 +474,8 @@ def _verbs(  # noqa: PLR0913 - every part explicit
     }
     if shell is not None:
         table["guard.facts"] = GuardFactsGet(shell)
-    if seams.portal_ca is not None or seams.portal_issuer is not None:
+    if seams.portal_issuer is not None:
         table["tls.portal_leaf"] = PortalLeaf(
-            seams.portal_ca,
             ledger,
             clock,
             issuer=seams.portal_issuer,

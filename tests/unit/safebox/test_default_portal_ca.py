@@ -17,7 +17,7 @@ from typing import TYPE_CHECKING
 import pytest
 from cryptography import x509
 from tests.safebox.gate.fakes import FakeClock
-from tests.safebox.gate.test_web_pins_leaf import make_ca
+from tests.safebox.gate.test_web_pins_leaf import ca_issuer, make_ca
 from tests.safebox.gate.wirepeer import lease_for
 from tests.safebox.vault.writer_support import ManualClock
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -128,7 +128,6 @@ def test_default_bound_composes_only_opaque_vault_issuer_without_new_ca(
     before = image(store)
     assert sbx.bootstrap_bound(bound) == 78
     (seams,) = captured
-    assert seams.portal_ca is None
     assert seams.portal_issuer is not None
     assert image(store) == before
     with pytest.raises(PortalCaUnavailableError):
@@ -146,7 +145,7 @@ def test_lost_reply_recovered_from_same_csr_after_ledger_reopen_without_issuance
     ledger = Ledger(tmp_path / "public.db", clock=clock)
     peer, lease = lease_for("sbox.sock", "root")
     try:
-        handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf)
+        handler = PortalLeaf(ledger, clock, issuer=owner.issue_portal_leaf)
         csr = public_csr()
         first = handler(lease, {"csr_pem": csr})
         assert first is not None
@@ -157,7 +156,7 @@ def test_lost_reply_recovered_from_same_csr_after_ledger_reopen_without_issuance
         def forbidden(_csr: str, _now: int) -> Leaf:
             pytest.fail("same-CSR recovery must never sign again")
 
-        resumed = PortalLeaf(None, ledger, clock, issuer=forbidden)
+        resumed = PortalLeaf(ledger, clock, issuer=forbidden)
         assert resumed(lease, {"csr_pem": csr}) == first
         assert resumed(lease, {"csr_pem": public_csr()}) == {"refused": "RATE"}
         assert len(ledger.rows(LedgerKind.PORTAL_LEAF)) == 1
@@ -175,7 +174,7 @@ def test_real_handler_threads_issue_once_per_24h_and_preserve_due_watch(tmp_path
     ledger = Ledger(tmp_path / "public.db", clock=clock)
     peer, lease = lease_for("sbox.sock", "root")
     start = threading.Barrier(3)
-    handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf)
+    handler = PortalLeaf(ledger, clock, issuer=owner.issue_portal_leaf)
 
     def issue(csr: str) -> Mapping[str, object] | None:
         start.wait(timeout=WAIT_S)
@@ -212,7 +211,7 @@ def test_receipt_and_due_are_real_atomic_outbox_rows_waiting_for_identity(tmp_pa
     outbox = Outbox(ledger, clock, templates.load())
     peer, lease = lease_for("sbox.sock", "root")
     try:
-        handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
+        handler = PortalLeaf(ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
         csr = public_csr()
         first = handler(lease, {"csr_pem": csr})
         assert first is not None
@@ -264,7 +263,7 @@ def test_failed_receipt_rolls_back_public_issuance_and_preserves_primary(
 
     monkeypatch.setattr(outbox, "queue", failed_queue)
     try:
-        handler = PortalLeaf(None, ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
+        handler = PortalLeaf(ledger, clock, issuer=owner.issue_portal_leaf, outbox=outbox)
         with pytest.raises(OSError, match="synthetic outbox IO uncertainty DATA") as caught:
             handler(lease, {"csr_pem": public_csr()})
         assert caught.value is primary
@@ -287,7 +286,7 @@ def test_original_root_verb_public_ca_read_is_closed_without_issuance_or_vault_w
     peer, lease = lease_for("sbox.sock", "root")
     try:
         handler = PortalLeaf(
-            None, ledger, clock, issuer=owner.issue_portal_leaf, public_ca=owner.public_certificate
+            ledger, clock, issuer=owner.issue_portal_leaf, public_ca=owner.public_certificate
         )
         before, generation = image(store), store.vault.generation()
         lease.require_verb("tls.portal_leaf")
@@ -347,7 +346,6 @@ def test_actual_bound_default_has_a_vault_owned_portal_issuer(
     monkeypatch.setattr(sbx, "SystemClock", lambda: clock)
     assert sbx.bootstrap_bound(bound) == 78
     (seams,) = captured
-    assert seams.portal_ca is None
     assert callable(getattr(seams, "portal_issuer", None)), "actual bound default has no CA issuer"
 
 
@@ -356,7 +354,7 @@ def test_same_csr_recovers_one_already_issued_public_leaf_after_lost_reply(tmp_p
     ledger = Ledger(tmp_path / "public.db", clock=clock)
     peer, lease = lease_for("sbox.sock", "root")
     try:
-        handler = PortalLeaf(make_ca(), ledger, clock)
+        handler = PortalLeaf(ledger, clock, issuer=ca_issuer(make_ca()))
         csr = public_csr()
         first = handler(lease, {"csr_pem": csr})
         assert first is not None

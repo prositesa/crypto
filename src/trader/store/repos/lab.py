@@ -1060,12 +1060,24 @@ class LabRepository:
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("LAB_PUBLICATION_ORIGINAL_DEADLINE_REQUIRED")
 
-        def deadline_check() -> int:
-            self.check_budget()
+        checking_repository_budget = False
+
+        def deadline_only() -> int:
             now = self.owner.clock.monotonic_ns()
             if type(now) is not int or now < 0 or now >= deadline_ns:
                 raise TimeoutError("LAB_PUBLICATION_ORIGINAL_DEADLINE_ENDED")
             return now
+
+        def deadline_check() -> int:
+            nonlocal checking_repository_budget
+            if checking_repository_budget:
+                return deadline_only()
+            checking_repository_budget = True
+            try:
+                self.check_budget()
+                return deadline_only()
+            finally:
+                checking_repository_budget = False
 
         now = deadline_check()
 
@@ -1307,10 +1319,23 @@ class LabRepository:
         ):
             raise ValueError("LAB_ORIGIN_ALLOCATIONS_REQUIRED")
 
-        def deadline_check() -> None:
-            self.check_budget()
+        checking_repository_budget = False
+
+        def deadline_only() -> None:
             if self.owner.clock.monotonic_ns() >= deadline_ns:
                 raise TimeoutError("LAB_ORIGIN_ORIGINAL_DEADLINE_ENDED")
+
+        def deadline_check() -> None:
+            nonlocal checking_repository_budget
+            if checking_repository_budget:
+                deadline_only()
+                return
+            checking_repository_budget = True
+            try:
+                self.check_budget()
+                deadline_only()
+            finally:
+                checking_repository_budget = False
 
         def check() -> None:
             writer.check_read_budget()

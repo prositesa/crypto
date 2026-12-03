@@ -393,7 +393,6 @@ SC-14.2 Keys (class H, AI reach NEVER; each default is "proposed default - to be
 
 | Key | Default |
 |---|---|
-| `sec.isolation.level` | L1; sufficient for GO LIVE (USER DEPARTURE 2026-10-09, RD-Q-17/18/19 resolution); L2 or L3 only if the user sets it |
 | `sec.keycheck.interval_min` | 60 |
 | `sec.exchange_key.model` | SINGLE_KEY_FULL_TRADING (values SEPARATE_READ_TRADE, SINGLE_KEY_FUTURES, SINGLE_KEY_FULL_TRADING; USER DEPARTURE 2026-10-10 from SC-D03, answer "Key model 2026-10-10"; an unknown value refuses to load; withdrawals, internal transfer and portfolio margin stay FAIL under every value) |
 | `sec.gov.loosen_min_interval_s` | 3600 |

@@ -144,9 +144,9 @@ def test_key_names_are_lower_case_dotted(registry: Registry) -> None:
     "name",
     [
         "mystery.key",
-        "sec.isolation.levl",  # a typo of a real key
-        "SEC.ISOLATION.LEVEL",  # case matters
-        "sec.isolation.level ",  # trailing blank
+        "sec.keycheck.interval_mi",  # a typo of a real key
+        "SEC.KEYCHECK.INTERVAL_MIN",  # case matters
+        "sec.keycheck.interval_min ",  # trailing blank
         "risk.limits.max_leverag",  # a typo of a real hard limit (Phase 4 task R1)
         "promo.gate.vs_champion",
         "strategy.version.1",

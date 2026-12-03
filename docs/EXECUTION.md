@@ -492,7 +492,6 @@ Costs (V BX-RL-04, BX §4.2): order, algo order and amend 0 weight and one count
 | `rate.ip_weight_fraction`, `rate.order_fraction`; `deadman.enabled`, `.countdown_ms`, `.heartbeat_s` | 0.5, 0.5; false, 120000, 30 | BX-CFG-13, BX-CFG-14; deadman gated |
 | `exec.journal.db_timeout_ms`, `.db_retry_s` | 500, 30 | EX-16; the timeout stays far below `protect.verify_deadline_ms` |
 | `exec.ejournal.prealloc_mb`, `.spare_files`, `.retain_days` | 16, 1, 90 | EX-15, EX-18; behaviour on a full volume: EX-PRB-02 |
-| `protect.preplace.enabled`, `protect.preplace.max_lead_ms` | true (inert until `preplaced_stop` is PROVEN; **RD-Q-29: it cannot be proven without a demo account, so it stays inert**), 2000 | EX-63, EX-64 |
 | `protect.watch.emergency_after_s`, `.resume_grace_s`, `.sweep_interval_s` | 120, 60, 300 | EX-66; read by `ctl watch` and mirrored to EC (15) |
 | `recon.poll_s.api_permissions` (key requested of RC, 15), `exec.perm.poll_enabled`, `exec.perm.unknown_alert_s` | 900, true, 3600 | EX-75, EX-76; BX-PROBE-15 |
 | `paper.latency.*`, `paper.fee.*`, `paper.impact.coefficient`, `paper.queue.ahead_factor`, `paper.fault.rate`, `paper.seed`, `sim.*` | latency must be measured on the target Linux runtime (laptop samples are historical); fees read from the account; no seed for the rest; marked UNCALIBRATED | section 11 |

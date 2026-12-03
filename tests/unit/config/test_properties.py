@@ -31,10 +31,7 @@ from trader.config.vocab import (
     BookSnapshotLimit,
     ConfirmPolicy,
     DepthSpeed,
-    ExchangeEnv,
-    IsolationLevel,
     MarkPriceSpeed,
-    PlanClass,
     PositionPolicy,
 )
 from trader_domain.key_model import ExchangeKeyModel
@@ -68,10 +65,7 @@ _BOOL_KEYS: Final = (
     "provider.copilot_cli.enabled",
     "provider.kimi_cli.enabled",
     "provider.vibe_cli.enabled",
-    "notify.toast.enabled",
-    "notify.telegram.enabled",
     "notify.email.enabled",
-    "notify.offpc.accepted",
     "setup.complete",
     "trigger.session_filter.enabled",
     "stream.compression",  # Phase 3 hub (task T11), decision D5
@@ -284,14 +278,9 @@ _LIST_KEYS: Final = (
 )
 _ENUM_KEYS: Final[Mapping[str, type[StrEnum]]] = MappingProxyType(
     {
-        "sec.isolation.level": IsolationLevel,
         "sec.gov.confirm_policy": ConfirmPolicy,
         "sec.exchange_key.model": ExchangeKeyModel,  # SECURITY SC-D03, "Key model 2026-10-10"
-        "ai.plan_class.claude_cli": PlanClass,
-        "ai.plan_class.codex_cli": PlanClass,
-        "ai.plan_class.agy_cli": PlanClass,
         "ai_outage.position_policy": PositionPolicy,
-        "exchange.env": ExchangeEnv,
         "stream.coinm_host": StreamHost,  # Phase 3 task T11, decision D7
         "stream.markprice_speed_s": MarkPriceSpeed,  # decision D9
         "stream.depth_speed_ms": DepthSpeed,
@@ -426,11 +415,11 @@ def test_the_default_of_every_key_has_the_documented_type(key: AnyKey) -> None:
         ("sec.keycheck.interval_min", True),  # a bool is not an int
         ("sec.keycheck.interval_min", 1.0),
         ("sec.keycheck.interval_min", "1"),
-        ("notify.toast.enabled", 1),  # 1 is not True
+        ("notify.email.enabled", 1),  # 1 is not False
         ("ui.locale", b"en"),
         ("universe.active_set", ["BTCUSDT"]),  # a list, not the tuple the code receives
-        ("sec.isolation.level", "L1"),  # the plain string, not the enum member
-        ("sec.isolation.level", PlanClass.HIGH),  # another enum
+        ("ai_outage.position_policy", "HOLD_PROTECTED"),  # the plain string, not the member
+        ("ai_outage.position_policy", ConfirmPolicy.ALWAYS),  # another enum
         (OFF_OR_POSITIVE_NUMBER_KEY, "off"),
         (OFF_OR_POSITIVE_NUMBER_KEY, ""),
         (OFF_OR_POSITIVE_NUMBER_KEY, 0.0),
@@ -451,10 +440,10 @@ def test_the_type_oracle_refuses_a_wrong_type(name: str, value: object) -> None:
     ("name", "value"),
     [
         ("sec.keycheck.interval_min", 1),
-        ("notify.toast.enabled", True),
+        ("notify.email.enabled", False),
         ("ui.locale", "en"),
         ("universe.active_set", ("BTCUSDT",)),
-        ("sec.isolation.level", IsolationLevel.L1),
+        ("ai_outage.position_policy", PositionPolicy.HOLD_PROTECTED),
         (OFF_OR_POSITIVE_NUMBER_KEY, "OFF"),
         (OFF_OR_POSITIVE_NUMBER_KEY, 0.5),
         (OFF_OR_POSITIVE_NUMBER_KEY, 1.0),

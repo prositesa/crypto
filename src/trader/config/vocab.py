@@ -1,7 +1,7 @@
 """Enumerations the configuration layer needs.
 
 Owner document: GLOSSARY.md 2.14 (key classes and AI reach), 2.3 (rungs), 2.5 (provider ids),
-    SECURITY.md SC-14.2 (isolation levels, confirm policy), DEPLOYMENT_DESKTOP.md section 6,
+    SECURITY.md SC-14.2 (confirm policy), DEPLOYMENT_DESKTOP.md section 6,
     MARKET_INTELLIGENCE.md section 11 (the stream speeds).
 Filled in: Phase 1 (AR-P-01, Step 1b); Phase 3 (AR-P-03, task T11) added ``MarkPriceSpeed`` and
     ``DepthSpeed``; task T12 added ``BookSnapshotLimit``. The Linux port (task L5, 2026-10-15)
@@ -47,14 +47,6 @@ class ActorKind(StrEnum):
     SYSTEM = "SYSTEM"
 
 
-class IsolationLevel(StrEnum):
-    """SECURITY.md section 5. L1 is the default and is enough for GO LIVE (RD-Q-17/18/19)."""
-
-    L1 = "L1"
-    L2 = "L2"
-    L3 = "L3"
-
-
 class ConfirmPolicy(StrEnum):
     """SECURITY.md SC-14.2 ``sec.gov.confirm_policy``."""
 
@@ -70,14 +62,6 @@ class PositionPolicy(StrEnum):
     FLATTEN_AFTER = "FLATTEN_AFTER"
 
 
-class PlanClass(StrEnum):
-    """``ai.plan_class.<provider_id>`` (AI_AGENT.md AG-15, CB-5). UNKNOWN counts as ENTRY."""
-
-    UNKNOWN = "UNKNOWN"
-    ENTRY = "ENTRY"
-    HIGH = "HIGH"
-
-
 class IpcKind(StrEnum):
     """``bootstrap.toml`` ``[ipc] kind`` (DEPLOYMENT_DESKTOP.md section 6, SECURITY.md SC-D01).
 
@@ -87,12 +71,6 @@ class IpcKind(StrEnum):
 
     UNIX_SOCKET = "unix_socket"
     LOOPBACK_TCP = "loopback_tcp"
-
-
-class ExchangeEnv(StrEnum):
-    """``exchange.env`` (GL 2.3 Rules). ``demo`` does not exist: no demo account (RD-Q-29)."""
-
-    LIVE = "live"
 
 
 class MarkPriceSpeed(StrEnum):
@@ -159,12 +137,9 @@ __all__ = (
     "BookSnapshotLimit",
     "ConfirmPolicy",
     "DepthSpeed",
-    "ExchangeEnv",
     "IpcKind",
-    "IsolationLevel",
     "KeyClass",
     "MarkPriceSpeed",
-    "PlanClass",
     "PositionPolicy",
     "ProviderId",
     "Rung",

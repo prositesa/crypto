@@ -39,8 +39,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `deadman.enabled` | 5 | false |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.countdown_ms` | 5 | 120000 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
 | `deadman.heartbeat_s` | 5 | 30 |  | EX section 13, BX-CFG-14 (the dead-man switch stays off, BX-DC-15) |
-| `protect.preplace.enabled` | 5 | true | RD-Q-29 | EX section 13, EX-63, EX-64; inert: the armed stop cannot be proven without a demo account, so it stays UNPROVEN |
-| `protect.preplace.max_lead_ms` | 5 | 2000 |  | EX section 13, EX-63, EX-64 |
 | `protect.watch.emergency_after_s` | 19 | 120 |  | EX section 13, EX-66 (read by ctl watch) |
 | `protect.watch.resume_grace_s` | 19 | 60 |  | EX section 13, EX-66 (read by ctl watch) |
 | `protect.watch.sweep_interval_s` | 19 | 300 |  | EX section 13, EX-66 (read by ctl watch) |
@@ -57,7 +55,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `runtime.backup.interval_h` | 19 | 6 |  | DP section 6, DP 8.1 |
 | `runtime.backup.keep_daily` | 19 | 14 |  | DP section 6, DP 8.1 |
 | `runtime.backup.encrypt` | 19 | true |  | DP section 6, DP 8.1 |
-| `runtime.backup.dir` | 19 | none fixed |  | DP section 6, DP section 9; the document names no default; the installer chooses the directory |
 | `runtime.dash.session_idle_timeout_min` | 17 | 30 |  | DP section 6, SC-14.2 |
 | `runtime.dash.token_bytes` | 17 | 32 |  | DP section 6, SC-14.2 |
 | `runtime.dash.stepup_validity_s` | 17 | 120 | RD-Q-19 | DP section 6, SC-14.2; SC-14.2 marks it NOT_APPLICABLE (no second factor); DP section 6 still names it as the validity of the second typed confirmation |
@@ -65,7 +62,6 @@ The owner phase is PROPOSED: it is the first phase whose deliverable column in A
 | `runtime.log.max_file_mb` | 18 | 50 |  | DP section 6, SC-14.2 |
 | `runtime.log.keep_days` | 18 | 30 |  | DP section 6, SC-14.2 |
 | `runtime.disk.min_free_gb` | 20 | 20 |  | DP section 6, DP 8.3 (health checks) |
-| `runtime.mem.system_reserve_gib` | 20 | 10 |  | DP section 6, DP 8.3 (health checks) |
 | `notify.large_loss_r` | 17 | 1.0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |
 | `notify.large_profit_r` | 17 | 3.0 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |
 | `notify.coalesce_s` | 17 | 60 |  | DP section 6 (notification thresholds are R multiples, so they never touch the dollar benchmarks, INV-17) |

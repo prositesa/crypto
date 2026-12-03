@@ -31,7 +31,6 @@ PHASES: Final = range(2, 21)  # AR-P-02 .. AR-P-20: Phase 1 is this step
 ANSWER_PINNED_DEFAULTS: Final = {"exec.entry.resting_allowed": (True, "RD-Q-33")}
 ANSWER_OF_ROW: Final = {
     "exec.entry.resting_allowed": "RD-Q-33",
-    "protect.preplace.enabled": "RD-Q-29",
     "runtime.dash.stepup_validity_s": "RD-Q-19",
 }
 

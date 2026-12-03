@@ -30,11 +30,8 @@ from trader.config.vocab import (
     BookSnapshotLimit,
     ConfirmPolicy,
     DepthSpeed,
-    ExchangeEnv,
-    IsolationLevel,
     KeyClass,
     MarkPriceSpeed,
-    PlanClass,
     PositionPolicy,
     ProviderId,
 )
@@ -56,8 +53,6 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     "exec.intake.ai_max_per_min": (10, "P5 E18: per-service AI intent intake per minute"),
     "exec.gate.read_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
     "exec.gate.write_timeout_ms": (6000, "P5 AMENDMENT 5 section 6"),
-    # RD-Q-17/18/19 resolution: GO LIVE at the lowest level, L1
-    "sec.isolation.level": (IsolationLevel.L1, "RD-Q-17/18/19 resolution, SC-14.2"),
     # "Key model 2026-10-10": ONE key that keeps all its trading permissions (departure from SC-D03)
     "sec.exchange_key.model": (
         ExchangeKeyModel.SINGLE_KEY_FULL_TRADING,
@@ -87,26 +82,17 @@ USER_DECISION_DEFAULTS: Mapping[str, tuple[object, str]] = {
     "provider.copilot_cli.enabled": (False, "brain plan B0: adapter in task B13"),
     "provider.kimi_cli.enabled": (False, "brain plan B0: adapter in task B14"),
     "provider.vibe_cli.enabled": (False, "brain plan B0: user decision pending, B15"),
-    # RD-Q-25: Claude Max is the HIGH class, ChatGPT Plus the ENTRY class
-    "ai.plan_class.claude_cli": (PlanClass.HIGH, "RD-Q-25"),
-    "ai.plan_class.codex_cli": (PlanClass.ENTRY, "RD-Q-25"),
-    "ai.plan_class.agy_cli": (PlanClass.UNKNOWN, "AG-15: UNKNOWN counts as ENTRY"),
     # UD-03: no mandatory session window; the optional filter is OFF
     "trigger.session_filter.enabled": (False, "UD-03, MI-W8"),
     "trigger.session_filter.windows_utc": ((), "UD-03, MI-W8"),
     # RD-Q-40: local web UI, English now
     "ui.locale": ("en", "RD-Q-40"),
     # RD-Q-44: no off-PC alerts
-    "notify.toast.enabled": (True, "DP section 6, RD-Q-44"),
-    "notify.telegram.enabled": (False, "RD-Q-44"),
     "notify.email.enabled": (False, "RD-Q-44"),
-    "notify.offpc.accepted": (False, "DP section 6 (false until recorded at DP-W9)"),
     # RD-Q-37 and D-31: the universe gates
     "universe.eligible.contract_types": (("PERPETUAL",), "RD-Q-37, BX-CFG-16"),
     "universe.eligible.quote_assets": (("USDT",), "RD-Q-37, BX-CFG-16"),
     "universe.eligible.require_status": ("TRADING", "RD-Q-37, BX-CFG-16"),
-    # GL 2.3: no demo anywhere
-    "exchange.env": (ExchangeEnv.LIVE, "GL 2.3, RD-Q-29"),
     # RD-Q-03: the software live lock
     "phase.live_requires": (19, "RD-Q-03, AR-D-04"),
     # RD-Q-06, RD-Q-10: procedural guardrails only, slew cap OFF
@@ -279,7 +265,7 @@ def test_the_default_types_are_the_exact_python_types(settings: Settings) -> Non
     """A bool default is a bool, not 0/1; an enum default is the enum member."""
     assert settings.values["privacy.external_absolute_values"] is False
     assert settings.values["trigger.session_filter.enabled"] is False
-    assert type(settings.values["sec.isolation.level"]) is IsolationLevel
+    assert type(settings.values["ai_outage.position_policy"]) is PositionPolicy
     assert isinstance(settings.values["trigger.session_filter.windows_utc"], tuple)
 
 

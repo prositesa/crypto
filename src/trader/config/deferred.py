@@ -100,15 +100,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("deadman.countdown_ms", 120_000),
         ("deadman.heartbeat_s", 30),
     ),
-    DeferredKey(
-        "protect.preplace.enabled",
-        _PHASE_EXEC,
-        default=True,
-        source=f"{_EX13}, EX-63, EX-64",
-        answer="RD-Q-29",
-        note="inert: the armed stop cannot be proven without a demo account, so it stays UNPROVEN",
-    ),
-    *_rows(_PHASE_EXEC, f"{_EX13}, EX-63, EX-64", ("protect.preplace.max_lead_ms", 2000)),
     *_rows(
         _PHASE_RECOVERY,
         f"{_EX13}, EX-66 (read by ctl watch)",
@@ -149,13 +140,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         ("runtime.backup.keep_daily", 14),
         ("runtime.backup.encrypt", True),
     ),
-    DeferredKey(
-        "runtime.backup.dir",
-        _PHASE_RECOVERY,
-        None,
-        f"{_DP6}, DP section 9",
-        note="the document names no default; the installer chooses the directory",
-    ),
     *_rows(
         _PHASE_DASH,
         f"{_DP6}, SC-14.2",
@@ -182,7 +166,6 @@ DEFERRED_KEYS: Final[tuple[DeferredKey, ...]] = (
         _PHASE_INSTALLER,
         f"{_DP6}, DP 8.3 (health checks)",
         ("runtime.disk.min_free_gb", 20),
-        ("runtime.mem.system_reserve_gib", 10),
     ),
     *_rows(
         _PHASE_DASH,

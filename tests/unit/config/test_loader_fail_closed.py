@@ -50,8 +50,8 @@ def refused(rows: Sequence[ConfigRow], registry: Registry | None = None) -> Conf
 # --- the happy path, so that "refused" is not the only thing ever seen ----------------------------
 def test_no_rows_gives_the_defaults() -> None:
     settings = build_settings(valid_bootstrap())
-    assert settings.get(k.SEC_ISOLATION_LEVEL).value == "L1"
-    assert settings.version_of(k.SEC_ISOLATION_LEVEL) == 0
+    assert settings.get(k.AI_OUTAGE_POSITION_POLICY).value == "HOLD_PROTECTED"
+    assert settings.version_of(k.AI_OUTAGE_POSITION_POLICY) == 0
 
 
 def test_a_valid_human_row_overrides_the_default_and_records_its_version() -> None:
@@ -116,12 +116,12 @@ def test_no_configuration_name_can_select_a_rung_or_authorize_live(name: str) ->
         (k.SEC_KEYCHECK_INTERVAL_MIN, "true", IssueKind.WRONG_TYPE),
         (k.SEC_KEYCHECK_INTERVAL_MIN, "[60]", IssueKind.WRONG_TYPE),
         (k.SEC_KEYCHECK_INTERVAL_MIN, "1e2", IssueKind.WRONG_TYPE),
-        (k.SEC_ISOLATION_LEVEL, "1", IssueKind.INVALID_VALUE),
+        (k.AI_OUTAGE_POSITION_POLICY, "1", IssueKind.INVALID_VALUE),
         (k.TRIGGER_SESSION_FILTER_WINDOWS, '"13:00-21:00"', IssueKind.WRONG_TYPE),
         (k.TRIGGER_SESSION_FILTER_WINDOWS, "[1300]", IssueKind.WRONG_TYPE),
         (k.UI_LOCALE, "true", IssueKind.INVALID_VALUE),
-        (k.NOTIFY_TOAST_ENABLED, "1", IssueKind.WRONG_TYPE),
-        (k.NOTIFY_TOAST_ENABLED, '"true"', IssueKind.WRONG_TYPE),
+        (k.NOTIFY_EMAIL_ENABLED, "1", IssueKind.WRONG_TYPE),
+        (k.NOTIFY_EMAIL_ENABLED, '"true"', IssueKind.WRONG_TYPE),
     ],
 )
 def test_a_value_of_the_wrong_type_refuses_the_start_without_coercion(
@@ -133,13 +133,10 @@ def test_a_value_of_the_wrong_type_refuses_the_start_without_coercion(
 @pytest.mark.parametrize(
     ("key", "text"),
     [
-        (k.SEC_ISOLATION_LEVEL, '"l1"'),  # case matters
-        (k.SEC_ISOLATION_LEVEL, '"L4"'),
-        (k.SEC_ISOLATION_LEVEL, '" L1"'),
+        (k.AI_OUTAGE_POSITION_POLICY, '"hold_protected"'),  # case matters
+        (k.AI_OUTAGE_POSITION_POLICY, '" HOLD_PROTECTED"'),
         (k.SEC_GOV_CONFIRM_POLICY, '"when_available"'),
         (k.AI_OUTAGE_POSITION_POLICY, '"HOLD"'),
-        (k.EXCHANGE_ENV, '"demo"'),  # no demo anywhere (RD-Q-29)
-        (k.EXCHANGE_ENV, '"testnet"'),
         (k.UI_LOCALE, '"ar"'),  # Arabic follows later (RD-Q-40)
         (k.SEC_KEYCHECK_INTERVAL_MIN, "0"),
         (k.SEC_KEYCHECK_INTERVAL_MIN, "-5"),
@@ -177,7 +174,7 @@ def test_a_message_never_repeats_the_offending_value() -> None:
     for text in (f'"{sentinel}"', f'["{sentinel}"]', f'{{"x":"{sentinel}"}}'):
         for key in (
             k.SEC_KEYCHECK_INTERVAL_MIN,
-            k.SEC_ISOLATION_LEVEL,
+            k.AI_OUTAGE_POSITION_POLICY,
             k.TRIGGER_SESSION_FILTER_WINDOWS,
         ):
             error = refused([row(key, text)])
@@ -225,7 +222,7 @@ def test_all_problems_are_reported_together_and_in_a_stable_order() -> None:
     rows = [
         raw_row("mystery.key", "1"),
         row(k.SEC_KEYCHECK_INTERVAL_MIN, '"x"'),
-        row(k.SEC_ISOLATION_LEVEL, '"L9"'),
+        row(k.AI_OUTAGE_POSITION_POLICY, '"L9"'),
         raw_row("live_authorized", "true"),
     ]
     first = refused(rows)
@@ -439,29 +436,23 @@ def test_no_configuration_value_in_the_defaults_looks_like_a_secret() -> None:
 # --- contradictions between valid values ---------------------------------------------------------
 # The Linux port (task L5, 2026-10-15): the AI tools always run under their own Linux account on
 # the router, so the Step 1b rule "empty at L1, set at L2 and L3" left; both keys are always set
-# and each has its own value rule. These tests replace the three isolation tests of Step 1b.
-@pytest.mark.parametrize("level", ['"L1"', '"L2"', '"L3"'])
-def test_every_isolation_level_takes_the_harness_account_and_directory(level: str) -> None:
+# and each has its own value rule. The unread isolation-level key itself was removed later.
+def test_the_harness_account_and_directory_are_taken() -> None:
     rows = [
-        row(k.SEC_ISOLATION_LEVEL, level),
         row(k.RUNTIME_HARNESS_IDENTITY, '"harness"'),
         row(k.RUNTIME_HARNESS_ROOT, '"/srv/harness"'),
     ]
     settings = build_settings(valid_bootstrap(), rows)
-    assert settings.get(k.SEC_ISOLATION_LEVEL).value == level.strip('"')
     assert settings.get(k.RUNTIME_HARNESS_IDENTITY) == "harness"
 
 
-@pytest.mark.parametrize("level", ['"L1"', '"L2"', '"L3"'])
 @pytest.mark.parametrize(
     ("key", "value"),
     [(k.RUNTIME_HARNESS_IDENTITY, '""'), (k.RUNTIME_HARNESS_ROOT, '""')],
     ids=["identity", "root"],
 )
-def test_an_empty_harness_account_or_directory_is_refused_at_every_level(
-    level: str, key: Key[str], value: str
-) -> None:
-    error = refused([row(k.SEC_ISOLATION_LEVEL, level), row(key, value)])
+def test_an_empty_harness_account_or_directory_is_refused(key: Key[str], value: str) -> None:
+    error = refused([row(key, value)])
     assert error.kinds == {IssueKind.INVALID_VALUE}
     assert [issue.key for issue in error.issues] == [key.name]
 
@@ -695,11 +686,11 @@ def test_a_class_h_namespace_outside_the_table_still_takes_a_system_row() -> Non
 def test_settings_are_immutable() -> None:
     settings: Settings = build_settings(valid_bootstrap())
     with pytest.raises(TypeError):
-        settings.values["sec.isolation.level"] = "L3"  # type: ignore[index]
+        settings.values["ai_outage.position_policy"] = "FLATTEN_AFTER"  # type: ignore[index]
     with pytest.raises(AttributeError):
         settings.values = {}  # type: ignore[misc]
     with pytest.raises(TypeError):
-        settings.versions["sec.isolation.level"] = 9  # type: ignore[index]
+        settings.versions["ai_outage.position_policy"] = 9  # type: ignore[index]
 
 
 def test_a_custom_class_h_key_with_a_check_reports_its_own_text() -> None:

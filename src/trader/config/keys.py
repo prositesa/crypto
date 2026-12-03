@@ -74,11 +74,8 @@ from trader.config.vocab import (
     BookSnapshotLimit,
     ConfirmPolicy,
     DepthSpeed,
-    ExchangeEnv,
-    IsolationLevel,
     KeyClass,
     MarkPriceSpeed,
-    PlanClass,
     PositionPolicy,
     ProviderId,
 )
@@ -420,12 +417,6 @@ PHASE_LIVE_REQUIRES: Final = int_key(
 )
 
 # --- security and privacy (SECURITY.md SC-14.2) ----------------------------------------------
-SEC_ISOLATION_LEVEL: Final = enum_key(
-    "sec.isolation.level",
-    IsolationLevel,
-    default=IsolationLevel.L1,
-    source="SC-14.2, GL D-27: GO LIVE at the lowest level L1 (RD-Q-17/18/19 resolution)",
-)
 SEC_KEYCHECK_INTERVAL_MIN: Final = int_key(
     "sec.keycheck.interval_min", default=60, source="SC-14.2, SC-D03 (6)"
 )
@@ -519,11 +510,6 @@ def provider_enabled_name(provider: ProviderId) -> str:
     return f"provider.{provider.value}.enabled"
 
 
-def plan_class_name(provider: ProviderId) -> str:
-    """``ai.plan_class.<provider_id>`` (AI_AGENT.md AG-15)."""
-    return f"ai.plan_class.{provider.value}"
-
-
 PROVIDER_ENABLED_KEYS: Final[tuple[Key[bool], ...]] = tuple(
     bool_key(
         provider_enabled_name(provider),
@@ -532,25 +518,6 @@ PROVIDER_ENABLED_KEYS: Final[tuple[Key[bool], ...]] = tuple(
         check=_PROVIDER_ENABLE_CHECKS[provider],
     )
     for provider in ProviderId
-)
-# RD-Q-25: Claude Max is the HIGH class, ChatGPT Plus the ENTRY class. The tier-to-model mapping
-# and the exact Max tier (5x or 20x) are open (Amendments P-1) and NOT decided here.
-# RD-Q-25 superseded for terms by the per-account plan: the vendor plan of each account lives in
-# the brain journal (trader_domain.brain_catalog.VendorPlan, brain plan B0); this table is
-# informational only.
-_PLAN_DEFAULTS: Final = (
-    (ProviderId.CLAUDE_CLI, PlanClass.HIGH),
-    (ProviderId.CODEX_CLI, PlanClass.ENTRY),
-    (ProviderId.AGY_CLI, PlanClass.UNKNOWN),
-)
-PLAN_CLASS_KEYS: Final[tuple[Key[PlanClass], ...]] = tuple(
-    enum_key(
-        plan_class_name(provider),
-        PlanClass,
-        default=plan,
-        source="AI_AGENT.md AG-15, CB-5; RD-Q-25 (Claude Max, ChatGPT Plus)",
-    )
-    for provider, plan in _PLAN_DEFAULTS
 )
 AI_OUTAGE_POSITION_POLICY: Final = enum_key(
     "ai_outage.position_policy",
@@ -575,19 +542,8 @@ AI_HEALTH_EVIDENCE_MAX_AGE_S: Final = int_key(
 )
 
 # --- notifications, UI, setup, triggers, exchange --------------------------------------------
-NOTIFY_TOAST_ENABLED: Final = bool_key(
-    "notify.toast.enabled", default=True, source="DP section 6, GL D-38"
-)
-NOTIFY_TELEGRAM_ENABLED: Final = bool_key(
-    "notify.telegram.enabled", default=False, source="20261021: required e-mail replaces Telegram"
-)
 NOTIFY_EMAIL_ENABLED: Final = bool_key(
     "notify.email.enabled", default=False, source="user20261021: e-mail required; P17 FN12 pending"
-)
-NOTIFY_OFFPC_ACCEPTED: Final = bool_key(
-    "notify.offpc.accepted",
-    default=False,
-    source="legacy flag; required e-mail; no extra GO LIVE consent",
 )
 UI_LOCALE: Final[Key[str]] = Key(
     name="ui.locale",
@@ -621,12 +577,6 @@ TRIGGER_SESSION_FILTER_WINDOWS: Final[Key[tuple[str, ...]]] = Key(
     default=with_default(()),
     source="UD-03, MI-W8, GL 0.5 (UTC only): HH:MM-HH:MM windows, quoted strings",
     check=_distinct_windows,
-)
-EXCHANGE_ENV: Final = enum_key(
-    "exchange.env",
-    ExchangeEnv,
-    default=ExchangeEnv.LIVE,
-    source="GL 2.3 Rules: live; no demo anywhere (RD-Q-29). Authorizes nothing",
 )
 
 # --- universe (GL 2.14, D-31, MI-D12; RD-Q-37) ------------------------------------------------
@@ -2229,7 +2179,6 @@ PHASE_4_KEYS: Final[tuple[AnyKey, ...]] = (
 
 STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     PHASE_LIVE_REQUIRES,
-    SEC_ISOLATION_LEVEL,
     SEC_KEYCHECK_INTERVAL_MIN,
     SEC_GOV_LOOSEN_MIN_INTERVAL_S,
     SEC_GOV_LOOSEN_EFFECT_DELAY_S,
@@ -2243,21 +2192,16 @@ STEP_1B_KEYS: Final[tuple[AnyKey, ...]] = (
     SEC_LOG_FAILED_EPISODE_RETENTION_H,
     PRIVACY_EXTERNAL_ABSOLUTE_VALUES,
     *PROVIDER_ENABLED_KEYS,
-    *PLAN_CLASS_KEYS,
     AI_OUTAGE_POSITION_POLICY,
     AI_OUTAGE_FLATTEN_AFTER_S,
     AI_AAL_RECOVER_HOLD_S,
     AI_HEALTH_EVIDENCE_MAX_AGE_S,
-    NOTIFY_TOAST_ENABLED,
-    NOTIFY_TELEGRAM_ENABLED,
     NOTIFY_EMAIL_ENABLED,
-    NOTIFY_OFFPC_ACCEPTED,
     UI_LOCALE,
     SETUP_COMPLETE,
     SETUP_STEP,
     TRIGGER_SESSION_FILTER_ENABLED,
     TRIGGER_SESSION_FILTER_WINDOWS,
-    EXCHANGE_ENV,
     UNIVERSE_ELIGIBLE_CONTRACT_TYPES,
     UNIVERSE_ELIGIBLE_QUOTE_ASSETS,
     UNIVERSE_ELIGIBLE_REQUIRE_STATUS,

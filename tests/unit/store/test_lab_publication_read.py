@@ -36,14 +36,15 @@ def _deadline(clock: ManualClock) -> int:
     return clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
 
 
-def _paper_batch(*, source_known: bool) -> RegisteredBatch:
+def _simulation_batch(*, source_known: bool) -> RegisteredBatch:
     original = lab_fixtures.batch()
     jobs = tuple(
         JobSpec.model_validate(
             {
                 **job.model_dump(mode="python"),
                 "context": ResultContext.model_validate(
-                    {**job.context.model_dump(mode="python"), "book": RiskBook.PAPER}, strict=True
+                    {**job.context.model_dump(mode="python"), "book": RiskBook.SIMULATION},
+                    strict=True,
                 ),
             },
             strict=True,
@@ -162,7 +163,7 @@ def test_raw_completed_publication_preserves_null_original_book_and_provenance(
     clock: ManualClock,
     source_known: bool,
 ) -> None:
-    repository, batch = LabRepository(lab_owner), _paper_batch(source_known=source_known)
+    repository, batch = LabRepository(lab_owner), _simulation_batch(source_known=source_known)
     completed, _failed = _ingest(repository, batch)
     cut = audit_head(lab_owner, clock)
     expected = _stored(lab_owner, batch, completed.job)
@@ -175,7 +176,7 @@ def test_raw_completed_publication_preserves_null_original_book_and_provenance(
     assert publication.result_json == expected.result
     assert tuple((r.sequence, r.record_json) for r in publication.records) == expected.records
     assert publication.seal_sha256 == completed.seal.sha256
-    assert publication.book is RiskBook.PAPER
+    assert publication.book is RiskBook.SIMULATION
     assert publication.ingest_sequence == cut.sequence
     assert publication.ingest_hash == cut.row_hash
     assert publication.cut_sequence == cut.sequence
@@ -324,7 +325,7 @@ def test_original_ingest_coordinates_and_raw_text_survive_later_cut_and_reopen(
     data_dir: Path,
     clock: ManualClock,
 ) -> None:
-    repository, batch = LabRepository(lab_owner), _paper_batch(source_known=True)
+    repository, batch = LabRepository(lab_owner), _simulation_batch(source_known=True)
     _ingest(repository, batch)
     original_cut = audit_head(lab_owner, clock)
     original = _read(repository, batch, original_cut, clock)

@@ -5,39 +5,62 @@ P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
 
-Implementation is resumed. The new pushed integration branch
-`codex/p8-runtime-join-20261203` is at
-`2d2b24187a464d99e262ffe35ed4d953f3574468`: current saved Root1406 plus main,
-then the private installer/server/publication composition9db7, actual H5
-persistence/session/current-data leaves4c7, and the fixed IMAGE server packaging.
-The nine production composition files reproduce the reviewed donor/V4 inputs
-byte-for-byte while preserving Root's borrower/calibration code; the same
-independent review found no new issue in that bounded composition. Ruff/format
-passed27 files; strict mypy passed14 contained production files. The two H5
-session libraries and actual trusted Core/Portal registration still need their
-original shared dependencies and wiring. Packaging adds only the fixed server
-member to Docker, SOURCE_FILES/BAKED_FILES/ROUTER_FILES and the existing context
-expectation; compile/Ruff/format/mypy3 passed, with the legacy v1 table unchanged.
+Implementation is resumed. The pushed integration branch
+`codex/p8-runtime-join-20261203` is now exact
+`285b1763cf593f7a93a4e04f8f0c34d607b6c0c9`, independently remote-matched.
+It retains saved Root1406 and the earlier composition2d2b, adds the released
+Brain fixture repair33cc, then the original private installation/fork owner,
+retained constructor failures, Root disposal consumer and fixed IMAGE member.
+The latest code commit changes14 paths (1648 insertions/35 deletions), including
+its single owner row. Compile6, Ruff/format/strict typing6 and paired-pin2 checks
+passed. Actual Git Kernel SHA256 is80b16768e5298dc5d094afedf6d7cfc7074b100c6408bca2a10b45865451dbeb;
+IMAGE and its direct clock-relay test pin the same bytes. The original Root close
+guards and extracted resource-close sequence are AST-exact. Independent review
+closed the prior four lifecycle repairs; the final Root disposal/write-once
+successor still awaits that SAME integrated review. This is source construction,
+not operational admission, installed proof or phase acceptance.
 
-The original CPU qualification is now running on clean frozen
-`5c74ff9c2072bf4c2734b8a21a4389ebcdbee1a5`, label
-`QUAL-P8-CPU-2A891-B-XB-20261203`, through original tools1c77/11b80/pregate5ff.
-Both original host and frozen pre-gates passed. Its actual derived B scope is14
-paths, including transitive deploy/service directories; it is not the earlier
-manual17-node proposal. Inherited VEN, Brain6 and PAPER/STORE failures have been
-observed; terminal counts/receipt/cleanup are pending and no A or partial GREEN
-is claimed. The dynamic workflow-fixture boundary remains UNRUN unless its own
-unchanged-input acceptance is proved.
+The earlier nine-file composition and V4 association remain bounded to9db7;
+H5 persistence/session/current-data leaves4c7 and server packaging2d2b remain
+preserved. Original composition Ruff/format27 and contained strict14 results
+are reused for unchanged inputs. Trusted Core/Portal registration and private
+producer binding still require their real original owners; source presence does
+not create HUMAN, public-profile, model or SPECS permission.
 
-A concrete original Kernel/fork/reaper handoff offer and a Root4c7-specific
-LOCAL_RENDER consumer offer are built separately. Neither is adopted. Independent
-Kernel review found four actual lifecycle issues (post-worker observation budget,
-abort hook attempt-all cleanup, failed bind resource custody and original retry
-boundary); the author is repairing them in a new immutable successor with causal
-controls. The first offer remains SOURCE_OPEN/UNRUN. The local22-path code layer
-compiles; its original P9 typed-normalizer/context prerequisites are separate and
-functional/static closure is pending. No profile/model/SPECS promotion or HUMAN
-permission follows from source presence.
+Original CPU B `QUAL-P8-CPU-2A891-B-XB-20261203` is TERMINAL/RED on exact clean
+`5c74ff9c2072bf4c2734b8a21a4389ebcdbee1a5`:8562PASS/17FAIL/1ERROR, no skips or
+deselections. Both original pre-gates passed; derived B scope was14 paths,
+including real transitive directories. The verified12-member archive SHA256 is
+45791eb710be58707512f71e60f4fcbbaf9c1963b8e6c656f15344affb6c9bb2.
+Its frozen checkout was removed and exact owned Docker label count was0.
+No A followed this RED B. The measured failures remain associated with their
+original VEN, Brain, PAPER/STORE and management subjects. Released33cc changes
+only three Brain test files, preserving original error identity and cleanup;
+its compile/Ruff/format/strict3 passed, functional execution remains pending.
+The new two-function STORE repair is isolated; four Phase3 predicate causes and
+the separate market-refresh CALC_FAILURE are not inferred from unrelated fixes.
+
+The unchanged dynamic workflow boundary was measured separately through the
+original explicit DIAG path on the same5c74 source. B and A each passed the one
+outer boundary test, with no skips/deselections and clean unchanged source.
+These are NON-QUALIFYING, not standalone47-test receipts or a new whole pass.
+Original supported archive API verified both logs and source bytes: B archive
+68572dd4e4aec9d7ae8dea1b8d1d8e97225f9cbe8e8cd11f60a8841c6384e1d9
+(2756B), A archive42c57bfb6467da8b665330dfdd1843d3e9055e88d20020d845e817c91c6fcbcc
+(2757B). Both exact owned Docker labels were absent after terminal. The loaded
+old1c77/11b80 source remains historical; Claude's later ADOPTED r1 tools are
+qualify a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889,
+receipt d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8,
+with pregate5ff unchanged. The tools were not rolled back for archival.
+
+A separate27-Python LOCAL_RENDER successor now compiles and passes Ruff/format;
+strict typing/import closure is pending. It consumes the original61e/62b DATA
+and normalizer dependencies, preserving ordinary calls and leaving local WORK
+unavailable without its real converter. The private CPU witness factory is
+under construction from SAME original Run/stage/verified-descriptor/native
+process owners. Neither offer supplies public admission or an operational
+readiness fact. Actual native startup, complete PAPER/durable/restart evidence,
+model residency/load measurements and the final train/release remain open.
 
 Original94773 target namespace/files/locks/frozen source remain HELD. Only its
 global runtime was retired by proof5e111; no cleanup/execution credit is added.

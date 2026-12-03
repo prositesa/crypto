@@ -2037,17 +2037,23 @@ def _native_observed_facts(
         ):
             raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
         return NativeFactsUnavailable(bundle_sha256, result["reason"])
+    # P6R-08 first activation: Root proved no Core runs and Core's store is empty, so the exact
+    # facts are both schemas 0 (no database yet) and no LIVE authorization (no lva_ can exist).
+    bootstrap = result["reason"] == "BOOTSTRAP_EMPTY_STORE"
+    reason = "BOOTSTRAP_EMPTY_STORE" if bootstrap else "NATIVE_FACTS_OBSERVED"
     if (
         result["state"] != "PASS"
-        or result["reason"] != "NATIVE_FACTS_OBSERVED"
-        or observed["reason"] != "NATIVE_FACTS_OBSERVED"
+        or result["reason"] != reason
+        or observed["reason"] != reason
         or type(schemas) is not dict
         or set(schemas) != rm.SCHEMAS
         or any(
-            type(version) is not int or not 1 <= version <= rm.MAX_SCHEMA
+            type(version) is not int
+            or not (version == 0 if bootstrap else 1 <= version <= rm.MAX_SCHEMA)
             for version in schemas.values()
         )
         or type(observed["live_authorized"]) is not bool
+        or (bootstrap and observed["live_authorized"] is not False)
     ):
         raise ReleaseError("NATIVE_PARTIAL_FACTS_REFUSED")
     return PlatformFacts(

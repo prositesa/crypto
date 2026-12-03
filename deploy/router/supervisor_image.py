@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "f276834e4915e1f37486e93b598a21f556f704cd8581dc3b26faa35e263e01cd"
+KERNEL_SHA: Final = "14bdf4cbeb310c32578e59e1da63462fc1f7d022bccdf9d7db8c51bb8eccf890"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -209,6 +209,7 @@ class Kernel(Protocol):
         [kernel_types._ProcCensus, int], tuple[tuple[int, int, int, int], tuple[int, ...]]
     ]
     _owned_pidfd: Callable[[int], int]
+    core_process_absent: Callable[[], bool]
     _release_selfcheck_argv: Callable[[str], tuple[str, ...]]
     _release_file_identity: Callable[[os.stat_result], tuple[int, ...]]
     run_sbox_bootstrap: Callable[..., int]
@@ -4460,6 +4461,43 @@ def _release_live(k: Kernel) -> bool | None:
     return _release_core_read(k, "live.status", _release_core_budget(k)).live
 
 
+CORE_DATA: Final = STATE / "core"
+# P6R-08 first activation: the facts of a store that does not exist yet. With no core.db no
+# durable LIVE authorization (lva_) can exist to restore, and 0 names an absent database.
+BOOTSTRAP_SCHEMAS: Final = (("core.db", 0), ("market.db", 0))
+
+
+def _core_store_empty(k: Kernel) -> bool:
+    data = k.SafeDirectory(CORE_DATA, CORE_UID)
+    try:
+        with os.scandir(data.fd) as entries:
+            empty = next(entries, None) is None
+        data.check()
+        return empty
+    finally:
+        data.close()
+
+
+def _bootstrap_facts(k: Kernel) -> tuple[bool, tuple[tuple[str, int], ...]] | None:
+    """Offline facts only while no Core runs and Core's data directory is empty.
+
+    Otherwise None: a running Core answers itself, and an existing store (a migrated schema or a
+    durable LIVE authorization) stays unknown, so activation holds. Both facts are rechecked.
+    """
+    for _observation in range(2):  # The same census and listing again after the first pass.
+        if not (k.core_process_absent() and _core_store_empty(k)):
+            return None
+    return False, BOOTSTRAP_SCHEMAS
+
+
+def _release_bootstrap(k: Kernel) -> tuple[bool, tuple[tuple[str, int], ...]] | None:
+    """The bootstrap facts, or None when they cannot be proved (fail closed, HOLD)."""
+    try:
+        return _bootstrap_facts(k)
+    except (OSError, ValueError):
+        return None
+
+
 def _release_metadata(k: Kernel) -> tuple[bool | None, tuple[tuple[str, int], ...] | None]:
     """One deadline and one actual Core lifetime for both metadata reads and cleanup."""
     budget = _release_core_budget(k)
@@ -4561,13 +4599,18 @@ def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR09
                 live, schemas = _release_metadata(k)
             except (OSError, ValueError):
                 live, schemas = None, None
+            bootstrap = schemas is None and _release_bootstrap(k) is not None
+            if bootstrap:
+                live, schemas = False, BOOTSTRAP_SCHEMAS
             complete = schemas is not None and type(live) is bool
             answer = {
                 "bundle_sha256": digest,
                 **identity,
                 "live_authorized": live,
                 "schemas": dict(schemas) if complete and schemas is not None else None,
-                "reason": "NATIVE_FACTS_OBSERVED"
+                "reason": "BOOTSTRAP_EMPTY_STORE"
+                if bootstrap
+                else "NATIVE_FACTS_OBSERVED"
                 if complete
                 else (
                     "SCHEMA_EXPORTS_UNAVAILABLE"
@@ -4582,6 +4625,8 @@ def _release_job(k: Kernel, words: tuple[str, ...]) -> int:  # noqa: C901, PLR09
             live = _release_live(k)
         except (OSError, ValueError):
             live = None
+        if live is None and _release_bootstrap(k) is not None:
+            live = False  # P6R-08 first install: no Core runs and no store (no lva_) exists.
         if live is not False:
             raise ImageError("IMAGE release LIVE posture unavailable")  # noqa: TRY301 -- Preserve the primary through independent owned cleanup.
         executable, executable_identity = _release_candidate_executable(k, candidate)

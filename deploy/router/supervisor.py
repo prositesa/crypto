@@ -1516,6 +1516,31 @@ def _source_process(
         os.close(descriptor)
 
 
+def core_process_absent() -> bool:
+    """The complete native proc census shows no process with a Core UID (P6R-08 bootstrap)."""
+    view = _ProcCensus()
+    try:
+        with os.scandir(view.fd) as entries:
+            for entry in entries:
+                name = entry.name
+                if not name.isascii() or not name.isdigit():
+                    continue
+                if len(name) > _PROC_PID_DIGITS or str(int(name)) != name:
+                    raise SupervisorError("core census pid refused")
+                try:
+                    _record, uids = _source_process(view, int(name))
+                except OSError as error:
+                    if error.errno in {errno.ENOENT, errno.ESRCH}:
+                        continue  # The process ended between the listing and its read.
+                    raise
+                if CORE_UID in uids:
+                    return False
+        view.check()
+        return True
+    finally:
+        view.close()
+
+
 def _source_control_piece(connection: socket.socket) -> bytes:
     """Original Root control-size transport; no received descriptor is accepted."""
     data, ancillary, flags, _address = connection.recvmsg(
@@ -4399,17 +4424,19 @@ def _release_observed_answer(
 ) -> dict[str, object]:
     """Project only the closed payload already read from the actual UID0 observation child."""
     refused = _release_answer(key, "REFUSED", "NATIVE_OBSERVATION_UNCONFIRMED", None)
-    if set(observed) != {
-        "bundle_sha256",
-        "image",
-        "target",
-        "python_sha256",
-        "live_authorized",
-        "schemas",
-        "reason",
-    }:
-        return refused
-    if observed["bundle_sha256"] != key[3]:
+    if (
+        set(observed)
+        != {
+            "bundle_sha256",
+            "image",
+            "target",
+            "python_sha256",
+            "live_authorized",
+            "schemas",
+            "reason",
+        }
+        or observed["bundle_sha256"] != key[3]
+    ):
         return refused
     if observed["schemas"] is None:
         if type(observed["reason"]) is not str or observed["reason"] not in {
@@ -4419,6 +4446,15 @@ def _release_observed_answer(
             return refused
         return _release_answer(key, "HOLD", observed["reason"], observed)
     schemas = observed["schemas"]
+    if observed["reason"] == "BOOTSTRAP_EMPTY_STORE":
+        # P6R-08 first activation: only the exact empty-store facts (no Core runs, no store).
+        empty = (
+            type(schemas) is dict
+            and set(schemas) == {"core.db", "market.db"}
+            and all(type(version) is int and version == 0 for version in schemas.values())
+            and observed["live_authorized"] is False
+        )
+        return _release_answer(key, "PASS", "BOOTSTRAP_EMPTY_STORE", observed) if empty else refused
     if (
         type(schemas) is not dict
         or set(schemas) != {"core.db", "market.db"}

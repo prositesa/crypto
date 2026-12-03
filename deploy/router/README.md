@@ -15,7 +15,13 @@ symlink flip and stays HELD until the five P6S-21 IMAGE timing values are measur
 re-runs the install hash checks and Root's observed facts (no LIVE, compatible
 image/target/schemas, same interpreter) and atomically replaces the deploy-owned
 current link, keeping the old one as previous; `rollback` flips back under the same
-checks. The supervisor selects current at its next start; this image creates or
+checks. Root's facts normally come from the running Core. For the first install and
+activation, when the native census shows no Core process and Core's data directory
+/data/state/core is empty, Root answers BOOTSTRAP_EMPTY_STORE instead: both schemas 0
+(no database yet, so the release must declare a range that starts at 0) and no LIVE
+authorization (no durable lva_ can exist without core.db). An existing store with no
+running Core keeps the facts unknown and activation HOLD.
+The supervisor selects current at its next start; this image creates or
 repairs nothing itself. Core and portal are not auto-discovered from a made-up
 manifest. When current exists, Core is declared from that release only if the
 receiver's own records are consistent: receipt INSTALLED/VERIFIED, manifest digest,

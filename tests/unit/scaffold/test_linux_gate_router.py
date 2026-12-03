@@ -69,8 +69,14 @@ TARGETS = {
     "test": TARGET,
     "test2": RouterTarget("root@172.31.0.4", 22, "", "test2"),
     "test3": RouterTarget("root@172.31.0.5", 22, "", "test3"),
+    "test5": RouterTarget("root@172.31.0.7", 22, "", "test5"),
 }
-HOSTNAMES = {"test": "trader-test", "test2": "trader-test2", "test3": "trader-test3"}
+HOSTNAMES = {
+    "test": "trader-test",
+    "test2": "trader-test2",
+    "test3": "trader-test3",
+    "test5": "trader-test5",
+}
 TMP = "tmp"
 HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.3' (ED25519) to the list of known hosts."
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"  # its host name, a root login
@@ -1646,7 +1652,9 @@ def test_no_emulated_arm64_path_remains(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
     monkeypatch.setattr(gate, "_docker", no_docker)
     monkeypatch.setattr(gate, "acquire_slot", no_docker)
-    assert gate.main(["lock", "--uploaded-prior-to", "2026-10-01T00:00:00Z"]) == EXIT_USAGE
+    with pytest.raises(SystemExit) as refused:
+        gate.main(["lock", "--uploaded-prior-to", "2026-10-01T00:00:00Z"])
+    assert refused.value.code == EXIT_USAGE
 
 
 def test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run(
@@ -2844,9 +2852,9 @@ def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
     assert gate.root_role_findings(result, inputs, metadata=True)
 
 
-# --- the closed target selector: three test containers, never another host ---------------------
-# Root's release of 2026-11-09: trader-test2 and trader-test3 join trader-test, all from the same
-# TEST-ONLY image trader-test 0.1.3. DATA orchestration only: no container is reached here.
+# --- the closed target selector: fixed test containers, never another host ---------------------
+# Test5 is the PR265 literal only; these controls prove no physical inventory or image identity.
+# DATA orchestration only: no container is reached here.
 NO_MANIFEST = "none.json"
 
 
@@ -2858,6 +2866,7 @@ def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
         "test": ("root@172.31.0.3", "trader-test"),
         "test2": ("root@172.31.0.4", "trader-test2"),
         "test3": ("root@172.31.0.5", "trader-test3"),
+        "test5": ("root@172.31.0.7", "trader-test5"),
     }
     for name, target in TARGETS.items():
         assert gate.validate_target(name) == name
@@ -2885,7 +2894,7 @@ def test_a_target_outside_the_closed_selector_is_refused(tmp_path: Path, name: o
         RouterTarget(name=cast("str", name))
     with pytest.raises(UsageError):
         gate.router_target(tmp_path / NO_MANIFEST, name=cast("str", name))
-    if isinstance(name, str):  # the command line offers the three values only
+    if isinstance(name, str):  # the command line offers the closed selector only
         for argv in (["router-pytest", "--leg", "A"], ["router-gate", "--label", LABEL],
                      ["arm64", "--label", LABEL]):  # fmt: skip
             with pytest.raises(SystemExit) as refused:
@@ -2925,11 +2934,12 @@ def test_the_manifest_only_asserts_the_exact_default_and_moves_no_target(tmp_pat
     for fields in ({}, {"test_host": "root@172.31.0.3"}, {"test_port": 22},
                    {"test_host": "root@172.31.0.3", "test_port": 22}):  # fmt: skip
         write(**fields)  # the shared identity reaches every target, each at its literal login
-        for name, target in TARGETS.items():  # a valid default assertion never refuses test2/3
+        for name, target in TARGETS.items():  # a valid default assertion moves no target
             assert gate.router_target(manifest, home=tmp_path, name=name) == replace(
                 target, identity=key
             )
-    for host in ("trader@10.0.0.9", "root@172.31.0.4", "root@172.31.0.5", "root@172.31.0.2",
+    for host in ("trader@10.0.0.9", "root@172.31.0.4", "root@172.31.0.5", "root@172.31.0.7",
+                 "root@172.31.0.2",
                  "root@trader-vps", "root@trader-test", "root@172.031.0.3", "ROOT@172.31.0.3",
                  "root@172.31.0.3 ", "trader@172.31.0.3"):  # fmt: skip
         write(test_host=host)
@@ -2960,7 +2970,9 @@ def test_every_target_is_exactly_its_literal_login_on_port_22(name: str) -> None
 
 
 @pytest.mark.parametrize("name", list(TARGETS))
-@pytest.mark.parametrize("answered", ["trader-test", "trader-test2", "trader-test3", "trader-vps"])
+@pytest.mark.parametrize(
+    "answered", ["trader-test", "trader-test2", "trader-test3", "trader-test5", "trader-vps"]
+)
 def test_each_target_accepts_only_its_own_host_name(name: str, answered: str) -> None:
     own = HOSTNAMES[name]
     expected = [] if answered == own else [f"its host name is {answered!r}, not {own!r}"]
@@ -3031,6 +3043,7 @@ def test_distinct_targets_never_share_a_lock_while_one_target_always_does(tmp_pa
         "test": "root@172.31.0.3:/data/test-runs/.runner.lock",
         "test2": "root@172.31.0.4:/data/test-runs/.runner.lock",
         "test3": "root@172.31.0.5:/data/test-runs/.runner.lock",
+        "test5": "root@172.31.0.7:/data/test-runs/.runner.lock",
     }
     for name, target in TARGETS.items():  # the same target, however it is reached: one lock
         assert (
@@ -3251,3 +3264,36 @@ def test_the_router_selector_oracles_pin_their_subject_constants() -> None:
     assert EXIT_INFRA == 3
     assert gate.LEGS == ("A", "B")
     assert gate.TARGET_MARKER == "LINUX-GATE-TARGET "
+
+
+def test_native_dependency_build_uses_the_closed_test5_without_a_selector_override(
+    tmp_path: Path,
+) -> None:
+    image = "routeros-config-sha256:" + "9" * 64  # job DATA, never an installed-image claim
+    cutoff = "2026-11-09T00:00:00Z"
+    args = gate._parser().parse_args(
+        [
+            gate.DEPENDENCY_MODE,
+            "--target",
+            "test5",
+            "--label",
+            LABEL,
+            "--image",
+            image,
+            "--uploaded-prior-to",
+            cutoff,
+        ]
+    )
+    job = gate._router_job_of(args)
+    assert isinstance(job, RouterJob)
+    assert job == RouterJob(
+        gate.DEPENDENCY_MODE, target="test5", dependency_image=image, dependency_cutoff=cutoff
+    )
+    assert gate.router_target(tmp_path / NO_MANIFEST, name=job.target) == TARGETS["test5"]
+    document = gate.job_document(LABEL, job, venv=KEY) | {"files": 1}
+    path = tmp_path / "job.json"
+    path.write_text(json.dumps(document), encoding="utf-8")
+    assert gate.load_job(path) == (job, 1, KEY)
+    for other in ("test", "test2", "test3"):
+        with pytest.raises(UsageError, match="only the assigned closed test5"):
+            replace(job, target=other)

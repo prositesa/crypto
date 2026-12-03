@@ -33,11 +33,13 @@ data) over the Windows OpenSSH build; the laptop's native linux/amd64 Docker leg
 they are. ``--target`` chooses the container from the closed selector ``ROUTER_TEST_TARGETS``:
 ``test`` (the default, so every command without it means what it meant before: ``trader-test``
 at ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy manifest), ``test2``
-(``trader-test2`` at root@172.31.0.4) or ``test3`` (``trader-test3`` at root@172.31.0.5); no
-other host, port or environment variable names a target (``router_target``). All three run the
+(``trader-test2`` at root@172.31.0.4), ``test3`` (``trader-test3`` at root@172.31.0.5) or
+``test5`` (``trader-test5`` at root@172.31.0.7). No other host, port or environment variable names
+a target (``router_target``). The original three run the
 TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py: trader-vps 0.1.2 whose sshd also
 lets root in by key), and the runner logs in there as root (user decision of 2026-10-31: root for
 the test UID helper, so that every test, the UID-peer tests included, runs on the router). The
+test5 literal is a selector only; its actual image and readiness need their own qualification. The
 product container is never a target: before every run the laptop asks the target for its host
 name, its login uid and its product data (``target_command``) and refuses one that does not
 answer the chosen target's OWN host name, did not let root in or holds any path of
@@ -54,7 +56,6 @@ before it takes the lock (``this_target_problems``).
   they are given (the full suite when none).
 * ``arm64 --label L [--target T]``  the arm64 spot check, now native on the router: pip check, the
   VP-08 import check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
-* ``lock``  withdrawn: its aarch64 resolution ran in an emulated container.
 
 A router run packs the tracked and untracked files git does not ignore (no secret-named file) into
 ``/data/test-runs/<label>-<utc>/``, installs the hash-pinned locks into a venv cached per lock
@@ -420,12 +421,15 @@ ROUTER_TEST_HOSTNAME: Final = "trader-test"
 # (``this_target_problems``). No other host, port, spelling, alias or environment variable names a
 # target (Root, 2026-11-09): the deploy manifest's test_host/test_port, when present, must equal the
 # default's literal login and port exactly (``router_target``) and move nothing.
+# The test5 literal is received from OFFICIAL-TARGETS-TEST4-TEST5-20261202 (PR265),
+# without an installed-image, physical-inventory or capacity claim.
 ROUTER_DEFAULT_TARGET: Final = "test"
 ROUTER_TEST_TARGETS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
     {
         ROUTER_DEFAULT_TARGET: (ROUTER_TEST_HOST, ROUTER_TEST_HOSTNAME),
         "test2": ("root@172.31.0.4", "trader-test2"),
         "test3": ("root@172.31.0.5", "trader-test3"),
+        "test5": ("root@172.31.0.7", "trader-test5"),
     }
 )
 # The product container trader-vps: never a target, whatever a manifest names (its host name and
@@ -4521,7 +4525,7 @@ def router_target(
     literal root login on port 22. The manifest's ``test_host`` and ``test_port``, when present,
     are exact assertions of the DEFAULT container only (``ROUTER_TEST_HOST``, port 22), checked
     for every selector value: any other value (another host, port, spelling, alias or type) is
-    refused, never followed, and a valid default assertion never refuses test2 or test3. The
+    refused, never followed, and a valid default assertion never refuses a selected target. The
     manifest's ``host`` (the product container) is never read. An invalid manifest is refused."""
     name = validate_target(name)
     try:
@@ -7723,10 +7727,8 @@ def _parser() -> argparse.ArgumentParser:
             "--target",
             choices=tuple(ROUTER_TEST_TARGETS),
             default=ROUTER_DEFAULT_TARGET,
-            help="the test container: test (trader-test, the default), test2 or test3",
+            help="the test container: test (trader-test, the default), test2, test3 or test5",
         )
-    lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
-    lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
     run.add_argument("--label", default="run")
     run.add_argument("rest", nargs=argparse.REMAINDER)
@@ -7777,11 +7779,6 @@ def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Seven closed
         ensure_image(args.arch, rebuild=args.rebuild)
         print(f"GREEN image: {runner_tag(args.arch)[0]}")
         return EXIT_GREEN
-    if args.command == "lock":
-        raise UsageError(
-            f"lock is withdrawn: its aarch64 resolution ran in an emulated container, and "
-            f"{EMULATION_WITHDRAWN}; the locks in the tree stay as they are"
-        )
     label = validate_label(args.label)
     if args.command == DEPENDENCY_MODE and args.target == "x86":
         return dependency_x86_main(label, args.image, args.uploaded_prior_to)

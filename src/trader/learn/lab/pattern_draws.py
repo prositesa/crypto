@@ -289,12 +289,25 @@ class PatternDrawReader:
                 writer.check_read_budget()
                 self._deadline(deadline_ns)
 
+            checking = False
+
+            def independent_check() -> None:
+                nonlocal checking
+                if checking:
+                    self._check_deadline(deadline_ns)
+                    return
+                checking = True
+                try:
+                    self._deadline(deadline_ns)
+                finally:
+                    checking = False
+
             # Narrow the same physical parent lease to this original horizon;
             # retain its token, permissions and parent deadline unchanged.
             lease = (
                 writer.narrow_read_budget(lambda: self._check_deadline(deadline_ns))
                 if writer._active_read_budget() is not None  # noqa: SLF001 -- Same original Writer's physical lease.
-                else writer.read_budget(lambda: self._deadline(deadline_ns))
+                else writer.read_budget(independent_check)
             )
             with lease:
                 check()

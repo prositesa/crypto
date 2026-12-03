@@ -116,7 +116,7 @@ def _is_none(node: ast.expr | None) -> bool:
 
 
 def _enclosing_function(
-    call: ast.Call, parents: dict[ast.AST, ast.AST]
+    call: ast.Call, parents: dict[ast.AST, ast.AST], name: str
 ) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
     node: ast.AST = call
     while node in parents:
@@ -124,6 +124,12 @@ def _enclosing_function(
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             return node if child in node.body else None
         if isinstance(node, ast.ClassDef | ast.Lambda):
+            return None
+        if isinstance(node, ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp) and any(
+            isinstance(target, ast.Name) and target.id == name
+            for generator in node.generators
+            for target in ast.walk(generator.target)
+        ):
             return None
     return None
 
@@ -155,7 +161,7 @@ def _literal_parameter_modes(
     mode = argument(call, api.mode_position, "mode")
     if not isinstance(mode, ast.Name) or has_star_expansion(call):
         return None
-    function = _enclosing_function(call, parents)
+    function = _enclosing_function(call, parents, mode.id)
     if function is None or _parameter_rebound(function, mode.id):
         return None
     parameters = (*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs)
@@ -169,10 +175,25 @@ def _parameter_rebound(function: ast.FunctionDef | ast.AsyncFunctionDef, name: s
     while pending:
         node = pending.pop()
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
-            if node.name == name:
+            if node.name == name or any(
+                isinstance(child, ast.Nonlocal) and name in child.names for child in ast.walk(node)
+            ):
                 return True
+            pending.extend(node.decorator_list)
+            if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+                pending.extend(node.args.defaults)
+                pending.extend(value for value in node.args.kw_defaults if value is not None)
             continue
         if isinstance(node, ast.Lambda):
+            pending.extend(node.args.defaults)
+            pending.extend(value for value in node.args.kw_defaults if value is not None)
+            continue
+        if isinstance(node, ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp):
+            pending.extend(
+                (node.key, node.value) if isinstance(node, ast.DictComp) else (node.elt,)
+            )
+            pending.extend(generator.iter for generator in node.generators)
+            pending.extend(value for generator in node.generators for value in generator.ifs)
             continue
         stored = (
             isinstance(node, ast.Name)
@@ -189,7 +210,10 @@ def _parameter_rebound(function: ast.FunctionDef | ast.AsyncFunctionDef, name: s
             and isinstance(node.func, ast.Name)
             and node.func.id in {"exec", "eval"}
         )
-        if stored or handled or imported or external or dynamic:
+        matched = (isinstance(node, ast.MatchAs | ast.MatchStar) and node.name == name) or (
+            isinstance(node, ast.MatchMapping) and node.rest == name
+        )
+        if stored or handled or imported or external or dynamic or matched:
             return True
         pending.extend(ast.iter_child_nodes(node))
     return False

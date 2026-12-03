@@ -115,3 +115,33 @@ def test_text_unknown_and_rebound_modes_keep_encoding_refusal(body: str, rule: s
 def test_strict_ascii_guard_remains_unchanged(errors: str) -> None:
     source = f'open("log", "r", encoding="ascii", errors={errors})'
     assert [row.rule for row in scan_text(scan_encodings, source)] == ["ENC-3"]
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        (
+            "    def change():\n"
+            "        nonlocal mode\n"
+            '        mode = "r"\n'
+            "    change()\n"
+            "    return os.fdopen(fd, mode)"
+        ),
+        (
+            '    def other(value=(mode := "r")):\n'
+            "        return value\n"
+            "    return os.fdopen(fd, mode)"
+        ),
+        ("    return [os.fdopen(fd, mode) for mode in modes]"),
+        (
+            "    match value:\n"
+            '        case {"mode": mode}:\n'
+            "            pass\n"
+            "    return os.fdopen(fd, mode)"
+        ),
+    ],
+)
+def test_other_lexical_binding_paths_cannot_borrow_the_outer_literal(body: str) -> None:
+    source = 'from typing import Literal\nimport os\ndef stream(fd, mode: Literal["rb"]):\n' + body
+    compile(source, "mode-lexical-binding.py", "exec")
+    assert [row.rule for row in scan_text(scan_encodings, source)] == ["ENC-2"]

@@ -494,20 +494,9 @@ class NativePaperExecution:
             self._wake.set()
 
     async def _market_events(self) -> None:
-        next_entry_due: int | None = None
         while not self._is_closed():
-            if next_entry_due is None:
-                await self._wake.wait()
-            else:
-                remaining = next_entry_due - self._clock.monotonic_ns()
-                if remaining > 0:
-                    try:
-                        async with asyncio.timeout(remaining / 1_000_000_000):
-                            await self._wake.wait()
-                    except TimeoutError:
-                        pass  # The unchanged absolute due wakes the SAME existing worker.
+            await self._wake.wait()
             self._wake.clear()
-            next_entry_due = None  # A failed operation never creates a zero-delay retry loop.
             if self._is_closed():
                 return
             deadline = self._clock.monotonic_ns() + self._wait_ns
@@ -515,13 +504,10 @@ class NativePaperExecution:
                 async with self._operation_turn():
                     if self._is_closed():
                         return
-                    next_entry_due = await paper_entry_cancel.cancel_expired_entries(
-                        self._records, self._financial, self._plans, deadline_ns=deadline
-                    )
-                    dirty = self._observed_dirty
-                    if self._dirty != self._observed_dirty:
-                        await self._observe_market(deadline)
-                        dirty = self._last_market_dirty
+                    if self._dirty == self._observed_dirty:
+                        continue
+                    await self._observe_market(deadline)
+                    dirty = self._last_market_dirty
                 await self._bind_management(deadline)
                 self._observed_dirty = max(self._observed_dirty, dirty)
             except (

@@ -188,9 +188,9 @@ class StrategyRepository:
     ) -> StrategyRegistration | None:
         """Read original registration metadata, without allocating definition bytes.
 
-        The definition's stored size is checked against the original registrar's
-        bound; full definition SHA verification remains the original read_pending
-        contract. This DATA projection makes no assertion about executable code.
+        The stored definition must remain a nonempty BLOB. The full-definition
+        byte grant and SHA verification remain the original read_pending contract.
+        This DATA projection makes no assertion about executable code.
         """
         self._deadline(deadline_ns)
         self._owned(writer)
@@ -225,7 +225,7 @@ class StrategyRepository:
             if (
                 definition_type != "blob"
                 or type(definition_size) is not int
-                or not 0 < definition_size <= self.max_definition_bytes
+                or definition_size <= 0
             ):
                 raise StrategyStoreError("STRATEGY_DEFINITION_SIZE_OR_STORAGE_REFUSED")
             rows = writer.query(

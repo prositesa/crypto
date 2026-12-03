@@ -3221,7 +3221,7 @@ def test_tool_texts_hash_to_their_pins_and_the_kat_rows_follow_the_fixture() -> 
         assert word in {w for words in tables["words"].values() for w in words}
 
 
-def test_tables_follow_the_producer_words_modes_and_names() -> None:  # noqa: PLR0915 -- One parity table.
+def test_tables_follow_the_producer_words_modes_and_names() -> None:
     """Literal parity with adv12_keyowner, adv12_pins, safebox_state, sbx and supervisor_image."""
     tables = _si9b_tables()
     rows = tables["custody"]
@@ -3271,22 +3271,15 @@ def test_tables_follow_the_producer_words_modes_and_names() -> None:  # noqa: PL
     assert printed in [ast.unparse(node) for node in ast.walk(run) if isinstance(node, ast.Expr)]
     assert tables["import_line"] == "entries: 0"
     image = _source_strings("deploy/router/supervisor_image.py")
+    # P6S-16 (1a2c2d1983) removed the Part B words (WORKSHOP_*, SBOX_SBGK_*, SBOX_INIT_PINS_*) from
+    # the IMAGE. Route B's acts U3-U6 that expect them cannot be observed on the current IMAGE and
+    # retire with route B (P6S-18, after P6S-27); only the words the IMAGE still writes are parity.
     for word in (
-        "WORKSHOP_VAULT_KEY_REFUSED\n",
-        "WORKSHOP_UNRESTORED_MOUNT\n",
-        "WORKSHOP_BENCH_EXPORTED\n",
         "SBOX_UNRESTORED_MOUNT\n",
         "IMAGE operation refused\n",
-        "WORKSHOP_BENCH_",
-        "SBOX_SBGK_",
-        "SBOX_INIT_PINS_",
         "SBOX_INIT_METADATA_REFUSED\n",
     ):
         assert word in image, word
-    words = {w for act in _SI9B_ACTS.values() for found in act["windows"].values() for w in found}
-    assert "WORKSHOP_BENCH_" + owner.HELD_EXPORT_TRANSPORT in words
-    assert "WORKSHOP_BENCH_" + owner.FROZEN_KEY_MISSING in words
-    assert "SBOX_INIT_PINS_" + adv12_pins.HELD_BENCH_TRANSPORT in _SI9B_ACTS["U6"]["shell"]
     assert tables["w_bound"] in sbox_health.WORDS
     assert tables["w_bound"] != "READY"
     peers = tomllib.loads((ROOT / "src/trader_safebox/data/peers.toml").read_text(encoding="utf-8"))

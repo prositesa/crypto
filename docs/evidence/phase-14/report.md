@@ -14,6 +14,16 @@ PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 an
 specific shared-capacity allocation; historical evidence keeps its original target.
 Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
 
+The latest reviewed source keeps the exact stored ledger ratio in
+`PaperObservation.net_r_exact`; legacy `net_r` remains display DATA, never an
+exact statistical source. Actual stored/page controls cover recurring1/3, absent
+ledger PnL, fresh PAPER quality and old None-omitted wire. EntryRiskProjection
+now references the original sealed risk record containing the USED Kelly snapshot
+when no earlier state-row reference exists; the trace is unchanged, its own hash
+is not written back, and legacy missing traces remain missing. This is a DATA
+reference, not native ENTRY custody. Same integrated source review C0 and scoped
+Ruff/format/compile/mypy PASS; all behavioral controls remain Linux UNRUN.
+
 The current carrier adds executable TrainingRecorder and Core FULL/audit custody,
 Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,
 and native Store/PAPER adapters for the preserved AutopsyRunner. Direct runtime

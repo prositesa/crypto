@@ -328,11 +328,13 @@ def test_sealed_trace_copies_original_order_phase_and_full_operands_without_lear
     assert projected.requested_risk_fraction == trace.requested_risk_fraction
     assert projected.approved_risk_fraction == verdict.max_loss_fraction
     assert projected.kelly_phase is phase
-    assert projected.kelly_state_ref is None
+    assert projected.kelly_state_ref == record.record_hash
+    assert trace.kelly.state_ref is None
+    assert record.used_risk_trace is not None
+    assert record.used_risk_trace.kelly.state_ref is None
     assert projected.m_learn is None
     assert projected.missing == (
         EntryMissingReason.M_LEARN_NOT_RECORDED,
-        EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED,
         EntryMissingReason.DECISION_CONTEXT_NOT_RECORDED,
     )
     assert EntryRiskProjection.from_bytes(projected.canonical_bytes()) == projected
@@ -491,3 +493,37 @@ def test_legacy_none_projection_keeps_its_original_canonical_wire() -> None:
     projected = project_entry(intent, verdict, approval, risk_record=record)
     assert projected.canonical_bytes() == canonical_bytes(expected)
     assert "used_risk_trace" not in projected.model_dump(mode="json")
+
+
+def test_original_used_kelly_reference_survives_record_roundtrip_without_rewriting_trace() -> None:
+    originals = produced()
+    trace = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+    original_wire = record.to_json()
+    reopened = type(record).from_json(original_wire)
+
+    projected = project_entry(intent, verdict, approval, risk_record=reopened)
+
+    assert projected.kelly_state_ref == record.record_hash == reopened.record_hash
+    assert reopened.to_json() == original_wire
+    assert reopened.used_risk_trace == trace
+    assert trace.kelly.state_ref is None
+    assert EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED not in projected.missing
+    assert projected.m_learn is None
+
+
+def test_an_existing_original_kelly_state_row_reference_is_retained() -> None:
+    originals = produced()
+    original_trace = trace_data(originals[0], phase=KellyPhase.ACTIVE, source="STORED_BUCKET")
+    kelly = UsedKellyState.model_validate(
+        original_trace.kelly.model_dump() | {"state_ref": "kelly-state:original-recorded-unit"}
+    )
+    trace = UsedRiskTrace.model_validate(original_trace.model_dump() | {"kelly": kelly})
+    intent, verdict, approval, record = sealed_trace_inputs(originals, trace)
+
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+
+    assert projected.kelly_state_ref == "kelly-state:original-recorded-unit"
+    assert projected.kelly_state_ref != record.record_hash
+    assert projected.used_risk_trace == trace
+    assert record.used_risk_trace == trace

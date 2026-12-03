@@ -10,7 +10,9 @@ No risk evaluation, account read, clock or price reconstruction occurs. An origi
 USED trace supplies its converted request, ordered operands and actual Kelly state.
 Without it, only a RISK_FRACTION request is copied; NOTIONAL_FRACTION stays unknown.
 Approved risk remains the verdict's max_loss_fraction. Native operands are kept in
-their own vocabulary, with no learning source refs, m_learn or Kelly reference invented.
+their own vocabulary. A recorded USED Kelly state may reference the sealed risk
+record containing it; that reference neither names an earlier state row nor
+establishes native ENTRY custody. No m_learn operand is invented.
 The legacy None path keeps its original bytes and explicit missing facts.
 P10 retains the original opening plan and planned entry; the approval's worst
 entry price is never substituted for it.
@@ -229,7 +231,17 @@ def project_entry(
     )
     multiplier_chain = None if trace is None else trace.multipliers
     kelly_phase = None if trace is None else trace.kelly.phase
-    kelly_state_ref = None if trace is None else trace.kelly.state_ref
+    # The verified original record already contains the exact USED Kelly state,
+    # including KERNEL_START. Refer to that recorded snapshot when there is no
+    # separate state-row reference. Never write this later record hash back into
+    # its own trace, and never infer a prior state row or native custody from it.
+    kelly_state_ref = (
+        None
+        if trace is None
+        else trace.kelly.state_ref
+        if trace.kelly.state_ref is not None
+        else risk_record.record_hash
+    )
     provenance = approval.provenance
     missing = {
         EntryMissingReason.M_LEARN_NOT_RECORDED,

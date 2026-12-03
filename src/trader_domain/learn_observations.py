@@ -12,7 +12,12 @@ from pydantic import Field, StrictBool, StrictInt, StrictStr
 
 from trader_domain.canonical_json import loads_strict
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Nanoseconds, Ref
-from trader_domain.learn_records import LearningRecordDecimal, TrainingExample, TrainingOrigin
+from trader_domain.learn_records import (
+    ExactRatio,
+    LearningRecordDecimal,
+    TrainingExample,
+    TrainingOrigin,
+)
 from trader_domain.paper_results import PaperResultQuality
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import Sha256Hex
@@ -46,6 +51,8 @@ class PaperObservation(LabModel):
     cost_model_version: Ref
     trigger_event_t: Nanoseconds
     net_r: LearningRecordDecimal | None
+    # Retain the original observed ledger ratio beside the legacy display field.
+    net_r_exact: ExactRatio | None = Field(default=None, exclude_if=lambda value: value is None)
     source_event_id: Text
     source_sha256: Sha256Hex
     recorded_ns: Nanoseconds
@@ -193,6 +200,7 @@ def _paper_observation(  # noqa: PLR0913 -- Original stored columns stay explici
         cost_model_version=identity.cost_model_version,
         trigger_event_t=example.timing.trigger_event_t,
         net_r=example.outcome.net_r,
+        net_r_exact=example.outcome.shortfall.observed_net_r,
         source_event_id=source_event_id,
         source_sha256=source_sha256,
         recorded_ns=recorded_ns,

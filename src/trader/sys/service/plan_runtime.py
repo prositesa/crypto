@@ -8,7 +8,8 @@ P19 measures elapsed BOOTTIME externally. This module only converts known units.
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+import asyncio
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from pydantic import ValidationError
@@ -37,6 +38,11 @@ if TYPE_CHECKING:
     from trader_domain.plan_records import ExecutionPlanRecord, ExecutionPlanRequest
     from trader_domain.promotion_mode import StageUseView
     from trader_domain.risk_intent import AuthorityScope
+
+
+def _observe_close(task: asyncio.Task[None]) -> None:
+    if not task.cancelled():
+        task.exception()
 
 
 class PlanRuntimeUnavailableError(RuntimeError):
@@ -123,7 +129,7 @@ class PaperPlanAuthorities:
         return authority
 
 
-@dataclass(frozen=True, slots=True)
+@dataclass(slots=True)
 class PaperPlanRuntime:
     """Borrowed original actors. Close before the service and Store owners retire.
 
@@ -136,6 +142,7 @@ class PaperPlanRuntime:
     trigger: TriggerEngine
     executor: NativePaperPlanExecutor
     _current_utc_ns: Callable[[], int]
+    _closing: asyncio.Task[None] | None = field(default=None, init=False, repr=False, compare=False)
 
     async def recover(self, *, elapsed_ns: int | None) -> tuple[ExecutionPlanRecord, ...]:
         if elapsed_ns is None:
@@ -149,8 +156,12 @@ class PaperPlanRuntime:
         return self.book.records()
 
     async def close(self) -> None:
-        # TriggerEngine retains pending physical outcomes and owns Book cleanup.
-        await self.trigger.close()
+        # One owner task drains the original Trigger/Book. Cancelled observers
+        # leave it running and later observers receive the same terminal result.
+        if self._closing is None:
+            self._closing = asyncio.create_task(self.trigger.close())
+            self._closing.add_done_callback(_observe_close)
+        await asyncio.shield(self._closing)
 
 
 def build_paper_plans(  # noqa: PLR0913 -- Independent original owners/facts and two clock domains.

@@ -21,8 +21,10 @@ from tests.unit.plans.test_book import PreviewRisk, ResourceReader
 from tests.unit.plans.test_plan_intent import intent_case
 from tests.unit.plans.test_trigger import healthy_events
 from tests.unit.service.test_paper_brain_authority import published_authorities
+from trader.execution.engine import ExecStatus, ExecutionReport
 from trader.plans.armings import ArmingBook, ArmingBookLimits
-from trader.plans.book import PlanBookLimits
+from trader.plans.book import PlanBook, PlanBookLimits
+from trader.plans.trigger import TriggerEngine
 from trader.store import core_database_settings
 from trader.store.migrate import paper_database_settings
 from trader.store.repos.plans import PlanRepository
@@ -57,6 +59,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from typing import Never
 
+    from trader.plans.trigger import PlanDispatchResult
     from trader.sys.service.paper_brain_authority import BookBrainAuthorities
     from trader_domain.plan_eval import TriggerEvent
     from trader_domain.plan_records import ExecutionPlanRecord, PendingPlanFire
@@ -297,13 +300,55 @@ class SubmitBoundaryError(RuntimeError):
     pass
 
 
+async def armed_crossing(case: RuntimeCase) -> LastTrade:
+    assert await case.runtime.recover(elapsed_ns=0) == ()
+    admitted = await case.runtime.book.admit(case.request, inputs=case.inputs)
+    assert admitted.status is ExecutionPlanStatus.ADMITTED
+    armed = await case.runtime.book.arm(admitted.plan_id, now_utc_ns=AT_NS)
+    assert armed.status is ExecutionPlanStatus.ARMED
+    at_ms = AT_NS // NS_PER_MS
+    deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    for event in healthy_events():
+        assert isinstance(event, GuardUpdate | StateUpdate)
+        scope = "BTCUSDT" if event.scope == "ETHUSDT" else event.scope
+        assert (
+            await case.runtime.trigger.process(
+                replace(event, scope=scope, exch_ms=at_ms, receipt_ms=at_ms),
+                deadline_ns=deadline,
+            )
+            == ()
+        )
+    assert (
+        await case.runtime.trigger.process(
+            LastTrade(8, at_ms, at_ms, "BTCUSDT", D("1999")), deadline_ns=deadline
+        )
+        == ()
+    )
+    case.clock.advance_ns(NS_PER_MS)
+    return LastTrade(9, at_ms + 1, at_ms + 1, "BTCUSDT", D("2001"))
+
+
+class CleanupBoundaryError(RuntimeError):
+    pass
+
+
+@pytest.mark.parametrize("cleanup_fails", [False, True])
 def test_factory_real_book_and_evaluator_reach_same_native_submit_once_and_retain_unknown(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
+    cleanup_fails: bool,
 ) -> None:
     async def scenario() -> None:
         with runtime_case(tmp_path / "case", monkeypatch) as case:
             calls: list[PendingPlanFire] = []
+            closes: list[PlanBook] = []
+            original_close = PlanBook.close
+
+            async def close_book(owner: PlanBook) -> None:
+                closes.append(owner)
+                await original_close(owner)
+                if cleanup_fails:
+                    raise CleanupBoundaryError("UNIT_AFTER_ORIGINAL_BOOK_CLEANUP")
 
             async def submit(
                 _service: NativePaperService,
@@ -319,33 +364,11 @@ def test_factory_real_book_and_evaluator_reach_same_native_submit_once_and_retai
                 raise SubmitBoundaryError("UNIT_NATIVE_SUBMIT_UNAVAILABLE")
 
             monkeypatch.setattr(NativePaperService, "submit", submit)
+            monkeypatch.setattr(PlanBook, "close", close_book)
             runtime = case.runtime
             try:
-                assert await runtime.recover(elapsed_ns=0) == ()
-                admitted = await runtime.book.admit(case.request, inputs=case.inputs)
-                assert admitted.status is ExecutionPlanStatus.ADMITTED
-                armed = await runtime.book.arm(admitted.plan_id, now_utc_ns=AT_NS)
-                assert armed.status is ExecutionPlanStatus.ARMED
-                at_ms = AT_NS // NS_PER_MS
+                crossing = await armed_crossing(case)
                 deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-                for event in healthy_events():
-                    assert isinstance(event, GuardUpdate | StateUpdate)
-                    scope = "BTCUSDT" if event.scope == "ETHUSDT" else event.scope
-                    assert (
-                        await runtime.trigger.process(
-                            replace(event, scope=scope, exch_ms=at_ms, receipt_ms=at_ms),
-                            deadline_ns=deadline,
-                        )
-                        == ()
-                    )
-                assert (
-                    await runtime.trigger.process(
-                        LastTrade(8, at_ms, at_ms, "BTCUSDT", D("1999")), deadline_ns=deadline
-                    )
-                    == ()
-                )
-                case.clock.advance_ns(NS_PER_MS)
-                crossing = LastTrade(9, at_ms + 1, at_ms + 1, "BTCUSDT", D("2001"))
                 with pytest.raises(SubmitBoundaryError, match="UNIT_NATIVE"):
                     await runtime.trigger.process(crossing, deadline_ns=deadline)
                 assert len(calls) == 1
@@ -357,6 +380,27 @@ def test_factory_real_book_and_evaluator_reach_same_native_submit_once_and_retai
                     await runtime.trigger.process(crossing, deadline_ns=deadline)
                 assert len(calls) == 1
                 assert len(case.risk.calls) == 1
+                # This labelled unit submit failed before entering a native
+                # actor. Resolve that owned unit batch explicitly; production
+                # UNKNOWN is never turned into NOT_SENT by runtime.close.
+                await runtime.book.cancel_pending_fire(
+                    calls[0], reason="UNIT_BOUNDARY_UNAVAILABLE", now_utc_ns=case.clock.now_utc_ns()
+                )
+                expected = BaseExceptionGroup if cleanup_fails else SubmitBoundaryError
+                with pytest.raises(expected) as closed:
+                    await runtime.close()
+                assert not case.resources.pins
+                assert closes == [runtime.book]
+                if cleanup_fails:
+                    assert isinstance(closed.value, BaseExceptionGroup)
+                    assert [type(error) for error in closed.value.exceptions] == [
+                        SubmitBoundaryError,
+                        CleanupBoundaryError,
+                    ]
+                with pytest.raises(expected) as repeated:
+                    await runtime.close()
+                assert repeated.value is closed.value
+                assert closes == [runtime.book]
             finally:
                 for pending in runtime.book.pending_fires():
                     await runtime.book.cancel_pending_fire(
@@ -364,11 +408,109 @@ def test_factory_real_book_and_evaluator_reach_same_native_submit_once_and_retai
                         reason="UNIT_BOUNDARY_UNAVAILABLE",
                         now_utc_ns=case.clock.now_utc_ns(),
                     )
-                # The same retained error was observed by both deliveries above.
-                with suppress(SubmitBoundaryError):
+                # Preserve an earlier assertion/error while joining the same
+                # terminal close task. There is no manual Book cleanup here.
+                with suppress(SubmitBoundaryError, BaseExceptionGroup):
                     await runtime.close()
-                await runtime.book.close()
+
+    asyncio.run(scenario())
+
+
+async def cancel_close_observers(
+    runtime: PaperPlanRuntime,
+    closing: asyncio.Event,
+    observers: list[asyncio.Task[None]],
+    *,
+    wait_s: float,
+) -> None:
+    async def observe_close(ready: asyncio.Event) -> None:
+        ready.set()
+        await runtime.close()
+
+    for _ in range(2):
+        ready = asyncio.Event()
+        observer = asyncio.create_task(observe_close(ready))
+        observers.append(observer)
+        await asyncio.wait_for(ready.wait(), wait_s)
+        await asyncio.wait_for(closing.wait(), wait_s)
+        observer.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await observer
+
+
+def test_cancelled_close_observers_retain_one_active_submit_and_do_not_unpin_early(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        with runtime_case(tmp_path / "case", monkeypatch) as case:
+            entered, release, closing = asyncio.Event(), asyncio.Event(), asyncio.Event()
+            submitted: list[PendingPlanFire] = []
+            trigger_closes: list[TriggerEngine] = []
+            book_closes: list[PlanBook] = []
+            original_trigger_close, original_book_close = TriggerEngine.close, PlanBook.close
+            wait_s = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+
+            async def submit(
+                _service: NativePaperService,
+                intent: TradeIntent,
+                *,
+                deadline_ns: int,
+                pending_plan_fire: PendingPlanFire | None = None,
+            ) -> ExecutionReport:
+                assert pending_plan_fire is not None
+                assert deadline_ns == FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                submitted.append(pending_plan_fire)
+                entered.set()
+                await release.wait()
+                # Explicit controlled negative method result, not a financial
+                # approval or a claim that a native order has been dispatched.
+                return ExecutionReport(intent.intent_id, ExecStatus.NOT_SENT)
+
+            async def close_trigger(owner: TriggerEngine) -> None:
+                trigger_closes.append(owner)
+                closing.set()
+                await original_trigger_close(owner)
+
+            async def close_book(owner: PlanBook) -> None:
+                book_closes.append(owner)
+                await original_book_close(owner)
+
+            monkeypatch.setattr(NativePaperService, "submit", submit)
+            monkeypatch.setattr(TriggerEngine, "close", close_trigger)
+            monkeypatch.setattr(PlanBook, "close", close_book)
+            delivery: asyncio.Task[tuple[PlanDispatchResult, ...]] | None = None
+            observers: list[asyncio.Task[None]] = []
+            try:
+                crossing = await armed_crossing(case)
+                delivery = asyncio.create_task(
+                    case.runtime.trigger.process(
+                        crossing, deadline_ns=FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+                    )
+                )
+                await asyncio.wait_for(entered.wait(), wait_s)
+                await cancel_close_observers(case.runtime, closing, observers, wait_s=wait_s)
+                assert (trigger_closes, book_closes) == ([case.runtime.trigger], [])
+                assert case.resources.pins
+                assert not delivery.done()
+                release.set()
+                (result,) = await asyncio.wait_for(delivery, wait_s)
+                assert result.status == "NOT_SENT"
+                await asyncio.wait_for(case.runtime.close(), wait_s)
+                await case.runtime.close()
+                assert (trigger_closes, book_closes) == (
+                    [case.runtime.trigger],
+                    [case.runtime.book],
+                )
                 assert not case.resources.pins
+                assert case.runtime.book.pending_fires() == ()
+                assert len(submitted) == 1
+            finally:
+                release.set()
+                if delivery is not None:
+                    await asyncio.wait_for(
+                        asyncio.gather(delivery, *observers, return_exceptions=True), wait_s
+                    )
+                await asyncio.wait_for(case.runtime.close(), wait_s)
 
     asyncio.run(scenario())
 

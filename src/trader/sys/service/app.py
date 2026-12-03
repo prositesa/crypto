@@ -278,21 +278,29 @@ def production_ports(
     audit_verify_timeout_ms: int | None = None,
     audit_anchor_directory: Path | None = None,
     audit_anchor_wait_ms: int | None = None,
+    audit_mail_wait_ms: int | None = None,
 ) -> ServicePorts:
     """Bind actual native owners; no injected policy, fake engine or readiness flag."""
-    audit_config: tuple[int, Path, int] | None = None
+    audit_config: tuple[int, Path, int, int] | None = None
     if (
         audit_verify_timeout_ms is not None
         or audit_anchor_directory is not None
         or audit_anchor_wait_ms is not None
+        or audit_mail_wait_ms is not None
     ):
         if (
             audit_verify_timeout_ms is None
             or audit_anchor_directory is None
             or audit_anchor_wait_ms is None
+            or audit_mail_wait_ms is None
         ):
             raise ValueError("AUDIT_RUNTIME_INPUTS_REQUIRED")
-        audit_config = audit_verify_timeout_ms, audit_anchor_directory, audit_anchor_wait_ms
+        audit_config = (
+            audit_verify_timeout_ms,
+            audit_anchor_directory,
+            audit_anchor_wait_ms,
+            audit_mail_wait_ms,
+        )
     timeout_ms = _journal_timeout_ms(settings)
     clock = SystemClock()
     store = ExecutionStoreRuntime(clock, journal_timeout_ms=timeout_ms)
@@ -302,6 +310,7 @@ def production_ports(
             verify_timeout_ms=audit_config[0],
             anchor_directory=audit_config[1],
             anchor_wait_ms=audit_config[2],
+            mail_wait_ms=audit_config[3],
         )
     return ServicePorts(
         clock=clock,

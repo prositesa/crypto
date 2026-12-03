@@ -66,6 +66,7 @@ def _owners(
         verify_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         anchor_directory=anchors,
         anchor_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        mail_wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
     )
     vault = VaultStateData()
     vault.release.set()

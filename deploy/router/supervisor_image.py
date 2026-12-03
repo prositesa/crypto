@@ -490,6 +490,106 @@ def read_pid1_payload() -> bytearray:
         os.close(descriptor)
 
 
+NOKEY_VAULT: Final = Path("/data/vault")
+NOKEY_ALLOWED_NAMES: Final = frozenset(
+    {
+        "AUTHORIZED_KEY",
+        "DEPLOY_KEY",
+        "ROLE",
+        "PATH",
+        "PYTHON_VERSION",
+        "PYTHON_SHA256",
+        "TZ",
+        "LANG",
+        "PYTHONUTF8",
+        "HOME",
+        "HOSTNAME",
+        "TERM",
+        "container",
+    }
+)
+_NOKEY_NAME: Final = re.compile(rb"[A-Za-z_][A-Za-z0-9_]{0,127}")
+_NOKEY_VAULT_KEY: Final = re.compile(r"TRADER_VAULT_KEY[A-Za-z0-9_]*")
+
+
+def environment_names(block: bytearray) -> tuple[bytes, ...]:
+    """Names of one environ block; the caller's block (values included) is wiped here."""
+    names: list[bytes] = []
+    try:
+        if len(block) > MAX_ENV:
+            raise ImageError("IMAGE environment limit refused")
+        for entry in block.split(b"\x00"):
+            try:
+                end = entry.find(b"=")
+                if entry:
+                    names.append(bytes(entry if end < 0 else entry[:end]))
+            finally:
+                entry[:] = bytes(len(entry))  # Each mutable piece holding a value is wiped.
+        return tuple(names)
+    finally:
+        block[:] = bytes(len(block))
+        block.clear()
+
+
+def nokey_findings(names: Sequence[bytes], *, vault_present: bool) -> tuple[str, ...]:
+    """Closed C-SB2 findings; an empty tuple is OK. Never contains an environment value."""
+    findings: list[str] = []
+    if vault_present:
+        findings.append("VAULT_PRESENT " + str(NOKEY_VAULT))
+    for raw in names:
+        if _NOKEY_NAME.fullmatch(raw) is None:
+            findings.append("UNEXPECTED_ENV_NAME <unprintable>")
+            continue
+        name = raw.decode("ascii")
+        if _NOKEY_VAULT_KEY.fullmatch(name) is not None:
+            findings.append("VAULT_KEY_ENV_PRESENT " + name)
+        elif name not in NOKEY_ALLOWED_NAMES:
+            findings.append("UNEXPECTED_ENV_NAME " + name)
+    return tuple(findings)
+
+
+def _pid1_environment_names() -> tuple[bytes, ...]:
+    """Root reads PID1's initial environ block once; only its names are returned."""
+    require_root()
+    block = bytearray()
+    descriptor = os.open("/proc/1/environ", os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    try:
+        if os.fstat(descriptor).st_uid != 0:
+            raise ImageError("IMAGE PID1 environment ownership refused")
+        while len(block) <= MAX_ENV:
+            part = os.read(descriptor, MAX_ENV + 1 - len(block))
+            if not part:
+                break
+            block.extend(part)
+            del part
+        return environment_names(block)
+    finally:
+        block[:] = bytes(len(block))
+        block.clear()
+        os.close(descriptor)
+
+
+def _vault_present() -> bool:
+    try:
+        NOKEY_VAULT.lstat()
+    except FileNotFoundError:
+        return False
+    return True
+
+
+def check_nokey() -> int:
+    """``trader-vps-check-nokey``: OK only with no product vault and no key material name."""
+    try:
+        findings = nokey_findings(_pid1_environment_names(), vault_present=_vault_present())
+    except (OSError, ValueError):
+        sys.stdout.write('{"check":"trader-vps-check-nokey","findings":[],"state":"UNKNOWN"}\n')
+        return 78
+    state = "FAIL" if findings else "OK"
+    record = {"check": "trader-vps-check-nokey", "findings": list(findings), "state": state}
+    sys.stdout.write(json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n")
+    return 1 if findings else 0
+
+
 def wrapper_command(
     k: Kernel, kind: Literal["vault", "ctl"], release: Path, arguments: Sequence[str]
 ) -> kernel_types.ServiceSpec:
@@ -2660,17 +2760,25 @@ def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- 
 
 
 def _channel_bytes(
-    *, write_status: bool, extended: bool = False, session_liveness: bool = False
+    *,
+    write_status: bool,
+    extended: bool = False,
+    session_liveness: bool = False,
+    mail: bool = False,
 ) -> bytes:
     if extended and not write_status:
         raise ValueError("extended policy requires write.status")
     if session_liveness and not extended:
         raise ValueError("session liveness requires extended policy")
+    if mail and not extended:
+        raise ValueError("mail requires extended policy")
     return (
         json.dumps(
             {
                 "format": (
-                    "trader.sbox-channel.policy.v4"
+                    "trader.sbox-channel.policy.v5"
+                    if mail
+                    else "trader.sbox-channel.policy.v4"
                     if session_liveness
                     else "trader.sbox-channel.policy.v3"
                     if extended
@@ -2695,6 +2803,7 @@ def _channel_bytes(
                         "ceilings.get",
                     ]
                     + (["stream.session"] if session_liveness else [])
+                    + (["mail.send"] if mail else [])
                     if extended
                     else ["gate.read", "stream.attach", "write.status"]
                     if write_status
@@ -2708,7 +2817,13 @@ def _channel_bytes(
     )
 
 
-_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True, session_liveness=True)
+_CHANNEL_BYTES: Final = _channel_bytes(
+    write_status=True, extended=True, session_liveness=True, mail=True
+)
+_MAIL_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True, mail=True)
+_SESSION_CHANNEL_BYTES: Final = _channel_bytes(
+    write_status=True, extended=True, session_liveness=True
+)
 _EXTENDED_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
 _STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
 _LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
@@ -3086,6 +3201,8 @@ class _ImageChannelPolicy:
                 or raw
                 not in (
                     _CHANNEL_BYTES,
+                    _MAIL_CHANNEL_BYTES,
+                    _SESSION_CHANNEL_BYTES,
                     _EXTENDED_CHANNEL_BYTES,
                     _STATUS_CHANNEL_BYTES,
                     _LEGACY_CHANNEL_BYTES,
@@ -4187,6 +4304,8 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if len(words) == _ROLE_WORDS and words[0] == "--prepare-role":
                 _prepare_role(words[1])
                 return 0
+            if words == ("--check-nokey",):
+                return check_nokey()  # C-SB2: names and presence only, no kernel or key.
             if words in {
                 ("--serve-sbox",),
                 ("--serve-brain",),

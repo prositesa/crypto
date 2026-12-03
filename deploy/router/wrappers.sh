@@ -9,6 +9,7 @@ case ${0##*/} in
     trader-ctl) mode=--wrapper-ctl ;;
     trader-safebox) mode=--wrapper-safebox ;;
     trader-brain) mode=--brain-control ;;
+    trader-vps-check-nokey) mode=--check-nokey ;;
     *) printf '%s\n' 'wrapper name refused' >&2; exit 78 ;;
 esac
 if [ -f /run/brain/role ] && [ "$mode" != --brain-control ]; then

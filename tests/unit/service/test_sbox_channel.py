@@ -187,10 +187,14 @@ def test_policy_parser_requires_exact_eight_field_native_publication_bytes(mutat
 def test_session_scope_requires_new_publication_and_preserves_prior_capabilities() -> None:
     from deploy.router import supervisor_image  # noqa: PLC0415 -- The original Root publisher.
 
-    current = sbox_channel._SESSION_POLICY
+    current = sbox_channel._SESSION_MAIL_POLICY
     previous = sbox_channel._EXTENDED_POLICY
     assert current == supervisor_image._CHANNEL_BYTES
     assert previous == supervisor_image._EXTENDED_CHANNEL_BYTES
+    assert sbox_channel._SESSION_POLICY == supervisor_image._SESSION_CHANNEL_BYTES
+    assert sbox_channel._policy_bytes(sbox_channel._SESSION_POLICY, purpose="stream.session")
+    assert not sbox_channel._policy_bytes(sbox_channel._SESSION_POLICY, purpose="mail.send")
+    assert sbox_channel._policy_bytes(current, purpose="mail.send")
     assert sbox_channel._policy_bytes(current, purpose="stream.session")
     for old in (previous, sbox_channel._STATUS_POLICY, sbox_channel._LEGACY_POLICY):
         assert sbox_channel._policy_bytes(old, purpose="stream.attach")
@@ -200,7 +204,7 @@ def test_session_scope_requires_new_publication_and_preserves_prior_capabilities
         assert sbox_channel._policy_bytes(current, purpose=retained)
 
 
-def test_native_profile_exposes_session_scope_only_for_v4(
+def test_native_profile_exposes_session_scope_for_v4_and_session_mail_v5(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
@@ -212,6 +216,8 @@ def test_native_profile_exposes_session_scope_only_for_v4(
                 (sbox_channel._STATUS_POLICY, False, False),
                 (sbox_channel._EXTENDED_POLICY, True, False),
                 (sbox_channel._SESSION_POLICY, True, True),
+                (sbox_channel._MAIL_POLICY, True, False),
+                (sbox_channel._SESSION_MAIL_POLICY, True, True),
             ):
                 monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda raw=raw: raw)
                 profile, actual_guard, actual_session = await metadata._profile_and_capabilities(

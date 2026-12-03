@@ -554,8 +554,24 @@ class SboxGateReader:
 
     @property
     def connections(self) -> int:
-        """gate.read connections held right now (never above ``max_connections``)."""
+        """Nonprotective connection resources held now, never above ``max_connections``."""
         return self._open
+
+    async def acquire_nonprotective_connection(self, *, deadline_ns: int) -> "SboxConnectionLease":
+        """Borrow this service's existing resource limit; this authenticates no operation.
+
+        The borrower owns the returned resource through confirmed physical close.
+        Unknown cleanup retains it, so mail cannot consume a protective-write slot.
+        """
+        if type(deadline_ns) is not int or deadline_ns <= 0:
+            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
+        try:
+            async with asyncio.timeout(self._remaining_s(deadline_ns)):
+                await self._slots.acquire()
+        except TimeoutError:
+            raise LinkFailureError(LinkPhase.CONNECT, "DEADLINE") from None
+        self._open += 1
+        return SboxConnectionLease(self)
 
     def _remaining_s(self, deadline_ns: int) -> float:
         now = self._clock.monotonic_ns()
@@ -790,6 +806,20 @@ class SboxGateReader:
                 else:
                     await link.close()
         raise LinkFailureError(phase, reason)
+
+
+class SboxConnectionLease:
+    """One existing nonprotective connection resource, returned only after physical close."""
+
+    def __init__(self, reader: SboxGateReader) -> None:
+        self._reader, self._released = reader, False
+
+    def release(self) -> None:
+        if self._released:
+            raise RuntimeError("SBOX_CONNECTION_RESOURCE_ALREADY_RETURNED")
+        self._released = True
+        self._reader._open -= 1  # noqa: SLF001 -- Lease and Reader share this exact original resource.
+        self._reader._slots.release()  # noqa: SLF001 -- Return only this exact Reader resource.
 
 
 async def _close_observed_link(link: FrameLink) -> None:

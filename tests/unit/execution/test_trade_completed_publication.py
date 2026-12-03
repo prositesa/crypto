@@ -125,6 +125,91 @@ def _observe_position_join(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(protection_store, "_check_cover_position", observed)
 
 
+@dataclass(frozen=True, slots=True)
+class _ReconcileDiagnostic:
+    phase: str
+    trade_id: str
+    publication_id: str
+    event_ordinal: int
+    state: str | None
+    deadline_ns: int
+    observed_mono_ns: int
+    checkpoint_failed: bool
+    generation: int
+    terminal: bool | None
+    failed_before: bool | None
+    generation_before: int | None
+    failed_generation: int | None
+    predecessor: str | None
+    committed: str | None
+    error_type: str | None
+    error_text: str | None
+
+
+@dataclass(slots=True)
+class _ReconcileObserver:
+    rows: list[_ReconcileDiagnostic] = field(default_factory=list)
+
+    def snapshot(
+        self,
+        paper: PaperRepository,
+        stage: paper_protection_source._ProtectionStage,
+        phase: str,
+        error: BaseException | None = None,
+    ) -> None:
+        if len(self.rows) >= 8:
+            return  # Diagnostic allocation only; the original operation always runs unchanged.
+        cover = stage.desk._covers.get(stage.origin.trade_id)
+        attempt, committed = stage.checkpoint_attempt, stage.committed_cut
+        predecessor = None if attempt is None else attempt.predecessor
+        self.rows.append(
+            _ReconcileDiagnostic(
+                phase,
+                stage.origin.trade_id,
+                stage.origin.publication_id,
+                stage.origin.event_ordinal,
+                None if cover is None else cover.trade.state.value,
+                stage.deadline_ns,
+                paper.owner.clock.monotonic_ns(),
+                stage.desk._checkpoint_failed,
+                stage.desk._checkpoint_failure_generation,
+                None if attempt is None else attempt.terminal,
+                None if attempt is None else attempt.failed_before,
+                None if attempt is None else attempt.failure_generation_before,
+                None if attempt is None else attempt.failed_generation,
+                None if predecessor is None else predecessor.event_id,
+                None if committed is None else committed.event_id,
+                None if error is None else type(error).__name__,
+                None if error is None else str(error)[:300],
+            )
+        )
+
+    def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        original = paper_protection_source._reconcile_terminal_checkpoint
+
+        async def observe(
+            paper: PaperRepository, stage: paper_protection_source._ProtectionStage
+        ) -> asyncio.CancelledError | None:
+            tracked = stage.desk._checkpoint_failed or stage.completion is not None
+            if tracked:
+                self.snapshot(paper, stage, "enter")
+            try:
+                result = await original(paper, stage)
+            except BaseException as error:
+                if tracked:
+                    self.snapshot(paper, stage, "raised", error)
+                raise
+            if tracked:
+                self.snapshot(paper, stage, "returned")
+            return result
+
+        monkeypatch.setattr(paper_protection_source, "_reconcile_terminal_checkpoint", observe)
+
+
+def _failure_diagnostics(failures: list[BaseException]) -> tuple[str, ...]:
+    return tuple(type(error).__name__ + ": " + str(error)[:300] for error in failures[:8])
+
+
 @dataclass(slots=True)
 class _Fulls:
     """Observe the original Writer's computation; never supply publication input."""
@@ -465,6 +550,8 @@ def test_post_commit_error_retains_actual_completion_and_closed_cover(
     async def scenario() -> None:
         fulls = _Fulls()
         fulls.observe(monkeypatch)
+        reconciliation = _ReconcileObserver()
+        reconciliation.install(monkeypatch)
         committed: list[object] = []
         original = paper_protection_source.checkpoint_committed
 
@@ -492,14 +579,25 @@ def test_post_commit_error_retains_actual_completion_and_closed_cover(
             case = actual.original.active.case
             with pytest.raises(OSError, match="original completion post-COMMIT observer failed"):
                 await _close(actual, trade_id)
-            assert len(committed) == 1
+            committed_count = len(committed)
+            assert committed_count == 1
             await _assert_original_completion(actual, fulls)
             protection = case.runtime.require_native_protection()
-            assert protection._owner.desk.cover(trade_id).trade.state is TradeState.CLOSED
-            assert protection._owner.desk.cover(trade_id).trade.open_quantity == 0
-            assert not protection._owner.desk._checkpoint_failed
-            assert not protection._owner.pending
-            assert not paper_protection_source.has_pending(case.financial)
+            desk = protection._owner.desk
+            state = desk.cover(trade_id).trade.state
+            open_quantity = desk.cover(trade_id).trade.open_quantity
+            checkpoint_failed = desk._checkpoint_failed
+            pending_count = len(protection._owner.pending)
+            source_pending = paper_protection_source.has_pending(case.financial)
+            diagnostics = (
+                tuple(reconciliation.rows),
+                _failure_diagnostics(protection._owner.failures),
+            )
+            assert state is TradeState.CLOSED
+            assert open_quantity == 0
+            assert not checkpoint_failed, diagnostics
+            assert pending_count == 0, diagnostics
+            assert not source_pending, diagnostics
             expected = await _rows(actual)
         await case.financial.quiesce_economic()
         await case.clock.quiesce()
@@ -523,6 +621,8 @@ def test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliati
     async def scenario() -> None:
         fulls = _Fulls()
         fulls.observe(monkeypatch)
+        reconciliation = _ReconcileObserver()
+        reconciliation.install(monkeypatch)
         injected: list[asyncio.Task[None]] = []
         original = paper_protection_source.checkpoint_protection
 
@@ -536,8 +636,10 @@ def test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliati
                 injected.append(foreign)
                 with pytest.raises(InvalidCommit, match="ORIGINAL_DEBT_STAGE_REQUIRED"):
                     await foreign
-                assert desk._checkpoint_failed
-                assert desk._checkpoint_failure_generation == 1
+                checkpoint_failed = desk._checkpoint_failed
+                failure_generation = desk._checkpoint_failure_generation
+                assert checkpoint_failed
+                assert failure_generation == 1
                 # This call was already admitted before the concurrent failure. Its
                 # own physical COMMIT does not discharge the other Task's debt.
                 await original(records, desk, trade_id)
@@ -555,17 +657,29 @@ def test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliati
             case = actual.original.active.case
             with pytest.raises(OSError, match="original checkpoint observer failed beside"):
                 await _close(actual, trade_id)
-            assert len(injected) == 1
-            assert injected[0].done()
+            injected_count = len(injected)
+            assert injected_count == 1
+            injected_done = injected[0].done()
+            assert injected_done
             await _assert_original_completion(actual, fulls)
             desk = case.runtime.require_native_protection()._owner.desk
-            assert desk.cover(trade_id).trade.state is TradeState.CLOSED
-            assert desk._checkpoint_failure_generation == 2
-            assert desk._checkpoint_failed
+            state, generation, checkpoint_failed = (
+                desk.cover(trade_id).trade.state,
+                desk._checkpoint_failure_generation,
+                desk._checkpoint_failed,
+            )
+            assert state is TradeState.CLOSED
+            assert generation == 2
+            assert checkpoint_failed
             with pytest.raises(ProtectionError, match="CHECKPOINT_UNCONFIRMED"):
                 await desk._checkpoint(desk.cover(trade_id))
-            assert desk._checkpoint_failure_generation == 2
-            assert not case.runtime.require_native_protection()._owner.pending
-            assert not paper_protection_source.has_pending(case.financial)
+            generation_after_refusal = desk._checkpoint_failure_generation
+            owner = case.runtime.require_native_protection()._owner
+            pending_count = len(owner.pending)
+            source_pending = paper_protection_source.has_pending(case.financial)
+            diagnostics = (tuple(reconciliation.rows), _failure_diagnostics(owner.failures))
+            assert generation_after_refusal == 2
+            assert pending_count == 0, diagnostics
+            assert not source_pending, diagnostics
 
     asyncio.run(scenario())

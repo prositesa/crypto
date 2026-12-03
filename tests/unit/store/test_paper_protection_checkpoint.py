@@ -149,7 +149,7 @@ def _native_cover(*, triggered: bool = False) -> NativeCoverData:
             quantity=None,
         ),
         filled_quantity=D(1),
-        fill_ids=tuple((row.order_id, row.trade_id) for row in opening),
+        fill_ids=tuple((row.fill.order_id, row.fill.trade_id) for row in fills),
         first_fill_mono_ns=0,
         protection_deadline_mono_ns=5_000_000_000,
         protection_verified_mono_ns=1,

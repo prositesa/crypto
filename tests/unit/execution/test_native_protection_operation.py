@@ -81,15 +81,37 @@ class _NativeQueryBlock:
     async def probe(self, desk: ProtectionDesk, trade_id: str) -> None:
         await _wait(self.entered)
         retained, supplied_horizon, source_horizon = self.observed[0]
-        assert retained in self.protection._owner.pending
-        assert not retained.done()
+        pending_before = retained in self.protection._owner.pending
+        done_before = retained.done()
+        assert pending_before
+        assert not done_before
         # Exercise the actual mutex, rather than merely inspect .locked().
         async with asyncio.timeout(_WAIT_SECONDS):
             async with desk._locks[trade_id]:
-                assert retained in self.protection._owner.pending
-                assert not retained.done()
-                assert desk.cover(trade_id).trade.trade_id == trade_id
+                pending_during = retained in self.protection._owner.pending
+                done_during = retained.done()
+                actual_trade_id = desk.cover(trade_id).trade.trade_id
+                assert pending_during
+                assert not done_during
+                assert actual_trade_id == trade_id
         assert supplied_horizon <= source_horizon
+
+    async def cancel_native_observer(self, outer_waiter: asyncio.Task[None]) -> None:
+        retained = self.observed[0][0]
+        # Cancel the actual receive_market observer, not the outer refresh waiter.
+        (native_observer,) = (
+            observer
+            for retained_task, observer in self.protection._owner.pending.items()
+            if retained_task is retained
+        )
+        is_outer_waiter = native_observer is outer_waiter
+        assert not is_outer_waiter
+        native_observer.cancel()
+        await _wait(self.revoked)
+        pending_after_revoke = retained in self.protection._owner.pending
+        done_after_revoke = retained.done()
+        assert pending_after_revoke
+        assert not done_after_revoke
 
 
 @pytest.mark.parametrize("cancel_observer", [False, True])
@@ -113,14 +135,11 @@ def test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settl
             closing = asyncio.create_task(publication_cases._close(actual, trade_id))
             try:
                 await block.probe(desk, trade_id)
-                assert await publication_cases._rows(actual) == ((), ())
+                complete_before, checkpoints_before = await publication_cases._rows(actual)
+                counts_before = len(complete_before), len(checkpoints_before)
+                assert counts_before == (0, 0)
                 if cancel_observer:
-                    closing.cancel()
-                    await _wait(block.revoked)
-                    # Observe original revocation before permitting the physical read to return.
-                    retained = block.observed[0][0]
-                    assert retained in owner.pending
-                    assert not retained.done()
+                    await block.cancel_native_observer(closing)
             finally:
                 block.release.set()
                 if not closing.done() and not block.observed:
@@ -130,17 +149,25 @@ def test_actual_native_parent_query_leaves_metadata_lock_free_until_source_settl
                         await closing
                 else:
                     await closing
-            assert not owner.pending
-            assert not paper_protection_source.has_pending(case.financial)
-            assert not desk._native_operations
+            pending_count = len(owner.pending)
+            source_pending = paper_protection_source.has_pending(case.financial)
+            operation_count = len(desk._native_operations)
+            assert pending_count == 0
+            assert not source_pending
+            assert operation_count == 0
             if cancel_observer:
-                assert await publication_cases._rows(actual) == ((), ())
-                assert owner.failures  # Preserve the actual revocation/query error.
+                complete_after, checkpoints_after = await publication_cases._rows(actual)
+                counts_after = len(complete_after), len(checkpoints_after)
+                assert counts_after == (0, 0)
+                failure_count = len(owner.failures)
+                assert failure_count > 0  # Preserve the actual revocation/query error.
             else:
                 complete, checkpoints = await publication_cases._rows(actual)
-                assert len(complete) == 1
-                assert checkpoints
-                assert desk.cover(trade_id).trade.state is TradeState.CLOSED
+                complete_count, checkpoint_count = len(complete), len(checkpoints)
+                state = desk.cover(trade_id).trade.state
+                assert complete_count == 1
+                assert checkpoint_count > 0
+                assert state is TradeState.CLOSED
 
     asyncio.run(scenario())
 

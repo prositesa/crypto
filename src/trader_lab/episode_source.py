@@ -27,8 +27,8 @@ from trader_domain.latency_model import Profile
 from trader_domain.native_wire import native_wire
 from trader_domain.plan_eval import DecisionKind
 from trader_domain.replay_merge import OrderKey
-from trader_domain.risk_book import BookError
-from trader_domain.risk_inputs import CoinMatch, InstrumentRiskSpec
+from trader_domain.risk_book import BookError, instrument_coin
+from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import Sha256Hex, content_hash
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
@@ -131,21 +131,31 @@ def _hour(at_ns: int) -> int:
 def _p4_cluster(
     risk: "NativeRiskSnapshot | None", intent: TradeIntent, at_ns: int
 ) -> tuple[str | None, str | None, tuple[EpisodeSourceMissing, ...]]:
-    if risk is None:
-        return None, None, (EpisodeSourceMissing.COIN, EpisodeSourceMissing.CLUSTER)
+    unavailable = (EpisodeSourceMissing.COIN, EpisodeSourceMissing.CLUSTER)
+    if risk is None or risk.policy.gate_policy is None:
+        return None, None, unavailable
     mapping = risk.inputs.coin_mapping(intent.instrument_key)
+    instrument = risk.inputs.instrument(intent.instrument_key)
     if (
         mapping is None
-        or mapping.coin is None
-        or mapping.match is not CoinMatch.MATCHED
-        or mapping.as_of_ms * NS_PER_MS > at_ns
+        or instrument is None
+        or mapping.reference_symbol != intent.reference_symbol
+        or not 0
+        <= at_ns - mapping.as_of_ms * NS_PER_MS
+        <= risk.policy.gate_policy.instrument_max_age_ns
     ):
-        return None, None, (EpisodeSourceMissing.COIN, EpisodeSourceMissing.CLUSTER)
+        return None, None, unavailable
     try:
-        cluster = risk.policy.book_terms.cluster_of(mapping.coin)
+        # Original R7 identity helper enforces MATCHED/non-null fields, the
+        # supported powers-of-ten multipliers and inverse multiplier one.
+        coin = instrument_coin(risk.inputs, instrument)
     except BookError:
-        return mapping.coin, None, (EpisodeSourceMissing.CLUSTER,)
-    return mapping.coin, cluster, ()
+        return None, None, unavailable
+    try:
+        cluster = risk.policy.book_terms.cluster_of(coin)
+    except BookError:
+        return coin, None, (EpisodeSourceMissing.CLUSTER,)
+    return coin, cluster, ()
 
 
 def capture_episode_decision(  # noqa: PLR0913 -- Independent admitted source objects/publications, not policy defaults.

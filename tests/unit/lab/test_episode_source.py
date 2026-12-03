@@ -6,6 +6,7 @@ for a genuinely unrelated original financial case. Product runtime is separate.
 """
 
 from dataclasses import dataclass, replace
+from decimal import Decimal
 
 import pytest
 from pydantic import TypeAdapter
@@ -31,7 +32,7 @@ from trader_domain.plan_eval import TriggerParams
 from trader_domain.replay_events import event_order_key
 from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.replay_merge import ReplayClock
-from trader_domain.risk_inputs import CoinMatch
+from trader_domain.risk_inputs import CoinMappingFacts, CoinMatch
 from trader_domain.risk_records import content_hash
 from trader_domain.strategy_definition import CodeRuleDefinition
 from trader_domain.venues import InstrumentKey
@@ -192,30 +193,68 @@ def test_actual_original_setup_fire_intent_and_publication_bytes_are_retained(
     assert EpisodeSourceMissing.ECONOMICS in source.missing
 
 
-def test_actual_p4_cluster_does_not_use_the_plan_coverage_cluster(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    case = source_case(monkeypatch)
-    _, mapping_inputs, _, _, _, _ = entry_case()
-    # Keep original synthetic mapping objects and their own stamps, not renewed flags.
-    inputs = case.risk.inputs.model_copy(update={"coin_mappings": mapping_inputs.coin_mappings})
+def with_mapping(
+    case: SourceCase,
+    *,
+    as_of_ms: int,
+    reference_symbol: str,
+    multiplier: Decimal,
+    include_gate_policy: bool = True,
+    include_instrument: bool = True,
+) -> SourceCase:
+    _, original_inputs, _, _, _, _ = entry_case()
+    original = original_inputs.coin_mappings[0]
+    # A new explicitly synthetic mapping publication, not a renewed capture.
+    mapping = CoinMappingFacts(
+        venue=original.venue,
+        symbol=original.symbol,
+        match=CoinMatch.MATCHED,
+        coin=original.coin,
+        multiplier=multiplier,
+        reference_symbol=reference_symbol,
+        as_of_ms=as_of_ms,
+    )
+    inputs = case.risk.inputs.model_copy(
+        update={
+            "coin_mappings": (mapping,),
+            "instruments": original_inputs.instruments if include_instrument else (),
+        }
+    )
+    policy = case.risk.policy
+    if not include_gate_policy:
+        policy = replace(policy, gate_policy=None)
     publication = RiskSourcePublication.capture(
         before_event=case.risk.publication.before_event,
-        source_ref=case.risk.publication.source_ref,
+        source_ref="synthetic independently declared mapping publication",
         available_ns=case.risk.publication.available_ns,
         inputs=inputs,
-        policy=case.risk.policy,
+        policy=policy,
         observation=case.risk.observation,
         derived=case.risk.derived,
         aggregate=case.risk.aggregate,
     )
-    risk = replace(case.risk, publication=publication, inputs=inputs)
-    source = capture(replace(case, risk=risk))
+    risk = replace(case.risk, publication=publication, inputs=inputs, policy=policy)
+    return replace(case, risk=risk)
+
+
+def test_actual_p4_cluster_does_not_use_the_plan_coverage_cluster(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    original = source_case(monkeypatch)
+    at_ms = original.produced.fire.projection.raw_event.available_ns // NS_PER_MS
+    case = with_mapping(
+        original,
+        as_of_ms=at_ms,
+        reference_symbol=original.produced.intent.reference_symbol,
+        multiplier=Decimal(1),
+    )
+    source = capture(case)
     assert source.plan_cluster_ref == "L1"
     assert source.p4_coin == "BTC"
     assert source.p4_cluster_ref == "BTC"
     assert EpisodeSourceMissing.CLUSTER not in source.missing
     assert source.evidence_source is None
+    assert case.risk.inputs.operating.ai_available is None
 
 
 def test_absent_original_publications_stay_missing_not_empty_healthy_values(
@@ -301,14 +340,19 @@ def test_a_genuine_unrelated_native_accept_cannot_be_attached_to_the_generated_f
 def test_unmatched_or_future_coin_mapping_never_becomes_a_point_in_time_cluster(
     monkeypatch: pytest.MonkeyPatch, unavailable: str
 ) -> None:
-    case = source_case(monkeypatch)
-    _, original, _, _, _, _ = entry_case()
-    mapping = original.coin_mappings[0]
+    original = source_case(monkeypatch)
+    at_ms = original.produced.fire.projection.raw_event.available_ns // NS_PER_MS
+    case = with_mapping(
+        original,
+        as_of_ms=at_ms,
+        reference_symbol=original.produced.intent.reference_symbol,
+        multiplier=Decimal(1),
+    )
+    mapping = case.risk.inputs.coin_mappings[0]
     if unavailable == "UNMAPPED":
         mapping = mapping.model_copy(update={"match": CoinMatch.UNMAPPED})
     else:
-        observed_ms = case.produced.fire.projection.raw_event.available_ns // NS_PER_MS
-        mapping = mapping.model_copy(update={"as_of_ms": observed_ms + 1})
+        mapping = mapping.model_copy(update={"as_of_ms": at_ms + 1})
     inputs = case.risk.inputs.model_copy(update={"coin_mappings": (mapping,)})
     publication = RiskSourcePublication.capture(
         before_event=case.risk.publication.before_event,
@@ -322,6 +366,52 @@ def test_unmatched_or_future_coin_mapping_never_becomes_a_point_in_time_cluster(
     )
     source = capture(replace(case, risk=replace(case.risk, publication=publication, inputs=inputs)))
     assert source.risk_publication == publication
+    assert source.p4_coin is None
+    assert source.p4_cluster_ref is None
+    assert EpisodeSourceMissing.COIN in source.missing
+    assert EpisodeSourceMissing.CLUSTER in source.missing
+
+
+@pytest.mark.parametrize(("age_ms", "known"), [(120_000, True), (120_001, False)])
+def test_only_the_actual_mapping_age_policy_admits_a_cluster(
+    monkeypatch: pytest.MonkeyPatch, age_ms: int, *, known: bool
+) -> None:
+    original = source_case(monkeypatch)
+    gates = original.risk.policy.gate_policy
+    assert gates is not None
+    assert gates.instrument_max_age_ns == 120_000_000_000
+    at_ms = original.produced.fire.projection.raw_event.available_ns // NS_PER_MS
+    case = with_mapping(
+        original,
+        as_of_ms=at_ms - age_ms,
+        reference_symbol=original.produced.intent.reference_symbol,
+        multiplier=Decimal(1),
+    )
+    source = capture(case)
+    assert source.risk_publication == case.risk.publication
+    assert source.p4_cluster_ref == ("BTC" if known else None)
+    assert (EpisodeSourceMissing.CLUSTER not in source.missing) == known
+    assert case.risk.inputs.coin_mappings[0].as_of_ms == at_ms - age_ms
+
+
+@pytest.mark.parametrize("unresolved", ["NO_POLICY", "NO_SPEC", "REFERENCE", "MULTIPLIER"])
+def test_unresolved_original_mapping_cannot_publish_a_known_p4_cluster(
+    monkeypatch: pytest.MonkeyPatch, unresolved: str
+) -> None:
+    original = source_case(monkeypatch)
+    at_ms = original.produced.fire.projection.raw_event.available_ns // NS_PER_MS
+    case = with_mapping(
+        original,
+        as_of_ms=at_ms,
+        reference_symbol="ETHUSDT"
+        if unresolved == "REFERENCE"
+        else original.produced.intent.reference_symbol,
+        multiplier=Decimal(3) if unresolved == "MULTIPLIER" else Decimal(1),
+        include_gate_policy=unresolved != "NO_POLICY",
+        include_instrument=unresolved != "NO_SPEC",
+    )
+    source = capture(case)
+    assert source.risk_publication == case.risk.publication
     assert source.p4_coin is None
     assert source.p4_cluster_ref is None
     assert EpisodeSourceMissing.COIN in source.missing

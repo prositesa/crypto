@@ -3,7 +3,9 @@
 No immutable full L2/mark-at-RAW receipt exists in this scope, so these controls
 issue no native PAPER match, quality/backfill ACK, financial Source or permission.
 The fixture uses the same broker and original bounded subscription; it creates
-no second hub, provider request, Store or transport.
+no second hub, provider request, Store or transport. Live matching DATA uses
+original normal_quantity (nq); full q remains audit DATA and no archive policy
+is inferred.
 """
 
 from __future__ import annotations
@@ -11,7 +13,7 @@ from __future__ import annotations
 import asyncio
 import json
 from contextlib import asynccontextmanager, contextmanager, suppress
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
@@ -85,26 +87,25 @@ class NativeRig:
         buyer_maker: bool = True,
         symbol: str = "BTCUSDT",
         receipt_delta_ns: int = 0,
+        normal_quantity: str | None = "0.125",
+        full_quantity: str = "2.500",
     ) -> StreamFrame:
         event_ms = self.world.clock.now_utc_ns() // NS_PER_MS
-        text = json.dumps(
-            {
-                "stream": f"{symbol.lower()}@aggTrade",
-                "data": {
-                    "e": "aggTrade",
-                    "s": symbol,
-                    "E": event_ms,
-                    "T": event_ms - 7,
-                    "a": aggregate_id,
-                    "p": "82784.35",
-                    "q": "2.500",
-                    "nq": "0.125",
-                    "f": 10,
-                    "l": 13,
-                    "m": buyer_maker,
-                },
-            }
-        )
+        data = {
+            "e": "aggTrade",
+            "s": symbol,
+            "E": event_ms,
+            "T": event_ms - 7,
+            "a": aggregate_id,
+            "p": "82784.35",
+            "q": full_quantity,
+            "f": 10,
+            "l": 13,
+            "m": buyer_maker,
+        }
+        if normal_quantity is not None:
+            data["nq"] = normal_quantity
+        text = json.dumps({"stream": f"{symbol.lower()}@aggTrade", "data": data})
         frame = StreamFrame(
             text,
             self.world.clock.monotonic_ns() + receipt_delta_ns,
@@ -179,13 +180,13 @@ def native_rig(
 
 
 @pytest.mark.parametrize(("buyer_maker", "side"), [(True, Side.SELL), (False, Side.BUY)])
-def test_original_decoder_preserves_aggregate_id_trade_t_full_q_and_aggressor(
+def test_original_decoder_preserves_aggregate_id_trade_t_live_nq_and_aggressor(
     buyer_maker: bool,
     side: Side,
 ) -> None:
     async def check() -> None:
         with native_rig() as rig:
-            received = rig.trade(buyer_maker=buyer_maker)
+            received = rig.trade(buyer_maker=buyer_maker, normal_quantity="0.125")
             original_snapshot = rig.estimator.snapshot()
             # Later estimator/reader changes cannot replace the receipt's original snapshot.
             rig.estimator.invalidate()
@@ -205,6 +206,7 @@ def test_original_decoder_preserves_aggregate_id_trade_t_full_q_and_aggressor(
             assert isinstance(result.data.value, AggregateTrade)
             assert result.data.value.event_ms == received.received_utc_ns // NS_PER_MS
             assert result.data.value.trade_ms == received.received_utc_ns // NS_PER_MS - 7
+            assert result.data.value.quantity == Decimal("2.500")
             assert result.data.value.normal_quantity == Decimal("0.125")
             assert result.trade is not None
             assert result.trade.sequence == 40  # Aggregate identity, not frame sequence1.
@@ -212,7 +214,7 @@ def test_original_decoder_preserves_aggregate_id_trade_t_full_q_and_aggressor(
                 result.trade.event_utc_ns == (received.received_utc_ns // 1_000_000 - 7) * 1_000_000
             )
             assert result.trade.price == Decimal("82784.35")
-            assert result.trade.quantity == Decimal("2.500")  # q, never nq or f/l execution count.
+            assert result.trade.quantity == Decimal("0.125")  # Live normal nq, never full q.
             assert result.trade.aggressor is side
             assert result.trade.source_event_ref == "aggTrade:USD_M:BTCUSDT:40"
             assert result.clock_projection is not None
@@ -651,3 +653,132 @@ def test_other_original_symbol_is_filtered_and_never_projected_into_selected_boo
             assert rig.reader.project(event) is None
         finally:
             sibling.close()
+
+
+@pytest.mark.parametrize("normal", ["0.125", "0.123456789", "2.500"])
+def test_live_normal_volume_is_exact_without_quantization_or_full_q_fallback(normal: str) -> None:
+    async def check() -> None:
+        with native_rig() as rig:
+            received = rig.trade(normal_quantity=normal)
+            result = await rig.read()
+            assert result.trade is not None
+            assert result.trade.quantity == Decimal(normal)
+            assert result.data is not None
+            assert isinstance(result.data.value, AggregateTrade)
+            assert result.data.value.quantity == Decimal("2.500")
+            assert result.data.value.normal_quantity == Decimal(normal)
+            assert result.data.origin.frame is received
+            assert result.unavailable == ()
+
+    asyncio.run(check())
+
+
+def test_missing_live_nq_is_explicit_unknown_without_using_audited_full_q() -> None:
+    async def check() -> None:
+        with native_rig() as rig:
+            received = rig.trade(normal_quantity=None)
+            result = await rig.read()
+            assert result.data is not None
+            assert isinstance(result.data.value, AggregateTrade)
+            assert result.data.value.quantity == Decimal("2.500")
+            assert result.data.value.normal_quantity is None
+            assert result.data.origin.frame is received
+            assert result.trade is None
+            assert result.gap is None
+            assert result.unavailable == (PaperTradeUnavailable.NORMAL_QUANTITY,)
+            assert result.clock_projection is not None
+            assert result.clock_projection.estimate.usable_for_signing
+
+    asyncio.run(check())
+
+
+def test_zero_nq_is_known_rpi_only_data_without_trade_or_fabricated_gap() -> None:
+    async def check() -> None:
+        with native_rig() as rig:
+            received = rig.trade(normal_quantity="0")
+            result = await rig.read()
+            assert result.data is not None
+            assert isinstance(result.data.value, AggregateTrade)
+            assert result.data.value.quantity == Decimal("2.500")
+            assert result.data.value.normal_quantity == 0
+            assert result.data.origin.frame is received
+            assert result.trade is None
+            assert result.gap is None
+            assert result.unavailable == (PaperTradeUnavailable.NO_NORMAL_VOLUME,)
+            assert rig.subscription.pending == 0
+            assert not rig.subscription.incomplete_keys()
+            rig.trade(41, sequence=2, normal_quantity="1.250")
+            following = await rig.read()
+            assert following.trade is not None
+            assert following.trade.sequence == 41
+            assert following.trade.quantity == Decimal("1.250")
+            assert following.unavailable == ()
+            assert not rig.subscription.incomplete_keys()
+
+    asyncio.run(check())
+
+
+def test_zero_normal_volume_never_clears_an_actual_preexisting_aggregate_gap() -> None:
+    async def check() -> None:
+        with native_rig() as rig:
+            rig.trade(normal_quantity="0.125")
+            assert (await rig.read()).trade is not None
+            rig.trade(42, sequence=2, normal_quantity="0")
+            gap = await rig.read()
+            assert gap.gap is not None
+            assert gap.gap.reason is NativeGapReason.AGGREGATE_ID
+            zero = await rig.read()
+            assert zero.trade is None
+            assert zero.gap is None
+            assert zero.unavailable == (
+                PaperTradeUnavailable.CONTINUITY,
+                PaperTradeUnavailable.NO_NORMAL_VOLUME,
+            )
+            assert zero.blocked_series == frozenset({SERIES})
+            rig.trade(43, sequence=3, normal_quantity="0.125")
+            following = await rig.read()
+            assert following.trade is None
+            assert following.unavailable == (PaperTradeUnavailable.CONTINUITY,)
+            assert rig.subscription.incomplete_keys() == frozenset({SERIES})
+
+    asyncio.run(check())
+
+
+def test_decoder_admitted_nq_above_full_q_is_input_error_and_sticky_consumer_loss() -> None:
+    async def check() -> None:
+        with native_rig() as rig:
+            received = rig.trade(normal_quantity="2.501")
+            assert rig.source.counters.aggregate_trades == 1
+            with pytest.raises(ValueError, match="normal quantity"):
+                await rig.read()
+            assert rig.subscription.incomplete_keys() == frozenset({SERIES})
+            rig.trade(41, sequence=2, normal_quantity="0.125")
+            gap = await rig.read()
+            assert gap.gap is not None
+            assert gap.gap.reason is NativeGapReason.SUBSCRIBER_LOSS
+            assert gap.gap.origin is not None
+            assert gap.gap.origin.frame is received
+            assert gap.gap.origin.receipt == Receipt.from_frame(received)
+            later = await rig.read()
+            assert later.trade is None
+            assert later.unavailable == (PaperTradeUnavailable.CONTINUITY,)
+
+    asyncio.run(check())
+
+
+@pytest.mark.parametrize(
+    "normal", [Decimal("-0.001"), Decimal("2.501"), Decimal("NaN"), Decimal("Infinity")]
+)
+def test_projection_refuses_invalid_normal_volume_on_the_original_numeric_input_port(
+    normal: Decimal,
+) -> None:
+    with native_rig() as rig:
+        rig.trade(normal_quantity="0.125")
+        original = rig.subscription.get_nowait()
+        assert original.native is not None
+        assert isinstance(original.native.value, AggregateTrade)
+        invalid_raw = replace(original.native.value, normal_quantity=normal)
+        invalid_data = replace(original.native, value=invalid_raw)
+        invalid = replace(original, native=invalid_data)
+        with pytest.raises(ValueError, match="normal quantity"):
+            rig.reader.project(invalid)

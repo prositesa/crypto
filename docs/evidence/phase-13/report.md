@@ -68,7 +68,7 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
 - The T0/T1 successor now records original expired/rejected no-fill outcomes
   without zero-quantity fills, reconciles immutable GTD expiry, and consumes
   original mark event/availability without a fabricated MarketFrame or L2 ID.
-  Native liquidation and adverse funding reuse the same financial engine.
+  Native liquidation and signed funding reuse the same financial engine.
   Causal mark facts survive later observations and snapshot restart; absent
   mark fields preserve old v1/T2 durable bytes. The same independent review is
   CLOSED0; scoped Ruff/format/mypy pass; all new functional controls are UNRUN.
@@ -259,6 +259,29 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   direct controls and affected mutations are UNRUN. Actual runtime collection,
   P6 phase13 registry binding and native session evidence remain OPEN.
 
+- The live RAW reader now consumes exact normal quantity nq, retaining original
+  q/nq together for audit. Missing nq is UNKNOWN without q fallback; nq zero
+  produces no normal print and no fabricated gap. Bounds/nonfinite inputs refuse
+  and actual post-dequeue losses remain sticky. Same source review CLOSED0,
+  Ruff/format/compile/mypy2 pass; new cases are UNRUN. Archive selection remains
+  an independent actual-header decision under F30a.
+
+- P6's released phase13 registry now names the eight approved metrics plus the
+  unchanged COMMON3, with dependency13-to5 and the LIVE lock preserved. No
+  setting/default/result is added. Same source review CLOSED0/static2 pass;
+  strict boolean/missing/extra/dependency controls are UNRUN. Runtime facts and
+  acceptance remain unmeasured until the actual session records them.
+
+- H-6 source reconciliation remains an actual financial prerequisite: the
+  current queue STRESS flag does not implement paired T2 2x costs/worse-of,
+  adverse-only funding over +/-15 seconds, whole-margin/profile-window
+  liquidation, or delivery/delist settlement. The native service still selects
+  v1 and one median RTT/profile. Closing PLAN1687 assigns funding/liquidation
+  to original BT10/H-6; P13 adds no second implementation. The upstream owner
+  is building the original same-engine port; P13 must then bind paired PAPER
+  operations/FULL/recovery and consume one adverse-funding witness. No queue,
+  LAB label, haircut or HYPOTHETICAL outcome proves genuine PAPER STRESS2.
+
 ## Current resource hold
 
 P13 owns zero Linux/Docker/SSH/native jobs. B58 on clean source720feb is
@@ -304,7 +327,7 @@ producer, test, exact source and accepted evidence are linked here.
 | Scope | Required remaining result |
 |---|---|
 | BT17 latency/feed | Original OP4 RAW/GAP producer and PAPER data reader are built, source C0/static only. Bind immutable full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
-| BT18 FM2 | In-place selectable BASE/STRESS queue/FillAudit and original financial booking are implemented; qualify actual cases, attach original producer, add paired BASE/STRESS results and one adverse-funding case through existing VenueCore. |
+| BT18 FM2 | Queue/FillAudit/native booking ports are built, not full H-6. Consume original BT10 same-engine 2x/worse-of, adverse funding +/-15s, whole-margin/profile-window and delivery/delist; then bind native v2 cost/BASE-STRESS latency, paired PAPER FULL outcomes and the required adverse-funding test. No second funding/liquidation engine. |
 | BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and actual SimExchange FM2 parity; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
 | BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
@@ -313,7 +336,7 @@ producer, test, exact source and accepted evidence are linked here.
 | Capital ladder | Runtime/journal, six Risk consumers and actual original SYSTEM/FULL/CAS publisher/same-cut Policy+Inputs are built, source C0/static only; all new controls UNRUN. Original 1000/950 band, four rungs, immediate down, true drawdown release/restart10 and AI tighten-only remain. Bind genuine StepFacts/review supplier, resolve legacy concurrent ENTRY Stale seam and prove native durable activation/recovery; no memory ACK. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
 | Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |
-| Exit registry/report | Eight approved L0 metrics including shadow_non_allowlisted_requests are built, source C0/static only. P6 registry currently accepts phases1/4/5 and must add13 plus unchanged COMMON checks; actual same-session metric collector/publication is required. No readiness/soak or empty/unknown PASS. Pump report consumes P10 records when delivered. |
+| Exit registry/report | Eight approved L0 metrics and released P6 registry13+COMMON3 are built, source C0/static only. Qualify strict registration controls and bind actual same-session collector/publication. No readiness/soak or empty/unknown PASS. Pump report consumes P10 records when delivered. |
 | External components | Close every allocated phase/project comparison or licensed adoption row, preserving the approved default REFERENCE_ONLY and any measured-gap-only adoption. No silent NOT_SELECTED decision. |
 | Qualification | Full pre-gate, affected Linux B and required encoding/file-I/O A, relevant safety, required mutations once per changed subject; one initial whole x86/native final train, then impact-based repairs with explicit old/new association. |
 | Closure | One integrated independent source/evidence review, exact-head PR merge/tree verification, applicable authorized release/deploy, sync and owned cleanup. LIVE and RouterOS remain user acts. |

@@ -1489,6 +1489,7 @@ def _observe_checkpoint_images(monkeypatch: pytest.MonkeyPatch) -> None:
     ) -> protection_repo.ProtectionDeliveryConsumption | None:
         capture = cast("paper_protection_source._Checkpoint", captured)
         body = cast("dict[str, object]", loads_strict(capture.image))
+        delivery = capture.stage.origin.delivery_dispatch
         facts: dict[str, object] = {
             "status": image.status,
             "unsettled": image.unsettled,
@@ -1511,6 +1512,41 @@ def _observe_checkpoint_images(monkeypatch: pytest.MonkeyPatch) -> None:
             "original_deadline_ns": capture.stage.deadline_ns,
             "processing_saved_event_id": current.event_id,
             "processing_saved_sequence": current.sequence,
+            "delivery_dispatch": None
+            if delivery is None
+            else {
+                "purpose": delivery.key.purpose.value,
+                "intent_id": delivery.key.intent_id,
+                "client_id": delivery.client_id,
+                "trade_id": delivery.trade_id,
+            },
+            "ledger": {
+                "filled_quantity": str(image.trade.filled_quantity),
+                "reduced_quantity": str(image.trade.reduced_quantity),
+                "fill_ids": image.trade.fill_ids,
+                "entry_client_ids": image.trade.entry_client_ids,
+            },
+            "native": [
+                {
+                    "symbol": engine.profile.key.symbol,
+                    "quantity": str(engine.quantity),
+                    "orders": [
+                        {
+                            "purpose": order.request.dispatch_key.purpose.value,
+                            "intent_id": order.request.dispatch_key.intent_id,
+                            "client_id": order.request.client_id,
+                            "order_id": order.order_id,
+                            "status": order.status.value,
+                            "quantity": str(order.request.quantity),
+                            "executed_quantity": str(order.executed_quantity),
+                            "reduce_only": order.request.reduce_only,
+                        }
+                        for order in engine.orders
+                    ],
+                }
+                for engine in current.transition.state.engines
+                if engine.profile.key == image.trade.key
+            ],
         }
         try:
             return original(paper, writer, checkpoint, captured, image, current)

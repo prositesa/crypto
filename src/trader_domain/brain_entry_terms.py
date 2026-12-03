@@ -11,6 +11,7 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
+    from trader_domain.brain_used_weights import UsedWeightsBundleV1
     from trader_domain.risk_intent import TradeIntent
 
 
@@ -36,3 +37,4 @@ class PreparedBrainEntry:
     intent: TradeIntent
     deadline_ns: int
     entry_terms: CapturedEntryTerms
+    used_weights: UsedWeightsBundleV1 | None = None

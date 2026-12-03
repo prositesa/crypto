@@ -39,6 +39,13 @@ from types import MappingProxyType
 from typing import Final
 
 
+class CallPurpose(StrEnum):
+    """A DECISION call works on an evidence pack; a PROBE call (the canary) has no pack."""
+
+    DECISION = "DECISION"
+    PROBE = "PROBE"
+
+
 class ProviderId(StrEnum):
     """GL 2.5 ``provider_id``: one service channel. The first seven are the Phase 1 values."""
 

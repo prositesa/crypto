@@ -190,6 +190,19 @@ def _check_current_server(
     return deadline
 
 
+def _retirement_has_error(current: BaseException, error: BaseException) -> bool:
+    if current is error:
+        return True
+    return isinstance(current, BaseExceptionGroup) and any(
+        _retirement_has_error(child, error) for child in current.exceptions
+    )
+
+
+def _append_retirement_error(errors: list[BaseException], error: BaseException | None) -> None:
+    if error is not None and not any(_retirement_has_error(old, error) for old in errors):
+        errors.append(error)
+
+
 class OllamaInstallation:
     """The SAME original Root/Clock/installed/server graph, retained across one fork."""
 
@@ -227,6 +240,9 @@ class OllamaInstallation:
         self._initialized = False
         self._bound = False
         self._closed = False
+        self.retired_group: kernel_types._RuntimeGroup | None = None
+        self.installed_close_attempted = False
+        self.installed_close_error: BaseException | None = None
 
     def bind(self, root: kernel_types.Supervisor) -> None:
         if (
@@ -278,6 +294,8 @@ class OllamaInstallation:
             or self.run is not None
             or self.birth is not None
         ):
+            if self.attach_error is not None:
+                raise self.attach_error
             raise _held("installation shared binding graph retained")
         if self.cleanup_error is not None:
             raise self.cleanup_error
@@ -289,7 +307,7 @@ class OllamaInstallation:
                 raise self.binding_error
             raise _held("installation descriptor binding unavailable")
         try:
-            installed.close()
+            self._close_installed_root()
         except BaseException as failure:
             self.cleanup_error = failure
             raise
@@ -344,6 +362,12 @@ class OllamaInstallation:
             raise _held("installation original pre-service runtime required")
         if self.attach_error is not None:
             raise self.attach_error
+        if (
+            self.server is not None
+            or self.server_attach_attempted
+            or self.attaching_child is not None
+        ):
+            raise _held("installation previous server graph retained")
         self.installed.check()
 
     def attach(self, row: kernel_types.Runtime) -> None:
@@ -366,6 +390,7 @@ class OllamaInstallation:
         os.waitid(os.P_PID, row.child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
         self.server_attach_attempted = True
         self.attaching_child = row.child
+        self.retired_group = None
         try:
             self.server = server_module.OwnedOllamaServer(
                 row.child,
@@ -612,11 +637,10 @@ class OllamaInstallation:
             return  # Idempotent cleanup after actual reaping/group/IO/close barriers.
         self.before_server_stop(now)
 
-    def close_retired_server(self, row: kernel_types.Runtime) -> None:
-        if self._closed and self.cleanup_error is None:
-            return
-        self._parent()
-        server, native = self.server, row.installation_group
+    def _require_server_retired(
+        self, row: kernel_types.Runtime, native: kernel_types._RuntimeGroup | None
+    ) -> None:
+        server = self.server
         if (
             self.root.services.get("ollama") is not row
             or native is None
@@ -631,29 +655,46 @@ class OllamaInstallation:
             or row.cleanup_unconfirmed
         ):
             raise _held("installation server native retirement barriers required")
+
+    def close_retired_server(self, row: kernel_types.Runtime) -> None:
+        if self._closed and self.cleanup_error is None:
+            return
+        self._parent()
+        native = row.installation_group
+        self._require_server_retired(row, native)
+        self.retired_group = native  # SAME actual group retained before withdrawal/FD IO.
         self.before_server_stop(self.clock.mono_ns())
-        # Actual sole waitpid, retained group and runtime I/O barriers precede close.
-        errors: list[BaseException] = []
         if self.attach_error is not None:
-            errors.append(self.attach_error)
-        owners = (self.installed,) if server is None else (server, self.installed)
-        for owner in owners:
+            self.cleanup_error = self.attach_error
+            raise self.attach_error
+        if self.server is not None:
             try:
-                owner.close()
-            except BaseException as failure:  # noqa: BLE001 -- Complete independent owned cleanup.
-                errors.append(failure)
-        if errors:
-            self.cleanup_error = (
-                errors[0]
-                if len(errors) == 1
-                else BaseExceptionGroup("installation server graph retirement", errors)
-            )
-            raise self.cleanup_error
+                self.server.retire_process_graph()
+            except BaseException as failure:
+                self.cleanup_error = failure
+                raise
         self.server = None
-        self._closed = True
+        self.server_attach_attempted = False
+        self.attaching_child = None
+
+    def _close_installed_root(self) -> None:
+        """Exactly one final close attempt on the SAME original descriptor owner."""
+        if self.installed_close_attempted:
+            if self.installed_close_error is not None:
+                raise self.installed_close_error
+            return
+        installed = self._installed_custody
+        if installed is None:
+            raise _held("installation descriptor binding unavailable")
+        self.installed_close_attempted = True
+        try:
+            installed.close()
+        except BaseException as failure:
+            self.installed_close_error = failure
+            raise
 
     def close_retired_root(self) -> None:
-        """Consume this retained graph at the original Root close boundary."""
+        """Final Root disposal after original process/run/IO barriers, even after reuse."""
         if self._closed and self.cleanup_error is None:
             return
         if (
@@ -669,17 +710,43 @@ class OllamaInstallation:
             or row.cleanup_unconfirmed
         ):
             raise _held("installation original runtime retirement required")
-        if row.installation_group is not None:
-            self.close_retired_server(row)
-            row.installation_group = None
+        native = row.installation_group or self.retired_group
+        if native is None:
+            self._close_unshared_binding()
             return
-        if self.server_attach_attempted or self.server is not None:
-            if self.attach_error is not None:
-                raise self.attach_error
-            raise _held("installation original server group retained")
-        # No server/worker/birth handoff has ever occurred on this branch. The
-        # actual descriptor owner, not absence of a Future, supplies its close.
-        self._close_unshared_binding()
+        self._require_server_retired(row, native)
+        if self.run is not None:
+            self.run.require_retired()
+        self.retired_group = native
+        errors: list[BaseException] = []
+        _append_retirement_error(errors, self.cleanup_error)
+        _append_retirement_error(errors, self.attach_error)
+        try:
+            self.before_server_stop(self.clock.mono_ns())
+        except BaseException as failure:  # noqa: BLE001 -- Withdrawal debt cannot skip independent owned FD cleanup.
+            _append_retirement_error(errors, failure)
+        if self.server is not None:
+            try:
+                self.server.retire_process_graph()
+            except BaseException as failure:  # noqa: BLE001 -- Keep the actual server/debt while finishing installed cleanup.
+                _append_retirement_error(errors, failure)
+        try:
+            self._close_installed_root()
+        except BaseException as failure:  # noqa: BLE001 -- Final original descriptor cleanup is an independent owner.
+            _append_retirement_error(errors, failure)
+        if errors:
+            self.cleanup_error = (
+                errors[0]
+                if len(errors) == 1
+                else BaseExceptionGroup("installation Root graph retirement", errors)
+            )
+            raise self.cleanup_error
+        self.server = None
+        self.server_attach_attempted = False
+        self.attaching_child = None
+        if row.installation_group is native:
+            row.installation_group = None
+        self._closed = True
 
 
 class Module(Protocol):

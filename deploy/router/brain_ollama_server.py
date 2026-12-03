@@ -610,6 +610,7 @@ class OwnedOllamaServer:
         self._closed = False
         self._cleanup_error: BaseException | None = None
         self._retirement_attempted = False
+        self._installed_retirement_attempted = False
 
     def _process(self, *, deadline_ns: int | None = None) -> None:
         _budget(self.clock, deadline_ns)
@@ -834,6 +835,28 @@ class OwnedOllamaServer:
         return self._last
 
     def close(self) -> None:
+        """Final private owner disposal, including its original installed descriptor."""
+        if self._installed_retirement_attempted:
+            if self._cleanup_error is not None:
+                raise self._cleanup_error
+            return
+        try:
+            self.retire_process_graph()
+        except BaseException as primary:
+            if not self._retirement_attempted:
+                raise  # The original physical terminal precondition was not met.
+            self._retain_cleanup(primary)
+        self._installed_retirement_attempted = True
+        try:
+            self.installed.close()
+        except BaseException as error:  # noqa: BLE001 -- Independent original descriptor cleanup.
+            self._retain_cleanup(error)
+        if self._cleanup_error is not None:
+            raise self._cleanup_error
+        self._closed = True
+
+    def retire_process_graph(self) -> None:
+        """Retire this server's native graph; Root retains its installed owner."""
         if self._retirement_attempted:
             if self._cleanup_error is not None:
                 raise self._cleanup_error
@@ -845,17 +868,13 @@ class OwnedOllamaServer:
         if self._probe is not None:
             try:
                 self._probe.close()
-            except BaseException as error:  # noqa: BLE001 -- Continue all descriptor cleanup.
+            except BaseException as error:  # noqa: BLE001 -- Continue all original owned cleanup.
                 self._retain_cleanup(error)
             else:
                 self._probe = None
         try:
             _close_fds(self._owned)
-        except BaseException as error:  # noqa: BLE001 -- Continue independent installed retirement.
-            self._retain_cleanup(error)
-        try:
-            self.installed.close()
-        except BaseException as error:  # noqa: BLE001 -- Retain every independent cleanup error.
+        except BaseException as error:  # noqa: BLE001 -- Retain actual FD/debt without numeric retry.
             self._retain_cleanup(error)
         self._retirement_attempted = True
         if self._cleanup_error is not None:

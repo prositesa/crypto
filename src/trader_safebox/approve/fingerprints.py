@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from typing import Final
 
-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
+from trader_safebox.ledger import Ledger, LedgerKind, LedgerTransaction, LedgerTx
 
 FINGERPRINT_HEX: Final = 8
 EXPIRY_NS: Final = 30 * 86_400 * 1_000_000_000
@@ -88,6 +88,27 @@ def fingerprint(content: Mapping[str, object]) -> str:
     return content_sha256(content)[:FINGERPRINT_HEX]
 
 
+def _rows(
+    transaction: LedgerTx | LedgerTransaction,
+    statement: str,
+    parameters: tuple[object, ...] = (),
+) -> tuple[tuple[object, ...], ...]:
+    if isinstance(transaction, LedgerTransaction):
+        return transaction.rows(statement, parameters)
+    return tuple(transaction.execute(statement, parameters))
+
+
+def _change(
+    transaction: LedgerTx | LedgerTransaction,
+    statement: str,
+    parameters: tuple[object, ...] = (),
+) -> None:
+    if isinstance(transaction, LedgerTransaction):
+        transaction.change(statement, parameters)
+    else:
+        transaction.execute(statement, parameters)
+
+
 class Approvals:
     """sbox.db approval: the open items he may decide on the paired page."""
 
@@ -96,15 +117,21 @@ class Approvals:
         with ledger.atomic() as tx:
             tx.execute(_TABLE)
 
-    def _open_counts(self, tx: LedgerTx, now_ns: int) -> dict[str, int]:
-        found = tx.execute(
+    def _open_counts(self, tx: LedgerTx | LedgerTransaction, now_ns: int) -> dict[str, int]:
+        found = _rows(
+            tx,
             "SELECT kind, COUNT(*) FROM approval WHERE state = ? AND expires_ns > ? GROUP BY kind",
             (OPEN_STATE, now_ns),
         )
         return {str(kind): int(str(count)) for kind, count in found}
 
     def open(
-        self, tx: LedgerTx, kind: ApprovalKind, content: Mapping[str, object], *, now_ns: int
+        self,
+        tx: LedgerTx | LedgerTransaction,
+        kind: ApprovalKind,
+        content: Mapping[str, object],
+        *,
+        now_ns: int,
     ) -> Opened:
         """A new item inside ``tx`` (the caller queues APPROVAL_NEEDED in the same one)."""
         counts = self._open_counts(tx, now_ns)
@@ -115,7 +142,8 @@ class Approvals:
         approval_id = "apv_" + secrets.token_hex(8)
         sha = content_sha256(content)
         expires = now_ns + EXPIRY_NS
-        tx.execute(
+        _change(
+            tx,
             "INSERT INTO approval (approval_id, kind, content, content_sha256, opened_ns, "
             "expires_ns, state, decided_ns) VALUES (?, ?, ?, ?, ?, ?, ?, 0)",
             (approval_id, kind.value, canonical(content), sha, now_ns, expires, OPEN_STATE),
@@ -128,7 +156,7 @@ class Approvals:
 
     def decide(
         self,
-        tx: LedgerTx,
+        tx: LedgerTx | LedgerTransaction,
         approval_id: object,
         *,
         content: Mapping[str, object],
@@ -139,7 +167,8 @@ class Approvals:
         """His decision inside ``tx``: bound to the stored content, single use, unexpired."""
         if type(approval_id) is not str or type(shown_fingerprint) is not str:
             raise ApprovalError("FORGED")
-        found = tx.execute(
+        found = _rows(
+            tx,
             "SELECT kind, content_sha256, expires_ns, state FROM approval WHERE approval_id = ?",
             (approval_id,),
         )
@@ -155,7 +184,8 @@ class Approvals:
         if shown_fingerprint != str(sha)[:FINGERPRINT_HEX]:
             raise ApprovalError("FINGERPRINT")
         decision = APPROVED if approve else REJECTED
-        tx.execute(
+        _change(
+            tx,
             "UPDATE approval SET state = ?, decided_ns = ? WHERE approval_id = ? AND state = ?",
             (decision, now_ns, approval_id, OPEN_STATE),
         )

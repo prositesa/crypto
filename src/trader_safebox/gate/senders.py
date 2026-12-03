@@ -27,6 +27,7 @@ Owner document: .cache/si-design/PLAN.md 4.4 ("The sender", PLAT-12), 4.5 (no au
 import threading
 from collections import deque
 from collections.abc import Callable, Iterable, Mapping
+from dataclasses import replace
 from enum import StrEnum
 from types import MappingProxyType
 from typing import Final, Protocol, cast
@@ -683,8 +684,18 @@ class SignedReader:
             connection = self._opener.open(venue, request.host)
         except (SigningRefusedError, VaultError, ConnectError):
             return Undelivered(FaultPhase.CONNECT)
-        return connection.exchange(
+        answer = connection.exchange(
             signed,
             timeout_s=self._timeout,
             body_cap=self._cap if body_cap_bytes is None else body_cap_bytes,
         )
+        if isinstance(answer, Delivered):
+            # Bind metadata to the exact opaque key used above, not the response or a
+            # separately loaded key. HMAC uses the signed response's account UID.
+            return replace(
+                answer,
+                signing_fingerprint_sha256=(
+                    key.fingerprint_sha256 if isinstance(key, SigningKey) else None
+                ),
+            )
+        return answer

@@ -54,8 +54,8 @@ from trader_safebox.wire import PermissionState, Venue, VenueSwitchState
 
 BN, BY, OK = Venue.BINANCE, Venue.BYBIT, Venue.OKX
 D = Decimal
-OFF = PermissionRead(outcome=Outcome.OFF)
-ON = PermissionRead(outcome=Outcome.ON)
+OFF = PermissionRead(outcome=Outcome.OFF, fingerprint="account:12345")
+ON = PermissionRead(outcome=Outcome.ON, fingerprint="account:12345")
 
 
 def outbox(b: Book, template_id: str) -> list[dict[str, object]]:
@@ -144,6 +144,8 @@ def test_guard_permits_reuse_the_permission_books_fresh_off_rules() -> None:
     that read ON starts only after a fresh OFF read since the ON, and his START clears the ON."""
     now = [10**18]
     permissions = PermissionBook.boot({BN: True, BY: True, OK: False, Venue.KRAKEN: False}, now[0])
+    for venue in (BN, BY):
+        permissions.baseline(venue, "account:12345")
     permits = GuardPermits(permissions, lock=threading.RLock(), now_ns=lambda: now[0])
     assert not permits.go_live_ready()  # no read yet: UNKNOWN
     permissions.observe(BN, OFF, now[0])

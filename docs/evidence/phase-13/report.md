@@ -1,10 +1,38 @@
 # Phase 13 PAPER closure
 
-Status: OPEN. Owner: Root Codex e4de / win-naji, successor on `claude/p13-lane`.
+Status: USER-PAUSED / OPEN. Save/sync only until explicit user resume.
+Owner: Root Codex e4de / win-naji, successor on `claude/p13-lane`.
 Native target: `test3`, shared with P7/P8 under the official one-job lock after Linux x86.
 Authority: P13-RESUME-TEST3-20261202, PHASE-EXIT-DEPENDENCY-ONLY-20261202,
 the closing SIMPLIFY-P12-P13 amendment in canonical `.cache/p12-design/PLAN.md`,
 and its later amendments. Closed Phase 5 satisfies the formal dependency.
+
+## User stop and saved state
+
+The user stopped all Phase13 work on 2026-12-03 and requested save/sync through
+actual publication, respecting the existing sync lock. Source, helpers and
+proposal review are stopped; no A/native/retry or source work is admitted.
+
+Code head dde46a2dd2cd93e32942a7f833fb29f41920cb9c is pushed. Its full static
+pre-gate passed152 changed Python files with derived B85/A30. The admitted
+QUAL-P13-COMPOSED-XB-20261203 B was interrupted by this user stop: exact owned
+container3375f594df4d received SIGTERM and stopped; the original pipeline then
+returned terminal exit3 (pytest143/no result line). The receipt retains clean
+source identity. The official result is TERMINALITY_OR_IDENTITY_UNPROVEN and
+preserves its locked frozen worktree; no lock or marker was broken. Exact-label
+Docker readback has zero containers. The archive remains local, SHA256
+784873331c3084301e0cfb888560c15f5c90227f9eb93c601d41a3337cd9bf68,
+42240742 bytes, one CRC check passed15 members. This is UNQUALIFIED interruption,
+not phase acceptance. The original sync policy excludes ZIP/large generated
+archives; preserve that refusal and the local archive, without encoding or
+renaming it to bypass the filter. Eligible source/workflow/text evidence is queued
+through sole coordinator P8, with actual immutable-ref readback still required.
+
+Both current proposals are saved canonically under owner-proposals: original
+narrow-read-budget is PROPOSAL_CLOSED0/UNAPPLIED; native-observer is STOPPED_WIP,
+UNAPPLIED/NOT CLOSED0 with the late-attach coverage P2 unmodified. Their manifests,
+afterimages, validation and stop metadata remain together. The single remaining
+work list below is retained for explicit resume; no component or pause becomes GREEN.
 
 ## Proven source and existing evidence
 

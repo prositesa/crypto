@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 FACTS SOURCE/CLAIM 2026-12-03 (p11_native_manager_owner / Root ef34 / win-naji): isolated codex/p11-management-facts-source-ef34 from reviewed Root6e5831; NEW sys/service/management_facts.py and tests/unit/service/test_management_facts.py, plus P6-released exact Store DATA hunks PaperManagementCurrentCut.source:NativePaperSourceV2 and passing the source already built in _read_management_current_cut (sole actual constructor). No second query, schema, readbudget or financial write. Same native source/manager/current-cut/Hub/clock/instrument owners; missing facts explicit, no original-response duration/evidence/study authority invented. Service/_bind_management await-caller wiring remains proposal-only until Root accepts exact hunk; app/bootstrap/queue/PFS and all other shared paths HELD. Windows static only, no runtime/tests/Linux/SSH or competing sync; Root75735 LOCK_HELD preserved.
+
 
 
 

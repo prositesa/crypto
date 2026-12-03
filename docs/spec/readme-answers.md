@@ -2963,3 +2963,13 @@ Naji explicitly resumes Phase16 through whole final closure, superseding P16-STO
 Naji resolved the STRESS funding quantity rule by selecting: «أكبر كمية مفتوحة لكل اتجاه مرة واحدة (موصى به)». For each original funding time T, use the largest actual open quantity separately for LONG and SHORT within the inclusive window [T-15 seconds, T+15 seconds], once per direction for that funding event. Do not sum entries, fills, repeated position samples or multiple occurrences of the same directional exposure.
 
 This amends only the previously unspecified quantity selection for STRESS. BASE funding at T remains unchanged. Preserve the existing adverse one-times/no-credit STRESS funding policy and original rate, historical mark/fallback, provenance and data-availability requirements. Retain economic time, availability and actual posting time in their original domains; this decision supplies no missing source facts, new authority or extended lifetime. It is not implementation, runtime or phase acceptance.
+
+
+### P17-STAGED-PORTAL-DELIVERY-20261203
+
+اعتمد المستخدم إتاحة البوابة بإصدارات مرحلية، ثم ربط الميزات المكتملة بالنسخة المنشورة تباعًا. يُجهّز أول إصدار مستقل من الواجهة والقراءات المكتملة دون اشتراط إغلاق جميع ميزات المرحلة 17 قبله؛ تظهر الميزات غير المكتملة بحالتها الفعلية دون بيانات أو صلاحيات مصطنعة. يُؤهّل نطاق كل إصدار ومصدره الفعلي ويُراجع ثم يُنشر عبر مسار النشر الرسمي. يبقى إغلاق المرحلة الكامل مطلوبًا، وتبقى أعمال RouterOS وLIVE وإدخال المفاتيح وتسجيل الدخول من أعمال المستخدم.
+
+
+### P17-STAGED-PORTAL-DELIVERY-20261203 — AMENDMENT: interactive first release
+
+أكد المستخدم أن البوابة المعتمدة React تفاعلية، وأن الصفقات والأرصدة يجب أن تتحدّث من مصادر النظام الفعلية، لا أن يقتصر الإصدار الأول على صفحات أو مكتبة. يشمل أول إصدار مرحلي مقبول مسارًا ماليًا عاملًا من المصدر الأصلي في Core إلى React مع التحديث التلقائي وحفظ حالة الاتصال وعمر البيانات وإعادة الاتصال. لا يكفي بناء React أو عرض الهيكل لإقرار هذا الإصدار. تُعرض هوية PAPER وLIVE بصدق؛ لا أرقام أو حركة أو عمليات مالية تجريبية تُقدّم كبيانات فعلية، ولا تمنح الواجهة صلاحية تداول. يستمر النشر المرحلي وبقية حدود القرار السابق.

@@ -557,6 +557,8 @@ def test_the_public_surface_of_the_client_is_the_seven_reads_and_the_diagnostics
         # Phase 6 Trade display: two unsigned reads, no write or financial authority.
         "fetch_trade_tickers_24h",
         "fetch_trade_open_interest",
+        # P6 write-rate owner (255487e876): the last listing's minute limits, local, no request.
+        "rate_limit_observation",
         "diagnostics",
     }
     assert not write_names(public_surface(BinanceMarketClient))

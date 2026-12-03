@@ -138,9 +138,10 @@ def test_m01_a_failed_read_captured_as_flat_is_caught(monkeypatch: pytest.Monkey
 
 
 def test_m02_a_skipped_per_instrument_failure_is_caught(monkeypatch: pytest.MonkeyPatch) -> None:
+    # d480a92ff6 carries the gate-read clock receipts on the failed result; the guard is unchanged.
     make = _recon(
         monkeypatch,
-        "                return VenueResult(result.outcome, None)\n"
+        "                return VenueResult(result.outcome, None, clock_receipts=receipts)\n"
         "            rows.extend(result.snapshot)\n",
         "                continue\n            rows.extend(result.snapshot)\n",
     )

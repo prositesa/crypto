@@ -91,6 +91,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator
 
     from tests.unit.execution.test_reservations_handoff import HandoffRig
+    from trader.adapters.base.face_context import BeforeSend, OutcomeObserver
     from trader.config.settings import Settings
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ExecutionStoreRuntime
@@ -129,7 +130,13 @@ class NativePowerGate(LoopbackGate):
     """Hold the original functional write after actual native SENT is durable."""
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
         before = census(self.hold.risk)
         machine = native_machine_facts(self.hold.risk)
@@ -144,7 +151,13 @@ class NativePowerGate(LoopbackGate):
         async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
             command = await asyncio.to_thread(sys.stdin.readline)
         assert command == "SEND\n"
-        return await super().write(request, send_by_ns=send_by_ns, deadline_ns=deadline_ns)
+        return await super().write(
+            request,
+            send_by_ns=send_by_ns,
+            deadline_ns=deadline_ns,
+            before_send=before_send,
+            on_outcome=on_outcome,
+        )
 
 
 def scenario_settings() -> Settings:

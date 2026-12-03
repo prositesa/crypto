@@ -51,7 +51,9 @@ def test_same_generation_for_late_subscriber_preserves_existing_buffer(  # noqa:
         first_open, second_open = asyncio.Event(), asyncio.Event()
         first_decoded, marker_decoded = asyncio.Event(), asyncio.Event()
         decoded = 0
-        original_decode = first.decode
+        # session_events() frames are scoped: BinanceUserStream decodes them with decode_scoped
+        # (0f520cf8a6), never with decode, so the observer wraps the decoder actually used.
+        original_decode = first.decode_scoped
 
         def observe_decode(
             text: str, *, received_mono_ns: int, received_utc_ns: int
@@ -69,7 +71,7 @@ def test_same_generation_for_late_subscriber_preserves_existing_buffer(  # noqa:
                 if isinstance(event, StreamState) and event.connected:
                     opened.set()
 
-        monkeypatch.setattr(first, "decode", observe_decode)
+        monkeypatch.setattr(first, "decode_scoped", observe_decode)
         first_task = asyncio.create_task(consume(first, first_open))
         second_task: asyncio.Task[None] | None = None
         try:

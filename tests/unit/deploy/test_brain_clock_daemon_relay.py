@@ -47,15 +47,15 @@ _CAP = 8192
 _OP_SECONDS = 5
 _NATIVE_SECONDS = 45
 _PINS = {
-    "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+    "brain_spawn_helper.py": "8379e05f82b986ddf31c46d3088aab3afd5b42122cbb556e3787829233e552db",
     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
-    "brain_root_policy.py": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
+    "brain_root_policy.py": "7db039018c7f02eced24ba9fef4b2b23f360a32ca71ef8e1a3d281461333cf34",
     "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
     "brain_startup_coordinator.py": (
         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
     ),
 }
-_KERNEL_SHA = "1d2aeb11283d3c15cbfbff4fac856af382e2e8fc5738cde7980d558e224d9e77"
+_KERNEL_SHA = "24cbf69b8fb01a58ee83a0585bbdff03c4448b64d6beca0ce2d8c1ad9731983e"
 _CLOCK_FIELDS = {
     "helper_reply",
     "helper_version",

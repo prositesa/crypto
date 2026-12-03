@@ -48,7 +48,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "1d2aeb11283d3c15cbfbff4fac856af382e2e8fc5738cde7980d558e224d9e77"
+KERNEL_SHA: Final = "24cbf69b8fb01a58ee83a0585bbdff03c4448b64d6beca0ce2d8c1ad9731983e"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -284,6 +284,8 @@ class TransportSettings(Protocol):
     version_cleanup_timeout_ms: int
 
     def runner_arguments(self) -> tuple[str, ...]: ...
+
+    def ollama_runner_arguments(self) -> tuple[str, ...]: ...
 
     def version_arguments(self) -> dict[str, int]: ...
 
@@ -1714,6 +1716,14 @@ def brain_services(
     ):
         raise ImageError("IMAGE brain provider declarations refused")
     trusted_python = safe_box.path / "venv/bin/python"
+    transport = _RUNTIME_POLICY.defaults()
+    local_arguments: tuple[str, ...] = ()
+    if "ollama" in providers:
+        try:
+            transport = _RUNTIME_POLICY.load()
+            local_arguments = transport.ollama_runner_arguments()
+        except _RUNTIME_POLICY.RuntimePolicyError:
+            raise ImageError("IMAGE Ollama local settings unavailable") from None
     specs = [
         k.ServiceSpec("sshd", _brain_ssh_argv(), Path("/")),
         k.ServiceSpec(
@@ -1761,7 +1771,8 @@ def brain_services(
                 "trader_harness.supervisor",
                 "--provider",
                 provider,
-                *_RUNTIME_POLICY.defaults().runner_arguments(),
+                *transport.runner_arguments(),
+                *(local_arguments if provider == "ollama" else ()),
             ),
             release.path,
             (BRAINRUN_GID,),

@@ -29,6 +29,11 @@ is reported as cleanup residue. A provider directory it created and completed st
 empty root 0755 parent; one whose creation fails part-way (after mkdir, before it is a
 complete 0755 parent) is removed again with rmdir, or reported as cleanup residue.
 
+The fixed Ollama CPU v2 row has private stage/measure/no-replace publication mechanics,
+existing-target rechecks and explicit uncertain-publication/completed-result facts. They
+grant no admission: public install_tree still raises INSTALL_TRANSITION_HELD for that row
+before opening /data/bin. Actual cold IMAGE/exclusive-DATA authority remains with P6.
+
 list_installed() is the read-only cli-list DATA for the B10 cli-list/activate step.
 
 install_from_intake(provider, version) is the root reader of the deploy-side intake that
@@ -63,12 +68,13 @@ import secrets
 import stat
 import struct
 import sys
+import tarfile
 import zlib
 from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 from types import MappingProxyType
-from typing import TYPE_CHECKING, Final
+from typing import TYPE_CHECKING, Final, cast
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -141,6 +147,7 @@ REFUSALS: Final = frozenset(
         "MANIFEST_INVALID",
         "MANIFEST_BINDING",
         "INSTALL_NOT_ROOT",
+        "INSTALL_TRANSITION_HELD",
         "INSTALL_PARENT",
         "INSTALL_BUSY",
         "INSTALL_TARGET_DIFFERS",
@@ -233,6 +240,44 @@ class ApprovedBundle:
 
 
 @dataclass(frozen=True, slots=True)
+class OllamaApprovedBundle(ApprovedBundle):
+    """Ollama IMAGE row adds original-vendor provenance; it grants no approval by itself."""
+
+    vendor_archive_bytes: int
+    vendor_archive_sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class _OllamaEntry:
+    path: str
+    kind: str
+    mode: int
+    content: bytes = field(repr=False)
+    target: str | None = None
+    sha256: str | None = None
+
+    def inventory(self) -> dict[str, object]:
+        return {
+            "path": self.path,
+            "kind": self.kind,
+            "mode": f"{self.mode:04o}",
+            "bytes": len(self.content) if self.kind == "file" else 0,
+            "sha256": self.sha256,
+            "target": self.target,
+        }
+
+    def installed_row(self) -> list[object]:
+        return [
+            self.path,
+            self.kind,
+            self.mode,
+            len(self.content) if self.kind == "file" else 0,
+            self.sha256,
+            self.target,
+        ]
+
+
+@dataclass(frozen=True, slots=True)
 class VerifiedBundle:
     """Validated bytes returned by verify_bundle for this job's tree installation."""
 
@@ -240,6 +285,38 @@ class VerifiedBundle:
     version: str
     tar_sha256: str
     artifact: bytes = field(repr=False)
+    ollama_entries: tuple[_OllamaEntry, ...] = ()
+
+
+@dataclass(frozen=True, slots=True)
+class _VendorHeader:
+    uid: int
+    gid: int
+    mtime: int
+    uname: str
+    gname: str
+
+
+@dataclass(frozen=True, slots=True)
+class _LayoutMember:
+    name: str
+    size: int
+    sha256: str
+
+
+@dataclass(frozen=True, slots=True)
+class _PreparedLayout:
+    """Pinned build DATA; only membership in _APPROVED can authorize a public verification."""
+
+    provider: str
+    version: str
+    bundle: ApprovedBundle
+    artifact_format: str
+    binary_member: str
+    binary_bytes: int
+    binary_sha256: str
+    vendor_header: _VendorHeader | None = None
+    wrapper: _LayoutMember | None = None
 
 
 # Approved official Claude Linux ARM64 binary 2.1.292 (the vendor pins of
@@ -262,6 +339,168 @@ _APPROVED: Final[Mapping[tuple[str, str], ApprovedBundle]] = MappingProxyType(
 )
 
 
+# build_pinned_cli_bundle.py: 7254d3fb0f98277821878d8c26e3f4a7766a2160,
+# builder blob 8c3183e5142792d41f9390a8fa9f9728adc52d84. The agy row uses
+# cc194cf5b89f8e2093f8a5f479636b47ae272ea5 / blob 7f916490cdacdcf73554e6011afc870f7e6e8a86.
+# These rows describe retained artifact layouts. They are NOT added to _APPROVED.
+_PREPARED_LAYOUTS: Final[Mapping[tuple[str, str], _PreparedLayout]] = MappingProxyType(
+    {
+        ("kimi_cli", "2.1.1"): _PreparedLayout(
+            "kimi_cli",
+            "2.1.1",
+            ApprovedBundle(
+                "artifact/kimi-code-linux-arm64.tar.gz",
+                "kimi",
+                65_342_666,
+                "5c68d74b139b47fb3457f3805a159cdfa942a6a98a159ab158a1baf93b024bbd",
+                65_351_680,
+                "26f625f3fd49ff4ddd38723e7a2fac3c3bbc925a531342779fe36e6fa5316d9f",
+                "5812ea6b3890237f3d232e00f13b22c45a86c20dc62af181e97ec8ef3fa3ea72",
+            ),
+            "tar.gz-single-member",
+            "kimi",
+            188_484_736,
+            "8bcc0a2267a0ecb1ff48cad284f7e364528a01598f38d696ec1baa6b069a88c8",
+            _VendorHeader(1001, 1001, 1_790_234_692, "runner", "runner"),
+        ),
+        ("codex_cli", "0.162.1"): _PreparedLayout(
+            "codex_cli",
+            "0.162.1",
+            ApprovedBundle(
+                "artifact/codex-aarch64-unknown-linux-musl.tar.gz",
+                "codex",
+                103_595_962,
+                "bf3ca2719f1143b1440fbd85c149379e696c782c50ad7991f8bfcec60b2600c1",
+                103_608_320,
+                "4c9e0e2349151eb5d2feaea78f9e8ac3eada4e1f6051495f9eda94a2470c5d21",
+                "d4d39ada3d0246f98b94baaa5d33b40270ea18980c46c5923c1fd84e0a3dccbd",
+            ),
+            "tar.gz-single-member",
+            "codex-aarch64-unknown-linux-musl",
+            254_866_040,
+            "071cbe8d821cf1b02b6d8ba6c8b7991b228fcb8519dcb68a37d31222bb8cabe5",
+            _VendorHeader(1001, 1001, 1_791_568_917, "runner", "runner"),
+        ),
+        ("copilot_cli", "1.0.95"): _PreparedLayout(
+            "copilot_cli",
+            "1.0.95",
+            ApprovedBundle(
+                "artifact/copilot-linux-arm64.tar.gz",
+                "copilot",
+                115_973_697,
+                "4cae94d3abd15699d6a479103a9a39fb3c1dcd85a6ce191882f1902340f10f44",
+                115_978_240,
+                "751af23e2d3e52ae48f5b3330e5475b856ef2b5a10f8e4d704a9ca7474e5b647",
+                "f7c9a5488f04c9587c25f23edf45de94857c9744cd18c88862b0db6b499a7981",
+            ),
+            "tar.gz-single-member",
+            "copilot",
+            180_095_744,
+            "6403d0ba6c55f888dc7c745597373da690f041c94e4691b3894ce70fa27cde7a",
+            _VendorHeader(1001, 1001, 1_791_558_336, "runner", "runner"),
+        ),
+        ("agy_cli", "1.4.10"): _PreparedLayout(
+            "agy_cli",
+            "1.4.10",
+            ApprovedBundle(
+                "artifact/cli_linux_arm64.tar.gz",
+                "agy",
+                63_116_831,
+                "107b7499ca90018ab2b6c1b636cdec4251dfd836656526845e354be1bfe05eba",
+                63_129_600,
+                "56b60a53dd683a5bd092cfb9b3756f9abf12ef6ce7632f3c2cfefa65fbe8430f",
+                "710c2fff2df647cd993aec74182fc783aa1ef9c83459f3e01e57b37e8ba12042",
+            ),
+            "tar.gz-single-member",
+            "antigravity",
+            221_204_856,
+            "e0d816ae609bc24ee0f24e3753bb0c869d1e380333e21ed719d3477fed002dbc",
+            _VendorHeader(0, 0, 1_793_238_718, "root", "root"),
+        ),
+        ("grok_cli", "1.0.52"): _PreparedLayout(
+            "grok_cli",
+            "1.0.52",
+            ApprovedBundle(
+                "artifact/grok-linux-arm64-1.0.52.tgz",
+                "grok",
+                48_810_712,
+                "8b8c85cf7439c35e3271ce927e2b92a8d19ca8a24eedde1b834636aefd630a06",
+                209_500_160,
+                "7dc2d5cd2921d4c1c92e4b6cd18fe28952ce58e89aa4ea388fcf9a43a8f0d2d0",
+                "fa75d4060c1a184579518583df244445716711f4f63ca1908de203b6266d3712",
+            ),
+            "npm-tgz",
+            "artifact/grok-linux-arm64.elf",
+            160_670_952,
+            "fc32410b6883c15a39b9f33ec04a6bfb7d070b383e5dbad7efbc48c787e5050d",
+            wrapper=_LayoutMember(
+                "artifact/grok-1.0.52.tgz",
+                5_507,
+                "6f257a462ee318e6beadaf337873c2245f997d491509324afcf327b08770af98",
+            ),
+        ),
+    }
+)
+
+
+_OLLAMA_KEY: Final = ("ollama", "0.40.3")
+_OLLAMA_MEMBER: Final = "artifact/ollama-linux-arm64-cpu.tar"
+_OLLAMA_SOURCE: Final = (
+    "https://github.com/ollama/ollama/releases/download/v0.40.3/ollama-linux-arm64.tar.zst"
+)
+_OLLAMA_LOGICAL_FORMAT: Final = "trader.cli-tree.v2"
+_OLLAMA_ARTIFACT_FORMAT: Final = "ollama-cpu-tar"
+_OLLAMA_OUTPUT_CAP: Final = 512 * 1024 * 1024
+_OLLAMA_MANIFEST_FIELDS: Final = frozenset(
+    {
+        "format",
+        "provider",
+        "version",
+        "platform",
+        "source_url",
+        "artifact_path",
+        "artifact_format",
+        "artifact_bytes",
+        "artifact_sha256",
+        "member_name",
+        "binary_bytes",
+        "binary_sha256",
+        "tree_format",
+        "tree_inventory",
+        "tree_sha256",
+        "installed_tree_format",
+        "candidate_installed_tree_inventory",
+        "candidate_installed_tree_sha256",
+        "installed_tree_measured",
+        "qualification",
+        "signature_verified",
+        "executed",
+        "installed",
+        "vendor_archive_bytes",
+        "vendor_archive_sha256",
+    }
+)
+
+
+# Static provenance of the two byte-identical CPU builds at 22787e650fd6.
+# This private codec input is deliberately absent from _APPROVED.
+_PRIVATE_OLLAMA_BUNDLE_BYTES: Final = 18_631_274
+_PRIVATE_OLLAMA_BUNDLE_SHA256: Final = (
+    "2c745dec4cd7f325c838023d439f2037a5fe74bd008e510cbca0fc68e362d8ce"
+)
+_PRIVATE_OLLAMA_ROW: Final = OllamaApprovedBundle(
+    artifact_member="artifact/ollama-linux-arm64-cpu.tar",
+    binary_name="ollama",
+    artifact_bytes=51_118_080,
+    artifact_sha256="3582e4861c827cdf39815ed4f7b917f68a4dd2ed81c28c5e9e4284e088d37f2a",
+    tar_bytes=51_138_560,
+    tar_sha256="bee5b1475bf3e136600444a54dc5fc52c3422fd5fa45eb65317ddf612a1796ef",
+    installed_tree_sha256="7ca8fb9c124681eaa3f44aefe5bec647e63b32682c619f40179bc22c5a81f5bb",
+    vendor_archive_bytes=1_558_419_074,
+    vendor_archive_sha256="5754700747a93ea14db88888f08072386d2da6fbf7dd75be19a684348b9f28b8",
+)
+
+
 def _approved(provider: object, version: object) -> ApprovedBundle:
     if (
         type(provider) is not str
@@ -273,12 +512,24 @@ def _approved(provider: object, version: object) -> ApprovedBundle:
     row = _APPROVED.get((provider, version))
     if row is None:
         raise CliInstallError("BUNDLE_NOT_APPROVED")
+    if (provider, version) == _OLLAMA_KEY and (
+        row.artifact_member != _OLLAMA_MEMBER
+        or row.binary_name != "ollama"
+        or not 0 < row.artifact_bytes <= _OLLAMA_OUTPUT_CAP
+        or not 0 < row.tar_bytes <= _OLLAMA_OUTPUT_CAP
+        or type(getattr(row, "vendor_archive_bytes", None)) is not int
+        or getattr(row, "vendor_archive_bytes", 0) <= 0
+        or type(getattr(row, "vendor_archive_sha256", None)) is not str
+        or _SHA256_HEX.fullmatch(getattr(row, "vendor_archive_sha256", "")) is None
+    ):
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
     return row
 
 
 def _bundle_bound(row: ApprovedBundle) -> int:
     """The largest bundle a row admits: its tar, one byte per tar block and a fixed margin."""
-    return row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
+    bound = row.tar_bytes + row.tar_bytes // _BLOCK + _BUNDLE_MARGIN
+    return min(bound, _OLLAMA_OUTPUT_CAP) if row.artifact_member == _OLLAMA_MEMBER else bound
 
 
 def _gunzip(data: bytes, row: ApprovedBundle) -> bytes:
@@ -331,14 +582,15 @@ def _header(block: bytes) -> tuple[bytes, int]:
     return block[:100].rstrip(b"\0"), _octal(block[124:136])
 
 
-def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
-    """Parse exactly the two expected members in order; no tar library, no extraction."""
+def _member_payloads(archive: bytes, names: tuple[str, ...]) -> tuple[bytes, ...]:
+    """One strict outer parser; expected names come only from the closed IMAGE row."""
     if len(archive) % _BLOCK:
         raise CliInstallError("TAR_TRUNCATED")
     zero = bytes(_BLOCK)
     payloads: list[bytes] = []
     offset = 0
-    for expected in (row.artifact_member.encode("ascii"), MANIFEST_MEMBER.encode("ascii")):
+    for member in names:
+        expected = member.encode("ascii")
         block = archive[offset : offset + _BLOCK]
         if len(block) != _BLOCK:
             raise CliInstallError("TAR_TRUNCATED")
@@ -359,14 +611,19 @@ def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
         raise CliInstallError("TAR_MEMBER_SET")
     if tail.strip(b"\0"):
         raise CliInstallError("TAR_TRAILING_DATA")
-    artifact, manifest = payloads
+    return tuple(payloads)
+
+
+def _members(archive: bytes, row: ApprovedBundle) -> tuple[bytes, bytes]:
+    """Preserve the legacy exact two-member layout."""
+    artifact, manifest = _member_payloads(archive, (row.artifact_member, MANIFEST_MEMBER))
     return artifact, manifest
 
 
-def _artifact(content: bytes, row: ApprovedBundle) -> None:
-    if len(content) != row.artifact_bytes:
+def _pinned_binary(content: bytes, size: int, digest: str) -> None:
+    if len(content) != size:
         raise CliInstallError("ARTIFACT_SIZE")
-    if hashlib.sha256(content).hexdigest() != row.artifact_sha256:
+    if hashlib.sha256(content).hexdigest() != digest:
         raise CliInstallError("ARTIFACT_DIGEST")
     if len(content) < _ELF_HEADER_BYTES or content[: len(_ELF_IDENT)] != _ELF_IDENT:
         raise CliInstallError("ELF_HEADER")
@@ -379,6 +636,10 @@ def _artifact(content: bytes, row: ApprovedBundle) -> None:
         or header_size != _ELF_HEADER_BYTES
     ):
         raise CliInstallError("ELF_TARGET")
+
+
+def _artifact(content: bytes, row: ApprovedBundle) -> None:
+    _pinned_binary(content, row.artifact_bytes, row.artifact_sha256)
 
 
 def _pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -423,19 +684,407 @@ def _binding(raw: bytes, row: ApprovedBundle, provider: str, version: str) -> No
             raise CliInstallError("MANIFEST_BINDING")
 
 
+def _ollama_header(entry: _OllamaEntry) -> bytes:
+    header = tarfile.TarInfo(entry.path)
+    header.mode = entry.mode
+    header.type = {"dir": tarfile.DIRTYPE, "file": tarfile.REGTYPE, "symlink": tarfile.SYMTYPE}[
+        entry.kind
+    ]
+    header.size = len(entry.content)
+    header.linkname = entry.target or ""
+    return header.tobuf(format=tarfile.USTAR_FORMAT, encoding="ascii", errors="strict")
+
+
+def _ollama_entry(content: bytes, offset: int, path: str) -> tuple[_OllamaEntry, int]:
+    block = content[offset : offset + _BLOCK]
+    if len(block) != _BLOCK:
+        raise CliInstallError("TAR_TRUNCATED")
+    # Only the closed expected name determines kind/mode/target, never archive flags.
+    kind = (
+        "dir"
+        if path in policy.OLLAMA_CPU_DIRECTORIES
+        else "file"
+        if path in policy.OLLAMA_CPU_FILES
+        else "symlink"
+    )
+    mode = 0o555 if kind == "dir" else policy.OLLAMA_CPU_FILES[path] if kind == "file" else 0o777
+    size = _octal(block[124:136])
+    if (kind != "file" and size != 0) or (kind == "file" and size == 0):
+        raise CliInstallError("TAR_MEMBER_META")
+    end = offset + _BLOCK + size
+    if end > len(content):
+        raise CliInstallError("TAR_TRUNCATED")
+    payload = content[offset + _BLOCK : end]
+    target = policy.OLLAMA_CPU_LINKS[path] if kind == "symlink" else None
+    digest = hashlib.sha256(payload).hexdigest() if kind == "file" else None
+    entry = _OllamaEntry(path, kind, mode, payload, target, digest)
+    if block != _ollama_header(entry):
+        raise CliInstallError("TAR_MEMBER_META")
+    if kind == "symlink":
+        try:
+            policy.ollama_link_leaf(path, cast("str", target))
+        except helper.HelperError:
+            raise CliInstallError("TAR_MEMBER_META") from None
+    if kind == "file" and not path.endswith("_LICENSE"):
+        _elf_cpu(payload)
+    padded = end + (-size % _BLOCK)
+    if content[end:padded].strip(b"\0"):
+        raise CliInstallError("TAR_MEMBER_META")
+    return entry, padded
+
+
+def _ollama_entries(content: bytes, row: ApprovedBundle) -> tuple[_OllamaEntry, ...]:
+    if len(content) != row.artifact_bytes:
+        raise CliInstallError("ARTIFACT_SIZE")
+    if hashlib.sha256(content).hexdigest() != row.artifact_sha256:
+        raise CliInstallError("ARTIFACT_DIGEST")
+    expected = sorted(
+        set(policy.OLLAMA_CPU_DIRECTORIES)
+        | set(policy.OLLAMA_CPU_FILES)
+        | set(policy.OLLAMA_CPU_LINKS)
+    )
+    offset = 0
+    entries: list[_OllamaEntry] = []
+    for path in expected:
+        entry, offset = _ollama_entry(content, offset, path)
+        entries.append(entry)
+    # Exactly the producer's two end blocks and standard USTAR record padding.
+    end = offset + _END_BLOCKS * _BLOCK
+    archive_size = end + (-end % tarfile.RECORDSIZE)
+    if len(content) != archive_size:
+        raise CliInstallError("TAR_TRUNCATED")
+    if content[offset:].strip(b"\0"):
+        raise CliInstallError("TAR_TRAILING_DATA")
+    return tuple(entries)
+
+
+def _elf_cpu(content: bytes) -> None:
+    if len(content) < _ELF_HEADER_BYTES or content[: len(_ELF_IDENT)] != _ELF_IDENT:
+        raise CliInstallError("ELF_HEADER")
+    kind, machine, version = struct.unpack_from("<HHI", content, 16)
+    (header_size,) = struct.unpack_from("<H", content, 52)
+    if (
+        kind not in _ELF_TYPES
+        or machine != _ELF_MACHINE_AARCH64
+        or version != _ELF_VERSION
+        or header_size != _ELF_HEADER_BYTES
+    ):
+        raise CliInstallError("ELF_TARGET")
+
+
+def _ollama_binding(raw: bytes, row: ApprovedBundle, entries: tuple[_OllamaEntry, ...]) -> None:
+    if not 0 < len(raw) <= _MAX_MANIFEST:
+        raise CliInstallError("MANIFEST_INVALID")
+    try:
+        data = json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        )
+    except (UnicodeDecodeError, ValueError, RecursionError):
+        raise CliInstallError("MANIFEST_INVALID") from None
+    if type(data) is not dict:
+        raise CliInstallError("MANIFEST_INVALID")
+    inventory = [entry.inventory() for entry in entries]
+    installed = [entry.installed_row() for entry in entries]
+    logical = (
+        json.dumps(
+            {"format": _OLLAMA_LOGICAL_FORMAT, "entries": inventory},
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=True,
+        ).encode("ascii")
+        + b"\n"
+    )
+    installed_sha = hashlib.sha256(
+        json.dumps(
+            [policy.OLLAMA_TREE_FORMAT, installed], separators=(",", ":"), ensure_ascii=True
+        ).encode("ascii")
+    ).hexdigest()
+    binary = next(entry for entry in entries if entry.path == "bin/ollama")
+    provenance = cast("OllamaApprovedBundle", row)
+    expected = {
+        "format": BUNDLE_FORMAT,
+        "provider": _OLLAMA_KEY[0],
+        "version": _OLLAMA_KEY[1],
+        "platform": "linux-arm64",
+        "source_url": _OLLAMA_SOURCE,
+        "artifact_path": row.artifact_member,
+        "artifact_format": _OLLAMA_ARTIFACT_FORMAT,
+        "artifact_bytes": row.artifact_bytes,
+        "artifact_sha256": row.artifact_sha256,
+        "member_name": "bin/ollama",
+        "binary_bytes": len(binary.content),
+        "binary_sha256": binary.sha256,
+        "tree_format": _OLLAMA_LOGICAL_FORMAT,
+        "tree_inventory": inventory,
+        "tree_sha256": hashlib.sha256(logical).hexdigest(),
+        "installed_tree_format": policy.OLLAMA_TREE_FORMAT,
+        "candidate_installed_tree_inventory": installed,
+        "candidate_installed_tree_sha256": row.installed_tree_sha256,
+        "installed_tree_measured": False,
+        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+        "vendor_archive_bytes": provenance.vendor_archive_bytes,
+        "vendor_archive_sha256": provenance.vendor_archive_sha256,
+    }
+    # JSON type equality distinguishes bool/int in all nested inventory fields.
+    if (
+        set(data) != _OLLAMA_MANIFEST_FIELDS
+        or json.dumps(data, sort_keys=True) != json.dumps(expected, sort_keys=True)
+        or installed_sha != row.installed_tree_sha256
+    ):
+        raise CliInstallError("MANIFEST_BINDING")
+
+
+def _payload_pin(content: bytes, size: int, digest: str) -> None:
+    if len(content) != size:
+        raise CliInstallError("ARTIFACT_SIZE")
+    if hashlib.sha256(content).hexdigest() != digest:
+        raise CliInstallError("ARTIFACT_DIGEST")
+
+
+def _vendor_binary(content: bytes, layout: _PreparedLayout) -> bytes:
+    """Decode exactly the pinned vendor's one GNU member; never extract a filesystem path."""
+    metadata = layout.vendor_header
+    if metadata is None:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    maximum = layout.binary_bytes + 24 * _BLOCK
+    stream = zlib.decompressobj(wbits=_GZIP_WINDOW)
+    try:
+        archive = stream.decompress(content, maximum + 1)
+    except zlib.error:
+        raise CliInstallError("GZIP_INVALID") from None
+    if len(archive) > maximum:
+        raise CliInstallError("TAR_SIZE")
+    if not stream.eof:
+        raise CliInstallError("GZIP_TRUNCATED")
+    if stream.unused_data.startswith(_GZIP_MAGIC):
+        raise CliInstallError("GZIP_SECOND_MEMBER")
+    if stream.unused_data:
+        raise CliInstallError("GZIP_TRAILING_BYTES")
+    if len(archive) % _BLOCK or len(archive) < _BLOCK:
+        raise CliInstallError("TAR_TRUNCATED")
+    header = tarfile.TarInfo(layout.binary_member)
+    header.type = tarfile.REGTYPE
+    header.mode = 0o755
+    header.size = layout.binary_bytes
+    header.uid = metadata.uid
+    header.gid = metadata.gid
+    header.mtime = metadata.mtime
+    header.uname = metadata.uname
+    header.gname = metadata.gname
+    # Full closed-header equality also binds name/type/checksum/UID/link/device/prefix fields.
+    if archive[:_BLOCK] != header.tobuf(
+        format=tarfile.GNU_FORMAT, encoding="ascii", errors="strict"
+    ):
+        raise CliInstallError("TAR_MEMBER_META")
+    end = _BLOCK + layout.binary_bytes
+    padded = end + (-layout.binary_bytes % _BLOCK)
+    if padded + _END_BLOCKS * _BLOCK > len(archive):
+        raise CliInstallError("TAR_TRUNCATED")
+    if archive[end:padded].strip(b"\0"):
+        raise CliInstallError("TAR_MEMBER_META")
+    if archive[padded:].strip(b"\0"):
+        raise CliInstallError("TAR_TRAILING_DATA")
+    return archive[_BLOCK:end]
+
+
+def _layout_json(value: object) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=True, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode("ascii")
+
+
+def _prepared_binding(raw: bytes, layout: _PreparedLayout) -> None:
+    """Reuse the common row binding and bind the prepared binary/trees without any approval."""
+    _binding(raw, layout.bundle, layout.provider, layout.version)
+    data = cast(
+        "dict[str, object]",
+        json.loads(
+            raw.decode("ascii"),
+            object_pairs_hook=_pairs,
+            parse_float=_no_number,
+            parse_constant=_no_number,
+        ),
+    )
+    path = f"bin/{layout.bundle.binary_name}"
+    inventory = [
+        {
+            "path": path,
+            "bytes": layout.binary_bytes,
+            "mode": "0555",
+            "sha256": layout.binary_sha256,
+        }
+    ]
+    rows: list[list[object]] = [
+        ["bin", "dir", 0o755, 0, None],
+        [path, "file", 0o555, layout.binary_bytes, layout.binary_sha256],
+    ]
+    expected: dict[str, object] = {
+        "platform": "linux-arm64",
+        "artifact_format": layout.artifact_format,
+        "tree_format": "trader.cli-tree.v1",
+        "tree_inventory": inventory,
+        "tree_sha256": hashlib.sha256(
+            _layout_json({"format": "trader.cli-tree.v1", "files": inventory}) + b"\n"
+        ).hexdigest(),
+        "candidate_installed_tree_inventory": rows,
+        "candidate_installed_tree_sha256": hashlib.sha256(
+            _layout_json([TREE_FORMAT, rows])
+        ).hexdigest(),
+        "qualification": "STATIC_ARTIFACT_QUALIFIED_RUNTIME_OPEN",
+        "installed_tree_measured": False,
+        "signature_verified": False,
+        "executed": False,
+        "installed": False,
+    }
+    if layout.artifact_format == "tar.gz-single-member":
+        expected.update(
+            member_name=layout.binary_member,
+            binary_bytes=layout.binary_bytes,
+            binary_sha256=layout.binary_sha256,
+        )
+        if data.get("installable", False) is not False:
+            raise CliInstallError("MANIFEST_BINDING")
+    else:
+        expected.update(
+            decoded_binary_path=layout.binary_member,
+            decoded_binary_bytes=layout.binary_bytes,
+            decoded_binary_sha256=layout.binary_sha256,
+            decoded_binary_measured=True,
+            artifact_preparation_complete=True,
+            decoded_provenance="HOST_DATA_ONLY_UNQUALIFIED_FOR_LINUX",
+            payload_encoding="brotli",
+            installable=False,
+            open_reason="INSTALLATION_AND_RUNTIME_OPEN",
+        )
+    for key, value in expected.items():
+        # JSON-byte equality preserves nested bool/int distinctions as well as values.
+        if key not in data or _layout_json(data[key]) != _layout_json(value):
+            raise CliInstallError("MANIFEST_BINDING")
+    if layout.artifact_format == "npm-tgz":
+        wrapper = layout.wrapper
+        if wrapper is None:
+            raise CliInstallError("BUNDLE_NOT_APPROVED")
+        pins = {
+            wrapper.name: ("wrapper", wrapper.size, wrapper.sha256),
+            layout.bundle.artifact_member: (
+                "platform",
+                layout.bundle.artifact_bytes,
+                layout.bundle.artifact_sha256,
+            ),
+        }
+        packages = data.get("npm_packages")
+        if type(packages) is not list or len(packages) != len(pins):
+            raise CliInstallError("MANIFEST_BINDING")
+        seen: set[str] = set()
+        for package in packages:
+            if type(package) is not dict:
+                raise CliInstallError("MANIFEST_BINDING")
+            name = package.get("artifact_path")
+            if type(name) is not str or name not in pins or name in seen:
+                raise CliInstallError("MANIFEST_BINDING")
+            role, size, digest = pins[name]
+            if (
+                package.get("role") != role
+                or type(package.get("bytes")) is not int
+                or package.get("bytes") != size
+                or package.get("sha256") != digest
+                or package.get("integrity_verified") is not True
+            ):
+                raise CliInstallError("MANIFEST_BINDING")
+            seen.add(name)
+
+
+def _private_layout_data(data: bytes, provider: str, version: str) -> tuple[str, bytes]:
+    """Shared codec DATA only. It neither returns VerifiedBundle nor authorizes installation."""
+    if type(data) is not bytes:
+        raise CliInstallError("BUNDLE_INPUT")
+    if type(provider) is not str or type(version) is not str:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    layout = _PREPARED_LAYOUTS.get((provider, version))
+    if layout is None:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    archive = _gunzip(data, layout.bundle)
+    tar_sha256 = hashlib.sha256(archive).hexdigest()
+    if tar_sha256 != layout.bundle.tar_sha256:
+        raise CliInstallError("TAR_DIGEST")
+    if layout.artifact_format == "tar.gz-single-member":
+        artifact, manifest = _members(archive, layout.bundle)
+        _payload_pin(artifact, layout.bundle.artifact_bytes, layout.bundle.artifact_sha256)
+        binary = _vendor_binary(artifact, layout)
+    elif layout.artifact_format == "npm-tgz" and layout.wrapper is not None:
+        names = tuple(
+            sorted(
+                (
+                    layout.wrapper.name,
+                    layout.bundle.artifact_member,
+                    layout.binary_member,
+                    MANIFEST_MEMBER,
+                )
+            )
+        )
+        payloads = dict(zip(names, _member_payloads(archive, names), strict=True))
+        _payload_pin(payloads[layout.wrapper.name], layout.wrapper.size, layout.wrapper.sha256)
+        _payload_pin(
+            payloads[layout.bundle.artifact_member],
+            layout.bundle.artifact_bytes,
+            layout.bundle.artifact_sha256,
+        )
+        binary, manifest = payloads[layout.binary_member], payloads[MANIFEST_MEMBER]
+    else:
+        raise CliInstallError("BUNDLE_NOT_APPROVED")
+    _pinned_binary(binary, layout.binary_bytes, layout.binary_sha256)
+    _prepared_binding(manifest, layout)
+    return tar_sha256, binary
+
+
 def verify_bundle(data: bytes, provider: str, version: str) -> VerifiedBundle:
     """Verify one in-memory bundle against the IMAGE approval table; no filesystem effect."""
     if type(data) is not bytes:
         raise CliInstallError("BUNDLE_INPUT")
     row = _approved(provider, version)
+    return _verified_bundle_payload(data, provider, version, row)
+
+
+def _verified_bundle_payload(
+    data: bytes, provider: str, version: str, row: ApprovedBundle
+) -> VerifiedBundle:
+    prepared = _PREPARED_LAYOUTS.get((provider, version))
+    if prepared is not None:
+        if row != prepared.bundle:
+            raise CliInstallError("BUNDLE_NOT_APPROVED")
+        if prepared.artifact_format == "npm-tgz":
+            raise CliInstallError("BUNDLE_NOT_APPROVED")
+        digest, binary = _private_layout_data(data, provider, version)
+        return VerifiedBundle(provider, version, digest, binary)
     archive = _gunzip(data, row)
     tar_sha256 = hashlib.sha256(archive).hexdigest()
     if tar_sha256 != row.tar_sha256:
         raise CliInstallError("TAR_DIGEST")
     content, manifest = _members(archive, row)
+    if (provider, version) == _OLLAMA_KEY:
+        entries = _ollama_entries(content, row)
+        _ollama_binding(manifest, row, entries)
+        return VerifiedBundle(provider, version, tar_sha256, content, entries)
     _artifact(content, row)
     _binding(manifest, row, provider, version)
     return VerifiedBundle(provider, version, tar_sha256, content)
+
+
+def _private_ollama_bundle(data: bytes) -> VerifiedBundle:
+    """Fixed retained CPU bytes through the original codec, never public approval."""
+    if (
+        type(data) is not bytes
+        or len(data) != _PRIVATE_OLLAMA_BUNDLE_BYTES
+        or hashlib.sha256(data).hexdigest() != _PRIVATE_OLLAMA_BUNDLE_SHA256
+    ):
+        raise CliInstallError("BUNDLE_INPUT")
+    return _verified_bundle_payload(data, *_OLLAMA_KEY, _PRIVATE_OLLAMA_ROW)
 
 
 def _root() -> None:
@@ -666,6 +1315,14 @@ class _Run:
     provider: int = -1
     stage: str | None = None
     provider_residue: str | None = None
+    ollama_stage: bool = False
+    ollama_publication: str = "NOT_PUBLISHED"
+    ollama_result: dict[str, object] | None = None
+    retained_ollama_stage_fd: int | None = None
+    ollama_fd_identities: dict[int, tuple[int, int]] = field(default_factory=dict, repr=False)
+    ollama_retirement_attempted: bool = False
+    ollama_retirement_error: BaseException | None = field(default=None, repr=False)
+    ollama_descriptor: _PrivateOllamaDescriptor | None = field(default=None, repr=False)
 
 
 def _stage(
@@ -690,6 +1347,62 @@ def _stage(
     os.fsync(provider)
 
 
+def _ollama_new_file(parent: int, name: str, entry: _OllamaEntry) -> None:
+    """Write one verified CPU file into the private stage with its immutable mode."""
+    descriptor = os.open(
+        name,
+        os.O_WRONLY | os.O_CREAT | os.O_EXCL | os.O_NOFOLLOW | os.O_CLOEXEC,
+        _CREATE_MODE,
+        dir_fd=parent,
+    )
+    primary: BaseException | None = None
+    try:
+        _write_all(descriptor, entry.content)
+        os.fchmod(descriptor, entry.mode)
+        os.fsync(descriptor)
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_all((descriptor,), original=primary)
+
+
+def _stage_ollama(provider: int, stage: str, verified: VerifiedBundle, state: _Run) -> None:
+    """Prepare only the fixed CPU layout; public v2 publication remains held.
+
+    All names and literal links come from the protected policy. Content and modes were
+    already validated once by verify_bundle; staging does not parse or rehash the bundle.
+    """
+    state.provider = provider
+    state.stage = stage
+    state.ollama_stage = True
+    try:
+        stage_fd = _new_directory(provider, stage, mode=_PRIVATE_MODE)
+    except FileExistsError:
+        state.stage = None
+        raise
+    state.retained_ollama_stage_fd = stage_fd
+    state.held.append(stage_fd)
+    directories = {"": stage_fd}
+    for path in policy.OLLAMA_CPU_DIRECTORIES:
+        parent, _, name = path.rpartition("/")
+        descriptor = _new_directory(directories[parent], name, mode=_PRIVATE_MODE)
+        state.held.append(descriptor)
+        directories[path] = descriptor
+    entries = {entry.path: entry for entry in verified.ollama_entries}
+    for path in policy.OLLAMA_CPU_FILES:
+        parent, _, name = path.rpartition("/")
+        _ollama_new_file(directories[parent], name, entries[path])
+    for path, target in policy.OLLAMA_CPU_LINKS.items():
+        parent, _, name = path.rpartition("/")
+        os.symlink(target, name, dir_fd=directories[parent])
+    for path in reversed(("", *policy.OLLAMA_CPU_DIRECTORIES)):
+        descriptor = directories[path]
+        os.fchmod(descriptor, _FILE_MODE)
+        os.fsync(descriptor)
+    os.fsync(provider)
+
+
 def _report(status: str, verified: VerifiedBundle, measured: str) -> dict[str, object]:
     return {
         "status": status,
@@ -703,6 +1416,323 @@ def _report(status: str, verified: VerifiedBundle, measured: str) -> dict[str, o
         "activated": False,
         "executed": False,
     }
+
+
+def _measure_ollama(path: Path, row: ApprovedBundle, *, code: str) -> str:
+    """The actual protected v2 measurement, selected only by the fixed IMAGE key."""
+    try:
+        measured = policy.installed_tree_sha256(path, *_OLLAMA_KEY)
+    except helper.HelperError as exc:
+        raise _mapped_error(code, exc) from None
+    if measured != row.installed_tree_sha256:
+        raise CliInstallError(code)
+    return measured
+
+
+def _report_ollama(status: str, verified: VerifiedBundle, measured: str) -> dict[str, object]:
+    result = _report(status, verified, measured)
+    result["installed_tree_format"] = policy.OLLAMA_TREE_FORMAT
+    return result
+
+
+def _publish_ollama(
+    bin_root: int, verified: VerifiedBundle, row: ApprovedBundle, state: _Run
+) -> tuple[str, str]:
+    """Private CPU publication mechanics; this function grants no transition admission.
+
+    The public installer remains held. The future protected caller must already own its
+    installation namespace. A failed/ambiguous rename or parent sync never removes a
+    target; its publication state stays visible on the owning failure.
+    """
+    if (verified.provider, verified.version) != _OLLAMA_KEY:
+        raise CliInstallError("BUNDLE_INPUT")
+    provider = _provider(bin_root, verified.provider, state)
+    state.provider = provider
+    state.held.append(provider)
+    directory = _BIN_ROOT / verified.provider
+    if _exists(provider, verified.version):
+        measured = _measure_ollama(directory / verified.version, row, code="INSTALL_TARGET_DIFFERS")
+        state.ollama_result = _report_ollama("CLI_TREE_ALREADY_INSTALLED", verified, measured)
+        state.ollama_publication = "EXISTING_VERIFIED_UNCONFIRMED"
+        os.fsync(provider)
+        state.ollama_publication = "DURABLE"
+        return "CLI_TREE_ALREADY_INSTALLED", measured
+    stage = _STAGING_PREFIX + verified.version + "-" + secrets.token_hex(_STAGING_RANDOM_BYTES)
+    _stage_ollama(provider, stage, verified, state)
+    measured = _measure_ollama(directory / stage, row, code="INSTALL_TREE_DIGEST")
+    state.ollama_result = _report_ollama("CLI_TREE_INSTALLED", verified, measured)
+    state.ollama_publication = "RENAME_UNCONFIRMED"
+    try:
+        _rename_new(provider, stage, verified.version)
+    except CliInstallError:
+        # The original primitive reports a syscall refusal before publication. An
+        # asynchronous exception instead leaves RENAME_UNCONFIRMED, even if it moved.
+        state.ollama_publication = "NOT_PUBLISHED"
+        raise
+    state.stage = None
+    state.ollama_publication = "PUBLISHED_UNCONFIRMED"
+    os.fsync(provider)
+    state.ollama_publication = "DURABLE"
+    return "CLI_TREE_INSTALLED", measured
+
+
+def _ollama_failure_facts(error: BaseException, state: _Run) -> None:
+    """Retain publication debt and any completed result without replacing the primary."""
+    error.add_note("CLI_INSTALL_OLLAMA_PUBLICATION:" + state.ollama_publication)
+    if state.ollama_publication == "DURABLE" and state.ollama_result is not None:
+        error.add_note(
+            "CLI_INSTALL_COMPLETED_RESULT:"
+            + json.dumps(state.ollama_result, sort_keys=True, separators=(",", ":"))
+        )
+
+
+def _private_fd_identity(descriptor: int) -> tuple[int, int]:
+    info = os.fstat(descriptor)
+    return info.st_dev, info.st_ino
+
+
+def _private_capture(state: _Run) -> BaseException | None:
+    errors: list[BaseException] = []
+    descriptors = dict.fromkeys(state.held)
+    if state.retained_ollama_stage_fd is not None:
+        descriptors[state.retained_ollama_stage_fd] = None
+    for descriptor in descriptors:
+        try:
+            state.ollama_fd_identities[descriptor] = _private_fd_identity(descriptor)
+        except BaseException as error:  # noqa: BLE001 -- Preserve every owned capture failure.
+            errors.append(error)
+    return BaseExceptionGroup("Ollama private FD capture", errors) if errors else None
+
+
+def _private_ollama_publish(verified: VerifiedBundle, state: _Run) -> tuple[str, str]:
+    """Original fixed publication inside the separately proved caller mount namespace.
+
+    Neither this Run nor a successful publication proves mount isolation, cold DATA,
+    execution admission or public installation. Only the closed caller owns that proof.
+    """
+    _root()
+    if (
+        (verified.provider, verified.version) != _OLLAMA_KEY
+        or verified.tar_sha256 != _PRIVATE_OLLAMA_ROW.tar_sha256
+        or state.held
+        or state.provider != -1
+        or state.stage is not None
+        or state.ollama_retirement_attempted
+        or state.retained_ollama_stage_fd is not None
+        or state.ollama_fd_identities
+        or state.ollama_descriptor is not None
+    ):
+        raise CliInstallError("BUNDLE_INPUT")
+    primary: BaseException | None = None
+    try:
+        bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
+        state.held.append(bin_root)
+        result = _publish_ollama(bin_root, verified, _PRIVATE_OLLAMA_ROW, state)
+    except BaseException as error:
+        primary = error
+        raise
+    else:
+        return result
+    finally:
+        captured = _private_capture(state)
+        if captured is not None:
+            state.ollama_retirement_error = captured
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "Ollama private publication", [primary, captured]
+                ) from primary
+            raise captured
+
+
+def _private_retire_fd(state: _Run, descriptor: int, identity: tuple[int, int]) -> None:
+    if _private_fd_identity(descriptor) != identity:
+        error = CliInstallError("INSTALL_IO")
+        error.add_note("OLLAMA_PRIVATE_FOREIGN_DESCRIPTOR_PRESERVED")
+        raise error
+    # None forces the original closer to report failure. It never retries a numeric FD.
+    _close_all((descriptor,), original=None)
+    state.ollama_fd_identities.pop(descriptor)
+    if descriptor in state.held:
+        state.held.remove(descriptor)
+    if state.retained_ollama_stage_fd == descriptor:
+        state.retained_ollama_stage_fd = None
+
+
+def _private_run_close(state: _Run) -> None:
+    if state.ollama_retirement_attempted:
+        if state.ollama_retirement_error is not None:
+            raise state.ollama_retirement_error
+        return
+    state.ollama_retirement_attempted = True
+    errors = [] if state.ollama_retirement_error is None else [state.ollama_retirement_error]
+    for descriptor, identity in reversed(tuple(state.ollama_fd_identities.items())):
+        try:
+            _private_retire_fd(state, descriptor, identity)
+        except BaseException as error:  # noqa: BLE001 -- Attempt every independently owned close.
+            errors.append(error)
+    if state.held:
+        unconfirmed = CliInstallError("INSTALL_IO")
+        unconfirmed.add_note("OLLAMA_PRIVATE_RUN_DESCRIPTORS_UNCONFIRMED")
+        errors.append(unconfirmed)
+    if errors:
+        state.ollama_retirement_error = (
+            errors[0]
+            if len(errors) == 1
+            else BaseExceptionGroup("Ollama private Run retirement", errors)
+        )
+        raise state.ollama_retirement_error
+
+
+def _private_ollama_retire(state: _Run, original: BaseException | None = None) -> None:
+    """Only Run resources; the caller owns process/group retirement and mount teardown."""
+    try:
+        if state.ollama_descriptor is None:
+            _private_run_close(state)
+        else:
+            state.ollama_descriptor.close()
+    except BaseException as cleanup:
+        if original is not None:
+            raise BaseExceptionGroup("Ollama private operation", [original, cleanup]) from original
+        raise
+
+
+def _private_binary_identity(info: os.stat_result) -> tuple[int, ...]:
+    return (
+        info.st_dev,
+        info.st_ino,
+        info.st_mode,
+        info.st_uid,
+        info.st_gid,
+        info.st_nlink,
+        info.st_size,
+        info.st_mtime_ns,
+        info.st_ctime_ns,
+    )
+
+
+def _private_stage_binding(state: _Run, verified: VerifiedBundle) -> tuple[Path, str]:
+    stage_fd = state.retained_ollama_stage_fd
+    if (
+        (verified.provider, verified.version) != _OLLAMA_KEY
+        or verified.tar_sha256 != _PRIVATE_OLLAMA_ROW.tar_sha256
+        or stage_fd is None
+        or stage_fd not in state.ollama_fd_identities
+        or state.ollama_retirement_attempted
+        or state.stage is not None
+        or state.ollama_publication != "DURABLE"
+    ):
+        raise CliInstallError("INSTALL_TREE_DIGEST")
+    target = _BIN_ROOT / _OLLAMA_KEY[0] / _OLLAMA_KEY[1]
+    before = _private_fd_identity(stage_fd)
+    info = target.lstat()
+    if before != state.ollama_fd_identities[stage_fd] or before != (info.st_dev, info.st_ino):
+        raise CliInstallError("INSTALL_TARGET_DIFFERS")
+    measured = _measure_ollama(target, _PRIVATE_OLLAMA_ROW, code="INSTALL_TREE_DIGEST")
+    after = target.lstat()
+    if _private_fd_identity(stage_fd) != before or (after.st_dev, after.st_ino) != before:
+        raise CliInstallError("INSTALL_TARGET_DIFFERS")
+    return target, measured
+
+
+class _PrivateOllamaDescriptor:
+    """Retained original staging inode, never an alternative public approval API."""
+
+    def __init__(self, state: _Run, verified: VerifiedBundle) -> None:
+        target, measured = _private_stage_binding(state, verified)
+        stage_fd = state.retained_ollama_stage_fd
+        if stage_fd is None:
+            raise CliInstallError("INSTALL_TREE_DIGEST")
+        self._state, self._verified = state, verified
+        self.binary, self.version, self.tree_sha256 = (
+            target / "bin/ollama",
+            _OLLAMA_KEY[1],
+            measured,
+        )
+        self.uid = helper._UIDS[_OLLAMA_KEY[0]]  # noqa: SLF001 -- Original fixed IMAGE identity.
+        self._owned: list[int] = []
+        self._attempted = False
+        self._error: BaseException | None = None
+        self._closed = False
+        namespace = Path("/proc/self/ns/mnt").stat()
+        self.namespace_identity = namespace.st_dev, namespace.st_ino
+        try:
+            self._directory = os.dup(stage_fd)
+            self._owned.append(self._directory)
+            self._directory_identity = _private_fd_identity(self._directory)
+            self._binary = os.open(self.binary, _INTAKE_FILE_FLAGS)
+            self._owned.append(self._binary)
+            self._binary_identity = _private_binary_identity(os.fstat(self._binary))
+            self.check()
+        except BaseException as primary:
+            try:
+                _close_all(tuple(reversed(self._owned)), original=None)
+            except BaseException as cleanup:  # noqa: BLE001 -- Keep construction and cleanup failures.
+                vars(cleanup)["retained_descriptors"] = tuple(self._owned)
+                raise BaseExceptionGroup(
+                    "Ollama private descriptor construction", [primary, cleanup]
+                ) from primary
+            raise
+
+    @property
+    def binary_identity(self) -> tuple[int, ...]:
+        return self._binary_identity
+
+    def check(self) -> None:
+        if self._error is not None:
+            raise self._error
+        if self._closed:
+            raise CliInstallError("INSTALL_TREE_DIGEST")
+        target, measured = _private_stage_binding(self._state, self._verified)
+        namespace = Path("/proc/self/ns/mnt").stat()
+        if (
+            (namespace.st_dev, namespace.st_ino) != self.namespace_identity
+            or measured != self.tree_sha256
+            or _private_fd_identity(self._directory) != self._directory_identity
+            or self._directory_identity != (target.lstat().st_dev, target.lstat().st_ino)
+            or _private_binary_identity(os.fstat(self._binary)) != self._binary_identity
+            or _private_binary_identity(self.binary.lstat()) != self._binary_identity
+        ):
+            raise CliInstallError("INSTALL_TARGET_DIFFERS")
+
+    def command(self) -> tuple[str, str]:
+        self.check()
+        return str(self.binary), "serve"
+
+    def close(self) -> None:
+        if self._attempted:
+            if self._error is not None:
+                raise self._error
+            return
+        self._attempted = True
+        errors: list[BaseException] = []
+        try:
+            _close_all(tuple(reversed(self._owned)), original=None)
+        except BaseException as error:  # noqa: BLE001 -- Still retire the original Run.
+            vars(error)["retained_descriptors"] = tuple(self._owned)
+            errors.append(error)
+        else:
+            self._owned.clear()
+        try:
+            _private_run_close(self._state)
+        except BaseException as error:  # noqa: BLE001 -- Preserve both independent retirements.
+            errors.append(error)
+        if errors:
+            self._error = (
+                errors[0]
+                if len(errors) == 1
+                else BaseExceptionGroup("Ollama private descriptor retirement", errors)
+            )
+            raise self._error
+        self._closed = True
+
+
+def _private_ollama_descriptor(state: _Run, verified: VerifiedBundle) -> _PrivateOllamaDescriptor:
+    _root()
+    if state.ollama_descriptor is not None:
+        raise CliInstallError("INSTALL_BUSY")
+    descriptor = _PrivateOllamaDescriptor(state, verified)
+    state.ollama_descriptor = descriptor
+    return descriptor
 
 
 def _publish(
@@ -783,6 +1813,63 @@ def _remove_stage(provider: int, stage: str, binary: str) -> bool:
     return True
 
 
+def _clear_ollama_directory(directory: int, prefix: str) -> None:
+    """Retire only fixed names in this run's owned private CPU stage, never unknown names."""
+    os.fchmod(directory, _PRIVATE_MODE)
+    for path in (*policy.OLLAMA_CPU_FILES, *policy.OLLAMA_CPU_LINKS):
+        parent, _, name = path.rpartition("/")
+        if parent == prefix:
+            _remove_name(directory, name, is_directory=False)
+    for path in reversed(policy.OLLAMA_CPU_DIRECTORIES):
+        parent, _, name = path.rpartition("/")
+        if parent != prefix:
+            continue
+        try:
+            child = os.open(name, _DIRECTORY_FLAGS, dir_fd=directory)
+        except FileNotFoundError:
+            continue
+        primary: BaseException | None = None
+        try:
+            _clear_ollama_directory(child, path)
+        except BaseException as exc:
+            primary = exc
+            raise
+        finally:
+            _close_all((child,), original=primary)
+        _remove_name(directory, name, is_directory=True)
+    os.fsync(directory)
+
+
+def _remove_ollama_stage(provider: int, stage: str) -> bool:
+    """Clean the owned CPU stage; interruption, unknown entries and failed closes stay debt."""
+    try:
+        descriptor = os.open(stage, _DIRECTORY_FLAGS, dir_fd=provider)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    primary: BaseException | None = None
+    try:
+        _clear_ollama_directory(descriptor, "")
+    except OSError as exc:
+        primary = exc
+    except BaseException as exc:
+        primary = exc
+        raise
+    finally:
+        _close_all((descriptor,), original=primary)
+    if primary is not None:
+        return False
+    try:
+        os.rmdir(stage, dir_fd=provider)
+        os.fsync(provider)
+    except FileNotFoundError:
+        return True
+    except OSError:
+        return False
+    return True
+
+
 def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ...]:
     """Best-effort removal of this run's own staging tree; what stays is visible debt.
 
@@ -794,39 +1881,78 @@ def _cleanup(state: _Run, binary: str, original: BaseException) -> tuple[str, ..
     if state.stage is None:
         return ()
     try:
-        removed = _remove_stage(state.provider, state.stage, binary)
+        removed = (
+            _remove_ollama_stage(state.provider, state.stage)
+            if state.ollama_stage
+            else _remove_stage(state.provider, state.stage, binary)
+        )
     except BaseException:  # noqa: BLE001 - the original failure stays the raised one.
         original.add_note("CLI_INSTALL_REMOVE_FAILED")
         removed = False
     return () if removed else (state.stage,)
 
 
-def install_tree(verified: VerifiedBundle) -> dict[str, object]:
-    """Install one immutable root tree; preserve the first failure and any cleanup debt."""
-    _root()
-    row = _APPROVED[(verified.provider, verified.version)]
+def _tree_transaction(verified: VerifiedBundle, row: ApprovedBundle) -> dict[str, object]:
+    """Shared private mechanics, not an admission API or an alternative installer.
+
+    v1 retains its original lock and transaction. The private v2 branch is exercised
+    only under synthetic owned custody until the actual P6 admission fact exists.
+    """
     bin_root = _directory(_BIN_ROOT, code="INSTALL_PARENT")
     state = _Run()
+    ollama = (verified.provider, verified.version) == _OLLAMA_KEY
     primary: BaseException | None = None
     try:
-        _lock(bin_root)
-        status, measured = _publish(bin_root, verified, row, state)
+        if ollama:
+            status, measured = _publish_ollama(bin_root, verified, row, state)
+        else:
+            _lock(bin_root)
+            status, measured = _publish(bin_root, verified, row, state)
     except CliInstallError as exc:
         primary = exc
         _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
+        if ollama:
+            _ollama_failure_facts(exc, state)
         raise
     except OSError as exc:
         primary = _mapped_error("INSTALL_IO", exc)
         _cleanup_note(primary, _cleanup(state, row.binary_name, primary))
+        if ollama:
+            _ollama_failure_facts(primary, state)
         raise primary from None
     except BaseException as exc:
         primary = exc
         _cleanup_note(exc, _cleanup(state, row.binary_name, exc))
+        if ollama:
+            _ollama_failure_facts(exc, state)
         raise
     finally:
         # A failed close after a successful publish is still a refusal, never success.
-        _close_all((*reversed(state.held), bin_root), original=primary)
-    return _report(status, verified, measured)
+        try:
+            _close_all((*reversed(state.held), bin_root), original=primary)
+        except BaseException as exc:
+            if ollama and primary is not None:
+                primary.add_note("CLI_INSTALL_RETIREMENT_UNCONFIRMED")
+                raise primary from None
+            if ollama:
+                _ollama_failure_facts(exc, state)
+            raise
+    return (
+        cast("dict[str, object]", state.ollama_result)
+        if ollama
+        else _report(status, verified, measured)
+    )
+
+
+def install_tree(verified: VerifiedBundle) -> dict[str, object]:
+    """Install one immutable root tree; preserve the first failure and any cleanup debt."""
+    _root()
+    row = _APPROVED[(verified.provider, verified.version)]
+    if (verified.provider, verified.version) == policy.OLLAMA_CPU_KEY:
+        # No trusted cold-IMAGE/old-generation retirement proof exists on this base yet.
+        # Private v2 mechanics cannot authorize the public transition.
+        raise CliInstallError("INSTALL_TRANSITION_HELD")
+    return _tree_transaction(verified, row)
 
 
 def _listed(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
@@ -843,13 +1969,28 @@ def _listed(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
     return ("INSTALLED" if measured == row.installed_tree_sha256 else "DIFFERS"), measured
 
 
+def _listed_ollama(target: Path, row: ApprovedBundle) -> tuple[str, str | None]:
+    try:
+        target.lstat()
+    except FileNotFoundError:
+        return "ABSENT", None
+    except OSError:
+        return "REFUSED", None
+    try:
+        measured = policy.installed_tree_sha256(target, *_OLLAMA_KEY)
+    except (helper.HelperError, OSError):
+        return "REFUSED", None
+    return ("INSTALLED" if measured == row.installed_tree_sha256 else "DIFFERS"), measured
+
+
 def list_installed() -> dict[str, object]:
     """Read-only cli-list DATA for every IMAGE-approved row; never repairs or removes."""
     _close_all((_directory(_BIN_ROOT, code="LIST_PARENT"),), code="LIST_PARENT")
     rows: list[dict[str, object]] = []
     for provider, version in sorted(_APPROVED):
         target = _BIN_ROOT / provider / version
-        state, measured = _listed(target, _APPROVED[(provider, version)])
+        listed = _listed_ollama if (provider, version) == _OLLAMA_KEY else _listed
+        state, measured = listed(target, _APPROVED[(provider, version)])
         rows.append(
             {
                 "provider": provider,

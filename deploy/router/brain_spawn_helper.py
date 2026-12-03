@@ -616,6 +616,49 @@ def _root_file(path: Path) -> None:
         raise HelperError("unprotected IMAGE file")
 
 
+_OLLAMA_CPU_BINARY: Final = Path("/data/bin/ollama/0.40.3/bin/ollama")
+_OLLAMA_IMMUTABLE_MODE: Final = 0o555
+
+
+def _ollama_cpu_launch(launch: Launch) -> bool:
+    return (
+        type(launch) is Launch
+        and launch.provider == "ollama"
+        and launch.binary == _OLLAMA_CPU_BINARY
+    )
+
+
+def _ollama_cli_file(launch: Launch, policy: RootPolicy | None) -> None:
+    """Only an actual trusted installed-tree check admits immutable CPU ancestors."""
+    if policy is None:
+        raise HeldError("Ollama installed tree proof required")
+    policy.verify_tree(launch)
+    path = launch.binary
+    if not path.is_absolute() or path != Path(os.path.normpath(str(path))):
+        raise HelperError("absolute normalized path required")
+    immutable = {path.parent, path.parent.parent}
+    legacy = AccountEntry("dir", ".", frozenset({0o711, 0o755}))
+    for parent in reversed(path.parents):
+        details = parent.lstat()
+        if parent in immutable:
+            if (
+                not stat.S_ISDIR(details.st_mode)
+                or details.st_uid != 0
+                or stat.S_IMODE(details.st_mode) != _OLLAMA_IMMUTABLE_MODE
+            ):
+                raise HelperError("unprotected immutable Ollama ancestor")
+        elif _entry_refusal(details, legacy, 0, ancestor=True) is not None:
+            raise HelperError("unprotected IMAGE ancestor")
+    details = path.lstat()
+    if (
+        not stat.S_ISREG(details.st_mode)
+        or details.st_uid != 0
+        or stat.S_IMODE(details.st_mode) != _OLLAMA_IMMUTABLE_MODE
+        or details.st_nlink != 1
+    ):
+        raise HelperError("unprotected IMAGE file")
+
+
 def _directory(path: Path, uid: int, mode: int) -> None:
     _root_parents(path)
     details = path.lstat()
@@ -642,7 +685,7 @@ def _require_home(launch: Launch) -> None:
         raise AccountMetadataRefusedError("account HOME custody refused") from None
 
 
-def _launch_selection(launch: Launch) -> int:
+def _launch_selection(launch: Launch, *, policy: RootPolicy | None = None) -> int:
     if type(launch) is not Launch or _UIDS.get(launch.provider) != launch.cli_uid:
         raise HelperError("invalid trusted provider binding")
     pin = launch.tree_sha256
@@ -659,14 +702,21 @@ def _launch_selection(launch: Launch) -> int:
     ):
         raise HelperError("invalid trusted launch prerequisite")
     try:
-        _root_file(launch.binary)
+        if _ollama_cpu_launch(launch):
+            _ollama_cli_file(launch, policy)
+        else:
+            _root_file(launch.binary)
     except FileNotFoundError:
         raise HeldError("approved CLI is not installed") from None
     return timeout
 
 
-def _launch(launch: Launch) -> int:
-    timeout = _launch_selection(launch)
+def _launch(launch: Launch, *, policy: RootPolicy | None = None) -> int:
+    timeout = (
+        _launch_selection(launch, policy=policy)
+        if _ollama_cpu_launch(launch)
+        else _launch_selection(launch)
+    )
     try:
         _require_home(launch)
     except (HelperError, OSError):
@@ -1675,9 +1725,9 @@ def _bind_exchange(launch: Launch, exchange: _Exchange) -> None:
     exchange.interactive = launch.mode != "CALL"
 
 
-def _bind_launch(launch: Launch, exchange: _Exchange) -> int:
+def _bind_launch(launch: Launch, exchange: _Exchange, *, policy: RootPolicy | None = None) -> int:
     _bind_exchange(launch, exchange)
-    return _launch(launch)
+    return _launch(launch, policy=policy) if _ollama_cpu_launch(launch) else _launch(launch)
 
 
 def _prelaunch_peer(connection: socket.socket) -> None:
@@ -1704,8 +1754,11 @@ def _prepare_bound_launch(
     _bind_exchange(launch, exchange)
     if launch.protocol_version != 1:
         raise HeldError("account operations require existing strict completion protocol")
-    _launch_selection(launch)
-    policy.verify_tree(launch)
+    if _ollama_cpu_launch(launch):
+        _launch_selection(launch, policy=policy)
+    else:
+        _launch_selection(launch)
+        policy.verify_tree(launch)
     try:
         _sweep_orphans(launch.cli_uid, clock)
     except BaseException:
@@ -1722,8 +1775,11 @@ def _prepare_bound_launch(
         or prepared.home_custody is None
     ):
         raise HeldError("leased account preparation returned no actual custody")
-    timeout = _launch(prepared)
-    policy.verify_tree(prepared)
+    timeout = (
+        _launch(prepared, policy=policy) if _ollama_cpu_launch(prepared) else _launch(prepared)
+    )
+    if not _ollama_cpu_launch(prepared):
+        policy.verify_tree(prepared)
     _prelaunch_peer(connection)
     _require_account(prepared)
     return prepared, timeout
@@ -1732,8 +1788,13 @@ def _prepare_bound_launch(
 def _prepare_launch(
     launch: Launch, policy: RootPolicy, clock: ClockPort, exchange: _Exchange
 ) -> int:
-    timeout = _bind_launch(launch, exchange)
-    policy.verify_tree(launch)
+    timeout = (
+        _bind_launch(launch, exchange, policy=policy)
+        if _ollama_cpu_launch(launch)
+        else _bind_launch(launch, exchange)
+    )
+    if not _ollama_cpu_launch(launch):
+        policy.verify_tree(launch)
     try:
         _sweep_orphans(launch.cli_uid, clock)
     except BaseException:

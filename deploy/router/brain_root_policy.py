@@ -126,7 +126,7 @@ _TOKEN: Final = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 _PIN: Final = re.compile(r"[0-9a-f]{64}")
 _ENV: Final = re.compile(r"[A-Z][A-Z0-9_]*")
 _SUBSTITUTION: Final = re.compile(r"\{([a-z][a-z0-9_]*)\}")
-_SCHEMA: Final = re.compile(r"brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}")
+_SCHEMA: Final = re.compile(r"(?:brain\.[a-z][a-z0-9_]{0,62}\.v[1-9][0-9]{0,3}|review\.v2)")
 _JSON_STRING: Final = re.compile(r'"(?:[^"\\]++|\\.)*+"', re.DOTALL)
 _FORBIDDEN: Final = frozenset(
     {
@@ -385,6 +385,216 @@ def tree_sha256(root: Path) -> str:
         "ascii"
     )
     return hashlib.sha256(data).hexdigest()
+
+
+# Closed CPU layout from the original Ollama0.40.3 Linux-arm64 release.
+# Other providers keep tree_sha256's original v1 format and modes.
+OLLAMA_CPU_KEY: Final = ("ollama", "0.40.3")
+OLLAMA_TREE_FORMAT: Final = "brain.cli.tree.v2"
+OLLAMA_CPU_DIRECTORIES: Final = ("bin", "lib", "lib/ollama")
+OLLAMA_CPU_FILES: Final = MappingProxyType(
+    {
+        "bin/ollama": 0o555,
+        "lib/ollama/CPP_HTTPLIB_LICENSE": 0o444,
+        "lib/ollama/GO_LICENSE": 0o444,
+        "lib/ollama/LLAMA_CPP_LICENSE": 0o444,
+        "lib/ollama/LLAMA_CPP_VENDORS_LICENSE": 0o444,
+        "lib/ollama/libggml-base.so.0.25.3": 0o555,
+        "lib/ollama/libggml-cpu-armv8.0_1.so": 0o444,
+        "lib/ollama/libggml-cpu-armv8.2_1.so": 0o444,
+        "lib/ollama/libggml-cpu-armv8.2_2.so": 0o444,
+        "lib/ollama/libggml-cpu-armv8.2_3.so": 0o444,
+        "lib/ollama/libggml-cpu-armv8.6_1.so": 0o444,
+        "lib/ollama/libggml-cpu-armv8.6_2.so": 0o444,
+        "lib/ollama/libggml-cpu-armv9.2_1.so": 0o444,
+        "lib/ollama/libggml-cpu-armv9.2_2.so": 0o444,
+        "lib/ollama/libggml.so.0.25.3": 0o555,
+        "lib/ollama/libgomp.so.1.0.0": 0o555,
+        "lib/ollama/libllama-common.so.0.5.0": 0o555,
+        "lib/ollama/libllama-quantize-impl.so": 0o555,
+        "lib/ollama/libllama-server-impl.so": 0o555,
+        "lib/ollama/libllama.so.0.5.0": 0o555,
+        "lib/ollama/libmtmd.so.0.5.0": 0o555,
+        "lib/ollama/libomp.so": 0o555,
+        "lib/ollama/llama-quantize": 0o555,
+        "lib/ollama/llama-server": 0o555,
+    }
+)
+OLLAMA_CPU_LINKS: Final = MappingProxyType(
+    {
+        "lib/ollama/libggml-base.so": "libggml-base.so.0",
+        "lib/ollama/libggml-base.so.0": "libggml-base.so.0.25.3",
+        "lib/ollama/libggml.so": "libggml.so.0",
+        "lib/ollama/libggml.so.0": "libggml.so.0.25.3",
+        "lib/ollama/libgomp.so.1": "libgomp.so.1.0.0",
+        "lib/ollama/libllama-common.so": "libllama-common.so.0",
+        "lib/ollama/libllama-common.so.0": "libllama-common.so.0.5.0",
+        "lib/ollama/libllama.so": "libllama.so.0",
+        "lib/ollama/libllama.so.0": "libllama.so.0.5.0",
+        "lib/ollama/libmtmd.so": "libmtmd.so.0",
+        "lib/ollama/libmtmd.so.0": "libmtmd.so.0.5.0",
+    }
+)
+_OLLAMA_DIRECTORY_MODE: Final = 0o555
+_OLLAMA_LINK_MODE: Final = 0o777
+_OLLAMA_FILE_LIMIT: Final = 512 * 1024 * 1024
+_OLLAMA_DIRECTORY_FLAGS: Final = os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC
+
+
+def ollama_link_leaf(path: str, target: str) -> str:
+    """Only the eleven original literal relative links may name a CPU file."""
+    if OLLAMA_CPU_LINKS.get(path) != target:
+        raise helper.HelperError("Ollama literal link target refused")
+    current = path
+    seen: set[str] = set()
+    while current in OLLAMA_CPU_LINKS:
+        if current in seen:
+            raise helper.HelperError("Ollama link cycle refused")
+        seen.add(current)
+        literal = OLLAMA_CPU_LINKS[current]
+        if not literal or "/" in literal or "\\" in literal or literal in {".", ".."}:
+            raise helper.HelperError("Ollama link escape refused")
+        current = "lib/ollama/" + literal
+    if current not in OLLAMA_CPU_FILES:
+        raise helper.HelperError("Ollama link terminal refused")
+    return current
+
+
+def _ollama_close(descriptor: int, primary: BaseException | None) -> None:
+    """Retire the owning operation's FD; ambient caller exceptions are irrelevant."""
+    try:
+        os.close(descriptor)
+    except BaseException:  # Cleanup cannot replace this operation's primary.
+        if primary is None:
+            raise
+        primary.add_note("OLLAMA_TREE_FD_CLOSE_UNCONFIRMED")
+
+
+def _ollama_file(parent: int, name: str, before: os.stat_result) -> tuple[int, str]:
+    descriptor = os.open(
+        name, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC | os.O_NONBLOCK, dir_fd=parent
+    )
+    primary: BaseException | None = None
+    try:
+        identity = _file_identity(before)
+        if (
+            _file_identity(os.fstat(descriptor)) != identity
+            or before.st_nlink != 1
+            or not 0 < before.st_size <= _OLLAMA_FILE_LIMIT
+        ):
+            raise helper.HelperError("Ollama file identity refused")  # noqa: TRY301 -- FD primary.
+        digest = hashlib.sha256()
+        count = 0
+        while chunk := os.read(descriptor, _READ_CHUNK):
+            count += len(chunk)
+            if count > before.st_size:
+                raise helper.HelperError("Ollama file changed")  # noqa: TRY301 -- FD primary.
+            digest.update(chunk)
+        if (
+            count != before.st_size
+            or _file_identity(os.fstat(descriptor)) != identity
+            or _file_identity(os.stat(name, dir_fd=parent, follow_symlinks=False)) != identity
+        ):
+            raise helper.HelperError("Ollama file changed")  # noqa: TRY301 -- FD primary.
+        return count, digest.hexdigest()
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _ollama_close(descriptor, primary)
+
+
+def _ollama_child(
+    directory: int, name: str, path: str, details: os.stat_result, rows: list[list[object]]
+) -> None:
+    child = os.open(name, _OLLAMA_DIRECTORY_FLAGS, dir_fd=directory)
+    primary: BaseException | None = None
+    try:
+        if _file_identity(os.fstat(child)) != _file_identity(details):
+            raise helper.HelperError("Ollama directory changed")  # noqa: TRY301 -- FD primary.
+        rows.append([path, "dir", _OLLAMA_DIRECTORY_MODE, 0, None, None])
+        _ollama_walk(child, path + "/", rows)
+        if _file_identity(os.stat(name, dir_fd=directory, follow_symlinks=False)) != _file_identity(
+            details
+        ):
+            raise helper.HelperError("Ollama directory changed")  # noqa: TRY301 -- FD primary.
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _ollama_close(child, primary)
+
+
+def _ollama_walk(directory: int, prefix: str, rows: list[list[object]]) -> None:
+    before = os.fstat(directory)
+    if not stat.S_ISDIR(before.st_mode) or (
+        before.st_uid,
+        before.st_gid,
+        stat.S_IMODE(before.st_mode),
+    ) != (0, 0, _OLLAMA_DIRECTORY_MODE):
+        raise helper.HelperError("Ollama immutable directory refused")
+    for name in sorted(os.listdir(directory)):
+        path = prefix + name
+        details = os.stat(name, dir_fd=directory, follow_symlinks=False)
+        mode = stat.S_IMODE(details.st_mode)
+        if (details.st_uid, details.st_gid) != (0, 0):
+            raise helper.HelperError("Ollama tree is foreign-owned")
+        if path in OLLAMA_CPU_DIRECTORIES and stat.S_ISDIR(details.st_mode):
+            if mode != _OLLAMA_DIRECTORY_MODE:
+                raise helper.HelperError("Ollama immutable directory refused")
+            _ollama_child(directory, name, path, details, rows)
+        elif path in OLLAMA_CPU_FILES and stat.S_ISREG(details.st_mode):
+            if mode != OLLAMA_CPU_FILES[path]:
+                raise helper.HelperError("Ollama immutable file mode refused")
+            size, digest = _ollama_file(directory, name, details)
+            rows.append([path, "file", mode, size, digest, None])
+        elif path in OLLAMA_CPU_LINKS and stat.S_ISLNK(details.st_mode):
+            if mode != _OLLAMA_LINK_MODE or details.st_nlink != 1:
+                raise helper.HelperError("Ollama link identity refused")
+            target = os.readlink(name, dir_fd=directory)
+            ollama_link_leaf(path, target)
+            if _file_identity(
+                os.stat(name, dir_fd=directory, follow_symlinks=False)
+            ) != _file_identity(details):
+                raise helper.HelperError("Ollama link changed")
+            rows.append([path, "symlink", mode, 0, None, target])
+        else:
+            raise helper.HelperError("Ollama CPU tree entry refused")
+    if _file_identity(os.fstat(directory)) != _file_identity(before):
+        raise helper.HelperError("Ollama directory changed")
+
+
+def ollama_tree_sha256(root: Path) -> str:
+    """Measure only the closed immutable Ollama CPU v2 layout without following links."""
+    helper._root_parents(root)  # noqa: SLF001 -- Same IMAGE ancestor custody; no caller flag.
+    descriptor = os.open(root, _OLLAMA_DIRECTORY_FLAGS)
+    rows: list[list[object]] = []
+    primary: BaseException | None = None
+    try:
+        before = os.fstat(descriptor)
+        if _file_identity(root.lstat()) != _file_identity(before):
+            raise helper.HelperError("Ollama root directory changed")  # noqa: TRY301 -- FD primary.
+        _ollama_walk(descriptor, "", rows)
+        if _file_identity(root.lstat()) != _file_identity(before):
+            raise helper.HelperError("Ollama root directory changed")  # noqa: TRY301 -- FD primary.
+    except BaseException as error:
+        primary = error
+        raise
+    finally:
+        _ollama_close(descriptor, primary)
+    expected = set(OLLAMA_CPU_DIRECTORIES) | set(OLLAMA_CPU_FILES) | set(OLLAMA_CPU_LINKS)
+    if {row[0] for row in rows} != expected:
+        raise helper.HelperError("Ollama CPU tree is incomplete")
+    rows.sort(key=lambda row: cast("str", row[0]))
+    encoded = json.dumps(
+        [OLLAMA_TREE_FORMAT, rows], ensure_ascii=True, separators=(",", ":")
+    ).encode("ascii")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def installed_tree_sha256(root: Path, provider: str, version: str) -> str:
+    """Choose the format from the closed IMAGE provider/version selection only."""
+    return ollama_tree_sha256(root) if (provider, version) == OLLAMA_CPU_KEY else tree_sha256(root)
 
 
 @dataclass(frozen=True, slots=True)
@@ -832,6 +1042,21 @@ class _ClockReplyOperation:
         )
 
 
+def _validate_ollama_policy_limits(value: object) -> None:
+    bounds = {
+        "num_thread": (1, 16),
+        "num_ctx": (1, 131072),
+        "num_predict": (1, 32768),
+        "timeout_s": (60, 900),
+        "max_response_bytes": (1, 4194304),
+    }
+    if type(value) is not dict or set(value) != set(bounds):
+        raise helper.HeldError("protected Ollama limit schema unavailable")
+    for name, (low, high) in bounds.items():
+        if type(value[name]) is not int or not low <= value[name] <= high:
+            raise helper.HeldError("protected Ollama limit value unavailable")
+
+
 def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
     value = _json(data)
     names = {
@@ -848,7 +1073,7 @@ def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
     }
     if (
         type(value) is not dict
-        or set(value) != names | {"format"}
+        or set(value) not in (names | {"format"}, names | {"format", "ollama_local_limits"})
         or value["format"] != "brain.runtime-policy.v1"
         or (
             json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=True) + "\n"
@@ -868,6 +1093,8 @@ def _decode_clock_budgets(data: bytes) -> tuple[int, int]:
             300000 if name in bounded else 2**63 - 1
         ):
             raise helper.HeldError("protected clock budget value unavailable")
+    if "ollama_local_limits" in value:
+        _validate_ollama_policy_limits(value["ollama_local_limits"])
     return value["attestd_frame_timeout_ms"], value["helper_cleanup_timeout_ms"]
 
 
@@ -1385,7 +1612,7 @@ class RootPolicy:
         ):
             raise helper.HelperError("launch no longer matches approved profile")
         if (
-            tree_sha256(row.binary.parent.parent) != row.pin
+            installed_tree_sha256(row.binary.parent.parent, row.provider, row.version) != row.pin
             or not row.binary.lstat().st_mode & 0o111
         ):
             raise helper.HelperError("installed CLI tree differs from approved pin")
@@ -1424,6 +1651,12 @@ class RootPolicy:
         if argv is None:
             raise helper.HeldError("frozen command unavailable")
         env = tuple((name, _render(text, values)) for name, text in row.env)
+        if row.provider == "ollama" and command == "VERSION":
+            if sum(name == "OLLAMA_HOST" for name, _text in env) != 1:
+                raise helper.HeldError("Ollama VERSION environment unavailable")
+            env = tuple(
+                (name, "127.0.0.1:0" if name == "OLLAMA_HOST" else text) for name, text in env
+            )
         if launch.mode != "CALL":
             env = tuple((name, "xterm-256color" if name == "TERM" else text) for name, text in env)
         return helper.Invocation(

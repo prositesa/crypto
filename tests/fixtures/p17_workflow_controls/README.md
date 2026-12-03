@@ -11,9 +11,11 @@ public Git inputs plus 13 controller/workflow/helper/metadata files. Private
 Library and receiver-only provenance remain excluded. Nothing is a production
 asset or distribution input.
 
-The three existing controllers and original P7 harness define the whole matrix.
-The browser controller receives only its existing DATA constant patches. No
-function, class, oracle, grammar or allowlist changes. The real isolated Git,
+The existing controllers and original P7 harness define the matrix. This child
+uses actual adopted a7fc/d90d parents and adds only the Node/dependency mixed-mode
+parser/direct-receipt negative pair to the existing composed controller. Both
+refuse before path/Git/child I/O. Node/browser control functions, public inputs,
+profile, immutable record and grammar remain unchanged. The real isolated Git,
 worktree, receipt, archive and cleanup mechanics execute on Linux; only the
 original P7 simulated Gate child supplies telemetry DATA. No Node, npm, Chromium,
 Docker or public package archives are required by this inner CLI. Its result

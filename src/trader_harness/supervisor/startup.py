@@ -17,14 +17,16 @@ from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from enum import StrEnum
 from pathlib import Path
-from typing import Final, NoReturn
+from typing import Final, NoReturn, Protocol
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_specs import ProviderSpec, spec_of
 from trader_domain.brain_wire import RunnerHello
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, Clock, SystemClock
+from trader_harness.providers.local.backend import OwnedLocalBackend
+from trader_harness.providers.local.ollama import LocalLimits
 from trader_harness.supervisor.control_worker import ControlWorker, ControlWorkerError
 from trader_harness.supervisor.invocation import (
     InvocationSession,
@@ -143,6 +145,7 @@ class StartupSettings:
     provider: ProviderId
     transport: InvocationTransport
     observation_max_age_ms: int
+    local_limits: LocalLimits | None = None
 
     def __post_init__(self) -> None:
         if type(self.provider) is not ProviderId or type(self.transport) is not InvocationTransport:
@@ -153,6 +156,12 @@ class StartupSettings:
             or not 0 < self.observation_max_age_ms <= MAX_INT64
         ):
             raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+        if self.provider is ProviderId.OLLAMA:
+            if type(self.local_limits) is not LocalLimits:
+                raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+            self.local_limits.__post_init__()
+        elif self.local_limits is not None:
+            raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -162,6 +171,22 @@ class InstalledCliObservation:
     spec: ProviderSpec
     cli_version: str
     tree_sha256: str
+
+
+class LocalBackendFactory(Protocol):
+    """Composition supplies actual readiness/version and produced LocalLimits.
+
+    No implementation or defaults exist here. A factory is not an observation,
+    a profile or permission; the original installed reader and Core gates remain.
+    """
+
+    def create(
+        self,
+        observation: InstalledCliObservation,
+        hello: RunnerHello,
+        clock: Clock,
+        limits: LocalLimits,
+    ) -> OwnedLocalBackend: ...
 
 
 class _Parser(argparse.ArgumentParser):
@@ -197,9 +222,23 @@ def parse_settings(argv: Sequence[str] | None = None) -> StartupSettings:
         "observation-max-age-ms",
     ):
         parser.add_argument("--" + name, required=True)
+    for name in ("num-thread", "num-ctx", "num-predict", "timeout-s", "max-response-bytes"):
+        parser.add_argument("--local-" + name)
     args = parser.parse_args(argv)
     try:
         provider = ProviderId(args.provider)
+        local_values = (
+            args.local_num_thread,
+            args.local_num_ctx,
+            args.local_num_predict,
+            args.local_timeout_s,
+            args.local_max_response_bytes,
+        )
+        local_limits = None
+        if any(value is not None for value in local_values):
+            if provider is not ProviderId.OLLAMA or any(value is None for value in local_values):
+                raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+            local_limits = LocalLimits(*(_positive(value) for value in local_values))
         transport = InvocationTransport(
             Path(args.link),
             _positive(args.core_frame_timeout_ms),
@@ -209,7 +248,9 @@ def parse_settings(argv: Sequence[str] | None = None) -> StartupSettings:
             _positive(args.cancel_timeout_ms),
             _positive(args.control_queue_size),
         )
-        return StartupSettings(provider, transport, _positive(args.observation_max_age_ms))
+        return StartupSettings(
+            provider, transport, _positive(args.observation_max_age_ms), local_limits
+        )
     except (ValueError, TypeError, InvocationSessionError):
         raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE) from None
 
@@ -426,7 +467,9 @@ async def _serve_connected(
         await _shield_shutdown(closing)
 
 
-async def bootstrap(settings: StartupSettings) -> None:
+async def bootstrap(
+    settings: StartupSettings, *, local_factory: LocalBackendFactory | None = None
+) -> None:
     """Real Linux composition, one SystemClock, one HELLO and one native session.
 
     This observes no account home and creates no account label. The existing Core
@@ -452,7 +495,25 @@ async def bootstrap(settings: StartupSettings) -> None:
     installation = RunnerInstallation(
         spec, Path("/home/ai") / spec.provider.value.removesuffix("_cli")
     )
-    session = InvocationSession(installation, hello, clock, settings.transport)
+    local_backend = None
+    if settings.provider is ProviderId.OLLAMA:
+        if local_factory is None or settings.local_limits is None:
+            raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+        local_backend = local_factory.create(observed, hello, clock, settings.local_limits)
+        if type(local_backend) is not OwnedLocalBackend:
+            raise StartupHeldError(StartupCode.CONFIGURATION_UNAVAILABLE)
+    try:
+        session = InvocationSession(
+            installation, hello, clock, settings.transport, local_backend=local_backend
+        )
+    except BaseException as primary:
+        if local_backend is not None:
+            try:
+                await _shield_shutdown(asyncio.create_task(local_backend.aclose()))
+            except BaseException as cleanup:
+                primary.add_note("LOCAL_BACKEND_RETIREMENT_UNCONFIRMED")
+                raise primary from cleanup
+        raise
     try:
         await session.connect()  # Actual uid1001 and exact HELLO echo before work.
         controls = ControlWorker(

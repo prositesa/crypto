@@ -121,15 +121,19 @@ from trader.marketdata.universe import (
     UniverseUpdate,
     WatchResult,
 )
+from trader_domain.candles import Candle, CandleKind, CandleSource, Timeframe, kline_weight
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.clock_service import OwnedClockService
 from trader_domain.contract_family import ContractRecord, ContractVenue
 from trader_domain.market_models import (
+    MAX_INT64,
     HubQuoteStatistics24hRead,
+    KlinePage,
     Listing,
     QuoteStatistics24hObservation,
     StreamHost,
     StreamKind,
+    TradingSchedule,
     stream_host_for,
 )
 from trader_domain.market_ports import (
@@ -1017,6 +1021,76 @@ class MarketHub:
     def set_kline_handler(self, handler: KlineHandler | None) -> None:
         """Choose where the stream klines of listed symbols go (task T14); None: nowhere."""
         self._store.set_kline_handler(handler)
+
+    async def label_klines_snapshot(
+        self, symbol: str, *, end_ms: int, limit: int
+    ) -> tuple[KlinePage, int]:
+        """Read original closed1m DATA through the same metered REST and clock.
+
+        The caller supplies its original end; the adapter owns the closed-bar cut.
+        No store or Source publication is made. Completion is monotonic DATA, not
+        exchange availability: the caller's owned observation must supply that.
+        """
+        if type(end_ms) is not int or not 0 < end_ms <= MAX_INT64:
+            raise MarketRestError(
+                MarketRestFault.REJECTED, "label klines require a valid original end"
+            )
+        try:
+            kline_weight(limit)  # The same strict limit/weight contract as the adapter.
+        except ValueError:
+            raise MarketRestError(
+                MarketRestFault.REJECTED, "label klines require valid limit and original end"
+            ) from None
+        record = self._tracker.record(symbol)
+        if record is None or not record.is_trading:
+            raise MarketRestError(
+                MarketRestFault.REJECTED, "label klines require a listed TRADING symbol"
+            )
+        page: object = await self._rest.fetch_klines(
+            record.venue, record.symbol, "1m", limit, end_ms
+        )
+        completed_mono_ns = self._clock.monotonic_ns()
+        if not isinstance(page, KlinePage) or (
+            page.venue,
+            page.symbol,
+            page.interval,
+            page.requested_limit,
+            page.end_ms,
+        ) != (record.venue, record.symbol, "1m", limit, end_ms):
+            raise MarketRestError(
+                MarketRestFault.UNREADABLE, "label klines returned another request"
+            )
+        for bar in page.bars:
+            if bar.open_time_ms > end_ms:
+                raise MarketRestError(
+                    MarketRestFault.UNREADABLE, "label klines exceed the original requested end"
+                )
+            try:
+                Candle.from_bar(
+                    symbol=record.symbol,
+                    timeframe=Timeframe.M1,
+                    kind=CandleKind.TRADE,
+                    source=CandleSource.REST,
+                    bar=bar,
+                    closed=True,
+                )
+            except ValueError:
+                raise MarketRestError(
+                    MarketRestFault.UNREADABLE, "label klines are not closed1m data"
+                ) from None
+        return page, completed_mono_ns
+
+    def label_schedule_snapshot(self) -> tuple[TradingSchedule, int] | None:
+        """Read the keeper's original schedule/mono pair without another request.
+
+        This carries no new mapping from the original host UTC to exchange time
+        and proves no historical session coverage. Missing facts remain absent.
+        """
+        schedule = self._schedule._source_schedule  # noqa: SLF001 -- Hub owns this keeper.
+        observed_mono_ns = self._schedule._source_schedule_mono  # noqa: SLF001 -- Same keeper.
+        if schedule is None or observed_mono_ns is None:
+            return None
+        return schedule, observed_mono_ns
 
     async def quote_statistics_24h_snapshot(self, symbol: str) -> HubQuoteStatistics24hRead:
         """Read the 24h statistics of a listed TRADING USD-M symbol: one GET, nothing published.

@@ -123,6 +123,163 @@ def serve_table(
     return handle
 
 
+RootDescriptorOwner = Callable[
+    [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]
+]
+
+
+def serve_root_owned(  # noqa: C901, PLR0915 -- Keep the old Root acts and the finite native-FD routes in one admission table.
+    handlers: Mapping[str, RootHandler],
+    clock: Clock,
+    *,
+    native_handlers: Mapping[str, TableHandler],
+    descriptor_handlers: Mapping[str, RootDescriptorOwner],
+    charter_complete: Callable[[Mapping[str, object]], Mapping[str, object]] | None = None,
+) -> ConnectionHandler:
+    """Actual normal Root verbs plus native health/export; old acts keep their table.
+
+    Only the closed release.export frame may receive the three public read-only
+    descriptors. Received FDs close before any answer; an export uses one exchange.
+    Ordinary/native read/explicit-init verbs keep the existing sequential framing.
+    """
+    plain = root_handlers(handlers)
+    native = MappingProxyType(dict(native_handlers))
+    owners = MappingProxyType(dict(descriptor_handlers))
+    if ("charter.confirm" in owners) != (charter_complete is not None):
+        raise ServerError("charter confirmation retirement owner refused")
+    if set(native) != {"release.health", "approval.initialize"} or set(owners) not in (
+        {"release.export"},
+        {"release.export", "tls.initialize"},
+        {"release.export", "charter.confirm"},
+        {"release.export", "tls.initialize", "charter.confirm"},
+    ):
+        raise ServerError("native Root production table refused")
+    if (set(native) | set(owners)) & set(plain) or not (
+        set(native) | (set(owners) - {"tls.initialize"})
+    ) <= root_verbs():
+        raise ServerError("native Root verb unavailable")
+
+    def handle(lease: AcceptedConnection) -> None:  # noqa: C901, PLR0912 -- Each branch preserves one actual received-FD owner/cleanup boundary.
+        while True:
+            owned: tuple[int, ...] = ()
+            primary: BaseException | None = None
+            answer: Mapping[str, object] | None
+            try:
+                request, owned = read_import_request(
+                    lease,
+                    clock=clock,
+                    descriptor_verbs=frozenset(owners) - {"tls.initialize"},
+                    descriptor_operations=frozenset({("vault", "tls.initialize")})
+                    if "tls.initialize" in owners
+                    else frozenset(),
+                )
+                operation = (
+                    "tls.initialize"
+                    if request.verb == "vault"
+                    and request.payload.get("operation") == "tls.initialize"
+                    else request.verb
+                )
+                if operation in owners:
+                    answer = owners[operation](lease, request.payload, owned)
+                elif request.verb in native:
+                    answer = native[request.verb](lease, request.payload)
+                    if answer is None:
+                        return
+                else:
+                    selected = plain.get(request.verb)
+                    if selected is None:
+                        return
+                    answer = selected(request.payload)
+                closing, owned = owned, ()
+                try:
+                    close_import_descriptors(closing)
+                except FrameError as failure:
+                    raise ServerError("root descriptor retirement failed") from failure
+                if operation == "charter.confirm":
+                    if charter_complete is None or answer is None:
+                        raise ServerError("charter confirmation retirement owner unavailable")  # noqa: TRY301 -- Keep retirement failure in the owned boundary.
+                    answer = charter_complete(answer)
+                send_answer(lease, request.verb, answer)
+                if operation in owners:
+                    return
+            except (FrameError, AdmissionError):
+                return
+            except BaseException as failure:
+                primary = failure
+                raise
+            finally:
+                if owned:
+                    try:
+                        close_import_descriptors(owned)
+                    except BaseException:
+                        if primary is None:
+                            raise
+                        primary.add_note("ROOT_EXPORT_DESCRIPTOR_RETIREMENT_FAILED")
+
+    return handle
+
+
+def serve_root_init(
+    initializer: RootDescriptorOwner,
+    clock: Clock,
+    *,
+    importer: RootDescriptorOwner | None = None,
+    tls_initializer: RootDescriptorOwner | None = None,
+) -> ConnectionHandler:
+    """The explicit SI9 init verb (and the import verb when composed); nothing else.
+
+    The only root maintenance handler of the explicit acts: the import verb is composed here
+    with the init owner (the bootstrap always passes both). The import owner finishes its owned
+    stage before returning; the Root retains its own descriptors/lock for independent final
+    attestation. Exactly one exchange per connection. The first frame of ``init`` must carry
+    exactly three read-only descriptors (INIT_INTENT, pins.json, INIT_BASIS, checked by the init
+    owner); they are closed on every malformed, cancelled or disconnected path, and BEFORE the
+    answer is sent, so a cleanup failure never becomes a clean BOUND receipt. No key descriptor,
+    file service or other verb exists here.
+    """
+    verbs = root_verbs()
+    if "init" not in verbs or (importer is not None and "vault.import_legacy" not in verbs):
+        raise ServerError("root init verb unavailable")
+    owners: dict[str, RootDescriptorOwner] = {"init": initializer}
+    if importer is not None:
+        owners["vault.import_legacy"] = importer
+    table = MappingProxyType(owners)
+    descriptor_verbs = frozenset(table)
+    operations = (
+        frozenset({("vault", "tls.initialize")}) if tls_initializer is not None else frozenset()
+    )
+
+    def handle(lease: AcceptedConnection) -> None:
+        owned: tuple[int, ...] = ()
+        try:
+            request, owned = read_import_request(
+                lease,
+                clock=clock,
+                descriptor_verbs=descriptor_verbs,
+                descriptor_operations=operations,
+            )
+            owner = (
+                tls_initializer
+                if request.verb == "vault" and request.payload.get("operation") == "tls.initialize"
+                else table.get(request.verb)
+            )
+            if owner is None:
+                return
+            answer = owner(lease, request.payload, owned)
+            closing, owned = owned, ()
+            close_import_descriptors(closing)
+            send_answer(lease, request.verb, answer)
+        except (OSError, ValueError):
+            return
+        finally:
+            if owned:
+                closing, owned = owned, ()
+                close_import_descriptors(closing)
+        # The listener closes the lease/socket after this ONE exchange.
+
+    return handle
+
+
 def serve_root_import(
     importer: Callable[
         [AcceptedConnection, Mapping[str, object], tuple[int, ...]], Mapping[str, object]

@@ -30,7 +30,7 @@ if __package__ in {None, ""}:
 
 from deploy.router import release_manifest as rm
 
-from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution
+from scripts.deploy.build_sbox_bootstrap import WHEEL_NAME, distribution, release_distribution
 
 SAFEBOX_LOCK: Final = "deps/locks/safebox.lock"
 PRODUCT_PLATFORM: Final = "manylinux_2_41_aarch64"
@@ -63,6 +63,11 @@ ROUTER_FILES: Final = (
     "supervisor.py",
     "supervisor_image.py",
     "wrappers.sh",
+    "safebox_web.py",
+    "safebox_tls.py",
+    "sbox_release.py",
+    "sbox_tls_control.py",
+    "sbox_health.py",
 )
 MANIFEST: Final = "context-manifest.json"
 CORE_SUBSETS: Final = "core-builder-subsets.json"
@@ -283,8 +288,12 @@ def context_files(
     for name, data in sorted(held_wheels.items()):
         output["safe-box-wheels/" + name] = data
     bootstrap, census = distribution(held_source)
+    archive, manifest, identity = release_distribution(held_source, source_head)
     output["sbox-bootstrap/" + WHEEL_NAME] = bootstrap
     output["sbox-bootstrap/source.json"] = census
+    output["sbox-bootstrap/release.tar"] = archive
+    output["sbox-bootstrap/MANIFEST.toml"] = manifest
+    output["sbox-bootstrap/release.json"] = identity
     output[CORE_SUBSETS] = core_builder_subsets(held_source)
     output[MANIFEST] = _canonical(
         {

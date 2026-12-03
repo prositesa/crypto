@@ -94,7 +94,7 @@ RUN set -eux; \
     done
 COPY --chmod=0644 brain_spawn_helper.py brain_root_policy.py brain_release.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_account_operations.py /usr/local/lib/trader-vps/
-COPY --chmod=0644 safebox_state.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 safebox_state.py safebox_tls.py safebox_web.py sbox_release.py sbox_tls_control.py /usr/local/lib/trader-vps/
 COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/local/lib/trader-vps/
 COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/
 # The generated frozen context admits only the four hash-locked SafeBox wheels.
@@ -104,11 +104,15 @@ COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/
 COPY --chmod=0444 safe-box-wheels/safebox.lock /opt/wheels/safebox.lock
 COPY --chmod=0444 sbox-bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl /opt/bootstrap/trader_safebox_bootstrap-0-py3-none-any.whl
 COPY --chmod=0444 sbox-bootstrap/source.json /opt/sbox-bootstrap/source.json
+COPY --chown=0:0 --chmod=0444 sbox-bootstrap/release.tar sbox-bootstrap/MANIFEST.toml sbox-bootstrap/release.json /opt/sbox-bootstrap/
 COPY --chown=0:0 --chmod=0444 core-builder-subsets.json /opt/sbox-bootstrap/core-builder-subsets.json
 RUN set -eux; \
     groupadd --gid 1010 sbox; \
     useradd --uid 1010 --gid 1010 --home-dir / --no-create-home --shell /usr/sbin/nologin sbox; \
     usermod --password '*' sbox; \
+    groupadd --gid 1012 sbweb; \
+    useradd --uid 1012 --gid 1012 --home-dir / --no-create-home --shell /usr/sbin/nologin sbweb; \
+    usermod --password '*' sbweb; \
     python3 -I -B -m venv --copies --without-pip /opt/sbox-bootstrap/venv; \
     python3 -I -B -m pip --python /opt/sbox-bootstrap/venv/bin/python install --isolated \
         --no-index --no-deps --no-compile --require-hashes --find-links=/opt/wheels/safebox \
@@ -120,6 +124,8 @@ RUN set -eux; \
     chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
 COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
+COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health

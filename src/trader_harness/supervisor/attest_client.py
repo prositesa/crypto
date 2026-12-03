@@ -25,10 +25,21 @@ from typing import Final, Protocol, cast
 from weakref import WeakSet
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
-from trader_domain.brain_ids import AccountId
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, CallPurpose
-from trader_domain.clock import Clock
-from trader_harness.supervisor import attest_output
+from trader_domain.brain_ids import MAX_INT64, AccountId
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    CallPurpose,
+    InvocationMetadataV2,
+    ManagementCallRequest,
+    NativeBrainRequest,
+    WorkCallRequestV2,
+    native_request,
+    request_sha256,
+)
+from trader_domain.clock import Clock, ClockBracketRead
+from trader_harness.providers.local.rendered import LocalRenderedInputs, decode_local_rendered
+from trader_harness.supervisor import account_control, attest_output
 from trader_harness.supervisor.attest_result import ProbeOutput, result_from_output
 
 CallKind = attest_output.CallKind
@@ -199,11 +210,9 @@ def decode_fault_payload(data: bytes) -> FaultReply:
     return fault
 
 
-def _request_digest(request: BrainCallRequest) -> str:
-    if type(request) is not BrainCallRequest:
-        raise ClientHeldError("native request required")
+def _request_digest(request: NativeBrainRequest) -> str:
     try:
-        checked = BrainCallRequest.model_validate_json(request.model_dump_json(warnings="error"))
+        checked = native_request(request)
         data = checked.model_dump_json(warnings="error").encode("utf-8")
     except (ValueError, TypeError):
         raise ClientHeldError("invalid native request") from None
@@ -219,9 +228,11 @@ class CallContext:
     call_id: str
     episode_id: str | None
     kind: CallKind | RunKind
-    request: BrainCallRequest = field(repr=False)
+    request: NativeBrainRequest = field(repr=False)
     schema_json: str | None = field(default=None, repr=False)
     probe_only: bool = False
+    expected_charter_sha256: str | None = None
+    executed_metadata: InvocationMetadataV2 | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -233,7 +244,49 @@ class CallContext:
         object.__setattr__(self, "_snapshot", snapshot)
         object.__setattr__(self, "_stamp", self._current_stamp())
 
+    def _check_work_invocation(self) -> None:
+        if isinstance(self.request, WorkCallRequestV2):
+            if self.executed_metadata is None or (
+                self.executed_metadata.work_declared_record_hash
+                != self.request.declaration_record_hash
+                or self.executed_metadata.call_id != self.call_id
+                or self.executed_metadata.expected_charter_sha256 != self.expected_charter_sha256
+                or self.executed_metadata.request_sha256 != request_sha256(self.request)
+                or (
+                    self.executed_metadata.provider_id,
+                    self.executed_metadata.runner_uid,
+                    self.executed_metadata.episode_id,
+                    self.executed_metadata.kind.value,
+                    self.executed_metadata.output_schema_id,
+                    self.executed_metadata.deadline_utc_ns,
+                )
+                != (
+                    self.provider_id,
+                    self.runner_uid,
+                    self.episode_id,
+                    self.kind.value,
+                    self.request.output_schema_id,
+                    self.request.deadline_utc_ns,
+                )
+            ):
+                raise ClientHeldError("original WORK metadata required")
+        elif self.executed_metadata is not None:
+            raise ClientHeldError("WORK metadata on an ordinary call")
+
     def _check_invocation(self) -> None:
+        self._check_work_invocation()
+        if self.expected_charter_sha256 is not None and (
+            type(self.expected_charter_sha256) is not str
+            or re.fullmatch(r"[0-9a-f]{64}", self.expected_charter_sha256) is None
+            or self.request.purpose is not CallPurpose.DECISION
+        ):
+            raise ClientHeldError("invalid expected charter binding")
+        if type(self.request) is ManagementCallRequest and (
+            self.kind is not CallKind.FINAL
+            or self.probe_only
+            or self.episode_id != self.request.scope.episode_id
+        ):
+            raise ClientHeldError("explicit management FINAL scope required")
         if type(self.provider_id) is not ProviderId or type(self.kind) not in (CallKind, RunKind):
             raise ClientHeldError("invalid explicit invocation context")
         if (
@@ -292,9 +345,10 @@ class CallContext:
             self.kind,
             self.schema_json,
             self.probe_only,
+            self.expected_charter_sha256,
         )
 
-    def require(self, request: BrainCallRequest) -> None:
+    def require(self, request: NativeBrainRequest) -> None:
         if self._current_stamp() != self._stamp:
             raise ClientHeldError("request or context changed")
         self._check_invocation()
@@ -392,7 +446,7 @@ class CallContext:
             raise ClientHeldError("pre-spawn refusal is not bound to this invocation")
 
 
-def encode_call_payload(context: CallContext, request: BrainCallRequest) -> bytes:
+def encode_call_payload(context: CallContext, request: NativeBrainRequest) -> bytes:
     """Mirror only the six SI6A request fields, not the brain.sock envelope."""
     if type(context) is not CallContext:
         raise ClientHeldError("native explicit context required")
@@ -412,6 +466,9 @@ def encode_call_payload(context: CallContext, request: BrainCallRequest) -> byte
         "model": _token(request.model_id),
         "body": body,
     }
+    if context.expected_charter_sha256 is not None:
+        value["version"] = "2"
+        value["expected_charter_sha256"] = context.expected_charter_sha256
     data = json.dumps(value, ensure_ascii=True, sort_keys=True, separators=(",", ":")).encode(
         "ascii"
     )
@@ -475,7 +532,7 @@ class AuthenticatedCallFault:
         raise ClientHeldError("an authenticated exchange is required")
 
     def consume_for(
-        self, request: BrainCallRequest, *, provider_id: ProviderId, account_id: AccountId
+        self, request: NativeBrainRequest, *, provider_id: ProviderId, account_id: AccountId
     ) -> FaultReply:
         if type(self) is not AuthenticatedCallFault:
             raise ClientHeldError("invalid fault receipt")
@@ -532,7 +589,7 @@ class AttestFaultClient:
         self._receipts: WeakSet[AuthenticatedCallFault] = WeakSet()
 
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> AuthenticatedCallFault | BrainCallResult | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         context.require(request)
@@ -582,7 +639,7 @@ class AttestFaultClient:
     def consume_fault(
         self,
         value: AuthenticatedCallFault,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         *,
         provider_id: ProviderId,
         account_id: AccountId,
@@ -762,8 +819,86 @@ class AttestCallClient(AttestFaultClient):
         self._clock = clock
         self._cancel_seconds = None if cancel_timeout_ms is None else _seconds(cancel_timeout_ms)
 
+    async def render_local(
+        self, request: BrainCallRequest, metadata: InvocationMetadataV2
+    ) -> LocalRenderedInputs | attest_output.PreSpawnFault:
+        """One render-only sibling on the same authenticated one-frame transport."""
+        context = self._context
+        context.require(request)
+        if (
+            self._used
+            or self._endpoint != _ATTESTD_PATH
+            or os.geteuid() != context.runner_uid
+            or context.provider_id is not ProviderId.OLLAMA
+            or context.kind is not RunKind.FORECASTER
+            or type(request) is not BrainCallRequest
+            or type(metadata) is not InvocationMetadataV2
+            or metadata.request_sha256 != request_sha256(request)
+            or metadata.call_id != context.call_id
+            or metadata.runner_uid != context.runner_uid
+            or metadata.provider_id is not context.provider_id
+            or metadata.expected_charter_sha256 != context.expected_charter_sha256
+        ):
+            raise ClientHeldError("local render context unavailable")
+        seconds = _seconds(self._timeout_ms)
+        payload = encode_call_payload(context, request)
+        envelope = json.dumps(
+            {
+                "type": "local.render",
+                "version": "1",
+                "call": json.loads(payload),
+                "account_id": request.account_id,
+                "start_nonce": metadata.start_nonce,
+                "request_sha256": metadata.request_sha256,
+                "dispatch_record_hash": metadata.dispatch_record_hash,
+            },
+            ensure_ascii=True,
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        if len(envelope) > MAX_CALL_BYTES:
+            raise ClientHeldError("local render exceeds transport bound")
+        self._used = True
+        writer: asyncio.StreamWriter | None = None
+        descriptors: list[int] = []
+        cancelled = False
+        try:
+            async with asyncio.timeout(seconds):
+                reader, writer = await asyncio.open_unix_connection(str(self._endpoint))
+                peer = _peer_stamp(writer)
+                cast("_PauseTransport", writer.transport).pause_reading()
+                writer.write(len(envelope).to_bytes(_LENGTH_BYTES, "big") + envelope)
+                await writer.drain()
+                body, descriptors = await _read_reply(reader, writer, seconds)
+                if descriptors or _peer_stamp(writer) != peer or await reader.read(1) != b"":
+                    raise ClientHeldError("local render connection changed or has extra data")
+                if _reply_type(body) == "call.refused":
+                    refused = attest_output.decode_prespawn(body)
+                    context.require_prespawn(refused)
+                    return refused
+                domain = account_control.AccountOperationClient._native_domain()  # noqa: SLF001 -- Same original native boot/clock-domain reader before HTTP.
+                return decode_local_rendered(
+                    body,
+                    request=request,
+                    metadata=metadata,
+                    payload=payload,
+                    runner_uid=context.runner_uid,
+                    now_mono_ns=self._clock.monotonic_ns(),
+                    native_domain=domain,
+                )
+        except asyncio.CancelledError:
+            cancelled = True
+            raise
+        except (OSError, ValueError, RuntimeError, asyncio.IncompleteReadError, TimeoutError):
+            raise ClientHeldError("authenticated local render exchange unavailable") from None
+        finally:
+            cleanup_seconds = (
+                self._cancel_seconds if cancelled and self._cancel_seconds is not None else seconds
+            )
+            await _close_exchange(writer, descriptors, cleanup_seconds)
+
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         context.require(request)
@@ -776,10 +911,30 @@ class AttestCallClient(AttestFaultClient):
         seconds = _seconds(self._timeout_ms)
         payload = encode_call_payload(context, request)
         self._used = True
-        return await self._exchange(request, payload, seconds)
+        operation_start: ClockBracketRead | None = None
+        if context.kind not in (RunKind.STATUS, RunKind.VERSION):
+            try:
+                # BRAIN operation time, before IPC. The helper's raw MONO
+                # interval belongs to its own domain and is never UTC here.
+                operation_start = ClockBracketRead(
+                    monotonic_before_ns=self._clock.monotonic_ns(),
+                    host_utc_ns=self._clock.now_utc_ns(),
+                    monotonic_after_ns=self._clock.monotonic_ns(),
+                )
+                if not (
+                    0
+                    <= operation_start.monotonic_before_ns
+                    <= operation_start.monotonic_after_ns
+                    <= MAX_INT64
+                    and 0 <= operation_start.host_utc_ns <= MAX_INT64
+                ):
+                    raise ClientHeldError("actual operation start observation unavailable")
+            except (OSError, RuntimeError, TypeError, ValueError):
+                raise ClientHeldError("actual operation start observation unavailable") from None
+        return await self._exchange(request, payload, seconds, operation_start=operation_start)
 
     async def execute_probe(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault:
         if not self._context.probe_only or self._context.kind not in (
             RunKind.STATUS,
@@ -792,7 +947,12 @@ class AttestCallClient(AttestFaultClient):
         raise ClientHeldError("probe did not return a probe output")
 
     async def _exchange(
-        self, request: BrainCallRequest, payload: bytes, seconds: float
+        self,
+        request: NativeBrainRequest,
+        payload: bytes,
+        seconds: float,
+        *,
+        operation_start: ClockBracketRead | None = None,
     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
         context = self._context
         writer: asyncio.StreamWriter | None = None
@@ -823,7 +983,15 @@ class AttestCallClient(AttestFaultClient):
                     descriptors.clear()
                     if context.kind in (RunKind.STATUS, RunKind.VERSION):
                         return ProbeOutput(output, stdout, stderr)
-                    return result_from_output(request, output, stdout, stderr, self._clock)
+                    return result_from_output(
+                        request,
+                        output,
+                        stdout,
+                        stderr,
+                        self._clock,
+                        executed_metadata=context.executed_metadata,
+                        operation_start=operation_start,
+                    )
                 if descriptors:
                     raise ClientHeldError("this reply must not carry a descriptor")
                 if reply_type == "call.refused":

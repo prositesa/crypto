@@ -337,8 +337,10 @@ def code_of(*parts: str) -> str:
 class StreamParse:
     """What one call's standard output said (Claude's events or agy's envelope).
 
-    ``structured_output_json`` is the ONLY answer text: the compact JSON of ``structured_output``
-    (number text and key order kept, ASCII). ``failure_text`` (the result or error text of a
+    ``structured_output_json`` is the ONLY answer text: the compact JSON of native
+    ``structured_output`` (number text and key order kept, ASCII), or the one original assistant
+    text of a prepared EXTRACT decoder for Core validation. ``failure_text`` (the result or
+    error text of a
     final event that is not a success) feeds the anchored table only and is never parsed.
     ``init_unreported`` names, in order, each lockdown field (``tools``, ``mcp_servers``) that an
     init event left out or gave as something other than a list: the lockdown is then unproven, and
@@ -882,6 +884,214 @@ def parse_grok_envelope(text: str) -> StreamParse:
             else:
                 _on_grok_envelope(reading, envelope)
     return reading.frozen()
+
+
+# --- prepared Kimi/Copilot streams; not selected by the admitted dispatch -------------------------
+
+
+@dataclass(slots=True)
+class _PreparedReading:
+    reading: _Reading
+    answers: int = 0
+
+
+def _prepared_answer(state: _PreparedReading, text: object, line: int) -> None:
+    if not isinstance(text, str) or not text.strip():
+        state.reading.refuse(ParseFault.BAD_EVENT, line)
+        return
+    state.answers += 1
+    if state.answers > 1:
+        state.reading.refuse(ParseFault.TWO_FINALS, line)
+    else:
+        try:
+            size = len(text.encode("utf-8"))
+        except UnicodeEncodeError:
+            state.reading.refuse(ParseFault.BAD_EVENT, line)
+            return
+        if size > MAX_OUTPUT_JSON_BYTES:
+            state.reading.structured_fault = _TOO_LARGE
+            return
+        # EXTRACT validation belongs to Core's existing brain_outputs boundary. Preserve
+        # one assistant text exactly, including a possible single JSON fence; never scrape prose.
+        state.reading.structured_output_json = text
+
+
+def _prepared_tool_calls(reading: _Reading, value: object, *, kimi: bool) -> None:
+    calls = value if isinstance(value, list) else [None]
+    for item in calls:
+        call = item if isinstance(item, dict) else {}
+        function = _mapping(call, "function") if kimi else call
+        reading.tool_uses.append(_name(None if function is None else function.get("name")))
+
+
+def _prepared_final(reading: _Reading, line: int) -> bool:
+    reading.finals += 1
+    if reading.finals > 1:
+        reading.refuse(ParseFault.TWO_FINALS, line)
+        return False
+    return True
+
+
+def _on_kimi_meta(state: _PreparedReading, event: Mapping[str, object], line: int) -> None:
+    reading = state.reading
+    kind = event.get("type")
+    if kind == "system.version":
+        version = _text(event, "version")
+        if reading.init_seen or state.answers or not version or len(version) > MAX_NAME_CHARS:
+            reading.refuse(ParseFault.BAD_EVENT, line)
+        else:
+            reading.init_seen = True
+            reading.cli_version = version
+    elif kind == "session.resume_hint":
+        if _prepared_final(reading, line):
+            reading.final_ok = True
+            reading.final_subtype = "completed"
+            if not reading.init_seen or not _text(event, "session_id"):
+                reading.refuse(ParseFault.BAD_EVENT, line)
+    else:
+        # Retry/limit/error text has no observed classifier mapping. In particular, an HTTP
+        # status or words in error_message do not invent subscription quota or sign-in facts.
+        reading.failure_text = _failure_text(reading.failure_text, _text(event, "error_message"))
+        reading.refuse(ParseFault.BAD_EVENT, line)
+
+
+def _on_kimi_event(state: _PreparedReading, event: Mapping[str, object], line: int) -> None:
+    reading = state.reading
+    role = event.get("role")
+    if role == "tool":
+        reading.tool_uses.append("tool_result")
+    elif role == "assistant":
+        if "tool_calls" in event:
+            _prepared_tool_calls(reading, event["tool_calls"], kimi=True)
+        if reading.finals:
+            reading.refuse(ParseFault.BAD_EVENT, line)
+        elif "content" in event:
+            _prepared_answer(state, event["content"], line)
+        elif "tool_calls" not in event:
+            reading.refuse(ParseFault.BAD_EVENT, line)
+    elif role == "meta":
+        _on_kimi_meta(state, event, line)
+    else:
+        reading.refuse(ParseFault.BAD_EVENT, line)
+
+
+def _on_copilot_result(reading: _Reading, event: Mapping[str, object], line: int) -> None:
+    if not _prepared_final(reading, line):
+        return
+    exit_code = _count(event, "exitCode")
+    if exit_code is None or not _text(event, "sessionId"):
+        reading.refuse(ParseFault.BAD_EVENT, line)
+    reading.final_ok = exit_code == 0 and "outcome" not in event
+    reading.final_subtype = "completed" if reading.final_ok else "failed"
+    usage = _mapping(event, "usage") or {}
+    changes = _mapping(usage, "codeChanges")
+    if "codeChanges" in usage and changes is None:
+        reading.refuse(ParseFault.BAD_EVENT, line)
+    for key, value in (changes or {}).items():
+        if key in {"linesAdded", "linesRemoved", "filesModified"}:
+            if type(value) is not int or value < 0:
+                reading.refuse(ParseFault.BAD_EVENT, line)
+            elif value > 0:
+                reading.tool_uses.append("code_changes")
+    # premiumRequests is subscription usage, not a USD cost or a token count.
+
+
+_COPILOT_NEUTRAL_EVENTS: Final = frozenset(
+    {
+        "session.start",
+        "user.message",
+        "assistant.turn_start",
+        "assistant.turn_end",
+        "assistant.message_start",
+        "assistant.message_delta",
+        "assistant.reasoning_delta",
+    }
+)
+"""Pinned package emitters; deltas, lifecycle and user echoes never supply the answer."""
+
+
+def _on_copilot_event(state: _PreparedReading, event: Mapping[str, object], line: int) -> None:
+    reading = state.reading
+    kind = event.get("type")
+    data = _mapping(event, "data") or {}
+    if "toolRequests" in data:
+        _prepared_tool_calls(reading, data["toolRequests"], kimi=False)
+    if isinstance(kind, str) and kind.startswith("tool."):
+        reading.tool_uses.append(_name(data.get("toolName", kind)))
+    elif kind == "result":
+        _on_copilot_result(reading, event, line)
+    elif reading.finals:
+        reading.refuse(ParseFault.BAD_EVENT, line)
+    elif kind == "assistant.message":
+        _prepared_answer(state, data.get("content"), line)
+        model = _text(data, "model")
+        if model is not None:
+            if len(model) > MAX_NAME_CHARS or (
+                reading.model_reported is not None and reading.model_reported != model
+            ):
+                reading.refuse(ParseFault.BAD_EVENT, line)
+            else:
+                reading.model_reported = model
+    elif kind == "session.error":
+        reading.failure_text = _failure_text(reading.failure_text, _text(data, "message"))
+        reading.refuse(ParseFault.BAD_EVENT, line)
+    elif isinstance(kind, str) and kind in _COPILOT_NEUTRAL_EVENTS:
+        pass  # Neither a lifecycle event, a delta nor a user echo supplies an answer.
+    else:
+        reading.refuse(ParseFault.BAD_EVENT, line)
+
+
+def _parse_prepared_stream(
+    provider: ProviderId,
+    lines: Iterable[str],
+    handler: Callable[[_PreparedReading, Mapping[str, object], int], None],
+) -> StreamParse:
+    state = _PreparedReading(_Reading(provider))
+    seen = False
+    size = 0
+    for number, raw in enumerate(lines, start=1):
+        size += len(raw) + 1
+        if size > MAX_STDOUT_CHARS:
+            state.reading.refuse(ParseFault.TOO_LARGE, number)
+            break
+        if not raw.strip():
+            continue
+        seen = True
+        try:
+            event = _strict_object(raw.strip())
+        except _StrictJsonError as error:
+            state.reading.refuse(error.fault, number)
+        else:
+            # Continue readable events after a semantic refusal so later tool events still
+            # surface as lockdown, even if malformed/unknown output already prevents an answer.
+            handler(state, event, number)
+    if not seen:
+        state.reading.refuse(ParseFault.EMPTY, None)
+    elif not state.reading.finals:
+        state.reading.refuse(ParseFault.NO_FINAL, None)
+    return state.reading.frozen()
+
+
+def parse_kimi_stream(lines: Iterable[str]) -> StreamParse:
+    """Read prepared Kimi 2.1.1 prompt JSON from its pinned PromptJsonWriter.
+
+    The terminal resume_hint follows successful runNativeTurn; the original process must
+    also exit zero. Exactly one assistant text is a candidate. Tool calls/results breach on
+    sight. Hook text has the same envelope: launch must exclude hooks before admission.
+    This standalone decoder is not registered in parse_stdout or SAFE_BOX.
+    """
+    return _parse_prepared_stream(ProviderId.KIMI_CLI, lines, _on_kimi_event)
+
+
+def parse_copilot_stream(lines: Iterable[str]) -> StreamParse:
+    """Read prepared Copilot 1.0.95 JSON events and its separate result.exitCode.
+
+    Source: pinned cli-main.js Han/Gan writers; canonical p8-provider-bundles/
+    shape-scratch/pinned-stream-shapes-v2.json. No captured runtime success, model identity,
+    login or quota is implied. Unknown events refuse; only one completed assistant text
+    is retained for Core EXTRACT. This decoder is not registered in the admitted dispatch.
+    """
+    return _parse_prepared_stream(ProviderId.COPILOT_CLI, lines, _on_copilot_event)
 
 
 def parse_stdout(provider: ProviderId, text: str) -> StreamParse:

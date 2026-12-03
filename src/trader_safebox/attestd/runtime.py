@@ -34,6 +34,7 @@ from trader_safebox.attestd.execution import (
     CharterPort,
     HelperExecution,
     HelperSignInPort,
+    LocalRenderBindingPort,
 )
 from trader_safebox.attestd.export import (
     MAX_ARCHIVE_BYTES,
@@ -194,6 +195,7 @@ def _production_composition(identity: ReleaseIdentity, clock: Clock) -> _Runtime
             helper=helper,
             status=status,
             account_operations=account_operations,
+            local_context=accounts,
         )
         return _RuntimeComposition(inputs, helper, owner)
     except BaseException:
@@ -489,22 +491,26 @@ class _OwnedServer(AttestServer):
         helper: HelperClient,
         status: HelperStatusExecution | None = None,
         account_operations: HelperAccountExecution | None = None,
+        local_context: LocalRenderBindingPort | None = None,
     ) -> None:
+        execution = HelperExecution(
+            profiles,
+            helper,
+            helper.clock,
+            charter=inputs.charter,
+            accounts=inputs.accounts,
+            local_context=local_context,
+        )
         super().__init__(
             profiles,
             slots,
-            execution=HelperExecution(
-                profiles,
-                helper,
-                helper.clock,
-                charter=inputs.charter,
-                accounts=inputs.accounts,
-            ),
+            execution=execution,
             attestation=inputs.attestation,
             frame_timeout_ms=inputs.frame_timeout_ms,
             signin=SignInRelay(slots, HelperSignInPort(helper, accounts=inputs.accounts)),
             status=status,
             account_operations=account_operations,
+            local_render=execution,
         )
         self.account_operations = account_operations
         self.connections: set[asyncio.Task[None]] = set()

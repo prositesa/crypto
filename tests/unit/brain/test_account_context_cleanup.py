@@ -22,6 +22,7 @@ from trader.agent.brain.accounts import account_id_of, signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.config.secret_scan import brain_output_has_secret
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_records import GENESIS_HASH
 from trader_domain.brain_specs import SPECS
@@ -71,6 +72,7 @@ def make_runtime(
         {(_B, "forecaster"): old.MODEL},
         prompt_guard=lambda _text: False,
         charter_hash=None,
+        output_guard=brain_output_has_secret,
     )
     retirer = SelectiveRetirer(clock)
     runtime.bind_login_contexts(retirer)

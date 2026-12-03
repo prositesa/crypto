@@ -28,8 +28,10 @@ EARLY_BRAIN_PACKAGES = frozenset(
         "trader.agent.brain",
         "trader_harness.providers.chatgpt",
         "trader_harness.providers.claude",
+        "trader_harness.providers.copilot",
         "trader_harness.providers.gemini",
         "trader_harness.providers.grok",
+        "trader_harness.providers.kimi",
         "trader_harness.supervisor",
     }
 )

@@ -42,7 +42,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "5727fcb398bc2b2468648e438e9388edfb4368c30aa136043b8538fb7de62bb0"
+KERNEL_SHA: Final = "3ce97117879e3a3e4409dac0453c3429127949af122587a721948734bd1105f4"
 RUN: Final = Path("/run/trader-vps")
 CORE_RUN: Final = Path("/run/trader-core")
 TOOL_RUN: Final = Path("/run/trader-tool")
@@ -112,9 +112,10 @@ _VERSION_RAW_STATUS_MAX: Final = 0xFFFF
 _BRAIN_HELD: Final = "HELD_SIGNED_SAFEBOX_RELEASE_UNAVAILABLE"
 _HELD: Final = "HELD_RELEASE_DECLARATION_UNAVAILABLE"
 _HELD_REFUSED: Final = "HELD_RELEASE_DECLARATION_REFUSED"
-_WRAPPERS: Final[dict[str, Literal["vault", "ctl"]]] = {
+_WRAPPERS: Final[dict[str, Literal["vault", "ctl", "safebox"]]] = {
     "--wrapper-vault": "vault",
     "--wrapper-ctl": "ctl",
+    "--wrapper-safebox": "safebox",
 }
 _FINGERPRINT: Final = re.compile(
     r"sha256 Fingerprint=([0-9A-F]{2}(?::[0-9A-F]{2}){31})", re.IGNORECASE
@@ -186,7 +187,7 @@ class Kernel(Protocol):
     source_private_mount: Callable[[], bool]
     _source_root_peer: Callable[[socket.socket], tuple[int, tuple[int, int, int, int], int]]
     _source_control_piece: Callable[[socket.socket], bytes]
-    run_sbox_bootstrap: Callable[[kernel_types.KeyPayload], int]
+    run_sbox_bootstrap: Callable[..., int]
     harden_root: Callable[[], None]
     core_service: Callable[[Path, Path, tuple[int, ...]], kernel_types.ServiceSpec]
     WATCHDOG_AGE: int
@@ -2564,23 +2565,51 @@ def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- 
     return result
 
 
-_CHANNEL_BYTES: Final = (
-    json.dumps(
-        {
-            "format": "trader.sbox-channel.policy.v1",
-            "peer_mode": "uid",
-            "peer_uid": 1010,
-            "socket_path": "/run/trader-sbox/sbox.sock",
-            "frame_deadline_ms": 1000,
-            "max_frame_bytes": 65536,
-            "core_connections": 6,
-            "purposes": ["gate.read", "stream.attach"],
-        },
-        sort_keys=True,
-        separators=(",", ":"),
-    ).encode("ascii")
-    + b"\n"
-)
+def _channel_bytes(*, write_status: bool, extended: bool = False) -> bytes:
+    if extended and not write_status:
+        raise ValueError("extended policy requires write.status")
+    return (
+        json.dumps(
+            {
+                "format": (
+                    "trader.sbox-channel.policy.v3"
+                    if extended
+                    else "trader.sbox-channel.policy.v2"
+                    if write_status
+                    else "trader.sbox-channel.policy.v1"
+                ),
+                "peer_mode": "uid",
+                "peer_uid": 1010,
+                "socket_path": "/run/trader-sbox/sbox.sock",
+                "frame_deadline_ms": 1000,
+                "max_frame_bytes": 65536,
+                "core_connections": 6,
+                "purposes": (
+                    [
+                        "gate.read",
+                        "stream.attach",
+                        "write.status",
+                        "charter.get",
+                        "guard.facts",
+                        "guard.leverage_bound",
+                        "ceilings.get",
+                    ]
+                    if extended
+                    else ["gate.read", "stream.attach", "write.status"]
+                    if write_status
+                    else ["gate.read", "stream.attach"]
+                ),
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+        ).encode("ascii")
+        + b"\n"
+    )
+
+
+_STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
+_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True)
+_LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
 
 
 def _channel_directory_identity(info: os.stat_result) -> tuple[int, ...]:
@@ -2952,7 +2981,12 @@ class _ImageChannelPolicy:
             raw = os.read(fd, MAX_META + 1)
             if (
                 len(raw) > MAX_META
-                or raw != _CHANNEL_BYTES
+                or raw
+                not in (
+                    _CHANNEL_BYTES,
+                    _STATUS_CHANNEL_BYTES,
+                    _LEGACY_CHANNEL_BYTES,
+                )
                 or identity != _role_stat(os.fstat(fd))
                 or identity
                 != _role_stat(os.stat("policy.json", dir_fd=self.directory, follow_symlinks=False))
@@ -3243,7 +3277,30 @@ def _import_legacy(arguments: Sequence[str]) -> int:
         raise ImageError("IMAGE sbox import unconfirmed") from None
 
 
-def _wrapper(kind: Literal["vault", "ctl"], arguments: Sequence[str]) -> int:
+def _wrapper(kind: Literal["vault", "ctl", "safebox"], arguments: Sequence[str]) -> int:
+    if kind == "safebox":
+        if tuple(arguments) == ("tls-init",):
+            kernel = load_kernel()
+            _sbox_live_role(kernel)()
+            _sbox_program()
+            # Exec the existing wrapper process: no second key-bearing owner,
+            # credential read, subprocess or caller-provided budget/path.
+            command = (
+                "/opt/sbox-bootstrap/venv/bin/python",
+                "-I",
+                "-B",
+                str(LIB / "sbox_tls_control.py"),
+            )
+            os.execve(command[0], command, _ENV)  # noqa: S606 -- Fixed authenticated IMAGE interpreter/helper.
+        if tuple(arguments) == ("approval-key-init",):
+            kernel = load_kernel()
+            live = _sbox_live_role(kernel)
+            role = live()
+            owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+            result = owner.approval_key_init(kernel, role)
+            sys.stdout.write(json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n")
+            return 0
+        return _sbox_init(arguments)
     """Run the fixed Root SBOX import or the activated receipt-consistent VPS wrapper."""
     if kind == "vault" and arguments and arguments[0] == "import-legacy":
         if tuple(arguments) != ("import-legacy", "/mnt/oldvault"):
@@ -3565,7 +3622,8 @@ def _require_live_role(k: Kernel, role: str) -> None:
             raise ImageError("IMAGE role unavailable")
 
 
-def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+def _sbox_program() -> bytes:  # noqa: C901, PLR0912 -- Whole installed bootstrap source census and native Root ancestry checks.
+    """Authenticate the installed bootstrap; return the exact authenticated source.json bytes."""
     root = Path("/opt/sbox-bootstrap")
     for directory in (Path("/opt"), root, root / "venv", root / "venv/bin"):
         info = directory.lstat()
@@ -3577,7 +3635,8 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         ):
             raise ImageError("IMAGE sbox bootstrap ancestry refused")
     _regular(root / "venv/bin/python", 0, 0o555, read=False)
-    census = _object(_regular(root / "source.json", 0, 0o444))
+    source = _regular(root / "source.json", 0, 0o444)
+    census = _object(source)
     if (
         set(census) != {"format", "files", "source_files", "source_bytes"}
         or census["format"] != "trader.sbox-bootstrap-source.v1"
@@ -3641,6 +3700,95 @@ def _sbox_program() -> None:  # noqa: C901, PLR0912 -- Whole installed bootstrap
         or "trader_safebox/bootstrap.py" not in expected
     ):
         raise ImageError("IMAGE sbox bootstrap census differs")
+    return source
+
+
+class SboxInitModule(Protocol):
+    def publish_init_pins(self) -> None: ...
+
+    def run_init(
+        self,
+        arguments: Sequence[str],
+        *,
+        clock: kernel_types.NativeClock,
+        live_role: Callable[[], Mapping[str, object]],
+        basis: bytes,
+    ) -> int: ...
+
+    def open_init_metadata(self) -> tuple[int, int, int] | None: ...
+
+
+def _sbox_live_role(kernel: Kernel) -> Callable[[], Mapping[str, object]]:
+    """The current native LIVE sbox role record, rechecked on every call."""
+
+    def live_role() -> Mapping[str, object]:
+        with _role_transaction() as directory:
+            record, _raw, _identity = _role_read(directory)
+            if (
+                record["stage"] != "LIVE"
+                or record["role"] != "sbox"
+                or not _role_owner_live(kernel, record)
+            ):
+                raise ImageError("IMAGE sbox import role unavailable")
+            return dict(record)
+
+    return live_role
+
+
+def _sbox_init_pins(kernel: Kernel, state: SboxInitModule) -> None:
+    """Explicit init step 0: Root publishes PA-1's immutable empty pin table."""
+    try:
+        state.publish_init_pins()
+    except (OSError, ValueError, RuntimeError, kernel.SupervisorError):
+        raise ImageError("IMAGE sbox init held") from None
+
+
+def _sbox_init(arguments: Sequence[str]) -> int:
+    """The native Root ``trader-safebox init`` client (supplement 1c5aa56b C4).
+
+    The LIVE sbox role first, then the original IMAGE source authentication; its exact
+    authenticated source.json bytes are the IMAGE basis for this explicit init ONLY (never a
+    confirmed slot, READY or signing permission). safebox_state holds the native custody:
+    INIT_BASIS/INIT_INTENT/pins.json, the root.sock exchange and Root's own finalization.
+    """
+    if tuple(arguments) != ("init",):
+        raise ImageError("IMAGE safebox command refused")
+    kernel = load_kernel()
+    live_role = _sbox_live_role(kernel)
+    live_role()
+    basis = _sbox_program()
+    module = cast("SboxInitModule", _image_module(LIB / "safebox_state.py", "_trader_sbox_state"))
+    _sbox_init_pins(kernel, module)  # Step 0: no INIT_BASIS/INIT_INTENT without genuine pins.
+    try:
+        return module.run_init(
+            arguments, clock=kernel.NativeClock(), live_role=live_role, basis=basis
+        )
+    except (OSError, ValueError, RuntimeError):
+        raise ImageError("IMAGE sbox init unconfirmed") from None
+
+
+SBOX_HEALTH: Final = Path("/usr/local/bin/trader-sbox-health")
+
+
+def _sbox_health() -> None:
+    """Replace this process with the actual trader-sbox-health status reader.
+
+    Called only after the original _require_live_role(k, "sbox") role transaction; the
+    reader keeps its literal 30 s freshness contract and never claims READY by itself.
+    """
+    _regular(SBOX_HEALTH, 0, 0o755, read=False)
+    os.execve(SBOX_HEALTH, (str(SBOX_HEALTH),), _ENV)  # noqa: S606 -- Fixed root-owned IMAGE reader.
+
+
+def _health(k: Kernel, words: tuple[str, ...]) -> int:
+    """The vps liveness or SafeBox health under its original live role check."""
+    if words == ("--health-sbox",):
+        _require_live_role(k, "sbox")
+        _sbox_health()
+        raise ImageError("IMAGE sbox health exec refused")
+    _require_live_role(k, "vps")
+    liveness(k)
+    return 0
 
 
 def _serve_sbox() -> int:
@@ -3659,13 +3807,18 @@ def _serve_sbox() -> int:
     info = run.lstat()
     if (
         not stat.S_ISDIR(info.st_mode)
-        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (1010, 1010, 0o700)
+        or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode))
+        not in {(1010, 1010, 0o700), (1010, 1012, 0o750)}
         or run.resolve(strict=True) != run
     ):
         raise ImageError("IMAGE sbox runtime refused")
     keys = k.take_root_key(3)
     try:
-        return k.run_sbox_bootstrap(keys)
+        # The same Root/key owner stays in root-only technical setup until
+        # explicit InitOwner/TLS actions and real preflight permit a fresh start.
+        release_owner = _image_module(LIB / "sbox_release.py", "_trader_sbox_release")
+        activation = release_owner.prepare(k)
+        return k.run_sbox_bootstrap(keys, activation=activation)
     finally:
         keys.close()
 
@@ -3711,10 +3864,8 @@ def main(arguments: Sequence[str]) -> int:  # noqa: C901, PLR0911, PLR0912 -- Fi
             if words and words[0] in _WRAPPERS:
                 return _wrapper(_WRAPPERS[words[0]], words[1:])
             k = load_kernel()
-            if words == ("--health",):
-                _require_live_role(k, "vps")
-                liveness(k)
-                return 0
+            if words in {("--health",), ("--health-sbox",)}:
+                return _health(k, words)
             if words == ("--hup",):
                 _require_live_role(k, "vps")
                 _, ssh_pid = liveness(k)

@@ -18,13 +18,19 @@ import datetime
 import hashlib
 import ipaddress
 import secrets
-from collections.abc import Mapping
+import threading
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.vault.clock import Clock
+
+if TYPE_CHECKING:
+    from cryptography.x509 import ExtensionType
+
+    from trader_safebox.mail.queue import Outbox
 
 if TYPE_CHECKING:
     from cryptography import x509
@@ -61,6 +67,23 @@ class Leaf:
 
 
 def _csr_key(csr_pem: str) -> "ec.EllipticCurvePublicKey":
+    """The CSR's proven EC P-256 public key (``_proven_csr``)."""
+    return _proven_csr(csr_pem)[1]
+
+
+def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
+    """The portal leaf sbox builds: nothing of the CSR is used but its proven public key."""
+    return sign_leaf(_csr_key(csr_pem), ca, now_ns)
+
+
+class PortalCaUnavailableError(PortalLeafError):
+    """The existing in-vault CA cannot issue; never initialize or repair it here."""
+
+
+def _proven_csr(
+    csr_pem: str,
+) -> tuple["x509.CertificateSigningRequest", "ec.EllipticCurvePublicKey"]:
+    """A bounded PEM CSR with a valid signature (proof of possession) over an EC P-256 key."""
     from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
     from cryptography.hazmat.primitives.asymmetric import ec  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
 
@@ -81,30 +104,24 @@ def _csr_key(csr_pem: str) -> "ec.EllipticCurvePublicKey":
         raise PortalLeafError("CSR refused")
     if not isinstance(key, ec.EllipticCurvePublicKey) or not isinstance(key.curve, ec.SECP256R1):
         raise PortalLeafError("only an EC P-256 key is accepted")
-    return key
+    return csr, key
 
 
-def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
-    """The leaf sbox builds: nothing of the CSR is used but its proven public key."""
+def leaf_extensions(
+    address: ipaddress.IPv4Address, issuer: "ec.EllipticCurvePublicKey"
+) -> tuple[tuple["ExtensionType", bool], ...]:
+    """The one server-leaf profile, (extension, critical) in its fixed order.
+
+    SAN exactly IP:``address``, basicConstraints CA:FALSE critical, keyUsage digitalSignature
+    critical, EKU serverAuth and the issuer's authority key identifier.
+    """
     from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
-    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
-    from cryptography.x509.oid import ExtendedKeyUsageOID, NameOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.x509.oid import ExtendedKeyUsageOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
 
-    key = _csr_key(csr_pem)
-    now = datetime.datetime.fromtimestamp(now_ns / _NS_PER_S, tz=datetime.UTC)
-    not_before = now - BACKDATE
-    not_after = not_before + VALIDITY
-    certificate = (
-        x509.CertificateBuilder()
-        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, PORTAL_CN)]))
-        .issuer_name(ca.certificate.subject)
-        .public_key(key)
-        .serial_number(int.from_bytes(secrets.token_bytes(16), "big") >> 1)
-        .not_valid_before(not_before)
-        .not_valid_after(not_after)
-        .add_extension(x509.SubjectAlternativeName([x509.IPAddress(PORTAL_IP)]), critical=False)
-        .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
-        .add_extension(
+    return (
+        (x509.SubjectAlternativeName([x509.IPAddress(address)]), False),
+        (x509.BasicConstraints(ca=False, path_length=None), True),
+        (
             x509.KeyUsage(
                 digital_signature=True,
                 content_commitment=False,
@@ -116,11 +133,45 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
                 encipher_only=False,
                 decipher_only=False,
             ),
-            critical=True,
-        )
-        .add_extension(x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), critical=False)
-        .sign(ca.key, hashes.SHA256())
+            True,
+        ),
+        (x509.ExtendedKeyUsage([ExtendedKeyUsageOID.SERVER_AUTH]), False),
+        (x509.AuthorityKeyIdentifier.from_issuer_public_key(issuer), False),
     )
+
+
+def sign_leaf(
+    key: "ec.EllipticCurvePublicKey",
+    ca: PortalCa,
+    now_ns: int,
+    *,
+    common_name: str = PORTAL_CN,
+    address: ipaddress.IPv4Address = PORTAL_IP,
+) -> Leaf:
+    """The server leaf of an already proven public key: CN, SAN IP and ``leaf_extensions``.
+
+    notBefore is now (whole seconds) - 5 min, 365 days, a positive 127-bit random serial (the
+    portal and sbweb leaves alike), signed by ``ca``.
+    """
+    from cryptography import x509  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.hazmat.primitives import hashes, serialization  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+    from cryptography.x509.oid import NameOID  # noqa: PLC0415 - crypto loads only at an operation boundary (frozen boundary test)
+
+    now = datetime.datetime.fromtimestamp(now_ns // _NS_PER_S, tz=datetime.UTC)
+    not_before = now - BACKDATE
+    not_after = not_before + VALIDITY
+    builder = (
+        x509.CertificateBuilder()
+        .subject_name(x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, common_name)]))
+        .issuer_name(ca.certificate.subject)
+        .public_key(key)
+        .serial_number(int.from_bytes(secrets.token_bytes(16), "big") >> 1)
+        .not_valid_before(not_before)
+        .not_valid_after(not_after)
+    )
+    for extension, critical in leaf_extensions(address, ca.key.public_key()):
+        builder = builder.add_extension(extension, critical=critical)
+    certificate = builder.sign(ca.key, hashes.SHA256())
     der = certificate.public_bytes(serialization.Encoding.DER)
     pem = certificate.public_bytes(serialization.Encoding.PEM).decode("ascii")
     not_after_ns = int(not_after.timestamp()) * _NS_PER_S
@@ -130,10 +181,27 @@ def build_leaf(csr_pem: str, ca: PortalCa, now_ns: int) -> Leaf:
 class PortalLeaf:
     """The tls.portal_leaf handler (root only by the matrix) and the notAfter watch."""
 
-    def __init__(self, ca: PortalCa, ledger: Ledger, clock: Clock) -> None:
-        self._ca = ca
+    def __init__(
+        self,
+        ca: PortalCa | None,
+        ledger: Ledger,
+        clock: Clock,
+        *,
+        issuer: Callable[[str, int], Leaf] | None = None,
+        outbox: "Outbox | None" = None,
+        public_ca: Callable[[], Mapping[str, str]] | None = None,
+    ) -> None:
+        if (ca is None) == (issuer is None):
+            raise ValueError("exactly one portal issuer is required")
+        if ca is not None:
+            self._issue: Callable[[str, int], Leaf] = lambda csr, now: build_leaf(csr, ca, now)
+        elif issuer is not None:
+            self._issue = issuer
         self._ledger = ledger
+        self._outbox = outbox
+        self._public_ca = public_ca
         self._clock = clock
+        self._issuance = threading.Lock()
 
     def _last_issue(self) -> tuple[int, int] | None:
         rows = self._ledger.rows(LedgerKind.PORTAL_LEAF)
@@ -147,24 +215,81 @@ class PortalLeaf:
         self, lease: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object] | None:
         del lease
+        with self._issuance:
+            if payload == {"operation": "public_ca"}:
+                if self._public_ca is None:
+                    return {"refused": "CA"}
+                try:
+                    return self._public_ca()
+                except PortalCaUnavailableError:
+                    return {"refused": "CA"}
+            return self._issue_once(payload)
+
+    def _issue_once(self, payload: Mapping[str, object]) -> Mapping[str, object] | None:
         csr = payload.get("csr_pem")
-        if set(payload) != {"csr_pem"} or type(csr) is not str:
+        if (
+            set(payload) != {"csr_pem"}
+            or type(csr) is not str
+            or not csr.isascii()
+            or not 0 < len(csr) <= CSR_MAX_BYTES
+        ):
             return None
+        csr_sha256 = hashlib.sha256(csr.encode("ascii")).hexdigest()
         now = self._clock.now_utc_ns()
-        last = self._last_issue()
-        if last is not None and now - last[0] < ISSUE_EVERY_NS:
-            return {"refused": "RATE"}
+        rows = self._ledger.rows(LedgerKind.PORTAL_LEAF)
+        if rows and now - rows[-1][0] < ISSUE_EVERY_NS:
+            return self._recover(rows[-1][1], csr_sha256) or {"refused": "RATE"}
         try:
-            leaf = build_leaf(csr, self._ca, now)
+            ca = {} if self._public_ca is None else self._public_ca()
+            leaf = self._issue(csr, now)
+        except PortalCaUnavailableError:
+            return {"refused": "CA"}
         except PortalLeafError:
             return {"refused": "CSR"}
-        self._ledger.record(
-            LedgerKind.PORTAL_LEAF, {"sha256": leaf.sha256, "not_after_ns": leaf.not_after_ns}
-        )
-        return {"leaf_pem": leaf.pem, "sha256": leaf.sha256}
+        with self._ledger.atomic() as tx:
+            tx.record(
+                LedgerKind.PORTAL_LEAF,
+                {
+                    "sha256": leaf.sha256,
+                    "not_after_ns": leaf.not_after_ns,
+                    "csr_sha256": csr_sha256,
+                    "leaf_pem": leaf.pem,
+                    **ca,
+                },
+            )
+            if self._outbox is not None:
+                self._outbox.queue(
+                    tx,
+                    "RECEIPT_PORTAL_LEAF",
+                    {
+                        "sha256": leaf.sha256,
+                        "not_after_ns": leaf.not_after_ns,
+                    },
+                )
+        return {"leaf_pem": leaf.pem, "sha256": leaf.sha256, **ca}
+
+    def _recover(
+        self, previous: Mapping[str, object], csr_sha256: str
+    ) -> Mapping[str, object] | None:
+        if (
+            previous.get("csr_sha256") != csr_sha256
+            or type(previous.get("leaf_pem")) is not str
+            or type(previous.get("sha256")) is not str
+        ):
+            return None
+        reply = {"leaf_pem": previous["leaf_pem"], "sha256": previous["sha256"]}
+        if self._public_ca is not None:
+            if not (type(previous.get("ca_pem")) is str and type(previous.get("ca_sha256")) is str):
+                return None
+            reply.update(ca_pem=previous["ca_pem"], ca_sha256=previous["ca_sha256"])
+        return reply
 
     def due(self) -> bool:
         """Record PORTAL_LEAF_DUE (URGENT) once when no request came by notAfter - 21 days."""
+        with self._issuance:
+            return self._due()
+
+    def _due(self) -> bool:
         last = self._last_issue()
         if last is None:
             return False
@@ -174,5 +299,8 @@ class PortalLeaf:
         for _when, fields in self._ledger.rows(LedgerKind.PORTAL_LEAF_DUE):
             if fields.get("not_after_ns") == not_after:
                 return True
-        self._ledger.record(LedgerKind.PORTAL_LEAF_DUE, {"not_after_ns": not_after})
+        with self._ledger.atomic() as tx:
+            tx.record(LedgerKind.PORTAL_LEAF_DUE, {"not_after_ns": not_after})
+            if self._outbox is not None:
+                self._outbox.queue(tx, "PORTAL_LEAF_DUE", {"not_after_ns": not_after})
         return True

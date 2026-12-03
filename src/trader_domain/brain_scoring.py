@@ -673,6 +673,28 @@ def confidence_review(
 # --- the snapshot of one cell -------------------------------------------------------------------
 
 
+class ForecastMetrics(ScoreModel):
+    """Provider-free B3 arithmetic shared by real-provider cells and code baselines."""
+
+    mean_brier: Stat | None
+    mean_brier_clim: Stat | None
+    mean_log_loss: Stat | None
+    mean_log_loss_clim: Stat | None
+    skill_all: SkillEstimate
+    skill_recent: SkillEstimate
+    bss: Stat | None
+    bss_low90: Stat | None
+    bss_high90: Stat | None
+    ece: Stat | None
+    murphy_rel: Stat | None
+    murphy_res: Stat | None
+    murphy_unc: Stat | None
+    hits: Count
+    hit_rate: Stat | None
+    hit_low: Stat | None
+    hit_high: Stat | None
+
+
 class CellScore(ScoreModel):
     """The score snapshot of one cell at ``as_of_ms`` (``cell_score``). Hash: ``sha256()``.
 
@@ -760,49 +782,36 @@ def _counts(observations: Sequence[ScoredForecast], as_of_ms: int) -> dict[str, 
     }
 
 
-def cell_score(
-    cell: ScoreCell,
+def forecast_metrics(
     observations: Sequence[ScoredForecast],
     *,
+    horizon_s: int,
     as_of_ms: int,
     cadence_s: int,
     half_life_days: int = DEFAULT_HALF_LIFE_DAYS,
-) -> CellScore:
-    """The score snapshot of ``cell`` from its observations resolved at or before ``as_of_ms``.
-
-    Rows resolved later are left out entirely (mutation M54); the order of ``observations``
-    never changes a byte of the result.
-
-    Raises:
-        ValueError: a (cycle, symbol) occurs twice, or an argument is out of range.
-    """
+) -> ForecastMetrics:
+    """The unchanged B3 metric arithmetic, without a provider identity envelope."""
+    for name, value, minimum in (
+        ("as_of_ms", as_of_ms, 0),
+        ("cadence_s", cadence_s, 1),
+        ("half_life_days", half_life_days, 1),
+    ):
+        if type(value) is not int or not minimum <= value <= MAX_INT64:
+            raise ValueError(f"{name} is outside the existing score envelope bounds")
     rows = _rows(observations, as_of_ms)
-    counts = _counts(observations, as_of_ms)
     skill_all, skill_recent = _skills(
         rows,
-        lag=hac_lag(cell.horizon_s, cadence_s),
+        lag=hac_lag(horizon_s, cadence_s),
         as_of_ms=as_of_ms,
         half_life_days=half_life_days,
     )
-    answered = counts["n_forecast"] + counts["n_abstain"]
-    calls = answered + counts["n_failed"]
     forecast_rows = [(row.probs, row.outcome) for row in rows if row.forecast]
     murphy = murphy_decomposition(forecast_rows)
     ece = expected_calibration_error(forecast_rows)
     hits = sum(1 for probs, outcome in forecast_rows if is_hit(probs, outcome))
     wilson = wilson_interval(hits, len(forecast_rows))
     bss, bss_low, bss_high = _bss(rows, skill_all)
-    return CellScore(
-        cell=cell,
-        as_of_ms=as_of_ms,
-        cadence_s=cadence_s,
-        half_life_days=half_life_days,
-        n_forecast=counts["n_forecast"],
-        n_abstain=counts["n_abstain"],
-        n_failed=counts["n_failed"],
-        n_void=counts["n_void"],
-        n_late=counts["n_late"],
-        availability=quantised(_decimal(Fraction(answered, calls))) if calls else None,
+    return ForecastMetrics(
         mean_brier=_mean([_decimal(row.brier) for row in rows]),
         mean_brier_clim=_mean([_decimal(row.brier_clim) for row in rows]),
         mean_log_loss=_mean([row.log_loss for row in rows]),
@@ -822,4 +831,38 @@ def cell_score(
         ),
         hit_low=None if wilson is None else wilson[0],
         hit_high=None if wilson is None else wilson[1],
+    )
+
+
+def cell_score(
+    cell: ScoreCell,
+    observations: Sequence[ScoredForecast],
+    *,
+    as_of_ms: int,
+    cadence_s: int,
+    half_life_days: int = DEFAULT_HALF_LIFE_DAYS,
+) -> CellScore:
+    """The score snapshot from original observations, preserving legacy canonical bytes."""
+    metrics = forecast_metrics(
+        observations,
+        horizon_s=cell.horizon_s,
+        as_of_ms=as_of_ms,
+        cadence_s=cadence_s,
+        half_life_days=half_life_days,
+    )
+    counts = _counts(observations, as_of_ms)
+    answered = counts["n_forecast"] + counts["n_abstain"]
+    calls = answered + counts["n_failed"]
+    return CellScore(
+        cell=cell,
+        as_of_ms=as_of_ms,
+        cadence_s=cadence_s,
+        half_life_days=half_life_days,
+        n_forecast=counts["n_forecast"],
+        n_abstain=counts["n_abstain"],
+        n_failed=counts["n_failed"],
+        n_void=counts["n_void"],
+        n_late=counts["n_late"],
+        availability=quantised(_decimal(Fraction(answered, calls))) if calls else None,
+        **metrics.model_dump(mode="python"),
     )

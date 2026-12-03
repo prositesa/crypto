@@ -882,8 +882,15 @@ class InstallationOwner(Protocol):
     def check(self, generation: HelperGeneration, lease: InstallationLease, now: int) -> None: ...
 
 
+SBOX_METADATA_FDS: Final = (4, 5, 6)
+
+
 def _child_exec(
-    argv: tuple[str, ...], cwd: Path, env: Mapping[str, str], fds: tuple[int, ...]
+    argv: tuple[str, ...],
+    cwd: Path,
+    env: Mapping[str, str],
+    fds: tuple[int, ...],
+    metadata: tuple[int, ...] = (),
 ) -> None:
     incoming, outgoing, null = fds[:3]
     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
@@ -902,14 +909,22 @@ def _child_exec(
                 os.close(KEY_FD)
         if readiness >= 0:
             os.dup2(readiness, HELPER_READY_FD, inheritable=True)
+        elif metadata:
+            for held, slot in zip(metadata, SBOX_METADATA_FDS, strict=True):
+                os.dup2(held, slot, inheritable=True)
         else:
             with suppress(OSError):
                 os.close(HELPER_READY_FD)
         for entry in Path("/proc/self/fd").iterdir():
             descriptor = int(entry.name)
-            if descriptor > KEY_FD and not (readiness >= 0 and descriptor == HELPER_READY_FD):
-                with suppress(OSError):
-                    os.close(descriptor)
+            if descriptor <= KEY_FD:
+                continue
+            if readiness >= 0 and descriptor == HELPER_READY_FD:
+                continue
+            if metadata and descriptor in SBOX_METADATA_FDS:
+                continue
+            with suppress(OSError):
+                os.close(descriptor)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
     except BaseException:  # noqa: BLE001 -- Fork child must never render secrets or tracebacks.
         os._exit(_CHILD_FAILURE)
@@ -1709,7 +1724,7 @@ def _rollback_spawn(pid: int | None, group: _HelperGroup | None) -> None:
     os.waitpid(pid, 0)
 
 
-def _fork_exec(
+def _fork_exec(  # noqa: C901, PLR0912, PLR0913 -- Original single fork/FD owner plus one closed SafeBox metadata lane.
     argv: tuple[str, ...],
     cwd: Path,
     env: Mapping[str, str],
@@ -1718,10 +1733,15 @@ def _fork_exec(
     ready_fd: int | None = None,
     track_pidfd: bool = False,
     helper_group: _HelperGroup | None = None,
+    metadata: tuple[int, ...] = (),
 ) -> Child:
     """Mechanics only; Supervisor.start selects the privileged production command."""
     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
         raise SupervisorError("helper readiness descriptor refused")
+    if type(metadata) is not tuple or (
+        metadata and (ready_fd is not None or len(metadata) != len(SBOX_METADATA_FDS))
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
     reader, writer = os.pipe2(os.O_CLOEXEC)
     opened = [reader, writer]
     ready_reader: int | None = None
@@ -1742,16 +1762,24 @@ def _fork_exec(
             safe.append(duplicate)
             if duplicate >= 0:
                 opened.append(duplicate)
+        held: list[int] = []
+        for descriptor in metadata:
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            opened.append(duplicate)
+            held.append(duplicate)
         _require_helper_waiter(helper_group)
         pid = os.fork()
         if pid == 0:
-            _child_exec(argv, cwd, env, tuple(safe))
+            _child_exec(argv, cwd, env, tuple(safe), tuple(held))
             os._exit(_CHILD_FAILURE)
         _record_helper_birth(helper_group, pid)
         os.set_blocking(reader, False)
         pid_fd = None if ready_reader is None and not track_pidfd else _owned_pidfd(pid)
         if pid_fd is not None:
             opened.append(pid_fd)
+        for descriptor in held:
+            opened.remove(descriptor)
+            os.close(descriptor)
         opened.remove(reader)
         if ready_reader is not None:
             opened.remove(ready_reader)
@@ -4135,70 +4163,193 @@ class _SboxStop:
         return self.requested
 
 
-def run_sbox_bootstrap(keys: KeyPayload) -> int:  # noqa: C901, PLR0912, PLR0915 -- One native child/group/key owner with explicit cleanup paths.
-    """Actual IMAGE-only child owner; no Core runtime, slot or initialization authority."""
+_SBOX_METADATA_MODE: Final = 0o400
+
+
+def _sbox_metadata(metadata: tuple[int, ...] | None) -> tuple[int, ...]:
+    """Root-held read-only regular files for slots 4/5/6, or none (the no-binding start)."""
+    if metadata is None:
+        return ()
+    if (
+        type(metadata) is not tuple
+        or len(metadata) != len(SBOX_METADATA_FDS)
+        or len(set(metadata)) != len(metadata)
+        or any(type(fd) is not int or fd <= KEY_FD for fd in metadata)
+    ):
+        raise SupervisorError("sbox metadata descriptors refused")
+    for descriptor in metadata:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or (info.st_uid, info.st_gid, info.st_nlink) != (0, 0, 1)
+            or stat.S_IMODE(info.st_mode) != _SBOX_METADATA_MODE
+            or fcntl.fcntl(descriptor, fcntl.F_GETFL) & os.O_ACCMODE != os.O_RDONLY
+        ):
+            raise SupervisorError("sbox metadata descriptors refused")
+    return metadata
+
+
+class SboxActivation(Protocol):
+    @property
+    def command(self) -> tuple[str, ...]: ...
+    @property
+    def fds(self) -> tuple[int, ...]: ...
+    @property
+    def metadata(self) -> tuple[int, int, int] | None: ...
+    @property
+    def restart_requested(self) -> bool: ...
+    def prepare(self) -> None: ...
+    def request_stop(self) -> None: ...
+    def retirement_deadline(self, now: int) -> int: ...
+    def tick(self, now: int, pid: int, start: int, pidfd: int | None) -> None: ...
+    def close(self, deadline: int) -> None: ...
+
+
+def run_sbox_bootstrap(  # noqa: C901, PLR0912, PLR0915 -- One original native child/key owner; each setup child fully retires before the next run.
+    keys: KeyPayload,
+    metadata: tuple[int, ...] | None = None,
+    *,
+    activation: SboxActivation | None = None,
+) -> int:
+    """One Root/key owner across technical setup and a fresh normal child start.
+
+    No setup reply confirms a slot. The actual old child/session/pidfd retires
+    before fresh TLS preflight, STATE or a new key-pipe/normal child exists.
+    """
     if os.geteuid() != 0:
         raise SupervisorError("sbox supervisor root required")
-    spec = ServiceSpec(
-        "sbox",
-        ("/opt/sbox-bootstrap/venv/bin/python", "-I", "-B", "-m", "trader_safebox.bootstrap"),
-        Path("/"),
-    )
-    group = _HelperGroup()
-    child = None
     stopping = _SboxStop()
     previous: dict[int, Callable[[int, FrameType | None], object] | int | None] = {}
-    until = None
     last_clock = NativeClock.mono_ns()
+    all_retired = True
 
     def stop(_signum: int, _frame: object) -> None:
         stopping.requested = True
+        if activation is not None:
+            activation.request_stop()
 
     try:
+        old_metadata = _sbox_metadata(metadata)
         for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGHUP):
             previous[signum] = signal.signal(signum, stop)
-        if stopping.is_requested():
-            return EXIT_CONFIG
-        incoming = keys.pipe(uid=1010)
-        try:
+        while not stopping.is_requested():
+            if activation is not None:
+                activation.prepare()
             if stopping.is_requested():
                 return EXIT_CONFIG
-            child = _fork_exec(
-                spec.command(), spec.cwd, spec.environment(), incoming, helper_group=group
+            command = (
+                (
+                    "/opt/sbox-bootstrap/venv/bin/python",
+                    "-I",
+                    "-B",
+                    "-m",
+                    "trader_safebox.bootstrap",
+                )
+                if activation is None
+                else activation.command
             )
-        finally:
-            os.close(incoming)
-        while not group.observe_terminal():
-            last_clock = _sbox_now(last_clock)
-            if group.pid is None:
-                raise SupervisorError("sbox child ownership unavailable")
-            record = _proc_group_record(group.pid)
-            if record[1:3] == (group.pid, group.pid):
-                group.bind()
-            if stopping.is_requested() and until is None:
-                if group.bound:
-                    _signal_group(group.pid, signal.SIGTERM)
-                elif group.pidfd is not None:
-                    signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
-                until = last_clock + APPLICATION_GRACE * NS
-            if until is not None and last_clock >= until:
-                group.kill()
-                raise SupervisorError("sbox cleanup unconfirmed")
-            ready, _, _ = select.select([child.log_fd], [], [], 0.1)
-            if ready:
-                # Fixed bounded drain only; never print child bytes, payload or secrets.
-                os.read(child.log_fd, READ_BYTES)
-        return EXIT_CONFIG  # Maintenance is never a healthy/confirmed active release.
+            held = old_metadata if activation is None else _sbox_metadata(activation.metadata)
+            spec = ServiceSpec("sbox", command, Path("/"))
+            group = _HelperGroup()
+            child = None
+            until = None
+            restarting = False
+            retired = False
+            try:
+                incoming = keys.pipe(uid=1010)
+                try:
+                    child = _fork_exec(
+                        spec.command(),
+                        spec.cwd,
+                        spec.environment(),
+                        incoming,
+                        helper_group=group,
+                        metadata=held,
+                    )
+                finally:
+                    os.close(incoming)
+                while not group.observe_terminal():
+                    last_clock = _sbox_now(last_clock)
+                    if group.pid is None:
+                        raise SupervisorError("sbox child ownership unavailable")
+                    record = _proc_group_record(group.pid)
+                    if record[1:3] == (group.pid, group.pid):
+                        group.bind()
+                    if (
+                        activation is not None
+                        and group.bound
+                        and not stopping.is_requested()
+                        and until is None
+                    ):
+                        if group.start is None:
+                            raise SupervisorError("sbox activation birth unavailable")
+                        activation.tick(last_clock, group.pid, group.start, group.pidfd)
+                        restarting = activation.restart_requested
+                    if (stopping.is_requested() or restarting) and until is None:
+                        if group.bound:
+                            _signal_group(group.pid, signal.SIGTERM)
+                        elif group.pidfd is not None:
+                            signal.pidfd_send_signal(group.pidfd, signal.SIGTERM)
+                        # This is the original native sbox child retirement purpose.
+                        until = last_clock + APPLICATION_GRACE * NS
+                    if until is not None and last_clock >= until:
+                        group.kill()
+                        raise SupervisorError("sbox cleanup unconfirmed")
+                    ready, _, _ = select.select(
+                        [child.log_fd, *(() if activation is None else activation.fds)], [], [], 0.1
+                    )
+                    if child.log_fd in ready:
+                        os.read(child.log_fd, READ_BYTES)
+            finally:
+                primary = sys.exception()
+                try:
+                    if group.pid is not None:
+                        _sbox_group_reap(group, child, until, last_clock)
+                    retired = True
+                except BaseException:
+                    all_retired = False
+                    if primary is None:
+                        raise
+                    primary.add_note("SBOX_CHILD_RETIREMENT_FAILED")
+                finally:
+                    if child is not None and retired:
+                        try:
+                            os.close(child.log_fd)
+                        except BaseException:
+                            if primary is None:
+                                raise
+                            primary.add_note("SBOX_LOG_RETIREMENT_FAILED")
+            if not restarting or stopping.is_requested():
+                return 0 if activation is not None and stopping.is_requested() else EXIT_CONFIG
+        return 0
     finally:
+        primary = sys.exception()
+        failure = primary
         try:
-            if group.pid is not None:
-                _sbox_group_reap(group, child, until, last_clock)
-        finally:
-            if child is not None:
-                os.close(child.log_fd)
+            if activation is not None and all_retired:
+                activation.close(activation.retirement_deadline(_sbox_now(last_clock)))
+        except BaseException as error:  # noqa: BLE001 -- Preserve the first failure while every independent retirement is attempted.
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note("SBOX_ACTIVATION_RETIREMENT_FAILED")
+        try:
             keys.close()
-            for number, handler in previous.items():
+        except BaseException as error:  # noqa: BLE001 -- Retain the active failure and continue signal restoration after key debt.
+            if failure is None:
+                failure = error
+            else:
+                failure.add_note("SBOX_KEY_RETIREMENT_FAILED")
+        for number, handler in previous.items():
+            try:
                 signal.signal(number, handler)
+            except BaseException as error:  # noqa: BLE001 -- One failed handler restoration must not prevent the remaining handlers.
+                if failure is None:
+                    failure = error
+                else:
+                    failure.add_note("SBOX_SIGNAL_RETIREMENT_FAILED")
+        if primary is None and failure is not None:
+            raise failure
 
 
 def take_root_key(descriptor: int = KEY_FD) -> KeyPayload:

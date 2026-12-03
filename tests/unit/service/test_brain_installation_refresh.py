@@ -37,6 +37,7 @@ from trader.agent.brain.accounts import signin_session_id_of
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, InstallationHeldError, RuntimeRefusedError
+from trader.config.secret_scan import brain_output_has_secret
 from trader.sys.service import brain
 from trader.sys.service import brain_account_context as account_context
 from trader.sys.service import brain_installation as reader
@@ -408,6 +409,7 @@ def _runtime_service(
         {(_P, "forecaster"): old.MODEL},
         prompt_guard=lambda _text: False,
         charter_hash=None,
+        output_guard=brain_output_has_secret,
     )
     endpoint = tmp_path / "brain-link"
     endpoint.mkdir(mode=0o710)
@@ -948,6 +950,7 @@ def test_unbound_none_is_never_an_installation_owner_capability(tmp_path: Path) 
                 {},
                 prompt_guard=lambda _text: False,
                 charter_hash=None,
+                output_guard=brain_output_has_secret,
             )
             server = native.BrainServer(
                 runtime, path=tmp_path / "brain.sock", socket_gid=os.getegid()

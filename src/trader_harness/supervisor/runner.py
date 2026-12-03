@@ -1,7 +1,7 @@
 """Typed B6 call coordination, with no CLI/backend implementation.
 
 Brain AMENDMENT 6 makes attestd and the IMAGE helper the execution owners. This
-component therefore passes only BrainCallRequest to an explicit port, never argv,
+component therefore passes only NativeBrainRequest to an explicit port, never argv,
 environment overrides, process handles or a claimed attestation. It performs local
 admission and response correlation, and never retries or switches accounts.
 
@@ -20,9 +20,20 @@ from pydantic_core import PydanticSerializationError
 
 from trader_domain.brain_cli import classify_attestd_tool_fault
 from trader_domain.brain_ids import AccountId
+from trader_domain.brain_invocation import OriginalCallWindowV1
 from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    ManagementCallRequest,
+    NativeBrainRequest,
+    WorkCallRequestV2,
+    WorkCallResultV2,
+    native_request,
+)
 from trader_domain.clock import Clock
+from trader_harness.supervisor.account_control import AccountOperationClient
 from trader_harness.supervisor.attest_client import AuthenticatedCallFault
 from trader_harness.supervisor.attest_output import ADMISSION_CODES, PreSpawnCode, PreSpawnFault
 from trader_harness.supervisor.env import build_env
@@ -34,6 +45,7 @@ ARGV_PROMPT_REFUSAL_BYTES: Final = 131_072 - 4_096
 SECRET_RUN_CHARS: Final = 64
 _SECRET: Final = re.compile(
     rf"tvk1|-----BEGIN [A-Z0-9 ]+-----|[A-Za-z0-9+/_=-]{{{SECRET_RUN_CHARS},}}"
+    r"|(?<![\w./-])(?i:file://)?/data/vault(?=$|/|[^\w./-])"
 )
 _TREE_DIGEST: Final = re.compile(r"[0-9a-f]{64}")
 _ACCOUNT: Final = TypeAdapter(AccountId)
@@ -65,24 +77,24 @@ class CallPort(Protocol):
     """The authenticated attestd boundary, including refusals before any spawn."""
 
     async def execute(
-        self, request: BrainCallRequest
+        self, request: NativeBrainRequest
     ) -> BrainCallResult | AuthenticatedCallFault | PreSpawnFault: ...
 
 
-def _native_request(value: BrainCallRequest) -> BrainCallRequest | AdmissionRefusal:
-    if type(value) is not BrainCallRequest:
+def _native_request(value: NativeBrainRequest) -> NativeBrainRequest | AdmissionRefusal:
+    if type(value) not in {BrainCallRequest, ManagementCallRequest, WorkCallRequestV2}:
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "request_type")
     try:
-        return BrainCallRequest.model_validate_json(value.model_dump_json(warnings="error"))
+        return native_request(value)
     except (ValidationError, PydanticSerializationError, ValueError, TypeError):
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "request_invalid")
 
 
 def _native_result(value: BrainCallResult) -> BrainCallResult | AdmissionRefusal:
-    if type(value) is not BrainCallResult:
+    if type(value) not in {BrainCallResult, WorkCallResultV2}:
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "result_type")
     try:
-        return BrainCallResult.model_validate_json(value.model_dump_json(warnings="error"))
+        return type(value).model_validate_json(value.model_dump_json(warnings="error"))
     except (ValidationError, PydanticSerializationError, ValueError, TypeError):
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "result_invalid")
 
@@ -90,13 +102,36 @@ def _native_result(value: BrainCallResult) -> BrainCallResult | AdmissionRefusal
 class BrainRunner:
     """One scoped coordinator; a successful raw result still needs core's B2 checks."""
 
-    __slots__ = ("_clock", "_execution", "_in_flight", "_scope")
+    __slots__ = ("_clock", "_execution", "_in_flight", "_scope", "_work_window")
 
-    def __init__(self, scope: RunnerScope, clock: Clock, execution: CallPort | None) -> None:
+    def __init__(
+        self,
+        scope: RunnerScope,
+        clock: Clock,
+        execution: CallPort | None,
+        *,
+        work_window: OriginalCallWindowV1 | None = None,
+    ) -> None:
         self._scope = scope
         self._clock = clock
         self._execution = execution
         self._in_flight = False
+        self._work_window = work_window
+
+    def _work_remaining(self) -> int | AdmissionRefusal:
+        window = self._work_window
+        if window is None:
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "work_window_missing")
+        try:
+            domain = AccountOperationClient._native_domain()  # noqa: SLF001 -- Reuse the existing native measurement only, not account-operation authority.
+        except (OSError, ValueError, RuntimeError):
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "work_domain_unavailable")
+        now = self._clock.monotonic_ns()
+        if domain != (window.boot_id, window.time_namespace) or now < window.issued_mono_ns:
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "work_domain_changed")
+        if now >= window.expires_mono_ns:
+            return AdmissionRefusal(BrainReason.LATE, "work_window_expired")
+        return window.expires_mono_ns - now
 
     @property
     def scope(self) -> RunnerScope:
@@ -104,7 +139,7 @@ class BrainRunner:
         return self._scope
 
     def _admit(
-        self, request: BrainCallRequest, run_dir: Path, started_ns: int
+        self, request: NativeBrainRequest, run_dir: Path, started_ns: int
     ) -> AdmissionRefusal | None:
         spec = self._scope.spec
         if request.account_id != self._scope.account_id:
@@ -113,13 +148,17 @@ class BrainRunner:
             return AdmissionRefusal(BrainReason.DISABLED, "tree_unpinned")
         if not model_accepted(spec, request.model_id):
             return AdmissionRefusal(BrainReason.MODEL_REJECTED, "model_scope")
-        if request.deadline_utc_ns <= started_ns:
+        if isinstance(request, WorkCallRequestV2):
+            remaining = self._work_remaining()
+            if isinstance(remaining, AdmissionRefusal):
+                return remaining
+        elif request.deadline_utc_ns <= started_ns:
             return AdmissionRefusal(BrainReason.DEADLINE_TOO_SHORT, "deadline")
         return self._prompt_refusal(request) or self._environment_refusal(
             request, run_dir, started_ns
         )
 
-    def _prompt_refusal(self, request: BrainCallRequest) -> AdmissionRefusal | None:
+    def _prompt_refusal(self, request: NativeBrainRequest) -> AdmissionRefusal | None:
         spec = self._scope.spec
         for text in (request.system_text, request.user_text):
             if _SECRET.search(text) is not None:
@@ -132,14 +171,19 @@ class BrainRunner:
         return None
 
     def _environment_refusal(
-        self, request: BrainCallRequest, run_dir: Path, started_ns: int
+        self, request: NativeBrainRequest, run_dir: Path, started_ns: int
     ) -> AdmissionRefusal | None:
         spec = self._scope.spec
         api_timeout_ms = None
         if any("{api_timeout_ms}" in value for _, value in spec.env_required):
-            api_timeout_ms = (
-                request.deadline_utc_ns - started_ns
-            ) // NS_PER_MS - API_TIMEOUT_MARGIN_MS
+            remaining = (
+                self._work_remaining()
+                if isinstance(request, WorkCallRequestV2)
+                else request.deadline_utc_ns - started_ns
+            )
+            if isinstance(remaining, AdmissionRefusal):
+                return remaining
+            api_timeout_ms = remaining // NS_PER_MS - API_TIMEOUT_MARGIN_MS
             if api_timeout_ms <= 0:
                 return AdmissionRefusal(BrainReason.DEADLINE_TOO_SHORT, "api_timeout_margin")
         try:
@@ -150,7 +194,7 @@ class BrainRunner:
 
     def _correlate(
         self,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         result: BrainCallResult,
         started_ns: int,
         started_mono_ns: int,
@@ -172,11 +216,13 @@ class BrainRunner:
 
     def _response_time(
         self,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         result: BrainCallResult,
         started_ns: int,
         started_mono_ns: int,
     ) -> AdmissionRefusal | None:
+        if isinstance(request, WorkCallRequestV2):
+            return self._work_response_time(result, started_ns)
         elapsed_ns = self._clock.monotonic_ns() - started_mono_ns
         if elapsed_ns < 0:
             return AdmissionRefusal(BrainReason.STALE_RESPONSE, "clock_regressed")
@@ -189,8 +235,18 @@ class BrainRunner:
             return AdmissionRefusal(BrainReason.STALE_RESPONSE, "response_time")
         return None
 
+    def _work_response_time(
+        self, result: BrainCallResult, started_ns: int
+    ) -> AdmissionRefusal | None:
+        remaining = self._work_remaining()
+        if isinstance(remaining, AdmissionRefusal):
+            return remaining
+        if result.started_utc_ns < started_ns:
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "native_response_time")
+        return None
+
     async def run(
-        self, request: BrainCallRequest, *, run_dir: Path
+        self, request: NativeBrainRequest, *, run_dir: Path
     ) -> BrainCallResult | AdmissionRefusal:
         """Admit once, await the port once, validate and correlate; never retry.
 
@@ -219,7 +275,7 @@ class BrainRunner:
     async def _call(
         self,
         execution: CallPort,
-        request: BrainCallRequest,
+        request: NativeBrainRequest,
         started_ns: int,
         started_mono_ns: int,
     ) -> BrainCallResult | AdmissionRefusal:
@@ -238,7 +294,7 @@ class BrainRunner:
         return result if refused is None else refused
 
     def _prespawn_refusal(
-        self, request: BrainCallRequest, fault: PreSpawnFault
+        self, request: NativeBrainRequest, fault: PreSpawnFault
     ) -> AdmissionRefusal:
         if fault.provider_id != self._scope.spec.provider.value:
             return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "prespawn_scope")
@@ -254,12 +310,17 @@ class BrainRunner:
                 "account_metadata:refused",
             ),
             PreSpawnCode.PROFILE_HELD: (BrainReason.DISABLED, "profile_held"),
+            PreSpawnCode.SPAWN_FAILED: (BrainReason.SPAWN_FAILED, "spawn_failed"),
             PreSpawnCode.SLOT_BUSY: (BrainReason.SLOT_BUSY, "attestd_slot_busy"),
             PreSpawnCode.PROMPT_TOO_LARGE: (
                 BrainReason.PROMPT_TOO_LARGE,
                 "prespawn_prompt_too_large",
             ),
             PreSpawnCode.SETTINGS_REFUSED: (BrainReason.DISABLED, "settings_refused"),
+            PreSpawnCode.CHARTER_BINDING_REFUSED: (
+                BrainReason.SANDBOX_UNAVAILABLE,
+                "charter_binding_refused",
+            ),
             PreSpawnCode.SIGN_IN_IN_PROGRESS: (
                 BrainReason.SIGN_IN_IN_PROGRESS,
                 "sign_in_in_progress",
@@ -269,7 +330,7 @@ class BrainRunner:
         return AdmissionRefusal(reason, detail)
 
     def _fault_refusal(
-        self, request: BrainCallRequest, value: AuthenticatedCallFault
+        self, request: NativeBrainRequest, value: AuthenticatedCallFault
     ) -> AdmissionRefusal:
         try:
             fault = value.consume_for(

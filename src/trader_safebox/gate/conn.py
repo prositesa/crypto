@@ -27,6 +27,12 @@ SPARES_PER_WRITE_HOST: Final = 2
 PROTECT pre-opened connection that never carried a request (gate/senders.py)."""
 _PREFIX_BYTES: Final = 4
 _ROOT_IMPORT_DESCRIPTORS: Final = 3
+_ROOT_IMPORT_VERB: Final = "vault.import_legacy"
+_ROOT_INIT_VERB: Final = "init"
+_ROOT_DESCRIPTOR_VERBS: Final = frozenset(
+    {_ROOT_IMPORT_VERB, _ROOT_INIT_VERB, "release.export", "charter.confirm"}
+)
+_ROOT_DESCRIPTOR_OPERATIONS: Final = frozenset({("vault", "tls.initialize")})
 _WRITE_PREFIX: Final = b'{"payload":'
 _WRITE_SUFFIX: Final = b',"v":1,"verb":"gate.write"}'
 _VERB_TEXT: Final = re.compile(r"[a-z][a-z0-9_]{0,31}(?:\.[a-z][a-z0-9_]{0,31}){0,3}", re.ASCII)
@@ -115,6 +121,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
         raise FrameError("incomplete frame")
     started = previous = _now(clock)
     deadline = started + connection.frame_deadline_ms * 1_000_000
+    if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
+        connection._begin_frame(clock, started, deadline)  # noqa: SLF001 -- The actual received frame owns this deadline.
 
     def exact(count: int) -> bytes:
         nonlocal previous
@@ -129,6 +137,8 @@ def _read_body(connection: AcceptedConnection, clock: Clock) -> bytes:
             if finished < previous or finished >= deadline:
                 raise FrameError("frame deadline exceeded")
             previous = finished
+            if connection._tracks_frame:  # noqa: SLF001 -- Only the existing attest owner consumes frame metadata.
+                connection._frame_progress(finished)  # noqa: SLF001 -- Preserve the actual frame's latest observed clock.
             if not chunk:
                 raise FrameError("incomplete frame")
             result.extend(chunk)
@@ -309,9 +319,25 @@ def close_import_descriptors(descriptors: tuple[int, ...]) -> None:
 class _ImportFrameReader:
     """First-frame descriptor custody and the existing single frame deadline."""
 
-    def __init__(self, connection: AcceptedConnection, clock: Clock) -> None:
+    def __init__(
+        self,
+        connection: AcceptedConnection,
+        clock: Clock,
+        descriptor_verbs: frozenset[str] = frozenset({_ROOT_IMPORT_VERB}),
+        *,
+        descriptor_operations: frozenset[tuple[str, str]] = frozenset(),
+    ) -> None:
+        if (
+            type(descriptor_verbs) is not frozenset
+            or not descriptor_verbs <= _ROOT_DESCRIPTOR_VERBS
+            or type(descriptor_operations) is not frozenset
+            or not descriptor_operations <= _ROOT_DESCRIPTOR_OPERATIONS
+        ):
+            raise FrameError("root descriptor verbs refused")
         self.connection = connection
         self.clock = clock
+        self.descriptor_verbs = descriptor_verbs
+        self.descriptor_operations = descriptor_operations
         self.descriptors: tuple[int, ...] = ()
         self.previous = self.deadline = 0
 
@@ -350,21 +376,47 @@ class _ImportFrameReader:
             raise FrameError("frame length refused")
         request = decode_request(self.exact(size))
         self.connection.require_verb(request.verb)
-        if request.verb == "vault.import_legacy":
+        if request.verb == _ROOT_IMPORT_VERB and request.verb in self.descriptor_verbs:
             if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
                 raise FrameError("root import needs three descriptors")
+        elif request.verb == _ROOT_INIT_VERB and request.verb in self.descriptor_verbs:
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root init needs three descriptors")
+        elif (
+            request.verb in {"release.export", "charter.confirm"}
+            and request.verb in self.descriptor_verbs
+        ):
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root export needs three descriptors")
+        elif (
+            request.verb == "vault"
+            and request.payload.get("operation") == "tls.initialize"
+            and ("vault", "tls.initialize") in self.descriptor_operations
+        ):
+            if len(self.descriptors) != _ROOT_IMPORT_DESCRIPTORS:
+                raise FrameError("root TLS needs three descriptors")
         elif self.descriptors:
             raise FrameError("root import control verb refused")
         return request
 
 
 def read_import_request(
-    connection: AcceptedConnection, *, clock: Clock
+    connection: AcceptedConnection,
+    *,
+    clock: Clock,
+    descriptor_verbs: frozenset[str] = frozenset({_ROOT_IMPORT_VERB}),
+    descriptor_operations: frozenset[tuple[str, str]] = frozenset(),
 ) -> tuple[Request, tuple[int, ...]]:
-    """Native root maintenance frame; rights only on its first byte, before effects."""
+    """Native root maintenance frame; rights only on its first byte, before effects.
+
+    ``descriptor_verbs`` names the composed owners' verbs (import, init) whose first frame must
+    carry exactly three descriptors; any other verb carrying one is refused, as before.
+    """
     if type(connection) is not AcceptedConnection:
         raise AdmissionError("native admitted connection required")
-    reader = _ImportFrameReader(connection, clock)
+    reader = _ImportFrameReader(
+        connection, clock, descriptor_verbs, descriptor_operations=descriptor_operations
+    )
     try:
         request = reader.request()
     except BaseException:

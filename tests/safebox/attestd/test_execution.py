@@ -12,6 +12,7 @@ import fcntl
 import hashlib
 import json
 import os
+import select
 import signal
 import socket
 from dataclasses import replace
@@ -21,10 +22,11 @@ import pytest
 
 from tests.safebox.attestd.test_helper_client import frame, terminal
 from tests.safebox.attestd.test_slots import profiles
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader_safebox import wire
 from trader_safebox.attestd import execution as owner
 from trader_safebox.attestd import helper_client as transport
-from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRun, bind_call, encode_call
+from trader_safebox.attestd.protocol import BoundCall, CallBody, CallRunV2, bind_call, encode_call
 from trader_safebox.attestd.render import RenderedPrompt, render_prompt
 from trader_safebox.attestd.reply import OutputStop, PreSpawnCode
 from trader_safebox.attestd.server import ExecutedCall, PreSpawnRefusal
@@ -40,12 +42,21 @@ CHARTER = b"SYNTHETIC stored charter; not a production sbox response"
 ACCOUNT = "acc_" + "0" * 26
 CALL = "cal_" + "1" * 26
 EPISODE = "epi_" + "2" * 26
+WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
 
 def bound(provider: str = "codex_cli") -> BoundCall:
     peer, model = {"codex_cli": (1133, "gpt-test"), "agy_cli": (1132, "gemini-test")}[provider]
     body = CallBody("ROLE", "user prompt", "brain.decision.v1", '{"type":"object"}')
-    value = CallRun(CALL, EPISODE, wire.CallKind.FINAL, "FINAL", model, body)
+    value = CallRunV2(
+        CALL,
+        EPISODE,
+        wire.CallKind.FINAL,
+        "FINAL",
+        model,
+        body,
+        hashlib.sha256(CHARTER).hexdigest(),
+    )
     return bind_call(value, peer_uid=peer, profiles=profiles())
 
 
@@ -115,6 +126,7 @@ class Charter:
 class Pipes:
     def __init__(self) -> None:
         self.all = (*os.pipe2(os.O_CLOEXEC), *os.pipe2(os.O_CLOEXEC), *os.pipe2(os.O_CLOEXEC))
+        os.set_blocking(self.all[0], False)
         self.left, self.right = socket.socketpair()
         self.left.settimeout(0.0)
         self.right.settimeout(0.0)
@@ -126,6 +138,8 @@ class Pipes:
             self.helper, self.left, (self.all[1], self.all[2], self.all[4]), 1000
         )
         self.input = b""
+        self.input_read = asyncio.Event()
+        self.input_waiting = asyncio.Event()
         self.ready = asyncio.Event()
         self.release = asyncio.Event()
 
@@ -164,13 +178,56 @@ class Pipes:
         return self.session
 
     def read_input(self) -> bytes:
+        """Keep the synchronous fixture API bounded for existing external callers."""
         chunks: list[bytes] = []
-        while data := os.read(self.all[0], 65536):
+        deadline = self.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+        while True:
+            remaining = deadline - self.clock.monotonic_ns()
+            if remaining <= 0 or not select.select([self.all[0]], [], [], remaining / 1e9)[0]:
+                raise TimeoutError("fixture stdin writer did not reach EOF")
+            try:
+                data = os.read(self.all[0], 65536)
+            except BlockingIOError:
+                continue
+            if not data:
+                return b"".join(chunks)
             chunks.append(data)
-        return b"".join(chunks)
+            self.input = b"".join(chunks)
+
+    async def read_input_async(self) -> bytes:
+        """Cancellable real-FD reads; no executor thread can outlive its peer task."""
+        loop = asyncio.get_running_loop()
+        chunks: list[bytes] = []
+        async with asyncio.timeout(WAIT_S):
+            while True:
+                readable: asyncio.Future[None] = loop.create_future()
+
+                def ready(held: asyncio.Future[None] = readable) -> None:
+                    if not held.done():
+                        held.set_result(None)
+
+                loop.add_reader(self.all[0], ready)
+                self.input_waiting.set()
+                try:
+                    await readable
+                finally:
+                    loop.remove_reader(self.all[0])
+                try:
+                    data = os.read(self.all[0], 65536)
+                except BlockingIOError:
+                    continue
+                if not data:
+                    return b"".join(chunks)
+                chunks.append(data)
+                self.input = b"".join(chunks)
+                self.input_read.set()
 
     async def peer(self, mode: str) -> None:
-        self.input = await asyncio.to_thread(self.read_input)
+        async with asyncio.timeout(WAIT_S):
+            await self._peer(mode)
+
+    async def _peer(self, mode: str) -> None:
+        self.input = await self.read_input_async()
         if mode == "prompt":
             os.write(self.all[5], b"Authentication required. Please visit the URL to log in:")
         else:
@@ -238,9 +295,14 @@ def test_actual_render_stdin_owned_pipes_and_real_receipt_are_returned(
 
     async def run() -> ExecutedCall | PreSpawnRefusal:
         peer = asyncio.create_task(pipes.peer("normal"))
-        result = await execution.execute(bound())
-        await peer
-        return result
+        try:
+            async with asyncio.timeout(WAIT_S):
+                result = await execution.execute(bound())
+                await peer
+                return result
+        finally:
+            peer.cancel()
+            await asyncio.gather(peer, return_exceptions=True)
 
     result = asyncio.run(run())
     assert isinstance(result, ExecutedCall)
@@ -263,9 +325,14 @@ def test_live_prompt_cancels_before_eof_and_retains_actual_stop(
 
     async def run() -> ExecutedCall | PreSpawnRefusal:
         peer = asyncio.create_task(pipes.peer("prompt"))
-        result = await execution.execute(bound("agy_cli"))
-        await peer
-        return result
+        try:
+            async with asyncio.timeout(WAIT_S):
+                result = await execution.execute(bound("agy_cli"))
+                await peer
+                return result
+        finally:
+            peer.cancel()
+            await asyncio.gather(peer, return_exceptions=True)
 
     result = asyncio.run(run())
     assert isinstance(result, ExecutedCall)
@@ -285,13 +352,20 @@ def test_cancellation_waits_for_helper_cleanup_before_propagating(
     async def run() -> None:
         peer = asyncio.create_task(pipes.peer("cancel"))
         task = asyncio.create_task(execution.execute(bound()))
-        await pipes.ready.wait()
-        task.cancel()
-        with pytest.raises(asyncio.CancelledError):
-            await task
-        await peer
-        assert pipes.session._complete
-        assert pipes.left.fileno() == -1
+        try:
+            async with asyncio.timeout(WAIT_S):
+                await pipes.ready.wait()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+                await peer
+                assert pipes.session._complete
+                assert pipes.left.fileno() == -1
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            peer.cancel()
+            await asyncio.gather(peer, return_exceptions=True)
 
     asyncio.run(run())
 
@@ -305,12 +379,20 @@ def test_pipe_eof_is_not_a_terminal_receipt(pipes: Pipes, monkeypatch: pytest.Mo
     async def run() -> None:
         peer = asyncio.create_task(pipes.peer("eof"))
         task = asyncio.create_task(execution.execute(bound()))
-        await pipes.ready.wait()
-        assert not task.done()
-        assert not pipes.session._complete
-        pipes.release.set()
-        assert isinstance(await task, ExecutedCall)
-        await peer
+        try:
+            async with asyncio.timeout(WAIT_S):
+                await pipes.ready.wait()
+                assert not task.done()
+                assert not pipes.session._complete
+                pipes.release.set()
+                assert isinstance(await task, ExecutedCall)
+                await peer
+        finally:
+            pipes.release.set()
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+            peer.cancel()
+            await asyncio.gather(peer, return_exceptions=True)
 
     asyncio.run(run())
 
@@ -325,10 +407,60 @@ def test_cleanup_failure_returns_no_output_and_holds_further_calls(
 
     async def run() -> None:
         peer = asyncio.create_task(pipes.peer("cleanup_failed"))
-        with pytest.raises(transport.HelperError):
-            await execution.execute(bound())
-        await peer
-        assert pipes.helper._held
+        try:
+            async with asyncio.timeout(WAIT_S):
+                with pytest.raises(transport.HelperError):
+                    await execution.execute(bound())
+                await peer
+                assert pipes.helper._held
+        finally:
+            peer.cancel()
+            await asyncio.gather(peer, return_exceptions=True)
+
+    asyncio.run(run())
+
+
+def test_held_before_stdin_cancels_the_actual_pending_reader(pipes: Pipes) -> None:
+    execution = owner.HelperExecution(
+        profiles(), pipes.helper, pipes.clock, charter=None, accounts=Accounts()
+    )
+
+    async def run() -> None:
+        task = asyncio.create_task(pipes.peer("normal"))
+        try:
+            async with asyncio.timeout(WAIT_S):
+                await pipes.input_waiting.wait()
+                assert not task.done()
+                with pytest.raises(
+                    transport.HelperHeldError, match=r"charter\.get producer unavailable"
+                ):
+                    await execution.execute(bound())
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+        assert task.cancelled()
+        assert pipes.input == b""
+        assert pipes.session._owned
+
+    asyncio.run(run())
+
+
+def test_peer_cancel_before_stdin_eof_retains_actual_partial_input(pipes: Pipes) -> None:
+    async def run() -> None:
+        task = asyncio.create_task(pipes.peer("normal"))
+        try:
+            async with asyncio.timeout(WAIT_S):
+                os.write(pipes.all[1], b"actual partial input")
+                await pipes.input_read.wait()
+                assert pipes.input == b"actual partial input"
+                assert not task.done()
+                task.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await task
+            assert pipes.input == b"actual partial input"
+        finally:
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
 
     asyncio.run(run())
 
@@ -490,7 +622,7 @@ def test_real_early_stdin_close_retains_failures_but_never_accepts_incomplete_su
 
     async def peer() -> None:
         if complete:
-            pipes.input = await asyncio.to_thread(pipes.read_input)
+            pipes.input = await pipes.read_input_async()
         else:
             os.close(pipes.all[0])
         os.write(pipes.all[3], stdout)

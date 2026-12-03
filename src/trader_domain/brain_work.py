@@ -3,10 +3,10 @@
 These append-only Python data contracts preserve wire/journal v1 unchanged.
 ``wrk1_`` identifies a declared logical task; ``req2_`` identifies its call.
 Neither is an execution capability, authenticated receipt, vote or readiness.
-Only a future Core owner may declare/admit work and bind authenticated delivery.
-No scheduler, budget policy/default, runner, tool, account switch or authority is
-implemented here. Existing account max_parallel1, quotas, family aggregation and
-native CLI isolation remain mandatory at their existing/future owners.
+The Core Runtime owns declaration, admission and authenticated delivery outside
+this pure module. No scheduler, budget policy/default, runner, tool, account
+switch or authority is implemented here. Existing account max_parallel1, quotas,
+family aggregation and native CLI isolation remain mandatory at their owners.
 
 A graph is one finite, predeclared rooted tree within one immutable scope. All
 parents must be present; order has no meaning. Separate graph scopes may link
@@ -29,7 +29,7 @@ from pydantic import (
     model_validator,
 )
 
-from trader_domain.brain_catalog import ProviderId, Role
+from trader_domain.brain_catalog import CallPurpose, ProviderId, Role
 from trader_domain.brain_ids import (
     MAX_ATTEMPT,
     MAX_INT64,
@@ -39,11 +39,12 @@ from trader_domain.brain_ids import (
     EpisodeId,
     ModelId,
     PackRef,
+    SchemaId,
     Sha256Hex,
+    UtcNs,
     episode_id_of,
     pack_ref_of,
 )
-from trader_domain.brain_wire import CallPurpose, SchemaId, UtcNs
 from trader_domain.canonical_json import MAX_NESTING, canonical_sha256, content_id
 from trader_domain.exchange_models import Symbol
 
@@ -64,7 +65,7 @@ _DISCUSSION_ROLES: Final = frozenset({Role.BULL, Role.BEAR, Role.RISK, Role.PORT
 
 
 class WorkModel(BaseModel):
-    """Fresh, frozen native validation, including unchecked nested model inputs."""
+    """Frozen work declarations with strict native fields and closed variants."""
 
     model_config = ConfigDict(
         frozen=True,
@@ -92,24 +93,15 @@ def _tree(value: object, depth: int = 0) -> object:
     if isinstance(value, BaseModel):
         if type(value) not in _NATIVE_MODELS:
             raise ValueError("work model kind refused")
-        fields = type(value).model_fields
-        raw = value.__dict__
-        if (
-            type(raw) is not dict
-            or set(raw) != set(fields)
-            or type(value.__pydantic_fields_set__) is not set
-            or value.__pydantic_fields_set__ != set(fields)
-            or value.__pydantic_extra__ is not None
-            or value.__pydantic_private__ is not None
-        ):
-            raise ValueError("work model envelope refused")
-        return _tree(raw, depth + 1)
+        return _tree(value.model_dump(mode="python"), depth + 1)
     if type(value) is dict:
         if any(type(key) is not str for key in value):
             raise ValueError("work field name refused")
         return {key: _tree(item, depth + 1) for key, item in value.items()}
     if type(value) is tuple:
         return tuple(_tree(item, depth + 1) for item in value)
+    if type(value) is list:
+        return [_tree(item, depth + 1) for item in value]
     if value is None or type(value) in (str, int, ProviderId, Role, CallPurpose):
         return value
     raise ValueError("work field type refused")

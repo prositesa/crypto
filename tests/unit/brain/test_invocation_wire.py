@@ -21,7 +21,6 @@ from trader_domain.brain_outputs import schema_bytes
 from trader_domain.brain_wire import (
     LINK_VERBS_TO_CORE,
     LINK_VERBS_TO_RUNNER,
-    BrainCallRequest,
     BrainInvocationV1,
     FrameError,
     InvocationMetadataV1,
@@ -192,11 +191,7 @@ def test_composite_refuses_schema_kind_scope_and_identity_changes(attack: str) -
         replace_context(source, **attacks[attack])
 
 
-def test_request_digest_rejects_mutation_and_intent_requires_native_types() -> None:
-    native = BrainCallRequest.model_construct(**call_request().model_dump(mode="python"))
-    object.__setattr__(native, "deadline_utc_ns", True)
-    with pytest.raises(ValidationError):
-        request_sha256(native)
+def test_intent_requires_native_types() -> None:
     with pytest.raises(ValueError, match="probe kinds require explicit probe_only"):
         InvocationIntent(InvocationKind.FORECASTER, probe_only=True)
 

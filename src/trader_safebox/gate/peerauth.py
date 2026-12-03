@@ -235,12 +235,13 @@ class PinTable:
         return None if found is None else found.key
 
 
-def _parse_pins(data: bytes) -> PinTable:
+def _parse_pins(data: bytes, peers: Mapping[str, frozenset[str]] = CONTAINER_PEERS) -> PinTable:
     value = _object(data)
     pins = value.get("pins")
     seq = value.get("seq")
     if (
         set(value) != {"format", "pins", "seq"}
+        or type(value["format"]) is not int
         or value["format"] != 1
         or type(seq) is not int
         or seq < 0
@@ -254,7 +255,7 @@ def _parse_pins(data: bytes) -> PinTable:
         container, key = row["container"], row["key"]
         if (
             type(container) is not str
-            or peer_id not in CONTAINER_PEERS.get(container, frozenset())
+            or peer_id not in peers.get(container, frozenset())
             or type(key) is not str
             or _HEX_KEY.fullmatch(key) is None
         ):
@@ -285,6 +286,17 @@ def _accepts(parse: Callable[[bytes], object]) -> Callable[[bytes], bool]:
         return True
 
     return verify
+
+
+def parse_held_pins(data: bytes) -> PinTable:
+    """Root's held format 1 table, including the empty table used by PA-1.
+
+    The bytes come from a Root-held descriptor (at most PINS_MAX_BYTES); they are parsed, never
+    written or extended here. PA-2 rows retain the normal closed peer/container validation.
+    """
+    if type(data) is not bytes or not 0 < len(data) <= PINS_MAX_BYTES:
+        raise PeerAuthError("pins refused")
+    return _parse_pins(data)
 
 
 def load_pins(trust: Path, *, security_event: Callable[[str], None]) -> PinTable:

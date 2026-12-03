@@ -9,6 +9,7 @@ HOME custody. No credential file is opened and no approval flag is used.
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import os
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final, Protocol
@@ -25,7 +26,12 @@ from trader_safebox.attestd.helper_client import (
     validate_account_binding,
 )
 from trader_safebox.attestd.live_watch import watch_for
-from trader_safebox.attestd.protocol import BoundCall, bind_call
+from trader_safebox.attestd.local_render_protocol import (
+    LocalRenderContext,
+    LocalRenderReplyV1,
+    LocalRenderRequestV1,
+)
+from trader_safebox.attestd.protocol import BoundCall, CallRunV2, bind_call
 from trader_safebox.attestd.render import (
     MAX_CHARTER_BYTES,
     PromptTooLargeError,
@@ -39,6 +45,7 @@ from trader_safebox.attestd.spawn_profile import (
     SCHEMALESS_KIND_NAMES,
     LaunchProfile,
     ProfileTable,
+    RunKind,
 )
 
 if TYPE_CHECKING:
@@ -89,6 +96,14 @@ class AccountBindingPort(Protocol):
     ) -> AccountBinding:
         """Re-read with a still-fresh cached native proof; no helper CLOCK RPC."""
         ...
+
+
+class LocalRenderBindingPort(Protocol):
+    """Same protected Core context owner; the original call methods remain unchanged."""
+
+    async def for_local_render(
+        self, call: BoundCall, request: LocalRenderRequestV1
+    ) -> LocalRenderContext: ...
 
 
 async def _writable(descriptor: int) -> None:
@@ -160,6 +175,7 @@ class HelperExecution:
         *,
         charter: CharterPort | None,
         accounts: AccountBindingPort | None = None,
+        local_context: LocalRenderBindingPort | None = None,
     ) -> None:
         if (
             type(profiles) is not ProfileTable
@@ -170,17 +186,63 @@ class HelperExecution:
         profiles.__post_init__()
         self.profiles, self.helper, self.clock, self.charter = profiles, helper, clock, charter
         self.accounts = accounts
+        self.local_context = local_context
+
+    async def render_local(
+        self, call: BoundCall, request: LocalRenderRequestV1
+    ) -> LocalRenderReplyV1:
+        """Recheck original Core/Charter inputs without helper spawn or attestation."""
+        request.__post_init__()
+        if (
+            self.local_context is None
+            or call.profile.provider != "ollama"
+            or call.request != request.call
+            or bind_call(call.request, peer_uid=call.profile.runner_uid, profiles=self.profiles)
+            != call
+        ):
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
+        before = await self.local_context.for_local_render(call, request)
+        remaining = before.expires_mono_ns - now(self.clock)
+        if remaining <= 0:
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
+        async with asyncio.timeout(
+            min(self.helper.frame_timeout_ms / 1000, remaining / 1_000_000_000)
+        ):
+            rendered = await self._render(call)
+            rechecked = await self._render(call)
+            after = await self.local_context.for_local_render(call, request)
+        if rendered is None or rendered != rechecked or before != after:
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
+        reply = LocalRenderReplyV1(
+            call.profile.runner_uid,
+            call.request.call_id,
+            request.call_payload_sha256,
+            call.request.model,
+            request.call.body.schema_id or "",
+            request.call.expected_charter_sha256,
+            after,
+            rendered,
+        )
+        reply.require_request(request, call.profile.runner_uid)
+        return reply
 
     async def _render(self, call: BoundCall) -> RenderedPrompt | None:
         if call.request.kind.value in SCHEMALESS_KIND_NAMES:
             call.profile.frozen_command(call.request.kind.value)
             return None
+        decision = call.request.kind is not RunKind.PROBE
+        if decision and type(call.request) is not CallRunV2:
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
         if self.charter is None:
             raise HelperHeldError("authenticated sbox charter.get producer unavailable")
         async with asyncio.timeout(self.helper.frame_timeout_ms / 1000):
             raw = await self.charter.charter_core()
         if type(raw) is not bytes or not 0 < len(raw) <= MAX_CHARTER_BYTES:
             raise HelperHeldError("authenticated charter bytes refused")
+        if isinstance(call.request, CallRunV2) and (
+            hashlib.sha256(raw).hexdigest() != call.request.expected_charter_sha256
+        ):
+            raise HelperHeldError("CHARTER_BINDING_REFUSED")
         try:
             text = raw.decode("utf-8")
         except UnicodeError:

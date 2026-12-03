@@ -92,11 +92,18 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.agent.brain.cycle import BrainCycleEngine
+    from trader_domain.clock import ManualClock
 
 
 @asynccontextmanager
 async def production_world(
-    path: Path, root: Path, *, with_marks: bool = True, paper_book: bool = True
+    path: Path,
+    root: Path,
+    *,
+    with_marks: bool = True,
+    paper_book: bool = True,
+    clock: ManualClock | None = None,
+    native_invocations: bool = False,
 ) -> AsyncIterator[tuple[ProducerWorld, BrainCycleEngine, EvidencePack, int]]:
     rows = (
         *(
@@ -131,8 +138,10 @@ async def production_world(
         extra_rows=rows,
         initial_snapshots=False,
         bind_paper_origin=True,
+        clock=clock,
+        native_invocations=native_invocations,
     ) as given:
-        await connect_grok(given, root)
+        await connect_grok(given, root, native_invocations=native_invocations)
         if paper_book:
             origin = select_paper(given)
             assert given.files.current_paper_origin() == origin
@@ -141,7 +150,13 @@ async def production_world(
             for provider in (ProviderId.CLAUDE_CLI, Q, R):
                 active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
                 assert active is not None
-                await accepted_probe(given, provider, active.account_id, index=2)
+                await accepted_probe(
+                    given,
+                    provider,
+                    active.account_id,
+                    index=2,
+                    native_invocations=native_invocations,
+                )
         assert {route.provider_id for route in given.runtime.forecast_routes()} == {
             ProviderId.CLAUDE_CLI,
             Q,

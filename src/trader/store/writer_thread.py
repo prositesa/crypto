@@ -402,11 +402,17 @@ class WriterThread:
         return await asyncio.wrap_future(self._submit_work(operation))
 
     async def read_snapshot[T](
-        self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
+        self,
+        operation: Callable[[ReaderConnection, Callable[[], None]], T],
+        *,
+        timeout_ms: int,
+        not_after_ns: int | None = None,
     ) -> T:
         if self._closed or self._reader is None:
             raise WriterClosedError("WRITER_CLOSED")
-        return await self._reader.run(operation, timeout_ms=timeout_ms)
+        if not_after_ns is None:
+            return await self._reader.run(operation, timeout_ms=timeout_ms)
+        return await self._reader.run(operation, timeout_ms=timeout_ms, not_after_ns=not_after_ns)
 
     def schema_fact(self) -> SchemaFact:
         result = self.call(lambda writer: observe_schema(writer, self.clock))

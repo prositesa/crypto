@@ -131,7 +131,11 @@ async def _offloop_actual_core(
 
 @asynccontextmanager
 async def _factory_case(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, ready_quotes: bool = False
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    ready_quotes: bool = False,
+    production_defaults: bool = False,
 ) -> AsyncIterator[NativePaperService]:
     with (
         loopback_rig() as rig,
@@ -140,7 +144,11 @@ async def _factory_case(
         clock = rig.clock
         assert type(clock) is SystemClock
         async with (
-            _offloop_actual_core(tmp_path, clock) as (settings, store, _core),
+            _offloop_actual_core(tmp_path, clock, production_defaults=production_defaults) as (
+                settings,
+                store,
+                _core,
+            ),
             service_cases._public(rig, streams, monkeypatch) as (source, parts, wiring),
         ):
             service = NativePaperService(

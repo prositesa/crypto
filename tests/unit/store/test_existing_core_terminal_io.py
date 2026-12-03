@@ -33,6 +33,7 @@ sys.path.insert(0, str(Path(root) / "src"))
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.store.support import STEP_1B_NS, local_disk_mounts
 from trader.store import Store, WriterLock, WriterLockHeldError, core_database_settings
+from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.migrate import migrate, observe_schema
 from trader_domain.clock import NS_PER_MS, ManualClock
 
@@ -41,11 +42,21 @@ def main():
     clock = ManualClock(STEP_1B_NS)
     settings = core_database_settings(data)
     mounts = local_disk_mounts(data)
+    action = "fn23.terminal_io.sample"
+    prefix = "fn23.terminal_io."
+    context = AuditContext("SYSTEM", "test.fn23.fixture")
+    read_sql = (
+        "SELECT action,payload_json FROM audit_log "
+        "WHERE substr(action,1,?)=? ORDER BY seq"
+    )
+    def control_rows(handle):
+        return AuditLog(handle, clock).rows_with_prefix(prefix)
     with Store(clock, mounts=mounts) as seed:
         writer = seed.open_writer(settings)
         migrate(writer, clock)
-        writer.execute("CREATE TABLE terminal_io_control(v INTEGER) STRICT")
-        writer.execute("INSERT INTO terminal_io_control VALUES(41)")
+        audit = AuditLog(writer, clock)
+        saved = audit.append(action, {"v": 41}, context)
+        assert audit.verify() == saved
 
     events, connections, core_fds = [], [], []
     native_connect, native_open, native_close = sqlite3.connect, os.open, os.close
@@ -84,7 +95,7 @@ def main():
             if armed and not fired:
                 if subject in {"commit", "insert"} and self.mode == "rw":
                     if (subject == "commit" and sql == "COMMIT") or (
-                        subject == "insert" and sql.startswith("INSERT INTO terminal_io_control")
+                        subject == "insert" and sql.startswith("INSERT INTO audit_log")
                     ):
                         raise fault("original writer " + subject + " " + code_name)
                 if (subject == "reader-config" and self.mode == "ro"
@@ -95,7 +106,7 @@ def main():
             cursor.fault_on_fetch = bool(
                 armed and not fired and subject in {"reader-query", "reader-during-commit"}
                 and self.mode == "ro"
-                and sql == "SELECT v FROM terminal_io_control"
+                and sql == read_sql and parameters == (len(prefix), prefix)
             )
             return cursor
         @property
@@ -144,8 +155,11 @@ def main():
                                       check=lambda: None, deadline_ns=deadline)
     with writer.existing_core_startup(lambda: None, deadline_ns=deadline), writer.transaction():
         assert observe_schema(writer, clock) is not None
-        writer.execute("INSERT INTO terminal_io_control VALUES(42)")
-    assert writer.query("SELECT v FROM terminal_io_control ORDER BY v") == [(41,), (42,)]
+        audit = AuditLog(writer, clock)
+        saved = audit.append_pending(action, {"v": 42}, context)
+    assert audit.verify() == saved
+    expected_rows = ((action, {"v": 41}), (action, {"v": 42}))
+    assert control_rows(writer) == expected_rows
     assert writer.query("PRAGMA synchronous") == [(2,)]
     assert len(core_fds) == 1
     pin = core_fds[0]
@@ -168,13 +182,13 @@ def main():
                            check=lambda: None, deadline_ns=deadline)
                 retained.append((read_store, read))
                 with read.snapshot(lambda: None):
-                    assert read.query("SELECT v FROM terminal_io_control") == [(41,), (42,)]
+                    assert control_rows(read) == expected_rows
                 reader_open.set()
                 assert request_fault.wait(wait_s)
                 errors = []
                 try:
                     with read.snapshot(lambda: None):
-                        read.query("SELECT v FROM terminal_io_control")
+                        control_rows(read)
                 except BaseException as error:
                     errors.append(error)
                 try:
@@ -193,7 +207,7 @@ def main():
                     assert len(retained) == 1
                     reader_store, reader = retained[0]
                     with writer.transaction():
-                        writer.execute("INSERT INTO terminal_io_control VALUES(43)")
+                        audit.append_pending(action, {"v": 43}, context)
                         armed = True
                         request_fault.set()
                         try:
@@ -220,18 +234,18 @@ def main():
             reader = reader_store.open_existing_core_reader(settings, writer=writer,
                        check=lambda: None, deadline_ns=read_deadline)
             with reader.snapshot(lambda: None):
-                assert reader.query("SELECT v FROM terminal_io_control") == [(41,), (42,)]
+                assert control_rows(reader) == expected_rows
             armed = True
             if subject == "reader-query":
                 with reader.snapshot(lambda: None):
-                    reader.query("SELECT v FROM terminal_io_control")
+                    control_rows(reader)
             elif subject == "reader-close":
                 reader.close()
         else:
             armed = True
             # Fault occurs in the normal poststartup state, OUTSIDE the scope.
             with writer.transaction():
-                writer.execute("INSERT INTO terminal_io_control VALUES(43)")
+                audit.append_pending(action, {"v": 43}, context)
     except BaseException as error:
         caught = error
     assert fired and primary is not None and caught is not None

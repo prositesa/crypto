@@ -97,10 +97,11 @@ def test_original_transaction_checks_same_absolute_deadline_before_commit(
     settings = core_database_settings(data_dir)
     allowance = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
     deadline = clock.monotonic_ns() + allowance
+    expired = TimeoutError("original startup deadline")
 
     def current() -> None:
         if clock.monotonic_ns() >= deadline:
-            raise TimeoutError("original startup deadline")
+            raise expired
 
     original = Store(clock, mounts=local_disk_mounts(data_dir))
     writer = original.open_existing_core(
@@ -127,7 +128,8 @@ def test_original_transaction_checks_same_absolute_deadline_before_commit(
                 ) from None
             retired = error
     # Ordinary deadline expiry is not fatal storage poison: actual cleanup completes.
-    assert retired is caught.value
+    assert caught.value is expired
+    assert retired is None
     assert not original.existing_core_debt
     assert writer.closed
     with Store(clock, mounts=local_disk_mounts(data_dir)) as observer:
@@ -170,7 +172,7 @@ def test_unversioned_core_is_not_initialized_by_normal_existing_open(
                 ) from None
             retired = error
     assert caught.value.refusal is StoreRefusal.DATABASE_MISSING
-    assert retired is caught.value
+    assert retired is None
     assert not original.existing_core_debt
     assert settings.path.read_bytes() == body
     with Store(clock, mounts=local_disk_mounts(data_dir)) as observer:
@@ -222,5 +224,9 @@ def test_contended_same_process_owner_never_opens_an_extra_core_descriptor(
                             "control and actual retirement failed", [primary, error]
                         ) from None
                     retired = error
-            assert retired is caught.value
+            assert isinstance(caught.value, WriterLockHeldError)
+            assert retired is None
             assert not refused.existing_core_debt
+            assert core_fds == []
+            assert writer.lock_still_held()
+            assert writer.query("PRAGMA synchronous") == [(2,)]

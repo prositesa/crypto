@@ -342,7 +342,22 @@ def test_actual_current_paper_gap_removes_the_old_eligible_component_observation
 ) -> None:
     async def scenario() -> None:
         with rig(tmp_path / "periodic-gap") as paper:
-            paper_cut = await original_cut(paper, owner)
+            await original_cut(paper, owner)
+            profile = paper.settings.profiles[0]
+            opening = order(profile, serial=1, quantity="0.1")
+            await paper.venue.submit_order(
+                DispatchToken(opening.dispatch_key), opening, deadline_ns=DEADLINE
+            )
+            paper.inputs.publish()
+            await paper.venue.refresh()
+            paper_cut = paper.repo.result_batches(paper.settings.scope, after=0, limit=256)[-1]
+            exposed = paper_cut.saved.transition.state.engines[0]
+            assert exposed.quantity != 0
+            assert paper_cut.coverage_complete
+            assert paper_cut.quality.value == "COMPLETE"
+            assert paper_cut.unreplayed_gaps == ()
+            clock = fixture_clock(owner)
+            clock.step_utc_ns(paper.clock.now_utc_ns() - clock.now_utc_ns())
             repository = LearnTrainingRepository(owner)
             saved = controlled_row(repository, paper_cut, 1)
             at_ns = next_slot(owner)
@@ -353,11 +368,35 @@ def test_actual_current_paper_gap_removes_the_old_eligible_component_observation
             paper.restart()
             paper.repo.result_baseline()
             paper.clock.advance_ns(NS_PER_S)
+            restart_ns = paper.clock.now_utc_ns()
             await asyncio.to_thread(
                 paper.repo.record_restart_results,
-                paper.clock.now_utc_ns(),
+                restart_ns,
                 deadline_ns=horizon(paper.owner),
             )
+            (current,) = paper.repo.result_batches(
+                paper.settings.scope, after=paper_cut.saved.sequence - 1, limit=1
+            )
+            assert current.saved == paper_cut.saved
+            assert current.quality.value == "INCOMPLETE"
+            assert (current.from_utc_ns, current.through_utc_ns) == (
+                paper_cut.from_utc_ns,
+                restart_ns,
+            )
+            assert current.unreplayed_gaps
+            for gap in current.unreplayed_gaps:
+                assert (gap.scope, gap.key) == (paper.settings.scope, profile.key)
+                assert (gap.saved_event_id, gap.saved_sequence, gap.saved_revision) == (
+                    paper_cut.saved.event_id,
+                    paper_cut.saved.sequence,
+                    paper_cut.saved.revision,
+                )
+                assert (gap.processed_utc_ns, gap.restart_utc_ns) == (
+                    exposed.last_time_ns,
+                    restart_ns,
+                )
+                assert gap.processed_utc_ns < current.through_utc_ns
+                assert gap.restart_utc_ns > current.from_utc_ns
             after = periodic(history, PaperObservationReader(repository, paper.repo), at_ns=at_ns)
             assert isinstance(after, PeriodicRetuneIncomplete)
             assert after.witness.trades == ()

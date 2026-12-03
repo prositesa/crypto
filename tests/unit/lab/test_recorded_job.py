@@ -133,7 +133,7 @@ def packet() -> tuple[RecordedJobInput, KernelOperands]:
         for row, trade in zip((previous, event), trade_events, strict=True)
     )
     plan_context = PlanContext(
-        AdaptCell(CellState.ON, "synthetic-adapt"),
+        AdaptCell(CellState.ON, "ads_01JC0000000000000000000000"),
         CostFacts(D(1), D(0), D(1)),
         CoverageFacts((), frozenset(), "CRYPTO", "NONE"),
     )

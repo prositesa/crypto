@@ -35,7 +35,11 @@ def build_retune_study_document(
     source = loads_strict(registration_source.document_json.encode("utf-8"))
     if (
         type(source) is not dict
-        or set(source) != {"format", "plan", "grid"}
+        or set(source)
+        not in (
+            {"format", "plan", "grid"},
+            {"format", "plan", "grid", "baseline_parameters"},
+        )
         or source["format"] != "retune-source-v1"
     ):
         raise ValueError("RETUNE_RESULT_SOURCE_MISMATCH")

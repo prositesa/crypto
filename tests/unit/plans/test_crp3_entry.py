@@ -14,7 +14,6 @@ from trader_domain.crp3_entry import (
     Crp3EntryUnavailableReason,
     select_crp3_maker_entry,
 )
-from trader_domain.market_models import MAX_INT64
 from trader_domain.risk_inputs import LiquiditySource, TopSample
 from trader_domain.venues import InstrumentKey
 
@@ -191,7 +190,7 @@ def test_crp3_entry_quote_stays_fixed_when_later_market_facts_change() -> None:
         quote.source_ref = "another-event"  # type: ignore[misc]  # Exercise real frozen assignment.
 
 
-@pytest.mark.parametrize("moment", [-1, True, MAX_INT64 + 1])
+@pytest.mark.parametrize("moment", [-1, True, 9_223_372_036_854_775_808])
 def test_crp3_entry_external_fire_moment_uses_the_original_time_domain(moment: int) -> None:
     with pytest.raises(ValueError, match="FIRE availability"):
         select_crp3_maker_entry(

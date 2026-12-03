@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- P11 REDUCING-PLAN SOURCE 2026-12-03 (Root helper p11_core_admission / ef34 / win-naji), codex/p11-management-order-plan-ef34 from Root3fe49b099e: P6-released raw exec_plan.plan_management_order plus one system_envelope definition/Core explicit alias and original PAPER caller delegation. Same request fields and original envelope; invalid action/quantity/envelope/side or intent-step mismatch fail closed. Core book_letter BACKTEST refusal, safety_exit=False, Risk/H/Source/Guard/admission/FULL and P14 retainer/E19 unchanged. Ruff/format/strict4 PASS; four direct cases UNRUN (actual PAPER independent inline3fe oracle, BACKTEST raw model positives/closed negatives). Frozen for SAME integrated review; no approval/new H/clock/math/schema, runtime/native/financial/phase acceptance. Startup/claim sync LOCK_HELD preserved.
+
 
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 

@@ -31,9 +31,14 @@ controls cover real SQL/CAS/rollback, restart, exclusion and cancellation. They
 are UNRUN on Linux at this checkpoint. P12 transferred the migration registry
 6+7, its eight exit names and the bounded P14 learning architecture contract.
 These are now composed on this carrier: 0006 is byte-identical to the original
-P12 SQL, and runtime fixtures use the production registry. The five-path native
-TRADE_COMPLETED publisher is being built on the released P6 c729 source; it is
-not included in this checkpoint or claimed as runtime acceptance.
+P12 SQL, and runtime fixtures use the production registry. The original native
+TRADE_COMPLETED publisher and exact failed-checkpoint reconciliation are now
+included from reviewed candidate30e4fa3d975d: only the six original source/test
+paths were integrated, without670 unrelated P6 ancestor paths. Actual TradeEffects
+are retained before await and published with original opening-plan/PaperSaved
+references in the same FULL and outbox. Six runtime cases are Linux UNRUN. It
+still does not synthesize the missing normalized TrainingExample or establish
+service attachment or native acceptance.
 
 The first resumed x86 B diagnostic ran exact clean `462a5050f0966baa0729d65650ab0591c6947a79`:
 280 passed and 10 failed in 39.42 seconds, with no skips. Four new causal-order controls
@@ -114,8 +119,9 @@ The recorder, LearningRuntime and native Autopsy source forward the same absolut
 monotonic deadline to physical PAPER reads. EntryRiskProjection binds the full original
 accepted intent, verdict, approval and RiskCheckRecord without reevaluation. The sealed P10
 USED trace now supplies actual converted requested risk, ordered native multipliers and Kelly
-phase when retained. Legacy None bytes are preserved; unavailable m_learn and state references
-remain explicit None. The bounded neutral dependency and consumer delta is reviewed C0 with
+phase when retained. Legacy None bytes are preserved; unavailable m_learn stays None.
+The USED-state reference now names its original sealed record when no earlier
+state-row reference was retained; it does not claim a separate prior state row. The bounded neutral dependency and consumer delta is reviewed C0 with
 21 cases Linux UNRUN; actual P10 production capture and accepted ENTRY composition remain
 separate obligations.
 

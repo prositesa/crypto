@@ -231,11 +231,15 @@ def test_actual_sim_primary_growth_keeps_completed_target(  # noqa: PLR0915 -- O
             # Fold the SAME actual native fill identities/order. Original parts
             # came from the real planner before TP I/O, never from fill size or
             # the Desk attempt/slot. This is SIM DATA, not a durable Core proof.
-            by_identity = {(fill.order_id, fill.trade_id): fill for fill in entry_read.snapshot}
+            actual_ids = tuple((fill.order_id, fill.trade_id) for fill in entry_read.snapshot)
+            assert len(set(actual_ids)) == len(actual_ids)
+            assert set(actual_ids) == set(cover.trade.fill_ids)
             ordered: list[ManagementFill] = []
             cumulative_tp = Decimal(0)
-            for identity in cover.trade.fill_ids:
-                fill = by_identity[identity]
+            # TradeRecord.fill_ids is a canonical membership set, not time order.
+            # fills_since publishes this same VenueCore's original append order.
+            for fill in entry_read.snapshot:
+                identity = (fill.order_id, fill.trade_id)
                 if fill.client_id == entry_client:
                     ordered.append(
                         ManagementFill(

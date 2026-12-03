@@ -23,7 +23,7 @@ from tests.unit.sim import core, frame
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.state import capture_engine
 from trader.execution.engine import request_id
-from trader.positions.native_journal import MANAGEMENT_STATE_ACTION
+from trader.positions.native_journal import MANAGEMENT_STATE_ACTION, management_record_bytes
 from trader.store.audit_db import AuditLog
 from trader.sys.service.management_fill_progress import (
     PaperFillProgressUnavailableError,
@@ -39,7 +39,18 @@ from trader_domain.exec_ids import BookLetter, ClientIdRole, DispatchKey, Dispat
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import TradeFillEvidence, TradeRecord, TradeState, trade_step
 from trader_domain.guard_wire import GateOrigin, WriteRequest, encode
-from trader_domain.manage_eval import tp_ladder
+from trader_domain.manage_eval import (
+    initial_tp_allocation,
+    management_intent,
+    planned_tp_ladder,
+    reserve_take_profits,
+    tp_ladder,
+    tp_price_vector,
+)
+from trader_domain.manage_vocab import ManagementIntentState, TakeProfitKind
+from trader_domain.management_command import TakeProfitRequest
+from trader_domain.management_horizon import ManagementOperationHorizonV1
+from trader_domain.management_take_profit import TakeProfitBindingV2
 from trader_domain.paper_ports import PaperSaved, PaperState, PaperTransition, native_facts
 from trader_domain.risk_intent import RiskBook, WorkingType
 from trader_domain.risk_verdict import StopPlan
@@ -124,12 +135,14 @@ def _dispatch(request: OrderRequest, trade_ref: str) -> DispatchRecord:
     )
 
 
-def _native_cut(*, partial: bool = False) -> tuple[ManagedTrade, PaperManagementFillCut, TpSlice]:
+def _native_cut(
+    *, partial: bool = False, second_target: bool = False
+) -> tuple[ManagedTrade, PaperManagementFillCut, TpSlice]:
     """Native entry, real planner slice, native opposite fills, then original E2 trade_step."""
     p = profile()
     venue, clock = core(p)
     venue.observe(frame(now=clock.now_utc_ns(), asks=(("101", "2"),)))
-    entry = order(p, quantity="2", price="101")
+    entry = order(p, quantity="4" if second_target else "2", price="101")
     venue.accept(entry)
     base = _trade()
     stop = StopPlan(
@@ -162,7 +175,13 @@ def _native_cut(*, partial: bool = False) -> tuple[ManagedTrade, PaperManagement
         slippage_bps=None,
         verification_latency_ns=None,
     )
-    frozen = make_profile(entry_price=D(101), quantity=D(2), take_profits=(r_target("1", "0.5"),))
+    frozen = make_profile(
+        entry_price=D(101),
+        quantity=D(2),
+        take_profits=(r_target("1", "0.5"), r_target("2", "0.5"))
+        if second_target
+        else (r_target("1", "0.5"),),
+    )
     managed = replace(
         base,
         entry=base.entry.model_copy(
@@ -176,7 +195,8 @@ def _native_cut(*, partial: bool = False) -> tuple[ManagedTrade, PaperManagement
         fill_ns=clock.now_utc_ns(),
         entry_client_id=entry.client_id,
     )
-    (target,) = tp_ladder(frozen, managed.filters, atr=D(1), quantity=D(2), filled=0)
+    targets = tp_ladder(frozen, managed.filters, atr=D(1), quantity=D(2), filled=0)
+    target = targets[1] if second_target else targets[0]
     key = DispatchKey(entry.dispatch_key.intent_id, DispatchPurpose.PROTECT_TP, 0, 0)
     tp = order(
         p,
@@ -191,15 +211,85 @@ def _native_cut(*, partial: bool = False) -> tuple[ManagedTrade, PaperManagement
             "client_id": client_id(key, ClientIdRole.TKP, BookLetter.PAPER, p.key.segment, 0),
         }
     )
+    original_v2 = None
+    if second_target:
+        # Explicit original planner/request DATA is captured BEFORE native TP
+        # I/O. It is not a Risk/Core permission or a producer-acceptance proof.
+        prices = tp_price_vector(frozen, atr=None, tick=managed.filters.tick)
+        allocation = initial_tp_allocation(
+            frozen,
+            managed.filters,
+            prices=prices,
+            kind=TakeProfitKind.REDUCE_ONLY_LIMIT,
+            committed_quantities=(D(0), D(0)),
+            filled_quantities=(D(0), D(0)),
+        )
+        _allocation, plans = planned_tp_ladder(
+            frozen, managed.filters, quantity=D(2), filled=0, allocation=allocation
+        )
+        plan = plans[1]
+        assert plan.target == target
+        event_ref = "MODEL.original-tp"
+        intent = management_intent(
+            managed.entry,
+            trade_ref=managed.trade_ref,
+            entry_client_id=managed.entry_client_id,
+            state=ManagementIntentState(quantity=D(2), stop=frozen.stop, state_ver=0),
+            step=plan,
+            trigger_ref=event_ref,
+            now_ns=clock.now_utc_ns(),
+            take_profit_kind=TakeProfitKind.REDUCE_ONLY_LIMIT,
+        )
+        assert intent.decision_id is not None
+        command = TakeProfitRequest(
+            intent=intent,
+            plan=plan,
+            kind=TakeProfitKind.REDUCE_ONLY_LIMIT,
+            original_prices=prices,
+            held_quantity=D(2),
+            state_ver=0,
+            event_ref=event_ref,
+            source_event_ref="MODEL.original-cut",
+            created_ns=clock.now_utc_ns(),
+            parent_decision_id=intent.decision_id,
+            decision_step=0,
+            operation_horizon=ManagementOperationHorizonV1(
+                original_request_ref=event_ref,
+                issued_utc_ns=clock.now_utc_ns(),
+                deadline_utc_ns=clock.now_utc_ns() + owner_cases.WAIT_NS,
+                issued_mono_ns=clock.monotonic_ns(),
+                deadline_mono_ns=clock.monotonic_ns() + owner_cases.WAIT_NS,
+                boot_id="00000000-0000-0000-0000-000000000001",
+                time_namespace="kernel-global",
+            ),
+        )
+        key = DispatchKey(intent.intent_id, DispatchPurpose.PROTECT_TP, 0, 0)
+        tp = tp.model_copy(
+            update={
+                "dispatch_key": key,
+                "client_id": client_id(key, ClientIdRole.TKP, BookLetter.PAPER, p.key.segment, 0),
+            }
+        )
+        original = _dispatch(tp, managed.trade_ref)
+        original_v2 = TakeProfitBindingV2(
+            key=key, request_hash=original.request_hash, command=command, price_parameter="price"
+        )
     clock.advance_ns(NS_PER_MS)
     venue.observe(
         frame(
             sequence=2,
             now=clock.now_utc_ns(),
             bids=((str(target.price + 1), "0.5" if partial else "2"),),
+            **({"asks": ((str(target.price + 2), "2"),)} if second_target else {}),
         )
     )
     venue.accept(tp)
+    if second_target:
+        # Actual TP2 precedes a later fill of the SAME original PRIMARY order.
+        clock.advance_ns(NS_PER_MS)
+        venue.observe(
+            frame(sequence=3, now=clock.now_utc_ns(), bids=(("100", "2"),), asks=(("101", "2"),))
+        )
     state = PaperState(
         format_version=1,
         fill_model_version=1,
@@ -207,7 +297,10 @@ def _native_cut(*, partial: bool = False) -> tuple[ManagedTrade, PaperManagement
         scope=entry.scope,
         engines=(
             capture_engine(
-                venue, book_update_id=2, mark_event_ms=None, captured_utc_ns=clock.now_utc_ns()
+                venue,
+                book_update_id=3 if second_target else 2,
+                mark_event_ms=None,
+                captured_utc_ns=clock.now_utc_ns(),
             ),
         ),
         contexts=(Intents().context(entry.dispatch_key), Intents().context(tp.dispatch_key)),
@@ -247,7 +340,10 @@ def _native_cut(*, partial: bool = False) -> tuple[ManagedTrade, PaperManagement
     return (
         managed,
         PaperManagementFillCut(
-            saved=saved, trade=native, dispatches=(dispatch,), take_profits=(binding,)
+            saved=saved,
+            trade=native,
+            dispatches=(_dispatch(entry, managed.trade_ref), dispatch) if second_target else (dispatch,),
+            take_profits=(original_v2 if original_v2 is not None else binding,),
         ),
         target,
     )
@@ -264,6 +360,86 @@ def test_actual_native_tp_fills_retain_original_slice_and_baseline(partial: bool
     assert len(captured.trade.fill_ids) == len(captured.saved.transition.fills)
     binding = captured.take_profits[0]
     assert take_profit_binding_from_bytes(take_profit_binding_bytes(binding)) == binding
+
+
+@pytest.mark.parametrize("binding_fault", ["valid", "missing", "hash"])
+def test_actual_v2_tp2_then_primary_growth_delivers_ordered_semantics_without_legacy_debt(
+    tmp_path: Path, binding_fault: str
+) -> None:
+    async def scenario() -> None:
+        managed, captured, target = _native_cut(second_target=True)
+        (binding,) = captured.take_profits
+        assert isinstance(binding, TakeProfitBindingV2)
+        assert target.through == 2
+        native_ids = tuple(
+            (fact.fill.order_id, fact.fill.trade_id) for fact in captured.saved.transition.fills
+        )
+        assert set(native_ids) == set(captured.trade.fill_ids)
+        assert native_ids != captured.trade.fill_ids
+        baseline, _unknown = replace(captured, take_profits=()).opening(
+            managed, take_profit_kind=binding.command.kind
+        )
+        original = initial_tp_allocation(
+            managed.profile,
+            managed.filters,
+            prices=binding.command.original_prices,
+            kind=binding.command.kind,
+            committed_quantities=(D(0), D(0)),
+            filled_quantities=(D(0), D(0)),
+        )
+        reserved = reserve_take_profits(original, (binding.command.plan,))
+        if binding_fault == "missing":
+            captured = replace(captured, take_profits=())
+        elif binding_fault == "hash":
+            captured = replace(
+                captured, take_profits=(binding.model_copy(update={"request_hash": "1" * 64}),)
+            )
+        clock = ManualClock(managed.fill_ns)
+        async with owner_cases._runtime(tmp_path, clock) as (owner, _store, _writer):
+            runtime, _port = owner_cases._logical(owner)
+            _at_original_fill(runtime, managed.fill_ns)
+            try:
+                opened = await runtime.open(
+                    managed,
+                    journal_deadline_ns=owner_cases.WAIT_NS,
+                    opening_fills=baseline,
+                    take_profit_kind=binding.command.kind,
+                )
+                assert opened.external_fills is not None
+                # The quantity baseline already includes this current Paper cut.
+                # Only semantics await the original metadata; no fill is subtracted twice.
+                seeded = replace(
+                    opened,
+                    revision=opened.revision + 1,
+                    state=replace(opened.state, tp_allocation=reserved),
+                    external_fills=replace(opened.external_fills, allocation_fill_id=native_ids[0]),
+                )
+                await owner.write_state(
+                    opened.revision, management_record_bytes(seeded), deadline_ns=owner_cases.WAIT_NS
+                )
+                actual = await captured.deliver(
+                    runtime, trade_ref=managed.trade_ref, journal_deadline_ns=owner_cases.WAIT_NS
+                )
+                assert actual.state.quantity == captured.trade.open_quantity == D(3)
+                assert actual.state.tp_filled == 0
+                assert actual.state.tp_allocation is not None
+                assert actual.external_fills is not None
+                if binding_fault == "valid":
+                    assert actual.state.tp_allocation.quantities == (D(3), D(1))
+                    assert actual.state.tp_allocation.completed_targets == (False, True)
+                    assert actual.external_fills.unresolved_take_profits == ()
+                else:
+                    assert actual.state.tp_allocation == reserved
+                    assert actual.external_fills.unresolved_take_profits == (
+                        captured.dispatches[-1].request_hash,
+                    )
+                assert await captured.deliver(
+                    runtime, trade_ref=managed.trade_ref, journal_deadline_ns=owner_cases.WAIT_NS
+                ) == actual
+            finally:
+                await runtime.close()
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize(

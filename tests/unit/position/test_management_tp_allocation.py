@@ -300,6 +300,27 @@ def test_out_of_order_second_target_full_proof_excludes_it_from_entry_growth() -
     assert additional[0].target.quantity == D("0.002")
 
 
+def test_below_minimum_topup_never_carries_to_an_already_completed_target_price() -> None:
+    profile, filters, allocation, plans = _small_original_plans()
+    second_filled = consume_take_profit(
+        allocation, plans[1], prior_filled=D(0), cumulative_filled=D("0.002")
+    )
+    completed, through = completed_take_profit_through(
+        second_filled, plans[1], cumulative_filled=D("0.002")
+    )
+    grown = reallocate_take_profits(
+        profile, completed, entry_delta=D("0.001"), completed_through=through, step=filters.step
+    )
+    bounded = replace(filters, min_notional=D("0.103"))
+    assert grown.completed_targets == (False, True)
+    assert grown.quantities == (D("0.003"), D("0.002"))
+    unchanged, additional = planned_tp_ladder(
+        profile, bounded, quantity=D("0.003"), filled=through, allocation=grown
+    )
+    assert unchanged is grown
+    assert additional == ()
+
+
 def test_full_merged_topup_proves_only_fully_filled_target_while_old_second_works() -> None:
     profile, filters, allocation, plans = _small_original_plans(min_qty="0.002")
     first, old_second = plans

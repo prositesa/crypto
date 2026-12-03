@@ -257,7 +257,7 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   unknown/unobserved sources. Existing seven checks keep their semantics and
   order. Same integrated source review CLOSED0, Ruff/format/compile/mypy4 pass;
   direct controls and affected mutations are UNRUN. Actual runtime collection,
-  P6 phase13 registry binding and native session evidence remain OPEN.
+  native session evidence remains OPEN; the released registry binding is below.
 
 - The live RAW reader now consumes exact normal quantity nq, retaining original
   q/nq together for audit. Missing nq is UNKNOWN without q fallback; nq zero
@@ -271,6 +271,14 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   setting/default/result is added. Same source review CLOSED0/static2 pass;
   strict boolean/missing/extra/dependency controls are UNRUN. Runtime facts and
   acceptance remain unmeasured until the actual session records them.
+
+- The bounded transport recorder is built at the original HttpTransport seam.
+  It retains only role, method, path and the original origin/TLS policy verdict;
+  requests, deadlines, responses and owned close remain delegated unchanged.
+  Overflow or an unrecordable path makes the trace incomplete and prevents exit
+  facts from attesting partial counts. Same integrated source review CLOSED0,
+  Ruff/format/compile/mypy4 pass. Direct controls and native attachment are UNRUN;
+  no missing role, real-position SHADOW protection or external evidence is filled.
 
 - H-6 source reconciliation remains an actual financial prerequisite: the
   current queue STRESS flag does not implement paired T2 2x costs/worse-of,
@@ -336,7 +344,7 @@ producer, test, exact source and accepted evidence are linked here.
 | Capital ladder | Runtime/journal, six Risk consumers and actual original SYSTEM/FULL/CAS publisher/same-cut Policy+Inputs are built, source C0/static only; all new controls UNRUN. Original 1000/950 band, four rungs, immediate down, true drawdown release/restart10 and AI tighten-only remain. Bind genuine StepFacts/review supplier, resolve legacy concurrent ENTRY Stale seam and prove native durable activation/recovery; no memory ACK. |
 | BT22 session | One short virtual-clock session covering each new path: BASE/STRESS fills, queue, adverse funding boundary, shadow thinning, calibration update, restart/gap replay. Prove native start -> PAPER order -> durable result -> restart/recovery. |
 | Protection/spy | Zero prohibited transport requests; SHADOW with a real position permits only protection/reduction. Preserve money/risk/kill/freshness/slippage/deadline/concurrency/isolation safety. |
-| Exit registry/report | Eight approved L0 metrics and released P6 registry13+COMMON3 are built, source C0/static only. Qualify strict registration controls and bind actual same-session collector/publication. No readiness/soak or empty/unknown PASS. Pump report consumes P10 records when delivered. |
+| Exit registry/report | Eight approved L0 metrics and released P6 registry13+COMMON3 are built, source C0/static only. Qualify strict registration controls and bind bounded original transport recorder and actual same-session attachment/publication. No readiness/soak or empty/unknown PASS. Pump report consumes P10 records when delivered. |
 | External components | Close every allocated phase/project comparison or licensed adoption row, preserving the approved default REFERENCE_ONLY and any measured-gap-only adoption. No silent NOT_SELECTED decision. |
 | Qualification | Full pre-gate, affected Linux B and required encoding/file-I/O A, relevant safety, required mutations once per changed subject; one initial whole x86/native final train, then impact-based repairs with explicit old/new association. |
 | Closure | One integrated independent source/evidence review, exact-head PR merge/tree verification, applicable authorized release/deploy, sync and owned cleanup. LIVE and RouterOS remain user acts. |

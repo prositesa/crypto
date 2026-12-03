@@ -177,6 +177,7 @@ P13_PAPER_LEAVES = frozenset(
         "trader.adapters.paper.runtime",
         "trader.adapters.paper.settings",
         "trader.adapters.paper.state",
+        "trader.adapters.paper.transport_spy",
         "trader.adapters.paper.venue",
         "trader.adapters.paper.wire",
     }

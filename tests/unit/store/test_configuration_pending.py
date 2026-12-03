@@ -354,6 +354,14 @@ def test_whole_audit_fallback_preflight_precedes_audit_body_fetch(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch, resource: str
 ) -> None:
     _publish(owner, row(EXEC_GATE_READ_TIMEOUT_MS, "5000"))
+    owner.call(
+        lambda writer: AuditLog(writer, owner.clock).append(
+            "CONTROLLED_UNRELATED_CONFIG_PREFLIGHT",
+            {"component": "unit"},
+            AuditContext("SYSTEM", "unit"),
+        ),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
     (measured,) = owner.call(
         lambda writer: writer.query(
             "SELECT COUNT(*),SUM(length(CAST(payload_json AS BLOB))) FROM audit_log"

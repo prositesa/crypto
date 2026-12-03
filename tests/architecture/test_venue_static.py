@@ -105,6 +105,16 @@ TYPED_MARGIN_MODEL_BRANCHES: Final = MappingProxyType(
     }
 )
 
+# AR-SB-02: trader_safebox may not import trader_domain, so the SafeBox's closed-request check
+# of the CORE-CUSTODY-V1 local read (255487e876) cannot call require_binance_segment. This
+# exact row is not a segment-branch grant: the one comparison is exempt only as a direct operand
+# of the `or` test of an `if` whose whole body is `return None` and that has no else (it can
+# only refuse, never route), and only while it occurs once in its scope.
+_SAFEBOX_VERBS = "src/trader_safebox/gate/verbs.py"
+SAFEBOX_CLOSED_REFUSALS: Final = MappingProxyType(
+    {(_SAFEBOX_VERBS, "GateRead.__call__"): "segment != 'USD_M'"}
+)
+
 # VEN-1: original14 K1 sites and E1 write rejection remain after retiring funding-history.
 
 # R17: exact native Binance/PAPER owners and statistics DATA; each has its real early guard.
@@ -589,13 +599,43 @@ def _typed_margin_branches(tree: ast.Module, label: str) -> set[ast.Compare]:
     return found
 
 
+_RETURN_NONE: Final = ast.dump(ast.parse("return None").body[0])
+
+
+def _closed_refusals(tree: ast.Module, label: str) -> set[ast.Compare]:
+    """The registered SafeBox refusal operand of its scope, when it can only refuse."""
+    found: set[ast.Compare] = set()
+    scoped = _scoped_nodes(tree)
+    for site, text in SAFEBOX_CLOSED_REFUSALS.items():
+        if site[0] != label:
+            continue
+        nodes = [node for scope, node in scoped if scope == site[1]]
+        matches = [
+            node for node in nodes if isinstance(node, ast.Compare) and ast.unparse(node) == text
+        ]
+        refusing = {
+            id(operand)
+            for node in nodes
+            if isinstance(node, ast.If)
+            and not node.orelse
+            and [ast.dump(item) for item in node.body] == [_RETURN_NONE]
+            and isinstance(node.test, ast.BoolOp)
+            and isinstance(node.test.op, ast.Or)
+            for operand in node.test.values
+        }
+        if len(matches) == 1 and id(matches[0]) in refusing:
+            found.add(matches[0])
+    return found
+
+
 def scan_branches(tree: ast.Module, label: str) -> list[Violation]:
     """VEN-1 over one module."""
     guards = _guards(tree)
     typed_models = _typed_margin_branches(tree, label)
+    closed_refusals = _closed_refusals(tree, label)
     findings: list[Violation] = []
     for scope, node, value in _branch_nodes(tree):
-        if node in typed_models:
+        if node in typed_models or node in closed_refusals:
             continue
         line = node.lineno
         site = (label, scope)
@@ -978,6 +1018,15 @@ VIOLATING: list[tuple[str, str, str, str]] = [
         "def _host_of(venue):\n    return 1 if venue != ContractVenue.COIN_M else 2\n",
         "VEN-1",
     ),
+    (
+        "the registered SafeBox closed-request comparison used to route (AR-SB-02 row)",
+        _SAFEBOX_VERBS,
+        (
+            "class GateRead:\n    def __call__(self, segment):\n"
+            "        return self.a if segment != 'USD_M' else self.b\n"
+        ),
+        "VEN-1",
+    ),
 ]
 
 
@@ -1170,6 +1219,65 @@ def test_the_typed_margin_model_registry_is_exact_and_has_one_native_branch() ->
 
 def test_only_the_validated_margin_model_discriminator_is_clean() -> None:
     assert scan_branches(ast.parse(_MODELED_CASH_SOURCE), _RISK_VERIFY) == []
+
+
+_CLOSED_REFUSAL_IF = (
+    "        if target_key != 'read_id' or role != 'core' or segment != 'USD_M' or params:\n"
+    "            return None\n"
+)
+_CLOSED_REFUSAL_SOURCE = (
+    "class GateRead:\n"
+    "    def __call__(self, target_key, role, segment, params):\n"
+    + _CLOSED_REFUSAL_IF
+    + "        return self.custody()\n"
+)
+
+
+def test_the_safebox_closed_refusal_registry_is_exact_and_has_one_native_site() -> None:
+    assert dict(SAFEBOX_CLOSED_REFUSALS) == {
+        ("src/trader_safebox/gate/verbs.py", "GateRead.__call__"): "segment != 'USD_M'"
+    }
+    tree = ast.parse((PROJECT_ROOT / _SAFEBOX_VERBS).read_bytes())
+    found = _closed_refusals(tree, _SAFEBOX_VERBS)
+    assert [ast.unparse(node) for node in found] == ["segment != 'USD_M'"]
+    assert scan_branches(tree, _SAFEBOX_VERBS) == []
+
+
+def test_only_the_refusal_only_closed_request_check_is_clean() -> None:
+    assert scan_branches(ast.parse(_CLOSED_REFUSAL_SOURCE), _SAFEBOX_VERBS) == []
+
+
+@pytest.mark.parametrize(
+    ("label", "old", "new"),
+    [
+        ("src/trader_safebox/gate/other.py", "", ""),
+        (_SAFEBOX_VERBS, "def __call__", "def other"),
+        (_SAFEBOX_VERBS, "'USD_M'", "'COIN_M'"),
+        (_SAFEBOX_VERBS, "segment != 'USD_M'", "segment == 'USD_M'"),
+        (_SAFEBOX_VERBS, "segment != 'USD_M'", "not (segment != 'USD_M')"),
+        (_SAFEBOX_VERBS, " or segment != 'USD_M'", " and segment != 'USD_M'"),
+        (_SAFEBOX_VERBS, "return None", "return self.coin_m()"),
+        (_SAFEBOX_VERBS, "return None\n", "return None\n        else:\n            pass\n"),
+        (_SAFEBOX_VERBS, _CLOSED_REFUSAL_IF, _CLOSED_REFUSAL_IF * 2),
+    ],
+    ids=[
+        "wrong-file",
+        "wrong-function",
+        "other-segment",
+        "other-operator",
+        "nested-operand",
+        "and-operand",
+        "routing-body",
+        "else-arm",
+        "duplicate",
+    ],
+)
+def test_the_closed_refusal_registration_does_not_cover_any_other_branch(
+    label: str, old: str, new: str
+) -> None:
+    source = _CLOSED_REFUSAL_SOURCE.replace(old, new) if old else _CLOSED_REFUSAL_SOURCE
+    assert label != _SAFEBOX_VERBS or source != _CLOSED_REFUSAL_SOURCE
+    assert rules_of(scan_branches(ast.parse(source), label)) == {"VEN-1"}
 
 
 @pytest.mark.parametrize(

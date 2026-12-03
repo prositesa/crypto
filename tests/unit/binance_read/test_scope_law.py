@@ -510,6 +510,10 @@ E8_WRITE_CLASSES = MappingProxyType(
                 "set_margin_type",
             }
         ),
+        # P5 E11 rate port (255487e876): send_permit returns the first-byte permit, no RPC.
+        "trader.adapters.binance.trade_face.RateSource": frozenset(
+            {"acquire", "release", "send_permit", "settle"}
+        ),
     }
 )
 """The only I/O classes of the package with a write name; each surface is exact, not a subset."""
@@ -625,11 +629,14 @@ E8_FACE_PATH = PACKAGE_DIRECTORY / "trade_face.py"
 E8_FACE_IMPORT_USES = frozenset(
     {
         ("asyncio", "timeout"),  # the deadline of the face's pre-RPC preparation, no connection
+        # The face settles or refunds its rate permit when the caller cancels the RPC, then
+        # re-raises; no connection (255487e876).
+        ("asyncio", "CancelledError"),
         # fractions and hashlib left the face with PR #52: the quantity test and the wire
         # digest live in the shared builder trader_domain.binance_write.
     }
 )
-"""The one name the E8 trade face (PLAN task E8) takes from its one root beyond the global list."""
+"""The two names the E8 trade face (PLAN task E8) takes from its one root beyond the global list."""
 E8_FACE_EXTRA_ROOTS = frozenset(root for root, _ in E8_FACE_IMPORT_USES)
 
 

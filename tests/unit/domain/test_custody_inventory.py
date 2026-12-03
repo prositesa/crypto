@@ -68,7 +68,7 @@ def test_read_request_id_accepts_original_safe_64_character_boundary() -> None:
     assert decode_inventory(encode_inventory(inventory), request_id) == inventory
 
 
-@pytest.mark.parametrize("request_id", ["", "x" * 65, "space id", "line\n", "أ©", True, 1, None])
+@pytest.mark.parametrize("request_id", ["", "x" * 65, "space id", "line\n", "é", True, 1, None])
 def test_constructor_refuses_unsafe_or_nontext_request_ids(request_id: object) -> None:
     with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
         _inventory(cast("str", request_id))

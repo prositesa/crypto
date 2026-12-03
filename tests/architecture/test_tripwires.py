@@ -2390,6 +2390,13 @@ def _assert_e7_keyless_unix_context(source: str) -> None:
         if isinstance(node, (ast.Import, ast.ImportFrom))
         for alias in node.names
     )
+    # 255487e876 (write-rate owner): the first-byte rate permit seam and its async plumbing.
+    # These three modules may give exactly the names the client uses, nothing more.
+    permit_from = {
+        "collections.abc": {"AsyncIterator", "Callable"},
+        "contextlib": {"asynccontextmanager"},
+        "trader.adapters.base.face_context": {"BeforeSend", "OutcomeObserver"},
+    }
     allowed_from = {
         "dataclasses",
         "enum",
@@ -2398,11 +2405,17 @@ def _assert_e7_keyless_unix_context(source: str) -> None:
         "trader_domain.canonical_json",
         "trader_domain.clock",
         "trader_domain.guard_wire",
+        *permit_from,
     }
     assert all(
         node.module in allowed_from and node.level == 0
         for node in ast.walk(tree)
         if isinstance(node, ast.ImportFrom)
+    )
+    assert all(
+        {alias.name for alias in node.names} <= permit_from[node.module]
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module in permit_from
     )
     assert not any(
         isinstance(node, ast.Name)
@@ -2445,7 +2458,23 @@ def _assert_e7_keyless_unix_context(source: str) -> None:
         and isinstance(node.value, ast.Name)
         and node.value.id == "asyncio"
     ]
-    assert set(asyncio_attrs) <= {"StreamReader", "StreamWriter", "timeout", "open_unix_connection"}
+    # Task, cancellation and loop plumbing of the one Unix exchange (255487e876); never
+    # open_connection, start_server or any other network entry.
+    assert set(asyncio_attrs) <= {
+        "StreamReader",
+        "StreamWriter",
+        "timeout",
+        "open_unix_connection",
+        "AbstractEventLoop",
+        "CancelledError",
+        "Future",
+        "Task",
+        "create_task",
+        "current_task",
+        "gather",
+        "get_running_loop",
+        "shield",
+    }
     connections = [
         node
         for node in ast.walk(tree)
@@ -2870,8 +2899,21 @@ _SHARED_FACE_RECORDS = (
     "RegistryInput",
     "DispatchContext",
     "DispatchContextSource",
+    "BeforeSend",
     "GateWriter",
 )
+# 255487e876 (write-rate owner): the one gate-outcome observer alias the face hands the gate.
+_SHARED_FACE_ALIAS = "OutcomeObserver = Callable[[GateOutcome], None]"
+
+
+def _is_ellipsis_stub(function: ast.FunctionDef | ast.AsyncFunctionDef) -> bool:
+    body = function.body
+    return (
+        len(body) == 1
+        and isinstance(body[0], ast.Expr)
+        and isinstance(body[0].value, ast.Constant)
+        and body[0].value.value is Ellipsis
+    )
 
 
 def _assert_shared_face_records(source: str) -> None:
@@ -2879,7 +2921,17 @@ def _assert_shared_face_records(source: str) -> None:
     client module, no function body other than a Protocol stub, nothing else defined."""
     tree = ast.parse(source)
     assert not any(isinstance(node, ast.Import) for node in ast.walk(tree))
+    callable_imports = [
+        node
+        for node in ast.walk(tree)
+        if isinstance(node, ast.ImportFrom) and node.module == "collections.abc"
+    ]
+    assert all(
+        [(item.name, item.asname) for item in node.names] == [("Callable", None)]
+        for node in callable_imports
+    )
     allowed = {
+        "collections.abc",
         "dataclasses",
         "typing",
         "trader_domain.exec_ids",
@@ -2907,8 +2959,11 @@ def _assert_shared_face_records(source: str) -> None:
     ]
     classes = [node for node in tree.body if isinstance(node, ast.ClassDef)]
     assert tuple(node.name for node in classes) == _SHARED_FACE_RECORDS
+    alias = ast.dump(ast.parse(_SHARED_FACE_ALIAS).body[0], include_attributes=False)
+    assignments = [node for node in tree.body if isinstance(node, ast.Assign)]
+    assert [ast.dump(node, include_attributes=False) for node in assignments] == [alias]
     assert all(
-        isinstance(node, (ast.ImportFrom, ast.ClassDef))
+        isinstance(node, (ast.ImportFrom, ast.ClassDef, ast.Assign))
         or (
             isinstance(node, ast.Expr)
             and isinstance(node.value, ast.Constant)
@@ -2923,11 +2978,25 @@ def _assert_shared_face_records(source: str) -> None:
         if isinstance(node, ast.Call)
     )
     for function in (node for node in ast.walk(tree) if isinstance(node, ast.AsyncFunctionDef)):
-        assert len(function.body) == 1
-        assert isinstance(function.body[0], ast.Expr)
-        assert isinstance(function.body[0].value, ast.Constant)
-        assert function.body[0].value.value is Ellipsis
-    assert not any(isinstance(node, ast.FunctionDef) for node in ast.walk(tree))
+        assert _is_ellipsis_stub(function)
+    # A sync def is only a Protocol method stub (BeforeSend, 255487e876): `...` body, at most
+    # the `property` decorator, never at module level or in a data record.
+    protocol_stubs = {
+        id(item)
+        for node in classes
+        if [base.id for base in node.bases if isinstance(base, ast.Name)] == ["Protocol"]
+        and len(node.bases) == 1
+        for item in node.body
+        if isinstance(item, ast.FunctionDef)
+        and _is_ellipsis_stub(item)
+        and all(
+            isinstance(decorator, ast.Name) and decorator.id == "property"
+            for decorator in item.decorator_list
+        )
+    }
+    assert all(
+        id(node) in protocol_stubs for node in ast.walk(tree) if isinstance(node, ast.FunctionDef)
+    )
 
 
 def test_e8_exact_builder_data_and_gate_bridge_contexts() -> None:

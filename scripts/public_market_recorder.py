@@ -2630,7 +2630,9 @@ LIVE_SECTIONS: tuple[tuple[str, frozenset[str]], ...] = (
     ("prune.binance", frozenset({"enabled", "min_age_days"})),
 )
 # The exact values a key accepts in THIS release. 'on' records every crypto USDT/USDC perpetual.
-# 'measure' (one day, then back to the previous scope) and the reconcile prune stay unimplemented.
+# 'measure' (one day, then back to the previous scope) stays unimplemented.
+# prune.binance.enabled may be true: reconcile then removes a sealed Binance day
+# only after that day's verified archive is on the history disk.
 # Live recording is crypto only (DATA-TOOLS-DESIGN-ANSWERS-20261127 (1)).
 LIVE_CHOICES: dict[str, tuple[object, ...]] = {
     "schema": (1,),
@@ -2640,7 +2642,7 @@ LIVE_CHOICES: dict[str, tuple[object, ...]] = {
     "bybit.classes": (["crypto"],),
     "okx.state": ("off", "on"),
     "okx.classes": (["crypto"],),
-    "prune.binance.enabled": (False,),
+    "prune.binance.enabled": (False, True),
 }
 # Inclusive integer ranges. Official limits (LIVE-DESIGN 0.4): Binance 1024 streams per
 # connection and a 24 h connection life, Bybit 21,000 characters of subscription args, OKX 480

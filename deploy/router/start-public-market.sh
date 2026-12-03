@@ -722,30 +722,30 @@ launch_worker() {
     if [ "$mode" = reconcile ]; then
         # The history root comes from the config; outputs stay on the tape. Reconcile reads no
         # symbol list: coverage comes from the history plan (LIVE-DESIGN 9.1).
-        exec "$PY" -I "$RECORDER/public_market_reconcile.py" loop --config "$CONFIG" \
+        exec "$PY" -I "$RECORDER/public_market.py" reconcile loop --config "$CONFIG" \
             --run-dir "$RUN" --live-root "$DATA/tape/public-market" \
-            --output-root "$DATA/tape/public-market"
+            --output-root "$DATA/tape/public-market" --live-config "$LIVE_CONFIG"
     elif [ "$mode" = deribit ]; then
-        exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
+        exec "$PY" -I "$RECORDER/public_market.py" deribit --root "$DATA/tape/public-market"
     elif [ "$mode" = liquidations ]; then
-        exec "$PY" -I "$RECORDER/public_liquidation_recorder.py" --root "$DATA/tape/public-market"
+        exec "$PY" -I "$RECORDER/public_market.py" liquidations --root "$DATA/tape/public-market"
     elif [ "$mode" = archive ]; then
-        exec "$PY" -I "$RECORDER/public_market_history.py" loop --config "$CONFIG" --run-dir "$RUN"
+        exec "$PY" -I "$RECORDER/public_market.py" archive loop --config "$CONFIG" --run-dir "$RUN"
     elif [ "$mode" = mirror ] || [ "$mode" = venues ]; then
-        exec "$PY" -I "$RECORDER/$mode.py" loop --config "$CONFIG" --run-dir "$RUN"
+        exec "$PY" -I "$RECORDER/public_market.py" "$mode" loop --config "$CONFIG" --run-dir "$RUN"
     elif [ "$mode" = roll ]; then
-        exec "$PY" -I "$RECORDER/history_move.py" --config "$CONFIG" roll
+        exec "$PY" -I "$RECORDER/public_market.py" roll --config "$CONFIG"
     elif [ "$mode" = live-binance ]; then
         # One worker per venue (LIVE-DESIGN 2, 12). The pinned Binance state still reads the
         # pinned inventory; passing it keeps the relocated recorder directory in force.
-        exec "$PY" -I "$RECORDER/public_market_recorder.py" live --venue binance \
+        exec "$PY" -I "$RECORDER/public_market.py" live --venue binance \
             --root "$DATA/tape/public-market" --config "$LIVE_CONFIG" --inventory "$INVENTORY"
     elif [ "$mode" = live-bybit ] || [ "$mode" = live-okx ]; then
-        exec "$PY" -I "$RECORDER/public_market_recorder.py" live --venue "${mode#live-}" \
+        exec "$PY" -I "$RECORDER/public_market.py" live --venue "${mode#live-}" \
             --root "$DATA/tape/public-market" --config "$LIVE_CONFIG"
     else
         # ratios and history never read the pinned inventory.
-        exec "$PY" -I "$RECORDER/public_market_recorder.py" "$mode" --root "$DATA/tape/public-market"
+        exec "$PY" -I "$RECORDER/public_market.py" "$mode" --root "$DATA/tape/public-market"
     fi
 }
 

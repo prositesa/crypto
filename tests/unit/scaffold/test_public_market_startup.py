@@ -103,7 +103,7 @@ parser.add_argument("--initial-plan", type=Path)
 parser.add_argument("--config", type=Path)
 parser.add_argument("--run-dir", type=Path)
 parser.add_argument("--venue", choices=("binance", "bybit", "okx"))
-args = parser.parse_args()
+args, _unknown = parser.parse_known_args()
 mode = {"public_market_reconcile.py": "reconcile", "public_deribit_recorder.py": "deribit",
     "public_liquidation_recorder.py": "liquidations", "public_market_history.py": "archive",
     "mirror.py": "mirror", "venues.py": "venues", "history_move.py": "roll",
@@ -297,6 +297,7 @@ class Workers:
             "mirror.py",
             "venues.py",
             "history_move.py",
+            "public_market.py",
         ):
             (self.recorder / name).write_text(PEER, encoding="utf-8")
 
@@ -605,11 +606,12 @@ def expected_args(workers: Workers, mode: str) -> list[str]:
     tape = str(workers.data / "tape/public-market")
     config = str(workers.recorder / "history.json")
     if mode in {"archive", "mirror", "venues"}:
-        return ["loop", "--config", config, "--run-dir", str(workers.run)]
+        return [mode, "loop", "--config", config, "--run-dir", str(workers.run)]
     if mode == "roll":
-        return ["--config", config, "roll"]
+        return [mode, "--config", config]
     if mode == "reconcile":
         return [
+            mode,
             "loop",
             "--config",
             config,
@@ -619,9 +621,11 @@ def expected_args(workers: Workers, mode: str) -> list[str]:
             tape,
             "--output-root",
             tape,
+            "--live-config",
+            str(workers.live_config),
         ]
     if mode in {"deribit", "liquidations"}:
-        return ["--root", tape]
+        return [mode, "--root", tape]
     if mode in VENUE_MODES | {"live"}:
         return live_args(workers, mode)
     return [mode, "--root", tape]
@@ -1118,7 +1122,7 @@ def test_archive_restart_refuses_a_second_same_command_process_without_signallin
             [
                 sys.executable,
                 "-I",
-                str(workers.recorder / "public_market_history.py"),
+                str(workers.recorder / "public_market.py"),
                 *expected_args(workers, "archive"),
             ],
             env={**workers.env, "FAKE_BEFORE_HISTORY_LOCK_GATE": str(gate_path)},

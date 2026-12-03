@@ -779,6 +779,10 @@ def test_live_settings_refuse_an_unknown_or_missing_key(
     assert problem.startswith(f"{section} must be an object with exactly the keys [")
 
 
+def test_live_settings_accept_prune_enabled() -> None:
+    assert recorder.live_config_problem(_mutated("prune.binance.enabled", value=True)) == ""
+
+
 @pytest.mark.parametrize("value", [[], None, "settings", 1])
 def test_live_settings_refuse_a_non_object_file(value: object) -> None:
     assert recorder.live_config_problem(value).startswith(
@@ -798,8 +802,7 @@ def test_live_settings_refuse_a_non_object_file(value: object) -> None:
         ("binance.classes", "crypto", 'binance.classes must be ["crypto"]'),
         ("bybit.classes", [], 'bybit.classes must be ["crypto"]'),
         ("okx.classes", ["crypto", "tradfi"], 'okx.classes must be ["crypto"]'),
-        ("prune.binance.enabled", True, "prune.binance.enabled must be false"),
-        ("prune.binance.enabled", 0, "prune.binance.enabled must be false"),
+        ("prune.binance.enabled", 0, "prune.binance.enabled must be false or true"),
         ("catalogue_refresh_s", 59, "catalogue_refresh_s must be an integer in 60..86400"),
         ("catalogue_refresh_s", 86_401, "catalogue_refresh_s must be an integer in 60..86400"),
         ("catalogue_refresh_s", 300.0, "catalogue_refresh_s must be an integer in 60..86400"),

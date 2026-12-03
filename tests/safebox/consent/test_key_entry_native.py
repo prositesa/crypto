@@ -262,7 +262,7 @@ def test_original_cas_rejects_stale_prepared_holder_without_publication(
 ) -> None:
     with native(world, tmp_path / "consent") as n:
         intent = n.intent()
-        world.store("unrelated-public-test-entry", b"DECLARED_PUBLIC_NON_CREDENTIAL")
+        world.store("unrelated_public_test_entry", b"DECLARED_PUBLIC_NON_CREDENTIAL")
         generation = n.manager.generation()
         with pytest.raises(KeyMismatchError, match="checked key changed"):
             n.publish(intent)
@@ -590,6 +590,10 @@ def test_native_generate_selects_original_venue_signer_algorithm(
     world: World, tmp_path: Path
 ) -> None:
     with native(world, tmp_path / "consent") as n, intake_actor(n) as actor:
+        # This algorithm control starts without the fixture's unrelated staged pair.
+        # Retire its actual holder before the original native staged-only cancellation.
+        n.source.close()
+        n.manager.discard_candidate("bybit", expected_generation=n.manager.generation())
         generated = actor.handlers()["key.generate"](n.lease, COOKIE, {"v": BY.value})
         assert generated is not None
         assert "public_key" in generated
@@ -686,6 +690,30 @@ class _NativeClientOwners:
     client: uid_fixture.Fn16SboxLink | None = None
     release: threading.Event | None = None
 
+    def _stop_shell(self) -> None:
+        shell = self.shell
+        if shell is None:
+            return
+        shell_thread = shell._thread
+        market = shell.market
+        errors: list[BaseException] = []
+        try:
+            if shell_thread is not None and shell_thread.ident is not None:
+                shell.stop()
+            elif market is not None and market._thread.ident is not None:
+                # GuardShell.start can fail after the market thread was born.
+                market.stop()
+        except BaseException as error:  # noqa: BLE001 -- Preserve the original stop error alongside physical debt.
+            errors.append(error)
+        threads = (shell_thread, None if market is None else market._thread)
+        if any(
+            thread is not None and thread.ident is not None and thread.is_alive()
+            for thread in threads
+        ):
+            errors.append(RuntimeError("native shell retirement retained"))
+        if errors:
+            raise BaseExceptionGroup("native shell retirement incomplete", errors)
+
     def retire(self, primary: BaseException | None) -> None:  # noqa: C901, PLR0912 -- Independent cleanup with real ordered physical barriers.
         failures: list[BaseException] = []
 
@@ -709,7 +737,7 @@ class _NativeClientOwners:
         actor_done = self.actor is None
         if listener_done and drained and io_done and self.actor is not None:
             actor_done = attempt(self.actor.close)
-        shell_done = self.shell is None or attempt(self.shell.stop)
+        shell_done = attempt(self._stop_shell)
         physical = listener_done and drained and io_done and actor_done
         keys = self.keys
         if physical and keys is not None:

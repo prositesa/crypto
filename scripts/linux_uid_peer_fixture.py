@@ -84,7 +84,10 @@ spec = importlib.util.spec_from_file_location('_fn16_original_uid_fixture', path
 module = importlib.util.module_from_spec(spec)
 sys.modules[spec.name] = module
 spec.loader.exec_module(module)
-module.fn16_sbox_link_child(socket.socket(fileno=int(sys.argv[1])), sys.argv[2])
+token = sys.argv[2]
+if len(token) != 32 or any(c not in '0123456789abcdef' for c in token):
+    raise SystemExit('FN16_FIXED_ADDRESS_REFUSED')
+module.fn16_sbox_link_child(socket.socket(fileno=int(sys.argv[1])), chr(0) + 'si5-peer-' + token)
 """
 UIDS = frozenset(
     {
@@ -586,6 +589,7 @@ def _fn16_child(control: socket.socket, address: str) -> None:
         os.setresgid(1012, 1012, 1012)
         os.setresuid(1012, 1012, 1012)
         _require(os.getresuid() == os.getresgid() == (1012, 1012, 1012) and not os.getgroups())
+        _require(_TARGET.fullmatch(address) is not None)
         os.set_inheritable(control.fileno(), True)  # noqa: FBT003 -- Original positional FD API.
         os.execve(  # noqa: S606 -- Fixed Root system Python and fixed immutable fixture source.
             "/usr/local/bin/python3.14",
@@ -597,7 +601,7 @@ def _fn16_child(control: socket.socket, address: str) -> None:
                 "-c",
                 _FN16_CHILD_BOOTSTRAP,
                 str(control.fileno()),
-                address,
+                address.removeprefix(chr(0) + "si5-peer-"),
             ],
             {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/", "LANG": "C.UTF-8"},
         )

@@ -108,8 +108,11 @@ class UidCase:
         self.shell.shell._permissions(BN, self.shell.shell.now_ns())
 
     def rotate(self) -> None:
-        self.manager.generate("binance")
-        self.manager.set_api_key_id("binance", KEY_ID)
+        # The original create API refuses an existing active pair. This component
+        # uses its genuine native staged DATA replacement, with no HUMAN claim.
+        self.manager.generate("binance", staged=True)
+        self.manager.set_api_key_id("binance", KEY_ID, staged=True)
+        self.manager.activate_next("binance", expected_generation=self.manager.generation())
         self.keys.drop(BN)
 
 

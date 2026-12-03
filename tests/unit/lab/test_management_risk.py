@@ -16,11 +16,14 @@ from tests.unit.lab.management_case import (
     ManagementExitCase,
     management_entry_case,
     management_exit_case,
+    management_partial_exit_case,
 )
 from tests.unit.lab.test_crp3_plan import MINUTES
 from tests.unit.risk.support import TRADE_ID
 from trader_domain.candles import CandleKind
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+from trader_domain.exchange_models import OrderStatus
+from trader_domain.exec_plan import DispatchPlan, RemainderPolicy
 from trader_domain.latency_model import Profile
 from trader_domain.manage_eval import management_intent
 from trader_domain.manage_vocab import ManageAction, ManageReason
@@ -57,6 +60,12 @@ D = Decimal
 def exit_case() -> ManagementExitCase:
     """Read-only source controls share a genuine generated prefix, never a risk stub."""
     return management_exit_case()
+
+
+@pytest.fixture(scope="module")
+def partial_case() -> ManagementExitCase:
+    """Original at-price queue DATA leaves only the BASE world partially filled."""
+    return management_partial_exit_case()
 
 
 def test_actual_closed_bar_channel_exit_uses_original_fill_and_factory(
@@ -391,3 +400,170 @@ def test_actual_original_fixed_stop_terminal_has_no_positive_management_view() -
         assert snapshot.engine.profile.key == KEY
         assert all(not fill.liquidation for fill in snapshot.engine.fills)
         assert entry.runner.facts.held(KEY, CandleKind.TRADE) > 0
+
+
+def test_original_queue_partial_and_stop_ack_leave_a_real_entry_before_its_actual_deadline(
+    partial_case: ManagementExitCase,
+) -> None:
+    entry = partial_case.entry
+    assert entry.runner.finance is not None
+    base = next(row for row in entry.runner.finance.snapshots() if row.profile is Profile.BASE)
+    (state,) = base.management_states
+    (fill,) = base.engine.fills
+    (audit,) = base.engine.fill_audits
+    (order,) = base.engine.orders
+    assert fill.quantity == D(".001")
+    assert fill.quantity < state.entry.approval.quantity
+    assert fill.maker
+    assert fill.price == state.entry.intent.entry_price == entry.filled_at.price
+    assert audit.reason == "QUEUE_FILL"
+    assert audit.source_event_ref == entry.filled_at.trade_id
+    assert audit.trade_sequence == entry.filled_at.seq
+    assert audit.quantity == fill.quantity
+    assert audit.ahead_before == entry.runner.finance.original.books[0].frame.bids[0].quantity
+    assert audit.ahead_before == D(10)
+    assert audit.ahead_after == 0
+    assert entry.filled_at.quantity == D("10.001")
+    assert order.status is OrderStatus.PARTIALLY_FILLED
+    assert order.resting
+    assert order.executed_quantity == fill.quantity
+    assert state.entry_working
+    assert state.entry_status is OrderStatus.PARTIALLY_FILLED
+    assert state.entry_order_id == order.order_id
+    assert state.entry_client_id == order.request.client_id
+    assert state.quantity == fill.quantity
+    assert state.state_ver == 0
+    assert state.stop == state.entry.approval.stop.trigger_price
+    assert state.entry.intent.protection == entry.economics.protection
+    assert state.stop == D(98)
+    assert state.stop_active
+    selected = {item.name: item.value for item in entry.composer.definition.param_values}
+    assert selected["s_atr"] == D("2.5")
+
+
+def test_partial_remainder_uses_the_original_deadline_and_a_book_cannot_invent_more_fills(
+    partial_case: ManagementExitCase,
+) -> None:
+    entry = partial_case.entry
+    assert entry.runner.finance is not None
+    base, stress = entry.runner.finance.snapshots()
+    (order,) = base.engine.orders
+    (fill,) = base.engine.fills
+    assert entry.facts.execution.remainder_policy is RemainderPolicy.KEEP_UNTIL_EXPIRY
+    assert partial_case.risk_source.execution.remainder_policy is RemainderPolicy.KEEP_UNTIL_EXPIRY
+    first = next(row for row in entry.completed if row.profile is Profile.BASE)
+    assert isinstance(first.dispatch, DispatchPlan)
+    assert first.dispatch.protection.remainder_policy is RemainderPolicy.KEEP_UNTIL_EXPIRY
+    assert first.dispatch.protection.stop.close_position
+    due = first.dispatch.entry_cancel_due_mono_ns
+    assert due is not None
+    assert entry.facts.execution.gtx_ttl_s == 900
+    assert due == entry.facts.execution.now_mono_ns + entry.facts.execution.gtx_ttl_s * NS_PER_S
+    assert entry.runner.clock.monotonic_ns() < due
+    # A later original book moved below the limit, without any trade. The
+    # original FM2 engine preserved exactly the earlier partial quantity.
+    assert base.engine.book_sequence == 501
+    assert base.engine.trade_sequence == entry.filled_at.seq
+    assert base.engine.frame is not None
+    assert order.request.price is not None
+    assert base.engine.frame.asks[0].price < order.request.price
+    assert base.engine.quantity == fill.quantity
+    assert not stress.engine.fills
+    assert stress.engine.quantity == 0
+    assert stress.engine.trade_sequence == entry.filled_at.seq
+    assert not stress.management_states
+    assert entry.runner.finance.management_state(Profile.STRESS) is None
+
+
+def test_original_partial_exit_factory_orders_close_then_cancel_and_same_p4_approves_both(
+    partial_case: ManagementExitCase,
+) -> None:
+    close, cancel = partial_case.produced
+    assert close.state == cancel.state
+    assert close.state.profile is Profile.BASE
+    assert close.state.entry_working
+    assert close.observation == cancel.observation
+    assert close.observation.channel is Tri.TRUE
+    assert not close.observation.time_reached
+    assert tuple(row.step.action for row in partial_case.produced) == (
+        ManageAction.CLOSE,
+        ManageAction.CANCEL_ENTRY,
+    )
+    assert close.step.reason is cancel.step.reason is ManageReason.PLAN_INVALIDATED
+    assert close.intent.action is IntentAction.CLOSE
+    assert cancel.intent.action is IntentAction.CANCEL_ENTRY
+    assert cancel.intent.target_ref == close.state.entry_client_id
+    for produced, decision in zip(partial_case.produced, partial_case.decisions, strict=True):
+        view = produced.state.intent_state()
+        assert view is not None
+        assert produced.intent == management_intent(
+            produced.state.entry.intent,
+            trade_ref=produced.state.trade_ref,
+            entry_client_id=produced.state.entry_client_id,
+            state=view,
+            step=produced.step,
+            trigger_ref=partial_case.boundary.digest(),
+            now_ns=partial_case.boundary.available_ns,
+        )
+        current = partial_case.risk_source.current_snapshot(
+            event_order_key(partial_case.boundary),
+            partial_case.entry.runner.clock,
+        )
+        assert decision.answer == decide(
+            produced.intent,
+            decision.inputs,
+            partial_case.risk_source.limits,
+            decision.pre_state,
+            current.derived,
+            current.policy,
+            aggregate=current.aggregate,
+        )
+        assert decision.answer.verdict.decision is VerdictDecision.APPROVED
+        assert decision.answer.verdict.effect is IntentEffect.RISK_REDUCING
+        assert decision.answer.approval is None
+        assert decision.answer.protection_approval is None
+        assert decision.inputs.markets == ()
+        assert current.observation is None
+        assert current.derived is None
+        assert current.policy.guard is None
+        assert decision.source_publication.available_ns == partial_case.entry.filled_at.available_ns
+        (held,) = decision.inputs.accounts[0].positions
+        (working,) = decision.inputs.accounts[0].working_entries
+        assert held.trade_ref == produced.state.trade_ref
+        assert held.quantity == D(".001")
+        assert working.client_order_id == produced.state.entry_client_id
+        assert working.quantity > 0
+        assert decision.context_json is None
+
+
+def test_original_p4_refuses_cancel_targeting_actual_protection_instead_of_entry(
+    partial_case: ManagementExitCase,
+) -> None:
+    _, cancel = partial_case.produced
+    assert partial_case.entry.runner.finance is not None
+    before = partial_case.entry.runner.finance.snapshots()
+    base = next(row for row in before if row.profile is Profile.BASE)
+    (stop,) = base.engine.algos
+    view = cancel.state.intent_state()
+    assert view is not None
+    # The protection has an actual native identity, but it is not this owned
+    # working entry. The original P4 target join must refuse its cancellation.
+    wrong = management_intent(
+        cancel.state.entry.intent,
+        trade_ref=cancel.state.trade_ref,
+        entry_client_id=stop.request.client_id,
+        state=view,
+        step=cancel.step,
+        trigger_ref=partial_case.boundary.digest(),
+        now_ns=partial_case.boundary.available_ns,
+    )
+    decision = evaluate_management(
+        replace(cancel, intent=wrong),
+        partial_case.risk_source,
+        partial_case.entry.runner,
+        partial_case.boundary,
+        completed=partial_case.entry.completed,
+    )
+    assert decision.answer.verdict.decision is VerdictDecision.REJECTED
+    assert decision.answer.verdict.reason_codes == (RiskCode.REDUCE_ONLY_REQUIRED,)
+    assert partial_case.entry.runner.finance.snapshots() == before

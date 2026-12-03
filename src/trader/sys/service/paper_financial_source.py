@@ -837,6 +837,7 @@ class _InitialStateCut:
     venue_inputs: tuple[tuple[object, ...], ...]
     unit_json: bytes
     now_ns: int
+    deadline_ns: int | None = None
 
 
 def _processing_read_wait_ms(settings: Settings) -> int:
@@ -5037,10 +5038,18 @@ class NativePaperFinancialSource:
                 del origin.bound[0].prepared[id(proposed)]
 
     async def restore_initial_state(  # noqa: C901, PLR0912, PLR0915 -- One original actor/census/physical-custody scope.
-        self, runtime: NativePaperRuntime
+        self, runtime: NativePaperRuntime, *, deadline_ns: int | None = None
     ) -> tuple[RiskState, ...]:
         """Derive initial S9 only from complete original local PAPER reconciliation."""
         origin, binding = _bound(self)
+        if deadline_ns is not None and (type(deadline_ns) is not int or deadline_ns < 0):
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_INITIAL_STATE_ORIGINAL_HORIZON_REQUIRED"
+            )
+        if deadline_ns is not None and origin.clock.monotonic_ns() >= deadline_ns:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_INITIAL_STATE_ORIGINAL_HORIZON_EXPIRED"
+            )
         if binding.runtime() is not runtime or binding.task is not None or binding.initial_cuts:
             raise NativePaperFinancialUnavailableError(
                 "PAPER_INITIAL_STATE_ORIGINAL_RUNTIME_REQUIRED"
@@ -5198,6 +5207,7 @@ class NativePaperFinancialSource:
                 tuple(_initial_venue_inputs(venue) for venue in binding.venues),
                 raw,
                 now,
+                deadline_ns=deadline_ns,
             )
             binding.initial_cuts[cut] = (
                 self,
@@ -5213,7 +5223,7 @@ class NativePaperFinancialSource:
                 raw,
                 now,
             )
-            result = await repository._restore_initial_async(cut)
+            result = await repository._restore_initial_async(cut, deadline_ns=cut.deadline_ns)
             _task(self)
             await _core_generation(origin)
         except BaseException:
@@ -5411,7 +5421,9 @@ class NativePaperFinancialSource:
         # Selection carries no cut or permission. Each unchanged operation reads
         # and validates its actual predecessor again; a race can only refuse.
         if selected == "INITIAL":
-            return await NativePaperFinancialSource.restore_initial_state(self, runtime)
+            return await NativePaperFinancialSource.restore_initial_state(
+                self, runtime, deadline_ns=deadline_ns
+            )
         return await NativePaperFinancialSource.restore_operating_state(
             self, runtime, deadline_ns=deadline_ns
         )

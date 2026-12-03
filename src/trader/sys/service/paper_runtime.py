@@ -458,6 +458,14 @@ class NativePaperRuntime:
                 deadline = min(deadline, bound)
         elif (
             type(work) is NativePaperWork
+            and work._kind is NativePaperWorkKind.STATE  # noqa: SLF001 -- Same original INITIAL work, carrying only its restrictive caller horizon.
+            and work._capture.initial_state is not None  # noqa: SLF001
+        ):
+            bound = work._capture.initial_deadline_ns  # noqa: SLF001 -- Captured once by the original Source before publication.
+            if bound is not None:
+                deadline = min(deadline, bound)
+        elif (
+            type(work) is NativePaperWork
             and work._kind is NativePaperWorkKind.STATE  # noqa: SLF001 -- Same registered report window.
             and work._capture.operating_state is not None  # noqa: SLF001
         ):

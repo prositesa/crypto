@@ -2812,6 +2812,7 @@ class _WorkCapture:
     operating_state: object | None = None
     operating_deadline_ns: int | None = None
     operating_execution: tuple[object, ...] | None = None
+    initial_deadline_ns: int | None = None
 
     @property
     def registry(self) -> dict[NativePaperWork, _WorkCapture]:
@@ -2990,6 +2991,15 @@ def _operating_runtime_operations() -> tuple[object, ...]:
     return _RuntimeMetadata, _runtime_capture, _runtime_storage
 
 
+def _initial_work_horizon(initial_state: object | None, deadline_ns: int | None) -> int | None:
+    """Validate an optional restrictive INITIAL horizon without changing it."""
+    if deadline_ns is not None and (
+        initial_state is None or type(deadline_ns) is not int or deadline_ns < 0
+    ):
+        raise InvalidCommit("native PAPER restrictive INITIAL horizon required")
+    return deadline_ns
+
+
 class NativePaperWork:
     """One actual caller Task/root operation, strongly retained by its native job."""
 
@@ -3008,6 +3018,7 @@ class NativePaperWork:
         read_deadline_ns: int | None = None,
         operating_state: object | None = None,
         operating_deadline_ns: int | None = None,
+        initial_deadline_ns: int | None = None,
     ) -> None:
         del seal  # Temporary compatibility keyword; grants no authority.
         task = asyncio.current_task()
@@ -3128,6 +3139,7 @@ class NativePaperWork:
             or read_deadline_ns < 0
         ):
             raise InvalidCommit("native PAPER restrictive READ horizon required")
+        initial_deadline_ns = _initial_work_horizon(initial_state, initial_deadline_ns)
         self._read_deadline_ns = read_deadline_ns
         self._machine_snapshot: NativePaperMachineSnapshot | None = None
         self._expiry = expiry
@@ -3185,6 +3197,7 @@ class NativePaperWork:
             kind=self._kind,
             expiry=expiry,
             initial_state=initial_state,
+            initial_deadline_ns=initial_deadline_ns,
             operating_state=operating_state,
             operating_deadline_ns=operating_deadline_ns,
             entry=entry,
@@ -4358,7 +4371,9 @@ class NativePaperRiskRepository:
         )
         return cast("tuple[RiskState, ...]", result)
 
-    async def _restore_initial_async(self, cut: object) -> StateEventsCommitted:
+    async def _restore_initial_async(
+        self, cut: object, *, deadline_ns: int | None = None
+    ) -> StateEventsCommitted:
         """Only the actual Source-issued cut may pass the Store publication boundary."""
         publisher = self._publisher
         if self._closed or self._works or type(publisher) is not NativePaperPublisher:
@@ -4369,6 +4384,7 @@ class NativePaperRiskRepository:
             self._current(before, RiskBook.PAPER),
             None,
             initial_state=cut,
+            initial_deadline_ns=deadline_ns,
         )
         self._works[work] = work._capture  # noqa: SLF001 -- Actual registered physical work.
         try:

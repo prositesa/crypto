@@ -5066,9 +5066,10 @@ def _role_captured_helper(
         imported: str,
         namespace: dict[str, Any] | None = None,
         local_namespace: dict[str, Any] | None = None,
-        fromlist: Sequence[str] = (),
+        fromlist: Sequence[str] | None = (),
         level: int = 0,
     ) -> ModuleType:
+        fromlist = () if fromlist is None else fromlist
         release_imports = {
             ("scripts/deploy/portal_assets.py", "deploy.router", ("release_manifest",)): {
                 "deploy.router.release_manifest"

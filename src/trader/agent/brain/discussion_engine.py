@@ -955,7 +955,12 @@ class DiscussionEngine:
                     attempt,
                     pack,
                     None,
-                    InvocationIntent(InvocationKind(order.call.role.value), probe_only=False),
+                    InvocationIntent(
+                        InvocationKind.ADVISOR
+                        if order.call.role is Role.PORTFOLIO
+                        else InvocationKind(order.call.role.value),
+                        probe_only=False,
+                    ),
                     plan=self._call_plan(compiled, issued, episode, attempt),
                 )
             )

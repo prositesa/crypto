@@ -485,7 +485,9 @@ class InvocationSession:
 
     async def _work(self, invocation: NativeBrainInvocation, started: tuple[int, int]) -> None:
         kind = invocation.context.kind
-        if kind in {InvocationKind.ADVISOR, InvocationKind.STATUS, InvocationKind.VERSION}:
+        if kind in {InvocationKind.STATUS, InvocationKind.VERSION} or (
+            kind is InvocationKind.ADVISOR and not isinstance(invocation, BrainInvocationV2)
+        ):
             code = (
                 "advisor_producer_unavailable"
                 if kind is InvocationKind.ADVISOR

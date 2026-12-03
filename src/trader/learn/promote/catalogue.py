@@ -18,6 +18,7 @@ from trader.learn.promote.models import (
 from trader.learn.promote.strategy_registration import StrategyRegistration
 from trader.store.audit_db import AuditHead
 from trader_domain.canonical_json import canonical_bytes
+from trader_domain.promotion_catalogue_port import CatalogueBudgetError
 
 __all__ = [
     "AuditHead",
@@ -32,10 +33,6 @@ __all__ = [
     "StoredPromotionResult",
     "StrategyRegistration",
 ]
-
-
-class CatalogueBudgetError(ValueError):
-    """A complete next item or its original source proof exceeds the read budget."""
 
 
 @dataclass(frozen=True, slots=True)

@@ -13,13 +13,11 @@ from typing import cast
 from trader.learn.promote.catalogue import CatalogueAfter
 from trader.learn.promote.models import INT64_MAX
 from trader.store.audit_db import AuditHead
-from trader.store.repos.promotion import PromotionRepository
-from trader_domain.canonical_json import loads_strict
+from trader.store.repos.promotion import PromotionCatalogueUnavailableError, PromotionRepository
+from trader_domain.canonical_json import CanonicalJsonError, loads_strict
+from trader_domain.promotion_catalogue_port import CatalogueCursorError, CatalogueUnavailableError
 
-
-class CatalogueCursorError(ValueError):
-    def __init__(self) -> None:
-        super().__init__("PROMOTION_CATALOGUE_CURSOR_DOCUMENT_REQUIRED")
+__all__ = ["CatalogueCursorError", "OriginalPromotionCatalogue"]
 
 
 def _object(value: object, keys: frozenset[str]) -> dict[str, object]:
@@ -35,7 +33,10 @@ def _cursor(raw: bytes | None, max_bytes: int) -> tuple[AuditHead | None, Catalo
         return None, None
     if type(raw) is not bytes or not 0 < len(raw) <= max_bytes:
         raise CatalogueCursorError
-    document = _object(loads_strict(raw), frozenset({"cut", "after"}))
+    try:
+        document = _object(loads_strict(raw), frozenset({"cut", "after"}))
+    except CanonicalJsonError as error:
+        raise CatalogueCursorError from error
     cut = _object(document["cut"], frozenset({"database_name", "sequence", "row_hash"}))
     database, sequence, row_hash = cut["database_name"], cut["sequence"], cut["row_hash"]
     if type(database) is not str or type(sequence) is not int or type(row_hash) is not str:
@@ -68,11 +69,14 @@ class OriginalPromotionCatalogue:
         self.repository._deadline(deadline_ns)  # noqa: SLF001 -- Same original reader deadline before bounded cursor decoding.
         cut, after = _cursor(cursor, max_bytes)
         self.repository._deadline(deadline_ns)  # noqa: SLF001 -- Retain the original cut after decoding, before admitting its job.
-        page = await self.repository.catalogue(
-            cut=cut,
-            after=after,
-            limit=limit,
-            max_bytes=max_bytes,
-            deadline_ns=deadline_ns,
-        )
+        try:
+            page = await self.repository.catalogue(
+                cut=cut,
+                after=after,
+                limit=limit,
+                max_bytes=max_bytes,
+                deadline_ns=deadline_ns,
+            )
+        except PromotionCatalogueUnavailableError as error:
+            raise CatalogueUnavailableError("PROMOTION_CATALOGUE_OWNER_UNAVAILABLE") from error
         return page.canonical_bytes()

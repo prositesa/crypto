@@ -63,6 +63,7 @@ from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, cano
 from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
 from trader_domain.promo_desk import DeskVerdict
 from trader_domain.promo_stage import Stage, canonical_stage, rung_index
+from trader_domain.promotion_catalogue_port import CatalogueCursorError
 from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:
@@ -149,6 +150,10 @@ class PromotionMonitorEnrollment:
 
 class PromotionStoreError(ValueError):
     """A native record, its original input or its required ownership is unavailable."""
+
+
+class PromotionCatalogueUnavailableError(PromotionStoreError):
+    """The catalogue's required native registrar is unavailable."""
 
 
 class PromotionConflictError(PromotionStoreError):
@@ -552,7 +557,7 @@ class PromotionRepository:
     ) -> CatalogueItem:
         strategies = self.strategies
         if strategies is None:
-            raise PromotionStoreError("PROMOTION_CATALOGUE_REGISTRAR_MISSING")
+            raise PromotionCatalogueUnavailableError("PROMOTION_CATALOGUE_REGISTRAR_MISSING")
         read = _CatalogueRead(cut, max_bytes)
         headers = writer.query(
             "SELECT s.audit_seq,length(CAST(s.registration_json AS BLOB)),"
@@ -639,7 +644,7 @@ class PromotionRepository:
             or not 0 <= selected.sequence <= head.sequence
             or type(selected.row_hash) is not str
         ):
-            raise PromotionStoreError("PROMOTION_CATALOGUE_AUDIT_CUT_REQUIRED")
+            raise CatalogueCursorError("PROMOTION_CATALOGUE_AUDIT_CUT_REQUIRED")
         expected = (
             [(GENESIS_HASH,)]
             if selected.sequence == 0
@@ -648,19 +653,21 @@ class PromotionRepository:
             )
         )
         if expected != [(selected.row_hash,)]:
-            raise AuditIntegrityError("PROMOTION_CATALOGUE_AUDIT_CUT_MISMATCH")
+            if cut is None:
+                raise AuditIntegrityError("PROMOTION_CATALOGUE_AUDIT_CUT_MISMATCH")
+            raise CatalogueCursorError("PROMOTION_CATALOGUE_AUDIT_CUT_MISMATCH")
         start = 0
         if after is not None:
             start = after.registration_audit_sequence
             if type(start) is not int or not 1 <= start <= selected.sequence:
-                raise PromotionStoreError("PROMOTION_CATALOGUE_CURSOR_REQUIRED")
+                raise CatalogueCursorError("PROMOTION_CATALOGUE_CURSOR_REQUIRED")
             cursor = writer.query(
                 "SELECT CASE WHEN strategy_version_id=? THEN 1 ELSE 0 END "
                 "FROM strategy_version WHERE audit_seq=? LIMIT 1",
                 (after.version_id, start),
             )
             if cursor != [(1,)]:
-                raise PromotionStoreError("PROMOTION_CATALOGUE_CURSOR_MISMATCH")
+                raise CatalogueCursorError("PROMOTION_CATALOGUE_CURSOR_MISMATCH")
         return selected, start
 
     @staticmethod
@@ -768,17 +775,17 @@ class PromotionRepository:
         emitted registration, without omitting an oversized or corrupt next item.
         """
         if type(limit) is not int or not 1 <= limit < INT64_MAX:
-            raise PromotionStoreError("PROMOTION_CATALOGUE_LIMIT_REQUIRED")
+            raise CatalogueCursorError("PROMOTION_CATALOGUE_LIMIT_REQUIRED")
         if type(max_bytes) is not int or not 1 <= max_bytes <= INT64_MAX:
-            raise PromotionStoreError("PROMOTION_CATALOGUE_BYTE_BOUND_REQUIRED")
+            raise CatalogueCursorError("PROMOTION_CATALOGUE_BYTE_BOUND_REQUIRED")
         if after is not None and (cut is None or type(after) is not CatalogueAfter):
-            raise PromotionStoreError("PROMOTION_CATALOGUE_CUT_CURSOR_REQUIRED")
+            raise CatalogueCursorError("PROMOTION_CATALOGUE_CUT_CURSOR_REQUIRED")
 
         def operation(writer: WriterConnection) -> CataloguePage:
             self._deadline(deadline_ns)
             self._owned(writer)
             if self.strategies is None:
-                raise PromotionStoreError("PROMOTION_CATALOGUE_REGISTRAR_MISSING")
+                raise PromotionCatalogueUnavailableError("PROMOTION_CATALOGUE_REGISTRAR_MISSING")
             with writer.transaction(), self._read_budget(writer, deadline_ns):
                 selected, start = self._catalogue_cut(writer, cut, after, deadline_ns)
                 return self._catalogue_page(

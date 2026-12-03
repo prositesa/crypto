@@ -29,8 +29,8 @@ from trader.learn.promote.models import (
     UninitializedPromotionResult,
 )
 from trader.store import WriterConnection, core_database_settings
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
-from trader.store.repos.promotion import PromotionRepository, PromotionStoreError
+from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.repos.promotion import PromotionCatalogueUnavailableError, PromotionRepository
 from trader.store.repos.strategy import StrategyRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.clock import ManualClock
@@ -38,6 +38,7 @@ from trader_domain.promo_desk import DeskVerdict
 from trader_domain.promo_gate import RowOutcome
 from trader_domain.promo_pin import demotion_pin
 from trader_domain.promo_stage import LiveSubState, Stage
+from trader_domain.promotion_catalogue_port import CatalogueCursorError
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -503,20 +504,23 @@ async def test_cursor_cut_and_missing_registrar_are_explicit_without_defaulting(
     first, _ = await _registered(runtime)
     repository = _repository(runtime)
     page = await _page(repository, limit=1)
-    with pytest.raises(AuditIntegrityError, match="AUDIT_CUT_MISMATCH"):
+    before = _counts(runtime)
+    with pytest.raises(CatalogueCursorError, match="AUDIT_CUT_MISMATCH"):
         await _page(repository, cut=replace(page.cut, row_hash="0" * 64))
-    with pytest.raises(PromotionStoreError, match="CURSOR_MISMATCH"):
+    with pytest.raises(CatalogueCursorError, match="CURSOR_MISMATCH"):
         await _page(
             repository,
             cut=page.cut,
             after=CatalogueAfter(first.registration.audit_sequence, "wrong@v1.0#01234567"),
         )
-    with pytest.raises(PromotionStoreError, match="CUT_CURSOR_REQUIRED"):
+    with pytest.raises(CatalogueCursorError, match="CUT_CURSOR_REQUIRED"):
         await _page(repository, after=page.next_after)
-    with pytest.raises(PromotionStoreError, match="REGISTRAR_MISSING"):
+    with pytest.raises(PromotionCatalogueUnavailableError, match="REGISTRAR_MISSING"):
         await _page(PromotionRepository(runtime.core_writer))
     with pytest.raises(CatalogueBudgetError):
         await _page(repository, bound=1)
+    assert _counts(runtime) == before
+    assert await _page(repository, cut=page.cut, limit=1) == page
 
 
 async def test_final_boolean_byte_boundary_returns_complete_shorter_page(

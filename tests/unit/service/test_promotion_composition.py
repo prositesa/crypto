@@ -9,6 +9,7 @@ import struct
 from typing import TYPE_CHECKING, cast
 
 import pytest
+from pydantic import ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_admin_composition import native_admin_settings
@@ -54,7 +55,32 @@ class _Reply:
         return None
 
 
-def test_same_reducing_owner_dispatches_rotation_without_an_approval_owner(tmp_path: Path) -> None:
+async def _retire_composition_tasks(
+    release: asyncio.Event,
+    server: CoreServer,
+    fence: PromotionRevocationFence,
+    *children: asyncio.Task[bool] | asyncio.Task[None] | None,
+) -> None:
+    release.set()
+    owned = tuple(child for child in children if child is not None)
+    for child in owned:
+        if not child.done():
+            child.cancel()
+    try:
+        await asyncio.gather(*owned, return_exceptions=True)
+    finally:
+        try:
+            await server.close()
+        finally:
+            await fence.close()
+    assert all(child.done() for child in owned)
+    assert fence.physically_retired
+
+
+@pytest.mark.parametrize("fail_setup", [False, True], ids=["native-drain", "setup-refusal-cleanup"])
+def test_same_reducing_owner_dispatches_rotation_without_an_approval_owner(
+    tmp_path: Path, fail_setup: bool
+) -> None:
     async def case() -> None:
         clock = ManualClock(1_800_000_000_000_000_000)
         fence = PromotionRevocationFence(clock)
@@ -71,27 +97,32 @@ def test_same_reducing_owner_dispatches_rotation_without_an_approval_owner(tmp_p
                 await asyncio.Event().wait()
             finally:
                 cancelled.set()
-                await release.wait()
-                lease.close()
+                try:
+                    await release.wait()
+                finally:
+                    lease.close()
 
-        task = asyncio.create_task(effect())
-        await asyncio.wait_for(entered.wait(), WAIT_S)
-        request = wire.RotationFenceRequest(
-            action="promo.revoke.rotate.fence",
-            request_id="rotation-unit",
-            device_digest=DEVICE,
-            custody_revision=1,
-            deadline_ns=clock.monotonic_ns() + WAIT_NS,
-        )
-        pending = asyncio.create_task(
-            server._promotion_revocation_frame(
-                wire.frame(request),
-                peer,
-                cast("PeerSocket", _Peer(peer)),
-                cast("asyncio.StreamWriter", writer),
-            )
-        )
+        task: asyncio.Task[None] | None = None
+        pending: asyncio.Task[bool] | None = None
         try:
+            task = asyncio.create_task(effect())
+            await asyncio.wait_for(entered.wait(), WAIT_S)
+            request = wire.RotationFenceRequest(
+                action="promo.revoke.rotate.fence",
+                # The refusal case exercises the actual setup validator after actor admission.
+                request_id="invalid-session" if fail_setup else "0123456789abcdef0123456789abcdef",
+                device_digest=DEVICE,
+                custody_revision=1,
+                deadline_ns=clock.monotonic_ns() + WAIT_NS,
+            )
+            pending = asyncio.create_task(
+                server._promotion_revocation_frame(
+                    wire.frame(request),
+                    peer,
+                    cast("PeerSocket", _Peer(peer)),
+                    cast("asyncio.StreamWriter", writer),
+                )
+            )
             await asyncio.wait_for(cancelled.wait(), WAIT_S)
             assert not pending.done()
             assert writer.frames == []
@@ -105,7 +136,7 @@ def test_same_reducing_owner_dispatches_rotation_without_an_approval_owner(tmp_p
                 reply.custody_revision,
                 reply.status,
             ) == (
-                "rotation-unit",
+                "0123456789abcdef0123456789abcdef",
                 DEVICE,
                 1,
                 "DRAINED",
@@ -116,12 +147,13 @@ def test_same_reducing_owner_dispatches_rotation_without_an_approval_owner(tmp_p
             newer.close()
             assert server._promotion_approval is None
         finally:
-            release.set()
-            await asyncio.gather(pending, task, return_exceptions=True)
-            await server.close()
-            await fence.close()
+            await _retire_composition_tasks(release, server, fence, pending, task)
 
-    asyncio.run(case())
+    if fail_setup:
+        with pytest.raises(ValidationError, match="request_id"):
+            asyncio.run(case())
+    else:
+        asyncio.run(case())
 
 
 def test_unbound_or_wrong_peer_reducing_frame_never_acknowledges_a_drain(tmp_path: Path) -> None:
@@ -130,7 +162,7 @@ def test_unbound_or_wrong_peer_reducing_frame_never_acknowledges_a_drain(tmp_pat
         server = CoreServer(FakePublicHub(), health, path=tmp_path / "core.sock", socket_gid=0)
         request = wire.RevocationRequest(
             action="promo.revoke.fence",
-            request_id="revoke-unit",
+            request_id="fedcba9876543210fedcba9876543210",
             device_digest=DEVICE,
             custody_revision=1,
             deadline_ns=clock.monotonic_ns() + WAIT_NS,

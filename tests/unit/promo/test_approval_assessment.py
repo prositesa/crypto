@@ -545,7 +545,7 @@ async def _case_test_valid_combined_audit_envelope_may_exceed_one_document_cap(
     # storage-DATA rows and projection do not supply a financial fact.
     projection = {
         "synthetic_storage_current_source": "UNKNOWN",
-        "boundary_data": "x" * (3 * 262_144 // 4),
+        "boundary_data": "x" * (7 * 262_144 // 8),
     }
 
     def publish(

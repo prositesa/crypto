@@ -410,7 +410,7 @@ async def _case_test_current_settings_change_preserves_actual_registration_but_p
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
-    _config(runtime, "promo.persistence_windows", "2")
+    _config(runtime, "promo.persistence_windows", '"2"')
     facts = read(runtime, original)
     assert isinstance(facts.registry, RegisteredStrategy)
     assert isinstance(facts.family, ForwardFamily)

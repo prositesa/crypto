@@ -144,7 +144,6 @@ def _synthetic_reaper(
     owner.services = {"sshd": ordinary}
     owner._installation_run = None
     owner._release_run = None
-    owner._source_migration = None
     owner._portal_tls = None  # __init__ default: no Portal TLS owner is bound.
     owner._helper_group = group
     records = {234: (100, 234, 234, 11), 235: (100, 234, 234, 12), 236: (100, 236, 236, 13)}

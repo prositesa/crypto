@@ -976,6 +976,29 @@ class AccountHomes:
         ):
             raise AccountError("ACCOUNT_CONTEXT_CHANGED")
 
+    def call_deadline_ns(self, context: AccountContext, ceiling_ns: int) -> int:
+        """Narrow an existing bound CALL to the same protected absolute expiry."""
+        self.check_context(context)
+        if context.mode != "CALL" or context.kind == "STATUS":
+            raise AccountHeldError("ACCOUNT_CALL_CONTEXT_REQUIRED")
+        stamp = self._stamp()
+        current = decode_context(
+            context.raw,
+            provider=context.provider,
+            account_id=context.account_id,
+            mode=context.mode,
+            kind=context.kind,
+            model=context.model,
+            reference=context.reference,
+            sha256=context.sha256,
+            stamp=stamp,
+        )
+        if current != context:
+            raise AccountError("ACCOUNT_CALL_CONTEXT_CHANGED")
+        if type(ceiling_ns) is not int or not stamp.monotonic_ns < ceiling_ns <= _MAX_INTEGER:
+            raise AccountHeldError("ACCOUNT_CALL_DEADLINE_EXPIRED")
+        return min(ceiling_ns, cast("int", context.values["expires_mono_ns"]))
+
     def status_remaining_ms(self, context: AccountContext) -> int:
         if type(context) is not AccountContext or (context.mode, context.kind, context.model) != (
             "CALL",

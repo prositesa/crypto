@@ -3,19 +3,40 @@
 from __future__ import annotations
 
 import re
-from dataclasses import dataclass
+from dataclasses import (
+    asdict,
+    dataclass,
+)
+from decimal import Decimal
+from fractions import Fraction
 from typing import TYPE_CHECKING, Final
 
 from trader.agent.brain.daily_snapshots import (
+    DailySnapshotIndex,
     DailySnapshotRefusedError,
     eligible_snapshot_entries,
+    expected_weights,
+    weight_identity,
 )
+from trader.agent.brain.final_labels import final_score_cells
 from trader.agent.brain.pool import OrdinaryCall, PoolRefusedError, original_call_plan
+from trader_domain.brain_calibration import (
+    CalibrationRow,
+    CellCalibration,
+    calibrate_cell,
+    calibration_snapshot,
+    successor_calibration_prior,
+)
 from trader_domain.brain_catalog import Role
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId
-from trader_domain.brain_pack import EvidencePack
+from trader_domain.brain_pack import (
+    EvidencePack,
+    SymbolFacts,
+    SymbolStats,
+)
 from trader_domain.brain_records import (
+    GENESIS_HASH,
     AiCallRecord,
     AiCallRecordV3,
     AiDispatchRecordV3,
@@ -23,33 +44,55 @@ from trader_domain.brain_records import (
     CalibrationSnapshotRecordV2,
     CheckStatus,
     CycleStartedRecordV3,
+    DailySnapshotPlannedRecord,
+    ExchangeTimingV1,
     JournalEntry,
+    JournalRecord,
     LabelKind,
     NativeOutcomeLabel,
     OutcomeLabelRecord,
     OutcomeLabelRecordV2,
     PoolRecord,
+    PoolView,
     PredictionRecord,
+    ScorePolicySnapshotV1,
     ScoreRecord,
     WeightSnapshotRecord,
     WeightSnapshotRecordV2,
 )
 from trader_domain.brain_scoring import (
+    CellScore,
+    Probs,
     ScoreCell,
     ScoredForecast,
     ScoreKind,
+    cell_score,
     probs_of_counts,
     probs_of_percents,
+    skill_estimates,
+    successor_prior,
 )
-from trader_domain.brain_targets import TARGET_VERSION
+from trader_domain.brain_targets import (
+    TARGET_VERSION,
+    LabelStatus,
+)
+from trader_domain.brain_weights import (
+    DEFAULT_PARENT,
+    BrainSkill,
+    PoolRow,
+    WeightPolicy,
+    WeightSnapshot,
+    w_clim_next,
+    weight_snapshot,
+)
 from trader_domain.brain_wire import CallOutcome, CallPurpose
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Hashable, Iterable, Sequence
 
-    from trader_domain.brain_pack import SymbolFacts, SymbolStats
-    from trader_domain.brain_records import JournalRecord
-    from trader_domain.brain_scoring import Probs
+    from trader.agent.brain.journal import BrainJournal
+    from trader_domain.clock import Clock
+    from trader_domain.clock_service import OwnedExchangeObservation
 
 _VERSION: Final = re.compile(
     r"(?:rust-v)?(0|[1-9][0-9]{0,8})\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z._-]+)?"
@@ -60,6 +103,11 @@ _HOUR: Final = 3600
 _FOUR_HOURS: Final = 14400
 
 _PREDICTION_PREFIX: Final = "prd_"
+
+type _PoolKey = tuple[Role, int, int]
+type _Identity = tuple[tuple[object, ...], int, str]
+
+_KINDS: Final = (ScoreRecord, WeightSnapshotRecord, CalibrationSnapshotRecord)
 
 type _CellKey = tuple[str, str, str, int, int, int]
 
@@ -82,6 +130,48 @@ class ScoreRefusedError(RuntimeError):
     def __init__(self, code: str) -> None:
         super().__init__(code)
         self.code = code
+
+
+@dataclass(frozen=True, slots=True)
+class ScorePolicy:
+    """The injected scoring settings: the cycle cadence, the weight rule and the pool parent.
+
+    Raises:
+        ValueError: a value is out of its range.
+    """
+
+    cadence_s: int
+    weights: WeightPolicy
+    parent: Decimal = DEFAULT_PARENT
+
+    def __post_init__(self) -> None:
+        if type(self.cadence_s) is not int or not 1 <= self.cadence_s <= MAX_INT64:
+            raise ValueError("cadence_s is a positive integer")
+        if type(self.weights) is not WeightPolicy:
+            raise ValueError("weights is a WeightPolicy")
+        if type(self.parent) is not Decimal or not self.parent.is_finite():
+            raise ValueError("parent is a finite Decimal")
+
+
+@dataclass(frozen=True, slots=True)
+class ScoreBooks:
+    """Every record of one ``as_of_ms`` and, in ``pending``, those of the kinds asked for that
+    the journal does not hold yet (scores, then weights, then the calibration)."""
+
+    as_of_ms: int
+    scores: tuple[ScoreRecord, ...]
+    weights: tuple[WeightSnapshotRecord, ...]
+    calibration: CalibrationSnapshotRecord | None
+    pending: tuple[JournalRecord, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class BookRun:
+    """One owner run: the hashes of the entries it appended, or the refusal."""
+
+    as_of_ms: int
+    record_hashes: tuple[str, ...]
+    reason: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,6 +222,14 @@ def _cell_key(cell: ScoreCell) -> _CellKey:
         cell.target_version,
         cell.horizon_s,
     )
+
+
+def _pool_key(cell: ScoreCell) -> _PoolKey:
+    return cell.role, cell.target_version, cell.horizon_s
+
+
+def _pool_order(key: _PoolKey) -> tuple[str, int, int]:
+    return key[0].value, key[1], key[2]
 
 
 def _major(version: str) -> int:
@@ -438,6 +536,343 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
     return seen
 
 
+def _chains(seen: _Seen) -> list[list[_CellKey]]:
+    """The cells of each (provider, pool) from the oldest to the current one (C32)."""
+    slots: dict[tuple[str, _PoolKey], list[_CellKey]] = {}
+    for key, (cell, _) in seen.items():
+        slots.setdefault((cell.provider.value, _pool_key(cell)), []).append(key)
+
+    def age(key: _CellKey) -> tuple[int, int, str]:
+        return seen[key][1], key[3], key[2]
+
+    return [
+        sorted(slots[slot], key=age)
+        for slot in sorted(slots, key=lambda slot: (slot[0], _pool_order(slot[1])))
+    ]
+
+
+def _served(view: PoolView) -> Probs | None:
+    """The brains' part of a journaled pool (``brain_ensemble.pool`` without ``w_clim``): each
+    member's recorded share of its calibrated forecast, and the unweighted remainder as the
+    recorded climatology. None when no brain carried weight."""
+    if view.unweighted == 1:
+        return None
+    leftover = Fraction(view.unweighted)
+    up, flat, down = (
+        sum(
+            (Fraction(member.weight) * Fraction(member.probs[index]) for member in view.members),
+            leftover * Fraction(view.clim[index]),
+        )
+        for index in range(3)
+    )
+    return up, flat, down
+
+
+def _pool_row(members: Sequence[ScoredRow], served: PoolRecord) -> PoolRow | None:
+    """The pool row of one (cycle, symbol): the brains' part of the pool that cycle journaled,
+    bound to the cycle's labels. None when no brain carried weight or the labels do not give
+    one outcome."""
+    view = served.pool
+    if any(item.pack_ref != view.pack_ref for item in members):
+        raise ScoreRefusedError("SCORE_POOL_BINDING_REFUSED")
+    brains = _served(view)
+    resolved = [item.row for item in members if item.row.label is LabelStatus.RESOLVED]
+    outcomes = {row.outcome for row in resolved}
+    if brains is None or len(outcomes) != 1:
+        return None
+    outcome = next(iter(outcomes))
+    if outcome is None:
+        return None
+    first = members[0].row
+    clim_up, clim_flat, clim_down = (Fraction(value) for value in view.clim)
+    return PoolRow(
+        cycle_ms=first.cycle_ms,
+        symbol=first.symbol,
+        resolved_ms=max(row.resolved_ms for row in resolved),
+        brains=brains,
+        clim=(clim_up, clim_flat, clim_down),
+        outcome=outcome,
+    )
+
+
+def _pool_rows(journal: _Journal, pool_key: _PoolKey, scored: Sequence[ScoredRow]) -> list[PoolRow]:
+    """The walk-forward rows of a pool: one per labelled (cycle, symbol) whose pool is journaled.
+    A cycle without a ``PoolRecord`` (the pool was refused) gives no row."""
+    if pool_key[1] != TARGET_VERSION:
+        return []
+    groups: dict[tuple[int, str, str], list[ScoredRow]] = {}
+    for item in scored:
+        groups.setdefault((item.row.cycle_ms, item.row.symbol, item.cycle_id), []).append(item)
+    rows: list[PoolRow] = []
+    for (_, symbol, cycle_id), members in sorted(groups.items()):
+        served = journal.pools.get((cycle_id, symbol, pool_key[2]))
+        row = None if served is None else _pool_row(members, served)
+        if row is not None:
+            rows.append(row)
+    return rows
+
+
+def _previous(journal: _Journal, pool_key: _PoolKey, as_of_ms: int) -> WeightSnapshot | None:
+    known = [
+        row
+        for row in journal.weights
+        if (row.snapshot.role, row.snapshot.target_version, row.snapshot.horizon_s) == pool_key
+        and row.snapshot.as_of_ms < as_of_ms
+    ]
+    if not known:
+        return None
+    latest = max(known, key=lambda row: row.snapshot.as_of_ms)
+    if any(
+        row.snapshot.as_of_ms == latest.snapshot.as_of_ms
+        and row.snapshot_sha256 != latest.snapshot_sha256
+        for row in known
+    ):
+        raise ScoreRefusedError("SCORE_PREVIOUS_SNAPSHOT_AMBIGUOUS")
+    return latest.snapshot
+
+
+def _w_clim(
+    rows: Sequence[PoolRow],
+    previous: WeightSnapshot | None,
+    pool_key: _PoolKey,
+    as_of_ms: int,
+    policy: ScorePolicy,
+) -> Decimal:
+    observed = [
+        ScoredForecast(
+            cycle_ms=row.cycle_ms,
+            symbol=row.symbol,
+            kind=ScoreKind.FORECAST,
+            label=LabelStatus.RESOLVED,
+            resolved_ms=row.resolved_ms,
+            probs=row.brains,
+            clim=row.clim,
+            outcome=row.outcome,
+        )
+        for row in rows
+    ]
+    pool_skill = skill_estimates(
+        observed,
+        horizon_s=pool_key[2],
+        cadence_s=policy.cadence_s,
+        as_of_ms=as_of_ms,
+        half_life_days=policy.weights.half_life_days,
+    )[0]
+    return w_clim_next(
+        policy.weights.w_clim_initial if previous is None else previous.w_clim,
+        pool_n_eff=pool_skill.n_eff,
+        rows=rows,
+        as_of_ms=as_of_ms,
+        policy=policy.weights,
+    )
+
+
+def _weights(
+    journal: _Journal,
+    by_cell: dict[_CellKey, list[ScoredRow]],
+    seen: _Seen,
+    scores: dict[_CellKey, CellScore],
+    as_of_ms: int,
+    policy: ScorePolicy,
+) -> list[WeightSnapshot]:
+    pools: dict[_PoolKey, list[BrainSkill]] = {}
+    for chain in _chains(seen):
+        current = scores[chain[-1]]
+        prior = None if len(chain) == 1 else successor_prior(scores[chain[-2]].skill_all)
+        pools.setdefault(_pool_key(current.cell), []).append(
+            BrainSkill(
+                cell=current.cell,
+                all_time=current.skill_all,
+                recent=current.skill_recent,
+                prior=prior,
+            )
+        )
+    snapshots: list[WeightSnapshot] = []
+    for pool_key in sorted(pools, key=_pool_order):
+        previous = _previous(journal, pool_key, as_of_ms)
+        scored = [
+            item for rows in by_cell.values() for item in rows if _pool_key(item.cell) == pool_key
+        ]
+        snapshots.append(
+            weight_snapshot(
+                pools[pool_key],
+                previous=previous,
+                w_clim=_w_clim(
+                    _pool_rows(journal, pool_key, scored), previous, pool_key, as_of_ms, policy
+                ),
+                as_of_ms=as_of_ms,
+                policy=policy.weights,
+                parent=policy.parent,
+            )
+        )
+    return snapshots
+
+
+def _calibrations(
+    by_cell: dict[_CellKey, list[ScoredRow]],
+    seen: _Seen,
+    scores: dict[_CellKey, CellScore],
+    as_of_ms: int,
+    policy: ScorePolicy,
+) -> list[CellCalibration]:
+    maps: list[CellCalibration] = []
+    for chain in _chains(seen):
+        before: CellCalibration | None = None
+        for key in chain:
+            rows = [
+                CalibrationRow(
+                    cycle_ms=item.row.cycle_ms,
+                    symbol=item.row.symbol,
+                    resolved_ms=item.row.resolved_ms,
+                    probs=item.row.probs,
+                    outcome=item.row.outcome,
+                )
+                for item in by_cell.get(key, ())
+                if item.row.probs is not None and item.row.outcome is not None
+            ]
+            before = calibrate_cell(
+                scores[key].cell,
+                rows,
+                n_eff=scores[key].skill_all.n_eff,
+                as_of_ms=as_of_ms,
+                prior=None if before is None else successor_calibration_prior(before),
+                min_n_eff=policy.weights.min_n_eff,
+            )
+            maps.append(before)
+    return maps
+
+
+def _identity(record: _Book) -> _Identity:
+    if isinstance(record, ScoreRecord):
+        key = ("SCORE", *_cell_key(record.score.cell))
+        return key, record.score.as_of_ms, record.score_sha256
+    if isinstance(record, (WeightSnapshotRecord, WeightSnapshotRecordV2)):
+        weights = record.snapshot
+        pool = _pool_order((weights.role, weights.target_version, weights.horizon_s))
+        return ("WEIGHT", *pool), weights.as_of_ms, record.snapshot_sha256
+    return ("CALIBRATION",), record.snapshot.as_of_ms, record.snapshot_sha256
+
+
+def _pending(
+    journal: _Journal,
+    computed: Sequence[_Book],
+    as_of_ms: int,
+    kinds: tuple[type[JournalRecord], ...],
+) -> tuple[_Book, ...]:
+    """The computed records of ``kinds`` the journal does not hold. Refused: a journaled book of
+    a later ``as_of_ms`` (the pool reads the last snapshot), or one of ``kinds`` and of this
+    ``as_of_ms`` that differs. The other kinds of this ``as_of_ms`` are another owner's: they
+    are not compared."""
+    known: dict[tuple[object, ...], str] = {}
+    for record in journal.books:
+        key, as_of, digest = _identity(record)
+        if as_of > as_of_ms:
+            raise ScoreRefusedError("SCORE_AS_OF_REGRESSION_REFUSED")
+        mine = any(record.kind is kind.model_fields["kind"].default for kind in kinds)
+        if mine and as_of == as_of_ms and known.setdefault(key, digest) != digest:
+            raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
+    pending: list[_Book] = []
+    for record in computed:
+        if not isinstance(record, kinds):
+            continue
+        key, _, digest = _identity(record)
+        journaled = known.pop(key, None)
+        if journaled is None:
+            pending.append(record)
+        elif journaled != digest:
+            raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
+    if known:
+        raise ScoreRefusedError("SCORE_REPLAY_BINDING_REFUSED")
+    return tuple(pending)
+
+
+def score_books(
+    entries: Sequence[JournalEntry],
+    *,
+    load_pack: Callable[[str], EvidencePack | None],
+    as_of_ms: int,
+    at_utc_ns: int,
+    policy: ScorePolicy,
+    kinds: tuple[type[JournalRecord], ...] = _KINDS,
+) -> ScoreBooks:
+    """The SCORE, WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records of ``as_of_ms`` (exchange
+    time) from the journal's ``entries``; ``at_utc_ns`` is only the envelope time of the records.
+    ``pending`` and the comparison with the journaled books are limited to ``kinds``.
+
+    Raises:
+        ScoreRefusedError: an input is missing, ambiguous or bound to another call or pack, or a
+            journaled book contradicts this one.
+        ValueError: a domain rule refuses a row (for example a (cycle, symbol) twice in a cell).
+    """
+    if type(as_of_ms) is not int or not 0 <= as_of_ms <= MAX_INT64:
+        raise ScoreRefusedError("SCORE_AS_OF_REQUIRED")
+    if type(at_utc_ns) is not int or not 0 <= at_utc_ns <= MAX_INT64:
+        raise ScoreRefusedError("SCORE_CLOCK_REFUSED")
+    if type(policy) is not ScorePolicy:
+        raise ScoreRefusedError("SCORE_POLICY_REQUIRED")
+    if (
+        type(kinds) is not tuple
+        or not kinds
+        or len(set(kinds)) != len(kinds)
+        or any(kind not in _KINDS for kind in kinds)
+    ):
+        raise ScoreRefusedError("SCORE_KINDS_REQUIRED")
+
+    journal = _journal(entries, as_of_ms)
+    by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
+    seen = _seen(journal, by_cell, as_of_ms)
+    scores = {
+        key: cell_score(
+            seen[key][0],
+            [item.row for item in by_cell.get(key, ())],
+            as_of_ms=as_of_ms,
+            cadence_s=policy.cadence_s,
+            half_life_days=policy.weights.half_life_days,
+        )
+        for key in sorted(seen)
+    }
+    score_records = tuple(
+        ScoreRecord(at_utc_ns=at_utc_ns, score=score, score_sha256=score.sha256())
+        for key, score in scores.items()
+        if key in by_cell
+    )
+    final = final_score_cells(
+        tuple(entries),
+        load_pack,
+        as_of_ms=as_of_ms,
+        half_life_days=policy.weights.half_life_days,
+        min_n_eff=policy.weights.min_n_eff,
+    )
+    score_records += tuple(
+        ScoreRecord(at_utc_ns=at_utc_ns, score=score, score_sha256=score.sha256())
+        for score in final.scores
+    )
+    weight_records = tuple(
+        WeightSnapshotRecord(
+            at_utc_ns=at_utc_ns, snapshot=snapshot, snapshot_sha256=snapshot.sha256()
+        )
+        for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy)
+    )
+    calibration = None
+    if scores or final.scores:
+        maps = calibration_snapshot(
+            [*_calibrations(by_cell, seen, scores, as_of_ms, policy), *final.maps], as_of_ms
+        )
+        calibration = CalibrationSnapshotRecord(
+            at_utc_ns=at_utc_ns, snapshot=maps, snapshot_sha256=maps.sha256()
+        )
+    computed: list[_Book] = [*score_records, *weight_records]
+    if calibration is not None:
+        computed.append(calibration)
+    return ScoreBooks(
+        as_of_ms=as_of_ms,
+        scores=score_records,
+        weights=weight_records,
+        calibration=calibration,
+        pending=_pending(journal, computed, as_of_ms, kinds),
+    )
+
+
 def scored_join(
     entries: Sequence[JournalEntry],
     *,
@@ -462,3 +897,170 @@ def scored_join(
         calls=tuple(journal.calls[request_id] for request_id in sorted(journal.calls)),
         seen=tuple(known[key] for key in sorted(known)),
     )
+
+
+class _JournalBook:
+    """Durable owner of some kinds of the books: it replays the journal, runs the kernel for
+    its kinds and appends their pending records. The other owner's records are never compared,
+    so a label journaled between the two runs cannot block this one."""
+
+    _kinds: tuple[type[JournalRecord], ...] = ()
+
+    def __init__(
+        self,
+        journal: BrainJournal,
+        clock: Clock,
+        *,
+        load_pack: Callable[[str], EvidencePack | None],
+        policy: Callable[[], ScorePolicy],
+    ) -> None:
+        if not all(callable(port) for port in (load_pack, policy)):
+            raise ScoreRefusedError("SCORE_OWNER_REQUIRED")
+        self.journal, self.clock = journal, clock
+        self._load, self._policy = load_pack, policy
+        self.last_refusal: str | None = None
+
+    def publish(self, as_of_ms: int) -> BookRun:
+        """Append this owner's pending records of ``as_of_ms`` (exchange time)."""
+        try:
+            entries = self.journal.replay()
+            books = score_books(
+                entries,
+                load_pack=self._load,
+                as_of_ms=as_of_ms,
+                at_utc_ns=self.clock.now_utc_ns(),
+                policy=self._policy(),
+                kinds=self._kinds,
+            )
+            # Every record of the run validates BEFORE the first append.
+            hashes = tuple(self.journal.append(record).record_hash for record in books.pending)
+            self.last_refusal = None
+            return BookRun(as_of_ms, hashes, None)
+        except (ValueError, TypeError, ArithmeticError):
+            self.last_refusal = "SCORE_NATIVE_DATA_REFUSED"
+        except ScoreRefusedError as error:
+            self.last_refusal = error.code
+        return BookRun(as_of_ms, (), self.last_refusal)
+
+
+class WeightBook(_JournalBook):
+    """The journal owner of the WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records."""
+
+    _kinds = (WeightSnapshotRecord, CalibrationSnapshotRecord)
+
+    def __init__(
+        self,
+        journal: BrainJournal,
+        clock: Clock,
+        *,
+        load_pack: Callable[[str], EvidencePack | None],
+        policy: Callable[[], ScorePolicy],
+    ) -> None:
+        super().__init__(journal, clock, load_pack=load_pack, policy=policy)
+        self._daily_entries: list[JournalEntry] = []
+        self._daily_index = DailySnapshotIndex()
+
+    def daily_source(self) -> tuple[Sequence[JournalEntry], DailySnapshotIndex]:
+        """Extend this same owner's verified prefix; never replay a held prefix."""
+        tip = self._daily_entries[-1].record_hash if self._daily_entries else GENESIS_HASH
+        tail, _count, _current_tip = self.journal.tail_from(len(self._daily_entries), tip)
+        self._daily_entries.extend(tail)
+        self._daily_index.extend(tail)
+        return self._daily_entries, self._daily_index
+
+    def prepare_daily(
+        self,
+        entries: Sequence[JournalEntry],
+        as_of_ms: int,
+        *,
+        policy: ScorePolicySnapshotV1 | None = None,
+    ) -> PreparedDailySnapshots:
+        """Compute one frozen prefix/policy without publishing or consulting later facts."""
+        try:
+            original = (
+                self._policy()
+                if policy is None
+                else ScorePolicy(
+                    cadence_s=policy.cadence_s,
+                    weights=policy.weights.to_policy(),
+                    parent=policy.parent,
+                )
+            )
+            captured = ScorePolicySnapshotV1.model_validate(asdict(original), strict=True)
+            computed = score_books(
+                entries,
+                load_pack=self._load,
+                as_of_ms=as_of_ms,
+                at_utc_ns=self.clock.now_utc_ns(),
+                policy=original,
+                kinds=self._kinds,
+            )
+            return PreparedDailySnapshots(captured, computed.weights, computed.calibration)
+        except ScoreRefusedError as error:
+            raise DailySnapshotRefusedError(error.code) from error
+        except (ValueError, TypeError, ArithmeticError) as error:
+            raise DailySnapshotRefusedError("DAILY_NATIVE_DATA_REFUSED") from error
+
+    def publish_daily(
+        self, planned: JournalEntry, *, observe: Callable[[], OwnedExchangeObservation]
+    ) -> BookRun:
+        """Recompute only the original plan, verify its hashes, append only missing outputs."""
+        entries, index = self.daily_source()
+        selected = index.planned_batch(planned.record_hash)
+        if (
+            selected is None
+            or selected.entry != planned
+            or not isinstance(planned.record, DailySnapshotPlannedRecord)
+        ):
+            raise DailySnapshotRefusedError("DAILY_PLAN_REQUIRED")
+        plan = planned.record
+        computed = self.prepare_daily(
+            entries[: selected.source_count], plan.as_of_ms, policy=plan.policy
+        )
+        calibration_hash = (
+            None if computed.calibration is None else computed.calibration.snapshot_sha256
+        )
+        if (
+            expected_weights(computed.weights) != plan.expected_weights
+            or calibration_hash != plan.calibration_sha256
+        ):
+            raise DailySnapshotRefusedError("DAILY_PLAN_RECOMPUTE_REFUSED")
+        known = {
+            weight_identity(entry.record)
+            for entry in selected.outputs
+            if isinstance(entry.record, WeightSnapshotRecordV2)
+        }
+        have_calibration = any(
+            isinstance(entry.record, CalibrationSnapshotRecordV2) for entry in selected.outputs
+        )
+        missing: list[WeightSnapshotRecord | CalibrationSnapshotRecord] = [
+            row for row in computed.weights if weight_identity(row) not in known
+        ]
+        if computed.calibration is not None and not have_calibration:
+            missing.append(computed.calibration)
+        hashes = []
+        for row in missing:
+            published = ExchangeTimingV1.from_owned(observe())
+            common = {
+                "at_utc_ns": self.clock.now_utc_ns(),
+                "snapshot": row.snapshot,
+                "snapshot_sha256": row.snapshot_sha256,
+                "daily_plan_record_hash": planned.record_hash,
+                "published": published,
+            }
+            model = (
+                WeightSnapshotRecordV2
+                if isinstance(row, WeightSnapshotRecord)
+                else CalibrationSnapshotRecordV2
+            )
+            hashes.append(
+                self.journal.append(model.model_validate(common, strict=True)).record_hash
+            )
+        return BookRun(plan.as_of_ms, tuple(hashes), None)
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedDailySnapshots:
+    policy: ScorePolicySnapshotV1
+    weights: tuple[WeightSnapshotRecord, ...]
+    calibration: CalibrationSnapshotRecord | None

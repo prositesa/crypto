@@ -6,17 +6,29 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader_domain.brain_records import (
+    DAILY_DUE_UTC_NS,
+    DAILY_UTC_DAY_NS,
     GENESIS_HASH,
     CalibrationSnapshotRecord,
     CalibrationSnapshotRecordV2,
     DailySnapshotPlannedRecord,
+    ExchangeTimingV1,
+    ExpectedWeightSnapshotV1,
     JournalEntry,
     WeightSnapshotRecord,
     WeightSnapshotRecordV2,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Sequence
+    from collections.abc import (
+        Callable,
+        Sequence,
+    )
+
+    from trader.agent.brain.journal import BrainJournal
+    from trader.agent.brain.scores import WeightBook
+    from trader_domain.clock import Clock
+    from trader_domain.clock_service import OwnedExchangeObservation
 
 
 type WeightIdentity = tuple[str, int, int]
@@ -31,6 +43,18 @@ class DailySnapshotRefusedError(RuntimeError):
 def weight_identity(row: WeightSnapshotRecord | WeightSnapshotRecordV2) -> WeightIdentity:
     value = row.snapshot
     return value.role.value, value.target_version, value.horizon_s
+
+
+def expected_weights(rows: Sequence[WeightSnapshotRecord]) -> tuple[ExpectedWeightSnapshotV1, ...]:
+    return tuple(
+        ExpectedWeightSnapshotV1(
+            role=row.snapshot.role,
+            target_version=row.snapshot.target_version,
+            horizon_s=row.snapshot.horizon_s,
+            snapshot_sha256=row.snapshot_sha256,
+        )
+        for row in sorted(rows, key=weight_identity)
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -102,7 +126,8 @@ class DailySnapshotIndex:
 
     def __init__(self, entries: Sequence[JournalEntry] = ()) -> None:
         self._positions: dict[str, int] = {}
-        self._days: set[int] = set()
+        self._days: dict[int, str] = {}
+        self._pending: dict[str, None] = {}
         self._plans: dict[str, tuple[int, JournalEntry, int]] = {}
         self._outputs: dict[str, list[tuple[int, JournalEntry]]] = {}
         self._legacy_snapshots: list[tuple[int, JournalEntry]] = []
@@ -127,7 +152,7 @@ class DailySnapshotIndex:
             )
             if source_end is None or source_end >= position:
                 raise DailySnapshotRefusedError("DAILY_SOURCE_PREFIX_REQUIRED")
-            self._days.add(row.utc_day)
+            self._days[row.utc_day] = entry.record_hash
             plan_hash = entry.record_hash
             self._previous[plan_hash] = self._previous_weights(source_end + 1, row.as_of_ms)
             self._plans[plan_hash] = position, entry, source_end + 1
@@ -139,13 +164,18 @@ class DailySnapshotIndex:
             self._outputs[plan_hash].append((position, entry))
         if plan_hash is not None:
             planned_position, planned, count = self._plans[plan_hash]
-            self._batches[plan_hash] = _batch(
+            batch = _batch(
                 planned_position,
                 planned,
                 count,
                 self._previous[plan_hash],
                 self._outputs[plan_hash],
             )
+            self._batches[plan_hash] = batch
+            if batch.complete:
+                self._pending.pop(plan_hash, None)
+            else:
+                self._pending[plan_hash] = None
 
     def extend(self, entries: Sequence[JournalEntry]) -> None:
         for entry in entries:
@@ -156,6 +186,29 @@ class DailySnapshotIndex:
                 self._error = error.code
             self._positions[entry.record_hash] = self._count
             self._count += 1
+
+    def incomplete_batch(self) -> DailyBatch | None:
+        if self._error is not None:
+            raise DailySnapshotRefusedError(self._error)
+        first = next(iter(self._pending), None)
+        return None if first is None else self._batches[first]
+
+    def day_batch(self, utc_day: int) -> DailyBatch | None:
+        if self._error is not None:
+            raise DailySnapshotRefusedError(self._error)
+        plan_hash = self._days.get(utc_day)
+        return None if plan_hash is None else self._batches[plan_hash]
+
+    def planned_batch(self, plan_hash: str) -> DailyBatch | None:
+        if self._error is not None:
+            raise DailySnapshotRefusedError(self._error)
+        return self._batches.get(plan_hash)
+
+    def published_batch(self, plan_hash: str) -> DailyBatch:
+        """Read this original owner's actual published plan; unknown hashes stay errors."""
+        if self._error is not None:
+            raise DailySnapshotRefusedError(self._error)
+        return self._batches[plan_hash]
 
     def batches(self) -> tuple[DailyBatch, ...]:
         if self._error is not None:
@@ -200,8 +253,99 @@ class DailySnapshotIndex:
         return tuple(previous[key][2] for key in sorted(previous))
 
 
+def daily_batches(entries: Sequence[JournalEntry]) -> tuple[DailyBatch, ...]:
+    """Validate original references and whole output rosters in this exact prefix."""
+    return DailySnapshotIndex(entries).batches()
+
+
 def eligible_snapshot_entries(
     entries: Sequence[JournalEntry], *, as_of_ms: int
 ) -> tuple[JournalEntry, ...]:
     """V1 eligibility is unchanged; V2 requires a complete, known, on-time batch."""
     return DailySnapshotIndex(entries).snapshot_entries(as_of_ms=as_of_ms)
+
+
+@dataclass(frozen=True, slots=True)
+class DailySnapshotRun:
+    state: str
+    utc_day: int | None
+    as_of_ms: int | None
+    plan_record_hash: str | None
+    record_hashes: tuple[str, ...]
+    observed: ExchangeTimingV1
+    reason: str | None
+
+
+class DailySnapshots:
+    """Synchronous composition tick over WeightBook and its one authoritative journal."""
+
+    def __init__(
+        self,
+        journal: BrainJournal,
+        clock: Clock,
+        *,
+        books: WeightBook,
+        observe: Callable[[], OwnedExchangeObservation],
+    ) -> None:
+        if books.journal is not journal or books.clock is not clock or not callable(observe):
+            raise DailySnapshotRefusedError("DAILY_OWNER_REQUIRED")
+        self.journal, self.clock, self.books, self._observe = journal, clock, books, observe
+        self.last_refusal: DailySnapshotRefusedError | None = None
+
+    @staticmethod
+    def _result(batch: DailyBatch, observed: ExchangeTimingV1) -> DailySnapshotRun:
+        return DailySnapshotRun(
+            "COMPLETE" if batch.reason is None else "HOLD",
+            batch.plan.utc_day,
+            batch.plan.as_of_ms,
+            batch.entry.record_hash,
+            tuple(entry.record_hash for entry in batch.outputs),
+            observed,
+            batch.reason,
+        )
+
+    def tick(self) -> DailySnapshotRun:
+        captured = self._observe()
+        observed = ExchangeTimingV1.from_owned(captured)
+        host = captured.point.host_utc_ns
+        day = host // DAILY_UTC_DAY_NS
+        try:
+            self.last_refusal = None
+            entries, index = self.books.daily_source()
+            existing = index.incomplete_batch()
+            if existing is None:
+                existing = index.day_batch(day)
+            if existing is not None and existing.complete:
+                return self._result(existing, observed)
+            if observed.exchange_ms is None:
+                return DailySnapshotRun(
+                    "HOLD", day, None, None, (), observed, "DAILY_EXCHANGE_TIME_UNAVAILABLE"
+                )
+            if existing is None:
+                if host % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS:
+                    return DailySnapshotRun("NOT_DUE", day, None, None, (), observed, None)
+                prepared = self.books.prepare_daily(entries, observed.exchange_ms)
+                plan = DailySnapshotPlannedRecord(
+                    at_utc_ns=self.clock.now_utc_ns(),
+                    utc_day=day,
+                    observed=observed,
+                    as_of_ms=observed.exchange_ms,
+                    source_tip_hash=entries[-1].record_hash if entries else GENESIS_HASH,
+                    policy=prepared.policy,
+                    expected_weights=expected_weights(prepared.weights),
+                    calibration_sha256=None
+                    if prepared.calibration is None
+                    else prepared.calibration.snapshot_sha256,
+                )
+                planned = self.journal.append(plan)
+            else:
+                planned = existing.entry
+            self.books.publish_daily(planned, observe=self._observe)
+            _, index = self.books.daily_source()
+            actual = index.published_batch(planned.record_hash)
+            return self._result(actual, observed)
+        except DailySnapshotRefusedError as error:
+            self.last_refusal = error
+            return DailySnapshotRun(
+                "HOLD", day, observed.exchange_ms, None, (), observed, error.code
+            )

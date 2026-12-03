@@ -48,6 +48,7 @@ from trader.config.brain_keys import (
     AI_EARLY_SYMBOLS,
     AI_MAX_CONCURRENT_CALLS,
     CALL_CAP_KEYS,
+    DAILY_WEIGHT_H_KEYS,
     ENSEMBLE_POOL_MIN_OK,
     EPISODE_MAX_REPAIR,
     MIN_GAP_KEYS,
@@ -176,6 +177,7 @@ _CYCLE_KEYS = (
     AI_EARLY_HORIZONS_S,
     EPISODE_MAX_REPAIR,
     ENSEMBLE_POOL_MIN_OK,
+    *DAILY_WEIGHT_H_KEYS,
 )
 _LEGACY_ALLOWED = MappingProxyType(
     {key.name: key for key in (*_LEGACY_CYCLE_KEYS, *MODEL_KEYS.values(), *PROVIDER_ENABLED_KEYS)}
@@ -336,7 +338,13 @@ def _overrides(
                 raise SettingsRefusedError
         else:
             native = registry.parse_value(key, json.dumps(row.value))
-            aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
+            if key in DAILY_WEIGHT_H_KEYS:
+                raw = registry.adapter(key).dump_json(native, warnings="error")
+                aw.SettingChangeV2.model_validate_json(
+                    canonical_bytes({"key": row.key, "value": loads_strict(raw)}), strict=True
+                )
+            else:
+                aw.SettingChangeV2.model_validate({"key": row.key, "value": native}, strict=True)
         # Enable rows are booleans only; the registry check keeps never-true providers
         # false, and BrainAdmin._changes lets only brain.provider.enable write true.
         if key in PROVIDER_ENABLED_KEYS and type(row.value) is not bool:
@@ -387,11 +395,19 @@ def _effective(
     merged = _merged(base, values, registry=registry)
     result: dict[str, aw.SettingValueV2] = {}
     for name, key in allowed.items():
-        if key is AI_BOOK and not any(row.key == name for row in values):
+        if (key is AI_BOOK or key in DAILY_WEIGHT_H_KEYS) and not any(
+            row.key == name for row in values
+        ):
             continue  # Existing settings bytes and hashes exclude the unset book.
         value = merged.get_optional(key)
         if value is not None:
-            value = registry.parse_value(key, json.dumps(value))
+            if key in DAILY_WEIGHT_H_KEYS:
+                raw = registry.adapter(key).dump_json(value, warnings="error")
+                value = registry.parse_value(key, raw.decode("utf-8"))
+                raw = registry.adapter(key).dump_json(value, warnings="error")
+                value = loads_strict(raw)
+            else:
+                value = registry.parse_value(key, json.dumps(value))
         result[name] = aw.SettingChangeV2.model_validate(
             {"key": name, "value": value}, strict=True
         ).value

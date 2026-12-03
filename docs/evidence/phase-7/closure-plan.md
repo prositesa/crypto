@@ -25,6 +25,10 @@ The plan is `.cache/brain-design/PLAN.md` (shared cache, mirrored through sync-s
   P6-BRAIN/B10/*, P6-BRAIN/B12/* (item verdicts in `.cache/brain-design/SIMPLIFY-PROPOSAL-P7-20261126.md`
   and `SIMPLIFY-PROPOSAL-P6-P8-20261126.md`) win over the earlier text of each item they name.
 
+Current execution: product6ef3 is frozen under official ordinary x86 B14201 after full pre-gate GREEN (B16/A1). The running result is not terminal. Five HTTP mutation-oracle failures come from raw versus normalized AST line deduplication; a one-line normalized baseline proposal preserves all refusal assertions. H2 midnight recovery lacks the observed typed closed-trade result required by the existing realized-only policy; its proposal preserves the exact midnight, 1003/957 equity, and separates realized loss31/1003 from marked drop46/1003. Both proposals remain unapplied until the original run terminates.
+
+An isolated Daily source candidate reuses the original WeightBook/DailySnapshots and the same journal/clock/market-event task. It adds the actual publisher factory, four declared H defaults, incremental tail indexing, config-only typed HOLD and deferred market/canary/cleanup failures. The 13-file composite source has integrated review and HOST static checks; all14 behavior cases remain UNRUN. The four finite native-export dependencies and independent defaults/export oracles travel with this candidate. Empty cold history remains empty/INSUFFICIENT, never readiness. Original Runtime retirement/completion and B17 entry-horizon/expectancy receiver remain real supplier obligations; no duplicate sender or authority is created.
+
 ## Done, reused and not rerun
 
 | Item | Evidence (details in report.md) |
@@ -51,8 +55,7 @@ Actual diagnostic d7fc (DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB) stopped with one fai
 
 The normal-production successor now saves the original same-owner AI window in START3 and Opening1. Existing market baselines remain DATA; an eligible new AI operation captures its own measured origin once, while existing START history never creates a new window. No-route/MODE skips retain their original durable reason before requesting a window. The configured handoff keeps the original maximum of forecast/discussion bounds for hypothetical and PAPER work; Opening only narrows that same parent. Source/static window review is closed; actual Runtime current-domain/expiry consumers and Linux/native evidence remain open. The default PREDICT_ONLY factory now compiles actual START-bound FINAL1 and preserves its hypothetical EARLY result without PAPER or SIM financial authority; actual paired HUMAN PAPER selection remains required for the financial path. The combined eight-file static checks and integrated source review are closed. B3 resolved outcome labels and B16 ongoing current-book dry_run belong to Phase 9, not independent Phase 7 exits (Brain PLAN lines1893,1932-1933). Phase 7 consumes only the actual normal Runtime/FINAL/accepted-entry/Risk/Exec components required by its start-to-PAPER-to-durable-result-to-restart proof. PAPER uses its real evaluate verdict as RISK_REF; a parallel dry_run is not required. PROMO belongs to Phase 16, while Phase 7 retains its original pairing/revoke/SSE/CSRF protections. Compare and decision-log pages belong to Phase 17; Phase 7 retains the original tiles and read-only discussion list required by B12.
 
-The current isolated repair carrier is `codex/p7-failed-4d-repairs-20261202`, continuing
-source 7083, released P6 components and main. Baseline
+The historical repair carrier `codex/p7-failed-4d-repairs-20261202` retains source7083 and its evidence. Current production continues on `codex/p7-normal-final-production-20261202`; the isolated Daily candidate is built from its frozen6ef3. Baseline
 `a545b4b38ba69f6cdd92cc856a6930d650743627` retains the original integration identity;
 neither that base nor a component result grants inherited P6 or Phase 7 acceptance.
 
@@ -269,10 +272,10 @@ fsync-before-rmdir successor, the R5/R6b admission readers and Source0/Source17 
 the 3 s property target and the real-time 900 s native job.
 
 
-User STOP interrupted current applied Dash process-guard/courier work. The six-path
+Historical save state before the latest user resume: user STOP interrupted the applied Dash process-guard/courier work. The six-path
 source is saved as WIP on PR204 with source review519f4031 and prior projected static
 proof55aacd98; current syntax6 passed. Two local Ruff processes were interrupted on
 STOP, and the current courier mypy invocation failed loading Windows _ctypes before
-source analysis. No further fix or test is authorized. Linux/native remains UNRUN;
+source analysis. That stop restriction ended with the explicit Phase7 resume recorded above. Subsequent guard/publisher qualification is tracked on its exact running source; this historical interruption grants no result. Native remains UNRUN;
 unsafe Runtime84fe remains unapplied. Save the fixed evidence/memory cut, monitor
 the original sync lock without breaking it, and verify publication before ending sync.

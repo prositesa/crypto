@@ -60,6 +60,7 @@ from trader.sys.service.brain_installation_history import NativeHistory
 from trader.sys.service.brain_market import HubFacts
 from trader.sys.service.brain_packs import PackStore
 from trader.sys.service.brain_portal_view import BrainPortalProjection
+from trader.sys.service.brain_snapshots import production_daily_snapshots
 from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
@@ -73,6 +74,7 @@ if TYPE_CHECKING:
     from decimal import Decimal
 
     from trader.agent.brain.cycle import BrainCycleEngine
+    from trader.agent.brain.daily_snapshots import DailySnapshotRun, DailySnapshots
     from trader.config.settings import Settings
     from trader.marketdata.events import EventSubscription
     from trader_domain.brain_catalog import ProviderId
@@ -570,6 +572,8 @@ class BrainService:
             CurrentStatusOwner.check_binding(current_status_owner)
         self._current_status_owner = current_status_owner
         self._cycle: BrainCycleEngine | None = None
+        self._daily: DailySnapshots | None = None
+        self._daily_snapshot_result: DailySnapshotRun | None = None
         self._baselines: BaselineBook | None = None
         self._events: EventSubscription | None = None
         self._event_task: asyncio.Task[None] | None = None
@@ -622,6 +626,10 @@ class BrainService:
                 marks=current_mark,
             )
             self._baselines = self._cycle.baselines
+            if isinstance(exchange_time, ObservedExchangeTime):
+                self._daily = production_daily_snapshots(
+                    self.runtime, self._settings_file, self._packs, exchange_time
+                )
             if self.admin is not None:
                 self.admin.bind_cycle_wake(self._cycle.wake)
             # Notifications only wake a fresh owned-clock/Hub read. No event DTO
@@ -649,6 +657,11 @@ class BrainService:
             self._packs.put(result.pack)
         return result
 
+    @property
+    def daily_snapshot_result(self) -> DailySnapshotRun | None:
+        """Last daily publication DATA from this existing service owner."""
+        return self._daily_snapshot_result
+
     async def _market_events(self) -> None:
         events, cycle = self._events, self._cycle
         if events is None or cycle is None:
@@ -656,6 +669,8 @@ class BrainService:
         try:
             while not self._closed:
                 await events.get()
+                if self._daily is not None:
+                    self._daily_snapshot_result = self._daily.tick()
                 cycle.wake()
         except FeedClosedError:
             self._log.emit("brain", state="CYCLE_SOURCE_ENDED", provider_readiness="UNVERIFIED")
@@ -676,6 +691,8 @@ class BrainService:
                 AutomaticCanaryOwner.start(self._canary_schedule)
             await self.server.start()
             if self._cycle is not None:
+                if self._daily is not None:
+                    self._daily_snapshot_result = self._daily.tick()
                 await self._cycle.start()
                 self._event_task = asyncio.create_task(self._market_events())
             self._log.emit("brain", state="LINK_LISTENING", provider_readiness="UNVERIFIED")
@@ -707,6 +724,7 @@ class BrainService:
         await self._close_after_admission(task)
 
     async def _close_after_admission(self, task: asyncio.Task[None] | None) -> None:
+        market_error: BaseException | None = None
         try:
             try:
                 if self._canary_schedule is not None:
@@ -714,15 +732,30 @@ class BrainService:
             finally:
                 if task is not None:
                     task.cancel()
-                    await asyncio.gather(task, return_exceptions=True)
+                    try:
+                        await BrainRuntime._join_cleanup(  # noqa: SLF001 -- Same original owned task.
+                            task, allow_cancelled=True
+                        )
+                    except BaseException as error:  # noqa: BLE001 -- Defer the owned join outcome.
+                        # The original outer paths combine/rethrow this exact object after cleanup.
+                        market_error = error
         except BaseException as primary:
+            if market_error is not None and market_error is not primary:
+                primary = BaseExceptionGroup("BRAIN_CLOSE_FAILURES", [primary, market_error])
             try:
                 await self._close_admission_components()
             except BaseException as cleanup:
                 raise primary from cleanup
-            raise
+            raise primary  # noqa: TRY201 -- It can now retain both original owner failures.
         else:
-            await self._close_admission_components()
+            try:
+                await self._close_admission_components()
+            except BaseException as cleanup:
+                if market_error is not None:
+                    raise market_error from cleanup
+                raise
+            if market_error is not None:
+                raise market_error
 
     async def _close_admission_components(self) -> None:
         """Close active STATUS and installation owners before their shared owners."""

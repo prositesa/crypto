@@ -111,6 +111,25 @@ class PromotionApprovalAssessment:
     database_name: Literal["core.db"] = "core.db"
 
 
+@dataclass(frozen=True, slots=True)
+class PromotionMonitorEnrollment:
+    """Read-only original PROMOTE source and its actual current capture.
+
+    This creates no monitor registration or policy. The original result retains
+    its registered version/niche revisions; current may include later HOLD or
+    demotion effects. Audit coordinates and UTC are read only after publication.
+    """
+
+    request: PromotionCommand
+    result: PromotionResult
+    current: PromotionSnapshot
+    audit_sequence: int
+    payload_sha256: str
+    audit_record_hash: str
+    promoted_utc_ns: int
+    policy_packet: None = None
+
+
 class PromotionStoreError(ValueError):
     """A native record, its original input or its required ownership is unavailable."""
 
@@ -475,6 +494,110 @@ class PromotionRepository:
         result = self._result(writer, operation_id, deadline_ns)
         self._deadline(deadline_ns)
         return result
+
+    def enrollment_pending(
+        self, writer: WriterConnection, operation_id: str, *, deadline_ns: int
+    ) -> PromotionMonitorEnrollment | None:
+        """Read an original actual PROMOTE inside the caller's same owned FULL.
+
+        The source remains historical after later state revisions. No policy,
+        pending action, effect ACK, job or transaction is created by this read.
+        """
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise PromotionStoreError("PROMOTION_CALLER_FULL_TRANSACTION_REQUIRED")
+        with self._read_budget(writer, deadline_ns):
+            self._read_check(writer, deadline_ns)
+            rows = writer.query(
+                "SELECT r.audit_seq,a.seq,a.database_name,"
+                "CASE WHEN typeof(a.payload_hash)='text' "
+                "AND length(CAST(a.payload_hash AS BLOB))=? THEN a.payload_hash END,"
+                "CASE WHEN typeof(a.row_hash)='text' "
+                "AND length(CAST(a.row_hash AS BLOB))=? THEN a.row_hash END,"
+                "a.ts_utc_ns FROM promotion_record r LEFT JOIN audit_log a ON a.seq=r.audit_seq "
+                "WHERE r.operation_id=? LIMIT 2",
+                (_SHA256_HEX_CHARS, _SHA256_HEX_CHARS, operation_id),
+            )
+            if not rows:
+                self._read_check(writer, deadline_ns)
+                return None
+            if len(rows) != 1:
+                raise AuditIntegrityError("PROMOTION_MONITOR_ORIGINAL_NOT_UNIQUE")
+            sequence, audit_sequence, database, digest, record_hash, timestamp = rows[0]
+            if (
+                type(sequence) is not int
+                or not 1 <= sequence <= INT64_MAX
+                or audit_sequence != sequence
+                or database != "core.db"
+                or type(digest) is not str
+                or type(record_hash) is not str
+                or type(timestamp) is not int
+                or not 0 <= timestamp <= INT64_MAX
+            ):
+                raise AuditIntegrityError("PROMOTION_MONITOR_ORIGINAL_METADATA_REQUIRED")
+            if any(character not in "0123456789abcdef" for character in digest + record_hash):
+                raise AuditIntegrityError("PROMOTION_MONITOR_ORIGINAL_HASH_REQUIRED")
+            bounded = self._approval_record(writer, sequence, digest)
+            if bounded is None:
+                raise AuditIntegrityError("PROMOTION_MONITOR_ORIGINAL_RECORD_REQUIRED")
+            saved_operation, record_id, version_id, raw_input = bounded
+            self._read_check(writer, deadline_ns)
+            self._audit(writer, deadline_ns).verify_new()
+            context = self._result_context(writer, operation_id, deadline_ns)
+            if context is None:
+                raise AuditIntegrityError("PROMOTION_MONITOR_ORIGINAL_RESULT_REQUIRED")
+            request, result = context.request, context.result
+            original_record_id = (
+                result.record_id
+                if isinstance(result, PromotionUninitializedResult)
+                else result.decision.record.record_id
+            )
+            if (
+                saved_operation != operation_id
+                or record_id != original_record_id
+                or version_id != request.version_id
+                or result.audit_sequence != sequence
+                or request.canonical_bytes().decode("ascii") != raw_input
+            ):
+                raise AuditIntegrityError("PROMOTION_MONITOR_ORIGINAL_IDENTITY_MISMATCH")
+            if not isinstance(result, PromotionResult) or (
+                result.decision.record.verdict is not DeskVerdict.PROMOTE
+            ):
+                self._read_check(writer, deadline_ns)
+                return None
+            if (
+                result.decision.state.version_id != request.version_id
+                or result.decision.state.niche_id != request.niche_id
+                or result.decision.record.policy_ref != request.policy_ref
+                or result.decision.record.evidence_snapshot_id != request.evidence_snapshot_id
+                or result.decision.record.trigger is not request.trigger
+            ):
+                raise AuditIntegrityError("PROMOTION_MONITOR_PROMOTE_INPUT_MISMATCH")
+            current = self._capture_context(
+                writer,
+                request.version_id,
+                request.niche_id,
+                deadline_ns,
+                requested_participants=request.candidate_ids,
+            ).snapshot
+            self._read_check(writer, deadline_ns)
+            return PromotionMonitorEnrollment(
+                request, result, current, sequence, digest, record_hash, timestamp
+            )
+
+    async def enrollment(
+        self, operation_id: str, *, deadline_ns: int
+    ) -> PromotionMonitorEnrollment | None:
+        """Matching original-owner read job; cancellation retains native cleanup."""
+
+        def operation(writer: WriterConnection) -> PromotionMonitorEnrollment | None:
+            self._deadline(deadline_ns)
+            self._owned(writer)
+            with writer.transaction():
+                return self.enrollment_pending(writer, operation_id, deadline_ns=deadline_ns)
+
+        return await self._run(operation)
 
     def _approval_record(
         self,

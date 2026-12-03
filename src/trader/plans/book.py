@@ -27,6 +27,7 @@ from trader_domain.plan_records import (
     PendingPlanFire,
     PlanTransition,
 )
+from trader_domain.plan_stage_use import FireUseContext, capture_plan_stage_use
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_verdict import VerdictDecision
 
@@ -34,6 +35,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine, Sequence
 
     from trader_domain.plan_intent import PlanAuthority, PlanIntentInputs
+    from trader_domain.promotion_mode import StageUseView
     from trader_domain.risk_ports import RiskGate
 
 R = TypeVar("R", bound=ExecutionPlanRecord | PendingPlanFire)
@@ -108,10 +110,12 @@ class PlanBook:
         resources: PlanResources,
         limits: PlanBookLimits,
         current_utc_ns: Callable[[], int],
+        stage_use_view: StageUseView | None = None,
     ) -> None:
         self._journal, self._authorities, self._risk = journal, authorities, risk
         self._resources, self._limits = resources, limits
         self._now = current_utc_ns
+        self._stage_use_view = stage_use_view
         self._records: dict[str, ExecutionPlanRecord] = {}
         self._jobs: dict[str, asyncio.Task[ExecutionPlanRecord | PendingPlanFire]] = {}
         self._closed = False
@@ -374,6 +378,18 @@ class PlanBook:
             return await self._change(
                 old, status=ExecutionPlanStatus.INVALIDATED, reason="AUTHORITY_CHANGED"
             )
+        stage_use = None
+        if self._stage_use_view is not None:
+            stage_use = capture_plan_stage_use(
+                self._stage_use_view,
+                context=FireUseContext(
+                    plan_id=old.plan_id,
+                    fire_seq=fire.seq,
+                    ids=old.request.ids,
+                    instrument=old.request.template.instrument_key,
+                    fire_utc_ns=inputs.now_utc_ns,
+                ),
+            )
         intent = intent_of_plan(old.request.admitted, authority, inputs, old.request.ids)
         primary = self._next_record(
             old,
@@ -383,6 +399,7 @@ class PlanBook:
             fire_seq=fire.seq,
             fire_ref_price=inputs.fire_ref_price,
             fire_adapt_set_id=fire.adapt_set_id,
+            fire_stage_use=stage_use,
             intent=intent,
             reason=None,
         )

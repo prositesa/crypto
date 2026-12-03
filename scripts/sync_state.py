@@ -329,7 +329,6 @@ UNSAFE_PART: Final = re.compile(r"^(?:\.{0,2}|\.git|git~[0-9]+)$|[\\:\x00]", re.
 
 # --- the router -----------------------------------------------------------------------------------
 MANIFEST_PATH: Final = "router/manifest.json"
-INVENTORY_PATH: Final = "router/inventory.json"
 SSH_CONNECT_TIMEOUT: Final = 8
 # ssh exits 255 for its own errors; any other status is the remote command's (xargs exits 123
 # when one file could not be hashed, which still is an answer from the router).

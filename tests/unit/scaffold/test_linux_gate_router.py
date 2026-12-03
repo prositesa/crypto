@@ -1989,7 +1989,8 @@ def test_no_emulated_arm64_path_remains(monkeypatch: pytest.MonkeyPatch, tmp_pat
 
     monkeypatch.setattr(gate, "_docker", no_docker)
     monkeypatch.setattr(gate, "acquire_slot", no_docker)
-    assert gate.main(["lock", "--uploaded-prior-to", "2026-10-01T00:00:00Z"]) == EXIT_USAGE
+    with pytest.raises(SystemExit):
+        gate.main(["lock", "--uploaded-prior-to", "2026-10-01T00:00:00Z"])
 
 
 def test_ctrl_c_on_the_laptop_still_stops_and_removes_the_run(

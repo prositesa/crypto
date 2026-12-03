@@ -15,7 +15,6 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.service.test_admin_composition import runtime
-from trader.learn.promote.models import INT64_MAX
 from trader.learn.promote.original_owners import OriginalPromotionOwners
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditLog
@@ -75,10 +74,10 @@ def test_allocations_require_native_integer_units(field: str, value: object) -> 
         ("max_audit_rows", 0),
         ("max_origin_records", -1),
         ("max_origin_bytes", 0),
-        ("max_definition_bytes", INT64_MAX + 1),
-        ("max_audit_rows", INT64_MAX + 1),
-        ("max_origin_records", INT64_MAX + 1),
-        ("max_origin_bytes", INT64_MAX + 1),
+        ("max_definition_bytes", 9_223_372_036_854_775_808),
+        ("max_audit_rows", 9_223_372_036_854_775_808),
+        ("max_origin_records", 9_223_372_036_854_775_808),
+        ("max_origin_bytes", 9_223_372_036_854_775_808),
     ],
 )
 def test_allocations_refuse_invalid_extents(field: str, value: int) -> None:

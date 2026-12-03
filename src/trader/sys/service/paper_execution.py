@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Never
+from uuid import uuid4
 
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.market import PaperMarketUnavailableError
@@ -36,7 +38,10 @@ from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
 from trader.sys.service.paper_entry_used import (
     EntryUsedCell,
+    EntryUsedGenerationSnapshot,
     EntryUsedReplayNeeded,
+    EntryUsedUnavailableError,
+    joined_entry_used_recovery_cut,
     observe_entry_used_task,
     observe_financial,
     run_entry_used_request,
@@ -69,9 +74,14 @@ if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader.risk.engine import RiskEngine
     from trader.risk.inputs import AuthoritySource
+    from trader.store.repos.paper_entry_used import EntryUsedSourcePage
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader.sys.service.paper_clock import NativePaperClockBundle
-    from trader.sys.service.paper_entry_used import EntryUsedReceiver
+    from trader.sys.service.paper_entry_used import (
+        EntryUsedCoreProgressPort,
+        EntryUsedReceiver,
+        EntryUsedRecoveryCut,
+    )
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
@@ -198,6 +208,23 @@ def _entry_origin_allowed(origin: object) -> bool:
     return origin in (IntentOrigin.MANUAL, IntentOrigin.AI)
 
 
+def _new_entry_used_frontier(
+    runtime: NativePaperRuntime, scope: VenueScope, receiver: EntryUsedReceiver[object] | None
+) -> EntryUsedReplayNeeded | None:
+    if receiver is None:
+        return None
+    paper = runtime._paper  # noqa: SLF001 -- Original runtime owns the physical PAPER Store.
+    if paper is None:
+        raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_USED_STORE_REQUIRED")
+    # Kernel boot ID does not distinguish two actor lifetimes in the same boot.
+    # This technical epoch is minted once; snapshot/clear perform no I/O/clock read.
+    return EntryUsedReplayNeeded(
+        scope,
+        None,
+        EntryUsedGenerationSnapshot(uuid4().hex, 0, paper.owner.settings.path.as_posix()),
+    )
+
+
 class NativePaperExecution:
     """One actual service's actors, admission queue and original MARKET worker.
 
@@ -280,13 +307,10 @@ class NativePaperExecution:
             authorities=authorities,
             retained_requests=self._requests,
         )
-        self._entry_used_replay_needed: EntryUsedReplayNeeded | None = (
-            None
-            if entry_used_receiver is None
-            else EntryUsedReplayNeeded(
-                self._plans._owned().scope,  # noqa: SLF001 -- SAME original PAPER namespace.
-                None,
-            )
+        self._entry_used_replay_needed = _new_entry_used_frontier(
+            runtime,
+            self._plans._owned().scope,  # noqa: SLF001 -- SAME original PAPER namespace.
+            entry_used_receiver,
         )
         publication = NativePaperEntryPublication(
             runtime=runtime,
@@ -673,7 +697,7 @@ class NativePaperExecution:
         requests = self._requests
         financial: asyncio.Future[T] = self._loop.create_future()
         financial.add_done_callback(observe_financial)
-        cell = EntryUsedCell(financial, receiver, self._clock)
+        cell = EntryUsedCell(financial, receiver, self._clock, self._record_entry_used_completion)
         task = self._loop.create_task(run_entry_used_request(operation, cell))
         requests.add(task)
         task.add_done_callback(
@@ -702,10 +726,49 @@ class NativePaperExecution:
         """Detached recovery DATA, never readiness or a CoreAudit acknowledgment."""
         return self._entry_used_replay_needed
 
+    def entry_used_generation_snapshot(self) -> EntryUsedGenerationSnapshot:
+        self._current()
+        frontier = self._entry_used_replay_needed
+        if frontier is None:
+            raise EntryUsedUnavailableError("ENTRY_USED_RECOVERY_NOT_CONFIGURED")
+        return frontier.generation
+
+    def clear_entry_used_replay(
+        self,
+        snapshot: EntryUsedGenerationSnapshot,
+        *,
+        page: EntryUsedSourcePage,
+        progress: EntryUsedCoreProgressPort | None,
+        paper_ack: tuple[int, int] | None,
+    ) -> EntryUsedRecoveryCut:
+        self._current()
+        frontier = self._entry_used_replay_needed
+        if frontier is None:
+            raise EntryUsedUnavailableError("ENTRY_USED_RECOVERY_NOT_CONFIGURED")
+        cut = joined_entry_used_recovery_cut(
+            frontier.generation, snapshot, page=page, progress=progress, paper_ack=paper_ack
+        )
+        self._entry_used_replay_needed = replace(
+            frontier, last_error=None, full_replay_needed=False, last_clear=cut
+        )
+        return cut
+
+    def _record_entry_used_completion(self) -> None:
+        # This remains live during retirement of the SAME retained request; a
+        # close cannot erase a physical ENTRY's completed recovery obligation.
+        frontier = self._entry_used_replay_needed
+        if frontier is not None:
+            generation = replace(frontier.generation, revision=frontier.generation.revision + 1)
+            self._entry_used_replay_needed = replace(
+                frontier, generation=generation, full_replay_needed=True
+            )
+
     def _record_entry_used_debt(self, error: BaseException) -> None:
         frontier = self._entry_used_replay_needed
         if frontier is not None:
-            self._entry_used_replay_needed = EntryUsedReplayNeeded(frontier.scope, error)
+            self._entry_used_replay_needed = replace(
+                frontier, last_error=error, full_replay_needed=True
+            )
 
     async def submit(
         self,

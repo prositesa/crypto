@@ -10,7 +10,10 @@ from __future__ import annotations
 import asyncio
 from dataclasses import dataclass, replace
 from hashlib import sha256
-from typing import TYPE_CHECKING
+from pathlib import Path
+from types import SimpleNamespace
+from typing import TYPE_CHECKING, cast
+from uuid import uuid4
 
 import pytest
 from pydantic import ValidationError
@@ -19,16 +22,23 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.test_native_paper_entry_kernel import _entry_data
 from tests.unit.store.test_paper_entry_models import inputs as original_entry_models
 from trader.risk.native_paper import prepare_native_paper_entry
+from trader.store.audit_db import AuditHead
+from trader.store.repos.events import OutboxEvent
+from trader.store.repos.paper_entry_used import EntryUsedNonEntry, EntryUsedSourcePage
 from trader.store.repos.paper_risk import PaperRiskEvent
 from trader.sys.service.paper_entry_used import (
     EntryUsedCell,
     EntryUsedCompletion,
+    EntryUsedEmptyRecoveryCut,
+    EntryUsedGenerationSnapshot,
+    EntryUsedNonemptyRecoveryCut,
+    EntryUsedRecoveryHeldError,
     EntryUsedReplayNeeded,
     EntryUsedUnavailableError,
     current_entry_used,
     record_entry_used,
 )
-from trader.sys.service.paper_execution import NativePaperExecution
+from trader.sys.service.paper_execution import NativePaperExecution, NativePaperExecutionUnavailable
 from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS, ManualClock
@@ -39,6 +49,7 @@ from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
     from trader.risk.prepared import EntryCommitted
+    from trader.sys.service.paper_entry_used import EntryUsedCoreProgressPort
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_records import RiskCheckRecord
@@ -127,6 +138,7 @@ def retained_owner(
     values: dict[str, object] = {
         "_loop": asyncio.get_running_loop(),
         "_clock": ManualClock(0),
+        "_closed": False,
         "_requests": set(),
         "_entry_used_receiver": receiver,
         "_entry_used_replay_needed": None
@@ -134,6 +146,7 @@ def retained_owner(
         else EntryUsedReplayNeeded(
             VenueScope(book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M),
             None,
+            EntryUsedGenerationSnapshot(uuid4().hex, 0, "unit/paper.db"),
         ),
         "_wake": asyncio.Event(),
         "_subscription": None,
@@ -274,7 +287,11 @@ def test_auxiliary_failures_coalesce_without_retaining_a_task_per_observed_entry
         if tasks:
             await asyncio.wait_for(asyncio.gather(*tasks), WAIT_S)
         assert owner._requests == set()
-        assert owner.entry_used_replay_needed is frontier
+        newer = owner.entry_used_replay_needed
+        assert newer is not None
+        assert newer.last_error is frontier.last_error
+        assert newer.full_replay_needed
+        assert newer.generation.revision == frontier.generation.revision + 1
         assert task.done()
         errors = await owner._close(owner._requests)
         assert receiver.failure in errors
@@ -573,5 +590,279 @@ def test_already_expired_owner_horizon_never_starts_the_auxiliary_receiver(
         errors = await asyncio.wait_for(owner._close(owner._requests), WAIT_S)
         assert cell.error in errors
         assert cell.financial.result() is marker
+
+    asyncio.run(scenario())
+
+
+def recovery_data(*, empty: bool = False) -> tuple[EntryUsedSourcePage, SimpleNamespace]:
+    """Declared producer-reference DATA for the pure resource join only.
+
+    No Core checkpoint is written or authenticated by this unit boundary. The
+    actual P14/Core/Source workflow and physical proof remain integration work.
+    Core audit 701, PAPER audit 41 and outbox sequence 7 are separate coordinates.
+    """
+    after = None if empty else OutboxEvent(6, "6" * 64, "UNIT_SOURCE", {}, 40)
+    head = None if empty else OutboxEvent(7, "7" * 64, "UNIT_SOURCE", {}, 41)
+    page = EntryUsedSourcePage(
+        Path("unit/paper.db"),
+        0 if empty else 6,
+        0 if empty else 7,
+        head,
+        after,
+        () if head is None else (EntryUsedNonEntry(head),),
+    )
+    progress = SimpleNamespace(
+        source_path="unit/paper.db",
+        after=after,
+        captured_head=head,
+        through=head,
+        held=None,
+        request_sha256="e" * 64,
+        audit=AuditHead("core.db", 701, "a" * 64),
+    )
+    return page, progress
+
+
+def progress_port(value: SimpleNamespace) -> EntryUsedCoreProgressPort:
+    # The concrete production object is P14's StoredEntrySourceProgress. Here
+    # only a readonly structural boundary is supplied; it grants no durability.
+    return cast("EntryUsedCoreProgressPort", value)
+
+
+def test_copied_valid_generation_and_matched_refs_clear_only_the_current_prefix(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        owner, _financial = retained_owner(ControlledReceiver(), monkeypatch)
+        token = owner.entry_used_generation_snapshot()
+        copied = replace(token)
+        assert copied == token
+        assert copied is not token
+        page, progress = recovery_data()
+        cut = owner.clear_entry_used_replay(
+            copied, page=page, progress=progress_port(progress), paper_ack=(7, 1)
+        )
+        assert isinstance(cut, EntryUsedNonemptyRecoveryCut)
+        assert cut.source_head == (7, "7" * 64, "UNIT_SOURCE", 41)
+        assert cut.core_audit == progress.audit
+        assert cut.core_audit.sequence == 701
+        assert cut.paper_ack == (7, 1)
+        frontier = owner.entry_used_replay_needed
+        assert frontier is not None
+        assert not frontier.full_replay_needed
+        assert frontier.last_clear == cut
+        assert frontier.generation == token
+        await owner._close(owner._requests)
+        assert owner.entry_used_replay_needed == frontier
+
+    asyncio.run(scenario())
+
+
+def test_every_kept_completion_advances_generation_before_financial_result_and_invalidates_old_cut(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        receiver = ControlledReceiver()
+        owner, _financial = retained_owner(receiver, monkeypatch)
+        owner._record_entry_used_debt(receiver.failure)
+        before = owner.entry_used_generation_snapshot()
+        committed, marker = completion_data(), object()
+        seen: list[EntryUsedGenerationSnapshot] = []
+
+        async def operation() -> object:
+            record_entry_used(ORIGIN, committed, deadline_ns=OWNER_DEADLINE_NS)
+            seen.append(owner.entry_used_generation_snapshot())
+            assert seen[-1].revision == before.revision + 1  # Still INSIDE the original operation.
+            return marker
+
+        assert await asyncio.wait_for(owner._retain(operation()), WAIT_S) is marker
+        pending = tuple(owner._requests)
+        if pending:
+            await asyncio.wait_for(asyncio.gather(*pending), WAIT_S)
+        assert receiver.calls
+        frontier = owner.entry_used_replay_needed
+        assert frontier is not None
+        assert frontier.last_error is receiver.failure  # Success did not clear prior debt.
+        assert frontier.full_replay_needed
+        page, progress = recovery_data()
+        with pytest.raises(EntryUsedRecoveryHeldError, match="GENERATION_CHANGED"):
+            owner.clear_entry_used_replay(
+                before, page=page, progress=progress_port(progress), paper_ack=(7, 1)
+            )
+        assert owner.entry_used_replay_needed is frontier
+        await owner._close(owner._requests)
+        assert owner.entry_used_replay_needed is frontier
+
+    asyncio.run(scenario())
+
+
+def test_a_previous_actor_epoch_cannot_clear_a_new_actor_at_the_same_path_and_revision(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        old, _old_financial = retained_owner(ControlledReceiver(), monkeypatch)
+        current, _new_financial = retained_owner(ControlledReceiver(), monkeypatch)
+        old_token = old.entry_used_generation_snapshot()
+        current_token = current.entry_used_generation_snapshot()
+        assert old_token.source_path == current_token.source_path
+        assert old_token.revision == current_token.revision
+        assert old_token.epoch != current_token.epoch
+        page, progress = recovery_data()
+        with pytest.raises(EntryUsedRecoveryHeldError, match="GENERATION_CHANGED"):
+            current.clear_entry_used_replay(
+                old_token, page=page, progress=progress_port(progress), paper_ack=(7, 1)
+            )
+        assert current.entry_used_replay_needed is not None
+        assert current.entry_used_replay_needed.full_replay_needed
+        await old._close(old._requests)
+        await current._close(current._requests)
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "mismatch",
+    [
+        "page_path",
+        "core_path",
+        "after",
+        "head",
+        "through",
+        "hole",
+        "partial",
+        "ack",
+        "no_ack",
+        "no_core",
+    ],
+)
+def test_unmatched_or_incomplete_actual_prefix_refs_do_not_clear_debt(
+    monkeypatch: pytest.MonkeyPatch,
+    mismatch: str,
+) -> None:
+    async def scenario() -> None:
+        owner, _financial = retained_owner(ControlledReceiver(), monkeypatch)
+        token, frontier = owner.entry_used_generation_snapshot(), owner.entry_used_replay_needed
+        page, progress = recovery_data()
+        ack: tuple[int, int] | None = (7, 1)
+        core: EntryUsedCoreProgressPort | None = progress_port(progress)
+        if mismatch == "page_path":
+            page = replace(page, database_path=Path("other/paper.db"))
+        elif mismatch == "core_path":
+            progress.source_path = "other/paper.db"
+        elif mismatch == "after":
+            progress.after = None
+        elif mismatch == "head":
+            progress.captured_head = page.after_event
+        elif mismatch == "through":
+            progress.through = page.after_event
+        elif mismatch == "hole":
+            progress.held = SimpleNamespace(event=page.source_head_event, reason="MISSING_LOCATOR")
+        elif mismatch == "partial":
+            later_head = OutboxEvent(8, "8" * 64, "UNIT_SOURCE", {}, 42)
+            page = replace(page, source_head_event=later_head)
+            progress.captured_head = later_head
+            # A genuine bounded page stops at7 while its captured source head
+            # is8; P14's retained prefix is partial rather than a full cut.
+        elif mismatch == "ack":
+            ack = (6, 1)
+        elif mismatch == "no_ack":
+            ack = None
+        else:
+            core = None
+        with pytest.raises(EntryUsedRecoveryHeldError):
+            owner.clear_entry_used_replay(token, page=page, progress=core, paper_ack=ack)
+        assert owner.entry_used_replay_needed is frontier
+        await owner._close(owner._requests)
+
+    asyncio.run(scenario())
+
+
+def test_verified_empty_prefix_has_a_typed_cut_with_no_fictional_paper_ack(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        owner, _financial = retained_owner(ControlledReceiver(), monkeypatch)
+        token = owner.entry_used_generation_snapshot()
+        page, progress = recovery_data(empty=True)
+        with pytest.raises(EntryUsedRecoveryHeldError, match="CORE_PROGRESS_UNAVAILABLE"):
+            owner.clear_entry_used_replay(token, page=page, progress=None, paper_ack=None)
+        cut = owner.clear_entry_used_replay(
+            replace(token), page=page, progress=progress_port(progress), paper_ack=None
+        )
+        assert isinstance(cut, EntryUsedEmptyRecoveryCut)
+        assert cut.core_audit == progress.audit
+        assert owner.entry_used_replay_needed is not None
+        assert not owner.entry_used_replay_needed.full_replay_needed
+        with pytest.raises(EntryUsedRecoveryHeldError, match="EMPTY_PREFIX_CHANGED"):
+            owner.clear_entry_used_replay(
+                token, page=page, progress=progress_port(progress), paper_ack=(0, 0)
+            )
+        # An untouched Core genesis head is not an actual progress FULL.
+        progress.audit = AuditHead("core.db", 0, "0" * 64)
+        with pytest.raises(EntryUsedRecoveryHeldError, match="CORE_AUDIT_UNAVAILABLE"):
+            owner.clear_entry_used_replay(
+                token, page=page, progress=progress_port(progress), paper_ack=None
+            )
+        await owner._close(owner._requests)
+
+    asyncio.run(scenario())
+
+
+def test_new_recovery_methods_require_active_configuration_without_hiding_old_closed_debt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        unconfigured, _old_financial = retained_owner(None, monkeypatch)
+        assert unconfigured.entry_used_replay_needed is None  # Original ABI; no health proof.
+        with pytest.raises(EntryUsedUnavailableError, match="NOT_CONFIGURED"):
+            unconfigured.entry_used_generation_snapshot()
+        receiver = ControlledReceiver()
+        owner, _financial = retained_owner(receiver, monkeypatch)
+        token = owner.entry_used_generation_snapshot()
+        owner._record_entry_used_debt(receiver.failure)
+        frontier = owner.entry_used_replay_needed
+        monkeypatch.setattr(owner, "_closed", True)
+        page, progress = recovery_data()
+        with pytest.raises(EntryUsedUnavailableError, match="NOT_CONFIGURED"):
+            unconfigured.clear_entry_used_replay(
+                token, page=page, progress=progress_port(progress), paper_ack=(7, 1)
+            )
+        with pytest.raises(NativePaperExecutionUnavailable, match="CLOSED"):
+            owner.entry_used_generation_snapshot()
+        with pytest.raises(NativePaperExecutionUnavailable, match="CLOSED"):
+            owner.clear_entry_used_replay(
+                token, page=page, progress=progress_port(progress), paper_ack=(7, 1)
+            )
+        assert owner.entry_used_replay_needed is frontier
+        assert frontier is not None
+        assert frontier.last_error is receiver.failure
+        await owner._close(owner._requests)
+        assert owner.entry_used_replay_needed is frontier
+        await unconfigured._close(unconfigured._requests)
+
+    asyncio.run(scenario())
+
+
+def test_public_service_generation_and_clear_delegate_to_the_same_actor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        service = NativePaperService.__new__(NativePaperService)
+        monkeypatch.setattr(service, "_current", lambda: None)
+        monkeypatch.setattr(service, "_execution", None, raising=False)
+        with pytest.raises(NativePaperServiceUnavailableError, match="EXECUTION_REQUIRED"):
+            service.entry_used_generation_snapshot()
+        owner, _financial = retained_owner(ControlledReceiver(), monkeypatch)
+        monkeypatch.setattr(service, "_execution", owner)
+        token = service.entry_used_generation_snapshot()
+        assert token == owner.entry_used_generation_snapshot()
+        page, progress = recovery_data()
+        cut = service.clear_entry_used_replay(
+            replace(token), page=page, progress=progress_port(progress), paper_ack=(7, 1)
+        )
+        assert owner.entry_used_replay_needed is not None
+        assert owner.entry_used_replay_needed.last_clear == cut
+        assert not owner.entry_used_replay_needed.full_replay_needed
+        await owner._close(owner._requests)
 
     asyncio.run(scenario())

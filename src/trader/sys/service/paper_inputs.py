@@ -36,6 +36,7 @@ from trader.sys.service.paper_fast_use import (
     paper_fast_book_use,
     paper_fast_native_census,
 )
+from trader.sys.service.plan_resources import PlanResourceReadCell
 from trader_domain.ai_health import AiHealthPort, UnknownAiHealth
 from trader_domain.clock import NS_PER_MS
 from trader_domain.market_ports import MarketRestError
@@ -72,6 +73,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource, _SourceOrigin
     from trader.sys.service.paper_funding import NativePaperFunding
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader.sys.service.plan_resources import PlanResourceRead
     from trader_domain.candles import Candle, Timeframe
     from trader_domain.clock import SystemClock
     from trader_domain.guard_wire import CeilingView
@@ -473,6 +475,7 @@ class _Ceilings:
 
 class _RefreshingCollector(RiskCollector):
     _state: NativePaperInputState
+    _plan_reads: ContextVar[PlanResourceReadCell | None] | None = None
 
     async def _capture_native_paper(
         self, book: RiskBook, expected: AdmissionStamp
@@ -482,13 +485,26 @@ class _RefreshingCollector(RiskCollector):
             return None
         repository = state.repository
         bounds = state.parts.fast_use_bounds
+        plan_read = None if self._plan_reads is None else self._plan_reads.get(None)
+        maximum = (
+            plan_read.max_receipts
+            if plan_read is not None
+            else None
+            if bounds is None
+            else bounds.max_journal_entries
+        )
         captured = (
             None
-            if bounds is None
+            if maximum is None
             else await repository.capture_source_read_async(
-                expected, max_receipts=bounds.max_journal_entries
+                expected,
+                max_receipts=maximum,
+                deadline_ns=None if plan_read is None else plan_read.deadline_ns,
             )
         )
+        if plan_read is not None:
+            plan_read.captured = captured
+            plan_read.publish()
         source = (
             await repository.capture_source_async(expected) if captured is None else captured.source
         )
@@ -627,6 +643,10 @@ class NativePaperInputs:
         # SHIM-UNTIL-S17: paper_service (S14) consumes this construction handoff.
         self._construction: NativePaperInputState | None = self._state
         self.risk = RiskEngine(repository, self, release_sha256=risk_release_sha256())
+        self._plan_reads: ContextVar[PlanResourceReadCell | None] = ContextVar(
+            "paper_plan_resource_read", default=None
+        )
+        self.collector._plan_reads = self._plan_reads  # noqa: SLF001 -- Same collector-owned cell.
 
     async def collect(self, intent: TradeIntent, expected: AdmissionStamp) -> PreviewPacket:
         state = self._state
@@ -640,13 +660,107 @@ class NativePaperInputs:
         pending[scope] = caller
         fast_token = state.ports.fast_uses.set((caller, None))
         try:
-            return await state.collector._collect(  # noqa: SLF001 -- Preserve the registered collection scope through the complete read.
+            packet = await state.collector._collect(  # noqa: SLF001 -- Same complete collection.
                 intent, expected, offline_guard=None
             )
+            observed = self._plan_reads.get(None)
+            if observed is not None:
+                observed.packet = packet
+                observed.publish()
+        except (
+            BaseException
+        ) as error:  # Retain completed original read operands before any observer loses them.
+            observed = self._plan_reads.get(None)
+            if observed is not None:
+                observed.failed(error)
+            raise
+        else:
+            return packet
         finally:
             state.ports.fast_uses.reset(fast_token)
             pending.pop(scope)
             scope.set_result(None)
+
+    def _plan_read_state(self) -> NativePaperInputState:
+        state = self._state
+        if state.closed[0] or asyncio.get_running_loop() is not state.loop:
+            raise CollectorUnavailable("PAPER_INPUTS_LIFETIME_ENDED")
+        _context(state.parts)
+        return state
+
+    async def plan_feasibility_read(
+        self,
+        intent: TradeIntent,
+        *,
+        max_receipts: int,
+        deadline_ns: int,
+        retain: Callable[[PlanResourceRead], None],
+    ) -> PlanResourceRead:
+        """Observe the SAME original complete preview, never a second capture/query.
+
+        RiskEngine.feasibility awaits this facade's collect directly. The cell is
+        installed before that call; inherited child contexts share its reference,
+        so each completed source/packet is retained before any later await/error.
+        """
+        self._plan_read_state()
+        if intent.book is not RiskBook.PAPER:
+            raise CollectorUnavailable("PLAN_NATIVE_PAPER_BOOK_REQUIRED")
+        cell = PlanResourceReadCell(deadline_ns, max_receipts, retain)
+        token = self._plan_reads.set(cell)
+        try:
+            cell.answer = await self.risk.feasibility(intent)
+            return cell.publish()
+        except (
+            BaseException
+        ) as error:  # Original exception/cancellation remains visible with its completed DATA.
+            cell.failed(error)
+            raise
+        finally:
+            self._plan_reads.reset(token)
+
+    @staticmethod
+    def _plan_read_stamp(state: NativePaperInputState) -> AdmissionStamp:
+        before = state.repository.read(RiskBook.PAPER)
+        if before is None:
+            raise CollectorUnavailable("PLAN_NATIVE_BOOK_UNAVAILABLE")
+        return before.stamp
+
+    async def plan_state_read(
+        self,
+        *,
+        max_receipts: int,
+        deadline_ns: int,
+        retain: Callable[[PlanResourceRead], None],
+    ) -> PlanResourceRead:
+        """One original native READ for flat, independent of entry market readiness."""
+        state = self._plan_read_state()
+        caller = asyncio.current_task()
+        if caller is None:
+            raise CollectorUnavailable("PAPER_INPUTS_ACTUAL_COLLECT_TASK_REQUIRED")
+        cell = PlanResourceReadCell(deadline_ns, max_receipts, retain)
+        scope: asyncio.Future[None] = state.loop.create_future()
+        state.pending[scope] = caller
+        try:
+            expected = self._plan_read_stamp(state)
+            cell.captured = await state.repository.capture_source_read_async(
+                expected, max_receipts=max_receipts, deadline_ns=deadline_ns
+            )
+            return cell.publish()
+        except BaseException as error:
+            # Native cleanup remains owned; keep completed DATA before propagation.
+            cell.failed(error)
+            raise
+        finally:
+            state.pending.pop(scope)
+            scope.set_result(None)
+
+    def plan_read_current(self, captured: NativePaperSourceRead) -> bool:
+        state = self._plan_read_state()
+        return state.repository.source_read_current(captured)
+
+    def plan_now_utc_ns(self) -> int | None:
+        state = self._plan_read_state()
+        return RepositoryClock(state.repository).now_utc_ns()
 
     async def quiesce(self) -> None:
         state = self._state

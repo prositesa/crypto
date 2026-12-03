@@ -4428,6 +4428,29 @@ class NativePaperRiskRepository:
         )
         return captured.source
 
+    def source_read_current(self, captured: NativePaperSourceRead) -> bool:
+        """Recheck actual current publication DATA; no new read, stamp or grant.
+
+        Native READ already produced source/machine together. This ordinary value
+        join also accepts copied valid DATA; no defining-origin attestation lives
+        here. No await, Store query or external callback occurs under this lock.
+        """
+        if captured.stamp.book is not RiskBook.PAPER:
+            return False
+        ledger = captured.source.reservation_ledger
+        with self._publication:
+            if self._closed or RiskBook.PAPER not in self._root.books:
+                return False
+            return (
+                self._current(self._root, RiskBook.PAPER) == captured.stamp
+                and self._digest == captured.risk_digest == captured.machine.risk_digest
+                and self._coordinate_locked()[1] == captured.machine.publication_id
+                and captured.source.risk_publication_id == captured.machine.publication_id
+                and captured.source.risk_revision == captured.stamp.revision
+                and captured.source.risk_audit_head == captured.stamp.audit_head
+                and self._root.books[RiskBook.PAPER].ledger == ledger
+            )
+
     async def capture_source_read_async(
         self, expected: AdmissionStamp, *, max_receipts: int, deadline_ns: int | None = None
     ) -> NativePaperSourceRead:

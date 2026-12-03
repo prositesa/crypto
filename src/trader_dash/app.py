@@ -44,6 +44,11 @@ from trader_dash.portal_library_http import (
     library_http_query,
     library_http_response,
 )
+from trader_dash.portal_promotion_http import (
+    PROMOTION_READ_PATH,
+    promotion_http_query,
+    promotion_http_response,
+)
 from trader_dash.portal_recovery_http import (
     RECOVERY_READ_PATH,
     recovery_http_query,
@@ -553,6 +558,8 @@ class _HTTP:
             return await self._recovery_get(value, receive)
         if value.path == LEARNING_READ_PATH:
             return await self._learning_get(value, receive)
+        if value.path == PROMOTION_READ_PATH:
+            return await self._promotion_get(value, receive)
         if value.path in ACCOUNT_READ_ROUTES:
             return await self._account_get(value, receive)
         if value.path in _MARKET_READ_ROUTES:
@@ -609,6 +616,21 @@ class _HTTP:
             response = await self._client.read_learning(request)
             self._check()
             status, body = learning_http_response(request, response)
+            return _Reply(body, status=status)
+
+    async def _promotion_get(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_read(value.facts, value.cookie):
+            if (
+                value.headers.get("content-length", "0") != "0"
+                or "transfer-encoding" in value.headers
+            ):
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            await _body(receive, 0)
+            request = promotion_http_query(value.path, value.query, request_id=os.urandom(16).hex())
+            self._check()
+            response = await self._client.read_promotion(request)
+            self._check()
+            status, body = promotion_http_response(request, response)
             return _Reply(body, status=status)
 
     async def _recovery_get(self, value: _Input, receive: Receive) -> _Reply:

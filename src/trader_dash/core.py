@@ -25,6 +25,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain import portal_account_wire as paw
 from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_promotion_wire as ppw
 from trader_domain import portal_recovery_wire as prw
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_portal_view import (
@@ -65,6 +66,7 @@ type _PrivateReadRequest = (
     | paw.AccountReadRequestV2
     | plw.LearningReadRequestV2
     | prw.RecoveryReadRequestV2
+    | ppw.PromotionReadRequestV2
     | StatusRequest
 )
 type _PrivateReadReply = (
@@ -72,6 +74,7 @@ type _PrivateReadReply = (
     | paw.AccountReadResponseV2
     | plw.LearningReadResponseV2
     | prw.RecoveryReadResponseV2
+    | ppw.PromotionReadResponseV2
     | StatusResponse
 )
 
@@ -305,6 +308,10 @@ def _read_response(message: _PrivateReadRequest, frame: bytes) -> _PrivateReadRe
         recovery = prw.decode_recovery_reply(frame)
         prw.validate_recovery_response(message, recovery)
         return recovery
+    if isinstance(message, ppw.PromotionReadRequestV2):
+        promotion = ppw.decode_promotion_reply(frame)
+        ppw.validate_promotion_response(message, promotion)
+        return promotion
     reply = aw.decode_reply(frame)
     _require(condition=reply.request_id == message.request_id and reply.v == _VERSION)
     if (
@@ -447,6 +454,15 @@ class PortalCoreClient:
         _require(condition=not self._closed)
         return reply
 
+    async def read_promotion(
+        self, query: ppw.PromotionReadRequestV2
+    ) -> ppw.PromotionReadResponseV2:
+        """Read the original promotion catalogue envelope through this private exchange."""
+        _require(condition=type(query) is ppw.PromotionReadRequestV2)
+        reply = await self._read_reply(query)
+        _require(condition=not self._closed)
+        return reply
+
     async def read_status(self, query: StatusRequest) -> StatusResponse:
         """Read original V1 metadata; no LIVE consent, package or execution is created."""
         _require(condition=type(query) in (sw.LiveStatusRequest, sw.RiskStatusRequest))
@@ -473,6 +489,11 @@ class PortalCoreClient:
     @overload
     async def _read_reply(self, message: StatusRequest) -> StatusResponse: ...
 
+    @overload
+    async def _read_reply(
+        self, message: ppw.PromotionReadRequestV2
+    ) -> ppw.PromotionReadResponseV2: ...
+
     async def _read_reply(
         self,
         message: _PrivateReadRequest,
@@ -491,6 +512,8 @@ class PortalCoreClient:
             frame = plw.encode_learning_request(message)
         elif isinstance(message, prw.RecoveryReadRequestV2):
             frame = prw.encode_recovery_request(message)
+        elif isinstance(message, ppw.PromotionReadRequestV2):
+            frame = ppw.encode_promotion_request(message)
         else:
             frame = aw.encode_request(message)
         endpoint = _Endpoint(self._path)

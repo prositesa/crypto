@@ -670,3 +670,16 @@ the original nested RollbackPolicy/specification objects through model_copy,
 then original bind; no production model, registration policy or source fact is
 relaxed. Ruff/format PASS and owner static proof reused on exact bytes; seven
 previously blocked deadline cases and affected Learning checks remain to run.
+
+P7-released promotion client/GET composition is now SAME integrated SOURCE-C0:
+PortalCoreClient.read_promotion retains the original private exchange, explicit
+V2 union/encoder/decoder and request binding. GET /api/v2/promotion/catalogue
+keeps original paired_read, zeroBODY, pre/post-await current checks, headers and
+lifetime. Existing classifier and all old source paths are unchanged after
+normalization of exact new hunks. Four source/direct-test files pass compile,
+Ruff/format and strict typing. The new real Unix scripted protocol controls
+are TESTDATA only; paired HTTP controls use the existing original server and
+check its actual unavailable response, admission/body/method/refusal, revoke
+while awaiting and send-time revocation. They supply no missing P6 registration
+or fake native producer. Actual positive factory/source/installed-role binding
+remains OPEN; all newly authored transport/HTTP behavior UNRUN.

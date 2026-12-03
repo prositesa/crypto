@@ -31,7 +31,6 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
-from trader_domain.brain_wire import BrainReason
 from trader_safebox import wire
 from trader_safebox.attestd import account_protocol as account_wire
 from trader_safebox.attestd.account_protocol import (
@@ -647,7 +646,7 @@ class AttestServer:
                 None,
                 None,
                 terminal_before_attestation.document(
-                    unavailable_reason=BrainReason.SANDBOX_UNAVAILABLE,
+                    unavailable_reason="PROV.SANDBOX_UNAVAILABLE",
                     unavailable_code="attestation_unacknowledged",
                 ),
             )
@@ -656,7 +655,7 @@ class AttestServer:
                 None,
                 None,
                 terminal_before_attestation.document(
-                    unavailable_reason=BrainReason.CLI_ERROR,
+                    unavailable_reason="PROV.CLI_ERROR",
                     unavailable_code="native_output_unavailable",
                 ),
             )
@@ -810,7 +809,7 @@ class AttestServer:
                 ):
                     retained_reply = reply or (
                         retained_terminal.document(
-                            unavailable_reason=BrainReason.CANCELLED,
+                            unavailable_reason="PROV.CANCELLED",
                             unavailable_code="native_output_unavailable",
                         ),
                         None,

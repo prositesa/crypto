@@ -39,19 +39,32 @@ async def _join_owner(completion: asyncio.Task[None]) -> None:
     The factory contract requires this task to finish only after its actual session
     resources are released. No True flag, pre-made fault, host timer or reaper replaces it.
     """
-    cancelled = False
+    cancelled: list[asyncio.CancelledError] = []
     while True:
         try:
             await asyncio.shield(completion)
             break
-        except asyncio.CancelledError:
+        except asyncio.CancelledError as error:
+            cancelled.append(error)
             if completion.cancelled():
-                raise
-            cancelled = True
+                break
         except Exception:  # noqa: BLE001 - a trusted port's failure has no safe outward text
-            raise ExecutionHeldError("session cleanup failed") from None
+            failure = ExecutionHeldError("session cleanup failed")
+            if cancelled:
+                raise BaseExceptionGroup(
+                    "session cancellation and cleanup", [*cancelled, failure]
+                ) from None
+            raise failure from None
+        except BaseExceptionGroup as error:
+            if cancelled:
+                raise BaseExceptionGroup(
+                    "session cancellation and cleanup", [*cancelled, error]
+                ) from None
+            raise
+    if len(cancelled) == 1:
+        raise cancelled[0]
     if cancelled:
-        raise asyncio.CancelledError
+        raise BaseExceptionGroup("session call cancellations", cancelled)
 
 
 class OwnedCallSession:

@@ -38,6 +38,14 @@ allocations, pre-first-ENTRY injection and Root factory remain implementation
 work, not values inferred from this fixture. Every result remains diagnostic.
 
 The coupled original secret-admission/knowledge source is saved atf8ac562d338a5ca3a1ffad04c9d701ac5763e222.
+Its SAME review found a real bare-token omission: the original device codec
+emits canonical43-character UNPADDED text, while f76 only caught its envelopes,
+cookies and padded form. The native canary helper omitted that bare form. The
+bounded successor keeps one predicate and delegates fixed-size candidates to the
+original native parser, and adds the original encoder's bare value to the same
+canary corpus. Static7 passed; Source C0/behavior remain OPEN until review and
+actual failed/affected controls. No secret or prompt/supplier authority is
+inferred from a wrapper or a passing shape check.
 It replaces the false-positive sink-scanner OR with the corrected original
 config predicate used at both boundaries; raw lint/hash/caps/FLAG remain intact.
 The actual synthetic native canary helper and P17's original minimal token/cookie

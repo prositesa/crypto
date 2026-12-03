@@ -20,6 +20,8 @@ import re
 from collections.abc import Iterator, Mapping
 from typing import Final
 
+from trader_domain.portal_devices import parse_device_token
+
 # SECURITY.md section 12 redaction patterns, plus the shapes of the credentials this project
 # deals with. Case-insensitive.
 _MARKERS: Final = re.compile(
@@ -64,6 +66,11 @@ _LONG_TOKEN: Final = re.compile(
     r"|(?<![A-Za-z0-9+/_=-])[A-Za-z0-9_-]{43}=(?![A-Za-z0-9+/_=-])"
 )
 
+# Candidate boundaries are fixed to the native 32-byte unpadded token family.
+# The original codec, rather than a broad identifier heuristic, decides whether
+# a candidate is canonical. Public artifact paths keep their original rules.
+_NATIVE_TOKEN: Final = re.compile(r"(?<![A-Za-z0-9_-])[A-Za-z0-9_-]{43}(?![A-Za-z0-9_-])")
+
 # SECURITY.md section 12: a secret renders as three asterisks everywhere.
 REDACTED: Final = "***"
 
@@ -80,7 +87,15 @@ class TreeTooDeepError(ValueError):
 
 def looks_like_secret(text: str) -> bool:
     """Return True when ``text`` matches a secret pattern. The text is never logged."""
-    return _MARKERS.search(text) is not None or _LONG_TOKEN.search(text) is not None
+    if _MARKERS.search(text) is not None or _LONG_TOKEN.search(text) is not None:
+        return True
+    for candidate in _NATIVE_TOKEN.finditer(text):
+        try:
+            parse_device_token(candidate.group())
+        except ValueError:
+            continue
+        return True
+    return False
 
 
 def redact_name(name: str) -> str:

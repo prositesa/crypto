@@ -33,6 +33,7 @@ def native_prompt_canaries() -> tuple[str, ...]:
     # encoding of synthetic bytes, with no entropy call or actual paired device.
     paired = base64.urlsafe_b64encode(bytes([255]) * TOKEN_BYTES).rstrip(b"=").decode("ascii")
     return (
+        token,
         text,
         f"{DEVICE_COOKIE_NAME}={token}",
         set_cookie_header(token),

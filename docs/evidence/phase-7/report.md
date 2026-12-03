@@ -769,3 +769,19 @@ and receipt0fe704f8 remain exact. No controller upgrades product/phase acceptanc
 Current main176e48d86e41e862e70ad34120a03ca5f92cb141 PR258 is included by ordinary merge;
 its accepted sync attempted-source diagnostics and existing B2116/A259 evidence are retained.
 The P7 browser retry still needs the actual full pre-gate/image/callback on the merged source.
+
+
+Corrected DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB on source58c57661b81af527891abaa0c1ef75c797524845
+reached the actual permit/slot assertion: protected attestd expiry2022ms, original cap2020ms,
+permit still current and Runtime holding0 slots. Session88091/child708720 ended exit1,
+0PASS/1FAIL in11.52s. Archive25b583cece8fcd57a885dc8b591f3902034bc2c8b99cc57a63b06f193b9c7a7d
+contains six CRC/raw-matching members; source remained clean/unchanged, owned Docker0,
+and the allocation was returned to P6. This diagnostic does not qualify native work or
+Phase7. The unsafe Runtime prototype remains absent from product5fca. Paired actual
+actor/retirement and proof-aware pending/budget changes are the next source obligation.
+
+The offline wheel for source5fca95b9d6991ced41b3bfddf5ec72d161c1eb3b is4855600bytes,
+sha25621f994a619bd0295a7b6bc1d4386f353ef99d45f256fe72fe2a3b2b12e339655. All852public
+source members match Git; build record3494d8948a36f9315531ec41c5fd8d633e336dcc9c92c10847ddaf49765e6c67
+and verified owned scratch cleanup78a47751f1478a8082986d897a22a3e4a6867b4a6d4b0fbe643a8f671f30a69b
+are retained in canonical cache. Build success is not runtime or native acceptance.

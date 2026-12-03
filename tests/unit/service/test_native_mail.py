@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.safebox.consent.support import Book, book
+from tests.safebox.gate.fakes import make_gate
 from tests.safebox.gate.wirepeer import lease_for
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.adapters.base.sbox_verbs import FrameLink, StreamLink, VerbRefusedError
@@ -31,7 +32,7 @@ from trader.sys.service.native_mail import (
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
 from trader_safebox.consent.acts import MailSend
-from trader_safebox.gate.rootsock import serve_table
+from trader_safebox.gate.relay import Relay, serve_sbox
 from trader_safebox.ledger import LedgerKind
 
 if TYPE_CHECKING:
@@ -39,8 +40,10 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Callable, Mapping
     from pathlib import Path
 
+    from tests.safebox.gate.fakes import Gate
     from trader_domain.clock import Clock
     from trader_safebox.gate.admission import AcceptedConnection
+    from trader_safebox.gate.server import GateWrite
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Unix framed connection")
 _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
@@ -76,29 +79,36 @@ class PairOpener:
 class Served:
     native: Book
     opener: PairOpener
+    gate: Gate
 
 
 @asynccontextmanager
-async def actual_mail(
-    tmp_path: Path,
+async def _mail_connection(  # noqa: C901, PLR0915 -- One original dispatcher/thread/socket lifetime, including setup failure.
+    native: Book,
+    pipeline: GateWrite,
     *,
     wrap: Callable[[FrameLink], FrameLink] | None = None,
     after_queue: Callable[[], None] | None = None,
-) -> AsyncIterator[Served]:
-    with book(tmp_path) as native:
-        peer, lease = lease_for("sbox.sock", "core")
-        sender = MailSend(native.consent, native.ledger)
-        errors: list[BaseException] = []
+) -> AsyncIterator[PairOpener]:
+    sender = MailSend(native.consent, native.ledger)
+    errors: list[BaseException] = []
 
-        def send(
-            current: AcceptedConnection, payload: Mapping[str, object]
-        ) -> Mapping[str, object] | None:
-            answer = sender(current, payload)
-            if after_queue is not None:
-                after_queue()
-            return answer
+    def send(
+        current: AcceptedConnection, payload: Mapping[str, object]
+    ) -> Mapping[str, object] | None:
+        answer = sender(current, payload)
+        if after_queue is not None:
+            after_queue()
+        return answer
 
-        handler = serve_table("sbox.sock", {"mail.send": send}, native.clock)
+    # Only relay.serve_sbox dispatches this socket. Construct it before opening
+    # either socketpair end, so a constructor failure cannot strand a lease.
+    handler = serve_sbox(pipeline, Relay(), native.clock, {"mail.send": send})
+    peer, lease = lease_for("sbox.sock", "core")
+    opener: PairOpener | None = None
+    thread: threading.Thread | None = None
+    try:
+        opener = PairOpener(peer, wrap)
 
         def run() -> None:
             try:
@@ -111,17 +121,55 @@ async def actual_mail(
 
         thread = threading.Thread(target=run, name="native-mail-test")
         thread.start()
-        opener = PairOpener(peer, wrap)
-        try:
-            yield Served(native, opener)
-        finally:
-            if opener.raw_link is not None:
+        yield opener
+    finally:
+        cleanup: list[BaseException] = []
+        if opener is not None and opener.raw_link is not None:
+            try:
                 await opener.raw_link.close()
+            except BaseException as error:  # noqa: BLE001 -- Attempt every independently owned cleanup.
+                cleanup.append(error)
+        try:
             peer.close()
-            await asyncio.to_thread(thread.join, _WAIT_S)
-            assert not thread.is_alive(), "original MailSend server did not retire"
-            if errors:
-                raise BaseExceptionGroup("original mail test server failures", errors)
+        except BaseException as error:  # noqa: BLE001 -- Preserve peer retirement errors.
+            cleanup.append(error)
+        if not lease.closed:
+            try:
+                lease.shutdown()
+            except BaseException as error:  # noqa: BLE001 -- Wake the original serving owner before joining it.
+                cleanup.append(error)
+        if thread is not None and thread.ident is not None:
+            try:
+                await asyncio.to_thread(thread.join, _WAIT_S)
+            except BaseException as error:  # noqa: BLE001 -- Join failure never suppresses the owned socket cleanup.
+                cleanup.append(error)
+            if thread.is_alive():
+                cleanup.append(AssertionError("original MailSend server did not retire"))
+        if not lease.closed:
+            try:
+                lease.close()
+            except BaseException as error:  # noqa: BLE001 -- Constructor/start failure still closes its original lease.
+                cleanup.append(error)
+        if errors or cleanup:
+            raise BaseExceptionGroup("original mail test server failures", [*errors, *cleanup])
+
+
+@asynccontextmanager
+async def actual_mail(
+    tmp_path: Path,
+    *,
+    wrap: Callable[[FrameLink], FrameLink] | None = None,
+    after_queue: Callable[[], None] | None = None,
+) -> AsyncIterator[Served]:
+    with book(tmp_path) as native:
+        gate = make_gate(tmp_path / "gate", clock=native.clock)
+        try:
+            async with _mail_connection(
+                native, gate.pipeline, wrap=wrap, after_queue=after_queue
+            ) as opener:
+                yield Served(native, opener, gate)
+        finally:
+            gate.journal.close()
 
 
 def test_original_mail_send_queue_ack_is_not_delivery(tmp_path: Path) -> None:
@@ -534,8 +582,8 @@ def test_original_horizon_stops_new_io_but_preserves_an_actual_received_ack(
 class TwoConnections:
     """Two original links, each leased for only one explicit submission."""
 
-    def __init__(self, first: PairOpener, second_peer: socket.socket) -> None:
-        self.first, self.second_peer = first, second_peer
+    def __init__(self, first: PairOpener, second: PairOpener) -> None:
+        self.first, self.second_opener = first, second
         self.calls = 0
         self.second: StreamLink | None = None
         self.deadlines: list[int] = []
@@ -546,40 +594,15 @@ class TwoConnections:
         if self.calls == 1:
             return await self.first.open(deadline_ns=deadline_ns)
         assert self.calls == 2, "a submission was automatically retried"
-        reader, writer = await asyncio.open_connection(sock=self.second_peer)
-        self.second = StreamLink(reader, writer)
-        return self.second
+        link = await self.second_opener.open(deadline_ns=deadline_ns)
+        self.second = self.second_opener.raw_link
+        return link
 
 
 @asynccontextmanager
 async def second_mail_connection(served: Served) -> AsyncIterator[TwoConnections]:
-    peer, lease = lease_for("sbox.sock", "core")
-    sender = MailSend(served.native.consent, served.native.ledger)
-    handler = serve_table("sbox.sock", {"mail.send": sender}, served.native.clock)
-    errors: list[BaseException] = []
-
-    def run() -> None:
-        try:
-            handler(lease)
-        except BaseException as error:  # noqa: BLE001 -- Preserve the real test server's failures.
-            errors.append(error)
-        finally:
-            if not lease.closed:
-                lease.close()
-
-    thread = threading.Thread(target=run, name="native-mail-second-test")
-    thread.start()
-    opener = TwoConnections(served.opener, peer)
-    try:
-        yield opener
-    finally:
-        if opener.second is not None:
-            await opener.second.close()
-        peer.close()
-        await asyncio.to_thread(thread.join, _WAIT_S)
-        assert not thread.is_alive(), "second original MailSend server did not retire"
-        if errors:
-            raise BaseExceptionGroup("second original mail server failures", errors)
+    async with _mail_connection(served.native, served.gate.pipeline) as second:
+        yield TwoConnections(served.opener, second)
 
 
 def test_collected_ack_is_not_donated_to_the_next_explicit_submission(tmp_path: Path) -> None:

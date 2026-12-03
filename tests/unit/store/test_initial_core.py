@@ -7,7 +7,10 @@ no test clears health latches or forces cleanup under a live SQLite borrower.
 
 from __future__ import annotations
 
+import errno
 import os
+import sqlite3
+import stat
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -217,7 +220,7 @@ def test_initial_core_missing_parent_is_never_provisioned(
     assert list(data_dir.iterdir()) == []
 
 
-@pytest.mark.parametrize("suffix", ["-wal", "-shm"])
+@pytest.mark.parametrize("suffix", ["-wal", "-shm", "-journal"])
 def test_initial_core_preserves_orphan_sqlite_history_without_opening_it(
     data_dir: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, suffix: str
 ) -> None:
@@ -225,8 +228,9 @@ def test_initial_core_preserves_orphan_sqlite_history_without_opening_it(
     artifact = settings.path.with_name(settings.path.name + suffix)
     retained = b"retained original SQLite history"
     artifact.write_bytes(retained)
-    native_open = os.open
+    native_open, native_connect = os.open, sqlite3.connect
     opened: list[object] = []
+    sql_opens: list[str] = []
 
     def opening(
         path: str | os.PathLike[str], flags: int, mode: int = 0o777, *, dir_fd: int | None = None
@@ -234,16 +238,92 @@ def test_initial_core_preserves_orphan_sqlite_history_without_opening_it(
         opened.append(path)
         return native_open(path, flags, mode, dir_fd=dir_fd)
 
+    def connecting(
+        database: str, *, uri: bool, timeout: float, autocommit: bool
+    ) -> sqlite3.Connection:
+        sql_opens.append(database)
+        return native_connect(database, uri=uri, timeout=timeout, autocommit=autocommit)
+
     monkeypatch.setattr(os, "open", opening)
+    monkeypatch.setattr(sqlite3, "connect", connecting)
     with (
         Store(clock, mounts=local_disk_mounts(data_dir)) as owner,
         pytest.raises(StoreError, match="SQLite sidecar already exists"),
     ):
         initialize_core(owner, settings, clock, check=lambda: None, deadline_ns=_deadline(clock))
     assert opened == []
+    assert sql_opens == []
     assert not owner.existing_core_debt
     assert list(data_dir.iterdir()) == [artifact]
     assert artifact.read_bytes() == retained
+
+
+def test_initial_core_postcreation_journal_race_preserves_artifact_and_retires_custody(
+    data_dir: Path, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    settings = core_database_settings(data_dir)
+    journal = settings.path.with_name(settings.path.name + "-journal")
+    retained = b"rollback history appeared during actual parent fsync"
+    native_open, native_close, native_fstat = os.open, os.close, os.fstat
+    native_sync, native_connect = os.fsync, sqlite3.connect
+    opened_fds: list[int] = []
+    held_fds: set[int] = set()
+    opened_paths: set[Path] = set()
+    sql_opens: list[str] = []
+    raced = False
+
+    def opening(
+        path: str | os.PathLike[str], flags: int, mode: int = 0o777, *, dir_fd: int | None = None
+    ) -> int:
+        fd = native_open(path, flags, mode, dir_fd=dir_fd)
+        opened_fds.append(fd)
+        held_fds.add(fd)
+        named = Path(path)
+        opened_paths.add(named if dir_fd is None else settings.path.parent / named)
+        return fd
+
+    def closing(fd: int) -> None:
+        native_close(fd)
+        held_fds.discard(fd)
+
+    def syncing(fd: int) -> None:
+        nonlocal raced
+        native_sync(fd)
+        if not raced and stat.S_ISDIR(native_fstat(fd).st_mode):
+            journal.write_bytes(retained)
+            raced = True
+
+    def connecting(
+        database: str, *, uri: bool, timeout: float, autocommit: bool
+    ) -> sqlite3.Connection:
+        sql_opens.append(database)
+        return native_connect(database, uri=uri, timeout=timeout, autocommit=autocommit)
+
+    monkeypatch.setattr(os, "open", opening)
+    monkeypatch.setattr(os, "close", closing)
+    monkeypatch.setattr(os, "fsync", syncing)
+    monkeypatch.setattr(sqlite3, "connect", connecting)
+    owner = Store(clock, mounts=local_disk_mounts(data_dir))
+    try:
+        with pytest.raises(StoreError, match="SQLite sidecar already exists") as caught:
+            initialize_core(
+                owner, settings, clock, check=lambda: None, deadline_ns=_deadline(clock)
+            )
+        assert caught.value.refusal is StoreRefusal.PATH_INVALID
+    finally:
+        owner.close()
+    assert raced
+    assert sql_opens == []
+    assert opened_paths == {settings.path, settings.path.parent, lock_path_for(settings.path)}
+    assert not held_fds
+    assert not owner.existing_core_debt
+    for fd in opened_fds:
+        with pytest.raises(OSError, match=rf"\[Errno {errno.EBADF}\]") as retired:
+            native_fstat(fd)
+        assert retired.value.errno == errno.EBADF
+    assert journal.read_bytes() == retained
+    assert settings.path.read_bytes() == b""
+    assert set(data_dir.iterdir()) == {settings.path, journal, lock_path_for(settings.path)}
 
 
 def test_initial_core_original_cancellation_retains_created_file_without_sqlite(

@@ -375,7 +375,8 @@ def require_initial_core_path(path: Path) -> Path:
 
 def require_initial_core_sidecars_absent(path: Path) -> None:
     """Never initialize a missing Core alongside retained SQLite history artifacts."""
-    for sidecar in sqlite_sidecar_paths(path):
+    retained = (*sqlite_sidecar_paths(path), path.with_name(path.name + "-journal"))
+    for sidecar in retained:
         if _lstat_or_none(sidecar) is not None:
             raise StoreError(
                 StoreRefusal.PATH_INVALID, "initial Core SQLite sidecar already exists"

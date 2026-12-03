@@ -133,7 +133,21 @@ def test_production_read_factories_reach_original_paired_http_and_store(  # noqa
                     assert learning_data["projection"] == "private-learning/v2"
                     assert learning_data["data"]["page"]["runs"] == []
                     assert learning_data["data"]["page"]["gate_audit_highwater"] == 0
-                    assert learning_data["data"]["page"]["adaptation_current"] is None
+                    assert learning_data["data"]["page"]["adaptation_current"] == {
+                        "config_version": 0,
+                        "event_json": None,
+                        "event_sequence": 0,
+                        "manifest": None,
+                        "rule_versions": [],
+                    }
+                    assert learning_data["data"]["page"]["adaptation_current_pointer_audit"] is None
+                    assert (
+                        learning_data["data"]["page"]["adaptation_current_control_event_audit"]
+                        is None
+                    )
+                    assert learning_data["data"]["page"]["missing_reasons"] == [
+                        "ADAPT_CURRENT_MANIFEST_UNAVAILABLE"
+                    ]
                     assert learning_data["data"]["page"]["captured_core_utc_ns"] > 0
                     assert await asyncio.to_thread(sequence, store) == before
                     assert not halted.is_set()

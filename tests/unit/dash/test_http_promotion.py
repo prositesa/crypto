@@ -8,8 +8,10 @@ production role admission, factory adoption or promotion acceptance.
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
@@ -18,6 +20,7 @@ from tests.unit.dash import test_http_reads as reads
 from tests.unit.dash.test_core_promotion import client_quiescent, promotion_bridge, reached
 from trader_dash.portal_promotion_http import MAX_PROMOTION_QUERY_BYTES, PROMOTION_READ_PATH
 from trader_dash.security import AdmissionRefusedError
+from trader_domain import admin_wire
 from trader_domain.admin_wire import PortalRefusalCode
 from trader_domain.health_wire import FRAME_HEADER_BYTES
 from trader_domain.portal_devices import token_digest
@@ -68,15 +71,47 @@ def test_original_core_without_native_source_has_bound_typed_unavailable(
             monkeypatch.setattr(value.native.client, "read_promotion", capture)
             cookie, _csrf = await value.pair()
             before = value.observation()
-            reply = await reads.exchange(
+            uid = os.geteuid()
+            spec = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.PROMOTION_CATALOGUE]
+            assert spec.peers == frozenset({0, 1002})
+            assert spec.kind == "read"
+            assert spec.confirmation is admin_wire.PortalConfirmation.NONE
+            assert uid not in spec.peers
+            denied = await reads.exchange(
                 value.application, PROMOTION_READ_PATH + "?limit=1", cookie=cookie
             )
-            assert reply.status == 503
-            decoded = PromotionReadRefusedV2.model_validate_json(reply.body, strict=True)
+            assert denied.status == 403
+            peer_refusal = PromotionReadRefusedV2.model_validate_json(denied.body, strict=True)
             assert len(observed) == 1
             assert observed[0].query == PromotionQueryV2(limit=1, cursor=None)
-            assert decoded.request_id == observed[0].request_id
-            assert decoded.request_verb == observed[0].verb
+            assert peer_refusal.request_id == observed[0].request_id
+            assert peer_refusal.request_verb == observed[0].verb
+            assert peer_refusal.code is PortalRefusalCode.PEER_REFUSED
+            assert peer_refusal.detail == "PEER_REFUSED"
+            assert b'"page_base64url"' not in denied.body
+            client_quiescent(value.native.client)
+            assert value.observation() == before
+            with monkeypatch.context() as roles:
+                # Ordinary UID role alias is TEST DATA; the kernel peer and socket stay real.
+                roles.setattr(
+                    admin_wire,
+                    "PORTAL_VERB_SPECS",
+                    {
+                        **admin_wire.PORTAL_VERB_SPECS,
+                        admin_wire.PortalVerb.PROMOTION_CATALOGUE: replace(
+                            spec, peers=spec.peers | {uid}
+                        ),
+                    },
+                )
+                reply = await reads.exchange(
+                    value.application, PROMOTION_READ_PATH + "?limit=1", cookie=cookie
+                )
+            assert reply.status == 503
+            decoded = PromotionReadRefusedV2.model_validate_json(reply.body, strict=True)
+            assert len(observed) == 2
+            assert observed[1].query == PromotionQueryV2(limit=1, cursor=None)
+            assert decoded.request_id == observed[1].request_id
+            assert decoded.request_verb == observed[1].verb
             assert decoded.code is PortalRefusalCode.UNAVAILABLE
             assert decoded.detail == "SOURCE_UNAVAILABLE"
             assert b'"page_base64url"' not in reply.body

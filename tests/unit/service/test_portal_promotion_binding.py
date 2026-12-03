@@ -114,10 +114,12 @@ def test_actual_factory_and_paired_get_keep_absent_native_source_unavailable(  #
                     assert endpoint._portal_promotion is lifetime
                     assert lifetime._current()
                     await endpoint.start()
-                    before = _census(owner), value.observation()
+                    before_pair = _census(owner), value.observation()
                     missing = await reads.exchange(value.application, _PATH)
                     assert missing.status == 403
+                    assert (_census(owner), value.observation()) == before_pair
                     cookie, _csrf = await value.pair()
+                    before = _census(owner), value.observation()
                     native = await value.native.client.read_promotion(request())
                     assert isinstance(native, PromotionReadRefusedV2)
                     assert native.detail == "SOURCE_UNAVAILABLE"
@@ -137,10 +139,13 @@ def test_actual_factory_and_paired_get_keep_absent_native_source_unavailable(  #
                     refused = await lifetime.handle_promotion_v2(1003, request("other-peer"))
                     assert isinstance(refused, PromotionReadRefusedV2)
                     assert refused.detail == "PEER_REFUSED"
+                    assert (_census(owner), value.observation()) == before
                     value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
+                    after_revocation = _census(owner), value.observation()
+                    assert after_revocation[0] == before[0]
                     revoked = await reads.exchange(value.application, _PATH, cookie=cookie)
                     assert revoked.status == 403
-                    assert (_census(owner), value.observation()) == before
+                    assert (_census(owner), value.observation()) == after_revocation
                 finally:
                     await endpoint.close()
                     await factory.reap()
@@ -148,10 +153,12 @@ def test_actual_factory_and_paired_get_keep_absent_native_source_unavailable(  #
                 assert not owner.closed
                 assert lifetime._promotion is not None
                 assert lifetime._promotion._closed
+                after_retirement = _census(owner), value.observation()
+                assert after_retirement[0] == before[0]
                 retired = await lifetime.handle_promotion_v2(uid, request("retired"))
                 assert isinstance(retired, PromotionReadRefusedV2)
                 assert retired.detail == "SOURCE_UNAVAILABLE"
-                assert (_census(owner), value.observation()) == before
+                assert (_census(owner), value.observation()) == after_retirement
 
     asyncio.run(scenario())
 

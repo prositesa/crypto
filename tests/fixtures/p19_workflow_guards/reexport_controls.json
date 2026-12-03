@@ -3266,5 +3266,365 @@
     },
     "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
     "expected_candidate_red": false
+  },
+  {
+    "name": "owner_future_mutator_never_called_keeps_symbolic_codes_valid",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "owner_future_mutator_actual_module_call_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nmake()\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "owner_future_mutator_actual_module_alias_call_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nrunner=make\nrunner()\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "owner_future_mutator_actual_module_callback_escape_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\ndef invoke(fn):\n    return fn()\ninvoke(make)\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "imported_owner_mutator_actual_direct_call_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_origin import make\nmake()\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "imported_owner_mutator_actual_alias_call_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_origin import make\nrunner=make\nrunner()\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "imported_owner_mutator_actual_callback_escape_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_origin import make\ndef invoke(fn):\n    return fn()\ninvoke(make)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "same_owner_dataclass_annotation_uses_type_only_pending_shape",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "pending_owner_dataclass_then_actual_module_mutator_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\nmake()\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "pending_owner_dataclass_then_actual_alias_mutator_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\nrunner=make\nrunner()\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "pending_owner_dataclass_then_actual_callback_mutator_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\ndef invoke(fn):\n    return fn()\ninvoke(make)\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "pending_owner_dataclass_then_class_body_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\nclass Witness:\n    Code.A._value_=3\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "pending_owner_dataclass_then_direct_member_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\nCode.A._value_=3\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "owner_type_only_metadata_then_raw_future_string_observation_is_valid",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_middle import Holder\ntext=Holder.__annotations__[\"field\"]\n",
+      "trader_domain.risk_reexport_middle": "from __future__ import annotations\nfrom trader_domain.risk_reexport_origin import make\nclass Holder:\n    field: make()\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "owner_type_only_metadata_then_actual_annotation_eval_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef make():\n    Code.A._value_=3\n    return int\nfrom dataclasses import dataclass\n@dataclass\nclass Meta:\n    code: Code\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_middle import Holder\nfrom typing import get_type_hints\nget_type_hints(Holder)\n",
+      "trader_domain.risk_reexport_middle": "from __future__ import annotations\nfrom trader_domain.risk_reexport_origin import make\nclass Holder:\n    field: make()\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "proved_identity_decorator_callee_alias_chain_is_independent",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_middle import Holder\nimport dataclasses as dc\n@dc.dataclass\nclass View:\n    holder: Holder\n",
+      "trader_domain.risk_reexport_middle": "def keep(value):\n    return value\nfirst=keep\nalias=first\n@alias\nclass Holder:\n    A=37\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "proved_identity_call_still_tracks_enum_data_argument",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_middle import Holder\nHolder.A._value_=3\n",
+      "trader_domain.risk_reexport_middle": "from trader_domain.risk_reexport_origin import Code\ndef keep(value):\n    return value\nfirst=keep\nalias=first\nclass Holder:\n    A=alias(Code.A)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "proved_identity_call_with_scalar_argument_is_independent",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_middle import Holder\nimport dataclasses as dc\n@dc.dataclass\nclass View:\n    holder: Holder\n",
+      "trader_domain.risk_reexport_middle": "def keep(value):\n    return value\nfirst=keep\nalias=first\nclass Holder:\n    A=alias(37)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "mutating_decorator_has_no_proved_callee_exemption",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nfrom trader_domain.risk_reexport_middle import Holder\n",
+      "trader_domain.risk_reexport_middle": "from trader_domain.risk_reexport_origin import Code\ndef keep(value):\n    Code.A._value_=3\n    return value\nalias=keep\n@alias\nclass Holder:\n    A=37\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "lexical_class_and_function_type_aliases_do_not_pollute_unused_namespace",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nimport trader_domain.risk_reexport_middle as middle\ntype Proxy=middle.Holder\n",
+      "trader_domain.risk_reexport_middle": "from trader_domain.risk_reexport_origin import Code\ndef dormant():\n    type Local=Code.A\n    return Local\nclass Holder:\n    type Alias=Code.A\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "lexical_scoped_type_aliases_do_not_hide_actual_namespace_mutation",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nimport trader_domain.risk_reexport_middle as middle\ntype Proxy=middle.Holder\nProxy.__value__.Alias.__value__._value_=3\n",
+      "trader_domain.risk_reexport_middle": "from trader_domain.risk_reexport_origin import Code\ndef dormant():\n    type Local=Code.A\n    return Local\nclass Holder:\n    type Alias=Code.A\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "conditional_module_type_alias_actual_use_stays_unknown",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES\nimport trader_domain.risk_reexport_middle as middle\nif True:\n    type Proxy=middle.Holder\nProxy.__value__.Alias.__value__._value_=3\n",
+      "trader_domain.risk_reexport_middle": "from trader_domain.risk_reexport_origin import Code\ndef dormant():\n    type Local=Code.A\n    return Local\nclass Holder:\n    type Alias=Code.A\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "used_imported_function_quoted_return_annotation_eval_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view() -> \"factory()\":\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nfrom typing import get_type_hints\nget_type_hints(view)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "unused_imported_function_quoted_return_annotation_stays_inert",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view() -> \"factory()\":\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "imported_function_raw_quoted_return_text_observation_is_valid",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view() -> \"factory()\":\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\ntext=view.__annotations__[\"return\"]\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "future_imported_function_quoted_return_eval_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from __future__ import annotations\nfrom enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view() -> \"factory()\":\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nfrom typing import get_type_hints\nget_type_hints(view)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "future_imported_function_raw_quoted_return_text_is_valid",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from __future__ import annotations\nfrom enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view() -> \"factory()\":\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\ntext=view.__annotations__[\"return\"]\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "used_imported_function_type_parameter_bound_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T: Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nview.__type_params__[0].__bound__._value_=3\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "unused_imported_function_type_parameter_bound_stays_inert",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T: Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "used_imported_function_type_parameter_default_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T=Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nview.__type_params__[0].__default__._value_=3\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "unused_imported_function_type_parameter_default_stays_inert",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T=Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "future_imported_function_type_bound_is_not_stringified",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from __future__ import annotations\nfrom enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T: Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nview.__type_params__[0].__bound__._value_=3\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "future_imported_function_type_default_is_not_stringified",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from __future__ import annotations\nfrom enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T=Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nview.__type_params__[0].__default__._value_=3\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "used_imported_function_quoted_parameter_eval_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view(value: \"factory()\"):\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nfrom typing import get_type_hints\nget_type_hints(view)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "imported_function_raw_quoted_parameter_text_is_valid",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view(value: \"factory()\"):\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\ntext=view.__annotations__[\"value\"]\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "used_imported_function_closed_builtin_annotation_stays_independent",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view() -> int:\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nfrom typing import get_type_hints\nget_type_hints(view)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "used_imported_function_closed_builtin_bound_stays_independent",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\ndef view[T: int]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\ndef observe(fn):\n    return fn.__type_params__[0].__bound__\nobserve(view)\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
+  },
+  {
+    "name": "used_imported_async_function_type_bound_mutation_is_refused",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\nasync def view[T: Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\nview.__type_params__[0].__bound__._value_=3\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": true
+  },
+  {
+    "name": "unused_imported_async_function_type_bound_stays_inert",
+    "modules": {
+      "trader_domain.risk_reexport_origin": "from enum import StrEnum\nclass Code(StrEnum):\n    A='ALPHA'\n    B='BETA'\n    C='CLOSED'\nSTOP_CODES=frozenset({Code.A, Code.B})\ndef factory():\n    Code.A._value_=3\n    return int\nasync def view[T: Code.A]():\n    pass\n",
+      "trader_domain.risk_reexport_forward": "from trader_domain.risk_reexport_origin import STOP_CODES, view\n"
+    },
+    "test_source": "from trader_domain.risk_reexport_forward import STOP_CODES as target\nassert actual == target\n",
+    "expected_candidate_red": false
   }
 ]

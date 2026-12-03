@@ -1,9 +1,9 @@
 {
-  "status": "SOURCE_COMPOSED_WITH_EXACT_RUNNER_DYNAMIC_CONSUMERS; REVIEW_STATIC_RUNTIME_PENDING",
+  "status": "SOURCE_COMPOSED_P19_9120_319_AND_EXACT_P5_PROTECTION_FIELD; REVIEW_STATIC_RUNTIME_PENDING",
   "subject": {
     "file": "pregate.py.txt",
-    "sha256": "905e6ce1b0f938ea4cfece72a3dffcf95db65ae71d7c5dfc078ab194255cb1fa",
-    "bytes": 60721
+    "sha256": "1cc294d98975f952e90f1c83722934f65a3a5cc811ea1190200ff9483e6bceca",
+    "bytes": 60849
   },
   "controls": {
     "file": "p5_adopted_pin_controls.py.txt",
@@ -12,10 +12,10 @@
   },
   "pack": {
     "file": "public-git.pack",
-    "sha256": "14c3987a3ba91486b5260b582e9844c74fe7ccb058e5b84b21810529b215985e",
-    "bytes": 649549,
+    "sha256": "eabd56ea002f220f49c7141085ec5e5a24ada0b61e98488953a311e98b272eb8",
+    "bytes": 663446,
     "format_version": 2,
-    "objects": 99,
+    "objects": 100,
     "deltas": 0,
     "thin": false,
     "external_deltas": false,
@@ -29,10 +29,22 @@
         "oid": "40a5fb2eacd8ea4e31549b0052dd772187e20968",
         "type": "blob",
         "bytes": 29490
+      },
+      {
+        "oid": "313e4b47b5a88bb015b93234c0801dbdf0cc53cd",
+        "type": "blob",
+        "bytes": 70979
       }
     ],
     "preserved_parent_objects": 97,
-    "selection": "Exact frozen34c8 parent97 public objects preserved; only the explicitly referenced original paper_runtime and paper_service blobs appended when absent. No recursive history/protected reads."
+    "selection": "Exact original sparse97 plus prior public runtime/service blobs retained; original99 compressed payload unchanged. Only the exact published paper_protection_source blob is appended, with no recursive history or protected reads.",
+    "previous99": {
+      "git_head": "ffe2ff0bee823fc26c25ec9cd06a8e48c723eea6",
+      "sha256": "14c3987a3ba91486b5260b582e9844c74fe7ccb058e5b84b21810529b215985e",
+      "bytes": 649549,
+      "objects": 99,
+      "compressed_payload_preserved": true
+    }
   },
   "control_base_head": "b8801cd439a21e760bb7e251aecea3eaeb9e7397",
   "objects": [
@@ -434,6 +446,11 @@
     {
       "oid": "f97c69df543edce80b0372eef90abd7bb3b887de",
       "type": "tree"
+    },
+    {
+      "oid": "313e4b47b5a88bb015b93234c0801dbdf0cc53cd",
+      "type": "blob",
+      "bytes": 70979
     }
   ],
   "read_pairs": [
@@ -641,18 +658,23 @@
       "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
       "path": "src/trader/sys/service/paper_service.py",
       "blob": "40a5fb2eacd8ea4e31549b0052dd772187e20968"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "path": "src/trader/sys/service/paper_protection_source.py",
+      "blob": "313e4b47b5a88bb015b93234c0801dbdf0cc53cd"
     }
   ],
   "counts": {
-    "read_pairs": 41,
+    "read_pairs": 42,
     "heads": 7,
     "objects": {
-      "blob": 40,
+      "blob": 41,
       "tree": 52,
       "commit": 7
     },
     "uncompressed_git_payload_bytes": {
-      "blob": 2574888,
+      "blob": 2645867,
       "tree": 55566,
       "commit": 2956
     }
@@ -676,9 +698,9 @@
       "--depth=0",
       "--threads=1"
     ],
-    "verification": "Exact frozen34c8 parent97 objects/compressed payload preserved; only two original public source blobs appended when absent. Pack IDs/types/sizes/header/trailer checked by pure data parsing and explicit source/ledger Git reads; no behavioral controls executed.",
+    "verification": "Pure-data PACK header/trailer/OID/type/size checks prove all old99 objects and compressed payload unchanged plus one original public blob; exact source/ledger Git reads only. No guard behavior executed.",
     "subject_freeze": "R3 adds only published paper_runtime1609/1647 and paper_service1610/1648 tuples on immutable34c8; all prior historical contexts/helper pins retained. Runtime UNRUN.",
-    "composed_oracle_sha256": "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc",
+    "composed_oracle_sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401",
     "composed_fence_sha256": "125c7b190c67997d469b63fee3ae524f7e4f6d28620d74c9d5ce7f5dc44634e6",
     "historical_pin_child": {
       "owner_proof_sha256": "d720a4c23c2d61f5495ad9ca4269ff45c7edb8d281519bafd83ebb58503f7627",
@@ -826,12 +848,38 @@
       "source_review": "P6 released exact two historical omissions; R3 association review pending",
       "runtime_controls": "UNRUN",
       "owner_proof_sha256": "668e050ad7b51614342968d131d04fd25cc7a05f8eba7c9ef335bb2ab7ff65c2"
+    },
+    "current_successor": {
+      "prior_git_head": "ffe2ff0bee823fc26c25ec9cd06a8e48c723eea6",
+      "p19_helper_sha256": "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401",
+      "p19_controls_sha256": "31722f5cd4008a50e3c84826893c8244fdcdd4c42994ec9b1a0b3a0cf99e7524",
+      "p19_control_count": 319,
+      "p19_source_review_delivery_sha256": "68deb5d66d349968f0503e50482ecae312a68a8ad30ef5685941a8aa426126a2",
+      "historical_field": {
+        "publication_head": "62d262d470a7387896c45f2132e5ab33a9e0123b",
+        "ledger_sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+        "line": 1683,
+        "pointer": [
+          "current_protection_default_upgrade",
+          "source_sha256"
+        ],
+        "product_head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+        "source_path": "src/trader/sys/service/paper_protection_source.py",
+        "source_blob": "313e4b47b5a88bb015b93234c0801dbdf0cc53cd",
+        "source_sha256": "a0d6ef79a6874d7b06b0d2a350ddbff692e443de747cb83ae60467275423fefd",
+        "source_bytes": 70979,
+        "ledger_path": "docs/evidence/phase-5/exit-evidence.json",
+        "ledger_blob": "dd8b6d642a8cacf74b7ca4f3a68f7661a9008230",
+        "ledger_bytes": 201575
+      },
+      "P18_483240_runner_scope_body_and_six_literal_cases": "UNCHANGED",
+      "behavior": "UNRUN; original633PASS7FAIL andSTOP277PASS retained separately"
     }
   },
   "child_controls": {
     "file": "historical_pin_child_controls.py.txt",
-    "sha256": "483240034e6a06c4eb74308a59b5090040cda569c478a429a96922c81a569077",
-    "bytes": 14427
+    "sha256": "22df80363d4cd1e6dcb87fb07bf4af7471599935eecf4e1b39cbe84fb3fad0ad",
+    "bytes": 14855
   },
   "runner_scope_offer": {
     "sha256": "4e4504a35ff1ade757eb99140e5a4103ef5db87cda914e344fef9d89eb2d7c5d",

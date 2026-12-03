@@ -10,7 +10,7 @@ import runpy
 import sys
 
 PARENT_CONTROLLER_SHA256 = "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421"
-CHILD_SHA256 = "905e6ce1b0f938ea4cfece72a3dffcf95db65ae71d7c5dfc078ab194255cb1fa"
+CHILD_SHA256 = "1cc294d98975f952e90f1c83722934f65a3a5cc811ea1190200ff9483e6bceca"
 TARGET = "src/trader/sys/service/paper_plans.py"
 PRODUCT = "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685"
 EXPECTED = "6c2937dad17110b6048c4aecf99ffcc47fd566e989bac2954866749d147d2c2f"
@@ -31,6 +31,12 @@ SERVICE_EXPECTED = "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c858
 SERVICE_CONTEXTS = (
     (1610, ("current_time_calibration", "static", "source_sha256")),
     (1648, ("current_time_calibration", "source_review", "product_and_test_hashes")),
+)
+
+PROTECTION_TARGET = "src/trader/sys/service/paper_protection_source.py"
+PROTECTION_EXPECTED = "a0d6ef79a6874d7b06b0d2a350ddbff692e443de747cb83ae60467275423fefd"
+PROTECTION_CONTEXTS = (
+    (1683, ("current_protection_default_upgrade", "source_sha256")),
 )
 
 
@@ -142,10 +148,14 @@ def controls(repo: Path, subject: Path, original_controls: Path) -> None:
     source_controls(
         namespace, subject, repo, read_object, loops, SERVICE_TARGET, SERVICE_EXPECTED, SERVICE_CONTEXTS
     )
+    source_controls(
+        namespace, subject, repo, read_object, loops,
+        PROTECTION_TARGET, PROTECTION_EXPECTED, PROTECTION_CONTEXTS
+    )
 
 
 def source_controls(namespace, subject, repo, read_object, loops, target, expected, contexts):
-    """Keep the two original product fields historical, never current-file pins."""
+    """Keep the declared original product fields historical, never current-file pins."""
     ledger_path = "docs/evidence/phase-5/exit-evidence.json"
     protected = namespace["PROTECTED_NAME"]
     calls = []
@@ -195,7 +205,7 @@ def source_controls(namespace, subject, repo, read_object, loops, target, expect
     assert classify("deploy/router/bootstrap.toml", raw, read_runtime) == {}
     assert calls == before
 
-    # Execute the same original 5b loop: only these two published ledger lines
+    # Execute the same original 5b loop: only these declared published ledger lines
     # qualify, while an active test's stale pin still produces a refusal.
     changed_digest = hashlib.sha256(actual_source + b"\nactive product delta\n").hexdigest()
     common = {
@@ -217,7 +227,7 @@ def source_controls(namespace, subject, repo, read_object, loops, target, expect
     code = compile(ast.Module(body=loops, type_ignores=[]), str(subject), "exec")
     exec(code, state)
     assert state["failures"] == []
-    assert len(state["notes"]) == 2
+    assert len(state["notes"]) == len(contexts)
     assert all(
         any(f"{ledger_path}:{line}:" in note for line, _fields in contexts)
         for note in state["notes"]
@@ -265,4 +275,4 @@ if __name__ == "__main__":
         )
     controls(Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3]))
     runner_recipe_scope_controls(Path(sys.argv[2]))
-    print("P12_HISTORICAL_SEVEN_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance")
+    print("P12_HISTORICAL_EIGHT_PIN_CHILD_CONTROLS GREEN; workflow-only, not phase acceptance")

@@ -109,6 +109,7 @@ P5_LEDGER_FIELDS = (
     (1680, ("current_protection_default_upgrade", "source_sha256"), "src/trader/config/keys.py", None),
     (1681, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection_records.py", None),
     (1682, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection.py", None),
+    (1683, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_protection_source.py", None),
     (1684, ("current_protection_default_upgrade", "source_sha256"), "src/trader/sys/service/paper_financial_source.py", None),
     (2002, ("current_test_contract_repair", "source_sha256"), "tests/unit/service/test_default_paper_execution.py", None),
     (2101, ("current_native_posttrain_diagnostics", "debt_read_scope_repair"), "src/trader/store/repos/paper.py", "sha256"),
@@ -492,7 +493,7 @@ def literal_pass_findings(tree, lines, where_prefix, wanted=None):
 
 # The candidate binds and executes one immutable in-memory helper snapshot per invocation.
 # Changing the helper requires a new reviewed candidate pin; the active pregate is untouched.
-ORACLE_HELPER_SHA256 = "69232669e399a60df26188faa4f3efd6b22ca3c0aa69d21a4f59a93572f3b8bc"
+ORACLE_HELPER_SHA256 = "9120ddff853c86c62c249da1709712674aef9fc93747b7a80fe9ddb917d74401"
 # Step 9 (P0-NO-NEW-FENCE-GUARD): the reviewed fence_guard.py; a changed tool needs a new pin here.
 FENCE_GUARD_SHA256 = "125c7b190c67997d469b63fee3ae524f7e4f6d28620d74c9d5ce7f5dc44634e6"
 

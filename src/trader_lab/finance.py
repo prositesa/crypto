@@ -17,7 +17,7 @@ These partial executions cannot produce reports.
 
 from collections import deque
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import dataclass, field, replace
+from dataclasses import asdict, dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import partial
@@ -47,7 +47,10 @@ from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.lab_input import RiskSourcePublication
 from trader_domain.latency_model import Profile
 from trader_domain.manage_vocab import ManageAction, ManagementIntentState, ManageStep
+<<<<<<< HEAD
 from trader_domain.native_wire import native_wire
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_domain.paper_cash import scalar400_exact
 from trader_domain.paper_financial import (
     CoreFastInputs,
@@ -108,7 +111,10 @@ from trader_domain.risk_state import (
     evaluate_trips,
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
+<<<<<<< HEAD
 from trader_domain.venue_content import core_content
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_domain.venue_core import (
     CoreAlgo,
     CoreFill,
@@ -121,7 +127,10 @@ from trader_domain.venue_core import (
     MarketFrame,
     VenueCore,
 )
+<<<<<<< HEAD
 from trader_domain.venue_data import core_request_data
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, OrderStore
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
@@ -448,6 +457,7 @@ class ReferenceEpisodeManagementSource:
 
 
 @dataclass(frozen=True, slots=True)
+<<<<<<< HEAD
 class ReferenceEpisodeCaptureSource:
     """Original decision and accepted native prefixes; no derived grouping or returns."""
 
@@ -457,6 +467,8 @@ class ReferenceEpisodeCaptureSource:
 
 
 @dataclass(frozen=True, slots=True)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 class ReferenceFinanceSnapshot:
     """Current engine plus the exact last decision's account/state/guard projection."""
 
@@ -489,6 +501,7 @@ class ReferenceFinanceSnapshot:
     management_decisions: Annotated[
         tuple[ManagementRiskDecision, ...], Field(exclude_if=lambda value: not value)
     ] = ()
+<<<<<<< HEAD
     episode_decisions: Annotated[
         tuple[EpisodeDecisionSource, ...], Field(exclude_if=lambda value: not value)
     ] = ()
@@ -497,6 +510,8 @@ class ReferenceFinanceSnapshot:
     ] = ()
     report_marks: Annotated[tuple[_ReportMark, ...], Field(exclude_if=lambda value: not value)] = ()
     report_mark_errors: Annotated[tuple[str, ...], Field(exclude_if=lambda value: not value)] = ()
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
 
 @dataclass(frozen=True, slots=True)
@@ -539,6 +554,7 @@ class _Branch:
     management_executions: list[ReferenceManagementExecution] = field(default_factory=list)
     management_prepared: list[ProducedManagementIntent] = field(default_factory=list)
     management_decisions: list[ManagementRiskDecision] = field(default_factory=list)
+<<<<<<< HEAD
     episode_decisions: list[EpisodeDecisionSource] = field(default_factory=list)
     episode_entries: list[EpisodeAcceptedSource] = field(default_factory=list)
     episode_by_intent: dict[str, EpisodeDecisionSource] = field(default_factory=dict)
@@ -552,6 +568,8 @@ class _Branch:
     report_pending: deque[
         tuple[CoreOrder, CoreAlgo | None, MarketFrame | None, ReferenceFinancialBoundary]
     ] = field(default_factory=deque)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -694,10 +712,13 @@ class ReferenceFinance:
                 tuple(row.management_executions),
                 tuple(row.management_prepared),
                 tuple(row.management_decisions),
+<<<<<<< HEAD
                 tuple(row.episode_decisions),
                 tuple(row.episode_entries),
                 tuple(row.report_marks),
                 tuple(row.report_mark_errors),
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
             )
             for selected, row in self._branches.items()
         )
@@ -706,6 +727,7 @@ class ReferenceFinance:
         """Read this world's original immutable risk state without exporting engine history."""
         return self._branches[selected].state
 
+<<<<<<< HEAD
     @property
     def episode_source_bytes(self) -> int:
         """Actual canonical bytes of all retained source records across both worlds."""
@@ -977,6 +999,8 @@ class ReferenceFinance:
             ):
                 row.episode_due.setdefault(order.order_id, None)
 
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     def management_state(self, selected: Profile) -> ReferenceManagementState | None:
         """Read actual retained management DATA; an absent legacy state stays unavailable."""
         row = self._branches[selected]
@@ -1065,6 +1089,7 @@ class ReferenceFinance:
         event, error_type = row.current_event, None
         wallet_before = row.engine.wallet
         fill_before = len(row.engine.fills)
+<<<<<<< HEAD
         children_before = (
             frozenset(
                 algo.child_order_id
@@ -1074,6 +1099,8 @@ class ReferenceFinance:
             if self._episode_source_checkpoint is not None
             else frozenset()
         )
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         try:
             return call()
         except BaseException as error:
@@ -1104,6 +1131,7 @@ class ReferenceFinance:
             )
             self._boundary_count += 1
             self._management_transition(row, fill_before)
+<<<<<<< HEAD
             self._queue_episode_fills(row, fill_before)
             if error_type is None:
                 self._queue_native_report_marks(
@@ -1112,6 +1140,8 @@ class ReferenceFinance:
                     ready_cut_ns=ready_cut_ns,
                     children_before=children_before,
                 )
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
     @staticmethod
     def _management_entries(row: _Branch, fill_before: int) -> set[str]:
@@ -1222,7 +1252,11 @@ class ReferenceFinance:
                 order.status,
                 first,
                 fill,
+<<<<<<< HEAD
                 content_hash(core_content(fill)),
+=======
+                content_hash(asdict(fill)),
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
                 trade_ref_of_intent(entry.intent),
                 quantity,
                 stop,
@@ -1339,7 +1373,10 @@ class ReferenceFinance:
                 self._attach_stops(row)
                 checkpoint()
                 self._cleanup_flat(row, checkpoint)
+<<<<<<< HEAD
                 self._capture_episode_fills(row)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
             self._next_book = book = next(self._books, None)
         if book is not None and book.before_event in self._seen_boundaries:
             raise ValueError("recorded book boundaries must retain their actual source order")
@@ -1418,7 +1455,10 @@ class ReferenceFinance:
             self._attach_stops(row)
             checkpoint()
             self._cleanup_flat(row, checkpoint)
+<<<<<<< HEAD
             self._capture_episode_fills(row)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
         if isinstance(event, FundingSettled):
             self._funding = event
@@ -1453,7 +1493,10 @@ class ReferenceFinance:
         self._attach_stops(row)
         checkpoint()
         self._cleanup_flat(row, checkpoint)
+<<<<<<< HEAD
         self._capture_episode_fills(row)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
     def finish(self) -> None:
         if self._next_book is not None:
@@ -1519,7 +1562,10 @@ class ReferenceFinance:
                     self._attach_stops(row)
                     checkpoint()
                     self._cleanup_flat(row, checkpoint)
+<<<<<<< HEAD
                     self._capture_episode_fills(row)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
                 finally:
                     row.current_event = original_event
 
@@ -1576,8 +1622,12 @@ class ReferenceFinance:
             if execution.native_order is not None
             and execution.native_order.order_id == order.order_id
             and execution.native_order.request == order.request
+<<<<<<< HEAD
             and isinstance(execution.request, OrderRequest)
             and core_request_data(execution.request) == order.request
+=======
+            and execution.request == order.request
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         )
         if len(entries) + len(managed) != 1:
             raise ValueError("ORIGINAL_NATIVE_ORDER_FINANCIAL_SOURCE_UNAVAILABLE")
@@ -2024,6 +2074,7 @@ class ReferenceFinance:
             raise ValueError("ORIGINAL_MANAGEMENT_HELD_STATE_JOIN_UNAVAILABLE")
         return row, entry
 
+<<<<<<< HEAD
     @staticmethod
     def _entry_request(source: AcceptedRiskOriginal) -> OrderRequest:
         """Read actual accepted authority; native DATA cannot reconstruct it."""
@@ -2035,6 +2086,12 @@ class ReferenceFinance:
         """Use the one owner planner with the actual original native entry operands."""
         source = decision.produced.state
         original = self._entry_request(source.entry)
+=======
+    def management_order(self, decision: ManagementRiskDecision) -> OrderRequest:
+        """Use the one owner planner with the actual original native entry operands."""
+        source = decision.produced.state
+        original = self._branches[source.profile].engine.orders[source.entry_order_id].request
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         return plan_management_order(
             original_request=original,
             intent=decision.produced.intent,
@@ -2047,7 +2104,11 @@ class ReferenceFinance:
     def management_entry_cancel(self, decision: ManagementRiskDecision) -> CancelRequest:
         """Use the owner planner; CancelRequest has no envelope or synthetic authority."""
         source = decision.produced.state
+<<<<<<< HEAD
         original = self._entry_request(source.entry)
+=======
+        original = self._branches[source.profile].engine.orders[source.entry_order_id].request
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         return plan_management_entry_cancel(
             original_request=original,
             intent=decision.produced.intent,
@@ -2081,6 +2142,7 @@ class ReferenceFinance:
             )
         )
         native, error_type, entry = None, None, None
+<<<<<<< HEAD
         data_request: OrderRequest | None = None
         try:
             checkpoint()
@@ -2090,15 +2152,27 @@ class ReferenceFinance:
             else:
                 data_request = core_request_data(request)
                 operation = partial(row.engine.accept, data_request)
+=======
+        try:
+            checkpoint()
+            row, entry = self._management_target(decision, request)
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
             row.current_event = decision.event
             native = self._engine_call(
                 row,
                 "MANAGEMENT",
+<<<<<<< HEAD
                 operation,
                 source_ref=decision.produced.intent.trigger_ref,
                 ready_cut_ns=None
                 if isinstance(request, CancelRequest)
                 else self.clock.now_utc_ns(),
+=======
+                partial(row.engine.cancel, entry.order_id)
+                if isinstance(request, CancelRequest)
+                else partial(row.engine.accept, request),
+                source_ref=decision.produced.intent.trigger_ref,
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
             )
         except BaseException as error:
             error_type = type(error).__name__
@@ -2110,8 +2184,12 @@ class ReferenceFinance:
                     for order in row.engine.own_orders()
                     if (
                         isinstance(request, OrderRequest)
+<<<<<<< HEAD
                         and data_request is not None
                         and order.request == data_request
+=======
+                        and order.request == request
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
                         and order.request.client_id == request.client_id
                     )
                     or (
@@ -2126,7 +2204,10 @@ class ReferenceFinance:
             )
         checkpoint()
         self._cleanup_flat(row, checkpoint)
+<<<<<<< HEAD
         self._capture_episode_fills(row)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         return row.management_executions[index]
 
     def accept(

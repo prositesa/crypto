@@ -36,11 +36,14 @@ from trader_domain.rule_specs import K_F, Crp3RuleSpec
 from trader_domain.scan_features import ATR_WINDOW_BARS
 from trader_domain.strategy_definition import CodeRuleDefinition
 from trader_domain.venues import InstrumentKey
+<<<<<<< HEAD
 from trader_lab.episode_source import (
     EpisodeDecisionSource,
     EpisodeSourceRegistration,
     capture_episode_decision,
 )
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_lab.finance import (
     ManagementRiskDecision,
     ProducedManagementIntent,
@@ -65,7 +68,11 @@ from trader_lab.plan_source import (
     RawPlanReplay,
     RawPlanSource,
 )
+<<<<<<< HEAD
 from trader_lab.risk_source import CausalRiskSource, RiskSourceUnavailableError
+=======
+from trader_lab.risk_source import CausalRiskSource
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_lab.runner import (
     BacktestRunner,
     KernelResult,
@@ -141,8 +148,11 @@ class GeneratedInputBindings(Protocol):
 
     risk: CausalRiskSource
 
+<<<<<<< HEAD
     def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None: ...
 
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     def economics_for(self, profile: Profile, plan_id: str) -> Crp3Economics | None: ...
 
     def publications(
@@ -208,9 +218,12 @@ class GeneratedDriverSnapshot:
     management_pending_cancels: Annotated[
         tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
     ] = ()
+<<<<<<< HEAD
     episode_source_missing: Annotated[
         tuple[str, ...], Field(exclude_if=lambda value: not value)
     ] = ()
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
 
 @dataclass(frozen=True, slots=True)
@@ -300,8 +313,11 @@ class GeneratedCaseDriver:
         self._management_decisions: list[ManagementRiskDecision] = []
         self._management_seen: set[tuple[Profile, str, int, ManageReason, ManageAction]] = set()
         self._management_pending_cancels: list[ProducedManagementIntent] = []
+<<<<<<< HEAD
         if episode_registration is not None and max_episode_source_bytes is not None:
             runner.finance.configure_episode_sources(max_episode_source_bytes, self._checkpoint)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
     def _checkpoint(self) -> None:
         self.runner.checkpoint(self._completed)
@@ -338,6 +354,7 @@ class GeneratedCaseDriver:
                 )
             ),
             tuple(self._management_pending_cancels),
+<<<<<<< HEAD
             ()
             if not self._intents
             else tuple(
@@ -354,6 +371,8 @@ class GeneratedCaseDriver:
                 )
                 if absent
             ),
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         )
 
     def capture_at(

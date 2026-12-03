@@ -24,11 +24,15 @@ from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreFill, CoreIncome
+<<<<<<< HEAD
 from trader_lab.finance import (
     ReferenceEpisodeCaptureSource,
     ReferenceEpisodeManagementSource,
     ReferenceFinanceSnapshot,
 )
+=======
+from trader_lab.finance import ReferenceEpisodeManagementSource, ReferenceFinanceSnapshot
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_lab.lifecycle import BoundReferenceClosureCandidate, reference_lifecycle_prefix
 from trader_lab.report_marks import ReportDecisionMark
 
@@ -192,6 +196,7 @@ def financial_management_source(
     )
 
 
+<<<<<<< HEAD
 def _episode_capture_source(
     job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
 ) -> ReferenceEpisodeCaptureSource | None:
@@ -247,6 +252,8 @@ def financial_episode_capture_source(
     return _episode_capture_source(job, closure, snapshot)
 
 
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 def financial_episode_document(
     job: JobSpec,
     closure: BoundReferenceClosureCandidate,
@@ -255,7 +262,10 @@ def financial_episode_document(
 ) -> LabFinancialEpisodeDocument:
     """Copy the existing candidate's exact financial outputs; missing metadata stays missing."""
     management = financial_management_source(job, closure, snapshot)
+<<<<<<< HEAD
     episode = _episode_capture_source(job, closure, snapshot)
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     source, profile = closure.source, snapshot.engine.profile
     ending_wallet = source.ending_wallet
     if ending_wallet is None:
@@ -305,9 +315,12 @@ def financial_episode_document(
         management_source_wire=None
         if management is None
         else native_wire(TypeAdapter(ReferenceEpisodeManagementSource), management),
+<<<<<<< HEAD
         episode_source_wire=None
         if episode is None
         else native_wire(TypeAdapter(ReferenceEpisodeCaptureSource), episode),
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     )
 
 

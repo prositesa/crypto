@@ -5,7 +5,11 @@ management owner supplies intents and request construction. This module neither
 constructs TradeIntent nor supplies a risk answer, fill, protection or DB version.
 """
 
+<<<<<<< HEAD
 from dataclasses import dataclass
+=======
+from dataclasses import asdict, dataclass
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from decimal import Decimal
 
 from trader_domain.canonical_json import canonical_bytes
@@ -24,7 +28,10 @@ from trader_domain.replay_events import ReplayEvent, event_order_key
 from trader_domain.risk_evaluate import decide
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+<<<<<<< HEAD
 from trader_domain.venue_content import core_content
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_domain.venue_core import CoreFill
 from trader_domain.venue_models import AlgoType
 from trader_lab.finance import (
@@ -98,6 +105,7 @@ def evaluate_management(
     ):
         raise ManagementSourceUnavailableError("ORIGINAL_MANAGEMENT_CURRENT_BOUNDARY_UNAVAILABLE")
     snapshot = source.current_snapshot(event_order_key(event), runner.clock)
+<<<<<<< HEAD
     runner.finance.capture_report_decision(
         produced.state.profile,
         produced.intent,
@@ -105,6 +113,8 @@ def evaluate_management(
         boundary=event_order_key(event),
         query_utc_ns=event.available_ns,
     )
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
     runner.checkpoint(completed)
     inputs, state = runner.finance.prepare_management(produced.state.profile, snapshot.inputs)
     runner.checkpoint(completed)
@@ -205,7 +215,11 @@ def held_management_origin(snapshot: ReferenceFinanceSnapshot) -> ReferenceManag
         entry_client_id=order.request.client_id,
         first_fill_index=first_index,
         first_fill=first,
+<<<<<<< HEAD
         first_fill_sha256=content_hash(core_content(first)),
+=======
+        first_fill_sha256=content_hash(asdict(first)),
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         trade_ref=trade_ref_of_intent(source.accepted.intent),
         quantity=snapshot.engine.quantity.copy_abs(),
         stop=stop_price,

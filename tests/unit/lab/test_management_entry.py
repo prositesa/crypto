@@ -4,7 +4,11 @@ Inputs are explicitly synthetic sources. These controls make no production
 registration, archive acceptance, isolation, closure, report or runtime claim.
 """
 
+<<<<<<< HEAD
 from dataclasses import replace
+=======
+from dataclasses import asdict, replace
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 
 import pytest
 from pydantic import TypeAdapter
@@ -20,8 +24,11 @@ from trader_domain.risk_evaluate import decide
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_records import content_hash
+<<<<<<< HEAD
 from trader_domain.venue_content import core_content
 from trader_domain.venue_data import core_request_data
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
 from trader_lab.finance import ReferenceManagementState
 from trader_lab.job import decode_recorded_wire, recorded_wire
 from trader_lab.runner import RunnerDeadlineError
@@ -87,10 +94,13 @@ def test_generated_shell_uses_identical_original_risk_and_dispatch_on_actual_acc
         dispatch = plan_dispatch(original.approval, inputs.instruments[0], execution)
         assert isinstance(dispatch, DispatchPlan)
         assert result.dispatch == dispatch
+<<<<<<< HEAD
         assert snapshot.accepted[0].dispatch is result.dispatch
         assert dispatch.request.envelope is not None
         assert snapshot.engine.orders[0].request == core_request_data(dispatch.request)
         assert snapshot.engine.orders[0].request.envelope is None
+=======
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         assert dispatch.request.tif is not None
         assert case.produced.intent.time_in_force is not None
         assert dispatch.request.tif.value == case.produced.intent.time_in_force.value
@@ -120,7 +130,11 @@ def test_only_actual_native_entry_fill_and_stop_ack_create_versioned_management_
         assert state.entry.intent == case.produced.intent
         assert state.entry.instrument == case.facts.inputs.instruments[0]
         assert state.first_fill == fill
+<<<<<<< HEAD
         assert state.first_fill_sha256 == content_hash(core_content(fill))
+=======
+        assert state.first_fill_sha256 == content_hash(asdict(fill))
+>>>>>>> 8dcc2258f73e7bf6b2123af6ed57e6c930933973
         assert state.trade_ref == trade_ref_of_intent(case.produced.intent)
         assert state.state_ver == 0
         assert state.stop_active

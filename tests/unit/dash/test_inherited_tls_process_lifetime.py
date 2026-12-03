@@ -5,16 +5,21 @@ from __future__ import annotations
 import json
 import os
 import selectors
+import stat
 import subprocess
 import sys
 import threading
 import traceback
 from pathlib import Path
+from typing import TYPE_CHECKING, Literal, TypedDict
 
 import pytest
-from deploy.router.supervisor import SupervisorError
+from deploy.router.supervisor import SupervisorError, _proc_group_read, _proc_group_record
 
 from tests.unit.dash import test_server_inherited_tls as subject
+
+if TYPE_CHECKING:
+    from types import CodeType
 
 TIMEOUT_SUBJECT_S = 0.2
 
@@ -59,12 +64,83 @@ def test_capture_preserves_binary_output_and_actual_readonly_inherited_descripto
     assert _fds() == before
 
 
-def test_timeout_retires_stdout_holding_descendant_before_external_release() -> None:
+type _ProcCaller = Literal["LEADER_RECORD", "NUMERIC_SCAN_LEADER", "NUMERIC_SCAN_OTHER", "UNKNOWN"]
+
+
+class _ProcComparison(TypedDict):
+    caller: _ProcCaller
+    held_regular: bool | None
+    field_mask: tuple[str, ...]
+
+
+_UNKNOWN_PROC_COMPARISON: _ProcComparison = {
+    "caller": "UNKNOWN",
+    "held_regular": None,
+    "field_mask": (),
+}
+
+
+def _proc_file_comparison(failure: BaseException, leader: int) -> _ProcComparison | None:
+    if type(failure) is not SupervisorError or not any(
+        data["site"] == "retire" and data["fixed_reason"] == "helper group proc file changed"
+        for data in subject._tls_failure_facts(failure)
+    ):
+        return None
+
+    previous: CodeType | None = None
+    for frame, _ in traceback.walk_tb(failure.__traceback__):
+        if frame.f_code is not _proc_group_read.__code__:
+            previous = frame.f_code
+            continue
+
+        held = frame.f_locals.get("before")
+        named = frame.f_locals.get("named")
+        pid = frame.f_locals.get("pid")
+        if not isinstance(held, os.stat_result) or not isinstance(named, os.stat_result):
+            return _UNKNOWN_PROC_COMPARISON
+
+        caller: _ProcCaller = "UNKNOWN"
+        if type(pid) is int:
+            if previous is _proc_group_record.__code__ and pid == leader:
+                caller = "LEADER_RECORD"
+            elif previous is subject._quiet_group.__code__:
+                caller = "NUMERIC_SCAN_LEADER" if pid == leader else "NUMERIC_SCAN_OTHER"
+
+        compared = (
+            ("dev", held.st_dev, named.st_dev),
+            ("ino", held.st_ino, named.st_ino),
+            ("mode", held.st_mode, named.st_mode),
+            ("uid", held.st_uid, named.st_uid),
+            ("gid", held.st_gid, named.st_gid),
+        )
+        return {
+            "caller": caller,
+            "held_regular": stat.S_ISREG(held.st_mode),
+            "field_mask": tuple(field for field, before, after in compared if before != after),
+        }
+    return _UNKNOWN_PROC_COMPARISON
+
+
+def test_timeout_retires_stdout_holding_descendant_before_external_release(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     before = _fds()
     ready_r, ready_w = os.pipe2(os.O_CLOEXEC)
     release_r, release_w = os.pipe2(os.O_CLOEXEC)
     finished = threading.Event()
     failures: list[BaseException] = []
+    proc_comparisons: list[_ProcComparison] = []
+    original_retire = subject._retire_process
+
+    def observe_retire(process: subprocess.Popen[bytes]) -> list[BaseException]:
+        retired = original_retire(process)
+        for failure in retired:
+            comparison = _proc_file_comparison(failure, process.pid)
+            if comparison is not None:
+                proc_comparisons.append(comparison)
+        return retired
+
+    monkeypatch.setattr(subject, "_retire_process", observe_retire)
     code = (
         "import json,os,select,signal,sys\n"
         "ready,release=int(sys.argv[1]),int(sys.argv[2])\n"
@@ -109,8 +185,9 @@ def test_timeout_retires_stdout_holding_descendant_before_external_release() -> 
         assert isinstance(failures[0], subprocess.TimeoutExpired), subject._tls_failure_facts(
             failures[0]
         )
-        assert not Path(f"/proc/{facts['leader']}").exists(), subject._tls_failure_facts(
-            failures[0]
+        assert not Path(f"/proc/{facts['leader']}").exists(), (
+            subject._tls_failure_facts(failures[0]),
+            tuple(proc_comparisons) or (_UNKNOWN_PROC_COMPARISON,),
         )
         child = Path(f"/proc/{facts['child']}/stat")
         if child.exists():

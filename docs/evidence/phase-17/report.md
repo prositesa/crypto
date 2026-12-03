@@ -11,9 +11,10 @@ Current result: source/build/static review only. P17 has launched zero
 Linux/Docker/SSH/native jobs. No P17 phase GREEN, production acceptance or
 runtime/deployment result is inferred from the work below.
 
-User STOP2026-12-03: development, tests and reviews are paused. Preserve all
-current work and finish official synchronization, monitoring a held lock
-without breaking it. No phase work resumes without an explicit user request.
+User RESUME2026-12-03: continue Phase17 through full closure from saved104e.
+The earlier stop is superseded for this phase; other phases retain their own
+user instructions. Saved WIP and unaffected proofs are reused. Startup sync
+38719 returned LOCK_HELD; preserve its owner and continue independent work.
 
 ## One remaining-work list
 

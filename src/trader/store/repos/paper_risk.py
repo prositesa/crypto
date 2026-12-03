@@ -835,7 +835,10 @@ def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
         )
         or (
             phase == "O2"
-            and (type(evidence) is not LocalEvidence or evidence.action is not LocalAction.NOT_SENT)
+            and (
+                type(evidence) is not LocalEvidence
+                or evidence.action not in {LocalAction.NOT_SENT, LocalAction.RESTART_NO_TX2}
+            )
         )
         or record.key.purpose is not DispatchPurpose.CANCEL_ENTRY
     ):
@@ -3688,10 +3691,38 @@ class PaperRiskRepository:
         finally:
             self._query_full = None
 
+    def entry_cancel_economic_event(
+        self, writer: WriterConnection, saved: PaperSaved
+    ) -> str | None:
+        """Original audited economic FULL reference; no runtime permission."""
+        self._home(writer)
+        self.check_complete(writer)
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? "
+            "AND json_extract(payload_json,'$.operation')='ECONOMIC' "
+            "AND json_extract(payload_json,'$.economic_event_id')=? "
+            "ORDER BY seq ASC LIMIT 1",
+            (PAPER_RISK_EVENT_KIND, saved.event_id),
+        )
+        writer.check_read_budget()
+        if not rows:
+            return None
+        if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ECONOMIC_REFERENCE_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        if (
+            value.operation != "ECONOMIC"
+            or value.economic_event_id != saved.event_id
+            or value.economic_audit_sequence != saved.audit_sequence
+        ):
+            raise AuditIntegrityError("PAPER_ENTRY_CANCEL_ECONOMIC_REFERENCE_CHANGED")
+        return event.event_id
+
     def system_origin_pending(
         self, writer: WriterConnection, key: DispatchKey, current: PaperRiskPublication
     ) -> tuple[DispatchRecord, str]:
-        """Verified CREATED setting origin DATA for original recovery, never send authority."""
+        """Earliest verified SYSTEM TX1 DATA, never replayed send authority."""
         self._home(writer)
         self.check_complete(writer)
         if writer.transaction_active or self._publication is not current:
@@ -3699,15 +3730,19 @@ class PaperRiskRepository:
         body = dict(current.machine.dispatches).get(key)
         if (
             body is None
-            or dict(current.machine.dispatch_states).get(key) != "CREATED"
+            or dict(current.machine.dispatch_states).get(key)
+            not in {"CREATED", "NOT_SENT", "SENT", "OUTCOME"}
             or key in dict(current.machine.orders)
         ):
-            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_CREATED_REQUIRED")
+            raise RepositoryConflictError("PAPER_SYSTEM_ORIGIN_EXISTING_RECORD_REQUIRED")
         record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
         head = self._event(writer, current.event_id)
         rows = writer.query(
             "SELECT event_id FROM event_outbox WHERE kind=? AND seq<=? "
-            "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+            "AND json_extract(payload_json,'$.dispatch_json')=? "
+            "AND json_extract(payload_json,'$.operation')='JOURNAL' "
+            "AND json_extract(payload_json,'$.order_evidence_json') IS NULL "
+            "ORDER BY seq ASC LIMIT 1",
             (PAPER_RISK_EVENT_KIND, head.sequence, body),
         )
         if len(rows) != 1 or type(rows[0][0]) is not str:
@@ -3724,11 +3759,15 @@ class PaperRiskRepository:
             or value.order_json is not None
             or value.order_evidence_json is not None
             or type(parsed) is not dict
-            or parsed.get("format") != "trader.native-setting-origin.v1"
             or parsed.get("phase") != "TX1"
         ):
             raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_AUDITED_TX1_REQUIRED")
-        _native_setting_origin(value, parsed)
+        if _entry_cancel_origin(value):
+            _validate_entry_cancel_event(value)
+        elif parsed.get("format") == "trader.native-setting-origin.v1":
+            _native_setting_origin(value, parsed)
+        else:
+            raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_CLOSED_FAMILY_REQUIRED")
         if record.key != key:
             raise AuditIntegrityError("PAPER_SYSTEM_ORIGIN_KEY_CHANGED")
         return record, origin

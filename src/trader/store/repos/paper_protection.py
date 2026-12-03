@@ -58,7 +58,9 @@ from trader_domain.exec_machine import (
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.manage_vocab import ManageAction
-from trader_domain.management_command import ManagementRequest
+from trader_domain.management_command import ManagementCommand, ManagementRequest, TakeProfitRequest
+from trader_domain.management_take_profit import TakeProfitBindingV2
+from trader_domain.manage_vocab import TakeProfitKind
 from trader_domain.paper_financial import encode_financial
 from trader_domain.paper_ports import PaperSaved, encode_transition
 from trader_domain.paper_protection import (
@@ -271,7 +273,7 @@ class PaperProtectionOrigin:
     original_boot_id: str
     trade_id: str
     plan_json: str
-    management_command: ManagementRequest | None = None
+    management_command: ManagementCommand | None = None
     management_risk_check: RiskCheckRecord | None = None
     management_risk_prior_record_hash: str | None = None
     core_record_ref: str | None = None
@@ -522,11 +524,29 @@ def _read_management_current_cut(
         record = DispatchRecord.from_body(loads_strict(document.encode("ascii")))
         if record.key != key:
             raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DISPATCH_KEY_CHANGED")
-        if record.kind is not None and record.client_id in clients:
+        if record.kind is not None and (
+            record.client_id in clients or (
+                record.scope == image.trade.scope and record.instrument == image.trade.key
+                and (record.trade_id == image.trade.trade_id or (record.trade_id is None and record.key.intent_id == image.intent_id))
+            )
+        ):
             dispatches.append(record)
+    bindings: list[bytes] = []
+    for record in read_items(writer, dispatches):
+        if record.key.purpose is not DispatchPurpose.PROTECT_TP:
+            continue
+        original = _management_dispatch_origin(paper, writer, record)
+        if original is not None and isinstance(original.management_command, TakeProfitRequest):
+            command = original.management_command
+            binding = TakeProfitBindingV2(
+                key=record.key, request_hash=record.request_hash, command=command,
+                price_parameter="price" if command.kind is TakeProfitKind.REDUCE_ONLY_LIMIT else "triggerPrice",
+            )
+            binding.bind(record)
+            bindings.append(canonical_bytes(binding.model_dump(mode="json")))
     writer.check_read_budget()
     return PaperManagementCurrentCut(
-        origin, checkpoint.event_id, raw, saved, image.trade, tuple(dispatches), None, rule
+        origin, checkpoint.event_id, raw, saved, image.trade, tuple(dispatches), tuple(bindings) or None, rule
     )
 
 
@@ -565,12 +585,12 @@ def _check_management_flat_episode(
     original_algos = tuple(
         row
         for row in read_items(writer, original.algos)
-        if row.request.dispatch_key.intent_id == image.intent_id
+        if row.request.dispatch_key.intent_id == image.intent_id or row.request.dispatch_key in management
     )
     current_algos = tuple(
         row
         for row in read_items(writer, current.algos)
-        if row.request.dispatch_key.intent_id == image.intent_id
+        if row.request.dispatch_key.intent_id == image.intent_id or row.request.dispatch_key in management
     )
     if (
         not original_orders
@@ -1184,19 +1204,22 @@ def _check_current_stop(
 
 
 def _check_flat_cover(
-    writer: WriterConnection, image: _CheckpointImage, engine: PaperEngineRecord
+    writer: WriterConnection, image: _CheckpointImage, engine: PaperEngineRecord,
+    *, tp_records: tuple[DispatchRecord, ...] = (),
 ) -> None:
+    owned_tp = {record.key for record in tp_records}
     if (
         image.status != "FLAT"
         or image.trade.state is not TradeState.CLOSED
         or image.trade.open_quantity != 0
         or engine.quantity != 0
         or any(
-            row.request.dispatch_key.intent_id == image.intent_id and row.status is AlgoStatus.NEW
+            (row.request.dispatch_key.intent_id == image.intent_id or row.request.dispatch_key in owned_tp)
+            and row.status is AlgoStatus.NEW
             for row in read_items(writer, engine.algos)
         )
         or any(
-            row.request.dispatch_key.intent_id == image.intent_id
+            (row.request.dispatch_key.intent_id == image.intent_id or row.request.dispatch_key in owned_tp)
             and row.status in {OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED}
             for row in read_items(writer, engine.orders)
         )
@@ -1230,17 +1253,22 @@ def _check_checkpoint_cover(
     rule: str,
 ) -> None:
     engine = _checkpoint_engine(writer, image, saved)
+    management = _management_dispatches(paper, writer, image.trade)
     _check_cover_position(
         writer,
         image,
         saved.transition.fills,
         engine,
-        management_records=_management_dispatches(paper, writer, image.trade),
+        management_records=management,
     )
     if rule == "PROTECTION_CHECKPOINT_VERIFIED":
         _check_current_stop(writer, image, engine)
     elif rule == "PROTECTION_CHECKPOINT_FLAT":
-        _check_flat_cover(writer, image, engine)
+        tp_records = tuple(record for record in management if record.key.purpose is DispatchPurpose.PROTECT_TP)
+        if tp_records:
+            _check_flat_cover(writer, image, engine, tp_records=tp_records)
+        else:
+            _check_flat_cover(writer, image, engine)
     else:
         raise AuditIntegrityError("PAPER_PROTECTION_CLOSED_COMPLETION_RULE_REQUIRED")
 
@@ -1353,6 +1381,7 @@ def _management_dispatch_origin(
     if record.key.purpose not in {
         DispatchPurpose.MANAGEMENT_CLOSE,
         DispatchPurpose.MANAGEMENT_REDUCE,
+        DispatchPurpose.PROTECT_TP,
     }:
         return None
     if (
@@ -1379,6 +1408,8 @@ def _management_dispatch_origin(
         data = protection_journal_data(value.plan_origin_json)
         if data.phase != "TX1":
             continue
+        if record.key.purpose is DispatchPurpose.PROTECT_TP and not isinstance(data.management_command, TakeProfitRequest):
+            continue
         if (
             data.record != record
             or data.management_command is None
@@ -1396,6 +1427,8 @@ def _management_dispatch_origin(
         if receipt.records[-1] != data.management_risk_check:
             raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DELIVERY_RISK_CHANGED")
         return data
+    if record.key.purpose is DispatchPurpose.PROTECT_TP:
+        return None
     raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_DELIVERY_TX1_REQUIRED")
 
 
@@ -1407,7 +1440,7 @@ def _management_dispatches(
         raise AuditIntegrityError("PAPER_PROTECTION_CURRENT_PUBLICATION_REQUIRED")
     result: list[DispatchRecord] = []
     for key, body in read_items(writer, current.machine.dispatches):
-        if key.purpose not in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE}:
+        if key.purpose not in {DispatchPurpose.MANAGEMENT_CLOSE, DispatchPurpose.MANAGEMENT_REDUCE, DispatchPurpose.PROTECT_TP}:
             continue
         record = DispatchRecord.from_body(loads_strict(body.encode("ascii")))
         if (record.trade_id, record.scope, record.instrument) != (
@@ -1793,7 +1826,7 @@ def capture_owned_trade_records(
 
 def _management_risk_receipt(
     paper: PaperRepository,
-    command: ManagementRequest,
+    command: ManagementCommand,
     expected_record_hash: str,
     *,
     require_latest: bool = True,
@@ -1841,7 +1874,7 @@ def _management_risk_receipt(
 def capture_management_origin(  # noqa: PLR0913 -- Original Core row DATA and exact native Risk predecessor stay explicit.
     paper: PaperRepository,
     writer: WriterConnection,
-    command: ManagementRequest,
+    command: ManagementCommand,
     *,
     risk_record_hash: str,
     core_record_ref: str,
@@ -1855,7 +1888,7 @@ def capture_management_origin(  # noqa: PLR0913 -- Original Core row DATA and ex
     Its owner rechecks them outside Paper I/O; this read grants no cross-DB lease.
     """
     paper._home(writer)
-    if writer.transaction_active or type(command) is not ManagementRequest:
+    if writer.transaction_active or type(command) not in {ManagementRequest, TakeProfitRequest}:
         raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_READ_REQUIRED")
     TypeAdapter(EvidenceRef).validate_python(core_record_ref, strict=True)
     if type(core_record_revision) is not int or core_record_revision < 0:
@@ -2194,7 +2227,7 @@ def _read_recovery_outcome_owned(
 def read_management_status(
     paper: PaperRepository,
     writer: WriterConnection,
-    command: ManagementRequest,
+    command: ManagementCommand,
     operation_id: str,
     *,
     deadline_ns: int,  # noqa: ARG001 -- Preserve the interface; the caller owns this deadline's active Writer read budget.
@@ -2211,11 +2244,12 @@ def read_management_status(
         ManageAction.ADD_TRAIL: DispatchPurpose.PROTECT_TRAIL,
         ManageAction.CANCEL_ENTRY: DispatchPurpose.CANCEL_ENTRY,
     }
+    purpose = DispatchPurpose.PROTECT_TP if isinstance(command, TakeProfitRequest) else purposes[command.step.action]
     matches = tuple(
         DispatchRecord.from_body(loads_strict(body.encode("ascii")))
         for key, body in read_items(writer, current.machine.dispatches)
         if key.intent_id == command.intent.intent_id
-        and key.purpose is purposes[command.step.action]
+        and key.purpose is purpose
     )
     if not matches:
         return None, current.audit_sequence, None, None

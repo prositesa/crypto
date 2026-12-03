@@ -25,6 +25,7 @@ from trader.sys.service.paper_inputs import NativePaperInputs
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.exec_ids import DispatchKey, DispatchPurpose, Ownership
 from trader_domain.manage_vocab import ManageAction
+from trader_domain.management_command import TakeProfitRequest
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.venue_models import VenueOrder
@@ -34,7 +35,7 @@ if TYPE_CHECKING:
     from trader.risk.memory_store import DecisionReceipt
     from trader.sys.service.paper_protection import NativePaperProtection
     from trader_domain.exec_journal import DispatchRecord
-    from trader_domain.management_command import ManagementRequest
+    from trader_domain.management_command import ManagementCommand, ManagementRequest
     from trader_domain.paper_ports import PaperSaved
     from trader_domain.risk_ports import GateAnswer
 
@@ -74,21 +75,22 @@ class NativePaperManagementExecution:
             raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_RUNTIME_REQUIRED")
         return self._runtime.original_journal_deadline_ns()
 
-    def _receipt(self, command: ManagementRequest) -> DecisionReceipt:
+    def _receipt(self, command: ManagementCommand) -> DecisionReceipt:
         return records_module.management_risk_receipt(self._risk._repository, command)
 
-    async def _status(self, command: ManagementRequest, journal_bound: int) -> ExecutionProgress:
+    async def _status(self, command: ManagementCommand, journal_bound: int) -> ExecutionProgress:
         owner = self._protection._owner
         scope = financial_source._CHECK_SOURCE(owner.binding.source).bound[0]
         paper = financial_source._paper(scope)
         method = financial_source._economic_store_method(paper, "_read_native_management_status")
-        purpose = {
+        purposes = {
             ManageAction.CLOSE: DispatchPurpose.MANAGEMENT_CLOSE,
             ManageAction.REDUCE: DispatchPurpose.MANAGEMENT_REDUCE,
             ManageAction.TIGHTEN_STOP: DispatchPurpose.PROTECT_STOP,
             ManageAction.ADD_TRAIL: DispatchPurpose.PROTECT_TRAIL,
             ManageAction.CANCEL_ENTRY: DispatchPurpose.CANCEL_ENTRY,
-        }[command.step.action]
+        }
+        purpose = DispatchPurpose.PROTECT_TP if isinstance(command, TakeProfitRequest) else purposes[command.step.action]
         key = DispatchKey(command.intent.intent_id, purpose, 0, 0)
         operation_id = owner.binding.economic.venue._dispatch_id(key)
         state, sequence, record, saved = cast(
@@ -122,7 +124,16 @@ class NativePaperManagementExecution:
     async def status(self, command: ManagementRequest) -> ExecutionProgress:
         return await self._status(command, self._journal_bound())
 
+    async def status_take_profit(self, command: TakeProfitRequest) -> ExecutionProgress:
+        return await self._status(command, self._journal_bound())
+
     async def submit(self, command: ManagementRequest, answer: GateAnswer) -> ExecutionProgress:
+        return await self._submit(command, answer)
+
+    async def submit_take_profit(self, command: TakeProfitRequest, answer: GateAnswer) -> ExecutionProgress:
+        return await self._submit(command, answer)
+
+    async def _submit(self, command: ManagementCommand, answer: GateAnswer) -> ExecutionProgress:
         runtime = self._runtime
         if runtime is None:
             raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_RUNTIME_REQUIRED")
@@ -171,11 +182,11 @@ class NativePaperManagementExecution:
 
     @staticmethod
     def _order_progress(
-        command: ManagementRequest, order: VenueOrder, record: DispatchRecord, sequence: int
+        command: ManagementCommand, order: VenueOrder, record: DispatchRecord, sequence: int
     ) -> ExecutionProgress:
-        quantity = command.step.quantity
+        quantity = command.plan.target.quantity if isinstance(command, TakeProfitRequest) else command.step.quantity
         if (
-            command.step.action not in {ManageAction.CLOSE, ManageAction.REDUCE}
+            (not isinstance(command, TakeProfitRequest) and command.step.action not in {ManageAction.CLOSE, ManageAction.REDUCE})
             or quantity is None
             or order.scope.book is not RiskBook.PAPER
             or order.key != command.intent.instrument_key
@@ -212,7 +223,7 @@ class NativePaperManagementExecution:
         )
 
     def _report_progress(
-        self, command: ManagementRequest, report: SystemReport, sequence: int
+        self, command: ManagementCommand, report: SystemReport, sequence: int
     ) -> ExecutionProgress:
         if report.status in {SystemStatus.NOT_SENT, SystemStatus.REFUSED}:
             state = DispatchState.NOT_SENT

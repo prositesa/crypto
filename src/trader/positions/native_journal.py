@@ -74,10 +74,14 @@ class _ManagementStateV1(BaseModel):
 def management_record_bytes(record: ManagementRecord) -> bytes:
     """Canonical versioned bytes of the supplied complete normal-entry record."""
     data = _ManagementStateV1(record=record).model_dump(mode="json")
+    if record.original_tp_kind is None:
+        del data["record"]["original_tp_kind"]
     if record.external_fills is None:
         del data["record"]["external_fills"]
     elif record.external_fills.owned_entry_quantity is None:
         del data["record"]["external_fills"]["owned_entry_quantity"]
+    if record.external_fills is not None and record.external_fills.allocation_fill_id is None:
+        del data["record"]["external_fills"]["allocation_fill_id"]
     return canonical_bytes(data)
 
 

@@ -19,17 +19,26 @@ from copy import deepcopy
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, Inexact, localcontext
 from enum import StrEnum
+from hashlib import sha256
 from typing import Final, Protocol, TypedDict, runtime_checkable
 
 from pydantic import TypeAdapter
 
 from trader_domain.exchange_models import DECIMAL_MAX_DIGITS, PositionDirection
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.manage_eval import (
     after_reduce,
     decide_manage,
     manage_merge,
     management_intent,
+    initial_tp_allocation,
     observe_mark,
+    observe_take_profit_fills,
+    planned_tp_ladder,
+    release_take_profit,
+    reserve_take_profits,
+    reallocate_take_profits,
+    tp_price_vector,
     rebased_exit,
     shorten_hold,
     start_state,
@@ -44,11 +53,18 @@ from trader_domain.manage_vocab import (
     ManageDecision,
     ManageFacts,
     ManageFilters,
+    ManagementFill,
+    ManagementFillKind,
     ManageState,
     ManageStep,
     ReviewDirective,
+    TpAllocation,
+    TakeProfitKind,
+    TpKind,
     TpSlice,
+    validate_management_fill_identity,
 )
+from trader_domain.management_command import ManagementCommand, TakeProfitRequest
 from trader_domain.management_command import ManagementRequest as _ManagementRequest
 from trader_domain.management_command import validate_management_reference as _ref
 from trader_domain.management_command import validate_management_whole as _whole
@@ -258,13 +274,13 @@ class ExecutionProgress:
 class PendingAction:
     """Durable idempotency record saved before the first external submit."""
 
-    command: ManagementRequest
+    command: ManagementCommand
     state: DispatchState = DispatchState.PREPARED
     cumulative_filled: Decimal = Decimal(0)
     progress_sequence: int = -1
 
     def __post_init__(self) -> None:
-        if type(self.command) is not ManagementRequest or type(self.state) is not DispatchState:
+        if type(self.command) not in {ManagementRequest, TakeProfitRequest} or type(self.state) is not DispatchState:
             raise TypeError("native pending command and dispatch state required")
         _quantity(self.cumulative_filled)
         if type(self.progress_sequence) is not int or self.progress_sequence < -1:
@@ -286,6 +302,7 @@ class ExternalFillCursor:
     cumulative_quantity: Decimal
     unresolved_take_profits: tuple[str, ...] = ()
     owned_entry_quantity: Decimal | None = None
+    allocation_fill_id: tuple[str, str] | None = None
 
     def __post_init__(self) -> None:
         _ref(self.source_ref)
@@ -294,6 +311,8 @@ class ExternalFillCursor:
         if self.saved_sequence == 0 or self.audit_sequence == 0:
             raise ValueError("actual positive PAPER publication cursors required")
         _quantity(self.cumulative_quantity)
+        if self.allocation_fill_id is not None:
+            validate_management_fill_identity(self.allocation_fill_id)
         if self.owned_entry_quantity is not None:
             _quantity(self.owned_entry_quantity)
             if self.owned_entry_quantity == 0:
@@ -318,12 +337,33 @@ class ManagementOpeningFillCut:
     cursor: ExternalFillCursor
     filled_quantity: Decimal
     open_quantity: Decimal
+    fills: tuple[ManagementFill, ...] | None = None
+    take_profit_kind: TakeProfitKind | None = None
+    take_profit_progress: tuple[ExecutionProgress, ...] = ()
 
     def __post_init__(self) -> None:
         if type(self.cursor) is not ExternalFillCursor:
             raise TypeError("actual external fill cursor required")
         _quantity(self.filled_quantity)
         _quantity(self.open_quantity)
+        if type(self.take_profit_progress) is not tuple or any(
+            type(progress) is not ExecutionProgress for progress in self.take_profit_progress
+        ):
+            raise TypeError("actual original TP status observations are required")
+        if self.fills is not None:
+            if type(self.fills) is not tuple or any(
+                type(fill) is not ManagementFill for fill in self.fills
+            ):
+                raise TypeError("the complete original native fill tuple is required")
+            identities = tuple(fill.identity for fill in self.fills)
+            if len(set(identities)) != len(identities):
+                raise ValueError("the native allocation fill identities must be distinct")
+        if self.take_profit_kind is not None and (
+            type(self.take_profit_kind) is not TakeProfitKind
+            or self.fills is None
+            or self.cursor.allocation_fill_id not in tuple(fill.identity for fill in self.fills)
+        ):
+            raise ValueError("the original TP kind requires its actual native fill cut")
         if self.filled_quantity == 0 or self.open_quantity > self.filled_quantity:
             raise ValueError("actual owned entry/open quantity required")
         with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
@@ -359,6 +399,7 @@ class ManagementRecord:
     last_stop_move_ns: int | None = None
     last_clock_ns: int = 0
     external_fills: ExternalFillCursor | None = None
+    original_tp_kind: TakeProfitKind | None = None
 
     @property
     def remaining_quantity(self) -> Decimal:
@@ -439,6 +480,17 @@ class ManagementExecutionPort(Protocol):
         ...
 
 
+@runtime_checkable
+class TakeProfitExecutionPort(Protocol):
+    """The SAME P5 adapter's explicit ordinary TP branch, with no substitute grant."""
+
+    async def submit_take_profit(
+        self, command: TakeProfitRequest, answer: GateAnswer
+    ) -> ExecutionProgress: ...
+
+    async def status_take_profit(self, command: TakeProfitRequest) -> ExecutionProgress: ...
+
+
 _EXIT_ACTIONS: Final = frozenset({ManageAction.REDUCE, ManageAction.CLOSE})
 """The decided exits PP-8 never drops: a recovery re-prepares a stale one (``recover``)."""
 
@@ -517,9 +569,9 @@ class PositionManager:
         self._execution = execution
         self._journal = journal
         self._stop_interval_ns = stop_interval_ns
-        self._attempts: dict[str, tuple[asyncio.Task[object], ManagementRequest]] = {}
+        self._attempts: dict[str, tuple[asyncio.Task[object], ManagementCommand]] = {}
 
-    def _active_predecessor(self, command: ManagementRequest) -> bool:
+    def _active_predecessor(self, command: ManagementCommand) -> bool:
         """Same-decision order follows immutable slots, including re-prepared intent ids.
 
         A cancel also waits for this trade's actual active exits from other decisions (PM-8).
@@ -533,14 +585,15 @@ class PositionManager:
                     and active.decision_step < command.decision_step
                 )
                 or (
-                    command.step.action is ManageAction.CANCEL_ENTRY
-                    and active.step.action in _EXIT_ACTIONS
+                    isinstance(command, ManagementRequest)
+                    and command.step.action is ManageAction.CANCEL_ENTRY
+                    and (isinstance(active, TakeProfitRequest) or active.step.action in _EXIT_ACTIONS)
                 )
             )
             for _, active in self._attempts.values()
         )
 
-    def _deferred(self, command: ManagementRequest) -> bool:
+    def _deferred(self, command: ManagementCommand) -> bool:
         return command.intent.intent_id in self._attempts or self._active_predecessor(command)
 
     def _claim(self, pending: PendingAction) -> asyncio.Task[object] | None:
@@ -604,7 +657,9 @@ class PositionManager:
         pending = tuple(
             replace(
                 item,
-                command=replace(item.command, step=replace(item.command.step)),
+                command=replace(item.command, step=replace(item.command.step))
+                if isinstance(item.command, ManagementRequest)
+                else replace(item.command, plan=replace(item.command.plan)),
             )
             for item in record.pending
         )
@@ -711,6 +766,7 @@ class PositionManager:
             state=state,
             closed=opening_fills is not None and opening_fills.open_quantity == 0,
             external_fills=None if opening_fills is None else opening_fills.cursor,
+            original_tp_kind=None if opening_fills is None else opening_fills.take_profit_kind,
             last_clock_ns=now,
         )
         await self._commit_async(None, record, journal_deadline_ns=journal_deadline_ns)
@@ -793,6 +849,16 @@ class PositionManager:
                         record, state, event, decision, now, operation_horizon=operation_horizon
                     )
                 )
+                if operation_horizon is not None:
+                    state, targets = self._prepare_take_profits(
+                        replace(record, pending=(*record.pending, *commands)),
+                        state,
+                        event,
+                        now,
+                        operation_horizon,
+                        first_step=len(decision.steps),
+                    )
+                    commands.extend(targets)
         # The audit cursor is not a clock sample for facts, commands or H.
         cursor = max(record.last_clock_ns, now)
         return (
@@ -883,7 +949,10 @@ class PositionManager:
         ):
             return record
         if pending.command.state_ver == record.state.state_ver and (
-            not record.closed or pending.command.step.action is ManageAction.CANCEL_ENTRY
+            not record.closed or (
+                isinstance(pending.command, ManagementRequest)
+                and pending.command.step.action is ManageAction.CANCEL_ENTRY
+            )
         ):
             return await self._submit(record, intent_id, **_journal_options(journal_deadline_ns))
         never_sent = ExecutionProgress(
@@ -908,7 +977,10 @@ class PositionManager:
         *,
         operation_horizon: ManagementOperationHorizonV1 | None = None,
     ) -> list[PendingAction]:
-        actions = {p.command.step.action for p in record.pending}
+        actions = {
+            p.command.step.action for p in record.pending
+            if isinstance(p.command, ManagementRequest)
+        }
         prepared: list[PendingAction] = []
         for decision_step, step in enumerate(decision.steps):
             # A lost close cannot be multiplied by later timer deliveries.
@@ -946,6 +1018,121 @@ class PositionManager:
             actions.add(step.action)
         return prepared
 
+    @staticmethod
+    def _prepare_take_profits(
+        record: ManagementRecord,
+        state: ManageState,
+        event: ManagementEvent,
+        now: int,
+        horizon: ManagementOperationHorizonV1,
+        *,
+        first_step: int,
+    ) -> tuple[ManageState, list[PendingAction]]:
+        """Reserve only uncommitted TP parts in this SAME pending/FULL record.
+
+        The actual Core caller supplies the original operation horizon. Missing
+        allocation/semantic binding holds only TP; decided exits still run.
+        """
+        allocation = state.tp_allocation
+        if allocation is None:
+            state = PositionManager._initial_take_profit_allocation(record, state, event)
+            allocation = state.tp_allocation
+        if (
+            allocation is None
+            or record.closed
+            or (record.external_fills is not None and record.external_fills.unresolved_take_profits)
+            or any(
+                isinstance(item.command, ManagementRequest)
+                and item.command.step.action in _EXIT_ACTIONS
+                for item in record.pending
+            )
+        ):
+            return state, []
+        allocation, plans = planned_tp_ladder(
+            record.trade.profile,
+            record.trade.filters,
+            quantity=state.quantity,
+            filled=state.tp_filled,
+            allocation=allocation,
+        )
+        if not plans:
+            return state, []
+        parent = record.trade.entry.decision_id
+        if parent is None:
+            raise ValueError("TP management lacks its original parent decision provenance")
+        event_ref = "tp:" + sha256(
+            canonical_bytes(
+                {"event_ref": event.event_ref, "trade_ref": record.trade.trade_ref, "state_ver": state.state_ver}
+            )
+        ).hexdigest()
+        commands: list[PendingAction] = []
+        for index, plan in enumerate(plans, start=first_step):
+            intent = management_intent(
+                record.trade.entry,
+                trade_ref=record.trade.trade_ref,
+                entry_client_id=record.trade.entry_client_id,
+                state=state,
+                step=plan,
+                trigger_ref=event_ref,
+                now_ns=now,
+                take_profit_kind=allocation.kind,
+            )
+            commands.append(
+                PendingAction(
+                    command=TakeProfitRequest(
+                        intent=intent,
+                        plan=plan,
+                        kind=allocation.kind,
+                        original_prices=allocation.prices,
+                        held_quantity=state.quantity,
+                        state_ver=state.state_ver,
+                        event_ref=event_ref,
+                        source_event_ref=event.event_ref,
+                        created_ns=now,
+                        parent_decision_id=parent,
+                        decision_step=index,
+                        operation_horizon=horizon,
+                    )
+                )
+            )
+        return replace(state, tp_allocation=reserve_take_profits(allocation, plans)), commands
+
+    @staticmethod
+    def _initial_take_profit_allocation(
+        record: ManagementRecord, state: ManageState, event: ManagementEvent
+    ) -> ManageState:
+        """Initialize fresh captured policy only after actual no-TP history proof.
+
+        Legacy absence of the kind/cursor grants no initialization. Original
+        LEVEL prices need this actual event's ATR; later growth never rereads it.
+        """
+        cursor, kind, profile = record.external_fills, record.original_tp_kind, record.trade.profile
+        if (
+            kind is None
+            or cursor is None
+            or cursor.allocation_fill_id is None
+            or cursor.owned_entry_quantity is None
+            or cursor.unresolved_take_profits
+            or state.tp_filled
+            or (event.facts.atr is None and any(target.kind is TpKind.LEVEL for target in profile.take_profits))
+        ):
+            return state
+        actual_empty = tuple(Decimal(0) for _ in profile.take_profits)
+        allocation = initial_tp_allocation(
+            profile,
+            record.trade.filters,
+            prices=tp_price_vector(profile, atr=event.facts.atr, tick=record.trade.filters.tick),
+            kind=kind,
+            committed_quantities=actual_empty,
+            filled_quantities=actual_empty,
+        )
+        with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
+            delta = cursor.owned_entry_quantity - profile.quantity
+        allocation = reallocate_take_profits(
+            profile, allocation, entry_delta=delta, completed_through=0, step=record.trade.filters.step
+        )
+        return replace(state, tp_allocation=allocation)
+
     async def _submit(
         self,
         record: ManagementRecord,
@@ -976,7 +1163,10 @@ class PositionManager:
             current = self._pending(record, intent_id)
             if current is None or current != pending:
                 return record
-            if record.closed and current.command.step.action is not ManageAction.CANCEL_ENTRY:
+            if record.closed and (
+                isinstance(current.command, TakeProfitRequest)
+                or current.command.step.action is not ManageAction.CANCEL_ENTRY
+            ):
                 return await self._retire_unsent_async(
                     record, current, journal_deadline_ns=journal_deadline_ns
                 )
@@ -998,7 +1188,14 @@ class PositionManager:
                 )
             # An exception retains the pending lifetime. Only a later status proof permits a
             # retry; the port owns its original immutable deadline and physical cleanup.
-            progress = await self._execution.submit(deepcopy(current.command), deepcopy(answer))
+            if isinstance(current.command, TakeProfitRequest):
+                if not isinstance(self._execution, TakeProfitExecutionPort):
+                    raise ValueError("MANAGEMENT_ACTUAL_TP_EXECUTION_PORT_REQUIRED")
+                progress = await self._execution.submit_take_profit(
+                    deepcopy(current.command), deepcopy(answer)
+                )
+            else:
+                progress = await self._execution.submit(deepcopy(current.command), deepcopy(answer))
             record = await self._load_async(trade_ref, journal_deadline_ns=journal_deadline_ns)
             return await self._apply_async(
                 record,
@@ -1141,7 +1338,6 @@ class PositionManager:
             _check_never_sent(pending, progress)
         if progress.cumulative_filled < pending.cumulative_filled:
             raise ValueError("cumulative fill cannot regress")
-        step = pending.command.step
         state, closed = self._observed_state(record, pending, progress)
         terminal = progress.state in {
             DispatchState.COMPLETED,
@@ -1159,7 +1355,19 @@ class PositionManager:
         )
         if terminal:
             rest = tuple(p for p in rest if p.command.intent.intent_id != progress.intent_id)
-        moved = step.action is ManageAction.TIGHTEN_STOP and progress.confirmed_stop is not None
+        if terminal and isinstance(pending.command, TakeProfitRequest) and state.tp_allocation is not None:
+            state = replace(
+                state,
+                tp_allocation=release_take_profit(
+                    state.tp_allocation, pending.command.plan,
+                    cumulative_filled=progress.cumulative_filled,
+                ),
+            )
+        moved = (
+            isinstance(pending.command, ManagementRequest)
+            and pending.command.step.action is ManageAction.TIGHTEN_STOP
+            and progress.confirmed_stop is not None
+        )
         return replace(
             record,
             state=state,
@@ -1176,6 +1384,16 @@ class PositionManager:
         record: ManagementRecord, pending: PendingAction, progress: ExecutionProgress
     ) -> tuple[ManageState, bool]:
         state = record.state
+        if isinstance(pending.command, TakeProfitRequest):
+            if (
+                progress.cumulative_filled > pending.command.plan.target.quantity
+                or progress.confirmed_stop is not None
+                or progress.confirmed_trail
+            ):
+                raise ValueError("TP status differs from its original actual order")
+            # Quantity/completion come once from the ordered external native
+            # fill cut. Transport status never applies those fills twice.
+            return state, record.closed
         step = pending.command.step
         with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
             delta = progress.cumulative_filled - pending.cumulative_filled
@@ -1262,7 +1480,12 @@ class PositionManager:
             if owner is None:
                 continue
             try:
-                progress = await self._execution.status(current.command)
+                if isinstance(current.command, TakeProfitRequest):
+                    if not isinstance(self._execution, TakeProfitExecutionPort):
+                        raise ValueError("MANAGEMENT_ACTUAL_TP_EXECUTION_PORT_REQUIRED")
+                    progress = await self._execution.status_take_profit(current.command)
+                else:
+                    progress = await self._execution.status(current.command)
             finally:
                 self._release(intent_id, owner)
             if progress.intent_id != intent_id:
@@ -1280,7 +1503,7 @@ class PositionManager:
                 )
                 continue
             _check_never_sent(current, progress)
-            if current.command.step.action is ManageAction.CANCEL_ENTRY:
+            if isinstance(current.command, ManagementRequest) and current.command.step.action is ManageAction.CANCEL_ENTRY:
                 cancels.append((current, progress))
             elif self._unsent_fate(record, current) is _UnsentFate.REPREPARE:
                 stale.append((current, progress))
@@ -1370,8 +1593,10 @@ class PositionManager:
         with nothing managing it. Useful stale protection is re-prepared for the quantity still
         held; a superseded protective action or a protective action after flat ends.
         """
-        action = old.command.step.action
         stale = old.command.state_ver != record.state.state_ver
+        if isinstance(old.command, TakeProfitRequest):
+            return _UnsentFate.END if stale or record.closed else _UnsentFate.SEND
+        action = old.command.step.action
         if action is ManageAction.CANCEL_ENTRY:
             return _UnsentFate.REPREPARE if stale else _UnsentFate.SEND
         if not stale and not record.closed:
@@ -1509,10 +1734,15 @@ class PositionManager:
         a CANCEL_ENTRY keeps its decided step. A closed record re-prepares only a cancel. One
         request per action, and a CLOSE covers every reduction and the trail (``_covered``).
         """
-        actions = {p.command.step.action for p in retired.pending}
+        actions = {
+            p.command.step.action for p in retired.pending
+            if isinstance(p.command, ManagementRequest)
+        }
         cancels: list[tuple[PendingAction, ManageStep]] = []
         others: list[tuple[PendingAction, ManageStep]] = []
         for old in ended:
+            if isinstance(old.command, TakeProfitRequest):
+                continue
             action = old.command.step.action
             if action is ManageAction.CANCEL_ENTRY:
                 if ManageAction.CANCEL_ENTRY not in actions:
@@ -1592,12 +1822,15 @@ class PositionManager:
         previous, cursor = record.external_fills, cut.cursor
         if previous is None:
             raise ValueError("MANAGEMENT_EXTERNAL_FILL_BASELINE_UNAVAILABLE")
+        # This is Core allocation progress, not a mutable Paper financial fact.
+        cursor = replace(cursor, allocation_fill_id=previous.allocation_fill_id)
         prior_entry, current_entry = previous.owned_entry_quantity, cursor.owned_entry_quantity
         if prior_entry is None or current_entry is None:
             raise ValueError("MANAGEMENT_OWNED_ENTRY_BASELINE_UNAVAILABLE")
         if not self._new_external_cursor(previous, cursor):
             return deepcopy(record)
-        state = self._external_tp(record.state, record.trade.profile, take_profit)
+        state, anchor = self._external_allocation(record, cut, take_profit)
+        cursor = replace(cursor, allocation_fill_id=anchor)
         if cursor == previous and state == record.state:
             return deepcopy(record)
         with localcontext(Context(prec=4 * DECIMAL_MAX_DIGITS, traps=[Inexact])):
@@ -1621,19 +1854,87 @@ class PositionManager:
                 quantity=record.state.quantity if closed else expected,
                 state_ver=record.state.state_ver + 1,
             )
+        updated = self._completed_tp_fills(
+            replace(record, state=state, closed=closed, external_fills=cursor), cut.fills
+        )
+        for progress in cut.take_profit_progress:
+            pending = next(
+                (item for item in updated.pending if item.command.intent.intent_id == progress.intent_id), None
+            )
+            if pending is None:
+                continue
+            if not isinstance(pending.command, TakeProfitRequest):
+                raise ValueError("TP status belongs to another actual command family")
+            if pending.state != progress.state or pending.cumulative_filled != progress.cumulative_filled:
+                updated = self._applied(updated, progress)
         if (
-            not delta
-            and not entry_delta
-            and state == record.state
-            and (cursor.unresolved_take_profits == previous.unresolved_take_profits)
+            not delta and not entry_delta and updated.state == record.state
+            and updated.pending == record.pending and updated.completed_ids == record.completed_ids
+            and cursor.unresolved_take_profits == previous.unresolved_take_profits
+            and cursor.allocation_fill_id == previous.allocation_fill_id
         ):
             return deepcopy(record)
         return deepcopy(
             await self._save_async(
                 record,
-                replace(record, state=state, closed=closed, external_fills=cursor),
+                updated,
                 journal_deadline_ns=journal_deadline_ns,
             )
+        )
+
+    @staticmethod
+    def _completed_tp_fills(
+        record: ManagementRecord, fills: tuple[ManagementFill, ...] | None
+    ) -> ManagementRecord:
+        """Retire original TP commands only with their actual full native fills.
+
+        This shares the external quantity/semantic CAS, not a separate ACK or
+        progress write. A partial/unknown order remains with its real owner.
+        """
+        if fills is None:
+            return record
+        for fill in fills:
+            if (
+                fill.kind is not ManagementFillKind.TAKE_PROFIT or fill.plan is None
+                or fill.intent_id is None or fill.cumulative_filled != fill.plan.target.quantity
+            ):
+                continue
+            pending = next(
+                (item for item in record.pending if item.command.intent.intent_id == fill.intent_id), None
+            )
+            if pending is None:
+                continue
+            if not isinstance(pending.command, TakeProfitRequest) or pending.command.plan != fill.plan:
+                raise ValueError("the full native TP fill differs from its actual original command")
+            record = replace(
+                record,
+                pending=tuple(item for item in record.pending if item is not pending),
+                completed_ids=(*record.completed_ids, fill.intent_id),
+            )
+        return record
+
+    @staticmethod
+    def _external_allocation(
+        record: ManagementRecord, cut: ManagementOpeningFillCut, target: TpSlice | None
+    ) -> tuple[ManageState, tuple[str, str] | None]:
+        previous = record.external_fills
+        if previous is None:
+            raise ValueError("MANAGEMENT_EXTERNAL_FILL_BASELINE_UNAVAILABLE")
+        if record.state.tp_allocation is None:
+            return (
+                PositionManager._external_tp(record.state, record.trade.profile, target),
+                cut.fills[-1].identity
+                if record.original_tp_kind is not None and cut.fills
+                else previous.allocation_fill_id,
+            )
+        if cut.fills is None:
+            return record.state, previous.allocation_fill_id
+        return observe_take_profit_fills(
+            record.trade.profile,
+            record.state,
+            record.trade.filters,
+            cut.fills,
+            after=previous.allocation_fill_id,
         )
 
     async def filled(

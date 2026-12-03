@@ -9,6 +9,8 @@ This owner grants no send authority and never closes its borrowed Store/Writer.
 # ruff: noqa: SLF001 -- Runtime and journal share their original lifecycle within this module.
 from __future__ import annotations
 
+from trader_domain.management_command import ManagementRequest, TakeProfitRequest
+
 import asyncio
 import threading
 from copy import deepcopy
@@ -55,7 +57,7 @@ if TYPE_CHECKING:
     from trader.sys.service.brain_account_context import ContextIdentity, ContextIdentityReader
     from trader_domain.clock import Clock
     from trader_domain.manage_vocab import TpSlice
-    from trader_domain.management_command import ManagementRequest
+    from trader_domain.management_command import ManagementCommand
     from trader_domain.management_horizon import ManagementOperationHorizonV1
     from trader_domain.risk_ports import RiskGate
 
@@ -156,6 +158,8 @@ def _states(
             raise ManagementJournalWireError("management journal revision sequence changed")
         if prior is not None and record.trade != prior.trade:
             raise ManagementJournalWireError("management journal frozen trade changed")
+        if prior is not None and record.original_tp_kind is not prior.original_tp_kind:
+            raise ManagementJournalWireError("management journal frozen TP kind changed")
         previous[record.trade.trade_ref] = record
         found.append((head, document, record))
     return tuple(found)
@@ -191,7 +195,7 @@ def _governing(record: ManagementRecord) -> tuple[object, ...]:
     )
 
 
-def _pending(command: ManagementRequest, record: ManagementRecord) -> None:
+def _pending(command: ManagementCommand, record: ManagementRecord) -> None:
     entry = record.trade.entry
     intent = command.intent
     if (
@@ -214,10 +218,30 @@ def _pending(command: ManagementRequest, record: ManagementRecord) -> None:
         raise ManagementJournalConflictError(reason)
     if pending.command != command:
         raise ManagementJournalConflictError("MANAGEMENT_PENDING_COMMAND_CHANGED")
+    if isinstance(command, TakeProfitRequest):
+        allocation = record.state.tp_allocation
+        if (
+            allocation is None
+            or record.original_tp_kind is not command.kind
+            or allocation.kind is not command.kind
+            or allocation.prices != command.original_prices
+            or record.state.quantity != command.held_quantity
+            or command.plan.target.through <= record.state.tp_filled
+            or any(
+                completed and part > 0
+                for completed, part in zip(
+                    allocation.completed_targets[command.plan.prior_through:command.plan.target.through],
+                    command.plan.target_quantities, strict=True,
+                )
+            )
+        ):
+            raise ManagementJournalConflictError("MANAGEMENT_PENDING_TP_ALLOCATION_CHANGED")
     if (
         record.state.state_ver != command.state_ver
         or record.availability is not ExecutionAvailability.ACTIVE
-        or (record.closed and command.step.action is not ManageAction.CANCEL_ENTRY)
+        or (record.closed and not (
+            isinstance(command, ManagementRequest) and command.step.action is ManageAction.CANCEL_ENTRY
+        ))
     ):
         raise ManagementJournalConflictError("MANAGEMENT_PENDING_STATE_CHANGED")
 
@@ -244,7 +268,7 @@ class NativeManagementAdmission:
         *,
         parent: asyncio.Task[object],
         child: asyncio.Task[object],
-        command: ManagementRequest,
+        command: ManagementCommand,
         reference: str,
         document: bytes,
         record: ManagementRecord,
@@ -459,7 +483,7 @@ class NativeManagementJournalOwner:
         # its transaction or snapshot. No native filesystem I/O runs on Core.
         return self._identity.measure()
 
-    def _original_horizon(self, command: ManagementRequest, measured: ContextIdentity) -> None:
+    def _original_horizon(self, command: ManagementCommand, measured: ContextIdentity) -> None:
         horizon = command.operation_horizon
         if (
             horizon is None
@@ -473,7 +497,7 @@ class NativeManagementJournalOwner:
             raise ManagementJournalConflictError("MANAGEMENT_ORIGINAL_HORIZON_UNAVAILABLE")
 
     async def capture_pending(
-        self, command: ManagementRequest, *, journal_deadline_ns: int
+        self, command: ManagementCommand, *, journal_deadline_ns: int
     ) -> tuple[AuditHead, bytes]:
         """Capture actual current pending DATA; collection is not send authority."""
         captured = deepcopy(command)
@@ -503,7 +527,7 @@ class NativeManagementJournalOwner:
 
     async def recheck_pending(
         self,
-        command: ManagementRequest,
+        command: ManagementCommand,
         core_record_ref: str,
         *,
         journal_deadline_ns: int,
@@ -611,7 +635,7 @@ class NativeManagementJournalOwner:
 
     async def admit_pending(
         self,
-        command: ManagementRequest,
+        command: ManagementCommand,
         core_record_ref: str,
         *,
         runtime: NativeManagementRuntime,
@@ -761,6 +785,8 @@ class NativeManagementJournalOwner:
             raise ManagementJournalConflictError("actual Core journal revision changed")
         if previous is not None and previous.trade != supplied.trade:
             raise ValueError("frozen normal-entry trade changed")
+        if previous is not None and previous.original_tp_kind is not supplied.original_tp_kind:
+            raise ValueError("frozen normal-entry TP kind changed")
         # A failed/uncertain FULL may leave this admission revoked. That
         # is a visible held attempt, not a new fate or automatic retry.
         self._revoke_governing(supplied)

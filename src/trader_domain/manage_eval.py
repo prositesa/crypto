@@ -130,12 +130,17 @@ from trader_domain.manage_vocab import (
     ManageDecision,
     ManageFacts,
     ManageFilters,
+    ManagementFill,
+    ManagementFillKind,
     ManagementIntentState,
     ManageReason,
     ManageState,
     ManageStep,
+    PlannedTakeProfit,
     ReviewDirective,
     ReviewOutcome,
+    TakeProfitKind,
+    TpAllocation,
     TpKind,
     TpSlice,
     TpTarget,
@@ -379,7 +384,9 @@ def trail_activation_level(profile: ExitProfile, *, tick: Decimal) -> Fraction:
     return (math.ceil(count) if sign > 0 else math.floor(count)) * Fraction(tick)
 
 
-def tp_price(profile: ExitProfile, target: TpTarget, *, atr: Decimal, tick: Decimal) -> Fraction:
+def tp_price(
+    profile: ExitProfile, target: TpTarget, *, atr: Decimal | None, tick: Decimal
+) -> Fraction:
     """PM-5: the target's price on the tick toward the entry."""
     sign = side_sign(profile.side)
     entry = Fraction(profile.entry_price)
@@ -387,11 +394,13 @@ def tp_price(profile: ExitProfile, target: TpTarget, *, atr: Decimal, tick: Deci
     if target.kind is TpKind.R_MULTIPLE:
         raw = entry + sign * Fraction(target.value) * risk_distance(profile)
     else:
+        if atr is None:
+            raise ValueError("an initial LEVEL take-profit price needs the actual ATR")
         raw = Fraction(target.value) - sign * max(step, LEVEL_ATR_SHARE * Fraction(atr))
     return toward_entry(raw, entry, step, sign)
 
 
-def tp_prices(profile: ExitProfile, *, atr: Decimal, tick: Decimal) -> tuple[Fraction, ...]:
+def tp_prices(profile: ExitProfile, *, atr: Decimal | None, tick: Decimal) -> tuple[Fraction, ...]:
     """PM-5: every target's price (``tp_price``), each at least one tick beyond the one before
     (the entry for the first). ``ExitProfile`` orders the anchors at entry; only the level offset
     ``max(1 tick, 0.05 ATR)`` and the rounding can bring two prices together later, and then the
@@ -410,6 +419,179 @@ def tp_prices(profile: ExitProfile, *, atr: Decimal, tick: Decimal) -> tuple[Fra
     return tuple(prices)
 
 
+def _tp_parts(parts: Sequence[Fraction], quantity: Fraction) -> tuple[Fraction, ...]:
+    """The captured planner parts consumed by one native cumulative quantity."""
+    left = quantity
+    result: list[Fraction] = []
+    for part in parts:
+        used = min(part, left)
+        result.append(used)
+        left -= used
+    if left:
+        raise ValueError("a native TP quantity exceeds its original planned parts")
+    return tuple(result)
+
+
+def tp_price_vector(
+    profile: ExitProfile, *, atr: Decimal | None, tick: Decimal
+) -> tuple[Decimal, ...]:
+    """The exact original PM-5 planner prices, before any targets are merged."""
+    return tuple(_exact(price) for price in tp_prices(profile, atr=atr, tick=tick))
+
+
+def _tp_plans(
+    filters: ManageFilters,
+    *,
+    prices: tuple[Fraction, ...],
+    quantities: tuple[Fraction, ...],
+    held: Fraction,
+    filled: int,
+) -> tuple[PlannedTakeProfit, ...]:
+    """The single PM-5 clipping/carry/minimum/dust loop, with original parts."""
+    slices: list[PlannedTakeProfit] = []
+    pending: list[Fraction] = []
+    prior, total = filled, _ZERO
+    for index in range(filled, len(prices)):
+        price = prices[index]
+        pending.append(quantities[index])
+        size = min(sum(pending, _ZERO), held - total)
+        parts = _tp_parts(pending, size)
+        if size <= 0:
+            pending = [_ZERO for _ in pending]
+            continue
+        if _below_minimum(filters, size, price):
+            pending = list(parts)
+            continue
+        slices.append(
+            PlannedTakeProfit(
+                target=TpSlice(price=_exact(price), quantity=_exact(size), through=index + 1),
+                prior_through=prior,
+                target_quantities=tuple(_exact(part) for part in parts),
+            )
+        )
+        total += size
+        prior, pending = index + 1, []
+    remainder = held - total
+    if (
+        slices
+        and remainder > 0
+        and _below_minimum(filters, remainder, Fraction(slices[-1].target.price))
+    ):
+        last = slices[-1]
+        slices[-1] = replace(
+            last,
+            target=replace(
+                last.target, quantity=_exact(Fraction(last.target.quantity) + remainder)
+            ),
+            target_quantities=(
+                *last.target_quantities[:-1],
+                _exact(Fraction(last.target_quantities[-1]) + remainder),
+            ),
+        )
+    return tuple(slices)
+
+
+def _tp_allocation(
+    profile: ExitProfile, filters: ManageFilters, allocation: TpAllocation
+) -> TpAllocation:
+    if type(allocation) is not TpAllocation:
+        raise TypeError("the actual original TP allocation is required")
+    if len(allocation.prices) != len(profile.take_profits):
+        raise ValueError("TP allocation belongs to the complete original target vector")
+    floor = Fraction(profile.entry_price)
+    sign = side_sign(profile.side)
+    for price in allocation.prices:
+        actual = _on_step(price, filters.tick, "the original TP price")
+        if sign * (actual - floor) <= 0:
+            raise ValueError("original TP prices remain ordered beyond entry")
+        floor = actual
+    for values in (
+        allocation.quantities,
+        allocation.committed_quantities,
+        allocation.filled_quantities,
+    ):
+        for quantity in values:
+            _on_step(quantity, filters.step, "the original TP budget")
+    return allocation
+
+
+def initial_tp_allocation(
+    profile: ExitProfile,
+    filters: ManageFilters,
+    *,
+    prices: tuple[Decimal, ...],
+    kind: TakeProfitKind,
+    committed_quantities: tuple[Decimal, ...],
+    filled_quantities: tuple[Decimal, ...],
+) -> TpAllocation:
+    """Build from explicit original planner prices and actual budget/fill facts.
+
+    In particular, neither committed nor filled zero is supplied by this API.
+    The source must prove it from its complete original publication.
+    """
+    whole = _on_step(profile.quantity, filters.step, "the first-fill quantity")
+    step = Fraction(filters.step)
+    return _tp_allocation(
+        profile,
+        filters,
+        TpAllocation(
+            prices=prices,
+            quantities=tuple(
+                _exact(floor_step(Fraction(target.fraction) * whole, step))
+                for target in profile.take_profits
+            ),
+            committed_quantities=committed_quantities,
+            filled_quantities=filled_quantities,
+            completed_targets=tuple(False for _ in prices),
+            kind=kind,
+        ),
+    )
+
+
+def reallocate_take_profits(
+    profile: ExitProfile,
+    allocation: TpAllocation,
+    *,
+    entry_delta: Decimal,
+    completed_through: int,
+    step: Decimal,
+) -> TpAllocation:
+    """Assign only new OWN entry quantity to targets not already completed."""
+    if type(entry_delta) is not Decimal or not entry_delta.is_finite() or entry_delta < 0:
+        raise ValueError("actual nonnegative OWN entry delta required")
+    if type(step) is not Decimal or not step.is_finite() or step <= 0:
+        raise ValueError("actual positive quantity step required")
+    delta = _on_step(entry_delta, step, "the OWN entry delta")
+    count = len(profile.take_profits)
+    if (
+        type(allocation) is not TpAllocation
+        or len(allocation.prices) != count
+        or type(completed_through) is not int
+        or not 0 <= completed_through <= count
+    ):
+        raise ValueError("original allocation and actual completed-target prefix required")
+    if not all(allocation.completed_targets[:completed_through]):
+        raise ValueError("the completed prefix differs from the original full-order proofs")
+    unfinished = tuple(index for index in range(count) if not allocation.completed_targets[index])
+    if not delta or not unfinished:
+        return allocation
+    weights = tuple(Fraction(target.fraction) for target in profile.take_profits)
+    remaining_weight = sum((weights[index] for index in unfinished), _ZERO)
+    if remaining_weight <= 0:
+        raise ValueError("unfinished original targets have positive relative shares")
+    quantities = list(allocation.quantities)
+    assigned = _ZERO
+    for index in unfinished:
+        part = (
+            delta - assigned
+            if index == unfinished[-1]
+            else floor_step(delta * weights[index] / remaining_weight, Fraction(step))
+        )
+        quantities[index] = _exact(Fraction(quantities[index]) + part)
+        assigned += part
+    return replace(allocation, quantities=tuple(quantities))
+
+
 def tp_ladder(
     profile: ExitProfile,
     filters: ManageFilters,
@@ -417,6 +599,7 @@ def tp_ladder(
     atr: Decimal,
     quantity: Decimal,
     filled: int,
+    allocation: TpAllocation | None = None,
 ) -> tuple[TpSlice, ...]:
     """PM-5: the take-profit slices still to place for ``quantity`` (the remaining position)
     once ``filled`` TARGETS are used up (``ManageState.tp_filled``): on the tick and the step,
@@ -431,38 +614,227 @@ def tp_ladder(
     step = Fraction(filters.step)
     held = _on_step(quantity, filters.step, "the remaining quantity")
     whole = _on_step(profile.quantity, filters.step, "the entry quantity")
-    if held <= 0 or (profile.take_profits and held > whole):
+    if held <= 0 or (allocation is None and profile.take_profits and held > whole):
         raise ValueError("the remaining quantity lies in (0, the entry quantity]")
     count: object = filled
     if not isinstance(count, int) or not 0 <= filled <= len(profile.take_profits):
         raise ValueError("filled counts the targets used up")
-    prices = tp_prices(profile, atr=atr, tick=filters.tick)
-    slices: list[tuple[Fraction, Fraction, int]] = []
-    carry = _ZERO
-    for index in range(filled, len(prices)):
-        price = prices[index]
-        size = min(
-            floor_step(Fraction(profile.take_profits[index].fraction) * whole, step) + carry,
-            held - sum((q for _, q, _ in slices), _ZERO),
+    if allocation is None:
+        prices = tp_prices(profile, atr=atr, tick=filters.tick)
+        quantities = tuple(
+            floor_step(Fraction(target.fraction) * whole, step) for target in profile.take_profits
         )
-        if size <= 0:
-            carry = _ZERO
-            continue
-        if _below_minimum(filters, size, price):
-            carry = size
-            continue
-        slices.append((price, size, index + 1))
-        carry = _ZERO
-    remainder = held - sum((size for _, size, _ in slices), _ZERO)
-    if slices and remainder > 0 and _below_minimum(filters, remainder, slices[-1][0]):
-        price, size, through = slices[-1]
-        slices[-1] = (price, size + remainder, through)
+    else:
+        allocation = _tp_allocation(profile, filters, allocation)
+        prices = tuple(Fraction(price) for price in allocation.prices)
+        quantities = tuple(
+            Fraction(assigned) - Fraction(used)
+            for assigned, used in zip(
+                allocation.quantities, allocation.filled_quantities, strict=True
+            )
+        )
     return tuple(
-        TpSlice(price=_exact(price), quantity=_exact(size), through=through)
-        for price, size, through in slices
+        plan.target
+        for plan in _tp_plans(
+            filters, prices=prices, quantities=quantities, held=held, filled=filled
+        )
     )
 
 
+def planned_tp_ladder(
+    profile: ExitProfile,
+    filters: ManageFilters,
+    *,
+    quantity: Decimal,
+    filled: int,
+    allocation: TpAllocation,
+) -> tuple[TpAllocation, tuple[PlannedTakeProfit, ...]]:
+    """Plan only the uncovered target budget, retaining actual working quantities.
+
+    A last-slice dust adjustment is explicit in the returned allocation and must
+    be committed with its reservations before any request can be dispatched.
+    """
+    allocation = _tp_allocation(profile, filters, allocation)
+    held = _on_step(quantity, filters.step, "the actual remaining quantity")
+    if held <= 0 or type(filled) is not int or not 0 <= filled <= len(profile.take_profits):
+        raise ValueError("actual positive remaining quantity and completed prefix required")
+    outstanding = sum(
+        (
+            Fraction(committed) - Fraction(used)
+            for committed, used in zip(
+                allocation.committed_quantities, allocation.filled_quantities, strict=True
+            )
+        ),
+        _ZERO,
+    )
+    available = max(_ZERO, held - outstanding)
+    if not available or filled == len(profile.take_profits):
+        return allocation, ()
+    quantities = tuple(
+        _ZERO if completed else Fraction(assigned) - Fraction(committed)
+        for assigned, committed, completed in zip(
+            allocation.quantities, allocation.committed_quantities, allocation.completed_targets, strict=True
+        )
+    )
+    plans = _tp_plans(
+        filters,
+        prices=tuple(Fraction(price) for price in allocation.prices),
+        quantities=quantities,
+        held=available,
+        filled=filled,
+    )
+    required = list(allocation.committed_quantities)
+    for plan in plans:
+        for index, part in enumerate(plan.target_quantities, start=plan.prior_through):
+            required[index] = _exact(Fraction(required[index]) + Fraction(part))
+    assigned = tuple(
+        max(original, needed)
+        for original, needed in zip(allocation.quantities, required, strict=True)
+    )
+    return (
+        allocation
+        if assigned == allocation.quantities
+        else replace(allocation, quantities=assigned),
+        plans,
+    )
+
+
+def reserve_take_profits(
+    allocation: TpAllocation, plans: tuple[PlannedTakeProfit, ...]
+) -> TpAllocation:
+    """Reserve actual new Pending requests in their SAME Core FULL, once."""
+    committed = list(allocation.committed_quantities)
+    for plan in plans:
+        if plan.target.through > len(committed):
+            raise ValueError("planned TP interval exceeds the original target vector")
+        for index, part in enumerate(plan.target_quantities, start=plan.prior_through):
+            committed[index] = _exact(Fraction(committed[index]) + Fraction(part))
+    result = replace(allocation, committed_quantities=tuple(committed))
+    return allocation if result == allocation else result
+
+
+def _tp_fill_parts(plan: PlannedTakeProfit, quantity: Decimal) -> tuple[Fraction, ...]:
+    if type(quantity) is not Decimal or not quantity.is_finite() or quantity < 0:
+        raise ValueError("actual nonnegative cumulative native TP quantity required")
+    return _tp_parts(tuple(Fraction(part) for part in plan.target_quantities), Fraction(quantity))
+
+
+def consume_take_profit(
+    allocation: TpAllocation,
+    plan: PlannedTakeProfit,
+    *,
+    prior_filled: Decimal,
+    cumulative_filled: Decimal,
+) -> TpAllocation:
+    """Debit actual native cumulative deltas against the original captured parts.
+
+    Both cumulative values come from this request's original fill history; the
+    aggregate target vector is never used to guess this request's prior fills.
+    Completion/through is deliberately not produced by this function.
+    """
+    if cumulative_filled < prior_filled or plan.target.through > len(allocation.prices):
+        raise ValueError("original native TP cumulative fills regressed or changed target")
+    before, after = _tp_fill_parts(plan, prior_filled), _tp_fill_parts(plan, cumulative_filled)
+    filled = list(allocation.filled_quantities)
+    for index, (old, new) in enumerate(zip(before, after, strict=True), start=plan.prior_through):
+        filled[index] = _exact(Fraction(filled[index]) + new - old)
+    result = replace(allocation, filled_quantities=tuple(filled))
+    return allocation if result == allocation else result
+
+
+def release_take_profit(
+    allocation: TpAllocation, plan: PlannedTakeProfit, *, cumulative_filled: Decimal
+) -> TpAllocation:
+    """Release only the actual terminal unfilled portion; not an unknown/ACK fate."""
+    used = _tp_fill_parts(plan, cumulative_filled)
+    committed = list(allocation.committed_quantities)
+    for index, (part, filled) in enumerate(
+        zip(plan.target_quantities, used, strict=True), start=plan.prior_through
+    ):
+        committed[index] = _exact(Fraction(committed[index]) - Fraction(part) + filled)
+    result = replace(allocation, committed_quantities=tuple(committed))
+    return allocation if result == allocation else result
+
+
+def completed_take_profit_through(
+    allocation: TpAllocation, plan: PlannedTakeProfit, *, cumulative_filled: Decimal
+) -> tuple[TpAllocation, int]:
+    """Record completed targets only with this original full-order/parts proof."""
+    _tp_fill_parts(plan, cumulative_filled)
+    completed = list(allocation.completed_targets)
+    if cumulative_filled == plan.target.quantity:
+        for index in range(plan.prior_through, plan.target.through):
+            if allocation.filled_quantities[index] == allocation.quantities[index]:
+                completed[index] = True
+    result = allocation if tuple(completed) == allocation.completed_targets else replace(
+        allocation, completed_targets=tuple(completed)
+    )
+    through = next((index for index, done in enumerate(result.completed_targets) if not done), len(completed))
+    return result, through
+
+
+def observe_take_profit_fills(
+    profile: ExitProfile,
+    state: ManageState,
+    filters: ManageFilters,
+    fills: tuple[ManagementFill, ...],
+    *,
+    after: tuple[str, str] | None,
+) -> tuple[ManageState, tuple[str, str] | None]:
+    """Fold the actual ordered native suffix without rebasing prices or policy.
+
+    ``after`` is the original durable allocation cursor. Legacy absence is
+    UNKNOWN, even when a current history happens to be empty. A TP without its
+    original planner binding stops only this semantic fold; the manager still
+    records the publication's independent actual position quantity.
+    """
+    if state.tp_allocation is None or after is None:
+        return state, after
+    if type(fills) is not tuple or any(type(fill) is not ManagementFill for fill in fills):
+        raise TypeError("the complete original ordered owned fill tuple is required")
+    identities = tuple(fill.identity for fill in fills)
+    if len(set(identities)) != len(identities) or after not in identities:
+        raise ValueError("the original allocation fill cursor is absent from native history")
+    allocation, through, cursor = state.tp_allocation, state.tp_filled, after
+    for fill in fills[identities.index(after) + 1 :]:
+        if fill.kind is ManagementFillKind.ENTRY:
+            allocation = reallocate_take_profits(
+                profile,
+                allocation,
+                entry_delta=fill.quantity,
+                completed_through=through,
+                step=filters.step,
+            )
+        elif fill.kind is ManagementFillKind.TAKE_PROFIT:
+            if fill.plan is None:
+                break
+            # The closed constructor requires both actual cumulative facts.
+            if fill.prior_filled is None or fill.cumulative_filled is None:
+                raise ValueError("the actual original TP cumulative facts are missing")
+            allocation = consume_take_profit(
+                allocation,
+                fill.plan,
+                prior_filled=fill.prior_filled,
+                cumulative_filled=fill.cumulative_filled,
+            )
+            allocation, completed = completed_take_profit_through(
+                allocation, fill.plan, cumulative_filled=fill.cumulative_filled
+            )
+            through = max(through, completed)
+        cursor = fill.identity
+    if allocation == state.tp_allocation and through == state.tp_filled:
+        return state, cursor
+    return (
+        replace(
+            state,
+            tp_allocation=allocation,
+            tp_filled=through,
+            state_ver=state.state_ver + int(
+                through != state.tp_filled or allocation.completed_targets != state.tp_allocation.completed_targets
+            ),
+        ),
+        cursor,
+    )
 # ---------------------------------------------------------------------------------------------
 # Time, session and funding
 # ---------------------------------------------------------------------------------------------
@@ -1167,15 +1539,16 @@ def _reduce_fraction(quantity: Decimal, held: Decimal) -> Decimal:
         return quantity / held
 
 
-def management_intent(
+def management_intent(  # noqa: PLR0913 -- The single intent factory also accepts the original TP order kind.
     entry: TradeIntent,
     *,
     trade_ref: str,
     entry_client_id: str | None,
     state: ManageState | ManagementIntentState,
-    step: ManageStep,
+    step: ManageStep | PlannedTakeProfit,
     trigger_ref: str,
     now_ns: int,
+    take_profit_kind: TakeProfitKind | None = None,
 ) -> TradeIntent:
     """Translate OP15's bounded action set through the real TradeIntent validator.
 
@@ -1184,36 +1557,62 @@ def management_intent(
     itself. ``entry`` is the original validated entry intent, ``trade_ref`` and
     ``entry_client_id`` the actual trade identity bound after the first fill.
     """
-    action = INTENT_ACTION_OF[step.action]
-    target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
-    if target is None:
-        raise ValueError("a cancel needs the actual owned entry client id")
-    protection = None
-    if action is IntentAction.MOVE_PROTECTION:
-        protection = ProtectionSpec.model_validate(
-            {
-                "stop": {
-                    "trigger_price": decimal_text(
-                        step.stop if step.stop is not None else state.stop
-                    ),
-                    "working_type": WorkingType.MARK_PRICE.value,
-                },
-                "take_profits": [],
-                "trailing": {
-                    "activation_price": decimal_text(step.activate_price)
-                    if step.activate_price is not None
-                    else None,
-                    "callback_rate": decimal_text(step.callback_rate),
-                }
-                if step.callback_rate is not None
-                else None,
-            }
+    protection: ProtectionSpec | None = None
+    fraction: Decimal | None = None
+    target: str | None
+    order_kind: OrderKind | None
+    order_price: str | None
+    tif: str | None
+    if isinstance(step, PlannedTakeProfit):
+        if type(take_profit_kind) is not TakeProfitKind or step.target.quantity > state.quantity:
+            raise ValueError("an actual TP plan, frozen kind and held quantity are required")
+        action = (
+            IntentAction.CLOSE if step.target.quantity == state.quantity else IntentAction.REDUCE
         )
-    fraction = None
-    if action is IntentAction.REDUCE:
-        if step.quantity is None:
-            raise ValueError("a reduction needs its OP15 quantity")
-        fraction = _reduce_fraction(step.quantity, state.quantity)
+        target = NO_TARGET
+        leg = state.state_ver * len(ManageAction) + step.target.through - 1
+        limit = take_profit_kind is TakeProfitKind.REDUCE_ONLY_LIMIT
+        order_kind = OrderKind.LIMIT if limit else OrderKind.MARKET
+        order_price = decimal_text(step.target.price) if limit else None
+        tif = "GTC" if limit else None
+        if action is IntentAction.REDUCE:
+            fraction = _reduce_fraction(step.target.quantity, state.quantity)
+    else:
+        if take_profit_kind is not None:
+            raise ValueError("a TP kind belongs only to the original TP planner branch")
+        action = INTENT_ACTION_OF[step.action]
+        target = entry_client_id if action is IntentAction.CANCEL_ENTRY else NO_TARGET
+        if target is None:
+            raise ValueError("a cancel needs the actual owned entry client id")
+        leg = state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action)
+        order_kind = (
+            OrderKind.MARKET if action in {IntentAction.CLOSE, IntentAction.REDUCE} else None
+        )
+        order_price, tif = None, None
+        if action is IntentAction.MOVE_PROTECTION:
+            protection = ProtectionSpec.model_validate(
+                {
+                    "stop": {
+                        "trigger_price": decimal_text(
+                            step.stop if step.stop is not None else state.stop
+                        ),
+                        "working_type": WorkingType.MARK_PRICE.value,
+                    },
+                    "take_profits": [],
+                    "trailing": {
+                        "activation_price": decimal_text(step.activate_price)
+                        if step.activate_price is not None
+                        else None,
+                        "callback_rate": decimal_text(step.callback_rate),
+                    }
+                    if step.callback_rate is not None
+                    else None,
+                }
+            )
+        if action is IntentAction.REDUCE:
+            if step.quantity is None:
+                raise ValueError("a reduction needs its OP15 quantity")
+            fraction = _reduce_fraction(step.quantity, state.quantity)
     return TradeIntent.model_validate(
         entry.model_dump(mode="json")
         | {
@@ -1223,12 +1622,10 @@ def management_intent(
             "trigger_ref": trigger_ref,
             # Both stop tightening and the additional trail map to MOVE_PROTECTION.
             # Their existing IntentKey legs must remain distinct in this version.
-            "leg": state.state_ver * len(ManageAction) + tuple(ManageAction).index(step.action),
-            "order_kind": OrderKind.MARKET
-            if action in {IntentAction.CLOSE, IntentAction.REDUCE}
-            else None,
-            "entry_price": None,
-            "time_in_force": None,
+            "leg": leg,
+            "order_kind": order_kind,
+            "entry_price": order_price,
+            "time_in_force": tif,
             "sizing": None,
             "reduce_fraction": decimal_text(fraction) if fraction is not None else None,
             "leverage_request": None,

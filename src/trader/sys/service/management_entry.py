@@ -210,8 +210,9 @@ async def _collect_original_management_call(
 
 def _stored_management_entry(origin: PaperProtectionOrigin) -> NativeManagementEntryOrigin:
     from trader.sys.service.paper_financial_source import NativePaperFinancialUnavailableError  # noqa: PLC0415 -- Concrete native boundary, outside pre-TX2 capture.
+    from trader_domain.paper_protection import primary_plan_document  # noqa: PLC0415 -- Same closed inner-plan reader, preserving the original P10 v3 envelope.
 
-    document = loads_strict(origin.plan_json.encode("ascii"))
+    document = primary_plan_document(origin.plan_json)
     if type(document) is not dict or not isinstance(
         image := document.get("management_entry_json"), str
     ):
@@ -336,7 +337,12 @@ async def open_protected_primary(
     # Policy Q/Pe/R are frozen at the actual first fill. Initial current size and
     # the external cumulative baseline come together from this SAME current cut;
     # an equal current Q never implies that earlier exits were zero.
-    opening, target = _management_fill_capture(captured).opening(trade)
+    fill_capture = _management_fill_capture(captured)
+    opening, target = (
+        fill_capture.opening(trade)
+        if entry.original_tp_kind is None
+        else fill_capture.opening(trade, take_profit_kind=entry.original_tp_kind)
+    )
     await _collect_original_management_call(
         runtime,
         ("open", trade, deadline_ns, opening, target),

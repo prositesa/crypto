@@ -143,6 +143,21 @@ def _closure_matches(
     )
 
 
+def _episode_within_target(case: ProspectiveCaseV1, episode: FinancialEpisodeRecord) -> bool:
+    """Bind original decision and every posted cash event to the declared cut.
+
+    The native lifecycle freezes ending cash at the final closing exit fill.
+    Its fill/funding rows carry event times; boundary ordinals are not times.
+    """
+    document = episode.document
+    event_times = (
+        document.original_risk.original.decision_ns,
+        *(fill.exchange_ns for fill in document.fills),
+        *(income.exchange_ns for income in document.funding),
+    )
+    return all(case.target_start_ns <= at <= case.target_end_ns for at in event_times)
+
+
 def _filled_components(
     case: ProspectiveCaseV1,
     closure: ProspectiveCaseClosureV1,
@@ -159,6 +174,7 @@ def _filled_components(
         hashlib.sha256(episode.canonical_bytes()).hexdigest()
         != closure.financial_episode_record_sha256
         or document.job.digest() != case.job_sha256
+        or not _episode_within_target(case, episode)
         or document.job.context.book is not RiskBook.BACKTEST
         or not document.job.context.hypothetical
         or document.profile.value != case.execution_profile
@@ -190,6 +206,12 @@ def outcome_from_case_closure(
     risk_unit/net_r. Missing FX/cost/horizon/partial-fill facts remain UNKNOWN.
     """
     components = closure.component_refs
+    if episode is not None:
+        components = _refs(
+            components,
+            (episode.digest(),),
+            () if episode.document.source_ref is None else (episode.document.source_ref,),
+        )
 
     def unknown(
         reason: str, *, status: OutcomeStatus = OutcomeStatus.UNKNOWN

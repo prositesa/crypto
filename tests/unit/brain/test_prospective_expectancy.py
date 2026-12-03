@@ -183,7 +183,10 @@ def closure(
 
 def _native_fields(value: BaseModel) -> dict[str, object]:
     """Preserve original strict dataclass values during validated fixture construction."""
-    return {name: getattr(value, name) for name in type(value).model_fields}
+    return {
+        field.alias or name: getattr(value, name)
+        for name, field in type(value).model_fields.items()
+    }
 
 
 def filled_record(original: OriginalCaseJob) -> FinancialEpisodeRecord:
@@ -257,7 +260,7 @@ def test_original_registration_covers_all_jobs_without_replacing_the_grid_hash()
         )
     raw = declaration.canonical_bytes()
     assert ProspectiveCaseSetV1.from_bytes(raw) == declaration
-    changed = {**declaration.manifest.model_dump(), "cases": (cases[0].case, cases[0].case)}
+    changed = {**_native_fields(declaration.manifest), "cases": (cases[0].case, cases[0].case)}
     with pytest.raises(ValidationError, match="once"):
         type(declaration.manifest).model_validate(changed)
 
@@ -278,10 +281,10 @@ def test_closed_case_codec_keeps_actual_cancelled_partial_and_rejects_missing_ca
     assert native.coverage.order_status is OrderStatus.CANCELED
     with pytest.raises(ValidationError, match="cash"):
         ProspectiveCaseClosureV1.model_validate(
-            {**native.model_dump(), "native_net_cashflow": None}
+            {**_native_fields(native), "native_net_cashflow": None}
         )
     with pytest.raises(ValidationError):
-        ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "accepted": True})
+        ProspectiveCaseClosureV1.model_validate({**_native_fields(native), "accepted": True})
 
 
 def test_filled_case_uses_frozen_declared_risk_and_never_the_postfill_trade_r() -> None:
@@ -380,14 +383,16 @@ def test_short_horizon_and_cross_case_binding_stay_unknown_without_renewal() -> 
     native = closure(declaration, original.case, OutcomeStatus.NOT_FILLED)
     assert native.coverage is not None
     short = CaseClosureEvidenceV1.model_validate(
-        {**native.coverage.model_dump(), "covered_through_ns": original.case.target_end_ns - 1}
+        {**_native_fields(native.coverage), "covered_through_ns": original.case.target_end_ns - 1}
     )
-    incomplete = ProspectiveCaseClosureV1.model_validate({**native.model_dump(), "coverage": short})
+    incomplete = ProspectiveCaseClosureV1.model_validate(
+        {**_native_fields(native), "coverage": short}
+    )
     outcome = outcome_from_case_closure(declaration, original.case, incomplete, episode=None)
     assert outcome.status is OutcomeStatus.UNKNOWN
     assert outcome.net_pnl is None
     crossed = ProspectiveCaseClosureV1.model_validate(
-        {**native.model_dump(), "case_manifest_sha256": "f" * 64}
+        {**_native_fields(native), "case_manifest_sha256": "f" * 64}
     )
     assert (
         outcome_from_case_closure(declaration, original.case, crossed, episode=None).status

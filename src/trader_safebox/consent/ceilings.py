@@ -59,6 +59,8 @@ COOLDOWN_MAX_H: Final = 24 * 365
 CHARTER_DEFAULT_BYTES: Final = 3 * 1024
 CHARTER_MIN_BYTES: Final = 1024
 CHARTER_MAX_BYTES: Final = 16 * 1024
+# Existing strict int_key / I-JSON interoperability bound, not a new policy ceiling.
+KEY_INTAKE_MAX_INT: Final = (1 << 53) - 1
 ACTOR_DEFAULTS: Final = "SYSTEM_DEFAULTS"
 ACTOR_HIM: Final = "HUMAN_SAFEBOX"
 ACTOR_RELEASE: Final = "SYSTEM_RELEASE"
@@ -120,6 +122,58 @@ class Direction(StrEnum):
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class VenueKeyIntakePolicy:
+    """Four HUMAN-owned values; this DATA grants no device or activation authority."""
+
+    ttl_s: int
+    max_per_10min: int
+    max_failures: int
+    lockout_s: int
+
+    def __post_init__(self) -> None:
+        _check_key_intake(self)
+
+
+def _check_key_intake(policy: VenueKeyIntakePolicy) -> None:
+    if any(
+        type(value) is not int or not 1 <= value <= KEY_INTAKE_MAX_INT
+        for value in (policy.ttl_s, policy.max_per_10min, policy.max_failures, policy.lockout_s)
+    ):
+        raise CeilingError("venue key intake policy holds four positive I-JSON integers")
+
+
+def _key_intake_int(value: object) -> int:
+    if type(value) is not int or not 1 <= value <= KEY_INTAKE_MAX_INT:
+        raise CeilingError("venue key intake policy holds positive I-JSON integers")
+    return value
+
+
+def _key_intake_from(value: object) -> VenueKeyIntakePolicy:
+    if not isinstance(value, dict) or set(value) != {
+        "ttl_s",
+        "max_per_10min",
+        "max_failures",
+        "lockout_s",
+    }:
+        raise CeilingError("venue key intake policy holds exactly its four values")
+    return VenueKeyIntakePolicy(
+        ttl_s=_key_intake_int(value["ttl_s"]),
+        max_per_10min=_key_intake_int(value["max_per_10min"]),
+        max_failures=_key_intake_int(value["max_failures"]),
+        lockout_s=_key_intake_int(value["lockout_s"]),
+    )
+
+
+def _key_intake_document(policy: VenueKeyIntakePolicy) -> dict[str, int]:
+    return {
+        "ttl_s": policy.ttl_s,
+        "max_per_10min": policy.max_per_10min,
+        "max_failures": policy.max_failures,
+        "lockout_s": policy.lockout_s,
+    }
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class CeilingSet:
     """His numbers as he edits them on the safe-box page (the guard constants are the image's)."""
 
@@ -130,6 +184,8 @@ class CeilingSet:
     allowed_families: tuple[Family, ...]
     # None preserves an older canonical document exactly; its effective default is 3 KiB.
     brain_charter_max_bytes: int | None = None
+    # None preserves the exact legacy document; effective policy comes from this image.
+    venue_key_intake: VenueKeyIntakePolicy | None = None
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -205,6 +261,8 @@ def check(numbers: CeilingSet) -> CeilingSet:
         type(cap) is not int or not CHARTER_MIN_BYTES <= cap <= CHARTER_MAX_BYTES
     ):
         raise CeilingError("brain.charter.max_bytes is a whole number from 1024 to 16384")
+    if numbers.venue_key_intake is not None:
+        _check_key_intake(numbers.venue_key_intake)
     _check_liquidity(numbers.liquidity)
     for name, table in (
         ("max_spread_bps", numbers.liquidity.max_spread_bps),
@@ -226,7 +284,13 @@ def parse_numbers(values: object, gap_budget: object, document: bytes) -> Ceilin
         raise CeilingError(str(exc)) from None
     expected = {"format", "document", "liquidity", "max_slippage_bps", "allowed_families"}
     if (
-        set(loaded) not in (expected, expected | {"brain_charter_max_bytes"})
+        set(loaded)
+        not in (
+            expected,
+            expected | {"brain_charter_max_bytes"},
+            expected | {"venue_key_intake"},
+            expected | {"brain_charter_max_bytes", "venue_key_intake"},
+        )
         or loaded["format"] != NUMBERS_FORMAT
     ):
         raise CeilingError("numbers.default.json has exactly its format-1 fields")
@@ -286,6 +350,11 @@ def _numbers(values: object, gap_budget: object, loaded: Mapping[str, object]) -
             max_slippage_bps=_family_map(loaded.get("max_slippage_bps"), "max_slippage_bps"),
             allowed_families=allowed,
             brain_charter_max_bytes=charter_limit,
+            venue_key_intake=(
+                _key_intake_from(loaded["venue_key_intake"])
+                if "venue_key_intake" in loaded
+                else None
+            ),
         )
     )
 
@@ -313,6 +382,8 @@ def document_of(numbers: CeilingSet) -> dict[str, object]:
     }
     if numbers.brain_charter_max_bytes is not None:
         document["brain_charter_max_bytes"] = numbers.brain_charter_max_bytes
+    if numbers.venue_key_intake is not None:
+        document["venue_key_intake"] = _key_intake_document(numbers.venue_key_intake)
     return document
 
 
@@ -325,7 +396,12 @@ def numbers_of(document: Mapping[str, object]) -> CeilingSet:
         "max_slippage_bps",
         "values",
     }
-    if set(document) not in (expected, expected | {"brain_charter_max_bytes"}):
+    if set(document) not in (
+        expected,
+        expected | {"brain_charter_max_bytes"},
+        expected | {"venue_key_intake"},
+        expected | {"brain_charter_max_bytes", "venue_key_intake"},
+    ):
         raise CeilingError("a ceiling set holds exactly its five parts")
     return _numbers(document["values"], document["gap_budget"], document)
 
@@ -410,7 +486,9 @@ def charter_max_bytes(numbers: CeilingSet) -> int:
     return CHARTER_DEFAULT_BYTES if value is None else value
 
 
-def direction(old: CeilingSet, new: CeilingSet) -> Direction:
+def direction(
+    old: CeilingSet, new: CeilingSet, *, image_intake_policy: VenueKeyIntakePolicy | None = None
+) -> Direction:
     """TIGHTER, LOOSER, MIXED or SAME, per value against the bot's room."""
     looser = tighter = False
 
@@ -427,6 +505,25 @@ def direction(old: CeilingSet, new: CeilingSet) -> Direction:
         before, after = old.values[key], new.values[key]
         if isinstance(before, Decimal) and isinstance(after, Decimal):
             compare(before, after, higher_is_looser=key in LOOSER_WHEN_HIGHER)
+    before_intake = (
+        old.venue_key_intake if old.venue_key_intake is not None else image_intake_policy
+    )
+    after_intake = new.venue_key_intake if new.venue_key_intake is not None else image_intake_policy
+    if before_intake is None or after_intake is None:
+        looser = looser or (before_intake is None and after_intake is not None)
+        tighter = tighter or (before_intake is not None and after_intake is None)
+    else:
+        for before_intake_value, after_intake_value, higher_is_looser in (
+            (before_intake.ttl_s, after_intake.ttl_s, True),
+            (before_intake.max_per_10min, after_intake.max_per_10min, True),
+            (before_intake.max_failures, after_intake.max_failures, True),
+            (before_intake.lockout_s, after_intake.lockout_s, False),
+        ):
+            compare(
+                Decimal(before_intake_value),
+                Decimal(after_intake_value),
+                higher_is_looser=higher_is_looser,
+            )
     compare(Decimal(charter_max_bytes(old)), Decimal(charter_max_bytes(new)), higher_is_looser=True)
     if old.gap_budget_on != new.gap_budget_on:
         looser, tighter = (True, tighter) if old.gap_budget_on else (looser, True)
@@ -538,6 +635,9 @@ class CeilingStore:
         self._clock = clock
         self._defaults = defaults
         self._image = constants_of(defaults)
+        # Read the original manifest-bound image DATA once, before any ledger/actor lock.
+        image_numbers, _image_defaults = image_defaults()
+        self._image_intake_policy = image_numbers.venue_key_intake
         with ledger.atomic() as tx:
             tx.execute(_TABLE)
             if not tx.execute("SELECT version FROM ceiling_set LIMIT 1"):
@@ -642,6 +742,25 @@ class CeilingStore:
     def numbers(self) -> CeilingSet:
         return self._current[1]
 
+    def _effective_key_intake(self, numbers: CeilingSet) -> VenueKeyIntakePolicy | None:
+        policy = numbers.venue_key_intake
+        if policy is None:
+            policy = self._image_intake_policy
+        if policy is not None:
+            _check_key_intake(policy)
+        return policy
+
+    def venue_key_intake(self) -> VenueKeyIntakePolicy | None:
+        """Current published policy; a legacy document's bytes/hash stay unchanged."""
+        return self._effective_key_intake(self._current[1])
+
+    def venue_key_intake_in(self, transaction: LedgerTransaction) -> VenueKeyIntakePolicy | None:
+        """Actual committed policy inside the same owned ledger transaction."""
+        self._ledger.require_transaction(transaction)
+        self._ledger.verify()
+        (_view, numbers), _constants = self._attested()
+        return self._effective_key_intake(numbers)
+
     def charter_max_bytes(self) -> int:
         """Current committed SafeBox-owned value; legacy documents retain their old hash."""
         return charter_max_bytes(self._current[1])
@@ -684,6 +803,8 @@ class CeilingStore:
         old_view, old_numbers = self._current
         if numbers.brain_charter_max_bytes is None:
             numbers = replace(numbers, brain_charter_max_bytes=old_numbers.brain_charter_max_bytes)
+        if numbers.venue_key_intake is None:
+            numbers = replace(numbers, venue_key_intake=old_numbers.venue_key_intake)
         checked = check(numbers)
         if charter_max_bytes(checked) > charter_max_bytes(old_numbers):
             raise CeilingError("brain.charter.max_bytes increase requires B12 latency evidence")
@@ -693,11 +814,17 @@ class CeilingStore:
             version=old_view.version + 1,
             prev=old_view.sha256,
             actor=ACTOR_HIM,
-            way=direction(old_numbers, checked),
+            way=direction(old_numbers, checked, image_intake_policy=self._image_intake_policy),
             consent_id=consent_id,
         )
         self._pending = (new_view, checked)
-        return Saved(old=old_view, new=new_view, direction=direction(old_numbers, checked))
+        return Saved(
+            old=old_view,
+            new=new_view,
+            direction=direction(
+                old_numbers, checked, image_intake_policy=self._image_intake_policy
+            ),
+        )
 
     def committed(self) -> None:
         """The transaction of the last ``save`` or ``release`` committed: it is now in force."""

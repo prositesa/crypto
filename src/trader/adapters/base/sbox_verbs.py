@@ -390,6 +390,14 @@ def _ceiling_map(value: object) -> dict[str, Decimal]:
     return {key: _ceiling_number(item) for key, item in value.items()}
 
 
+def _ceiling_intake_policy(value: object) -> bool:
+    return (
+        type(value) is dict
+        and set(value) == {"ttl_s", "max_per_10min", "max_failures", "lockout_s"}
+        and all(type(item) is int and 1 <= item <= (1 << 53) - 1 for item in value.values())
+    )
+
+
 def _ceiling_expected_view(
     numbers: object, constants: object, view: CeilingView
 ) -> dict[str, object]:
@@ -406,6 +414,27 @@ def _ceiling_expected_view(
                 "gap_budget",
                 "brain_charter_max_bytes",
             },
+            {
+                "values",
+                "liquidity",
+                "max_slippage_bps",
+                "allowed_families",
+                "gap_budget",
+                "venue_key_intake",
+            },
+            {
+                "values",
+                "liquidity",
+                "max_slippage_bps",
+                "allowed_families",
+                "gap_budget",
+                "brain_charter_max_bytes",
+                "venue_key_intake",
+            },
+        )
+        or (
+            "venue_key_intake" in numbers
+            and not _ceiling_intake_policy(numbers["venue_key_intake"])
         )
         or (
             "brain_charter_max_bytes" in numbers

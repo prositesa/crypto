@@ -73,13 +73,15 @@ def _cycle(rig: timing.Rig) -> BrainCycleEngine:
 
 
 async def _close_cycle(engine: BrainCycleEngine, task: asyncio.Task[CycleRun]) -> None:
-    if not task.done():
-        task.cancel()
-        with suppress(asyncio.CancelledError):
-            await task
-    else:
-        task.result()
-    await engine.close()
+    try:
+        if not task.done():
+            task.cancel()
+            with suppress(asyncio.CancelledError):
+                await task
+        else:
+            task.result()
+    finally:
+        await engine.close()
 
 
 @pytest.mark.parametrize("proof", ["role_cap", "attest_permit"])

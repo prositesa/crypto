@@ -4686,6 +4686,56 @@ class NativePaperFinancialSource:
         paper.owner.call(_in_job_scope(check))
         _bound(self)
 
+    async def _entry_cancel_writer_read[T](
+        self,
+        paper: PaperRepository,
+        read: Callable[[WriterConnection], T],
+        *,
+        deadline_ns: int,
+    ) -> T:
+        """One existing Writer READ, finite observer, original physical retirement."""
+        origin, binding = _economic_bound(self)
+        economic = binding.economic
+        now = origin.clock.monotonic_ns()
+        if (
+            economic is None
+            or _paper(binding) is not paper
+            or type(deadline_ns) is not int
+            or now >= deadline_ns
+        ):
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_ORIGINAL_READ_REQUIRED")
+        # The actual Writer owns this same job and its _admitted_work retires it
+        # before Future completion. No new Task, executor, FULL or authority.
+        native = paper.owner._submit_work(read)
+        bridge = asyncio.wrap_future(native)
+        observer_left = False
+
+        def observed(done: asyncio.Future[T]) -> None:
+            if done.cancelled():
+                return
+            failure = done.exception()
+            if (
+                observer_left
+                and failure is not None
+                and all(failure is not previous for previous in economic.failures)
+            ):
+                economic.failures.append(failure)
+
+        bridge.add_done_callback(observed)
+        try:
+            remaining = deadline_ns - origin.clock.monotonic_ns()
+            if remaining <= 0:
+                raise TimeoutError("PAPER_ENTRY_CANCEL_READ_OBSERVER_EXPIRED")
+            async with asyncio.timeout(remaining / NS_PER_S):
+                return await asyncio.shield(bridge)
+        finally:
+            # A timed-out/withdrawn observer never cancels the original READ.
+            # Writer close/barriers still drain it. This done check observes an
+            # error only; it is not physical completion or financial permission.
+            observer_left = True
+            if bridge.done():
+                observed(bridge)
+
     async def _read_original_system_origin(
         self,
         actor: object,
@@ -4708,12 +4758,13 @@ class NativePaperFinancialSource:
         before = owner.repository._capture_root()
         if methods["_snapshot"](actor) != expected_machine:
             raise NativePaperFinancialUnavailableError("PAPER_SYSTEM_ORIGIN_MACHINE_REQUIRED")
-        async with asyncio.timeout((deadline - now) / NS_PER_S):
-            result = await paper.owner.run(
-                lambda writer: PaperRepository._native_system_origin_read(
-                    paper, writer, key, expected_machine, deadline_ns=deadline
-                )
-            )
+        result = await self._entry_cancel_writer_read(
+            paper,
+            lambda writer: PaperRepository._native_system_origin_read(
+                paper, writer, key, expected_machine, deadline_ns=deadline
+            ),
+            deadline_ns=deadline,
+        )
         if (
             asyncio.current_task() is not task
             or _financial_root_changed(owner.repository, before)
@@ -4781,10 +4832,12 @@ class NativePaperFinancialSource:
         ):
             raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_ACTOR_REQUIRED")
         owner, _engine, methods = _economic_actor(economic, source=self)
+        now = origin.clock.monotonic_ns()
+        deadline = min(deadline_ns, now + origin.read_wait_ns)
+        if now >= deadline:
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_READ_EXPIRED")
         machine = methods["_snapshot"](actor)
-        record, raw = await self.read_entry_cancel_origin(
-            actor, key, machine, deadline_ns=deadline_ns
-        )
+        record, raw = await self.read_entry_cancel_origin(actor, key, machine, deadline_ns=deadline)
         _data, _primary, _initial, _current, request, original = native_entry_cancel_data(raw)
         if original != record:
             raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_KEY_CHANGED")
@@ -4792,16 +4845,16 @@ class NativePaperFinancialSource:
         digest = sha256(
             canonical_json(("CANCEL_ORDER", _model_json(request))).encode("ascii")
         ).hexdigest()
-        now = origin.clock.monotonic_ns()
-        deadline = min(deadline_ns, now + origin.read_wait_ns)
-        if now >= deadline:
+        if origin.clock.monotonic_ns() >= deadline:
             raise NativePaperFinancialUnavailableError("PAPER_ENTRY_CANCEL_RESULT_READ_EXPIRED")
         paper = _paper(binding)
         before = owner.repository._capture_root()
-        result = await paper.owner.run(
+        result = await self._entry_cancel_writer_read(
+            paper,
             lambda writer: paper._native_entry_cancel_result(
                 writer, key, machine, operation_id, digest, deadline_ns=deadline
-            )
+            ),
+            deadline_ns=deadline,
         )
         if (
             asyncio.current_task() is not task

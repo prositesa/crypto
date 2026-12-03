@@ -1628,7 +1628,10 @@ def _prepare_entry_cancel_system(
         record != captured.record
         or data["phase"] != captured.phase.value
         or dict(machine.dispatches).get(primary.key) != data["primary_json"]
-        or dict(machine.orders).get(primary.key) != data["current_order_json"]
+        or (
+            captured.phase is not NativePaperSystemPhase.O2
+            and dict(machine.orders).get(primary.key) != data["current_order_json"]
+        )
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_ACTUAL_MACHINE_TARGET_REQUIRED")
     old = dict(machine.dispatches).get(record.key)

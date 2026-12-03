@@ -266,3 +266,71 @@ def test_original_cancel_full_recovers_sent_metadata_from_same_files(
             asyncio.run(_resume_actual_cancel_files(saved, store, rig, streams, monkeypatch))
         finally:
             store.close()
+
+
+def test_original_cancel_receipt_settles_after_observer_withdrawal(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, crossing_peer: _CrossingPeer
+) -> None:
+    complete = paper_financial_source.NativePaperFinancialSource._complete_primary_observed
+    commit = NativePaperRiskRepository.commit_system_async
+    settled: list[DispatchKey] = []
+    withdrawn: list[asyncio.Task[object]] = []
+    message = "original cancel observer withdraw"
+
+    async def withdraw_after_full(
+        source: paper_financial_source.NativePaperFinancialSource,
+        operation: _EconomicOperation | _MarketOperation,
+        result: object,
+    ) -> None:
+        if (
+            isinstance(operation, paper_financial_source._EconomicOperation)
+            and operation.entry_cancel is not None
+        ):
+            stage = operation.entry_cancel
+            assert operation.phase.physical is not None
+            assert operation.phase.reaped
+            assert operation.phase.installed
+            assert stage.task is not asyncio.current_task()
+            withdrawn.append(stage.task)
+            stage.task.cancel(message)
+            clock = stage.actor._owner.clock
+            await asyncio.sleep(max(0, operation.deadline_ns - clock.monotonic_ns() + 1) / NS_PER_S)
+            assert clock.monotonic_ns() >= operation.deadline_ns
+        await complete(source, operation, result)
+
+    async def observe_only_actual_outcome(
+        repository: NativePaperRiskRepository, captured: _NativePaperSystemInput
+    ) -> bool:
+        applied = await commit(repository, captured)
+        if (
+            captured.record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+            and captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
+        ):
+            actor = captured.actor()
+            assert type(actor) is NativePaperOrderRecords
+            assert actor.dispatch_state(captured.record.key) == "OUTCOME"
+            task = asyncio.current_task()
+            assert task is not None
+            assert task in withdrawn
+            assert task.cancelling()
+            settled.append(captured.record.key)
+        return applied
+
+    monkeypatch.setattr(
+        paper_financial_source.NativePaperFinancialSource,
+        "_complete_primary_observed",
+        withdraw_after_full,
+    )
+    monkeypatch.setattr(
+        NativePaperRiskRepository, "commit_system_async", observe_only_actual_outcome
+    )
+    assert crossing_peer.crossed is None
+    with pytest.raises((asyncio.CancelledError, BaseExceptionGroup)) as actual:
+        asyncio.run(
+            expiry_cases._actual_expiry(tmp_path, monkeypatch, require_unlocked=True, dormant=True)
+        )
+    assert len(withdrawn) == 1
+    assert len(settled) == 1
+    errors = _leaves(actual.value)
+    assert all(isinstance(error, asyncio.CancelledError) for error in errors)
+    assert any(error.args == (message,) for error in errors)

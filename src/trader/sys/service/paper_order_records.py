@@ -886,20 +886,19 @@ def _recovery_origin_data(
     key: DispatchKey,
     record: DispatchRecord,
     origin_json: str,
-    machine: NativePaperMachineSnapshot,
 ) -> dict[str, Any]:
     origin = loads_strict(origin_json.encode("ascii"))
     if type(origin) is not dict:
         raise InvalidCommit("PAPER_SYSTEM_RECOVERY_TYPED_ORIGIN_REQUIRED")
     if key.purpose is DispatchPurpose.CANCEL_ENTRY:
-        data, primary, _initial, _current, _request, original_record = native_entry_cancel_data(
+        _data, _primary, _initial, _current, _request, original_record = native_entry_cancel_data(
             origin_json
         )
-        if (
-            original_record != record
-            or dict(machine.orders).get(primary.key) != data["current_order_json"]
-        ):
+        if original_record != record:
             raise InvalidCommit("PAPER_ENTRY_CANCEL_RECOVERY_ACTUAL_TARGET_REQUIRED")
+        # O2 records only that this immutable cancel never committed TX2.
+        # Its historical PRIMARY may have filled or become terminal since TX1;
+        # fresh sending still reads and validates the actual current order.
     elif origin.get("format") != "trader.native-setting-origin.v1":
         raise InvalidCommit("PAPER_SYSTEM_RECOVERY_TYPED_ORIGIN_REQUIRED")
     return origin
@@ -942,7 +941,7 @@ async def _recover_system_created(
         or type(origin_json) is not str
     ):
         raise InvalidCommit("PAPER_SYSTEM_RECOVERY_ORIGIN_OR_CURRENTNESS_CHANGED")
-    origin = _recovery_origin_data(key, record, origin_json, machine)
+    origin = _recovery_origin_data(key, record, origin_json)
     # Preserve actual original parent JSON; only this non-SEND phase changes.
     origin["phase"], origin["outcome_json"] = "O2", None
     evidence = LocalEvidence(LocalAction.RESTART_NO_TX2, now)

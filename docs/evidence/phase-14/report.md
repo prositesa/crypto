@@ -287,6 +287,21 @@ affected Ruff/format/mypy/compile pass. The 25 new actual synchronous-consumer c
 13 original narrow-read cases and original audit-cut causal case are UNRUN; no
 runtime before/after, latency, native or phase acceptance is claimed.
 
+Two bounded financial-source successors are now published on the actual P12
+carrier, preserving beacf326 rather than importing its whole closure here.
+c356febb504508fef5cc96eff23b0c208054d53a narrows the original PatternDrawReader
+child horizon without recursively re-entering a public repository budget; its
+16 pattern and13 original narrow-read controls remain UNRUN.
+ce86507bcc1ff05acf396e5832664a1128fbd11b adds only typed registration metadata
+and its direct controls, using the same original RegistrationSource, exact
+JobSpec identities and supplied public-owner receipts/cuts. Its source deadline
+repair stops between original job digests;12 controls remain UNRUN. Opaque
+pair/role/stratum refs never become a matching grammar or executed supplier.
+Specific registration proof, matching execution, discovery/confirmation clock
+mapping and the numeric boundary remain explicit HOLD. Both successors have
+the same integrated source-C0 review and affected static passes; no candidate,
+statistical/runtime/native or phase acceptance follows.
+
 ## Existing source and evidence
 
 The preserved lane is `3caaf9b6c8e40089de0aa5491f795ae11b8402ac`: 39 learning

@@ -25,6 +25,19 @@ reference, not native ENTRY custody. Same integrated source review C0 and scoped
 Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade below,
 with qualifying/native acceptance still open.
 
+Latest failed/affected Linux result on exact
+`94eb705feab1751cbfc2c90451a4b928da1c3bb4`: **176PASS/0FAIL** in37.76s,
+with no skips or deselection. This executed the repaired canonical ENTRY custody
+reopen/replay/cancellation paths, original P9 per-horizon role evidence, legacy
+records, normalizer, training runtime and PaperObservation exact-R consumers.
+The four prior ENTRY codec failures did not recur. Source was clean and unchanged
+before/after; exact owned Docker query was empty, with no native or SSH dispatch.
+Official archive3323B/7members,
+SHAa07f4c3ed437f0ea9f4d921d97419e31fd356d7e867e644fb1f8afb33b690922,
+verified all member bytes and CRCs. This is DIAGNOSTIC_NOT_QUALIFYING, not phase
+acceptance. Actual contiguous native ENTRY recovery/ACK, mandatory pre-entry
+context, policy production binding and terminal reconciliation remain open.
+
 The original PAPER stop-to-completion path now passed in Linux on exact
 `35873bdfe256089dad4b39b67dd090f5779da1fa`: the real owned PAPER order/stop publishes
 one TRADE_COMPLETED in the original checkpoint FULL. The selected compiled-rule
@@ -32,8 +45,9 @@ and original P10 factory controls also passed. The complete diagnostic selected
 56 cases: **48PASS/8FAIL**, no skips/deselection, pytest step445.6s. Open failures
 are two real terminal-reconciliation debt assertions, one cancellation control
 waiting on the wrong outer observer, one older direct checkpoint fill join,
-and four auxiliary ENTRY envelope reopen/replay codec mismatches. These are
-being repaired at their original source; no guard/debt is cleared to pass a test.
+and four auxiliary ENTRY envelope reopen/replay codec mismatches. The latter
+passed in the176-case follow-up above; the native debt causes are still being
+measured without clearing a guard/debt to pass a test.
 This is DIAGNOSTIC_NOT_QUALIFYING and no native/router/phase acceptance follows.
 Official archive16,042,129B,
 SHAad641071dfed46fbe83f48c806aa032f3813f7612f8b18c622a2efdb488eee83,

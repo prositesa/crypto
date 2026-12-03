@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- SHARED-TOOL READY 2026-12-03 (P16 Root01a23746 / helper p16_runtime_contract / phase16-final / win-naji, P6 scoped release): isolated codex/p16-native-currentmain-20261203 contains exactmainfe5d5d1154 by ordinary merge; original5eb3f46a5b native worktree/branch and PR277 stay unchanged. Product3 and all7 prior B-scope roots retain exact original bytes/AST; source C0 reused only for unchanged product, new PG/qualification UNRUN. All currentmain foreign HANDOFF claims, PR265 test4/5 and original6/7 literal rows/controls/inventory-UNRUN remain intact. No PG/Linux/SSH/probe/allocation/readback/adoption, broker queue or capacity change; offer only for Root coordination.
+
 - LIVE-RECORDER RELEASE 2026-12-02: head b1cb32e991 is on main via PR278. Shared manifest installs start-public-market.sh and live.json before the reload that retires combined live and starts live-binance, live-bybit, and live-okx. trader-vps is not stopped.
 
 - P18 DECISION/CLAIM 2026-12-02 Root Codex01a2376f-1d38 / phase18-closure / win-naji: P18-RESUME-TEST6-20261202 resumes claude/p18-lane through final closure. Own obs/P18 direct security leaves, new audit verification helpers and phase18 evidence; preserve P6 service/Store/config/image/MANIFEST and P7/P17 portal/frontend/assets. Native test6 shares P16 physical one-job lock after x86 and official capacity admission; actual jobs0. Direct phase-conversation coordination authorized. Saved bf9069 source composed with main; acceptance OPEN. One remaining list: lane docs/evidence/phase-18/report.md.

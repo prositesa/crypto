@@ -69,8 +69,16 @@ TARGETS = {
     "test": TARGET,
     "test2": RouterTarget("root@172.31.0.4", 22, "", "test2"),
     "test3": RouterTarget("root@172.31.0.5", 22, "", "test3"),
+    "test6": RouterTarget("root@172.31.0.8", 22, "", "test6"),
+    "test7": RouterTarget("root@172.31.0.9", 22, "", "test7"),
 }
-HOSTNAMES = {"test": "trader-test", "test2": "trader-test2", "test3": "trader-test3"}
+HOSTNAMES = {
+    "test": "trader-test",
+    "test2": "trader-test2",
+    "test3": "trader-test3",
+    "test6": "trader-test6",
+    "test7": "trader-test7",
+}
 TMP = "tmp"
 HOST_KEY_NOTICE = "Warning: Permanently added '172.31.0.3' (ED25519) to the list of known hosts."
 TEST_CONTAINER = f"{gate.TARGET_MARKER}trader-test 0\n"  # its host name, a root login
@@ -2844,9 +2852,9 @@ def test_metadata_report_does_not_relabel_maintenance_or_accept_approval(
     assert gate.root_role_findings(result, inputs, metadata=True)
 
 
-# --- the closed target selector: three test containers, never another host ---------------------
-# Root's release of 2026-11-09: trader-test2 and trader-test3 join trader-test, all from the same
-# TEST-ONLY image trader-test 0.1.3. DATA orchestration only: no container is reached here.
+# --- the closed target selector: literal test containers, never another host --------------------
+# Original targets plus the user-assigned test6/7. These are DATA orchestration controls only:
+# fake host replies are not physical availability, image, capacity or native acceptance evidence.
 NO_MANIFEST = "none.json"
 
 
@@ -2858,6 +2866,8 @@ def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
         "test": ("root@172.31.0.3", "trader-test"),
         "test2": ("root@172.31.0.4", "trader-test2"),
         "test3": ("root@172.31.0.5", "trader-test3"),
+        "test6": ("root@172.31.0.8", "trader-test6"),
+        "test7": ("root@172.31.0.9", "trader-test7"),
     }
     for name, target in TARGETS.items():
         assert gate.validate_target(name) == name
@@ -2871,7 +2881,8 @@ def test_the_target_selector_is_closed_and_each_value_is_one_literal_container(
 
 @pytest.mark.parametrize(
     "name",
-    ["", "test4", "test1", "TEST", "Test2", " test", "test2 ", "test2\n", "trader-test",
+    ["", "test4", "test5", "test8", "test1", "TEST", "Test2", "Test6", " test", "test2 ",
+     "test2\n", "test6 ", "test7\n", "trader-test",
      "trader-test2", "vps", "trader-vps", "root@172.31.0.4", "172.31.0.2", "test,test2", 2, None],
 )  # fmt: skip
 def test_a_target_outside_the_closed_selector_is_refused(tmp_path: Path, name: object) -> None:
@@ -2885,7 +2896,7 @@ def test_a_target_outside_the_closed_selector_is_refused(tmp_path: Path, name: o
         RouterTarget(name=cast("str", name))
     with pytest.raises(UsageError):
         gate.router_target(tmp_path / NO_MANIFEST, name=cast("str", name))
-    if isinstance(name, str):  # the command line offers the three values only
+    if isinstance(name, str):  # the command line offers the closed literal values only
         for argv in (["router-pytest", "--leg", "A"], ["router-gate", "--label", LABEL],
                      ["arm64", "--label", LABEL]):  # fmt: skip
             with pytest.raises(SystemExit) as refused:
@@ -2925,7 +2936,7 @@ def test_the_manifest_only_asserts_the_exact_default_and_moves_no_target(tmp_pat
     for fields in ({}, {"test_host": "root@172.31.0.3"}, {"test_port": 22},
                    {"test_host": "root@172.31.0.3", "test_port": 22}):  # fmt: skip
         write(**fields)  # the shared identity reaches every target, each at its literal login
-        for name, target in TARGETS.items():  # a valid default assertion never refuses test2/3
+        for name, target in TARGETS.items():  # the default assertion moves no selected target
             assert gate.router_target(manifest, home=tmp_path, name=name) == replace(
                 target, identity=key
             )
@@ -2960,7 +2971,7 @@ def test_every_target_is_exactly_its_literal_login_on_port_22(name: str) -> None
 
 
 @pytest.mark.parametrize("name", list(TARGETS))
-@pytest.mark.parametrize("answered", ["trader-test", "trader-test2", "trader-test3", "trader-vps"])
+@pytest.mark.parametrize("answered", [*HOSTNAMES.values(), "trader-vps"])
 def test_each_target_accepts_only_its_own_host_name(name: str, answered: str) -> None:
     own = HOSTNAMES[name]
     expected = [] if answered == own else [f"its host name is {answered!r}, not {own!r}"]
@@ -3031,6 +3042,8 @@ def test_distinct_targets_never_share_a_lock_while_one_target_always_does(tmp_pa
         "test": "root@172.31.0.3:/data/test-runs/.runner.lock",
         "test2": "root@172.31.0.4:/data/test-runs/.runner.lock",
         "test3": "root@172.31.0.5:/data/test-runs/.runner.lock",
+        "test6": "root@172.31.0.8:/data/test-runs/.runner.lock",
+        "test7": "root@172.31.0.9:/data/test-runs/.runner.lock",
     }
     for name, target in TARGETS.items():  # the same target, however it is reached: one lock
         assert (
@@ -3068,6 +3081,10 @@ ROUTER_MODE = {"router-pytest": "pytest", "router-gate": "legs", "arm64": "arm64
         (["router-pytest", "--leg", "A", "--target", "test2", "--", "tests/x.py"], "test2",
          _result(_leg("A", PASSING)), EXIT_GREEN),
         (["router-gate", "--target", "test3"], "test3",
+         _result({**_leg("A", FULL), **_leg("B", FULL)}), EXIT_GREEN),
+        (["router-pytest", "--leg", "B", "--target", "test6", "--", "tests/x.py"], "test6",
+         _result(_leg("B", PASSING)), EXIT_GREEN),
+        (["router-gate", "--target", "test7"], "test7",
          _result({**_leg("A", FULL), **_leg("B", FULL)}), EXIT_GREEN),
         (["arm64", "--target", "test2"], "test2",
          {"complete": False, "steps": {"snapshot": {"exit": 0},
@@ -3115,7 +3132,9 @@ def test_a_run_on_another_target_goes_only_to_its_literal_container_and_names_it
 @pytest.mark.parametrize(
     ("name", "answered"),
     [("test2", "trader-test"), ("test3", "trader-test2"), ("test", "trader-test3"),
-     ("test", "trader-test2"), ("test2", "trader-vps"), ("test3", "trader-test")],
+     ("test", "trader-test2"), ("test2", "trader-vps"), ("test3", "trader-test"),
+     ("test6", "trader-test7"), ("test7", "trader-test6"),
+     ("test6", "trader-vps"), ("test7", "trader-vps")],
 )  # fmt: skip
 def test_a_target_whose_container_answers_another_host_name_is_refused_before_anything_is_made(
     laptop: Path,
@@ -3138,17 +3157,18 @@ def test_a_target_whose_container_answers_another_host_name_is_refused_before_an
     assert f"its host name is {answered!r}, not {HOSTNAMES[name]!r}" in output
 
 
+@pytest.mark.parametrize("name", list(TARGETS))
 def test_a_busy_target_names_its_own_lock(
-    laptop: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    laptop: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], name: str
 ) -> None:
     del laptop
     fake = _FakeRouter(None, busy=True)
-    fake.probe = (0, f"{gate.TARGET_MARKER}trader-test3 0\n")
-    argv = ["router-gate", "--label", LABEL, "--target", "test3"]
+    fake.probe = (0, f"{gate.TARGET_MARKER}{HOSTNAMES[name]} 0\n")
+    argv = ["router-gate", "--label", LABEL, "--target", name]
     assert _main(argv, fake, monkeypatch) == EXIT_INFRA
     assert fake.kinds == ["probe", "mkrun", "courier", "upload", "start", "clean"]
     assert (
-        f"the router is busy: run {OTHER} holds root@172.31.0.5:/data/test-runs/.runner.lock"
+        f"the router is busy: run {OTHER} holds {TARGETS[name].host}:/data/test-runs/.runner.lock"
     ) in capsys.readouterr().out
 
 

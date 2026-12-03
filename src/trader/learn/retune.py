@@ -7,15 +7,15 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from trader.store.repos.lab import RegisteredBatch
-from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.lab_ledger import GridPoint, Registration
-from trader_domain.lab_retune_grid import RetuneGrid, RetuneGridPolicy
-from trader_domain.lab_retune_grid_codec import decode_grid, grid_payload
+from trader_domain.lab_retune_grid_codec import grid_payload
 from trader_domain.lab_retune_ingest import ingest_study_result
 from trader_domain.lab_retune_jobs import jobs_for_grid
-from trader_domain.lab_retune_plan_codec import decode_study_plan
+from trader_domain.lab_retune_source import RetuneRuntimeError as RetuneRuntimeError  # noqa: PLC0414 -- Preserve the original error API.
+from trader_domain.lab_retune_source import _source_baseline as _source_baseline  # noqa: PLC0414 -- Preserve the original private helper API.
+from trader_domain.lab_retune_source import restore_retune_source
 from trader_domain.lab_spec import RegistrationSource
-from trader_domain.learn_adapt import ParamValue
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -25,17 +25,15 @@ if TYPE_CHECKING:
     from trader_domain.lab_ledger import StatisticalPolicy, TrialOutcome
     from trader_domain.lab_result_document import BatchResultDocument
     from trader_domain.lab_retune_gate import RetuneGatePolicy
+    from trader_domain.lab_retune_grid import RetuneGrid
     from trader_domain.lab_retune_plan import RetuneStudyPlan
     from trader_domain.lab_retune_study import RetuneStudyResult
     from trader_domain.lab_spec import ExperimentSpec
     from trader_domain.lab_vocab import ResultContext
+    from trader_domain.learn_adapt import ParamValue
 
 _SOURCE_KIND = "RETUNE_STUDY"
 _SOURCE_FORMAT = "retune-source-v1"
-
-
-class RetuneRuntimeError(ValueError):
-    """A durable batch/source association is missing or belongs to another study."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -100,61 +98,12 @@ def prepare_retune_batch(  # noqa: PLR0913
     )
 
 
-def _source_baseline(value: object) -> tuple[ParamValue, ...]:
-    if type(value) is not list:
-        raise RetuneRuntimeError("RETUNE_SOURCE_BASELINE_PARAMETERS_REQUIRED")
-    try:
-        return tuple(ParamValue.from_bytes(canonical_bytes(row)) for row in value)
-    except (TypeError, ValueError) as error:
-        raise RetuneRuntimeError("RETUNE_SOURCE_BASELINE_PARAMETERS_REQUIRED") from error
-
-
 def restore_retune_run(batch: RegisteredBatch, committed: IngestResult | None = None) -> RetuneRun:
-    """Restore the original source from the batch JSON, without an in-memory study registry."""
-    source = batch.source
-    if source is None or source.kind != _SOURCE_KIND:
-        raise RetuneRuntimeError("RETUNE_REGISTRATION_SOURCE_REQUIRED")
-    experiment = batch.registration.experiment
-    if source.ref != experiment.experiment_ref:
-        raise RetuneRuntimeError("RETUNE_SOURCE_EXPERIMENT_MISMATCH")
-    payload = loads_strict(source.document_json.encode("utf-8"))
-    if (
-        type(payload) is not dict
-        or set(payload)
-        not in (
-            {"format", "plan", "grid"},
-            {"format", "plan", "grid", "baseline_parameters"},
-        )
-        or payload["format"] != _SOURCE_FORMAT
-    ):
-        raise RetuneRuntimeError("RETUNE_SOURCE_FORMAT_REQUIRED")
-    plan = decode_study_plan(canonical_bytes(payload["plan"]), study_id=source.ref)
-    grid = decode_grid(
-        canonical_bytes(payload["grid"]),
-        RetuneGridPolicy(
-            max_params=plan.design.max_grid_params,
-            max_candidates=plan.design.max_candidates,
-        ),
-        grid_sha256=experiment.grid_sha256,
-    )
-    baseline_parameters = (
-        _source_baseline(payload["baseline_parameters"])
-        if "baseline_parameters" in payload
-        else None
-    )
-    jobs = jobs_for_grid(
-        plan=plan,
-        grid=grid,
-        experiment=experiment,
-        context=batch.jobs[0].context,
-        shard=batch.jobs[0].shard,
-        baseline_parameters=baseline_parameters,
-    )
-    if jobs != batch.jobs:
-        raise RetuneRuntimeError("RETUNE_SOURCE_JOB_BINDING_MISMATCH")
+    """Restore the original source and retain its original committed association."""
+    restored = restore_retune_source(batch)
     if committed is not None and committed.batch_id != batch.batch_id:
         raise RetuneRuntimeError("RETUNE_COMMITTED_BATCH_MISMATCH")
-    return RetuneRun(plan, grid, batch, committed, baseline_parameters)
+    return RetuneRun(restored.plan, restored.grid, batch, committed, restored.baseline_parameters)
 
 
 class RetuneStudyRuntime:

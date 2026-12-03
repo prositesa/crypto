@@ -23,16 +23,20 @@ from trader_domain.lab_retune_plan import require_full_roster
 from trader_domain.lab_rng import SplitMix64Stream
 from trader_domain.lab_splits import LabelInterval, cpcv_design, cpcv_splits
 from trader_domain.lab_stats import (
-    MAX_DRAWS,
     MAX_RESAMPLED_POINTS,
-    MAX_SERIES,
     CandidateBlocks,
     bootstrap_estimate,
     empirical_quantile,
     politis_white_block,
     raw_moments,
 )
-from trader_domain.lab_vocab import INT64_MAX, MAX_REF_CHARS
+from trader_domain.lab_study_measurements import RetuneBootstrapPolicy as RetuneBootstrapPolicy  # noqa: PLC0414 -- Re-export the one original DATA definition.
+from trader_domain.lab_study_measurements import RetuneMeasurementError as RetuneMeasurementError  # noqa: PLC0414 -- Re-export the one original DATA definition.
+from trader_domain.lab_study_measurements import RetuneReplayCoverage as RetuneReplayCoverage  # noqa: PLC0414 -- Re-export the one original DATA definition.
+from trader_domain.lab_study_measurements import RetuneUnavailable as RetuneUnavailable  # noqa: PLC0414 -- Re-export the one original DATA definition.
+from trader_domain.lab_study_measurements import _count as _count  # noqa: PLC0414 -- Re-export the one original DATA definition.
+from trader_domain.lab_study_measurements import _reference as _reference  # noqa: PLC0414 -- Re-export the one original DATA definition.
+from trader_domain.lab_vocab import INT64_MAX
 from trader_domain.latency_model import Profile
 from trader_domain.learn_records import ExactRatio
 from trader_domain.risk_intent import RiskBook
@@ -51,53 +55,6 @@ if TYPE_CHECKING:
 
 
 type SourceOutcome = JobBundle | FailedTrial
-
-
-class RetuneMeasurementError(ValueError):
-    """Original inputs do not belong to the same registered numerical study."""
-
-
-def _count(name: str, value: int, minimum: int, maximum: int) -> None:
-    if type(value) is not int or not minimum <= value <= maximum:
-        raise RetuneMeasurementError(f"{name} must be an integer in {minimum}..{maximum}")
-
-
-def _reference(name: str, value: str) -> None:
-    if type(value) is not str or not value or value != value.strip() or len(value) > MAX_REF_CHARS:
-        raise RetuneMeasurementError(f"{name} is an explicit bounded original reference")
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RetuneBootstrapPolicy:
-    draws: int
-    alpha: Decimal
-    min_block_length: int
-    max_block_length: int
-    purpose: str
-    max_observations: int
-
-    def __post_init__(self) -> None:
-        _count("draws", self.draws, 1, MAX_DRAWS)
-        _count("min_block_length", self.min_block_length, 1, MAX_SERIES)
-        _count("max_block_length", self.max_block_length, self.min_block_length, MAX_SERIES)
-        _count("max_observations", self.max_observations, 1, MAX_SERIES)
-        if (
-            type(self.alpha) is not Decimal
-            or not self.alpha.is_finite()
-            or not Decimal(0) < self.alpha < Decimal(1)
-        ):
-            raise RetuneMeasurementError("bootstrap alpha lies in (0,1)")
-        _reference("purpose", self.purpose)
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RetuneReplayCoverage:
-    window: TimeWindow
-    through_ns: int
-    source: RegistrationSource
-
-    def __post_init__(self) -> None:
-        _count("through_ns", self.through_ns, 0, INT64_MAX)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -146,12 +103,6 @@ class RetuneCandidateSources:
     episodes: tuple[RetuneEpisodeSources, ...]
     fold_groups: tuple[RetuneFoldGroup, ...]
     paired: RetunePairedSources | None
-
-
-@dataclass(frozen=True, slots=True, kw_only=True)
-class RetuneUnavailable:
-    component: Literal["CPCV", "PAIRED", "BLOCKS"]
-    reason: str
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

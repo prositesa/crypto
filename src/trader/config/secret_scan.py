@@ -107,6 +107,10 @@ def redact_name(name: str) -> str:
     """
     if not looks_like_secret(name):
         return name
+    # A native envelope or JWT crossing separators remains one credential span.
+    # Masking just its token must not expose the remaining prefix or checksum.
+    if any("." in match.group() for match in _MARKERS.finditer(name)):
+        return REDACTED
     shown = ".".join(REDACTED if looks_like_secret(part) else part for part in name.split("."))
     return REDACTED if looks_like_secret(shown) else shown
 

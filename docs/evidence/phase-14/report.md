@@ -38,6 +38,14 @@ allocations, pre-first-ENTRY injection and Root factory remain implementation
 work, not values inferred from this fixture. Every result remains diagnostic.
 
 The coupled original secret-admission/knowledge source is saved atf8ac562d338a5ca3a1ffad04c9d701ac5763e222.
+The follow-up review also identified a global redaction consequence: after
+masking its newly recognized bare payload, dotted TVK1/JWT output could retain
+prefix/check material. This did not expose a usable 32-byte key, but violated
+whole-native-span masking. The bounded redactor repair masks a detected cross-dot
+credential as one whole value and keeps ordinary dotted-name segment behavior.
+The original native encoder corpus now checks complete redaction as well as card
+and metadata admission. Static7 passed; source review/behavior remain OPEN.
+
 Its SAME review found a real bare-token omission: the original device codec
 emits canonical43-character UNPADDED text, while f76 only caught its envelopes,
 cookies and padded form. The native canary helper omitted that bare form. The

@@ -11,6 +11,7 @@ import pytest
 from tests.security.native_prompt_canaries import native_prompt_canaries
 from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
 from trader.agent.brain.prompts import BP2_BASE_SOURCE, BP2_PORTFOLIO_SOURCE
+from trader.config.secret_scan import REDACTED, redact_name
 from trader.learn.memory import cards as intake
 from trader.learn.memory.cards import (
     CardBatchHoldCode,
@@ -323,3 +324,8 @@ def test_original_public_card_data_and_copies_pass_the_original_loader(
         assert getattr(result[0], field) == supplied
         if field == "summary":
             assert result[0].packed().summary.text == supplied
+
+
+@pytest.mark.parametrize("secret", _NATIVE_CANARIES)
+def test_native_credential_name_redaction_keeps_no_envelope_fragments(secret: str) -> None:
+    assert redact_name(secret) == REDACTED

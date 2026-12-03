@@ -38,16 +38,29 @@ from trader_domain.clock import NS_PER_MS
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from trader_domain.brain_records import OriginalDeadlineV1
 
-def planned(rig: timing.Rig) -> BrainJob:
+
+def planned(rig: timing.Rig, *, parent_deadline_ms: int | None = None) -> BrainJob:
     """Capture and save the actual original owner pair before compiling one call."""
     pack = packs.evidence_pack()
     producer = rig.runtime._invocations
     assert producer is not None
-    deadline, window = producer.capture_original_call_window(
-        lambda: deadline_at_exchange(rig.runtime.observe_timing(), packs.AS_OF_MS + 150_000),
-        observe=rig.runtime.observe_timing,
+    deadline: OriginalDeadlineV1 | None = None
+
+    def create() -> OriginalDeadlineV1:
+        nonlocal deadline
+        deadline = deadline_at_exchange(rig.runtime.observe_timing(), packs.AS_OF_MS + 150_000)
+        return (
+            deadline
+            if parent_deadline_ms is None
+            else deadline_at_exchange(deadline.origin, parent_deadline_ms)
+        )
+
+    _outer, window = producer.capture_original_call_window(
+        create, observe=rig.runtime.observe_timing
     )
+    assert deadline is not None
     start = rig.journal.append(
         CycleStartedRecordV3(
             at_utc_ns=rig.clock.now_utc_ns(),

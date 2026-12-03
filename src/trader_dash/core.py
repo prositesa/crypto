@@ -18,7 +18,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Final, overload
 
+from trader_dash.portal_status_http import StatusRequest, StatusResponse, validate_status_response
 from trader_dash.security import PortalSecurity
+from trader_domain import admin_wire as sw
 from trader_domain import brain_adminwire as aw
 from trader_domain import health_wire as hw
 from trader_domain import portal_account_wire as paw
@@ -63,12 +65,14 @@ type _PrivateReadRequest = (
     | paw.AccountReadRequestV2
     | plw.LearningReadRequestV2
     | prw.RecoveryReadRequestV2
+    | StatusRequest
 )
 type _PrivateReadReply = (
     _BrainReadReply
     | paw.AccountReadResponseV2
     | plw.LearningReadResponseV2
     | prw.RecoveryReadResponseV2
+    | StatusResponse
 )
 
 
@@ -280,6 +284,15 @@ def _write_reply(
 
 
 def _read_response(message: _PrivateReadRequest, frame: bytes) -> _PrivateReadReply:
+    if isinstance(message, sw.LiveStatusRequest | sw.RiskStatusRequest):
+        status = sw.decode_reply(frame)
+        if not isinstance(status, sw.ReadReply | sw.RefusedReply):
+            raise PortalCoreRefusedError
+        try:
+            validate_status_response(message, status)
+        except ValueError:
+            raise PortalCoreRefusedError from None
+        return status
     if isinstance(message, paw.AccountReadRequestV2):
         account = paw.decode_account_reply(frame)
         paw.validate_account_response(message, account)
@@ -434,6 +447,13 @@ class PortalCoreClient:
         _require(condition=not self._closed)
         return reply
 
+    async def read_status(self, query: StatusRequest) -> StatusResponse:
+        """Read original V1 metadata; no LIVE consent, package or execution is created."""
+        _require(condition=type(query) in (sw.LiveStatusRequest, sw.RiskStatusRequest))
+        reply = await self._read_reply(query)
+        _require(condition=not self._closed)
+        return reply
+
     @overload
     async def _read_reply(self, message: _BrainReadRequest) -> _BrainReadReply: ...
 
@@ -450,6 +470,9 @@ class PortalCoreClient:
         self, message: prw.RecoveryReadRequestV2
     ) -> prw.RecoveryReadResponseV2: ...
 
+    @overload
+    async def _read_reply(self, message: StatusRequest) -> StatusResponse: ...
+
     async def _read_reply(
         self,
         message: _PrivateReadRequest,
@@ -460,7 +483,9 @@ class PortalCoreClient:
             and self._cleanup is None
             and os.geteuid() == _PORTAL_UID
         )
-        if isinstance(message, paw.AccountReadRequestV2):
+        if isinstance(message, sw.LiveStatusRequest | sw.RiskStatusRequest):
+            frame = sw.encode_request(message)
+        elif isinstance(message, paw.AccountReadRequestV2):
             frame = paw.encode_account_request(message)
         elif isinstance(message, plw.LearningReadRequestV2):
             frame = plw.encode_learning_request(message)

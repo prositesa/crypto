@@ -11,6 +11,8 @@ PR268, actual main2423108ae10e4cce98bb4a4a10cd3f59c5bb466d (all four readbacks m
 
 
 
+Current repair: DIAG-P7-PAPER-AND-CLOSE-7D60-XB-20261203 ended with three collection errors and zero test bodies reached. The measured cycle was scores -> final_labels -> scores._major. Archive908b7420 preserves six CRC/raw-matching files; exact source7d604a stayed clean, owned Docker0. The one-file correction restores donor841a's function-local FINAL import, preserving all scoring/parser/error logic; static checks pass, Linux after-repair remains pending. It grants no PAPER/durable/restart, Daily/defaults-export, old70 or phase acceptance.
+
 Phase 7 continues on PR204 under P7-RESUME-CLOSURE-TEST2-20261202. Use trader-test2 (`--target test2`)
 for native tests. Formal exit follows PHASE-EXIT-DEPENDENCY-ONLY-20261202: Phase 7
 does not wait for Phase 6 or Phase 9 to close. Required component contracts and Phase 7

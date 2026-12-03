@@ -12,7 +12,6 @@ artifact, owns at-most-once stage effects. No global audit scan/index is needed.
 from __future__ import annotations
 
 import asyncio
-from contextlib import nullcontext
 from typing import TYPE_CHECKING, Protocol
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
@@ -136,7 +135,7 @@ class PromotionApprovalRepository:
         if type(sequence) is not int or not 1 <= sequence <= (1 << 63) - 1:
             raise ValueError("PROMOTION_APPROVAL_ORIGINAL_SEQUENCE_REQUIRED")
         budget = (
-            nullcontext()
+            writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
             if writer._active_read_budget() is not None  # noqa: SLF001 -- Keep the original caller's physical lease/admission.
             else writer.read_budget(lambda: self._deadline(deadline_ns))
         )

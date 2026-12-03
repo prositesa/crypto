@@ -9,7 +9,6 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Final
 
@@ -90,7 +89,7 @@ class ForwardCohortRepository:
 
     def _budget(self, writer: WriterConnection, deadline_ns: int) -> AbstractContextManager[None]:
         if writer._active_read_budget() is not None:  # noqa: SLF001 -- Preserve the caller's original physical lease.
-            return nullcontext()
+            return writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
         return writer.read_budget(lambda: self._deadline(deadline_ns))
 
     def _read(

@@ -8,7 +8,6 @@ remain with their original issuer; current financial checks remain with Core.
 from __future__ import annotations
 
 import asyncio
-from contextlib import nullcontext
 from typing import TYPE_CHECKING, cast
 
 from trader.learn.promote.desk import _target
@@ -56,7 +55,7 @@ class ApprovalProposalSource:
 
     def _budget(self, writer: WriterConnection, deadline_ns: int) -> AbstractContextManager[None]:
         if writer._active_read_budget() is not None:  # noqa: SLF001 -- Preserve the original caller's physical lease/admission.
-            return nullcontext()
+            return writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
         return writer.read_budget(lambda: self._deadline(deadline_ns))
 
     @staticmethod

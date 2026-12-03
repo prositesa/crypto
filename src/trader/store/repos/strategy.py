@@ -10,10 +10,10 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
-from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from trader.learn.promote.catalogue import CatalogueBudgetError
 from trader.learn.promote.models import INT64_MAX, MAX_DOCUMENT_BYTES
 from trader.learn.promote.strategy_registration import (
     RegisteredRuleSource,
@@ -87,7 +87,7 @@ class StrategyRepository:
     ) -> AbstractContextManager[None]:
         # Reuse an original caller's physical lease instead of replacing it.
         if writer._active_read_budget() is not None:  # noqa: SLF001 -- Same Writer lease, as in the original RuleVersion reader.
-            return nullcontext()
+            return writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
         return writer.read_budget(lambda: self._deadline(deadline_ns))
 
     async def _run[T](self, operation: Callable[[WriterConnection], T]) -> T:
@@ -130,6 +130,21 @@ class StrategyRepository:
             raise StrategyStoreError("STRATEGY_DEFINITION_SIZE_OR_STORAGE_REFUSED")
         if type(raw) is not str:
             raise StrategyStoreError("STRATEGY_METADATA_SIZE_OR_STORAGE_REFUSED")
+        registration = self._registration(writer, version_id, digest, raw, sequence, deadline_ns)
+        if hashlib.sha256(definition).hexdigest() != registration.content_sha256:
+            raise AuditIntegrityError("STRATEGY_DEFINITION_FULL_HASH_MISMATCH")
+        self._check(writer, deadline_ns)
+        return registration, definition
+
+    def _registration(
+        self,
+        writer: WriterConnection,
+        version_id: str,
+        digest: object,
+        raw: str,
+        sequence: object,
+        deadline_ns: int,
+    ) -> StrategyRegistration:
         registration = StrategyRegistration.from_bytes(raw.encode("ascii"))
         if (
             registration.strategy_version_id != version_id
@@ -138,9 +153,6 @@ class StrategyRepository:
             or registration.content_sha256 != digest
         ):
             raise AuditIntegrityError("STRATEGY_REGISTRATION_IDENTITY_MISMATCH")
-        self._deadline(deadline_ns)
-        if hashlib.sha256(definition).hexdigest() != registration.content_sha256:
-            raise AuditIntegrityError("STRATEGY_DEFINITION_FULL_HASH_MISMATCH")
         # The metadata's envelope has one fixed member. Bound its original SQL
         # allocation before AuditLog decodes it, retaining that original decoder.
         bound = MAX_DOCUMENT_BYTES + len(b'{"strategy_registration":}')
@@ -163,7 +175,72 @@ class StrategyRepository:
         if header != [(source.original_utc_ns,)]:
             raise AuditIntegrityError("STRATEGY_RULE_SOURCE_ORIGINAL_MISMATCH")
         self._deadline(deadline_ns)
-        return registration, definition
+        return registration
+
+    def metadata_pending(
+        self,
+        writer: WriterConnection,
+        *,
+        version_id: str,
+        audit_cut: int,
+        max_bytes: int,
+        deadline_ns: int,
+    ) -> StrategyRegistration | None:
+        """Read original registration metadata, without allocating definition bytes.
+
+        The definition's stored size is checked against the original registrar's
+        bound; full definition SHA verification remains the original read_pending
+        contract. This DATA projection makes no assertion about executable code.
+        """
+        self._deadline(deadline_ns)
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise StrategyStoreError("STRATEGY_ORIGINAL_TRANSACTION_REQUIRED")
+        if type(audit_cut) is not int or not 0 <= audit_cut <= INT64_MAX:
+            raise StrategyStoreError("STRATEGY_AUDIT_CUT_REQUIRED")
+        if type(max_bytes) is not int or not 1 <= max_bytes <= INT64_MAX:
+            raise StrategyStoreError("STRATEGY_METADATA_READ_BOUND_REQUIRED")
+        with self._read_budget(writer, deadline_ns):
+            self._audit(writer, deadline_ns).verify_new()
+            headers = writer.query(
+                "SELECT length(CAST(s.registration_json AS BLOB)),"
+                "length(CAST(a.payload_json AS BLOB)),typeof(s.definition_bytes),"
+                "length(s.definition_bytes) FROM strategy_version s "
+                "JOIN audit_log a ON a.seq=s.audit_seq "
+                "WHERE s.strategy_version_id=? AND s.audit_seq<=? LIMIT 1",
+                (version_id, audit_cut),
+            )
+            if not headers:
+                return None
+            metadata_size, envelope_size, definition_type, definition_size = headers[0]
+            if (
+                type(metadata_size) is not int
+                or not 0 < metadata_size <= MAX_DOCUMENT_BYTES
+                or type(envelope_size) is not int
+                or not 0 < envelope_size <= MAX_DOCUMENT_BYTES + len(b'{"strategy_registration":}')
+            ):
+                raise AuditIntegrityError("STRATEGY_REGISTRATION_ORIGINAL_SIZE_OR_ACTION_REFUSED")
+            if metadata_size + envelope_size > max_bytes:
+                raise CatalogueBudgetError("STRATEGY_METADATA_READ_BUDGET_EXCEEDED")
+            if (
+                definition_type != "blob"
+                or type(definition_size) is not int
+                or not 0 < definition_size <= self.max_definition_bytes
+            ):
+                raise StrategyStoreError("STRATEGY_DEFINITION_SIZE_OR_STORAGE_REFUSED")
+            rows = writer.query(
+                "SELECT content_sha256,registration_json,audit_seq FROM strategy_version "
+                "WHERE strategy_version_id=? AND audit_seq<=? LIMIT 1",
+                (version_id, audit_cut),
+            )
+            digest, raw, sequence = rows[0]
+            if type(raw) is not str:
+                raise StrategyStoreError("STRATEGY_METADATA_SIZE_OR_STORAGE_REFUSED")
+            registration = self._registration(
+                writer, version_id, digest, raw, sequence, deadline_ns
+            )
+            self._check(writer, deadline_ns)
+            return registration
 
     def read_pending(
         self, writer: WriterConnection, *, version_id: str, deadline_ns: int

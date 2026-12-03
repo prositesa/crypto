@@ -8,7 +8,6 @@ the original act; no browser admission, actor flag or UID is accepted here.
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 from typing import TYPE_CHECKING
 
 from trader.learn.promote.approval_effect import approved_effect_operation_id
@@ -102,7 +101,7 @@ class ApprovalOwnerSource:
 
     def _budget(self, writer: WriterConnection, deadline_ns: int) -> AbstractContextManager[None]:
         if writer._active_read_budget() is not None:  # noqa: SLF001 -- Retain the admitted original caller's physical lease.
-            return nullcontext()
+            return writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
         return writer.read_budget(lambda: self._deadline(deadline_ns))
 
     def _publication(

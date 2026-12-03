@@ -51,6 +51,8 @@ class StoredEvaluationInterval:
     audit: AuditHead
     payload_sha256: str
     recorded_utc_ns: int
+    artifact_id: str
+    payload_bytes: bytes
 
 
 @dataclass(frozen=True, slots=True)
@@ -138,7 +140,7 @@ class LearnScheduleRepository:
         writer: WriterConnection,
         payload: JsonObject,
         sequence: int,
-    ) -> None:
+    ) -> str:
         source_names = (
             "member",
             "policy_source",
@@ -155,11 +157,16 @@ class LearnScheduleRepository:
             "anchor_utc_ns",
             "interval_s",
             "prior_publication",
+            "artifact_id",
         }
         if set(payload) != names or canonical_sha256(
             {name: payload[name] for name in source_names}
         ) != payload.get("source_binding_sha256"):
             raise AuditIntegrityError("LEARNING_SCHEDULE_ORIGINAL_SOURCE_BINDING_CHANGED")
+        artifact = payload.get("artifact_id")
+        base = {name: value for name, value in payload.items() if name != "artifact_id"}
+        if type(artifact) is not str or artifact != content_id("lei_", base):
+            raise AuditIntegrityError("LEARNING_SCHEDULE_ORIGINAL_ARTIFACT_CHANGED")
         cut = payload.get("source_cut")
         if type(cut) is not dict or set(cut) != {"database_name", "sequence", "row_hash"}:
             raise AuditIntegrityError("LEARNING_SCHEDULE_SOURCE_CUT_REQUIRED")
@@ -186,6 +193,7 @@ class LearnScheduleRepository:
             raise AuditIntegrityError("LEARNING_SCHEDULE_ORIGINAL_INTERVAL_REQUIRED")
         if not counts_toward_persistence(anchor, captured, Decimal(interval)):
             raise AuditIntegrityError("LEARNING_SCHEDULE_UNEARNED_INTERVAL")
+        return artifact
 
     def _stored(
         self, writer: WriterConnection, sequence: int, deadline_ns: int
@@ -220,7 +228,7 @@ class LearnScheduleRepository:
             or hashlib.sha256(raw.encode("ascii")).hexdigest() != digest
         ):
             raise AuditIntegrityError("LEARNING_SCHEDULE_PUBLICATION_BINDING_CHANGED")
-        self._body(writer, payload, sequence)
+        artifact = self._body(writer, payload, sequence)
         links = writer.query(
             "SELECT seq,typeof(payload_json),length(CAST(payload_json AS BLOB)),"
             "length(CAST(event_id AS BLOB)),length(CAST(kind AS BLOB)),"
@@ -251,22 +259,48 @@ class LearnScheduleRepository:
             raise AuditIntegrityError("LEARNING_SCHEDULE_ORIGINAL_EVENT_BINDING_CHANGED")
         self._check(writer, deadline_ns)
         return StoredEvaluationInterval(
-            events[0], AuditHead("core.db", sequence, row_hash), digest, timestamp
+            events[0],
+            AuditHead("core.db", sequence, row_hash),
+            digest,
+            timestamp,
+            artifact,
+            raw.encode("ascii"),
         )
+
+    def read_at_pending(
+        self,
+        writer: WriterConnection,
+        *,
+        audit_sequence: int,
+        deadline_ns: int,
+    ) -> StoredEvaluationInterval | None:
+        """Specific original interval audit DATA inside the caller's same FULL."""
+        self._owned(writer, deadline_ns)
+        if type(audit_sequence) is not int or not 1 <= audit_sequence <= (1 << 63) - 1:
+            raise LearningScheduleError("LEARNING_SCHEDULE_SPECIFIC_AUDIT_REQUIRED")
+        with self._budget(writer, deadline_ns):
+            self._prefix(writer, deadline_ns)
+            rows = writer.query(
+                "SELECT action FROM audit_log WHERE seq=? LIMIT 1", (audit_sequence,)
+            )
+            if not rows or rows[0][0] != INTERVAL_ACTION:
+                return None
+            return self._stored(writer, audit_sequence, deadline_ns)
 
     def read_pending(
         self, writer: WriterConnection, *, event: OutboxEvent, deadline_ns: int
     ) -> StoredEvaluationInterval | None:
-        """Read historical publication DATA; this grants no current-stage equivalence."""
+        """Historical DATA only; it grants no current-stage equivalence."""
         self._owned(writer, deadline_ns)
-        with self._budget(writer, deadline_ns):
-            self._prefix(writer, deadline_ns)
-            if event.kind != INTERVAL_KIND:
-                return None
-            saved = self._stored(writer, event.audit_sequence, deadline_ns)
-            if saved.event != event:
-                raise AuditIntegrityError("LEARNING_SCHEDULE_DELIVERED_EVENT_CHANGED")
-            return saved
+        if event.kind != INTERVAL_KIND:
+            return None
+        saved = self.read_at_pending(
+            writer, audit_sequence=event.audit_sequence, deadline_ns=deadline_ns
+        )
+        if saved is not None and saved.event != event:
+            raise AuditIntegrityError("LEARNING_SCHEDULE_DELIVERED_EVENT_CHANGED")
+        self._check(writer, deadline_ns)
+        return saved
 
     def _source(
         self,
@@ -399,6 +433,9 @@ class LearnScheduleRepository:
                     "event_id": previous.event.event_id,
                 },
             }
+            # Only already-observed source facts enter this identity. No field
+            # from this new audit append exists yet, and the ID excludes itself.
+            raw_payload["artifact_id"] = content_id("lei_", raw_payload)
             payload = plain_object(raw_payload)
             if len(canonical_json(payload).encode("ascii")) > self.max_event_bytes:
                 raise LearningScheduleError("LEARNING_SCHEDULE_EVENT_ALLOCATION_LIMIT")
@@ -443,4 +480,36 @@ class LearnScheduleRepository:
                 # its durable receipt even when physical COMMIT crossed H.
                 if not isinstance(result, StoredEvaluationInterval):
                     self._deadline(deadline_ns)
+                return result
+
+    async def read_at(
+        self,
+        *,
+        audit_sequence: int,
+        deadline_ns: int,
+    ) -> StoredEvaluationInterval | None:
+        """Retain one original native read; fresh DATA must still fit SAME H."""
+
+        def operation(writer: WriterConnection) -> StoredEvaluationInterval | None:
+            self._deadline(deadline_ns)
+            with writer.transaction():
+                result = self.read_at_pending(
+                    writer, audit_sequence=audit_sequence, deadline_ns=deadline_ns
+                )
+                self._check(writer, deadline_ns)
+            return result
+
+        task = asyncio.create_task(self.owner.run(operation))
+        cancelled = False
+        while True:
+            try:
+                result = await asyncio.shield(task)
+            except asyncio.CancelledError:
+                if task.cancelled():
+                    raise
+                cancelled = True
+            else:
+                if cancelled:
+                    raise asyncio.CancelledError
+                self._deadline(deadline_ns)
                 return result

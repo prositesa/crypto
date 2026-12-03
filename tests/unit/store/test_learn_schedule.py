@@ -28,6 +28,7 @@ from trader.store.repos.learn_schedule import (
 )
 from trader.store.repos.promotion_policy import PromotionPolicyRepository
 from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
@@ -511,6 +512,99 @@ def test_fresh_read_decision_cannot_escape_original_horizon_after_real_full_clea
         assert cleaned
         monkeypatch.setattr(WriterConnection, "transaction", original)
         assert _events(runtime) == 0
+        assert (
+            await runtime.core_writer.run(lambda writer: AuditLog(writer, clock).verify()) == before
+        )
+
+    asyncio.run(case())
+
+
+def test_specific_artifact_read_retains_exact_original_audit_bytes_and_unique_intervals(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        policies, members, policy = await _prepare(runtime)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        clock.advance_ns(_DAY_NS)
+        repo = _scheduler(policies)
+        first = await repo.publish(
+            reference=policy.reference, member=members[0], deadline_ns=_deadline(runtime)
+        )
+        assert isinstance(first, StoredEvaluationInterval)
+        read = await repo.read_at(
+            audit_sequence=first.audit.sequence, deadline_ns=_deadline(runtime)
+        )
+        assert read == first
+        assert read is not None
+        ((raw, digest, row_hash, recorded, locator),) = await runtime.core_writer.run(
+            lambda writer: writer.query(
+                "SELECT payload_json,payload_hash,row_hash,ts_utc_ns,input_ref "
+                "FROM audit_log WHERE seq=?",
+                (first.audit.sequence,),
+            )
+        )
+        assert type(raw) is str
+        assert read.payload_bytes == raw.encode("ascii")
+        original = loads_strict(read.payload_bytes)
+        assert type(original) is dict
+        assert read.artifact_id == original["artifact_id"]
+        assert read.artifact_id != locator
+        assert read.payload_sha256 == digest
+        assert read.audit.row_hash == row_hash
+        assert read.recorded_utc_ns == recorded
+        assert (
+            await repo.read_at(audit_sequence=policy.audit.sequence, deadline_ns=_deadline(runtime))
+            is None
+        )
+        clock.advance_ns(_DAY_NS)
+        second = await repo.publish(
+            reference=policy.reference, member=members[0], deadline_ns=_deadline(runtime)
+        )
+        assert isinstance(second, StoredEvaluationInterval)
+        assert second.artifact_id != first.artifact_id
+        assert second.event.payload["member"] == first.event.payload["member"]
+        assert _events(runtime) == 2
+
+    asyncio.run(case())
+
+
+@pytest.mark.parametrize("found", [False, True], ids=["other-audit", "stored-interval"])
+def test_specific_read_has_same_h_after_full_cleanup_even_for_existing_stored_data(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+    found: bool,
+) -> None:
+    async def case() -> None:
+        policies, members, policy = await _prepare(runtime)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        clock.advance_ns(_DAY_NS)
+        repo = _scheduler(policies)
+        saved = await repo.publish(
+            reference=policy.reference, member=members[0], deadline_ns=_deadline(runtime)
+        )
+        assert isinstance(saved, StoredEvaluationInterval)
+        selected = saved.audit.sequence if found else policy.audit.sequence
+        before = await runtime.core_writer.run(lambda writer: AuditLog(writer, clock).verify())
+        horizon = _deadline(runtime)
+        original = WriterConnection.transaction
+        cleaned = False
+
+        @contextmanager
+        def expires_at_actual_cleanup(writer: WriterConnection) -> Iterator[None]:
+            nonlocal cleaned
+            with original(writer):
+                yield
+                clock.advance_ns(horizon - clock.monotonic_ns())
+            cleaned = True
+
+        monkeypatch.setattr(WriterConnection, "transaction", expires_at_actual_cleanup)
+        with pytest.raises(TimeoutError, match="LEARNING_SCHEDULE_DEADLINE_ENDED"):
+            await repo.read_at(audit_sequence=selected, deadline_ns=horizon)
+        assert cleaned
+        monkeypatch.setattr(WriterConnection, "transaction", original)
+        assert _events(runtime) == 1
         assert (
             await runtime.core_writer.run(lambda writer: AuditLog(writer, clock).verify()) == before
         )

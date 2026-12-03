@@ -157,9 +157,7 @@ class LearnEntryRepository:
                 "risk_record_json": risk_record.to_json(),
                 "dispatch_json": canonical_bytes(dispatch.body()).decode("ascii"),
                 "origin_json": origin_json.decode("ascii"),
-                "projection_json": canonical_bytes(projection.model_dump(mode="json")).decode(
-                    "ascii"
-                ),
+                "projection_json": projection.canonical_bytes().decode("ascii"),
             }
         )
         if len(raw) > self.max_source_bytes:

@@ -6,6 +6,7 @@ prices are synthetic DATA. No FIRE, risk answer, sizing, order or fill is suppli
 by a callback. The original kernels must produce each of those results.
 """
 
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from decimal import Decimal
 from hashlib import sha256
@@ -30,6 +31,7 @@ from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
 from trader_domain.crp3_economics import Crp3Economics, Crp3ExitObservation, build_crp3_economics
 from trader_domain.crp3_plan import Crp3Setup, compose_crp3_plan
+from trader_domain.data_manifest import DataManifest
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.guard_wire import GuardFacts
@@ -153,6 +155,7 @@ class ManagementEntryCase:
     completed: tuple[KernelResult, ...]
     fired_at: AggTradePrint
     filled_at: AggTradePrint
+    manifest: DataManifest
 
 
 @dataclass(frozen=True, slots=True)
@@ -594,7 +597,7 @@ def _finance(
     )
 
 
-def _execute_entry(
+def _execute_entry(  # noqa: PLR0913 -- Actual original inputs, allocation and cancellation are independent.
     source: RawPlanSource,
     produced: ProducedPlanIntent,
     facts: FreshKernelFacts,
@@ -603,6 +606,7 @@ def _execute_entry(
     *,
     additional_financial_boundaries: int,
     future_books: tuple[ReferenceBook, ...],
+    cancelled: Callable[[], bool] | None,
 ) -> tuple[BacktestRunner, AddressedCase, tuple[KernelResult, ...]]:
     addressed = address_generated_intent(source, produced, facts)
     fired_at = prefix[-1]
@@ -621,6 +625,7 @@ def _execute_entry(
         deadline_mono_ns=PROCESSING_DEADLINE,
         finance=finance,
         financial_boundary_limit=financial_calls,
+        cancelled=cancelled,
     )
     bounded.begin_generated()
     for event in ReplayLoop((prefix,), bounded.clock):
@@ -638,7 +643,7 @@ def _execute_entry(
     return bounded, addressed, tuple(completed)
 
 
-def management_entry_case(
+def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA and independent execution controls.
     *,
     additional_financial_boundaries: int = 0,
     future_events: tuple[ReplayEvent, ...] = (),
@@ -647,6 +652,7 @@ def management_entry_case(
     entry_print_price: Decimal = Decimal("102.99"),
     entry_print_quantity: Decimal = Decimal(100),
     remainder_policy: RemainderPolicy = RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
+    cancelled: Callable[[], bool] | None = None,
 ) -> ManagementEntryCase:
     """Actual M15 generated entry, retained at its first native fill and STOP ACK."""
     if type(additional_financial_boundaries) is not int or additional_financial_boundaries < 0:
@@ -871,6 +877,7 @@ def management_entry_case(
         filled_at,
         additional_financial_boundaries=additional_financial_boundaries,
         future_books=future_books,
+        cancelled=cancelled,
     )
     return ManagementEntryCase(
         source,
@@ -884,6 +891,7 @@ def management_entry_case(
         completed,
         fired_at,
         filled_at,
+        manifest,
     )
 
 
@@ -1041,7 +1049,11 @@ def management_risk_source(entry: ManagementEntryCase) -> CausalRiskSource:
     )
 
 
-def management_exit_case() -> ManagementExitCase:
+def management_exit_case(
+    *,
+    additional_financial_boundaries: int = 0,
+    cancelled: Callable[[], bool] | None = None,
+) -> ManagementExitCase:
     """Real entry -> original channel exit -> original management factory -> P4.
 
     A separate native book/mark capture is explicitly supplied at the final
@@ -1068,7 +1080,8 @@ def management_exit_case() -> ManagementExitCase:
     entry = management_entry_case(
         future_events=events,
         future_books=(book,),
-        additional_financial_boundaries=2 * len(events) + 2,
+        additional_financial_boundaries=2 * len(events) + 2 + additional_financial_boundaries,
+        cancelled=cancelled,
     )
     assert entry.runner.finance is not None
     for snapshot in entry.runner.finance.snapshots():

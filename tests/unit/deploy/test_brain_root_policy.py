@@ -906,3 +906,54 @@ if __name__ == "__main__":
     if sys.argv[1:] != ["--root-native-policy"]:
         raise RuntimeError("explicit --root-native-policy fixture mode required")
     _native_policy_main()
+
+
+def test_declared_management_review_schema_is_accepted_in_the_actual_table(
+    installed_table: tuple[Path, Path],
+) -> None:
+    release, _table = installed_table
+    selected = policy.RootPolicy.from_paths(release)
+    assert selected.schemas["FINAL"] == ("brain.decision.v1", "review.v2")
+    assert selected.schemas["STATUS"] == selected.schemas["VERSION"] == ()
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        "review.v1",
+        "review.v3",
+        "review.v02",
+        "Review.v2",
+        "review.V2",
+        "review.v2.extra",
+        "review.v2suffix",
+    ],
+)
+def test_other_review_schema_ids_remain_refused_in_a_sorted_bound_table(
+    installed_table: tuple[Path, Path],
+    schema: str,
+) -> None:
+    release, table = installed_table
+    original = table.read_text(encoding="utf-8")
+    before = 'FINAL = ["brain.decision.v1", "review.v2"]'
+    assert original.count(before) == 1
+    replacement = "FINAL = " + json.dumps(sorted(("brain.decision.v1", schema)))
+    table.write_text(original.replace(before, replacement, 1), encoding="utf-8")
+    _receipt(release, table)
+    with pytest.raises(helper.HelperError, match="approved schema rows refused"):
+        policy.RootPolicy.from_paths(release)
+
+
+@pytest.mark.parametrize("kind", ["STATUS", "VERSION"])
+def test_management_review_schema_does_not_populate_schema_free_kinds(
+    installed_table: tuple[Path, Path],
+    kind: str,
+) -> None:
+    release, table = installed_table
+    original = table.read_text(encoding="utf-8")
+    before = kind + " = []"
+    assert original.count(before) == 1
+    table.write_text(original.replace(before, kind + ' = ["review.v2"]', 1), encoding="utf-8")
+    _receipt(release, table)
+    with pytest.raises(helper.HelperError, match="approved schema rows refused"):
+        policy.RootPolicy.from_paths(release)

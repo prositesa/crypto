@@ -302,6 +302,14 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
 ) -> dict[str, object]:
     initial = (rig, streams, settings, store)
     exchange = actors._declared_native_exchange(rig.futures.server_time_ms())
+    peer_book = exchange.books["BTCUSDT", 1]
+    if mode == "restore":
+        continued_update_id = expected["peer_book_update_id"]
+        assert type(continued_update_id) is int
+        # The external exchange continues across the consumer's process death.
+        # Retain its actual observed counter, not the new fixture's genesis ID.
+        peer_book.baseline = continued_update_id
+        peer_book.revision = peer_book.previous_depth = 0
     clock = rig.clock
     assert isinstance(clock, SystemClock)
     with (
@@ -439,6 +447,9 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                         assert core_handle.file_problems() == []
                         (saved,) = value.latest
                         assert saved is not None
+                        peer_update_id = peer_book.baseline + peer_book.revision
+                        assert engine.book_update_id is not None
+                        assert peer_update_id >= engine.book_update_id
                         result: dict[str, object] = {
                             "identity": {
                                 "intent_id": primaries[0].intent_id,
@@ -455,6 +466,8 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                             "protection_observed_mono_ns": protection_observed_at,
                             "census_observed_mono_ns": census_observed_at,
                             "peer_crossed": controlled.crossed,
+                            "peer_book_update_id": peer_update_id,
+                            "committed_book_update_id": engine.book_update_id,
                             "protective_submissions": len(protective),
                             "identities": _database_identities(settings),
                             "saved_event_id": saved.event_id,
@@ -510,6 +523,10 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                 assert saved is not None
                 (engine,) = saved.transition.state.engines
                 assert str(engine.quantity) == expected["position_quantity"]
+                assert engine.book_update_id is not None
+                committed_update_id = expected["committed_book_update_id"]
+                assert type(committed_update_id) is int
+                assert engine.book_update_id >= committed_update_id
                 stops = [
                     row.request.client_id
                     for row in engine.algos

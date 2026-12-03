@@ -47,6 +47,7 @@ from trader.sys.service import paper_financial_source
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_machine import OrderState
+from trader_domain.paper_financial import encode_financial
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
 from trader_domain.venue_models import AlgoRequest, AlgoStatus, AlgoType, OrderRequest
@@ -265,18 +266,26 @@ def _database_identities(settings: Settings) -> dict[str, list[int]]:
 
 
 def _audit_cut(
-    writer: WriterConnection, clock: SystemClock, previous: object = None
+    writer: WriterConnection,
+    clock: SystemClock,
+    *,
+    horizon_ns: int,
+    previous: object = None,
 ) -> dict[str, object]:
-    head = AuditLog(writer, clock).verify()
-    assert writer.lock_still_held()
-    assert writer.query("PRAGMA synchronous") == [(2,)]
-    assert writer.query("PRAGMA quick_check") == [("ok",)]
-    if previous is not None:
-        assert isinstance(previous, dict)
-        assert writer.query(
-            "SELECT row_hash FROM audit_log WHERE seq=?", (previous["sequence"],)
-        ) == [(previous["row_hash"],)]
-        assert head.sequence >= previous["sequence"]
+    def check() -> None:
+        _remaining(horizon_ns)
+
+    with writer.read_budget(check):
+        head = AuditLog(writer, clock, abort_check=check).verify()
+        assert writer.lock_still_held()
+        assert writer.query("PRAGMA synchronous") == [(2,)]
+        assert writer.query("PRAGMA quick_check") == [("ok",)]
+        if previous is not None:
+            assert isinstance(previous, dict)
+            assert writer.query(
+                "SELECT row_hash FROM audit_log WHERE seq=?", (previous["sequence"],)
+            ) == [(previous["row_hash"],)]
+            assert head.sequence >= previous["sequence"]
     return {"database": head.database_name, "sequence": head.sequence, "row_hash": head.row_hash}
 
 
@@ -345,7 +354,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                     assert terminal.state is OrderState.FILLED
                     assert terminal.cumulative_quantity > 0
                     core_handle, core_cut = await core.run(
-                        lambda writer: (writer, _audit_cut(writer, clock))
+                        lambda writer: (writer, _audit_cut(writer, clock, horizon_ns=horizon_ns))
                     )
                     # Observe the original desk on its admitted event loop, before
                     # holding PAPER's physical read. Its immutable records are DATA
@@ -423,7 +432,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                             verified_algo.request.client_id,
                         ) in protective, _submission_diagnostic(observed_submissions)
                         assert controlled.crossed is not None
-                        paper_cut = _audit_cut(writer, clock)
+                        paper_cut = _audit_cut(writer, clock, horizon_ns=horizon_ns)
                         # Re-probe the original kernel lock without waiting on another
                         # Writer queue while this physical PAPER read is held.
                         assert core_handle.lock_still_held()
@@ -436,7 +445,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                                 "client_id": terminal.client_id,
                                 "order_id": terminal.order_id,
                             },
-                            "financial": value.financial.model_dump_json(),
+                            "financial": encode_financial(value.financial).decode("ascii"),
                             "fill_ids": list(value.financial.fill_ids),
                             "filled_quantity": str(terminal.cumulative_quantity),
                             "position_quantity": str(engine.quantity),
@@ -483,7 +492,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                 restored = source.bound[0].restored_history
                 assert restored is not None
                 assert restored.financial is not None
-                assert restored.financial.model_dump_json() == expected["financial"]
+                assert encode_financial(restored.financial).decode("ascii") == expected["financial"]
                 state = runtime.require_started_repository().read(RiskBook.PAPER)
                 assert state is not None
                 assert all(row.status is StateStatus.RESTORED for row in state.states)
@@ -525,10 +534,14 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                 )
                 assert _database_identities(settings) == expected["identities"]
                 core_cut = await core.run(
-                    lambda writer: _audit_cut(writer, clock, expected.get("core"))
+                    lambda writer: _audit_cut(
+                        writer, clock, horizon_ns=horizon_ns, previous=expected.get("core")
+                    )
                 )
                 paper_cut = await paper.owner.run(
-                    lambda writer: _audit_cut(writer, clock, expected.get("paper"))
+                    lambda writer: _audit_cut(
+                        writer, clock, horizon_ns=horizon_ns, previous=expected.get("paper")
+                    )
                 )
                 result = {
                     "identity": expected["identity"],

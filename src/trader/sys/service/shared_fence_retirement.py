@@ -65,6 +65,9 @@ class RootSharedFenceRetirement:
     def terminal_retirement_error(self, error: BaseException) -> bool:
         task = self._task
         return (
-            task is not None and task.done() and not task.cancelled()
-            and task.exception() is error and self.physically_retired
+            task is not None
+            and task.done()
+            and not task.cancelled()
+            and task.exception() is error
+            and self.physically_retired
         )

@@ -36,6 +36,7 @@ from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, Store
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.native_risk_reads import NativeRiskReads
+from trader.sys.service.ollama_settings_root import CoreSettingsLifetime
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
@@ -170,8 +171,10 @@ class _AdminLifetime:
         settings: Settings,
         bootstrap: ProductionExecutionBootstrap,
         halted: asyncio.Event,
+        settings_owner: CoreSettingsLifetime | None = None,
     ) -> None:
         self._store, self._settings = store, settings
+        self._settings_owner = settings_owner
         self._clock = store.clock
         self._writer: WriterThread | None = None
         self._bootstrap, self._halted = bootstrap, halted
@@ -228,6 +231,8 @@ class _AdminLifetime:
             self._writer = self._store.core_writer
             if self._writer.clock is not self._clock:
                 raise TypeError("ADMIN_NATIVE_CLOCK_CHANGED")
+            if self._settings_owner is not None:
+                self._settings_owner.attach_native()
             return compose_admin(
                 self._store,
                 publication=self._publication,
@@ -338,6 +343,10 @@ class _AdminLifetime:
             )
         return await api.handle(uid, request)
 
+    def require_apis_withdrawn(self) -> None:
+        if not (self._withdrawn and self._closing and self._api is None):
+            raise RuntimeError("ADMIN_APIS_NOT_WITHDRAWN")
+
     def _start_retirement(self) -> asyncio.Task[None]:
         self._closing = self._withdrawn = True
         self._api = None
@@ -417,6 +426,10 @@ class AdminServerFactory:
         self._bootstrap = bootstrap
         self._halted: asyncio.Event | None = None
         self._lifetime: _AdminLifetime | None = None
+        self._settings_owner = (
+            None if settings is None else CoreSettingsLifetime(store, settings.bootstrap)
+        )
+        self._admin_reaped = False
 
     def bind_lifetime(self, halted: asyncio.Event) -> None:
         if self._bootstrap is None or self._halted is not None or type(halted) is not asyncio.Event:
@@ -431,9 +444,40 @@ class AdminServerFactory:
             raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
         return await self._lifetime.require_execution_safety()
 
+    @property
+    def settings_owner(self) -> CoreSettingsLifetime | None:
+        return self._settings_owner
+
     async def reap(self) -> None:
         if self._lifetime is not None:
-            await self._lifetime.reap()
+            # Withdraw the actual API before starting shared Root retirement;
+            # a per-feature borrower may then join without an integrity cycle.
+            self._lifetime._start_retirement()  # noqa: SLF001 -- Same original lifetime/withdrawal owner.
+        if self._settings_owner is not None:
+            self._settings_owner.begin_full_root_retirement()
+        failures: list[BaseException] = []
+        try:
+            if self._lifetime is not None:
+                await self._lifetime.reap()
+            self._admin_reaped = True
+        except BaseException as error:  # noqa: BLE001 -- Shared Root drain must still finish; original Admin debt remains visible.
+            failures.append(error)
+        try:
+            if self._settings_owner is not None:
+                await self._settings_owner.reap()
+        except BaseException as error:  # noqa: BLE001 -- Preserve both original cleanup outcomes.
+            failures.append(error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("ADMIN_AND_SHARED_FENCE_RETIREMENT", failures)
+
+    def retired_settings_failure(self, error: BaseException) -> bool:
+        return (
+            self._admin_reaped
+            and self._settings_owner is not None
+            and self._settings_owner.terminal_retirement_error(error)
+        )
 
     def __call__(
         self,
@@ -447,8 +491,12 @@ class AdminServerFactory:
         if self._bootstrap is not None:
             if self._settings is None or self._halted is None or self._lifetime is not None:
                 raise RuntimeError("ADMIN_NATIVE_SERVICE_LIFETIME_REQUIRED")
-            lifetime = _AdminLifetime(self._store, self._settings, self._bootstrap, self._halted)
+            lifetime = _AdminLifetime(
+                self._store, self._settings, self._bootstrap, self._halted, self._settings_owner
+            )
             self._lifetime = lifetime
+            if self._settings_owner is not None:
+                self._settings_owner.bind_admin(lifetime)
             return CoreServer(
                 hub,
                 health,

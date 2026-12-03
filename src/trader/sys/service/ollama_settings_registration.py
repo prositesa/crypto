@@ -10,7 +10,8 @@ from __future__ import annotations
 
 import asyncio
 import threading
-from typing import TYPE_CHECKING
+from dataclasses import dataclass
+from typing import TYPE_CHECKING, Protocol
 
 from trader.store.repos.ollama_settings import _OllamaSettingsPersistence
 from trader.sys.service.ollama_settings_session import (
@@ -23,11 +24,39 @@ from trader.sys.service.ollama_settings_session import (
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from trader.store.runtime import ExecutionStoreRuntime
+    from trader.store.connection import WriterConnection
+    from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
     from trader.store.writer_thread import WriterThread
     from trader.sys.service.ollama_settings_session import NativePeer
     from trader.sys.service.promotion_revocation import PromotionRevocationFence
+    from trader_domain.ollama_settings_effect import OllamaSettingsFullEffect
     from trader_domain.ollama_settings_session import SettingsStart
+
+
+class SettingsIngress(Protocol):
+    def require_current(self) -> None: ...
+    def stop_admission(self) -> None: ...
+    def require_quiescent(self) -> None: ...
+    def raise_retained_failure(self) -> None: ...
+    async def serve(
+        self,
+        peer: NativePeer,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+        start: SettingsStart,
+        *,
+        shared_current: Callable[[], None],
+    ) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class RestoredOllamaSettingsSource:
+    """Unserialized native restoration on the SAME registered original Writer."""
+
+    registration: NativeOllamaSettingsRegistration
+    owner: WriterThread
+    generation: ConfigurationGeneration
+    effect: OllamaSettingsFullEffect
 
 
 class NativeOllamaSettingsRegistration:
@@ -48,9 +77,8 @@ class NativeOllamaSettingsRegistration:
         self._stopping = False
         self._active: set[asyncio.Task[object]] = set()
         self._failures: list[BaseException] = []
-        publisher = AuthenticatedOllamaSettingsPublisher(
-            _OllamaSettingsPersistence(owner), revocations
-        )
+        self._repository = _OllamaSettingsPersistence(owner)
+        publisher = AuthenticatedOllamaSettingsPublisher(self._repository, revocations)
         self.session = NativeOllamaSettingsSession(
             publisher,
             pairing=NativeSettingsPairingFactory(self.clock, revocations),
@@ -59,6 +87,39 @@ class NativeOllamaSettingsRegistration:
         )
         publisher.bind_issuer(self.session)
         self.require_current()
+
+    def restore_source(
+        self, writer: WriterConnection, generation: ConfigurationGeneration
+    ) -> RestoredOllamaSettingsSource:
+        """Original startup replay of a committed authenticated FULL, not H from rows.
+
+        Historical device checks were completed inside that original FULL.
+        Replaying its committed configuration does not replay a live device
+        ticket or manufacture a fresh approval, expiry or operating default.
+        """
+        self.require_current()
+        if (
+            not self.owner.audit_connection_is_owned(writer)
+            or self.store.configuration_generation(writer) != generation
+        ):
+            raise SettingsSessionRefusedError
+        effect = self._repository.restore_authenticated_effect(writer)
+        if self.store.configuration_generation(writer) != generation:
+            raise SettingsSessionRefusedError
+        self.require_current()
+        return RestoredOllamaSettingsSource(self, self.owner, generation, effect)
+
+    def require_source_current(
+        self, source: RestoredOllamaSettingsSource, generation: ConfigurationGeneration
+    ) -> None:
+        self.require_current()
+        if (
+            source.registration is not self
+            or source.owner is not self.owner
+            or source.generation != generation
+            or source.generation.lifetime is not self._lifetime
+        ):
+            raise SettingsSessionRefusedError
 
     @classmethod
     def open(

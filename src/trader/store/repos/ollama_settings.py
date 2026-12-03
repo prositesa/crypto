@@ -18,14 +18,19 @@ import asyncio
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from trader.config.ollama_settings import OLLAMA_KEYS
 from trader.config.rows import ActorRef, ConfigRow
 from trader.config.vocab import ActorKind, KeyClass
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos.base import effect_hash, insert_pending
-from trader.store.repos.configuration import _original_row
+from trader.store.repos.configuration import ConfigurationUnavailableError, _original_row
 from trader.store.repos.models import ConfigRow as MaterializedConfigRow
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.ollama_settings_effect import (
+    OllamaSettingsFullEffect,
+    SettingsAuthenticatedAdmission,
+)
 from trader_domain.ollama_settings_write import OllamaSettingsIntent
 from trader_domain.risk_records import content_hash
 
@@ -200,6 +205,140 @@ class _OllamaSettingsPersistence:
         return _PersistedOllamaSettings(
             pending.intent_sha256, pending.original_rows, pending.audit_sequences
         )
+
+    def _seal_authenticated_full(
+        self,
+        writer: WriterConnection,
+        intent: OllamaSettingsIntent,
+        admission_sequence: int,
+        pending: _PendingOllamaSettings,
+    ) -> None:
+        """Pending seal INSIDE the actual authenticated session's same FULL.
+
+        The generic DATA _operation deliberately does not call this method.
+        A seal is committed only when that original transaction commits.
+        """
+        self._owned(writer)
+        if not writer.transaction_active or pending.intent_sha256 != intent.body_sha256:
+            raise ValueError("OLLAMA_SETTINGS_AUTHENTICATED_FULL_REQUIRED")
+        effect = OllamaSettingsFullEffect(
+            v=1,
+            intent=intent,
+            admission_sequence=admission_sequence,
+            row_sequences=pending.audit_sequences,
+        )
+        head = AuditLog(writer, self.clock).append_pending(
+            "OLLAMA_SETTINGS_COMMIT_V1",
+            {"settings_effect": effect.model_dump(mode="json")},
+            AuditContext("SYSTEM", "config.ollama.authenticated-full"),
+            input_ref=intent.body_sha256,
+            decision="AUTHENTICATED_SETTINGS_FULL",
+        )
+        if head.sequence != effect.commit_sequence:
+            raise ValueError("OLLAMA_SETTINGS_AUTHENTICATED_FULL_CHANGED")
+
+    def restore_authenticated_effect(self, writer: WriterConnection) -> OllamaSettingsFullEffect:
+        """Native same-Writer replay, never H inferred from rows or an actor label.
+
+        The five current row references bound all lookups to exactly seven audit
+        records. The original AuditLog verifier supplies chain/effect integrity;
+        no new crypto, table, queue, whole-log search or device ticket is created.
+        """
+        self._owned(writer)
+        references: list[tuple[str, int, int]] = []
+        for key in OLLAMA_KEYS:
+            rows = writer.query(
+                "SELECT version,audit_seq FROM config WHERE key=? ORDER BY version DESC LIMIT 1",
+                (key.name,),
+            )
+            if (
+                len(rows) != 1
+                or len(rows[0]) != len(("version", "audit_seq"))
+                or type(rows[0][0]) is not int
+                or rows[0][0] < 1
+                or type(rows[0][1]) is not int
+                or rows[0][1] <= 1
+            ):
+                raise ConfigurationUnavailableError("OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_MISSING")
+            references.append((key.name, rows[0][0], rows[0][1]))
+        sequences = tuple(sequence for _key, _version, sequence in references)
+        admission_sequence = sequences[0] - 1
+        commit_sequence = admission_sequence + 6
+        audit = AuditLog(writer, self.clock)
+        if audit.verify_new().sequence < sequences[-1]:
+            raise ConfigurationUnavailableError("OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_MISSING")
+        commit = writer.query(
+            "SELECT action,input_ref,decision FROM audit_log WHERE seq=?", (commit_sequence,)
+        )
+        # The original authenticated v1 already committed admission + all five
+        # effects in ONE FULL. Restore that exact native history without a new
+        # confirmation. A future explicit seal must match the same whole unit.
+        sealed = bool(commit and commit[0][0] == "OLLAMA_SETTINGS_COMMIT_V1")
+        try:
+            if sealed:
+                document = audit.payload(commit_sequence).get("settings_effect")
+                effect = OllamaSettingsFullEffect.model_validate_json(
+                    canonical_bytes(document), strict=True
+                )
+            else:
+                original_intent = audit.payload(sequences[0]).get("settings_intent")
+                effect = OllamaSettingsFullEffect(
+                    v=1,
+                    intent=OllamaSettingsIntent.from_bytes(canonical_bytes(original_intent)),
+                    admission_sequence=admission_sequence,
+                    row_sequences=sequences,
+                )
+            admission = SettingsAuthenticatedAdmission.model_validate_json(
+                canonical_bytes(audit.payload(admission_sequence).get("settings_admission")),
+                strict=True,
+            )
+        except ValueError:
+            raise ConfigurationUnavailableError(
+                "OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_REFUSED"
+            ) from None
+        if (
+            effect.admission_sequence != admission_sequence
+            or effect.row_sequences != sequences
+            or (
+                sealed
+                and commit
+                != [
+                    (
+                        "OLLAMA_SETTINGS_COMMIT_V1",
+                        effect.intent.body_sha256,
+                        "AUTHENTICATED_SETTINGS_FULL",
+                    )
+                ]
+            )
+            or admission.intent_sha256 != effect.intent.body_sha256
+            or writer.query(
+                "SELECT action,input_ref,decision FROM audit_log WHERE seq=?", (admission_sequence,)
+            )
+            != [
+                ("OLLAMA_SETTINGS_AUTHENTICATED_V1", effect.intent.body_sha256, "SETTINGS_ACCEPTED")
+            ]
+        ):
+            raise ConfigurationUnavailableError("OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_REFUSED")
+        for (key, value, expected), (native_key, version, sequence) in zip(
+            _entries(effect.intent), references, strict=True
+        ):
+            original = loads_strict(_original_row(writer, key, version, sequence, self.clock))
+            if audit.payload(sequence).get("settings_intent") != effect.intent.model_dump(
+                mode="json"
+            ):
+                raise ConfigurationUnavailableError("OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_CHANGED")
+            if (
+                key != native_key
+                or version != expected + 1
+                or type(original) is not dict
+                or original.get("value_json") != canonical_bytes(value).decode("ascii")
+            ):
+                raise ConfigurationUnavailableError("OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_CHANGED")
+            if writer.query("SELECT action,input_ref FROM audit_log WHERE seq=?", (sequence,)) != [
+                ("OLLAMA_SETTINGS_ROW_DATA_V1", effect.intent.body_sha256)
+            ]:
+                raise ConfigurationUnavailableError("OLLAMA_SETTINGS_AUTHENTICATED_EFFECT_CHANGED")
+        return effect
 
 
 class _SettingsWrite:

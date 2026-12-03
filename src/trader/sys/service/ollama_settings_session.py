@@ -208,9 +208,9 @@ class _BoundSettingsDeviceLifetime:
 class NativeSettingsPairingFactory:
     """SETTINGS-only source mechanics; constructing this factory grants no HUMAN authority.
 
-    Trusted production registration must connect the original paired Portal POST
-    issuer and SAME reducing owner. Neither app currently does so: this OFFER is
-    unbound/HOLD. The factory accepts a private actual Core exchange, never UID,
+    Production registration connects the original paired Portal POST issuer and
+    SAME reducing owner; missing composition stays HOLD. This factory accepts a
+    private actual Core exchange, never UID,
     browser flags, a promotion source or a serialized admission as its constructor.
     """
 
@@ -423,7 +423,7 @@ class _AuthenticatedWrite(_OwnedFullTask):
         with writer.transaction():
             # The original source is consumed INSIDE this same FULL, before HUMAN rows.
             admission = source.consume()
-            AuditLog(writer, repository.clock).append_pending(
+            admission_head = AuditLog(writer, repository.clock).append_pending(
                 "OLLAMA_SETTINGS_AUTHENTICATED_V1",
                 {"settings_admission": asdict(admission)},
                 AuditContext(f"uid-{admission.peer_uid}", "config.ollama.settings"),
@@ -437,6 +437,9 @@ class _AuthenticatedWrite(_OwnedFullTask):
                 action="settings.ollama.written",
                 intent_sha256=pending.intent_sha256,
                 audit_sequences=pending.audit_sequences,
+            )
+            repository._seal_authenticated_full(  # noqa: SLF001 -- SAME original authenticated FULL, before final source recheck.
+                writer, source.intent, admission_head.sequence, pending
             )
             source.recheck()  # Original device/session/fence/expiry, before COMMIT; no I/O.
         # Validation was inside FULL; return completed DATA only after COMMIT succeeds.

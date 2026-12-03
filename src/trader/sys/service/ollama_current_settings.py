@@ -1,15 +1,11 @@
-"""UNAPPLIED current configuration DATA capture, never HUMAN authorization.
+"""Original H5 DATA capture and registered authenticated-FULL restoration.
 
-An original authenticated SETTINGS writer registration is not available. Every
-instance therefore remains UNBOUND: no bind flag, actor, audit marker, copied
-receipt or serialized snapshot can change that. Root must hold its trusted H5
-projection until its separate actual writer-registration composition exists.
-
-This leaf only loads original audited rows on the same Core startup Writer job
-and rechecks their native generation off-loop. It neither creates nor retires a
-Store, Writer, worker, queue or financial owner. The supplied bootstrap object is
-already Core-owned; this module never opens bootstrap or credential files and
-never serializes or hashes the complete Settings/configuration.
+The legacy constructor remains UNBOUND. The actual Core registration can restore
+only the original sealed authenticated FULL on this SAME native Writer/audit and
+current configuration generation. Plain rows, HUMAN text or caller flags cannot
+supply that source. No Store, Writer, worker or queue is created or closed here.
+The supplied bootstrap is already Core-owned; no protected bootstrap file is
+opened and only the five public settings/versions are projected.
 """
 
 from __future__ import annotations
@@ -36,6 +32,10 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
     from trader.store.writer_thread import WriterThread
+    from trader.sys.service.ollama_settings_registration import (
+        NativeOllamaSettingsRegistration,
+        RestoredOllamaSettingsSource,
+    )
     from trader_domain.clock import Clock
 
 
@@ -61,20 +61,38 @@ class _Captured:
     clock: Clock
     generation: ConfigurationGeneration
     data: OllamaSettingsData
+    source: RestoredOllamaSettingsSource | None = None
 
 
 class OllamaCurrentSettingsCapture:
-    def __init__(self, store: ExecutionStoreRuntime, bootstrap: BootstrapConfig) -> None:
+    def __init__(
+        self,
+        store: ExecutionStoreRuntime,
+        bootstrap: BootstrapConfig,
+        *,
+        registration: NativeOllamaSettingsRegistration | None = None,
+    ) -> None:
+        if registration is not None and (
+            registration.store is not store or registration.clock is not store.clock
+        ):
+            raise OllamaCurrentSettingsHeldError("OLLAMA_SETTINGS_REGISTRATION_OWNER_CHANGED")
         self._store, self._bootstrap, self._clock = store, bootstrap, store.clock
+        self._registration = registration
         self._mutex = Lock()
         self._closed = False
         self._capturing = False
         self._captured: _Captured | None = None
 
     @property
-    def binding(self) -> Literal["UNBOUND"]:
-        """There is no authenticated writer-registration producer in this leaf."""
-        return "UNBOUND"
+    def binding(self) -> Literal["UNBOUND", "REGISTERED"]:
+        """Composition/provenance metadata only; never currentness or a grant.
+
+        Consumers must call read_registered_data with their actual deadline;
+        this property alone cannot issue settings or prove a native generation.
+        """
+        with self._mutex:
+            captured = self._captured
+        return "REGISTERED" if captured is not None and captured.source is not None else "UNBOUND"
 
     def _active(self, deadline_ns: int) -> None:
         with self._mutex:
@@ -130,7 +148,32 @@ class OllamaCurrentSettingsCapture:
         self._active(deadline_ns)
         if after != before:
             raise OllamaCurrentSettingsHeldError("OLLAMA_SETTINGS_GENERATION_CHANGED")
-        return _Captured(owner, self._clock, after, OllamaSettingsData(limits, versions))
+        source = None
+        if self._registration is not None:
+            source = self._registration.restore_source(writer, after)
+            values = source.effect.intent.values
+            expected = source.effect.intent.expected_versions
+            if limits != SettingsLocalLimits(
+                values.num_thread,
+                values.num_ctx,
+                values.num_predict,
+                values.timeout_s,
+                values.max_response_bytes,
+            ) or versions != tuple(
+                zip(
+                    (key.name for key in OLLAMA_KEYS),
+                    (
+                        expected.num_thread + 1,
+                        expected.num_ctx + 1,
+                        expected.num_predict + 1,
+                        expected.timeout_s + 1,
+                        expected.max_response_bytes + 1,
+                    ),
+                    strict=True,
+                )
+            ):
+                raise OllamaCurrentSettingsHeldError("OLLAMA_SETTINGS_FULL_EFFECT_CHANGED")
+        return _Captured(owner, self._clock, after, OllamaSettingsData(limits, versions), source)
 
     def capture_data(self, *, deadline_ns: int) -> OllamaSettingsData:
         """One actual startup capture; later calls only recheck that same baseline.
@@ -204,3 +247,17 @@ class OllamaCurrentSettingsCapture:
         with self._mutex:
             self._closed = True
             self._captured = None
+
+    def read_registered_data(self, *, deadline_ns: int) -> OllamaSettingsData:
+        """Actual original source + fresh native generation, never a row/actor verdict."""
+        registration = self._registration
+        if registration is None:
+            raise OllamaCurrentSettingsHeldError("OLLAMA_SETTINGS_ORIGINAL_REGISTRATION_REQUIRED")
+        data = self.capture_data(deadline_ns=deadline_ns)
+        with self._mutex:
+            captured = self._captured
+        if captured is None or captured.source is None:
+            raise OllamaCurrentSettingsHeldError("OLLAMA_SETTINGS_AUTHENTICATED_FULL_REQUIRED")
+        registration.require_source_current(captured.source, captured.generation)
+        self._active(deadline_ns)
+        return data

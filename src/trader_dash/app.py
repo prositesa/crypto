@@ -1033,6 +1033,7 @@ class _Runtime:
             self._pair = PortalPairingServer(self._custody)
             self._client = PortalCoreClient(self._path)
             self._settings_revoker = PromotionDeviceRevoker(self._custody, self._client)
+            self._pair.bind_promotion_revoker(self._settings_revoker)
             self._settings_issuer = OriginalSettingsPairingIssuer(
                 self._custody, self._client, self._settings_revoker
             )

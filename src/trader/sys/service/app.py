@@ -428,7 +428,12 @@ class _ResourceClose:
         if type(factory) is AdminServerFactory:
             # Metadata constructors and native safety void/close borrow this Store.
             # Never dispose it while an observation has merely timed out/cancelled.
-            await factory.reap()
+            try:
+                await factory.reap()
+            except BaseException as error:
+                if not factory.retired_settings_failure(error):
+                    raise
+                failures.append(error)
         if bootstrap is not None:
             # Recon can retain a native publication/checkpoint after its async
             # observer stops. Drain that owner before closing the engine it uses.
@@ -838,6 +843,10 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                     shutdown.push_async_callback(server.close)
                 else:
                     owned.push_async_callback(server.close)
+                if type(server) is CoreServer:
+                    factory = ports.server_factory
+                    if type(factory) is AdminServerFactory and factory.settings_owner is not None:
+                        factory.settings_owner.bind_core(server)
                 await server.start()
                 if resources.stopping_now():
                     await server.close()

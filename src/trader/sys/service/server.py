@@ -19,7 +19,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
-    from trader.sys.service.ollama_settings_registration import NativeOllamaSettingsRegistration
+    from trader.sys.service.ollama_settings_registration import SettingsIngress
     from trader.sys.service.ollama_settings_session import NativePeer
     from trader.sys.service.tool_intake import ToolIntake
 
@@ -29,9 +29,14 @@ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.health import HubHealth
 from trader.sys.service.brain_admin import BrainAdmin
 from trader.sys.service.brain_current_status import CurrentStatusOwner
+from trader.sys.service.promotion_revocation import (
+    PromotionDrainHeldError,
+    PromotionRevocationFence,
+)
 from trader_domain import admin_wire
 from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
+from trader_domain import promotion_revocation as pr
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_records import SecurityEventKind
@@ -183,7 +188,8 @@ class CoreServer:
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
         self._brain_admin: BrainAdmin | None = None
-        self._ollama_settings: NativeOllamaSettingsRegistration | None = None
+        self._ollama_settings: SettingsIngress | None = None
+        self._promotion_revocations: PromotionRevocationFence | None = None
         self._hub = hub
         self._health = health
         self._path = path
@@ -201,10 +207,11 @@ class CoreServer:
         self._after_quiescence: Callable[[], Awaitable[None]] | None = None
         self._shutdown_registered = self._after_registered = self._start_attempted = False
         self._close_complete = False
+        self._native_channels_retired = False
         self._before_disposal: Callable[[], Awaitable[None]] | None = None
         self._dependents_registered = False
 
-    def bind_ollama_settings(self, owner: "NativeOllamaSettingsRegistration") -> None:
+    def bind_ollama_settings(self, owner: "SettingsIngress") -> None:
         """Root supplies the actual borrowed Writer/fence owner before listen."""
         if (
             type(self) is not CoreServer
@@ -266,6 +273,66 @@ class CoreServer:
                 )
                 async with asyncio.timeout(WRITE_TIMEOUT_S):
                     await writer.drain()
+        return True
+
+    def bind_promotion_revocations(self, fence: PromotionRevocationFence) -> None:
+        """Borrow one actual reducing owner before listen; its lifetime drains it."""
+        if (
+            type(fence) is not PromotionRevocationFence
+            or self._promotion_revocations is not None
+            or self._start_attempted
+            or self._closing
+        ):
+            raise ValueError("native reducing fence already bound or listening")
+        self._promotion_revocations = fence
+
+    async def _promotion_revocation_frame(
+        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+    ) -> bool:
+        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
+            return False
+        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+            return True
+        rotation = frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.rotate.')
+        request = pr.rotation_request_frame(frame) if rotation else pr.request_frame(frame)
+        status: Literal["DRAINED", "HOLD"] = "HOLD"
+        fence = self._promotion_revocations
+        if fence is not None:
+            try:
+                if rotation:
+                    await fence.drain_before(
+                        request.device_digest,
+                        request.custody_revision,
+                        deadline_ns=request.deadline_ns,
+                    )
+                else:
+                    await fence.drain(request.device_digest, deadline_ns=request.deadline_ns)
+            except PromotionDrainHeldError:
+                pass  # Original block and unresolved debt remain owned and visible.
+            else:
+                status = "DRAINED"
+        if peer_identity(native) != identity:
+            return True
+        reply = (
+            pr.RotationFenceReply(
+                action="promo.revoke.rotate.result",
+                request_id=request.request_id,
+                device_digest=request.device_digest,
+                custody_revision=request.custody_revision,
+                status=status,
+            )
+            if rotation
+            else pr.RevocationReply(
+                action="promo.revoke.result",
+                request_id=request.request_id,
+                device_digest=request.device_digest,
+                custody_revision=request.custody_revision,
+                status=status,
+            )
+        )
+        writer.write(pr.frame(reply))
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
         return True
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
@@ -535,6 +602,18 @@ class CoreServer:
                     await listener.wait_closed()
         finally:
             self._unlink_endpoint()
+        self._native_channels_retired = True
+
+    @property
+    def native_channels_retired(self) -> bool:
+        """SAME original successful native close, not a caller/census verdict."""
+        return (
+            self._native_channels_retired
+            and self._closing
+            and self._server is None
+            and not self._writers
+            and all(task.done() for task in self._tasks)
+        )
 
     def _unlink_endpoint(self) -> None:
         if self._inode is None:
@@ -562,6 +641,20 @@ class CoreServer:
         view = self._hub.view
         return MarketRow(symbol=symbol, snapshot=view.symbol(symbol), verdict=view.verdict(symbol))
 
+    async def _private_frame(
+        self,
+        frame: bytes,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+    ) -> bool:
+        return (
+            await self._promotion_revocation_frame(frame, identity, native, writer)
+            or await self._ollama_settings_frame(frame, identity, native, reader, writer)
+            or await self._admin_frame(frame, identity, native, writer)
+        )
+
     async def _serve(self, reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
         request_id: str | None = None
         authorized = False
@@ -575,9 +668,7 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
-            if await self._ollama_settings_frame(frame, identity, native, reader, writer):
-                return
-            if await self._admin_frame(frame, identity, native, writer):
+            if await self._private_frame(frame, identity, native, reader, writer):
                 return
             try:
                 request = decode_request(frame)

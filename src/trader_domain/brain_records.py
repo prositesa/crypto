@@ -185,7 +185,7 @@ from trader_domain.brain_pack import (
     PackSymbol,
     pack_bytes,
 )
-from trader_domain.brain_scoring import CellScore
+from trader_domain.brain_scoring import CellScore, ScoreCell
 from trader_domain.brain_specs import SPECS
 from trader_domain.brain_targets import (
     TARGET_HISTORY_HOURS,
@@ -2708,6 +2708,14 @@ DAILY_UTC_DAY_NS: Final = 86_400_000_000_000
 DAILY_DUE_UTC_NS: Final = 1_800_000_000_000
 
 
+class SnapshotBootstrapV1(RecordModel):
+    """Original daily knowledge retained while missing forecast membership is added."""
+
+    kind: Literal["BOOTSTRAP"] = "BOOTSTRAP"
+    knowledge_plan_record_hash: Sha256Hex | None
+    previous_plan_record_hash: Sha256Hex | None
+
+
 class DailySnapshotPlannedRecord(JournalRecord):
     """The immutable source prefix, policy and complete expected daily payload roster."""
 
@@ -2720,17 +2728,48 @@ class DailySnapshotPlannedRecord(JournalRecord):
     policy: ScorePolicySnapshotV1
     expected_weights: tuple[ExpectedWeightSnapshotV1, ...]
     calibration_sha256: Sha256Hex | None
+    forecast_cells: Annotated[
+        tuple[ScoreCell, ...] | None, Field(exclude_if=lambda value: value is None)
+    ] = None
+    bootstrap: Annotated[
+        SnapshotBootstrapV1 | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         observation = self.observed.observation
         if (
             observation is None
-            or self.observed.exchange_ms != self.as_of_ms
+            or self.observed.exchange_ms is None
             or observation.host_utc_ns // DAILY_UTC_DAY_NS != self.utc_day
-            or observation.host_utc_ns % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS
+            or (
+                self.bootstrap is None
+                and (
+                    self.observed.exchange_ms != self.as_of_ms
+                    or observation.host_utc_ns % DAILY_UTC_DAY_NS < DAILY_DUE_UTC_NS
+                )
+            )
         ):
             raise ValueError("daily plan needs its actual due UTC point and exchange correction")
+        if self.forecast_cells is not None:
+            cells = tuple(
+                (c.provider.value, c.model_id, c.cli_major, c.target_version, c.horizon_s)
+                for c in self.forecast_cells
+            )
+            if (
+                cells != tuple(sorted(set(cells)))
+                or any(c.role is not Role.FORECASTER for c in self.forecast_cells)
+                or any(
+                    c.target_version != 1 or c.horizon_s not in (3600, 14400)
+                    for c in self.forecast_cells
+                )
+                or len({(c.provider, c.horizon_s) for c in self.forecast_cells}) != len(cells)
+            ):
+                raise ValueError(
+                    "daily forecast roster has distinct sorted native forecaster cells"
+                )
+        if self.bootstrap is not None and not self.forecast_cells:
+            raise ValueError("bootstrap needs its actual captured forecast roster")
         keys = tuple(
             (row.role.value, row.target_version, row.horizon_s) for row in self.expected_weights
         )

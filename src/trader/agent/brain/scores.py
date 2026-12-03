@@ -52,8 +52,9 @@ from fractions import Fraction
 from typing import TYPE_CHECKING, Final
 
 from trader.agent.brain.daily_snapshots import (
+    DailySnapshotIndex,
     DailySnapshotRefusedError,
-    daily_batches,
+    bootstrap_forecast_inputs,
     eligible_snapshot_entries,
     expected_weights,
     weight_identity,
@@ -66,11 +67,12 @@ from trader_domain.brain_calibration import (
     calibration_snapshot,
     successor_calibration_prior,
 )
-from trader_domain.brain_catalog import Role
+from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_outputs import ForecastStatus, OutputSchemaId
 from trader_domain.brain_pack import EvidencePack
 from trader_domain.brain_records import (
+    GENESIS_HASH,
     AiCallRecord,
     AiCallRecordV3,
     AiDispatchRecordV3,
@@ -261,6 +263,28 @@ def _major(version: str) -> int:
     if match is None:
         raise ScoreRefusedError("SCORE_CLI_MAJOR_UNAVAILABLE")
     return int(match[1])
+
+
+def forecast_roster_cells(
+    provider: ProviderId, model_id: str, cli_version: str
+) -> tuple[ScoreCell, ...]:
+    """Describe the two actual FORECASTER cells, without inventing observations.
+
+    Production supplies its current original route and completed native CLI
+    version. This DATA constructor neither attests readiness nor scores advice.
+    """
+    major = _major(cli_version)
+    return tuple(
+        ScoreCell(
+            provider=provider,
+            model_id=model_id,
+            cli_major=major,
+            role=Role.FORECASTER,
+            target_version=TARGET_VERSION,
+            horizon_s=horizon,
+        )
+        for horizon in (_HOUR, _FOUR_HOURS)
+    )
 
 
 def _unique[K: Hashable, T: JournalRecord](rows: Iterable[tuple[K, T]], code: str) -> dict[K, T]:
@@ -524,7 +548,22 @@ def _rows(journal: _Journal, packs: _Packs, as_of_ms: int) -> dict[_CellKey, lis
     return by_cell
 
 
-def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms: int) -> _Seen:
+@dataclass(frozen=True, slots=True)
+class ForecastCells:
+    """Frozen current routes and actual previous publication cells, never readiness."""
+
+    current: tuple[ScoreCell, ...] = ()
+    known: tuple[ScoreCell, ...] = ()
+    retained: tuple[ScoreCell, ...] = ()
+
+
+def _seen(
+    journal: _Journal,
+    by_cell: dict[_CellKey, list[ScoredRow]],
+    as_of_ms: int,
+    roster: Sequence[ScoreCell] = (),
+    known_cells: Sequence[ScoreCell] = (),
+) -> _Seen:
     """Every cell known at ``as_of_ms`` with its newest cycle: the labelled cells, and for both
     horizons the cell of every FORECAST journaled by then (the pool looks up the member and the
     map of the brain that forecasts now, labelled or not)."""
@@ -533,6 +572,28 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
     def note(cell: ScoreCell, cycle_ms: int) -> None:
         key = _cell_key(cell)
         seen[key] = (cell, max(cycle_ms, seen.get(key, (cell, cycle_ms))[1]))
+
+    for cell in known_cells:
+        if cell.role is not Role.FORECASTER or cell.target_version != TARGET_VERSION:
+            raise ScoreRefusedError("SCORE_FORECAST_ROSTER_REFUSED")
+        note(cell, as_of_ms)
+
+    roster_keys: set[_CellKey] = set()
+    roster_slots: set[tuple[str, int, int]] = set()
+    for cell in roster:
+        if (
+            cell.role is not Role.FORECASTER
+            or cell.target_version != TARGET_VERSION
+            or cell.horizon_s not in (_HOUR, _FOUR_HOURS)
+        ):
+            raise ScoreRefusedError("SCORE_FORECAST_ROSTER_REFUSED")
+        key = _cell_key(cell)
+        slot = cell.provider.value, cell.target_version, cell.horizon_s
+        if key in roster_keys or slot in roster_slots:
+            raise ScoreRefusedError("SCORE_FORECAST_ROSTER_AMBIGUOUS")
+        roster_keys.add(key)
+        roster_slots.add(slot)
+        note(cell, as_of_ms)
 
     for rows in by_cell.values():
         for item in rows:
@@ -560,14 +621,23 @@ def _seen(journal: _Journal, by_cell: dict[_CellKey, list[ScoredRow]], as_of_ms:
     return seen
 
 
-def _chains(seen: _Seen) -> list[list[_CellKey]]:
+def _chains(
+    seen: _Seen, roster: Sequence[ScoreCell] = (), retained_roster: Sequence[ScoreCell] = ()
+) -> list[list[_CellKey]]:
     """The cells of each (provider, pool) from the oldest to the current one (C32)."""
     slots: dict[tuple[str, _PoolKey], list[_CellKey]] = {}
     for key, (cell, _) in seen.items():
         slots.setdefault((cell.provider.value, _pool_key(cell)), []).append(key)
 
-    def age(key: _CellKey) -> tuple[int, int, str]:
-        return seen[key][1], key[3], key[2]
+    selected = {
+        (cell.provider.value, _pool_key(cell)): _cell_key(cell)
+        for cell in (*retained_roster, *roster)
+    }
+
+    def age(key: _CellKey) -> tuple[bool, int, int, str]:
+        cell = seen[key][0]
+        current = selected.get((cell.provider.value, _pool_key(cell)))
+        return key == current, seen[key][1], key[3], key[2]
 
     return [
         sorted(slots[slot], key=age)
@@ -655,6 +725,43 @@ def _previous(journal: _Journal, pool_key: _PoolKey, as_of_ms: int) -> WeightSna
     return latest.snapshot
 
 
+def _with_published_forecast_cells(
+    journal: _Journal, as_of_ms: int, captured: ForecastCells
+) -> ForecastCells:
+    """Membership already published by this same eligible history survives unready routes."""
+    known = {
+        _cell_key(item.cell): item.cell
+        for row in journal.books
+        if isinstance(row, (CalibrationSnapshotRecord, CalibrationSnapshotRecordV2))
+        for item in row.snapshot.cells
+        if item.cell.role is Role.FORECASTER and item.cell.target_version == TARGET_VERSION
+    }
+    retained: dict[tuple[str, _PoolKey], ScoreCell] = {}
+    pools = {
+        (row.snapshot.role, row.snapshot.target_version, row.snapshot.horizon_s)
+        for row in journal.weights
+        if row.snapshot.role is Role.FORECASTER and row.snapshot.target_version == TARGET_VERSION
+    }
+    for pool in sorted(pools, key=_pool_order):
+        previous = _previous(journal, pool, as_of_ms)
+        if previous is None:
+            continue
+        for member in previous.members:
+            cell = ScoreCell(
+                provider=member.provider,
+                model_id=member.model_id,
+                cli_major=member.cli_major,
+                role=previous.role,
+                target_version=previous.target_version,
+                horizon_s=previous.horizon_s,
+            )
+            known[_cell_key(cell)] = cell
+            retained[cell.provider.value, _pool_key(cell)] = cell
+    known.update((_cell_key(cell), cell) for cell in captured.known)
+    retained.update(((cell.provider.value, _pool_key(cell)), cell) for cell in captured.retained)
+    return ForecastCells(captured.current, tuple(known.values()), tuple(retained.values()))
+
+
 def _w_clim(
     rows: Sequence[PoolRow],
     previous: WeightSnapshot | None,
@@ -698,9 +805,10 @@ def _weights(
     scores: dict[_CellKey, CellScore],
     as_of_ms: int,
     policy: ScorePolicy,
+    forecasts: ForecastCells,
 ) -> list[WeightSnapshot]:
     pools: dict[_PoolKey, list[BrainSkill]] = {}
-    for chain in _chains(seen):
+    for chain in _chains(seen, forecasts.current, forecasts.retained):
         current = scores[chain[-1]]
         prior = None if len(chain) == 1 else successor_prior(scores[chain[-2]].skill_all)
         pools.setdefault(_pool_key(current.cell), []).append(
@@ -738,9 +846,10 @@ def _calibrations(
     scores: dict[_CellKey, CellScore],
     as_of_ms: int,
     policy: ScorePolicy,
+    forecasts: ForecastCells,
 ) -> list[CellCalibration]:
     maps: list[CellCalibration] = []
-    for chain in _chains(seen):
+    for chain in _chains(seen, forecasts.current, forecasts.retained):
         before: CellCalibration | None = None
         for key in chain:
             rows = [
@@ -818,6 +927,7 @@ def score_books(
     at_utc_ns: int,
     policy: ScorePolicy,
     kinds: tuple[type[JournalRecord], ...] = _KINDS,
+    forecasts: ForecastCells | None = None,
 ) -> ScoreBooks:
     """The SCORE, WEIGHT_SNAPSHOT and CALIBRATION_SNAPSHOT records of ``as_of_ms`` (exchange
     time) from the journal's ``entries``; ``at_utc_ns`` is only the envelope time of the records.
@@ -845,7 +955,12 @@ def score_books(
 
     journal = _journal(entries, as_of_ms)
     by_cell = _rows(journal, _Packs(load_pack), as_of_ms)
-    seen = _seen(journal, by_cell, as_of_ms)
+    forecast_cells = (
+        ForecastCells()
+        if forecasts is None
+        else _with_published_forecast_cells(journal, as_of_ms, forecasts)
+    )
+    seen = _seen(journal, by_cell, as_of_ms, forecast_cells.current, forecast_cells.known)
     scores = {
         key: cell_score(
             seen[key][0],
@@ -876,12 +991,16 @@ def score_books(
         WeightSnapshotRecord(
             at_utc_ns=at_utc_ns, snapshot=snapshot, snapshot_sha256=snapshot.sha256()
         )
-        for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy)
+        for snapshot in _weights(journal, by_cell, seen, scores, as_of_ms, policy, forecast_cells)
     )
     calibration = None
     if scores or final.scores:
         maps = calibration_snapshot(
-            [*_calibrations(by_cell, seen, scores, as_of_ms, policy), *final.maps], as_of_ms
+            [
+                *_calibrations(by_cell, seen, scores, as_of_ms, policy, forecast_cells),
+                *final.maps,
+            ],
+            as_of_ms,
         )
         calibration = CalibrationSnapshotRecord(
             at_utc_ns=at_utc_ns, snapshot=maps, snapshot_sha256=maps.sha256()
@@ -979,12 +1098,49 @@ class WeightBook(_JournalBook):
 
     _kinds = (WeightSnapshotRecord, CalibrationSnapshotRecord)
 
+    def __init__(
+        self,
+        journal: BrainJournal,
+        clock: Clock,
+        *,
+        load_pack: Callable[[str], EvidencePack | None],
+        policy: Callable[[], ScorePolicy],
+        roster: Callable[[], tuple[ScoreCell, ...]] | None = None,
+    ) -> None:
+        super().__init__(journal, clock, load_pack=load_pack, policy=policy)
+        self._roster = roster
+        self._daily_entries: list[JournalEntry] = []
+        self._daily_index = DailySnapshotIndex()
+
+    def daily_source(self) -> tuple[Sequence[JournalEntry], DailySnapshotIndex]:
+        """Extend this same owner's verified prefix; never replay a held prefix."""
+        tip = self._daily_entries[-1].record_hash if self._daily_entries else GENESIS_HASH
+        tail, _count, _current_tip = self.journal.tail_from(len(self._daily_entries), tip)
+        self._daily_entries.extend(tail)
+        self._daily_index.extend(tail)
+        return self._daily_entries, self._daily_index
+
+    def forecast_roster(self) -> tuple[ScoreCell, ...] | None:
+        """Capture actual current routes once, before the immutable plan append."""
+        if self._roster is None:
+            return None
+        try:
+            cells = tuple(self._roster())
+        except ScoreRefusedError as error:
+            raise DailySnapshotRefusedError(error.code) from error
+        except (ValueError, TypeError, ArithmeticError) as error:
+            raise DailySnapshotRefusedError("DAILY_FORECAST_ROSTER_REFUSED") from error
+        return tuple(sorted(cells, key=_cell_key))
+
     def prepare_daily(
         self,
         entries: Sequence[JournalEntry],
         as_of_ms: int,
         *,
         policy: ScorePolicySnapshotV1 | None = None,
+        forecast_cells: tuple[ScoreCell, ...] | None = None,
+        known_cells: tuple[ScoreCell, ...] = (),
+        retained_roster: tuple[ScoreCell, ...] = (),
     ) -> PreparedDailySnapshots:
         """Compute one frozen prefix/policy without publishing or consulting later facts."""
         try:
@@ -1005,8 +1161,13 @@ class WeightBook(_JournalBook):
                 at_utc_ns=self.clock.now_utc_ns(),
                 policy=original,
                 kinds=self._kinds,
+                forecasts=ForecastCells(
+                    () if forecast_cells is None else forecast_cells, known_cells, retained_roster
+                ),
             )
-            return PreparedDailySnapshots(captured, computed.weights, computed.calibration)
+            return PreparedDailySnapshots(
+                captured, computed.weights, computed.calibration, forecast_cells
+            )
         except ScoreRefusedError as error:
             raise DailySnapshotRefusedError(error.code) from error
         except (ValueError, TypeError, ArithmeticError) as error:
@@ -1016,14 +1177,28 @@ class WeightBook(_JournalBook):
         self, planned: JournalEntry, *, observe: Callable[[], OwnedExchangeObservation]
     ) -> BookRun:
         """Recompute only the original plan, verify its hashes, append only missing outputs."""
-        entries = self.journal.replay()
-        batches = daily_batches(entries)
-        selected = next((batch for batch in batches if batch.entry == planned), None)
-        if selected is None or not isinstance(planned.record, DailySnapshotPlannedRecord):
+        entries, index = self.daily_source()
+        selected = index.planned_batch(planned.record_hash)
+        if (
+            selected is None
+            or selected.entry != planned
+            or not isinstance(planned.record, DailySnapshotPlannedRecord)
+        ):
             raise DailySnapshotRefusedError("DAILY_PLAN_REQUIRED")
         plan = planned.record
+        parent = (
+            None
+            if plan.bootstrap is None or plan.bootstrap.previous_plan_record_hash is None
+            else index.planned_batch(plan.bootstrap.previous_plan_record_hash)
+        )
+        known_cells, retained_roster = bootstrap_forecast_inputs(parent)
         computed = self.prepare_daily(
-            entries[: selected.source_count], plan.as_of_ms, policy=plan.policy
+            entries[: selected.source_count],
+            plan.as_of_ms,
+            policy=plan.policy,
+            forecast_cells=plan.forecast_cells,
+            known_cells=known_cells,
+            retained_roster=retained_roster,
         )
         calibration_hash = (
             None if computed.calibration is None else computed.calibration.snapshot_sha256
@@ -1072,3 +1247,4 @@ class PreparedDailySnapshots:
     policy: ScorePolicySnapshotV1
     weights: tuple[WeightSnapshotRecord, ...]
     calibration: CalibrationSnapshotRecord | None
+    forecast_cells: tuple[ScoreCell, ...] | None = None

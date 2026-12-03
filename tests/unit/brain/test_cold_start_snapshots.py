@@ -58,8 +58,10 @@ _SNAPSHOTS = (
 )
 
 
-async def _complete_first_forecast(given: ProducerWorld) -> BrainCallRequest:
-    task = asyncio.create_task(given.cycle.run_boundary(packs.AS_OF_MS))
+async def _complete_first_forecast(
+    given: ProducerWorld, *, boundary_ms: int = packs.AS_OF_MS
+) -> BrainCallRequest:
+    task = asyncio.create_task(given.cycle.run_boundary(boundary_ms))
     try:
         frame = await frame_before_terminal(given.channels[P].sent, task)
         assert frame.verb is LinkVerb.CALL_INVOKE_V2

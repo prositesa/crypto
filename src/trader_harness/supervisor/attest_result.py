@@ -15,14 +15,18 @@ from trader_domain.brain_cli import (
     version_reason,
 )
 from trader_domain.brain_ids import MAX_INT64
+from trader_domain.brain_invocation import OriginalCallWindowV1
 from trader_domain.brain_specs import StatusParser, spec_of
 from trader_domain.brain_wire import (
+    BrainCallRequest,
     BrainCallResult,
     BrainReason,
     CallOutcome,
+    CallPurpose,
     InvocationMetadataV2,
     ManagementCallRequest,
     NativeBrainRequest,
+    NativeCallCompletionV1,
     WorkCallRequestV2,
     WorkCallResultV2,
     native_request,
@@ -149,7 +153,7 @@ def _work_output_fields(
     return {}
 
 
-def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
+def result_from_output(  # noqa: C901, PLR0912, PLR0913 -- One normalization boundary retains scope, sealed bytes and the caller's actual clock chronology.
     request: NativeBrainRequest,
     output: CallOutput,
     stdout: bytes,
@@ -158,6 +162,8 @@ def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary ret
     *,
     executed_metadata: InvocationMetadataV2 | None = None,
     operation_start: ClockBracketRead | None = None,
+    ordinary_window: OriginalCallWindowV1 | None = None,
+    native_completion: NativeCallCompletionV1 | None = None,
 ) -> BrainCallResult:
     """Keep caller UTC observations and its measured MONO operation span.
 
@@ -204,11 +210,26 @@ def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary ret
         <= received.monotonic_before_ns
         <= received.monotonic_after_ns
         <= MAX_INT64
-        and 0 <= operation_start.host_utc_ns <= received.host_utc_ns <= MAX_INT64
+        and 0 <= operation_start.host_utc_ns <= MAX_INT64
+        and 0 <= received.host_utc_ns <= MAX_INT64
+        and (
+            operation_start.host_utc_ns <= received.host_utc_ns
+            or (ordinary_window is not None and native_completion is not None)
+        )
     ):
         # No clamp or timestamp actor can establish chronology after a real
         # caller rollback, regression or missing original observation.
         raise AttestOutputError("actual operation clock chronology unavailable")
+    if ordinary_window is not None and (
+        native_completion is None
+        or not isinstance(request, BrainCallRequest)
+        or request.purpose is not CallPurpose.DECISION
+        or not ordinary_window.issued_mono_ns
+        <= operation_start.monotonic_before_ns
+        <= received.monotonic_after_ns
+        < ordinary_window.expires_mono_ns
+    ):
+        raise AttestOutputError("original ordinary operation window unavailable")
     received_ns = received.host_utc_ns
     elapsed_ns = received.monotonic_after_ns - operation_start.monotonic_before_ns
     try:
@@ -243,6 +264,11 @@ def result_from_output(  # noqa: C901, PLR0912 -- One normalization boundary ret
         result = result_type.model_validate(
             {
                 **work_fields,
+                **(
+                    {"native_completion": native_completion}
+                    if native_completion is not None
+                    else {}
+                ),
                 "request_id": request.request_id,
                 "outcome": CallOutcome.OK if reason is None else CallOutcome.ABSTAIN,
                 "reason": reason,

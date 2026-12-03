@@ -458,6 +458,75 @@ class CallUsage(WireModel):
     cost_usd_estimate: UsdEstimate | None
 
 
+_WAIT_SIGNAL_MASK = 0x7F
+_WAIT_SIGNAL_STATUS_MAX = 0xFF
+_WAIT_EXIT_SHIFT = 8
+
+
+class NativeCallCompletionV1(WireModel):
+    """Original IMAGE terminal DATA after its owned close succeeded.
+
+    Actual authenticated transport and the original durable INV/Dispatch/Plan
+    are required. These fields and hashes alone prove no physical retirement.
+    Reasons and waitpid bounds are the existing helper terminal vocabulary.
+    """
+
+    call_payload_sha256: Sha256Hex
+    reason: Literal[
+        "EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"
+    ]
+    wait_status: Annotated[StrictInt, Field(ge=0, le=65535)]
+    peak_rss_bytes: Count
+    exit_code: ExitCode | None
+    signal: SignalNumber | None
+
+    @model_validator(mode="after")
+    def _terminal(self) -> Self:
+        status = self.wait_status
+        expected: tuple[int | None, int | None]
+        if status & _WAIT_SIGNAL_MASK == 0:
+            expected = (status >> _WAIT_EXIT_SHIFT, None)
+        elif status <= _WAIT_SIGNAL_STATUS_MAX and 1 <= status & _WAIT_SIGNAL_MASK <= MAX_SIGNAL:
+            expected = (None, status & _WAIT_SIGNAL_MASK)
+        else:
+            raise ValueError("native wait status is not terminal")
+        if (self.exit_code, self.signal) != expected:
+            raise ValueError("native terminal status differs from its exit")
+        return self
+
+
+class NativeCallOutputCompletionV1(WireModel):
+    """Bounded completion companion on the SAME original framed call reply."""
+
+    type: Literal["call.output"] = "call.output"
+    version: Literal["1"] = "1"
+    native_completion: NativeCallCompletionV1
+    output_document: Annotated[StrictStr, Field(max_length=MAX_FRAME_BYTES)] | None
+    output_sha256: Sha256Hex | None
+    unavailable_reason: (
+        Literal[BrainReason.SANDBOX_UNAVAILABLE, BrainReason.CLI_ERROR, BrainReason.CANCELLED]
+        | None
+    )
+    unavailable_code: Literal["native_output_unavailable", "attestation_unacknowledged"] | None
+
+    @model_validator(mode="after")
+    def _output(self) -> Self:
+        document = self.output_document
+        if document is None:
+            if self.output_sha256 is not None or self.unavailable_reason is None:
+                raise ValueError("completion without output keeps its actual refusal")
+            if self.unavailable_code is None:
+                raise ValueError("completion without output keeps its refusal code")
+        elif (
+            not document.isascii()
+            or self.output_sha256 != hashlib.sha256(document.encode("ascii")).hexdigest()
+            or self.unavailable_reason is not None
+            or self.unavailable_code is not None
+        ):
+            raise ValueError("completion output document binding differs")
+        return self
+
+
 class BrainCallResult(WireModel):
     """``call.result``: how one call ended. The runner never retries (brain plan C24)."""
 
@@ -482,6 +551,9 @@ class BrainCallResult(WireModel):
     stderr_sha256: Sha256Hex | None
     quota_until_utc_ns: UtcNs | None
     lockdown_ok: StrictBool
+    native_completion: NativeCallCompletionV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -497,7 +569,11 @@ class BrainCallResult(WireModel):
             raise ValueError("lockdown_ok is false exactly when the reason is LOCKDOWN_VIOLATION")
         if self.quota_until_utc_ns is not None and self.reason is not BrainReason.QUOTA_EXHAUSTED:
             raise ValueError("quota_until_utc_ns belongs to a QUOTA_EXHAUSTED result only")
-        if self.received_utc_ns < self.started_utc_ns:
+        # A physical ordinary companion preserves actual caller UTC labels;
+        # Core still owns the original MONO/peer/INV/effect verdict separately.
+        if self.received_utc_ns < self.started_utc_ns and (
+            self.native_completion is None or type(self) is not BrainCallResult
+        ):
             raise ValueError("received before started")
         if self.exit_code is not None and self.signal is not None:
             raise ValueError("a process ends with an exit code or by a signal, not both")
@@ -784,6 +860,9 @@ class InvocationMetadataV2(WireModel):
     output_schema_id: SchemaId
     schema_sha256: Sha256Hex | None
     expected_charter_sha256: Sha256Hex
+    original_call_window: OriginalCallWindowV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     work_declared_record_hash: Sha256Hex | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
@@ -811,6 +890,12 @@ class InvocationMetadataV2(WireModel):
             raise ValueError("WORK metadata declaration differs")
         if self.coordinator_declared_record_hash is not None and self.probe_only:
             raise ValueError("a coordinator is an original decision call")
+        if self.original_call_window is not None and (
+            self.work_declared_record_hash is not None
+            or self.coordinator_declared_record_hash is not None
+            or self.probe_only
+        ):
+            raise ValueError("ordinary window requires its original ordinary context")
         return self
 
 
@@ -841,7 +926,11 @@ def _metadata_consistent(context: NativeInvocationMetadata) -> None:
     if without_schema != (context.schema_sha256 is None):
         raise ValueError("invocation schema presence differs")
     if context.deadline_utc_ns < context.issued_utc_ns and not (
-        isinstance(context, InvocationMetadataV2) and context.work_declared_record_hash is not None
+        isinstance(context, InvocationMetadataV2)
+        and (
+            context.work_declared_record_hash is not None
+            or context.original_call_window is not None
+        )
     ):
         raise ValueError("invocation deadline elapsed")
 
@@ -984,6 +1073,12 @@ def _invocation_consistent(
         context.kind is not InvocationKind.FINAL or context.episode_id != request.scope.episode_id
     ):
         raise ValueError("management invocation scope differs")
+    if (
+        isinstance(context, InvocationMetadataV2)
+        and context.original_call_window is not None
+        and (type(request) is not BrainCallRequest or request.purpose is not CallPurpose.DECISION)
+    ):
+        raise ValueError("ordinary window needs its original ordinary DECISION request")
     if (schema_json is None) != (context.schema_sha256 is None):
         raise ValueError("invocation schema presence differs")
     if schema_json is not None:
@@ -1028,27 +1123,35 @@ class InvocationReplayGuard:
             raise ValueError("native invocation and clock required")
         native = native_invocation(invocation)
         context = native.context
-        work = isinstance(native, WorkInvocationV2)
-        if isinstance(native, WorkInvocationV2):
-            window = native.call_window
-            if (
-                type(now_mono_ns) is not int
-                or (boot_id, time_namespace) != (window.boot_id, window.time_namespace)
-                or not window.issued_mono_ns <= now_mono_ns < window.expires_mono_ns
-            ):
-                raise ValueError("WORK original native window refused")
+        ordinary_window = (
+            context.original_call_window if isinstance(context, InvocationMetadataV2) else None
+        )
+        window = native.call_window if isinstance(native, WorkInvocationV2) else ordinary_window
+        if window is not None and (
+            type(now_mono_ns) is not int
+            or (boot_id, time_namespace) != (window.boot_id, window.time_namespace)
+            or not window.issued_mono_ns <= now_mono_ns < window.expires_mono_ns
+        ):
+            raise ValueError(
+                "WORK original native window refused"
+                if isinstance(native, WorkInvocationV2)
+                else "ordinary original native window refused"
+            )
         if (
             (context.provider_id, context.runner_uid, context.start_nonce)
             != (self._hello.provider_id, self._uid, self._hello.start_nonce)
-            or (not work and not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns)
-            or (not work and self._last is not None and now_utc_ns < self._last)
+            or (
+                window is None
+                and not context.issued_utc_ns <= now_utc_ns <= context.deadline_utc_ns
+            )
+            or (window is None and self._last is not None and now_utc_ns < self._last)
             or context.call_id in self._seen_calls
             or native.request.request_id in self._seen_requests
         ):
             raise ValueError("invocation binding, time or replay refused")
         self._seen_calls.add(context.call_id)
         self._seen_requests.add(native.request.request_id)
-        if not work:
+        if window is None:
             self._last = now_utc_ns
         return native
 

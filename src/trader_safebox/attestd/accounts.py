@@ -264,6 +264,7 @@ def _decode(
         f"/home/ai/{profile.provider.removesuffix('_cli')}/accounts/{account}/home",
         reference,
         hashlib.sha256(raw).hexdigest(),
+        cast("str", row["format"]),
     )
     validate_account_binding(binding, profile, call=call)
     return binding

@@ -211,6 +211,7 @@ from trader_domain.brain_wire import (
     Count,
     InvocationMetadataV1,
     InvocationMetadataV2,
+    NativeCallCompletionV1,
     SchemaId,
     UtcNs,
     WireCode,
@@ -716,36 +717,38 @@ class AiDispatchRecord(BrainRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        if self.output_schema_id == "review.v2":
-            raise ValueError("management dispatch requires its version2 codec")
-        in_episode = self.role in _DISCUSSION_ROLES
-        if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
-            raise ValueError("dispatch episode scope differs")
-        if (
-            self.episode_id is not None
-            and self.symbol is not None
-            and self.episode_id != episode_id_of(self.cycle_id, self.symbol)
-        ):
-            raise ValueError("dispatch episode differs")
-        if (self.round_no != 0) != in_episode:
-            raise ValueError("dispatch round differs")
-        scope = self.cycle_id if self.episode_id is None else self.episode_id
-        if self.request_id != request_id_of(
-            scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
-        ):
-            raise ValueError("dispatch v1 request differs")
-        decision = self.purpose is CallPurpose.DECISION
-        if decision != (self.pack_sha256 is not None) or decision != (
-            self.charter_sha256 is not None
-        ):
-            raise ValueError("decision needs pack and actual charter binding")
-        if (self.pack_sha256 is None) != (self.pack_ref is None) or (
-            self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)
-        ):
-            raise ValueError("dispatch pack differs")
+        _dispatch_scope_rules(self)
         if self.deadline_utc_ns < self.at_utc_ns:
             raise ValueError("dispatch deadline elapsed")
         return self
+
+
+def _dispatch_scope_rules(self: "AiDispatchRecord | AiDispatchRecordV3") -> None:
+    if self.output_schema_id == "review.v2":
+        raise ValueError("management dispatch requires its version2 codec")
+    in_episode = self.role in _DISCUSSION_ROLES
+    if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
+        raise ValueError("dispatch episode scope differs")
+    if (
+        self.episode_id is not None
+        and self.symbol is not None
+        and self.episode_id != episode_id_of(self.cycle_id, self.symbol)
+    ):
+        raise ValueError("dispatch episode differs")
+    if (self.round_no != 0) != in_episode:
+        raise ValueError("dispatch round differs")
+    scope = self.cycle_id if self.episode_id is None else self.episode_id
+    if self.request_id != request_id_of(
+        scope, self.role, self.provider_id, self.attempt, round_no=self.round_no
+    ):
+        raise ValueError("dispatch v1 request differs")
+    decision = self.purpose is CallPurpose.DECISION
+    if decision != (self.pack_sha256 is not None) or decision != (self.charter_sha256 is not None):
+        raise ValueError("decision needs pack and actual charter binding")
+    if (self.pack_sha256 is None) != (self.pack_ref is None) or (
+        self.pack_sha256 is not None and self.pack_ref != pack_ref_of(self.pack_sha256)
+    ):
+        raise ValueError("dispatch pack differs")
 
 
 class AiInvocationRecord(JournalRecord):
@@ -815,10 +818,9 @@ class AiInvocationRecordV3(JournalRecord):
         if self.call_payload_sha256 is not None and (
             self.context.scope_record_hash is None
             or self.context.probe_only
-            or self.context.output_schema_id != "review.v2"
-            or self.context.kind is not InvocationKind.FINAL
+            or self.context.coordinator_declared_record_hash is not None
         ):
-            raise ValueError("original payload locator is MANAGEMENT only")
+            raise ValueError("original payload locator needs its ordinary or MANAGEMENT scope")
         return self
 
 
@@ -3239,7 +3241,7 @@ class AiDispatchRecordV3(JournalRecord):
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
-        _existing_record_rules(self, AiDispatchRecord)
+        _dispatch_scope_rules(self)
         if self.coordinator_call_window is not None and (
             self.coordinator_call_window.expires_mono_ns
             - self.coordinator_call_window.issued_mono_ns
@@ -3333,6 +3335,9 @@ class AiCallRecordV4(JournalRecord):
     completion_receipt: ManagementCompletionReceiptV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    native_completion: NativeCallCompletionV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -3345,13 +3350,22 @@ class AiCallRecordV4(JournalRecord):
     def _consistent(self) -> Self:
         if self.request_id != self.dispatch.request_id:
             raise ValueError("Core refusal belongs to its original request")
-        if not (
+        if self.native_completion is None and not (
             self.dispatch.at_utc_ns <= self.result_started_utc_ns <= self.result_received_utc_ns
         ):
             raise ValueError("Core refusal keeps the original result receipt binding")
         receipt = self.completion_receipt
+        if self.native_completion is not None and (
+            not isinstance(self.dispatch, AiDispatchRecordV3)
+            or self.dispatch.coordinator_call_window is not None
+            or receipt is not None
+        ):
+            raise ValueError("ordinary completion differs from its original refusal")
         if receipt is None:
-            if self.result_received_utc_ns > self.core_received_utc_ns:
+            if (
+                self.native_completion is None
+                and self.result_received_utc_ns > self.core_received_utc_ns
+            ):
                 raise ValueError("Core refusal keeps the original result receipt binding")
         elif (
             not isinstance(self.dispatch, AiDispatchRecordV2)

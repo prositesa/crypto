@@ -27,9 +27,11 @@ import os
 import re
 import socket
 import struct
+from collections.abc import Callable
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Final, Protocol, cast
 
+from trader_domain.brain_wire import BrainReason
 from trader_safebox import wire
 from trader_safebox.attestd import account_protocol as account_wire
 from trader_safebox.attestd.account_protocol import (
@@ -40,12 +42,21 @@ from trader_safebox.attestd.account_protocol import (
 from trader_safebox.attestd.answer import extract_answer
 from trader_safebox.attestd.call_fault_execution import ObservedToolFault
 from trader_safebox.attestd.drain import DRAIN_STOPS, Drained
-from trader_safebox.attestd.helper_client import HelperError, HelperHeldError, now
+from trader_safebox.attestd.helper_client import (
+    HelperError,
+    HelperHeldError,
+    TerminalReceipt,
+    now,
+)
 from trader_safebox.attestd.live_watch import LiveScan, watch_for
 from trader_safebox.attestd.local_render_protocol import (
     LocalRenderReplyV1,
     LocalRenderRequestV1,
     encode_local_rendered,
+)
+from trader_safebox.attestd.native_terminal_contract_proposal import (
+    NativeCallTerminalV1,
+    from_closed_execution,
 )
 from trader_safebox.attestd.output import OutputError, seal_output
 from trader_safebox.attestd.output import digest as sha256_hex
@@ -136,6 +147,17 @@ class ExecutedCall:
     stop: OutputStop | None
     t_start_ns: int
     t_end_ns: int
+    terminal_receipt: TerminalReceipt | None = None
+    account_context_format: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class ClosedExecutedReply:
+    """One original output/FD plus the closed ordinary completion companion."""
+
+    output_document: bytes | None
+    output_descriptor: int | None
+    terminal_document: bytes
 
 
 @dataclass(frozen=True, slots=True)
@@ -367,6 +389,72 @@ def _close_quietly(descriptor: int) -> None:
         return
 
 
+def _admitted_error(
+    primary: BaseException | None,
+    interrupted: asyncio.CancelledError | None,
+    errors: list[BaseException],
+) -> BaseException | None:
+    if interrupted is not None and not isinstance(primary, asyncio.CancelledError):
+        if primary is None:
+            primary = interrupted
+        else:
+            errors = [*errors, interrupted]
+    if primary is not None:
+        return (
+            BaseExceptionGroup("admitted call and owned cleanup", [primary, *errors])
+            if errors
+            else primary
+        )
+    if len(errors) == 1:
+        return errors[0]
+    return BaseExceptionGroup("admitted owned cleanup", errors) if errors else None
+
+
+async def _join_admitted(
+    work: asyncio.Task[_Reply],
+    disconnect: asyncio.Task[bytes],
+) -> tuple[asyncio.CancelledError | None, tuple[BaseException, ...]]:
+    """Join the same owned children without forwarding caller cancellation twice."""
+
+    def cancel_owned(task: asyncio.Task[object]) -> tuple[object, int] | None:
+        if task.done() or task.cancelling():
+            return None
+        token = object()
+        if task.cancel(token):
+            return token, task.cancelling()
+        return None
+
+    def failure(
+        task: asyncio.Task[object],
+        issued: tuple[object, int] | None,
+    ) -> BaseException | None:
+        try:
+            task.result()
+        except BaseException as error:  # noqa: BLE001 -- Every actual child failure is returned to the original owner.
+            if (
+                isinstance(error, asyncio.CancelledError)
+                and issued is not None
+                and error.args == (issued[0],)
+                and task.cancelling() == issued[1]
+            ):
+                return None
+            return error
+        return None
+
+    work_cancel, disconnect_cancel = cancel_owned(work), cancel_owned(disconnect)
+    joined = asyncio.gather(work, disconnect, return_exceptions=True)
+    cancelled: asyncio.CancelledError | None = None
+    while not joined.done():
+        try:
+            await asyncio.shield(joined)
+        except asyncio.CancelledError as error:
+            if cancelled is None:
+                cancelled = error
+    joined.result()
+    errors = (failure(work, work_cancel), failure(disconnect, disconnect_cancel))
+    return cancelled, tuple(error for error in errors if error is not None)
+
+
 async def _send_with_descriptor(writer: asyncio.StreamWriter, frame: bytes, fd: int) -> None:
     """Pass ``fd`` by SCM_RIGHTS with the first reply bytes; the transport must be idle."""
     raw = writer.get_extra_info("socket")
@@ -535,7 +623,85 @@ class AttestServer:
         # No await after the descriptor exists: it is returned or never created.
         return data, seal_output(drained.stdout, drained.stderr)
 
-    async def _reply(self, call: BoundCall) -> _Reply:
+    async def _executed_with_terminal(
+        self,
+        call: BoundCall,
+        value: ExecutedCall,
+        attestation: AttestationPort,
+        *,
+        retain_terminal: Callable[[NativeCallTerminalV1], None] | None,
+    ) -> ClosedExecutedReply:
+        """Keep one original output/ack and the actual successful Root retirement.
+
+        After _executed seals a descriptor, no await or second output occurs.
+        """
+        # The original call owner must retain this exact pre-attestation proof
+        # before an additional await. It is not a completed model/financial result.
+        terminal_before_attestation = from_closed_execution(call, value, None)
+        if retain_terminal is not None:
+            retain_terminal(terminal_before_attestation)
+        try:
+            body, descriptor = await self._executed(call, value, attestation)
+        except _UnacknowledgedError:
+            return ClosedExecutedReply(
+                None,
+                None,
+                terminal_before_attestation.document(
+                    unavailable_reason=BrainReason.SANDBOX_UNAVAILABLE,
+                    unavailable_code="attestation_unacknowledged",
+                ),
+            )
+        except (OSError, RuntimeError, ValueError, TypeError):
+            return ClosedExecutedReply(
+                None,
+                None,
+                terminal_before_attestation.document(
+                    unavailable_reason=BrainReason.CLI_ERROR,
+                    unavailable_code="native_output_unavailable",
+                ),
+            )
+        if descriptor is None:
+            raise ServiceRefusedError("executed output descriptor unavailable")
+        try:
+            attached = from_closed_execution(call, value, body)
+            return ClosedExecutedReply(body, descriptor, attached.document())
+        except BaseException as primary:
+            try:
+                os.close(descriptor)
+            except OSError as cleanup:
+                raise BaseExceptionGroup(
+                    "native completion and descriptor cleanup", [primary, cleanup]
+                ) from None
+            raise
+
+    async def _executed_reply(
+        self,
+        call: BoundCall,
+        value: ExecutedCall,
+        attestation: AttestationPort,
+        *,
+        retain_terminal: Callable[[NativeCallTerminalV1], None] | None = None,
+    ) -> _Reply:
+        if (
+            value.terminal_receipt is not None
+            and value.account_context_format == "brain.account-call-context.v1"
+            and isinstance(call.request, CallRunV2)
+            and call.request.body.schema_id != "review.v2"
+        ):
+            closed = await self._executed_with_terminal(
+                call, value, attestation, retain_terminal=retain_terminal
+            )
+            # This original request stack retains the actual receipt
+            # across _executed's attestation await; never a second queue.
+            return closed.terminal_document, closed.output_descriptor
+        return await self._executed(call, value, attestation)
+
+    async def _reply(
+        self,
+        call: BoundCall,
+        *,
+        retain_terminal: Callable[[NativeCallTerminalV1], None] | None = None,
+    ) -> _Reply:
         """The reply payload and, for CallOutput only, the sealed output descriptor."""
         self._ready()
         execution, attestation = self._execution, self._attestation
@@ -556,7 +722,9 @@ class AttestServer:
                     return encode_prespawn(admission_fault(call.profile, value.code)), None
                 return encode_prespawn(prespawn_fault_for_call(call, value.code)), None
             if isinstance(value, ExecutedCall):
-                return await self._executed(call, value, attestation)
+                return await self._executed_reply(
+                    call, value, attestation, retain_terminal=retain_terminal
+                )
             frame = _checked_frame(call, value)
             payload = _frame_payload(frame)
             acknowledged = await attestation.submit(frame)
@@ -602,30 +770,63 @@ class AttestServer:
             call = bind_call(request, peer_uid=profile.runner_uid, profiles=self._profiles)
             if call.profile is not profile:
                 raise ServiceRefusedError("profile changed during admission")
-            work = asyncio.create_task(self._reply(call))
-            disconnect = asyncio.create_task(reader.read(1))
+            retained_terminal: NativeCallTerminalV1 | None = None
+
+            def retain_terminal(terminal: NativeCallTerminalV1) -> None:
+                nonlocal retained_terminal
+                retained_terminal = terminal
+
+            work, disconnect = (
+                asyncio.create_task(self._reply(call, retain_terminal=retain_terminal)),
+                asyncio.create_task(reader.read(1)),
+            )
             reply: _Reply | None = None
+            send_started = False
+            primary: BaseException | None = None
             try:
                 done, _ = await asyncio.wait(
                     (work, disconnect), return_when=asyncio.FIRST_COMPLETED
                 )
                 if disconnect in done:
-                    raise ServiceRefusedError("peer closed or sent another frame")
-                reply = work.result()
-                await self._send(writer, reply, timeout_ms)
-            finally:
-                work.cancel()
-                disconnect.cancel()
-                await asyncio.gather(work, disconnect, return_exceptions=True)
-                if (
-                    reply is None
-                    and work.done()
-                    and not work.cancelled()
-                    and work.exception() is None
-                ):
+                    primary = ServiceRefusedError("peer closed or sent another frame")
+                else:
                     reply = work.result()
+                    send_started = True
+                    await self._send(writer, reply, timeout_ms)
+            except BaseException as error:  # noqa: BLE001 -- Preserve the original handler failure through all owned cleanup.
+                primary = error
+            interrupted, child_errors = await _join_admitted(work, disconnect)
+            errors = [error for error in child_errors if error is not primary]
+            cancelled = primary if isinstance(primary, asyncio.CancelledError) else interrupted
+            if reply is None and work.done() and not work.cancelled() and work.exception() is None:
+                reply = work.result()
+            try:
+                if (
+                    cancelled is not None
+                    and retained_terminal is not None
+                    and not send_started
+                    and disconnect.cancelled()
+                    and not reader.at_eof()
+                ):
+                    retained_reply = reply or (
+                        retained_terminal.document(
+                            unavailable_reason=BrainReason.CANCELLED,
+                            unavailable_code="native_output_unavailable",
+                        ),
+                        None,
+                    )
+                    await self._send(writer, retained_reply, timeout_ms)
+            except BaseException as cleanup:  # noqa: BLE001 -- A failed/partial delivery never erases the primary or child cleanup failures.
+                errors.append(cleanup)
+            finally:
                 if reply is not None and reply[1] is not None:
-                    _close_quietly(reply[1])
+                    try:
+                        os.close(reply[1])
+                    except OSError as cleanup:
+                        errors.append(cleanup)
+            failure = _admitted_error(primary, interrupted, errors)
+            if failure is not None:
+                raise failure
         finally:
             self._slots.release(lease)
 

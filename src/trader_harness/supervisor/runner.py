@@ -26,6 +26,7 @@ from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
     BrainReason,
+    CallPurpose,
     ManagementCallRequest,
     NativeBrainRequest,
     WorkCallRequestV2,
@@ -102,7 +103,7 @@ def _native_result(value: BrainCallResult) -> BrainCallResult | AdmissionRefusal
 class BrainRunner:
     """One scoped coordinator; a successful raw result still needs core's B2 checks."""
 
-    __slots__ = ("_clock", "_execution", "_in_flight", "_scope", "_work_window")
+    __slots__ = ("_clock", "_execution", "_in_flight", "_ordinary_window", "_scope", "_work_window")
 
     def __init__(
         self,
@@ -111,12 +112,14 @@ class BrainRunner:
         execution: CallPort | None,
         *,
         work_window: OriginalCallWindowV1 | None = None,
+        ordinary_window: OriginalCallWindowV1 | None = None,
     ) -> None:
         self._scope = scope
         self._clock = clock
         self._execution = execution
         self._in_flight = False
         self._work_window = work_window
+        self._ordinary_window = ordinary_window
 
     def _work_remaining(self) -> int | AdmissionRefusal:
         window = self._work_window
@@ -133,12 +136,32 @@ class BrainRunner:
             return AdmissionRefusal(BrainReason.LATE, "work_window_expired")
         return window.expires_mono_ns - now
 
+    def _ordinary_remaining(self, request: NativeBrainRequest) -> int | AdmissionRefusal:
+        window = self._ordinary_window
+        if (
+            window is None
+            or type(request) is not BrainCallRequest
+            or request.purpose is not CallPurpose.DECISION
+            or self._work_window is not None
+        ):
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "ordinary_window_missing")
+        try:
+            domain = AccountOperationClient._native_domain()  # noqa: SLF001 -- Same existing native measurement as WORK, never account-operation authority.
+        except (OSError, ValueError, RuntimeError):
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "ordinary_domain_unavailable")
+        now = self._clock.monotonic_ns()
+        if domain != (window.boot_id, window.time_namespace) or now < window.issued_mono_ns:
+            return AdmissionRefusal(BrainReason.STALE_RESPONSE, "ordinary_domain_changed")
+        if now >= window.expires_mono_ns:
+            return AdmissionRefusal(BrainReason.LATE, "ordinary_window_expired")
+        return window.expires_mono_ns - now
+
     @property
     def scope(self) -> RunnerScope:
         """The fixed scope; there is no account-activation or switching operation."""
         return self._scope
 
-    def _admit(
+    def _admit(  # noqa: PLR0911 -- Existing scope checks retain distinct refusal reasons.
         self, request: NativeBrainRequest, run_dir: Path, started_ns: int
     ) -> AdmissionRefusal | None:
         spec = self._scope.spec
@@ -150,6 +173,10 @@ class BrainRunner:
             return AdmissionRefusal(BrainReason.MODEL_REJECTED, "model_scope")
         if isinstance(request, WorkCallRequestV2):
             remaining = self._work_remaining()
+            if isinstance(remaining, AdmissionRefusal):
+                return remaining
+        elif self._ordinary_window is not None:
+            remaining = self._ordinary_remaining(request)
             if isinstance(remaining, AdmissionRefusal):
                 return remaining
         elif request.deadline_utc_ns <= started_ns:
@@ -179,6 +206,8 @@ class BrainRunner:
             remaining = (
                 self._work_remaining()
                 if isinstance(request, WorkCallRequestV2)
+                else self._ordinary_remaining(request)
+                if self._ordinary_window is not None
                 else request.deadline_utc_ns - started_ns
             )
             if isinstance(remaining, AdmissionRefusal):
@@ -214,7 +243,7 @@ class BrainRunner:
             return AdmissionRefusal(BrainReason.MODEL_REJECTED, "reported_model_scope")
         return self._response_time(request, result, started_ns, started_mono_ns)
 
-    def _response_time(
+    def _response_time(  # noqa: PLR0911 -- Ordinary and WORK keep distinct original timing contracts.
         self,
         request: NativeBrainRequest,
         result: BrainCallResult,
@@ -223,6 +252,13 @@ class BrainRunner:
     ) -> AdmissionRefusal | None:
         if isinstance(request, WorkCallRequestV2):
             return self._work_response_time(result, started_ns)
+        if self._ordinary_window is not None:
+            remaining = self._ordinary_remaining(request)
+            if isinstance(remaining, AdmissionRefusal):
+                return remaining
+            if self._clock.monotonic_ns() < started_mono_ns or result.native_completion is None:
+                return AdmissionRefusal(BrainReason.STALE_RESPONSE, "ordinary_response_time")
+            return None
         elapsed_ns = self._clock.monotonic_ns() - started_mono_ns
         if elapsed_ns < 0:
             return AdmissionRefusal(BrainReason.STALE_RESPONSE, "clock_regressed")

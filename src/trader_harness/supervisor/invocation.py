@@ -165,6 +165,9 @@ def context_of(invocation: NativeBrainInvocation) -> CallContext:
             else None
         ),
         executed_metadata=native.context if isinstance(native, WorkInvocationV2) else None,
+        ordinary_window=(
+            native.context.original_call_window if isinstance(native, BrainInvocationV2) else None
+        ),
     )
 
 
@@ -418,7 +421,10 @@ class InvocationSession:
             (LinkVerb.WORK_INVOKE_V2, WorkInvocationV2),
         ):
             native = native_invocation(frame.body)
-            if isinstance(native, WorkInvocationV2):
+            if isinstance(native, WorkInvocationV2) or (
+                isinstance(native, BrainInvocationV2)
+                and native.context.original_call_window is not None
+            ):
                 boot, namespace = AccountOperationClient._native_domain()  # noqa: SLF001 -- Existing native identity measurement, no operation/custody reuse.
                 invocation = self._guard.take(
                     native,
@@ -494,9 +500,20 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DISABLED, code, started)
             return
         request = invocation.request
-        if isinstance(invocation, WorkInvocationV2):
+        ordinary_window = (
+            invocation.context.original_call_window
+            if isinstance(invocation, BrainInvocationV2)
+            else None
+        )
+        if isinstance(invocation, WorkInvocationV2) or ordinary_window is not None:
             boot, namespace = AccountOperationClient._native_domain()  # noqa: SLF001 -- Same actual native measurement before execution.
-            window = invocation.call_window
+            window = (
+                invocation.call_window
+                if isinstance(invocation, WorkInvocationV2)
+                else ordinary_window
+            )
+            if window is None:
+                raise InvocationSessionError("original invocation window required")
             if (boot, namespace) != (
                 window.boot_id,
                 window.time_namespace,
@@ -512,6 +529,7 @@ class InvocationSession:
             await self._refuse(invocation, BrainReason.DEADLINE_TOO_SHORT, "deadline", started)
             return
         context = context_of(invocation)
+        client: AttestCallClient | None = None
         execution: OwnedLocalBackend | _WorkPort | _LocalPort
         if self._hello.provider_id is ProviderId.OLLAMA:
             legacy_decision = (
@@ -541,6 +559,7 @@ class InvocationSession:
                         endpoint=self._transport.attest_endpoint,
                         frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
                         cancel_timeout_ms=self._transport.cancel_timeout_ms,
+                        observed_cli_version=self._hello.cli_version,
                     ),
                     self._local_backend,
                     self._clock,
@@ -556,6 +575,7 @@ class InvocationSession:
                 endpoint=self._transport.attest_endpoint,
                 frame_timeout_ms=self._transport.attest_exchange_timeout_ms,
                 cancel_timeout_ms=self._transport.cancel_timeout_ms,
+                observed_cli_version=self._hello.cli_version,
             )
             execution = _WorkPort(client)
         runner = BrainRunner(
@@ -565,20 +585,18 @@ class InvocationSession:
             work_window=invocation.call_window
             if isinstance(invocation, WorkInvocationV2)
             else None,
+            ordinary_window=ordinary_window,
         )
         try:
             async with asyncio.timeout(remaining / NS_PER_S):
                 result = await runner.run(
                     request, run_dir=self._transport.run_root / context.call_id
                 )
-        except asyncio.CancelledError:
-            if self._closed:
-                raise
-            result = AdmissionRefusal(BrainReason.CANCELLED, "core_cancelled")
+        except asyncio.CancelledError as error:
+            result = self._cancelled_native_work(client, error)
         except TimeoutError:
             result = AdmissionRefusal(BrainReason.TIMEOUT, "invocation_deadline")
-        if isinstance(result, AdmissionRefusal):
-            result = refusal_result(invocation, self._hello, result, self._clock, started)
+        result = self._retain_native_result(invocation, started, result, client)
         self._mark_reply(invocation)
         await self._link.send(
             LinkFrame(
@@ -587,6 +605,48 @@ class InvocationSession:
                 else LinkVerb.CALL_RESULT,
                 result,
             )
+        )
+
+    def _cancelled_native_work(
+        self, client: AttestCallClient | None, error: asyncio.CancelledError
+    ) -> BrainCallResult | AdmissionRefusal:
+        if client is not None and client.completed_result is not None:
+            return client.completed_result
+        if self._closed:
+            raise error
+        return AdmissionRefusal(BrainReason.CANCELLED, "core_cancelled")
+
+    def _retain_native_result(
+        self,
+        invocation: NativeBrainInvocation,
+        started: tuple[int, int],
+        result: BrainCallResult | AdmissionRefusal,
+        client: AttestCallClient | None,
+    ) -> BrainCallResult:
+        if client is None or client.native_completion is None:
+            return (
+                refusal_result(invocation, self._hello, result, self._clock, started)
+                if isinstance(result, AdmissionRefusal)
+                else result
+            )
+        if (
+            isinstance(result, AdmissionRefusal)
+            and result.reason
+            in {
+                BrainReason.LATE,
+                BrainReason.STALE_RESPONSE,
+                BrainReason.TIMEOUT,
+                BrainReason.CANCELLED,
+            }
+            and client.completed_result is not None
+        ):
+            result = client.completed_result
+        if isinstance(result, AdmissionRefusal):
+            return client.refusal_with_completion(
+                invocation.request, result.reason, result.detail_code
+            )
+        return BrainCallResult.model_validate(
+            {**dict(result), "native_completion": client.native_completion}, strict=True
         )
 
     def _call_scope(self, invocation: NativeBrainInvocation) -> RunnerScope:

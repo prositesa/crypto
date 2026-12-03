@@ -907,6 +907,14 @@ class DiscussionEngine:
                 issued.original_deadline = deadline_within(
                     opening.record.deadline, order.call.deadline_ms
                 )
+            if opening.record.original_call_window is not None:
+                try:
+                    self._original_call_remaining(issued, episode)
+                except RuntimeRefusedError as error:
+                    if attempt == 0:
+                        raise DiscussionRefusedError(error.code) from error
+                    return None
+                return issued.original_deadline.deadline_utc_ns
             observed = self.runtime.observe_timing()
             if observed.exchange_ms is None:
                 raise DiscussionRefusedError("DISCUSSION_EXCHANGE_TIME_UNAVAILABLE")
@@ -923,6 +931,31 @@ class DiscussionEngine:
         return (
             deadline if deadline is not None else _integer(self._utc() + remaining_ms * _NS_PER_MS)
         )
+
+    def _original_call_remaining(self, issued: _Issued, episode: Episode) -> int | None:
+        opening = self._opened(self._entries(), episode.episode_id)
+        if (
+            opening is None
+            or not isinstance(opening.record, EpisodeOpenedRecord)
+            or opening.record.original_call_window is None
+        ):
+            return None
+        if issued.original_deadline is None:
+            raise RuntimeRefusedError("ORIGINAL_CALL_PLAN_REQUIRED")
+        return self.runtime.original_opening_remaining(
+            opening.record_hash, issued.original_deadline
+        )
+
+    async def _cancel_unfinished_attempt[T](
+        self, request_id: str, future: asyncio.Future[T]
+    ) -> None:
+        if future.done():
+            return
+        try:
+            await self._cancel(request_id, future)
+        except Exception as cleanup:
+            self._debt(request_id)
+            raise DiscussionRefusedError("DISCUSSION_CLEANUP_UNCONFIRMED") from cleanup
 
     async def _attempt(
         self,
@@ -966,9 +999,13 @@ class DiscussionEngine:
             self._submission_holds.add(order.call.request_id)
             raise
         try:
-            async with asyncio.timeout(max(0, deadline - self._utc()) / NS_PER_S):
+            remaining = self._original_call_remaining(issued, episode)
+            if remaining is None:
+                remaining = max(0, deadline - self._utc())
+            async with asyncio.timeout(remaining / NS_PER_S):
                 receipt = await asyncio.shield(future)
         except RuntimeRefusedError as error:
+            await self._cancel_unfinished_attempt(request.request_id, future)
             raise DiscussionRefusedError(error.code) from error
         except TimeoutError:
             try:

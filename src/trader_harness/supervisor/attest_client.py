@@ -26,17 +26,24 @@ from weakref import WeakSet
 
 from trader_domain.brain_catalog import UID_OF, ProviderId
 from trader_domain.brain_ids import MAX_INT64, AccountId
+from trader_domain.brain_invocation import OriginalCallWindowV1
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
+    BrainReason,
+    CallOutcome,
     CallPurpose,
+    CallUsage,
     InvocationMetadataV2,
     ManagementCallRequest,
     NativeBrainRequest,
+    NativeCallCompletionV1,
+    NativeCallOutputCompletionV1,
     WorkCallRequestV2,
     native_request,
     request_sha256,
 )
+from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import Clock, ClockBracketRead
 from trader_harness.providers.local.rendered import LocalRenderedInputs, decode_local_rendered
 from trader_harness.supervisor import account_control, attest_output
@@ -233,6 +240,7 @@ class CallContext:
     probe_only: bool = False
     expected_charter_sha256: str | None = None
     executed_metadata: InvocationMetadataV2 | None = None
+    ordinary_window: OriginalCallWindowV1 | None = None
     _snapshot: str = field(init=False, repr=False)
     _stamp: tuple[object, ...] = field(init=False, repr=False)
 
@@ -273,8 +281,18 @@ class CallContext:
         elif self.executed_metadata is not None:
             raise ClientHeldError("WORK metadata on an ordinary call")
 
+    def _check_ordinary_window(self) -> None:
+        if self.ordinary_window is not None and (
+            type(self.request) is not BrainCallRequest
+            or self.request.purpose is not CallPurpose.DECISION
+            or self.executed_metadata is not None
+            or self.probe_only
+        ):
+            raise ClientHeldError("ordinary operation window on another invocation")
+
     def _check_invocation(self) -> None:
         self._check_work_invocation()
+        self._check_ordinary_window()
         if self.expected_charter_sha256 is not None and (
             type(self.expected_charter_sha256) is not str
             or re.fullmatch(r"[0-9a-f]{64}", self.expected_charter_sha256) is None
@@ -814,9 +832,13 @@ class AttestCallClient(AttestFaultClient):
         endpoint: Path | None = None,
         frame_timeout_ms: int | None = None,
         cancel_timeout_ms: int | None = None,
+        observed_cli_version: str | None = None,
     ) -> None:
         super().__init__(context, endpoint=endpoint, frame_timeout_ms=frame_timeout_ms)
         self._clock = clock
+        self._native_completion: NativeCallCompletionV1 | None = None
+        self._completed_result: BrainCallResult | None = None
+        self._observed_cli_version = observed_cli_version
         self._cancel_seconds = None if cancel_timeout_ms is None else _seconds(cancel_timeout_ms)
 
     async def render_local(
@@ -897,6 +919,118 @@ class AttestCallClient(AttestFaultClient):
             )
             await _close_exchange(writer, descriptors, cleanup_seconds)
 
+    @property
+    def native_completion(self) -> NativeCallCompletionV1 | None:
+        return self._native_completion
+
+    @property
+    def completed_result(self) -> BrainCallResult | None:
+        return self._completed_result
+
+    async def _retain_exchange(
+        self,
+        request: NativeBrainRequest,
+        payload: bytes,
+        seconds: float,
+        operation_start: ClockBracketRead | None,
+    ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
+        # The same one exchange has its original configured finite bound. A
+        # caller's logical timeout does not close its socket or lose completion.
+        operation = asyncio.create_task(
+            self._exchange(request, payload, seconds, operation_start=operation_start)
+        )
+        cancelled: asyncio.CancelledError | None = None
+        while not operation.done():
+            try:
+                await asyncio.shield(operation)
+            except asyncio.CancelledError as error:
+                if cancelled is None:
+                    cancelled = error
+            except BaseException:  # noqa: BLE001 -- Re-raised by the same owned task.result below.
+                break
+        try:
+            value = operation.result()
+        except BaseException as cleanup:
+            if cancelled is not None:
+                raise BaseExceptionGroup(
+                    "native exchange and caller cancellation", [cancelled, cleanup]
+                ) from None
+            raise
+        if isinstance(value, BrainCallResult):
+            self._completed_result = value
+        if cancelled is not None:
+            raise cancelled
+        return value
+
+    def _completion_only_result(
+        self,
+        request: NativeBrainRequest,
+        wrapped: NativeCallOutputCompletionV1,
+        operation_start: ClockBracketRead | None,
+    ) -> BrainCallResult:
+        # These are actual local refusal-classification observations, not a
+        # fabricated UTC projection of the Root process's monotonic interval.
+        return self._completion_result(
+            request,
+            wrapped.unavailable_reason,
+            wrapped.unavailable_code,
+            operation_start,
+            completion=wrapped.native_completion,
+        )
+
+    def _completion_result(
+        self,
+        request: NativeBrainRequest,
+        reason: BrainReason | None,
+        code: str | None,
+        operation_start: ClockBracketRead | None,
+        *,
+        completion: NativeCallCompletionV1 | None = None,
+    ) -> BrainCallResult:
+        completion = self._native_completion if completion is None else completion
+        if completion is None or reason is None or code is None:
+            raise ClientHeldError("actual native completion refusal unavailable")
+        observed = self._clock.now_utc_ns()
+        elapsed = (
+            0
+            if operation_start is None
+            else self._clock.monotonic_ns() - operation_start.monotonic_before_ns
+        )
+        if elapsed < 0 or self._observed_cli_version is None:
+            raise ClientHeldError("actual native completion observation unavailable")
+        return BrainCallResult.model_validate(
+            {
+                "request_id": request.request_id,
+                "outcome": CallOutcome.ABSTAIN,
+                "reason": reason,
+                "detail_code": code,
+                "provider_id": self._context.provider_id,
+                "account_id": request.account_id,
+                "model": request.model_id,
+                "model_reported": None,
+                "cli_version": self._observed_cli_version,
+                "output_json": None,
+                "output_sha256": None,
+                "started_utc_ns": observed,
+                "received_utc_ns": observed,
+                "latency_ms": elapsed // 1_000_000,
+                "usage": CallUsage(
+                    input_tokens=None,
+                    cached_input_tokens=None,
+                    output_tokens=None,
+                    reasoning_tokens=None,
+                    cost_usd_estimate=None,
+                ),
+                "exit_code": completion.exit_code,
+                "signal": completion.signal,
+                "stderr_sha256": None,
+                "quota_until_utc_ns": None,
+                "lockdown_ok": True,
+                "native_completion": completion,
+            },
+            strict=True,
+        )
+
     async def execute(
         self, request: NativeBrainRequest
     ) -> BrainCallResult | AuthenticatedCallFault | attest_output.PreSpawnFault | ProbeOutput:
@@ -931,6 +1065,12 @@ class AttestCallClient(AttestFaultClient):
                     raise ClientHeldError("actual operation start observation unavailable")
             except (OSError, RuntimeError, TypeError, ValueError):
                 raise ClientHeldError("actual operation start observation unavailable") from None
+        if (
+            type(request) is BrainCallRequest
+            and request.purpose is CallPurpose.DECISION
+            and context.expected_charter_sha256 is not None
+        ):
+            return await self._retain_exchange(request, payload, seconds, operation_start)
         return await self._exchange(request, payload, seconds, operation_start=operation_start)
 
     async def execute_probe(
@@ -945,6 +1085,83 @@ class AttestCallClient(AttestFaultClient):
         if isinstance(value, ProbeOutput | AuthenticatedCallFault | attest_output.PreSpawnFault):
             return value
         raise ClientHeldError("probe did not return a probe output")
+
+    def _completion_body(
+        self,
+        request: NativeBrainRequest,
+        payload: bytes,
+        body: bytes,
+        descriptors: list[int],
+        operation_start: ClockBracketRead | None,
+    ) -> tuple[bytes, NativeCallCompletionV1 | None] | BrainCallResult:
+        fields = json.loads(body)
+        if not isinstance(fields, dict) or "native_completion" not in fields:
+            return body, None
+        wrapped = NativeCallOutputCompletionV1.model_validate_json(body, strict=True)
+        if (
+            canonical_bytes(wrapped.model_dump(mode="python")) != body
+            or wrapped.native_completion.call_payload_sha256 != hashlib.sha256(payload).hexdigest()
+        ):
+            raise ClientHeldError("native completion differs from original payload")
+        if type(request) is not BrainCallRequest or request.purpose is not CallPurpose.DECISION:
+            raise ClientHeldError("ordinary native completion context required")
+        if wrapped.output_document is None:
+            if descriptors:
+                raise ClientHeldError("completion without output has no descriptor")
+            result = self._completion_only_result(request, wrapped, operation_start)
+            self._native_completion = wrapped.native_completion
+            self._completed_result = result
+            return result
+        return wrapped.output_document.encode("ascii"), wrapped.native_completion
+
+    def refusal_with_completion(
+        self, request: NativeBrainRequest, reason: BrainReason, code: str
+    ) -> BrainCallResult:
+        return self._completion_result(request, reason, code, None)
+
+    def _output_result(
+        self,
+        request: NativeBrainRequest,
+        body: bytes,
+        descriptors: list[int],
+        operation_start: ClockBracketRead | None,
+        completion: NativeCallCompletionV1 | None,
+    ) -> BrainCallResult | ProbeOutput:
+        context = self._context
+        if len(descriptors) != 1:
+            raise ClientHeldError("CallOutput needs one sealed descriptor")
+        output = attest_output.decode_output(body)
+        self._context.require_output(output)
+        self._observed_cli_version = output.cli_version
+        try:
+            stdout, stderr = attest_output.read_sealed(
+                descriptors[0], output.stdout_bytes, output.stderr_bytes
+            )
+        finally:
+            os.close(descriptors[0])
+        descriptors.clear()
+        # Only a valid original header, bound payload and sealed output handoff
+        # can retain the companion through a later normalization refusal.
+        self._native_completion = completion
+        if context.kind in (RunKind.STATUS, RunKind.VERSION):
+            return ProbeOutput(output, stdout, stderr)
+        result = result_from_output(
+            request,
+            output,
+            stdout,
+            stderr,
+            self._clock,
+            executed_metadata=context.executed_metadata,
+            operation_start=operation_start,
+            ordinary_window=context.ordinary_window,
+            native_completion=completion,
+        )
+        if self._native_completion is not None:
+            result = BrainCallResult.model_validate(
+                {**dict(result), "native_completion": self._native_completion}, strict=True
+            )
+            self._completed_result = result
+        return result
 
     async def _exchange(
         self,
@@ -970,27 +1187,14 @@ class AttestCallClient(AttestFaultClient):
                     raise ClientHeldError("reply connection changed or has extra data")
                 reply_type = _reply_type(body)
                 if reply_type == "call.output":
-                    if len(descriptors) != 1:
-                        raise ClientHeldError("CallOutput needs one sealed descriptor")
-                    output = attest_output.decode_output(body)
-                    context.require_output(output)
-                    try:
-                        stdout, stderr = attest_output.read_sealed(
-                            descriptors[0], output.stdout_bytes, output.stderr_bytes
-                        )
-                    finally:
-                        os.close(descriptors[0])
-                    descriptors.clear()
-                    if context.kind in (RunKind.STATUS, RunKind.VERSION):
-                        return ProbeOutput(output, stdout, stderr)
-                    return result_from_output(
-                        request,
-                        output,
-                        stdout,
-                        stderr,
-                        self._clock,
-                        executed_metadata=context.executed_metadata,
-                        operation_start=operation_start,
+                    decoded = self._completion_body(
+                        request, payload, body, descriptors, operation_start
+                    )
+                    if isinstance(decoded, BrainCallResult):
+                        return decoded
+                    body, completion = decoded
+                    return self._output_result(
+                        request, body, descriptors, operation_start, completion
                     )
                 if descriptors:
                     raise ClientHeldError("this reply must not carry a descriptor")

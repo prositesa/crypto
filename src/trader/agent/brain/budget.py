@@ -10,6 +10,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal, overload
 
+from trader.agent.brain.completion import ordinary_completion_matches, ordinary_native_invoked
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.settings import BrainSettings, ProviderBudget
 from trader_domain.brain_catalog import ProviderId, Role
@@ -40,7 +41,7 @@ from trader_domain.brain_records import (
     WorkDeclaredRecordV1,
     read_entry,
 )
-from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose
+from trader_domain.brain_wire import BrainReason, CallOutcome, CallPurpose, NativeCallCompletionV1
 from trader_domain.clock import (
     DEFAULT_DRIFT_BOUND_PPM,
     NS_PER_S,
@@ -85,12 +86,39 @@ def _time(value: object) -> int:
     return value
 
 
+def _native_released(
+    entries: tuple[JournalEntry, ...],
+    debit: NativeAiDispatch | None,
+    completion: NativeCallCompletionV1 | None,
+) -> bool:
+    return (
+        not isinstance(debit, AiDispatchRecordV3)
+        or not ordinary_native_invoked(entries, debit)
+        or ordinary_completion_matches(entries, debit, completion)
+    )
+
+
+def _require_work_completion(
+    entries: tuple[JournalEntry, ...],
+    record: AiCallRecordV4 | AiCallRecordV5,
+) -> None:
+    if isinstance(record, AiCallRecordV5) and not any(
+        isinstance(before.record, AiInvocationRecordV4)
+        and before.record_hash == record.invocation_record_hash
+        and before.record.request_id == record.request_id
+        and before.record.context.dispatch_record_hash == record.dispatch_record_hash
+        for before in entries
+    ):
+        raise JournalBrokenError
+
+
 def _debits(
     entries: tuple[JournalEntry, ...],
 ) -> tuple[dict[str, NativeAiDispatch], dict[str, NativeAiCall]]:
     dispatched: dict[str, NativeAiDispatch] = {}
     completed: dict[str, NativeAiCall] = {}
     dispatch_hashes: dict[str, str] = {}
+    result_ids: set[str] = set()
     for index, entry in enumerate(entries):
         record = entry.record
         if isinstance(
@@ -102,23 +130,23 @@ def _debits(
             dispatch_hashes[record.request_id] = entry.record_hash
         elif isinstance(record, AiCallRecordV4 | AiCallRecordV5):
             if (
-                record.request_id in completed
+                record.request_id in result_ids
                 or dispatched.get(record.request_id) != record.dispatch
                 or dispatch_hashes.get(record.request_id) != record.dispatch_record_hash
             ):
                 raise JournalBrokenError
-            if isinstance(record, AiCallRecordV5) and not any(
-                isinstance(before.record, AiInvocationRecordV4)
-                and before.record_hash == record.invocation_record_hash
-                and before.record.request_id == record.request_id
-                and before.record.context.dispatch_record_hash == record.dispatch_record_hash
-                for before in entries[:index]
+            _require_work_completion(entries[:index], record)
+            result_ids.add(record.request_id)
+            if _native_released(
+                entries[:index],
+                record.dispatch,
+                record.native_completion if isinstance(record, AiCallRecordV4) else None,
             ):
-                raise JournalBrokenError
-            completed[record.request_id] = record
+                completed[record.request_id] = record
         elif isinstance(record, (AiCallRecord, AiCallRecordV2, AiCallRecordV3)):
-            if record.request_id in completed:
+            if record.request_id in result_ids:
                 raise JournalBrokenError
+            result_ids.add(record.request_id)
             debit = dispatched.get(record.request_id)
             if debit is not None and (
                 debit.provider_id,
@@ -139,7 +167,8 @@ def _debits(
                 != (record.scope if isinstance(record, AiCallRecordV2) else None)
             ):
                 raise JournalBrokenError
-            completed[record.request_id] = record
+            if _native_released(entries[:index], debit, record.result.native_completion):
+                completed[record.request_id] = record
     return dispatched, completed
 
 
@@ -385,6 +414,9 @@ class CallBudget:
             if key in completed:
                 continue
             state: SlotLifetime = "LEGACY_UTC"
+            if isinstance(debit, AiDispatchRecordV3) and ordinary_native_invoked(entries, debit):
+                occupied.append((debit, "UNKNOWN"))
+                continue
             if isinstance(debit, AiDispatchRecordV2 | AiDispatchRecordV4) or (
                 isinstance(debit, AiDispatchRecordV3) and debit.coordinator_call_window is not None
             ):
@@ -517,15 +549,26 @@ class CallBudget:
         ):
             raise ValueError("NATIVE_DISPATCH_REQUIRED")
         now = self._now()
+        entries, dispatched, completed = self._ledger(now)
+        ordinary = (
+            self._management_slot(held, entries)
+            if isinstance(held, AiDispatchRecordV3)
+            and held.coordinator_call_window is None
+            and self._management_slot is not None
+            else "LEGACY_UTC"
+        )
+        if ordinary == "UNKNOWN":
+            raise BudgetRefusedError(BrainReason.STALE_RESPONSE)
         if held.at_utc_ns > now or (
-            not isinstance(held, AiDispatchRecordV4) and held.deadline_utc_ns < now
+            ordinary != "LIVE"
+            and not isinstance(held, AiDispatchRecordV4)
+            and held.deadline_utc_ns < now
         ):
             raise BudgetRefusedError(BrainReason.LATE)
         held = type(record).model_validate(
             {**held.model_dump(mode="python"), "at_utc_ns": now}, strict=True
         )
         limits = self._settings.budget(held.provider_id)
-        entries, dispatched, completed = self._ledger(now)
         if isinstance(held, AiDispatchRecordV4):
             self._work_plan(held, entries)
         if isinstance(held, AiDispatchRecordV4) and (

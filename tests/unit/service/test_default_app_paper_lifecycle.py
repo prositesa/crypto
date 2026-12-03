@@ -136,11 +136,16 @@ def test_actual_app_paper_ioc_and_same_store_reopen_with_original_brain_health( 
                     prompt_guard=looks_like_secret,
                     charter_hash=None,
                 )
+                # Production brain.sock has its own 0710 parent (/run/trader-brain), not
+                # run_dir (0700): BrainServer._parent refuses any other parent mode.
+                brain_endpoint = Path(settings.bootstrap.paths.run_dir).parent / "trader-brain"
+                brain_endpoint.mkdir(mode=0o710)
+                brain_endpoint.chmod(0o710)
                 brain = BrainService(
                     brain_runtime,
                     BrainServer(
                         brain_runtime,
-                        path=Path(settings.bootstrap.paths.run_dir) / "brain.sock",
+                        path=brain_endpoint / "brain.sock",
                         socket_gid=os.getegid(),
                     ),
                     journal,
@@ -194,6 +199,7 @@ def test_actual_app_paper_ioc_and_same_store_reopen_with_original_brain_health( 
                             assert owner.inputs is None
                             assert brain.runtime.clock is clock
                             assert brain.runtime.journal is journal
+                            assert ("brain", "LINK_LISTENING") in records, records
                             assert owner._ai_health.facts().ai_available is True
                             assert owner._ai_health.facts().malformed_ai_response is False
                             service = owner.paper_service_for_admin()

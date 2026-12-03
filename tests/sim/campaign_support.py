@@ -265,7 +265,7 @@ async def assert_flat_and_audited(case: Campaign) -> _NativeFlatHistory:
     debts = await case.execution._financial.primary_effect_debts(
         case.execution._records, deadline_ns=case.deadline()
     )
-    assert debts == ()
+    assert debts == (), debts
     assert not case.execution._requests
     return history
 
@@ -494,8 +494,10 @@ async def wait_entry_canceled(
             assert order.cumulative_quantity == 0
             if order.state is OrderState.CANCELED:
                 # CANCELED is visible before this owner's terminal QUERY/FULL.
-                # Join its original operation; perform no I/O while holding the lock.
-                async with case.execution._lock:
+                # Join its original FIFO operation turn: the facade lock is released
+                # before I/O since f756672d8e, so holding it no longer waits for the
+                # turn (measured DIAG-P6-B13-MEASURE-4C67). This join performs no I/O.
+                async with case.execution._operation_turn():
                     pass
                 return order
             await events.get()

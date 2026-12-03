@@ -294,3 +294,29 @@ def test_tick_addition_keeps_original_exact_context() -> None:
         result = compose(value)
     assert result.request is not None
     assert result.request.plan.trigger_all[0].value == Decimal("103.01")
+
+
+def test_late_rest_prior_operand_defers_setup_until_all_actual_inputs_are_available() -> None:
+    value = case()
+    latest = value.facts.rows[-1]
+    prior = value.facts.rows[-2]
+    late_at = latest.available_ns + NS_PER_MS
+    late_prior = replace(
+        prior, candle=replace(prior.candle, source=CandleSource.REST), available_ns=late_at
+    )
+    value.facts.rows = (*value.facts.rows[:-2], late_prior, latest)
+    waiting = compose(value)
+    assert waiting.channel is waiting.volume is waiting.clv is Tri.UNKNOWN
+    assert waiting.request is None
+    assert waiting.available_ns == late_at
+    value.clock.advance_ns(NS_PER_MS)
+    ready = compose(value)
+    assert ready.channel is ready.volume is ready.clv is Tri.TRUE
+    assert ready.request is not None
+    assert ready.available_ns == late_at
+    assert ready.request.plan.created_at_ms == late_at // NS_PER_MS
+    assert ready.request.plan.activated_at_ms == late_at // NS_PER_MS
+    assert ready.request.plan.activated_at_ms > latest.available_ns // NS_PER_MS
+    assert value.facts.rows[-1] == latest
+    assert value.facts.rows[-2].available_ns == late_at
+    assert value.facts.rows[-2].candle.source is CandleSource.REST

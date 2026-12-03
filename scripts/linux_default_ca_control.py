@@ -25,6 +25,7 @@ SBOX_UID = 1010
 PORTAL_UID = 1002
 SHA_WIDTH = 64
 GENERATION_WIDTH = 32
+DAY_NS = 24 * 3_600 * 1_000_000_000
 FIXTURE_PREFIXES = (
     ("/run/trader-sbox", 1010, 1010, 0o755, 1010),
     ("/run/trader-attest", 1010, 1010, 0o755, 1010),
@@ -266,6 +267,109 @@ def _valid_cancel(value: object) -> bool:
     )
 
 
+def _valid_calendar(value: object, owner: Mapping[str, Any], leaf: object) -> bool:  # noqa: PLR0911 -- Independent external calendar/owner/process/mail boundaries fail separately.
+    row = _shape(
+        value,
+        "old_generation new_generation old_leaf_sha256 new_leaf_sha256 old_not_after_ns "
+        "new_not_after_ns old_portal_pid new_portal_pid old_portal_start_ticks "
+        "new_portal_start_ticks old_portal_exited native_before_utc_ns native_after_utc_ns "
+        "issuer_stop issuer_continue ca_sha256 setup_retired setup_ca_generation urgent "
+        "issuer_reopened_same_ca setup_native_utc_ns setup_clock runtime_clock "
+        "initial_ca_generation terminal_ca_generation reopened_ca_generation",
+    )
+    if row is None or any(
+        row[name] is not True
+        for name in ("old_portal_exited", "setup_retired", "issuer_reopened_same_ca")
+    ):
+        return False
+    if row["setup_clock"] != "declared-preaged-data" or row["runtime_clock"] != "native":
+        return False
+    if any(
+        type(row[name]) is not int or row[name] != row["setup_ca_generation"]
+        for name in ("initial_ca_generation", "terminal_ca_generation", "reopened_ca_generation")
+    ):
+        return False
+    if any(
+        not _hex(row[name], width)
+        for name, width in (
+            ("old_generation", GENERATION_WIDTH),
+            ("new_generation", GENERATION_WIDTH),
+            ("old_leaf_sha256", SHA_WIDTH),
+            ("new_leaf_sha256", SHA_WIDTH),
+            ("ca_sha256", SHA_WIDTH),
+        )
+    ):
+        return False
+    numeric = (
+        "old_not_after_ns",
+        "new_not_after_ns",
+        "old_portal_pid",
+        "new_portal_pid",
+        "old_portal_start_ticks",
+        "new_portal_start_ticks",
+        "native_before_utc_ns",
+        "native_after_utc_ns",
+        "setup_ca_generation",
+        "setup_native_utc_ns",
+    )
+    if any(not _positive(row[name]) for name in numeric):
+        return False
+    before, after = row["native_before_utc_ns"], row["native_after_utc_ns"]
+    issuance = row["new_not_after_ns"] + 5 * 60 * 1_000_000_000 - 365 * DAY_NS
+    if not (
+        row["setup_native_utc_ns"] <= before <= after
+        and before < row["old_not_after_ns"] <= before + 30 * DAY_NS
+        and before - 1_000_000_000 <= issuance <= after
+        and row["new_leaf_sha256"] == leaf == owner["leaf_sha256"]
+        and row["new_not_after_ns"] == owner["not_after_ns"]
+        and row["new_generation"] == owner["generation"] != row["old_generation"]
+        and row["old_leaf_sha256"] != row["new_leaf_sha256"]
+        and (row["old_portal_pid"], row["old_portal_start_ticks"])
+        != (row["new_portal_pid"], row["new_portal_start_ticks"])
+    ):
+        return False
+    prior = _shape(owner.get("calendar_before"), "generation sha256 ca_sha256 not_after_ns")
+    if prior != {
+        "generation": row["old_generation"],
+        "sha256": row["old_leaf_sha256"],
+        "ca_sha256": row["ca_sha256"],
+        "not_after_ns": row["old_not_after_ns"],
+    }:
+        return False
+    stopped = _shape(row["issuer_stop"], "issuer_pid signal observed_mono_ns")
+    continued = _shape(row["issuer_continue"], "issuer_pid signal observed_mono_ns")
+    if (
+        stopped is None
+        or continued is None
+        or not (
+            _positive(stopped["issuer_pid"])
+            and stopped["issuer_pid"] == continued["issuer_pid"]
+            and stopped["signal"] == _LINUX_SIGSTOP
+            and continued["signal"] == _LINUX_SIGCONT
+            and _positive(stopped["observed_mono_ns"])
+            and stopped["observed_mono_ns"] <= continued["observed_mono_ns"]
+        )
+    ):
+        return False
+    urgent = _shape(
+        row["urgent"],
+        "native_utc_ns not_after_ns due_rows urgent_queued mail_identity_missing smtp_deliveries",
+    )
+    return bool(
+        urgent is not None
+        and _positive(urgent["native_utc_ns"])
+        and _positive(urgent["not_after_ns"])
+        and 0 < urgent["not_after_ns"] - urgent["native_utc_ns"] <= 21 * DAY_NS
+        and type(urgent["due_rows"]) is int
+        and urgent["due_rows"] == 1
+        and type(urgent["urgent_queued"]) is int
+        and urgent["urgent_queued"] == 1
+        and urgent["mail_identity_missing"] is True
+        and type(urgent["smtp_deliveries"]) is int
+        and urgent["smtp_deliveries"] == 0
+    )
+
+
 def valid_report(value: object) -> bool:
     """Closed external receipt grammar; no imports/product effects on the host."""
     report = _shape(
@@ -274,7 +378,7 @@ def valid_report(value: object) -> bool:
             "scope caps actual_issuer_uid actual_portal_uid retained_ca_restart "
             "portal_original_watch_restart actual_https_leaf_sha256 owner "
             "production_budgets installed_image_accepted native_renewal_calendar_accepted"
-            " native_inflight_cancel_accepted inflight_cancel"
+            " native_inflight_cancel_accepted inflight_cancel calendar"
         ),
     )
     if (
@@ -311,7 +415,7 @@ def valid_report(value: object) -> bool:
         (
             "scope explicit_none_held original_supervisor_watch owner_cleanup_complete "
             "generation leaf_sha256 not_after_ns started_mono_ns terminal_mono_ns caps "
-            "calendar_not_elapsed production_budgets installed_image_accepted"
+            "calendar_not_elapsed production_budgets installed_image_accepted calendar_before"
         ),
     )
     if (
@@ -323,7 +427,7 @@ def valid_report(value: object) -> bool:
                 ("explicit_none_held", True),
                 ("original_supervisor_watch", True),
                 ("owner_cleanup_complete", True),
-                ("calendar_not_elapsed", True),
+                ("calendar_not_elapsed", False),
                 ("installed_image_accepted", False),
             )
         )
@@ -340,6 +444,7 @@ def valid_report(value: object) -> bool:
         )
         and owner["started_mono_ns"] <= owner["terminal_mono_ns"]
         and _valid_cancel(report["inflight_cancel"])
+        and _valid_calendar(report["calendar"], owner, leaf)
     )
 
 

@@ -26,12 +26,14 @@ from tests.unit.promo.test_promotion_policy import (
 from tests.unit.promo.test_promotion_policy import (
     _repo as promotion_repository,
 )
+from trader.learn.promote.models import PolicyEntry
 from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.learn_monitor_policy import (
     LearnMonitorPolicyRepository,
     MonitorPolicyLimits,
     MonitorPolicyStoreError,
+    major_policy_from_native_entries,
 )
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import loads_strict
@@ -567,3 +569,56 @@ def test_expired_completed_replay_preserves_parent_callback_and_native_resource_
         assert _counts(runtime) == before
 
     asyncio.run(case())
+
+
+@pytest.mark.parametrize(
+    ("execution", "quorum", "quality", "exponents"),
+    [
+        (30, 72, 12, (0, 0, 0)),
+        (Decimal("30.000"), Decimal("72.00"), Decimal("12.0000"), (-3, -2, -4)),
+    ],
+)
+def test_explicit_native_major_duration_data_retains_exact_values_and_quantum(
+    execution: int | Decimal,
+    quorum: int | Decimal,
+    quality: int | Decimal,
+    exponents: tuple[int, int, int],
+) -> None:
+    """UNITDATA projection only; this publishes no native current-policy source."""
+    policy = major_policy_from_native_entries(
+        (
+            PolicyEntry.of("promo.demote.exec_incidents.window_days", execution),
+            PolicyEntry.of("promo.demote.aal.max_hours", quorum),
+            PolicyEntry.of("promo.demote.dq.max_hours", quality),
+        ),
+        policy_hash="a" * 64,
+    )
+    assert policy.execution_window_days == Decimal(30)
+    assert policy.quorum_max_hours == Decimal(72)
+    assert policy.dq_max_hours == Decimal(12)
+    assert (
+        tuple(
+            value.as_tuple().exponent
+            for value in (
+                policy.execution_window_days,
+                policy.quorum_max_hours,
+                policy.dq_max_hours,
+            )
+        )
+        == exponents
+    )
+
+
+@pytest.mark.parametrize("value", [True, "30", None])
+def test_explicit_native_major_duration_data_never_guesses_missing_or_other_types(
+    value: bool | str | None,
+) -> None:
+    """UNITDATA has no source authority; absent/int-like text never becomes a duration."""
+    entries: tuple[PolicyEntry, ...] = (
+        PolicyEntry.of("promo.demote.aal.max_hours", 72),
+        PolicyEntry.of("promo.demote.dq.max_hours", 12),
+    )
+    if value is not None:
+        entries = (PolicyEntry.of("promo.demote.exec_incidents.window_days", value), *entries)
+    with pytest.raises(ValueError, match=r"SYS\.POLICY_INCOMPLETE"):
+        major_policy_from_native_entries(entries, policy_hash="a" * 64)

@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 from dataclasses import dataclass
+from decimal import Decimal
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final, Literal, cast
 
@@ -36,6 +37,7 @@ if TYPE_CHECKING:
     from contextlib import AbstractContextManager
 
     from trader.config.registry import Key
+    from trader.learn.promote.models import PolicyEntry
     from trader.store.connection import WriterConnection
     from trader.store.repos.configuration import SelectedConfigurationValue
     from trader.store.repos.promotion_policy import (
@@ -43,6 +45,7 @@ if TYPE_CHECKING:
         PromotionPolicyRepository,
     )
     from trader.store.writer_thread import WriterThread
+    from trader_domain.learn_rollback import MajorPolicy
 
 _ROLLBACK_ACTION: Final = "LEARN_ROLLBACK_POLICY_V1"
 _PACKET_ACTION: Final = "LEARN_MONITOR_POLICY_V1"
@@ -150,6 +153,27 @@ def _selection_json(selected: tuple[SelectedConfigurationValue, ...]) -> str:
 
 def _member_ref(member: PolicyMember) -> str:
     return "monitor-policy:" + sha256(member.canonical_bytes()).hexdigest()
+
+
+def major_policy_from_native_entries(
+    entries: tuple[PolicyEntry, ...], *, policy_hash: str
+) -> MajorPolicy:
+    """Lossless whole-value projection, without native source or default authority.
+
+    PolicyEntry retains original native integers. Convert only the three MAJOR
+    duration coordinates; Decimal values retain their original quantum. Missing
+    keys and other native types still fail in the original policy decoder.
+    """
+    values = {entry.key: entry.native() for entry in entries}
+    for name in (
+        "promo.demote.exec_incidents.window_days",
+        "promo.demote.aal.max_hours",
+        "promo.demote.dq.max_hours",
+    ):
+        value = values.get(name)
+        if type(value) is int:
+            values[name] = Decimal(value)
+    return major_policy_from_values(values, policy_hash=policy_hash)
 
 
 class LearnMonitorPolicyRepository:
@@ -359,10 +383,7 @@ class LearnMonitorPolicyRepository:
         rollback = LEARN_ROLLBACK_POLICY_KEYS.project(
             _SelectedSettings(selected), policy_hash=placeholder
         )
-        major = major_policy_from_values(
-            {entry.key: entry.native() for entry in current.producer_values},
-            policy_hash=placeholder,
-        )
+        major = major_policy_from_native_entries(current.producer_values, policy_hash=placeholder)
         return freeze_monitor_policy(
             rollback,
             major,

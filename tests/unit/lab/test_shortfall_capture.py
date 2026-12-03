@@ -18,6 +18,7 @@ from tests.unit.lab import FAMILY, KEY
 from tests.unit.lab.management_case import (
     FRAME,
     MANAGEMENT_START_MS,
+    EntryStudyBinding,
     ManagementEntryCase,
     management_entry_case,
     management_exit_case,
@@ -30,10 +31,32 @@ from tests.unit.lab.test_generated_worker import generated_batch
 from tests.unit.lab.test_management_close import controller
 from tests.unit.lab.test_reference_finance import finance_case
 from tests.unit.lab.test_reference_lifecycle import closed_source
+from trader.learn.retune import prepare_retune_batch
 from trader_domain.clock import NS_PER_MS, ManualClock
+from trader_domain.cost_model import CostPolicy
 from trader_domain.exchange_models import OrderStatus
 from trader_domain.lab_bundle import JobBundle, decode_bundle
 from trader_domain.lab_financial_document import LabFinancialEpisodeDocument
+from trader_domain.lab_records import FinancialEpisodeRecord
+from trader_domain.lab_retune_design import RetuneStudyDesign
+from trader_domain.lab_retune_grid import RetuneAxis, RetuneGridPolicy, retune_grid
+from trader_domain.lab_retune_grid_codec import grid_sha256
+from trader_domain.lab_retune_plan import RetuneStudyPlan
+from trader_domain.lab_retune_schedule import RetuneReason
+from trader_domain.lab_spec import ExperimentSpec, RegistrationSource, TimeWindow
+from trader_domain.lab_splits import CpcvSpec, cpcv_design
+from trader_domain.lab_study_measurements import (
+    RetuneBootstrapPolicy,
+    StudyCandidateInput,
+    StudyCandidateMeasurement,
+    StudyEpisodeRef,
+    StudyMeasurementAllocation,
+    StudyMeasurementInput,
+    StudyMeasurementSpec,
+    StudySealedJobInput,
+    build_study_measurement_delivery,
+    decode_study_measurement_delivery,
+)
 from trader_domain.latency_model import Profile
 from trader_domain.learn_records import shortfall
 from trader_domain.market_quality import DataState
@@ -49,9 +72,10 @@ from trader_domain.risk_inputs import (
 )
 from trader_domain.risk_records import content_hash
 from trader_domain.risk_verdict import VerdictDecision
+from trader_domain.rule_specs import HOLD_MAX_BARS, STOP_ATR
 from trader_domain.venue_content import core_content
 from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
-from trader_lab import report_source
+from trader_lab import report_source, retune_measurement_wire
 from trader_lab.finance import (
     ReferenceBook,
     ReferenceEpisodeCaptureSource,
@@ -61,15 +85,21 @@ from trader_lab.finance import (
 from trader_lab.financial_document import financial_episode_document, financial_episode_record
 from trader_lab.lifecycle import bind_reference_closure_candidate, reference_lifecycle_prefix
 from trader_lab.report_marks import ReportArrivalMark, ReportDecisionMark, ReportExitMark
+from trader_lab.report_source import ReportShortfallSource
 from trader_lab.runner import RunnerCancelledError, RunnerDeadlineError
-from trader_lab.shortfall_capture import compile_report_shortfall
+from trader_lab.shortfall_capture import CapturedShortfall, compile_report_shortfall
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
     from tests.unit.lab.management_case import EntryStudyBinder
+    from trader_domain.data_manifest import DataManifest
+    from trader_domain.lab_spec import JobSpec
+    from trader_domain.lab_study_measurements import StudyMeasurementsProjection
+    from trader_domain.learn_adapt import AdaptationSet, RuleVersion
     from trader_domain.learn_records import Shortfall, ShortfallInput
+    from trader_domain.strategy_definition import CodeRuleDefinition
     from trader_lab.episode_source import EpisodeAcceptedSource
 
 D = Decimal
@@ -175,6 +205,258 @@ def original_document(
         if row.native_order_id == source.entry_order_id and row.first_entry_fill_ns is not None
     )
     return document, None if not decisions else decisions[-1]
+
+
+def _singleton_study(
+    template: JobSpec, definition: CodeRuleDefinition, manifest: DataManifest
+) -> tuple[EntryStudyBinding, CpcvSpec]:
+    """Declare a clipped research roster before any replay, FIRE or financial DATA."""
+    selected = next(row for row in definition.param_values if row.name == STOP_ATR)
+    parameter = next(row for row in definition.param_specs if row.name == STOP_ATR)
+    grid = retune_grid(
+        (
+            RetuneAxis(
+                STOP_ATR, selected.value, parameter.grid_step, selected.value, selected.value
+            ),
+        ),
+        RetuneGridPolicy(max_params=1, max_candidates=3),
+    )
+    plan = RetuneStudyPlan(
+        lineage_id=definition.lineage_id,
+        reason=RetuneReason.THROTTLE,
+        slot_start_ns=None,
+        window_end_ns=template.experiment.window.end_ns,
+        design=RetuneStudyDesign(
+            cpcv_groups=4, cpcv_test_groups=2, cscv_blocks=4, max_candidates=3
+        ),
+        candidate_ids=tuple(row.candidate_id for row in grid.candidates),
+        status_quo_id=grid.status_quo.candidate_id,
+    )
+    family = RegistrationSource(
+        kind="CODE_RULE_DEFINITION",
+        ref=definition.rule_version_id,
+        document_json=definition.content_bytes().decode("ascii"),
+        sha256=definition.content_sha256(),
+    )
+    experiment = ExperimentSpec.model_validate(
+        template.experiment.model_dump(mode="python")
+        | {
+            "experiment_ref": plan.study_id,
+            "grid_sha256": grid_sha256(grid),
+            "rule_spec_sha256": family.sha256,
+            "window": TimeWindow(start_ns=plan.window_start_ns, end_ns=plan.window_end_ns),
+        }
+    )
+    # The existing synthetic caller's declared admission DATA is reused before
+    # execution. This is not a durable Core registration or worker admission.
+    admission = generated_batch(template)
+    batch = prepare_retune_batch(
+        plan=plan,
+        grid=grid,
+        experiment=experiment,
+        context=template.context,
+        shard=template.shard,
+        statistical_policy=admission.policy,
+        deadline_utc_ns=admission.deadline_utc_ns,
+        baseline_parameters=definition.param_values,
+    )
+    hold = next(row.value for row in definition.param_values if row.name == HOLD_MAX_BARS)
+    policy = CpcvSpec(
+        groups=4,
+        test_groups=2,
+        min_groups=2,
+        max_hold_ns=int(hold) * definition.timeframe.milliseconds * NS_PER_MS,
+        feature_lookback_ns=max(row.end_ns - row.start_ns for row in manifest.files),
+    )
+    (job,) = batch.jobs
+    assert job.parameters_sha256 == content_hash(definition.param_values)
+    return EntryStudyBinding(batch, job.trial_ref, family), policy
+
+
+def _native_study_allocation() -> StudyMeasurementAllocation:
+    """Independent engineering units, never inferred from the completed payload."""
+    return StudyMeasurementAllocation(
+        max_bundle_bytes=1_048_576,
+        max_total_bundle_bytes=1_048_576,
+        max_records_per_bundle=8,
+        max_total_records=8,
+        max_finance_wire_bytes=8_388_608,
+        max_total_finance_wire_bytes=8_388_608,
+        max_total_finance_snapshots=4,
+        max_episode_references=64,
+        max_fold_cells=64,
+        max_cpcv_paths=32,
+        max_shortfall_source_bytes=COMPILED_SOURCE_CAP,
+        max_bootstrap_draws=256,
+        max_resampled_points=65_536,
+        max_projection_bytes=8_388_608,
+    )
+
+
+def _native_study_methods() -> tuple[RetuneBootstrapPolicy, CostPolicy, StudyMeasurementAllocation]:
+    """Declare method/allocation inputs before replay, without inventing cost availability."""
+    return (
+        RetuneBootstrapPolicy(
+            draws=64,
+            alpha=D(".1"),
+            min_block_length=1,
+            max_block_length=3,
+            purpose="synthetic-native-source-cache",
+            max_observations=256,
+        ),
+        CostPolicy(
+            policy_ref="synthetic-math-2x",
+            stress_multiple=D(2),
+            max_row_age_ns=1,
+            own_decay_ns=1,
+            impact_y=D(".1"),
+        ),
+        _native_study_allocation(),
+    )
+
+
+def _native_study_packet(
+    entry: ManagementEntryCase,
+    snapshots: tuple[ReferenceFinanceSnapshot, ...],
+    policy: CpcvSpec,
+    methods: tuple[RetuneBootstrapPolicy, CostPolicy, StudyMeasurementAllocation],
+) -> tuple[StudyMeasurementSpec, StudyMeasurementInput, JobBundle]:
+    assert entry.study is not None
+    bootstrap, cost, allocation = methods
+    records = tuple(
+        financial_episode_record(original_document(entry, snapshot)[0], sequence=index)
+        for index, snapshot in enumerate(snapshots)
+    )
+    bundle = JobBundle.build(entry.runner.job, records)
+    spec = StudyMeasurementSpec(
+        batch=entry.study.batch, measurement_code_version=entry.runner.job.context.code_version
+    )
+    stress = next(row for row in records if row.document.profile is Profile.STRESS)
+    packet = StudyMeasurementInput(
+        subject_sha256=spec.digest(),
+        outcomes=(
+            StudySealedJobInput(
+                job=bundle.job.digest(),
+                seal_sha256=bundle.seal.sha256,
+                bundle_wire=b"".join(bundle.lines()).decode("utf-8"),
+                finance_wire=native_wire(
+                    TypeAdapter(tuple[ReferenceFinanceSnapshot, ...]), snapshots
+                ),
+            ),
+        ),
+        sources=(
+            StudyCandidateInput(
+                job=bundle.job.digest(),
+                coverage=None,
+                episodes=(StudyEpisodeRef(job=bundle.job.digest(), sequence=stress.sequence),),
+                fold_groups=(),
+                paired=None,
+            ),
+        ),
+        cpcv_policy=policy,
+        cscv_windows=cpcv_design(bundle.job.experiment.window, policy).groups,
+        bootstrap_policy=bootstrap,
+        cost_policy=cost,
+        allocation=allocation,
+    )
+    return spec, packet, bundle
+
+
+def _assert_native_source_cache(
+    bundle: JobBundle,
+    compiled: list[ReportShortfallSource],
+    result: StudyMeasurementsProjection,
+) -> None:
+    assert len(compiled) == len(result.compiled_sources) == 2
+    assert not result.source_unavailable
+    for row, original in zip(result.compiled_sources, compiled, strict=True):
+        source = ReportShortfallSource.from_bytes(row.source_wire.encode("ascii"))
+        assert source == original
+        assert row.ref.job == bundle.job.digest()
+        record = bundle.records[row.ref.sequence]
+        assert isinstance(record, FinancialEpisodeRecord)
+        assert source.financial == record.document
+        assert source.decomposition.observed_net_r == source.financial.net_r
+        assert source.execution.decision_mark == D("103.01")
+        assert {leg.arrival_mark for leg in source.execution.entries} == {D("103.03")}
+        assert {leg.fill_price for leg in source.execution.entries} == {D(103)}
+        assert {leg.decision_mark for leg in source.execution.exits} == {D("97.97")}
+        assert {leg.fill_price for leg in source.execution.exits} == {D("97.98")}
+
+
+def test_native_prebound_singleton_study_compiles_original_sources_and_seals_delivery(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    studies: list[tuple[EntryStudyBinding, CpcvSpec]] = []
+    compiled: list[ReportShortfallSource] = []
+
+    def bind(
+        job: JobSpec,
+        definition: CodeRuleDefinition,
+        _version: RuleVersion,
+        _adaptation: AdaptationSet,
+        manifest: DataManifest,
+    ) -> EntryStudyBinding:
+        study = _singleton_study(job, definition, manifest)
+        studies.append(study)
+        return study[0]
+
+    def observe(
+        document: LabFinancialEpisodeDocument,
+        snapshot: ReferenceFinanceSnapshot,
+        *,
+        decision: EpisodeAcceptedSource | None,
+        max_source_bytes: int,
+        checkpoint: Callable[[], None],
+    ) -> CapturedShortfall:
+        result = compile_report_shortfall(
+            document,
+            snapshot,
+            decision=decision,
+            max_source_bytes=max_source_bytes,
+            checkpoint=checkpoint,
+        )
+        assert not result.missing
+        assert result.source is not None
+        compiled.append(result.source)
+        return result
+
+    methods = _native_study_methods()
+    entry, events = prepared_entry(bind_study=bind)
+    (study,) = studies
+    binding, policy = study
+    assert entry.study is binding
+    assert entry.runner.job is binding.batch.jobs[0]
+    assert entry.source.job is entry.runner.job
+    finish_entry(entry, events)
+    assert entry.runner.finance is not None
+    snapshots = entry.runner.finance.snapshots()
+    assert {row.profile for row in snapshots} == {Profile.BASE, Profile.STRESS}
+    assert all(row.engine.quantity == 0 and not row.report_mark_errors for row in snapshots)
+    spec, packet, bundle = _native_study_packet(entry, snapshots, policy, methods)
+    assert spec.batch is binding.batch
+    monkeypatch.setattr(retune_measurement_wire, "compile_report_shortfall", observe)
+    result = retune_measurement_wire.execute_study_measurements(
+        spec, packet, checkpoint=lambda: entry.runner.checkpoint(entry.completed)
+    )
+    _assert_native_source_cache(bundle, compiled, result)
+    assert all(row.financial.batch_id == binding.batch.batch_id for row in compiled)
+    (candidate,) = result.candidates
+    assert isinstance(candidate, StudyCandidateMeasurement)
+    assert candidate.j is None
+    assert candidate.paired is None
+    assert candidate.blocks is None
+    assert {row.component for row in candidate.unavailable} == {"CPCV", "PAIRED", "BLOCKS"}
+    delivery = build_study_measurement_delivery(spec, packet, result, max_bytes=8_388_608)
+    restored = decode_study_measurement_delivery(
+        delivery.canonical_bytes(), spec=spec, packet=packet, max_bytes=8_388_608
+    )
+    assert restored == delivery
+    assert restored.measurement.compiled_sources == result.compiled_sources
+    assert restored.batch_id == binding.batch.batch_id
+    assert restored.subject_sha256 == restored.seal.subject_sha256 == spec.digest()
+    assert restored.recipe_sha256 == restored.seal.recipe_sha256 == packet.digest()
+    assert tuple(row.job for row in restored.outcomes) == (bundle.job.digest(),)
 
 
 @pytest.fixture(scope="module")

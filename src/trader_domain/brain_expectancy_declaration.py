@@ -26,11 +26,12 @@ from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import ExactDecimal
 
 if TYPE_CHECKING:
-    from trader_domain.lab_spec import ExperimentSpec, JobSpec, RegistrationSource, RunManifest
+    from trader_domain.lab_ledger import Registration
+    from trader_domain.lab_spec import JobSpec, RegistrationSource, RunManifest
 
 
 class _CaseData(BaseModel):
-    model_config = ConfigDict(strict=True, frozen=True, extra="forbid")
+    model_config = ConfigDict(strict=True, frozen=True, extra="forbid", allow_inf_nan=False)
 
     def canonical_bytes(self) -> bytes:
         return canonical_bytes(self.model_dump(mode="json", by_alias=True))
@@ -84,6 +85,7 @@ class ProspectiveCaseManifestV1(_CaseData):
     )
     target: NetProfitTargetV1
     experiment_sha256: Sha256Hex
+    original_registration_sha256: Sha256Hex
     original_grid_sha256: Sha256Hex
     original_grid_source_ref: EvidenceRef
     source_scope_ref: EvidenceRef
@@ -146,7 +148,7 @@ def target_hypothesis_ref(target: NetProfitTargetV1) -> str:
 
 def prepare_case_manifest(
     target: NetProfitTargetV1,
-    experiment: ExperimentSpec,
+    registration: Registration,
     grid_source: RegistrationSource,
     cases: tuple[OriginalCaseJob, ...],
     *,
@@ -158,6 +160,8 @@ def prepare_case_manifest(
     the existing P12 source owner's responsibility. The full separate case
     document must be committed through that original owner before its jobs.
     """
+    registration.require_jobs(tuple(original.job for original in cases))
+    experiment = registration.experiment
     if experiment.hypothesis != target_hypothesis_ref(target):
         raise ValueError("the actual ExperimentSpec hypothesis names this original target")
     if grid_source.sha256 != experiment.grid_sha256:
@@ -179,6 +183,7 @@ def prepare_case_manifest(
     return ProspectiveCaseManifestV1(
         target=target,
         experiment_sha256=experiment.digest(),
+        original_registration_sha256=registration.digest(),
         original_grid_sha256=experiment.grid_sha256,
         original_grid_source_ref=grid_source.ref,
         source_scope_ref=source_scope_ref,
@@ -279,9 +284,17 @@ class ProspectiveCaseClosureV1(_CaseData):
                     "a resolved case retains actual terminal/audit/cash/coverage facts"
                 )
             if self.status is OutcomeStatus.FILLED:
-                if coverage.filled_quantity <= 0 or self.financial_episode_record_sha256 is None:
+                if (
+                    coverage.filled_quantity <= 0
+                    or coverage.order_status is OrderStatus.REJECTED
+                    or self.financial_episode_record_sha256 is None
+                ):
                     raise ValueError("FILLED includes actual positive partial/full fill closure")
-            elif coverage.filled_quantity != 0 or self.financial_episode_record_sha256 is not None:
+            elif (
+                coverage.filled_quantity != 0
+                or coverage.order_status is OrderStatus.FILLED
+                or self.financial_episode_record_sha256 is not None
+            ):
                 raise ValueError("NOT_FILLED is actual zero fills, never a selected closed episode")
         elif self.status is OutcomeStatus.VOID:
             if self.void_reason_ref is None:

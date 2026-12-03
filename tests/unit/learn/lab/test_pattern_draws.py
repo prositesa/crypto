@@ -30,6 +30,7 @@ from trader.learn.lab.pattern_draws import (
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.connection import WriterConnection
+from trader.store.errors import StatementRefusedError
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader.store.repos.lab import LabRepository, RegisteredBatch
 from trader.store.writer_thread import WriterThread
@@ -398,6 +399,138 @@ def test_same_writer_parent_read_lease_is_preserved_and_original_budget_still_ru
     lab_owner.call(read_with_parent)
     assert "repository" in checks
     assert "parent" in checks
+    assert audit_head(lab_owner, clock) == cut
+
+
+@pytest.mark.parametrize("scoped_repository", [False, True])
+def test_earlier_pattern_deadline_interrupts_physical_sql_under_original_parent_lease(  # noqa: PLR0915 -- One physical interruption and restoration share the same live parent lease.
+    lab_owner: WriterThread,
+    clock: ManualClock,
+    monkeypatch: pytest.MonkeyPatch,
+    scoped_repository: bool,
+) -> None:
+    repository = LabRepository(lab_owner)
+    registered = repository.register(with_source())
+    repository.ingest(registered.batch_id, outcomes(), result_document=document(registered))
+    cut = audit_head(lab_owner, clock)
+    inspection = reader(repository)
+    now = clock.monotonic_ns()
+    parent_deadline = now + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    child_deadline = now + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS // 2
+    assert now < child_deadline < parent_deadline
+    observed = PhysicalRead()
+    actual_clock, actual_query = clock.monotonic_ns, WriterConnection.query
+    parent_checks = 0
+
+    def parent_check() -> None:
+        nonlocal parent_checks
+        parent_checks += 1
+        if actual_clock() >= parent_deadline:
+            raise TimeoutError("original pattern parent deadline")
+
+    def measured_clock() -> int:
+        if observed.active:
+            observed.checks += 1
+            if observed.checks == 2:
+                clock.advance_ns(child_deadline - actual_clock())
+        return actual_clock()
+
+    def query(writer: WriterConnection, sql: str, params: Params = ()) -> list[Row]:
+        if sql.startswith("SELECT length(CAST(b.batch_json AS BLOB))"):
+            observed.active = True
+            try:
+                actual_query(writer, PHYSICAL_READ)
+                observed.completed = True
+            finally:
+                observed.active = False
+        return actual_query(writer, sql, params)
+
+    def read_with_parent(writer: WriterConnection) -> None:
+        assert not writer.transaction_active
+        with writer.read_budget(parent_check):
+            token = writer._active_read_budget()
+            assert token is not None
+            checks_before = parent_checks
+            current = (
+                reader(LabRepository(lab_owner, check_budget=writer.check_read_budget))
+                if scoped_repository
+                else inspection
+            )
+            with pytest.raises(PatternDrawDeadlineError, match="PATTERN_ORIGINAL_DEADLINE_ENDED"):
+                current.read(
+                    registered.batch_id,
+                    registered.jobs[0].trial_ref,
+                    through_audit=cut,
+                    deadline_ns=child_deadline,
+                )
+            assert observed.checks == 2  # Native query entry, then SQLite VM progress.
+            assert not observed.completed
+            assert actual_clock() == child_deadline < parent_deadline
+            assert parent_checks > checks_before
+            assert writer._active_read_budget() is token
+            assert writer._read_budget_check is parent_check
+            assert writer._read_budget_error is None
+            assert not writer.transaction_active
+            assert writer.query("SELECT 1") == [(1,)]
+            with pytest.raises(StatementRefusedError):
+                writer.execute("DELETE FROM lab_batch WHERE 0")
+            assert writer._active_read_budget() is token
+            assert writer._read_budget_check is parent_check
+            assert AuditLog(writer, clock).head() == cut
+        assert writer._active_read_budget() is None
+        assert writer.audit_observer_owned
+        assert writer.query("SELECT 1") == [(1,)]
+
+    with monkeypatch.context() as patch:
+        patch.setattr(clock, "monotonic_ns", measured_clock)
+        patch.setattr(WriterConnection, "query", query)
+        lab_owner.call(read_with_parent)
+    assert audit_head(lab_owner, clock) == cut
+
+
+def test_original_repository_budget_still_refuses_python_path_under_parent_lease(
+    lab_owner: WriterThread, clock: ManualClock
+) -> None:
+    repository = LabRepository(lab_owner)
+    registered = repository.register(with_source())
+    repository.ingest(registered.batch_id, outcomes(), result_document=document(registered))
+    cut = audit_head(lab_owner, clock)
+    original = OriginalReadBudgetEndedError("original repository Python budget ended")
+    checks = 0
+
+    def repository_check() -> None:
+        nonlocal checks
+        checks += 1
+        if checks == 2:
+            raise original
+
+    def read_with_parent(writer: WriterConnection) -> None:
+        def parent_check() -> None:
+            if clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("original parent Python budget ended")
+
+        deadline_ns = horizon(lab_owner)
+        with writer.read_budget(parent_check):
+            token = writer._active_read_budget()
+            assert token is not None
+            inspection = reader(LabRepository(lab_owner, check_budget=repository_check))
+            with pytest.raises(OriginalReadBudgetEndedError) as caught:
+                inspection.read(
+                    registered.batch_id,
+                    registered.jobs[0].trial_ref,
+                    through_audit=cut,
+                    deadline_ns=deadline_ns,
+                )
+            assert caught.value is original
+            assert checks == 2
+            assert writer._active_read_budget() is token
+            assert writer._read_budget_check is parent_check
+            assert writer._read_budget_error is None
+            assert writer.query("SELECT 1") == [(1,)]
+        assert writer._active_read_budget() is None
+        assert writer.audit_observer_owned
+
+    lab_owner.call(read_with_parent)
     assert audit_head(lab_owner, clock) == cut
 
 

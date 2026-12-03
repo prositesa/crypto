@@ -10,7 +10,6 @@ never a matched role or a genuine 2x-cost result. Missing sources remain HOLD.
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -255,6 +254,9 @@ class PatternDrawReader:
 
     def _deadline(self, deadline_ns: int) -> None:
         self.repository.check_budget()
+        self._check_deadline(deadline_ns)
+
+    def _check_deadline(self, deadline_ns: int) -> None:
         if type(deadline_ns) is not int or not 0 <= deadline_ns <= INT64_MAX:
             raise ValueError("PATTERN_ORIGINAL_DEADLINE_REQUIRED")
         moment = self.repository.owner.clock.monotonic_ns()
@@ -287,10 +289,10 @@ class PatternDrawReader:
                 writer.check_read_budget()
                 self._deadline(deadline_ns)
 
-            # Preserve an existing physical lease; never replace a parent's
-            # callback with a different deadline. Public reads normally own none.
+            # Narrow the same physical parent lease to this original horizon;
+            # retain its token, permissions and parent deadline unchanged.
             lease = (
-                nullcontext()
+                writer.narrow_read_budget(lambda: self._check_deadline(deadline_ns))
                 if writer._active_read_budget() is not None  # noqa: SLF001 -- Same original Writer's physical lease.
                 else writer.read_budget(lambda: self._deadline(deadline_ns))
             )

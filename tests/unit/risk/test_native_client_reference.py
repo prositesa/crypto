@@ -6,12 +6,13 @@ PAPER runtime issued an order or that any cancellation is authorized.
 """
 
 import hashlib
+from decimal import Decimal
 
 import pytest
 from pydantic import TypeAdapter, ValidationError
 
 from tests.unit.risk.support import CLIENT_ORDER_ID, TRADE_ID, make_intent
-from trader_domain.contract_family import ContractVenue
+from trader_domain.contract_family import ContractVenue, decimal_text
 from trader_domain.exec_ids import (
     BookLetter,
     ClientIdRole,
@@ -160,7 +161,9 @@ def test_target_reference_remains_strict_text(bad: object) -> None:
 
 
 def test_legacy_and_no_target_keep_original_ids_and_canonical_payloads() -> None:
-    entry = make_intent()
+    # The golden bytes were captured with the per-trade fraction 0.005, the registry default of
+    # that time (now 0.10, RISK-LIMITS-USER-20261127): the captured input is pinned here.
+    entry = make_intent(sizing={"basis": "RISK_FRACTION", "value": decimal_text(Decimal("0.005"))})
     assert entry.target_ref == NO_TARGET
     assert entry.intent_id == "ti_J02WC314PP7HE3S7PNVZS58E0F"
     assert hashlib.sha256(canonical_json(entry).encode()).hexdigest() == (

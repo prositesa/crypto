@@ -222,7 +222,8 @@ def test_symbolic_band_and_legacy_scalar_have_same_unchanged_flat_gr1_arithmetic
         D(200),
     )
     venue = facts.venues[VenueId.BINANCE]
-    assert (venue.headroom_daily_usd, venue.headroom_drawdown_usd) == (D(1000), D(1500))
+    # ladders.json DAILY_LOSS ["0.20"] and DRAWDOWN ["0.25"] (RISK-LIMITS-USER-20261127) of 10,000.
+    assert (venue.headroom_daily_usd, venue.headroom_drawdown_usd) == (D(2000), D(2500))
 
 
 def test_generic_pending_genesis_public_dto_and_hash_never_register_guard_authority() -> None:

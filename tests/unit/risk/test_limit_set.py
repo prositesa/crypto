@@ -435,8 +435,9 @@ CONTRADICTIONS: Final = {
     "family-leverage-above-cap": (
         "risk.limits.family.crypto_perpetual.max_leverage", 125, 9, "risk.limits.max_leverage",
     ),
+    # Just beyond the registry's leverage 50 x margin 0.60 = 30 (RISK-LIMITS-USER-20261127).
     "gross-beyond-margin-budget": (
-        "risk.limits.max_gross_exposure_fraction", Decimal("3.000000001"), 8,
+        "risk.limits.max_gross_exposure_fraction", Decimal("30.000000001"), 8,
         "risk.limits.max_leverage",
     ),
 }  # fmt: skip

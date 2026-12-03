@@ -26,7 +26,7 @@ from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
 from trader_domain.risk_inputs import BracketTier, HeldPosition, PoolBalance
 from trader_domain.risk_intent import TradeIntent
-from trader_domain.risk_limits import family_key
+from trader_domain.risk_limits import LIMIT_FAMILIES, family_key
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
@@ -245,7 +245,8 @@ def _tier_boundary_case() -> FamilyCase:
     limits = make_limits(
         {
             "risk.limits.max_leverage": 20,
-            family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
+            # Rule 9: no family above the global 20 (the registry families are at 50).
+            **{family_key(family, "max_leverage"): 20 for family in LIMIT_FAMILIES},
             "risk.limits.min_liq_distance_fraction": D(".01"),
         }
     )
@@ -262,10 +263,14 @@ def _tier_boundary_case() -> FamilyCase:
     inputs = inputs.model_copy(update={"brackets": (table,)})
     assert policy.guard is not None
     assert policy.guard_leverage is not None
+    # The gap budget is the paying venue's fact (the engine never reads the aggregate one).
+    guard = policy.guard
+    assert type(guard) is GuardFacts
+    venue = replace(guard.venues[VenueId.BINANCE], headroom_gap_usd=D("51.2"))
     policy = replace(
         policy,
         fence_margin=D(0),
-        guard=replace(policy.guard, headroom_gap_usd=D("51.2")),
+        guard=replace(guard, venues={**guard.venues, VenueId.BINANCE: venue}),
         guard_leverage=policy.guard_leverage.model_copy(
             update={
                 "m_eff": D(".005"),
@@ -344,7 +349,8 @@ def test_add_liquidation_uses_actual_held_wallet_plus_only_the_new_initial_margi
     limits = make_limits(
         {
             "risk.limits.max_leverage": 20,
-            family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 20,
+            # Rule 9: no family above the global 20 (the registry families are at 50).
+            **{family_key(family, "max_leverage"): 20 for family in LIMIT_FAMILIES},
             "risk.limits.min_liq_distance_fraction": D(".01"),
         }
     )

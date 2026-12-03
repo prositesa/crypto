@@ -19,6 +19,7 @@ from trader_domain.contract_family import ContractFamily
 from trader_domain.guard_wire import CeilingKey
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_limits import family_key
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.risk_verify import verify_approval
@@ -99,9 +100,11 @@ def _assert_guard_room(case: FamilyCase, quantity: Fraction, leverage: int) -> N
         )
         * factor
     )
+    # The engine reads the venue's gap budget (risk_evaluate.py fence_gap), not the aggregate.
+    assert facts.headroom_gap_usd is not None
     assert (
         quantity * P / leverage + reserved_margin + 2 * fee * P * (quantity + reserved_q)
-        < Fraction(guard.headroom_gap_usd) * factor
+        < Fraction(facts.headroom_gap_usd) * factor
     )
     assert not facts.canary.active
     assert not policy.fast
@@ -128,7 +131,14 @@ def _assert_one_step_over_refused(case: FamilyCase, answer: GateAnswer, quantity
 
 
 def test_position_stress_clips_at_the_lowest_feasible_leverage() -> None:
-    case = _case({"risk.limits.max_position_stress_fraction": D(".02")})
+    # The scenario needs a leverage top of 5; the registry default is 50
+    # (RISK-LIMITS-USER-20261127), so the crypto family cap sets it (rule 9: 5 <= 50).
+    case = _case(
+        {
+            "risk.limits.max_position_stress_fraction": D(".02"),
+            family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 5,
+        }
+    )
     answer = evaluate(*case)
     budget = E * Fraction(".02")
     # With L<=5, one quantity unit consumes 100/5=20 USD of position stress.
@@ -180,12 +190,15 @@ def test_total_stress_reservations_consume_the_leverage_free_book_budget(reserve
 def _margin_limits() -> Mapping[str, object]:
     # R1 requires gross <= L_max * margin. The ETH reservation uses real L=2
     # margin, leaving the gross/notional caps slack when remaining margin binds.
+    # The crypto family cap keeps the leverage top at 5 (the registry default is 50,
+    # RISK-LIMITS-USER-20261127); rule 9 holds (5 <= 50) and rule 8 (.2 <= 50 x .04).
     return {
         "risk.limits.max_margin_fraction": D(".04"),
         "risk.limits.max_gross_exposure_fraction": D(".2"),
         "risk.limits.max_net_exposure_fraction": D(".2"),
         "risk.limits.max_position_notional_fraction": D(".2"),
         "risk.limits.max_position_stress_fraction": D(".04"),
+        family_key(ContractFamily.CRYPTO_PERPETUAL, "max_leverage"): 5,
     }
 
 

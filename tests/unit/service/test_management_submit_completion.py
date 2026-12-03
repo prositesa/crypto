@@ -132,9 +132,14 @@ def test_same_submit_collects_original_tool_result_after_management_callback_fau
                         # FIFO/Exec scope. A genuine public peer now supplies the
                         # first fill while this SAME original submission waits.
                         await origin_cases._cross_actual_entry(owner, crossing_peer)
-                        await asyncio.wait_for(
-                            opened.opened.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
-                        )
+                        try:
+                            await asyncio.wait_for(
+                                opened.opened.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
+                            )
+                        except TimeoutError as observed:
+                            observed.add_note(f"ORIGINAL_PAPER_REPORT {result.report!r}")
+                            origin_cases._raise_actual_retained_native_errors(owner, observed)
+                            raise
                     return result
 
                 async def after_full(

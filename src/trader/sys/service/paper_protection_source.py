@@ -11,7 +11,7 @@ from __future__ import annotations
 import asyncio
 import weakref
 from contextlib import AsyncExitStack, nullcontext
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, Any, cast
 
 from pydantic import TypeAdapter
@@ -35,11 +35,16 @@ from trader.sys.service import paper_financial_source as source_module
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
 from trader_domain.manage_vocab import ManageAction
 from trader_domain.paper_ports import PaperIntentContext
+from trader_domain.paper_protection import (
+    PaperStopAdjustmentPreparation,
+    stop_adjustment_preparation_bytes,
+)
 from trader_domain.risk_intent import IntentEffect, RiskBook
 from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
 from trader_domain.user_events import AlgoEvent, OrderEvent
@@ -78,7 +83,7 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.exec_ids import DispatchKey
-    from trader_domain.exec_machine import TradeRecord
+    from trader_domain.exec_machine import TradeCommandEvidence, TradeRecord
     from trader_domain.management_command import ManagementRequest
     from trader_domain.paper_ports import PaperSaved, PaperTransition
     from trader_domain.risk_inputs import BracketTable, NativePaperSourceV2
@@ -136,6 +141,7 @@ class _ProtectionStage:
     management_core: NativeManagementJournalOwner | None = None
     management_admission: NativeManagementAdmission | None = None
     journal_deadline_ns: int | None = None
+    adjustment: PaperStopAdjustmentPreparation | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -147,6 +153,14 @@ class _Checkpoint:
     root: _Root
     machine: object
     delivery: ProtectionCheckpointDeliveryData | None = None
+    active: list[bool] = field(default_factory=lambda: [True])
+
+
+@dataclass(frozen=True, slots=True, eq=False)
+class _AdjustmentPreparation:
+    stage: _ProtectionStage
+    preparation: PaperStopAdjustmentPreparation
+    preparation_bytes: bytes
     active: list[bool] = field(default_factory=lambda: [True])
 
 
@@ -1066,6 +1080,182 @@ def management_sequence(stage: _ProtectionStage) -> int:
     if current is None:
         raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_PUBLICATION_REQUIRED")
     return current.audit_sequence
+
+
+def adjustment_preparation(
+    source: NativePaperFinancialSource, captured: object, writer: WriterConnection
+) -> PaperStopAdjustmentPreparation:
+    """Read original retained DATA without renewing new-action admission."""
+    if type(captured) is not _AdjustmentPreparation or not captured.active[0]:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADJUSTMENT_CAPTURE_REQUIRED")
+    stage = captured.stage
+    _stage_current(stage, cleanup=True)
+    paper = source_module._paper(source_module._CHECK_SOURCE(source, allow_closed=True).bound[0])
+    if (
+        stage.binding.source is not source
+        or not paper.owner.audit_connection_is_owned(writer)
+        or stop_adjustment_preparation_bytes(captured.preparation) != captured.preparation_bytes
+        or stage.origin.management_command != captured.preparation.management_command
+        or stage.origin.core_record_ref != captured.preparation.core_record_ref
+        or stage.origin.core_record_revision != captured.preparation.core_record_revision
+        or stage.origin.core_record_sha256 != captured.preparation.core_record_sha256
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADJUSTMENT_CAPTURE_CHANGED")
+    return captured.preparation
+
+
+def check_adjustment_preparation(
+    source: NativePaperFinancialSource, captured: object, writer: WriterConnection
+) -> PaperStopAdjustmentPreparation:
+    """Only synchronous metadata/clock checks run inside the preparation FULL."""
+    preparation = adjustment_preparation(source, captured, writer)
+    assert isinstance(captured, _AdjustmentPreparation)
+    stage = captured.stage
+    _stage_current(stage)
+    require_management_admission(stage, caller=stage.caller)
+    core, cover = stage.management_core, stage.cover
+    if (
+        core is None
+        or cover is None
+        or records_module.cover_bytes(cover).decode("ascii") != preparation.before_cover_json
+        or cover.trade != preparation.before
+        or stage.desk._keys.replace_max_gap_ms != preparation.replace_max_gap_ms
+        or core._clock.monotonic_ns() >= preparation.replacement_deadline_mono_ns
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ADJUSTMENT_GOVERNING_FACTS_CHANGED")
+    return preparation
+
+
+def adjustment_read_deadline(
+    source: NativePaperFinancialSource, captured: object, writer: WriterConnection
+) -> int:
+    adjustment_preparation(source, captured, writer)
+    assert isinstance(captured, _AdjustmentPreparation)
+    bound = captured.stage.journal_deadline_ns
+    if bound is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_JOURNAL_BOUND_REQUIRED")
+    return bound
+
+
+def _install_adjustment(
+    stage: _ProtectionStage,
+    preparation: PaperStopAdjustmentPreparation,
+    before: TradeRecord,
+    evidence: TradeCommandEvidence,
+    moved: TradeRecord,
+) -> int:
+    if (
+        preparation.before != before
+        or preparation.evidence != evidence
+        or preparation.moved != moved
+        or preparation.management_risk_check != stage.origin.management_risk_check
+        or preparation.core_record_ref != stage.origin.core_record_ref
+        or preparation.core_record_revision != stage.origin.core_record_revision
+        or preparation.core_record_sha256 != stage.origin.core_record_sha256
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADJUSTMENT_PREPARATION_CHANGED")
+    stage.adjustment = preparation
+    stage.origin = replace(
+        stage.origin, replacement_deadline_mono_ns=preparation.replacement_deadline_mono_ns
+    )
+    return preparation.replacement_deadline_mono_ns
+
+
+async def checkpoint_adjustment(
+    records: NativePaperProtectionRecords,
+    desk: ProtectionDesk,
+    before: TradeRecord,
+    evidence: TradeCommandEvidence,
+    moved: TradeRecord,
+    *,
+    deadline_ns: int,
+) -> int:
+    """Save factual preparation once, before changing the cover or native I/O.
+
+    The caller releases Desk ownership around this Core/PAPER I/O. A returned
+    cap never substitutes fresh admission or evidence of a native effect.
+    """
+    stage = protection_stage(records, cleanup=True)
+    command = stage.origin.management_command
+    core, admission, bound = (
+        stage.management_core,
+        stage.management_admission,
+        stage.journal_deadline_ns,
+    )
+    cover = stage.cover
+    if (
+        desk is not stage.desk
+        or command is None
+        or command.step.action is not ManageAction.TIGHTEN_STOP
+        or command.operation_horizon is None
+        or core is None
+        or admission is None
+        or bound is None
+        or cover is None
+        or before.trade_id != stage.origin.trade_id
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_ADJUSTMENT_OWNER_REQUIRED")
+    source = stage.binding.source
+    paper = source_module._paper(source_module._CHECK_SOURCE(source, allow_closed=True).bound[0])
+    read = source_module._economic_store_method(paper, "_read_native_management_adjustment")
+    existing = await paper.owner.run(lambda writer: read(paper, writer, command, deadline_ns=bound))
+    if existing is not None:
+        preparation = cast("tuple[object, PaperStopAdjustmentPreparation]", existing)[1]
+        return _install_adjustment(stage, preparation, before, evidence, moved)
+    _stage_current(stage)
+    await recheck_management(stage)
+    check, reference, revision, digest = (
+        stage.origin.management_risk_check,
+        stage.origin.core_record_ref,
+        stage.origin.core_record_revision,
+        stage.origin.core_record_sha256,
+    )
+    if check is None or reference is None or revision is None or digest is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADJUSTMENT_BINDING_REQUIRED")
+    # Actual Core-Writer measurement, freshly checked above; no FS read on Core
+    # or inside FULL, and no historical entry boot/namespace is substituted.
+    measured = admission._measured
+    prepared = core._clock.monotonic_ns()
+    gap = desk._keys.replace_max_gap_ms
+    if (
+        type(deadline_ns) is not int
+        or prepared >= deadline_ns
+        or deadline_ns > prepared + gap * NS_PER_MS
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_REGISTERED_REPLACEMENT_WINDOW_REQUIRED")
+    preparation = PaperStopAdjustmentPreparation(
+        primary_publication_id=stage.origin.publication_id,
+        event_ordinal=stage.origin.event_ordinal,
+        before_cover_json=records_module.cover_bytes(cover).decode("ascii"),
+        before=before,
+        evidence=evidence,
+        moved=moved,
+        management_command=command,
+        management_risk_check=check,
+        management_risk_prior_record_hash=stage.origin.management_risk_prior_record_hash,
+        core_record_ref=reference,
+        core_record_revision=revision,
+        core_record_sha256=digest,
+        prepared_mono_ns=prepared,
+        boot_id=measured.boot_id,
+        time_namespace=measured.time_namespace,
+        replace_max_gap_ms=gap,
+        window_deadline_mono_ns=deadline_ns,
+        replacement_deadline_mono_ns=min(command.operation_horizon.deadline_mono_ns, deadline_ns),
+    )
+    captured = _AdjustmentPreparation(
+        stage, preparation, stop_adjustment_preparation_bytes(preparation)
+    )
+    method = source_module._economic_store_method(paper, "_prepare_native_management_adjustment")
+    try:
+        result = await paper.owner.run(lambda writer: method(paper, writer, captured))
+        stored = cast("tuple[object, PaperStopAdjustmentPreparation]", result)[1]
+        if stored != preparation:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADJUSTMENT_FULL_CHANGED")
+        return _install_adjustment(stage, stored, before, evidence, moved)
+    finally:
+        await paper.owner.run(lambda writer: source_module._economic_barrier(paper, writer))
+        captured.active[0] = False
 
 
 async def checkpoint_protection(

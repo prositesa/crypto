@@ -203,6 +203,7 @@ if TYPE_CHECKING:
         PaperFinancialPolicy,
         PaperFinancialSource,
     )
+    from trader_domain.paper_protection import PaperStopAdjustmentPreparation
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_replay import DecisionContextV3
     from trader_domain.risk_reservations import ReservationItem, ReservationLedger
@@ -561,6 +562,15 @@ class _NativeFlatSource(Protocol):
         self, cut: object, work: NativePaperWork, writer: WriterConnection
     ) -> PreparedStateEvents: ...
     def protection_cover_kind(self) -> type[object]: ...
+    def management_adjustment_preparation(
+        self, captured: object, writer: WriterConnection
+    ) -> PaperStopAdjustmentPreparation: ...
+    def check_management_adjustment_preparation(
+        self, captured: object, writer: WriterConnection
+    ) -> PaperStopAdjustmentPreparation: ...
+    def management_adjustment_read_deadline(
+        self, captured: object, writer: WriterConnection
+    ) -> int: ...
     def require_protection_checkpoint(
         self, captured: object, writer: WriterConnection
     ) -> JsonObject: ...
@@ -2991,6 +3001,29 @@ class PaperRepository:
                 core_record_sha256=core_record_sha256,
                 replacement_deadline_mono_ns=replacement_deadline_mono_ns,
             )
+
+    def _read_native_management_adjustment(
+        self,
+        writer: WriterConnection,
+        command: ManagementRequest,
+        *,
+        deadline_ns: int,
+    ) -> tuple[OutboxEvent, PaperStopAdjustmentPreparation] | None:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.read_management_adjustment(self, writer, command)
+
+    def _prepare_native_management_adjustment(
+        self, writer: WriterConnection, captured: object
+    ) -> tuple[OutboxEvent, PaperStopAdjustmentPreparation]:
+        with financial_job_scope():
+            return paper_protection.publish_management_adjustment(self, writer, captured)
 
     def _read_native_management_status(
         self,

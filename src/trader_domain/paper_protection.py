@@ -12,12 +12,14 @@ from typing import TYPE_CHECKING, Any
 from pydantic import TypeAdapter
 
 from trader_domain.binance_write import build_write_request, frame_sha256
-from trader_domain.brain_ids import EvidenceRef
+from trader_domain.brain_ids import MAX_INT64, EvidenceRef
 from trader_domain.canonical_json import canonical_bytes, loads_strict
+from trader_domain.clock import NS_PER_MS
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
+from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import DispatchPurpose
 from trader_domain.exec_journal import DispatchRecord
-from trader_domain.exec_machine import TradeRecord
+from trader_domain.exec_machine import TradeAction, TradeCommandEvidence, TradeRecord, trade_step
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
@@ -168,6 +170,236 @@ def _document(raw: str) -> dict[str, Any]:
     if type(data) is not dict or canonical_bytes(data) != raw.encode("ascii"):
         raise ValueError("PAPER_PROTECTION_CANONICAL_OBJECT_REQUIRED")
     return data
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PaperStopAdjustmentPreparation:
+    """An unexecuted stop transition and its original bounded preparation DATA.
+
+    These bytes prove neither placement nor a verified replacement. The actual
+    Writer must still join the current predecessor and original Risk/Core rows.
+    """
+
+    primary_publication_id: str
+    event_ordinal: int
+    before_cover_json: str
+    before: TradeRecord
+    evidence: TradeCommandEvidence
+    moved: TradeRecord
+    management_command: ManagementRequest
+    management_risk_check: RiskCheckRecord
+    management_risk_prior_record_hash: str | None
+    core_record_ref: str
+    core_record_revision: int
+    core_record_sha256: str
+    prepared_mono_ns: int
+    boot_id: str
+    time_namespace: str
+    replace_max_gap_ms: int
+    window_deadline_mono_ns: int
+    replacement_deadline_mono_ns: int
+
+    def __post_init__(self) -> None:
+        _check_stop_adjustment_preparation(self)
+
+
+_STOP_ADJUSTMENT_PREPARATION_FORMAT = "trader.native-paper-stop-adjustment.v1"
+_STOP_ADJUSTMENT_PREPARATION_FIELDS = frozenset(
+    {
+        "format",
+        "primary_publication_id",
+        "event_ordinal",
+        "before_cover_json",
+        "before_json",
+        "evidence_json",
+        "moved_json",
+        "management_command_json",
+        "management_risk_check_json",
+        "management_risk_prior_record_hash",
+        "core_record_ref",
+        "core_record_revision",
+        "core_record_sha256",
+        "prepared_mono_ns",
+        "boot_id",
+        "time_namespace",
+        "replace_max_gap_ms",
+        "window_deadline_mono_ns",
+        "replacement_deadline_mono_ns",
+    }
+)
+
+
+def _stop_adjustment_preparation_payload(value: PaperStopAdjustmentPreparation) -> dict[str, Any]:
+    return {
+        "format": _STOP_ADJUSTMENT_PREPARATION_FORMAT,
+        "primary_publication_id": value.primary_publication_id,
+        "event_ordinal": value.event_ordinal,
+        "before_cover_json": value.before_cover_json,
+        "before_json": canonical_bytes(
+            loads_strict(TypeAdapter(TradeRecord).dump_json(value.before))
+        ).decode("ascii"),
+        "evidence_json": canonical_bytes(
+            loads_strict(TypeAdapter(TradeCommandEvidence).dump_json(value.evidence))
+        ).decode("ascii"),
+        "moved_json": canonical_bytes(
+            loads_strict(TypeAdapter(TradeRecord).dump_json(value.moved))
+        ).decode("ascii"),
+        "management_command_json": canonical_bytes(
+            loads_strict(TypeAdapter(ManagementRequest).dump_json(value.management_command))
+        ).decode("ascii"),
+        "management_risk_check_json": value.management_risk_check.to_json(),
+        "management_risk_prior_record_hash": value.management_risk_prior_record_hash,
+        "core_record_ref": value.core_record_ref,
+        "core_record_revision": value.core_record_revision,
+        "core_record_sha256": value.core_record_sha256,
+        "prepared_mono_ns": value.prepared_mono_ns,
+        "boot_id": value.boot_id,
+        "time_namespace": value.time_namespace,
+        "replace_max_gap_ms": value.replace_max_gap_ms,
+        "window_deadline_mono_ns": value.window_deadline_mono_ns,
+        "replacement_deadline_mono_ns": value.replacement_deadline_mono_ns,
+    }
+
+
+def _check_stop_adjustment_bounds(value: PaperStopAdjustmentPreparation) -> None:
+    for name in (
+        "prepared_mono_ns",
+        "window_deadline_mono_ns",
+        "replacement_deadline_mono_ns",
+    ):
+        moment = getattr(value, name)
+        if type(moment) is not int or not 0 < moment <= MAX_INT64:
+            raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_BOUNDS_REQUIRED")
+    if type(value.replace_max_gap_ms) is not int or value.replace_max_gap_ms <= 0:
+        raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_GAP_REQUIRED")
+    horizon = value.management_command.operation_horizon
+    if (
+        horizon is None
+        or (value.boot_id, value.time_namespace) != (horizon.boot_id, horizon.time_namespace)
+        or not horizon.issued_mono_ns <= value.prepared_mono_ns < value.replacement_deadline_mono_ns
+        or value.replacement_deadline_mono_ns
+        != min(horizon.deadline_mono_ns, value.window_deadline_mono_ns)
+        or value.window_deadline_mono_ns
+        > value.prepared_mono_ns + value.replace_max_gap_ms * NS_PER_MS
+        or type(value.evidence.observed_mono_ns) is not int
+        or not horizon.issued_mono_ns <= value.evidence.observed_mono_ns <= value.prepared_mono_ns
+    ):
+        raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_DOMAIN_CAP_REQUIRED")
+
+
+def _check_stop_adjustment_transition(value: PaperStopAdjustmentPreparation) -> None:
+    command, before, evidence, moved = (
+        value.management_command,
+        value.before,
+        value.evidence,
+        value.moved,
+    )
+    protection = command.intent.protection
+    if (
+        command.step.action is not ManageAction.TIGHTEN_STOP
+        or command.step.stop is None
+        or protection is None
+        or protection.stop is None
+        or protection.stop.trigger_price != command.step.stop
+        or command.intent.trade_ref != before.trade_id
+        or command.intent.instrument_key != before.key
+        or command.intent.book is not before.scope.book
+        or command.intent.venue is not before.scope.segment
+        or evidence.action is not TradeAction.ADJUST
+        or type(evidence.request) is not AlgoRequest
+        or moved.stop.trigger_price != command.step.stop
+        or (
+            moved.stop.trigger_price <= before.stop.trigger_price
+            if before.entry_side is Side.BUY
+            else moved.stop.trigger_price >= before.stop.trigger_price
+        )
+        or trade_step(before, evidence)[0] != moved
+    ):
+        raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_TRANSITION_REQUIRED")
+
+
+def _check_stop_adjustment_preparation(value: PaperStopAdjustmentPreparation) -> None:
+    if (
+        type(value.before) is not TradeRecord
+        or type(value.evidence) is not TradeCommandEvidence
+        or type(value.moved) is not TradeRecord
+        or type(value.management_command) is not ManagementRequest
+        or type(value.management_risk_check) is not RiskCheckRecord
+    ):
+        raise TypeError("PAPER_STOP_ADJUSTMENT_NATIVE_MODELS_REQUIRED")
+    if (
+        type(value.primary_publication_id) is not str
+        or len(value.primary_publication_id) != _PUBLICATION_HEX_LENGTH
+        or any(c not in "0123456789abcdef" for c in value.primary_publication_id)
+        or type(value.event_ordinal) is not int
+        or value.event_ordinal < 0
+        or type(value.boot_id) is not str
+        or type(value.time_namespace) is not str
+    ):
+        raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_PUBLICATION_REQUIRED")
+    payload = _stop_adjustment_preparation_payload(value)
+    value.management_risk_check.verify()
+    _management_header(payload)
+    if value.management_risk_check.intent_id != value.management_command.intent.intent_id:
+        raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_RISK_INTENT_REQUIRED")
+    cover = _document(value.before_cover_json)
+    if canonical_bytes(cover.get("trade")) != payload["before_json"].encode("ascii"):
+        raise ValueError("PAPER_STOP_ADJUSTMENT_ORIGINAL_COVER_REQUIRED")
+    _check_stop_adjustment_bounds(value)
+    _check_stop_adjustment_transition(value)
+
+
+def stop_adjustment_preparation_bytes(value: PaperStopAdjustmentPreparation) -> bytes:
+    """Encode only the strict factual preparation; no legacy/default completion."""
+    if type(value) is not PaperStopAdjustmentPreparation:
+        raise TypeError("PAPER_STOP_ADJUSTMENT_NATIVE_PREPARATION_REQUIRED")
+    _check_stop_adjustment_preparation(value)
+    return canonical_bytes(_stop_adjustment_preparation_payload(value))
+
+
+def stop_adjustment_preparation(raw: bytes | str) -> PaperStopAdjustmentPreparation:
+    """Decode this one closed preparation family through the existing model codecs."""
+    if type(raw) is bytes:
+        text = raw.decode("ascii")
+    elif type(raw) is str:
+        text = raw
+    else:
+        raise TypeError("PAPER_STOP_ADJUSTMENT_CANONICAL_JSON_REQUIRED")
+    data = _document(text)
+    if (
+        set(data) != _STOP_ADJUSTMENT_PREPARATION_FIELDS
+        or data["format"] != _STOP_ADJUSTMENT_PREPARATION_FORMAT
+        or any(
+            type(data[name]) is not str for name in ("before_json", "evidence_json", "moved_json")
+        )
+    ):
+        raise ValueError("PAPER_STOP_ADJUSTMENT_CLOSED_FIELDS_REQUIRED")
+    command, check = _management_header(data)
+    value = PaperStopAdjustmentPreparation(
+        primary_publication_id=data["primary_publication_id"],
+        event_ordinal=data["event_ordinal"],
+        before_cover_json=data["before_cover_json"],
+        before=TypeAdapter(TradeRecord).validate_json(data["before_json"], strict=True),
+        evidence=TypeAdapter(TradeCommandEvidence).validate_json(
+            data["evidence_json"], strict=True
+        ),
+        moved=TypeAdapter(TradeRecord).validate_json(data["moved_json"], strict=True),
+        management_command=command,
+        management_risk_check=check,
+        management_risk_prior_record_hash=data["management_risk_prior_record_hash"],
+        core_record_ref=data["core_record_ref"],
+        core_record_revision=data["core_record_revision"],
+        core_record_sha256=data["core_record_sha256"],
+        prepared_mono_ns=data["prepared_mono_ns"],
+        boot_id=data["boot_id"],
+        time_namespace=data["time_namespace"],
+        replace_max_gap_ms=data["replace_max_gap_ms"],
+        window_deadline_mono_ns=data["window_deadline_mono_ns"],
+        replacement_deadline_mono_ns=data["replacement_deadline_mono_ns"],
+    )
+    if stop_adjustment_preparation_bytes(value) != text.encode("ascii"):
+        raise ValueError("PAPER_STOP_ADJUSTMENT_CANONICAL_MODEL_REQUIRED")
+    return value
 
 
 def primary_plan_document(text: str) -> dict[str, Any]:

@@ -12,13 +12,14 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
 from trader.plans.book import PlanBook, PlanBusyError
-from trader_domain.plan_eval import PlanContext, TriggerEvent, TriggerTape, evaluate
+from trader_domain.plan_eval import DecisionKind, PlanContext, TriggerEvent, TriggerTape, evaluate
 from trader_domain.plan_records import ExecutionPlanRecord, ExecutionPlanStatus, PendingPlanFire
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
-    from trader_domain.plan_intent import PlanIntentInputs
+    from trader_domain.plan_eval import Decision
+    from trader_domain.plan_intent import PlanIntentInputs, PlanIntentSeed
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -40,11 +41,16 @@ class TriggerEngine:
         book: PlanBook,
         executor: PlanExecutor,
         context: Callable[[ExecutionPlanRecord], PlanContext],
-        inputs: Callable[[ExecutionPlanRecord, TriggerEvent], PlanIntentInputs],
+        inputs: Callable[[ExecutionPlanRecord, TriggerEvent], PlanIntentInputs] | None,
         current_utc_ns: Callable[[], int],
+        fire_inputs: Callable[[ExecutionPlanRecord, TriggerEvent, Decision], PlanIntentSeed]
+        | None = None,
     ) -> None:
+        if inputs is None and fire_inputs is None:
+            raise ValueError("the original event or FIRE economic producer is required")
         self._book, self._executor = book, executor
         self._context, self._inputs, self._now = context, inputs, current_utc_ns
+        self._fire_inputs = fire_inputs
         self._tape = TriggerTape()
         self._last: TriggerEvent | None = None
         self._pending: asyncio.Task[tuple[PlanDispatchResult, ...]] | None = None
@@ -75,6 +81,44 @@ class TriggerEngine:
             self._pending = None
         return result
 
+    async def _evaluated(
+        self, current: ExecutionPlanRecord, event: TriggerEvent
+    ) -> ExecutionPlanRecord | PendingPlanFire:
+        context = self._context(current)
+        fire_inputs = self._fire_inputs
+        legacy_inputs = None
+        if fire_inputs is None:
+            if self._inputs is None:
+                raise RuntimeError("the original event input producer is unavailable")
+            legacy_inputs = self._inputs(current, event)
+        evaluation = evaluate(
+            current.request.admitted, current.evaluator_state, self._tape, event, context
+        )
+        if fire_inputs is None:
+            if legacy_inputs is None:
+                raise RuntimeError("the original event economic input is unavailable")
+            prepared = await self._book.evaluated(current.plan_id, evaluation, inputs=legacy_inputs)
+        else:
+            fire = next(
+                (
+                    decision
+                    for decision in evaluation.decisions
+                    if decision.kind is DecisionKind.FIRE
+                ),
+                None,
+            )
+            if fire is None:
+                prepared = await self._book.observed(
+                    current.plan_id, evaluation, now_utc_ns=self._now()
+                )
+            else:
+                # The same public evaluator alone decides FIRE. Capture the
+                # actual immutable economics once, without requiring a BBO
+                # for unrelated guard/clock/invalidation events.
+                inputs = fire_inputs(current, event, fire)
+                prepared = await self._book.evaluated(current.plan_id, evaluation, inputs=inputs)
+        return prepared
+
     async def _process(
         self, event: TriggerEvent, deadline_ns: int
     ) -> tuple[PlanDispatchResult, ...]:
@@ -90,12 +134,7 @@ class TriggerEngine:
             current = await self._book.refresh(candidate.plan_id, now_utc_ns=self._now())
             if current.status is not ExecutionPlanStatus.ARMED:
                 continue
-            context = self._context(current)
-            inputs = self._inputs(current, event)
-            evaluation = evaluate(
-                current.request.admitted, current.evaluator_state, self._tape, event, context
-            )
-            prepared = await self._book.evaluated(current.plan_id, evaluation, inputs=inputs)
+            prepared = await self._evaluated(current, event)
             if not isinstance(prepared, PendingPlanFire):
                 continue
             # Native PAPER carries this same immutable batch into original TX1.

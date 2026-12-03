@@ -21,6 +21,7 @@ from trader_domain.plan_eval import (
     Tri,
     intent_of_plan,
 )
+from trader_domain.plan_intent import PlanIntentInputs, PlanIntentSeed
 from trader_domain.plan_records import (
     ExecutionPlanRecord,
     ExecutionPlanRequest,
@@ -35,7 +36,7 @@ from trader_domain.risk_verdict import VerdictDecision
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine, Sequence
 
-    from trader_domain.plan_intent import PlanAuthority, PlanIntentInputs
+    from trader_domain.plan_intent import PlanAuthority
     from trader_domain.promotion_mode import StageUseView
     from trader_domain.risk_ports import RiskGate
 
@@ -330,43 +331,82 @@ class PlanBook:
         return await self._operation(plan_id, lambda: self._fresh(plan_id, now_utc_ns))
 
     async def evaluated(
-        self, plan_id: str, result: Evaluation, *, inputs: PlanIntentInputs
+        self, plan_id: str, result: Evaluation, *, inputs: PlanIntentInputs | PlanIntentSeed
     ) -> ExecutionPlanRecord | PendingPlanFire:
         async def operation() -> ExecutionPlanRecord | PendingPlanFire:
             old = await self._fresh(plan_id, inputs.now_utc_ns)
             if old.status is not ExecutionPlanStatus.ARMED:
                 return old
-            if inputs.template != old.request.template:
-                raise ValueError("fire economics must be the original template")
+            if isinstance(inputs, PlanIntentInputs):
+                if inputs.template != old.request.template:
+                    raise ValueError("fire economics must be the original template")
+            elif (
+                inputs.book is not old.request.template.book
+                or inputs.instrument != old.request.template.instrument_key
+                or inputs.authority_kind is not old.request.template.authority_kind
+            ):
+                raise ValueError(
+                    "fresh FIRE economics keep the original book/instrument/authority kind"
+                )
             fire = next((d for d in result.decisions if d.kind is DecisionKind.FIRE), None)
             if fire is not None:
                 return await self._prepare_fire(old, result, fire, inputs)
-            terminal = {
-                DecisionKind.EXPIRE: ExecutionPlanStatus.EXPIRED,
-                DecisionKind.INVALIDATE: ExecutionPlanStatus.INVALIDATED,
-            }
-            status = terminal.get(result.outcome, old.status)
-            if status is not old.status:
-                return await self._change(
-                    old,
-                    evaluator_state=result.state,
-                    status=status,
-                    reason=result.outcome.value,
-                    observed_utc_ns=inputs.now_utc_ns,
-                )
-            if result.state != old.evaluator_state:
-                # Cross memory is operational state. Replaying it after restart
-                # still needs original S11/hub/current checks; no per-tick FULL.
-                fields = {name: getattr(old, name) for name in type(old).model_fields}
-                fields["evaluator_state"] = result.state
-                old = ExecutionPlanRecord(**fields)
-                self._records[plan_id] = old
-            return old
+            return await self._record_evaluation(old, result, now_utc_ns=inputs.now_utc_ns)
 
         return await self._operation(plan_id, operation)
 
+    async def observed(
+        self, plan_id: str, result: Evaluation, *, now_utc_ns: int
+    ) -> ExecutionPlanRecord:
+        """Apply an original non-FIRE evaluation without requiring price/economic facts.
+
+        Expiry, invalidation and cross memory remain live when no entry can be
+        priced. A real FIRE must take evaluated() with its actual economic input.
+        """
+        if type(now_utc_ns) is not int or now_utc_ns < 0:
+            raise ValueError("current exchange time is explicit")
+        if any(decision.kind is DecisionKind.FIRE for decision in result.decisions):
+            raise ValueError("FIRE requires the original current economic inputs")
+
+        async def operation() -> ExecutionPlanRecord:
+            old = await self._fresh(plan_id, now_utc_ns)
+            if old.status is not ExecutionPlanStatus.ARMED:
+                return old
+            return await self._record_evaluation(old, result, now_utc_ns=now_utc_ns)
+
+        return await self._operation(plan_id, operation)
+
+    async def _record_evaluation(
+        self, old: ExecutionPlanRecord, result: Evaluation, *, now_utc_ns: int
+    ) -> ExecutionPlanRecord:
+        terminal = {
+            DecisionKind.EXPIRE: ExecutionPlanStatus.EXPIRED,
+            DecisionKind.INVALIDATE: ExecutionPlanStatus.INVALIDATED,
+        }
+        status = terminal.get(result.outcome, old.status)
+        if status is not old.status:
+            return await self._change(
+                old,
+                evaluator_state=result.state,
+                status=status,
+                reason=result.outcome.value,
+                observed_utc_ns=now_utc_ns,
+            )
+        if result.state != old.evaluator_state:
+            # Cross memory is operational state. Replaying it after restart
+            # still needs original S11/hub/current checks; no per-tick FULL.
+            fields = {name: getattr(old, name) for name in type(old).model_fields}
+            fields["evaluator_state"] = result.state
+            old = ExecutionPlanRecord(**fields)
+            self._records[old.plan_id] = old
+        return old
+
     async def _prepare_fire(
-        self, old: ExecutionPlanRecord, result: Evaluation, fire: Decision, inputs: PlanIntentInputs
+        self,
+        old: ExecutionPlanRecord,
+        result: Evaluation,
+        fire: Decision,
+        inputs: PlanIntentInputs | PlanIntentSeed,
     ) -> ExecutionPlanRecord | PendingPlanFire:
         if (
             fire.plan_id != old.plan_id

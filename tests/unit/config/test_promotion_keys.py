@@ -17,9 +17,13 @@ from trader.config.promotion_keys import (
 )
 from trader.config.registry import DefaultKind
 from trader.config.vocab import AiReach, KeyClass
+from trader.learn.gate.major import major_policy_from_values
+from trader_domain.lab_vocab import INT64_MAX
+from trader_domain.learn_rollback import DAY_NS, HOUR_NS
 from trader_domain.promo_alloc import alloc_policy_from_values
 from trader_domain.promo_criteria import required_keys
 from trader_domain.promo_gate import policy_from_values
+from trader_domain.promo_pin import Direction, demotion_pin, direction, effective_values
 
 # Independent literal rows: LR8.3 with PLAN5.9's PAPER100/14 amendment,
 # LR16/25/32/44, LE13/Q5, and BT21. Never read from the implementation template.
@@ -51,7 +55,13 @@ _LAB_ROWS = {
     "leakage_flags": "0",
 }
 PROMOTION_UNSET = {"promo.alloc.live.cap_fraction"}
+MAJOR_DURATION_DEFAULTS = {
+    "promo.demote.exec_incidents.window_days": Decimal(30),
+    "promo.demote.aal.max_hours": Decimal(72),
+    "promo.demote.dq.max_hours": Decimal(12),
+}
 PROMOTION_DEFAULTS: dict[str, object] = {
+    **MAJOR_DURATION_DEFAULTS,
     "inv.evidence.min_n_floor": 30,
     "promo.ci_level": Decimal("0.95"),
     "promo.persistence_windows": Decimal(3),
@@ -147,9 +157,11 @@ def test_explicit_lowercase_projection_covers_original_gates_and_one_actual_cap_
     assert dict(settings.values) == before
     assert "promo.min_dwell_s.controlled_live" not in CATALOG_NAMES
     assert not any("controlled_live_to_full_live" in name for name in CATALOG_NAMES)
+    assert {name for name in CATALOG_NAMES if name.startswith("promo.demote.")} == set(
+        MAJOR_DURATION_DEFAULTS
+    )
     assert not any(
-        name.startswith(("promo.retire.", "promo.demote.", "promo.live.ladder"))
-        for name in CATALOG_NAMES
+        name.startswith(("promo.retire.", "promo.live.ladder")) for name in CATALOG_NAMES
     )
 
 
@@ -238,3 +250,92 @@ def test_persistence_minimum_matches_original_consumer_without_banning_zero_dura
     assert settings.values["promo.eval_interval_s"] == Decimal(0)
     assert settings.values["promo.min_dwell_s.paper"] == Decimal(0)
     assert settings.values["promo.cooldown_s.after_demotion"] == Decimal(0)
+
+
+def test_major_duration_defaults_reach_the_original_native_policy_without_a_cap() -> None:
+    settings = build_settings(valid_bootstrap(), ())
+    projection = project_promotion_policy(settings.values)
+    native = major_policy_from_values(projection.values, policy_hash="a" * 64)
+    assert native.execution_window_days == Decimal(30)
+    assert native.quorum_max_hours == Decimal(72)
+    assert native.dq_max_hours == Decimal(12)
+    assert projection.relative_live_cap is None
+    assert projection.missing_keys == ("promo.alloc.live.cap_fraction",)
+    for name in MAJOR_DURATION_DEFAULTS:
+        assert "LE13-DEMOTE" in default_registry().resolve(name).source
+
+
+@pytest.mark.parametrize(
+    ("name", "looser", "tighter"),
+    [
+        ("promo.demote.exec_incidents.window_days", Decimal(15), Decimal(60)),
+        ("promo.demote.aal.max_hours", Decimal(96), Decimal(48)),
+        ("promo.demote.dq.max_hours", Decimal(24), Decimal(6)),
+    ],
+)
+def test_major_durations_use_original_lr44_direction_and_pin_horizon(
+    name: str, looser: Decimal, tighter: Decimal
+) -> None:
+    settings = build_settings(valid_bootstrap(), ())
+    original = project_promotion_policy(settings.values).values
+    seed = MAJOR_DURATION_DEFAULTS[name]
+    pin = demotion_pin("original-duration-policy", original, 0, "PAPER")
+    assert direction(name, seed, looser) is Direction.LOOSEN
+    assert direction(name, seed, tighter) is Direction.TIGHTEN
+    current = {**original, name: looser}
+    held = effective_values(current, pin, 1)
+    assert held.values[name] == seed
+    assert name in held.overridden_keys
+    tightened = effective_values({**original, name: tighter}, pin, 1)
+    assert tightened.values[name] == tighter
+    assert name not in tightened.overridden_keys
+    expired = effective_values(current, pin, pin.horizon_ns + 1)
+    assert expired.values[name] == looser
+    assert original[name] == seed
+
+
+@pytest.mark.parametrize("name", sorted(MAJOR_DURATION_DEFAULTS))
+@pytest.mark.parametrize("bad", ['"1.5"', '"-1"', '"NaN"', '"Infinity"', '"NOT_REQUIRED"'])
+def test_major_duration_settings_refuse_nonwhole_nonfinite_or_waived_units(
+    name: str, bad: str
+) -> None:
+    registry = default_registry()
+    with pytest.raises(ConfigError):
+        registry.parse_value(registry.resolve(name), bad)
+
+
+def test_major_duration_zero_and_upper_bounds_match_the_original_native_constructor() -> None:
+    registry = default_registry()
+    execution = registry.resolve("promo.demote.exec_incidents.window_days")
+    with pytest.raises(ConfigError):
+        registry.parse_value(execution, '"0"')
+    zero_hours = build_settings(
+        valid_bootstrap(),
+        (
+            row(registry.resolve("promo.demote.aal.max_hours"), '"0"'),
+            row(registry.resolve("promo.demote.dq.max_hours"), '"0"'),
+        ),
+    )
+    native = major_policy_from_values(
+        project_promotion_policy(zero_hours.values).values, policy_hash="b" * 64
+    )
+    assert native.quorum_max_hours == Decimal(0)
+    assert native.dq_max_hours == Decimal(0)
+    for name, scale in (
+        ("promo.demote.exec_incidents.window_days", DAY_NS),
+        ("promo.demote.aal.max_hours", HOUR_NS),
+        ("promo.demote.dq.max_hours", HOUR_NS),
+    ):
+        limit = INT64_MAX // scale
+        assert registry.parse_value(registry.resolve(name), f'"{limit}"') == Decimal(limit)
+        with pytest.raises(ConfigError):
+            registry.parse_value(registry.resolve(name), f'"{limit + 1}"')
+
+
+@pytest.mark.parametrize("name", sorted(MAJOR_DURATION_DEFAULTS))
+def test_missing_major_duration_is_not_replaced_by_the_registered_seed(name: str) -> None:
+    values = dict(build_settings(valid_bootstrap(), ()).values)
+    del values[name]
+    projected = project_promotion_policy(values)
+    assert name in projected.missing_keys
+    assert name not in projected.values

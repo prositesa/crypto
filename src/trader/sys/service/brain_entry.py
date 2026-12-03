@@ -8,7 +8,7 @@ net-expectancy source agree. It never constructs a positive expectancy.
 from __future__ import annotations
 
 import asyncio
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fractions import Fraction
 from typing import TYPE_CHECKING, Protocol
 
@@ -44,6 +44,7 @@ if TYPE_CHECKING:
     from trader.agent.brain.expectancy import ExpectancyEstimate
     from trader.agent.brain.journal import BrainJournal
     from trader.agent.brain.runtime import BrainRuntime
+    from trader.agent.brain.used_weights import OriginalUsedWeightsProducer
     from trader.config.settings import Settings
     from trader.store.runtime import ConfigurationGeneration
     from trader.sys.service.brain_admin import SettingsFile
@@ -60,6 +61,7 @@ if TYPE_CHECKING:
         EpisodeOpenedRecord,
         JournalEntry,
     )
+    from trader_domain.brain_used_weights import UsedWeightsBundleV1
     from trader_domain.clock import ClockBracketRead
     from trader_domain.guard_wire import RegisteredAuthority
     from trader_domain.venue_profile import VenueProfile
@@ -190,12 +192,15 @@ class NativeBrainEntryPreparer:
         files: SettingsFile,
         authorities: BrainOrderAuthorities,
         expectancy: EntryExpectancySource,
+        *,
+        used_weights: OriginalUsedWeightsProducer | None = None,
     ) -> None:
         if files._journal is not runtime.journal:  # noqa: SLF001 -- Actual shared file/journal ownership.
             raise ValueError("BRAIN_ENTRY_JOURNAL_OWNER_REQUIRED")
         self._bootstrap, self._runtime, self._files = bootstrap, runtime, files
         self._authorities = authorities.for_book(RiskBook.PAPER)
         self._expectancy = expectancy
+        self._used_weights = used_weights
 
     def _terms(
         self,
@@ -363,6 +368,7 @@ class NativeBrainEntryPreparer:
         pack: EvidencePack,
         capture: _EntryCapture,
         value: EntryExpectancy,
+        used_weights: UsedWeightsBundleV1,
     ) -> PreparedBrainEntry | BrainIntentPreparationHeld:
         risk_reward = value.recomputed_risk_reward
         if risk_reward is None or not risk_reward.is_finite() or risk_reward < 0:
@@ -399,28 +405,54 @@ class NativeBrainEntryPreparer:
         if not isinstance(mapped, MappedDecision):
             return BrainIntentPreparationHeld("BRAIN_NO_ENTRY")
         return PreparedBrainEntry(
-            mapped.intent, capture.terms.dispatch_deadline_mono_ns, capture.terms
+            mapped.intent, capture.terms.dispatch_deadline_mono_ns, capture.terms, used_weights
         )
 
-    async def __call__(
+    async def __call__(  # noqa: PLR0911 -- One original prefix/source agreement, with explicit incomplete-source holds.
         self,
         answer: DecisionV2,
         decision: JournalEntry,
         final: JournalEntry,
         pack: EvidencePack,
     ) -> PreparedBrainEntry | BrainIntentPreparationHeld:
+        bundle: UsedWeightsBundleV1 | None = None
         try:
+            producer = self._used_weights
+            record = decision.record
+            if producer is None or not isinstance(record, DecisionRecordV3):
+                return BrainIntentPreparationHeld("BRAIN_ENTRY_USED_WEIGHTS_SOURCE_UNAVAILABLE")
+            # SAME original prefix read, once, before expectancy/Core financial
+            # I/O and outside financial locks. The later full generation/owner/
+            # accepted-entry bracket in _expected remains mandatory unchanged.
+            used = producer.capture(decision.record_hash, decision_id=record.decision_id)
+            bundle = used.bundle
+            if bundle is None:
+                return BrainIntentPreparationHeld(
+                    used.reason or "BRAIN_ENTRY_USED_WEIGHTS_UNAVAILABLE"
+                )
+            if (
+                bundle.decision.record_hash != decision.record_hash
+                or bundle.decision_id != record.decision_id
+                or bundle.final_call.record_hash != final.record_hash
+                or (bundle.pack_ref, bundle.pack_sha256) != (pack.pack_ref, pack.content_sha256())
+            ):
+                return BrainIntentPreparationHeld("BRAIN_ENTRY_USED_WEIGHTS_BINDING_REFUSED")
             capture = self._capture(answer, decision, final)
             if isinstance(capture, BrainIntentPreparationHeld):
-                return capture
+                return replace(capture, used_weights=bundle)
             expected = await self._expected(answer, decision, final, pack, capture)
             if isinstance(expected, BrainIntentPreparationHeld):
-                return expected
-            return self._mapped(answer, decision, final, pack, capture, expected)
+                return replace(expected, used_weights=bundle)
+            mapped = self._mapped(answer, decision, final, pack, capture, expected, bundle)
+            return (
+                replace(mapped, used_weights=bundle)
+                if isinstance(mapped, BrainIntentPreparationHeld)
+                else mapped
+            )
         except (
             BrainAuthorityUnavailableError,
             CollectorUnavailable,
             NativePaperServiceUnavailableError,
             SettingsRefusedError,
         ):
-            return BrainIntentPreparationHeld("BRAIN_ENTRY_NATIVE_SOURCE_UNAVAILABLE")
+            return BrainIntentPreparationHeld("BRAIN_ENTRY_NATIVE_SOURCE_UNAVAILABLE", bundle)

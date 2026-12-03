@@ -12,6 +12,7 @@ import pytest
 from tests.unit.brain.test_candidate_discussion_production import production_world
 from tests.unit.brain.test_final_v2_production import actual_decision, drive
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Same actual STATUS file fixture.
+from tests.unit.service.test_brain_orders import _drive_original_final
 from trader.agent.brain.decision_evidence import OriginalDecisionEvidenceReader
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
@@ -38,7 +39,13 @@ def test_original_roles_and_both_horizons_are_captured_or_explicitly_unknown(  #
         async with production_world(
             tmp_path, owned_status_files, native_invocations=native_invocations
         ) as (given, cycle, pack, boundary):
-            actual = await drive(given, cycle, pack, boundary)
+            actual = (
+                await _drive_original_final(
+                    given, cycle, owned_status_files, pack, boundary, "entry"
+                )
+                if native_invocations
+                else await drive(given, cycle, pack, boundary)
+            )
             entries = given.journal.replay()
             decision = actual_decision(entries, actual)
             (digest,) = actual.result.decision_record_hashes

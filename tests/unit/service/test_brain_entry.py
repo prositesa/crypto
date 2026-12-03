@@ -12,11 +12,15 @@ from dataclasses import dataclass
 from decimal import Decimal
 from typing import TYPE_CHECKING
 
+import pytest
+
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.support import make_intent
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing original STATUS fixture.
 from tests.unit.service.test_brain_orders import original_decision
+from trader.agent.brain.decision_evidence import OriginalDecisionEvidenceReader
 from trader.agent.brain.expectancy import expectancy_of
+from trader.agent.brain.used_weights import OriginalUsedWeightsProducer
 from trader.store.runtime import ConfigurationGeneration, ExecutionStoreRuntime
 from trader.sys.service.brain_entry import (
     EntryExpectancy,
@@ -188,8 +192,9 @@ def test_async_preparation_is_awaited_without_execution(
     asyncio.run(run())
 
 
+@pytest.mark.parametrize("with_bundle", [True, False])
 def test_original_native_entry_horizon_is_retained_before_missing_financial_handoff(
-    tmp_path: Path, owned_status_files: Path
+    tmp_path: Path, owned_status_files: Path, with_bundle: bool
 ) -> None:
     async def run() -> None:
         async with original_decision(tmp_path, owned_status_files) as (
@@ -247,7 +252,14 @@ def test_original_native_entry_horizon_is_retained_before_missing_financial_hand
                 reference_symbol=answer.symbol,
                 created_utc_ns=created,
             )
-            prepared = PreparedBrainEntry(intent, terms.dispatch_deadline_mono_ns, terms)
+            bundle = None
+            if with_bundle:
+                captured_weights = OriginalUsedWeightsProducer(
+                    OriginalDecisionEvidenceReader(given.journal, given.store.get)
+                ).capture(decision.record_hash, decision_id=entry.record.decision_id)
+                bundle = captured_weights.bundle
+                assert bundle is not None
+            prepared = PreparedBrainEntry(intent, terms.dispatch_deadline_mono_ns, terms, bundle)
 
             async def prepare(
                 _answer: DecisionV2,
@@ -270,6 +282,7 @@ def test_original_native_entry_horizon_is_retained_before_missing_financial_hand
                 (attempt,) = await consumer.advance()
                 assert attempt.reason == "BRAIN_ENTRY_HORIZON_FORWARDING_UNAVAILABLE"
                 assert attempt.entry_terms is terms
+                assert attempt.used_weights is bundle
                 assert attempt.intent is intent
                 assert attempt.submission is None
                 assert attempt.risk_reference is None

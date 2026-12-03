@@ -18,6 +18,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from trader.adapters.base.sbox_verbs import LinkFailureError, VerbRefusedError
 from trader.agent.brain.baselines import BaselineBook
+from trader.agent.brain.decision_evidence import OriginalDecisionEvidenceReader
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.pack import PackBuild, PackBuilder, PackPolicy
@@ -30,6 +31,7 @@ from trader.agent.brain.runtime import (
     InstallationHeldError,
     RuntimeRefusedError,
 )
+from trader.agent.brain.used_weights import OriginalUsedWeightsProducer
 from trader.config.brain_keys import PACK_BAR_KEYS
 from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
 from trader.marketdata.events import MarketEventKind
@@ -611,7 +613,15 @@ class BrainService:
         files, packs, authorities = self._settings_file, self._packs, self.order_authorities
         if files is None or packs is None or authorities is None:
             raise RuntimeRefusedError("BRAIN_ENTRY_OWNER_UNAVAILABLE")
-        prepare = NativeBrainEntryPreparer(bootstrap, self.runtime, files, authorities, expectancy)
+        original_evidence = OriginalDecisionEvidenceReader(self._journal, packs.get)
+        prepare = NativeBrainEntryPreparer(
+            bootstrap,
+            self.runtime,
+            files,
+            authorities,
+            expectancy,
+            used_weights=OriginalUsedWeightsProducer(original_evidence),
+        )
         self.bind_orders(
             BrainOrderConsumer(
                 self._journal,
@@ -620,6 +630,7 @@ class BrainService:
                 load_pack=packs.get,
                 bootstrap=bootstrap,
                 prepare=prepare,
+                original_evidence=original_evidence,
             )
         )
 

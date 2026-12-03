@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from tests.unit.domain.market_support import book_top
 from tests.unit.execution.test_plan import facts
 from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.sim import core, frame, order, profile
@@ -13,7 +14,7 @@ from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.exchange_models import AlgoStatus, OrderStatus
 from trader_domain.exec_plan import DispatchPlan, plan_dispatch
 from trader_domain.risk_evaluate import decide
-from trader_domain.risk_intent import RiskBook, TimeInForce
+from trader_domain.risk_intent import RiskBook, TimeInForce, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
 from trader_domain.venue_data import core_request_data
@@ -24,14 +25,32 @@ if TYPE_CHECKING:
 
 
 def native_dispatch(book: RiskBook) -> tuple[DispatchPlan, VenueCore, ManualClock]:
+    """Declare the IOC input at the captured ask before Risk creates its authority."""
     intent, inputs, limits, state, derived, policy = on_book(entry_case(), book)
-    intent = intent.model_copy(update={"time_in_force": TimeInForce.IOC})
+    market = inputs.market(intent.instrument_key)
+    assert market is not None
+    assert market.mark is not None
+    assert market.last_price is not None
+    assert market.liquidity is not None
+    top = market.liquidity.top
+    assert top is not None
+    captured = book_top()
+    assert (top.best_bid, top.best_ask) == (captured.bid, captured.ask)
+    intent = TradeIntent.model_validate(
+        {
+            **intent.model_dump(mode="json"),
+            "time_in_force": TimeInForce.IOC,
+            "entry_price": str(top.best_ask),
+        }
+    )
     answer = decide(intent, inputs, limits, state, derived, policy)
     approved = answer.approval
     assert approved is not None
     execution = replace(
         facts(approved),
         now_utc_ns=inputs.now_utc_ns,
+        mark_price=market.mark.mark_price,
+        best_opposite=top.best_ask,
         liquidation_price=answer.verdict.liq_price_estimate,
         liquidation_status=LiquidationStatus.NONE
         if answer.verdict.liq_price_estimate is None
@@ -46,7 +65,7 @@ def native_dispatch(book: RiskBook) -> tuple[DispatchPlan, VenueCore, ManualCloc
             **original.model_dump(),
             "key": spec.key,
             "family": spec.family,
-            "capabilities": original.capabilities.model_copy(update={"scope": execution.scope}),
+            "capabilities": execution.capabilities,
             "quantity_step": spec.step,
             "price_tick": spec.tick,
             "maker_fee": fees.maker_rate,
@@ -64,17 +83,14 @@ def native_dispatch(book: RiskBook) -> tuple[DispatchPlan, VenueCore, ManualCloc
         isolated_collateral=Decimal(100),
         leverage=approved.target_leverage,
     )
-    market = inputs.markets[0]
-    assert market.mark is not None
-    assert market.last_price is not None
     engine.observe(
         MarketFrame(
             1,
             inputs.now_utc_ns,
             market.mark.mark_price,
             market.last_price,
-            (LiquidityLevel(market.last_price - spec.tick, Decimal(1)),),
-            (LiquidityLevel(market.last_price, Decimal(1)),),
+            (LiquidityLevel(top.best_bid, captured.bid_qty),),
+            (LiquidityLevel(top.best_ask, captured.ask_qty),),
         )
     )
     return dispatch, engine, clock

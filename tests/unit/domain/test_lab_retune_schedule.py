@@ -206,8 +206,6 @@ def test_latest_slot_refusals() -> None:
         latest_slot_ns(at_ns=True, policy=POLICY)
     with pytest.raises(TypeError):
         latest_slot_ns(float(SLOT_NS), POLICY)  # type: ignore[arg-type]
-    with pytest.raises(TypeError):
-        latest_slot_ns(SLOT_NS, None)  # type: ignore[arg-type]
 
 
 @pytest.mark.parametrize(

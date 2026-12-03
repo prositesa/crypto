@@ -79,6 +79,19 @@ Its original29-case evidence belongs to that owner source. Receiving Ruff/mypy5
 pass; receiving runtime and full read-closure evidence remain UNRUN. No new
 Writer, ledger, SQL migration, financial algorithm or deadline is introduced.
 
+The optional raw-read resource now admits seven original raw fetches using
+length-only queries with the same columns/predicates/order/limits before raw
+Python materialization. Repeated physical fetches are charged independently;
+no active budget means no metadata query. Actual runtime WriterConnection
+imports close the measured NameError P2 in events/base. Original connection,
+thread/closed ownership, audit hashes and subclass corruption latch remain.
+Same integrated review CLOSED0 on the actual four-file composition; Ruff,
+format and strict mypy9 pass including the original owner and direct controls.
+Functional/native account closure remains UNRUN/OPEN. The one positive Ladder
+fixture now supplies original SizingSpec .0015 through the same intent to
+collect/evaluate/independent verify, preserving all80 assertions and money/lot
+rungs; its earlier .00015 request rounded below the first lot after rung.10.
+
 
 Ten actual source/test paths now compose the reviewed capture v4, observer v2
 and original P14/P15 narrow-budget source under Claude P6 release on main

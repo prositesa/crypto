@@ -9,7 +9,9 @@ from typing import TYPE_CHECKING, Final
 
 from trader.store.audit_db import AuditContext, AuditIntegrityError, now
 from trader.store.audit_db import AuditLog as Audit
+from trader.store.connection import WriterConnection
 from trader.store.migrate import require_full
+from trader.store.raw_read_admission import admit_raw_read
 from trader.store.repos.models import ROW_TABLES, PaperFillRow, PaperOrderRow, Record
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.contract_family import ContractFamily, ContractVenue, decimal_text
@@ -26,7 +28,7 @@ from trader_domain.venues import VenueId
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-    from trader.store.connection import ReaderConnection, Row, SqlValue, WriterConnection
+    from trader.store.connection import ReaderConnection, Row, SqlValue
     from trader.store.writer_thread import WriterThread
     from trader_domain.clock import Clock
 
@@ -263,6 +265,26 @@ def load_row[R: Record](
         + '" WHERE '
         + " AND ".join('"' + name + '"=?' for name in primary)
     )
+    if isinstance(handle, WriterConnection):
+        admit_raw_read(
+            handle,
+            lambda: (
+                size
+                for row in handle.query(
+                    "SELECT "  # noqa: S608 -- Original model/table constants; bound key values.
+                    + ",".join(
+                        'COALESCE(length(CAST("' + name + '" AS BLOB)),0)'
+                        for name in (*columns, "audit_seq")
+                    )
+                    + ' FROM "'
+                    + table
+                    + '" WHERE '
+                    + " AND ".join('"' + name + '"=?' for name in primary),
+                    key,
+                )
+                for size in row
+            ),
+        )
     rows = handle.query(sql, key)
     if not rows:
         return None

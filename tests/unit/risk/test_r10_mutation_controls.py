@@ -269,6 +269,8 @@ def _canary_case(
                 nav_units=D(10_000),
                 reference_capital_usd=D(10_000),
                 fast_realized_pnl_usd=D(0),
+                realized_day_pnl_usd=D(0),
+                total_hwm_nav=D(1),
             ),
         ),
     )

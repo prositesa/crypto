@@ -8,13 +8,16 @@ import ast
 import fnmatch
 import hashlib
 import json
+import os
 import shlex
+import stat
 import string
 import sys
 from pathlib import Path
 
 import pytest
 from scripts.deploy import build_image_context as build
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.scaffold.test_hypothesis import run_bounded
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -510,6 +513,91 @@ def test_product_path_refusals_do_not_call_the_container_failure_handler() -> No
     )
     assert 'set_owner_mode "$path" 1001:1001 700' in body
     assert 'fail "supervisor control path is a symbolic link"' in text
+
+
+# --- AUTOSTART in the P6 image (P6R-08; AUTOSTART-SERVICES-20261123) -----------------------------
+
+
+def test_p6_image_embeds_the_reviewed_autostart_hook_after_the_supervised_ssh_child() -> None:
+    text = source("entrypoint.sh")
+    body = "autostart_services() {\n" + source("autostart-services.sh") + "}\n"
+    assert text.count(body) == 1  # Byte-identical to the reviewed 0.1.2-autostart.1 hook.
+    call = text.index("\n    autostart_services\n")
+    assert text.count("autostart_services\n") == 1
+    assert text.index("SUPERVISOR_PID=$!\n") < text.index(body) < call
+    assert call < text.index('if wait "$SUPERVISOR_PID"')
+    guard = text.rindex('if [ "$ROLE" = vps ]; then\n', 0, call)
+    assert "fi\n" not in text[guard:call].replace("    fi\n", "")
+
+
+def test_p6_image_creates_only_an_absent_boot_log_as_a_regular_trader_file() -> None:
+    text = source("entrypoint.sh")
+    create = 'install -m 600 -o "$TRADER_UID" -g "$TRADER_UID" /dev/null "$DATA_DIR/boot.log"'
+    guard = '[ ! -e "$DATA_DIR/boot.log" ] && [ ! -L "$DATA_DIR/boot.log" ]'
+    assert text.count(create) == text.count(guard) == 1
+    assert text.index('set_owner_mode "$DATA_DIR" 0:0 755') < text.index(guard)
+    assert text.index(guard) < text.index(create) < text.index("\n    autostart_services\n")
+
+
+def test_stop_terms_the_trader_data_services_before_the_supervisor_grace() -> None:
+    stop = function(source("entrypoint.sh"), "on_stop")
+    term = stop.index("as_trader sh -c 'kill -s TERM -- -1' 2>/dev/null || :")
+    assert stop.index("STOP_SIGNAL=$1") < term < stop.index('kill -s TERM "$SUPERVISOR_PID"')
+    assert stop.rindex('if [ "$ROLE" = vps ]; then', 0, term) < term
+
+
+@pytest.mark.parametrize("log", ["absent", "present", "symlink"])
+def test_actual_dash_p6_autostart_block_creates_the_log_and_starts_both_services(
+    tmp_path: Path, log: str
+) -> None:
+    """Actual dash mechanics at the tester UID; not native root-drop or RouterOS acceptance."""
+    text = source("entrypoint.sh")
+    begin = text.index("autostart_services() {\n")
+    block = text[begin : text.index("supervisor_rc=\n", begin)].replace(
+        "/data/", '"$_AUTO_TEST_DATA"/'
+    )
+    data = tmp_path / "data"
+    for name, script in (("recorder", "start-recorder.sh"), ("archive", "start-venues.sh")):
+        (data / name).mkdir(parents=True)
+        marker = shlex.quote(str(tmp_path / (name + ".started")))
+        content = f"#!/bin/sh\nprintf started >{marker}\n"
+        (data / name / script).write_text(content, encoding="utf-8")
+        (data / name / script).chmod(0o755)
+    target = tmp_path / "foreign-target"
+    target.write_text("", encoding="utf-8")
+    if log == "present":
+        (data / "boot.log").write_text("earlier start\n", encoding="utf-8")
+        (data / "boot.log").chmod(0o600)
+    elif log == "symlink":
+        (data / "boot.log").symlink_to(target)
+    script = (
+        "set -eu\nROLE=vps\nSTOP_SIGNAL=\nTRADER_UID=$(id -u)\n"
+        "DATA_DIR=" + shlex.quote(str(data)) + "\n"
+        "warn() { printf 'WARN %s\\n' \"$*\" >&2; }\n"
+        'as_trader() { "$@"; }\n' + block + "wait\n"
+    )
+    result = run_bounded(
+        ["/bin/dash", "-c", script],
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+        env={"PATH": "/usr/bin:/bin", "_AUTO_TEST_DATA": str(data)},
+        text=False,
+        cwd=None,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+    for name in ("recorder", "archive"):
+        assert (tmp_path / (name + ".started")).read_text(encoding="utf-8") == "started"
+    boot = data / "boot.log"
+    if log == "symlink":
+        assert boot.is_symlink()  # Root never follows or replaces a planted link.
+        logged = target.read_text(encoding="utf-8")
+    else:
+        assert not boot.is_symlink()
+        assert stat.S_IMODE(boot.stat().st_mode) == 0o600
+        assert boot.stat().st_uid == os.getuid()
+        logged = boot.read_text(encoding="utf-8")
+    assert logged.startswith("earlier start\n" if log == "present" else "starting recorder")
+    assert "starting recorder and history services as trader\n" in logged
+    assert logged.count("service start returned:") == 2
 
 
 def test_ssh_configuration_and_root_key_boundaries_are_not_product_fallbacks() -> None:

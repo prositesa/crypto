@@ -154,6 +154,11 @@ on_stop() { # trap of TERM, INT and QUIT
         return 0
     fi
     STOP_SIGNAL=$1
+    if [ "$ROLE" = vps ]; then
+        # AUTOSTART data services (uid trader) get TERM at once, as under 0.1.2-autostart.1,
+        # not only after the supervisor's ordered stop: RouterOS stop-time may be shorter.
+        as_trader sh -c 'kill -s TERM -- -1' 2>/dev/null || :
+    fi
     if [ -n "$SUPERVISOR_PID" ] && kill -0 "$SUPERVISOR_PID" 2>/dev/null; then
         info "received SIG$1: supervisor TERM, ordered grace $SUPERVISOR_GRACE s"
         kill -s TERM "$SUPERVISOR_PID" 2>/dev/null || :
@@ -706,6 +711,46 @@ env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 H
     --serve $supervisor_option 3<&- &
 fi
 SUPERVISOR_PID=$!
+# AUTOSTART-SERVICES-20261123 in the P6 image (P6R-08): the reviewed hook of
+# deploy/router/autostart-services.sh, byte for byte, after the supervised SSH child starts.
+# The recorder, public-market, history, venues, liquidations, Deribit and mirror services
+# start from the persistent /data as in 0.1.2-autostart.1. /data is root:root 0755 here (L9),
+# so Root creates only an ABSENT boot log, as a regular trader 0600 file (no link is
+# followed: only Root can write /data); the hook still opens it only after dropping to trader.
+autostart_services() {
+# shellcheck shell=sh
+# AUTOSTART-SERVICES-20261123: this block is inserted after sshd starts in the
+# pinned 0.1.2 entrypoint. Drop privileges before opening trader-owned paths,
+# including the log. A missing or failed service must not block SSH or shutdown.
+if [ -z "$STOP_SIGNAL" ]; then
+    # shellcheck disable=SC2016 -- Expansion belongs to the privilege-dropped shell.
+    as_trader env --default-signal=INT,QUIT /bin/sh -c '
+        umask 077
+        exec >>/data/boot.log 2>&1
+        printf "%s\n" "starting recorder and history services as trader"
+        for service in /data/recorder/start-recorder.sh /data/archive/start-venues.sh; do
+            (
+                if [ ! -x "$service" ]; then
+                    printf "service unavailable: %s\n" "$service"
+                elif "$service"; then
+                    printf "service start returned: %s\n" "$service"
+                else
+                    service_rc=$?
+                    printf "service start failed (%s): %s\n" "$service_rc" "$service"
+                fi
+            ) &
+        done
+        wait
+    ' &
+fi
+}
+if [ "$ROLE" = vps ]; then
+    if [ ! -e "$DATA_DIR/boot.log" ] && [ ! -L "$DATA_DIR/boot.log" ]; then
+        install -m 600 -o "$TRADER_UID" -g "$TRADER_UID" /dev/null "$DATA_DIR/boot.log" \
+            || warn "AUTOSTART boot log unavailable"
+    fi
+    autostart_services
+fi
 supervisor_rc=
 while [ -z "$STOP_SIGNAL" ]; do
     if wait "$SUPERVISOR_PID"; then supervisor_rc=0; else supervisor_rc=$?; fi

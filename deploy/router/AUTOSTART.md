@@ -50,3 +50,20 @@ native test3 trial have succeeded on the exact source/artifact. Codex prepares
 the resulting image digest and concrete replacement instructions. The user
 performs the production container swap in RouterOS with the same mounts and
 settings. No production container or data is changed by the builder or tests.
+
+## P6 image (P6R-08)
+
+The P6 product image carries the same reviewed hook in its own entrypoint, so a
+recreated trader-vps keeps the recorder, public-market, history, venues,
+liquidations, Deribit and mirror services without a derivative image.
+`router_autostart_image.py` stays the tool for the pinned 0.1.2 base only: it
+patches a fixed 0.1.2 entrypoint at its `SSHD_PID=$!` anchor, which the P6
+supervisor-owned SSH start does not have.
+
+- `autostart_services()` holds `autostart-services.sh` byte for byte and runs for
+  ROLE=vps right after the supervisor (which owns sshd) is started.
+- /data is root:root 0755 in the P6 image (L9), so Root creates only an absent
+  regular `/data/boot.log` as trader 0600. A link is never followed.
+- On a stop signal the trader-uid services get SIGTERM at once, as under
+  0.1.2-autostart.1. The supervisor's ordered Core stop no longer delays them.
+- After V6 the services must be seen in `/data/boot.log` (visit A).

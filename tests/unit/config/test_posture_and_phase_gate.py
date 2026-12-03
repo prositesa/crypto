@@ -246,7 +246,12 @@ AMENDMENT_5_SCOPE = {
     "hardening_h5_pass": ("hardening", ("Known mutations", "current coverage", "undefined roles")),
     "verifier_v_pass": (
         "root",
-        ("original whole", "current delta", "receipts/collections/tools/review", "no relabelled"),
+        (
+            "Shared validator joins original whole",
+            "current delta",
+            "receipts/collections/tools/review",
+            "no relabelled whole run",
+        ),
     ),
 }
 

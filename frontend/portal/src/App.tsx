@@ -14,6 +14,7 @@ import { LearningPanel } from "./LearningPanel";
 import { RecoveryPanel } from "./RecoveryPanel";
 import { SystemStatusPanel } from "./SystemStatusPanel";
 import { LibraryPanel } from "./LibraryPanel";
+import { PromotionPanel } from "./PromotionPanel";
 import { strip_untrusted } from "./untrusted_text";
 import { displayAgeMs, expiryDelayMs, freshnessStatus } from "./freshness";
 import type { ReadTiming, TimedRead } from "./freshness";
@@ -318,7 +319,7 @@ export function App() {
   </>;
   else if (page === "positions") content = <><Card title={t.positions}><Empty>{t.positionsUnknown}</Empty><p className="muted">{t.paperSeparate}</p></Card><Card title={t.statements}><Empty>{t.statementsUnknown}</Empty></Card></>;
   else if (page === "safety") content = <><Card title={t.safety}><Empty>{t.noRisk}</Empty><p className="muted">{t.safetyUnavailable}</p></Card><Card title={t.protection}><Empty>{t.protectionUnknown}</Empty></Card></>;
-  else if (page === "learning") content = <LearningPanel client={client} locale={locale} now={now} available={displayAvailable} />;
+  else if (page === "learning") content = <><LearningPanel client={client} locale={locale} now={now} available={displayAvailable} /><PromotionPanel client={client} locale={locale} available={displayAvailable} /></>;
   else if (page === "library") content = <LibraryPanel client={client} locale={locale} available={displayAvailable} />;
   else if (page === "opportunities" || page === "lab") content = <Card title={t[page]}><Empty>{t[page === "opportunities" ? "noOpportunityData" : "noLabData"]}</Empty></Card>;
   else content = <><SystemStatusPanel client={client} locale={locale} available={displayAvailable} /><RecoveryPanel client={client} locale={locale} now={now} available={displayAvailable} /><div className="two-column">{["health", "dataArchive", "security", "audit", "settings", "updates"].map(key => <Card key={key} title={t[key as TextKey]}><Empty>{t.noSystemData}</Empty></Card>)}</div><Card title={t.safety}><p>{t.help}</p><p className="muted">{t.noSecret}</p></Card></>;

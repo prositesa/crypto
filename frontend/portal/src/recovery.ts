@@ -1,5 +1,6 @@
 import { count, exchangeSymbol, integer, object, parseJson, PayloadRefused } from "./json";
 import type { Json, ObjectValue } from "./json";
+import type { PromotionHistory } from "./promotion";
 
 interface Rule {
   readonly ref?: string; readonly any?: readonly Rule[]; readonly values?: readonly (string | number)[];
@@ -283,3 +284,10 @@ export async function decodeRecovery(value: Json, expected: RecoveryQuery): Prom
     next: nextCursor === null || token === null ? null : { token, cursor: nextCursor } };
 }
 
+
+/** The existing pure retention reducer is shared; the native dual-cut codec above is unchanged. */
+export type RecoveryHistory<T> = PromotionHistory<T>;
+export { promotionHistoryAppend as recoveryHistoryAppend } from "./promotion";
+export function recoveryHistoryPrevious<T>(history: RecoveryHistory<T>): RecoveryHistory<T> {
+  return history.index > 0 ? { ...history, index: history.index - 1 } : history;
+}

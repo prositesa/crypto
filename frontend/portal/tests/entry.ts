@@ -5,16 +5,21 @@ export { PortalReadClient } from "../src/api";
 export { readTiming, transportBoundMs, displayAgeMs, freshnessStatus, expiryDelayMs } from "../src/freshness";
 export { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObservationAgeMs } from "../src/account";
 export { learningQuery, learningPath, decodeLearning } from "../src/learning";
-export { recoveryQuery, recoveryPath, decodeRecovery } from "../src/recovery";
+export { recoveryHistoryAppend, recoveryHistoryPrevious, recoveryQuery, recoveryPath, decodeRecovery } from "../src/recovery";
+export { promotionHistoryAppend, promotionQuery, promotionPath, promotionCursorToken, promotionPinnedQuery, decodePromotion, PromotionRequestLimitError } from "../src/promotion";
 export { systemStatusPath, decodeSystemStatus } from "../src/system_status";
 export { libraryQuery, libraryFilters, libraryFreshQuery, libraryHistoryQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError } from "../src/library";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { LearningSourceValue } from "../src/LearningPanel";
-import { RecoverySourceValue } from "../src/RecoveryPanel";
+import { RecoveryNavigation, RecoverySourceValue } from "../src/RecoveryPanel";
+import type { RecoveryHistory, RecoveryPage } from "../src/recovery";
 import { DecisionList, BrainDesk } from "../src/App";
 import { SystemStatusSnapshotView, SystemStatusPanel } from "../src/SystemStatusPanel";
 import { LibrarySnapshotView, LibraryPanel } from "../src/LibraryPanel";
+import { PromotionNavigation, PromotionSnapshotView, PromotionPanel } from "../src/PromotionPanel";
+import type { PromotionHistory, PromotionPage } from "../src/promotion";
+import type { TimedRead } from "../src/freshness";
 import type { LibraryPage } from "../src/library";
 import type { SystemStatusSnapshot } from "../src/system_status";
 import type { PortalReadClient } from "../src/api";
@@ -42,4 +47,16 @@ export function libraryMarkup(page: LibraryPage, locale: Locale = "en", unavaila
 }
 export function libraryPanelMarkup(client: PortalReadClient, locale: Locale = "en", available = true): string {
   return renderToStaticMarkup(createElement(LibraryPanel, { client, locale, available }));
+}
+export function promotionMarkup(page: PromotionPage, locale: Locale = "en", unavailable = false): string {
+  return renderToStaticMarkup(createElement(PromotionSnapshotView, { page, locale, unavailable }));
+}
+export function promotionPanelMarkup(client: PortalReadClient, locale: Locale = "en", available = true): string {
+  return renderToStaticMarkup(createElement(PromotionPanel, { client, locale, available }));
+}
+export function promotionNavigationMarkup(history: PromotionHistory<TimedRead<PromotionPage>>, locale: Locale = "en", available = true): string {
+  return renderToStaticMarkup(createElement(PromotionNavigation, { history, locale, available, loading: false, previous: () => {}, next: () => {} }));
+}
+export function recoveryNavigationMarkup(history: RecoveryHistory<TimedRead<RecoveryPage>>, locale: Locale = "en", available = true): string {
+  return renderToStaticMarkup(createElement(RecoveryNavigation, { history, locale, available, loading: false, previous: () => {}, next: () => {} }));
 }

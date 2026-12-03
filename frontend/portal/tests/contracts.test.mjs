@@ -7,10 +7,12 @@ import { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObse
 import { exchangeSymbol, text } from "../.build/contracts.mjs";
 import { learningQuery, learningPath, decodeLearning } from "../.build/contracts.mjs";
 import { learningSourceMarkup } from "../.build/contracts.mjs";
-import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
+import { recoveryHistoryAppend, recoveryHistoryPrevious, recoveryNavigationMarkup, recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
 import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
 import { systemStatusPath, decodeSystemStatus, systemStatusMarkup, systemStatusPanelMarkup } from "../.build/contracts.mjs";
 import { libraryQuery, libraryFilters, libraryFreshQuery, libraryHistoryQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError, libraryMarkup, libraryPanelMarkup } from "../.build/contracts.mjs";
+
+import { promotionHistoryAppend, promotionNavigationMarkup, promotionQuery, promotionPath, promotionCursorToken, promotionPinnedQuery, decodePromotion, PromotionRequestLimitError, promotionMarkup, promotionPanelMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -1379,4 +1381,221 @@ test("library initial React controls are manual, Arabic-capable and remain disab
   assert.ok(markup.includes("Read from beginning")); assert.ok(markup.includes("Read current catalogue")); assert.ok(markup.includes('value="8"')); assert.ok(markup.includes("Cards")); assert.ok(markup.includes("Canonical methods"));
   assert.ok(markup.includes("The library has not been read yet")); assert.ok(ar.includes("لم تُقرأ المكتبة بعد"));
   assert.equal(calls, 0); assert.ok((offline.match(/disabled=""/g) ?? []).length >= 4); // Mounted effects and user interactions remain browser controls.
+});
+
+
+// Catalogue fixtures exercise the closed transport; they attest no native registrar or issuer.
+const promotionCut = { database_name: "core.db", sequence: 7, row_hash: "a".repeat(64) };
+const promotionAfter = { registration_audit_sequence: 3, version_id: "strategy-A@v1.0#12345678" };
+function promotionCanonical(value) {
+  return wire(value, true).replace(/[\u007f-\uffff]/g, part => "\\u" + part.charCodeAt(0).toString(16).padStart(4, "0"));
+}
+function promotionNative(changes = {}) {
+  return { cut: promotionCut, items: [{ registration: { strategy_version_id: promotionAfter.version_id, origin_stage: "LAB" }, snapshot: { state: null, revision: 0 }, latest_primary_assessment: null, state_origin: null, origins: [], data: { large: 1208925819614629174706193n, cost: "-0.0000000000000000000001", absent: null } }], next_after: promotionAfter, has_more: false, ...changes };
+}
+function promotionFixture(query = promotionQuery(), native = promotionNative(), nativeText = promotionCanonical(native)) {
+  return { v: 2, request_id: "http-promotion", verb: "promotion.catalogue", query: { ...query }, page_base64url: Buffer.from(nativeText, "utf8").toString("base64url") };
+}
+const promotionDecode = (source, query = promotionQuery()) => decodePromotion(parseJson(wire(source)), query);
+
+test("promotion retains exact native page bytes, nullable cold state and native integer/Decimal text without current-stage inference", () => {
+  const native = promotionNative(), expected = promotionCanonical(native), page = promotionDecode(promotionFixture());
+  assert.equal(page.nativeText, expected); assert.equal(page.items[0].snapshot.state, null);
+  assert.equal(page.items[0].registration.origin_stage, "LAB"); assert.equal(page.items[0].data.large, 1208925819614629174706193n);
+  assert.equal(page.items[0].data.cost, "-0.0000000000000000000001"); assert.equal(page.items[0].data.absent, null);
+  assert.equal(page.next, null); // Original final next_after is nonnull, but has_more is false.
+  assert.equal(Object.hasOwn(page, "stage"), false); assert.equal(Object.hasOwn(page, "approved"), false);
+  assert.equal(parseJson("1208925819614629174706193", "promotion-native"), 1208925819614629174706193n);
+  assert.throws(() => parseJson("1208925819614629174706193"), PayloadRefused);
+  assert.throws(() => parseJson("1", "promotion-unknown"), PayloadRefused);
+});
+
+test("promotion cursor matches original Python canonical cut/after bytes and permits a pinned-cut first page", () => {
+  const golden = '{"after":{"registration_audit_sequence":3,"version_id":"strategy-A@v1.0#12345678"},"cut":{"database_name":"core.db","row_hash":"' + "a".repeat(64) + '","sequence":7}}';
+  const expected = Buffer.from(golden, "ascii").toString("base64url");
+  assert.equal(promotionCursorToken(promotionCut, promotionAfter), expected);
+  const pinned = promotionCursorToken(promotionCut, null), firstQuery = promotionQuery(8, pinned);
+  assert.equal(Buffer.from(pinned, "base64url").toString("ascii"), '{"after":null,"cut":{"database_name":"core.db","row_hash":"' + "a".repeat(64) + '","sequence":7}}');
+  const first = promotionDecode(promotionFixture(firstQuery), firstQuery);
+  assert.equal(first.query.cursor, pinned); assert.equal(first.next, null);
+  assert.equal(new URL(promotionPath(firstQuery), "https://portal.invalid").searchParams.get("cursor"), pinned);
+});
+
+test("promotion Next and same-page refresh retain their native cut while an explicit beginning alone drops it", () => {
+  const query = promotionQuery(1), page = promotionDecode(promotionFixture(query, promotionNative({ has_more: true })), query);
+  assert.equal(page.next, promotionCursorToken(promotionCut, promotionAfter));
+  const reduced = promotionQuery(1, page.next), refresh = promotionPinnedQuery(page);
+  assert.equal(refresh.cursor, promotionCursorToken(promotionCut, null));
+  const following = promotionDecode(promotionFixture(reduced, promotionNative({ next_after: { ...promotionAfter, registration_audit_sequence: 4 } })), reduced);
+  assert.equal(following.next, null); assert.equal(promotionPinnedQuery(following).cursor, reduced.cursor);
+  assert.equal(promotionQuery(1).cursor, null);
+  assert.throws(() => promotionDecode(promotionFixture(reduced, promotionNative({ has_more: true })), reduced), PayloadRefused); // No-progress continuation.
+  assert.throws(() => promotionDecode(promotionFixture(reduced, promotionNative({ cut: { ...promotionCut, row_hash: "b".repeat(64) } })), reduced), PayloadRefused);
+  assert.throws(() => promotionDecode(promotionFixture(query, promotionNative({ items: [], has_more: true })), query), PayloadRefused);
+});
+
+test("promotion retains at most64 snapshots but manual page65 and later keep the native continuation", async () => {
+  let history = { snapshots: [], index: 0, omitted: 0n }, requested = promotionQuery(1), calls = 0;
+  const historyCut = { ...promotionCut, sequence: 1000 };
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    const request = new URL(String(input), "https://portal.invalid");
+    assert.equal(request.searchParams.get("cursor"), requested.cursor);
+    calls++;
+    const after = { registration_audit_sequence: calls + 3, version_id: `strategy-page-${calls}@v1.0#12345678` };
+    const native = promotionNative({ cut: historyCut, next_after: after, has_more: true });
+    native.items[0].registration.strategy_version_id = after.version_id;
+    return new Response(wire(promotionFixture(requested, native)), { headers: { "content-type": "application/json" } });
+  } });
+  for (let page = 1; page <= 65; page++) {
+    const result = await client.promotion(requested);
+    history = promotionHistoryAppend(history, result); // The panel's actual state transition.
+    assert.ok(history.snapshots.length <= 64);
+    assert.notEqual(result.value.next, null);
+    requested = promotionQuery(1, result.value.next);
+  }
+  assert.equal(calls, 65); assert.equal(history.snapshots.length, 64); assert.equal(history.index, 63); assert.equal(history.omitted, 1n);
+  assert.equal(history.snapshots[0].value.items[0].registration.strategy_version_id, "strategy-page-2@v1.0#12345678");
+  assert.equal(history.snapshots[63].value.items[0].registration.strategy_version_id, "strategy-page-65@v1.0#12345678");
+  const markup = promotionNavigationMarkup(history);
+  assert.ok(markup.includes('<button>Next page</button>')); assert.ok(markup.includes('>65</bdi>'));
+  assert.ok(markup.includes('Older snapshots no longer retained locally:')); assert.ok(markup.includes('>1</bdi>'));
+  const result = await client.promotion(requested);
+  history = promotionHistoryAppend(history, result);
+  assert.equal(calls, 66); assert.equal(history.snapshots.length, 64); assert.equal(history.omitted, 2n);
+  assert.equal(history.snapshots[63].value.items[0].registration.strategy_version_id, "strategy-page-66@v1.0#12345678");
+  assert.equal(result.value.cut.row_hash, promotionCut.row_hash);
+});
+
+test("promotion native page and cursor UTF8 BOM bytes are refused rather than consumed", () => {
+  const query = promotionQuery(), source = promotionFixture(query), canonical = Buffer.from(source.page_base64url, "base64url");
+  const bomPage = { ...source, page_base64url: Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), canonical]).toString("base64url") };
+  assert.throws(() => promotionDecode(bomPage, query), PayloadRefused);
+  const cursor = promotionCursorToken(promotionCut, null), cursorBytes = Buffer.from(cursor, "base64url");
+  const bomCursor = Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), cursorBytes]).toString("base64url");
+  assert.throws(() => promotionQuery(8, bomCursor), PayloadRefused);
+  assert.equal(promotionDecode(source, query).nativeText, canonical.toString("utf8"));
+  assert.equal(promotionQuery(8, cursor).cursor, cursor);
+});
+
+test("promotion native canonical ordering uses Python code points for astral keys", () => {
+  const query = promotionQuery(), source = '{"cut":{},"has_more":false,"items":[{"\\ue000":"bmp","\\ud800\\udc00":"astral"}],"next_after":null}';
+  const page = promotionDecode(promotionFixture(query, null, source), query);
+  assert.equal(page.nativeText, source); assert.equal(page.items[0]["\ue000"], "bmp"); assert.equal(page.items[0]["\u{10000}"], "astral");
+});
+
+test("promotion refuses foreign family/query, extra fields, malformed native documents and noncanonical base64", () => {
+  for (const change of [
+    value => { value.v = 1; }, value => { value.v = true; }, value => { value.verb = "learn.status"; }, value => { value.extra = true; },
+    value => { value.query.limit = 7; }, value => { value.query.extra = true; }, value => { value.query.cursor = promotionCursorToken(promotionCut, null); },
+    value => { value.request_id = "space is not a request id"; }, value => { value.page_base64url += "="; },
+    value => { value.page_base64url = Buffer.from([0xc3, 0x28]).toString("base64url"); },
+    value => { value.page_base64url = Buffer.from('{"cut":{},"cut":{},"has_more":false,"items":[],"next_after":null}').toString("base64url"); },
+    value => { value.page_base64url = Buffer.from('{ "cut":{},"has_more":false,"items":[],"next_after":null}').toString("base64url"); },
+  ]) { const source = promotionFixture(); change(source); assert.throws(() => promotionDecode(source), PayloadRefused); }
+  for (const native of [promotionNative({ extra: true }), promotionNative({ items: [null] }), promotionNative({ has_more: 1 }), promotionNative({ cut: null }), promotionNative({ next_after: [] })]) assert.throws(() => promotionDecode(promotionFixture(promotionQuery(), native)), PayloadRefused);
+  for (const cursor of ["", "===", Buffer.from('{"after":[],"cut":{}}').toString("base64url"), Buffer.from('{"after":null,"cut":{},"extra":0}').toString("base64url")]) assert.throws(() => promotionQuery(8, cursor), PayloadRefused);
+  for (const limit of [0, 65, true, 1.5]) assert.throws(() => promotionQuery(limit), PayloadRefused);
+});
+
+test("promotion retains whole frame and original h11 request bounds without automatic smaller requests", async () => {
+  const oversized = promotionFixture(promotionQuery(), promotionNative({ items: [{ text: "x".repeat(200_000) }] }));
+  assert.throws(() => promotionDecode(oversized), PayloadRefused);
+  const largeCursor = promotionCursorToken({}, { opaque: "x".repeat(8192) }), query = promotionQuery(8, largeCursor);
+  assert.throws(() => promotionPath(query), PromotionRequestLimitError);
+  let calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; throw Error("unexpected request"); } });
+  await assert.rejects(client.promotion(query), error => error.code === "LIMIT"); assert.equal(calls, 0);
+});
+
+test("promotion typed refusals require their own HTTP status and do not turn into known empty reads", async () => {
+  for (const [detail, code, status, expected] of [["SOURCE_UNAVAILABLE", "UNAVAILABLE", 503, "UNAVAILABLE"], ["CURSOR_CHANGED", "UNAVAILABLE", 409, "PAGE_CHANGED"], ["LIMIT", "LIMIT", 413, "LIMIT"], ["BAD_REQUEST", "BAD_REQUEST", 400, "BAD_REQUEST"]]) {
+    const source = { v: 2, request_id: null, verb: "refused", request_verb: "promotion.catalogue", detail, code };
+    let calls = 0;
+    const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; return new Response(wire(source), { status, headers: { "content-type": "application/json" } }); } });
+    await assert.rejects(client.promotion(promotionQuery()), error => error.code === expected); assert.equal(calls, 1);
+    const incorrect = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire(source), { headers: { "content-type": "application/json" } }) });
+    await assert.rejects(incorrect.promotion(promotionQuery()), error => error.code === "INVALID_RESPONSE");
+    assert.throws(() => promotionDecode({ ...source, request_verb: "recovery.observations" }), PayloadRefused);
+  }
+  const peer = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(null, { status: 403 }) });
+  await assert.rejects(peer.promotion(promotionQuery()), error => error.code === "AUTH_REQUIRED");
+  const wrong = { v: 2, request_id: null, verb: "refused", request_verb: "promotion.catalogue", detail: "CURSOR_CHANGED", code: "LIMIT" };
+  assert.throws(() => promotionDecode(wrong), PayloadRefused);
+});
+
+test("promotion known-empty pages remain original empty DATA with their exact cut", () => {
+  const page = promotionDecode(promotionFixture(promotionQuery(), promotionNative({ items: [], next_after: null })));
+  assert.equal(page.items.length, 0); assert.deepEqual(page.cut, parseJson(wire(promotionCut), "promotion-native")); assert.equal(page.next, null);
+});
+
+test("promotion GET captures its immutable query and retires a superseded read through the original client", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const started = deferred(), requests = []; let buffered;
+  const mutable = { ...promotionQuery() };
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async (input, init) => {
+    requests.push(String(input)); assert.equal(init.method, "GET"); assert.equal(init.credentials, "same-origin"); assert.equal(init.cache, "no-store");
+    if (requests.length > 1) return new Response(wire(promotionFixture()), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(controller) { buffered = controller; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.promotion(mutable), rejected = assert.rejects(old, error => error.code === "CANCELLED"); await started.promise;
+  mutable.limit = 1; mutable.cursor = promotionCursorToken(promotionCut, null);
+  const current = await client.promotion(promotionQuery()); buffered.enqueue(new TextEncoder().encode(wire(promotionFixture()))); buffered.close(); await rejected;
+  assert.equal(current.value.query.limit, 8); assert.equal(current.value.query.cursor, null);
+  assert.deepEqual(requests, ["/api/v2/promotion/catalogue?limit=8", "/api/v2/promotion/catalogue?limit=8"]);
+});
+
+test("promotion React source view keeps cold nulls, full native text and inert markup in retained snapshots", () => {
+  const native = promotionNative(), hostile = '<img src=x onerror="inert()"><script>inert()</script>\u202e';
+  native.items[0].registration.strategy_version_id = hostile;
+  const page = promotionDecode(promotionFixture(promotionQuery(), native)), markup = promotionMarkup(page), retained = promotionMarkup(page, "en", true);
+  assert.ok(markup.includes("Original audit cut")); assert.ok(markup.includes("Original record details")); assert.ok(markup.includes("Complete original page data"));
+  assert.ok(markup.includes("1208925819614629174706193")); assert.ok(markup.includes("-0.0000000000000000000001")); assert.ok(markup.includes("null"));
+  assert.ok(markup.includes("origin_stage")); assert.ok(markup.includes("state_origin")); assert.equal(Object.hasOwn(page, "stage"), false);
+  assert.equal(markup.includes("<img "), false); assert.equal(markup.includes("<script>"), false); assert.ok(markup.includes("&lt;img"));
+  assert.ok(retained.includes("Retained snapshot")); assert.equal(markup.includes("GO LIVE"), false);
+});
+
+test("promotion initial controls require manual reads, preserve Arabic and stay disabled offline", () => {
+  let calls = 0; const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; throw Error("manual read required"); } });
+  const markup = promotionPanelMarkup(client), ar = promotionPanelMarkup(client, "ar"), offline = promotionPanelMarkup(client, "en", false);
+  assert.ok(markup.includes('class="promotion-panel"')); assert.equal(markup.includes('class="learning-panel"'), false);
+  assert.ok(markup.includes('value="8"')); assert.ok(markup.includes("Read a new beginning")); assert.ok(markup.includes("Refresh page at the same cut"));
+  assert.ok(markup.includes("The promotion catalogue has not been read yet")); assert.ok(ar.includes("لم يُقرأ كتالوج الترقيات بعد"));
+  assert.equal(calls, 0); assert.ok((offline.match(/disabled=""/g) ?? []).length >= 2); // Mounted interactions remain browser controls.
+});
+
+
+test("recovery retains64 snapshots while manual65th and66th reads continue the same original dual cut", async () => {
+  let history = { snapshots: [], index: 0, omitted: 0n }, requested = recoveryQuery(1), calls = 0;
+  const sourceCut = { audit_sequence: 1000, row_hash: "a".repeat(64), outbox_sequence: 1000 };
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    const request = new URL(String(input), "https://portal.invalid");
+    assert.equal(request.searchParams.get("cursor"), requested.continuation?.token ?? null);
+    calls++;
+    const next = { cut: sourceCut, after_outbox_sequence: calls, after_audit_sequence: calls };
+    const source = recoveryFixture(requested, { rows: [recoveryRow(recoveryObservation({ unread: true }), calls, calls)], cut: sourceCut, next });
+    return new Response(wire(source), { headers: { "content-type": "application/json" } });
+  } });
+  for (let page = 1; page <= 65; page++) {
+    const result = await client.recovery(requested);
+    history = recoveryHistoryAppend(history, result); // The RecoveryPanel's actual shared transition.
+    assert.ok(history.snapshots.length <= 64); assert.notEqual(result.value.next, null);
+    requested = recoveryQuery(1, result.value.next);
+  }
+  assert.equal(calls, 65); assert.equal(history.snapshots.length, 64); assert.equal(history.index, 63); assert.equal(history.omitted, 1n);
+  assert.equal(history.snapshots[0].value.rows[0].outboxSequence, 2n); assert.equal(history.snapshots[63].value.rows[0].outboxSequence, 65n);
+  const markup = recoveryNavigationMarkup(history);
+  assert.ok(markup.includes('<button>Next page</button>')); assert.ok(markup.includes('>65</bdi>'));
+  assert.ok(markup.includes('Older snapshots no longer retained locally:')); assert.ok(markup.includes('>1</bdi>'));
+  const result = await client.recovery(requested);
+  history = recoveryHistoryAppend(history, result);
+  assert.equal(calls, 66); assert.equal(history.snapshots.length, 64); assert.equal(history.omitted, 2n);
+  assert.equal(history.snapshots[63].value.rows[0].outboxSequence, 66n);
+  assert.ok(history.snapshots.every(snapshot => snapshot.value.cut.audit_sequence === 1000n && snapshot.value.cut.outbox_sequence === 1000n && snapshot.value.cut.row_hash === sourceCut.row_hash));
+  for (let step = 0; step < 64; step++) history = recoveryHistoryPrevious(history); // Actual Previous transition, no request.
+  assert.equal(calls, 66); assert.equal(history.index, 0); assert.equal(history.omitted, 2n);
+  assert.equal(history.snapshots[0].value.rows[0].outboxSequence, 3n);
+  const oldest = recoveryNavigationMarkup(history);
+  assert.ok(oldest.includes('<button disabled="">Previous snapshot</button>'));
+  assert.ok(oldest.includes('<button>Next page</button>')); assert.ok(oldest.includes('>3</bdi>'));
+  assert.ok(oldest.includes('Older snapshots no longer retained locally:')); assert.ok(oldest.includes('>2</bdi>'));
 });

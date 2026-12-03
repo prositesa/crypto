@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { PortalReadError } from "./api";
 import type { PortalReadClient, ReadError } from "./api";
-import { recoveryQuery } from "./recovery";
-import type { RecoveryPage, RecoveryQuery, RecoveryRow } from "./recovery";
+import { recoveryHistoryAppend, recoveryHistoryPrevious, recoveryQuery } from "./recovery";
+import type { RecoveryHistory, RecoveryPage, RecoveryQuery, RecoveryRow } from "./recovery";
 import type { Json } from "./json";
 import type { Locale } from "./i18n";
 import { dictionary } from "./i18n";
@@ -17,7 +17,7 @@ const ar = {
   capture: "وقت قراءة المصدر — UTC ns", cut: "الحدّان الأصليان للتدقيق وصندوق الصادر", localAge: "زمن طلب المتصفح شامل النقل حتى الآن", ageNote: "هذا زمن محلي للطلب، وليس عمر حقيقة المصدر أو حكمًا على صحة التشغيل.",
   last: "لقطة تاريخية محفوظة؛ الحالة الحالية غير معروفة أثناء الانقطاع أو فشل القراءة.", source: "تفاصيل المصدر الأصلية", observation: "المنشور", recoveryId: "معرّف الاسترداد الأصلي", publicationId: "معرّف النشر الأصلي", power: "أدلة بدء الطاقة المسجلة", outage: "سجل الانقطاع الأصلي", reasons: "أسباب UNKNOWN الأصلية", noReasons: "قائمة أسباب فارغة معروفة", nativeNull: "غير معروف (null أصلي)",
   notRead: "لم تُقرأ منشورات الاسترداد بعد.", badQuery: "اختر عددًا صحيحًا من 1 إلى 64.", limitError: "رفض المصدر الحجم. يمكنك خفض العدد ثم القراءة يدويًا؛ لم تُختصر البيانات ولم تُتخطَّ صفحة.", queryError: "رفض المصدر الاستعلام.", changed: "تغيّر مؤشر الصفحة. ابدأ قراءة جديدة يدويًا؛ لم تُجرَ إعادة محاولة.",
-  cancel: "إلغاء القراءة", cancelled: "أُلغيت القراءة؛ لم تُجرَ إعادة محاولة.", previous: "اللقطة السابقة", next: "الصفحة التالية", page: "الصفحة", count: "المنشورات المعروضة", bound: "وصل حد سجل التنقل المحلي. ارجع أو ابدأ قراءة جديدة.", snapshot: "منشورات تاريخية مقروءة", yes: "نعم", no: "لا",
+  cancel: "إلغاء القراءة", cancelled: "أُلغيت القراءة؛ لم تُجرَ إعادة محاولة.", previous: "اللقطة السابقة", next: "الصفحة التالية", page: "الصفحة", count: "المنشورات المعروضة", omitted: "عدد اللقطات الأقدم التي لم تعد محفوظة محليًا:", snapshot: "منشورات تاريخية مقروءة", yes: "نعم", no: "لا",
 };
 const en: { [K in keyof typeof ar]: string } = {
   title: "Recorded recovery publications — PAPER", beginning: "Read from beginning", refresh: "Refresh read", limit: "Publications per page (1–64)",
@@ -26,7 +26,7 @@ const en: { [K in keyof typeof ar]: string } = {
   capture: "Source read time — UTC ns", cut: "Original audit and outbox cuts", localAge: "Browser request elapsed including transport", ageNote: "Local request elapsed only; neither source-fact age nor a runtime-health verdict.",
   last: "Retained historical snapshot; current state is unknown while disconnected or after a failed read.", source: "Original source details", observation: "Publication", recoveryId: "Original recovery ID", publicationId: "Original publication ID", power: "Recorded power-start evidence", outage: "Original outage record", reasons: "Original UNKNOWN reasons", noReasons: "Known empty reason list", nativeNull: "Unknown (native null)",
   notRead: "Recovery publications have not been read yet.", badQuery: "Choose an integer from 1 to 64.", limitError: "The source refused the size. Lower it and read manually. No data was truncated and no page was skipped.", queryError: "The source refused the query.", changed: "The page cursor changed. Start a new read manually; no retry was made.",
-  cancel: "Cancel read", cancelled: "The read was cancelled; no retry was made.", previous: "Previous snapshot", next: "Next page", page: "Page", count: "Displayed publications", bound: "The local navigation-history bound was reached. Go back or begin a new read.", snapshot: "Historical publications read", yes: "Yes", no: "No",
+  cancel: "Cancel read", cancelled: "The read was cancelled; no retry was made.", previous: "Previous snapshot", next: "Next page", page: "Page", count: "Displayed publications", omitted: "Older snapshots no longer retained locally:", snapshot: "Historical publications read", yes: "Yes", no: "No",
 };
 function SourceText({ value, trusted = false }: { value: string; trusted?: boolean }) {
   return <bdi dir="ltr">{trusted ? value : strip_untrusted(value).text}</bdi>;
@@ -53,12 +53,20 @@ function Publication({ row, locale }: { row: RecoveryRow; locale: Locale }) {
   </article>;
 }
 
+/** Same actual navigation used by the panel and its retained-window control. */
+export function RecoveryNavigation({ history, locale, available, loading, previous, next }: {
+  history: RecoveryHistory<TimedRead<RecoveryPage>>; locale: Locale; available: boolean; loading: boolean;
+  previous: () => void; next: () => void;
+}) {
+  const a = locale === "ar" ? ar : en, page = history.snapshots[history.index]?.value ?? null;
+  return <><div className="pagination"><button onClick={previous} disabled={!available || loading || history.index === 0}>{a.previous}</button><span>{a.page} <SourceText value={(history.omitted + BigInt(history.index) + 1n).toString()} trusted /></span><button onClick={next} disabled={!available || loading || page?.next === null || page === null}>{a.next}</button></div><p className="muted">{a.paginationNote}</p>{history.omitted > 0n && <p className="recovery-history-omitted">{a.omitted} <SourceText value={history.omitted.toString()} trusted /></p>}</>;
+}
 export function RecoveryPanel({ client, locale, now, available }: { client: PortalReadClient; locale: Locale; now: number; available: boolean }) {
   const t = dictionary(locale), a = locale === "ar" ? ar : en;
   const [limit, setLimit] = useState("64"), [badQuery, setBadQuery] = useState(false);
-  const [snapshots, setSnapshots] = useState<TimedRead<RecoveryPage>[]>([]), [index, setIndex] = useState(0);
+  const [history, setHistory] = useState<RecoveryHistory<TimedRead<RecoveryPage>>>({ snapshots: [], index: 0, omitted: 0n });
   const [loading, setLoading] = useState(false), [error, setError] = useState<ReadError | null>(null);
-  const generation = useRef(0), snapshot = snapshots[index] ?? null, page = snapshot?.value ?? null;
+  const generation = useRef(0), snapshot = history.snapshots[history.index] ?? null, page = snapshot?.value ?? null;
   useEffect(() => () => { generation.current += 1; client.cancel(); }, [client]);
   useEffect(() => { if (!available) { generation.current += 1; client.cancel(); setLoading(false); } }, [available, client]);
   const read = async (query: RecoveryQuery, mode: "beginning" | "next" | "refresh") => {
@@ -66,9 +74,9 @@ export function RecoveryPanel({ client, locale, now, available }: { client: Port
     try {
       const result = await client.recovery(query);
       if (generation.current !== current || !available || document.hidden || !navigator.onLine) return;
-      if (mode === "beginning" || (mode === "refresh" && query.continuation === null)) { setSnapshots([result]); setIndex(0); }
-      else if (mode === "next") { setSnapshots(previous => [...previous.slice(0, index + 1), result]); setIndex(index + 1); }
-      else setSnapshots(previous => previous.map((entry, i) => i === index ? result : entry));
+      if (mode === "beginning" || (mode === "refresh" && query.continuation === null)) setHistory({ snapshots: [result], index: 0, omitted: 0n });
+      else if (mode === "next") setHistory(previous => recoveryHistoryAppend(previous, result));
+      else setHistory(previous => ({ ...previous, snapshots: previous.snapshots.map((entry, i) => i === previous.index ? result : entry) }));
     } catch (caught) {
       if (generation.current === current) setError(caught instanceof PortalReadError ? caught.code : "INVALID_RESPONSE");
     } finally { if (generation.current === current) setLoading(false); }
@@ -78,15 +86,15 @@ export function RecoveryPanel({ client, locale, now, available }: { client: Port
     return Number(limit);
   };
   const beginning = () => { const n = requestedLimit(); if (n !== null) void read(recoveryQuery(n), "beginning"); };
-  const next = () => { const n = requestedLimit(); if (n !== null && page?.next && index < 63) void read(recoveryQuery(n, page.next), "next"); };
+  const next = () => { const n = requestedLimit(); if (n !== null && page?.next) void read(recoveryQuery(n, page.next), "next"); };
   const refresh = () => { if (page !== null) void read(page.query, "refresh"); };
-  const previous = () => { if (index > 0) { setIndex(index - 1); setError(null); } };
+  const previous = () => { if (history.index > 0) { setHistory(current => recoveryHistoryPrevious(current)); setError(null); } };
   const cancel = () => { generation.current += 1; client.cancel(); setLoading(false); setError("CANCELLED"); };
   const errors: Partial<Record<ReadError, string>> = { AUTH_REQUIRED: t.auth, INVALID_RESPONSE: t.invalid, DEADLINE: t.deadline, PAGE_CHANGED: a.changed, LIMIT: a.limitError, BAD_REQUEST: a.queryError, CANCELLED: a.cancelled };
   const localAge = displayAgeMs(0n, snapshot?.timing ?? null, Math.max(now, performance.now()), available);
   return <section className="learning-panel" aria-label={a.title}>
     <div className="card"><h2>{a.title}</h2><p className="subtle-note">{a.note}</p><div className="table-controls"><label>{a.limit}<input type="number" min="1" max="64" step="1" value={limit} onChange={event => setLimit(event.target.value)} /></label><button onClick={beginning} disabled={!available || loading}>{a.beginning}</button><button onClick={refresh} disabled={!available || loading || page === null}>{a.refresh}</button>{loading && <button onClick={cancel}>{a.cancel}</button>}</div>{badQuery && <p role="alert">{a.badQuery}</p>}<p role="status">{loading ? t.loading : error !== null ? errors[error] ?? t.failed : page === null ? a.notRead : a.snapshot}</p></div>
     {page !== null && <><div className="card">{(!available || error !== null) && <p className="account-unknown">{a.last}</p>}<dl className="learning-summary"><div><dt>{a.capture}</dt><dd><SourceText value={page.asOfUtcNs.toString()} trusted /></dd></div><div><dt>{a.localAge}</dt><dd>{localAge === null ? t.unknown : <><SourceText value={localAge.toString()} trusted /> ms</>}</dd></div></dl><p className="muted">{a.ageNote}</p><details className="learning-details"><summary>{a.cut}</summary><RecoverySourceValue value={page.cut as unknown as Json} locale={locale} /></details></div>
-      <div className="card"><p>{a.count}: <SourceText value={page.rows.length.toString()} trusted /></p>{page.rows.length === 0 ? <p className="empty-state">{t.empty}</p> : page.rows.map(row => <Publication key={row.outboxSequence.toString()} row={row} locale={locale} />)}<div className="pagination"><button onClick={previous} disabled={!available || loading || index === 0}>{a.previous}</button><span>{a.page} <SourceText value={(index + 1).toString()} trusted /></span><button onClick={next} disabled={!available || loading || page.next === null || index >= 63}>{a.next}</button></div><p className="muted">{a.paginationNote}</p>{index >= 63 && page.next !== null && <p>{a.bound}</p>}</div></>}
+      <div className="card"><p>{a.count}: <SourceText value={page.rows.length.toString()} trusted /></p>{page.rows.length === 0 ? <p className="empty-state">{t.empty}</p> : page.rows.map(row => <Publication key={row.outboxSequence.toString()} row={row} locale={locale} />)}<RecoveryNavigation history={history} locale={locale} available={available} loading={loading} previous={previous} next={next} /></div></>}
   </section>;
 }

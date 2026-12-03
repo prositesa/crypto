@@ -61,7 +61,9 @@ class PatternRegistrationDocument(LabModel):
 
 
 class PatternRegistrationHold(StrEnum):
-    JOB_NOT_IN_ORIGINAL_BATCH = "JOB_NOT_IN_ORIGINAL_BATCH"
+    JOB_NOT_IN_ORIGINAL_BATCH = (  # fence-guard: REAL source-join reason.
+        "JOB_NOT_IN_ORIGINAL_BATCH"
+    )
     REGISTRATION_SOURCE_UNAVAILABLE = "REGISTRATION_SOURCE_UNAVAILABLE"
     REGISTRATION_SOURCE_KIND_UNSUPPORTED = "REGISTRATION_SOURCE_KIND_UNSUPPORTED"
     SOURCE_ALLOCATION_LIMIT = "SOURCE_ALLOCATION_LIMIT"
@@ -69,7 +71,9 @@ class PatternRegistrationHold(StrEnum):
     CORE_INGEST_CUT_UNAVAILABLE = "CORE_INGEST_CUT_UNAVAILABLE"
     CORE_REGISTRATION_RECEIPT_UNAVAILABLE = "CORE_REGISTRATION_RECEIPT_UNAVAILABLE"
     EXECUTABLE_MATCHING_DEFINITION_UNAVAILABLE = "EXECUTABLE_MATCHING_DEFINITION_UNAVAILABLE"
-    ORIGINAL_MATCHABLE_FACTS_UNAVAILABLE = "ORIGINAL_MATCHABLE_FACTS_UNAVAILABLE"
+    ORIGINAL_MATCHABLE_FACTS_UNAVAILABLE = (  # fence-guard: REAL missing source facts.
+        "ORIGINAL_MATCHABLE_FACTS_UNAVAILABLE"
+    )
     DISCOVERY_CONFIRMATION_TIME_SOURCE_UNAVAILABLE = (
         "DISCOVERY_CONFIRMATION_TIME_SOURCE_UNAVAILABLE"
     )
@@ -98,7 +102,7 @@ class PatternRegistrationRead:
     holds: tuple[PatternRegistrationHold, ...]
 
 
-_MISSING_PRODUCERS = (
+_MISSING_PRODUCERS = (  # fence-guard: REAL retained missing-source reasons.
     PatternRegistrationHold.CORE_REGISTRATION_RECEIPT_UNAVAILABLE,
     PatternRegistrationHold.EXECUTABLE_MATCHING_DEFINITION_UNAVAILABLE,
     PatternRegistrationHold.ORIGINAL_MATCHABLE_FACTS_UNAVAILABLE,
@@ -192,7 +196,9 @@ class PatternRegistrationAdapter:
             (index for index, original in enumerate(registered.jobs) if original == job), None
         )
         if target_index is None:
-            missing.append(PatternRegistrationHold.JOB_NOT_IN_ORIGINAL_BATCH)
+            missing.append(  # fence-guard: REAL missing registered job.
+                PatternRegistrationHold.JOB_NOT_IN_ORIGINAL_BATCH
+            )
         if source is None:
             missing.append(PatternRegistrationHold.REGISTRATION_SOURCE_UNAVAILABLE)
         elif source.kind != "LEARN_PATTERN_SOURCE_V1":

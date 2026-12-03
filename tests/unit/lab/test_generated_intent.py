@@ -72,6 +72,9 @@ from trader_lab.plan_source import (
 )
 from trader_lab.runner import AddressedCase
 
+# Independent product-contract pins for the original fixture operands.
+assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
+
 
 @dataclass(frozen=True, slots=True)
 class DeclaredRegistration:

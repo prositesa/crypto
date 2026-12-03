@@ -28,6 +28,10 @@ from trader_domain.lab_spec import JobSpec, RegistrationSource
 from trader_domain.lab_vocab import ResultContext
 from trader_domain.risk_intent import RiskBook
 
+# Independent product-contract pins for the original fixture operands.
+assert MAX_FRAME_BYTES == 262_144
+assert MAX_GRID_POINTS == 81
+
 lab_owner = lab_fixtures.lab_owner
 BYTE_ALLOCATION = 1024 * 1024
 

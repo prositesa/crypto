@@ -7,11 +7,15 @@ from trader.config.deferred import DEFERRED_KEYS
 from trader.config.keys import LAB_AI_MAX_JOBS_PER_DAY
 from trader.config.vocab import AiReach, KeyClass
 
+# Independent product-contract pins for the original fixture operands.
+assert LAB_AI_MAX_JOBS_PER_DAY.name == "lab.ai.max_jobs_per_day"
+assert LAB_AI_MAX_JOBS_PER_DAY.default.value == 10
+
 
 def test_ai_job_quota_is_registered_human_only() -> None:
     registry = default_registry()
     key = registry.resolve("lab.ai.max_jobs_per_day")
-    assert key is LAB_AI_MAX_JOBS_PER_DAY
+    assert key.name == "lab.ai.max_jobs_per_day"
     assert key.default.value == 10
     assert key.cls is KeyClass.H
     assert "BT15" in key.source

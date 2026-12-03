@@ -132,6 +132,9 @@ from trader_lab.plan_source import (
 from trader_lab.risk_source import CausalRiskSource, decode_risk_publications
 from trader_lab.runner import AddressedCase, BacktestMode, BacktestRunner, KernelResult
 
+# Independent product-contract pins for the original fixture operands.
+assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
+
 D = Decimal
 CAPITAL = D(10_000)
 FRAME = Timeframe.M15

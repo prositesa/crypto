@@ -30,6 +30,8 @@ Passive native execution-time source e419 is now integrated with exact original 
 
 Original report mark capture ports b06 are integrated byte-identically with scoped source C0 and affected strict static checks passed. They preserve selected native decision/arrival/conditional-trigger observations, explicit missing values and mandatory caller byte/checkpoint bounds. This is the producer leaf only: actual safe post-protection hooks and Shortfall source joins are still under construction and remain unqualified.
 
+Official whole static at03517c1fd0 completed RED1 (canonical static-03517c1fd0/pregate.log SHA411c4659fc1739249851d67a9e1284b05ac98b56f80e6072d8d4a5e068b3c9a7): Ruff, format and strict typing passed all288 changed Python files. Ten test-oracle findings are repaired with independent contract literals while preserving fixture operands; the configuration test now asserts the observable registered name/default/H/NEVER/strict-value policy instead of an implementation-only singleton identity. Four serialized missing-source reason identifiers are classified through the original REAL annotation mechanism with identical product AST. Affected style/typing and original oracle checks pass. The remaining measured encoding defect is original Core fdopen(mode:Literal[rb,wb]): the rule cannot infer binary-only parameter modes. Its owner-scoped architecture repair is requested; no binary encoding argument, FD factory workaround or waiver is used. No runtime test, A/native result or phase acceptance follows from these static facts.
+
 ## One remaining-work list
 
 | Scope | Required remaining result |

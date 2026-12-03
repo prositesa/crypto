@@ -1,5 +1,5 @@
 #!/usr/local/bin/python3 -I
-"""L10 artifact transactions; activation and native broker composition remain HELD.
+"""L10 artifact transactions: install, activate and rollback of Core/Portal releases.
 
 The deployed caller must be installed/bound by ROOT. Python ports below are
 composition seams, not authentication proofs: synthetic unit observations never
@@ -8,10 +8,20 @@ accepts no key, provider, shell, source-path or arbitrary command argument.
 The one named exception is the B10 CLI intake: a provider word from the closed
 CLI_PROVIDERS table, whose bundle is stored as DATA for the root installer and is
 never unpacked, installed or executed here.
+
+Activation (P6R-08) atomically points ``/data/releases/current`` at one
+INSTALLED/VERIFIED release after the install-time hash checks run again and Root's
+observed facts admit it (no LIVE authorization, compatible image/target/schemas,
+the same interpreter). Rollback flips ``current`` back to ``previous`` under the same
+checks, so a release whose schema range excludes the observed schema is refused.
+Both stay HELD while any measured P6S-21 timing value of the IMAGE is still None;
+they are never guessed. The supervisor selects ``current`` at its next start; no
+restart, health wait or automatic rollback is performed here.
 """
 
 from __future__ import annotations
 
+import ast
 import ctypes
 import errno
 import fcntl
@@ -78,8 +88,94 @@ _CLI_FIELDS: Final = frozenset(
 )
 
 
+CURRENT: Final = "current"
+PREVIOUS: Final = "previous"
+# P6S-21: the five measured IMAGE timing values (SafeBox activation and sbweb TLS). Read as
+# literal DATA from the root-owned IMAGE files, never executed or guessed.
+IMAGE_LIB: Final = Path("/usr/local/lib/trader-vps")
+ACTIVATION_TIMING_SOURCES: Final = (
+    ("sbox_release.py", ("START_CHECK_MS", "BUILD_JOB_MS", "EXPORT_JOB_MS", "RETIRE_JOB_MS")),
+    ("sbox_tls_control.py", ("TLS_INIT_MS",)),
+)
+_TIMING_SOURCE_LIMIT: Final = 4 * 1024 * 1024
+
+
 class ReleaseError(ValueError):
     """Closed error codes; never foreign output, argv, file content or paths."""
+
+
+def timing_values(source: bytes, names: tuple[str, ...]) -> tuple[int | None, ...]:
+    """Each named module-level constant exactly once, as a literal positive int or None."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        raise ReleaseError("TIMING_SOURCE_REFUSED") from None
+    found: dict[str, int | None] = {}
+    for node in tree.body:
+        if isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
+            target, value = node.target.id, node.value
+        elif (
+            isinstance(node, ast.Assign)
+            and len(node.targets) == 1
+            and isinstance(node.targets[0], ast.Name)
+        ):
+            target, value = node.targets[0].id, node.value
+        else:
+            continue
+        if target not in names:
+            continue
+        if target in found or not isinstance(value, ast.Constant):
+            raise ReleaseError("TIMING_SOURCE_REFUSED")
+        literal = value.value
+        if literal is None:
+            found[target] = None
+        elif type(literal) is int and literal > 0:
+            found[target] = literal
+        else:
+            raise ReleaseError("TIMING_SOURCE_REFUSED")
+    if set(found) != set(names):
+        raise ReleaseError("TIMING_SOURCE_REFUSED")
+    return tuple(found[name] for name in names)
+
+
+def _timing_source(path: Path) -> bytes:
+    """One root-owned IMAGE file under root-owned, non-writable ancestors."""
+    for directory in (*reversed(path.parent.parents), path.parent):
+        info = directory.lstat()
+        if not stat.S_ISDIR(info.st_mode) or info.st_uid != 0 or info.st_mode & 0o022:
+            raise ReleaseError("TIMING_SOURCE_REFUSED")
+    descriptor = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK | os.O_CLOEXEC)
+    try:
+        info = os.fstat(descriptor)
+        if (
+            not stat.S_ISREG(info.st_mode)
+            or info.st_uid != 0
+            or info.st_mode & 0o022
+            or info.st_size > _TIMING_SOURCE_LIMIT
+        ):
+            raise ReleaseError("TIMING_SOURCE_REFUSED")
+        parts: list[bytes] = []
+        count = 0
+        while count <= _TIMING_SOURCE_LIMIT:
+            part = os.read(descriptor, _TIMING_SOURCE_LIMIT + 1 - count)
+            if not part:
+                break
+            parts.append(part)
+            count += len(part)
+        if count > _TIMING_SOURCE_LIMIT:
+            raise ReleaseError("TIMING_SOURCE_REFUSED")
+        return b"".join(parts)
+    finally:
+        os.close(descriptor)
+
+
+def activation_timing() -> tuple[int, ...] | None:
+    """The five P6S-21 values, or None while any one is still unmeasured (activation HOLD)."""
+    values: list[int | None] = []
+    for name, keys in ACTIVATION_TIMING_SOURCES:
+        values.extend(timing_values(_timing_source(IMAGE_LIB / name), keys))
+    measured = tuple(value for value in values if value is not None)
+    return measured if len(measured) == len(values) else None
 
 
 def _hash(value: object) -> str:
@@ -545,6 +641,50 @@ def _records(
 
 def _result(row: dict[str, object]) -> dict[str, object]:
     return {**row, "runtime": "UNKNOWN", "active": "UNKNOWN"}
+
+
+def _link(root: Directory, name: str) -> str | None:
+    """The release a deploy-owned ``current``/``previous`` symlink names; None when absent."""
+    root.check()
+    try:
+        info = os.stat(name, dir_fd=root.fd, follow_symlinks=False)
+    except FileNotFoundError:
+        return None
+    if not stat.S_ISLNK(info.st_mode) or info.st_uid != root.owner:
+        raise ReleaseError("ACTIVE_LINK_REFUSED")
+    try:
+        return _version(os.readlink(name, dir_fd=root.fd))
+    except rm.BundleError:
+        raise ReleaseError("ACTIVE_LINK_REFUSED") from None
+
+
+def _set_link(root: Directory, name: str, version: str) -> None:
+    """Atomic same-directory replacement: a reader sees the old or the new link, never none."""
+    _version(version)
+    root.check()
+    temporary = "." + name + "-" + secrets.token_hex(16)
+    os.symlink(version, temporary, dir_fd=root.fd)
+    try:
+        os.replace(temporary, name, src_dir_fd=root.fd, dst_dir_fd=root.fd)
+    except BaseException:
+        with suppress(FileNotFoundError):
+            os.unlink(temporary, dir_fd=root.fd)
+        raise
+    os.fsync(root.fd)
+
+
+def _activation_result(
+    state: str, reason: str, version: str, previous: str | None = None
+) -> dict[str, object]:
+    # The supervisor selects ``current`` at its next start; this tool asserts no runtime.
+    return {
+        "state": state,
+        "reason": reason,
+        "version": version,
+        "previous": previous,
+        "runtime": "UNKNOWN",
+        "selection": "NEXT_SUPERVISOR_START",
+    }
 
 
 def _binary_hash(candidate: Directory) -> str:
@@ -1328,6 +1468,77 @@ class Receiver:
                     intake.close()
         return {"cli_bundles": bundles, "installed": "UNKNOWN", "incomplete_intake": incomplete}
 
+    def _installed(self, version: str) -> dict[str, object] | None:
+        for name, row in _records(self.root):
+            if name == version:
+                return row if row["state"] == "INSTALLED" and row["version"] == version else None
+        return None
+
+    def _admitted(self, version: str, row: dict[str, object]) -> dict[str, object] | None:
+        """Root's observed facts and the install-time hash checks, re-run on the release."""
+        bundle_hash = _hash(row["bundle_sha256"])
+        facts = self._facts(bundle_hash)
+        if facts is None:
+            return _activation_result("HOLD", "FACTS_UNKNOWN", version)
+        if facts.live_authorized:
+            return _activation_result("HOLD", "LIVE_HELD", version)
+        candidate = self.root.child(version)
+        try:
+            manifest = rm.parse_manifest(candidate.read(rm.MANIFEST_NAME, rm.MAX_MANIFEST))
+            if manifest.spec.version != version:
+                raise ReleaseError("RECEIPT_VERSION_REFUSED")
+            try:
+                rm.check_compatibility(manifest, facts.image, facts.target, dict(facts.schemas))
+            except rm.BundleError:
+                return _activation_result("REFUSED", "COMPATIBILITY_REFUSED", version)
+            self._verify(candidate, manifest, bundle_hash)
+            if _binary_hash(candidate) != facts.python_sha256:
+                raise ReleaseError("CANDIDATE_INTERPRETER_CHANGED")
+            candidate.check()
+        finally:
+            candidate.close()
+        return None
+
+    def activate(self, word: str) -> dict[str, object]:
+        """Point ``current`` at one verified INSTALLED release; ``previous`` keeps the old one."""
+        version = _version(word)
+        if activation_timing() is None:
+            return _activation_result("HOLD", "ACTIVATION_TIMING_UNQUALIFIED", version)
+        with self.root.lock():
+            row = self._installed(version)
+            if row is None:
+                return _activation_result("REFUSED", "NOT_INSTALLED", version)
+            current = _link(self.root, CURRENT)
+            if current == version:
+                return _activation_result("ACTIVE", "ALREADY_ACTIVE", version)
+            held = self._admitted(version, row)
+            if held is not None:
+                return held
+            if current is not None:
+                _set_link(self.root, PREVIOUS, current)
+            _set_link(self.root, CURRENT, version)
+            return _activation_result("ACTIVATED", "VERIFIED", version, current)
+
+    def rollback(self) -> dict[str, object]:
+        """Point ``current`` back at ``previous`` under the same checks (schema range included)."""
+        if activation_timing() is None:
+            return {"state": "HOLD", "reason": "ACTIVATION_TIMING_UNQUALIFIED"}
+        with self.root.lock():
+            target = _link(self.root, PREVIOUS)
+            if target is None:
+                return {"state": "REFUSED", "reason": "NO_PREVIOUS"}
+            row = self._installed(target)
+            if row is None:
+                return _activation_result("REFUSED", "NOT_INSTALLED", target)
+            current = _link(self.root, CURRENT)
+            held = self._admitted(target, row)
+            if held is not None:
+                return held
+            if current is not None and current != target:
+                _set_link(self.root, PREVIOUS, current)
+            _set_link(self.root, CURRENT, target)
+            return _activation_result("ACTIVATED", "ROLLED_BACK", target, current)
+
 
 def native_root() -> Directory:
     if sys.platform != "linux" or os.geteuid() != DEPLOY_UID or RELEASE_GROUP not in os.getgroups():
@@ -1383,41 +1594,56 @@ def _command_failure() -> str:
     return '{"state":"REFUSED","reason":"RELEASE_COMMAND_REFUSED"}\n'
 
 
+def _receiver_result(
+    root: Directory, words: tuple[str, ...]
+) -> tuple[dict[str, object], NativeReleasePorts | None]:
+    """Only the receiver verbs build the native ports; a HOLD verb consumes no port."""
+    if words[0] in {"cli-install", "cli-list"}:
+        return _cli_native_result(root, words), None
+    if words[0] == "activate" or words == ("rollback",):
+        if activation_timing() is None:
+            # Cheap HOLD before any port: the measured P6S-21 values are still absent.
+            return {"state": "HOLD", "reason": "ACTIVATION_TIMING_UNQUALIFIED"}, None
+    elif words != ("install",) and words[0] not in {"status", "list", "have"}:
+        return {"state": "HOLD", "reason": "NATIVE_RUNTIME_VERB_UNAVAILABLE"}, None
+    # The original Root channel supplies only observed metadata; absent schemas stay HOLD.
+    ports = NativeReleasePorts(root)
+    return _receiver_verb(Receiver(root, NativeCommands(), ports, ports), words), ports
+
+
+def _receiver_verb(receiver: Receiver, words: tuple[str, ...]) -> dict[str, object]:
+    if words == ("install",):
+        return receiver.install(read_bundle(sys.stdin.buffer))
+    if words[0] in {"status", "list"}:
+        return receiver.listing()
+    if words[0] == "have":
+        return receiver.have(words[1:])
+    return receiver.activate(words[1]) if len(words) == PAIR else receiver.rollback()
+
+
+def _exit_code(state: object) -> int:
+    if state == CLI_PENDING or state in {"STAGED", "HOLD"}:
+        return 78
+    return 1 if state in {"CLI_INSTALL_REFUSED", "REFUSED"} else 0
+
+
 def main() -> int:
     root = None
-    words: tuple[str, ...] = ()
     try:
         words = command(os.environ.get("SSH_ORIGINAL_COMMAND", ""))
         root = native_root()
-        # The original Root channel supplies only observed metadata; absent schemas stay HOLD.
-        ports = None
-        # Only the receiver verbs build the native ports; a HOLD verb consumes no port.
-        if words[0] in {"cli-install", "cli-list"}:
-            result = _cli_native_result(root, words)
-        elif words == ("install",) or words[0] in {"status", "list", "have"}:
-            ports = NativeReleasePorts(root)
-            receiver = Receiver(root, NativeCommands(), ports, ports)
-            if words == ("install",):
-                result = receiver.install(read_bundle(sys.stdin.buffer))
-            elif words[0] in {"status", "list"}:
-                result = receiver.listing()
-            else:
-                result = receiver.have(words[1:])
-        else:
-            result = {"state": "HOLD", "reason": "NATIVE_RUNTIME_VERB_UNAVAILABLE"}
+        result, ports = _receiver_result(root, words)
         if ports is not None and ports.last_reason is not None:
             result = {**result, "native_reason": ports.last_reason}
         output = json.dumps(result, sort_keys=True, separators=(",", ":")) + "\n"
         if len(output.encode("utf-8")) > rm.MAX_MANIFEST:
             raise ReleaseError("RESULT_LIMIT")
         sys.stdout.write(output)
-        final_state = result.get("state")
-        if final_state in {CLI_PENDING, "CLI_INSTALL_REFUSED"}:
-            return 78 if final_state == CLI_PENDING else 1
-        return 78 if result.get("state") in {"STAGED", "HOLD"} else 0
     except (OSError, ValueError, subprocess.SubprocessError):
         sys.stdout.write(_command_failure())
         return 78
+    else:
+        return _exit_code(result.get("state"))
     finally:
         if root is not None and root.fd >= 0:
             root.close()

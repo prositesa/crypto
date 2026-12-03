@@ -423,7 +423,8 @@ def test_native_command_port_has_clean_environment_closed_fds_and_no_output(
 def test_cli_unimplemented_runtime_verbs_stay_hold(
     root: release.Directory, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", "activate 1.0.0")
+    # activate/rollback are real since P6R-08 (test_release_activation.py); logs is not.
+    monkeypatch.setenv("SSH_ORIGINAL_COMMAND", "logs")
     monkeypatch.setattr(release, "native_root", lambda: root)
     assert release.main() == 78
     assert json.loads(capsys.readouterr().out) == {

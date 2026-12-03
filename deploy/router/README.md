@@ -10,8 +10,13 @@ not establish a built image, router transfer or C1-C7 acceptance.
 
 Without an activated release the image runs supervised SSH with state
 HELD_RELEASE_DECLARATION_UNAVAILABLE. Activation is L10's /data/releases/current
-symlink flip and stays HELD (it needs the PR20 store schema ranges); nothing here
-creates or repairs current. Core and portal are not auto-discovered from a made-up
+symlink flip and stays HELD until the five P6S-21 IMAGE timing values are measured
+(they are never guessed). Then `trader-release activate <v>` (deploy ForceCommand)
+re-runs the install hash checks and Root's observed facts (no LIVE, compatible
+image/target/schemas, same interpreter) and atomically replaces the deploy-owned
+current link, keeping the old one as previous; `rollback` flips back under the same
+checks. The supervisor selects current at its next start; this image creates or
+repairs nothing itself. Core and portal are not auto-discovered from a made-up
 manifest. When current exists, Core is declared from that release only if the
 receiver's own records are consistent: receipt INSTALLED/VERIFIED, manifest digest,
 format and version, deploy:coresock 0640 records, a deploy-owned venv interpreter.

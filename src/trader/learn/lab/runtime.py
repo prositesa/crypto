@@ -254,3 +254,146 @@ class LabBacktestRuntime:
     @property
     def release_ready(self) -> bool:
         return self._closing is not None and self._closing.done() and self._resources_released()
+
+
+class LabBacktestRecoveryError(RuntimeError):
+    """Original recovery result and independent callback/pool errors stay retained."""
+
+    def __init__(self, result: FailedBacktestRun | None, causes: tuple[BaseException, ...]) -> None:
+        super().__init__("LAB_RECOVERY_OPERATION_OR_READER_CLEANUP_FAILED")
+        self.result, self.causes = result, causes
+
+
+class LabBacktestRecovery:
+    """Observe saved lifecycle using this reader's original finite request budget.
+
+    No Root owner, recipe descriptor or worker is created. Original diagnostics
+    retain their execution deadlines and their identical-publication durability
+    retry. A held original admission remains held after this reader has joined.
+    """
+
+    def __init__(
+        self,
+        diagnostics: FileLabDiagnostics,
+        clock: Clock,
+        *,
+        batch_id: str,
+        job_sha256: str,
+        deadline_ns: int,
+        wait_ms: int,
+    ) -> None:
+        self.diagnostics, self.clock = diagnostics, clock
+        self.batch_id, self.job_sha256 = batch_id, job_sha256
+        self._deadline_ns, self.wait_ms = deadline_ns, wait_ms
+        self._loop = asyncio.get_running_loop()
+        self._job: RetainedJob[FailedBacktestRun | None] | None = None
+        self._started = self._closed = False
+        self._closing: asyncio.Task[None] | None = None
+        self._result: FailedBacktestRun | None = None
+        self._observed = False
+        self._operation_error: BaseException | None = None
+        self._error: BaseException | None = None
+
+    def _same_loop(self) -> None:
+        if asyncio.get_running_loop() is not self._loop:
+            raise RuntimeError("LAB_RECOVERY_LOOP_CHANGED")
+
+    def _operation(self) -> FailedBacktestRun | None:
+        try:
+            self._result = self.diagnostics.recover(self.batch_id, self.job_sha256)
+        except BaseException as error:
+            self._operation_error = error
+            raise
+        self._observed = True
+        return self._result
+
+    def _begin_close(self) -> asyncio.Task[None]:
+        self._closed = True
+        if self._closing is None:
+            self._closing = asyncio.create_task(self._finish())
+            self._closing.add_done_callback(_observe)
+        return self._closing
+
+    def _reader_joined(self) -> bool:
+        return self._job is None or self._job.physical_reaped
+
+    async def _finish(self) -> None:
+        errors: list[BaseException] = []
+        job = self._job
+        if job is not None:
+            try:
+                await job.quiesce()
+            except BaseException as error:  # noqa: BLE001 -- Drain failure cannot skip the actual pool join.
+                errors.append(error)
+            try:
+                await job.reap()
+            except BaseException as error:  # noqa: BLE001 -- Preserve independent physical reader cleanup failure.
+                errors.append(error)
+        if self._operation_error is not None and all(
+            error is not self._operation_error for error in errors
+        ):
+            errors.insert(0, self._operation_error)
+        if not self._reader_joined():
+            errors.append(RuntimeError("LAB_RECOVERY_READER_CUSTODY_REMAINS_UNKNOWN"))
+        if errors:
+            self._error = (
+                errors[0]
+                if len(errors) == 1 and isinstance(errors[0], Exception)
+                else LabBacktestRecoveryError(self._result, tuple(errors))
+            )
+            raise self._error
+
+    async def run(self) -> FailedBacktestRun | None:
+        """Read once; caller cancellation/timeout never cancels the native callback."""
+        self._same_loop()
+        if self._started or self._closed:
+            raise RuntimeError("LAB_RECOVERY_ONE_INVOCATION_ONLY")
+        self._started = True
+        admitted = False
+        try:
+            self._job = RetainedJob(self.clock, wait_ms=self.wait_ms)
+            self._job.start(self._operation, deadline_ns=self.deadline_ns)
+            admitted = True
+            await self._job.collect(deadline_ns=self.deadline_ns)
+        except BaseException as error:
+            # Observer cancellation/timeout is not a failed completed recovery.
+            # A native callback/start error remains distinct and blocks reuse.
+            if (
+                not admitted or (self._job is not None and self._job.last_error is not None)
+            ) and self._operation_error is None:
+                self._operation_error = error
+            self._begin_close()
+            if not isinstance(error, (Exception, asyncio.CancelledError)):
+                raise LabBacktestRecoveryError(self._result, (error,)) from error
+            raise
+        await self.close()
+        return self._result
+
+    async def close(self) -> FailedBacktestRun | None:
+        """Drain/join this same reader; repeated observers cannot discard cleanup."""
+        self._same_loop()
+        await asyncio.shield(self._begin_close())
+        return self._result
+
+    @property
+    def result(self) -> FailedBacktestRun | None:
+        return self._result
+
+    @property
+    def error(self) -> BaseException | None:
+        return self._error if self._error is not None else self._operation_error
+
+    @property
+    def deadline_ns(self) -> int:
+        """This invocation's original caller read deadline, without renewal."""
+        return self._deadline_ns
+
+    @property
+    def reader_released(self) -> bool:
+        """Only this reader's physical join; never original-worker retirement proof."""
+        return self._closing is not None and self._closing.done() and self._reader_joined()
+
+    @property
+    def release_ready(self) -> bool:
+        """Original HELD or any failed recovery stays unavailable after reader join."""
+        return self.reader_released and self._observed and self.error is None

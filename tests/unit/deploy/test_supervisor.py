@@ -1655,3 +1655,65 @@ def test_release_finish_ordinary_role_refusal_does_not_measure_declared_lifecycl
     answer = sup._release_finish(run, (os.geteuid(),) * 4, exit_code)
     assert answer["state"] == "REFUSED"
     assert answer["observation"] is None
+
+
+def test_confirmed_clock_floor_distinguishes_absence_from_loaded_zero(
+    runtime: sup.Supervisor,
+) -> None:
+    assert runtime.clock_floor_utc_ns() is None
+    runtime.state_dir.write("clock.mark", b"0")
+    loaded = sup._persisted_mark(runtime.state_dir)
+    assert loaded.value == 0
+    assert loaded.refused is False
+    owner = sup.Supervisor(
+        [row.spec for row in runtime.services.values()],
+        clock=runtime.clock,
+        keys=runtime.keys,
+        run=runtime.run_dir,
+        logs=runtime.logs,
+        state=runtime.state_dir,
+        heartbeat=runtime.heartbeat,
+        build_utc_ns=999_000_000_000,
+        watchdog_poll_s=2,
+    )
+    try:
+        assert owner.clock_floor_utc_ns() == 0
+        assert json.loads(owner._clock_report())["clock_floor_utc_ns"] == 0
+        assert owner.gate.floor_ns == 999_000_000_000  # Build floor is not the loaded mark.
+    finally:
+        owner.close()
+
+
+def test_failed_clock_directory_fsync_does_not_publish_volatile_mark(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runtime._persist(0, 17)
+    assert runtime.clock_floor_utc_ns() == 17
+    real_sync = os.fsync
+
+    def sync_then_report(fd: int) -> None:
+        real_sync(fd)
+        if fd == runtime.state_dir.fd:
+            raise OSError(errno.EIO, "actual clock directory sync report")
+
+    monkeypatch.setattr(os, "fsync", sync_then_report)
+    runtime._persist(60_000_000_000, 37)
+    assert runtime.mark == 37
+    assert runtime._confirmed_clock_floor == 17
+    assert runtime.clock_floor_utc_ns() is None
+    assert runtime.status(60_000_000_000)["clock_mark"] == "UNWRITTEN"
+    assert runtime.state_dir.read("clock.mark", 8192) == b"37"
+    monkeypatch.setattr(os, "fsync", real_sync)
+    runtime._persist(120_000_000_000, 29)
+    assert runtime.clock_floor_utc_ns() == 37
+    assert runtime.status(120_000_000_000)["clock_mark"] == "OK"
+
+
+def test_refused_clock_bytes_cannot_become_numeric_zero(
+    runtime: sup.Supervisor, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(sup, "CORE_UID", runtime.state_dir.uid)
+    runtime.state_dir.write("clock.mark", b"+0")
+    loaded = sup._persisted_mark(runtime.state_dir)
+    assert loaded.value is None
+    assert loaded.refused is True

@@ -68,6 +68,11 @@ KEY_LIMIT: Final = 1024
 LINE_LIMIT: Final = 8192
 CONTROL_LIMIT: Final = 1024
 READ_BYTES: Final = 65536
+CLOCK_ROOT_UID: Final = 0
+CLOCK_RUN: Final = Path("/run/trader-vps-clock")
+CLOCK_SOCKET: Final = "clock.sock"
+CLOCK_DIRECTORY_MODE: Final = 0o750
+CLOCK_SOCKET_MODE: Final = 0o660
 CORE_UID: Final = 1001
 PORTAL_UID: Final = 1002
 DEPLOY_UID: Final = 1003
@@ -642,16 +647,23 @@ def _mark_value(mark: bytes | None) -> int:
         raise SupervisorError("clock mark refused") from None
 
 
-def _persisted_mark(state: SafeDirectory) -> int | None:
-    """Actual L9 floor; None holds product starts when Core-writable state refuses it."""
+@dataclass(frozen=True, slots=True)
+class _PersistedClockMark:
+    value: int | None
+    refused: bool = False
+
+
+def _persisted_mark(state: SafeDirectory) -> _PersistedClockMark:
+    """One original read distinguishes absent bytes, a confirmed integer and refusal."""
     try:
-        return _mark_value(state.read("clock.mark", LINE_LIMIT))
+        raw = state.read("clock.mark", LINE_LIMIT)
+        return _PersistedClockMark(None if raw is None else _mark_value(raw))
     except (OSError, SupervisorError):
         # Core can write /data/state: its damage never stops SSH supervision and is
         # never repaired. Root- or self-owned state still refuses the bad mark.
         if state.uid != CORE_UID:
             raise
-        return None
+        return _PersistedClockMark(None, refused=True)
 
 
 def _failure(error: Exception) -> str:
@@ -2210,6 +2222,16 @@ class _InstallationRun:
     descendants: dict[int, int] = field(default_factory=dict)
 
 
+@dataclass(eq=False)
+class _ClockRead:
+    connection: socket.socket
+    child: Child
+    pidfd: int
+    request: bytearray = field(default_factory=bytearray)
+    response: bytes | None = None
+    sent: int = 0
+
+
 class Supervisor:
     """Single-threaded real process owner; IMAGE supplies verified release declarations."""
 
@@ -2282,14 +2304,15 @@ class Supervisor:
         self.logs, self.state_dir, self.heartbeat = logs, state, heartbeat
         self.poll_ns = None if watchdog_poll_s is None else watchdog_poll_s * NS
         self.jitter = random.SystemRandom().random if jitter is None else jitter
-        persisted = 0 if _maintenance else _persisted_mark(state)
+        persisted = _PersistedClockMark(None) if _maintenance else _persisted_mark(state)
         # A refused Core-writable mark holds product starts for this supervisor's
         # lifetime and is never rewritten; a failed mark write holds them until a
         # later write succeeds. Neither stops sshd nor touches a running child.
-        self._mark_refused, self._mark_unwritten = persisted is None, False
+        self._mark_refused, self._mark_unwritten = persisted.refused, False
+        self._confirmed_clock_floor = persisted.value
         now = clock.mono_ns()
-        self.gate = ClockGate(max(build_utc_ns, persisted or 0), now)
-        self.mark = persisted or 0
+        self.gate = ClockGate(max(build_utc_ns, persisted.value or 0), now)
+        self.mark = persisted.value or 0
         if self._mark_refused:
             self._log_mark_held(now)
         self.next_mark, self.next_status, self.next_watchdog = now, now, now
@@ -2298,6 +2321,11 @@ class Supervisor:
         self.selector = selectors.DefaultSelector()
         self.control: socket.socket | None = None
         self.control_identity: tuple[int, int] | None = None
+        self._clock_listener: socket.socket | None = None
+        self._clock_directory: SafeDirectory | None = None
+        self._clock_identity: tuple[int, int] | None = None
+        self._clock_token = object()
+        self._clock_reads: dict[socket.socket, _ClockRead] = {}
         self._requested_restarts: set[str] = set()
         self.helper_timeout_ns = (
             None if helper_cleanup_timeout_ms is None else helper_cleanup_timeout_ms * 1_000_000
@@ -3213,6 +3241,264 @@ class Supervisor:
             server.close()
             raise
 
+    def clock_floor_utc_ns(self) -> int | None:
+        """Last actually loaded or fully synced floor; no gate/readiness assertion."""
+        if self._maintenance or self._mark_refused or self._mark_unwritten:
+            return None
+        return self._confirmed_clock_floor
+
+    def _clock_report(self) -> bytes:
+        status = self.status(self.clock.mono_ns())
+        value = {
+            "schema": status["schema"],
+            "ts_mono_ns": status["ts_mono_ns"],
+            "clock_mark": status["clock_mark"],
+            "clock_floor_utc_ns": self.clock_floor_utc_ns(),
+        }
+        return json.dumps(value, separators=(",", ":")).encode("ascii") + b"\n"
+
+    def listen_clock(self, directory: SafeDirectory) -> None:
+        """IMAGE supplies one fixed Root:Core parent, separate from privileged supctl."""
+        if (
+            os.geteuid() != CLOCK_ROOT_UID
+            or self._clock_listener is not None
+            or directory.path != CLOCK_RUN
+        ):
+            raise SupervisorError("clock read binding refused")
+        directory.check()
+        info = os.fstat(directory.fd)
+        if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (
+            CLOCK_ROOT_UID,
+            CORE_UID,
+            CLOCK_DIRECTORY_MODE,
+        ):
+            raise SupervisorError("clock read parent refused")
+        path = directory.path / CLOCK_SOCKET
+        if path.exists() or path.is_symlink():
+            raise SupervisorError("existing clock endpoint refused")
+        listener = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+        identity: tuple[int, int] | None = None
+        try:
+            listener.bind(str(path))
+            bound = path.lstat()
+            identity = bound.st_dev, bound.st_ino
+            os.chown(path, CLOCK_ROOT_UID, CORE_UID, follow_symlinks=False)
+            path.chmod(CLOCK_SOCKET_MODE, follow_symlinks=False)
+            directory.check()
+            current = path.lstat()
+            if (
+                (current.st_dev, current.st_ino) != identity
+                or not stat.S_ISSOCK(current.st_mode)
+                or (current.st_uid, current.st_gid, stat.S_IMODE(current.st_mode), current.st_nlink)
+                != (CLOCK_ROOT_UID, CORE_UID, CLOCK_SOCKET_MODE, 1)
+            ):
+                raise SupervisorError("clock bound endpoint changed")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+            listener.listen(8)  # Existing L9 control backlog; not a time budget.
+            listener.setblocking(False)  # noqa: FBT003 -- Native socket API.
+            self.selector.register(listener, selectors.EVENT_READ, self._clock_token)
+        except BaseException as original:
+            failures: list[BaseException] = [original]
+            try:
+                listener.close()
+            except OSError as failure:
+                failures.append(failure)
+            if identity is not None:
+                try:
+                    current = path.lstat()
+                    if (current.st_dev, current.st_ino) != identity:
+                        raise SupervisorError("clock endpoint cleanup identity refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                    path.unlink()
+                except (OSError, SupervisorError) as failure:
+                    failures.append(failure)
+            if len(failures) > 1:
+                raise BaseExceptionGroup(
+                    "clock listener setup and cleanup failed", failures
+                ) from None
+            raise
+        self._clock_listener, self._clock_directory, self._clock_identity = (
+            listener,
+            directory,
+            identity,
+        )
+
+    def _clock_endpoint_check(self) -> None:
+        directory = self._clock_directory
+        if directory is None:
+            raise SupervisorError("clock read owner unavailable")
+        directory.check()
+        info = (directory.path / CLOCK_SOCKET).lstat()
+        if (
+            (info.st_dev, info.st_ino) != self._clock_identity
+            or not stat.S_ISSOCK(info.st_mode)
+            or (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode), info.st_nlink)
+            != (CLOCK_ROOT_UID, CORE_UID, CLOCK_SOCKET_MODE, 1)
+        ):
+            raise SupervisorError("clock endpoint identity refused")
+
+    def _clock_child(self, child: Child) -> None:
+        row = self.services.get("core")
+        if (
+            self.stopping_at is not None
+            or row is None
+            or row.child is not child
+            or row.kill_at is not None
+        ):
+            raise SupervisorError("clock Core owner retired")
+        # Actual parent custody, not a PID from a request or a claimed Child record.
+        if os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT) is not None:
+            raise SupervisorError("clock Core child ended")
+
+    def _clock_current(self, read: _ClockRead) -> None:
+        self._clock_endpoint_check()
+        self._clock_child(read.child)
+        pid, uid, gid = struct.unpack(
+            "3i", read.connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+        )
+        if (pid, uid, gid) != (read.child.pid, CORE_UID, CORE_UID) or select.select(
+            [read.pidfd], [], [], 0
+        )[0]:
+            raise SupervisorError("clock Core peer changed")
+
+    def _clock_accept(self) -> None:
+        listener = self._clock_listener
+        if listener is None:
+            return
+        try:
+            connection, _address = listener.accept()
+        except BlockingIOError:
+            return
+        pidfd = -1
+        try:
+            self._clock_endpoint_check()
+            row = self.services.get("core")
+            if row is None or row.child is None or self._clock_reads:
+                raise SupervisorError("clock read admission refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+            child = row.child
+            self._clock_child(child)
+            pid, uid, gid = struct.unpack(
+                "3i", connection.getsockopt(socket.SOL_SOCKET, socket.SO_PEERCRED, 12)
+            )
+            if (pid, uid, gid) != (child.pid, CORE_UID, CORE_UID):
+                raise SupervisorError("clock read peer refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+            pidfd = _owned_pidfd(pid)
+            connection.setblocking(False)  # noqa: FBT003 -- Selector owns this finite exchange.
+            read = _ClockRead(connection, child, pidfd)
+            self._clock_current(read)
+            self.selector.register(connection, selectors.EVENT_READ, read)
+            self._clock_reads[connection] = read
+        except BaseException as original:
+            self._clock_reads.pop(connection, None)
+            failures: list[BaseException] = []
+            try:
+                with suppress(KeyError):
+                    self.selector.unregister(connection)
+            except (OSError, ValueError) as failure:
+                failures.append(failure)
+            try:
+                connection.close()
+            except OSError as failure:
+                failures.append(failure)
+            if pidfd >= 0:
+                try:
+                    os.close(pidfd)
+                except OSError as failure:
+                    failures.append(failure)
+            if failures:
+                raise BaseExceptionGroup(
+                    "clock admission and cleanup failed", [original, *failures]
+                ) from None
+            if not isinstance(original, (OSError, SupervisorError)):
+                raise
+
+    def _clock_retire(self, read: _ClockRead, original: BaseException | None = None) -> None:
+        if self._clock_reads.pop(read.connection, None) is None:
+            return
+        failures: list[BaseException] = []
+        for operation in (
+            lambda: self.selector.unregister(read.connection),
+            read.connection.close,
+            lambda: os.close(read.pidfd),
+        ):
+            try:
+                operation()
+            except (OSError, ValueError, KeyError) as failure:
+                failures.append(failure)
+        read.pidfd = -1
+        if failures:
+            if original is not None:
+                failures.insert(0, original)
+            raise BaseExceptionGroup("clock exchange cleanup failed", failures)
+
+    def _clock_io(self, read: _ClockRead) -> None:
+        try:
+            self._clock_current(read)
+            if read.response is None:
+                piece = _source_control_piece(read.connection)
+                read.request.extend(piece)
+                if len(read.request) > CONTROL_LIMIT:
+                    raise SupervisorError("clock frame refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                if piece:
+                    return  # EOF is required before the closed opcode can be answered.
+                if not read.request.endswith(b"\n") or _object(bytes(read.request)) != {
+                    "verb": "clock.floor"
+                }:
+                    raise SupervisorError("clock purpose refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                read.response = b""  # Snapshot at the first actual write, not at parse time.
+                self.selector.modify(read.connection, selectors.EVENT_WRITE, read)
+            else:
+                if not read.response:
+                    read.response = self._clock_report()
+                    if len(read.response) > READ_BYTES:
+                        raise SupervisorError("clock reply bound refused")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                elif self._maintenance or self._mark_refused or self._mark_unwritten:
+                    raise SupervisorError("clock source became unavailable")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                sent = read.connection.send(read.response[read.sent :])
+                if sent <= 0:
+                    raise SupervisorError("clock response made no progress")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                read.sent += sent
+                if read.sent == len(read.response):
+                    self._clock_retire(read)
+        except BlockingIOError:
+            return
+        except (OSError, SupervisorError) as original:
+            self._clock_retire(read, original)
+
+    def _clock_prune(self) -> None:
+        for read in tuple(self._clock_reads.values()):
+            try:
+                self._clock_current(read)
+            except (OSError, SupervisorError) as original:
+                self._clock_retire(read, original)
+
+    def _close_clock_channel(self) -> None:
+        failures: list[BaseException] = []
+        for read in tuple(self._clock_reads.values()):
+            try:
+                self._clock_retire(read)
+            except BaseException as failure:  # noqa: BLE001 -- Close all independent owned FDs.
+                failures.append(failure)
+        listener, self._clock_listener = self._clock_listener, None
+        if listener is not None:
+            try:
+                self.selector.unregister(listener)
+            except (OSError, ValueError, KeyError) as failure:
+                failures.append(failure)
+            try:
+                listener.close()
+            except OSError as failure:
+                failures.append(failure)
+            try:
+                self._clock_endpoint_check()
+                directory = self._clock_directory
+                if directory is None:
+                    raise SupervisorError("clock cleanup directory unavailable")  # noqa: TRY301 -- Keep this refusal inside its owned cleanup lifetime.
+                (directory.path / CLOCK_SOCKET).unlink()
+            except (OSError, SupervisorError) as failure:
+                failures.append(failure)
+            self._clock_directory, self._clock_identity = None, None
+        if failures:
+            raise BaseExceptionGroup("clock channel cleanup failed", failures)
+
     def status(self, now: int) -> dict[str, object]:
         return {
             "schema": 1,
@@ -3598,6 +3884,7 @@ class Supervisor:
         now, wall = self.clock.mono_ns(), self.clock.wall_ns()
         ready = self.gate.ready(wall, now)
         self._reap(now)
+        self._clock_prune()
         self._helper_tick(now)
         self._installation_tick(now)
         if self._portal_tls is not None:
@@ -3649,6 +3936,7 @@ class Supervisor:
                     self._mark_unwritten = True
                     self._log_mark_held(now)
             else:
+                self._confirmed_clock_floor = self.mark
                 self._mark_unwritten = False
         if now >= self.next_status:
             self.next_status = now + STATUS_INTERVAL * NS
@@ -3810,6 +4098,10 @@ class Supervisor:
     def _dispatch_event(self, data: object) -> None:
         if data is None:
             self._control_request(self.clock.mono_ns())
+        elif data is self._clock_token:
+            self._clock_accept()
+        elif isinstance(data, _ClockRead):
+            self._clock_io(data)
         elif self._portal_tls is not None and data is self._portal_tls:
             try:
                 self._portal_tls.drain()
@@ -3869,6 +4161,10 @@ class Supervisor:
             primary = failure
         finally:
             try:
+                self._close_clock_channel()
+            except BaseException as failure:  # noqa: BLE001 -- Retire read-only channels independently of child cleanup.
+                failed("clock channel", failure)
+            try:
                 if (
                     any(row.child is not None for row in self.services.values())
                     or self._installation_run is not None
@@ -3924,7 +4220,7 @@ class Supervisor:
         del number, frame
         self.stop(self.clock.mono_ns())
 
-    def close(self) -> None:
+    def close(self) -> None:  # noqa: C901 -- Original retirement checks plus independent clock FD cleanup.
         """Close descriptors only after orderly stop or abort has reaped children."""
         if self._portal_tls is not None:
             self._portal_tls.close()
@@ -3946,17 +4242,31 @@ class Supervisor:
         if self._helper_barrier is not None:
             self._helper_barrier.close()
             self._helper_barrier = None
-        if self.control is not None:
-            self.selector.unregister(self.control)
-            self.control.close()
-            path = self.run_dir.path / "control.sock"
-            info = path.lstat()
-            if (info.st_dev, info.st_ino) != self.control_identity:
-                raise SupervisorError("control endpoint identity refused")
-            path.unlink()
-        self.selector.close()
-        self.logs.close()
-        self.keys.close()
+        clock_failure: BaseException | None = None
+        try:
+            self._close_clock_channel()
+        except BaseException as failure:  # noqa: BLE001 -- Still attempt every original resource cleanup.
+            clock_failure = failure
+        try:
+            if self.control is not None:
+                self.selector.unregister(self.control)
+                self.control.close()
+                path = self.run_dir.path / "control.sock"
+                info = path.lstat()
+                if (info.st_dev, info.st_ino) != self.control_identity:
+                    raise SupervisorError("control endpoint identity refused")  # noqa: TRY301 -- Preserve original refusal through clock cleanup.
+                path.unlink()
+            self.selector.close()
+            self.logs.close()
+            self.keys.close()
+        except BaseException as failure:
+            if clock_failure is not None:
+                raise BaseExceptionGroup(
+                    "clock and supervisor cleanup failed", [clock_failure, failure]
+                ) from None
+            raise
+        if clock_failure is not None:
+            raise clock_failure
 
 
 class ImageRoleNotLiveError(SupervisorError):

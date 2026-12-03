@@ -2181,6 +2181,102 @@ def _prepare_tool_parent() -> None:
         os.close(parent)
 
 
+_CLOCK_RUN: Final = Path("/run/trader-vps-clock")
+_CLOCK_OWNER_UID: Final = 0
+
+
+def _retire_clock_socket(directory: int) -> None:
+    """Only the fixed managed dead socket; live or unexpected objects stay untouched."""
+    try:
+        before = os.stat("clock.sock", dir_fd=directory, follow_symlinks=False)
+    except FileNotFoundError:
+        return
+    if not stat.S_ISSOCK(before.st_mode) or (
+        before.st_uid,
+        before.st_gid,
+        stat.S_IMODE(before.st_mode),
+        before.st_nlink,
+    ) != (_CLOCK_OWNER_UID, CORE_UID, 0o660, 1):
+        raise ImageError("existing clock object refused")
+    probe = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        probe.setblocking(False)  # noqa: FBT003 -- No startup wait or new H budget.
+        if probe.connect_ex(str(_CLOCK_RUN / "clock.sock")) != errno.ECONNREFUSED:
+            raise ImageError("clock endpoint still live or unavailable")
+    finally:
+        primary = sys.exception()
+        try:
+            probe.close()
+        except OSError as failure:
+            if primary is not None:
+                raise BaseExceptionGroup(
+                    "clock stale check and close failed", [primary, failure]
+                ) from None
+            raise
+    after = os.stat("clock.sock", dir_fd=directory, follow_symlinks=False)
+    if (after.st_dev, after.st_ino, after.st_mode, after.st_uid, after.st_gid, after.st_nlink) != (
+        before.st_dev,
+        before.st_ino,
+        before.st_mode,
+        before.st_uid,
+        before.st_gid,
+        before.st_nlink,
+    ):
+        raise ImageError("clock stale endpoint changed")
+    os.unlink("clock.sock", dir_fd=directory)
+    os.fsync(directory)
+
+
+def _prepare_clock_parent(k: Kernel) -> kernel_types.SafeDirectory:
+    """Provision only the fixed read endpoint parent; never alter Core/supctl groups."""
+    require_root()
+    parent = os.open(_CLOCK_RUN.parent, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC)
+    child = -1
+    try:
+        info = os.fstat(parent)
+        if info.st_uid != _CLOCK_OWNER_UID or info.st_mode & 0o022:
+            raise ImageError("clock runtime parent refused")
+        created = False
+        try:
+            os.mkdir(_CLOCK_RUN.name, 0o750, dir_fd=parent)
+            created = True
+        except FileExistsError:
+            pass
+        child = os.open(
+            _CLOCK_RUN.name,
+            os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            dir_fd=parent,
+        )
+        if created:
+            os.fchown(child, _CLOCK_OWNER_UID, CORE_UID)
+            os.fchmod(child, 0o750)
+            os.fsync(child)
+            os.fsync(parent)
+        info = os.fstat(child)
+        named = os.stat(_CLOCK_RUN.name, dir_fd=parent, follow_symlinks=False)
+        if (info.st_uid, info.st_gid, stat.S_IMODE(info.st_mode)) != (
+            _CLOCK_OWNER_UID,
+            CORE_UID,
+            0o750,
+        ) or (info.st_dev, info.st_ino) != (named.st_dev, named.st_ino):
+            raise ImageError("clock runtime directory refused")
+        _retire_clock_socket(child)
+    finally:
+        primary = sys.exception()
+        failures: list[BaseException] = []
+        for descriptor in (child, parent):
+            if descriptor >= 0:
+                try:
+                    os.close(descriptor)
+                except OSError as failure:
+                    failures.append(failure)
+        if failures:
+            if primary is not None:
+                failures.insert(0, primary)
+            raise BaseExceptionGroup("clock parent setup and cleanup failed", failures)
+    return k.SafeDirectory(_CLOCK_RUN, _CLOCK_OWNER_UID)
+
+
 def _vps_directory_inputs(
     k: Kernel,
     handles: list[kernel_types.SafeDirectory],
@@ -3154,6 +3250,14 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
                     + "\n"
                 )
                 sys.stdout.flush()
+        clock_parent = None
+        if not maintenance and any(spec.name == "core" for spec in specs):
+            try:
+                clock_parent = _prepare_clock_parent(k)
+                handles.append(clock_parent)
+            except (OSError, ValueError):
+                maintenance = True
+                sys.stdout.write('{"event":"image","state":"CLOCK_READ_HELD"}\n')
         instance = _vps_supervisor(
             k,
             specs,
@@ -3178,6 +3282,8 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
         if release_channel:
             instance.bind_release_channel()
         instance.listen(SUPCTL_GID)
+        if clock_parent is not None and not maintenance:
+            instance.listen_clock(clock_parent)
         instance.serve()
     finally:
         try:
@@ -3185,9 +3291,17 @@ def run_services(  # noqa: C901, PLR0912, PLR0915 -- One native constructor, SSH
                 if instance is not None:
                     instance.close()
             finally:
-                keys.close()
-                for handle in reversed(handles):
-                    handle.close()
+                original = sys.exception()
+                failures: list[BaseException] = []
+                for operation in (keys.close, *(handle.close for handle in reversed(handles))):
+                    try:
+                        operation()
+                    except BaseException as failure:  # noqa: BLE001 -- The new clock parent must not hide other owned cleanup.
+                        failures.append(failure)
+                if failures:
+                    if original is not None:
+                        failures.insert(0, original)
+                    raise BaseExceptionGroup("IMAGE owned directory cleanup failed", failures)
         finally:
             if channel is not None:
                 original = sys.exception()

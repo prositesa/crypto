@@ -8,6 +8,7 @@ import errno
 import json
 import os
 import select
+import socket
 import subprocess
 import sys
 from pathlib import Path
@@ -1041,3 +1042,102 @@ def _release_assert_actual_test_close(close: Callable[[int], None], descriptor: 
 
 def test_image_supervisor_pins_its_subject_constants_2() -> None:
     assert image.DEPLOY_UID == 1003
+
+
+def test_clock_parent_is_fixed_private_read_path_without_group_adoption(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(image, "require_root", lambda: None)  # Ordinary role DATA, no IMAGE proof.
+    monkeypatch.setattr(image, "_CLOCK_RUN", tmp_path / "clock-read")
+    monkeypatch.setattr(image, "_CLOCK_OWNER_UID", os.geteuid())
+    monkeypatch.setattr(image, "CORE_UID", os.getegid())
+    owner = image._prepare_clock_parent(cast("image.Kernel", kernel))
+    try:
+        info = os.fstat(owner.fd)
+        assert (info.st_uid, info.st_gid, info.st_mode & 0o777) == (
+            os.geteuid(),
+            os.getegid(),
+            0o750,
+        )
+    finally:
+        owner.close()
+    (tmp_path / "clock-read").chmod(0o700)
+    with pytest.raises(image.ImageError, match="directory refused"):
+        image._prepare_clock_parent(cast("image.Kernel", kernel))
+    assert (tmp_path / "clock-read").stat().st_mode & 0o777 == 0o700
+
+
+def test_clock_parent_sync_and_actual_close_failures_are_both_visible(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "_CLOCK_RUN", tmp_path / "clock-read")
+    monkeypatch.setattr(image, "_CLOCK_OWNER_UID", os.geteuid())
+    monkeypatch.setattr(image, "CORE_UID", os.getegid())
+    real_open, real_close, real_sync = os.open, os.close, os.fsync
+    opened: list[int] = []
+    closed: list[int] = []
+
+    def observed_open(
+        path: str | bytes | os.PathLike[str] | os.PathLike[bytes],
+        flags: int,
+        mode: int = 0o777,
+        *,
+        dir_fd: int | None = None,
+    ) -> int:
+        fd = real_open(path, flags, mode, dir_fd=dir_fd)
+        opened.append(fd)
+        return fd
+
+    def sync_then_fail(fd: int) -> None:
+        real_sync(fd)
+        raise OSError(errno.EIO, "clock parent fsync")
+
+    def close_then_fail(fd: int) -> None:
+        real_close(fd)
+        closed.append(fd)
+        raise OSError(errno.EIO, "clock parent actual close")
+
+    monkeypatch.setattr(os, "open", observed_open)
+    monkeypatch.setattr(os, "fsync", sync_then_fail)
+    monkeypatch.setattr(os, "close", close_then_fail)
+    with pytest.raises(BaseExceptionGroup) as failure:
+        image._prepare_clock_parent(cast("image.Kernel", kernel))
+    assert "clock parent fsync" in str(failure.value.exceptions[0])
+    assert len(failure.value.exceptions) == 3
+    assert sorted(opened) == sorted(closed)
+    assert len(closed) == len(set(closed))
+    for fd in opened:
+        with pytest.raises(OSError, match="Bad file descriptor"):
+            os.fstat(fd)
+
+
+def test_clock_provision_retires_only_managed_dead_socket_and_preserves_live_or_foreign(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(image, "require_root", lambda: None)
+    monkeypatch.setattr(image, "_CLOCK_RUN", tmp_path / "clock-read")
+    monkeypatch.setattr(image, "_CLOCK_OWNER_UID", os.geteuid())
+    monkeypatch.setattr(image, "CORE_UID", os.getegid())
+    k = cast("image.Kernel", kernel)
+    parent = image._prepare_clock_parent(k)
+    parent.close()
+    path = tmp_path / "clock-read" / "clock.sock"
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as dead:
+        dead.bind(str(path))
+        path.chmod(0o660)
+    parent = image._prepare_clock_parent(k)
+    parent.close()
+    assert not path.exists()
+    with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as live:
+        live.bind(str(path))
+        path.chmod(0o660)
+        live.listen(1)
+        identity = path.stat().st_ino
+        with pytest.raises(image.ImageError, match="still live"):
+            image._prepare_clock_parent(k)
+        assert path.stat().st_ino == identity
+    path.chmod(0o600)
+    with pytest.raises(image.ImageError, match="existing clock object"):
+        image._prepare_clock_parent(k)
+    assert path.stat().st_ino == identity

@@ -83,6 +83,8 @@ def raw_moments(values: Sequence[ReportNumber]) -> RawMoments | None:
     if len(rows) < MIN_VARIANCE_OBSERVATIONS:
         return None
     with localcontext(LEARN_CTX):
+        if all(value == rows[0] for value in rows):
+            return RawMoments(len(rows), +rows[0], D(0), None, None, None)
         mean = _mean(rows)
         centered = tuple(value - mean for value in rows)
         m2 = _mean(tuple(x * x for x in centered))
@@ -405,6 +407,8 @@ def politis_white_block(
     if n < MIN_PW_OBSERVATIONS:
         return None
     with localcontext(LEARN_CTX):
+        if all(value == rows[0] for value in rows):
+            return None
         mean = _mean(rows)
         centered = tuple(value - mean for value in rows)
         run = max(MIN_CORRELATION_RUN, int(D(n).log10()))

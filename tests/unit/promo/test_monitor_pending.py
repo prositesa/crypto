@@ -185,13 +185,12 @@ class UnitObservations:
         documents = tuple(
             major_source(
                 payload,
-                source_ref=event_id + ":" + str(index),
                 change_ref=registered.prm_record_id,
                 version_ref=registered.version_id,
                 observed_ns=utc,
                 available_ns=utc,
             )
-            for index, payload in enumerate(payloads[:1] if partial else payloads)
+            for payload in (payloads[:1] if partial else payloads)
         )
         self.references[event_id] = publish(
             self.store,

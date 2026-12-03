@@ -171,7 +171,6 @@ async def _case_test_cold_observe_missing_owners_is_durable_without_an_invented_
         assert result.missing_owners == (
             "EFFECTIVE_POLICY_OWNER",
             "FORWARD_FAMILY_OWNER",
-            "OBSERVE_READINESS_OWNER",
             "STRATEGY_REGISTRY_OWNER",
         )
         assert result.context.kind == "CORE_CONTEXT_V2"

@@ -31,10 +31,13 @@ __all__ = ["runtime"]
 
 
 def composition(
-    store: ExecutionStoreRuntime, *, current: PromotionOwnerPorts | None = None
+    store: ExecutionStoreRuntime,
+    *,
+    current: PromotionOwnerPorts | None = None,
+    owner: WriterThread | None = None,
 ) -> PromotionRuntime:
     return PromotionRuntime(
-        store.core_writer,
+        store.core_writer if owner is None else owner,
         max_definition_bytes=BOUND,
         max_audit_rows=4096,
         max_origin_records=64,
@@ -95,6 +98,7 @@ async def _case_test_constructor_only_composes_same_original_objects_without_wri
 ) -> None:
     await case(runtime)
     before, financial = counts(runtime), effects(runtime)
+    owner = runtime.core_writer
 
     def forbidden(*_args: object, **_kwargs: object) -> None:
         pytest.fail("PromotionRuntime construction opened a Store job")
@@ -102,7 +106,7 @@ async def _case_test_constructor_only_composes_same_original_objects_without_wri
     with monkeypatch.context() as patch:
         patch.setattr(WriterThread, "call", forbidden)
         patch.setattr(WriterThread, "run", forbidden)
-        composed = composition(runtime)
+        composed = composition(runtime, owner=owner)
     owners = composed.desk.owners
     assert isinstance(owners, OriginalPromotionOwners)
     assert composed.owner is composed.desk.repository.owner is runtime.core_writer

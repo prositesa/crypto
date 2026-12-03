@@ -203,6 +203,8 @@ async def _case_test_controlled_applicability_matches_core_approval_with_other_o
     _, held, _, native, effect = await _accepted_data(runtime)
     source, deadline = _owner(runtime), _deadline(runtime)
     operation = approved_effect_operation_id(native)
+    repository = PromotionRepository(runtime.core_writer)
+    owner = repository.owner
 
     def read(writer: WriterConnection) -> None:
         with writer.transaction():
@@ -210,7 +212,6 @@ async def _case_test_controlled_applicability_matches_core_approval_with_other_o
                 writer, effect, operation_id=operation, deadline_ns=deadline
             )
             assert isinstance(found, HumanPromotionApproval)
-            repository = PromotionRepository(runtime.core_writer)
             snapshot = repository.capture_pending(
                 writer, effect.version_id, effect.niche_id, deadline_ns=deadline
             )
@@ -234,7 +235,7 @@ async def _case_test_controlled_applicability_matches_core_approval_with_other_o
             assert not CorePromotionDesk._approval(wrong)
 
     before = _counts(runtime)
-    runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     assert _counts(runtime) == before
 
 

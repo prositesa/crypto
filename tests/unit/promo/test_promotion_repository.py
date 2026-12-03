@@ -2132,18 +2132,20 @@ async def _case_test_public_pending_reads_reuse_the_same_original_caller_full_jo
     request = _source(runtime)
     repository = PromotionRepository(runtime.core_writer)
     result = await _evaluate(repository, request)
+    owner = repository.owner
+    deadline = runtime.clock.monotonic_ns() + _WAIT_NS
 
     def pending(writer: WriterConnection) -> None:
         with writer.transaction():
-            assert runtime.core_writer.audit_connection_is_owned(writer)
+            assert owner.audit_connection_is_owned(writer)
             before = AuditLog(writer, runtime.clock).head()
             snapshot = repository.capture_pending(
                 writer,
                 request.version_id,
                 request.niche_id,
-                deadline_ns=_WAIT_NS,
+                deadline_ns=deadline,
             )
-            original = repository.operation_pending(writer, "operation1", deadline_ns=_WAIT_NS)
+            original = repository.operation_pending(writer, "operation1", deadline_ns=deadline)
             assert isinstance(snapshot, PromotionSnapshot)
             assert snapshot.state == result.decision.state
             assert original == result
@@ -2152,28 +2154,30 @@ async def _case_test_public_pending_reads_reuse_the_same_original_caller_full_jo
             )  # No nested transaction was opened or caller commit ended.
             assert AuditLog(writer, runtime.clock).head() == before
 
-    runtime.core_writer.call(pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    owner.call(pending, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     with pytest.raises(PromotionStoreError, match="CALLER_FULL_TRANSACTION_REQUIRED"):
-        runtime.core_writer.call(
+        owner.call(
             lambda writer: repository.capture_pending(
                 writer,
                 request.version_id,
                 request.niche_id,
-                deadline_ns=_WAIT_NS,
+                deadline_ns=deadline,
             ),
             wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
+
+    expired_deadline = runtime.clock.monotonic_ns()
 
     def expired(writer: WriterConnection) -> None:
         with writer.transaction():
             repository.operation_pending(
                 writer,
                 "operation1",
-                deadline_ns=runtime.clock.monotonic_ns(),
+                deadline_ns=expired_deadline,
             )
 
     with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
-        runtime.core_writer.call(expired, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        owner.call(expired, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
 def test_public_pending_reads_reuse_the_same_original_caller_full_job_and_transaction(
@@ -2199,22 +2203,26 @@ async def _case_current_core_source_association_and_original_deadline_are_checke
         reference = reference.model_copy(update={"audit_sequence": reference.audit_sequence + 1})
     elif mismatch == "original_hash":
         reference = reference.model_copy(update={"payload_sha256": "f" * 64})
-    else:
-        context = context.model_copy(update={"deadline_ns": _WAIT_NS + 1})
     if mismatch != "deadline":
         current = current.model_copy(update={"source": CoreAuditOwnerSource(reference=reference)})
         context = context.model_copy(update={"current_owners": (current,)})
     repository = PromotionRepository(runtime.core_writer)
-    expected = AuditIntegrityError if mismatch == "original_hash" else PromotionStoreError
-    with pytest.raises(expected, match=r"CURRENT_OWNER_ORIGINAL|CONTEXT_DEADLINE"):
-        await repository.evaluate(
-            request,
-            operation_id="unbound-current-context",
-            expected_revision=0,
-            expected_niche_revision=0,
-            evaluator=_context_hold(context),
-            deadline_ns=_WAIT_NS,
-        )
+    if mismatch == "deadline":
+        with pytest.raises(ValidationError, match="PROMOTION_CURRENT_OWNER_DEADLINE_MISMATCH"):
+            CoreEvaluationContext.model_validate(
+                {**context.model_dump(mode="python"), "deadline_ns": _WAIT_NS + 1}
+            )
+    else:
+        expected = AuditIntegrityError if mismatch == "original_hash" else PromotionStoreError
+        with pytest.raises(expected, match=r"CURRENT_OWNER_ORIGINAL|CONTEXT_DEADLINE"):
+            await repository.evaluate(
+                request,
+                operation_id="unbound-current-context",
+                expected_revision=0,
+                expected_niche_revision=0,
+                evaluator=_context_hold(context),
+                deadline_ns=_WAIT_NS,
+            )
     assert await repository.operation("unbound-current-context", deadline_ns=_WAIT_NS) is None
     assert await repository.capture(request.version_id, request.niche_id, deadline_ns=_WAIT_NS) == (
         PromotionSnapshot(revision=0, niche_revision=0, state=None, niche=None)

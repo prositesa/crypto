@@ -10,7 +10,8 @@ in ``counts_toward_persistence`` and, in the horizon of ``demotion_pin``, the co
 of every stage that has a dwell row. Each set is measured from the real module when a test runs.
 
 * Every consumed key has its LR-32 register row (LR-T05: "every key of 8.3 and 8.5 has a row").
-  The register rows no lane kernel reads are exactly ``NOT_CONSUMED_YET``, transcribed here from
+  Rows outside the five pure kernels include owner-bound PAPER/probation/cap entries and
+  the historical ``NOT_CONSUMED_YET`` list transcribed here from
   ``docs/LEARNING_RESEARCH.md`` 8.5: the trigger thresholds and windows, every
   ``promo.demote.<trigger>.action``, ``promo.demote.open_positions_policy``,
   ``promo.demote.flatten_after_s`` and ``promo.retire.*``. Each row names its future consumer:
@@ -117,6 +118,7 @@ MEMBER_KEYS: Final = tuple(
 IMPROVEMENT: Final = "promo.gate.vs_champion.min_improvement"
 CAP_CONTROLLED_LIVE: Final = "promo.alloc.CONTROLLED_LIVE.cap_fraction"
 CAP_FULL_LIVE: Final = "promo.alloc.FULL_LIVE.cap_fraction"
+CAP_LIVE: Final = "promo.alloc.live.cap_fraction"
 CHAMPION_SHARE: Final = "promo.handover.champion_share"
 REQUIRED: Final = "REQUIRED"
 WAIVER: Final = "NOT_REQUIRED"
@@ -157,7 +159,24 @@ NOT_CONSUMED_YET: Final[Mapping[str, str]] = {
     "promo.retire.max_demotions": PROMO_DEMOTE,
     "promo.retire.window_days": PROMO_DEMOTE,
 }
-"""The register rows no lane kernel reads yet, each with its future consumer (module docstring)."""
+"""Historical 8.5 rows not consumed by the five pure kernels; no second runtime is implied."""
+
+OWNER_BOUND_POLICY: Final = "original owner-bound policy producer"
+OWNER_BOUND_KEYS: Final[Mapping[str, str]] = {
+    # P13 PAPER thresholds and consistency, retained by the policy projection.
+    "promo.paper.min_trades": OWNER_BOUND_POLICY,
+    "promo.paper.min_n_eff": OWNER_BOUND_POLICY,
+    "promo.paper.min_days": OWNER_BOUND_POLICY,
+    "promo.paper.min_regimes": OWNER_BOUND_POLICY,
+    "promo.paper.eprocess_alpha": OWNER_BOUND_POLICY,
+    "promo.paper.elond": OWNER_BOUND_POLICY,
+    "promo.paper.slip_ratio_max": OWNER_BOUND_POLICY,
+    "promo.paper.backtest_consistency_z": OWNER_BOUND_POLICY,
+    # One strategy probation and one cap relative to the original P4 rung.
+    "promo.probation.min_trades": OWNER_BOUND_POLICY,
+    "promo.probation.min_days": OWNER_BOUND_POLICY,
+    "promo.alloc.live.cap_fraction": OWNER_BOUND_POLICY,
+}
 
 # --- the keys each lane kernel consumes, measured from the real modules at call time -----------
 
@@ -218,14 +237,14 @@ def test_every_key_the_lane_consumes_has_its_register_row() -> None:
 
 
 def test_the_rows_no_lane_kernel_reads_are_exactly_the_8_5_demotion_and_retirement_keys() -> None:
-    """The register minus the consumed keys equals the independent 8.5 transcription, and no key
-    is both consumed and pending. Measured by reading the five modules on the lane head 26a9a42b5:
-    85 register rows, 65 consumed, 20 left, all of 8.5. Mutants: ``required_keys`` without the
+    """Keep the independent historical 8.5 list plus current owner-bound policy names.
+    No member of either explicit list is consumed by these five pure kernels.
+    Mutants: ``required_keys`` without the
     cooldown (the remainder gains ``promo.cooldown_s.after_demotion``); a register row nobody
     reads (the remainder gains it); a demotion key read early by a lane kernel (the remainder
     loses it and this table must move with it)."""
-    assert _remainder() == set(NOT_CONSUMED_YET)
-    assert _lane_consumed().isdisjoint(NOT_CONSUMED_YET)
+    assert _remainder() == set(NOT_CONSUMED_YET) | set(OWNER_BOUND_KEYS)
+    assert _lane_consumed().isdisjoint(set(NOT_CONSUMED_YET) | set(OWNER_BOUND_KEYS))
     assert set(NOT_CONSUMED_YET.values()) == {PROMO_DEMOTE, CORE_DESK}
     for key in NOT_CONSUMED_YET:
         assert key.startswith(("promo.demote.", "promo.retire.")), key
@@ -237,7 +256,8 @@ def test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key(
     """The two controls above on the real modules: unchanged they hold; with ``promo_alloc``'s
     ``ALLOC_POLICY_KEYS`` spelling the champion share ``promo.handover.champion_fraction`` the
     misspelt key has no register row and the register's own key falls into the remainder."""
-    assert (_unregistered(), _remainder()) == (set(), set(NOT_CONSUMED_YET))
+    expected_remainder = set(NOT_CONSUMED_YET) | set(OWNER_BOUND_KEYS)
+    assert (_unregistered(), _remainder()) == (set(), expected_remainder)
     misspelt = "promo.handover.champion_fraction"
     mutant = tuple(
         misspelt if key == CHAMPION_SHARE else key for key in promo_alloc.ALLOC_POLICY_KEYS
@@ -245,7 +265,7 @@ def test_the_key_table_controls_go_red_when_a_kernel_misspells_a_key(
     assert mutant != promo_alloc.ALLOC_POLICY_KEYS
     monkeypatch.setattr(promo_alloc, "ALLOC_POLICY_KEYS", mutant)
     assert _unregistered() == {misspelt}
-    assert _remainder() - set(NOT_CONSUMED_YET) == {CHAMPION_SHARE}
+    assert _remainder() - expected_remainder == {CHAMPION_SHARE}
 
 
 # --- cross-module spellings ---------------------------------------------------------------------
@@ -320,10 +340,14 @@ def test_the_stage_set_the_live_tiers_and_the_rung_actions_have_one_spelling() -
     allocation = {key for key in REGISTER if key.startswith("promo.alloc.")}
     from_tiers = {f"promo.alloc.{tier.value}.cap_fraction" for tier in LIVE_TIERS}
     expected_caps = {
+        "promo.alloc.live.cap_fraction",
         "promo.alloc.CONTROLLED_LIVE.cap_fraction",
         "promo.alloc.FULL_LIVE.cap_fraction",
     }
-    assert allocation == from_tiers == expected_caps == {CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
+    # The Settings cap and two historical codec aliases coexist. Accepted legacy
+    # LIVE labels do not create two strategy probation rungs.
+    assert allocation == expected_caps == {CAP_LIVE, CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
+    assert from_tiers == {CAP_CONTROLLED_LIVE, CAP_FULL_LIVE}
     actions = {action.value for action in RungAction}
     action_rows = [key for key in REGISTER if key.endswith(".action")]
     assert action_rows

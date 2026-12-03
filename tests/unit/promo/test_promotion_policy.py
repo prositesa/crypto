@@ -46,6 +46,7 @@ from trader.learn.promote.models import (
     PromotionState,
     SourceDocument,
     SourceKind,
+    SourceReference,
 )
 from trader.learn.promote.policy_source import (
     POLICY_ACTION,
@@ -65,7 +66,10 @@ from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import ManualClock
 from trader_domain.promo_criteria import Gate
 from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
-from trader_domain.promo_pin import DemotionPin
+from trader_domain.promo_pin import (
+    DemotionPin,
+    demotion_pin,
+)
 from trader_domain.promo_stage import Stage
 
 if TYPE_CHECKING:
@@ -159,12 +163,20 @@ def _config(
     )
 
 
+def _next_config_version(store: ExecutionStoreRuntime, name: str) -> int:
+    ((version,),) = store.core_writer.call(
+        lambda writer: writer.query("SELECT MAX(version) FROM config WHERE key=?", (name,)),
+        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+    )
+    assert type(version) is int
+    assert version >= 1
+    return version + 1
+
+
 async def _hold(
     store: ExecutionStoreRuntime,
     member: PolicyMember,
     operation: str,
-    *,
-    pin: DemotionPin | None = None,
 ) -> PromotionResult:
     repository = PromotionRepository(store.core_writer)
     snapshot = await repository.capture(
@@ -198,8 +210,6 @@ async def _hold(
             allocation_applied=None,
             alloc_policy_in_force=None,
         )
-        if pin is not None:
-            state = state.model_copy(update={"pins": (PolicyPin.of(pin),)})
         return PromotionDecision(
             state=state,
             niche=captured.niche or PromotionNiche(niche_id=member.niche_id),
@@ -233,9 +243,10 @@ async def _case_test_empty_config_uses_original_defaults_without_cap_or_permissi
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
+    # Registration already retains the original adapt.active_set S row.
     before = _counts(runtime)
     saved = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
-    assert _counts(runtime) == (before[0] + 1, 0, 0)
+    assert _counts(runtime) == (before[0] + 1, before[1], before[2])
     semantic = saved.artifact.semantic
     assert "promo.alloc.live.cap_fraction" not in {entry.key for entry in semantic.settings_values}
     assert all(source.version == 0 for source in saved.artifact.configuration)
@@ -251,7 +262,7 @@ async def _case_test_empty_config_uses_original_defaults_without_cap_or_permissi
     assert "promo.alloc.CONTROLLED_LIVE.cap_fraction" not in values
     assert "promo.alloc.FULL_LIVE.cap_fraction" not in values
     assert "promo.alloc.live.cap_fraction" not in values
-    assert _counts(runtime) == (before[0] + 1, 0, 0)
+    assert _counts(runtime) == (before[0] + 1, before[1], before[2])
 
 
 def test_empty_config_uses_original_defaults_without_cap_or_permission_rows(
@@ -299,7 +310,11 @@ async def _case_test_unrelated_original_s_update_does_not_invalidate_selected_po
     members = await _members(runtime)
     saved = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
     _config(
-        runtime, "adapt.active_set", canonical_bytes(genesis().adapt_set_id).decode(), system=True
+        runtime,
+        "adapt.active_set",
+        canonical_bytes(genesis().adapt_set_id).decode(),
+        version=_next_config_version(runtime, "adapt.active_set"),
+        system=True,
     )
     current = await _repo(runtime).current(
         reference=saved.reference, member=members[0], deadline_ns=_deadline(runtime)
@@ -452,22 +467,158 @@ def test_original_publication_is_available_before_request_with_later_current_rec
     )
 
 
+async def _demote_with_original_pin(
+    store: ExecutionStoreRuntime, members: tuple[PolicyMember, ...]
+) -> DemotionPin:
+    member = members[0]
+    owner = store.core_writer
+    repository, policies = PromotionRepository(owner), _repo(store)
+    source = storage_source(store)
+    historical = await policies.publish(members=members, deadline_ns=_deadline(store))
+
+    def command(reference: SourceReference) -> PromotionInput:
+        return PromotionInput.model_validate(
+            {
+                **source.model_dump(mode="python"),
+                "version_id": member.version_id,
+                "niche_id": member.niche_id,
+                "policy_ref": reference.artifact_id,
+                "candidate_ids": (member.version_id,),
+                "sources": (*source.sources, reference),
+            }
+        )
+
+    def prior_shadow(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        request: PromotionInput,
+        _sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        # Explicit component storage genesis, with no gate/financial acceptance.
+        assert snapshot.state is None
+        state = PromotionState(
+            version_id=member.version_id,
+            niche_id=member.niche_id,
+            stage=Stage.SHADOW,
+            stage_entered_ns=request.recorded_ns,
+            policy_ref=request.policy_ref,
+            allocation_applied=Decimal(1),
+            alloc_policy_in_force=None,
+        )
+        return PromotionDecision(
+            state=state,
+            niche=snapshot.niche or PromotionNiche(niche_id=member.niche_id),
+            record=PromotionEvaluation(
+                version_id=member.version_id,
+                from_stage=Stage.SHADOW,
+                requested_stage=Stage.SHADOW,
+                stage_after=Stage.SHADOW,
+                trigger=request.trigger,
+                policy_ref=request.policy_ref,
+                evidence_snapshot_id=request.evidence_snapshot_id,
+                rows=(),
+                verdict=DeskVerdict.HOLD,
+                reason="SYNTHETIC_STORAGE_SHADOW",
+            ),
+        )
+
+    snapshot = await repository.capture(
+        member.version_id, member.niche_id, deadline_ns=_deadline(store)
+    )
+    await repository.evaluate(
+        command(historical.reference),
+        operation_id="storage:shadow:before-pin",
+        expected_revision=snapshot.revision,
+        expected_niche_revision=snapshot.niche_revision,
+        evaluator=prior_shadow,
+        deadline_ns=_deadline(store),
+    )
+    active = await policies.publish(members=members, deadline_ns=_deadline(store))
+    current = await policies.current(
+        reference=active.reference, member=member, deadline_ns=_deadline(store)
+    )
+    assert current is not None
+    now_ns = store.clock.now_utc_ns()
+    pin = demotion_pin(
+        current.stored.artifact.semantic.policy_ref,
+        {entry.key: entry.native() for entry in current.producer_values},
+        now_ns,
+        Stage.PAPER.value,
+    )
+
+    def demote(
+        _writer: WriterConnection,
+        captured: PromotionSnapshot,
+        request: PromotionInput,
+        _sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        assert captured.state is not None
+        assert captured.state.stage is Stage.SHADOW
+        state = PromotionState.model_validate(
+            {
+                **captured.state.model_dump(mode="python"),
+                "stage": Stage.PAPER,
+                "stage_entered_ns": now_ns,
+                "policy_ref": request.policy_ref,
+                "last_demotion_ns": now_ns,
+                "pins": (*captured.state.pins, PolicyPin.of(pin)),
+            }
+        )
+        assert captured.niche is not None
+        return PromotionDecision(
+            state=state,
+            niche=captured.niche,
+            record=PromotionEvaluation(
+                version_id=member.version_id,
+                from_stage=Stage.SHADOW,
+                requested_stage=Stage.PAPER,
+                stage_after=Stage.PAPER,
+                trigger=request.trigger,
+                policy_ref=request.policy_ref,
+                evidence_snapshot_id=request.evidence_snapshot_id,
+                rows=(),
+                verdict=DeskVerdict.DEMOTE,
+                reason="SYNTHETIC_STORAGE_LR44_DEMOTION",
+            ),
+        )
+
+    snapshot = await repository.capture(
+        member.version_id, member.niche_id, deadline_ns=_deadline(store)
+    )
+    result = await repository.evaluate(
+        command(active.reference),
+        operation_id="storage:pin:one",
+        expected_revision=snapshot.revision,
+        expected_niche_revision=snapshot.niche_revision,
+        evaluator=demote,
+        deadline_ns=_deadline(store),
+    )
+    assert isinstance(result, PromotionResult)
+    assert result.decision.record.verdict is DeskVerdict.DEMOTE
+    assert result.decision.state.stage is Stage.PAPER
+    assert result.decision.state.pins == (PolicyPin.of(pin),)
+    return pin
+
+
 async def _case_test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime, count=2)
-    pin = DemotionPin(
-        "policy:pinned-original",
-        {
-            "promo.paper.min_trades": 250,
-            "promo.probation.min_trades": 300,
-            "promo.alloc.CONTROLLED_LIVE.cap_fraction": Decimal("0.07"),
-            "promo.alloc.FULL_LIVE.cap_fraction": Decimal("0.09"),
-        },
-        100,
-        10_000,
+    _config(runtime, "promo.paper.min_trades", "250")
+    _config(runtime, "promo.probation.min_trades", "300")
+    pin = await _demote_with_original_pin(runtime, members)
+    _config(
+        runtime,
+        "promo.paper.min_trades",
+        "100",
+        version=_next_config_version(runtime, "promo.paper.min_trades"),
     )
-    await _hold(runtime, members[0], "storage:pin:one", pin=pin)
+    _config(
+        runtime,
+        "promo.probation.min_trades",
+        "100",
+        version=_next_config_version(runtime, "promo.probation.min_trades"),
+    )
     saved = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
     lanes = saved.artifact.semantic.lanes
     assert lanes[0].effective_values_sha256 != lanes[1].effective_values_sha256
@@ -502,7 +653,7 @@ async def _case_test_heterogeneous_original_pins_share_bundle_hash_and_keep_dist
         not in {entry.key for entry in item.producer_values}
         for item in (first, second)
     )
-    cast("ManualClock", runtime.clock).step_utc_ns(10_000)
+    cast("ManualClock", runtime.clock).step_utc_ns(pin.horizon_ns - runtime.clock.now_utc_ns() + 1)
     assert (
         await _repo(runtime).current(
             reference=saved.reference, member=members[0], deadline_ns=_deadline(runtime)
@@ -706,18 +857,19 @@ async def _case_test_cancellation_drains_single_admitted_full_publication_and_re
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
+    owner, repository = runtime.core_writer, _repo(runtime)
     entered, release = Event(), Event()
 
     def occupy(_writer: WriterConnection) -> None:
         entered.set()
         assert release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
-    blocker = asyncio.create_task(runtime.core_writer.run(occupy))
-    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
-    task = asyncio.create_task(
-        _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
-    )
+    blocker = asyncio.create_task(owner.run(occupy))
     try:
+        assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+        task = asyncio.create_task(
+            repository.publish(members=members, deadline_ns=_deadline(runtime))
+        )
         await asyncio.sleep(0)  # Yield once so the retained original writer job is created.
         task.cancel()
         release.set()
@@ -726,16 +878,13 @@ async def _case_test_cancellation_drains_single_admitted_full_publication_and_re
     finally:
         release.set()
         await blocker
-    saved = await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime))
-    assert runtime.core_writer.call(
+    saved = await repository.publish(members=members, deadline_ns=_deadline(runtime))
+    assert owner.call(
         lambda writer: writer.query(
             "SELECT COUNT(*) FROM audit_log WHERE action=?", (POLICY_ACTION,)
         )
     ) == [(1,)]
-    assert (
-        await _repo(runtime).read(reference=saved.reference, deadline_ns=_deadline(runtime))
-        == saved
-    )
+    assert await repository.read(reference=saved.reference, deadline_ns=_deadline(runtime)) == saved
 
 
 def test_cancellation_drains_single_admitted_full_publication_and_replay(

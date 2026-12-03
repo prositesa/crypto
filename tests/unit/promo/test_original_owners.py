@@ -237,11 +237,14 @@ def read(
     monkeypatch: pytest.MonkeyPatch | None = None,
 ) -> DeskOwnerFacts:
     owners, command = adapter(store), original.request if request is None else request
+    repository = PromotionRepository(store.core_writer)
+    owner = repository.owner
+    deadline = store.clock.monotonic_ns() + WAIT_NS
 
     def admitted(writer: WriterConnection) -> DeskOwnerFacts:
         with writer.transaction():
-            snapshot = PromotionRepository(store.core_writer).capture_pending(
-                writer, command.version_id, command.niche_id, deadline_ns=WAIT_NS
+            snapshot = repository.capture_pending(
+                writer, command.version_id, command.niche_id, deadline_ns=deadline
             )
             before = writer.query("SELECT COUNT(*) FROM audit_log")
             if monkeypatch is None:
@@ -251,7 +254,7 @@ def read(
                     command,
                     original.documents,
                     operation_id="original-owner-read",
-                    deadline_ns=WAIT_NS,
+                    deadline_ns=deadline,
                 )
             else:
 
@@ -267,13 +270,13 @@ def read(
                         command,
                         original.documents,
                         operation_id="original-owner-read",
-                        deadline_ns=WAIT_NS,
+                        deadline_ns=deadline,
                     )
             assert writer.transaction_active
             assert writer.query("SELECT COUNT(*) FROM audit_log") == before
             return facts
 
-    return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    return owner.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
 async def _case_test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate(

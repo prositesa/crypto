@@ -15,19 +15,34 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_promotion_repository import _hold, _source, runtime
 from trader.learn.promote.models import (
+    MAX_SOURCES,
+    CoreAuditOwnerSource,
+    CoreEvaluationContext,
+    CorePromotionEvaluation,
+    CurrentOwnerEvidence,
     PromotionDecision,
     PromotionInput,
     PromotionResult,
     PromotionUnavailable,
+    SourceKind,
+    SourceReference,
     decode_promotion_input,
     decode_promotion_result,
 )
 from trader.store import core_database_settings
-from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.audit_db import (
+    AuditContext,
+    AuditLog,
+)
 from trader.store.connection import WriterConnection
 from trader.store.repos import promotion as repository_module
-from trader.store.repos.promotion import PromotionRepository, PromotionStoreError
+from trader.store.repos.promotion import (
+    PromotionEvaluator,
+    PromotionRepository,
+    PromotionStoreError,
+)
 from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256
 from trader_domain.clock import ManualClock
 from trader_domain.promo_desk import DeskVerdict
 from trader_domain.promo_stage import Stage
@@ -63,7 +78,10 @@ def _approval_hold(
 
 
 async def _pending_hold(
-    runtime: ExecutionStoreRuntime, request: PromotionInput | None = None
+    runtime: ExecutionStoreRuntime,
+    request: PromotionInput | None = None,
+    *,
+    evaluator: PromotionEvaluator = _approval_hold,
 ) -> tuple[PromotionInput, PromotionResult, str]:
     request = _source(runtime) if request is None else request
     result = await PromotionRepository(runtime.core_writer).evaluate(
@@ -71,7 +89,7 @@ async def _pending_hold(
         operation_id="assessment:original",
         expected_revision=0,
         expected_niche_revision=0,
-        evaluator=_approval_hold,
+        evaluator=evaluator,
         deadline_ns=_WAIT_NS,
     )
     assert isinstance(result, PromotionResult)
@@ -522,22 +540,98 @@ async def _case_test_valid_combined_audit_envelope_may_exceed_one_document_cap(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     base = _source(runtime)
-    # Native StrategyVersionId has no version-digit count cap. Both original
-    # documents remain individually bounded, while their audit envelope is larger.
-    version_id = "strategy@v" + "1" * 80_000 + ".0#01234567"
+    owner = runtime.core_writer
+    # Native IDs retain their 128-character limit. These original UNKNOWN
+    # storage-DATA rows and projection do not supply a financial fact.
+    projection = {
+        "synthetic_storage_current_source": "UNKNOWN",
+        "boundary_data": "x" * (3 * 262_144 // 4),
+    }
+
+    def publish(
+        writer: WriterConnection,
+    ) -> tuple[tuple[SourceReference, ...], SourceReference]:
+        with writer.transaction():
+            audit = AuditLog(writer, runtime.clock)
+            references = []
+            for index in range(MAX_SOURCES - len(base.sources)):
+                payload = {"synthetic_storage_source": "UNKNOWN", "index": index}
+                head = audit.append_pending(
+                    "PROMOTION_SYNTHETIC_BOUNDARY_SOURCE",
+                    payload,
+                    AuditContext("SYSTEM", "storage.fixture"),
+                )
+                references.append(
+                    SourceReference(
+                        kind=SourceKind.RISK,
+                        artifact_id=f"envelope{index:04d}".ljust(200, "x"),
+                        audit_sequence=head.sequence,
+                        payload_sha256=canonical_sha256(payload),
+                    )
+                )
+            head = audit.append_pending(
+                "PROMOTION_SYNTHETIC_CURRENT_SOURCE",
+                projection,
+                AuditContext("SYSTEM", "storage.fixture"),
+            )
+            current = SourceReference(
+                kind=SourceKind.RISK,
+                artifact_id="envelope_current_risk_unknown",
+                audit_sequence=head.sequence,
+                payload_sha256=canonical_sha256(projection),
+            )
+            return tuple(references), current
+
+    references, current_source = owner.call(publish, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     request = PromotionInput.model_validate(
-        {
-            **base.model_dump(mode="python"),
-            "version_id": version_id,
-            "candidate_ids": (version_id,),
-        }
+        {**base.model_dump(mode="python"), "sources": (*base.sources, *references)}
     )
-    _, original, digest = await _pending_hold(runtime, request)
+    assert request.version_id == base.version_id
+    context = CoreEvaluationContext(
+        rechecked_utc_ns=runtime.clock.now_utc_ns(),
+        deadline_ns=_WAIT_NS,
+        current_owners=(
+            CurrentOwnerEvidence(
+                owner="RISK",
+                source=CoreAuditOwnerSource(reference=current_source),
+                freshness="UNKNOWN",
+                source_clock_ref=None,
+                rechecked_utc_ns=runtime.clock.now_utc_ns(),
+                deadline_ns=_WAIT_NS,
+                projection_json=canonical_bytes(projection).decode("ascii"),
+                projection_sha256=canonical_sha256(projection),
+            ),
+        ),
+        missing_owners=(
+            "HUMAN_PROMOTION_APPROVAL_OWNER",
+            "LIVE_AUTHORITY_OWNER",
+            "PROBATION_OUTCOMES_OWNER",
+        ),
+        allocation=None,
+    )
+
+    def evaluate(
+        writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        command: PromotionInput,
+        sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        held = _approval_hold(writer, snapshot, command, sources)
+        record = CorePromotionEvaluation.model_validate(
+            {
+                **held.record.model_dump(mode="python"),
+                "kind": "CORE_EVALUATION_V2",
+                "context": context,
+            }
+        )
+        return PromotionDecision(state=held.state, niche=held.niche, record=record)
+
+    _, original, digest = await _pending_hold(runtime, request, evaluator=evaluate)
     input_bytes, result_bytes = request.canonical_bytes(), original.canonical_bytes()
     assert len(input_bytes) <= 262_144
     assert len(result_bytes) <= 262_144
     assert len(input_bytes) + len(result_bytes) > 262_144
-    receipt = await PromotionRepository(runtime.core_writer).approval_assessment(
+    receipt = await PromotionRepository(owner).approval_assessment(
         audit_sequence=original.audit_sequence, payload_sha256=digest, deadline_ns=_WAIT_NS
     )
     assert receipt is not None

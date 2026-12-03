@@ -870,7 +870,13 @@ def test_real_full_is_accounted_after_observer_loss_and_preserves_restrictive_cl
                 )
                 assert rows == [(publication_count + 2,)]
                 assert owner.read(RiskBook.PAPER) == before[0]
-                owner.clock_source().invalidate()
+                # The actual factory owns a Clock bundle. Its original close
+                # publishes the restrictive Clock once; service.close later
+                # joins this same lifetime without invalidating a second time.
+                clock_bundle = service._clock
+                assert clock_bundle is not None
+                await clock_bundle.quiesce()
+                assert clock_bundle.release_ready
                 restrictive = owner._capture_root().clock
                 assert restrictive is not before_clock[0]
                 assert restrictive.snapshot.invalidated

@@ -13,14 +13,24 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Literal
 
-from trader.learn.promote.catalogue import (
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog, now
+from trader.store.migrate import require_full
+from trader.store.promotion_catalogue import (
     CatalogueAfter,
     CatalogueBudgetError,
     CatalogueItem,
     CatalogueOrigin,
     CataloguePage,
 )
-from trader.learn.promote.models import (
+from trader.store.repos.base import outbox_pending
+from trader.store.repos.strategy import StrategyRepository
+from trader.store.writer_thread import WriterThread
+from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, canonical_sha256
+from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
+from trader_domain.promo_desk import DeskVerdict
+from trader_domain.promo_stage import Stage, canonical_stage, rung_index
+from trader_domain.promotion_catalogue_port import CatalogueCursorError
+from trader_domain.promotion_models import (
     INT64_MAX,
     MAX_DOCUMENT_BYTES,
     CoreAuditOwnerSource,
@@ -54,16 +64,6 @@ from trader.learn.promote.models import (
     decode_promotion_input,
     decode_promotion_result,
 )
-from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog, now
-from trader.store.migrate import require_full
-from trader.store.repos.base import outbox_pending
-from trader.store.repos.strategy import StrategyRepository
-from trader.store.writer_thread import WriterThread
-from trader_domain.canonical_json import CONTENT_ID_CHARS, canonical_bytes, canonical_sha256
-from trader_domain.notify_model import EventKind, delivery_key, rule_for, sanitize_fields
-from trader_domain.promo_desk import DeskVerdict
-from trader_domain.promo_stage import Stage, canonical_stage, rung_index
-from trader_domain.promotion_catalogue_port import CatalogueCursorError
 from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:

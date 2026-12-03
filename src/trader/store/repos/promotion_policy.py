@@ -19,16 +19,9 @@ from trader.config.registry import MAX_VALUE_JSON_CHARS, DefaultKind
 from trader.config.rows import parse_row
 from trader.config.settings import DEFAULT_VERSION, _check_row
 from trader.config.vocab import KeyClass
-from trader.learn.promote.models import (
-    INT64_MAX,
-    MAX_DOCUMENT_BYTES,
-    PolicyEntry,
-    PromotionState,
-    PromotionUninitializedResult,
-    SourceKind,
-    SourceReference,
-)
-from trader.learn.promote.policy_source import (
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
+from trader.store.migrate import require_full
+from trader.store.promotion_policy_records import (
     POLICY_ACTION,
     POLICY_COMPONENT,
     PolicyConfigurationReference,
@@ -43,23 +36,30 @@ from trader.learn.promote.policy_source import (
     lane_values,
     policy_entries,
 )
-from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
-from trader.store.migrate import require_full
 from trader.store.repos.configuration import _original_row
 from trader.store.repos.promotion import PromotionRepository
 from trader.store.repos.strategy import StrategyRepository
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
 from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY
+from trader_domain.promotion_models import (
+    INT64_MAX,
+    MAX_DOCUMENT_BYTES,
+    PolicyEntry,
+    PromotionState,
+    PromotionUninitializedResult,
+    SourceKind,
+    SourceReference,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Callable
     from contextlib import AbstractContextManager
 
     from trader.config.registry import AnyKey
-    from trader.learn.promote.models import PromotionResult
     from trader.store.connection import WriterConnection
     from trader_domain.promo_pin import PolicyValue
+    from trader_domain.promotion_models import PromotionResult
 
 _EVALUATION_ENVELOPE_BYTES = 2 * MAX_DOCUMENT_BYTES + len(
     b'{"promotion_input":,"promotion_result":}'

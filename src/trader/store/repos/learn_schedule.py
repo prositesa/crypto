@@ -16,9 +16,9 @@ from typing import TYPE_CHECKING, Literal
 
 from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog, now
 from trader.store.migrate import require_full
+from trader.store.promotion_policy_records import PolicyMember
 from trader.store.repos.base import outbox_pending
 from trader.store.repos.events import OutboxEvent, read_events
-from trader.store.repos.promotion_policy import PolicyMember, PromotionPolicyRepository
 from trader_domain.canonical_json import canonical_sha256, content_id, loads_strict
 from trader_domain.promo_pin import counts_toward_persistence
 from trader_domain.promo_stage import Stage
@@ -28,7 +28,8 @@ if TYPE_CHECKING:
     from contextlib import AbstractContextManager
 
     from trader.store.connection import WriterConnection
-    from trader.store.repos.promotion_policy import SourceReference
+    from trader.store.repos.promotion_policy import PromotionPolicyRepository
+    from trader_domain.promotion_models import SourceReference
 
 INTERVAL_ACTION = "LEARN_EVAL_INTERVAL_PUBLISHED"
 INTERVAL_KIND = "EVAL_INTERVAL"

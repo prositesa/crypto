@@ -517,11 +517,17 @@ class NativePaperExecution:
                 raise
 
     async def _bind_management(self, deadline_ns: int) -> None:
-        # This runs on the same original request/MARKET Task after both native
-        # serialization locks have exited. A DB wait is never a financial horizon.
+        # The same retained request/MARKET Task joins the existing FIFO. Its
+        # metadata lock is released before I/O; no native/Writer lock crosses it.
         task = asyncio.current_task()
         if task is not self._market and task not in self._requests:
             raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_RETAINED_CALLER_REQUIRED")
+        async with self._operation_turn():
+            await self._bind_management_current(deadline_ns)
+
+    async def _bind_management_current(self, deadline_ns: int) -> None:
+        # A Core recovery read must retire before this service starts another
+        # PAPER observation requiring fresh Core configuration. Keep its budget.
         recovery: tuple[str, ...] = ()
         if self._management is not None:
             recovery = await self._management._owner.read_recovery_refs(  # noqa: SLF001 -- Original Core audit is the recovery index, including flat/removed covers.

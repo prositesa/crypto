@@ -20,14 +20,22 @@ from tests.unit.promo.test_promotion_policy import (
     _config,
     _counts,
     _deadline,
-    _hold,
     _members,
     runtime,
 )
 from tests.unit.promo.test_promotion_policy import (
     _repo as promotion_repository,
 )
-from trader.learn.promote.models import PolicyEntry
+from trader.learn.promote.models import (
+    PolicyEntry,
+    PolicyPin,
+    PromotionDecision,
+    PromotionEvaluation,
+    PromotionInput,
+    PromotionNiche,
+    PromotionResult,
+    PromotionState,
+)
 from trader.store.audit_db import AuditLog
 from trader.store.connection import WriterConnection
 from trader.store.repos.learn_monitor_policy import (
@@ -36,14 +44,19 @@ from trader.store.repos.learn_monitor_policy import (
     MonitorPolicyStoreError,
     major_policy_from_native_entries,
 )
+from trader.store.repos.promotion import PromotionRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader_domain.canonical_json import loads_strict
 from trader_domain.clock import ManualClock
-from trader_domain.promo_pin import DemotionPin
+from trader_domain.promo_criteria import Gate
+from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
+from trader_domain.promo_pin import demotion_pin
+from trader_domain.promo_stage import Stage
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from trader.learn.promote.models import PromotionSnapshot, SourceDocument
     from trader.learn.promote.policy_source import PolicyMember, StoredPromotionPolicy
     from trader.store.audit_db import AuditContext, AuditHead
     from trader.store.repos.learn_monitor_policy import StoredMonitorPolicy
@@ -165,6 +178,165 @@ def test_actual_h8_change_requires_new_publication_preserving_old_receipt(
     asyncio.run(case())
 
 
+async def _storage_shadow_to_paper(
+    runtime: ExecutionStoreRuntime, member: PolicyMember
+) -> PromotionResult:
+    """Synthetic native metadata only; no gate, economic or HUMAN admission."""
+    # Controlled storage DATA: persist an actual SHADOW before demoting it.
+    # This callback proves only native CAS/audit storage, never gate/HUMAN
+    # readiness or an economic stage effect.
+    _config(runtime, "promo.demote.aal.max_hours", '"48"', version=2)
+    old_policy = await promotion_repository(runtime).publish(
+        members=(member,), deadline_ns=_deadline(runtime)
+    )
+    storage = PromotionRepository(runtime.core_writer)
+    before_shadow = await storage.capture(
+        member.version_id, member.niche_id, deadline_ns=_deadline(runtime)
+    )
+    assert before_shadow.state is None
+    shadow_request = PromotionInput(
+        version_id=member.version_id,
+        niche_id=member.niche_id,
+        trigger=EvaluationTrigger.EVAL_INTERVAL,
+        gate=Gate.PAPER_TO_SHADOW,
+        policy_ref=old_policy.reference.artifact_id,
+        recorded_ns=runtime.clock.now_utc_ns(),
+        family_id="family:synthetic-storage-data",
+        candidate_ids=(member.version_id,),
+        sources=(old_policy.reference,),
+    )
+
+    def seed_shadow(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        command: PromotionInput,
+        _sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        assert snapshot.state is None
+        state = PromotionState(
+            version_id=command.version_id,
+            niche_id=command.niche_id,
+            stage=Stage.SHADOW,
+            stage_entered_ns=command.recorded_ns,
+            policy_ref=command.policy_ref,
+            allocation_applied=None,
+            alloc_policy_in_force=None,
+        )
+        return PromotionDecision(
+            state=state,
+            niche=snapshot.niche or PromotionNiche(niche_id=command.niche_id),
+            record=PromotionEvaluation(
+                version_id=command.version_id,
+                from_stage=Stage.SHADOW,
+                requested_stage=Stage.SHADOW,
+                stage_after=Stage.SHADOW,
+                trigger=command.trigger,
+                policy_ref=command.policy_ref,
+                evidence_snapshot_id=command.evidence_snapshot_id,
+                rows=(),
+                verdict=DeskVerdict.HOLD,
+                reason="SYNTHETIC_STORAGE_DATA",
+            ),
+        )
+
+    seeded = await storage.evaluate(
+        shadow_request,
+        operation_id="storage:monitor-major:shadow",
+        expected_revision=before_shadow.revision,
+        expected_niche_revision=before_shadow.niche_revision,
+        evaluator=seed_shadow,
+        deadline_ns=_deadline(runtime),
+    )
+    assert isinstance(seeded, PromotionResult)
+    shadow = await storage.capture(
+        member.version_id, member.niche_id, deadline_ns=_deadline(runtime)
+    )
+    assert shadow.state == seeded.decision.state
+    assert shadow.state is not None
+    assert shadow.state.stage is Stage.SHADOW
+    old_current = await promotion_repository(runtime).current(
+        reference=old_policy.reference, member=member, deadline_ns=_deadline(runtime)
+    )
+    assert old_current is not None
+    old_values = {entry.key: entry.native() for entry in old_current.producer_values}
+    assert old_values["promo.demote.aal.max_hours"] == Decimal(48)
+    # Change the raw active policy only after the whole original 48-policy
+    # and durable SHADOW exist; the pin keeps those original criteria.
+    _config(runtime, "promo.demote.aal.max_hours", '"96"', version=3)
+    raw_policy = await promotion_repository(runtime).publish(
+        members=(member,), deadline_ns=_deadline(runtime)
+    )
+    demotion_request = shadow_request.model_copy(
+        update={
+            "policy_ref": raw_policy.reference.artifact_id,
+            "recorded_ns": runtime.clock.now_utc_ns(),
+            "sources": (raw_policy.reference,),
+        }
+    )
+
+    def demote_paper(
+        _writer: WriterConnection,
+        snapshot: PromotionSnapshot,
+        command: PromotionInput,
+        _sources: tuple[SourceDocument, ...],
+    ) -> PromotionDecision:
+        assert snapshot.state is not None
+        assert snapshot.state.stage is Stage.SHADOW
+        assert snapshot.niche is not None
+        pin = PolicyPin.of(
+            demotion_pin(
+                old_current.stored.reference.artifact_id,
+                old_values,
+                command.recorded_ns,
+                "PAPER",
+            )
+        )
+        return PromotionDecision(
+            state=snapshot.state.model_copy(
+                update={
+                    "stage": Stage.PAPER,
+                    "stage_entered_ns": command.recorded_ns,
+                    "policy_ref": command.policy_ref,
+                    "last_demotion_ns": command.recorded_ns,
+                    "persistence_count": 0,
+                    "previous_counted_ns": None,
+                    "pins": (*snapshot.state.pins, pin),
+                }
+            ),
+            niche=snapshot.niche,
+            record=PromotionEvaluation(
+                version_id=command.version_id,
+                from_stage=Stage.SHADOW,
+                requested_stage=Stage.PAPER,
+                stage_after=Stage.PAPER,
+                trigger=command.trigger,
+                policy_ref=command.policy_ref,
+                evidence_snapshot_id=command.evidence_snapshot_id,
+                rows=(),
+                verdict=DeskVerdict.DEMOTE,
+                reason="SYNTHETIC_STORAGE_DATA",
+            ),
+        )
+
+    demoted = await storage.evaluate(
+        demotion_request,
+        operation_id="storage:monitor-major:paper-demotion",
+        expected_revision=shadow.revision,
+        expected_niche_revision=shadow.niche_revision,
+        evaluator=demote_paper,
+        deadline_ns=_deadline(runtime),
+    )
+    assert isinstance(demoted, PromotionResult)
+    assert demoted.decision.record.verdict is DeskVerdict.DEMOTE
+    assert demoted.decision.record.from_stage is Stage.SHADOW
+    assert demoted.decision.state.stage is Stage.PAPER
+    assert demoted.decision.state.last_demotion_ns == demotion_request.recorded_ns
+    assert demoted.decision.state.stage_entered_ns == demotion_request.recorded_ns
+    assert demoted.decision.state.persistence_count == 0
+    assert demoted.decision.state.pins[-1].native().values == old_values
+    return demoted
+
+
 def test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash(
     runtime: ExecutionStoreRuntime,
 ) -> None:
@@ -184,19 +356,8 @@ def test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash(
         assert updated.publication.packet.major.quorum_max_hours == Decimal(96)
         assert original.publication.packet.major.quorum_max_hours == Decimal(72)
         assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == updated
-        # The real native storage/pin fixture exercises the original LR44
-        # reducer. Its original WHOLE Decimal pin wins over the raw active value.
-        await _hold(
-            runtime,
-            member,
-            "storage:monitor-major:pin",
-            pin=DemotionPin(
-                "policy:monitor-major-pin",
-                {"promo.demote.aal.max_hours": Decimal(48)},
-                100,
-                10_000,
-            ),
-        )
+        demoted = await _storage_shadow_to_paper(runtime, member)
+        assert demoted.decision.state.stage is Stage.PAPER
         assert await repo.current(member=member, deadline_ns=_deadline(runtime)) is None
         pinned_policy = await promotion_repository(runtime).publish(
             members=(member,), deadline_ns=_deadline(runtime)

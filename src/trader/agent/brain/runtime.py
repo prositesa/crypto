@@ -5822,6 +5822,80 @@ class BrainRuntime:
             raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
         return opened[0].final_origin
 
+    def original_opening_remaining(
+        self, opening_record_hash: str, original: OriginalDeadlineV1
+    ) -> int:
+        """Read the existing physical scope/current owner; grant no admission or retirement."""
+        entries = self.journal.replay()
+        openings = [
+            (index, entry.record)
+            for index, entry in enumerate(entries)
+            if entry.record_hash == opening_record_hash
+            and isinstance(entry.record, EpisodeOpenedRecord)
+        ]
+        if len(openings) != 1:
+            raise RuntimeRefusedError("ORIGINAL_OPENING_SCOPE_REFUSED")
+        opened_index, opened = openings[0]
+        starts = [
+            (index, entry.record)
+            for index, entry in enumerate(entries[:opened_index])
+            if entry.record_hash == opened.started_record_hash
+            and isinstance(entry.record, CycleStartedRecordV3)
+        ]
+        candidates = [
+            (index, entry.record)
+            for index, entry in enumerate(entries[:opened_index])
+            if entry.record_hash == opened.candidate_record_hash
+            and isinstance(entry.record, CandidateRecord)
+        ]
+        if len(starts) != 1 or len(candidates) != 1:
+            raise RuntimeRefusedError("ORIGINAL_OPENING_SCOPE_REFUSED")
+        start_index, started = starts[0]
+        candidate_index, candidate = candidates[0]
+        if (
+            not start_index < candidate_index < opened_index
+            or (started.cycle_id, started.pack_sha256, started.pack_ref)
+            != (opened.cycle_id, opened.pack_sha256, opened.pack_ref)
+            or (candidate.cycle_id, candidate.episode_id, candidate.symbol, candidate.pack_ref)
+            != (opened.cycle_id, opened.episode_id, opened.symbol, opened.pack_ref)
+            or candidate.verdict is not GateVerdict.CANDIDATE
+            or original.origin != opened.deadline.origin
+            or original.deadline_utc_ns > opened.deadline.deadline_utc_ns
+            or original.deadline_exch_ms > opened.deadline.deadline_exch_ms
+        ):
+            raise RuntimeRefusedError("ORIGINAL_OPENING_SCOPE_REFUSED")
+        parent, window = started.original_call_window, opened.original_call_window
+        if (
+            parent is None
+            or window is None
+            or (window.issued_mono_ns, window.boot_id, window.time_namespace)
+            != (parent.issued_mono_ns, parent.boot_id, parent.time_namespace)
+            or (window.expires_mono_ns > parent.expires_mono_ns)
+        ):
+            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_UNAVAILABLE")
+        origin = original.origin.observation
+        if origin is None or origin.monotonic_ns != window.issued_mono_ns:
+            raise RuntimeRefusedError("ORIGINAL_CALL_WINDOW_BINDING_REFUSED")
+        current = self._original_clock(window)
+        observed = self.observe_timing()
+        timing = assess_owned_call_timing(
+            original, observed, after=opened.opened, original_window=window
+        )
+        point = observed.observation
+        now = self.clock.monotonic_ns()
+        if (
+            timing.deadline_mono_ns is None
+            or point is None
+            or not current.monotonic_after_ns <= point.monotonic_ns <= now
+        ):
+            raise RuntimeRefusedError("ORIGINAL_CLOCK_DOMAIN_UNAVAILABLE")
+        cap = min(timing.deadline_mono_ns, window.expires_mono_ns)
+        if now >= cap or timing.state is CallTimingState.LATE:
+            raise RuntimeRefusedError("DEADLINE_ELAPSED")
+        if timing.state is not CallTimingState.IN_WINDOW:
+            raise RuntimeRefusedError("ORIGINAL_DISPATCH_TIMING_UNAVAILABLE")
+        return cap - now
+
     def _plan_window(self, plan: AiCallPlannedRecord) -> OriginalCallWindowV1:
         return _saved_plan_window(self.journal.replay(), plan)
 

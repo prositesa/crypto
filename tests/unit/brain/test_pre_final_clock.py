@@ -33,6 +33,7 @@ from trader_domain.brain_records import (
     AiCallPlannedRecord,
     AiCallRecordV3,
     AiDispatchRecordV3,
+    AiInvocationRecordV3,
     CheckStatus,
     DecisionRecordV3,
     EpisodeOpenedRecord,
@@ -129,6 +130,69 @@ def _step_after_durable_advisors(
     return opening, risk
 
 
+def _safe_handoff_diagnostic(
+    given: ProducerWorld, frames: tuple[tuple[str, str, str, str], ...]
+) -> dict[str, object]:
+    """Only public call ids, physical positions and verdicts; no output/context bytes."""
+    rows: list[dict[str, object]] = []
+    for index, entry in enumerate(given.journal.replay()):
+        record = entry.record
+        if isinstance(record, AiCallPlannedRecord):
+            rows.append(
+                {
+                    "position": index,
+                    "kind": "PLAN",
+                    "role": record.request.role.value,
+                    "request_id": record.request.request_id,
+                }
+            )
+        elif isinstance(record, AiDispatchRecordV3):
+            rows.append(
+                {
+                    "position": index,
+                    "kind": "DISPATCH",
+                    "role": record.role.value,
+                    "request_id": record.request_id,
+                    "plan": record.planned_record_hash,
+                }
+            )
+        elif isinstance(record, AiInvocationRecordV3):
+            rows.append(
+                {
+                    "position": index,
+                    "kind": "INV",
+                    "role": record.context.kind.value,
+                    "request_id": record.request_id,
+                    "call_id": record.context.call_id,
+                    "dispatch": record.context.dispatch_record_hash,
+                }
+            )
+        elif isinstance(record, AiCallRecordV3):
+            rows.append(
+                {
+                    "position": index,
+                    "kind": "CALL",
+                    "role": record.role.value,
+                    "request_id": record.request_id,
+                    "check": record.check.value,
+                    "reason": None if record.check_reason is None else record.check_reason.value,
+                }
+            )
+        elif isinstance(record, DecisionRecordV3):
+            rows.append(
+                {
+                    "position": index,
+                    "kind": "DECISION",
+                    "outcome": record.outcome.kind.value,
+                    "reason": None
+                    if record.outcome.reason is None
+                    else record.outcome.reason.value,
+                    "final_call": record.final_call_record_hash,
+                }
+            )
+    return {"received_frames": frames, "physical_records": rows}
+
+
 async def _drive_before_final(
     given: ProducerWorld,
     cycle: BrainCycleEngine,
@@ -136,13 +200,19 @@ async def _drive_before_final(
     pack: EvidencePack,
     boundary: int,
     move: Move,
-) -> tuple[CycleRun, tuple[CallReceipt, ...], tuple[JournalEntry, JournalEntry] | None]:
+) -> tuple[
+    CycleRun,
+    tuple[CallReceipt, ...],
+    tuple[JournalEntry, JournalEntry] | None,
+    tuple[tuple[str, str, str, str], ...],
+]:
     task = asyncio.create_task(cycle.run_boundary(boundary))
     waiting = {
         asyncio.create_task(channel.sent.get()): provider
         for provider, channel in given.channels.items()
     }
     finals: list[CallReceipt] = []
+    frames: list[tuple[str, str, str, str]] = []
     moved: tuple[JournalEntry, JournalEntry] | None = None
     try:
         while True:
@@ -159,6 +229,14 @@ async def _drive_before_final(
                 assert isinstance(frame.body, BrainInvocationV2)
                 assert frame.body.context.provider_id is provider
                 request, _invocation = _original_native_request(given, frame, root, pack)
+                frames.append(
+                    (
+                        frame.body.context.call_id,
+                        request.request_id,
+                        frame.body.context.kind.value,
+                        request.role.value,
+                    )
+                )
                 document = (
                     final_v2_answer(pack, "entry")
                     if request.role is Role.FINAL
@@ -183,7 +261,7 @@ async def _drive_before_final(
                         moved = _step_after_durable_advisors(given, move)
                 waiting[asyncio.create_task(given.channels[provider].sent.get())] = provider
             if task in done:
-                return task.result(), tuple(finals), moved
+                return task.result(), tuple(finals), moved, tuple(frames)
     finally:
         for owned in (*waiting, task):
             if not owned.done():
@@ -204,7 +282,7 @@ def test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_co
             clock=BracketClock(old.AT_NS),
             native_invocations=True,
         ) as (given, cycle, pack, boundary):
-            result, finals, moved = await _drive_before_final(
+            result, finals, moved, frames = await _drive_before_final(
                 given, cycle, owned_status_files, pack, boundary, move
             )
             assert moved is not None, ("actual advisor/RISK handoff did not occur", result)
@@ -225,7 +303,11 @@ def test_real_final_can_be_issued_before_original_mono_cap_despite_host_clock_co
                     for entry in entries
                 ), "expired original scope must hold before a new FINAL debit"
                 return
-            assert finals, ("live original scope lost FINAL before issuance", result)
+            assert finals, (
+                "live original scope lost FINAL before issuance",
+                result,
+                _safe_handoff_diagnostic(given, frames),
+            )
             (final,) = finals
             assert isinstance(final.parsed, Parsed), final.parsed
             final_entry = by_hash[final.journal_hash]

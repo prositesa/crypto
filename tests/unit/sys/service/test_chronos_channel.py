@@ -35,7 +35,7 @@ from trader_domain.chronos_forecast import (
     ForecastOutcome,
     ForecastStatus,
 )
-from trader_domain.clock import ManualClock
+from trader_domain.clock import Clock, ManualClock
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.venues import InstrumentKey
 
@@ -783,4 +783,138 @@ def test_public_quiesce_preserves_the_original_finish_failure() -> None:
         with pytest.raises(RuntimeError, match="retention"):
             cycle.acknowledge("failed-finish")
 
+    run(scenario())
+
+
+class BridgeExpiry:
+    """Causal delay/cancel fixture around the SAME actual session cleanup task."""
+
+    def __init__(self, clock: ManualClock) -> None:
+        self.clock = clock
+        self.cleanup_entered, self.cleanup_release = asyncio.Event(), asyncio.Event()
+        self.expired, self.retention_entered, self.retention_release = (
+            asyncio.Event(),
+            asyncio.Event(),
+            asyncio.Event(),
+        )
+        self.retained: list[RetainedChronosCycle] = []
+        self.observed_cleanup: asyncio.Task[None] | None = None
+        self.consumer: ChronosChannelOwner | None = None
+        self.original_close = subject._ChronosSession.close
+        self.original_settle = subject._settle
+
+    def install(self, consumer: ChronosChannelOwner, monkeypatch: pytest.MonkeyPatch) -> None:
+        self.consumer = consumer
+
+        async def hold_original_session_close(
+            session: subject._ChronosSession, deadline_ns: int
+        ) -> None:
+            self.cleanup_entered.set()
+            await self.cleanup_release.wait()
+            await self.original_close(session, deadline_ns)
+
+        monkeypatch.setattr(subject._ChronosSession, "close", hold_original_session_close)
+        monkeypatch.setattr(subject, "_settle", self.settle)
+
+    async def retain(self, record: RetainedChronosCycle) -> None:
+        # Valid persistence may wait for capacity while time is available. It
+        # must never be entered after the original absolute deadline.
+        self.retention_entered.set()
+        await self.retention_release.wait()
+        self.retained.append(record)
+
+    def expire_original_deadline(self, finish: asyncio.Task[RetainedChronosCycle]) -> None:
+        assert self.cleanup_entered.is_set()
+        self.clock.advance_ns(CLEANUP - self.clock.monotonic_ns())
+        # Match the original timer's cancellation while _settle observes the
+        # SAME pending session cleanup. No replacement task or deadline.
+        finish.cancel()
+        self.expired.set()
+
+    async def settle[T](self, task: asyncio.Task[T], clock: Clock, deadline_ns: int) -> T:
+        consumer = self.consumer
+        assert consumer is not None
+        finish = consumer._cycle._cleanup
+        if (
+            task is consumer._cleanup
+            and asyncio.current_task() is finish
+            and not self.expired.is_set()
+        ):
+            assert deadline_ns == CLEANUP
+            assert clock is self.clock
+            assert finish is not None
+            record = consumer.retained("numeric-core-cycle")
+            assert record is not None
+            assert len(record.completed) == 1
+            assert consumer._session is not None
+            assert consumer._session.retired
+            self.observed_cleanup = consumer._cleanup
+            asyncio.get_running_loop().call_soon(self.expire_original_deadline, finish)
+        return await self.original_settle(task, clock, deadline_ns)
+
+    def assert_completed_and_unacknowledged(self) -> None:
+        consumer = self.consumer
+        assert consumer is not None
+        assert consumer._task is not None
+        assert consumer._task.done()
+        assert consumer._cycle._cleanup is not None
+        assert consumer._cycle._cleanup.done()
+        assert self.observed_cleanup is consumer._cleanup
+        assert self.observed_cleanup is not None
+        assert self.observed_cleanup.done()
+        record = consumer.retained("numeric-core-cycle")
+        assert record is not None
+        assert len(record.completed) == 1
+        assert record.cleanup_error is not None
+        assert record.cleanup_deadline_ns == CLEANUP
+        assert self.retained == []
+        assert not self.retention_entered.is_set()
+        assert consumer.retention_pending
+        assert not consumer.disposal_ready
+        assert consumer._session is not None
+        assert consumer._session.client is not None
+        assert record.requests[0].input_sha256 in consumer._session.client.retained_request_refs
+        assert consumer._session.control.connection.fileno() == -1
+        with pytest.raises(RuntimeError, match="retention"):
+            consumer.acknowledge(record.cycle_ref)
+
+
+def test_expiry_inside_retention_bridge_never_starts_blocking_callback_or_acks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock, source = ManualClock(CUTOFF), Source()
+        root = RootScript(tmp_path / "model.sock", clock)
+        bridge = BridgeExpiry(clock)
+        consumer = owner(root.path, clock, source, bridge.retain)
+        bridge.install(consumer, monkeypatch)
+        root_task = asyncio.create_task(root.serve())
+        caller = asyncio.create_task(process(consumer))
+        try:
+            await asyncio.wait_for(bridge.expired.wait(), WAIT_S)
+            assert clock.monotonic_ns() == CLEANUP
+            assert not bridge.retention_entered.is_set()
+            cleanup = bridge.observed_cleanup
+            assert cleanup is not None
+            assert cleanup is consumer._cleanup
+            assert not cleanup.done()
+            bridge.cleanup_release.set()
+            with pytest.raises((TimeoutError, BaseExceptionGroup)):
+                await asyncio.wait_for(asyncio.shield(caller), WAIT_S)
+            await asyncio.wait_for(root_task, WAIT_S)
+            bridge.assert_completed_and_unacknowledged()
+        finally:
+            bridge.cleanup_release.set()
+            bridge.retention_release.set()
+            if not caller.done():
+                caller.cancel()
+            await asyncio.gather(caller, return_exceptions=True)
+            if consumer._task is not None and not consumer._task.done():
+                with suppress(TimeoutError, BaseExceptionGroup, asyncio.CancelledError):
+                    await asyncio.wait_for(asyncio.shield(consumer._task), WAIT_S)
+            if not root_task.done():
+                root_task.cancel()
+                await asyncio.gather(root_task, return_exceptions=True)
+
+    monkeypatch.setattr(subject, "_root_peer", admit_fixture_peer)
     run(scenario())

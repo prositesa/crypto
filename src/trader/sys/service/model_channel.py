@@ -1453,7 +1453,10 @@ class ChronosChannelOwner(_ModelResources):
         )
         self._record = actual
         self._unretained = True
-        await self._retain(actual)
+        # Cleanup settlement may consume the cycle timeout's cancellation. The
+        # callback still owns only the SAME original absolute cleanup deadline.
+        async with asyncio.timeout(_remaining(self._clock, record.cleanup_deadline_ns)):
+            await self._retain(actual)
         self._unretained = False
         if cleanup_error is not None:
             raise cleanup_error

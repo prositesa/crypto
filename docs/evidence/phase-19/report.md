@@ -1,10 +1,14 @@
 # Phase 19 — current recovery closure record
 
-الحالة: **مفتوحة**. بُنيت مكونات الاستعادة وسجلات الانقطاع واختباراتها، وأُغلقت مراجعة المصدر للنطاق المنفذ. كل التنفيذ الجديد على Linux/Docker/SSH/native ما زال UNRUN؛ لا قبول مرحلة أو نشر.
+الحالة: **متوقفة بطلب المستخدم للحفظ والمزامنة؛ المرحلة مفتوحة**. توقف التطوير والمساعدون والمراجعات والاختبارات، ولا استئناف قبل طلب صريح. كل تنفيذ P19 الجديد على Linux/Docker/SSH/native ما زال UNRUN؛ لا قبول مرحلة أو نشر منتج.
 
 Authority: master prompt/current user answers, the closing amendment in canonical `.cache/p17-design/PLAN.md`, its incorporated `SIMPLIFY-PROPOSAL-20261126.md` including skeptic corrections, and later `HUMAN-WAITS-ONLY-20261127`. `P19-FINAL-CLOSURE-TEST7-20261202` authorizes continuation and direct phase coordination. Native test7 shares P17's physical job lock after x86, qualified official selector and actual P6 capacity admission; assignment alone is insufficient. Formal dependency remains Phase5 only.
 
 ## Implemented source and exact associations
+
+Save checkpoint (2026-12-03): content-only f069 join is committed/pushed at `8593107956462f2c794839aa7c3957dccc12f105`; all fourteen files match the offered f069 bytes, and existing-Core eleven C0 files remain unchanged. The same source reviewer closed the three source/tool hunks; focused Ruff/format passed, while actual strict mypy retains two known test typing failures at test_default_paper_execution.py:1665/1668. The cast proposal remains UNAPPLIED; P6 preferred original IntakeResult runtime import/isinstance on its successor ec08ce10066e01eb6761942aaa3b9e8f3f89c504. Neither successor is consumed after STOP. This candidate has no combined qualification or runtime credit.
+
+The latest isolated shared-tool proposal is `namespace-fix/candidate.py`, SHA256 `d66adf1bb85517a30d83160eaa212d340b2cc932d0543d6533c670bcef279ad7`, with117 declared controls. It is UNREVIEWED/UNRUN and not C0/adopted; earlier candidates and exact P12 frozen source/map are preserved. No live workflow file was changed. All meaningful staged public source/proposals/proofs (130files,5510759bytes) were copied byte-for-byte to canonical `.cache/integration/p19-closure-20261202/staged-work/`; `save-sync-20261203/staging-copy.json` SHA256 `d4bc98f1dde840b6158db0726f45712da158efd27bdfd51ad07f4b99bc03a61e` records their original and saved paths. P8 alone coordinates the normal official publisher and waits for its original lock; publication remains PENDING until the fixed manifest is read back from an immutable sync-state commit. No competing publisher, lock break, filter/deletion override, source edit or runtime launch is authorized by this save operation.
 
 The original lane/history and old evidence remain preserved in Git/canonical cache. Historical x86 A/B2380 each (2026-11-13) and native diagnostic B2380 (2026-11-16) retain their original source and verdict; none qualifies the new source. Obsolete UPS/install anchor/heartbeat kill loop and duplicate P19 REST-kline recovery were removed under the approved simplification; P10's original PlanBook is the plan producer.
 

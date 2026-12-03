@@ -1,6 +1,6 @@
 # Phase 15 — LE12 lab retuning
 
-Status: **OPEN / RESUMED**. Root Codex 2a0d / win-naji continues under P15-FINAL-CLOSURE-TEST5-20261202 (PR267, main merge `bbfac698ebe088cbd4da26b9ed37923084875a4b`). This is the single remaining-work list.
+Status: **OPEN / USER STOPPED 2026-12-03**. Root Codex 2a0d / win-naji preserves the unfinished work under P15-FINAL-CLOSURE-TEST5-20261202 (PR267, main merge `bbfac698ebe088cbd4da26b9ed37923084875a4b`). This is the single remaining-work list.
 
 ## Preserved source and evidence
 
@@ -118,3 +118,6 @@ D19 on147e51db0669cae0222ae9214ddc9d2776b37f5c returned398PASS/18FAIL/0ERROR/0sk
 
 
 The original constant-series kernel repair is composed from465 with SAME receiving C0/static2: two exactconstant branches preserve zero variance and undefined PW without changing nonconstant calculations, sample/input bounds or the exact-ratio statistical conversion. Its17 direct controls and the original failed1/3 test remain runtimeUNRUN on this repair. Snapshot5+Guard12 total17 newly authored cases (the previous36 count was metadata error); source/tests are unchanged. Next coherent diagnostic includes actual native source/closure, original caller bodies, new source/codec guards, and failed/affected numerical controls.
+
+
+Latest user instruction is STOP AND SYNC. All source construction, reviews and new tests are paused. Original Snapshot/Guard754 and constant-series423 repairs plus the native source/cache and reference-finance737 fixture work are committed; no phase acceptance follows. D20 on frozen11b4695e0e912f5d35d05a6e1b254fbdd0042180 has interrupted partial stdout at17percent with failures/errors, no original terminal result/summary and no observable original session/PID. The exact owned Docker query returned0. Original workflow partial archive1082668b20bce7e8abf6eb1a2ead096657ab6f8d0a0d5b8783926a70574becb1 is verified, raw metadata/logs are retained canonically, and frozen source is preserved without deleting or relabeling it. The cohort for_source reader remains a saved claim only; no source/test implementation began. Code publication, cache/memory sync publication and phase acceptance remain separate facts. P8 owns the sole coordinated sync; preserve all lock/refusal evidence until actual immutable publication and named-byte coverage.

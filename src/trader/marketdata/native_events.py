@@ -71,6 +71,17 @@ class NativeEventPublisher:
         """Attach or detach one synchronous original-owner capture before this same broker."""
         self._paper_capture = capture
 
+    def compare_paper_capture(
+        self,
+        expected: "Callable[[NativeData], RawPaperCapture] | None",
+        replacement: "Callable[[NativeData], RawPaperCapture] | None",
+    ) -> bool:
+        """Replace only the retained binding owned on this hub event loop."""
+        if self._paper_capture is not expected:
+            return False
+        self._paper_capture = replacement
+        return True
+
     def set_partial_sink(self, sink: "WarmBooks | None") -> None:
         """Attach the original hub's bounded partial snapshot cache, no second source/queue."""
         self._partial = sink

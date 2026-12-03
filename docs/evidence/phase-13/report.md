@@ -289,6 +289,15 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   Nonempty original stage, mode/intent/twin custody and evidence remain separate
   actual producers; this factory adds no mode, stage or gate PASS.
 
+- Full official static pre-gate on clean current-main carrier 436b21fd91
+  finished RED with two test-only findings; strict mypy passed all 152 changed
+  Python files and no source/fence/pin/async/control error was reported. The
+  repair uses independent limit fixture 1001 for the original bound1000 and
+  UTF-8 for the owned Linux /proc/status read. Assertions, product bounds and
+  measurement behavior are preserved; scoped Ruff/format/compile/mypy2 pass.
+  The original RED log is retained at p13-static-20261203/pregate-436b21.log;
+  full successor pre-gate and runtime qualification are still required.
+
 - H-6 source reconciliation remains an actual financial prerequisite: the
   current queue STRESS flag does not implement paired T2 2x costs/worse-of,
   adverse-only funding over +/-15 seconds, whole-margin/profile-window

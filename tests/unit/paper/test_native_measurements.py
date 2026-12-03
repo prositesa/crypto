@@ -69,7 +69,7 @@ def cpu_ns() -> int:
 
 def rss_kib() -> int | None:
     """Read only this owned process's current Linux resident set."""
-    for line in Path("/proc/self/status").read_text(encoding="ascii").splitlines():
+    for line in Path("/proc/self/status").read_text(encoding="utf-8").splitlines():
         if line.startswith("VmRSS:"):
             return int(line.split()[1])
     return None

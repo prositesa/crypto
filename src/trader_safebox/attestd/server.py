@@ -749,7 +749,7 @@ class AttestServer:
                         retained_reply = reply or (
                             retained_terminal.document(
                                 unavailable_reason=BrainReason.CANCELLED,
-                                unavailable_code="native_handler_cancelled",
+                                unavailable_code="native_output_unavailable",
                             ),
                             None,
                         )

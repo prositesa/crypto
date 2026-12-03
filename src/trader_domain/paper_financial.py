@@ -27,7 +27,12 @@ from pydantic import (
 )
 
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.contract_family import ContractVenue, QuantityUnit, quantity_unit_of
+from trader_domain.contract_family import (
+    ContractFamily,
+    ContractVenue,
+    QuantityUnit,
+    quantity_unit_of,
+)
 from trader_domain.exchange_models import (
     DECIMAL_MAX_DIGITS,
     AlgoStatus,
@@ -398,6 +403,59 @@ class PaperInstrumentLedger(_Frozen):
     signed_collateral: Money
     posted_collateral: Money = Field(ge=0)
     isolated_debt: Money = Field(ge=0)
+
+
+class CorePoolInputs(_Frozen):
+    """Actual pool/genesis observations for one caller-owned synthetic Core world."""
+
+    utc_ns: StrictInt = Field(ge=0)
+    source: Text
+    genesis_utc_ns: StrictInt = Field(ge=0)
+    policy_ref: Text
+    policy_sha256: Digest
+    pools: tuple[PaperPoolGenesis, ...] = Field(min_length=1)
+    initial_wallets: tuple[tuple[InstrumentKey, NativePositive], ...] = Field(min_length=1)
+    prices: tuple[PaperPoolPrice, ...]
+    max_price_age_ns: StrictInt = Field(ge=0)
+    flows: tuple[PaperCashFlow, ...]
+    reservation_ledger: ReservationLedger
+
+    @model_validator(mode="after")
+    def original_inputs(self) -> Self:
+        pool_keys = {(p.venue, p.pool_id) for p in self.pools}
+        initial_keys = {key for key, _ in self.initial_wallets}
+        if len(pool_keys) != len(self.pools) or len(initial_keys) != len(self.initial_wallets):
+            raise FinancialError("CORE_POOL_DUPLICATE_GENESIS")
+        if self.genesis_utc_ns > self.utc_ns:
+            raise FinancialError("CORE_POOL_GENESIS_AFTER_INPUT_CUT")
+        if {(p.venue, p.pool_id) for p in self.prices} != pool_keys or len(self.prices) != len(
+            pool_keys
+        ):
+            raise FinancialError("CORE_POOL_EXACT_CURRENT_POOL_PRICES_REQUIRED")
+        if any(not 0 <= self.utc_ns - p.utc_ns <= self.max_price_age_ns for p in self.prices):
+            raise FinancialError("CORE_POOL_PRICE_TIME_CHANGED")
+        if len({flow.flow_id for flow in self.flows}) != len(self.flows):
+            raise FinancialError("CORE_POOL_FLOW_ID_REPEATED")
+        if any(
+            (flow.venue, flow.pool_id) not in pool_keys
+            or not self.genesis_utc_ns <= flow.utc_ns <= self.utc_ns
+            for flow in self.flows
+        ):
+            raise FinancialError("CORE_POOL_FLOW_SCOPE_OR_TIME_CHANGED")
+        return self
+
+
+class CorePoolProjection(_Frozen):
+    """Original pool cash graphs only; no account, PAPER cut or execution authority."""
+
+    book: Literal[RiskBook.SIMULATION, RiskBook.BACKTEST]
+    utc_ns: StrictInt = Field(ge=0)
+    genesis_utc_ns: StrictInt = Field(ge=0)
+    source: Text
+    policy_ref: Text
+    policy_sha256: Digest
+    root_sha256: Digest
+    pools: tuple[PaperPoolLedger, ...]
 
 
 class PaperFinancialCut(_Frozen):
@@ -907,7 +965,7 @@ def _pool_terms(
     pool: PaperPoolGenesis,
     members: list[tuple[InstrumentKey, VenueCore]],
     initial: Mapping[InstrumentKey, Decimal],
-    inputs: PaperFinancialInputs,
+    inputs: PaperFinancialInputs | CorePoolInputs,
     root: str,
     genesis: int,
     policy_sha: str,
@@ -1014,18 +1072,19 @@ def _pool_terms(
     return result
 
 
-def _ledger(
-    policy: PaperFinancialPolicy,
-    cores: dict[InstrumentKey, VenueCore],
-    inputs: PaperFinancialInputs,
+def _pool_ledgers(
+    pools: tuple[PaperPoolGenesis, ...],
+    cores: Mapping[InstrumentKey, VenueCore],
+    initial: Mapping[InstrumentKey, Decimal],
+    inputs: PaperFinancialInputs | CorePoolInputs,
     root: str,
     genesis: int,
+    policy_sha: str,
 ) -> tuple[PaperPoolLedger, ...]:
     rows = []
-    initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
-    for pool in policy.pools:
+    for pool in pools:
         members = [(key, core) for key, core in cores.items() if _pool_for_core(pool, core)]
-        terms = _pool_terms(pool, members, initial, inputs, root, genesis, policy_hash(policy))
+        terms = _pool_terms(pool, members, initial, inputs, root, genesis, policy_sha)
         price = next(
             p.usd_price for p in inputs.prices if (p.venue, p.pool_id) == (pool.venue, pool.pool_id)
         )
@@ -1040,6 +1099,17 @@ def _ledger(
             )
         )
     return tuple(rows)
+
+
+def _ledger(
+    policy: PaperFinancialPolicy,
+    cores: dict[InstrumentKey, VenueCore],
+    inputs: PaperFinancialInputs,
+    root: str,
+    genesis: int,
+) -> tuple[PaperPoolLedger, ...]:
+    initial = {r.profile.key: r.initial_wallet for r in policy.instruments}
+    return _pool_ledgers(policy.pools, cores, initial, inputs, root, genesis, policy_hash(policy))
 
 
 def _cover(core: VenueCore) -> tuple[Decimal, bool]:
@@ -1573,6 +1643,86 @@ def _fast_cash(
                 )
             )
     return _cash_sum(values, _cash_zero("USD", USD, root, inputs.utc_ns))
+
+
+def _core_pool_members(
+    cores: Mapping[InstrumentKey, VenueCore], inputs: CorePoolInputs
+) -> tuple[
+    Literal[RiskBook.SIMULATION, RiskBook.BACKTEST],
+    dict[InstrumentKey, VenueCore],
+    dict[InstrumentKey, Decimal],
+]:
+    initial = dict(inputs.initial_wallets)
+    if not cores or set(cores) != set(initial):
+        raise FinancialError("CORE_POOL_EXACT_OWNED_ROSTER_REQUIRED")
+    # The original declared roster, rather than Mapping insertion, orders cash parts.
+    owned = {key: cores[key] for key, _ in inputs.initial_wallets}
+    book = next(iter(owned.values())).profile.capabilities.scope.book
+    if book is not RiskBook.SIMULATION and book is not RiskBook.BACKTEST:
+        raise FinancialError("CORE_POOL_SYNTHETIC_KEY_SCOPE_REQUIRED")
+    pool_keys = {(p.venue, p.pool_id) for p in inputs.pools}
+    used = set()
+    worlds = set()
+    for key, core in owned.items():
+        snapshot = core.export_state()
+        profile = snapshot.profile
+        scope = profile.capabilities.scope
+        if key != profile.key or scope.book is not book:
+            raise FinancialError("CORE_POOL_SYNTHETIC_KEY_SCOPE_REQUIRED")
+        if profile.family is not ContractFamily.CRYPTO_PERPETUAL or profile.qty_unit not in {
+            QuantityUnit.BASE,
+            QuantityUnit.CONTRACT_LINEAR,
+        }:
+            raise FinancialError("CORE_POOL_LINEAR_PERPETUAL_REQUIRED")
+        if not inputs.genesis_utc_ns <= snapshot.last_time_ns <= inputs.utc_ns:
+            raise FinancialError("CORE_POOL_HISTORY_OUTSIDE_INPUT_CUT")
+        if snapshot.quantity and snapshot.frame is None:
+            raise FinancialError("CORE_POOL_HELD_MARK_UNAVAILABLE")
+        mode = profile.external_match or profile.maker_queue
+        if mode is not None:
+            worlds.add(mode.profile)
+        used.add((scope.venue_id, f"{key.segment.value}:{profile.margin_asset}"))
+    if len(worlds) > 1:
+        raise FinancialError("CORE_POOL_COUNTERFACTUAL_WORLD_CHANGED")
+    if used != pool_keys:
+        raise FinancialError("CORE_POOL_EXACT_OWNED_POOLS_REQUIRED")
+    return book, owned, initial
+
+
+def core_pool_projection(
+    cores: Mapping[InstrumentKey, VenueCore], inputs: CorePoolInputs, *, root: str
+) -> CorePoolProjection:
+    """Reuse original pool math for actual owned SIM/BACKTEST histories and bases.
+
+    Caller ownership, pool genesis and per-Core starting wallets are supplied
+    original facts. A source reference or digest does not establish their custody.
+    Stable-unit prices may use the original accounting convention; they are not
+    relabelled observed FX receipts. The returned cash graphs grant no execution.
+    """
+    root = TypeAdapter(Digest).validate_python(root, strict=True)
+    book, owned, initial = _core_pool_members(cores, inputs)
+    if inputs.reservation_ledger.book is not book:
+        raise FinancialError("CORE_POOL_RESERVATION_BOOK_REFUSED")
+    pool_keys = {(p.venue, p.pool_id) for p in inputs.pools}
+    views = reservation_views(inputs.reservation_ledger).views
+    if any(
+        (v.key.venue, f"{v.key.segment.value}:{v.margin_asset}") not in pool_keys for v in views
+    ):
+        raise FinancialError("CORE_POOL_RESERVATION_SCOPE_CHANGED")
+    if any(v.dispatched and v.key not in owned for v in views):
+        raise FinancialError("CORE_POOL_DISPATCHED_OWNER_UNAVAILABLE")
+    return CorePoolProjection(
+        book=book,
+        utc_ns=inputs.utc_ns,
+        genesis_utc_ns=inputs.genesis_utc_ns,
+        source=inputs.source,
+        policy_ref=inputs.policy_ref,
+        policy_sha256=inputs.policy_sha256,
+        root_sha256=root,
+        pools=_pool_ledgers(
+            inputs.pools, owned, initial, inputs, root, inputs.genesis_utc_ns, inputs.policy_sha256
+        ),
+    )
 
 
 def core_fast_projection(

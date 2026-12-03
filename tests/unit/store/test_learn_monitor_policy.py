@@ -1,0 +1,413 @@
+"""Original Core/P16 policy custody controls, not HUMAN or financial acceptance.
+
+Original config fixtures are audited component DATA. The native registrar and
+policy repository execute their actual code; no policy-owner callback or passed
+boolean substitutes for their current source joins. Linux execution is required.
+"""
+
+from __future__ import annotations
+
+import asyncio
+from contextlib import contextmanager
+from decimal import Decimal
+from threading import Event
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.test_promotion_policy import (
+    _config,
+    _counts,
+    _deadline,
+    _members,
+    runtime,
+)
+from tests.unit.promo.test_promotion_policy import (
+    _repo as promotion_repository,
+)
+from trader.store.audit_db import AuditLog
+from trader.store.connection import WriterConnection
+from trader.store.repos.learn_monitor_policy import (
+    LearnMonitorPolicyRepository,
+    MonitorPolicyLimits,
+    MonitorPolicyStoreError,
+)
+from trader.store.runtime import ExecutionStoreRuntime
+from trader_domain.canonical_json import loads_strict
+from trader_domain.clock import ManualClock
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from trader.learn.promote.policy_source import PolicyMember, StoredPromotionPolicy
+    from trader.store.audit_db import AuditContext, AuditHead
+    from trader.store.repos.learn_monitor_policy import StoredMonitorPolicy
+
+__all__ = ["runtime"]
+
+
+def repository(store: ExecutionStoreRuntime) -> LearnMonitorPolicyRepository:
+    return LearnMonitorPolicyRepository(
+        store.core_writer,
+        promotion_repository(store),
+        limits=MonitorPolicyLimits(
+            max_value_bytes=4096,
+            max_document_bytes=262_144,
+            max_selected_bytes=262_144,
+            max_audit_rows=4096,
+            max_audit_bytes=16_777_216,
+        ),
+    )
+
+
+async def world(
+    store: ExecutionStoreRuntime,
+) -> tuple[LearnMonitorPolicyRepository, StoredPromotionPolicy, PolicyMember]:
+    members = await _members(store)
+    policy = await promotion_repository(store).publish(
+        members=members, deadline_ns=_deadline(store)
+    )
+    return repository(store), policy, members[0]
+
+
+async def publish(
+    store: ExecutionStoreRuntime,
+    repo: LearnMonitorPolicyRepository,
+    policy: StoredPromotionPolicy,
+    member: PolicyMember,
+    ref: str = "source:monitor-policy:1",
+) -> StoredMonitorPolicy:
+    return await repo.publish(
+        request_ref=ref,
+        promotion_reference=policy.reference,
+        member=member,
+        deadline_ns=_deadline(store),
+    )
+
+
+def test_actual_default_sources_publish_in_same_core_full_and_replay(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        before = _counts(runtime)
+        saved = await publish(runtime, repo, policy, member)
+        assert _counts(runtime) == (before[0] + 2, before[1], before[2])
+        packet = saved.publication.packet
+        assert packet.rollback.cost_ratio_max == Decimal("1.5")
+        assert packet.rollback.cost_min_fills == 30
+        assert packet.rollback.freq_throttle == Decimal(2)
+        assert packet.rollback.freq_rollback == Decimal(3)
+        assert packet.major.execution_window_days == Decimal(30)
+        assert packet.major.quorum_max_hours == Decimal(72)
+        assert packet.major.dq_max_hours == Decimal(12)
+        assert packet.rollback.policy_hash == packet.major.policy_hash == packet.content_sha256
+        assert len(packet.sources) == 2
+        assert policy.audit.sequence in {source.audit_sequence for source in packet.sources}
+        source = saved.publication.rollback_snapshot
+        ((text, row_hash, payload_sha),) = runtime.core_writer.call(
+            lambda writer: writer.query(
+                "SELECT payload_json,row_hash,payload_hash FROM audit_log WHERE seq=?",
+                (source.audit_sequence,),
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert row_hash == source.audit_record_hash
+        assert payload_sha == source.source_sha256
+        assert type(text) is str
+        snapshot = loads_strict(text.encode("ascii"))
+        assert type(snapshot) is dict
+        selection_text = snapshot["selected_values_json"]
+        assert type(selection_text) is str
+        selection = loads_strict(selection_text.encode("ascii"))
+        assert type(selection) is list
+        assert len(selection) == 8
+        assert all(
+            type(item) is dict
+            and item["version"] == 0
+            and item["audit"] is None
+            and item["original_row_json"] is None
+            for item in selection
+        )
+        committed = _counts(runtime)
+        assert await publish(runtime, repo, policy, member) == saved
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == saved
+        assert _counts(runtime) == committed
+
+    asyncio.run(case())
+
+
+def test_actual_h8_change_requires_new_publication_preserving_old_receipt(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        original = await publish(runtime, repo, policy, member)
+        _config(runtime, "learn.rb.cost_ratio", '"1.6"')
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) is None
+        updated = await publish(runtime, repo, policy, member, "source:monitor-policy:2")
+        assert updated.publication.packet.rollback.cost_ratio_max == Decimal("1.6")
+        assert (
+            updated.publication.packet.content_sha256 != original.publication.packet.content_sha256
+        )
+        assert (
+            updated.publication.rollback_snapshot.audit_sequence
+            != original.publication.rollback_snapshot.audit_sequence
+        )
+        assert await publish(runtime, repo, policy, member) == original
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == updated
+
+    asyncio.run(case())
+
+
+def test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        original = await publish(runtime, repo, policy, member)
+        _config(runtime, "promo.demote.aal.max_hours", '"96"')
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) is None
+        with pytest.raises(MonitorPolicyStoreError, match="CURRENT_PROMOTION_SOURCE_REQUIRED"):
+            await publish(runtime, repo, policy, member, "source:monitor-policy:stale")
+        current_policy = await promotion_repository(runtime).publish(
+            members=(member,), deadline_ns=_deadline(runtime)
+        )
+        updated = await publish(
+            runtime, repo, current_policy, member, "source:monitor-policy:changed"
+        )
+        assert updated.publication.packet.major.quorum_max_hours == Decimal(96)
+        assert original.publication.packet.major.quorum_max_hours == Decimal(72)
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == updated
+
+    asyncio.run(case())
+
+
+def test_original_full_receipt_reopens_and_same_request_replays_after_expiry(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        saved = await publish(runtime, repo, policy, member)
+        settings, clock = runtime.core_writer.settings, runtime.clock
+        assert isinstance(clock, ManualClock)
+        runtime.close()
+        reopened = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        try:
+            reopened.open_writer(settings, wait_for_dead_holder=True)
+            restored = repository(reopened)
+            before = _counts(reopened)
+            replay = await restored.publish(
+                request_ref=saved.publication.request_ref,
+                promotion_reference=policy.reference,
+                member=member,
+                deadline_ns=clock.monotonic_ns(),
+            )
+            assert replay == saved
+            assert await restored.current(member=member, deadline_ns=_deadline(reopened)) == saved
+            assert _counts(reopened) == before
+        finally:
+            reopened.close()
+
+    asyncio.run(case())
+
+
+def test_changed_same_request_is_refused_before_expired_admission(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        saved = await publish(runtime, repo, policy, member)
+        changed = policy.reference.model_copy(update={"payload_sha256": "a" * 64})
+        with pytest.raises(MonitorPolicyStoreError, match="REQUEST_CONFLICT"):
+            await repo.publish(
+                request_ref=saved.publication.request_ref,
+                promotion_reference=changed,
+                member=member,
+                deadline_ns=runtime.clock.monotonic_ns(),
+            )
+
+    asyncio.run(case())
+
+
+def test_publication_never_retires_caller_read_permission_to_write(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        before = _counts(runtime)
+
+        def operation(writer: WriterConnection) -> None:
+            with writer.transaction(), writer.read_budget(lambda: None):
+                token = writer._active_read_budget()
+                with pytest.raises(MonitorPolicyStoreError, match="RETIRED_READ_LEASE"):
+                    repo.publish_pending(
+                        writer,
+                        request_ref="source:monitor-policy:leased",
+                        promotion_reference=policy.reference,
+                        member=member,
+                        deadline_ns=_deadline(runtime),
+                    )
+                assert writer._active_read_budget() is token
+                assert writer.query("SELECT 1") == [(1,)]
+
+        runtime.core_writer.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert _counts(runtime) == before
+
+    asyncio.run(case())
+
+
+def test_cancelled_observer_retains_actual_commit_and_completed_replay(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        entered, release = Event(), Event()
+        original_transaction = WriterConnection.transaction
+
+        @contextmanager
+        def delayed(writer: WriterConnection) -> Iterator[None]:
+            with original_transaction(writer):
+                yield
+                if (
+                    writer.query(
+                        "SELECT seq FROM audit_log WHERE action='LEARN_MONITOR_POLICY_V1' LIMIT 1"
+                    )
+                    and not entered.is_set()
+                ):
+                    entered.set()
+                    if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                        raise TimeoutError("controlled native COMMIT release missing")
+
+        with monkeypatch.context() as patch:
+            patch.setattr(WriterConnection, "transaction", delayed)
+            task = asyncio.create_task(publish(runtime, repo, policy, member))
+            try:
+                assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                task.cancel()
+            finally:
+                release.set()
+            with pytest.raises(asyncio.CancelledError):
+                await task
+        before = _counts(runtime)
+        saved = await repo.publish(
+            request_ref="source:monitor-policy:1",
+            promotion_reference=policy.reference,
+            member=member,
+            deadline_ns=runtime.clock.monotonic_ns(),
+        )
+        assert saved.audit.sequence > policy.audit.sequence
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == saved
+        assert _counts(runtime) == before
+
+    asyncio.run(case())
+
+
+def test_monitor_policy_child_horizon_interrupts_real_sql_preserving_parent(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    repo = repository(runtime)
+    clock = runtime.clock
+    assert isinstance(clock, ManualClock)
+    child = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 500_000
+    parent = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+    reading, completed, physical_checks = False, False, 0
+
+    def check() -> None:
+        nonlocal physical_checks
+        if reading:
+            physical_checks += 1
+            if physical_checks == 2:
+                clock.advance_ns(child - clock.monotonic_ns())
+        if clock.monotonic_ns() >= parent:
+            raise TimeoutError("original parent")
+
+    def operation(writer: WriterConnection) -> None:
+        def physical_read() -> None:
+            nonlocal reading, completed
+            with repo._budget(writer, child):
+                reading = True
+                try:
+                    writer.query(
+                        "WITH RECURSIVE original_monitor_reader(n) AS (VALUES(1) UNION ALL "
+                        "SELECT n+1 FROM original_monitor_reader WHERE n<1000000) "
+                        "SELECT sum(n) FROM original_monitor_reader"
+                    )
+                    completed = True
+                finally:
+                    reading = False
+
+        with writer.transaction(), writer.read_budget(check):
+            token = writer._active_read_budget()
+            with pytest.raises(TimeoutError, match="MONITOR_POLICY_DEADLINE_ENDED"):
+                physical_read()
+            assert not completed
+            assert physical_checks == 2
+            assert writer._active_read_budget() is token
+            assert writer.query("SELECT 1") == [(1,)]
+
+    runtime.core_writer.call(operation, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+
+def test_expiry_after_actual_packet_insert_rolls_back_both_publications(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def case() -> None:
+        repo, policy, member = await world(runtime)
+        before = _counts(runtime)
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        deadline = _deadline(runtime)
+        original_append = AuditLog.append_pending
+
+        def append(
+            log: AuditLog,
+            action: str,
+            payload: object,
+            context: AuditContext,
+            *,
+            input_ref: str | None = None,
+        ) -> AuditHead:
+            result = original_append(log, action, payload, context, input_ref=input_ref)
+            if action == "LEARN_MONITOR_POLICY_V1":
+                clock.advance_ns(deadline - clock.monotonic_ns())
+            return result
+
+        with monkeypatch.context() as patch:
+            patch.setattr(AuditLog, "append_pending", append)
+            with pytest.raises(TimeoutError, match="MONITOR_POLICY_DEADLINE_ENDED"):
+                await repo.publish(
+                    request_ref="source:monitor-policy:expires",
+                    promotion_reference=policy.reference,
+                    member=member,
+                    deadline_ns=deadline,
+                )
+        assert _counts(runtime) == before
+        assert await repo.current(member=member, deadline_ns=_deadline(runtime)) is None
+
+    asyncio.run(case())
+
+
+def test_explicit_snapshot_resource_bound_refuses_without_native_publication(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def case() -> None:
+        _, policy, member = await world(runtime)
+        repo = LearnMonitorPolicyRepository(
+            runtime.core_writer,
+            promotion_repository(runtime),
+            limits=MonitorPolicyLimits(
+                max_value_bytes=4096,
+                max_document_bytes=128,
+                max_selected_bytes=262_144,
+                max_audit_rows=4096,
+                max_audit_bytes=16_777_216,
+            ),
+        )
+        before = _counts(runtime)
+        with pytest.raises(MonitorPolicyStoreError, match="SNAPSHOT_BYTE_BOUND"):
+            await publish(runtime, repo, policy, member, "source:monitor-policy:bounded")
+        assert _counts(runtime) == before
+
+    asyncio.run(case())

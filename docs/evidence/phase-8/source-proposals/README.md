@@ -1,6 +1,6 @@
 # Unapplied Phase 8 source proposals
 
-These three source patches are saved in Git for code review. They are not applied
+These source patches are saved in Git for code review. They are not applied
 to product files and confer no HUMAN, process, model, installation or execution grant.
 They are source, not a copy of cache evidence, workflow state or memory.
 
@@ -22,3 +22,11 @@ from an actor string, Portal UID, row, audit marker or this source archive.
 Actual owner releases, current-source composition, independent review and
 failed/affected Linux checks remain necessary. No runtime acceptance is claimed.
 The original serial synchronization and all cache filters/locks remain unchanged.
+
+`ollama-current-settings.patch` is a DATA-only capture/read owner using the same
+Core Writer generation and original current observation. It stays UNBOUND and
+supplies no HUMAN or policy authority. Base contracts are Root9174; its existing
+SettingsLocalLimits dependency is pinned to P9e452 blob
+fb51a42a4a253424c8107cc5adf30690034c5368. The original OLLAMA_KEYS import/membership
+must be composed separately by content; this patch does not fork the registry.
+SHA256 8b31190c8168193d45f76873cf20b427289bb28bc2196644ee8eda483220bd7f.

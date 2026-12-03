@@ -237,6 +237,11 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STARTUP_NOT_OBSERVED")
         return result
 
+    def require_result_source(self) -> PaperRepository:
+        """The SAME opened result source after observed startup and lifetime checks."""
+        self.require_configuration_store()
+        return cast("PaperRepository", self._paper)
+
     def require_configuration_store(self) -> ExecutionStoreRuntime:
         """The actual Store which returned this SAME observed native PAPER root."""
         repository = self.require_started_repository()

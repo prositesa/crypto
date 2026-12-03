@@ -64,7 +64,7 @@ from trader.sys.service.brain_status_listener import BrainStatusListener
 from trader.sys.service.paper_brain_authority import BrainOrderAuthorities
 from trader.sys.service.server import BRAIN_PARENT_MODE, REQUEST_TIMEOUT_S, BrainServer
 from trader_domain.brain_ids import MAX_INT64
-from trader_domain.brain_records import ExchangeTimingV1
+from trader_domain.brain_records import ExchangeTimingV1, JournalEntry
 from trader_domain.brain_specs import SPECS
 from trader_domain.clock import NS_PER_MS
 from trader_domain.clock_service import ObservedExchangeTime
@@ -79,6 +79,7 @@ if TYPE_CHECKING:
     from trader.marketdata.events import EventSubscription
     from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.brain_labels import OrdinaryLabelOwner
+    from trader.sys.service.brain_orders import BrainOrderConsumer
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_specs import ProviderSpec
     from trader_domain.brain_wire import RunnerHello
@@ -530,9 +531,11 @@ class BrainService:
                 ),
             )
         )
+        self._orders: BrainOrderConsumer | None = None
+        self._orders_event = asyncio.Event()
         if self.order_authorities is not None:
             runtime.bind_order_decision_consumer(self.order_authorities.observe_result)
-            runtime.bind_decision_consumer(self.order_authorities.observe_decision)
+            runtime.bind_decision_consumer(self._decision_published)
         self.admin = admin
         self._settings_file = settings_file
         if settings_file is not None:
@@ -579,6 +582,93 @@ class BrainService:
     def bind_charter_reader(self, reader: CharterDigestReader) -> None:
         """Production composition supplies its actual SafeBox reader before start."""
         self.runtime.bind_charter_reader(_CoreCharterReader(reader))
+
+    def _decision_published(self, entry: JournalEntry) -> None:
+        """One Runtime callback: dirty the same authority owner, then wake its borrower."""
+        if self.order_authorities is not None:
+            self.order_authorities.observe_decision(entry)
+        if self._orders is not None:
+            self._orders.notify(entry)
+            self._orders_event.set()
+
+    def bind_orders(self, owner: BrainOrderConsumer) -> None:
+        """Bind the actual borrower once, including after legitimate late PAPER startup."""
+        if self._orders is not None or self._closed:
+            raise RuntimeRefusedError("BRAIN_ORDERS_ALREADY_BOUND_OR_CLOSED")
+        owner.require_service_binding(self._journal, self.runtime.clock, self.order_authorities)
+        self._orders = owner
+        self._orders_event.set()
+
+    def begin_close_orders(self) -> None:
+        """Seal order admission before the existing financial owners begin quiescence."""
+        if self._orders is not None:
+            self._orders.close()
+        self._orders_event.set()
+
+    async def _advance_orders(self) -> None:
+        if not self._closed and self._orders is not None:
+            await self._orders.advance()
+
+    async def _next_market_wake(self, events: EventSubscription) -> bool:
+        """Two finite waiters, retired before the existing event task continues."""
+        market = asyncio.create_task(events.get())
+        orders = asyncio.create_task(self._orders_event.wait())
+        try:
+            done, _pending = await asyncio.wait(
+                (market, orders), return_when=asyncio.FIRST_COMPLETED
+            )
+            if orders in done:
+                self._orders_event.clear()
+        except BaseException as primary:
+            await self._finish_market_waiters((market, orders), primary)
+            raise
+        await self._finish_market_waiters((market, orders))
+        return market.done() and not market.cancelled()
+
+    async def _finish_market_waiters(
+        self, tasks: tuple[asyncio.Task[object], ...], primary: BaseException | None = None
+    ) -> None:
+        cleanup = asyncio.create_task(self._retire_market_waiters(tasks))
+        try:
+            await BrainRuntime._join_cleanup(cleanup)  # noqa: SLF001 -- Same retained cleanup/cancellation contract, not another worker.
+        except BaseException as error:
+            if primary is None or primary is error:
+                raise
+            if isinstance(primary, asyncio.CancelledError):
+                raise BaseExceptionGroup("CLEANUP_AND_CANCELLATION", (error, primary)) from None
+            raise primary from error
+
+    @staticmethod
+    async def _retire_market_waiters(tasks: tuple[asyncio.Task[object], ...]) -> None:
+        token = object()
+        cancelled = {
+            task: task.cancel(token) for task in tasks if not task.done() and not task.cancelling()
+        }
+        await asyncio.gather(*tasks, return_exceptions=True)
+        failures: list[BaseException] = []
+        for task in tasks:
+            try:
+                task.result()
+            except BaseException as error:  # noqa: BLE001 -- Raise the same joined errors after every waiter has retired.
+                if (
+                    cancelled.get(task)
+                    and isinstance(error, asyncio.CancelledError)
+                    and error.args == (token,)
+                    and task.cancelling() == 1
+                ):
+                    continue
+                failures.append(error)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("BRAIN_MARKET_WAIT_FAILURES", failures)
+
+    async def _market_wake(self, events: EventSubscription) -> bool:
+        while not self._closed:
+            if await self._next_market_wake(events):
+                return True
+            await self._advance_orders()
+        return False
 
     @property
     def daily_snapshot_result(self) -> DailySnapshotRun | None:
@@ -709,8 +799,8 @@ class BrainService:
             if self._baselines is not None and self._baseline_maintenance_generation < 0:
                 await self._baselines.advance()
                 self._baseline_maintenance_generation = self._baselines.maintenance_generation
-            while True:
-                await events.get()
+            await self._advance_orders()
+            while await self._market_wake(events):
                 if self._labels is not None:
                     await self._labels.advance()
                 if self._final_labels is not None and not self._closed:
@@ -725,6 +815,7 @@ class BrainService:
                     if generation != self._baseline_maintenance_generation:
                         await self._baselines.advance()
                         self._baseline_maintenance_generation = generation
+                await self._advance_orders()
         except FeedClosedError as error:
             if initialized is not None and not initialized.done():
                 initialized.set_exception(error)
@@ -776,6 +867,7 @@ class BrainService:
     async def close(self) -> None:
         if self._closing_task is None:
             self._closed = True
+            self.begin_close_orders()
             if self._labels is not None:
                 # Close label admission before cancelling/joining its actual task.
                 self._labels.close()

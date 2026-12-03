@@ -367,7 +367,8 @@ def test_new_work_record_pairs_roundtrip_under_the_existing_reader() -> None:
     samples = records.work_record_samples()
     assert {(sample.kind, sample.v) for sample in samples} == expected
     assert RECORD_READER_REVISION == 10
-    assert len(RECORD_PAIRS) == 54
+    assert len(RECORD_PAIRS) == 55
+    assert (RecordKind.RISK_REF, 1) in RECORD_PAIRS
     for sample in samples:
         assert RECORD_PAIRS[sample.kind, sample.v] is type(sample)
         entry = JournalEntry.seal(GENESIS_HASH, sample)

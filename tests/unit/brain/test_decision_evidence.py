@@ -21,6 +21,7 @@ from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.sys.service.brain_packs import PackStore
 from trader_domain.brain_catalog import Role
+from trader_domain.brain_outputs import Parsed
 from trader_domain.brain_records import (
     AiCallPlannedRecord,
     AiCallRecordV3,
@@ -86,6 +87,11 @@ def test_original_production_roles_and_independent_weights_survive_later_publica
             reader = OriginalDecisionEvidenceReader(given.journal, given.store.get)
             evidence = reader.get(decision_hash, decision_id=decision.decision_id)
             assert evidence is not None
+            parsed = actual.finals[0].receipt.parsed
+            assert isinstance(parsed, Parsed)
+            assert evidence.answer == parsed.answer
+            assert evidence.final_call.record_hash == actual.finals[0].receipt.journal_hash
+            assert evidence.final_call in evidence.calls
             assert evidence.decision.record == decision
             assert isinstance(evidence.decision.record, DecisionRecordV3)
             assert isinstance(evidence.started.record, CycleStartedRecordV3)
@@ -183,6 +189,8 @@ def test_original_production_roles_and_independent_weights_survive_later_publica
             assert restored is not None
             assert restored.prefix == entries
             assert restored.calls == evidence.calls
+            assert restored.answer == evidence.answer
+            assert restored.final_call == evidence.final_call
 
     asyncio.run(run())
 

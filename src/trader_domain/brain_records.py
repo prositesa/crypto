@@ -242,9 +242,10 @@ from trader_domain.clock import (
     OffsetSample,
 )
 from trader_domain.clock_service import OwnedExchangeObservation
-from trader_domain.contract_family import SessionGroup
+from trader_domain.contract_family import ContractVenue, SessionGroup
 from trader_domain.management_horizon import ManagementOperationHorizonV1
-from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_verdict import AiRiskView, RiskVerdict
 from trader_domain.venues import VenueId
 
 TERMINAL_RECORD_VERSION: Final = 2
@@ -317,6 +318,7 @@ class RecordKind(StrEnum):
     BASELINE_MODEL = "BASELINE_MODEL"
     BASELINE_SCORE = "BASELINE_SCORE"
     WORK_DECLARED = "WORK_DECLARED"
+    RISK_REF = "RISK_REF"
 
 
 class AbortReason(StrEnum):
@@ -3834,6 +3836,64 @@ class BaselineScoreRecord(JournalRecord):
         return self
 
 
+class RiskRefRecordV1(JournalRecord):
+    """Original Risk result bound to a physical FINAL and decision, not order authority.
+
+    ``verdict_hash`` is the RiskVerdict's existing native identifier. The view is
+    its existing D-02 projection: fractions, R and closed codes, never balances.
+    Missing native risk-record/limit facts stay absent rather than fabricated.
+    """
+
+    kind: Literal[RecordKind.RISK_REF] = RecordKind.RISK_REF
+    v: Literal[1] = 1
+    decision_id: DecisionId
+    decision_record_hash: Sha256Hex
+    final_call_record_hash: Sha256Hex
+    intent_id: Annotated[StrictStr, Field(pattern=r"^ti_[0-9A-HJKMNP-TV-Z]{26}$")]
+    book: RiskBook
+    venue: ContractVenue
+    verdict_hash: Sha256Hex
+    limit_set_hash: Sha256Hex | None
+    inputs_hash: Sha256Hex
+    engine_version: Annotated[StrictStr, Field(min_length=1, max_length=32)]
+    dry_run: StrictBool
+    view: AiRiskView
+
+    @classmethod
+    def of(
+        cls,
+        intent: TradeIntent,
+        verdict: RiskVerdict,
+        *,
+        decision_record_hash: str,
+        final_call_record_hash: str,
+        at_utc_ns: int,
+    ) -> Self:
+        """Borrow the same actual returned verdict; no recomputation or receipt mint."""
+        if (
+            intent.decision_id is None
+            or verdict.intent_id != intent.intent_id
+            or verdict.book is not intent.book
+            or verdict.venue is not intent.venue
+        ):
+            raise ValueError("original Risk verdict differs from its brain intent")
+        return cls(
+            at_utc_ns=at_utc_ns,
+            decision_id=intent.decision_id,
+            decision_record_hash=decision_record_hash,
+            final_call_record_hash=final_call_record_hash,
+            intent_id=verdict.intent_id,
+            book=verdict.book,
+            venue=verdict.venue,
+            verdict_hash=verdict.verdict_hash,
+            limit_set_hash=verdict.limit_set_hash,
+            inputs_hash=verdict.inputs_hash,
+            engine_version=verdict.engine_version,
+            dry_run=verdict.dry_run,
+            view=AiRiskView.of(verdict),
+        )
+
+
 RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyType(
     {
         RecordKind.CYCLE_STARTED: CycleStartedRecord,
@@ -3869,6 +3929,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.BASELINE_MODEL: BaselineModelRecord,
         RecordKind.BASELINE_SCORE: BaselineScoreRecord,
         RecordKind.WORK_DECLARED: WorkDeclaredRecordV1,
+        RecordKind.RISK_REF: RiskRefRecordV1,
     }
 )
 """The model of every record kind; a kind without a model is a test failure."""
@@ -3881,6 +3942,8 @@ Revision10 is the explicit registered pair union: original timing, Daily publica
 Core output refusal,
 native expected charter binding, original MANAGEMENT operation horizon, four baseline records
 ordinary label evidence/publication and hypothetical FINAL event labels.
+RISK_REF/version1 adds the original Risk verdict's safe audit projection,
+without financial authority.
 All prior reader8/9 pairs remain supported; the ordinal alone is not native admission proof.
 Its exact closed pair capability must be combined with the released ordinary timing pairs.
 Revision9 also reads explicit MANAGEMENT requests and AI_DISPATCH/AI_CALL/version2.

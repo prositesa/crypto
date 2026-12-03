@@ -563,7 +563,9 @@ def bind_guard(consent: Consent, shell: GuardShell) -> None:
                     runtime.cancel_user_start(venue, record.seq)
         publisher.consent_id = state.consent_id
 
-    consent.bind_permits(guard_permits(shell))
+    permits = guard_permits(shell)
+    consent.bind_permits(permits)
+    consent.bind_accounts(permits)
     push()
     consent.subscribe(push)
 
@@ -733,6 +735,7 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
         stops,
         unstable,
         pass_freeze=seams.pass_freeze,
+        account_change=consent.account_change,
         sections={
             "header": HeaderView(consent.phrase),
             "numbers": NumbersView(consent),
@@ -746,13 +749,14 @@ def _web_handler(  # noqa: PLR0913 - every part explicit
         active=lambda: {v for v in Venue if ready(v)},
         release_sha256=seams.release_sha256,
         activate=seams.key_activation,
+        devices=web.devices,
     )
     return serve_web(
         _unique(acts.handlers(), his.handlers(), web.pairing.device_handlers()),
         web.devices,
         ledger,
         clock,
-        lease_handlers=None if charter is None else charter.handlers(),
+        lease_handlers=_unique(his.lease_handlers(), {} if charter is None else charter.handlers()),
         no_device=web.pairing.web_handlers(),
     )
 

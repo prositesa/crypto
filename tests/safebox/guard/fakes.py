@@ -263,16 +263,25 @@ class FakeVenue:
             groups: dict[str, list[str]] = {"ContractTrade": ["Order", "Position"], "Wallet": []}
             if on:
                 groups["Wallet"] = ["AccountTransfer", "Withdraw"]
-            result = {"readOnly": 0, "ips": list(self.ip_list), "permissions": groups}
+            result = {
+                "userID": 12345,
+                "readOnly": 0,
+                "ips": list(self.ip_list),
+                "permissions": groups,
+            }
             return 200, json.dumps({"retCode": 0, "result": result})
         if self.venue is Venue.OKX:
             perm = "read_only,trade,withdraw" if on else "read_only,trade"
-            row = {"perm": perm, "ip": ",".join(self.ip_list)}
+            row = {"uid": "12345", "mainUid": "12345", "perm": perm, "ip": ",".join(self.ip_list)}
             return 200, json.dumps({"code": "0", "data": [row]})
         return 200, json.dumps(
             {
-                "general": "FULL_ACCESS",
-                "transfer": "FULL_ACCESS" if on else "NO_ACCESS",
+                "accountUid": "3c90c3cc-0d44-4b50-8888-8dd25736052a",
+                "permissions": {
+                    "general": "FULL_ACCESS",
+                    "transfer": "FULL_ACCESS" if on else "NO_ACCESS",
+                },
+                "allowedCidrBlock": None,
                 "allowedCidrBlocks": [f"{ip}/32" for ip in self.ip_list],
             }
         )
@@ -451,6 +460,13 @@ class FakeGuardReader:
         self.paths.append(path)
         if self.failing or venue is not self.account.venue:
             return None
+        if path in {"BN-R-API-RESTRICTIONS", "/sapi/v1/account/apiRestrictions"}:
+            status, body = self.account.permission()
+            return (
+                None
+                if status is None
+                else ReadAnswer(status, body.encode(), signing_fingerprint_sha256="a" * 64)
+            )
         if path == "/fapi/v1/exchangeInfo":
             rows = [
                 {
@@ -489,8 +505,8 @@ class FakeGuardReader:
             return ReadAnswer(200 if known else 400, b'{"code":-2013}')
         if path == "/fapi/v1/order":
             return ReadAnswer(400, b'{"code":-2013,"msg":"Order does not exist."}')
-        body = bodies.get(path)
-        return None if body is None else ReadAnswer(200, body().encode())
+        body_fn = bodies.get(path)
+        return None if body_fn is None else ReadAnswer(200, body_fn().encode())
 
 
 def mark_frame(venue: Venue, symbol: str, mark: str, event_ms: int, rate: str = "0.0001",

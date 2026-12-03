@@ -30,6 +30,7 @@ from trader_safebox.consent.live import (
 )
 from trader_safebox.consent.venues import ALL_VENUES, WEB_PEER
 from trader_safebox.gate.admission import AcceptedConnection
+from trader_safebox.gate.web import DeviceError, Devices, LeaseWebHandler
 from trader_safebox.ledger import Ledger, LedgerKind
 from trader_safebox.mail.identity import IdentityError
 from trader_safebox.mail.templates import MailSchemaError
@@ -39,7 +40,7 @@ WebHandler = Callable[[Mapping[str, object]], Mapping[str, object] | None]
 RootHandler = Callable[[Mapping[str, object]], Mapping[str, object]]
 SI7_WEB_VERBS: Final = frozenset(
     {"ceilings.save", "golive", "start", "key.activate", "mail.recipient.save", "sb.approve",
-     "sb.reject"}
+     "sb.reject", "account.approve"}
 )  # fmt: skip
 SI7_ROOT_VERBS: Final = frozenset({"mail.set", "phrase.set"})
 MAIL_SET_ARGS: Final = frozenset({"sender", "recipient", "smtp_host", "smtp_port"})
@@ -93,11 +94,13 @@ class ConsentActs:
         active: Callable[[], Collection[Venue]],
         release_sha256: Callable[[], str] = lambda: "",
         activate: KeyActivation | None = None,
+        devices: Devices | None = None,
     ) -> None:
         self._consent = consent
         self._active = active
         self._release = release_sha256
         self._keys: KeyActivation = activate or NoKeys()
+        self._devices = devices
 
     def handlers(self) -> Mapping[str, WebHandler]:
         return MappingProxyType(
@@ -111,6 +114,9 @@ class ConsentActs:
                 "sb.reject": lambda args: self.decide(args, approve=False),
             }
         )
+
+    def lease_handlers(self) -> Mapping[str, LeaseWebHandler]:
+        return MappingProxyType({"account.approve": self.account_approve})
 
     def ceilings_save(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
         """{numbers, version}: version is the one he saw (a stale page is refused)."""
@@ -177,6 +183,24 @@ class ConsentActs:
         except KeySwapError:
             return {"refused": "KEY_SWAP"}
         return {"v": name, "venue_switch": self._consent.switch_state(venue).value}
+
+    def account_approve(
+        self, lease: AcceptedConnection, cookie: str, args: Mapping[str, object]
+    ) -> Mapping[str, object] | None:
+        name = _venue(args.get("v"), all_ok=False)
+        fingerprint = args.get("fingerprint")
+        if set(args) != {"v", "fingerprint"} or name is None or type(fingerprint) is not str:
+            return None
+        devices = self._devices
+        if devices is None:
+            raise DeviceError("paired device unavailable")
+        try:
+            self._consent.account_approve(
+                Venue(name), fingerprint, lease=lease, cookie=cookie, devices=devices
+            )
+        except ActRefusedError:
+            return {"refused": "IDENTITY"}
+        return {"v": name, "approved": True}
 
     def recipient_save(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
         recipient = args.get("recipient")

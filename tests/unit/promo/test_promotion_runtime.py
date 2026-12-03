@@ -17,6 +17,7 @@ from trader.learn.promote.original_owners import OriginalPromotionOwners
 from trader.learn.promote.runtime import PromotionRuntime
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
+from trader_domain.canonical_json import loads_strict
 from trader_domain.promo_desk import DeskVerdict
 from trader_domain.promo_stage import Stage
 
@@ -106,6 +107,8 @@ async def test_constructor_only_composes_same_original_objects_without_writer_jo
     assert composed.owner is composed.desk.repository.owner is runtime.core_writer
     assert composed.clock is owners.clock is composed.proposals.clock is composed.approvals.clock
     assert composed.proposals.promotions is composed.desk.repository
+    assert composed.catalogue.repository is composed.desk.repository
+    assert composed.desk.repository.strategies is owners.strategies
     assert composed.proposals.policies is owners.policies
     assert composed.approvals.proposals is composed.proposals
     assert composed.approval_owner.proposals is composed.proposals
@@ -138,6 +141,15 @@ async def test_public_composed_desk_bootstrap_and_original_status_reopen_without
     assert cut.original_audit_sequence == result.audit_sequence
     assert cut.stage_entered_ns == original.request.recorded_ns
     before = counts(runtime)
+    page = loads_strict(
+        await composed.catalogue.read_catalogue(
+            cursor=None, limit=1, max_bytes=BOUND, deadline_ns=WAIT_NS
+        )
+    )
+    assert isinstance(page, dict)
+    assert len(page["items"]) == 1
+    assert page["items"][0]["registration"]["strategy_version_id"] in original.request.candidate_ids
+    assert counts(runtime) == before
     assert (
         await composed.desk.start_observe(
             original.request,

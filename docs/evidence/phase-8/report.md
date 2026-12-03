@@ -5,73 +5,84 @@ P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
 
-Implementation is resumed. The pushed integration branch
-`codex/p8-runtime-join-20261203` is now exact
-`285b1763cf593f7a93a4e04f8f0c34d607b6c0c9`, independently remote-matched.
-It retains saved Root1406 and the earlier composition2d2b, adds the released
-Brain fixture repair33cc, then the original private installation/fork owner,
-retained constructor failures, Root disposal consumer and fixed IMAGE member.
-The latest code commit changes14 paths (1648 insertions/35 deletions), including
-its single owner row. Compile6, Ruff/format/strict typing6 and paired-pin2 checks
-passed. Actual Git Kernel SHA256 is80b16768e5298dc5d094afedf6d7cfc7074b100c6408bca2a10b45865451dbeb;
-IMAGE and its direct clock-relay test pin the same bytes. The original Root close
-guards and extracted resource-close sequence are AST-exact. Independent review
-closed the prior four lifecycle repairs; the final Root disposal/write-once
-successor still awaits that SAME integrated review. This is source construction,
-not operational admission, installed proof or phase acceptance.
+Current source construction is preserved on the pushed integration carrier
+`de62950a9ffd8bf362f24eb90493f146a78aa069` (code7a6b plus ordinary main).
+It includes the original Root285 installation/disposal repair, LOCAL_RENDER
+closure and process-only restart retirement. All31 declared afterimage subjects
+matched the reviewed inputs. Compile/Ruff/format/strict29 passed. Full pre-gate
+on29 Python inputs passed; original qualifying B7835 derived49 B paths and5 A
+paths and remains frozen/RUNNING. Actual architecture NET/STREAM/package and
+existing baseline failures are already recorded; no qualifying B/A or phase
+acceptance is claimed. P6's newer keyless image source still needs bounded
+composition after this frozen run; no old IMAGE admission is transferred.
 
-The earlier nine-file composition and V4 association remain bounded to9db7;
-H5 persistence/session/current-data leaves4c7 and server packaging2d2b remain
-preserved. Original composition Ruff/format27 and contained strict14 results
-are reused for unchanged inputs. Trusted Core/Portal registration and private
-producer binding still require their real original owners; source presence does
-not create HUMAN, public-profile, model or SPECS permission.
+The SAME integrated review record69f8d24e covers Root285 disposal/write-once,
+LOCAL26bf, restart4b121 and captured-owner close ed1857. Private producer binding
+still lacks11 original CPU-case prerequisite symbols on the actual Root receiver.
+The separate Root285 handoff diagnostics each passed25 cases on B/A, with exact
+source and ownedDocker0; archives0000cdd7aa1c21ffb9d36e06a46f350786b5f4cd71664f1ed49b1aa8f82738cc
+and6a6921a70a38074ca8011458fec5e0fc88bd771751b1765d392cb67fbe0318ff.
+They are non-qualifying and do not bind the four native restart controls.
 
-Original CPU B `QUAL-P8-CPU-2A891-B-XB-20261203` is TERMINAL/RED on exact clean
-`5c74ff9c2072bf4c2734b8a21a4389ebcdbee1a5`:8562PASS/17FAIL/1ERROR, no skips or
-deselections. Both original pre-gates passed; derived B scope was14 paths,
-including real transitive directories. The verified12-member archive SHA256 is
-45791eb710be58707512f71e60f4fcbbaf9c1963b8e6c656f15344affb6c9bb2.
-Its frozen checkout was removed and exact owned Docker label count was0.
-No A followed this RED B. The measured failures remain associated with their
-original VEN, Brain, PAPER/STORE and management subjects. Released33cc changes
-only three Brain test files, preserving original error identity and cleanup;
-its compile/Ruff/format/strict3 passed, functional execution remains pending.
-The new two-function STORE repair is isolated; four Phase3 predicate causes and
-the separate market-refresh CALC_FAILURE are not inferred from unrelated fixes.
+The actual PAPER/STORE fixture and retained-close candidate6e319 completed
+DIAG29437:4PASS/2FAIL, source clean/unchanged, archive55f77ec20164135153ba9deb0b9c14483afeb014cab9aae4973e2616ce148bf9,
+six verified members and exact ownedDocker0. The cancelled-before-FULL case and
+three original retained-owner/error-identity controls passed. The two FULL
+failures were now visible rather than masked by cleanup: the test manually
+invalidated Clock, then actual ClockBundle.close published a second invalidation.
+Production physical accounting already preserves latest.clock exactly.
 
-The unchanged dynamic workflow boundary was measured separately through the
-original explicit DIAG path on the same5c74 source. B and A each passed the one
-outer boundary test, with no skips/deselections and clean unchanged source.
-These are NON-QUALIFYING, not standalone47-test receipts or a new whole pass.
-Original supported archive API verified both logs and source bytes: B archive
-68572dd4e4aec9d7ae8dea1b8d1d8e97225f9cbe8e8cd11f60a8841c6384e1d9
-(2756B), A archive42c57bfb6467da8b665330dfdd1843d3e9055e88d20020d845e817c91c6fcbcc
-(2757B). Both exact owned Docker labels were absent after terminal. The loaded
-old1c77/11b80 source remains historical; Claude's later ADOPTED r1 tools are
-qualify a7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889,
-receipt d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8,
-with pregate5ff unchanged. The tools were not rolled back for archival.
+Test-only successor73763af398350e042657132cad8f069e20fbdf25 uses the SAME original
+ClockBundle.quiesce before restrictive capture. All428 original assertions,
+including clock identity, FULL accounting, cancellation/expiry and physical
+retirement, remain; two original-bundle assertions were added. Compile, Ruff,
+format and strict typing1 passed. Original DIAG-P8-CLOCK-73763-XB passed both
+FULL cases:2PASS/0FAIL/0skip/deselection, clean unchanged source, exact ownedDocker0.
+Archivef63ab9bc4f71f0bacd835d8e8b1a31d7d40a525b1fc37daf874095f9808658eb
+contains six CRC/source-verified members. Canonical impact-clock-close.json
+SHA256b28cd27d0bb1d4ff8150eb3ead1fdfa1941dacfe674a3b9cff37cdbd4ddf5b48
+records the exact function-only impact and reuse of the other four6e319 passes;
+this is not a six-case rerun or qualification. The shared582-byte production
+close repair still awaits actual P6 adoption; all operational guards are intact.
 
-A separate27-Python LOCAL_RENDER successor now compiles and passes Ruff/format;
-strict typing/import closure is pending. It consumes the original61e/62b DATA
-and normalizer dependencies, preserving ordinary calls and leaving local WORK
-unavailable without its real converter. The private CPU witness factory is
-under construction from SAME original Run/stage/verified-descriptor/native
-process owners. Neither offer supplies public admission or an operational
-readiness fact. Actual native startup, complete PAPER/durable/restart evidence,
-model residency/load measurements and the final train/release remain open.
+Trusted H5 registration candidate76e2c02c3f36542c9ddf8b6e543c2c39d3c3a771
+is committed/pushed and remote-matched on its own branch. It builds nine source
+and control files for SETTINGS-only Portal confirmation/POST/exchange, borrowed
+original Writer/FULL registration and prelisten Core ingress/retirement.
+Compile/Ruff/format/strict9 passed; ten functional controls remain UNRUN.
+SAME review is OPEN: P16's actual PairingServer unpair/revoker/V3 caller closure
+must be composed before enabling fenced custody. P16 owns that active Portal14
+successor. Actual Core app SAME-fence forwarding is also missing, and
+OllamaCurrentSettingsCapture remains UNBOUND/HOLD. No HUMAN/profile/SPECS grant
+or operational default is inferred from these candidate source files.
 
-Original94773 target namespace/files/locks/frozen source remain HELD. Only its
-global runtime was retired by proof5e111; no cleanup/execution credit is added.
-Current qualify.py --recover-native explicitly requires an ordinary SSH255 job
-and rejects native_case, so it is not applicable to that closed Grok case; no
-recovery/SSH or cleanup was attempted through it. The original scoped closed-case
-recovery remains required before fresh test3 native work. Phase8 has no formal
-Phase6 exit dependency; actual constructor, ownership and runtime facts remain
-necessary. Synchronization preserves the existing owner/locks/filters. Last
-verified scoped publication remains f120e7b9; the64 local cache-copy approval and
-the later byte-preserving HANDOFF publication approval remain pending separately.
+Historical CPU B5c74 remains RED8562PASS/17FAIL/1ERROR with archive45791eb710be58707512f71e60f4fcbbaf9c1963b8e6c656f15344affb6c9bb2;
+its source/frozen cleanup and old failures are preserved, with no A or retrofit.
+Unchanged workflow boundary B/A each passed one outer test on that source,
+archives68572dd4e4aec9d7ae8dea1b8d1d8e97225f9cbe8e8cd11f60a8841c6384e1d9
+and42c57bfb6467da8b665330dfdd1843d3e9055e88d20020d845e817c91c6fcbcc.
+Those are non-qualifying boundary measurements, not47 standalone receipts.
+Current owner-adopted tools area7fcbe9a3f69430dad5aca7ece578c1e9bcf010ce4d4a4bcaded2fdf49fab889 /
+d90d74c0d925d719ccc9dbe1dae44cc0a9d714d6c376a2fe9ac974d60ed5a8d8;
+pregate5ff is unchanged. Earlier loaded tools and receipts retain their identities.
+
+Native94773 target namespace/files/locks/frozen remain HELD. Proof5e111 retired
+only its global pre-exec runtime, never namespace cleanup or Grok execution.
+Claude's published owner response releases a new DATA_ONLY closed-case recovery
+proposal under the original target lock, fixed nonce/dev27/ino27674307 and active/
+changed-owner refusal. That code is being built for review/adoption; no SSH,
+cleanup dispatch or new native run has occurred. Native start/PAPER/durable/
+restart, selected-model residency/load, applicable exits/mutations and final
+train/review/merge/release remain required. No formal P6 exit dependency is added.
+
+Both user approvals are settled. The exact64 files were prepared:61 created,
+three existing equal,64/64 byte-verified and no different overwrite. Approved
+HANDOFF changes are published on main5841ee7d; the new H5 request is visible
+on mainf16984aa. Last immutable scoped state publication remainsf120e7b9:
+three of the64 match there and61 remain pending. Original sync19516 failed at
+Git write-tree120s; deletion refusals and exclusions remain. Root waits for the
+next original holder, without competing watch, lock break or filter override.
+ZIP exclusions remain explicit; no all-current publication claim is made.
 No Source or phase GREEN is claimed from these saves or pending proposals.
 
 ## Current work and exit evidence, 2026-12-03

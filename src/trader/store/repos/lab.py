@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
+from typing import TYPE_CHECKING, Annotated, Literal, Protocol, Self, cast
 
 from pydantic import Field, model_validator
 
@@ -34,7 +34,7 @@ from trader_domain.lab_ledger import (
     TrialOutcome,
     TrialPopulation,
     TrialStatistics,
-    core_metrics,
+    core_metrics_with_pbo,
     core_report,
     counted_trial,
     ingest_verdict,
@@ -57,6 +57,7 @@ if TYPE_CHECKING:
     from trader.store.connection import WriterConnection
     from trader.store.writer_thread import WriterThread
     from trader_domain.lab_records import LabRecord
+    from trader_domain.lab_stats import PboEstimate
 
 
 _CONTEXT = AuditContext("SYSTEM", "lab.ingest", RiskBook.BACKTEST)
@@ -81,6 +82,25 @@ class RegisteredBatch(LabModel):
     @property
     def batch_id(self) -> str:
         return self.digest()
+
+
+class ResultCompletion(Protocol):
+    """Pure in-process assembly after Core's one authoritative metric calculation.
+
+    Heavy measurements and file reads precede the Store call. Completion uses
+    the supplied original facts without I/O or another census/statistical pass.
+    None retains terminal outcomes without claiming an available result document.
+    """
+
+    def __call__(
+        self,
+        *,
+        batch: RegisteredBatch,
+        outcomes: tuple[TrialOutcome, ...],
+        metrics: tuple[CoreMetric, ...],
+        reports: tuple[ReportRecord, ...],
+        pbo: PboEstimate | None,
+    ) -> BatchResultDocument | None: ...
 
 
 class IngestResult(LabModel):
@@ -510,11 +530,23 @@ def _require_ingest_cut(writer: WriterConnection, audit: AuditLog, cut: AuditHea
         raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
 
 
+def _require_result_document(
+    batch_id: str,
+    source: RegistrationSource | None,
+    outcomes: tuple[TrialOutcome, ...],
+    document: BatchResultDocument | None,
+) -> None:
+    if document is not None:
+        document.require_inputs(batch_id=batch_id, source=source, outcomes=outcomes)
+
+
 def _replay_result(
     writer: WriterConnection,
     batch_id: str,
     outcomes_sha256: str,
     result_document: BatchResultDocument | None,
+    *,
+    result_completion: ResultCompletion | None = None,
 ) -> IngestResult | None:
     prior = writer.query("SELECT outcomes_sha256 FROM lab_ingest WHERE batch_id=?", (batch_id,))
     if not prior:
@@ -524,7 +556,7 @@ def _replay_result(
     result = _result(writer, batch_id)
     if result is None:
         raise RepositoryError("LAB_COMMITTED_RESULT_MISSING")
-    if result.result_document != result_document:
+    if result_completion is None and result.result_document != result_document:
         raise RepositoryConflictError("LAB_COMMITTED_DOCUMENT_CONFLICT")
     return result
 
@@ -717,14 +749,18 @@ class LabRepository:
         *,
         before_commit: Callable[[], None] | None = None,
         result_document: BatchResultDocument | None = None,
+        result_completion: ResultCompletion | None = None,
     ) -> IngestResult:
         """One atomic result/audit/ledger transaction; replay returns the committed result."""
+        if result_document is not None and result_completion is not None:
+            raise ValueError("LAB_RESULT_DOCUMENT_COMPLETION_CONFLICT")
         ordered = _checked_outcomes(outcomes)
         digest = _outcomes_digest(ordered)
 
         def operation(writer: WriterConnection) -> IngestResult:
             require_full(writer)
             with writer.transaction():
+                document = result_document
                 batch = _batch(writer, batch_id)
                 batch.registration.require_jobs(tuple(item.job for item in ordered))
                 if tuple(sorted(item.job.digest() for item in ordered)) != tuple(
@@ -736,29 +772,38 @@ class LabRepository:
                         verdict = ingest_verdict(batch.registration, outcome)
                         if verdict is not IngestCode.ACCEPT:
                             raise RepositoryError("LAB_" + verdict.value)
-                if result_document is not None:
-                    result_document.require_inputs(
-                        batch_id=batch_id, source=batch.source, outcomes=ordered
-                    )
-                replayed = _replay_result(writer, batch_id, digest, result_document)
+                _require_result_document(batch_id, batch.source, ordered, document)
+                replayed = _replay_result(
+                    writer, batch_id, digest, document, result_completion=result_completion
+                )
                 if replayed is not None:
                     return replayed
                 entries = tuple(_run_entry(item) for item in ordered)
                 population = _population(writer, ordered, self._check_budget)
-                metrics = core_metrics(ordered, entries, (), batch.policy, population=population)
+                metrics, pbo = core_metrics_with_pbo(
+                    ordered, entries, (), batch.policy, population=population
+                )
+                reports = tuple(
+                    core_report(item, metric)
+                    for item, metric in zip(ordered, metrics, strict=True)
+                    if isinstance(item, TrialDelivery)
+                )
+                if result_completion is not None:
+                    self._check_budget()
+                    document = result_completion(
+                        batch=batch, outcomes=ordered, metrics=metrics, reports=reports, pbo=pbo
+                    )
+                    self._check_budget()
+                    _require_result_document(batch_id, batch.source, ordered, document)
                 total = metrics[0].global_trials
                 result = IngestResult(
                     batch_id=batch_id,
                     metrics=metrics,
-                    reports=tuple(
-                        core_report(item, metric)
-                        for item, metric in zip(ordered, metrics, strict=True)
-                        if isinstance(item, TrialDelivery)
-                    ),
+                    reports=reports,
                     completed=sum(isinstance(x, TrialDelivery) for x in ordered),
                     failed=sum(not isinstance(x, TrialDelivery) for x in ordered),
                     global_trial_count=total,
-                    result_document=result_document,
+                    result_document=document,
                 )
                 audit = AuditLog(writer, self.owner.clock).append_pending(
                     "LAB_INGESTED",
@@ -768,8 +813,8 @@ class LabRepository:
                         "trial_count": total,
                         **(
                             {}
-                            if result_document is None
-                            else {"result_document_sha256": result_document.digest()}
+                            if document is None
+                            else {"result_document_sha256": document.digest()}
                         ),
                     },
                     _CONTEXT,

@@ -34,6 +34,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import portal_account_wire as paw
 from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_paper_wire as papw
 from trader_domain import portal_promotion_wire as ppw
 from trader_domain import portal_recovery_wire as prw
 from trader_domain import trade_display as td
@@ -121,6 +122,12 @@ class AdminHandler(Protocol):
     """The composed AdminApi (P5 E17): one decoded admin request of a kernel uid, answered."""
 
     async def handle(self, uid: int, request: admin_wire.AdminRequest) -> admin_wire.AdminReply: ...
+
+
+class PortalPaperHandler(Protocol):
+    async def handle_paper_v2(
+        self, uid: int, request: papw.PaperAccountRequestV2
+    ) -> papw.PaperAccountResponseV2: ...
 
 
 class PortalAccountHandler(Protocol):
@@ -217,6 +224,39 @@ def _learning_request(frame: bytes) -> plw.LearningReadRequestV2 | None:
     if value["verb"].startswith("learn."):
         return plw.decode_learning_request(frame)
     return None
+
+
+def _paper_unavailable(request: papw.PaperAccountRequestV2) -> papw.PaperAccountRefusedV2:
+    return papw.PaperAccountRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        book="PAPER",
+        query_sha256=request.query_sha256(),
+        code="SOURCE_UNAVAILABLE",
+    )
+
+
+def _paper_request(frame: bytes) -> papw.PaperAccountRequestV2 | None:
+    """Only V2/PAPER snapshot is new; original V1 snapshot stays on its original route."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid PAPER account discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid PAPER account discriminator")
+    if value["verb"] != admin_wire.AdminVerb.ACCOUNT_SNAPSHOT.value:
+        return None
+    version = value.get("v")
+    if type(version) is int and version == 1:
+        return None
+    if (
+        type(version) is not int
+        or version != papw.PAPER_ACCOUNT_WIRE_VERSION
+        or value.get("book") != "PAPER"
+    ):
+        raise WireError("invalid PAPER account discriminator")
+    return papw.decode_paper_account_request(frame)
 
 
 def _account_unavailable(request: paw.AccountReadRequestV2) -> paw.AccountReadRefusedV2:
@@ -340,6 +380,7 @@ class CoreServer:
         socket_gid: int,
         allowed_uids: frozenset[int] = CORE_PEER_UIDS,
         admin: AdminHandler | None = None,
+        portal_paper: PortalPaperHandler | None = None,
         portal_accounts: PortalAccountHandler | None = None,
         portal_learning: PortalLearningHandler | None = None,
         portal_recovery: PortalRecoveryHandler | None = None,
@@ -363,6 +404,7 @@ class CoreServer:
         self._gid = socket_gid
         self._allowed = allowed_uids
         self._admin = admin
+        self._portal_paper = portal_paper
         self._portal_accounts = portal_accounts
         self._portal_learning = portal_learning
         self._portal_recovery = portal_recovery
@@ -380,6 +422,11 @@ class CoreServer:
         self._close_complete = False
         self._before_disposal: Callable[[], Awaitable[None]] | None = None
         self._dependents_registered = False
+
+    def bind_portal_paper(self, handler: PortalPaperHandler) -> None:
+        if self._portal_paper is not None or self._closing or self._start_attempted:
+            raise ValueError("the PAPER account read owner must bind once before start")
+        self._portal_paper = handler
 
     def bind_portal_accounts(self, handler: PortalAccountHandler) -> None:
         if self._portal_accounts is not None or self._closing or self._start_attempted:
@@ -896,6 +943,10 @@ class CoreServer:
         identity: PeerIdentity,
         native: PeerSocket,
     ) -> bool:
+        paper = _paper_request(frame)
+        if paper is not None:
+            await self._answer_portal_paper(writer, identity, native, paper)
+            return True
         account = _account_request(frame)
         if account is not None:
             await self._answer_portal_accounts(writer, identity, native, account)
@@ -992,6 +1043,40 @@ class CoreServer:
         return HealthReply(
             v=1, request_id=request_id, verb="health", health=self._health(), market=market
         )
+
+    async def _answer_portal_paper(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: papw.PaperAccountRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        rule = admin_wire.rule_of(admin_wire.AdminVerb.ACCOUNT_SNAPSHOT.value)
+        handler = self._portal_paper
+        if rule is None or rule.kind is not admin_wire.VerbKind.READ:
+            reply: papw.PaperAccountResponseV2 = _paper_unavailable(request)
+        elif identity.uid not in rule.peers:
+            reply = papw.PaperAccountRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                book="PAPER",
+                query_sha256=request.query_sha256(),
+                code="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _paper_unavailable(request)
+        else:
+            reply = await handler.handle_paper_v2(identity.uid, request)
+        papw.validate_paper_account_response(request, reply)
+        encoded = papw.encode_paper_account_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
 
     async def _answer_portal_accounts(
         self,

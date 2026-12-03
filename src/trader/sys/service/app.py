@@ -407,6 +407,15 @@ async def _pulse(
 _RESOURCE_SUPERVISION_INTERVAL_S: Final = 60
 
 
+def _has_cleanup_failure(error: BaseException, expected: BaseException) -> bool:
+    """Retain each original failure identity without duplicating an existing group."""
+    if error is expected:
+        return True
+    return isinstance(error, BaseExceptionGroup) and any(
+        _has_cleanup_failure(item, expected) for item in error.exceptions
+    )
+
+
 class _ResourceClose:
     """One retained close owns Store/vault until the exact borrower pools are reaped."""
 
@@ -446,8 +455,9 @@ class _ResourceClose:
             self._supervision.cancel()
             self._supervision = None
 
-    async def _run(self) -> None:  # noqa: C901, PLR0912, PLR0915 -- One explicit borrower-before-Store/vault retirement chain.
+    async def _run(self) -> None:
         failures: list[BaseException] = []
+        terminal_promotion: BaseException | None = None
         self.stopping = True
         if self.tool is not None:
             await self.tool.close()
@@ -468,7 +478,28 @@ class _ResourceClose:
         if type(factory) is AdminServerFactory:
             # Metadata constructors and native safety void/close borrow this Store.
             # Never dispose it while an observation has merely timed out/cancelled.
-            await factory.reap()
+            try:
+                await factory.reap()
+            except BaseException as error:
+                if not factory.retired_promotion_failure(error):
+                    raise
+                terminal_promotion = error
+                failures.append(error)
+        try:
+            await self._close_after_admin(bootstrap, failures)
+        except BaseException as error:
+            if terminal_promotion is not None and not _has_cleanup_failure(
+                error, terminal_promotion
+            ):
+                raise BaseExceptionGroup(
+                    "service terminal promotion and later cleanup failures",
+                    [terminal_promotion, error],
+                ) from None
+            raise
+
+    async def _close_after_admin(  # noqa: C901, PLR0912 -- Original unchanged borrower-before-resource retirement chain.
+        self, bootstrap: ProductionExecutionBootstrap | None, failures: list[BaseException]
+    ) -> None:
         if bootstrap is not None:
             # Recon can retain a native publication/checkpoint after its async
             # observer stops. Drain that owner before closing the engine it uses.

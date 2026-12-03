@@ -21,11 +21,13 @@ from trader.admin.api.api import (
     AdminApiError,
     AdminPorts,
     LimitsWriter,
+    PromotionApprovalPort,
     ReconResolver,
     RiskResumer,
 )
 from trader.config.settings import Settings
 from trader.execution.ejournal import StateDirectory
+from trader.learn.promote.desk_sources import PromotionOwnerPorts
 from trader.risk.inputs import ceiling_bound_limit_keys
 from trader.store.errors import StoreError
 from trader.store.migrate import MigrationError
@@ -36,6 +38,7 @@ from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, Store
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.native_risk_reads import NativeRiskReads
+from trader.sys.service.promotion_runtime import PromotionReadAllocation, PromotionServiceOwner
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
@@ -102,6 +105,7 @@ def compose_admin(
     integrity: IntegrityObserver | None = None,
     controls: AdminControls | None = None,
     schemas: SchemaReads | None = None,
+    promotion: PromotionApprovalPort | None = None,
 ) -> AdminApi:
     """Compose only after open_writer; no LVA/run id or effect port is fabricated.
 
@@ -141,6 +145,7 @@ def compose_admin(
             run_id=None if controls is None else controls.run_id,
             safebox_keys=ceiling_bound_limit_keys(),
             mono_ns=store.clock.monotonic_ns,
+            promotion=promotion,
         )
     )
 
@@ -170,6 +175,9 @@ class _AdminLifetime:
         settings: Settings,
         bootstrap: ProductionExecutionBootstrap,
         halted: asyncio.Event,
+        *,
+        promotion: PromotionReadAllocation | None = None,
+        promotion_current_ports: PromotionOwnerPorts | None = None,
     ) -> None:
         self._store, self._settings = store, settings
         self._clock = store.clock
@@ -183,6 +191,16 @@ class _AdminLifetime:
         self._jobs: list[RetainedJob[object]] = []
         self._schemas = SchemaReads(store)
         self._retirement: asyncio.Task[None] | None = None
+        self.promotion = (
+            None
+            if promotion is None
+            else PromotionServiceOwner(
+                self._clock,
+                self.current_api,
+                allocation=promotion,
+                remaining_original_current_ports=promotion_current_ports,
+            )
+        )
         self._startup = asyncio.create_task(self._prepare())
         self._startup.add_done_callback(self._observed)
 
@@ -207,6 +225,10 @@ class _AdminLifetime:
             )
         )
 
+    def current_api(self) -> AdminApi | None:
+        """The currently published original API under this exact native lifetime."""
+        return self._api if self._current() else None
+
     def _observed(self, task: asyncio.Task[None]) -> None:
         if task.cancelled() or task.exception() is not None:
             self._api = None
@@ -228,11 +250,14 @@ class _AdminLifetime:
             self._writer = self._store.core_writer
             if self._writer.clock is not self._clock:
                 raise TypeError("ADMIN_NATIVE_CLOCK_CHANGED")
+            if self.promotion is not None:
+                self.promotion.attach(self._writer)
             return compose_admin(
                 self._store,
                 publication=self._publication,
                 integrity=self.integrity_failed,
                 schemas=self._schemas,
+                promotion=None if self.promotion is None else self.promotion.approvals,
             )
 
         result = await self._native(initial_snapshot)
@@ -281,6 +306,7 @@ class _AdminLifetime:
                         publication=self._publication,
                         integrity=self.integrity_failed,
                         schemas=self._schemas,
+                        promotion=None if self.promotion is None else self.promotion.approvals,
                     )
                     return _SafetySnapshot(safety, authority, api)
 
@@ -351,12 +377,20 @@ class _AdminLifetime:
         if not task.cancelled():
             task.exception()
 
+    async def _retire_promotion(self, failures: list[BaseException]) -> None:
+        if self.promotion is not None:
+            try:
+                await self.promotion.close()
+            except BaseException as error:  # noqa: BLE001 -- Retain actual drain failure before native owner disposal.
+                failures.append(error)
+
     async def _retire(self) -> None:
         failures: list[BaseException] = []
         try:
             await asyncio.shield(self._startup)
         except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
             failures.append(error)
+        await self._retire_promotion(failures)
         safety = self._safety_owner
         snapshot = self._safety
         if safety is not None:
@@ -388,8 +422,43 @@ class _AdminLifetime:
                 await job.reap()
             except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
                 failures.append(error)
+        self._raise_retirement_failures(failures)
+
+    def _raise_retirement_failures(self, failures: list[BaseException]) -> None:
         if failures:
+            if (
+                len(failures) == 1
+                and self.promotion is not None
+                and self.promotion.terminal_retirement_error(failures[0])
+            ):
+                # Every original Safety/schema/job barrier above returned. Keep
+                # this exact terminal failure distinct from unknown retirement.
+                raise failures[0]
             raise BaseExceptionGroup("ADMIN_METADATA_RETIREMENT_UNCONFIRMED", failures)
+
+    def retired_promotion_failure(self, error: BaseException) -> bool:
+        """Only the original completed retirement may release later root barriers.
+
+        A direct original error from _retire is possible only after Safety.close,
+        SchemaReads.reap and every native job reaper returned successfully. Its
+        prior _closed flags alone never establish that physical completion.
+        """
+        task, promotion = self._retirement, self.promotion
+        return (
+            self._closing
+            and self._withdrawn
+            and self._api is None
+            and task is not None
+            and task.done()
+            and not task.cancelled()
+            and task.exception() is error
+            and self._startup.done()
+            and not self._startup.cancelled()
+            and self._startup.exception() is None
+            and all(job.physical_reaped for job in self._jobs)
+            and promotion is not None
+            and promotion.terminal_retirement_error(error)
+        )
 
     async def reap(self) -> None:
         await asyncio.shield(self._start_retirement())
@@ -404,6 +473,8 @@ class AdminServerFactory:
         *,
         settings: Settings | None = None,
         bootstrap: ProductionExecutionBootstrap | None = None,
+        promotion: PromotionReadAllocation | None = None,
+        promotion_current_ports: PromotionOwnerPorts | None = None,
     ) -> None:
         if type(store) is not ExecutionStoreRuntime:
             raise ValueError("Admin server factory needs the actual execution Store runtime")
@@ -414,6 +485,13 @@ class AdminServerFactory:
         ):
             raise TypeError("ADMIN_NATIVE_BOOTSTRAP_REQUIRED")
         self._store, self._settings = store, settings
+        if promotion is not None and (
+            type(promotion) is not PromotionReadAllocation or bootstrap is None
+        ):
+            raise TypeError("PROMOTION_ORIGINAL_SERVICE_LIFETIME_REQUIRED")
+        if promotion is None and promotion_current_ports is not None:
+            raise TypeError("PROMOTION_ORIGINAL_ALLOCATION_REQUIRED")
+        self._promotion, self._promotion_current_ports = promotion, promotion_current_ports
         self._bootstrap = bootstrap
         self._halted: asyncio.Event | None = None
         self._lifetime: _AdminLifetime | None = None
@@ -431,6 +509,11 @@ class AdminServerFactory:
             raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
         return await self._lifetime.require_execution_safety()
 
+    def retired_promotion_failure(self, error: BaseException) -> bool:
+        """Observe this same native lifetime; no caller supplies completion DATA."""
+        lifetime = self._lifetime
+        return lifetime is not None and lifetime.retired_promotion_failure(error)
+
     async def reap(self) -> None:
         if self._lifetime is not None:
             await self._lifetime.reap()
@@ -447,9 +530,16 @@ class AdminServerFactory:
         if self._bootstrap is not None:
             if self._settings is None or self._halted is None or self._lifetime is not None:
                 raise RuntimeError("ADMIN_NATIVE_SERVICE_LIFETIME_REQUIRED")
-            lifetime = _AdminLifetime(self._store, self._settings, self._bootstrap, self._halted)
+            lifetime = _AdminLifetime(
+                self._store,
+                self._settings,
+                self._bootstrap,
+                self._halted,
+                promotion=self._promotion,
+                promotion_current_ports=self._promotion_current_ports,
+            )
             self._lifetime = lifetime
-            return CoreServer(
+            server = CoreServer(
                 hub,
                 health,
                 path=path,
@@ -457,6 +547,10 @@ class AdminServerFactory:
                 allowed_uids=allowed_uids,
                 admin=lifetime,
             )
+            if lifetime.promotion is not None:
+                server.bind_promotion_revocations(lifetime.promotion.revocations)
+                server.bind_promotion_approval(lifetime.promotion.handler)
+            return server
         safety = None
         if self._settings is not None:
             try:

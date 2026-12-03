@@ -232,6 +232,34 @@ def test_registering_phase_5_does_not_open_the_live_lock() -> None:
     assert k.REQUIRED_EXIT_RESULT is True
 
 
+def test_phase16_registration_requires_measured_acceptance_and_common_results() -> None:
+    names = ("stage_skips_succeeded", "regression_green", "docs_updated", "user_approval")
+    assert exit_names(16) == names
+    absent = evaluate_phase_exit(16, {})
+    assert not absent.passed
+    assert absent.missing == names
+    assert not live_lock_open({16}, k.LIVE_LOCK_PHASE)
+    assert evaluate_phase_exit(16, dict.fromkeys(names, True)).passed
+
+
+@pytest.mark.parametrize("raw", [0, False, None, "0", "true"])
+def test_phase16_raw_counts_and_unknowns_are_never_passed_rows(raw: object) -> None:
+    results: dict[str, object] = dict.fromkeys(exit_names(16), True)
+    results["stage_skips_succeeded"] = raw
+    verdict = evaluate_phase_exit(16, results)
+    assert not verdict.passed
+    assert verdict.failed == ("stage_skips_succeeded",)
+
+
+@pytest.mark.parametrize("missing", ["regression_green", "docs_updated", "user_approval"])
+def test_phase16_common_obligations_cannot_be_omitted(missing: str) -> None:
+    results = dict.fromkeys(exit_names(16), True)
+    del results[missing]
+    verdict = evaluate_phase_exit(16, results)
+    assert not verdict.passed
+    assert verdict.missing == (missing,)
+
+
 PHASE_5_REPORT = PROJECT_ROOT / "docs" / "evidence" / "phase-5" / "report.md"
 PHASE_5_EVIDENCE = PHASE_5_REPORT.with_name("exit-evidence.json")
 EXIT_ROW = re.compile(r"\| ([a-z0-9_]+) \| ([^|\n]+) \|")
@@ -460,3 +488,65 @@ def test_a_stricter_lock_needs_phase_20_as_well() -> None:
 @given(st.sets(st.integers(min_value=-2, max_value=25)))
 def test_the_lock_is_open_exactly_when_all_of_1_to_19_are_present(passed: set[int]) -> None:
     assert live_lock_open(passed, 19) == all(phase in passed for phase in range(1, 20))
+
+
+PHASE_12_NAMES = (
+    "leakage_flags",
+    "rerun_hash_equal",
+    "shell_equivalence",
+    "sim_parity",
+    "survivorship_gap",
+    "trials_without_ledger_row",
+    "crash_suite_complete",
+    "mutation_survivors",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_12_registration_records_no_acceptance() -> None:
+    assert exit_names(12) == PHASE_12_NAMES
+    missing = evaluate_phase_exit(12, {})
+    assert not missing.passed
+    assert missing.missing == PHASE_12_NAMES
+    assert evaluate_phase_exit(12, dict.fromkeys(PHASE_12_NAMES, True)).passed
+
+
+@pytest.mark.parametrize("name", PHASE_12_NAMES)
+def test_phase_12_each_missing_or_nonboolean_fact_refuses(name: str) -> None:
+    for wrong in (False, 1, None):
+        facts: dict[str, object] = dict.fromkeys(PHASE_12_NAMES, True)
+        facts[name] = wrong
+        assert not evaluate_phase_exit(12, facts).passed
+    absent = dict.fromkeys((key for key in PHASE_12_NAMES if key != name), True)
+    assert not evaluate_phase_exit(12, absent).passed
+
+
+PHASE_14_NAMES = (
+    "autopsy_coverage",
+    "live_parameter_write_paths_outside_adapt_activator",
+    "adapt_rows_to_class_h_or_c",
+    "adapt_upward_without_gate",
+    "regression_green",
+    "docs_updated",
+    "user_approval",
+)
+
+
+def test_phase_14_registration_records_no_acceptance() -> None:
+    assert exit_names(14) == PHASE_14_NAMES
+    missing = evaluate_phase_exit(14, {})
+    assert not missing.passed
+    assert missing.missing == PHASE_14_NAMES
+    assert evaluate_phase_exit(14, dict.fromkeys(PHASE_14_NAMES, True)).passed
+
+
+@pytest.mark.parametrize("name", PHASE_14_NAMES)
+def test_phase_14_each_missing_or_nonboolean_result_refuses(name: str) -> None:
+    for wrong in (False, 1, None):
+        facts: dict[str, object] = dict.fromkeys(PHASE_14_NAMES, True)
+        facts[name] = wrong
+        assert not evaluate_phase_exit(14, facts).passed
+    absent = dict.fromkeys((key for key in PHASE_14_NAMES if key != name), True)
+    assert not evaluate_phase_exit(14, absent).passed

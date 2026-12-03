@@ -290,6 +290,12 @@ class HoldNote(StrEnum):
     """The chandelier stop lies through or too near the mark: the old stop stays."""
     FUNDING_UNKNOWN = "FUNDING_UNKNOWN"
     """Continuous PM-6 lacks complete current publication or cumulative cost facts."""
+    ATR_UNKNOWN = "ATR_UNKNOWN"
+    """No actual ATR is available for a stop gap, break-even or trail."""
+    BTC_SHOCK_UNKNOWN = "BTC_SHOCK_UNKNOWN"
+    """The applicable BTC shock predicate is unavailable."""
+    CLUSTER_UNKNOWN = "CLUSTER_UNKNOWN"
+    """An applicable cluster count or cap-drift reading is unavailable."""
 
 
 class ReviewOutcome(StrEnum):
@@ -317,6 +323,8 @@ class ReviewOutcome(StrEnum):
     break-even level before the trailing start, the tighter of it and the chandelier from it."""
     CODE_ONLY = "CODE_ONLY"
     """ADD_TRAIL and CANCEL_ENTRY are code actions; a review cannot ask for them."""
+    FACTS_UNKNOWN = "FACTS_UNKNOWN"
+    """A stop move requires an unavailable actual gap or ATR reading."""
 
 
 # ---------------------------------------------------------------------------------------------
@@ -695,11 +703,13 @@ class ManageFacts:
     position's cluster, itself included. A cluster-cap drift asks for a PORTFOLIO_RISK review
     and permits break-even tightening at +1R; it never creates an automatic reduction (K19).
     ``entry_working`` says that an entry order of the trade still works on the exchange.
+    Missing ATR, BTC shock and cluster readings are explicitly None, never false or zero.
+    Only rules that require the missing reading defer; independent exits remain available.
     """
 
     now_ns: int
     mark: Decimal
-    atr: Decimal
+    atr: Decimal | None
     spread: Decimal
     cost_rt: Decimal
     bar_closed: bool
@@ -707,9 +717,9 @@ class ManageFacts:
     funding: FundingFacts | ContinuousFundingFacts | None
     session_close_ns: int | None
     session_close_weekend: bool
-    btc_shock_down: bool
-    cluster_longs: int
-    cluster_cap_drift: bool
+    btc_shock_down: bool | None
+    cluster_longs: int | None
+    cluster_cap_drift: bool | None
     liquidation: LiquidationFacts | None
     entry_working: bool
 
@@ -717,18 +727,21 @@ class ManageFacts:
         """Every field checked; a cost below one."""
         _integer(self.now_ns, 0, "now")
         _positive(self.mark, "the mark")
-        _positive(self.atr, "the ATR")
+        if self.atr is not None:
+            _positive(self.atr, "the ATR")
         _not_negative(self.spread, "the spread")
         if _not_negative(self.cost_rt, "the round-trip cost") >= 1:
             raise ValueError("the round-trip cost is a fraction below one")
         for name in (
             "bar_closed",
             "session_close_weekend",
-            "btc_shock_down",
-            "cluster_cap_drift",
             "entry_working",
         ):
             _flag(getattr(self, name), name)
+        for name in ("btc_shock_down", "cluster_cap_drift"):
+            value = getattr(self, name)
+            if value is not None:
+                _flag(value, name)
         readings: object = self.invalidation
         if not isinstance(readings, tuple):
             raise TypeError("the invalidation readings are a tuple")
@@ -739,7 +752,8 @@ class ManageFacts:
         ):
             raise TypeError("the funding facts have a native discrete or continuous model")
         _optional_time(self.session_close_ns, "the session close")
-        _integer(self.cluster_longs, 0, "the cluster longs")
+        if self.cluster_longs is not None:
+            _integer(self.cluster_longs, 0, "the cluster longs")
         if self.liquidation is not None:
             _member(self.liquidation, LiquidationFacts, "the liquidation facts")
 

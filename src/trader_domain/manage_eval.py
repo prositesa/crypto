@@ -286,8 +286,10 @@ def _below_minimum(filters: ManageFilters, quantity: Fraction, price: Fraction) 
     ) < Fraction(filters.min_notional)
 
 
-def mark_gap_floor(facts: ManageFacts) -> Fraction:
+def mark_gap_floor(facts: ManageFacts) -> Fraction | None:
     """``g_min = max(0.25 ATR / mark, 3 spread)`` as a fraction of the mark (PM-2)."""
+    if facts.atr is None:
+        return None
     mark = Fraction(facts.mark)
     return max(
         GAP_ATR_SHARE * Fraction(facts.atr) / mark, GAP_SPREAD_MULTIPLE * Fraction(facts.spread)
@@ -716,7 +718,7 @@ class _Context:
     best: Decimal
     mfe_r: Fraction
     r_now: Fraction
-    gap_floor: Fraction
+    gap_floor: Fraction | None
 
 
 def _context(
@@ -739,7 +741,9 @@ def _context(
 
 
 def _admissible(ctx: _Context, stop: Fraction) -> bool:
-    return stop_admissible(ctx.profile.side, stop, Fraction(ctx.facts.mark), ctx.gap_floor)
+    return ctx.gap_floor is not None and stop_admissible(
+        ctx.profile.side, stop, Fraction(ctx.facts.mark), ctx.gap_floor
+    )
 
 
 def _stop_step(
@@ -800,6 +804,9 @@ def _partial_exit(
 def _break_even_candidate(
     ctx: _Context, reason: ManageReason, steps: list[ManageStep], notes: set[HoldNote]
 ) -> None:
+    if ctx.facts.atr is None:
+        notes.add(HoldNote.ATR_UNKNOWN)
+        return
     level = break_even_level(
         ctx.profile, cost_rt=ctx.facts.cost_rt, atr=ctx.facts.atr, tick=ctx.filters.tick
     )
@@ -820,6 +827,9 @@ def _liquidation_rule(ctx: _Context, steps: list[ManageStep], notes: set[HoldNot
         return
     side = ctx.profile.side
     if stop_beyond_liquidation(side, ctx.state.stop, facts.price, facts.buffer):
+        return
+    if ctx.gap_floor is None:
+        notes.add(HoldNote.ATR_UNKNOWN)
         return
     level = liquidation_restore_level(side, facts.price, facts.buffer, ctx.filters.tick)
     if (
@@ -869,16 +879,24 @@ def _cluster_rules(
     facts = ctx.facts
     at_one_r = ctx.r_now >= _ONE_R
     long = ctx.profile.side is PositionDirection.LONG
+    if ctx.profile.btc_shock_be and long and at_one_r:
+        if facts.btc_shock_down is None:
+            notes.add(HoldNote.BTC_SHOCK_UNKNOWN)
+        if facts.cluster_longs is None:
+            notes.add(HoldNote.CLUSTER_UNKNOWN)
     if (
         ctx.profile.btc_shock_be
-        and facts.btc_shock_down
+        and facts.btc_shock_down is True
         and long
+        and facts.cluster_longs is not None
         and facts.cluster_longs >= MIN_CLUSTER_LONGS
         and at_one_r
     ):
         _break_even_candidate(ctx, ManageReason.BTC_SHOCK_TIGHTEN, steps, notes)
     requested = None
-    if facts.cluster_cap_drift:
+    if facts.cluster_cap_drift is None:
+        notes.add(HoldNote.CLUSTER_UNKNOWN)
+    if facts.cluster_cap_drift is True:
         requested = ExitCategory.PORTFOLIO_RISK
         if at_one_r:
             _break_even_candidate(ctx, ManageReason.CLUSTER_DRIFT_TIGHTEN, steps, notes)
@@ -891,6 +909,12 @@ def _protection_rules(ctx: _Context, steps: list[ManageStep], notes: set[HoldNot
     early_target = state.tp_filled >= 1 and ctx.mfe_r >= _ONE_R
     if ctx.mfe_r >= Fraction(profile.break_even.trigger_r) or early_target:
         _break_even_candidate(ctx, ManageReason.BREAK_EVEN, steps, notes)
+    if facts.atr is None:
+        if ctx.mfe_r >= Fraction(profile.trail.start_r) or (
+            profile.trail.exchange_trail and not state.exchange_trail_placed
+        ):
+            notes.add(HoldNote.ATR_UNKNOWN)
+        return
     if ctx.mfe_r >= Fraction(profile.trail.start_r):
         if not facts.bar_closed:
             notes.add(HoldNote.TRAIL_WAITS_FOR_BAR)
@@ -1042,6 +1066,8 @@ def rule_stop_ceiling(
     tighter of the break-even level and the chandelier of the best mark."""
     if mfe_r < _ONE_R:
         return None
+    if facts.atr is None:
+        return None
     level = break_even_level(profile, cost_rt=facts.cost_rt, atr=facts.atr, tick=tick)
     if mfe_r < Fraction(profile.trail.start_r):
         return level
@@ -1058,6 +1084,8 @@ def _review_tightening(
     level = toward_entry(Fraction(stop), entry, Fraction(ctx.filters.tick), ctx.sign)
     if ctx.sign * (level - Fraction(ctx.state.stop)) <= 0:
         return ReviewOutcome.NOT_TIGHTER
+    if ctx.gap_floor is None:
+        return ReviewOutcome.FACTS_UNKNOWN
     if review.category is not ExitCategory.THESIS_INVALIDATED:
         ceiling = rule_stop_ceiling(
             ctx.profile, mfe_r=ctx.mfe_r, best=ctx.best, facts=ctx.facts, tick=ctx.filters.tick

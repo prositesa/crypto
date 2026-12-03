@@ -232,6 +232,7 @@ def test_pp1_the_stop_is_never_left_inside_the_liquidation_buffer(scenario: Scen
         return
     assert ManageAction.CLOSE in decision.action_set()
     mark = Fraction(facts.mark)
+    assert facts.atr is not None
     floor = oracle.gap_floor(mark, Fraction(facts.atr), Fraction(facts.spread))
     assert restore <= 0 or not oracle.admissible(restore, mark, floor, long=long)
 
@@ -259,6 +260,7 @@ def _assert_within_the_rules(
         assert merged.stop_after == code.stop_after
         return
     tick = Fraction(TICK)
+    assert facts.atr is not None
     atr = Fraction(facts.atr)
     ceiling = oracle.break_even(entry, Fraction(facts.cost_rt), atr, tick, long=long)
     if mfe >= Fraction(profile.trail.start_r):

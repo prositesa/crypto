@@ -100,6 +100,7 @@ BAKED_FILES: Final = {
     "/usr/local/lib/trader-vps/supervisor.py": "deploy/router/supervisor.py",
     "/usr/local/lib/trader-vps/supervisor_image.py": "deploy/router/supervisor_image.py",
     "/usr/local/sbin/trader-ctl": "deploy/router/wrappers.sh",
+    "/usr/local/sbin/trader-vps-check-nokey": "deploy/router/wrappers.sh",
     "/usr/local/bin/trader-vps-health": "deploy/router/health.sh",
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
     "/usr/local/lib/trader-vps/brain_spawn_helper.py": "deploy/router/brain_spawn_helper.py",

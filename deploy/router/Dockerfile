@@ -137,6 +137,8 @@ COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
 # SI9 explicit Root init (supplement 1c5aa56b C4): the same forwarding-only root wrapper.
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox
+# C-SB2 (P6R-08): OK only with no /data/vault and no key-material name in PID1's environment.
+COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vps-check-nokey
 COPY --chmod=0755 health.sh /usr/local/bin/trader-vps-health
 # PLAN 4.1 healthcheck-cmd of ROLE=sbox; health.sh dispatches to it from the IMAGE role record.
 COPY --chmod=0755 sbox_health.py /usr/local/bin/trader-sbox-health

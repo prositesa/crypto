@@ -31,7 +31,7 @@ def test_safebox_init_wrapper_is_the_same_forwarding_only_root_wrapper() -> None
     text = (DEPLOY / "wrappers.sh").read_text(encoding="utf-8")
     assert "    trader-safebox) mode=--wrapper-safebox ;;" in text
     names = [line.split(")", 1)[0].strip() for line in text.splitlines() if ") mode=" in line]
-    assert names == ["trader-ctl", "trader-safebox", "trader-brain"]
+    assert names == ["trader-ctl", "trader-safebox", "trader-brain", "trader-vps-check-nokey"]
     assert "    *) printf '%s\\n' 'wrapper name refused' >&2; exit 78 ;;" in text
     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox" in docker

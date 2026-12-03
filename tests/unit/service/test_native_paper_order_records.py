@@ -921,7 +921,12 @@ class _DeclaredNativePeer:
     ) -> list[str]:
         # One event per symbol per five seconds, staggered on this actual socket.
         # Aggregate canary continuity is a declared fixture model, not a promise
-        # about exchange arrivals. A paused socket does not replay old payloads.
+        # about exchange arrivals. A paused socket does not replay old payloads:
+        # only rows that fell due during the pause restart at resume + phase; a row
+        # not yet due keeps its own five-second slot. Moving every row to at least
+        # resume + phase added up to (5 s - pause) / 2 of canary silence after a
+        # pause, past MD-01's 3000 ms (B13: breadth NO_TRADE held 2 x 30 s, then
+        # RISK.STALE_INTENT; DIAG-P6-B13-MEASURE-4C67).
         top = cast("dict[str, object]", json.loads(wire)["data"])
         epoch = due.setdefault("top_epoch", now_mono_ns)
         resumed = due.pop("top_resumed", None)
@@ -930,8 +935,8 @@ class _DeclaredNativePeer:
         for index, row in enumerate(rows):
             key = f"top:{index}"
             phase = index * 5 * NS_PER_S // len(rows)
-            if resumed is not None:
-                due[key] = max(due.get(key, 0), resumed + phase)
+            if resumed is not None and due.get(key, resumed) <= resumed:
+                due[key] = resumed + phase
             deadline = due.setdefault(key, epoch + phase)
             if now_mono_ns < deadline:
                 continue

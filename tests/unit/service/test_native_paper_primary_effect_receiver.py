@@ -2223,7 +2223,10 @@ async def _fresh_actual_manual_funding(
     deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * domain_clock.NS_PER_MS
     last: funding_source.PaperFundingUnavailableError | None = None
     try:
-        case.peer_quiet[0], case.peer_emitting[0] = False, True
+        # The declared peer's own resume (new mark, top and BOTH canaries): a window
+        # closed on this symbol's receptions alone let the aggregate canary stay
+        # silent from the chain's quiet through the next one (MD-01, 3000 ms).
+        await actor_cases._resume_declared_peer(original)
         before_top = await _wait_actual_manual_top_gate(reads, key, deadline)
         while clock.monotonic_ns() < deadline:
             try:

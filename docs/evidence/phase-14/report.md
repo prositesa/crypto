@@ -126,6 +126,15 @@ come from PLAN5.7/section7; original key factories and the existing H/AI-NEVER n
 are reused. Central registry/default export/consistency and the native configuration
 reader stay owner-held until their specific integration release.
 
+MINOR and MAJOR consumers now share the original five-field action identity, status
+priority and pending-action reducer in gate/actions.py. ChangeGate delegates its
+existing logic; original stage, source and RULE_PARAM checks remain unchanged.
+Unavailable native evidence is distinct from an observed clear decision, and neither
+clears unapplied work. The shared reducer also keeps different change_ref scopes
+separate, retaining both original envelopes even when two OFF action keys coincide.
+The integrated source review is C0 and affected static checks pass; ten original-kernel
+cases are Linux UNRUN. These helpers create no effect, ACK, native authority or FSM.
+
 The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
 Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
 Their bounded prior source review and static checks passed. A later P18 positive control

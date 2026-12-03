@@ -418,7 +418,7 @@ def test_existing_core_startup_revocation_before_commit_rolls_back_original_audi
         with pytest.raises(_StartupRevokedError, match="original startup revoked before COMMIT"):
             attempt_cancelled_commit()
         assert audit.verify() == before
-        assert audit.rows_with_prefix("fn23.cancelled_startup") == ()
+        assert audit.rows_with_prefix("fn23.") == ()
         # Ordinary startup revocation is not a durability failure: the original next
         # transaction can still commit once its actual caller condition is clear.
         revoked.clear()

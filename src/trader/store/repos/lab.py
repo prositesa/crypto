@@ -370,6 +370,17 @@ def _result(writer: WriterConnection, batch_id: str) -> IngestResult | None:
     return None if not rows else IngestResult.from_bytes(_text(rows[0][0]))
 
 
+def _validate_ingest_cut(through_audit: AuditHead) -> None:
+    if (
+        type(through_audit) is not AuditHead
+        or through_audit.database_name != "core.db"
+        or type(through_audit.sequence) is not int
+        or not 0 <= through_audit.sequence <= INT64_MAX
+        or type(through_audit.row_hash) is not str
+    ):
+        raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
+
+
 def _require_ingest_cut(writer: WriterConnection, audit: AuditLog, cut: AuditHead) -> None:
     if audit.database_name != "core.db":
         raise RepositoryError("LAB_INGEST_CORE_AUDIT_REQUIRED")
@@ -746,6 +757,33 @@ class LabRepository:
 
         return self.owner.call(operation)
 
+    def recovery_boundary_at_cut(self, *, through_audit: AuditHead) -> BatchCursor | None:
+        """Return the last original registration visible at a verified Core audit prefix.
+
+        Later registrations and unrelated commits cannot grow this finite history range.
+        The cursor is an existing registration identity, never a synthetic upper bound.
+        """
+        _validate_ingest_cut(through_audit)
+
+        def operation(writer: WriterConnection) -> BatchCursor | None:
+            self.check_budget()
+            audit = AuditLog(writer, self.owner.clock, abort_check=self._check_budget)
+            _require_ingest_cut(writer, audit, through_audit)
+            rows = writer.query(
+                "SELECT audit_seq,batch_id FROM lab_batch WHERE audit_seq<=? "
+                "ORDER BY audit_seq DESC,batch_id DESC LIMIT 1",
+                (through_audit.sequence,),
+            )
+            self.check_budget()
+            if not rows:
+                return None
+            sequence, identity = rows[0]
+            if type(sequence) is not int or type(identity) is not str:
+                raise RepositoryError("LAB_BATCH_CURSOR_REQUIRED")
+            return BatchCursor(audit_sequence=sequence, batch_id=identity)
+
+        return self.owner.call(operation)
+
     def check_budget(self) -> None:
         self._check_budget()
 
@@ -759,14 +797,7 @@ class LabRepository:
         original LAB_INGESTED sequence, independent of later unrelated commits.
         No report, metrics, gate or current population is recalculated.
         """
-        if (
-            type(through_audit) is not AuditHead
-            or through_audit.database_name != "core.db"
-            or type(through_audit.sequence) is not int
-            or not 0 <= through_audit.sequence <= INT64_MAX
-            or type(through_audit.row_hash) is not str
-        ):
-            raise RepositoryError("LAB_INGEST_AUDIT_CUT_REFUSED")
+        _validate_ingest_cut(through_audit)
 
         def operation(writer: WriterConnection) -> LabIngestReceipt | None:
             self.check_budget()

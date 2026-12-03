@@ -8,6 +8,8 @@ No production account, key, transport or provider is used.
 from __future__ import annotations
 
 import base64
+import hashlib
+import hmac
 import json
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
@@ -41,7 +43,7 @@ from trader_safebox.guard.shell import (
     _signed_binance_uid,
     corrected_clock,
 )
-from trader_safebox.vault.keys import KeyManager, SigningKey
+from trader_safebox.vault.keys import HmacSigningKey, KeyManager, SigningKey
 from trader_safebox.wire import Venue
 
 if TYPE_CHECKING:
@@ -53,6 +55,7 @@ __all__ = ("certs", "world")
 BN = Venue.BINANCE
 KEY_ID = "A" * 64
 UID = 12345
+HMAC_MATERIAL = b"DECLARED_SYNTHETIC_BINANCE_HMAC_UID_VECTOR"
 
 
 def permission_body(*, on: bool = False) -> bytes:
@@ -92,6 +95,7 @@ class UidCase:
     copied: CopyReader
     shell: ShellWorld
     paths: list[str]
+    hmac_material: bytes | None = None
     uid_body: bytes = b'{"uid":12345}'
     expiry_advance_ns: int = 0
 
@@ -110,12 +114,17 @@ class UidCase:
 
 
 @contextmanager
-def uid_case(  # noqa: PLR0915 -- One actual native signer/TLS/resource-retirement lifetime.
-    world: World, certs: Certs
+def uid_case(  # noqa: C901, PLR0915 -- One actual native signer/TLS/resource-retirement lifetime.
+    world: World, certs: Certs, *, hmac_material: bytes | None = None
 ) -> Iterator[UidCase]:
     manager = KeyManager(world.vault, world.clock)
-    manager.generate("binance")
-    manager.set_api_key_id("binance", KEY_ID)
+    if hmac_material is None:
+        manager.generate("binance")
+        manager.set_api_key_id("binance", KEY_ID)
+    else:
+        # Original native slot names and loader, not a manually granted key source.
+        world.store("key_binance_keyid", KEY_ID.encode())
+        world.store("key_binance_secret", hmac_material)
     keys = VaultKeys(manager)
     clock = FakeClock()
     paths: list[str] = []
@@ -125,11 +134,16 @@ def uid_case(  # noqa: PLR0915 -- One actual native signer/TLS/resource-retireme
         assert actual is not None
         assert seen.method == "GET"
         assert seen.header("X-MBX-APIKEY") == KEY_ID
-        public = load_pem_public_key(manager.public_key("binance").public_key_pem.encode())
-        assert isinstance(public, Ed25519PublicKey)
         payload, signature = seen.query.rsplit("&signature=", 1)
         decoded = dict(parse_qsl("s=" + signature))["s"]
-        public.verify(base64.b64decode(decoded, validate=True), payload.encode())
+        if actual.hmac_material is None:
+            public = load_pem_public_key(manager.public_key("binance").public_key_pem.encode())
+            assert isinstance(public, Ed25519PublicKey)
+            public.verify(base64.b64decode(decoded, validate=True), payload.encode())
+        else:
+            # This is the actual request signature, never an identity/credential fingerprint.
+            expected = hmac.new(actual.hmac_material, payload.encode(), hashlib.sha256).hexdigest()
+            assert hmac.compare_digest(decoded, expected)
         paths.append(seen.path)
         if seen.path == "/sapi/v1/account/apiRestrictions":
             return 200, [], permission_body()
@@ -155,7 +169,9 @@ def uid_case(  # noqa: PLR0915 -- One actual native signer/TLS/resource-retireme
         shell.shell.runtime._clock = corrected_clock(clock, clocks)
         shell.shell.runtime.permissions = PermissionBook.boot({BN: True}, shell.shell.now_ns())
         shell.shell.reader = copied
-        actual = UidCase(manager, keys, clock, io, signed, copied, shell, paths)
+        actual = UidCase(
+            manager, keys, clock, io, signed, copied, shell, paths, hmac_material=hmac_material
+        )
         yield actual
     except BaseException as error:  # noqa: BLE001 -- Retain the actual subject error through cleanup.
         primary = error
@@ -429,3 +445,135 @@ def test_actual_signed_tls_uid_code_uses_native_integer_success_only(
         assert result.permission.fingerprint == expected
         assert ("ACCOUNT_IDENTITY_UNPROVEN" in result.problems) is (not accepted)
         assert n.paths.count("/api/v3/account") == 1
+
+
+def test_actual_native_hmac_without_spki_binds_copied_signed_uid_data(
+    world: World, certs: Certs
+) -> None:
+    with uid_case(world, certs, hmac_material=HMAC_MATERIAL) as n:
+        row = PERMISSION_READS[BN]
+        assert row is not None
+        permission = n.copied.read(BN, row)
+        uid_answer = n.copied.read(BN, BINANCE_UID_READ)
+        assert permission is not None
+        assert uid_answer is not None
+        holder = n.keys.key(BN)
+        assert isinstance(holder, HmacSigningKey)
+        generation = holder.load_generation
+        assert type(generation) is int
+        assert generation > 0
+        assert permission.signing_fingerprint_sha256 is None
+        assert uid_answer.signing_fingerprint_sha256 is None
+        assert permission.signing_source is holder
+        assert uid_answer.signing_source is holder
+        assert permission.signing_load_generation == generation
+        assert uid_answer.signing_load_generation == generation
+        read = classify(BN, permission.status, permission.body)
+        bound = _signed_binance_uid(read, replace(permission), replace(uid_answer))
+        assert bound is not None
+        assert bound.fingerprint == f"account:{UID}"
+        assert bound.outcome is read.outcome
+        assert bound.ip_bound is read.ip_bound
+        assert n.shell.shell.runtime.permissions.baseline_identity(BN) is None
+
+
+def test_hmac_uid_cache_uses_real_loaded_resource_and_reload_needs_one_fresh_get(
+    world: World, certs: Certs
+) -> None:
+    with uid_case(world, certs, hmac_material=HMAC_MATERIAL) as n:
+        book = n.shell.shell.runtime.permissions
+        book.baseline(BN, f"account:{UID}")  # Declared component DATA, no HUMAN claim.
+        n.poll()
+        first = n.keys.key(BN)
+        assert isinstance(first, HmacSigningKey)
+        generation = first.load_generation
+        assert type(generation) is int
+        assert generation > 0
+        assert book.approved(BN)
+        assert (
+            book.cached_account_uid(
+                BN, source=first, generation=generation, signing_fingerprint=None
+            )
+            == f"account:{UID}"
+        )
+        n.poll()
+        assert n.paths.count("/api/v3/account") == 1
+        n.keys.drop(BN)
+        n.poll()
+        current = n.keys.key(BN)
+        assert isinstance(current, HmacSigningKey)
+        assert current is not first
+        assert current.load_generation == generation
+        assert n.manager.generation() == generation
+        assert n.paths.count("/api/v3/account") == 2
+        assert book.approved(BN)
+        assert book.baseline_identity(BN) == f"account:{UID}"
+        n.poll()
+        assert n.paths.count("/api/v3/account") == 2
+
+
+@pytest.mark.parametrize("transition", ["reload_same_generation", "replace_native_material"])
+def test_hmac_read_pair_change_is_hold_then_new_coherent_pair_is_fresh_without_reapproval(
+    world: World, certs: Certs, transition: str
+) -> None:
+    with uid_case(world, certs, hmac_material=HMAC_MATERIAL) as n:
+        book = n.shell.shell.runtime.permissions
+        book.baseline(BN, f"account:{UID}")  # The observed UID does not create this baseline.
+        n.poll()
+        before: list[ReadAnswer] = []
+        after: list[ReadAnswer] = []
+        permission_row = PERMISSION_READS[BN]
+        assert permission_row is not None
+        permission_path = permission_row.path
+
+        class ChangeAfterActualPermission:
+            def read(self, venue: Venue, row: ReadRow) -> ReadAnswer | None:
+                answer = n.copied.read(venue, row)
+                if row.path == permission_path and answer is not None and not before:
+                    # The original pool read has returned: retain its actual DATA, then
+                    # perform a real native transition before the UID request is born.
+                    before.append(answer)
+                    if transition == "replace_native_material":
+                        material = b"DECLARED_REPLACEMENT_HMAC_UID_VECTOR"
+                        world.store("key_binance_secret", material)
+                        n.hmac_material = material
+                    n.keys.drop(BN)
+                elif row.path == BINANCE_UID_READ.path and answer is not None:
+                    after.append(answer)
+                return answer
+
+        result = n.shell.shell.check_key_candidate(
+            BN,
+            ChangeAfterActualPermission(),
+            clock=n.clock,
+            deadline_ns=n.clock.monotonic_ns() + WAIT_NS,
+        )
+        assert result.permission is not None
+        assert result.permission.fingerprint is None
+        assert result.permission.outcome is Outcome.OFF
+        assert "ACCOUNT_IDENTITY_UNPROVEN" in result.problems
+        assert len(before) == 1
+        assert len(after) == 1
+        permission, uid_answer = before[0], after[0]
+        assert permission.signing_source is not uid_answer.signing_source
+        assert permission.signing_fingerprint_sha256 is None
+        assert uid_answer.signing_fingerprint_sha256 is None
+        first_generation = permission.signing_load_generation
+        next_generation = uid_answer.signing_load_generation
+        assert type(first_generation) is int
+        assert type(next_generation) is int
+        assert first_generation > 0
+        assert next_generation > 0
+        if transition == "reload_same_generation":
+            assert next_generation == first_generation
+        else:
+            assert next_generation > first_generation
+        coherent = n.shell.shell.check_key_candidate(
+            BN, n.copied, clock=n.clock, deadline_ns=n.clock.monotonic_ns() + WAIT_NS
+        )
+        assert coherent.permission is not None
+        assert coherent.permission.fingerprint == f"account:{UID}"
+        assert "ACCOUNT_IDENTITY_UNPROVEN" not in coherent.problems
+        n.poll()
+        assert book.approved(BN)
+        assert book.baseline_identity(BN) == f"account:{UID}"

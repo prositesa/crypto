@@ -1,6 +1,6 @@
 # Phase 15 — LE12 lab retuning
 
-Status: **USER-PAUSED / OPEN**. Root Codex 2a0d / win-naji continues under P15-FINAL-CLOSURE-TEST5-20261202 (PR267, main merge `bbfac698ebe088cbd4da26b9ed37923084875a4b`). This is the single remaining-work list.
+Status: **OPEN / RESUMED**. Root Codex 2a0d / win-naji continues under P15-FINAL-CLOSURE-TEST5-20261202 (PR267, main merge `bbfac698ebe088cbd4da26b9ed37923084875a4b`). This is the single remaining-work list.
 
 ## Preserved source and evidence
 
@@ -17,7 +17,7 @@ Latest construction: generated worker/archive/financial source849c1c00d7 and ori
 
 The full official static pre-gate on clean c5ed51c67bf80772b139327a7621c56d2539e66e/tree60ee8f6a2feab596402b834c1e0daa9908d41f98 inspected380 changed files/366 Python files and returned RED: one test-only implicit export typing error,14 fixture/input-role findings and two lexical fence findings (real AUTOPSY custody codes and argparse vars). No Docker/test leg ran. The public-import typing repair and actual as-cut forced-trigger boundary repair now pass affected static checks/source review; original RED is retained. Shared guard classifications go to their owner, without weakening original custody or numerical oracles. Canonical local log: .cache/integration/p15-resume-20261203/static-c5ed51c67b/pregate.log. P14 nested physical SQL-deadline repair and the original P12 saved-terminal-read-first repair remain source work, not accepted runtime.
 
-User stop on2026-12-03 suspends construction, review and testing. All helpers have stopped with no running P15 Linux/Docker/SSH/native job. Preserve the latest source as a WIP checkpoint and synchronize code, existing evidence and canonical memory; monitor the original sync lock without breaking it. No phase acceptance or deploy is authorized by this save operation.
+The latest explicit user resume on2026-12-03 restores P15 work through full closure. The earlier stop suspended construction, review and testing and all current work was saved3391; code, canonical memory and eight current evidence files matched published sync-state f120e7b9. Original ZIP exclusion stays, with raw logs published. The following stop-state record is historical: All helpers have stopped with no running P15 Linux/Docker/SSH/native job. Preserve the latest source as a WIP checkpoint and synchronize code, existing evidence and canonical memory; monitor the original sync lock without breaking it. No phase acceptance or deploy is authorized by this save operation.
 
 The repair diagnostic DIAG-P15-RUNTIME-REPAIR-XB-20261203 is terminal on e8830f61eb4259bcf34c41467285bb0de19ef299/treeffe8f22c5fa4a903341e2b28e776e886fc4e3bf8:30 PASS/5 FAIL in14.42s, clean and unchanged. All2813 src/tests blobs equal3aaa. Remaining worker outcomes are ERROR/EXECUTE/ValueError with job/recipe verification true. Source inspection identifies an intent created one second before its original FIRE, while the recorded bridge requires the captured first-FIRE intent and event clocks to agree; risk/cancellation callbacks were never reached. Keep the binder and original RED. A new synthetic capture using actual P10 PlanIntentSeed/intent_of_plan at the original evaluated FIRE is written locally but PARTIAL UNREVIEWED and unchecked. It requires the current composed P10 source, absent from e883; it is not a test-only backport on unchanged old production.
 

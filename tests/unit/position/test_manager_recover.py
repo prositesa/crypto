@@ -28,6 +28,7 @@ from tests.unit.position.test_manager_runtime import (
     _Clock,
     _event,
     _Journal,
+    _management_command,
     _Risk,
     _trade,
 )
@@ -239,7 +240,8 @@ def _commands(journal: _Journal) -> dict[str, ManagementRequest]:
     commands: dict[str, ManagementRequest] = {}
     for row in journal.writes:
         for pending in row.pending:
-            commands.setdefault(pending.command.intent.intent_id, pending.command)
+            command = _management_command(pending)
+            commands.setdefault(command.intent.intent_id, command)
     return commands
 
 
@@ -278,7 +280,7 @@ class _StaleExitDropped(PositionManager):
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(old.command)
+            progress = await self._execution.status(_management_command(old))
             if progress.state is DispatchState.NOT_SENT:
                 if old.command.state_ver != record.state.state_ver or record.closed:
                     record = self._apply(record, progress)
@@ -299,11 +301,11 @@ class _ExitBeforeProtection(PositionManager):
         record = self._load(trade_ref)
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(old.command)
+            progress = await self._execution.status(_management_command(old))
             stale = old.command.state_ver != record.state.state_ver
             if progress.state is not DispatchState.NOT_SENT:
                 record = self._apply(record, progress, expected_intent_id=intent_id)
-            elif stale and old.command.step.action in EXITS and not record.closed:
+            elif stale and _management_command(old).step.action in EXITS and not record.closed:
                 record, again = self._requeued(record, [(old, progress)])
                 for again_id in again:
                     record = await self._submit(record, again_id)
@@ -342,7 +344,7 @@ class _StaleCancelDropped(PositionManager):
         fate = manager_module._UnsentFate
         if old.command.state_ver == record.state.state_ver and not record.closed:
             return fate.SEND
-        if old.command.step.action in EXITS and not record.closed:
+        if _management_command(old).step.action in EXITS and not record.closed:
             return fate.REPREPARE
         return fate.END
 
@@ -372,7 +374,7 @@ class _GroupedRecover(PositionManager):
         stale: list[Unsent] = []
         for old in tuple(record.pending):
             intent_id = old.command.intent.intent_id
-            progress = await self._execution.status(old.command)
+            progress = await self._execution.status(_management_command(old))
             if progress.intent_id != intent_id:
                 raise ValueError("status answered a different intent")
             if progress.state is not DispatchState.NOT_SENT:
@@ -387,8 +389,8 @@ class _GroupedRecover(PositionManager):
             elif record.availability is ExecutionAvailability.ACTIVE:
                 record = await self._submit(record, intent_id)
         for group in manager_module._by_decision(stale):
-            exits = [item for item in group if item[0].command.step.action is not CANCEL_ENTRY]
-            cancels = [item for item in group if item[0].command.step.action is CANCEL_ENTRY]
+            exits = [item for item in group if _management_command(item[0]).step.action is not CANCEL_ENTRY]
+            cancels = [item for item in group if _management_command(item[0]).step.action is CANCEL_ENTRY]
             for part in (cancels, exits) if self.cancel_first else (exits, cancels):
                 if part:
                     record = await self._reprepared(record, part)
@@ -429,10 +431,10 @@ def _golden_stop_then_stranded_reduction(manager_type: type[PositionManager]) ->
         manager, clock, venue, journal = await _opened(_reduction_trade(), manager_type)
         held = await _stranded(manager, venue, _decided(0, "102.5", 0))
         stop, reduction = held.pending
-        assert stop.command.step.action is TIGHTEN_STOP
-        assert stop.command.step.stop == BREAK_EVEN
-        assert reduction.command.step.action is REDUCE
-        assert reduction.command.step.quantity == D(3)
+        assert _management_command(stop).step.action is TIGHTEN_STOP
+        assert _management_command(stop).step.stop == BREAK_EVEN
+        assert _management_command(reduction).step.action is REDUCE
+        assert _management_command(reduction).step.quantity == D(3)
         assert reduction.command.state_ver == 0
         stop_id = stop.command.intent.intent_id
         stranded_id = reduction.command.intent.intent_id
@@ -453,7 +455,7 @@ def _golden_stop_then_stranded_reduction(manager_type: type[PositionManager]) ->
         assert not venue.oversize
         # The same decided step, at the version the confirmed stop left, under a new leg id.
         assert again_id != stranded_id
-        assert again.step == reduction.command.step
+        assert again.step == _management_command(reduction).step
         assert again.event_ref == reduction.command.event_ref
         assert again.parent_decision_id == reduction.command.parent_decision_id
         assert again.state_ver == 1
@@ -497,8 +499,8 @@ def _golden_stranded_close(manager_type: type[PositionManager]) -> None:
         clock.now = FILL_NS + HOLD_NS
         held = await _stranded(manager, venue, _event(kind=EventKind.DEADLINE, mark="100"))
         (close,) = held.pending
-        assert close.command.step.action is CLOSE
-        assert close.command.step.quantity == D(10)
+        assert _management_command(close).step.action is CLOSE
+        assert _management_command(close).step.quantity == D(10)
         assert close.command.state_ver == 0
         stranded_id = close.command.intent.intent_id
         shortened = await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS)
@@ -511,7 +513,7 @@ def _golden_stranded_close(manager_type: type[PositionManager]) -> None:
         assert venue.statuses == [stranded_id]
         assert venue.writes == [exits[1]]
         assert stranded_id not in venue.writes
-        assert again.step == close.command.step
+        assert again.step == _management_command(close).step
         assert again.state_ver == 1
         assert again.intent.action is IntentAction.CLOSE
         assert again.intent.leg == 8
@@ -555,8 +557,8 @@ def _golden_basis_changed(
         manager, _, venue, journal = await _opened(_reduction_trade())
         held = await _stranded(manager, venue, _decided(0, "101", 0))
         (reduction,) = held.pending
-        assert reduction.command.step.action is REDUCE
-        assert reduction.command.step.quantity == D(3)
+        assert _management_command(reduction).step.action is REDUCE
+        assert _management_command(reduction).step.quantity == D(3)
         venue.position -= D(external)
         after = await manager.filled(
             TRADE_ID, sequence=1, event_ref="fill:external", quantity=D(external)
@@ -571,8 +573,8 @@ def _golden_basis_changed(
         assert again.step.quantity == D(quantity)
         assert again.step.quantity <= after.state.quantity
         assert (again.step.reason, again.step.category) == (
-            reduction.command.step.reason,
-            reduction.command.step.category,
+            _management_command(reduction).step.reason,
+            _management_command(reduction).step.category,
         )
         assert again.intent.action is IntentAction(action.value)
         assert again.intent.reduce_fraction == (None if fraction is None else D(fraction))
@@ -652,8 +654,8 @@ def _golden_no_dust_on_reprepare() -> None:
         manager, _, venue, journal = await _opened(trade)
         held = await _stranded(manager, venue, _decided(0, "101", 0))
         (reduction,) = held.pending
-        assert reduction.command.step.action is REDUCE
-        assert reduction.command.step.quantity == D(3)
+        assert _management_command(reduction).step.action is REDUCE
+        assert _management_command(reduction).step.quantity == D(3)
         venue.position -= D("6.995")
         after = await manager.filled(
             TRADE_ID, sequence=1, event_ref="fill:external", quantity=D("6.995")
@@ -668,8 +670,8 @@ def _golden_no_dust_on_reprepare() -> None:
         assert again.step.style is STYLE_OF[CLOSE]
         assert again.step.quantity == D("3.005")
         assert (again.step.reason, again.step.category) == (
-            reduction.command.step.reason,
-            reduction.command.step.category,
+            _management_command(reduction).step.reason,
+            _management_command(reduction).step.category,
         )
         assert again.intent.action is IntentAction.CLOSE
         assert again.intent.reduce_fraction is None
@@ -795,7 +797,7 @@ def _golden_protection_first(manager_type: type[PositionManager]) -> None:
         stranded_id = reduction.command.intent.intent_id
         await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS)
         second = await _stranded(manager, venue, _decided(1, "102.5", 1, share=None))
-        assert [p.command.step.action for p in second.pending] == [REDUCE, TIGHTEN_STOP]
+        assert [_management_command(p).step.action for p in second.pending] == [REDUCE, TIGHTEN_STOP]
         stop = second.pending[1]
         stop_id = stop.command.intent.intent_id
         assert stop.command.state_ver == 1
@@ -809,7 +811,7 @@ def _golden_protection_first(manager_type: type[PositionManager]) -> None:
         assert venue.writes == [stop_id, again_id]
         assert again.state_ver == 2
         assert again.intent.leg == 12
-        assert again.step == reduction.command.step
+        assert again.step == _management_command(reduction).step
         assert result.pending == ()
         assert result.state.stop == BREAK_EVEN
         assert result.state.quantity == D(7)
@@ -847,14 +849,14 @@ def _golden_guard_holds_the_reprepared_exit() -> None:
         assert _ids(venue.submits) == [stop_id]
         assert venue.writes == []
         protective, successor = result.pending
-        assert [item.command.step.action for item in result.pending] == [TIGHTEN_STOP, REDUCE]
+        assert [_management_command(item).step.action for item in result.pending] == [TIGHTEN_STOP, REDUCE]
         assert all(item.state is DispatchState.PREPARED for item in result.pending)
         assert all(item.command.state_ver == 1 for item in result.pending)
-        assert protective.command.step == stop.command.step
+        assert _management_command(protective).step == _management_command(stop).step
         assert protective.command.intent.intent_id != stop_id
         assert protective.command.event_ref == stop.command.event_ref
         assert _exit_ids(journal) == [stranded_id, successor.command.intent.intent_id]
-        assert successor.command.step == reduction.command.step
+        assert _management_command(successor).step == _management_command(reduction).step
         assert successor.command.event_ref == reduction.command.event_ref
         swap = _first_holding(journal, protective.command.intent.intent_id)
         assert swap == _first_holding(journal, successor.command.intent.intent_id)
@@ -902,9 +904,9 @@ async def _stranded_close_and_cancel(
     clock.now = FILL_NS + HOLD_NS
     held = await _stranded(manager, venue, _working(_event(kind=EventKind.DEADLINE, mark="100")))
     close, cancel = held.pending
-    assert close.command.step.action is CLOSE
-    assert close.command.step.quantity == D(10)
-    assert cancel.command.step.action is CANCEL_ENTRY
+    assert _management_command(close).step.action is CLOSE
+    assert _management_command(close).step.quantity == D(10)
+    assert _management_command(cancel).step.action is CANCEL_ENTRY
     assert cancel.command.intent.target_ref == CLIENT_ORDER_ID
     assert close.command.state_ver == cancel.command.state_ver == 0
     assert close.command.event_ref == cancel.command.event_ref
@@ -963,7 +965,7 @@ def _assert_exit_then_cancel(
     the cancel at version 2 (the one the CLOSE's fill left), both created at ``now``."""
     close, cancel = held.pending
     for again, old in ((close_again, close), (cancel_again, cancel)):
-        assert again.step == old.command.step
+        assert again.step == _management_command(old).step
         assert again.event_ref == old.command.event_ref
         assert again.parent_decision_id == old.command.parent_decision_id
         assert again.created_ns == now
@@ -1043,7 +1045,7 @@ def _golden_cancel_after_a_close_filled_in_recovery(manager_type: type[PositionM
         assert venue.writes == [close_id, cancel_again_id]
         assert venue.versions == [(0, 0), (0, 0), (1, 1)]
         assert not venue.refired
-        assert cancel_again.step == cancel.command.step
+        assert cancel_again.step == _management_command(cancel).step
         assert cancel_again.event_ref == cancel.command.event_ref
         assert cancel_again.state_ver == 1
         assert cancel_again.intent.target_ref == CLIENT_ORDER_ID
@@ -1121,12 +1123,12 @@ async def _stranded_reduction_then_close(
     clock.now = FILL_NS + HOLD_NS
     event = _event(sequence=1, kind=EventKind.DEADLINE, mark="100", version=1)
     second = await _stranded(manager, venue, event)
-    assert [p.command.step.action for p in second.pending] == [REDUCE, CLOSE]
+    assert [_management_command(p).step.action for p in second.pending] == [REDUCE, CLOSE]
     close = second.pending[1]
     assert (reduction.command.state_ver, reduction.command.event_ref) == (0, "event:0")
-    assert reduction.command.step.quantity == D(3)
+    assert _management_command(reduction).step.quantity == D(3)
     assert (close.command.state_ver, close.command.event_ref) == (1, "event:1")
-    assert close.command.step.quantity == D(10)
+    assert _management_command(close).step.quantity == D(10)
     bumped = await manager.shorten(TRADE_ID, deadline_ns=SHORTER_NS - 1)
     assert bumped.state.state_ver == 2
     clock.now += STEP_NS
@@ -1151,7 +1153,7 @@ def _golden_two_stale_evaluations() -> None:
         assert venue.versions[-1] == (2, 2)
         assert not venue.refired
         assert not venue.oversize
-        assert again.step == close.command.step
+        assert again.step == _management_command(close).step
         assert again.event_ref == close.command.event_ref
         assert again.state_ver == 2
         assert again.intent.action is IntentAction.CLOSE

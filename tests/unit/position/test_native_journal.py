@@ -26,7 +26,7 @@ from tests.unit.position.test_manager_recover import (
     _reduction_trade,
     _TransportError,
 )
-from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock
+from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock, _management_command
 from tests.unit.risk.support import TRADE_ID, make_verdict
 from trader.positions.manager import (
     DispatchState,
@@ -452,7 +452,7 @@ def test_manager_lost_response_reopens_same_core_and_reads_pending_before_retry(
                 await manager.handle(_decided(0, "102.5", 0), journal_deadline_ns=deadline)
             stranded = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
             (pending,) = stranded.pending
-            assert pending.command.step.action is REDUCE
+            assert _management_command(pending).step.action is REDUCE
             assert pending.state is DispatchState.PREPARED
             assert stranded.completed_ids
             assert stranded.state.quantity == Decimal(10)
@@ -532,7 +532,7 @@ def test_original_horizon_survives_full_requeue_and_reopened_status_without_regi
                 ]
             )
             commands = {
-                item.command.intent.intent_id: item.command
+                item.command.intent.intent_id: _management_command(item)
                 for state in states
                 for item in state.pending
             }
@@ -592,7 +592,7 @@ def test_manager_recover_retains_collected_full_result_at_original_journal_deadl
                 await manager.handle(_decided(0, "102.5", 0), journal_deadline_ns=deadline)
             stranded = await manager.snapshot_async(TRADE_ID, journal_deadline_ns=deadline)
             (pending,) = stranded.pending
-            assert pending.command.step.action is REDUCE
+            assert _management_command(pending).step.action is REDUCE
             assert pending.command.intent.intent_id in port.book
             original_submits = tuple(port.submits)
             owner.pause_after_full = True

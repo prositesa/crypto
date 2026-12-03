@@ -24,7 +24,13 @@ from tests.unit.position.test_manager_recover import (
     _reduction_trade,
     _TransportError,
 )
-from tests.unit.position.test_manager_runtime import INTERVAL_NS, _Clock, _event, _trade
+from tests.unit.position.test_manager_runtime import (
+    INTERVAL_NS,
+    _Clock,
+    _event,
+    _management_command,
+    _trade,
+)
 from tests.unit.risk.support import TRADE_ID
 from trader.config import build_settings
 from trader.config.keys import PHASE_5_JOURNAL_KEYS
@@ -741,7 +747,7 @@ async def _pending_source(
                 clock,
                 runtime,
                 record,
-                pending.command,
+                _management_command(pending),
                 readers[0] if readers else None,
             )
         finally:
@@ -1107,7 +1113,7 @@ def test_native_observation_api_commits_while_same_manager_waits_risk(
                 saved = await runtime.snapshot_async(TRADE_ID, journal_deadline_ns=WAIT_NS)
                 assert saved.pending
                 if observation == "progress":
-                    command = saved.pending[0].command
+                    command = _management_command(saved.pending[0])
                     changed = await runtime.progress(
                         TRADE_ID,
                         ExecutionProgress(

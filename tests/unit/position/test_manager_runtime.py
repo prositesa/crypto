@@ -35,6 +35,7 @@ from trader.positions.manager import (
     ManagementEvent,
     ManagementRecord,
     ManagementRequest,
+    PendingAction,
     PositionManager,
 )
 from trader_domain.clock import NS_PER_S
@@ -86,6 +87,13 @@ class _Journal:
             raise ValueError("synthetic CAS conflict")
         self.rows[record.trade.trade_ref] = deepcopy(record)
         self.writes.append(deepcopy(record))
+
+
+def _management_command(pending: PendingAction) -> ManagementRequest:
+    """A legacy management fixture must produce its actual request family."""
+    command = pending.command
+    assert isinstance(command, ManagementRequest)
+    return command
 
 
 class _Risk:
@@ -872,7 +880,7 @@ def test_snapshot_and_port_values_do_not_alias_journalled_state() -> None:
         object.__setattr__(returned.state, "stop", D(1))
         object.__setattr__(execution.calls[0].step, "stop", D(2))
         assert manager.snapshot(TRADE_ID).state.stop == D(98)
-        assert journal.rows[TRADE_ID].pending[0].command.step.stop == D("100.27")
+        assert _management_command(journal.rows[TRADE_ID].pending[0]).step.stop == D("100.27")
 
     asyncio.run(scenario())
 

@@ -118,8 +118,7 @@ the persistent home. RouterOS commands are not part of this folder.
 
 Files: `Dockerfile` (base `python:3.14-slim-trixie` pinned by its linux/arm64 digest),
 `entrypoint.sh` (PID 1: start checks, owners and modes, host key, key check, then sshd and the
-stop), `sshd_config`, `profile.sh` (login shell environment), `.dockerignore`, and
-`to_docker_archive.py` (the fallback archive below; it is not part of the image).
+stop), `sshd_config`, `profile.sh` (login shell environment) and `.dockerignore`.
 
 ## Prepare the current offline image context
 
@@ -161,20 +160,6 @@ still installed there but no longer used. The tar is an OCI layout with a Docker
 Build of 2026-10-15 (0.1.2): image id `sha256:72847991816eeef918f2da1360c1bb30bb663494309b28db8d0f0415c5a9c643`
 (config `sha256:ed963b60a03428f505f679c885af12f9ab959d15ba482d6f8e3849fa07ecbcd6`), tar 152993280 bytes,
 sha256 `6af7da058a810ab9855b40f57be4ac23deecf35d394bd76defe5628b874cebe9`.
-
-Fallback, if RouterOS refuses that tar: for such archives RouterOS 7.16-7.20 users reported
-"error getting layer file", "failed to load next entry" or "import finished but no image
-found", and an archive rewritten by skopeo worked (7.24.5 imported the 0.1.1 tar, the main
-one, without trouble). This writes the SAME image in skopeo's docker-archive layout
-(uncompressed layers, so the file is about 3.4 times larger), offline, with the Python
-standard library; it checks every blob and layer digest, and the same input always gives the
-same file:
-
-    .venv\Scripts\python.exe -I deploy/router/to_docker_archive.py .cache/router/trader-vps-0.1.2-arm64.tar .cache/router/trader-vps-0.1.2-arm64-docker-archive.tar trader-vps:0.1.2
-
-Build of 2026-10-15 (0.1.2): 526233600 bytes, sha256
-`d9b6b9f02951fd404594cf27d804462001140f12043ebdf34e179873f9914551`. `docker load` accepts it and gives
-the same config and layers.
 
 ## On RouterOS (what the router log showed on 2026-10-15, with 0.1.1)
 

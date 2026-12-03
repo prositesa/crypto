@@ -208,7 +208,7 @@ C:/Users/NSDAA/CRYPTO/
   config/settings/        defaults.export.toml: generated documentation of the registry defaults; the application never reads it (AR-R-02)
   AGENTS.md  CLAUDE.md    what every AI session reads first: the sync rules, where things live, the work board in docs/HANDOFF.md (2026-10-17; not product)
   scripts/                lock.py (resolve, merge and verify the locks), vp08_import_check.py, linux_gate.py with linux-runner.Dockerfile and linux_ledger.json (the Linux gate), sync_state.py with sync_hook.sh (the laptop, GitHub and router sync, 2026-10-17): project tooling (AR-R-02)
-  deploy/                 router/: the linux/arm64 container image (Dockerfile, entrypoint, sshd_config) of the SSH box on the user's MikroTik router, and to_docker_archive.py (fallback archive layout); the program itself is not deployed yet
+  deploy/                 router/: the linux/arm64 container image (Dockerfile, entrypoint, sshd_config) of the SSH box on the user's MikroTik router; the program itself is not deployed yet
   src/trader_domain/      L0: ids, Decimal money, events, reason codes, schemas, state enums, table metadata
   src/trader/             process core
     store/ bus/ sys/      Store, migrations, audit chain; Bus, Timers; Sys, Power, preflight

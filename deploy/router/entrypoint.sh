@@ -70,9 +70,9 @@ if [ "$ROLE" = brain ]; then
     IFS=$brain_old_ifs
     unset brain_export brain_name brain_old_ifs
 fi
-unset _trader_current _trader_next
-_trader_current=${TRADER_VAULT_KEY-}
-_trader_next=${TRADER_VAULT_KEY_NEXT-}
+# Core is keyless (P6R-08, SI9 single key custody): the VPS and brain roles copy no key.
+# A stray RouterOS key name is still dropped before any external command, so no child
+# inherits it; trader-vps-check-nokey reports its PID1 presence (C-SB2).
 unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
     /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
@@ -154,6 +154,11 @@ on_stop() { # trap of TERM, INT and QUIT
         return 0
     fi
     STOP_SIGNAL=$1
+    if [ "$ROLE" = vps ]; then
+        # AUTOSTART data services (uid trader) get TERM at once, as under 0.1.2-autostart.1,
+        # not only after the supervisor's ordered stop: RouterOS stop-time may be shorter.
+        as_trader sh -c 'kill -s TERM -- -1' 2>/dev/null || :
+    fi
     if [ -n "$SUPERVISOR_PID" ] && kill -0 "$SUPERVISOR_PID" 2>/dev/null; then
         info "received SIG$1: supervisor TERM, ordered grace $SUPERVISOR_GRACE s"
         kill -s TERM "$SUPERVISOR_PID" 2>/dev/null || :
@@ -392,8 +397,8 @@ else
         done
     done
     unset brain_provider brain_uid brain_runner
-    # The shared image's vps root wrappers are absent from a running brain.
-    rm -f /usr/local/sbin/trader-vault /usr/local/sbin/trader-ctl
+    # The shared image's vps root wrapper is absent from a running brain.
+    rm -f /usr/local/sbin/trader-ctl
 fi
 
 # First start on an empty home: copy the Debian skeleton files AS trader, so a link planted in
@@ -653,7 +658,6 @@ if ! sshd_test=$(/usr/sbin/sshd -t $SSHD_OPTS 2>&1); then
     fail "the sshd configuration test failed"
 fi
 if [ -n "$STOP_SIGNAL" ]; then
-    unset _trader_current _trader_next
     info "stopped before supervisor started"
     exit 0
 fi
@@ -662,7 +666,8 @@ mkdir -m 750 "$WORK_DIR"
 set_owner_mode "$WORK_DIR" 0:1005 750 || fail "$REASON"
 # Product preparation is best-effort only after the actual Root control exists.
 if [ "$ROLE" = vps ]; then
-for name in state vault backups; do
+# Core is keyless (P6R-08): no /data/vault is ever created; trader-vps-check-nokey needs it absent.
+for name in state backups; do
     path=$DATA_DIR/$name
     if [ -L "$path" ]; then
         warn "product data path refused; product stays HELD"
@@ -692,21 +697,10 @@ if [ "$ROLE" = brain ]; then
     printf '%s\n' brain > /run/brain/role
     chmod 0600 /run/brain/role
 fi
-# Keep malformed transport bounded so SSH can stay up; native L6 authenticates keys.
-for key_slot in current next; do
-    case $key_slot in current) candidate=$_trader_current ;; next) candidate=$_trader_next ;; esac
-    case $candidate in
-        *"$NL"* | *"$CR"*) candidate=invalid-key ;;
-    esac
-    if [ "${#candidate}" -gt 55 ]; then candidate=invalid-key; fi
-    case $key_slot in current) _trader_current=$candidate ;; next) _trader_next=$candidate ;; esac
-done
-unset candidate
 supervisor_option=
 [ -z "$SSHD_OPTS" ] || supervisor_option=--strict-modes-no
 info "starting supervised SSH; Core only from an activated release, portal HELD"
-# The payload is <128bytes. Debian dash supplies this here-document as a pipe.
-# No secret is an environment value, argv element or disk file of the child.
+# Core is keyless: the VPS supervisor gets no key descriptor (fd 3 stays closed).
 # shellcheck disable=SC2086  # One fixed, non-secret option or empty.
 if [ "$ROLE" = brain ]; then
     env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
@@ -714,13 +708,49 @@ if [ "$ROLE" = brain ]; then
 else
 env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
     /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
-    --serve $supervisor_option 3<<VAULT_PAYLOAD &
-current=${_trader_current}
-next=${_trader_next}
-VAULT_PAYLOAD
+    --serve $supervisor_option 3<&- &
 fi
 SUPERVISOR_PID=$!
-unset _trader_current _trader_next
+# AUTOSTART-SERVICES-20261123 in the P6 image (P6R-08): the reviewed hook of
+# deploy/router/autostart-services.sh, byte for byte, after the supervised SSH child starts.
+# The recorder, public-market, history, venues, liquidations, Deribit and mirror services
+# start from the persistent /data as in 0.1.2-autostart.1. /data is root:root 0755 here (L9),
+# so Root creates only an ABSENT boot log, as a regular trader 0600 file (no link is
+# followed: only Root can write /data); the hook still opens it only after dropping to trader.
+autostart_services() {
+# shellcheck shell=sh
+# AUTOSTART-SERVICES-20261123: this block is inserted after sshd starts in the
+# pinned 0.1.2 entrypoint. Drop privileges before opening trader-owned paths,
+# including the log. A missing or failed service must not block SSH or shutdown.
+if [ -z "$STOP_SIGNAL" ]; then
+    # shellcheck disable=SC2016 -- Expansion belongs to the privilege-dropped shell.
+    as_trader env --default-signal=INT,QUIT /bin/sh -c '
+        umask 077
+        exec >>/data/boot.log 2>&1
+        printf "%s\n" "starting recorder and history services as trader"
+        for service in /data/recorder/start-recorder.sh /data/archive/start-venues.sh; do
+            (
+                if [ ! -x "$service" ]; then
+                    printf "service unavailable: %s\n" "$service"
+                elif "$service"; then
+                    printf "service start returned: %s\n" "$service"
+                else
+                    service_rc=$?
+                    printf "service start failed (%s): %s\n" "$service_rc" "$service"
+                fi
+            ) &
+        done
+        wait
+    ' &
+fi
+}
+if [ "$ROLE" = vps ]; then
+    if [ ! -e "$DATA_DIR/boot.log" ] && [ ! -L "$DATA_DIR/boot.log" ]; then
+        install -m 600 -o "$TRADER_UID" -g "$TRADER_UID" /dev/null "$DATA_DIR/boot.log" \
+            || warn "AUTOSTART boot log unavailable"
+    fi
+    autostart_services
+fi
 supervisor_rc=
 while [ -z "$STOP_SIGNAL" ]; do
     if wait "$SUPERVISOR_PID"; then supervisor_rc=0; else supervisor_rc=$?; fi

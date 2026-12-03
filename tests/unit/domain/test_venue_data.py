@@ -18,6 +18,7 @@ from trader_domain.risk_intent import RiskBook, TimeInForce, TradeIntent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.venue_core import LiquidityLevel, MarketFrame, VenueCore
 from trader_domain.venue_data import core_request_data
+from trader_domain.venue_models import VenueCapabilities
 from trader_domain.venue_profile import VenueProfile
 
 if TYPE_CHECKING:
@@ -57,6 +58,12 @@ def native_dispatch(book: RiskBook) -> tuple[DispatchPlan, VenueCore, ManualCloc
         else LiquidationStatus.PRICE,
     )
     spec, fees = inputs.instruments[0], inputs.fees[0]
+    execution = replace(
+        execution,
+        capabilities=VenueCapabilities.model_validate(
+            {**dict(execution.capabilities), "qty_unit": spec.quantity_unit}, strict=True
+        ),
+    )
     dispatch = plan_dispatch(approved, spec, execution)
     assert isinstance(dispatch, DispatchPlan)
     original = profile()

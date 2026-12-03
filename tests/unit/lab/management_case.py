@@ -534,15 +534,22 @@ def _finance(
 ) -> ReferenceFinanceInput:
     # Only the real original P4 answer selects leverage. The runner subsequently
     # computes the answer again on its own per-profile native account/guard.
-    approval = decide(
+    answer = decide(
         produced.intent,
         facts.inputs,
         facts.limits,
         facts.state,
         facts.derived,
         facts.policy,
-    ).approval
-    assert approval is not None
+    )
+    approval = answer.approval
+    assert approval is not None, (
+        answer.verdict.decision,
+        answer.verdict.reason_codes,
+        answer.verdict.binding_constraint,
+        answer.verdict.dry_run,
+        answer.verdict.gates,
+    )
     assert isinstance(facts.policy.guard, GuardFacts)
     spec, fees = facts.inputs.instruments[0], facts.inputs.fees[0]
     original = sim_profile()

@@ -510,3 +510,22 @@ shared private origin raw-capture/CASE changes are explicitly in review.
 One extra rollback-only clock refusal was removed, retaining the original
 absolute deadline. Static checks pass;13 native controls remain UNRUN.
 This offer has not copied a whole LabRepository into the P17 carrier.
+
+P12's SAME reviewer closed the raw producer SOURCE-C0. Its positive test
+fixture initially selected PAPER, which the original registration correctly
+refuses. Test-only fixa970 uses admitted SIMULATION, preserving the assertion
+that the job book is not replaced by the audit BACKTEST context. Producer
+bytes stay unchanged; compile/Ruff/format/mypy1 pass, all13 behaviors UNRUN.
+
+The exact current59bc input association is sealed in childa32ced40:
+Node90/browser88/fixture93/union97/unique98, with36 separately named receiver
+sources. Only profile data and three controller constants change; framework
+functions, parent packets,13 archives, SRI and licenses remain unchanged.
+Official owner adoption and all runtime controls are still OPEN.
+
+The original Library metadata exists in nine canonical knowledge JSON files:
+538 unique cards,190 unique methods and their exact static citation mapping.
+A private derived release publication/query is claimed before source work;
+it excludes books, raw source text, editorial files and agent memories.
+Actual discussion/trial citation indexing remains missing and will not be
+inferred from static canon links or text similarity.

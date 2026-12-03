@@ -1,0 +1,32 @@
+STRICT-PROJECTION-HELPER-SHA256 88a43925104dd7a1b6b1494a8f3afded66164623f836db9a13348ab82a6a6210
+SELF-ORACLE-HELPER-SHA256 cb734ec1169c731463cdf291c58d0fce4ca9cee0738e442a89beaabbe290f41b
+base d50e38d8004d6b965f0e69c64ee81a4f7336072a merge-base d50e38d80, HEAD c5ed51c67, 380 changed files (366 .py)
+MYPY-COMPLETE-REPORT C:\Users\NSDAA\CRYPTO\.cache\integration\pregate-reports\mypy-c5ed51c67b-e3al7h_f
+FENCE-GUARD-SHIM 0 (merge-base 0)
+FENCE-GUARD RED net_new=13 files_red=2 shim=0 (base 0) real=0 head=c5ed51c67b
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1680: src/trader/config/keys.py sha256=ab03a6b2400b2aa9b03368b764b6ba42844e04fb110a7c17b6e4541fa50e6959 verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:1999: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2036: tests/unit/config/test_posture_and_phase_gate.py sha256=9a9f898e8f907fc68dbcfc83868919b461962aad8852a0d32a6798b40f385dbb verified against the published P5 product
+note: CLOSED_P5_EVIDENCE docs/evidence/phase-5/exit-evidence.json:2101: src/trader/store/repos/paper.py sha256=3c79bcaf74af29de65a86b4d71140e00db99ba988e03fa5b2e0f7faf7d90fa13 verified against the published P5 product
+note: a changed product file is named in tests/hardening: run it (lesson 2)
+PREGATE RED:
+ - mypy --strict:
+  tests\unit\learn\test_retune_trigger.py:329: error: Module "trader.learn.retune_trigger" does not explicitly export attribute "retune_grid"  [attr-defined]
+  Found 1 error in 1 file (checked 366 source files)
+ - tests/unit/lab/test_cost_table.py:185: unpinned subject constant trader_domain.cost_table.BAND_EDGES_BPS in fixture/row/oracle
+ - tests/unit/lab/test_cost_table.py:225: unpinned subject constant trader_domain.cost_table.BAND_EDGES_BPS in fixture/row/oracle
+ - tests/unit/lab/test_crp3_plan.py:77: unpinned subject constant trader_domain.rule_specs.STOP_ATR in fixture/row/oracle
+ - tests/unit/lab/test_crp3_plan.py:78: unpinned subject constant trader_domain.rule_specs.HOLD_MAX_BARS in fixture/row/oracle
+ - tests/unit/lab/test_crp3_plan.py:81: unpinned subject constant trader_domain.rule_specs.CLV_MIN in fixture/row/oracle
+ - tests/unit/lab/test_generated_driver.py:416: unpinned subject constant trader_domain.plan_vocab.RULE_PLAN_MAX_LIFE_MS in fixture/row/oracle
+ - tests/unit/lab/test_generated_intent.py:143: unpinned subject constant trader_domain.plan_vocab.RULE_PLAN_MAX_LIFE_MS in fixture/row/oracle
+ - tests/unit/lab/test_replay_statistics.py:61: unpinned subject constant trader_domain.replay_facts.MAX_BAR_CAPACITY in fixture/row/oracle
+ - tests/unit/lab/test_replay_statistics.py:82: unpinned subject constant trader_domain.replay_facts.MAX_BAR_CAPACITY in fixture/row/oracle
+ - tests/unit/learn/runtime/test_learning_view.py:314: unpinned subject constant trader.store.repos.learn_view.MAX_PAGE_BYTES in fixture/row/oracle
+ - tests/unit/learn/runtime/test_learning_view.py:318: unpinned subject constant trader.store.repos.learn_view.MAX_ROW_BYTES in fixture/row/oracle
+ - tests/unit/plans/test_crp3_entry.py:194: unpinned subject constant trader_domain.market_models.MAX_INT64 in fixture/row/oracle
+ - tests/unit/store/test_lab_origin.py:151: unpinned subject constant trader_domain.lab_ledger.MAX_GRID_POINTS in fixture/row/oracle
+ - tests/unit/store/test_lab_recovery_cut.py:37: unpinned subject constant trader_domain.risk_records.GENESIS_HASH in fixture/row/oracle
+ - fence_guard (no new self-tamper fence): FENCE-GUARD RED net_new=13 files_red=2 shim=0 (base 0) real=0 head=c5ed51c67b
+  - NET-NEW src/trader/agent/brain/autopsy.py: _ORIGINAL unjustified at HEAD 12 > all at merge-base 0 (+12); lines 33, 34, 35, 36, 37, 38, 104, 106, 115, 151, 186, 195
+  - NET-NEW src/trader_lab/__main__.py: vars() unjustified at HEAD 1 > all at merge-base 0 (+1); lines 70

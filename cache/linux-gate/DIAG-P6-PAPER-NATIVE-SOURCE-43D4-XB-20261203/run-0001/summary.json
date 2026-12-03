@@ -1,0 +1,73 @@
+{
+ "label": "DIAG-P6-PAPER-NATIVE-SOURCE-43D4-XB-20261203",
+ "head": "7f2742b279abd6cb26b27094dab9cb90915ae4a1",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+  "failed: tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+  "failed: tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement"
+ ],
+ "started_utc": "2026-12-03T00:57:55.283330+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 290424,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 108.4,
+   "tail": "{\"files\": 3126, \"directories\": 213, \"skipped\": 0}",
+   "files": 3126,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 24.6,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 3
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias",
+      "kind": "failed",
+      "fingerprint": "b29cb11d3a49ffea26ec8ff47c6e2ce67da8eb192eba3151571852351a93a583",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all",
+      "kind": "failed",
+      "fingerprint": "b29cb11d3a49ffea26ec8ff47c6e2ce67da8eb192eba3151571852351a93a583",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_RECOVERY_CURRENT_COMPLETE_JOIN_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_runtime.py::test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replacement",
+      "kind": "failed",
+      "fingerprint": "56d32107a5c4607f51fed1a2b912677e88536101fc0dd4bd0677a3eceda94806",
+      "lines": [
+       "E   AssertionError: assert not True",
+       "E    +  where True = <function _financially_unmoved at 0x?>(<trader.risk.native_paper.NativePaperRiskRepository object at 0x?>, _Root(head='0000000000000000000000000000000000000000000000000000000000000000', books=mappingproxy({<RiskBook.PAPER: 'PAPER'>: _Book(revision=0, states=(RiskState(book=<RiskBook.PAPER: 'PAPER'>, scope=RiskScope(kind=<ScopeKind.VENUE: 'VENUE'>, venue=<VenueId.BINANCE: 'BINA",
+       "E    +    where <function _financially_unmoved at 0x?> = <module 'trader.sys.service.paper_plans' from '/work/src/trader/sys/service/paper_plans.py'>._financially_unmoved"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

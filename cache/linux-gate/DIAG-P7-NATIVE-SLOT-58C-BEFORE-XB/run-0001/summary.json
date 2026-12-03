@@ -1,0 +1,54 @@
+{
+ "label": "DIAG-P7-NATIVE-SLOT-58C-BEFORE-XB",
+ "head": "58c57661b81af527891abaa0c1ef75c797524845",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation"
+ ],
+ "started_utc": "2026-12-03T02:00:45.434880+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 227952,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 83.4,
+   "tail": "{\"files\": 3069, \"directories\": 214, \"skipped\": 0}",
+   "files": 3069,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.4,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 14.9,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation",
+      "kind": "failed",
+      "fingerprint": "17bd91f7dd405133817460d5b5eebb793a82e7f88ef51478522ecb36d60e7e65",
+      "lines": [
+       "E   AssertionError: attestd permit expires at 2022000000; original cap is 2020000000; Runtime still holds 0 slots",
+       "E   assert (not True or 0 == 1)"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

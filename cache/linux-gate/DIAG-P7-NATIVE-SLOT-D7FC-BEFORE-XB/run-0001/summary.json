@@ -1,0 +1,53 @@
+{
+ "label": "DIAG-P7-NATIVE-SLOT-D7FC-BEFORE-XB",
+ "head": "d7fc8645996be3edad23deef0449dded871e72b3",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation"
+ ],
+ "started_utc": "2026-12-03T01:03:18.598842+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 229972,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 102.0,
+   "tail": "{\"files\": 3069, \"directories\": 214, \"skipped\": 0}",
+   "files": 3069,
+   "directories": 214,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.6,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 12.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/brain/test_original_window_runtime.py::test_retained_attestd_permit_cannot_outlive_ordinary_slot_occupation",
+      "kind": "failed",
+      "fingerprint": "452e53f2f27d72d183f4eb3c94a84f7827420342128985f70ff5ac1ebaabc70b",
+      "lines": [
+       "E   trader_safebox.attestd.spawn_profile.ProfileError: schema ids must be sorted and unique"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

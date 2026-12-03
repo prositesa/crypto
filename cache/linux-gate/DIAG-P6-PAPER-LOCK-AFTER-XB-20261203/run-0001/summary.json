@@ -1,0 +1,40 @@
+{
+ "label": "DIAG-P6-PAPER-LOCK-AFTER-XB-20261203",
+ "head": "b7f618a8f821ac91d333e4dc5a983b0e19f3648c",
+ "verdict": "GREEN",
+ "findings": [],
+ "started_utc": "2026-12-02T23:39:23.449113+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 457880,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 106.8,
+   "tail": "{\"files\": 3126, \"directories\": 213, \"skipped\": 0}",
+   "files": 3126,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.3,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 0,
+   "seconds": 435.8,
+   "tail": "",
+   "report": {
+    "exit_status": 0,
+    "outcomes": {
+     "passed": 27
+    },
+    "deselected": 0,
+    "failures": [],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

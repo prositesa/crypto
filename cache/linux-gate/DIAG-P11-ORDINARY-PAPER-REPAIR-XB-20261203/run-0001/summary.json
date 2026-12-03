@@ -1,0 +1,92 @@
+{
+ "label": "DIAG-P11-ORDINARY-PAPER-REPAIR-XB-20261203",
+ "head": "cb7d4c4158d7b8cbcf55e7bcc0cf6981f7b3204b",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]",
+  "failed: tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]"
+ ],
+ "started_utc": "2026-12-03T00:22:55.064871+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 500408,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 80.5,
+   "tail": "{\"files\": 2918, \"directories\": 215, \"skipped\": 0}",
+   "files": 2918,
+   "directories": 215,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 398.8,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 5
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_actual_reaped_read_retires_before_runtime_joins_waiting_management_child",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_original_ai_primary_reaches_ordinary_management_writer",
+      "kind": "failed",
+      "fingerprint": "73f009677f835b20ec0a928710abc277faa3cf47f30176e0a92bc9d55c1621d5",
+      "lines": [
+       "E   trader.sys.service.paper_financial_source.NativePaperFinancialUnavailableError: PAPER_MARKET_CURRENT_ACTIVE_REQUIRED"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_actual_guard_during_second_paper_capture_holds_ordinary_management",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[False]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     },
+     {
+      "id": "tests/unit/service/test_paper_management_origin.py::test_actual_claim_retains_late_full_after_guard_and_observer_cancel[True]",
+      "kind": "failed",
+      "fingerprint": "93138990d143bb62142a10c356896f6067587f473a05c3eddaec96024e7054e1",
+      "lines": [
+       "E   asyncio.exceptions.CancelledError",
+       "E   TimeoutError"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

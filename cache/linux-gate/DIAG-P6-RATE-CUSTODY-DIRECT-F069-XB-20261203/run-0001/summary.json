@@ -1,0 +1,64 @@
+{
+ "label": "DIAG-P6-RATE-CUSTODY-DIRECT-F069-XB-20261203",
+ "head": "f06980dbc07f148bc9b53f729eeba4d05990c988",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "failed: tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot]",
+  "failed: tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct]"
+ ],
+ "started_utc": "2026-12-03T01:49:38.733326+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 279616,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 32.9,
+   "tail": "{\"files\": 3126, \"directories\": 213, \"skipped\": 0}",
+   "files": 3126,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 2.9,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 136.0,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 2,
+     "passed": 324
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[native-slot]",
+      "kind": "failed",
+      "fingerprint": "b2b02b7be8b3aa39b1d677052f265665e586c025805a96d30b49f5ba1edaedb8",
+      "lines": [
+       "E   assert None is not None",
+       "E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x?>.retirement_failure"
+      ]
+     },
+     {
+      "id": "tests/unit/transport/test_rate_cancel_after_reply.py::test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt[direct]",
+      "kind": "failed",
+      "fingerprint": "b2b02b7be8b3aa39b1d677052f265665e586c025805a96d30b49f5ba1edaedb8",
+      "lines": [
+       "E   assert None is not None",
+       "E    +  where None = <trader.adapters.base.sbox_client.SignedVenueClient object at 0x?>.retirement_failure"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

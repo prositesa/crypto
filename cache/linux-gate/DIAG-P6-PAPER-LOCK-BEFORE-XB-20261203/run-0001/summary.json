@@ -1,0 +1,56 @@
+{
+ "label": "DIAG-P6-PAPER-LOCK-BEFORE-XB-20261203",
+ "head": "e057c726c6d81dfbb11644c115a44e9c36f135e7",
+ "verdict": "RED",
+ "findings": [
+  "step pytest-B failed with exit 1",
+  "step pytest-B passed 0 tests, fewer than 1: the suite did not run through",
+  "failed: tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock"
+ ],
+ "started_utc": "2026-12-02T22:51:19.586876+00:00",
+ "machine": "x86_64",
+ "python": "3.14.8",
+ "max_rss_kib": 338840,
+ "steps": {
+  "snapshot": {
+   "exit": 0,
+   "seconds": 109.2,
+   "tail": "{\"files\": 3126, \"directories\": 213, \"skipped\": 0}",
+   "files": 3126,
+   "directories": 213,
+   "skipped": 0
+  },
+  "install": {
+   "exit": 0,
+   "seconds": 3.0,
+   "tail": ""
+  },
+  "pytest-B": {
+   "exit": 1,
+   "seconds": 33.3,
+   "tail": "",
+   "report": {
+    "exit_status": 1,
+    "outcomes": {
+     "failed": 1
+    },
+    "deselected": 0,
+    "failures": [
+     {
+      "id": "tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock",
+      "kind": "failed",
+      "fingerprint": "f8be00afade8b1ff652526b80e531080683d8e56059a6a9b41b1771c900f07eb",
+      "lines": [
+       "E   assert not True",
+       "E    +  where True = locked()",
+       "E    +    where locked = <asyncio.locks.Lock object at 0x? [locked]>.locked",
+       "E    +      where <asyncio.locks.Lock object at 0x? [locked]> = <trader.sys.service.paper_execution.NativePaperExecution object at 0x?>._lock"
+      ]
+     }
+    ],
+    "skips": {},
+    "skip_ids": {}
+   }
+  }
+ }
+}

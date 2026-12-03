@@ -422,8 +422,43 @@ class _AdminLifetime:
                 await job.reap()
             except BaseException as error:  # noqa: BLE001 -- Attempt independent physical retirements and preserve every failure.
                 failures.append(error)
+        self._raise_retirement_failures(failures)
+
+    def _raise_retirement_failures(self, failures: list[BaseException]) -> None:
         if failures:
+            if (
+                len(failures) == 1
+                and self.promotion is not None
+                and self.promotion.terminal_retirement_error(failures[0])
+            ):
+                # Every original Safety/schema/job barrier above returned. Keep
+                # this exact terminal failure distinct from unknown retirement.
+                raise failures[0]
             raise BaseExceptionGroup("ADMIN_METADATA_RETIREMENT_UNCONFIRMED", failures)
+
+    def retired_promotion_failure(self, error: BaseException) -> bool:
+        """Only the original completed retirement may release later root barriers.
+
+        A direct original error from _retire is possible only after Safety.close,
+        SchemaReads.reap and every native job reaper returned successfully. Its
+        prior _closed flags alone never establish that physical completion.
+        """
+        task, promotion = self._retirement, self.promotion
+        return (
+            self._closing
+            and self._withdrawn
+            and self._api is None
+            and task is not None
+            and task.done()
+            and not task.cancelled()
+            and task.exception() is error
+            and self._startup.done()
+            and not self._startup.cancelled()
+            and self._startup.exception() is None
+            and all(job.physical_reaped for job in self._jobs)
+            and promotion is not None
+            and promotion.terminal_retirement_error(error)
+        )
 
     async def reap(self) -> None:
         await asyncio.shield(self._start_retirement())
@@ -473,6 +508,11 @@ class AdminServerFactory:
         if self._bootstrap is not bootstrap or self._lifetime is None:
             raise TypeError("ADMIN_EXECUTION_LIFETIME_CHANGED")
         return await self._lifetime.require_execution_safety()
+
+    def retired_promotion_failure(self, error: BaseException) -> bool:
+        """Observe this same native lifetime; no caller supplies completion DATA."""
+        lifetime = self._lifetime
+        return lifetime is not None and lifetime.retired_promotion_failure(error)
 
     async def reap(self) -> None:
         if self._lifetime is not None:

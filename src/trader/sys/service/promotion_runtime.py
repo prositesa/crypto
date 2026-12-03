@@ -18,7 +18,10 @@ from trader.learn.promote.runtime import PromotionRuntime
 from trader.store.writer_thread import WriterClosedError, WriterThread
 from trader.sys.service.promotion_admin import NativeCurrentPromotionPublisher
 from trader.sys.service.promotion_pairing import NativePromotionPairingFactory
-from trader.sys.service.promotion_revocation import PromotionRevocationFence
+from trader.sys.service.promotion_revocation import (
+    PromotionDrainHeldError,
+    PromotionRevocationFence,
+)
 from trader.sys.service.promotion_session import NativePromotionApproval
 
 if TYPE_CHECKING:
@@ -146,6 +149,25 @@ class PromotionServiceOwner:
     def _observed(task: asyncio.Task[None]) -> None:
         if not task.cancelled():
             task.exception()
+
+    def terminal_retirement_error(self, error: BaseException) -> bool:
+        """Match only this completed native close's physically retired error.
+
+        The error and debt remain visible. This observation does not retire any
+        later service barrier or turn cleanup completion into effect authority.
+        """
+        with self._mutex:
+            task = self._close_task
+            closing = self._closing
+        return (
+            closing
+            and isinstance(error, PromotionDrainHeldError)
+            and task is not None
+            and task.done()
+            and not task.cancelled()
+            and task.exception() is error
+            and self.revocations.physically_retired
+        )
 
     async def close(self) -> None:
         """Retain and join the same fence; observer cancellation cannot release owners."""

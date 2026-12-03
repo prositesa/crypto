@@ -9,8 +9,9 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
 
 ## Resume and preserved stop evidence
 
-Latest user instruction: continue Phase13 through full closure. The user stop
-below is historical and no longer pauses owned source construction. Current
+Latest user instruction: stop all Phase13 work and synchronize everything.
+Source, helpers, review, tests and launches are STOPPED; only save/sync work
+continues until actual publication. No automatic source resume is authorized. Current
 main85ad422978 is composed in the frozen16b4 source; P6 is owned by Claude85437152.
 The official x86 B92 session39740 terminated RED: 44576 passed, 80 failed,
 4 errors and 1 deselected. Original source identity and cleanup are proved;
@@ -26,6 +27,31 @@ are built. Join original RAW/financial/stage suppliers, repair bounded receipt
 reads, and qualify genuine PAPER start/order/FULL/reopen on the composed source. P12 keeps the passive Core writer; P10
 keeps the immutable L2 producer; P16 remains its own owner under its separately published resume.
 The remaining list below stays the single closure list.
+
+### Current user stop and saved source
+
+The completed product commits through d5c371322bb3f5183fb93adb784bef894796b412
+and ordinary main merge d5081d1ad2274c4fb0c88d9246273e577a6b3694 are saved.
+The merge contains main cd93506c67666dbabf843a2fe6f06eac5dd12187 and changes
+only HANDOFF/readme-answers; every other merged line was preserved while
+resolving only the P13 owner-row conflict. No reset/rebase/force was used.
+
+The direct static pre-gate session91185 was interrupted through its original
+session after this stop: terminal exit1 and an empty retained log. It is
+UNQUALIFIED, with no functional or phase PASS. No new Docker/SSH/native job
+was launched; the actual previous RED/clean/archive/cleanup evidence remains.
+The current team inventory exposes Root only; previous helper handles are no
+longer available, and no helper work is dispatched after the stop.
+
+The isolated account-reader WIP remains outside the author tree:
+WIP-MANIFEST SHA a595d5f731484c4add67e1fc0356aa36e89243d7cbc3dfeb4a1d38d61d20f7d2,
+patch SHA62b859c6d2fb021e70204cf8e7075c1a1cc583b73cad1d42ee10ba71a3d408bf.
+It is UNREVIEWED/UNRUN, with native FULL/frame/cancel controls still missing.
+The SourceSpy retention/native-precondition investigations are unfinished; no
+new source successor was adopted. This stop removes no remaining exit row.
+All eligible owned workflow artifacts and current records are frozen for normal
+sync; large ZIPs/generated DB and protected files remain explicit exclusions.
+Publication is not claimed before immutable saved-cut readback.
 
 ### Historical user stop
 

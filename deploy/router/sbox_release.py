@@ -728,6 +728,33 @@ def _build_initial(stage_name: str) -> None:
     builder._freeze_tree(stage)
 
 
+def _remove_owned_tree(path: Path, owner: int) -> None:
+    """Remove one tree of the release root's owner without following links; else refuse."""
+    info = path.lstat()
+    if info.st_uid != owner:
+        raise SboxReleaseError("SBOX_ACTIVATION_STAGE_CUSTODY_REFUSED")
+    if not stat.S_ISDIR(info.st_mode):
+        path.unlink()
+        return
+    path.chmod(0o700)  # A frozen 0555 build tree needs owner write to be emptied.
+    for child in path.iterdir():
+        _remove_owned_tree(child, owner)
+    path.rmdir()
+
+
+def _retire_stages() -> None:
+    """Retire every owned ``.staging-<sv>-<hex>`` left by an interrupted or failed build.
+
+    Only Root writes the private release root, and the caller holds release.lock after the
+    prior startup/job owners were proven retired, so no live build owns such a directory.
+    """
+    owner = ROOT.lstat().st_uid  # Root in production: _directory(ROOT) requires uid 0.
+    for entry in ROOT.iterdir():
+        if _STAGE.fullmatch(entry.name) is not None:
+            _remove_owned_tree(entry, owner)
+    _sync(ROOT)
+
+
 def _check_slot(sv: str) -> None:
     _root()
     if _SV.fullmatch(sv) is None:
@@ -1196,6 +1223,7 @@ class Activation:
         # becomes execute-only to service UIDs; all STATE/INIT files stay0400.
         Path(ROOT).chmod(0o711)
         _sync(ROOT)
+        _retire_stages()  # Owned leftovers of an interrupted or failed IMAGE build.
         self._initial_state()
         self._select_slot()
 
@@ -1372,11 +1400,20 @@ class Activation:
         _sync(ROOT)
 
     def _image_update(self) -> None:
-        """P6S-22: a newer IMAGE seeds pending while the confirmed slot is IMAGE-seeded."""
+        """P6S-22: a newer IMAGE seeds pending while the confirmed slot is IMAGE-seeded.
+
+        A refused IMAGE record or a failed build of its slot starts the confirmed slot at this
+        start: the owned staging directory is retired and the newer IMAGE is tried again only
+        at a later container start. A stop request or an unretired job is never a fallback.
+        """
         confirmed = self.state["confirmed"]
         if self.state["pending"] is not None or type(confirmed) is not str:
             return
-        source = _source(IMAGE)
+        try:
+            source = _source(IMAGE)
+        except (OSError, SboxReleaseError) as error:
+            self._defer_update(error)
+            return
         if source.sv == confirmed:
             return
         try:
@@ -1389,28 +1426,67 @@ class Activation:
             return  # Another release format (Part B) is confirmed: the route has ended.
         if parent.sv != confirmed:
             raise SboxReleaseError("SBOX_ACTIVATION_SLOT_SOURCE_DIFFERS")
-        self._image_slot(source)
-        # The existing flip: _select_slot checks and starts pending once (tries=1); only a
-        # confirmed start replaces confirmed, otherwise the next start falls back to it.
+        try:
+            self._image_slot(source)
+        except (OSError, SboxReleaseError) as error:
+            self._defer_update(error)
+            _retire_stages()
+            return
+        # The existing flip: _select_slot counts this attempt (tries=1) before its check and
+        # starts pending once; only a confirmed start replaces confirmed.
         self.state = {**self.state, "pending": source.sv, "tries": 0}
         _atomic("STATE", _canonical(self.state))
 
+    def _defer_update(self, error: BaseException) -> None:
+        """Fall back only for a completed refusal: never on a stop or with an owned live job."""
+        if self.cancelled or self.jobs:
+            raise error
+        text = str(error)
+        code = text if re.fullmatch(r"SBOX_[A-Z0-9_]+", text) else type(error).__name__
+        sys.stderr.write("SBOX_IMAGE_UPDATE_DEFERRED " + code + "\n")
+
     def _select_slot(self) -> None:
         pending = self.state["pending"]
+        parent = self.state["confirmed"]
         if pending is not None and cast("int", self.state["tries"]) >= 1:
-            parent = self.state["confirmed"]
             if type(parent) is not str:
                 raise SboxReleaseError("SBOX_ACTIVATION_NO_CONFIRMED_PARENT")
-            self.state = {**self.state, "pending": None, "tries": 0}
-            _atomic("STATE", _canonical(self.state))
+            self._clear_pending()
             pending = None
-        selected = pending if pending is not None else self.state["confirmed"]
+        selected = pending if pending is not None else parent
         if type(selected) is not str:
             raise SboxReleaseError("SBOX_ACTIVATION_NO_SLOT")
+        # P6S-22: with a confirmed parent the attempt is counted durably BEFORE its check, so an
+        # interrupted check or start falls back at the next start instead of repeating it.
+        fallback = pending is not None and type(parent) is str
+        if fallback:
+            self.state = {**self.state, "tries": 1}
+            _atomic("STATE", _canonical(self.state))
         self.sv = selected
+        try:
+            self._check_slot_job(selected)
+        except (OSError, SboxReleaseError) as error:
+            if not fallback or type(parent) is not str:
+                raise
+            self._defer_update(error)  # A stop or an unretired check job re-raises here.
+            self._clear_pending()
+            self.sv = parent
+            self._check_slot_job(parent)
+            pending = None
+        if pending is not None and not fallback:
+            # The first slot keeps its original order: tries=1 only after a passing check.
+            self.state["tries"] = 1
+            _atomic("STATE", _canonical(self.state))
+        _current(self.sv)
+
+    def _clear_pending(self) -> None:
+        self.state = {**self.state, "pending": None, "tries": 0}
+        _atomic("STATE", _canonical(self.state))
+
+    def _check_slot_job(self, sv: str) -> None:
         _owned_job(
             self.kernel,
-            (str(PYTHON), "-I", "-B", str(LIB / "sbox_release.py"), "--check-slot", self.sv),
+            (str(PYTHON), "-I", "-B", str(LIB / "sbox_release.py"), "--check-slot", sv),
             self._operation_deadline("build", (build_started := self.kernel.NativeClock.mono_ns())),
             self._retire_budget_ms,
             owner=self,
@@ -1418,10 +1494,6 @@ class Activation:
             timing_started=build_started,
             cancelled=self.is_cancelled,
         )
-        if pending is not None:
-            self.state["tries"] = 1
-            _atomic("STATE", _canonical(self.state))
-        _current(self.sv)
 
     def tick(self, now: int, pid: int, start: int, pidfd: int | None) -> None:
         if self.cancelled:

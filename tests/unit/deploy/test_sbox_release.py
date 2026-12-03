@@ -20,7 +20,7 @@ import sys
 import threading
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from deploy.router import safebox_web as web_owner
@@ -1424,3 +1424,179 @@ def test_p6s22_a_damaged_confirmed_record_is_refused_not_bypassed(
         route.run()
     assert route.published == []
     assert route.builds == []
+
+
+# --- P6S-22 fallback (review findings 2-4, 6): _select_slot and the build/check failures -------
+
+
+class _Selection:
+    """Synthetic STATE/IMAGE DATA around the real _retire_stages/_initial_state/_select_slot."""
+
+    def __init__(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        root: Path,
+        state: dict[str, object],
+        *,
+        build: str | None = None,
+        check: dict[str, str] | None = None,
+    ) -> None:
+        self.events: list[tuple[str, str]] = []
+        self.published: list[dict[str, object]] = []
+        self.current: list[str] = []
+        failures = {} if check is None else check
+
+        def source(folder: Path) -> owner.Source:
+            if folder == owner.IMAGE:
+                return _source_data(IMAGE_SV)
+            assert folder == root / CONFIRMED_SV
+            return _source_data(CONFIRMED_SV)
+
+        def job(_kernel: object, argv: tuple[str, ...], *_args: object, **_kw: object) -> None:
+            verb, subject = argv[-2], argv[-1]
+            self.events.append((verb, subject))
+            if verb == "--build-initial":
+                (root / subject / "venv").mkdir(parents=True)  # Partial build output.
+                if build is not None:
+                    raise owner.SboxReleaseError(build)
+            elif subject in failures:
+                if failures[subject] == "SBOX_ACTIVATION_CANCELLED":
+                    self.transaction.cancelled = True
+                if failures[subject] == "UNRETIRED":
+                    self.transaction.jobs.append(cast("owner._OwnedJob", object()))
+                raise owner.SboxReleaseError(failures[subject])
+
+        def publish(name: str, raw: bytes, mode: int = 0o400) -> None:
+            assert (name, mode) == ("STATE", 0o400)
+            self.published.append(json.loads(raw))
+
+        monkeypatch.setattr(owner, "ROOT", root)
+        monkeypatch.setattr(owner, "_read", lambda *_args: owner._canonical(state))
+        monkeypatch.setattr(owner, "_source", source)
+        monkeypatch.setattr(owner, "_owned_job", job)
+        monkeypatch.setattr(owner, "_atomic", publish)
+        monkeypatch.setattr(owner, "_current", self.current.append)
+        self.transaction = owner.prepare(kernel(), timing=owner.Timing(1, 1, 1, 1))
+
+    def start(self) -> None:
+        """The order of _prepare_active after its lock and prior-owner checks."""
+        owner._retire_stages()
+        self.transaction._initial_state()
+        self.transaction._select_slot()
+
+
+def _stages(root: Path) -> list[str]:
+    return [path.name for path in root.iterdir() if path.name.startswith(".staging-")]
+
+
+def test_p6s22_failed_build_starts_the_confirmed_slot_and_retires_its_stage(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    route = _Selection(
+        monkeypatch, tmp_path, _confirmed_state(), build="SBOX_ACTIVATION_CHILD_REFUSED"
+    )
+    route.start()
+    assert [verb for verb, _ in route.events] == ["--build-initial", "--check-slot"]
+    assert route.events[1] == ("--check-slot", CONFIRMED_SV)
+    assert route.current == [CONFIRMED_SV]
+    assert route.published == []  # Pending is never seeded from a failed build.
+    assert _stages(tmp_path) == []
+    assert not (tmp_path / IMAGE_SV).exists()
+    assert "SBOX_IMAGE_UPDATE_DEFERRED SBOX_ACTIVATION_CHILD_REFUSED" in capsys.readouterr().err
+
+
+def test_p6s22_failed_check_counts_the_attempt_first_then_starts_the_confirmed_slot(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    route = _Selection(
+        monkeypatch,
+        tmp_path,
+        _confirmed_state(),
+        check={IMAGE_SV: "SBOX_ACTIVATION_CHILD_REFUSED"},
+    )
+    route.start()
+    assert route.published == [
+        _confirmed_state(pending=IMAGE_SV),
+        _confirmed_state(pending=IMAGE_SV, tries=1),
+        _confirmed_state(),
+    ]
+    assert route.events[1:] == [("--check-slot", IMAGE_SV), ("--check-slot", CONFIRMED_SV)]
+    assert route.current == [CONFIRMED_SV]
+
+
+def test_p6s22_passing_check_starts_pending_once_with_the_attempt_already_counted(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    route = _Selection(monkeypatch, tmp_path, _confirmed_state())
+    route.start()
+    assert route.published == [
+        _confirmed_state(pending=IMAGE_SV),
+        _confirmed_state(pending=IMAGE_SV, tries=1),
+    ]
+    assert route.events[1:] == [("--check-slot", IMAGE_SV)]
+    assert route.current == [IMAGE_SV]
+
+
+def test_p6s22_next_start_after_an_interrupted_attempt_falls_back_without_retrying(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    route = _Selection(monkeypatch, tmp_path, _confirmed_state(pending=IMAGE_SV, tries=1))
+    route.start()
+    assert route.published == [_confirmed_state()]
+    assert route.events == [("--check-slot", CONFIRMED_SV)]
+    assert route.current == [CONFIRMED_SV]
+
+
+@pytest.mark.parametrize("failure", ["SBOX_ACTIVATION_CANCELLED", "UNRETIRED"])
+def test_p6s22_a_stop_or_an_unretired_check_job_is_never_a_fallback(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, failure: str
+) -> None:
+    route = _Selection(monkeypatch, tmp_path, _confirmed_state(), check={IMAGE_SV: failure})
+    with pytest.raises(owner.SboxReleaseError, match=failure):
+        route.start()
+    assert route.published[-1] == _confirmed_state(pending=IMAGE_SV, tries=1)
+    assert ("--check-slot", CONFIRMED_SV) not in route.events
+    assert route.current == []
+
+
+@pytest.mark.parametrize("passes", [True, False])
+def test_the_first_slot_keeps_its_original_count_after_a_passing_check(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, passes: bool
+) -> None:
+    state = _confirmed_state(confirmed=None, pending=IMAGE_SV)
+    check = None if passes else {IMAGE_SV: "SBOX_ACTIVATION_CHILD_REFUSED"}
+    route = _Selection(monkeypatch, tmp_path, state, check=check)
+    if passes:
+        route.start()
+        assert route.published == [_confirmed_state(confirmed=None, pending=IMAGE_SV, tries=1)]
+        assert route.current == [IMAGE_SV]
+    else:
+        with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_CHILD_REFUSED"):
+            route.start()
+        assert route.published == []  # No parent: a failed first check is retried next start.
+        assert route.current == []
+
+
+def test_owned_leftover_stages_are_retired_and_nothing_else(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    outside = tmp_path / "outside"
+    outside.write_bytes(b"kept")
+    root = tmp_path / "releases"
+    root.mkdir()
+    stage = root / (".staging-" + IMAGE_SV + "-" + "c" * 32)
+    (stage / "venv/bin").mkdir(parents=True)
+    (stage / "venv/bin/python").write_bytes(b"partial")
+    (stage / "venv/bin/python").chmod(0o444)
+    (stage / "link").symlink_to(outside)
+    (stage / "venv/bin").chmod(0o555)
+    (stage / "venv").chmod(0o555)
+    kept = [root / CONFIRMED_SV, root / ".staging-short", root / "STATE"]
+    kept[0].mkdir()
+    kept[1].mkdir()
+    kept[2].write_bytes(b"{}")
+    monkeypatch.setattr(owner, "ROOT", root)
+    owner._retire_stages()
+    assert not stage.exists()
+    assert all(path.exists() for path in kept)
+    assert outside.read_bytes() == b"kept"

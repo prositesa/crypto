@@ -60,7 +60,7 @@ def _request(
 
 
 def _birth() -> int:
-    raw = Path("/proc/self/stat").read_text(encoding="ascii")
+    raw = Path("/proc/self/stat").read_text(encoding="utf-8")
     return int(raw[raw.rindex(")") + 2 :].split()[19])
 
 
@@ -99,7 +99,7 @@ class LocalStartHealth:
         facts = [listener.local_health() for listener in self._listeners]
         if {row["name"] for row in facts} != {"sbox.sock", "root.sock", "web.sock", "attest.sock"}:
             raise LocalHealthError("SBOX_START_LISTENERS_REFUSED")
-        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="ascii").strip()
+        boot = Path("/proc/sys/kernel/random/boot_id").read_text(encoding="utf-8").strip()
         if _BOOT.fullmatch(boot) is None:
             raise LocalHealthError("SBOX_START_BOOT_REFUSED")
         try:

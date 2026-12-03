@@ -271,6 +271,13 @@ class TpKind(StrEnum):
     """A structural level; the target sits just in front of it (NIS-M05)."""
 
 
+class TakeProfitKind(StrEnum):
+    """The existing exec.tp.kind, frozen with an actual TP allocation."""
+
+    REDUCE_ONLY_LIMIT = "REDUCE_ONLY_LIMIT"
+    TAKE_PROFIT_MARKET = "TAKE_PROFIT_MARKET"
+
+
 class HoldNote(StrEnum):
     """Why a rule that applied did not act (refusals as values; recorded with the decision)."""
 
@@ -778,6 +785,43 @@ class ManagementIntentState:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class TpAllocation:
+    """Original prices and the bounded target budgets of one managed trade.
+
+    Committed quantities include the SAME Core FULL's reserved requests and
+    their actual outstanding/filled native requests. They are never an ACK or
+    completion claim. Filled quantities debit the original planner's captured
+    parts; only the actual full-order proof may advance ``tp_filled``.
+    """
+
+    prices: tuple[Decimal, ...]
+    quantities: tuple[Decimal, ...]
+    committed_quantities: tuple[Decimal, ...]
+    filled_quantities: tuple[Decimal, ...]
+    kind: TakeProfitKind
+
+    def __post_init__(self) -> None:
+        _member(self.kind, TakeProfitKind, "the original take-profit kind")
+        if type(self.prices) is not tuple or len(self.prices) > MAX_TAKE_PROFITS:
+            raise ValueError("at most three original take-profit prices required")
+        count = len(self.prices)
+        for price in self.prices:
+            _positive(price, "the original take-profit price")
+        for values in (self.quantities, self.committed_quantities, self.filled_quantities):
+            if type(values) is not tuple or len(values) != count:
+                raise ValueError("take-profit budget vectors match the original prices")
+            for value in values:
+                _not_negative(value, "the take-profit budget quantity")
+        if any(
+            not filled <= committed <= quantity
+            for quantity, committed, filled in zip(
+                self.quantities, self.committed_quantities, self.filled_quantities, strict=True
+            )
+        ):
+            raise ValueError("filled take-profits lie within their committed and assigned budgets")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class ManageState:
     """One open trade's management state: the remaining quantity, the fixed stop in force, the
     best and worst mark since the fill (MFE and MAE extremes) with their times, the fill time,
@@ -802,6 +846,9 @@ class ManageState:
     tp_filled: int
     exchange_trail_placed: bool
     state_ver: int
+    tp_allocation: Annotated[TpAllocation | None, Field(exclude_if=lambda value: value is None)] = (
+        None
+    )
 
     def __post_init__(self) -> None:
         """Prices and quantity above zero, times ordered, counts in range."""
@@ -817,6 +864,8 @@ class ManageState:
             raise ValueError("at most three take-profit slices fill")
         _flag(self.exchange_trail_placed, "exchange_trail_placed")
         _integer(self.state_ver, 0, "the state version")
+        if self.tp_allocation is not None:
+            _member(self.tp_allocation, TpAllocation, "the original take-profit allocation")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -878,6 +927,87 @@ class TpSlice:
         _positive(self.quantity, "the take-profit quantity")
         if _integer(self.through, 1, "the targets a slice uses up") > MAX_TAKE_PROFITS:
             raise ValueError("a slice uses up at most three targets")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class PlannedTakeProfit:
+    """The original planner's ordered target parts, before any native I/O."""
+
+    target: TpSlice
+    prior_through: int
+    target_quantities: tuple[Decimal, ...]
+
+    def __post_init__(self) -> None:
+        _member(self.target, TpSlice, "the original take-profit slice")
+        prior = _integer(self.prior_through, 0, "the preceding completed targets")
+        if prior >= self.target.through:
+            raise ValueError("an original take-profit slice consumes new targets")
+        if (
+            type(self.target_quantities) is not tuple
+            or len(self.target_quantities) != self.target.through - prior
+        ):
+            raise ValueError("take-profit parts match its original target interval")
+        for quantity in self.target_quantities:
+            _not_negative(quantity, "the original take-profit part")
+        if sum((Fraction(value) for value in self.target_quantities), Fraction(0)) != Fraction(
+            self.target.quantity
+        ):
+            raise ValueError("original take-profit parts sum to the exact request quantity")
+
+
+class ManagementFillKind(StrEnum):
+    """The original dispatch's role in one complete owned native fill history."""
+
+    ENTRY = "ENTRY"
+    TAKE_PROFIT = "TAKE_PROFIT"
+    OTHER = "OTHER"
+
+
+def validate_management_fill_identity(value: object) -> None:
+    """Validate the venue's original (order id, trade id) pair."""
+    if type(value) is not tuple or len(value) != len(("order_id", "trade_id")) or any(
+        type(part) is not str or not part for part in value
+    ):
+        raise ValueError("the original native fill identity is required")
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
+class ManagementFill:
+    """One actual native fill and, when known, its original TP planner parts.
+
+    Identity and quantity come from the native fill. TP cumulative values come
+    from the SAME request's preceding actual fills in that complete history.
+    A missing plan is unknown semantic metadata, never an inferred target.
+    """
+
+    identity: tuple[str, str]
+    kind: ManagementFillKind
+    quantity: Decimal
+    plan: PlannedTakeProfit | None = None
+    prior_filled: Decimal | None = None
+    cumulative_filled: Decimal | None = None
+
+    def __post_init__(self) -> None:
+        validate_management_fill_identity(self.identity)
+        _member(self.kind, ManagementFillKind, "the owned fill dispatch role")
+        _positive(self.quantity, "the actual native fill quantity")
+        if self.kind is ManagementFillKind.TAKE_PROFIT:
+            if self.prior_filled is None or self.cumulative_filled is None:
+                raise ValueError("actual original-request cumulative TP fills required")
+            _not_negative(self.prior_filled, "the preceding native TP fill cumulative")
+            _positive(self.cumulative_filled, "the native TP fill cumulative")
+            if Fraction(self.cumulative_filled) - Fraction(self.prior_filled) != Fraction(
+                self.quantity
+            ):
+                raise ValueError("the native TP cumulative delta must equal this actual fill")
+            if self.plan is not None:
+                _member(self.plan, PlannedTakeProfit, "the original TP plan")
+                if self.cumulative_filled > self.plan.target.quantity:
+                    raise ValueError("native TP fills exceed their original request")
+        elif any(
+            value is not None for value in (self.plan, self.prior_filled, self.cumulative_filled)
+        ):
+            raise ValueError("TP planner metadata belongs only to an actual TP fill")
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

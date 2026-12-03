@@ -111,6 +111,7 @@ from trader_domain.exec_plan import (
     system_envelope as system_envelope,  # noqa: PLC0414 -- Keep the explicit public Core re-export of the one L0 definition.
 )
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, GuardCode
+from trader_domain.manage_vocab import TakeProfitKind as TakeProfitKind  # noqa: PLC0414 -- Preserve the existing public Core enum as the same neutral class.
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -194,13 +195,6 @@ class LoosenPolicy(StrEnum):
 
     REFUSE = "REFUSE"
     RISK_ENGINE_DECIDES = "RISK_ENGINE_DECIDES"
-
-
-class TakeProfitKind(StrEnum):
-    """exec.tp.kind (EXECUTION 5.1): a reduce-only LIMIT GTC or a TAKE_PROFIT_MARKET algo."""
-
-    REDUCE_ONLY_LIMIT = "REDUCE_ONLY_LIMIT"
-    TAKE_PROFIT_MARKET = "TAKE_PROFIT_MARKET"
 
 
 class ProtectionStatus(StrEnum):

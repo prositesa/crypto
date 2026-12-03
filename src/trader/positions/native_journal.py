@@ -78,6 +78,8 @@ def management_record_bytes(record: ManagementRecord) -> bytes:
         del data["record"]["external_fills"]
     elif record.external_fills.owned_entry_quantity is None:
         del data["record"]["external_fills"]["owned_entry_quantity"]
+    if record.external_fills is not None and record.external_fills.allocation_fill_id is None:
+        del data["record"]["external_fills"]["allocation_fill_id"]
     return canonical_bytes(data)
 
 

@@ -181,3 +181,40 @@ def test_auxiliary_capture_failure_retains_original_raw_and_visible_error_withou
     assert next_event.native is not None
     assert next_event.paper_capture is None
     assert next_event.paper_capture_error is None
+
+
+def test_capture_compare_retains_foreign_binding_through_original_raw_delivery() -> None:
+    ingest, source, _, publisher, sub = native_world()
+    own_calls: list[int] = []
+    foreign_calls: list[int] = []
+
+    def own(raw: NativeData) -> RawPaperCapture:
+        own_calls.append(raw.origin.frame.sequence)
+        return RawPaperCapture(
+            raw=raw, inputs=MappingProxyType({}), origins=MappingProxyType({}), errors=()
+        )
+
+    def foreign(raw: NativeData) -> RawPaperCapture:
+        foreign_calls.append(raw.origin.frame.sequence)
+        return RawPaperCapture(
+            raw=raw, inputs=MappingProxyType({}), origins=MappingProxyType({}), errors=()
+        )
+
+    assert publisher.compare_paper_capture(None, own)
+    assert not publisher.compare_paper_capture(None, foreign)
+    assert not publisher.compare_paper_capture(foreign, None)
+    ingest.handle(frame(trade_text(77), 1), source)
+    assert sub.get_nowait().paper_capture is not None
+    assert own_calls == [1]
+    assert foreign_calls == []
+    publisher.set_paper_capture(foreign)
+    assert not publisher.compare_paper_capture(own, None)
+    ingest.handle(frame(trade_text(78), 2), source)
+    assert sub.get_nowait().paper_capture is not None
+    assert own_calls == [1]
+    assert foreign_calls == [2]
+    assert publisher.compare_paper_capture(foreign, None)
+    ingest.handle(frame(trade_text(79), 3), source)
+    assert sub.get_nowait().paper_capture is None
+    assert publisher.compare_paper_capture(None, own)
+    assert publisher.compare_paper_capture(own, None)

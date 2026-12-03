@@ -320,16 +320,16 @@ def test_closed_contract_constants_are_literal_pinned() -> None:
             "54b9cc696d01f53487be59bedb65e79aee30adc9bd79c22b6e185ac28e2e5326"
         ),
         "deploy/router/brain_root_policy.py": (
-            "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59"
+            "22ca1f7538591bd125c43f03cb782dc8df54569ad84c97491727efe9827fda05"
         ),
         "deploy/router/brain_spawn_helper.py": (
-            "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1"
+            "30e27fea6398e87f20c832193dcbbe6194887adc14cef91a004143449d1e58a6"
         ),
         "deploy/router/trader_release.py": (
             "afb5555b2070dcd58c91a1072931a44142350df3453719068aa0afe5155b37bd"
         ),
         "deploy/router/brain_account_homes.py": (
-            "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
+            "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677"
         ),
         "deploy/router/release_manifest.py": (
             "6cda1dd2ead52f852dfda20119e8307bddb205f0b1cdda5cb6bfc227be4d10bb"

@@ -47,10 +47,10 @@ _CAP = 8192
 _OP_SECONDS = 5
 _NATIVE_SECONDS = 45
 _PINS = {
-    "brain_spawn_helper.py": "dcd65b336a05a743b04a49bf26120e6c4677eaf475b716b66a711d7d7dec50e1",
+    "brain_spawn_helper.py": "30e27fea6398e87f20c832193dcbbe6194887adc14cef91a004143449d1e58a6",
     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",
-    "brain_root_policy.py": "a836d46d890dc9a373dec3e2bd676757c42f9e8d4450ef895fba4b2915e8fb59",
-    "brain_account_homes.py": "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8",
+    "brain_root_policy.py": "22ca1f7538591bd125c43f03cb782dc8df54569ad84c97491727efe9827fda05",
+    "brain_account_homes.py": "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677",
     "brain_startup_coordinator.py": (
         "50d4cf1fe9b8483743b43340e366aa2fc1ea454b4e6015e8a6500f1600760ce5"
     ),

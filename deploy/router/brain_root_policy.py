@@ -93,7 +93,7 @@ _RELEASE_ROOT: Final = Path("/opt/brain-sb")
 _BIN_ROOT: Final = Path("/data/bin")
 _HOME_ROOT: Final = Path("/home/ai")
 _PRODUCTION_HOME_FILE: Final = Path("/usr/local/lib/trader-vps/brain_account_homes.py")
-_PRODUCTION_HOME_SHA: Final = "1764b7a80251c7f4c377bcf7128c2201ee29dfbf349fc2fe5c4cd714a9aac9e8"
+_PRODUCTION_HOME_SHA: Final = "47b2e3662479ca6faa212a6b5c4b64b1ef2240e753fd4509cb670bd2917be677"
 _PRODUCTION_PROBE_FILE: Final = Path("/usr/local/lib/trader-vps/brain_clock_probe.py")
 _PRODUCTION_PROBE_SHA: Final = "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1"
 _PRODUCTION_MODULE_MODE: Final = 0o555
@@ -1251,6 +1251,23 @@ class RootPolicy:
             "STATUS",
             protocol_version=self.protocol_version,
         )
+
+    def original_call_deadline_ns(self, launch: helper.Launch, ceiling_ns: int) -> int:
+        """Borrow the same current protected CALL owner; never mint an expiry."""
+        self._current()
+        owner, context = self.account_homes, launch.account_context
+        if owner is None or context is None or launch.mode != "CALL" or launch.kind == "STATUS":
+            raise helper.HeldError("native CALL account owner required")
+        try:
+            # The actual _bound_launch/verify_tree path retains this same
+            # AccountContext; its owner rereads and decodes it here before use.
+            original = cast("accounts.AccountContext", context)
+            deadline = owner.call_deadline_ns(original, ceiling_ns)
+        except (accounts.AccountError, OSError):
+            raise helper.HeldError("CALL context unavailable before spawn") from None
+        if type(deadline) is not int:
+            raise helper.HeldError("CALL owner did not return integer nanoseconds")
+        return deadline
 
     def status_timeout(self, launch: helper.Launch) -> int:
         owner, context = self.account_homes, launch.account_context

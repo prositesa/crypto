@@ -2962,6 +2962,10 @@ This amends only the previously unspecified quantity selection for STRESS. BASE 
 
 اعتمد المستخدم إتاحة البوابة بإصدارات مرحلية، ثم ربط الميزات المكتملة بالنسخة المنشورة تباعًا. يُجهّز أول إصدار مستقل من الواجهة والقراءات المكتملة دون اشتراط إغلاق جميع ميزات المرحلة 17 قبله؛ تظهر الميزات غير المكتملة بحالتها الفعلية دون بيانات أو صلاحيات مصطنعة. يُؤهّل نطاق كل إصدار ومصدره الفعلي ويُراجع ثم يُنشر عبر مسار النشر الرسمي. يبقى إغلاق المرحلة الكامل مطلوبًا، وتبقى أعمال RouterOS وLIVE وإدخال المفاتيح وتسجيل الدخول من أعمال المستخدم.
 
+### P17-STAGED-PORTAL-DELIVERY-20261203 — AMENDMENT: interactive first release
+
+أكد المستخدم أن البوابة المعتمدة React تفاعلية، وأن الصفقات والأرصدة يجب أن تتحدّث من مصادر النظام الفعلية، لا أن يقتصر الإصدار الأول على صفحات أو مكتبة. يشمل أول إصدار مرحلي مقبول مسارًا ماليًا عاملًا من المصدر الأصلي في Core إلى React مع التحديث التلقائي وحفظ حالة الاتصال وعمر البيانات وإعادة الاتصال. لا يكفي بناء React أو عرض الهيكل لإقرار هذا الإصدار. تُعرض هوية PAPER وLIVE بصدق؛ لا أرقام أو حركة أو عمليات مالية تجريبية تُقدّم كبيانات فعلية، ولا تمنح الواجهة صلاحية تداول. يستمر النشر المرحلي وبقية حدود القرار السابق.
+
 ## 2026-12-03 - LIVE-CASCADE-WHEN-CONTAINED-20261203
 
 Naji stated the storage ladder and told the work to continue until it is running: a closed day's internal copy is deleted once its archive is on the external disk, and the new day is recorded in its place. On the external disk the smaller copy is deleted only when a larger file contains it (daily when weekly exists, weekly when monthly contains it, monthly when yearly contains it). The purpose is one strong copy for learning, dissection and plans.

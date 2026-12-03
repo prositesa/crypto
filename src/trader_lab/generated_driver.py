@@ -392,6 +392,14 @@ class GeneratedCaseDriver:
             checkpoint=self._checkpoint,
         )
         finance.retain_episode_decision(source)
+        if risk is not None:
+            finance.capture_report_decision(
+                profile,
+                produced.intent,
+                risk,
+                boundary=produced.fire.projection.replay_boundary,
+                query_utc_ns=event.available_ns,
+            )
         return source
 
     def _position(self, profile: Profile, event: ReplayEvent) -> ReferenceProfilePosition:

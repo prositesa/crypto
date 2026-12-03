@@ -77,6 +77,9 @@ from trader_lab.runner import (
     RunnerExecutionError,
 )
 
+# Independent product-contract pins for the original fixture operands.
+assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
+
 
 class NoSignalInputs:
     """Factual-port control: a native print alone never needs setup/intent operands."""

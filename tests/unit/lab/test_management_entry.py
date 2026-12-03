@@ -4,7 +4,7 @@ Inputs are explicitly synthetic sources. These controls make no production
 registration, archive acceptance, isolation, closure, report or runtime claim.
 """
 
-from dataclasses import asdict, replace
+from dataclasses import replace
 
 import pytest
 from pydantic import TypeAdapter
@@ -20,6 +20,7 @@ from trader_domain.risk_evaluate import decide
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_money import LiquidationStatus
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_lab.finance import ReferenceManagementState
 from trader_lab.job import decode_recorded_wire, recorded_wire
 from trader_lab.runner import RunnerDeadlineError
@@ -114,7 +115,7 @@ def test_only_actual_native_entry_fill_and_stop_ack_create_versioned_management_
         assert state.entry.intent == case.produced.intent
         assert state.entry.instrument == case.facts.inputs.instruments[0]
         assert state.first_fill == fill
-        assert state.first_fill_sha256 == content_hash(asdict(fill))
+        assert state.first_fill_sha256 == content_hash(core_content(fill))
         assert state.trade_ref == trade_ref_of_intent(case.produced.intent)
         assert state.state_ver == 0
         assert state.stop_active

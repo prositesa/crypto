@@ -70,6 +70,9 @@ from trader_domain.rule_specs import (
 from trader_domain.scan_features import ATR_WINDOW_BARS
 from trader_domain.strategy_definition import CodeRuleDefinition, CodeSourcePin
 
+# Independent product-contract pins for the original fixture operands.
+assert (STOP_ATR, HOLD_MAX_BARS, CLV_MIN) == ("s_atr", "hold_max_bars", "clv_min")
+
 HOURS = 61
 MINUTES = HOURS * Timeframe.H1.one_minute_bars
 FEATURE_FLAGS = {

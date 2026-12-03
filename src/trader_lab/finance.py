@@ -15,12 +15,13 @@ native intrabar mark capture still needs its actual recording integration.
 These partial executions cannot produce reports.
 """
 
+from collections import deque
 from collections.abc import Callable, Iterable, Iterator
-from dataclasses import asdict, dataclass, field, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import partial
-from typing import Annotated, Literal
+from typing import TYPE_CHECKING, Annotated, Literal
 
 from pydantic import Field, TypeAdapter
 
@@ -107,6 +108,7 @@ from trader_domain.risk_state import (
     evaluate_trips,
 )
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import (
     CoreAlgo,
     CoreFill,
@@ -132,6 +134,19 @@ from trader_lab.episode_source import (
     EpisodeDecisionSource,
     bind_episode_order,
 )
+from trader_lab.report_marks import (
+    ReportArrivalMark,
+    ReportDecisionMark,
+    ReportExitMark,
+    capture_arrival_mark,
+    capture_decision_mark,
+    capture_trigger_mark,
+)
+
+if TYPE_CHECKING:
+    from trader_lab.risk_source import NativeRiskSnapshot
+
+type _ReportMark = ReportDecisionMark | ReportArrivalMark | ReportExitMark
 
 _DAY_NS = 86_400_000_000_000
 _ACTIVE = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
@@ -436,6 +451,7 @@ class ReferenceEpisodeCaptureSource:
 
     decisions: tuple[EpisodeDecisionSource, ...]
     accepted: tuple[EpisodeAcceptedSource, ...]
+    marks: Annotated[tuple[_ReportMark, ...], Field(exclude_if=lambda value: not value)] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -477,6 +493,8 @@ class ReferenceFinanceSnapshot:
     episode_entries: Annotated[
         tuple[EpisodeAcceptedSource, ...], Field(exclude_if=lambda value: not value)
     ] = ()
+    report_marks: Annotated[tuple[_ReportMark, ...], Field(exclude_if=lambda value: not value)] = ()
+    report_mark_errors: Annotated[tuple[str, ...], Field(exclude_if=lambda value: not value)] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -493,6 +511,7 @@ class ReferenceProfilePosition:
 
 @dataclass(slots=True)
 class _Branch:
+    profile: Profile
     engine: VenueCore
     state: RiskState
     guard_ledger: NavLedger
@@ -523,6 +542,14 @@ class _Branch:
     episode_by_intent: dict[str, EpisodeDecisionSource] = field(default_factory=dict)
     episode_bound: dict[str, EpisodeAcceptedSource] = field(default_factory=dict)
     episode_due: dict[str, None] = field(default_factory=dict)
+    report_marks: list[_ReportMark] = field(default_factory=list)
+    report_mark_errors: list[str] = field(default_factory=list)
+    report_decisions: set[str] = field(default_factory=set)
+    report_arrivals: set[str] = field(default_factory=set)
+    report_triggers: set[str] = field(default_factory=set)
+    report_pending: deque[
+        tuple[CoreOrder, CoreAlgo | None, MarketFrame | None, ReferenceFinancialBoundary]
+    ] = field(default_factory=deque)
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -603,6 +630,7 @@ class ReferenceFinance:
         self._episode_source_bytes = 0
         self._episode_decision_count = 0
         self._episode_entry_count = 0
+        self._episode_mark_count = 0
         self._episode_source_checkpoint: Callable[[], None] | None = None
         self.clock = ReplayClock(start_ns)
         self._books = iter(original.books)
@@ -624,6 +652,7 @@ class ReferenceFinance:
         )
         self._branches = {
             selected: _Branch(
+                selected,
                 VenueCore(
                     profile,
                     self.clock,
@@ -665,6 +694,8 @@ class ReferenceFinance:
                 tuple(row.management_decisions),
                 tuple(row.episode_decisions),
                 tuple(row.episode_entries),
+                tuple(row.report_marks),
+                tuple(row.report_mark_errors),
             )
             for selected, row in self._branches.items()
         )
@@ -689,10 +720,24 @@ class ReferenceFinance:
             and self._episode_source_limit != max_source_bytes
         ):
             raise ValueError("the original job episode source allocation cannot change")
+        if self._episode_source_checkpoint is None:
+            # Enabling capture after an original cut cannot reconstruct that
+            # cut from the currently held frame. Existing ready/triggered rows
+            # remain explicitly missing, rather than receiving later marks.
+            now = self.clock.now_utc_ns()
+            for row in self._branches.values():
+                row.report_arrivals.update(
+                    order.order_id for order in row.engine.orders.values() if order.ready_ns <= now
+                )
+                row.report_triggers.update(
+                    algo.child_order_id
+                    for algo in row.engine.algos.values()
+                    if algo.child_order_id is not None
+                )
         self._episode_source_limit, self._episode_source_checkpoint = max_source_bytes, checkpoint
 
     def _episode_source_framing(self, kind: Literal["DECISION", "ENTRY"]) -> int:
-        if self._episode_decision_count + self._episode_entry_count == 0:
+        if self._episode_decision_count + self._episode_entry_count + self._episode_mark_count == 0:
             return len(
                 native_wire(
                     TypeAdapter(ReferenceEpisodeCaptureSource),
@@ -740,6 +785,144 @@ class ReferenceFinance:
         row.episode_decisions.append(source)
         row.episode_by_intent[source.intent.intent_id] = source
 
+    def _report_remaining(self) -> int:
+        maximum = self._episode_source_limit
+        if maximum is None or self._episode_source_bytes >= maximum:
+            raise ValueError("original TOTAL episode source allocation is unavailable or exhausted")
+        return maximum - self._episode_source_bytes
+
+    def _retain_report_mark(self, row: _Branch, source: _ReportMark) -> None:
+        size = len(source.canonical_bytes())
+        if self._episode_mark_count:
+            framing = 1
+        else:
+            adapter = TypeAdapter(ReferenceEpisodeCaptureSource)
+            framing = (
+                len(
+                    native_wire(adapter, ReferenceEpisodeCaptureSource((), (), (source,))).encode(
+                        "ascii"
+                    )
+                )
+                - size
+            )
+            if self._episode_decision_count + self._episode_entry_count:
+                framing -= len(
+                    native_wire(adapter, ReferenceEpisodeCaptureSource((), ())).encode("ascii")
+                )
+        if size + framing > self._report_remaining():
+            raise ValueError("report mark exceeds its original TOTAL job source byte allocation")
+        self._episode_source_bytes += size + framing
+        self._episode_mark_count += 1
+        # Retain completed owner DATA before any subsequent checkpoint.
+        row.report_marks.append(source)
+
+    @staticmethod
+    def _report_error(row: _Branch, reference: str, error: ValueError) -> None:
+        message = f"{reference}:{type(error).__name__}:{error}"
+        if message not in row.report_mark_errors:
+            row.report_mark_errors.append(message)
+
+    def capture_report_decision(
+        self,
+        selected: Profile,
+        intent: TradeIntent,
+        snapshot: "NativeRiskSnapshot",
+        *,
+        boundary: OrderKey,
+        query_utc_ns: int,
+    ) -> None:
+        """Keep the actual entry/management publication; missing marks never grant risk."""
+        checkpoint = self._episode_source_checkpoint
+        row = self._branches[selected]
+        if checkpoint is None or intent.intent_id in row.report_decisions:
+            return
+        row.report_decisions.add(intent.intent_id)
+        try:
+            captured = capture_decision_mark(
+                intent,
+                snapshot,
+                profile=selected,
+                boundary=boundary,
+                query_utc_ns=query_utc_ns,
+                max_source_bytes=self._report_remaining(),
+                checkpoint=checkpoint,
+            )
+            self._retain_report_mark(row, captured)
+        except ValueError as error:
+            self._report_error(row, intent.intent_id, error)
+
+    def _queue_native_report_marks(
+        self,
+        row: _Branch,
+        boundary: ReferenceFinancialBoundary,
+        *,
+        ready_cut_ns: int | None,
+        children_before: frozenset[str],
+    ) -> None:
+        if self._episode_source_checkpoint is None or row.engine.profile.external_match is not None:
+            return
+        frame = row.engine.frame
+        for order in row.engine.orders.values():
+            if (
+                order.request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+                or order.request.reduce_only
+                or ready_cut_ns is None
+                or order.ready_ns != ready_cut_ns
+                or order.order_id in row.report_arrivals
+            ):
+                continue
+            row.report_arrivals.add(order.order_id)
+            row.report_pending.append((order, None, frame, boundary))
+        for algo in row.engine.algos.values():
+            child_id = algo.child_order_id
+            if (
+                algo.status is not AlgoStatus.TRIGGERED
+                or child_id is None
+                or child_id in children_before
+                or child_id in row.report_triggers
+            ):
+                continue
+            child = row.engine.orders[child_id]
+            row.report_triggers.add(child_id)
+            row.report_pending.append((child, algo, frame, boundary))
+
+    def _capture_native_report_marks(self, row: _Branch) -> None:
+        """Encode exact queued operands after mandatory native protection operations.
+
+        Queueing at the public call keeps its immutable original frame/order,
+        without adding a processing checkpoint inside accept-to-STOP-ACK.
+        """
+        checkpoint = self._episode_source_checkpoint
+        if checkpoint is None:
+            return
+        while row.report_pending:
+            order, algo, frame, boundary = row.report_pending[0]
+            try:
+                captured: _ReportMark = (
+                    capture_arrival_mark(
+                        order,
+                        frame,
+                        profile=row.profile,
+                        boundary=boundary,
+                        max_source_bytes=self._report_remaining(),
+                        checkpoint=checkpoint,
+                    )
+                    if algo is None
+                    else capture_trigger_mark(
+                        algo,
+                        order,
+                        frame,
+                        profile=row.profile,
+                        boundary=boundary,
+                        max_source_bytes=self._report_remaining(),
+                        checkpoint=checkpoint,
+                    )
+                )
+                self._retain_report_mark(row, captured)
+            except ValueError as error:
+                self._report_error(row, order.order_id, error)
+            row.report_pending.popleft()
+
     def _capture_episode_order(self, row: _Branch, order: CoreOrder) -> None:
         checkpoint = self._episode_source_checkpoint
         decision = row.episode_by_intent.get(order.request.dispatch_key.intent_id)
@@ -773,6 +956,7 @@ class ReferenceFinance:
         row.episode_due.pop(order.order_id, None)
 
     def _capture_episode_fills(self, row: _Branch) -> None:
+        self._capture_native_report_marks(row)
         for identity in tuple(row.episode_due):
             self._capture_episode_order(row, row.engine.orders[identity])
 
@@ -846,7 +1030,7 @@ class ReferenceFinance:
             sum(1 for _ in _working_entries(row.engine.own_orders())),
         )
 
-    def _engine_call[T](
+    def _engine_call[T](  # noqa: PLR0913 -- Original source/financial clocks and native ready cut.
         self,
         row: _Branch,
         kind: Literal[
@@ -866,6 +1050,7 @@ class ReferenceFinance:
         source_sequence: int | None = None,
         original_time_ns: int | None = None,
         modeled: bool = False,
+        ready_cut_ns: int | None = None,
     ) -> T:
         if self.boundary_limit is None:
             fill_before = len(row.engine.fills)
@@ -878,6 +1063,15 @@ class ReferenceFinance:
         event, error_type = row.current_event, None
         wallet_before = row.engine.wallet
         fill_before = len(row.engine.fills)
+        children_before = (
+            frozenset(
+                algo.child_order_id
+                for algo in row.engine.algos.values()
+                if algo.child_order_id is not None
+            )
+            if self._episode_source_checkpoint is not None
+            else frozenset()
+        )
         try:
             return call()
         except BaseException as error:
@@ -909,6 +1103,13 @@ class ReferenceFinance:
             self._boundary_count += 1
             self._management_transition(row, fill_before)
             self._queue_episode_fills(row, fill_before)
+            if error_type is None:
+                self._queue_native_report_marks(
+                    row,
+                    row.boundaries[-1],
+                    ready_cut_ns=ready_cut_ns,
+                    children_before=children_before,
+                )
 
     @staticmethod
     def _management_entries(row: _Branch, fill_before: int) -> set[str]:
@@ -1019,7 +1220,7 @@ class ReferenceFinance:
                 order.status,
                 first,
                 fill,
-                content_hash(asdict(fill)),
+                content_hash(core_content(fill)),
                 trade_ref_of_intent(entry.intent),
                 quantity,
                 stop,
@@ -1074,6 +1275,7 @@ class ReferenceFinance:
                 "CONDITIONAL",
                 partial(row.engine.conditional, plan.protection.stop),
                 source_ref=plan.protection.stop.client_id,
+                ready_cut_ns=self.clock.now_utc_ns(),
             )
             row.attached.add(identity)
 
@@ -1129,6 +1331,7 @@ class ReferenceFinance:
                     partial(row.engine.observe, book.frame, book_sequence=book.book_sequence),
                     source_sequence=book.book_sequence,
                     original_time_ns=book.frame.utc_ns,
+                    ready_cut_ns=book.frame.utc_ns,
                 )
                 checkpoint()
                 self._attach_stops(row)
@@ -1159,6 +1362,7 @@ class ReferenceFinance:
                     event.quantity,
                     Side.SELL if event.buyer_maker else Side.BUY,
                     event.trade_id,
+                    available_utc_ns=event.available_ns,
                 )
                 self._engine_call(
                     row,
@@ -1166,6 +1370,7 @@ class ReferenceFinance:
                     partial(row.engine.observe_trade, trade),
                     source_ref=event.trade_id,
                     source_sequence=event.seq,
+                    ready_cut_ns=event.available_ns,
                 )
             elif (
                 isinstance(event, BarClosed)
@@ -1205,6 +1410,7 @@ class ReferenceFinance:
                     row.engine.advance,
                     source_ref=event.source_ref,
                     source_sequence=event.seq,
+                    ready_cut_ns=event.available_ns,
                 )
             checkpoint()
             self._attach_stops(row)
@@ -1234,7 +1440,13 @@ class ReferenceFinance:
             for order in row.engine.orders.values()
         ):
             return
-        self._engine_call(row, "ORDER_ADVANCE", row.engine.advance, source_ref=event.source_ref)
+        self._engine_call(
+            row,
+            "ORDER_ADVANCE",
+            row.engine.advance,
+            source_ref=event.source_ref,
+            ready_cut_ns=now,
+        )
         checkpoint()
         self._attach_stops(row)
         checkpoint()
@@ -1299,6 +1511,7 @@ class ReferenceFinance:
                         row.engine.advance,
                         source_ref=identity,
                         original_time_ns=stamp,
+                        ready_cut_ns=stamp,
                     )
                     checkpoint()
                     self._attach_stops(row)
@@ -1865,6 +2078,9 @@ class ReferenceFinance:
                 if isinstance(request, CancelRequest)
                 else partial(row.engine.accept, request),
                 source_ref=decision.produced.intent.trigger_ref,
+                ready_cut_ns=None
+                if isinstance(request, CancelRequest)
+                else self.clock.now_utc_ns(),
             )
         except BaseException as error:
             error_type = type(error).__name__
@@ -1891,6 +2107,7 @@ class ReferenceFinance:
             )
         checkpoint()
         self._cleanup_flat(row, checkpoint)
+        self._capture_episode_fills(row)
         return row.management_executions[index]
 
     def accept(
@@ -1933,11 +2150,13 @@ class ReferenceFinance:
             "ENTRY_ACCEPT",
             partial(row.engine.accept, dispatch.request),
             source_ref=dispatch.request.client_id,
+            ready_cut_ns=self.clock.now_utc_ns(),
         )
         row.protections[order.order_id] = dispatch
         if dispatch.entry_cancel_due_mono_ns is not None:
             row.cancellations[order.order_id] = dispatch.entry_cancel_due_mono_ns
         self._attach_stops(row)
+        self._capture_native_report_marks(row)
         self._capture_episode_order(row, order)
         return order
 

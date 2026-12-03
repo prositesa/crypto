@@ -6,7 +6,7 @@ fill or return. The independent source cap is separate from events and output.
 """
 
 from collections.abc import Callable
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 
 import pytest
 from pydantic import TypeAdapter
@@ -29,6 +29,7 @@ from trader_domain.latency_model import Profile
 from trader_domain.native_wire import decode_native_wire, native_wire
 from trader_domain.risk_inputs import RiskInputs
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreOrder
 from trader_lab.episode_source import EpisodeDecisionSource, EpisodeSourceMissing
 from trader_lab.finance import (
@@ -129,7 +130,7 @@ def test_initial_unfilled_source_and_actual_first_fill_source_remain_separate(
         assert filled.verdict == snapshot.accepted[0].verdict
         assert filled.instrument == snapshot.accepted[0].instrument
         (fill,) = snapshot.engine.fills
-        assert filled.first_entry_fill_sha256 == content_hash(asdict(fill))
+        assert filled.first_entry_fill_sha256 == content_hash(core_content(fill))
         assert filled.first_entry_fill_ns == fill.utc_ns == case.filled_at.exchange_ns
         assert decision.trigger_event_ns == case.fired_at.exchange_ns
         assert decision.trigger_event_ns < filled.first_entry_fill_ns
@@ -150,6 +151,7 @@ def test_total_job_source_usage_matches_public_native_collection_codec(
     collection = ReferenceEpisodeCaptureSource(
         tuple(source for row in snapshots for source in row.episode_decisions),
         tuple(source for row in snapshots for source in row.episode_entries),
+        tuple(source for row in snapshots for source in row.report_marks),
     )
     wire = native_wire(SOURCE_CODEC, collection)
     assert finance.episode_source_bytes == len(wire.encode("utf-8"))

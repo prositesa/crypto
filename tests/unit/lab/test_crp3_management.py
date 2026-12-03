@@ -5,7 +5,6 @@ are explicit synthetic caller DATA, not an accepted native entry or dispatch.
 The native entry/risk/close integration controls belong to the same consumer.
 """
 
-from dataclasses import asdict
 from decimal import Decimal
 
 import pytest
@@ -25,6 +24,7 @@ from trader_domain.replay_events import event_order_key
 from trader_domain.replay_facts import ReplayMarketFacts
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_lab.finance import ReferenceManagementState
 from trader_lab.job import decode_recorded_wire, recorded_wire
 from trader_lab.management import (
@@ -105,7 +105,7 @@ def test_actual_first_fill_and_fixed_stop_ack_create_only_the_filled_profile_gen
     assert state.profile is Profile.BASE
     assert state.job_sha256 == job.digest()
     assert state.first_fill == base.engine.fills[state.first_fill_index]
-    assert state.first_fill_sha256 == content_hash(asdict(state.first_fill))
+    assert state.first_fill_sha256 == content_hash(core_content(state.first_fill))
     assert state.trade_ref == trade_ref_of_intent(base.accepted[0].intent)
     assert state.entry == base.accepted[0]
     assert state.stop_active

@@ -68,6 +68,8 @@ EXPECTED_TAILS = frozenset(
         "depth",
         "depth@100ms",
         "depth@500ms",
+        "depth20@100ms",
+        "depth20@500ms",
         "markPrice",
         "markPrice@1s",
         "kline_1m",
@@ -88,6 +90,8 @@ def all_names(symbol: str) -> Iterator[str]:
     yield CATALOG.build_book_ticker(symbol)
     for speed_ms in (100, 250, 500):
         yield CATALOG.build_depth(symbol, speed_ms)
+    for speed_ms in (100, 500):
+        yield CATALOG.build_partial_depth(symbol, speed_ms)
     for speed_s in (1, 3):
         yield CATALOG.build_mark_price(symbol, speed_s)
     for frame in TIMEFRAMES:
@@ -111,6 +115,7 @@ def test_the_public_surface_builds_and_answers_and_never_sends() -> None:
         "build_book_ticker",
         "build_all_book_tickers",
         "build_depth",
+        "build_partial_depth",
         "build_mark_price",
         "build_all_mark_prices",
         "build_kline",
@@ -137,6 +142,8 @@ def test_the_public_surface_builds_and_answers_and_never_sends() -> None:
         (lambda c: c.build_depth("BTCUSDT", 100), "btcusdt@depth@100ms"),
         (lambda c: c.build_depth("BTCUSDT", 500), "btcusdt@depth@500ms"),
         (lambda c: c.build_depth("BTCUSDT", 250), "btcusdt@depth"),
+        (lambda c: c.build_partial_depth("BTCUSDT", 100), "btcusdt@depth20@100ms"),
+        (lambda c: c.build_partial_depth("BTCUSDT", 500), "btcusdt@depth20@500ms"),
         (lambda c: c.build_mark_price("BTCUSDT", 1), "btcusdt@markPrice@1s"),
         (lambda c: c.build_mark_price("BTCUSDT", 3), "btcusdt@markPrice"),
         (lambda c: c.build_all_mark_prices(1), "!markPrice@arr@1s"),
@@ -280,6 +287,7 @@ def test_a_symbol_that_could_change_the_meaning_of_a_name_is_refused(symbol: Any
     builders: list[Callable[[Any], str]] = [
         CATALOG.build_book_ticker,
         lambda s: CATALOG.build_depth(s, 100),
+        lambda s: CATALOG.build_partial_depth(s, 100),
         lambda s: CATALOG.build_mark_price(s, 1),
         lambda s: CATALOG.build_kline(s, "1m"),
     ]
@@ -334,6 +342,8 @@ def test_kind_of_names_the_kind_of_every_name_a_template_builds() -> None:
         "btcusdt@depth": StreamKind.DEPTH,
         "btcusdt@depth@100ms": StreamKind.DEPTH,
         "btcusdt@depth@500ms": StreamKind.DEPTH,
+        "btcusdt@depth20@100ms": StreamKind.PARTIAL_DEPTH,
+        "btcusdt@depth20@500ms": StreamKind.PARTIAL_DEPTH,
         "btcusdt@markPrice": StreamKind.MARK_PRICE,
         "btcusdt@markPrice@1s": StreamKind.MARK_PRICE,
         "!markPrice@arr": StreamKind.ALL_MARK_PRICES,
@@ -362,7 +372,7 @@ def test_kind_of_names_the_kind_of_every_name_a_template_builds() -> None:
         "btcusdt@kline_1M",
         "btcusdt@kline_2m",
         "btcusdt@depth5@500ms",
-        "btcusdt@depth20@100ms",
+        "btcusdt@depth20@250ms",
         "btcusdt@ticker",
         "btcusdt@miniTicker",
         "btcusdt@forceOrder",
@@ -400,6 +410,7 @@ def test_per_symbol_kinds_are_the_kinds_whose_name_starts_with_a_symbol() -> Non
             {
                 StreamKind.BOOK_TICKER,
                 StreamKind.DEPTH,
+                StreamKind.PARTIAL_DEPTH,
                 StreamKind.MARK_PRICE,
                 StreamKind.KLINE,
                 StreamKind.AGGREGATE_TRADE,
@@ -415,6 +426,7 @@ EXPECTED_ROUTES = {
     StreamKind.BOOK_TICKER: StreamRoute.PUBLIC,
     StreamKind.ALL_BOOK_TICKERS: StreamRoute.PUBLIC,
     StreamKind.DEPTH: StreamRoute.PUBLIC,
+    StreamKind.PARTIAL_DEPTH: StreamRoute.PUBLIC,
     StreamKind.MARK_PRICE: StreamRoute.MARKET,
     StreamKind.ALL_MARK_PRICES: StreamRoute.MARKET,
     StreamKind.ALL_TICKERS: StreamRoute.MARKET,
@@ -436,11 +448,12 @@ def test_every_rule_names_the_day_it_was_verified_and_its_evidence() -> None:
     day = datetime.date.fromisoformat(ROUTES_VERIFIED_ON)
     assert day == datetime.date(2026, 10, 10)
     for rule in ROUTE_RULES:
-        expected_day = (
-            datetime.date(2026, 11, 24)
-            if rule.kind in {StreamKind.ALL_TICKERS, StreamKind.AGGREGATE_TRADE}
-            else day
-        )
+        checked_dates = {
+            StreamKind.ALL_TICKERS: datetime.date(2026, 11, 24),
+            StreamKind.AGGREGATE_TRADE: datetime.date(2026, 11, 24),
+            StreamKind.PARTIAL_DEPTH: datetime.date(2026, 12, 3),
+        }
+        expected_day = checked_dates.get(rule.kind, day)
         assert datetime.date.fromisoformat(rule.verified_on) == expected_day
         assert rule.evidence
     undocumented = [rule for rule in ROUTE_RULES if "UNDOCUMENTED" in rule.evidence]

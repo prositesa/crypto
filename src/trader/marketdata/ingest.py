@@ -44,8 +44,10 @@ from trader_domain.market_ports import (
     KlineEvent,
     MalformedFrame,
     MarkPriceEvents,
+    PartialDepthEvent,
     SessionEvent,
     StreamDecoder,
+    StreamEnvelopeReader,
     UnknownEvent,
 )
 from trader_domain.stream_seam import StreamFrame
@@ -58,6 +60,7 @@ class FrameKind(StrEnum):
     CONTROL = "CONTROL"
     BOOK_TOP = "BOOK_TOP"
     DEPTH = "DEPTH"
+    PARTIAL_DEPTH = "PARTIAL_DEPTH"
     MARK = "MARK"
     KLINE = "KLINE"
     SESSION = "SESSION"
@@ -98,6 +101,7 @@ class LinkCounters:
     canary_frames: int = 0
     book_tops: int = 0
     depth_events: int = 0
+    partial_depth_frames: int = 0
     depth_unhandled: int = 0
     mark_frames: int = 0
     klines: int = 0
@@ -243,8 +247,21 @@ class FrameIngest:
         if frame.sequence != source.last_sequence + 1:
             counters.sequence_gaps += 1
         source.last_sequence = frame.sequence
+        deferred = self._deferred_partial(frame, source, previous_sequence, serving=display_serving)
+        if deferred is not None:
+            return deferred
         decoded = self._decoder.decode(frame.text)
-        origin = self._native_capture(frame, source, serving=display_serving)
+        required = self._native is not None and self._native.requires_origin(
+            decoded, frame, previous_sequence
+        )
+        origin = self._native_capture(frame, source, serving=display_serving, required=required)
+        handled = self._dispatch(decoded, frame, source)
+        self._native_publish(decoded, origin, previous_sequence, source)
+        self._display_event(decoded, handled, frame, source, display_serving=display_serving)
+        return handled
+
+    def _dispatch(self, decoded: DecodedFrame, frame: StreamFrame, source: IngestSource) -> Handled:
+        counters = source.counters
         match decoded:
             case ControlReply():
                 counters.control_replies += 1
@@ -253,6 +270,9 @@ class FrameIngest:
                 handled = self._book_top(decoded, frame, source)
             case DepthEvent():
                 handled = self._depth(decoded, frame, source)
+            case PartialDepthEvent():
+                counters.partial_depth_frames += 1
+                handled = _data(FrameKind.PARTIAL_DEPTH, decoded.stream, source)
             case MarkPriceEvents():
                 counters.mark_frames += 1
                 self._store.apply_mark(decoded, Receipt.from_frame(frame), connection=source.name)
@@ -280,18 +300,48 @@ class FrameIngest:
                 handled = Handled(FrameKind.MALFORMED)
             case _:
                 assert_never(decoded)
-        self._native_publish(decoded, origin, previous_sequence, source)
-        self._display_event(decoded, handled, frame, source, display_serving=display_serving)
         return handled
 
+    def _deferred_partial(
+        self, frame: StreamFrame, source: IngestSource, previous_sequence: int, *, serving: bool
+    ) -> Handled | None:
+        native, decoder = self._native, self._decoder
+        if (
+            not serving
+            or native is None
+            or not native.has_partial_interest
+            or not isinstance(decoder, StreamEnvelopeReader)
+        ):
+            return None
+        stream = decoder.stream_name(frame.text)
+        symbol = native.deferred_partial_symbol(stream)
+        if symbol is None or stream is None:
+            return None
+        origin = self._native_capture(frame, source, serving=serving, required=True)
+        if origin is not None:
+            try:
+                native.accept_partial_raw(stream, symbol, origin, previous_sequence, source)
+            except (
+                ArithmeticError,
+                AttributeError,
+                LookupError,
+                OSError,
+                RuntimeError,
+                TypeError,
+                ValueError,
+            ):
+                self._native_failure(source, origin)
+        source.counters.partial_depth_frames += 1
+        return _data(FrameKind.PARTIAL_DEPTH, stream, source)
+
     def _native_capture(
-        self, frame: StreamFrame, source: IngestSource, *, serving: bool
+        self, frame: StreamFrame, source: IngestSource, *, serving: bool, required: bool = False
     ) -> NativeFrameOrigin | None:
         native = self._native
         if native is None or not serving:
             return None
         try:
-            return native.capture(frame, source)
+            return native.capture(frame, source, required=required)
         except (
             ArithmeticError,
             AttributeError,
@@ -372,6 +422,7 @@ class FrameIngest:
                 FrameKind.CONTROL,
                 FrameKind.UNKNOWN,
                 FrameKind.MALFORMED,
+                FrameKind.PARTIAL_DEPTH,
             }
         ):
             receipt = Receipt.from_frame(frame)

@@ -7,7 +7,7 @@ No intent, guard, quality answer, funding prediction or market quote is invented
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Self
 
 from pydantic import BaseModel
@@ -247,6 +247,18 @@ class CausalRiskSource:
             protection_deadline_mono_ns=mono + seed.protection_window_ns,
         )
 
+    def current_snapshot(self, boundary: OrderKey, clock: ReplayClock) -> NativeRiskSnapshot:
+        """Project the query instant while retaining every original native observation.
+
+        Management uses the original risk logic to decide which operands it
+        needs. Missing markets or incidents and stale observations remain
+        explicit; this selector constructs no entry execution or approval.
+        """
+        self.checkpoint()
+        snapshot = self.at(boundary, clock.now_utc_ns())
+        inputs = snapshot.inputs.model_copy(update={"now_utc_ns": clock.now_utc_ns()})
+        return replace(snapshot, inputs=inputs)
+
     def facts(
         self,
         produced: ProducedPlanIntent,
@@ -263,12 +275,11 @@ class CausalRiskSource:
         PlanFacts uses the separate replay clock. Financial preparation replaces
         accounts/state from its actual profile before original risk evaluation.
         """
-        self.checkpoint()
-        snapshot = self.at(produced.fire.projection.replay_boundary, clock.now_utc_ns())
+        snapshot = self.current_snapshot(produced.fire.projection.replay_boundary, clock)
         observation = snapshot.observation
         if observation is not None and observation.now_ns != clock.now_utc_ns():
             raise RiskSourceUnavailableError("GENERATED_CURRENT_RISK_OBSERVATION_UNAVAILABLE")
-        inputs = snapshot.inputs.model_copy(update={"now_utc_ns": clock.now_utc_ns()})
+        inputs = snapshot.inputs
         execution = self._execution(produced, inputs, clock)
         self.checkpoint()
         return FreshKernelFacts(

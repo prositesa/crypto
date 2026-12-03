@@ -6,7 +6,6 @@ account, HUMAN, configuration or trading authority.
 
 from __future__ import annotations
 
-from contextlib import nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
 from hashlib import sha256
@@ -185,7 +184,7 @@ class NativeRegisteredRules:
         if not writer.transaction_active:
             raise RegisteredRuleError("REGISTERED_RULE_CALLER_TRANSACTION_REQUIRED")
         budget = (
-            nullcontext()
+            writer.narrow_read_budget(lambda: self._deadline(deadline_ns))
             if writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve the caller's original physical lease and its horizon.
             else writer.read_budget(lambda: self._deadline(deadline_ns))
         )

@@ -328,6 +328,70 @@ class PhysicalRead:
     completed: bool = False
 
 
+def test_earlier_training_deadline_interrupts_sql_inside_the_original_parent_lease(
+    owner: WriterThread, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    repo = LearnTrainingRepository(owner)
+    first, second = _record(repo, 1), _record(repo, 2)
+    cut = component_cut(owner)
+    clock = owner.clock
+    assert isinstance(clock, ManualClock)
+    original_clock, original_training = clock.monotonic_ns, repo._training
+    parent_deadline = horizon(owner)
+    child_deadline = original_clock() + (parent_deadline - original_clock()) // 2
+    assert original_clock() < child_deadline < parent_deadline
+    measured = PhysicalRead()
+    entered: list[str] = []
+
+    def parent_check() -> None:
+        if original_clock() >= parent_deadline:
+            raise TimeoutError("original parent training horizon ended")
+
+    def measured_clock() -> int:
+        if measured.active:
+            measured.checks += 1
+            if measured.checks == 2:
+                clock.advance_ns(child_deadline - original_clock())
+        return original_clock()
+
+    def physical_training(
+        writer: WriterConnection, example_id: str, *, abort_check: Callable[[], None] | None = None
+    ) -> StoredTraining | None:
+        entered.append(example_id)
+        measured.active = True
+        try:
+            writer.query(PHYSICAL_READ)
+            measured.completed = True
+        finally:
+            measured.active = False
+        return original_training(writer, example_id, abort_check=abort_check)
+
+    def existing_lease(writer: WriterConnection) -> None:
+        with writer.read_budget(parent_check):
+            token = writer._active_read_budget()
+            with pytest.raises(TimeoutError, match="LEARN_ORIGINAL_DEADLINE_EXPIRED"):
+                repo.training_page_at_audit_cut(
+                    book=RiskBook.PAPER, through_audit=cut, deadline_ns=child_deadline
+                )
+            assert measured.checks == 2
+            assert not measured.completed
+            assert writer._active_read_budget() is token
+            assert original_clock() == child_deadline
+            assert original_clock() < parent_deadline
+            assert writer.query("SELECT 1") == [(1,)]
+        assert writer._active_read_budget() is None
+
+    with monkeypatch.context() as patch:
+        patch.setattr(clock, "monotonic_ns", measured_clock)
+        patch.setattr(repo, "_training", physical_training)
+        owner.call(existing_lease)
+    assert entered == [first.example.example_id]
+    assert repo.training_page_at_audit_cut(
+        book=RiskBook.PAPER, through_audit=cut, deadline_ns=horizon(owner)
+    ).rows == (first, second)
+    assert head(owner) == cut
+
+
 def test_original_deadline_interrupts_real_training_sql_and_restores_existing_writer(
     owner: WriterThread, monkeypatch: pytest.MonkeyPatch
 ) -> None:

@@ -274,12 +274,18 @@ tree or proof that its financial producer is called by the real worker.
 The original posted-step resource control also now uses independent literal1001
 from P13 877374493f for the existing1000 limit; repository/DDL/calls are unchanged.
 
-The active-parent SQL read path has a source-measured child-deadline gap: the existing
-SQLite progress callback checks only the parent horizon, while a shorter child horizon
-is checked around SQL. P15 owns the released original Writer narrow-read seam and
-audit-cut repair. P14 owns the new causal controls in test_learning_nested_deadlines.py
-and the subsequent bounded repairs to its other affected read consumers. No runtime
-failure or repaired behavior is claimed before the official Linux controls.
+The source-measured child-deadline SQL gap is now repaired in ten learning read
+consumers: memory capture/lesson, calibration step/observation/step pages, RuleVersion
+provenance, registered-rule binding, audit-cut training, pending memory sources and
+runtime pending reads. They consume the exact P15 narrow_read_budget operation from
+5f6c202afd; all64 existing connection operations are unchanged. The original parent
+permission/token/progress handler remains, parent checks run first, shorter child
+checks reach the same SQLite VM, child failure clears only its own error and an
+observed parent failure stays sticky. Write, completed replay and standalone read
+paths retain their original behavior. The same integrated review is source-C0;
+affected Ruff/format/mypy/compile pass. The25 new actual synchronous-consumer cases,
+ten original narrow-read cases and original audit-cut causal case are UNRUN; no
+runtime before/after, latency, native or phase acceptance is claimed.
 
 ## Existing source and evidence
 

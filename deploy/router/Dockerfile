@@ -105,6 +105,7 @@ COPY --chown=0:0 --chmod=0555 brain_account_homes.py brain_clock_probe.py /usr/l
 COPY --chmod=0644 brain_startup.py brain_runtime_policy.py brain_startup_coordinator.py /usr/local/lib/trader-vps/
 # B10 root CLI bundle installer; it loads brain_spawn_helper/brain_root_policy beside itself.
 COPY --chmod=0644 brain_cli_install.py /usr/local/lib/trader-vps/
+COPY --chmod=0644 brain_ollama_server.py /usr/local/lib/trader-vps/
 # The generated frozen context admits only the four hash-locked SafeBox wheels.
 # Its lock stays audit DATA; the loader reads the signed release's own lock.
 COPY --chmod=0444 safe-box-wheels/*.whl /opt/wheels/safebox/

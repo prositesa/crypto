@@ -230,6 +230,7 @@ def test_account_modules_enter_closed_context_with_original_pins_and_wheels(
         "brain_account_operations.py",
         "brain_cli_install.py",
         "brain_clock_probe.py",
+        "brain_ollama_server.py",
         "brain_release.py",
         "brain_root_policy.py",
         "brain_runtime_policy.py",

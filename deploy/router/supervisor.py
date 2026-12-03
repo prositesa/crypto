@@ -42,6 +42,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Mapping, Sequence
     from types import FrameType
 
+    from deploy.router.brain_installation_ollama import OllamaInstallation
     from deploy.router.portal_tls import Owner as PortalTlsOwner
 
 NS: Final = 1_000_000_000
@@ -1942,6 +1943,106 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
         raise
 
 
+def _fork_installation(root: Supervisor, run: _InstallationRun) -> Child:
+    """One fixed inherited IMAGE operation; no command, callback or FD selector."""
+    publication = run.publication
+    if (
+        root._installation_run is not run  # noqa: SLF001 -- Same retained Kernel owner, not caller authority.
+        or run.root is not root
+        or run.clock is not root.clock
+        or run.child is not None
+        or run.birth_attempted
+        or publication is None
+        or root._ollama_installation is not publication  # noqa: SLF001 -- Same retained Kernel owner, not caller authority.
+        or _SPAWN_CLEANUP_DEBT
+    ):
+        raise InstallationPendingError("installation original prebirth run required")
+    inherited = publication.inherited_fds(run)
+    reader, writer = os.pipe2(os.O_CLOEXEC)
+    opened = [reader, writer]
+    pid: int | None = None
+    try:
+        null = os.open("/dev/null", os.O_RDONLY | os.O_CLOEXEC)
+        opened.append(null)
+        safe: list[int] = []
+        for descriptor in (writer, null):
+            duplicate = fcntl.fcntl(descriptor, fcntl.F_DUPFD_CLOEXEC, _SAFE_FD)
+            opened.append(duplicate)
+            safe.append(duplicate)
+        # Publication birth and original run are already retained at this point.
+        run.birth_attempted = True
+        pid = os.fork()
+        if pid == 0:
+            _installation_child(root, run, safe[0], safe[1], inherited)
+            os._exit(_CHILD_FAILURE)
+        run.spawn_pid = pid
+        child = Child(pid, reader, None, None)
+        # Retain the actual child immediately; later pidfd/nonblocking/close may fail.
+        run.child = child
+        child.pid_fd = _owned_pidfd(pid)
+        opened.append(child.pid_fd)
+        os.set_blocking(reader, False)
+        transferred = {reader, child.pid_fd}
+        temporary = [descriptor for descriptor in opened if descriptor not in transferred]
+        for descriptor in temporary:
+            opened.remove(descriptor)
+        _close_spawn_owned(temporary)
+        opened.clear()
+    except BaseException as primary:
+        run.retain_birth_failure(primary)
+        # Same original rollback; its native waitpid completes or records actual debt.
+        try:
+            _rollback_spawn(pid, None)
+        except BaseException as failure:  # noqa: BLE001 -- Retain actual child ownership debt.
+            if pid is not None and pid > 0:
+                _SPAWN_CLEANUP_DEBT.append(("child", pid))
+            _spawn_secondary(primary, failure)
+        _close_spawn_owned(opened, primary)
+        raise
+    return child
+
+
+def _installation_child(
+    root: Supervisor,
+    run: _InstallationRun,
+    outgoing: int,
+    null: int,
+    inherited: tuple[int, ...],
+) -> None:
+    """Closed child entry, preserving only the original publication resource graph."""
+    try:
+        os.setsid()
+        os.umask(0o077)
+        resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
+        os.chdir("/")
+        for number in (signal.SIGINT, signal.SIGTERM, signal.SIGHUP, signal.SIGCHLD):
+            signal.signal(number, signal.SIG_DFL)
+        os.dup2(null, 0)
+        os.dup2(outgoing, 1)
+        os.dup2(outgoing, 2)
+        kept = frozenset(inherited)
+        for entry in Path("/proc/self/fd").iterdir():
+            descriptor = int(entry.name)
+            if descriptor not in (0, 1, 2) and descriptor not in kept:
+                with suppress(OSError):
+                    os.close(descriptor)
+        publication = run.publication
+        if publication is None or run.root is not root or run.clock is not root.clock:
+            os._exit(_CHILD_FAILURE)
+        # This literal method contains the only inherited operation. Neither a
+        # caller argv nor a module/function/FD passed through IPC can select code.
+        publication.worker_entry(run)
+        os._exit(0)
+    except BaseException:  # noqa: BLE001 -- Fork child never renders process/private output.
+        os._exit(_CHILD_FAILURE)
+
+
+def _runtime_retirement_secondary(primary: BaseException, secondary: BaseException) -> None:
+    primary.add_note("secondary original runtime retirement failure")
+    previous = vars(primary).get("runtime_retirement_errors", ())
+    vars(primary)["runtime_retirement_errors"] = (*previous, secondary)
+
+
 def _signal_group(pid: int, number: int) -> None:
     with suppress(ProcessLookupError):
         os.killpg(pid, number)
@@ -2309,11 +2410,39 @@ class Runtime:
     secret_tail: bytearray = field(default_factory=bytearray, repr=False)
     retiring_io: _RuntimeExitIO | None = field(default=None, repr=False)
     cleanup_unconfirmed: bool = False
+    installation_group: _RuntimeGroup | None = field(default=None, repr=False)
+
+
+@dataclass(slots=True)
+class _RuntimePidfdRetirement:
+    pid: int
+    status: int
+    descriptor: int
+    attempted: bool = False
+    closed: bool = False
+    error: BaseException | None = field(default=None, repr=False)
+
+
+@dataclass(slots=True)
+class _RuntimeGroup:
+    child: Child | None = None
+    wait_status: int | None = None
+    descendants: dict[int, int] = field(default_factory=dict)
+    last_reaped_pid: int | None = None
+    last_reaped_status: int | None = None
+    reaped_statuses: dict[int, int] = field(default_factory=dict)
+    retiring_pidfds: dict[int, _RuntimePidfdRetirement] = field(default_factory=dict)
+    cleanup_error: BaseException | None = field(default=None, repr=False)
+
+    def owned_child(self) -> Child:
+        if self.child is None:
+            raise InstallationPendingError("installation native birth pending")
+        return self.child
 
 
 @dataclass(slots=True)
 class _InstallationRun:
-    child: Child
+    child: Child | None
     generation: HelperGeneration
     retained: InstallationLease | None
     started: int
@@ -2324,6 +2453,41 @@ class _InstallationRun:
     cancelled_at: int | None = None
     cleanup_deadline: int | None = None
     descendants: dict[int, int] = field(default_factory=dict)
+    root: Supervisor | None = field(default=None, repr=False)
+    clock: Clock | None = field(default=None, repr=False)
+    publication: OllamaInstallation | None = field(default=None, repr=False)
+    birth_attempted: bool = False
+    birth_failed: bool = False
+    io_retired: bool = False
+    cleanup_error: BaseException | None = field(default=None, repr=False)
+    failed_child: Child | None = field(default=None, repr=False)
+    spawn_pid: int | None = None
+
+    def retain_birth_failure(self, primary: BaseException) -> None:
+        if self.child is not None:
+            self.failed_child = self.child
+            self.child = None  # Revoke numeric authority; retain the actual failed graph.
+        self.birth_failed = self.birth_attempted
+        self.cleanup_error = primary
+
+    def owned_child(self) -> Child:
+        if self.child is None:
+            raise InstallationPendingError("installation native birth pending")
+        return self.child
+
+    def require_retired(self) -> Child:
+        child = self.owned_child()
+        if (
+            not self.birth_attempted
+            or self.birth_failed
+            or self.wait_status is None
+            or self.descendants
+            or not self.eof
+            or not self.io_retired
+            or self.cleanup_error is not None
+        ):
+            raise InstallationPendingError("installation retirement unconfirmed")
+        return child
 
 
 SBOX_SOURCE_CONTROL: Final = Path("/data/root-control/si9-source-preparation")
@@ -2888,6 +3052,7 @@ class Supervisor:
         self._helper_cleanup_held = False
         self._installation_owner = installation_owner
         self._installation_run: _InstallationRun | None = None
+        self._ollama_installation: OllamaInstallation | None = None
         self._installation_lease: InstallationLease | None = None
         # Last fully accepted same-generation code facts for private compare/delete
         # provenance. This never grants admission or suppresses a required retry.
@@ -2900,6 +3065,18 @@ class Supervisor:
         self._release_cli_only = False
         self._release_run: _ReleaseRun | None = None
         self._release_result: dict[str, object] | None = None
+
+    def bind_ollama_installation(self, publication: OllamaInstallation) -> None:
+        """Retain SAME owner before its first fallible native/resource binding."""
+        if self._ollama_installation is not None or self._installation_run is not None:
+            raise SupervisorError("installation publication already bound")
+        self._ollama_installation = publication
+        try:
+            publication.bind(self)
+        except BaseException as primary:
+            self._installation_held = True
+            publication.retain_binding_failure(primary)
+            raise
 
     def bind_release_channel(self, *, cli_only: bool = False) -> None:
         """IMAGE binds the original VPS channel or a brain CLI-only channel."""
@@ -3346,6 +3523,7 @@ class Supervisor:
         if runtime.spec.name == "portal":
             self._start_portal(runtime, now)
             return
+        self._ollama_prebirth(runtime)
         incoming = self.keys.pipe(uid=CORE_UID) if runtime.spec.name == "core" else None
         if runtime.spec.name == "attestd":
             incoming = runtime.spec.listener_fd
@@ -3373,11 +3551,31 @@ class Supervisor:
             if incoming is not None and runtime.spec.name == "core":
                 os.close(incoming)
         runtime.child, runtime.started, runtime.state = child, now, State.RUNNING
+        self._ollama_started(runtime, child)
         runtime.kill_at = None
         if barrier_enabled and runtime.spec.name == "brain-helper":
             self._helper_barrier = _HelperBarrier(child, self._helper_deadline(now))
         self.selector.register(child.log_fd, selectors.EVENT_READ, runtime)
         self.logs.emit(runtime.spec.name, "state RUNNING", now, transition=True)
+
+    def _ollama_prebirth(self, runtime: Runtime) -> None:
+        if runtime.spec.name == "ollama":
+            if runtime.installation_group is not None:
+                raise InstallationPendingError("server previous group retained")
+            publication = self._ollama_installation
+            if publication is None:
+                raise InstallationPendingError("server original publication binding required")
+            publication.prepare_server_birth(runtime)
+            runtime.installation_group = _RuntimeGroup()
+
+    def _ollama_started(self, runtime: Runtime, child: Child) -> None:
+        if runtime.spec.name == "ollama":
+            if runtime.installation_group is None:
+                raise SupervisorError("server prebirth group lost")
+            runtime.installation_group.child = child
+            if self._ollama_installation is None:
+                raise InstallationPendingError("server original publication binding required")
+            self._ollama_installation.attach(runtime)
 
     def _helper_consumers(self) -> list[Runtime]:
         return [
@@ -3421,6 +3619,9 @@ class Supervisor:
         if owner is None:
             raise SupervisorError("installation owner lost")
         run.cancelled_at = now
+        if run.child is None:
+            self._installation_held = True
+            raise InstallationPendingError("installation birth retained without child")
         run.cleanup_deadline = now + owner.helper_cleanup_timeout_ms * 1_000_000
         if self.stopping_at is not None:
             run.cleanup_deadline = min(
@@ -3433,26 +3634,29 @@ class Supervisor:
         except OSError:
             self._installation_held = True
         if run.wait_status is None:
-            _signal_group(run.child.pid, signal.SIGTERM)
+            _signal_group(run.owned_child().pid, signal.SIGTERM)
         for descriptor in run.descendants.values():
             with suppress(ProcessLookupError):
                 signal.pidfd_send_signal(descriptor, signal.SIGTERM)
 
     @staticmethod
-    def _installation_capture(run: _InstallationRun) -> None:
+    def _installation_capture(run: _InstallationRun | _RuntimeGroup) -> None:
         # A still-owned zombie leader prevents session/group-ID reuse. Trusted
         # coordinator/mediators inherit that session; adopted group members are
         # captured before the sole Kernel reaper consumes the leader.
-        if run.wait_status is not None:
-            return  # Numeric leader/group IDs can be reused after its actual reap.
+        if run.wait_status is not None or run.child is None or run.cleanup_error is not None:
+            return  # No birth, or numeric IDs can be reused after the actual reap.
         descendants = _descendants(os.getpid())
-        direct = _descendants(run.child.pid)
+        direct = _descendants(run.owned_child().pid)
         for pid, identity in descendants.items():
             try:
                 text = (Path("/proc") / str(pid) / "stat").read_text(encoding="ascii")
                 fields = text[text.rindex(")") + 2 :].split()
-                grouped = int(fields[2]) == run.child.pid and int(fields[3]) == run.child.pid
-                if pid == run.child.pid or (pid not in direct and not grouped):
+                grouped = (
+                    int(fields[2]) == run.owned_child().pid
+                    and int(fields[3]) == run.owned_child().pid
+                )
+                if pid == run.owned_child().pid or (pid not in direct and not grouped):
                     continue
                 if pid in run.descendants:
                     continue
@@ -3475,18 +3679,39 @@ class Supervisor:
             self._installation_invalidate(now)
         retained = self._installation_publication
         self._installation_check(generation, retained or InstallationLease(b"", ()), now)
-        child = owner.start(generation, retained, now)
-        # Native ownership check does not reap. No unowned PID can be signalled
-        # because a supplied Child record alone is never proof of parenthood.
-        os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
         run = _InstallationRun(
-            child,
+            None,
             generation,
             retained,
             now,
             now + owner.observation_max_age_ms * 1_000_000,
+            root=self,
+            clock=self.clock,
         )
+        # Retain the SAME run before fallible preparation, pipe creation or fork.
         self._installation_run = run
+        publication = self._ollama_installation
+        try:
+            if (
+                publication is not None
+                and publication.server_attached
+                and publication.needs_observation(now)
+                and not self._installation_legacy_due(now)
+            ):
+                publication.prepare(run)
+                run.publication = publication
+                child = _fork_installation(self, run)
+            else:
+                run.birth_attempted = True
+                child = owner.start(generation, retained, now)
+            run.child = child
+            # Parent-owned waitid does not reap or authorize a supplied PID.
+            os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOHANG | os.WNOWAIT)
+        except BaseException as primary:
+            run.retain_birth_failure(primary)
+            self._installation_held = True
+            # A failed/uncertain birth stays retained; Child=None is no proof.
+            raise
         if (
             child.pid_fd is None
             or child.ready_fd is not None
@@ -3513,6 +3738,9 @@ class Supervisor:
         owner = self._installation_owner
         if owner is None:
             raise SupervisorError("installation owner lost")
+        if run.publication is not None:
+            self._installation_finish_ollama(run, now)
+            return
         try:
             generation = self._generation(now)
             if generation != run.generation:
@@ -3550,16 +3778,62 @@ class Supervisor:
                     generation, self._installation_publication or InstallationLease(b"", ()), now
                 )
         finally:
-            os.close(run.child.log_fd)
-            _close_child_channels(run.child)
+            os.close(run.owned_child().log_fd)
+            _close_child_channels(run.owned_child())
             self._installation_run = None
             self._installation_retry_at = self._installation_retry(now)
+
+    def _installation_finish_ollama(self, run: _InstallationRun, now: int) -> None:
+        publication = run.publication
+        child = run.owned_child()
+        if (
+            publication is None
+            or self._installation_run is not run
+            or run.wait_status is None
+            or run.descendants
+            or not run.eof
+        ):
+            raise InstallationPendingError("installation terminal barriers required")
+        self._installation_check(
+            run.generation, self._installation_publication or InstallationLease(b"", ()), now
+        )
+        # Each handle is attempted once; uncertainty keeps the same run/debt.
+        errors: list[BaseException] = []
+        for name in ("log_fd", "ready_fd", "pid_fd"):
+            descriptor = getattr(child, name)
+            if descriptor is None or descriptor < 0:
+                continue
+            setattr(child, name, -1 if name == "log_fd" else None)
+            try:
+                os.close(descriptor)
+            except BaseException as failure:  # noqa: BLE001 -- Complete all owned closes.
+                errors.append(failure)
+        if errors:
+            run.cleanup_error = (
+                errors[0]
+                if len(errors) == 1
+                else BaseExceptionGroup("installation IO retirement", errors)
+            )
+            self._installation_held = True
+            raise run.cleanup_error
+        run.io_retired = True
+        run.require_retired()
+        if self._generation(now) != run.generation:
+            self._installation_held = True
+            raise InstallationPendingError("installation helper generation changed")
+        if run.cancelled_at is not None or run.wait_status != 0:
+            publication.retire_failed(run)
+        else:
+            publication.accept(run, now)
+        # DATA acceptance does not fabricate an original provider lease.
+        self._installation_run = None
+        self._installation_retry_at = self._installation_retry(now)
 
     def _installation_drain(self, run: _InstallationRun, now: int) -> None:
         if not run.eof:
             try:
                 part = os.read(
-                    run.child.log_fd,
+                    run.owned_child().log_fd,
                     CONTROL_LIMIT + 1 - len(run.pending)
                     if len(run.pending) <= CONTROL_LIMIT
                     else READ_BYTES,
@@ -3574,6 +3848,9 @@ class Supervisor:
                     self._installation_cancel(run, now)
 
     def _installation_poll(self, run: _InstallationRun, now: int) -> None:
+        if run.child is None:
+            self._installation_held = True
+            raise InstallationPendingError("installation birth retained without child")
         self._installation_capture(run)
         self._installation_drain(run, now)
         if now >= run.deadline and run.cancelled_at is None:
@@ -3584,7 +3861,7 @@ class Supervisor:
                 kill_at = min(kill_at, run.cleanup_deadline)
             if now >= kill_at:
                 if run.wait_status is None:
-                    _signal_group(run.child.pid, signal.SIGKILL)
+                    _signal_group(run.owned_child().pid, signal.SIGKILL)
                 for descriptor in run.descendants.values():
                     with suppress(ProcessLookupError):
                         signal.pidfd_send_signal(descriptor, signal.SIGKILL)
@@ -3597,7 +3874,7 @@ class Supervisor:
         if run.wait_status is not None and not run.descendants and run.eof:
             self._installation_finish(run, now)
 
-    def _installation_due(self, now: int) -> bool:
+    def _installation_legacy_due(self, now: int) -> bool:
         owner, lease = self._installation_owner, self._installation_lease
         if owner is None or now < self._installation_retry_at:
             return False
@@ -3618,7 +3895,38 @@ class Supervisor:
             for _provider, measured in lease.providers
         )
 
+    def _installation_due(self, now: int) -> bool:
+        if now < self._installation_retry_at:
+            return False  # SAME original retry boundary for legacy and private work.
+        publication = self._ollama_installation
+        return self._installation_legacy_due(now) or (
+            publication is not None
+            and publication.server_attached
+            and publication.needs_observation(now)
+        )
+
+    def _ollama_retirement_tick(self) -> None:
+        publication = self._ollama_installation
+        row = self.services.get("ollama")
+        if publication is None or row is None or row.installation_group is None:
+            return
+        native = row.installation_group
+        self._installation_capture(native)
+        if (
+            native.wait_status is not None
+            and not native.descendants
+            and not native.retiring_pidfds
+            and native.cleanup_error is None
+            and row.child is None
+            and row.retiring_io is None
+            and not row.cleanup_unconfirmed
+            and self._installation_run is None
+        ):
+            publication.close_retired_server(row)
+            row.installation_group = None
+
     def _installation_tick(self, now: int) -> None:
+        self._ollama_retirement_tick()
         run = self._installation_run
         if run is not None:
             try:
@@ -3667,6 +3975,10 @@ class Supervisor:
             for provider, measured in lease.providers
             if 0 <= now - measured <= owner.observation_max_age_ms * 1_000_000
         }
+        if name == "runner@ollama":
+            if self._ollama_installation is None:
+                raise InstallationPendingError("server original publication binding required")
+            self._ollama_installation.check_accepted(now)
         if not providers or (name != "attestd" and name.removeprefix("runner@") not in providers):
             raise InstallationPendingError("fresh installation observation required")
 
@@ -3688,10 +4000,10 @@ class Supervisor:
         for row in self._helper_consumers():
             if row.child is not None:
                 self._requested_restarts.add(row.spec.name)
-                self._terminate(row, now)
+                self._terminate_owned(row, now)
         helper = self.services["brain-helper"]
         if helper.child is not None:
-            self._terminate(helper, now)
+            self._terminate_owned(helper, now)
 
     def _helper_tick(self, now: int) -> None:
         if self.helper_timeout_ns is None:
@@ -3773,7 +4085,7 @@ class Supervisor:
                 if row.child is None:
                     row.state, row.retry_at = State.WAITING, now + CONFIG_RETRY * NS
                 else:
-                    self._terminate(row, now)
+                    self._terminate_owned(row, now)
                 self.logs.emit("portal", "native TLS setup HELD", now, transition=True)
             return
         try:
@@ -3790,7 +4102,7 @@ class Supervisor:
                     else (State.CONFIGURATION, now + CONFIG_RETRY * NS)
                 )
             else:
-                self._terminate(row, now)
+                self._terminate_owned(row, now)
             self.logs.emit(row.spec.name, "native service setup HELD", now, transition=True)
 
     def listen(self, group: int) -> None:
@@ -3850,6 +4162,11 @@ class Supervisor:
             },
         }
 
+    def _terminate_owned(self, row: Runtime, now: int) -> None:
+        if row.spec.name == "ollama" and self._ollama_installation is not None:
+            self._ollama_installation.before_server_stop(now)
+        self._terminate(row, now)
+
     @staticmethod
     def _terminate(row: Runtime, now: int) -> None:
         if row.child is not None and row.kill_at is None:
@@ -3872,7 +4189,7 @@ class Supervisor:
             self._invalidate_helper(now)
         if row.child is not None:
             self._requested_restarts.add(name)
-            self._terminate(row, now)
+            self._terminate_owned(row, now)
         else:
             row.retry_at = now
 
@@ -3898,6 +4215,8 @@ class Supervisor:
         if self.stopping_at is None:
             return
         applications = [row for name, row in self.services.items() if name != "sshd"]
+        if self._ollama_installation is not None:
+            self._ollama_installation.before_root_stop(now)
         if self.ssh_stop_at is None and (
             (
                 all(row.child is None for row in applications)
@@ -3912,6 +4231,48 @@ class Supervisor:
         if self.ssh_stop_at is not None and now - self.ssh_stop_at >= SSH_GRACE * NS:
             _signal_descendants(signal.SIGKILL)
 
+    def _ollama_capture_groups(self) -> None:
+        for item in self.services.values():
+            if item.installation_group is not None:
+                self._installation_capture(item.installation_group)
+
+    def _ollama_consumed(self, pid: int, status: int) -> None:
+        errors: list[BaseException] = []
+        for item in self.services.values():
+            native = item.installation_group
+            if native is None:
+                continue
+            # Actual waitpid truth is retained BEFORE any allocation or FD close.
+            if native.child is not None and native.child.pid == pid and native.wait_status is None:
+                native.wait_status = status
+            descriptor = native.descendants.get(pid)
+            if descriptor is None:
+                continue
+            native.last_reaped_pid, native.last_reaped_status = pid, status
+            try:
+                native.reaped_statuses[pid] = status
+                retired = _RuntimePidfdRetirement(pid, status, descriptor)
+                native.retiring_pidfds[pid] = retired  # Retain custody before revoking signal use.
+                del native.descendants[pid]
+                retired.attempted = True
+                try:
+                    os.close(descriptor)
+                except BaseException as failure:
+                    retired.error = failure
+                    raise
+                else:
+                    retired.closed = True
+                    del native.retiring_pidfds[pid]
+            except BaseException as failure:  # noqa: BLE001 -- Attempt every independent owned retirement, then expose all faults.
+                if native.cleanup_error is None:
+                    native.cleanup_error = failure
+                errors.append(failure)
+        if errors:
+            first = errors[0]
+            for secondary in errors[1:]:
+                _runtime_retirement_secondary(first, secondary)
+            raise first
+
     def _consume_child(self, pid: int, now: int) -> None:
         row = next(
             (
@@ -3922,11 +4283,39 @@ class Supervisor:
             None,
         )
         operation = self._installation_run
+        context = (row, operation)
+        self._ollama_capture_groups()
         if operation is not None:
             self._installation_capture(operation)
-        if row is not None or (operation is not None and pid == operation.child.pid):
+        if row is not None or (
+            operation is not None
+            and operation.child is not None
+            and pid == operation.owned_child().pid
+        ):
             _signal_group(pid, signal.SIGKILL)
         _, status = os.waitpid(pid, 0)
+        retirement_error: BaseException | None = None
+        try:
+            self._ollama_consumed(pid, status)
+        except BaseException as failure:  # noqa: BLE001 -- Preserve reap truth and complete original callbacks before raising.
+            retirement_error = failure
+        try:
+            self._consume_reaped_callbacks(pid, status, now, context)
+        except BaseException as primary:
+            if retirement_error is not None and primary is not retirement_error:
+                _runtime_retirement_secondary(primary, retirement_error)
+            raise
+        if retirement_error is not None:
+            raise retirement_error
+
+    def _consume_reaped_callbacks(
+        self,
+        pid: int,
+        status: int,
+        now: int,
+        context: tuple[Runtime | None, _InstallationRun | None],
+    ) -> None:
+        row, operation = context
         migration = self._source_migration
         if migration is not None and migration.consumed(pid, status):
             return
@@ -3934,7 +4323,7 @@ class Supervisor:
         if group is not None:
             group.consumed(pid)
         if operation is not None:
-            if pid == operation.child.pid:
+            if operation.child is not None and pid == operation.owned_child().pid:
                 operation.wait_status = status
             descriptor = operation.descendants.pop(pid, None)
             if descriptor is not None:
@@ -3947,13 +4336,19 @@ class Supervisor:
         excluded = None if group is None else group.pid
         known = {row.child.pid for row in self.services.values() if row.child is not None}
         known.update(additional)
+        for item in self.services.values():
+            group_run = item.installation_group
+            if group_run is not None:
+                if group_run.child is not None and group_run.wait_status is None:
+                    known.add(group_run.child.pid)
+                known.update(group_run.descendants)
         migration_leaders = (
             set() if self._source_migration is None else self._source_migration.held_leaders()
         )
         if group is not None:
             known.update(group.members)
-        if self._installation_run is not None:
-            known.add(self._installation_run.child.pid)
+        if self._installation_run is not None and self._installation_run.child is not None:
+            known.add(self._installation_run.owned_child().pid)
             known.update(self._installation_run.descendants)
         release = self._release_run
         release_pids = set() if release is None else {release.group.pid, *release.group.members}
@@ -4133,6 +4528,15 @@ class Supervisor:
                 "runtime I/O retirement failures", failures
             )
         row.retiring_io = None
+        native = row.installation_group
+        if (
+            native is not None
+            and native.wait_status is not None
+            and not native.descendants
+            and self._ollama_installation is not None
+        ):
+            self._ollama_installation.close_retired_server(row)
+            row.installation_group = None
 
     def _close_log(self, row: Runtime) -> None:
         owned = self._runtime_io(row)
@@ -4274,7 +4678,7 @@ class Supervisor:
             and self.heartbeat is not None
             and not heartbeat_fresh(self.heartbeat, now, core.started)
         ):
-            self._terminate(core, now)
+            self._terminate_owned(core, now)
             self.logs.emit("core", "WARNING stale heartbeat", now)
 
     def tick(self) -> None:
@@ -4476,6 +4880,20 @@ class Supervisor:
             self._abort_source_before_generic()
         except BaseException as failure:  # noqa: BLE001 -- Preserve first cause while independent original owners still retire.
             failed("source migration", failure)
+        publication = self._ollama_installation
+        if publication is not None:
+            try:
+                publication.before_root_stop(self.clock.mono_ns())
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the primary and held original publication before any broad signal.
+                failed("Ollama publication", failure)
+                publication.retain_abort_failure(failure)
+                # Publication debt cannot suppress the original emergency KILL.
+                # The native owner below still reaps; signal is no retirement proof.
+            try:
+                self._ollama_capture_groups()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve capture debt without suppressing the original emergency KILL.
+                failed("Ollama native capture", failure)
+                publication.retain_abort_failure(failure)
         release = self._release_run
         anchored = (
             (release is not None and not release.reaped)
@@ -4494,9 +4912,13 @@ class Supervisor:
                 _signal_descendants(signal.SIGKILL)
                 try:
                     pid, status = os.waitpid(-1, 0)
+                    try:
+                        self._ollama_consumed(pid, status)
+                    except BaseException as failure:  # noqa: BLE001 -- A new owned FD fault cannot stop the original attempt-all reaper.
+                        failed("Ollama pidfd retirement", failure)
                     operation = self._installation_run
                     if operation is not None:
-                        if pid == operation.child.pid:
+                        if operation.child is not None and pid == operation.owned_child().pid:
                             operation.wait_status = status
                         descriptor = operation.descendants.pop(pid, None)
                         if descriptor is not None:
@@ -4523,8 +4945,8 @@ class Supervisor:
                     # Original installation owner/cleanup body and refusal remain unchanged.
                     if operation.wait_status is None or operation.descendants:
                         raise SupervisorError("installation cleanup unconfirmed")  # noqa: TRY301 -- Preserve original installation refusal before clearing ownership.
-                    os.close(operation.child.log_fd)
-                    _close_child_channels(operation.child)
+                    os.close(operation.owned_child().log_fd)
+                    _close_child_channels(operation.owned_child())
                     self._installation_run = None
                 except BaseException as failure:  # noqa: BLE001 -- Preserve original owner/debt and the first failure.
                     failed("installation IO", failure)
@@ -4691,6 +5113,24 @@ class Supervisor:
             row.retiring_io is not None or row.cleanup_unconfirmed for row in self.services.values()
         ):
             raise SupervisorError("runtime cleanup unconfirmed")
+        primary: BaseException | None = None
+        if self._ollama_installation is not None:
+            try:
+                self._ollama_installation.close_retired_root()
+            except BaseException as failure:  # noqa: BLE001 -- Preserve the owned failure while original independent cleanup proceeds.
+                primary = failure
+        try:
+            self._close_original_resources()
+        except BaseException as failure:
+            if primary is None or primary is failure:
+                raise
+            _runtime_retirement_secondary(primary, failure)
+            raise primary from failure
+        if primary is not None:
+            raise primary
+
+    def _close_original_resources(self) -> None:
+        """The original post-retirement resource close sequence, unchanged."""
         if self._source_migration is not None:
             self._source_migration.close()
         self._installation_invalidate(self.clock.mono_ns())

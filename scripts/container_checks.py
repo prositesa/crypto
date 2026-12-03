@@ -77,6 +77,7 @@ SOURCE_FILES: Final = (
     "deploy/router/brain_root_policy.py",
     "deploy/router/brain_cli_install.py",
     "deploy/router/brain_ollama_server.py",
+    "deploy/router/brain_installation_ollama.py",
     "deploy/router/brain_release.py",
     "deploy/router/brain_account_homes.py",
     "deploy/router/brain_account_operations.py",
@@ -108,6 +109,9 @@ BAKED_FILES: Final = {
     "/usr/local/lib/trader-vps/brain_root_policy.py": "deploy/router/brain_root_policy.py",
     "/usr/local/lib/trader-vps/brain_cli_install.py": "deploy/router/brain_cli_install.py",
     "/usr/local/lib/trader-vps/brain_ollama_server.py": "deploy/router/brain_ollama_server.py",
+    "/usr/local/lib/trader-vps/brain_installation_ollama.py": (
+        "deploy/router/brain_installation_ollama.py"
+    ),
     "/usr/local/lib/trader-vps/brain_release.py": "deploy/router/brain_release.py",
     "/usr/local/lib/trader-vps/brain_account_homes.py": "deploy/router/brain_account_homes.py",
     "/usr/local/lib/trader-vps/brain_account_operations.py": (

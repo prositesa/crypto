@@ -41,6 +41,7 @@ if TYPE_CHECKING:
     from threading import Thread
     from types import ModuleType
 
+    from deploy.router import brain_installation_ollama as installation_ollama_types
     from deploy.router import portal_tls as portal_tls_types
     from deploy.router import sbox_release as sbox_release_types
     from deploy.router import supervisor as kernel_types
@@ -48,7 +49,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "24cbf69b8fb01a58ee83a0585bbdff03c4448b64d6beca0ce2d8c1ad9731983e"
+KERNEL_SHA: Final = "80b16768e5298dc5d094afedf6d7cfc7074b100c6408bca2a10b45865451dbeb"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -1156,7 +1157,7 @@ class BrainInstallationOwner:
         self._coordinator = cast(
             "InstallationCoordinator", _image_module(BRAIN_COORDINATOR, "_brain_owner_coordinator")
         )
-        paths = (
+        paths: tuple[tuple[Path, int], ...] = (
             (KERNEL, 0o644),
             (LIB / "supervisor_image.py", 0o644),
             (SPAWN_HELPER, 0o644),
@@ -1172,6 +1173,12 @@ class BrainInstallationOwner:
             (self._release.path / "root.trust.json", 0o444),
             (self._release.path / "trader_safebox/attestd/data/deciders.toml", 0o444),
         )
+        if any(row.name == "ollama" for row in specs):
+            paths = (
+                *paths,
+                (LIB / "brain_ollama_server.py", 0o644),
+                (LIB / "brain_installation_ollama.py", 0o644),
+            )
         self._anchors = tuple(_installation_anchor(path, mode) for path, mode in paths)
         active = Path(__file__).absolute()
         if active != LIB / "supervisor_image.py":
@@ -1190,6 +1197,19 @@ class BrainInstallationOwner:
             self._domain = self._coordinator._time_namespace()  # noqa: SLF001 -- Same native clock/domain producer.
         except self._coordinator.InstallationHeldError:
             raise ImageError("IMAGE installation native clock unavailable") from None
+
+    def bind_root(self, root: kernel_types.Supervisor) -> None:
+        """The initialized original Kernel supplies its SAME clock and retained lane."""
+        if root._installation_owner is not self:  # noqa: SLF001 -- Original IMAGE/Kernel composition.
+            raise ImageError("IMAGE original installation owner required")
+        if "ollama" not in root.services:
+            return  # Old provider ABI/bytes are untouched.
+        module = cast(
+            "installation_ollama_types.Module",
+            _image_module(LIB / "brain_installation_ollama.py", "_brain_installation_ollama"),
+        )
+        publication = module.OllamaInstallation(root, self, self._release.path)
+        root.bind_ollama_installation(publication)
 
     def _common(self, generation: kernel_types.HelperGeneration) -> None:
         require_root()
@@ -1932,6 +1952,8 @@ def run_brain_services(k: Kernel, declarations: Services | None) -> None:
             helper_cleanup_timeout_ms=configuration.helper_cleanup_timeout_ms,
             installation_owner=configuration.installation_owner,
         )
+        if configuration.installation_owner is not None:
+            configuration.installation_owner.bind_root(instance)
         instance.bind_release_channel(cli_only=True)
         instance.listen(SUPCTL_GID)
         instance.serve()

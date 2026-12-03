@@ -56,6 +56,7 @@ ROUTER_FILES: Final = (
     "brain_cli_install.py",
     "brain_clock_probe.py",
     "brain_ollama_server.py",
+    "brain_installation_ollama.py",
     "brain_release.py",
     "brain_root_policy.py",
     "brain_runtime_policy.py",

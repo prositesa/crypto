@@ -686,6 +686,45 @@ class _OllamaPublicationBirth:
             raise StartupHeldError("OBSERVATION_OWNED_BYTES_CHANGED")
         return data
 
+    def withdraw_retired(self) -> None:
+        """DATA ownership only; the Kernel-bound caller must first retire its run.
+
+        This method deliberately provides no PID/token/boolean acceptance API.
+        Its caller is the concrete original installation lifecycle owner.
+        """
+        if self._close_error is not None:
+            raise self._close_error
+        self._directory()
+        if self.file is None:
+            raise StartupHeldError("OBSERVATION_CUSTODY_UNAVAILABLE")
+        info = os.fstat(self.file)
+        own = _target_identity(info)
+        if info.st_nlink == 0:
+            os.fsync(self.parent)
+            self._close_unlinked()
+            return
+        name = (
+            self.name
+            if _target_identity(_target(self.parent, self.name)) == own
+            else self.temporary
+        )
+        if info.st_nlink != 1 or _target_identity(_target(self.parent, name)) != own:
+            raise StartupHeldError("OLLAMA_PUBLICATION_WITHDRAWAL_OWNER_CHANGED")
+        tombstone = ".ollama-owned-retire-" + secrets.token_hex(8)
+        self._installer._rename_new(self.parent, name, tombstone)  # noqa: SLF001 -- Same NO_REPLACE custody primitive.
+        after = _target_identity(os.fstat(self.file))
+        if (
+            after is None
+            or own is None
+            or after[:8] != own[:8]
+            or _target_identity(_target(self.parent, tombstone)) != after
+        ):
+            self._installer._rename_new(self.parent, tombstone, name)  # noqa: SLF001 -- Never overwrite a foreign arrival while restoring.
+            raise StartupHeldError("OLLAMA_PUBLICATION_WITHDRAWAL_OWNER_CHANGED")
+        os.unlink(tombstone, dir_fd=self.parent)
+        os.fsync(self.parent)
+        self._close_unlinked()
+
     def _discard_unshared_constructor_birth(self) -> None:
         if self.file is None:
             return

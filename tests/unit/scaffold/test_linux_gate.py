@@ -1502,7 +1502,7 @@ def test_arm64_spot_list_pins_atomic_batch_keys_and_signers() -> None:
         "tests/unit/adapters/binance/test_trade_face.py",
     )
     assert expected == ARM64_SPOT_TESTS
-    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 57
+    assert len(ARM64_SPOT_TESTS) == len(set(ARM64_SPOT_TESTS)) == 54
     for name in expected:
         assert (PROJECT_ROOT / name).is_file(), name
 

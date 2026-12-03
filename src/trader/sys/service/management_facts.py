@@ -34,6 +34,7 @@ from trader_domain.risk_intent import RiskBook, TimeInForce
 from trader_domain.risk_sizing import round_trip_cost_fraction
 
 if TYPE_CHECKING:
+    from trader.admin.ctl.market_source import BinanceMarketSource
     from trader.config.settings import Settings
     from trader.marketdata.session import MarketHub
     from trader.positions.manager import ManagementRecord
@@ -176,6 +177,7 @@ class NativePaperManagementFacts:
         risk: RiskGate,
         management: NativeManagementRuntime,
         source: NativePaperFinancialSource,
+        market: BinanceMarketSource,
         hub: MarketHub,
         clock_bundle: NativePaperClockBundle,
         settings: Settings,
@@ -197,14 +199,14 @@ class NativePaperManagementFacts:
             or values["_repository"] is not repository
             or values["_clock"] is not origin.clock
             or values["_runtime"] is not binding.runtime()
-            or origin.market._hub_required() is not hub
-            or origin.market._bundle is not clock_bundle
+            or market._hub_required() is not hub
+            or market._bundle is not clock_bundle
         ):
             raise NativeManagementFactsUnavailableError(
                 "PAPER_MANAGEMENT_FACTS_SAME_OWNERS_REQUIRED"
             )
         self.management, self.source, self.clock_bundle = management, source, clock_bundle
-        self.risk = risk
+        self.risk, self._native_market = risk, market
         self._origin, self._binding, self._repository = origin, binding, repository
         self._hub, self._market = hub, HubFacts(hub)
         self._max_age_ns = observation_facts_max_age_ns(settings)
@@ -225,7 +227,8 @@ class NativePaperManagementFacts:
             or values["_runtime"] is not binding.runtime()
             or self.management._owner._store is not origin.store
             or self.management._manager._risk is not self.risk
-            or origin.market._hub_required() is not self._hub
+            or self._native_market._hub_required() is not self._hub
+            or self._native_market._bundle is not self.clock_bundle
         ):
             raise NativeManagementFactsUnavailableError("PAPER_MANAGEMENT_FACTS_OWNER_RETIRED")
 

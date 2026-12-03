@@ -599,6 +599,7 @@ def _service_quote_inputs(
         risk=preview.risk,
         management=management,
         source=financial,
+        market=source,
         hub=market.hub,
         clock_bundle=clock,
         settings=inputs.settings,

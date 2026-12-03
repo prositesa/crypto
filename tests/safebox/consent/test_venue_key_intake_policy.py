@@ -3,6 +3,7 @@
 import json
 import sqlite3
 import threading
+from contextlib import closing
 from dataclasses import replace
 from pathlib import Path
 from typing import NoReturn
@@ -259,7 +260,7 @@ def test_committed_policy_integrity_failure_is_never_reported_as_absence(tmp_pat
         document = json.loads(str(row[0][0]))
         document["venue_key_intake"]["max_failures"] = 2
         # Corrupt only this owned on-disk public policy row, without its notary.
-        with sqlite3.connect(actual.path) as database:
+        with closing(sqlite3.connect(actual.path)) as database, database:
             database.execute(
                 "UPDATE ceiling_set SET document = ? WHERE version = 1",
                 (json.dumps(document, sort_keys=True, separators=(",", ":")),),

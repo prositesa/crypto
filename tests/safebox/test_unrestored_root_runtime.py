@@ -13,10 +13,12 @@ from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import replace
 from pathlib import Path
+from typing import TextIO
 
 import pytest
 from scripts.linux_uid_peer_fixture import FILESYSTEM_ROOT, start_sender
 
+from tests.safebox.vault.test_process_output import process_output_state as process_output_state  # noqa: PLC0414 -- Opt-in exact process-global restoration.
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader_safebox import bootstrap, sbx
 from trader_safebox.gate.admission import AcceptedConnection
@@ -24,6 +26,7 @@ from trader_safebox.gate.server import Listener, ListenerRetirementError, Server
 from trader_safebox.vault.clock import SystemClock
 from trader_safebox.vault.import_legacy import ImportOwner
 from trader_safebox.vault.init_owner import InitOwner
+from trader_safebox.vault.process_output import ProcessOutput, install_process_output
 from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, VaultKey
 
@@ -644,6 +647,7 @@ def test_bootstrap_entry_always_uses_unrestored_path_even_when_private_files_exi
     assert census(tmp_path) == before
 
 
+@pytest.mark.usefixtures("process_output_state")
 def test_bootstrap_retains_actual_owners_while_a_listener_worker_is_unretired(  # noqa: PLR0915 -- One owner lifetime and its physical retirement stay together.
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -712,6 +716,10 @@ def test_bootstrap_retains_actual_owners_while_a_listener_worker_is_unretired(  
         assert not current.is_wiped
         assert not following.is_wiped
         assert closes == []
+        output = install_process_output(sys.stdout, sys.stderr)
+        assert output.masker.mask(current.render_text()) == "***"
+        assert output.masker.mask(following.render_text()) == "***"
+        output.check()
     finally:
         release.set()
         if worker is not None:
@@ -728,6 +736,7 @@ def test_bootstrap_retains_actual_owners_while_a_listener_worker_is_unretired(  
     assert not worker.is_alive()
 
 
+@pytest.mark.usefixtures("process_output_state")
 @pytest.mark.parametrize("failure", ["maintenance", "owner-close"])
 def test_retained_import_intake_wipes_both_masters_on_owned_failure(
     monkeypatch: pytest.MonkeyPatch, failure: str
@@ -757,8 +766,115 @@ def test_retained_import_intake_wipes_both_masters_on_owned_failure(
     monkeypatch.setattr(sbx, "bootstrap_maintenance", fail_maintenance)
     if failure == "owner-close":
         monkeypatch.setattr(ImportOwner, "close", fail_close)
-    with pytest.raises(RuntimeError, match=r"^public import lifetime DATA failure$"):
-        bootstrap.main()
+    if failure == "maintenance":
+        with pytest.raises(RuntimeError, match=r"^public import lifetime DATA failure$"):
+            bootstrap.main()
+    else:
+        with pytest.raises(
+            BaseExceptionGroup, match="SBOX_BOOTSTRAP_AND_RETIREMENT_FAILED"
+        ) as failed:
+            bootstrap.main()
+        assert len(failed.value.exceptions) == 2
+        assert all(isinstance(error, RuntimeError) for error in failed.value.exceptions)
+        assert all(
+            str(error) == "public import lifetime DATA failure" for error in failed.value.exceptions
+        )
     assert len(observed) == 1
     assert current.is_wiped
     assert following.is_wiped
+
+
+@pytest.mark.usefixtures("process_output_state")
+def test_bootstrap_installs_before_fd3_and_preserves_all_original_cleanup_failures(  # noqa: PLR0915 -- One genuine startup/three-owner cleanup and key-wipe lifetime.
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    current, following = VaultKey(b"Q" * 32), VaultKey(b"R" * 32)
+    intake = KeyIntake(current, following, ())
+    current_text, following_text = current.render_text(), following.render_text()
+    installations: list[ProcessOutput] = []
+    reads: list[int] = []
+    closes: list[str] = []
+    primary = RuntimeError("synthetic original startup failure")
+    tls_error = OSError("synthetic tls cleanup failure")
+    init_error = ValueError("synthetic init cleanup failure")
+    import_error = RuntimeError("synthetic import cleanup failure")
+    original_install = install_process_output
+    original_tls = TlsInitOwner.close
+    original_init = InitOwner.close
+    original_import = ImportOwner.close
+
+    def install(stdout: TextIO, stderr: TextIO) -> ProcessOutput:
+        output = original_install(stdout, stderr)
+        installations.append(output)
+        return output
+
+    def native() -> None:
+        assert len(installations) == 1
+
+    def read(descriptor: int) -> KeyIntake:
+        assert len(installations) == 1
+        reads.append(descriptor)
+        return intake
+
+    def start(
+        _intake: KeyIntake,
+        _metadata: object,
+        importer: ImportOwner,
+        initializer: InitOwner,
+        tls: TlsInitOwner,
+        *,
+        setup_only: bool,
+    ) -> int:
+        assert not setup_only
+        output = installations[0]
+        assert output.masker.mask(current.render_text()) == "***"
+        assert output.masker.mask(following.render_text()) == "***"
+        assert not importer._closed
+        assert not initializer._closed
+        assert not tls._closed
+        raise primary
+
+    def close_tls(value: TlsInitOwner) -> None:
+        original_tls(value)
+        closes.append("tls")
+        raise tls_error
+
+    def close_init(value: InitOwner) -> None:
+        original_init(value)
+        closes.append("init")
+        raise init_error
+
+    def close_import(value: ImportOwner) -> None:
+        original_import(value)
+        closes.append("import")
+        raise import_error
+
+    monkeypatch.setattr(bootstrap, "install_process_output", install)
+    monkeypatch.setattr(bootstrap, "_native_process", native)
+    monkeypatch.setattr(bootstrap, "read_key_intake", read)
+    monkeypatch.setattr(bootstrap, "_start", start)
+    monkeypatch.setattr(TlsInitOwner, "close", close_tls)
+    monkeypatch.setattr(InitOwner, "close", close_init)
+    monkeypatch.setattr(ImportOwner, "close", close_import)
+    monkeypatch.setattr(sys, "argv", ["bootstrap.py"])
+    try:
+        with pytest.raises(
+            BaseExceptionGroup, match="SBOX_BOOTSTRAP_AND_RETIREMENT_FAILED"
+        ) as failed:
+            bootstrap.main()
+        assert failed.value.exceptions[0] is primary
+        cleanup = failed.value.exceptions[1]
+        assert isinstance(cleanup, BaseExceptionGroup)
+        assert cleanup.exceptions == (tls_error, init_error, import_error)
+        assert reads == [3]
+        assert closes == ["tls", "init", "import"]
+        assert current.is_wiped
+        assert following.is_wiped
+        output = install_process_output(sys.stdout, sys.stderr)
+        assert output is installations[0]
+        assert output.masker.mask(current_text) == "***"
+        assert output.masker.mask(following_text) == "***"
+        output.check()
+    finally:
+        current.wipe()
+        following.wipe()

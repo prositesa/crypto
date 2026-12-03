@@ -31,6 +31,7 @@ from trader_safebox.vault.init_owner import (
     InitOwner,
     verify_bound_state,
 )
+from trader_safebox.vault.process_output import ProcessOutput, install_process_output
 from trader_safebox.vault.tls_owner import TlsInitOwner
 from trader_safebox.vault.vaultkey import KeyIntake, read_key_intake
 
@@ -155,36 +156,45 @@ def _start(
 def _close_owners(
     tls_owner: TlsInitOwner | None, initializer: InitOwner | None, owner: ImportOwner | None
 ) -> None:
-    try:
-        if tls_owner is not None:
-            tls_owner.close()
-    finally:
-        try:
-            if initializer is not None:
-                initializer.close()
-        finally:
-            if owner is not None:
-                owner.close()
+    failures: list[BaseException] = []
+    for current in (tls_owner, initializer, owner):
+        if current is not None:
+            try:
+                current.close()
+            except BaseException as error:  # noqa: BLE001 -- Attempt all independent original owners.
+                failures.append(error)
+    if len(failures) == 1:
+        raise failures[0]
+    if failures:
+        raise BaseExceptionGroup("SBOX_BOOTSTRAP_OWNER_RETIREMENT_FAILED", failures)
 
 
-def main() -> int:  # noqa: PLR0912 -- One owner preserves distinct startup and retirement outcomes.
+def main() -> int:  # noqa: C901, PLR0912, PLR0915 -- One original bootstrap retains its output, key and retirement outcomes.
     intake = None
     owner = None
     initializer = None
     tls_owner = None
+    output: ProcessOutput | None = None
     owned_fd = True
     owners_unretired = False
+    primary: BaseException | None = None
+    failures: list[BaseException] = []
+    result = 78
     try:
         if tuple(sys.argv[1:]) not in {(), ("--tls-setup",)}:
             return 78
+        output = install_process_output(sys.stdout, sys.stderr)
         metadata = _native_process()
         owned_fd = False  # The existing parser owns/closes this exact descriptor on every path.
         intake = read_key_intake(_FD)
+        for key in (intake.current, intake.next):
+            if key is not None:
+                key.register_with(output.masker)
         # Missing/malformed keys never authorize normal mode or private state creation.
         owner = ImportOwner(intake, SystemClock())
         initializer = InitOwner(intake, SystemClock())
         tls_owner = TlsInitOwner(intake, SystemClock())
-        return _start(
+        result = _start(
             intake,
             metadata,
             owner,
@@ -192,30 +202,51 @@ def main() -> int:  # noqa: PLR0912 -- One owner preserves distinct startup and 
             tls_owner,
             setup_only=tuple(sys.argv[1:]) == ("--tls-setup",),
         )
-    except BaseException as error:
+    except BaseException as error:  # noqa: BLE001 -- Retire independent owners before reporting the original failure.
+        primary = error
         owners_unretired = sbx.bootstrap_retirement_unconfirmed(error)
-        if owners_unretired:
-            raise
-        if isinstance(error, ProcessGuardError):
-            sys.stderr.write("SBOX_PROCESS_GUARD_REFUSED\n")
-            return 78
-        if not isinstance(error, (OSError, ValueError)):
-            raise
-        return 78
     finally:
         try:
             if not owners_unretired:
                 try:
                     _close_owners(tls_owner, initializer, owner)
-                finally:
-                    if intake is not None:
-                        for key in (intake.current, intake.next):
-                            if key is not None:
+                except BaseException as error:  # noqa: BLE001 -- Preserve primary and cleanup together.
+                    failures.append(error)
+                if intake is not None:
+                    for key in (intake.current, intake.next):
+                        if key is not None:
+                            try:
                                 key.wipe()
+                            except BaseException as error:  # noqa: BLE001 -- Every owned key gets its independent wipe attempt.
+                                failures.append(error)
         finally:
             if owned_fd:
                 with suppress(OSError):
                     os.close(_FD)
+    # Keep output installed: pending owners and Python's eventual exception hooks
+    # still borrow its registered masker after this function returns or raises.
+    if output is not None:
+        try:
+            output.check()
+        except BaseException as error:  # noqa: BLE001 -- A hook fallback is not successful output.
+            failures.append(error)
+    if primary is not None:
+        if failures:
+            raise BaseExceptionGroup("SBOX_BOOTSTRAP_AND_RETIREMENT_FAILED", [primary, *failures])
+        if owners_unretired:
+            raise primary
+        if isinstance(primary, ProcessGuardError):
+            try:
+                sys.stderr.write("SBOX_PROCESS_GUARD_REFUSED\n")
+            except BaseException as error:  # noqa: BLE001 -- Retain the guard and output failure together.
+                raise BaseExceptionGroup("SBOX_BOOTSTRAP_OUTPUT_FAILED", [primary, error]) from None
+            return 78
+        if not isinstance(primary, (OSError, ValueError)):
+            raise primary
+        return 78
+    if failures:
+        raise BaseExceptionGroup("SBOX_BOOTSTRAP_RETIREMENT_FAILED", failures)
+    return result
 
 
 if __name__ == "__main__":

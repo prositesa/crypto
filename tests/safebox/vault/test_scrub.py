@@ -2,11 +2,12 @@
 
 import io
 
+import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from tests.safebox.vault.support import canary, leaked_fragments, renderings
-from trader_safebox.vault.scrub import Emitter, Masker
+from trader_safebox.vault.scrub import Emitter, EmitterOutputError, Masker
 from trader_safebox.vault.secret import Secret
 
 binary_values = st.binary(min_size=8, max_size=64)
@@ -134,3 +135,44 @@ def test_the_wall_only_knows_what_it_was_told() -> None:
     reversed_value = value[::-1]
     masker.add(value)
     assert reversed_value in masker.mask(f"backwards {reversed_value}")
+
+
+def test_emitter_text_write_preserves_consumed_count_without_adding_newlines() -> None:
+    value = canary()
+    masker = Masker()
+    masker.add(value)
+    stream = io.StringIO()
+    emitter = Emitter(stream, masker)
+    assert emitter.write(value + "!") == len(value) + 1
+    emitter.flush()
+    assert stream.getvalue() == "***!"
+    assert not emitter.output_failed
+
+
+@pytest.mark.parametrize("operation", ["write", "short_write", "bool_write", "flush"])
+def test_emitter_output_failure_is_sanitized_and_sticky(operation: str) -> None:
+    value = canary()
+
+    class Broken(io.StringIO):
+        def write(self, text: str) -> int:
+            if operation == "write":
+                raise OSError(value)
+            if operation == "short_write":
+                return len(text) - 1
+            if operation == "bool_write":
+                return True
+            return super().write(text)
+
+        def flush(self) -> None:
+            if operation == "flush":
+                raise OSError(value)
+            super().flush()
+
+    masker = Masker()
+    masker.add(value)
+    emitter = Emitter(Broken(), masker)
+    with pytest.raises(EmitterOutputError, match=r"^SBOX_OUTPUT_FAILED$") as failure:
+        emitter.line(value)
+    assert failure.value.__suppress_context__
+    assert value not in str(failure.value)
+    assert emitter.output_failed

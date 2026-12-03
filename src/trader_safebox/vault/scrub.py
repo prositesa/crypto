@@ -97,15 +97,51 @@ class Masker:
         return text
 
 
+class EmitterOutputError(OSError):
+    """Fixed output failure; the stream's possibly sensitive exception stays suppressed."""
+
+
 class Emitter:
-    """Writes lines to a text stream after masking them."""
+    """Mask complete text writes on one stream; no product lock spans output I/O."""
 
     def __init__(self, stream: TextIO, masker: Masker) -> None:
-        """Wrap ``stream``; ``masker`` is shared with the other emitter of one command run."""
+        """Share the existing process masker with the other emitter."""
         self._stream = stream
         self._masker = masker
+        self._output_failed = False
+
+    @property
+    def output_failed(self) -> bool:
+        """A sticky actual masking/write/flush failure, never a successful output claim."""
+        return self._output_failed
+
+    def write(self, text: str) -> int:
+        """Write once after masking; return consumed input characters like TextIO.write.
+
+        Separate writes are separate text inputs. Secret fragments split across
+        writes or lines, raw descriptors and C-level output are not covered here.
+        """
+        try:
+            masked = self._masker.mask(text)
+            if not isinstance(masked, str):
+                raise TypeError("SBOX_OUTPUT_REFUSED")  # noqa: TRY301 -- One fixed output boundary.
+            written = self._stream.write(masked)
+            if type(written) is not int or written != len(masked):
+                raise EmitterOutputError("SBOX_OUTPUT_FAILED")  # noqa: TRY301 -- Short output is an actual failure.
+        except BaseException:  # noqa: BLE001 -- Never echo an unsafe stream or masking exception.
+            self._output_failed = True
+            raise EmitterOutputError("SBOX_OUTPUT_FAILED") from None
+        return len(text)
+
+    def flush(self) -> None:
+        """Flush the same stream, retaining only a fixed outward failure."""
+        try:
+            self._stream.flush()
+        except BaseException:  # noqa: BLE001 -- Preserve failure without its possibly secret text.
+            self._output_failed = True
+            raise EmitterOutputError("SBOX_OUTPUT_FAILED") from None
 
     def line(self, text: str = "") -> None:
-        """Write one masked line."""
-        self._stream.write(self._masker.mask(text) + "\n")
-        self._stream.flush()
+        """Write one masked line and flush, preserving the original command API."""
+        self.write(text + "\n")
+        self.flush()

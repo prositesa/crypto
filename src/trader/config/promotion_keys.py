@@ -16,6 +16,8 @@ from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, cast
 
 from trader.config.registry import AnyKey, Key, ValueCheck, unset, with_default
 from trader.config.vocab import KeyClass
+from trader_domain.lab_vocab import INT64_MAX
+from trader_domain.learn_rollback import DAY_NS, HOUR_NS
 from trader_domain.promo_criteria import TEMPLATE_PLAN59, Gate, required_keys
 from trader_domain.promo_pin import (
     MEMBER_REQUIRED,
@@ -72,6 +74,24 @@ class BoolKeyFactory(Protocol):
 _LR: Final = "LEARNING_RESEARCH LR8.3/25/32/44; learning PLAN5.9/LE13; documented seed, calibrate"
 _BT21: Final = "P12 PLAN BT21 keys; P13 paper_gate.PaperGateThresholds cba435951c; calibrate"
 _LIVE: Final = "learning PLAN5.9/Q5/LE13; closing SIMPLIFY-LEARNING-20261126; one LIVE probation"
+_MAJOR_DURATION_SOURCE: Final = (
+    "learning PLAN5.9/LE13, SIMPLIFY-LEARNING-20261126 LE13-DEMOTE; "
+    "LEARNING_RESEARCH8.5; approved HUMAN seed"
+)
+_MAJOR_DURATION_SEEDS: Final = MappingProxyType(
+    {
+        "promo.demote.exec_incidents.window_days": Decimal(30),
+        "promo.demote.aal.max_hours": Decimal(72),
+        "promo.demote.dq.max_hours": Decimal(12),
+    }
+)
+_MAJOR_DURATION_LIMITS: Final = MappingProxyType(
+    {
+        "promo.demote.exec_incidents.window_days": Decimal(INT64_MAX // DAY_NS),
+        "promo.demote.aal.max_hours": Decimal(INT64_MAX // HOUR_NS),
+        "promo.demote.dq.max_hours": Decimal(INT64_MAX // HOUR_NS),
+    }
+)
 RELATIVE_LIVE_CAP: Final = "promo.alloc.live.cap_fraction"
 MIN_N_FLOOR: Final = "inv.evidence.min_n_floor"
 PROBATION_TRADES: Final = "promo.probation.min_trades"
@@ -92,6 +112,7 @@ _CONTROL_SEEDS: Final = MappingProxyType(
         "promo.gate.vs_champion.noworse_metrics": Decimal("0.10"),
         "promo.gate.vs_champion.min_improvement": Decimal(0),
         "promo.tail_q": Decimal("0.05"),
+        **_MAJOR_DURATION_SEEDS,
     }
 )
 _MEMBERS: Final = (
@@ -202,6 +223,7 @@ def _number_key(factory: DecimalKeyFactory, native: str, seed: Decimal | str) ->
             "promo.persistence_windows",
             "promo.eval_interval_s",
             "promo.cooldown_s.after_demotion",
+            *_MAJOR_DURATION_SEEDS,
         }
         or native.startswith("promo.min_dwell_s.")
     )
@@ -214,18 +236,24 @@ def _number_key(factory: DecimalKeyFactory, native: str, seed: Decimal | str) ->
     key = factory(
         native.lower(),
         default=seed if type(seed) is Decimal else Decimal(0),
-        source=_LR,
+        source=_MAJOR_DURATION_SOURCE if native in _MAJOR_DURATION_SEEDS else _LR,
         ge=Decimal(1)
         if native == "promo.persistence_windows"
         else Decimal(0)
         if nonnegative
         else None,
         gt=Decimal(0)
-        if native in {"promo.ci_level", "promo.tail_q", "promo.handover.champion_share"}
+        if native
+        in {
+            "promo.ci_level",
+            "promo.tail_q",
+            "promo.handover.champion_share",
+            "promo.demote.exec_incidents.window_days",
+        }
         else None,
         le=Decimal(1)
         if suffix in _FRACTIONS or native == "promo.handover.champion_share"
-        else None,
+        else _MAJOR_DURATION_LIMITS.get(native),
     )
     waiver = (
         native.startswith("promo.gate.")

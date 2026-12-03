@@ -6,7 +6,9 @@ their existence nor HUMAN provenance. Until that source join exists, its native
 source remains unavailable; hashes and references do not release HOLD.
 """
 
+from collections.abc import Mapping
 from dataclasses import replace
+from decimal import Decimal
 from hashlib import sha256
 from typing import Annotated, Final, Literal, Self, cast
 
@@ -16,6 +18,24 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.lab_vocab import INT64_MAX, LabModel, Ref
 from trader_domain.learn_rollback import MajorPolicy, RollbackPolicy
 from trader_domain.risk_records import Sha256Hex
+
+_POLICY_KEYS: Final = (
+    "promo.demote.exec_incidents.window_days",
+    "promo.demote.aal.max_hours",
+    "promo.demote.dq.max_hours",
+)
+
+
+def major_policy_from_values(values: Mapping[str, object], *, policy_hash: str) -> MajorPolicy:
+    """Read only the actual effective/pinned values; a missing key has no fallback."""
+    result: list[Decimal] = []
+    for key in _POLICY_KEYS:
+        value = values.get(key)
+        if type(value) is not Decimal:
+            raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
+        result.append(value)
+    return MajorPolicy(policy_hash, *result)
+
 
 MAX_MONITOR_POLICY_SOURCES: Final = 32
 """Engineering allocation cap for provenance references, not a policy threshold."""

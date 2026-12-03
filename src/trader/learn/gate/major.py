@@ -8,14 +8,15 @@ This module opens nothing and owns no monitor, timer, queue, state or effect ACK
 
 import hashlib
 import re
-from collections.abc import Mapping
 from dataclasses import dataclass
-from decimal import Decimal
 from typing import Annotated, Final, Literal
 
 from pydantic import Field
 
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
+from trader_domain.learn_monitor_policy import (
+    major_policy_from_values as major_policy_from_values,  # noqa: PLC0414
+)
 from trader_domain.learn_rollback import (
     MajorCondition,
     MajorCoverage,
@@ -34,11 +35,6 @@ from trader_domain.learn_rollback import (
 MAX_MAJOR_SOURCE_BYTES: Final = 262_144
 MAX_MAJOR_SOURCES: Final = 4
 _HASH: Final = re.compile(r"[0-9a-f]{64}")
-_POLICY_KEYS: Final = (
-    "promo.demote.exec_incidents.window_days",
-    "promo.demote.aal.max_hours",
-    "promo.demote.dq.max_hours",
-)
 
 
 class ProtectionInput(LabModel):
@@ -98,17 +94,6 @@ class OriginalMajorSource:
             raise ValueError("MAJOR_ORIGINAL_SOURCE_HASH_REFUSED")
         if type(self.source_ref) is not str or not self.source_ref:
             raise ValueError("MAJOR_ORIGINAL_SOURCE_REF_REQUIRED")
-
-
-def major_policy_from_values(values: Mapping[str, object], *, policy_hash: str) -> MajorPolicy:
-    """Read only the actual effective/pinned values; a missing key has no fallback."""
-    result: list[Decimal] = []
-    for key in _POLICY_KEYS:
-        value = values.get(key)
-        if type(value) is not Decimal:
-            raise ValueError(f"SYS.POLICY_INCOMPLETE: {key}")
-        result.append(value)
-    return MajorPolicy(policy_hash, *result)
 
 
 def _decode(original: OriginalMajorSource) -> tuple[MajorSource, MajorPayload]:

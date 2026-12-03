@@ -35,7 +35,7 @@ _DATABASES: Final = frozenset({"core.db", "paper.db"})
 
 
 class VerificationBusyError(RuntimeError):
-    """This verifier still owns an actual admitted read, including its cleanup."""
+    """This verifier owns an active read or a retained failure awaiting retirement."""
 
 
 def _monotonic(owner: WriterThread) -> int:
@@ -99,12 +99,19 @@ class AuditVerification:
         self._state = Lock()
         self._active = False
         self._last_completed: VerificationReceipt | None = None
+        self._retained_failure: BaseExceptionGroup[BaseException] | None = None
         self._last_daily_day: int | None = None
 
     @property
     def core_owner(self) -> WriterThread:
         """Original retained Store owner; identity only, no I/O or new custody."""
         return self._owner
+
+    @property
+    def retained_failure(self) -> BaseExceptionGroup[BaseException] | None:
+        """Actual read failure plus cancellation retained across the original client barrier."""
+        with self._state:
+            return self._retained_failure
 
     @property
     def last_completed(self) -> VerificationReceipt | None:
@@ -138,6 +145,8 @@ class AuditVerification:
         return await self._run(full=full, daily_day=None)
 
     def _admit(self) -> None:
+        if self._retained_failure is not None:
+            raise VerificationBusyError("AUDIT_VERIFICATION_RETIREMENT_REQUIRED")
         if self._active:
             raise VerificationBusyError("AUDIT_VERIFICATION_BUSY")
         self._active = True
@@ -160,10 +169,14 @@ class AuditVerification:
                     head = await _finish(task)
                 except BaseException as failure:  # noqa: BLE001 -- Retain, never suppress, both failures.
                     # Both the cancellation and actual failed verification stay visible.
-                    raise BaseExceptionGroup(
-                        "audit verification failed while cancellation was pending",
-                        [error, failure],
-                    ) from None
+                    combined = BaseExceptionGroup(
+                        "audit verification failed while cancellation was pending", [error, failure]
+                    )
+                    with self._state:
+                        # The first unobserved failure holds admission until owner retirement.
+                        if self._retained_failure is None:
+                            self._retained_failure = combined
+                    raise combined from None
             finished = _monotonic(self._owner)
             receipt = VerificationReceipt(head, now(self._owner.clock), finished - started, full)
             with self._state:

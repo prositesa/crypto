@@ -174,6 +174,7 @@ async def test_cancellation_joins_original_read_retains_its_result_and_excludes_
     completed = verifier.last_completed
     assert completed is not None
     assert completed.head == expected
+    assert verifier.retained_failure is None
     assert (await verifier.verify()).head == expected
 
 
@@ -207,7 +208,19 @@ async def test_cancelled_read_failure_remains_visible_and_does_not_publish_a_res
             await task
     assert any(isinstance(error, asyncio.CancelledError) for error in observed.value.exceptions)
     assert failure in observed.value.exceptions
+    assert verifier.retained_failure is observed.value
     assert verifier.last_completed is None
+    # Repeated requests cannot create another read or grow the retained exception tree.
+    for _ in range(3):
+        with pytest.raises(VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"):
+            await verifier.verify(full=True)
+        clock = owner.clock
+        assert type(clock) is ManualClock
+        clock.advance_ns(DAY_NS)
+        with pytest.raises(VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"):
+            await verifier.run_due()
+        assert verifier.retained_failure is observed.value
+        assert observed.value.exceptions == (observed.value.exceptions[0], failure)
 
 
 @pytest.mark.asyncio

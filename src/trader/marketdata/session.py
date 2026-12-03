@@ -43,6 +43,7 @@ import asyncio
 import math
 from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
+from decimal import Decimal
 from types import MappingProxyType
 from typing import Any, Final, Self
 
@@ -101,7 +102,7 @@ from trader.marketdata.restmeter import MeteredRest
 from trader.marketdata.settings import DEPTH_SNAPSHOT_LIMITS, MarketSettings
 from trader.marketdata.snapshots import BookGenerationHook, SchedulerCounters, SnapshotScheduler
 from trader.marketdata.state import KlineHandler, ListingApplied, MarketStateStore, MarketViewImpl
-from trader.marketdata.subscriptions import ConnectionKey, SubscriptionManager
+from trader.marketdata.subscriptions import ConnectionKey, PlanIssue, SubscriptionManager
 from trader.marketdata.supervisor import (
     ConnectionSupervisor,
     LinkListener,
@@ -121,6 +122,15 @@ from trader.marketdata.universe import (
     UniverseTracker,
     UniverseUpdate,
     WatchResult,
+)
+from trader.marketdata.warm import WarmBooks
+from trader.marketdata.watch import (
+    HotMember,
+    WatchControl,
+    WatchLease,
+    WatchPriority,
+    WatchRefusalReason,
+    WatchRefused,
 )
 from trader_domain.clock import NS_PER_MS, NS_PER_S, Clock, OffsetEstimate
 from trader_domain.clock_service import ClockOffsetSnapshotReader, OwnedClockService
@@ -158,6 +168,7 @@ from trader_domain.market_source import (
     _SourceOperations,
 )
 from trader_domain.order_book import BookState, DepthSnapshot
+from trader_domain.risk_inputs import DepthSample
 from trader_domain.stream_seam import StreamTransport
 from trader_domain.trade_display import (
     TradeDisplayChange,
@@ -235,6 +246,8 @@ class HubParts:
     candles: CandleFactsSource | None = None
     stats: QuoteStatistics24hRest | None = field(default=None, kw_only=True)
     display_rest: TradeDisplayRest | None = field(default=None, kw_only=True)
+    hot_watch: WatchControl | None = field(default=None, kw_only=True)
+    warm_symbols: Callable[[], Sequence[str] | None] | None = field(default=None, kw_only=True)
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
@@ -252,9 +265,17 @@ class HubConfig:
     policy: QualityPolicy
     origins: Mapping[StreamHost, str]
     history: HistorySettings | None = None
+    partial_max_age_ns: int | None = None
+    warm_refresh_ns: int | None = None
 
     def __post_init__(self) -> None:
         """Refuse a configuration that could never connect."""
+        for name, value in (
+            ("partial_max_age_ns", self.partial_max_age_ns),
+            ("warm_refresh_ns", self.warm_refresh_ns),
+        ):
+            if value is not None and (type(value) is not int or value <= 0):
+                raise ValueError(f"{name} must be an explicit positive int")
         if StreamHost.FSTREAM not in self.origins:
             raise ValueError("the fstream origin is required")
         if self.settings.coinm_host not in self.origins:
@@ -565,6 +586,89 @@ class _Books:
         return self.links.get(symbol)
 
 
+class WarmPlanRefusedError(ValueError):
+    """The original catalog refused the complete proposed warm plan; old source stays installed."""
+
+    def __init__(self, issues: tuple[PlanIssue, ...]) -> None:
+        self.issues = issues
+        super().__init__("whole warm subscription plan was refused")
+
+
+class HubWatchLease:
+    """Actual attached resource handle: every mutation routes through original Hub admission.
+
+    The underlying pure-policy reference is private; no public operation exposes or mutates it
+    without the same physical book/stream preflight and replan. Pure WatchLease remains separate.
+    """
+
+    def __init__(self, hub: "MarketHub", lease: WatchLease) -> None:
+        self._hub, self._lease = hub, lease
+
+    @property
+    def symbol(self) -> str:
+        return self._lease.symbol
+
+    @property
+    def owner(self) -> str:
+        return self._lease.owner
+
+    @property
+    def reason(self) -> str:
+        return self._lease.reason
+
+    @property
+    def evicted(self) -> tuple[str, ...]:
+        return self._lease.evicted
+
+    @property
+    def active(self) -> bool:
+        return self._lease.active
+
+    @property
+    def priority(self) -> WatchPriority:
+        return self._lease.priority
+
+    def pin(self, priority: WatchPriority) -> bool | WatchRefused:
+        return self.pin_in(self._hub, priority)
+
+    def unpin(self) -> bool:
+        return self.unpin_in(self._hub)
+
+    def unwatch(self) -> bool:
+        return self.unwatch_in(self._hub)
+
+    def pin_in(self, hub: "MarketHub", priority: WatchPriority) -> bool | WatchRefused:
+        """Facade delegation still uses the target Hub's actual policy ownership/admission."""
+        return hub.pin_hot(self._lease, priority)
+
+    def unpin_in(self, hub: "MarketHub") -> bool:
+        return hub.unpin_hot(self._lease)
+
+    def unwatch_in(self, hub: "MarketHub") -> bool:
+        return hub.unwatch_hot(self._lease)
+
+
+class _HubWatchControl:
+    """Actual original-hub enrollment facade over its single owned policy instance."""
+
+    def __init__(self, hub: "MarketHub") -> None:
+        self._hub = hub
+
+    def watch(
+        self, symbol: str, priority: WatchPriority, reason: str, *, owner: str
+    ) -> HubWatchLease | WatchRefused:
+        return self._hub.enroll_hot(symbol, priority, reason, owner=owner)
+
+    def pin(self, lease: HubWatchLease, priority: WatchPriority) -> bool | WatchRefused:
+        return lease.pin_in(self._hub, priority)
+
+    def unpin(self, lease: HubWatchLease) -> bool:
+        return lease.unpin_in(self._hub)
+
+    def unwatch(self, lease: HubWatchLease) -> bool:
+        return lease.unwatch_in(self._hub)
+
+
 class MarketHub:
     """The market data hub (see the module docstring)."""
 
@@ -577,7 +681,7 @@ class MarketHub:
         self._settings = settings
         self._policy = policy
         self._catalog = parts.catalog
-        self._assemble_native_events(parts)
+        self._assemble_native_events(parts, config)
         self._rest_pool = parts.rest_pool
         self._urgent_reserve = urgent_weight_reserve(
             settings.book_max_symbols, settings.book_snapshot_limit
@@ -701,7 +805,7 @@ class MarketHub:
         self._epoch_handled = 0
         self._starts = 0
 
-    def _assemble_native_events(self, parts: HubParts) -> None:
+    def _assemble_native_events(self, parts: HubParts, config: HubConfig) -> None:
         self._clock_service = parts.clock_service
         self._broker = EventBroker()
         self._native_events = NativeEventPublisher(
@@ -712,6 +816,35 @@ class MarketHub:
                 else None
             ),
         )
+        self._assemble_tiers(parts, config)
+
+    def _assemble_tiers(self, parts: HubParts, config: HubConfig) -> None:
+        self._hot_policy = parts.hot_watch
+        self._hot_facade = None if parts.hot_watch is None else _HubWatchControl(self)
+        self._warm_provider = parts.warm_symbols
+        self._warm_refresh_ns = config.warm_refresh_ns
+        self._warm_due_ns: int | None = None
+        self._warm_symbols: tuple[str, ...] = ()
+        self._warm_plan_issues: tuple[PlanIssue, ...] = ()
+        self._hot_requested: tuple[str, ...] = ()
+        self._tier_mutating = False
+        if parts.warm_symbols is not None and config.warm_refresh_ns is None:
+            raise ValueError("warm eligibility requires its actual refresh interval")
+        if (
+            parts.hot_watch is not None or parts.warm_symbols is not None
+        ) and config.partial_max_age_ns is None:
+            raise ValueError("tier attachment requires actual partial-depth freshness settings")
+        self._warm_books = (
+            None
+            if config.partial_max_age_ns is None
+            else WarmBooks(
+                catalog=parts.catalog,
+                decoder=parts.decoder,
+                max_age_ns=config.partial_max_age_ns,
+                on_gap=self._native_events.report_gap,
+            )
+        )
+        self._native_events.set_partial_sink(self._warm_books)
 
     def _assemble_public_views(self, parts: HubParts) -> None:
         self._trade_projection = TradeDisplayProjection(
@@ -1273,26 +1406,248 @@ class MarketHub:
         self._watch_report = self._tracker.watch(names)
 
     def _replan(self) -> None:
-        """Give the supervisor the plans and the synchroniser the books for the watch set."""
+        """Give the original supervisor/synchroniser the complete legacy and tier interests."""
         physical = self._trade_selections.physical_watches(self._tracker.watched)
-        self._physical_watched = physical
-        watched = tuple(s for s in physical if s not in self._paused)
-        self._trade_owner.selection_changed()
-        self._supervisor.set_plans(
-            self._manager.build(
-                self._tracker,
-                watched,
-                self._tracker.reference_symbols(),
-                display_enabled=self._display_enabled,
-                detail_symbols=tuple(
-                    s for s in self._trade_selections.selected if s not in self._paused
-                ),
-            )
+        hot = () if self._hot_policy is None else self._hot_policy.hot_symbols
+        pins = () if self._hot_policy is None else self._hot_policy.diff_book_symbols
+        books = tuple(dict.fromkeys((*physical, *pins)))
+        if len(books) > self._settings.book_max_symbols:
+            raise ValueError("hot pins exceed original book.max_symbols allocation")
+        self._physical_watched = tuple(dict.fromkeys((*physical, *hot)))
+        watched = tuple(s for s in books if s not in self._paused)
+        hot = tuple(s for s in hot if s not in self._paused)
+        warm = tuple(s for s in self._warm_symbols if s not in self._paused)
+        plans = self._manager.build(
+            self._tracker,
+            watched,
+            self._tracker.reference_symbols(),
+            display_enabled=self._display_enabled,
+            detail_symbols=tuple(
+                s for s in self._trade_selections.selected if s not in self._paused
+            ),
+            hot_symbols=hot,
+            warm_symbols=warm,
         )
+        self._trade_owner.selection_changed()
+        self._supervisor.set_plans(plans)
+        requested_hot = () if self._hot_policy is None else self._hot_policy.hot_symbols
+        for symbol in self._hot_requested:
+            if symbol not in requested_hot:
+                self._native_events.demoted(symbol, self._clock.monotonic_ns())
+        self._hot_requested = requested_hot
         targets = book_targets(self._tracker, watched, self._catalog, self._settings)
         self._sync.set_targets(targets)
         self._books.links = {target.symbol: target.link for target in targets}
+        if self._warm_books is not None:
+            self._warm_books.set_interest(
+                warm_symbols=warm, hot_symbols=hot, at_mono_ns=self._clock.monotonic_ns()
+            )
         self._track_candles()
+
+    @property
+    def watch_control(self) -> _HubWatchControl | None:
+        """Configured actual hub attachment, absent until caller supplies original policy/budget."""
+        return self._hot_facade
+
+    def _preflight_hot(self, symbol: str, members: tuple[HotMember, ...]) -> WatchRefused | None:
+        record = self._tracker.record(symbol)
+        if record is None or not record.is_trading:
+            return WatchRefused(symbol, WatchRefusalReason.SOURCE_UNAVAILABLE)
+        physical = self._trade_selections.physical_watches(self._tracker.watched)
+        pins = tuple(item.symbol for item in members if item.priority <= WatchPriority.PIN_PLAN)
+        books = tuple(dict.fromkeys((*physical, *pins)))
+        if len(books) > self._settings.book_max_symbols:
+            return WatchRefused(symbol, WatchRefusalReason.BOOK_CAPACITY)
+        hot = tuple(item.symbol for item in members if item.symbol not in self._paused)
+        plans = self._manager.build(
+            self._tracker,
+            tuple(item for item in books if item not in self._paused),
+            self._tracker.reference_symbols(),
+            display_enabled=self._display_enabled,
+            detail_symbols=tuple(
+                item for item in self._trade_selections.selected if item not in self._paused
+            ),
+            hot_symbols=hot,
+            warm_symbols=self._warm_symbols,
+        )
+        if plans.issues:
+            return WatchRefused(symbol, WatchRefusalReason.PLAN_REFUSED)
+        return None
+
+    def enroll_hot(
+        self, symbol: str, priority: WatchPriority, reason: str, *, owner: str
+    ) -> HubWatchLease | WatchRefused:
+        if self._tier_mutating:
+            raise RuntimeError("tier mutation is already in progress")
+        self._tier_mutating = True
+        try:
+            result = self._enroll_hot(symbol, priority, reason, owner=owner)
+            return HubWatchLease(self, result) if isinstance(result, WatchLease) else result
+        finally:
+            self._tier_mutating = False
+
+    def _enroll_hot(
+        self, symbol: str, priority: WatchPriority, reason: str, *, owner: str
+    ) -> WatchLease | WatchRefused:
+        policy = self._hot_policy
+        if policy is None:
+            return WatchRefused(symbol, WatchRefusalReason.SOURCE_UNAVAILABLE)
+        proposed = policy.prospective(symbol, priority)
+        if isinstance(proposed, WatchRefused):
+            return proposed
+        refused = self._preflight_hot(symbol, proposed)
+        if refused is not None:
+            return refused
+        result = policy.watch(symbol, priority, reason, owner=owner)
+        if isinstance(result, WatchLease):
+            self._replan()
+        return result
+
+    def pin_hot(self, lease: WatchLease, priority: WatchPriority) -> bool | WatchRefused:
+        if self._tier_mutating:
+            raise RuntimeError("tier mutation is already in progress")
+        self._tier_mutating = True
+        try:
+            return self._pin_hot(lease, priority)
+        finally:
+            self._tier_mutating = False
+
+    def _pin_hot(self, lease: WatchLease, priority: WatchPriority) -> bool | WatchRefused:
+        policy = self._hot_policy
+        if policy is None:
+            return WatchRefused(lease.symbol, WatchRefusalReason.SOURCE_UNAVAILABLE)
+        if not lease.active:
+            return False
+        refused = self._preflight_hot(lease.symbol, policy.prospective_pin(lease, priority))
+        if refused is not None:
+            return refused
+        changed = policy.pin(lease, priority)
+        if changed:
+            self._replan()
+        return changed
+
+    def unpin_hot(self, lease: WatchLease) -> bool:
+        if self._tier_mutating:
+            raise RuntimeError("tier mutation is already in progress")
+        self._tier_mutating = True
+        try:
+            return self._unpin_hot(lease)
+        finally:
+            self._tier_mutating = False
+
+    def _unpin_hot(self, lease: WatchLease) -> bool:
+        if self._hot_policy is None:
+            raise RuntimeError("hot watch is not configured")
+        changed = self._hot_policy.unpin(lease)
+        if changed:
+            self._replan()
+        return changed
+
+    def unwatch_hot(self, lease: WatchLease) -> bool:
+        if self._tier_mutating:
+            raise RuntimeError("tier mutation is already in progress")
+        self._tier_mutating = True
+        try:
+            return self._unwatch_hot(lease)
+        finally:
+            self._tier_mutating = False
+
+    def _unwatch_hot(self, lease: WatchLease) -> bool:
+        if self._hot_policy is None:
+            raise RuntimeError("hot watch is not configured")
+        changed = self._hot_policy.unwatch(lease)
+        if changed:
+            self._replan()
+        return changed
+
+    def set_warm_symbols(self, symbols: Sequence[str]) -> None:
+        if self._tier_mutating:
+            raise RuntimeError("tier mutation is already in progress")
+        self._tier_mutating = True
+        try:
+            self._set_warm_symbols(symbols)
+        finally:
+            self._tier_mutating = False
+
+    def _set_warm_symbols(self, symbols: Sequence[str]) -> None:
+        """Consume the actual P4/Tier-C eligibility producer, never infer the volume floor here."""
+        if self._warm_books is None:
+            raise RuntimeError("partial-depth settings are not configured")
+        names = tuple(dict.fromkeys(symbols))
+        for symbol in names:
+            record = self._tracker.record(symbol)
+            if record is None or not record.is_trading:
+                raise ValueError("warm interest requires actual listed TRADING symbols")
+        physical = self._trade_selections.physical_watches(self._tracker.watched)
+        hot = () if self._hot_policy is None else self._hot_policy.hot_symbols
+        pins = () if self._hot_policy is None else self._hot_policy.diff_book_symbols
+        books = tuple(dict.fromkeys((*physical, *pins)))
+        plans = self._manager.build(
+            self._tracker,
+            tuple(symbol for symbol in books if symbol not in self._paused),
+            self._tracker.reference_symbols(),
+            display_enabled=self._display_enabled,
+            detail_symbols=tuple(
+                symbol for symbol in self._trade_selections.selected if symbol not in self._paused
+            ),
+            hot_symbols=tuple(symbol for symbol in hot if symbol not in self._paused),
+            warm_symbols=tuple(symbol for symbol in names if symbol not in self._paused),
+        )
+        if plans.issues:
+            self._warm_plan_issues = plans.issues
+            raise WarmPlanRefusedError(plans.issues)
+        self._warm_symbols = names
+        self._warm_plan_issues = ()
+        self._replan()
+
+    @property
+    def warm_plan_issues(self) -> tuple[PlanIssue, ...]:
+        """Last warm proposal's actual catalog refusal, not source health or trading authority."""
+        return self._warm_plan_issues
+
+    def partial_depth(
+        self,
+        symbol: str,
+        *,
+        band_fraction: Decimal,
+        contract_size: Decimal | None,
+        contract_value: Decimal | None,
+    ) -> DepthSample | None:
+        """Original partial snapshot arithmetic; no LocalBook or financial authority is invented."""
+        warm = self._warm_books
+        record = self._tracker.record(symbol)
+        if warm is None or record is None or not record.is_trading:
+            return None
+        current = (
+            self._clock_service.offset_snapshot()
+            if isinstance(self._clock_service, ClockOffsetSnapshotReader)
+            else None
+        )
+        return warm.read(
+            symbol,
+            now_mono_ns=self._clock.monotonic_ns(),
+            now_utc_ns=self._clock.now_utc_ns(),
+            current_clock=current,
+            band_fraction=band_fraction,
+            contract_size=contract_size,
+            contract_value=contract_value,
+        )
+
+    def _refresh_warm(self, now: int) -> None:
+        provider, interval = self._warm_provider, self._warm_refresh_ns
+        if provider is None or interval is None:
+            return
+        if self._warm_due_ns is not None and now < self._warm_due_ns:
+            return
+        selected = provider()
+        self._warm_due_ns = now + interval
+        if selected is not None:
+            try:
+                self.set_warm_symbols(selected)
+            except WarmPlanRefusedError:
+                # The typed rejection remains visible through warm_plan_issues. This proposal
+                # must not stop the original publisher/supervisor or busy-retry every tick.
+                return
 
     def _track_candles(self) -> None:
         """Keep candles for the watch set (a symbol that left it loses its bars)."""
@@ -1423,6 +1778,7 @@ class MarketHub:
 
     def _maintain(self, now: int) -> None:
         """Handle an invalidation the supervisor made; end the pauses of resubscribed symbols."""
+        self._refresh_warm(now)
         if self._store.epoch != self._epoch_handled:
             self._clock_sync.invalidate()
             self._epoch_handled = self._store.epoch

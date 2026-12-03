@@ -71,6 +71,7 @@ from trader_domain.market_ports import (
     SessionEvent,
     StreamCatalog,
     StreamDecoder,
+    StreamEnvelopeReader,
     UnknownEvent,
     Waiter,
 )
@@ -367,6 +368,7 @@ def test_the_decoded_frame_type_is_the_closed_union_of_supported_variants() -> N
         "ControlReply",
         "BookTopEvent",
         "DepthEvent",
+        "PartialDepthEvent",
         "MarkPriceEvents",
         "KlineEvent",
         "SessionEvent",
@@ -446,6 +448,7 @@ SURFACES: dict[type, set[str]] = {
         "build_book_ticker",
         "build_all_book_tickers",
         "build_depth",
+        "build_partial_depth",
         "build_mark_price",
         "build_all_mark_prices",
         "build_kline",
@@ -456,6 +459,7 @@ SURFACES: dict[type, set[str]] = {
     },
     QuoteStatistics24hRest: {"fetch_usdm_quote_statistics_24h_observed"},
     StreamDecoder: {"decode"},
+    StreamEnvelopeReader: {"stream_name"},
     ListingSource: {"listing", "record", "fetched_mono_ns"},
     Waiter: {"wait_until"},
     RateLimitSink: {"record_throttle", "ban"},
@@ -497,7 +501,13 @@ def test_the_rest_port_is_seven_coroutines_named_fetch() -> None:
 
 
 def test_only_the_waiter_is_a_coroutine_among_the_other_ports() -> None:
-    for protocol in (StreamCatalog, StreamDecoder, ListingSource, RateLimitSink):
+    for protocol in (
+        StreamCatalog,
+        StreamDecoder,
+        StreamEnvelopeReader,
+        ListingSource,
+        RateLimitSink,
+    ):
         assert not any(inspect.iscoroutinefunction(m) for m in methods_of(protocol).values())
     assert not any(inspect.iscoroutinefunction(m) for m in methods_of(MarketView).values())
     assert not any(inspect.iscoroutinefunction(m) for m in methods_of(MarketEventSink).values())
@@ -507,6 +517,11 @@ def test_only_the_waiter_is_a_coroutine_among_the_other_ports() -> None:
 def test_the_catalog_signature_pins_the_speeds_and_the_canary() -> None:
     methods = methods_of(StreamCatalog)
     assert list(inspect.signature(methods["build_depth"]).parameters) == [
+        "self",
+        "symbol",
+        "speed_ms",
+    ]
+    assert list(inspect.signature(methods["build_partial_depth"]).parameters) == [
         "self",
         "symbol",
         "speed_ms",
@@ -571,6 +586,7 @@ def test_the_module_exports_what_the_plan_names() -> None:
         "MarketRest",
         "StreamCatalog",
         "StreamDecoder",
+        "StreamEnvelopeReader",
         "ListingSource",
         "Waiter",
         "RateLimitSink",
@@ -580,6 +596,7 @@ def test_the_module_exports_what_the_plan_names() -> None:
         "ControlReply",
         "BookTopEvent",
         "DepthEvent",
+        "PartialDepthEvent",
         "MarkPriceEvents",
         "KlineEvent",
         "SessionEvent",
@@ -651,6 +668,9 @@ class FakeCatalog:
 
     def build_depth(self, symbol: str, speed_ms: int) -> str:
         return f"{symbol.lower()}@depth@{speed_ms}ms"
+
+    def build_partial_depth(self, symbol: str, speed_ms: int) -> str:
+        return f"{symbol.lower()}@depth20@{speed_ms}ms"
 
     def build_mark_price(self, symbol: str, speed_s: int) -> str:
         return f"{symbol.lower()}@markPrice@{speed_s}s"
@@ -775,6 +795,7 @@ def test_the_fakes_satisfy_the_protocols_and_work_as_written() -> None:
     asyncio.run(run())
     gc.collect()
     assert catalog.build_depth("BTCUSDT", 100) == "btcusdt@depth@100ms"
+    assert catalog.build_partial_depth("BTCUSDT", 100) == "btcusdt@depth20@100ms"
     assert catalog.route_for(StreamHost.FSTREAM, StreamKind.DEPTH) is StreamRoute.PUBLIC
     assert catalog.plan_frames(["a", "b"]) == (("a", "b"),)
     assert isinstance(decoder.decode("{}"), MalformedFrame)

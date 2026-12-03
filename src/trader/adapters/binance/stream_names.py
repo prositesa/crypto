@@ -56,6 +56,9 @@ DEPTH_SUFFIX_BY_SPEED_MS: Final = MappingProxyType({100: "@100ms", 250: "", 500:
 """Diff depth: speed in ms to name suffix. 250 is the default speed and has NO suffix (LIVE:
 ``@250ms`` is acknowledged and silent)."""
 
+PARTIAL_DEPTH_SUFFIX_BY_SPEED_MS: Final = MappingProxyType({100: "@100ms", 500: "@500ms"})
+"""OP4 selects depth20 at 100 ms hot or 500 ms warm; neither is a default."""
+
 MARK_SUFFIX_BY_SPEED_S: Final = MappingProxyType({1: "@1s", 3: ""})
 """Mark price: speed in seconds to name suffix. 3 is the default speed and has NO suffix (LIVE:
 ``@3s`` is acknowledged and silent)."""
@@ -72,6 +75,7 @@ _ALL_MARK: Final = "!markPrice@arr"
 _SESSION: Final = "tradingSession"
 _BOOK: Final = "bookTicker"
 _DEPTH: Final = "depth"
+_PARTIAL_DEPTH: Final = "depth20"
 _MARK: Final = "markPrice"
 _KLINE: Final = "kline_"
 
@@ -174,6 +178,12 @@ ROUTE_RULES: Final = (
         ROUTES_VERIFIED_ON,
         "UNDOCUMENTED in BX-ENV-02; LIVE: six small frames per second on the market route",
     ),
+    RouteRule(
+        StreamKind.PARTIAL_DEPTH,
+        StreamRoute.PUBLIC,
+        "2026-12-03",
+        "OP4 PLAN 938/952/958; Binance Futures partial-depth20 stream template",
+    ),
 )
 """One rule per stream kind (a test pins that every kind appears exactly once)."""
 
@@ -235,6 +245,12 @@ def _symbol_suffixes() -> Mapping[str, StreamKind]:
         {f"{_DEPTH}{tail}": StreamKind.DEPTH for tail in DEPTH_SUFFIX_BY_SPEED_MS.values()}
     )
     found.update(
+        {
+            f"{_PARTIAL_DEPTH}{tail}": StreamKind.PARTIAL_DEPTH
+            for tail in PARTIAL_DEPTH_SUFFIX_BY_SPEED_MS.values()
+        }
+    )
+    found.update(
         {f"{_MARK}{tail}": StreamKind.MARK_PRICE for tail in MARK_SUFFIX_BY_SPEED_S.values()}
     )
     found.update({f"{_KLINE}{frame.value}": StreamKind.KLINE for frame in TIMEFRAMES})
@@ -258,6 +274,7 @@ PER_SYMBOL_KINDS: Final = frozenset(
     {
         StreamKind.BOOK_TICKER,
         StreamKind.DEPTH,
+        StreamKind.PARTIAL_DEPTH,
         StreamKind.MARK_PRICE,
         StreamKind.KLINE,
         StreamKind.AGGREGATE_TRADE,
@@ -346,6 +363,11 @@ class BinanceStreamCatalog:
         """``<symbol>@depth@100ms`` / ``@depth@500ms``; 250 is the default and has NO suffix."""
         tail = _suffix(DEPTH_SUFFIX_BY_SPEED_MS, speed_ms, "depth speed in ms")
         return f"{_checked_symbol(symbol)}@{_DEPTH}{tail}"
+
+    def build_partial_depth(self, symbol: str, speed_ms: int) -> str:
+        """Approved OP4 top-20 snapshot stream; never the diff-depth template."""
+        tail = _suffix(PARTIAL_DEPTH_SUFFIX_BY_SPEED_MS, speed_ms, "partial depth speed in ms")
+        return f"{_checked_symbol(symbol)}@{_PARTIAL_DEPTH}{tail}"
 
     def build_mark_price(self, symbol: str, speed_s: int) -> str:
         """``<symbol>@markPrice@1s``; 3 is the default speed and has NO suffix."""

@@ -43,7 +43,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final, Protocol
+from typing import Final, Protocol, runtime_checkable
 
 from trader_domain.contract_family import ContractFamily, ContractRecord, ContractVenue
 from trader_domain.market_models import (
@@ -56,6 +56,7 @@ from trader_domain.market_models import (
     Listing,
     MarkPriceBatch,
     MarkPriceTick,
+    PartialDepthSnapshot,
     QuoteStatistics24hObservation,
     SessionState,
     StreamHost,
@@ -225,6 +226,26 @@ class DepthEvent:
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)
+class PartialDepthEvent:
+    """A partial top-20 snapshot, distinct from the diff DepthEvent/DepthDelta."""
+
+    stream: str
+    snapshot: PartialDepthSnapshot
+    pair: str | None = None
+    venue_tag: int | None = None
+
+    def __post_init__(self) -> None:
+        _raise_on(
+            _first_fault(
+                _stream_fault(self.stream),
+                _instance_fault("snapshot", self.snapshot, PartialDepthSnapshot),
+                None if self.pair is None else _text_fault("pair", self.pair),
+                None if self.venue_tag is None else _count_fault("venue_tag", self.venue_tag),
+            )
+        )
+
+
+@dataclass(frozen=True, slots=True, kw_only=True)
 class MarkPriceEvents:
     """One ``markPriceUpdate`` frame: a single object, or an ARRAY of objects (``!markPrice@arr``).
 
@@ -348,6 +369,7 @@ type DecodedFrame = (
     ControlReply
     | BookTopEvent
     | DepthEvent
+    | PartialDepthEvent
     | MarkPriceEvents
     | KlineEvent
     | SessionEvent
@@ -524,6 +546,10 @@ class StreamCatalog(Protocol):
         """``<symbol>@depth@100ms`` / ``@500ms``; 250 is the default speed and has NO suffix."""
         ...
 
+    def build_partial_depth(self, symbol: str, speed_ms: int) -> str:
+        """The approved depth20 partial stream at 100 or 500 ms on PUBLIC."""
+        ...
+
     def build_mark_price(self, symbol: str, speed_s: int) -> str:
         """``<symbol>@markPrice@1s``; 3 is the default speed and has NO suffix."""
         ...
@@ -558,6 +584,20 @@ class StreamCatalog(Protocol):
 
     def plan_frames(self, names: Sequence[str]) -> tuple[tuple[str, ...], ...]:
         """Split ``names`` into SUBSCRIBE batches of at most 50; refuse more than 900 streams."""
+        ...
+
+
+@runtime_checkable
+class StreamEnvelopeReader(Protocol):
+    """Read an envelope name without validating or converting its market payload.
+
+    This optional surface is separate from StreamDecoder, so old decoder ports
+    remain valid. A name grants no payload quality or freshness; the consumer
+    must still use its catalog and the original strict decoder on demand.
+    """
+
+    def stream_name(self, text: str) -> str | None:
+        """A structurally usable data-envelope name, or None for other frames."""
         ...
 
 

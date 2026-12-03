@@ -49,7 +49,7 @@ from trader.marketdata.state import Receipt
 from trader.marketdata.universe import UniverseChange
 from trader_domain.clock import ClockOffsetSnapshot
 from trader_domain.market_models import BookTop, MarkPriceTick, StreamHost, SymbolSnapshot
-from trader_domain.market_ports import KlineEvent
+from trader_domain.market_ports import KlineEvent, PartialDepthEvent
 from trader_domain.market_quality import MAX_NAME_CHARS, GlobalVerdict, SymbolVerdict
 from trader_domain.stream_seam import StreamFrame
 from trader_domain.trade_display import AggregateTrade, TradeDisplayChange
@@ -84,11 +84,12 @@ class NativeDataKind(StrEnum):
     MARK = "MARK"
     AGGREGATE_TRADE = "AGGREGATE_TRADE"
     BAR = "BAR"
+    PARTIAL_DEPTH = "PARTIAL_DEPTH"
 
 
 @dataclass(frozen=True, slots=True)
 class NativeDataKey:
-    """Finite subscriber metadata key: one of four kinds and an explicitly subscribed symbol."""
+    """Finite subscriber metadata key: one of five kinds and an explicitly subscribed symbol."""
 
     kind: NativeDataKind
     symbol: str
@@ -130,7 +131,7 @@ class NativeData:
 
     key: NativeDataKey
     stream: str
-    value: BookTop | MarkPriceTick | AggregateTrade | KlineEvent
+    value: BookTop | MarkPriceTick | AggregateTrade | KlineEvent | PartialDepthEvent
     origin: NativeFrameOrigin
 
     def __post_init__(self) -> None:
@@ -139,8 +140,14 @@ class NativeData:
             NativeDataKind.MARK: MarkPriceTick,
             NativeDataKind.AGGREGATE_TRADE: AggregateTrade,
             NativeDataKind.BAR: KlineEvent,
+            NativeDataKind.PARTIAL_DEPTH: PartialDepthEvent,
         }[self.key.kind]
-        if not isinstance(self.value, expected) or self.value.symbol != self.key.symbol:
+        symbol = (
+            self.value.snapshot.symbol
+            if isinstance(self.value, PartialDepthEvent)
+            else self.value.symbol
+        )
+        if not isinstance(self.value, expected) or symbol != self.key.symbol:
             raise ValueError("native value must match its series")
 
 
@@ -154,6 +161,7 @@ class NativeGapReason(StrEnum):
     SOURCE_LOST = "SOURCE_LOST"
     SOURCE_REPLACED = "SOURCE_REPLACED"
     RESUBSCRIBED = "RESUBSCRIBED"
+    HOT_DEMOTED = "HOT_DEMOTED"
     SINK_FAILURE = "SINK_FAILURE"
 
 
@@ -466,6 +474,15 @@ class EventBroker:
     def wants_kind(self, kind: MarketEventKind) -> bool:
         """True when some open subscription wants events of ``kind``."""
         return any(kind in item.kinds for item in self._subscriptions)
+
+    def wants_raw_tick(self, symbol: str) -> bool:
+        """A strict RAW consumer needs every tick payload; GAP-only interest needs no decode."""
+        return any(
+            MarketEventKind.RAW_TICK in sub.kinds
+            and sub.symbols is not None
+            and symbol in sub.symbols
+            for sub in self._subscriptions
+        )
 
     def native_symbols(self) -> frozenset[str]:
         """Finite current native interest; source continuity metadata is pruned to this set."""

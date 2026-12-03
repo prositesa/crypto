@@ -149,12 +149,6 @@ class RetuneDue:
                 raise ValueError("NOT_SLOT has no slot")
 
 
-def _require_policy(policy: object) -> RetuneSchedulePolicy:
-    if type(policy) is not RetuneSchedulePolicy:
-        raise TypeError("policy must be a RetuneSchedulePolicy")
-    return policy
-
-
 def _slot_or_none(at_ns: int, policy: RetuneSchedulePolicy) -> int | None:
     first = policy.first_slot_ns
     if at_ns < first:
@@ -166,10 +160,9 @@ def latest_slot_ns(at_ns: int, policy: RetuneSchedulePolicy) -> int:
     """The most recent slot start at or before ``at_ns`` (Sunday 01:00:00 UTC by default).
 
     Raises:
-        TypeError: ``at_ns`` is not exactly an ``int`` or ``policy`` is not the policy class.
+        TypeError: ``at_ns`` is not exactly an ``int``.
         ValueError: ``at_ns`` is negative, beyond year 9999, or before the first slot of the grid.
     """
-    _require_policy(policy)
     _require_int("at_ns", at_ns, 0, MAX_TS_UTC_NS)
     slot = _slot_or_none(at_ns, policy)
     if slot is None:
@@ -206,10 +199,9 @@ def retune_due(
 
     Raises:
         TypeError: a number is not exactly an ``int`` (a ``bool`` is refused), ``throttle`` is
-            not exactly a ``bool``, or ``policy`` is not the policy class.
+            not exactly a ``bool``.
         ValueError: a negative or out-of-range instant or negative trades.
     """
-    _require_policy(policy)
     _require_int("at_ns", at_ns, 0, MAX_TS_UTC_NS)
     if last_run_ns is not None:
         _require_int("last_run_ns", last_run_ns, 0, MAX_TS_UTC_NS)

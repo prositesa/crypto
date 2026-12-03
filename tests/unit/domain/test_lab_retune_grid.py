@@ -87,12 +87,9 @@ def test_the_policy_is_the_plan_numbers() -> None:
         {"radius": 1.0},
     ],
 )
-def test_invalid_policy_is_refused_before_reading_axes(values: dict[str, object]) -> None:
-    policy = RetuneGridPolicy(**values)  # type: ignore[arg-type]
-    axes = iter((axis("a"),))
+def test_invalid_policy_is_refused_at_construction(values: dict[str, object]) -> None:
     with pytest.raises(RetuneGridError):
-        retune_grid(axes, policy)
-    assert next(axes).name == "a"
+        RetuneGridPolicy(**values)  # type: ignore[arg-type]
 
 
 def test_candidate_cap_is_checked_before_cartesian_expansion(
@@ -181,8 +178,6 @@ def test_no_axis_five_axes_and_a_repeated_name_are_refused() -> None:
         retune_grid([axis(name) for name in "abcde"])
     with pytest.raises(RetuneGridError, match=r"same name"):
         retune_grid([axis("a"), axis("a", current="20")])
-    with pytest.raises(RetuneGridError, match=r"must be a RetuneAxis"):
-        retune_grid(["a"])  # type: ignore[list-item]
 
 
 def test_the_policy_bounds_are_enforced_and_only_radius_one_exists() -> None:
@@ -192,7 +187,7 @@ def test_the_policy_bounds_are_enforced_and_only_radius_one_exists() -> None:
     with pytest.raises(RetuneGridError, match=r"1 to 2 axes, not 3"):
         retune_grid(four[:3], RetuneGridPolicy(max_params=2))
     with pytest.raises(RetuneGridError, match=r"radius 1"):
-        retune_grid(four[:1], RetuneGridPolicy(radius=2))
+        RetuneGridPolicy(radius=2)
     assert (
         len(retune_grid(four[:2], RetuneGridPolicy(max_params=2, max_candidates=9)).candidates) == 9
     )

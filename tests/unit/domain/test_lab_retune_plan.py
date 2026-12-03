@@ -174,18 +174,6 @@ class MutantNotAppliedError(LookupError):
     """An anchor that is missing or repeated; never an AssertionError, so never a kill."""
 
 
-class LooseDesign(RetuneStudyDesign):
-    """A design subclass: not exactly the design class."""
-
-
-class LooseGridPolicy(RetuneGridPolicy):
-    """A grid policy subclass: not exactly the policy class."""
-
-
-class LooseSchedulePolicy(RetuneSchedulePolicy):
-    """A schedule policy subclass: not exactly the policy class."""
-
-
 class _WatchedAxes:
     """An iterable of axes that counts how often it is read."""
 
@@ -597,7 +585,7 @@ def the_record_checks_its_reason_and_slot(module: ModuleType) -> None:
 
 
 def the_record_checks_its_window(module: ModuleType) -> None:
-    """window_end_ns and slot_start_ns are exact ints of 0..year 9999; the design is exact."""
+    """window_end_ns and slot_start_ns are exact ints of 0..year 9999."""
     error = module.RetuneStudyPlanError
     # Inclusive UTC end: 9999-12-31T23:59:59.999999999Z; inputs do not follow the subject bound.
     assert MAX_TS_UTC_NS == 253_402_300_799_999_999_999
@@ -614,10 +602,6 @@ def the_record_checks_its_window(module: ModuleType) -> None:
     for value in (-1, 253_402_300_800_000_000_000):
         assert _record(module, window_end_ns=value, **no_slot) == Refused(
             error, f"window_end_ns {out_of_range}"
-        )
-    for design in (LooseDesign(), None, PLAN_DESIGN_FIELDS):
-        assert _record(module, design=design) == Refused(
-            TypeError, "design must be a RetuneStudyDesign"
         )
     throttle = {"reason": THROTTLE, "window_end_ns": WEDNESDAY_NS}
     assert type(_record(module, slot_start_ns=0, **throttle)) is module.RetuneStudyPlan
@@ -763,11 +747,8 @@ def a_roster_refusal_names_a_bounded_list(module: ModuleType) -> None:
 
 
 def the_roster_check_refuses_wrong_types(module: ModuleType) -> None:
-    """The plan is exactly the class; the roster is a collection of exact str ids."""
+    """The incoming roster is a collection of exact str ids."""
     plan = _built(module)
-    not_a_plan = Refused(TypeError, "plan must be a RetuneStudyPlan")
-    assert _roster(module, object(), GRID_IDS) == not_a_plan
-    assert _roster(module, _not_due(module, NOT_ENOUGH, SLOT_NS), GRID_IDS) == not_a_plan
     assert _roster(module, plan, GRID_IDS[0]) == Refused(
         TypeError, "candidate_ids must be a collection of ids, not one str"
     )
@@ -811,22 +792,11 @@ PASSED_THROUGH: Final = (
     ({"new_trades": True}, Refused(TypeError, "new_trades must be an int, not bool")),
     ({"throttle": 1}, Refused(TypeError, "throttle must be a bool")),
     ({"throttle": None}, Refused(TypeError, "throttle must be a bool")),
-    ({"design": LooseDesign()}, Refused(TypeError, "design must be a RetuneStudyDesign")),
-    (
-        {"grid_policy": LooseGridPolicy()},
-        Refused(TypeError, "grid_policy must be a RetuneGridPolicy"),
-    ),
-    (
-        {"schedule_policy": LooseSchedulePolicy()},
-        Refused(TypeError, "schedule_policy must be a RetuneSchedulePolicy"),
-    ),
-    ({"schedule_policy": None}, Refused(TypeError, "policy must be a RetuneSchedulePolicy")),
-    ({"axes": (AXES[0], "b")}, Refused(RetuneGridError, "every axis must be a RetuneAxis")),
 )
 
 
 def wrong_types_are_refused_by_their_owner(module: ModuleType) -> None:
-    """A bool is never an int, a subclass is never the class; the plan passes values unchanged."""
+    """Primitive inputs reach their original producer unchanged; a bool is never an int."""
     assert type(_plan(module)) is module.RetuneStudyPlan
     for changes, refusal in PASSED_THROUGH:
         assert _plan(module, **changes) == refusal
@@ -1086,12 +1056,6 @@ MODULE_MUTANTS: Final = (
     ),
     pytest.param(
         the_record_checks_its_window,
-        "if type(design) is not RetuneStudyDesign:",
-        "if design is None:",
-        id="window-design_subclass",
-    ),
-    pytest.param(
-        the_record_checks_its_window,
         'slot = _require_ns("slot_start_ns", slot_start_ns)',
         "slot = slot_start_ns",
         id="window-slot_unchecked",
@@ -1209,12 +1173,6 @@ MODULE_MUTANTS: Final = (
         '        return "0"\n',
         '        return "0 ()"\n',
         id="bounded-empty_kind",
-    ),
-    pytest.param(
-        the_roster_check_refuses_wrong_types,
-        "if type(plan) is not RetuneStudyPlan:",
-        "if plan is None:",
-        id="types-plan",
     ),
     pytest.param(
         the_roster_check_refuses_wrong_types,
@@ -1470,14 +1428,6 @@ def test_a_missing_or_repeated_anchor_is_never_a_kill(monkeypatch: pytest.Monkey
         _mutant(monkeypatch, "no such text in the module", "x")
     with pytest.raises(MutantNotAppliedError):
         _mutant(monkeypatch, "RetuneStudyPlanError", "x")
-
-
-def test_a_plan_of_one_module_is_not_a_plan_of_its_copy(monkeypatch: pytest.MonkeyPatch) -> None:
-    # The roster check takes exactly its own module's class: a copy's plan is a foreign class.
-    copy = _mutant(monkeypatch, _LAST_LINE, _LAST_LINE)
-    real = _built(lab_retune_plan)
-    assert _roster(lab_retune_plan, real, GRID_IDS) == GRID_IDS
-    assert _roster(copy, real, GRID_IDS) == Refused(TypeError, "plan must be a RetuneStudyPlan")
 
 
 def test_clock_backstep_keeps_slot_consumed_and_builds_throttle_plan() -> None:

@@ -247,18 +247,11 @@ def check_design_consistency(
     defaults (the plan's values); this module keeps no copy of them.
 
     Raises:
-        TypeError: an argument that is not exactly its class.
         RetuneDesignError: ``design.max_candidates`` differs from ``grid_policy.max_candidates``;
             ``design.max_grid_params`` differs from ``grid_policy.max_params``; or the schedule's
             ``interval_days`` is longer than ``design.window_days``.
     """
     schedule = RetuneSchedulePolicy() if schedule_policy is None else schedule_policy
-    if type(design) is not RetuneStudyDesign:
-        raise TypeError("design must be a RetuneStudyDesign")
-    if type(grid_policy) is not RetuneGridPolicy:
-        raise TypeError("grid_policy must be a RetuneGridPolicy")
-    if type(schedule) is not RetuneSchedulePolicy:
-        raise TypeError("schedule_policy must be a RetuneSchedulePolicy")
     if design.max_candidates != grid_policy.max_candidates:
         raise RetuneDesignError(
             f"max_candidates {design.max_candidates} differs from the grid policy's "

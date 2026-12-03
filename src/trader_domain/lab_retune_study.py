@@ -178,13 +178,10 @@ def candidate_changes(grid: RetuneGrid) -> Mapping[str, tuple[ParamChange, ...]]
     """For every candidate id of ``grid`` (grid order), its changes from the status quo.
 
     Raises:
-        TypeError: ``grid`` is not exactly a ``RetuneGrid``.
         RetuneGridError: the grid does not hold exactly one status quo.
         RetuneStudyError: a candidate does not have the status quo's parameters, or two
             candidates have the same id.
     """
-    if type(grid) is not RetuneGrid:
-        raise TypeError("grid must be a RetuneGrid")
     status_quo = grid.status_quo
     names = _param_names(status_quo)
     before = dict(status_quo.params)
@@ -297,28 +294,6 @@ class RetuneStudyResult:
         }
 
 
-def _checked_rows(
-    plan: object, grid: object, evaluations: Iterable[Evaluation], study: object, policy: object
-) -> tuple[Evaluation, ...]:
-    """The evaluations as a tuple, when every argument is exactly its type."""
-    if type(plan) is not RetuneStudyPlan:
-        raise TypeError("plan must be a RetuneStudyPlan")
-    if type(grid) is not RetuneGrid:
-        raise TypeError("grid must be a RetuneGrid")
-    rows = tuple(evaluations)
-    for row in rows:
-        if type(row) is not CandidateEvaluation and type(row) is not EvaluationFailure:
-            raise TypeError(
-                "an evaluation must be a CandidateEvaluation or an EvaluationFailure, "
-                f"not {type(row).__name__}"
-            )
-    if type(study) is not StudyNumbers:
-        raise TypeError(f"study must be StudyNumbers, not {type(study).__name__}")
-    if type(policy) is not RetuneGatePolicy:
-        raise TypeError(f"policy must be a RetuneGatePolicy, not {type(policy).__name__}")
-    return rows
-
-
 def _check_grid(plan: RetuneStudyPlan, grid: RetuneGrid) -> None:
     """Associate the grid with the plan's registered roster and status quo."""
     if len(grid.axes) > plan.design.max_grid_params:
@@ -395,7 +370,6 @@ def reduce_study(
     candidate, in any order.
 
     Raises:
-        TypeError: an argument or an evaluation that is not exactly its class.
         RetuneStudyError: the grid's candidate ids or status quo do not match the plan, the
             policy's stress multiple is not the design's, or the PBO was estimated over more
             candidates than the study has trials.
@@ -403,7 +377,7 @@ def reduce_study(
             (``require_full_roster``, unchanged).
         RetuneGridError: the grid does not hold exactly one status quo.
     """
-    rows = _checked_rows(plan, grid, evaluations, study, policy)
+    rows = tuple(evaluations)
     _check_grid(plan, grid)
     _check_stress(plan, policy)
     _check_pbo_count(plan, study)

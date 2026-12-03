@@ -402,8 +402,6 @@ def test_the_policy_numbers_drive_the_answer() -> None:
         ({"new_trades": 1_000_000_000_001}, ValueError, "new_trades"),
         ({"throttle": 1}, TypeError, "throttle"),
         ({"throttle": None}, TypeError, "throttle"),
-        ({"policy": None}, TypeError, "policy"),
-        ({"policy": (7, 100, 30, 6, 1)}, TypeError, "policy"),
     ],
 )
 def test_retune_due_refuses_bad_input(
@@ -436,16 +434,6 @@ def test_clock_backstep_preserves_the_completed_slot_and_throttle() -> None:
     urgent = _due(WEDNESDAY_NS, last_run_ns, 100, throttle=True)
     assert urgent == RetuneDue(due=True, reason=RetuneReason.THROTTLE, slot_start_ns=SLOT_NS)
     assert _due(NEXT_SLOT_NS, last_run_ns, 100).reason is RetuneReason.TRADES
-
-
-def test_a_subclass_of_the_policy_is_refused() -> None:
-    class Loose(RetuneSchedulePolicy):
-        pass
-
-    with pytest.raises(TypeError, match="policy"):
-        _due(WEDNESDAY_NS, None, 100, policy=Loose())
-    with pytest.raises(TypeError, match="policy"):
-        latest_slot_ns(WEDNESDAY_NS, Loose())
 
 
 def test_the_reason_set_is_closed_and_the_answer_refuses_a_contradiction() -> None:

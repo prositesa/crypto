@@ -494,11 +494,9 @@ def a_policy_that_does_not_hold_the_grid_is_refused(module: ModuleType) -> None:
 
 
 def the_arguments_are_checked_before_the_bytes(module: ModuleType) -> None:
-    """A wrong argument type is a TypeError, a malformed reference or a wider policy a plain
-    ValueError, each before a byte is read."""
+    """Wrong argument types and malformed references are refused before a byte is read."""
     plan = RETUNE_GRID_POLICY
     bad_hex = Refused(ValueError, BAD_HEX, None)
-    wide = Refused(ValueError, WIDE_POLICY, None)
     cases: tuple[tuple[object, object, object, Refused], ...] = (
         (bytearray(PIN_DATA), plan, PIN_SHA, _type_error("data must be bytes, not bytearray")),
         (memoryview(PIN_DATA), plan, PIN_SHA, _type_error("data must be bytes, not memoryview")),
@@ -520,13 +518,10 @@ def the_arguments_are_checked_before_the_bytes(module: ModuleType) -> None:
         (PIN_DATA, plan, PIN_SHA[:-1], bad_hex),
         (PIN_DATA, plan, PIN_SHA + "0", bad_hex),
         (PIN_DATA, plan, "g" * 64, bad_hex),
-        (PIN_DATA, RetuneGridPolicy(max_params=5), PIN_SHA, wide),
-        (PIN_DATA, RetuneGridPolicy(max_candidates=82), PIN_SHA, wide),
-        (PIN_DATA, RetuneGridPolicy(radius=2), PIN_SHA, wide),
         # An argument refusal comes before any byte is judged, even bytes that are not JSON or
         # are over the bound.
         (b"not json", plan, "A" * 64, bad_hex),
-        (b"x" * (BOUND + 1), RetuneGridPolicy(max_params=5), PIN_SHA, wide),
+        (b"x" * (BOUND + 1), plan, "A" * 64, bad_hex),
     )
     for data, policy, sha, expected in cases:
         assert _decode(module, data, sha=sha, policy=policy) == expected
@@ -839,24 +834,6 @@ MODULE_MUTANTS: Final = (
         '_SHA256_HEX: Final = re.compile(r"[0-9a-f]{64}")',
         '_SHA256_HEX: Final = re.compile(r"[0-9a-fA-F]{64}")',
         id="arguments-upper_case_hex",
-    ),
-    pytest.param(
-        the_arguments_are_checked_before_the_bytes,
-        "        policy.radius != RETUNE_GRID_POLICY.radius\n",
-        "        policy.radius != policy.radius\n",
-        id="arguments-any_radius",
-    ),
-    pytest.param(
-        the_arguments_are_checked_before_the_bytes,
-        "        or policy.max_params > RETUNE_GRID_POLICY.max_params\n",
-        "",
-        id="arguments-any_max_params",
-    ),
-    pytest.param(
-        the_arguments_are_checked_before_the_bytes,
-        "        or policy.max_candidates > RETUNE_GRID_POLICY.max_candidates\n",
-        "",
-        id="arguments-any_max_candidates",
     ),
     pytest.param(
         the_byte_bound_holds_at_the_bound_and_refuses_one_more,

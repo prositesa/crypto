@@ -144,7 +144,7 @@ type _Book = (
     | WeightSnapshotRecordV2
     | CalibrationSnapshotRecordV2
 )
-type _Seen = dict[_CellKey, tuple[ScoreCell, int]]
+type _Seen = dict[_CellKey, tuple[ScoreCell, int | None]]
 type _SubjectKey = tuple[str, str, int]
 
 _KINDS: Final = (ScoreRecord, WeightSnapshotRecord, CalibrationSnapshotRecord)
@@ -566,17 +566,21 @@ def _seen(
 ) -> _Seen:
     """Every cell known at ``as_of_ms`` with its newest cycle: the labelled cells, and for both
     horizons the cell of every FORECAST journaled by then (the pool looks up the member and the
-    map of the brain that forecasts now, labelled or not)."""
+    map of the brain that forecasts now, labelled or not). A retained publication
+    or current route proves membership, not a forecast time: its age stays unknown
+    until an original scored row or received FORECAST supplies it."""
     seen: _Seen = {}
 
     def note(cell: ScoreCell, cycle_ms: int) -> None:
         key = _cell_key(cell)
-        seen[key] = (cell, max(cycle_ms, seen.get(key, (cell, cycle_ms))[1]))
+        previous = seen.get(key)
+        newest = None if previous is None else previous[1]
+        seen[key] = (cell, cycle_ms if newest is None else max(cycle_ms, newest))
 
     for cell in known_cells:
         if cell.role is not Role.FORECASTER or cell.target_version != TARGET_VERSION:
             raise ScoreRefusedError("SCORE_FORECAST_ROSTER_REFUSED")
-        note(cell, as_of_ms)
+        seen.setdefault(_cell_key(cell), (cell, None))
 
     roster_keys: set[_CellKey] = set()
     roster_slots: set[tuple[str, int, int]] = set()
@@ -593,7 +597,7 @@ def _seen(
             raise ScoreRefusedError("SCORE_FORECAST_ROSTER_AMBIGUOUS")
         roster_keys.add(key)
         roster_slots.add(slot)
-        note(cell, as_of_ms)
+        seen.setdefault(_cell_key(cell), (cell, None))
 
     for rows in by_cell.values():
         for item in rows:
@@ -634,10 +638,14 @@ def _chains(
         for cell in (*retained_roster, *roster)
     }
 
-    def age(key: _CellKey) -> tuple[bool, int, int, str]:
-        cell = seen[key][0]
+    def age(key: _CellKey) -> tuple[bool, bool, int, int, str]:
+        cell, newest = seen[key]
         current = selected.get((cell.provider.value, _pool_key(cell)))
-        return key == current, seen[key][1], key[3], key[2]
+        # Unobserved retained cells have no own rows and remain neutral before
+        # observed generations. Their canonical order never supplies a timestamp
+        # or displaces a real predecessor. Equal observed times keep the original
+        # CLI/model tie convention; the actual captured current route remains last.
+        return key == current, newest is not None, 0 if newest is None else newest, key[3], key[2]
 
     return [
         sorted(slots[slot], key=age)
@@ -1039,7 +1047,11 @@ def scored_join(
     return ScoredJoin(
         rows=tuple(item for key in sorted(by_cell) for item in by_cell[key]),
         calls=tuple(journal.calls[request_id] for request_id in sorted(journal.calls)),
-        seen=tuple(known[key] for key in sorted(known)),
+        seen=tuple(
+            (cell, newest)
+            for cell, newest in (known[key] for key in sorted(known))
+            if newest is not None
+        ),
     )
 
 

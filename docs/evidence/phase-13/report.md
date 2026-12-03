@@ -154,6 +154,32 @@ f516dda70d4a (bootstrap); final test SHAs are e2383965e15c and ed179fefbb3c.
 Exact hashes/results: .cache/integration/p13-built-source-20261203/parent-final-static4.json
 (SHA256 8c321c70ba3c140fa4ab3d79fa5cbabcb555042310aaec9e349482546a475516).
 
+### Gap reconstruction and original Writer deadline
+
+PaperVenue.reconstruct_gap now joins the existing loader and GapReplayCore to
+its original Store FULL result. History I/O is outside the lock; requested-cut
+CAS and monotone synchronous installation prevent a delayed reply from replacing
+a newer state. Completed duplicates return the original receipt without another
+history read or installation. Model2/partial-minute/unavailable-funding replay
+refuses explicitly and no quality flag is cleared.
+
+The additive PaperRepository.commit_with_deadline carries the same original
+owner-clock horizon into queue admission, Writer execution/SQL progress and the
+last check adjacent to COMMIT. An admitted physical COMMIT can finish after the
+horizon; its actual FULL result still installs before cancellation propagates.
+Legacy commit keeps transaction() with its original call shape. Distinct body,
+cleanup and cancellation errors remain visible beside budget/rollback errors.
+The existing transaction callback is restored around nested bounded reads.
+
+Same integrated review closed the two measured P2 findings. Exact candidate V4
+manifest19b08ad8399b4684a5c7146497bef376a413f18abe88ec10113971c2920396ff
+is applied with AST-equivalent formatting on three paths; actual source/hash
+association and compile/Ruff/format/strict mypy5 PASS are recorded in
+.cache/integration/p13-built-source-20261203/gap-v4-applied-association.json.
+All 24 causal controls remain UNRUN. The native financial Source currently admits
+its retained MARKET route; a genuine GAP route remains required, with its own
+history/funding/clock binding. This source is not qualified by frozen16b4.
+
 ## Proven source and existing evidence
 
 - Preserved lane `cae1880dc88d8364bbc3d939c8c3229db458ed32` contains twelve
@@ -527,7 +553,7 @@ producer, test, exact source and accepted evidence are linked here.
 | BT17 latency/feed | Original OP4 RAW/GAP producer, PAPER reader and immutable-input consumer are built, source C0/static only. Bind actual producer full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
 | BT18 FM2 | Queue/FillAudit/native booking ports are built, not full H-6. Consume original BT10 same-engine 2x/worse-of, adverse funding +/-15s, whole-margin/profile-window and delivery/delist; then bind native v2 cost/BASE-STRESS latency, paired PAPER FULL outcomes and the required adverse-funding test. No second funding/liquidation engine. |
 | BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and qualify the now-built actual SimExchange FM2 comparison; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
-| Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |
+| Outage reconstruction | Same-Venue reconstruct_gap, original history/funding loader and Store FULL/CAS/monotone install are built; original Writer admission/SQL/pre-COMMIT deadline is now retained, late admitted FULL installs before cancellation propagates. Source C0/compile/Ruff/format/mypy5 PASS; 24 controls UNRUN. Native retained GAP Source route and complete proved replay remain OPEN; INCOMPLETE never clears from this component. |
 | BT19 calibration | Original residual/haircut and Core FULL receipt/restart hydration are built, SOURCE C0/static only; qualify actual custody/recovery controls and attach genuine suppliers. Cost lowering still uses original LE6/L8 with no duplicate keys/engine or readiness/soak lock. |
 | BT20 / LE9 | Single STRESS shadow runtime and concrete Core FULL audit sink with idempotent batch/read/reopen are built and source-reviewed; qualify controls and attach at service composition. Native primitive/CPU budget and scheduling still need measurement; public market/simulated account only. |
 | BT21 evidence | Fresh LE4 read view/LE1 episodes+n_eff and native PAPER artifact/FULL publisher are built; qualify and attach actual suppliers. Adopt original pagination/highwater; bind genuine STRESS2/e-process and P16 original OBSERVE/SHADOW mode+gate evidence. No separate episode table or inferred mode. |

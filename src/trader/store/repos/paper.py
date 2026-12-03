@@ -4080,11 +4080,37 @@ class PaperRepository:
             full.backend,
         )
 
-    async def commit(self, transition: PaperTransition) -> PaperSaved:  # noqa: C901, PLR0915 -- Keep the original FULL/accounting algorithm in its original method.
+    @staticmethod
+    def _check_commit_deadline(check: Callable[[], None] | None) -> None:
+        if check is not None:
+            check()
+
+    async def commit(self, transition: PaperTransition) -> PaperSaved:
+        return await self._commit(transition)
+
+    async def commit_with_deadline(
+        self, transition: PaperTransition, *, deadline_ns: int
+    ) -> PaperSaved:
+        """Original commit restricted by H in this SAME owner's monotonic domain."""
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("PAPER_COMMIT_ORIGINAL_DEADLINE_REQUIRED")
+        clock = self.owner.clock
+
+        def check() -> None:
+            if clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("PAPER_COMMIT_DEADLINE")
+
+        check()
+        return await self._commit(transition, check=check)
+
+    async def _commit(  # noqa: C901, PLR0915 -- Preserve original FULL/accounting body.
+        self, transition: PaperTransition, *, check: Callable[[], None] | None = None
+    ) -> PaperSaved:
         # The venue already constructed this typed transition. Its canonical/semantic
         # encoding belongs to _commit_pending's actual Writer job before authored SQL;
         # do not serialize/decode an in-process copy in another job first. Measured
         # native original protection: _persist consumed 2.058 s of the same deadline.
+        self._check_commit_deadline(check)
         proposed = transition
         financial_inputs = None
         ports = self._native_flat_ports
@@ -4135,7 +4161,10 @@ class PaperRepository:
                 None if economic is None else source.economic_predecessor(self, economic, writer)
             )
             try:
-                with writer.transaction():
+                transaction = (
+                    writer.transaction() if check is None else writer.transaction(check=check)
+                )
+                with transaction:
                     saved, known = self._commit_pending(writer, proposed, financial_inputs)
             except BaseException:
                 self._trust = None
@@ -4183,6 +4212,7 @@ class PaperRepository:
             return saved
 
         def apply_job(writer: WriterConnection) -> PaperSaved:
+            self._check_commit_deadline(check)
             # VALIDATE-SOURCE-ONCE-PER-JOB-20261120: inside this one Writer job each immutable
             # cut, policy and transition is encoded once (measured DIAG-LAT-c01b6c46-B: the
             # observation commit encoded the cut/policy 21 times and the transition 7 times).
@@ -4191,6 +4221,7 @@ class PaperRepository:
 
         # WriterThread delivers only after the original FULL transaction exits.
         try:
+            self._check_commit_deadline(check)
             saved = await self.owner.run(apply_job)
             if ports is not None:
                 await source.after_full(proposed)

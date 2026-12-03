@@ -27,6 +27,7 @@ from trader_domain.exec_plan import PlanFacts
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import CodeVersion, LabLabel, LabModel, ModelVersions, Nanoseconds, Ref
 from trader_domain.learn_adapt import ParamSpec, ParamValue
+from trader_domain.native_wire import decode_native_wire, native_wire
 from trader_domain.plan_eval import (
     BarUpdate,
     BookTop,
@@ -61,7 +62,7 @@ from trader_domain.risk_intent import (
     RiskBook,
     TradeIntent,
 )
-from trader_domain.risk_records import Sha256Hex, content_hash, plain
+from trader_domain.risk_records import Sha256Hex, content_hash
 from trader_domain.risk_replay import DecisionContextV2
 from trader_domain.risk_state import RiskObservation
 from trader_domain.rule_specs import K_F, LOOKBACK, Crp3RuleSpec
@@ -240,21 +241,9 @@ class RecordedExecution:
     replay: ReplayResult
 
 
-def _wire_plain(value: object) -> object:
-    if isinstance(value, Mapping):
-        return {key: _wire_plain(item) for key, item in value.items()}
-    if isinstance(value, set | frozenset):
-        return sorted((_wire_plain(item) for item in value), key=canonical_bytes)
-    if isinstance(value, tuple | list):
-        return [_wire_plain(item) for item in value]
-    return plain(value)
-
-
 def recorded_wire[T](adapter: TypeAdapter[T], value: T) -> str:
-    """Canonical existing dataclass codec, including deterministic unordered sets."""
-    return canonical_bytes(_wire_plain(adapter.dump_python(value, warnings="error"))).decode(
-        "ascii"
-    )
+    """Compatibility entry point for the one original shared native codec."""
+    return native_wire(adapter, value)
 
 
 def _canonical_wire(text: str) -> bytes:
@@ -264,11 +253,22 @@ def _canonical_wire(text: str) -> bytes:
     return data
 
 
+def decode_recorded_wire[T](adapter: TypeAdapter[T], text: str) -> T:
+    """Read the original canonical dataclass/model codec without discarded fields."""
+    return decode_native_wire(adapter, text)
+
+
 def _decode[T](adapter: TypeAdapter[T], text: str) -> T:
-    value = adapter.validate_json(_canonical_wire(text), strict=True)
-    if recorded_wire(adapter, value) != text:
-        raise ValueError("recorded typed JSON has no discarded, defaulted or altered fields")
-    return value
+    return decode_recorded_wire(adapter, text)
+
+
+def decode_trigger_input(kind: str, text: str) -> TriggerEvent:
+    """The existing recorded trigger-kind decoder, shared with the one generated wire."""
+    try:
+        adapter = _TRIGGER_TYPES[kind]
+    except KeyError as error:
+        raise ValueError("original trigger input has an existing native kind") from error
+    return _TRIGGER.validate_python(decode_recorded_wire(adapter, text), strict=True)
 
 
 def _registration(packet: RecordedJobInput) -> RecordedCrp3Binding | None:
@@ -440,10 +440,7 @@ def decode_recorded_job(
     crp3_binding = _registration(packet)
     plans, contexts = _plans(packet)
     _crp3_plan(crp3_binding, plans, contexts)
-    triggers = tuple(
-        _TRIGGER.validate_python(_decode(_TRIGGER_TYPES[row.kind], row.event_wire), strict=True)
-        for row in packet.triggers
-    )
+    triggers = tuple(decode_trigger_input(row.kind, row.event_wire) for row in packet.triggers)
     if len({event.seq for event in triggers}) != len(triggers):
         raise ValueError("original trigger sequences identify one recorded event each")
     streams = _streams(packet)

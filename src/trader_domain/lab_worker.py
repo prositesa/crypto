@@ -137,3 +137,7 @@ class WorkerOutput(LabModel):
     remaining_bindings: tuple[RunnerBinding, ...] | None
     error_type: Ref | None
     finance_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
+    generated_wire: StrictStr | None = Field(default=None, exclude_if=lambda value: value is None)
+    financial_bundle_wire: StrictStr | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )

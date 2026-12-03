@@ -216,6 +216,7 @@ class CoreIncome:
     model_version: Literal[1, 2] = 1
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
     mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
+    fill_count_at_income: Annotated[int | None, Field(exclude_if=_absent_mark)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -892,6 +893,14 @@ class CoreSnapshot:
                 or row.income_type != "FUNDING_FEE"
             ):
                 raise ValueError("snapshot funding native identity/type changed")
+            prefix = row.fill_count_at_income
+            if prefix is not None:
+                if type(prefix) is not int or not 0 <= prefix <= len(self.fills):
+                    raise ValueError("snapshot funding original fill prefix is out of range")
+                if any(fill.utc_ns > row.utc_ns for fill in self.fills[:prefix]) or any(
+                    fill.utc_ns < row.utc_ns for fill in self.fills[prefix:]
+                ):
+                    raise ValueError("snapshot funding original fill prefix time changed")
         if any(
             type(row.amount) is not Decimal
             or not row.amount.is_finite()
@@ -1104,6 +1113,13 @@ class VenueCore:
                 queued, sequence=sequence, displayed_quantity=displayed
             )
 
+    def preflight_trade(self, trade: CoreTrade) -> None:
+        """Check the original print admission without moving time or financial state."""
+        if self.profile.maker_queue is None or self.frame is None:
+            raise ValueError("FM2 trade input requires an explicitly configured observed model")
+        if self._trade_sequence is not None and trade.sequence <= self._trade_sequence:
+            raise ValueError("original FM2 trade sequence did not advance")
+
     def observe_trade(self, trade: CoreTrade) -> None:
         """Apply an admitted original print through the existing financial engine.
 
@@ -1111,10 +1127,7 @@ class VenueCore:
         exchange domain; neither is compared to monotonic time or a fresh offset.
         Earlier prints move the original sequence but cannot fill that order.
         """
-        if self.profile.maker_queue is None or self.frame is None:
-            raise ValueError("FM2 trade input requires an explicitly configured observed model")
-        if self._trade_sequence is not None and trade.sequence <= self._trade_sequence:
-            raise ValueError("original FM2 trade sequence did not advance")
+        self.preflight_trade(trade)
         with self._atomic():
             self.advance()
             available = trade.quantity
@@ -2234,9 +2247,10 @@ class VenueCore:
                 self.orders[identity] = self._execute(row)
             self._sync_queue(self.orders[identity])
 
-    def observe(self, frame: MarketFrame, *, book_sequence: int | None = None) -> None:
-        if type(frame) is not MarketFrame or frame.utc_ns != self._now():
-            raise ValueError("a frame must describe the injected clock's exact current instant")
+    def preflight_observation(
+        self, frame: MarketFrame, *, book_sequence: int | None = None
+    ) -> None:
+        """Check original book input requirements before an owner advances its clock."""
         if self.frame is not None and frame.sequence <= self.frame.sequence:
             raise ValueError("book updates must advance; one update cannot refill its budget")
         if self.profile.maker_queue is not None:
@@ -2255,6 +2269,11 @@ class VenueCore:
                     raise ValueError(
                         "FM2 displayed book quantity must follow the original native quantity step"
                     )
+
+    def observe(self, frame: MarketFrame, *, book_sequence: int | None = None) -> None:
+        if type(frame) is not MarketFrame or frame.utc_ns != self._now():
+            raise ValueError("a frame must describe the injected clock's exact current instant")
+        self.preflight_observation(frame, book_sequence=book_sequence)
         # A frame applies whole or not at all: a refusal while it is applied (a synthetic table
         # with no liquidation boundary) restores the previous frame, budget and every record.
         with self._atomic():
@@ -2513,6 +2532,9 @@ class VenueCore:
                 "FUNDING_FEE",
                 model_version=self.model_version,
                 mark_state=self._observed_mark_state(),
+                fill_count_at_income=(
+                    len(self.fills) if self.model_version == _FM2_MODEL_VERSION else None
+                ),
             )
             self._funding_ids.add(transaction_id)
             self.income.append(row)

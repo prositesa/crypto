@@ -25,6 +25,7 @@ from typing import Annotated, Literal
 from pydantic import Field
 
 from trader_domain.candles import CandleKind
+from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractFamily, ContractVenue
 from trader_domain.exchange_models import MarginType, OrderStatus, PositionDirection, Side
 from trader_domain.exec_plan import DispatchPlan
@@ -32,6 +33,13 @@ from trader_domain.fill_model import FillPolicy, FillResult, Liquidity, marketab
 from trader_domain.guard_wire import CanaryFacts, GuardFacts
 from trader_domain.latency_model import Profile
 from trader_domain.paper_cash import scalar400_exact
+from trader_domain.paper_financial import (
+    CoreFastInputs,
+    CoreFastProjection,
+    PaperIntentFinancial,
+    PaperPoolPrice,
+    core_fast_projection,
+)
 from trader_domain.replay_events import (
     AggTradePrint,
     BarClosed,
@@ -60,6 +68,7 @@ from trader_domain.risk_inputs import (
     GuardOrigin,
     GuardSource,
     HeldPosition,
+    InstrumentRiskSpec,
     PoolBalance,
     RiskInputs,
     WorkingEntry,
@@ -89,10 +98,15 @@ from trader_domain.venue_core import (
 from trader_domain.venue_models import OrderRequest
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
-from trader_domain.virtual_account import VirtualAccountConfig, copy_virtual_account_config
+from trader_domain.virtual_account import (
+    VirtualAccountConfig,
+    build_flat_virtual_genesis,
+    copy_virtual_account_config,
+)
 
 _DAY_NS = 86_400_000_000_000
 _ACTIVE = frozenset({OrderStatus.NEW, OrderStatus.PARTIALLY_FILLED})
+_UNIT_SOURCE = "ORIGINAL_VIRTUAL_USD_SEED_ACCOUNTING_UNIT"
 
 
 @dataclass(frozen=True, slots=True)
@@ -221,6 +235,9 @@ class AcceptedRiskOriginal:
     equity_for_sizing: Decimal
     verdict: RiskVerdict
     approval: ApprovedOrderIntent
+    instrument: Annotated[
+        InstrumentRiskSpec | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -247,7 +264,9 @@ class ReferenceFinancialBoundary:
 
     An FM2 modeled match supplies match time and identity, but no receipt time;
     available_ns remains None. BOOK_BOUNDARY availability is its original bound
-    replay event's availability, not a fabricated native book receipt.
+    replay event's availability, not a fabricated native book receipt. A native
+    ORDER_ADVANCE has its original order's ready/GTD/cancel time and reference, with no
+    invented public event or capture timestamp.
     """
 
     kind: Literal[
@@ -258,6 +277,7 @@ class ReferenceFinancialBoundary:
         "CANCEL",
         "MATCHED_FILL",
         "MATCHED_TERMINAL",
+        "ORDER_ADVANCE",
     ]
     processed_ns: int
     event_ns: int | None
@@ -289,6 +309,9 @@ class ReferenceFinanceSnapshot:
     pending_matches: tuple[ReferencePendingMatch, ...] = ()
     boundaries: tuple[ReferenceFinancialBoundary, ...] = ()
     boundary_limit: int | None = None
+    fast_projection: Annotated[
+        CoreFastProjection | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,6 +346,7 @@ class _Branch:
     pending_matches: list[ReferencePendingMatch] = field(default_factory=list)
     boundaries: list[ReferenceFinancialBoundary] = field(default_factory=list)
     current_event: ReplayEvent | None = None
+    fast_projection: CoreFastProjection | None = None
 
 
 def _amount(value: Fraction) -> Decimal:
@@ -345,15 +369,56 @@ def _working_entries(orders: Iterable[CoreOrder]) -> Iterator[CoreOrder]:
     )
 
 
+def _operational_refusals(computed: GuardFacts, original: GuardFacts) -> GuardFacts:
+    """Retain published operational refusals while the owner's money facts are updated."""
+    venues = dict(computed.venues)
+    for venue, facts in computed.venues.items():
+        source = original.venues.get(venue)
+        if source is None:
+            continue
+        rests = tuple(
+            bound
+            for bound in (facts.drawdown_rest_until_ns, source.drawdown_rest_until_ns)
+            if bound is not None
+        )
+        venues[venue] = replace(
+            facts,
+            entry_blocked=facts.entry_blocked or source.entry_blocked,
+            block_reasons=tuple(dict.fromkeys((*facts.block_reasons, *source.block_reasons))),
+            unrestored=facts.unrestored or source.unrestored,
+            stale=facts.stale or source.stale,
+            daily_latch=facts.daily_latch or source.daily_latch,
+            fast_latch=facts.fast_latch or source.fast_latch,
+            drawdown_rest_until_ns=max(rests) if rests else None,
+        )
+    return replace(
+        computed,
+        venues=venues,
+        halt=computed.halt or original.halt,
+        sbox_unstable=computed.sbox_unstable or original.sbox_unstable,
+        total_latch=computed.total_latch or original.total_latch,
+        fast_latch_total=computed.fast_latch_total or original.fast_latch_total,
+        # Money retains its own current account/FAST cut. Operational facts keep
+        # their actual publication clock for the original P4 freshness check.
+        as_of_ns=original.as_of_ns,
+    )
+
+
 class ReferenceFinance:
     """One owned job's two independent original engines, without storage or authority."""
 
     def __init__(
-        self, original: ReferenceFinanceInput, start_ns: int, *, boundary_limit: int | None = None
+        self,
+        original: ReferenceFinanceInput,
+        start_ns: int,
+        *,
+        source_sha256: str,
+        boundary_limit: int | None = None,
     ) -> None:
         if original.initial_state.last_observed_ns != start_ns:
             raise ValueError("R financial state begins at its original registered seed instant")
         self.original = original
+        self._source_sha256 = source_sha256
         if boundary_limit is not None and (type(boundary_limit) is not int or boundary_limit <= 0):
             raise ValueError("financial trace allocation is an explicit positive caller bound")
         self.boundary_limit = boundary_limit
@@ -364,6 +429,18 @@ class ReferenceFinance:
         self._seen_boundaries: set[OrderKey] = set()
         self._funding: FundingSettled | None = None
         capital = original.seed.starting_equity_usd
+        # Read only the declared stable accounting unit from the original model.
+        # This is not a market quote, a PAPER cut or a replacement financial ledger.
+        genesis = build_flat_virtual_genesis(
+            book=original.seed.book, starting_equity_usd=capital, as_of_utc_ns=start_ns
+        )
+        self._unit_price = next(
+            pool.usd_price
+            for venue in genesis.paper_account.venues
+            if venue.venue is VenueId.BINANCE
+            for pool in venue.pools
+            if pool.pool_id == original.base.margin_asset
+        )
         self._branches = {
             selected: _Branch(
                 VenueCore(
@@ -399,6 +476,7 @@ class ReferenceFinance:
                 tuple(row.pending_matches),
                 tuple(row.boundaries),
                 self.boundary_limit,
+                row.fast_projection,
             )
             for selected, row in self._branches.items()
         )
@@ -430,6 +508,7 @@ class ReferenceFinance:
             "CANCEL",
             "MATCHED_FILL",
             "MATCHED_TERMINAL",
+            "ORDER_ADVANCE",
         ],
         call: Callable[[], T],
         *,
@@ -530,6 +609,7 @@ class ReferenceFinance:
             if book.frame.utc_ns > event.available_ns:
                 raise ValueError("an original future book cannot enter the current finance state")
             self._matched_until(book.frame.utc_ns, checkpoint)
+            self._native_before(book.frame.utc_ns, checkpoint)
             self.clock.advance_to(book.frame.utc_ns)
             for row in self._branches.values():
                 checkpoint()
@@ -549,6 +629,7 @@ class ReferenceFinance:
         if book is not None and book.before_event in self._seen_boundaries:
             raise ValueError("recorded book boundaries must retain their actual source order")
         self._matched_until(event.available_ns, checkpoint)
+        self._native_before(event.available_ns, checkpoint)
         self.clock.advance_to(event.available_ns)
         if event.key != self.original.base.key:
             return
@@ -597,6 +678,7 @@ class ReferenceFinance:
                     source_sequence=event.seq,
                 )
             elif isinstance(event, FundingSettled):
+                self._prepare_native_funding(row, event, checkpoint)
                 self._engine_call(
                     row,
                     "PUBLIC_EVENT",
@@ -621,11 +703,94 @@ class ReferenceFinance:
         if isinstance(event, FundingSettled):
             self._funding = event
 
+    def _prepare_native_funding(
+        self, row: _Branch, event: FundingSettled, checkpoint: Callable[[], None]
+    ) -> None:
+        # PAPER's original preparation advances native orders before booking
+        # funding. Unlike a BOOK tie, an equal-ready order here meets the
+        # already-current book, before the income is posted.
+        now = self.clock.now_utc_ns()
+        if row.engine.profile.external_match is not None or not any(
+            order.status in _ACTIVE
+            and (
+                order.ready_ns <= now
+                or (
+                    order.request.good_till_date_ms is not None
+                    and order.request.good_till_date_ms * NS_PER_MS <= now
+                )
+            )
+            for order in row.engine.orders.values()
+        ):
+            return
+        self._engine_call(row, "ORDER_ADVANCE", row.engine.advance, source_ref=event.source_ref)
+        checkpoint()
+        self._attach_stops(row)
+        checkpoint()
+
     def finish(self) -> None:
         if self._next_book is not None:
             raise ValueError("an original financial book observation has no replay boundary")
         if any(row.pending_matches for row in self._branches.values()):
             raise ValueError("an original modeled financial match has not reached replay time")
+
+    def _native_before(self, until_ns: int, checkpoint: Callable[[], None]) -> None:
+        """Advance native orders at original deadlines strictly before the next input.
+
+        This is SimExchange._step_before's public-engine composition. Equal-time
+        books still enter Core.observe before matching, and equal-time funding
+        receives the separate native preparation immediately before its income.
+        Time progression consumes a ready occurrence even when GTX remains NEW;
+        there is no retry interval, copied matching or second latency calculation.
+        """
+        while True:
+            now = self.clock.now_utc_ns()
+            due = [
+                (stamp, branch_index, order_index, row, order.order_id)
+                for branch_index, row in enumerate(self._branches.values())
+                if row.engine.profile.external_match is None
+                for order_index, order in enumerate(row.engine.orders.values())
+                if order.status in _ACTIVE
+                for stamp in (
+                    order.ready_ns,
+                    None
+                    if order.request.good_till_date_ms is None
+                    else order.request.good_till_date_ms * NS_PER_MS,
+                    # ReplayClock.monotonic_ns is UTC elapsed from this exact
+                    # original seed instant. Keep the original policy deadline;
+                    # no incoming publication or new TTL supplies this mapping.
+                    None
+                    if order.order_id not in row.cancellations
+                    else self.original.initial_state.last_observed_ns
+                    + row.cancellations[order.order_id],
+                )
+                if stamp is not None and now < stamp < until_ns
+            ]
+            if not due:
+                return
+            stamp = min(item[0] for item in due)
+            at_stamp: dict[int, tuple[_Branch, str]] = {}
+            for candidate, branch_index, _order_index, row, identity in due:
+                if candidate == stamp:
+                    at_stamp.setdefault(branch_index, (row, identity))
+            for row, identity in at_stamp.values():
+                checkpoint()
+                self.clock.advance_to(stamp)
+                original_event, row.current_event = row.current_event, None
+                try:
+                    self._expire_entries(row)
+                    checkpoint()
+                    self._engine_call(
+                        row,
+                        "ORDER_ADVANCE",
+                        row.engine.advance,
+                        source_ref=identity,
+                        original_time_ns=stamp,
+                    )
+                    checkpoint()
+                    self._attach_stops(row)
+                    checkpoint()
+                finally:
+                    row.current_event = original_event
 
     def _matched_until(self, until_ns: int, checkpoint: Callable[[], None]) -> None:
         while True:
@@ -777,6 +942,8 @@ class ReferenceFinance:
             # is also opening E_v; no missing mark is approximated.
             row.day_start_equity, row.day_key = equity, now // _DAY_NS
         row.guard_ledger = row.guard_ledger.mark(equity)
+        fast = self._fast(row, policy, now)
+        row.fast_projection = fast
         posted = max(Decimal(0), core.collateral)
         positions = (
             ()
@@ -794,6 +961,7 @@ class ReferenceFinance:
                     leverage=core.leverage,
                     predicted_rate=funding.predicted_rate,
                     last_rate=funding.last_rate,
+                    is_fast=dict(fast.is_fast)[core.profile.key],
                     liquidation_price=core.liquidation_price(),
                 ),
             )
@@ -823,7 +991,7 @@ class ReferenceFinance:
                     pool_id=core.profile.margin_asset,
                     wallet_balance=pool.wallet_balance,
                     margin_balance=pool.margin_balance,
-                    usd_price=Decimal(1),
+                    usd_price=self._unit_price,
                 ),
             ),
             positions=positions,
@@ -832,7 +1000,11 @@ class ReferenceFinance:
             hwm_nav=row.guard_ledger.hwm_nav.decimal,
             nav_units=row.guard_ledger.units.decimal,
             reference_capital_usd=row.guard_ledger.reference_capital,
-            fast_realized_pnl_usd=Decimal(0),
+            # BACKTEST guard uses its original scalar carrier; retain the full
+            # owner's exact cash graph separately in fast_projection DATA.
+            fast_realized_pnl_usd=dict(fast.fast_realized_pnl_usd)[
+                VenueId.BINANCE
+            ].scalar400_exact(),
             daily_latch=row.state.day.latched
             or (
                 same_day and row.guard is not None and row.guard.venues[VenueId.BINANCE].daily_latch
@@ -852,6 +1024,38 @@ class ReferenceFinance:
             or (row.guard is not None and row.guard.total_latch),
             fast_latch_total=policy.guard.fast_latch_total
             or (row.guard is not None and row.guard.fast_latch_total),
+        )
+
+    def _fast(self, row: _Branch, policy: EvaluationPolicy, now: int) -> CoreFastProjection:
+        """Use the owner's one FAST/fee/funding history calculation on this actual world."""
+        core = row.engine
+        terms = {}
+        for order in core.orders.values():
+            original = self._source_order(row, order).intent
+            stop = original.protection.stop if original.protection is not None else None
+            terms[order.request.dispatch_key] = PaperIntentFinancial(
+                dispatch_key=order.request.dispatch_key,
+                is_fast=original.fast_budget,
+                declared_stop=None if stop is None else stop.trigger_price,
+            )
+        return core_fast_projection(
+            {core.profile.key: core},
+            CoreFastInputs(
+                utc_ns=now,
+                source=_UNIT_SOURCE,
+                max_price_age_ns=policy.book_terms.max_price_age_ns,
+                prices=(
+                    PaperPoolPrice(
+                        venue=VenueId.BINANCE,
+                        pool_id=f"{core.profile.key.segment.value}:{core.profile.margin_asset}",
+                        usd_price=self._unit_price,
+                        utc_ns=now,
+                        source=_UNIT_SOURCE,
+                    ),
+                ),
+                intents=tuple(terms.values()),
+            ),
+            root=self._source_sha256,
         )
 
     def _original_account(
@@ -908,10 +1112,6 @@ class ReferenceFinance:
         row, now = self._branches[selected], inputs.now_utc_ns
         if now != self.clock.now_utc_ns() or observation.now_ns != now:
             raise ValueError("finance and risk retain their original current clock domains")
-        if policy.fast:
-            raise ValueError(
-                "actual FAST financial budget/source remains outside this bounded R route"
-            )
         if (
             observation.flow
             or observation.reference_flow not in (None, Decimal(0))
@@ -969,6 +1169,8 @@ class ReferenceFinance:
             canary_source=self.original.canary_source,
             canary_other_venues=self.original.canary_other_venues,
         )
+        if isinstance(policy.guard, GuardFacts):
+            guard = _operational_refusals(guard, policy.guard)
         row.guard, row.guard_origin = guard, origin
         if row.commands:
             raise ValueError(
@@ -991,12 +1193,18 @@ class ReferenceFinance:
         approval = answer.approval
         if approval is None or approval.target_leverage != row.engine.leverage:
             raise ValueError("R financial settings require the original selected leverage")
+        instruments = tuple(
+            item for item in inputs.instruments if item.key == intent.instrument_key
+        )
+        if len(instruments) != 1:
+            raise ValueError("accepted R finance retains its original selected instrument source")
         source = AcceptedRiskOriginal(
             inputs.now_utc_ns,
             intent,
             equity_for_sizing(inputs, row.state.scope, policy.book_terms),
             answer.verdict,
             approval,
+            instruments[0],
         )
         row.accepted.append(source)
         row.active_day = inputs.now_utc_ns // _DAY_NS

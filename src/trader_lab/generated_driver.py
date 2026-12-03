@@ -142,7 +142,12 @@ class GeneratedInputBindings(Protocol):
     def ids(self, profile: Profile, fire: GeneratedPlanFire) -> PlanIntentIds: ...
 
     def seed(
-        self, profile: Profile, fire: GeneratedPlanFire, position: ReferenceProfilePosition
+        self,
+        profile: Profile,
+        fire: GeneratedPlanFire,
+        position: ReferenceProfilePosition,
+        *,
+        setup: Crp3Setup | None = None,
     ) -> PlanIntentSeed: ...
 
     def kernel(
@@ -249,6 +254,11 @@ class GeneratedCaseDriver:
 
     def _checkpoint(self) -> None:
         self.runner.checkpoint(self._completed)
+
+    @property
+    def completed(self) -> tuple[KernelResult, ...]:
+        """The exact completed original cases, also retained if input cleanup fails."""
+        return self._completed
 
     def snapshot(self) -> GeneratedDriverSnapshot:
         return GeneratedDriverSnapshot(
@@ -393,7 +403,8 @@ class GeneratedCaseDriver:
             virtual = source.contexts[fire.plan.plan_id].virtual_rule_authority
             if virtual is None:
                 raise ValueError("actual original registered BACKTEST grant is missing")
-            seed = self.bindings.seed(profile, fire, position)
+            setup = self._setup_by_plan[profile, fire.plan.plan_id]
+            seed = self.bindings.seed(profile, fire, position, setup=setup)
             self._checkpoint()
             ids = self.bindings.ids(profile, fire)
             self._checkpoint()
@@ -408,7 +419,6 @@ class GeneratedCaseDriver:
                 ids=ids,
             )
             self._intents.append((profile, produced))
-            setup = self._setup_by_plan[profile, fire.plan.plan_id]
             if setup.candle is None or setup.available_ns is None:
                 raise ValueError("the completed FIRE retains its original setup operands")
             pair = content_hash(

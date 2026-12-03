@@ -12,6 +12,7 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, StrictInt, TypeAdapter, model_validator
 
 from trader_domain.canonical_json import loads_strict
+from trader_domain.lab_financial_document import LabFinancialEpisodeDocument
 from trader_domain.lab_spec import JobSpec, RunManifest
 from trader_domain.lab_vocab import (
     LabModel,
@@ -113,8 +114,25 @@ class FillAuditRecord(_ResultRecord):
     source_event_ref: Ref
 
 
+class FinancialEpisodeRecord(_ResultRecord):
+    """Original closed-episode DATA on the existing seal; no report/trade authority."""
+
+    kind: Literal["FINANCIAL_EPISODE"] = "FINANCIAL_EPISODE"
+    document: LabFinancialEpisodeDocument
+
+    def require_job(self, job: JobSpec) -> None:
+        super().require_job(job)
+        if self.document.job != job:
+            raise ValueError("financial episode document belongs to the exact sealed job")
+
+
 type LabRecord = (
-    ExperimentRecord | TrialRecord | BacktestTradeRecord | ReportRecord | FillAuditRecord
+    ExperimentRecord
+    | TrialRecord
+    | BacktestTradeRecord
+    | ReportRecord
+    | FillAuditRecord
+    | FinancialEpisodeRecord
 )
 
 

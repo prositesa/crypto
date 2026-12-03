@@ -1,0 +1,766 @@
+--- a/src/trader/agent/brain/cycle.py
++++ b/src/trader/agent/brain/cycle.py
+@@ -14,6 +14,7 @@
+ from typing import TYPE_CHECKING
+ 
+ from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.discussion import late_deadline_ms
+ from trader.agent.brain.ensemble_modes import (
+     EnsembleModeHold,
+     EnsembleSelection,
+@@ -68,6 +69,7 @@
+     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
+     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+     from trader_domain.brain_catalog import ProviderId
++    from trader_domain.brain_invocation import OriginalCallWindowV1
+     from trader_domain.brain_records import (
+         ExchangeTimingV1,
+         FinalDecisionOrigin,
+@@ -799,6 +801,8 @@
+         routes: tuple[ForecastRoute, ...],
+         policy: CyclePolicy,
+         original: OriginalDeadlineV1 | None = None,
++        *,
++        original_call_window: OriginalCallWindowV1 | None = None,
+     ) -> JournalEntry:
+         native_start = CycleStartedRecord(
+             at_utc_ns=self._utc(),
+@@ -831,6 +835,7 @@
+                     at_utc_ns=self._utc(),
+                     started=started,
+                     forecast_deadline=original,
++                    original_call_window=original_call_window,
+                     original_cycle_policy=CyclePolicySnapshotV1(
+                         enabled=policy.enabled,
+                         symbols=policy.symbols,
+@@ -852,6 +857,54 @@
+                 )
+                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
+         return self.runtime.journal.append(start_record)
++
++    def _capture_timed_operation(
++        self, boundary: int, policy: CyclePolicy
++    ) -> tuple[CapturedBaselinePack | None, OriginalDeadlineV1, OriginalCallWindowV1]:
++        capture = self._capture_baseline
++        owner = self.runtime._invocations  # noqa: SLF001 -- The original native Runtime owns this same publisher and clock.
++        if owner is None:
++            if capture is not None:
++                capture(boundary, policy)
++            raise CycleRefusedError("ORIGINAL_CLOCK_OWNER_REQUIRED")
++        baseline: CapturedBaselinePack | None = None
++        forecast: OriginalDeadlineV1 | None = None
++        callback_error: RuntimeRefusedError | None = None
++
++        def create() -> OriginalDeadlineV1:
++            nonlocal baseline, forecast, callback_error
++            try:
++                if capture is not None:
++                    baseline = capture(boundary, policy)
++                # Market cohort time is retained DATA, including a prior
++                # baseline-only capture. This is a fresh original AI operation.
++                forecast = self._original_deadline(boundary, policy)
++                if policy.final_origin is None or self._capture_handoff is None:
++                    return forecast
++                discussion_end = late_deadline_ms(boundary + policy.cadence_s * _MS_PER_S)
++                if discussion_end <= forecast.deadline_exch_ms:
++                    return forecast
++                return deadline_at_exchange(forecast.origin, discussion_end)
++            except RuntimeRefusedError as error:
++                callback_error = error
++                raise
++
++        try:
++            _operation, window = owner.capture_original_call_window(
++                create, observe=self.runtime.observe_timing
++            )
++        except RuntimeRefusedError as error:
++            if error is callback_error or error.code not in {
++                "ORIGINAL_CLOCK_OWNER_REQUIRED",
++                "ACCOUNT_CONTEXT_UNAVAILABLE",
++            }:
++                raise
++            if baseline is None and capture is not None:
++                capture(boundary, policy)
++            raise CycleRefusedError(error.code) from error
++        if forecast is None:
++            raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
++        return baseline, forecast, window
+ 
+     def _boundary_deadline(
+         self, boundary: int, policy: CyclePolicy, captured: CapturedBaselinePack | None = None
+@@ -938,15 +991,8 @@
+         if type(supplied) is not CyclePolicy:
+             raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
+         policy = replace(supplied)
+-        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
+-        captured = (
+-            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
+-        )
+-        if not policy.enabled:
+-            return CycleRun(cycle_id, "DISABLED", ())
+-        policy.require_forecast_v1()
+         existing = [e.record for e in self._entries()]
+-        if any(
++        recorded = any(
+             isinstance(
+                 row,
+                 (
+@@ -961,7 +1007,14 @@
+             )
+             and row.cycle_id == cycle_id
+             for row in existing
+-        ):
++        )
++        if not policy.enabled:
++            if not recorded and self._capture_baseline is not None:
++                self._capture_baseline(boundary, policy)
++            return CycleRun(cycle_id, "DISABLED", ())
++        policy.require_forecast_v1()
++        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
++        if recorded:
+             if any(
+                 isinstance(row, CycleFinishedRecord) and row.cycle_id == cycle_id
+                 for row in existing
+@@ -970,6 +1023,13 @@
+                 decisions, reason = await self._finish_handoff(cycle_id, handoff)
+                 return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
+             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
++        original, original_window = None, None
++        if self._original_timing and self._prepare is not None:
++            captured, original, original_window = self._capture_timed_operation(boundary, policy)
++        else:
++            captured = (
++                None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
++            )
+         routes = self.runtime.forecast_routes()
+         policy, routes, mode_hold = self._mode_at_boundary(policy, routes)
+         if not routes or self._prepare is None:
+@@ -980,7 +1040,13 @@
+                 ("NTC.AI_UNAVAILABLE", "CORE." + (mode_hold or "CONTEXT_OR_ROUTE_UNAVAILABLE")),
+             )
+             return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", (), handoff_reason=mode_hold)
+-        now, deadline, original = self._boundary_deadline(boundary, policy, captured)
++        if original is None:
++            now, deadline, original = self._boundary_deadline(boundary, policy, captured)
++        else:
++            cut = original.origin.exchange_ms if captured is None else captured.as_of_exch_ms
++            if cut is None:
++                raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
++            now, deadline = cut, original.deadline_utc_ns
+         build = self._build(now, policy.symbols) if captured is None else captured.build
+         if type(build) is not PackBuild:
+             raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
+@@ -991,7 +1057,15 @@
+         pack = EvidencePack.model_validate(build.pack.model_dump(mode="python"), strict=True)
+         if pack.as_of_exch_ms != now:
+             raise CycleRefusedError("ORIGINAL_PACK_CUT_REQUIRED")
+-        start = self._start_record(cycle_id, boundary, pack, routes, policy, original)
++        start = self._start_record(
++            cycle_id,
++            boundary,
++            pack,
++            routes,
++            policy,
++            original,
++            original_call_window=original_window,
++        )
+         self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
+         self._attempts = {
+             request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes
+--- a/src/trader/agent/brain/discussion_engine.py
++++ b/src/trader/agent/brain/discussion_engine.py
+@@ -20,6 +20,7 @@
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.call_timing import assess_owned_call_timing
+ from trader.agent.brain.candidates import candidate_plan as gate_plan
+ from trader.agent.brain.candidates import debate_history
+ from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
+@@ -57,7 +58,7 @@
+     Skip,
+ )
+ from trader_domain.brain_ids import MAX_INT64, request_id_of
+-from trader_domain.brain_invocation import InvocationIntent, InvocationKind
++from trader_domain.brain_invocation import InvocationIntent, InvocationKind, OriginalCallWindowV1
+ from trader_domain.brain_outputs import (
+     Abstain,
+     AdvisorV1,
+@@ -617,6 +618,8 @@
+         if completed is not None:
+             return episode, pack, completed
+         if isinstance(saved, EpisodeOpenedRecord):
++            if saved.original_call_window is None:
++                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE")
+             if saved.original_drift_sigma is None or saved.original_settings_sha256 is None:
+                 raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE")
+             if settings_sha256 is not None and settings_sha256 != saved.original_settings_sha256:
+@@ -1183,6 +1186,30 @@
+         return None
+ 
+     @staticmethod
++    def _opening_window(
++        parent: OriginalCallWindowV1 | None, deadline: OriginalDeadlineV1
++    ) -> OriginalCallWindowV1:
++        if parent is None:
++            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE")
++        origin = deadline.origin.observation
++        expires = assess_owned_call_timing(deadline, deadline.origin).deadline_mono_ns
++        if (
++            origin is None
++            or expires is None
++            or parent.issued_mono_ns != origin.monotonic_ns
++            or expires > parent.expires_mono_ns
++        ):
++            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_REFUSED")
++        if expires == parent.expires_mono_ns:
++            return parent
++        return OriginalCallWindowV1(
++            issued_mono_ns=parent.issued_mono_ns,
++            expires_mono_ns=expires,
++            boot_id=parent.boot_id,
++            time_namespace=parent.time_namespace,
++        )
++
++    @staticmethod
+     def _opening_holds(
+         opening: JournalEntry, candidate: JournalEntry, start: JournalEntry, episode: Episode
+     ) -> None:
+@@ -1209,6 +1236,11 @@
+             original.original_single_scope,
+         ):
+             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
++        if saved.original_call_window is not None:
++            deadline = deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms)
++            window = DiscussionEngine._opening_window(original.original_call_window, deadline)
++            if (saved.deadline, saved.original_call_window) != (deadline, window):
++                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_REFUSED")
+ 
+     def _record_opening(
+         self,
+@@ -1231,6 +1263,8 @@
+             or original.original_routing is None
+         ):
+             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_BINDING_REFUSED")
++        deadline = deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms)
++        window = self._opening_window(original.original_call_window, deadline)
+         opened = self.runtime.observe_timing()
+         if opened.exchange_ms is None:
+             raise DiscussionRefusedError("DISCUSSION_OPENING_TIME_UNAVAILABLE")
+@@ -1245,7 +1279,8 @@
+                 started_record_hash=start.record_hash,
+                 candidate_record_hash=candidate.record_hash,
+                 t0_next_ms=episode.t0_next_ms,
+-                deadline=deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms),
++                deadline=deadline,
++                original_call_window=window,
+                 opened=opened,
+                 original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(episode.policy),
+                 original_routing=original.original_routing
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -146,7 +146,11 @@
+     prediction_id_of,
+     request_id_of,
+ )
+-from trader_domain.brain_invocation import InvocationPublication, publication_data
++from trader_domain.brain_invocation import (
++    InvocationPublication,
++    OriginalCallWindowV1,
++    publication_data,
++)
+ from trader_domain.brain_management import (
+     ManagementScopeV1,
+     check_management_scope,
+@@ -2848,6 +2852,9 @@
+     original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
++    original_call_window: OriginalCallWindowV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -2921,6 +2928,9 @@
+         default=None, exclude_if=lambda value: value is None
+     )
+     original_single_scope: OriginalSingleScopeV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
++    original_call_window: OriginalCallWindowV1 | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
+ 
+--- a/tests/unit/service/paper_v3_fixture.py
++++ b/tests/unit/service/paper_v3_fixture.py
+@@ -19,6 +19,7 @@
+ from tests.unit.brain import record_builders as old
+ from tests.unit.brain.test_admin import request as _human_request
+ from tests.unit.brain.test_budget import P
++from tests.unit.brain.test_original_window_p7_owner import BracketClock
+ from tests.unit.brain.test_pool_runtime import snapshots
+ from tests.unit.brain.test_runtime import TREE, probe
+ from tests.unit.brain.test_runtime import Channel as LegacyChannel
+@@ -33,7 +34,7 @@
+ from trader.agent.brain.pool import ForecastPool
+ from trader.agent.brain.prompts import compile_forecast_call
+ from trader.agent.brain.providers_state import provider_state_digest
+-from trader.agent.brain.runtime import BrainJob, BrainRuntime
++from trader.agent.brain.runtime import BrainJob, BrainRuntime, CoreInvocationProducer
+ from trader.agent.brain.scores import _major
+ from trader.config.brain_keys import (
+     AI_EARLY_CADENCE_S,
+@@ -56,6 +57,7 @@
+ )
+ from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
+ from trader.config.settings import build_settings
++from trader.sys.service.brain_account_context import raw_call_bytes
+ from trader.sys.service.brain_admin import SettingsFile, snapshot
+ from trader.sys.service.brain_cycle import cycle_policy, production_cycle
+ from trader.sys.service.brain_packs import PackStore
+@@ -64,6 +66,7 @@
+ from trader_domain.brain_calibration import calibrate_cell, calibration_snapshot
+ from trader_domain.brain_catalog import UID_OF, ProviderId, Role, VendorPlan
+ from trader_domain.brain_ids import request_id_of
++from trader_domain.brain_invocation import InvocationIntent
+ from trader_domain.brain_outputs import Parsed
+ from trader_domain.brain_pack import EvidencePack
+ from trader_domain.brain_records import (
+@@ -71,6 +74,8 @@
+     AiCallRecord,
+     AiDispatchRecord,
+     AiDispatchRecordV3,
++    AiInvocationRecord,
++    AiInvocationRecordV3,
+     CalibrationSnapshotRecord,
+     CanaryVerdict,
+     CanaryVerdictRecordV1,
+@@ -87,6 +92,8 @@
+     AccountStatusReportV1,
+     BrainCallRequest,
+     BrainCallResult,
++    BrainInvocationV1,
++    BrainInvocationV2,
+     CallOutcome,
+     CallPurpose,
+     LinkFrame,
+@@ -95,6 +102,7 @@
+     SignInEvent,
+     SignInState,
+ )
++from trader_domain.canonical_json import loads_strict
+ from trader_domain.clock import (
+     NS_PER_MS,
+     ClockOffsetPolicy,
+@@ -182,6 +190,79 @@
+                 for entry in self.journal.replay()
+             )
+         self.sent.put_nowait(frame)
++
++    def request_sent(self, frame: LinkFrame, *, probe_request: bool) -> BrainCallRequest:
++        assert frame.verb is (LinkVerb.PROBE_CANARY if probe_request else LinkVerb.CALL_REQUEST)
++        assert isinstance(frame.body, BrainCallRequest)
++        return frame.body
++
++
++class _WindowInvocationChannel(_P9Channel22):
++    """Declared external replies to the actual sealed native invocation/export."""
++
++    def __init__(self, journal: BrainJournal, root: Path) -> None:
++        super().__init__(journal)
++        self._calls = root / "calls"
++
++    def request_sent(self, frame: LinkFrame, *, probe_request: bool) -> BrainCallRequest:
++        invocation = frame.body
++        if probe_request:
++            assert frame.verb is LinkVerb.CALL_INVOKE
++            assert isinstance(invocation, BrainInvocationV1)
++        else:
++            assert frame.verb is LinkVerb.CALL_INVOKE_V2
++            assert isinstance(invocation, BrainInvocationV2)
++        assert isinstance(invocation.request, BrainCallRequest)
++        return invocation.request
++
++    async def send(self, frame: LinkFrame) -> None:
++        if frame.verb not in (LinkVerb.CALL_INVOKE, LinkVerb.CALL_INVOKE_V2):
++            await super().send(frame)
++            return
++        invocation = frame.body
++        assert isinstance(invocation, (BrainInvocationV1, BrainInvocationV2))
++        entries = self.journal.replay()
++        native = invocation.context
++        debit = next(row for row in entries if row.record_hash == native.dispatch_record_hash)
++        assert isinstance(debit.record, (AiDispatchRecord, AiDispatchRecordV3))
++        (published,) = (
++            row
++            for row in entries
++            if isinstance(row.record, (AiInvocationRecord, AiInvocationRecordV3))
++            and row.record.request_id == invocation.request.request_id
++        )
++        record = published.record
++        assert isinstance(record, (AiInvocationRecord, AiInvocationRecordV3))
++        assert record.context == native
++        assert entries.index(debit) < entries.index(published)
++        digest = hashlib.sha256(raw_call_bytes(invocation)).hexdigest()
++        export = loads_strict((self._calls / f"{native.call_id}.{digest}.json").read_bytes())
++        assert isinstance(export, dict)
++        assert (
++            export["call_payload_sha256"],
++            export["dispatch_record_hash"],
++            export["invocation_record_hash"],
++            export["provider_id"],
++        ) == (digest, debit.record_hash, published.record_hash, native.provider_id.value)
++        self.sent.put_nowait(frame)
++
++
++def _producer_channel(journal: BrainJournal, root: Path, *, native: bool) -> _P9Channel22:
++    return _WindowInvocationChannel(journal, root) if native else _P9Channel22(journal)
++
++
++def _bind_producer_channels(
++    owner: status_data.StatusOwnerData, providers: tuple[ProviderId, ...], *, native: bool
++) -> dict[ProviderId, _P9Channel22]:
++    runtime = owner.runtime
++    if native:
++        runtime.bind_invocations(
++            CoreInvocationProducer(runtime.journal, runtime.clock, publisher=owner.publisher)
++        )
++    return {
++        provider: _producer_channel(runtime.journal, owner.root, native=native)
++        for provider in providers
++    }
+ 
+ 
+ @dataclass
+@@ -234,9 +315,12 @@
+             model_id=old.MODEL if provider is P else codex_data.MODEL,
+         )
+         request = BrainCallRequest.model_validate(fields, strict=True)
+-        job = BrainJob(provider, request, None, None, 0, 0, None, "unit-echo")
++        channel = given.channels[provider]
++        intent = InvocationIntent.probe() if isinstance(channel, _WindowInvocationChannel) else None
++        job = BrainJob(provider, request, None, None, 0, 0, None, "unit-echo", intent)
+         future = given.runtime.submit(job)
+-        await asyncio.wait_for(given.channels[provider].sent.get(), _P9_95_WAIT_S)
++        sent = await asyncio.wait_for(channel.sent.get(), _P9_95_WAIT_S)
++        assert channel.request_sent(sent, probe_request=True) == request
+         receipt = given.runtime.receive(
+             given.sessions[provider],
+             _p9_97_native_answer(
+@@ -262,7 +346,7 @@
+ 
+ 
+ @asynccontextmanager
+-async def _p9_59_world(
++async def _p9_59_world(  # noqa: PLR0913 -- Native transport is opt-in without changing the original fixture options.
+     tmp_path: Path,
+     root: Path,
+     *,
+@@ -271,6 +355,7 @@
+     extra_rows: tuple[ConfigRow, ...] = (),
+     initial_snapshots: bool = True,
+     charter_reader: CharterDigestReader | None = None,
++    native_invocations: bool = False,
+ ) -> AsyncIterator[_P9ProducerWorld4]:
+     providers = (P, _P9_42_Q) if mixed else (P,)
+     model_rows = [
+@@ -295,7 +380,7 @@
+         + extra_rows,
+     )
+     settings, models = snapshot(base)
+-    clock = ManualClock(old.AT_NS)
++    clock = BracketClock(old.AT_NS) if native_invocations else ManualClock(old.AT_NS)
+     directory, settings_dir, pack_dir = (
+         tmp_path / "journal",
+         tmp_path / "settings",
+@@ -326,7 +411,7 @@
+         files = SettingsFile(settings_dir, journal, base)
+         runtime.bind_paper_origin_reader(files.current_paper_origin)
+         owner, admin = status_data.bind_owner(runtime, base, files, root)
+-        channels = {provider: _P9Channel22(journal) for provider in providers}
++        channels = _bind_producer_channels(owner, providers, native=native_invocations)
+         cycle: BrainCycleEngine | None = None
+         try:
+             connected = await owner.connect(channels[P])
+@@ -432,10 +517,13 @@
+         },
+         strict=True,
+     )
+-    future = given.runtime.submit(BrainJob(provider, request, None, None, 0, 0, None, "unit-echo"))
+-    sent = await asyncio.wait_for(given.channels[provider].sent.get(), _P9_95_WAIT_S)
+-    assert sent.verb is LinkVerb.PROBE_CANARY
+-    assert sent.body == request
++    channel = given.channels[provider]
++    intent = InvocationIntent.probe() if isinstance(channel, _WindowInvocationChannel) else None
++    future = given.runtime.submit(
++        BrainJob(provider, request, None, None, 0, 0, None, "unit-echo", intent)
++    )
++    sent = await asyncio.wait_for(channel.sent.get(), _P9_95_WAIT_S)
++    assert channel.request_sent(sent, probe_request=True) == request
+     receipt = given.runtime.receive(
+         given.sessions[provider],
+         _p9_97_native_answer(
+@@ -527,7 +615,9 @@
+ 
+ async def _p9_105_connect_grok(given: _P9ProducerWorld4, root: Path) -> None:
+     owner = given.status_owner
+-    channel = _P9Channel22(given.journal)
++    channel = _producer_channel(
++        given.journal, root, native=isinstance(given.channels[P], _WindowInvocationChannel)
++    )
+     session = given.runtime.attach(
+         UID_OF[_P9_37_R] + 30,
+         RunnerHello(
+@@ -670,6 +760,7 @@
+     with_marks: bool = True,
+     ensemble_mode: EnsembleMode = EnsembleMode.DISCUSSION,
+     charter_reader: CharterDigestReader | None = None,
++    native_invocations: bool = False,
+ ) -> AsyncIterator[tuple[_P9ProducerWorld4, BrainCycleEngine, EvidencePack, int]]:
+     rows = (
+         *(
+@@ -704,6 +795,7 @@
+         extra_rows=rows,
+         initial_snapshots=False,
+         charter_reader=charter_reader,
++        native_invocations=native_invocations,
+     ) as given:
+         await _p9_105_connect_grok(given, root)
+         await given.cycle.close()
+@@ -896,9 +988,7 @@
+                     continue
+                 provider = waiting.pop(received)
+                 frame = received.result()
+-                assert frame.verb is LinkVerb.CALL_REQUEST
+-                assert isinstance(frame.body, BrainCallRequest)
+-                request = frame.body
++                request = given.channels[provider].request_sent(frame, probe_request=False)
+                 assert (request.pack_ref, request.pack_sha256) == (
+                     pack.pack_ref,
+                     pack.content_sha256(),
+--- a/tests/unit/service/test_paper_brain_authority.py
++++ b/tests/unit/service/test_paper_brain_authority.py
+@@ -21,11 +21,15 @@
+ from tests.unit.brain.pack_builders import CYCLE, call_request, decision_answer, symbol_facts
+ from tests.unit.brain.record_builders import ai_call, call_result
+ from tests.unit.brain.test_admin import request as admin_request
++from tests.unit.service import brain_status_fixture as status_data
+ from tests.unit.service import paper_v3_fixture as actual_paper
+ from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Same actual opt-in STATUS/account filesystem fixture.
+ from trader.agent.brain.check import OutputCheck
++from trader.agent.brain.discussion_engine import DiscussionEngine, DiscussionRefusedError
+ from trader.agent.brain.journal import BrainJournal
+ from trader.agent.brain.providers_state import provider_state_digest
++from trader.agent.brain.runtime import RuntimeRefusedError
++from trader.sys.service.brain_account_context import ContextIdentity
+ from trader.sys.service.brain_admin import SettingsRefusedError
+ from trader.sys.service.brain_packs import PackStore
+ from trader.sys.service.paper_brain_authority import (
+@@ -35,17 +39,20 @@
+ from trader_domain import brain_adminwire as aw
+ from trader_domain.brain_catalog import Role
+ from trader_domain.brain_ensemble import RoleAnswer, discussion_outcome
+-from trader_domain.brain_ids import episode_id_of
++from trader_domain.brain_ids import cycle_id_of, episode_id_of
+ from trader_domain.brain_outputs import Abstain, AdvisorV1, DecisionV1, DecisionV2, Parsed
+ from trader_domain.brain_pack import BarSeries, EvidencePack, FundingSection, SymbolFacts
+ from trader_domain.brain_records import (
+     AiCallPlannedRecord,
+     AiCallRecordV3,
+     AiDispatchRecordV3,
++    BaselineCohortRecord,
+     CheckStatus,
++    CycleStartedRecordV3,
+     DecisionRecord,
+     DecisionRecordV2,
+     DecisionRecordV3,
++    EpisodeOpenedRecord,
+     JournalEntry,
+ )
+ from trader_domain.brain_specs import SPECS
+@@ -377,7 +384,9 @@
+     mode: actual_paper.FinalMode,
+ ) -> None:
+     async def run() -> None:
+-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (
+             given,
+             cycle,
+             pack,
+@@ -483,7 +492,9 @@
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     async def run() -> None:
+-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (
+             given,
+             cycle,
+             pack,
+@@ -553,12 +564,109 @@
+     asyncio.run(run())
+ 
+ 
++def test_new_timed_cycle_keeps_retained_market_cut_and_does_not_recapture_history(
++    tmp_path: Path,
++    owned_status_files: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (given, cycle, pack, boundary):
++            # The baseline owner can have run before any AI START.
++            capture = cycle._capture_baseline
++            assert capture is not None
++            retained = capture(boundary, cycle._current_policy())
++            previous = given.journal.replay()
++            (cohort,) = (
++                entry
++                for entry in previous
++                if isinstance(entry.record, BaselineCohortRecord)
++                and entry.record.boundary_exch_ms == boundary
++            )
++            assert retained.build.pack == pack
++            given.clock.advance_ns(NS_PER_MS)
++            issued = await actual_paper.drive(given, cycle, pack, boundary, mode="no_trade")
++            (decision_hash,) = issued.result.decision_record_hashes
++            entries = given.journal.replay()
++            records = {entry.record_hash: entry.record for entry in entries}
++            decision = records[decision_hash]
++            assert isinstance(decision, DecisionRecordV3)
++            opened = records[decision.episode_opened_record_hash]
++            assert isinstance(opened, EpisodeOpenedRecord)
++            started = records[opened.started_record_hash]
++            assert isinstance(started, CycleStartedRecordV3)
++            assert entries[: len(previous)] == previous
++            assert started.pack_sha256 == pack.content_sha256()
++            assert records[cohort.record_hash] == cohort.record
++            assert started.forecast_deadline.origin.exchange_ms == retained.as_of_exch_ms + 1
++            assert started.forecast_deadline.deadline_exch_ms < opened.deadline.deadline_exch_ms
++            assert opened.deadline.origin == started.forecast_deadline.origin
++            window = started.original_call_window
++            assert window is not None
++            assert opened.original_call_window == window
++            origin = started.forecast_deadline.origin.observation
++            assert origin is not None
++            assert window.issued_mono_ns == origin.monotonic_ns
++            assert window.expires_mono_ns == (
++                origin.monotonic_ns + opened.deadline.deadline_utc_ns - origin.host_utc_ns
++            )
++            invocation_owner = given.runtime._invocations
++            assert invocation_owner is not None
++            with monkeypatch.context() as reboot:
++                reboot.setattr(
++                    status_data._IdentityData,
++                    "measure",
++                    lambda _reader: ContextIdentity(
++                        "76543210-0123-4567-89ab-0123456789ab", window.time_namespace
++                    ),
++                )
++                with pytest.raises(RuntimeRefusedError, match=r"^ACCOUNT_CONTEXT_UNAVAILABLE$"):
++                    invocation_owner.capture_work_call_window(window)
++                replay = await cycle.run_boundary(boundary)
++            assert replay.state == "ALREADY_RECORDED"
++            assert replay.decision_record_hashes == (decision_hash,)
++            assert given.journal.replay() == entries
++
++    asyncio.run(run())
++
++
++def test_legacy_start_remains_readable_with_no_window_for_new_opening(
++    tmp_path: Path, owned_status_files: Path
++) -> None:
++    async def run() -> None:
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (given, cycle, pack, boundary):
++            policy = cycle._current_policy()
++            policy, routes, hold = cycle._mode_at_boundary(policy, given.runtime.forecast_routes())
++            assert hold is None
++            original = cycle._original_deadline(boundary, policy)
++            start = cycle._start_record(
++                cycle_id_of(boundary), boundary, pack, routes, policy, original
++            )
++            assert isinstance(start.record, CycleStartedRecordV3)
++            assert start.record.original_call_window is None
++            assert b'"original_call_window"' not in start.line()
++            replay = given.journal.replay()
++            assert replay[-1] == start
++            with pytest.raises(
++                DiscussionRefusedError, match=r"^DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE$"
++            ):
++                DiscussionEngine._opening_window(start.record.original_call_window, original)
++            assert given.journal.replay() == replay
++
++    asyncio.run(run())
++
++
+ def test_real_timed_entry_requires_same_settings_owner_origin_callback(
+     tmp_path: Path,
+     owned_status_files: Path,
+ ) -> None:
+     async def run() -> None:
+-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (
+             given,
+             cycle,
+             pack,
+@@ -591,7 +699,9 @@
+     owned_status_files: Path,
+ ) -> None:
+     async def run() -> None:
+-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (
+             given,
+             cycle,
+             pack,
+@@ -652,7 +762,9 @@
+     owned_status_files: Path,
+ ) -> None:
+     async def run() -> None:
+-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (
+             given,
+             cycle,
+             pack,
+@@ -715,7 +827,9 @@
+     monkeypatch.setattr(actual_paper, "final_v2_answer", external_answer)
+ 
+     async def run() -> None:
+-        async with actual_paper.production_world(tmp_path, owned_status_files) as (
++        async with actual_paper.production_world(
++            tmp_path, owned_status_files, native_invocations=True
++        ) as (
+             given,
+             cycle,
+             pack,
+@@ -783,6 +897,7 @@
+             tmp_path,
+             owned_status_files,
+             charter_reader=reader,
++            native_invocations=True,
+         ) as (given, cycle, pack, boundary):
+             armed = asyncio.Event()
+             completed_advisors: set[Role] = set()
+--- a/tests/unit/brain/test_ensemble_modes.py
++++ b/tests/unit/brain/test_ensemble_modes.py
+@@ -332,7 +332,7 @@
+ ) -> None:
+     async def run() -> None:
+         async with production_world(
+-            tmp_path, owned_status_files, ensemble_mode=EnsembleMode.SINGLE
++            tmp_path, owned_status_files, ensemble_mode=EnsembleMode.SINGLE, native_invocations=True
+         ) as (given, cycle, pack, boundary):
+             current = capture(given)
+             expected = next(route for route in current.forecasts if route.provider_id is P)

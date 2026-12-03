@@ -1,0 +1,46 @@
+{
+  "baseline_commit": "6303085c0676ac58f28bf2a7976d0b77bf6d10af",
+  "diff_sha256": "4ccb0d87a1151aa7cf1baf805a4ec92d9b009bce8203d4a2670f63160e07f6f0",
+  "donor_causal_packet_sha256": "3087096b78d1ed97f69e740aad970f89dbbe45d5973f689e6bb3b2debb790196",
+  "files": {
+    "src/trader/sys/service/promotion_revocation.py": {
+      "after_sha256": "768a9959b6df7d01e123e7975a3006e31faa8faeabaf5555837a584620802075",
+      "before_sha256": "c6c12ace07aa24d879313952e7a9995537205bbaaaf402afeb52ed70c4d50a67",
+      "changed_original_functions": [
+        "PromotionRevocationFence._wait",
+        "PromotionRevocationFence.close"
+      ],
+      "deleted_functions": [],
+      "new_functions": []
+    },
+    "tests/unit/service/test_promotion_revocation.py": {
+      "after_sha256": "2f6237a7deb910f10119c9f5458c8cd8293369de71d9941b383817de55ed3eb5",
+      "before_sha256": "c0e11448ff96769fd95d788b2194ff5184bc40d2d0a084d771ab22d2e987b8fc",
+      "changed_original_functions": [],
+      "deleted_functions": [],
+      "new_functions": [
+        "FullDrainEffect.__init__",
+        "FullDrainEffect.publish",
+        "FullDrainEffect.publish.operation",
+        "drain_effect",
+        "rejecting_publisher",
+        "test_close_waits_for_every_original_full_before_raising_retained_error",
+        "test_close_waits_for_every_original_full_before_raising_retained_error.bounded",
+        "test_close_waits_for_every_original_full_before_raising_retained_error.run",
+        "test_original_full_join_checks_effective_deadline_before_ack",
+        "test_original_full_join_checks_effective_deadline_before_ack.bounded",
+        "test_original_full_join_checks_effective_deadline_before_ack.run"
+      ]
+    }
+  },
+  "independent_review": "PENDING",
+  "linux_tests": "UNRUN",
+  "parent_source_commit": "98ae287678759068a6aadf331809163a15281540",
+  "static_checks": {
+    "ast": "PASS",
+    "mypy": "PASS",
+    "ruff": "PASS",
+    "ruff_format": "PASS",
+    "diff_check": "PASS"
+  }
+}

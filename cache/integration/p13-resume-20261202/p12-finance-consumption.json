@@ -1,0 +1,210 @@
+{
+  "source_pin": "073421e7a428288500a9a62536c1df65ff72dabd",
+  "claim": "fede2f989e988dbb73e80a9b0e434f19592a4db4",
+  "adoption": "SOURCE_ONLY_UNRUN",
+  "full": [
+    {
+      "path": "src/trader_lab/finance.py",
+      "blob": "9508f361d4176db34bd29a95fc13ab18d9b28b64",
+      "sha256": "0e9bdd78ceefe9d2b44601ad650da2bf716f9eac048dd29fca87da47a44b3053"
+    },
+    {
+      "path": "src/trader_domain/replay_events.py",
+      "blob": "4d039c045942cf8c71d1d65830394d0654f79590",
+      "sha256": "d4dc01d25417df50742c1ae9d7966ea76e69360048dd711d543a75981e258cf0"
+    },
+    {
+      "path": "src/trader_domain/replay_merge.py",
+      "blob": "fb308acb5d6cdfb5e90a43403fc7e18355bcafad",
+      "sha256": "9ebda3793c1741be50daf13b68faafa7f628277374924d8fcac7cc9752cd1a21"
+    },
+    {
+      "path": "src/trader_domain/latency_model.py",
+      "blob": "557107c4641c920ef3cad2afaf1837026418063e",
+      "sha256": "8e753fdd92ade86e36004a7bb4a11a5be81a50165897a5478b56b66c92c8e3cd"
+    },
+    {
+      "path": "src/trader_domain/lab_rng.py",
+      "blob": "1b4ffb16bf17ca9da6a4dd322a9b9c9c11fd598a",
+      "sha256": "da0da9caa790c3c4361c3e173cf346db23b2ee88ef0dbac2b29dab11778e7af9"
+    },
+    {
+      "path": "src/trader_domain/fill_model.py",
+      "blob": "2bb1d52352c69746dd53ff6815faa81b6dfce9ec",
+      "sha256": "598cb7f2b2c1afb3a1ea4f1c7081b78a52c14e1ac17667551109d05415309a22"
+    }
+  ],
+  "named": [
+    {
+      "path": "src/trader_domain/lab_records.py",
+      "owner_blob": "058f35f6adbc7fa9f3ee40ce53fa3208c85eb31c",
+      "names": [
+        "_ResultRecord",
+        "FillAuditRecord"
+      ],
+      "before_sha256": null,
+      "node_ast_sha256": {
+        "_ResultRecord": "503a987010c13036750bb6a194198bd9989e6a702f2fc6b3ead6adb2b39547dd",
+        "FillAuditRecord": "d1a57d04c1d50678d037b208e060094eb6281c40db7edd7c57ceee4eeac9e6d7"
+      }
+    },
+    {
+      "path": "src/trader_domain/lab_spec.py",
+      "owner_blob": "003f41a4a802acfc4df3d68ea8aa5fb3e8356dd8",
+      "names": [
+        "TimeWindow",
+        "ExperimentSpec",
+        "JobSpec"
+      ],
+      "before_sha256": null,
+      "node_ast_sha256": {
+        "TimeWindow": "7badae443b2a86ec9eeb17a2400d088d755c1233417b2cf87ad0c15e2b0088df",
+        "ExperimentSpec": "5be94e2941edc2af1ff6d855e7b209a6251cdda50c439e33f65256959d394689",
+        "JobSpec": "87ec6533fe5aa049182094808c026889876979cc572e4299fe2387c1b2a70b64"
+      }
+    },
+    {
+      "path": "src/trader_domain/lab_vocab.py",
+      "owner_blob": "f505f3d38a47c1ea06afd380ad984b88da986405",
+      "names": [
+        "UINT64_MAX",
+        "Seed",
+        "LabLabel",
+        "Origin",
+        "DataTier",
+        "CalibrationLabel",
+        "ModelVersions",
+        "CodeVersion",
+        "ResultContext"
+      ],
+      "before_sha256": "1ac325c24893d98dc53beed99546e5f9c8a93988ba9b2f7602a1d5bdeae0bf56",
+      "node_ast_sha256": {
+        "UINT64_MAX": "0a82cc54f4af7e9d6372b60fd04fbf2d510ad92cda8e88f3ff583ab54312761a",
+        "Seed": "f6932db497babb8f40d8769116650c6bc6f159bbf03d39dfc87bacc474784ac2",
+        "LabLabel": "aa2d5b89fdd6363be1542a2bd61ee846dbabe124608bd39b68eee01fdfba9e7b",
+        "Origin": "3ed0d29350a452c45d7db7b83f207375b66466b80871863ad68efea6be069f57",
+        "DataTier": "c39cba5b3d94e72e80716c40816d351c5aaaedc62d6ab826445047190e5e2891",
+        "CalibrationLabel": "19b82e92a7e143ffe48b01dead369aa38ff6d26c1c4cb1ddba19fc82449e2e18",
+        "ModelVersions": "a979ca56817b4157cb7632dae68a6983a8cd4466b3b066f3d0b1e2960bdafa6e",
+        "CodeVersion": "5b1ef24889ccc3f45c67fa34aa9fec3de9d70ae65fab530aef8cf8aac0767a07",
+        "ResultContext": "3a14f1bc67924fa0d184c698c0cee5e2897498f5a61936b14e8e2d28ca238654"
+      }
+    }
+  ],
+  "fast_contract": {
+    "owner_pin": "b341e089e54826f508f772c7cd936407c8625b5c",
+    "claim": "08b198f7a5056039edc443cbc092422312f8d04e",
+    "path": "src/trader_domain/risk_intent.py",
+    "exact_named_ast": [
+      "BudgetClass",
+      "BUDGET_CLASS_OF",
+      "derived_budget_class",
+      "fast_budget"
+    ],
+    "recorded_fields_codec_defaults_changed": false
+  },
+  "final_input_files": [
+    {
+      "path": "src/trader_lab/finance.py",
+      "sha256": "0e9bdd78ceefe9d2b44601ad650da2bf716f9eac048dd29fca87da47a44b3053",
+      "blob": "9508f361d4176db34bd29a95fc13ab18d9b28b64"
+    },
+    {
+      "path": "src/trader_domain/replay_events.py",
+      "sha256": "d4dc01d25417df50742c1ae9d7966ea76e69360048dd711d543a75981e258cf0",
+      "blob": "4d039c045942cf8c71d1d65830394d0654f79590"
+    },
+    {
+      "path": "src/trader_domain/replay_merge.py",
+      "sha256": "9ebda3793c1741be50daf13b68faafa7f628277374924d8fcac7cc9752cd1a21",
+      "blob": "fb308acb5d6cdfb5e90a43403fc7e18355bcafad"
+    },
+    {
+      "path": "src/trader_domain/latency_model.py",
+      "sha256": "8e753fdd92ade86e36004a7bb4a11a5be81a50165897a5478b56b66c92c8e3cd",
+      "blob": "557107c4641c920ef3cad2afaf1837026418063e"
+    },
+    {
+      "path": "src/trader_domain/lab_rng.py",
+      "sha256": "da0da9caa790c3c4361c3e173cf346db23b2ee88ef0dbac2b29dab11778e7af9",
+      "blob": "1b4ffb16bf17ca9da6a4dd322a9b9c9c11fd598a"
+    },
+    {
+      "path": "src/trader_domain/fill_model.py",
+      "sha256": "598cb7f2b2c1afb3a1ea4f1c7081b78a52c14e1ac17667551109d05415309a22",
+      "blob": "2bb1d52352c69746dd53ff6815faa81b6dfce9ec"
+    },
+    {
+      "path": "src/trader_domain/lab_records.py",
+      "sha256": "7b52ce26392d769cc62c1622a9d0bad4bce9be030cce1e5fdf27ce338e990743",
+      "blob": "9f3b1577032a1e6a5749a5b092bfc8f78865e0d6"
+    },
+    {
+      "path": "src/trader_domain/lab_spec.py",
+      "sha256": "016e4ab895456e4d79d33c12f1df402470bf8ddc38b31255338d023c96ce5662",
+      "blob": "6d019c842b4c5b75bf91990e3da50ffa6e98277b"
+    },
+    {
+      "path": "src/trader_domain/lab_vocab.py",
+      "sha256": "ceaf4576777dbb142a46dd3af0819961109bb02990b2bdca7080cecd8c4833b2",
+      "blob": "629c1240274ba0f809097f725ea7e5924dc68232"
+    },
+    {
+      "path": "src/trader_domain/risk_intent.py",
+      "sha256": "43154a3adb8d91f1f5c4e6e72392f4fa257a1cc6cba6e334cae4fa7a2271cb22",
+      "blob": "6550a9e8596d93f50434cd55ff9fa136fe532824"
+    },
+    {
+      "path": "tests/unit/paper/test_wrapper_parity.py",
+      "sha256": "814fd22bb7d3df4fab2f029a557bc0323ff7b0b261fcffe695b2e9241200807d",
+      "blob": "3b75d6c1689815cbfc905210028ebefef54b9f7c"
+    }
+  ],
+  "static_checks": {
+    "ruff_11": "PASS",
+    "format_editable_5": "PASS",
+    "mypy_11": "PASS",
+    "compile_ast_11": "PASS",
+    "immutable_full_file_bytes_6": "EXACT_073421",
+    "runtime_pytest_sql_jobs": "UNRUN",
+    "revised_scope2_test_ruff_format_mypy_compile_ast": "PASS"
+  },
+  "authored_control_scope": {
+    "path": "tests/unit/paper/test_wrapper_parity.py",
+    "recording": "one synthetic written/read manifest with original DATA sha256",
+    "wrappers": [
+      "ReferenceFinance BACKTEST public ingest/prepare/accept/position/snapshots with genuine P4 dispatch",
+      "PaperVenue PAPER public synthetic request API with original FULL PaperRepository/WriterThread reopen"
+    ],
+    "profiles": [
+      "BASE",
+      "STRESS"
+    ],
+    "public_transport": "ReadClient/BinanceMarketClient actual 4 unsigned public GET depth reads via HttpTransport spy",
+    "positive_economic_effects": [
+      "nonzero queued maker fill",
+      "funding income with original causal fill prefix",
+      "protective stop close",
+      "post-close original FAST/account projection",
+      "exposed-position and terminal FULL reopen"
+    ],
+    "independent_oracle": "literal tape quantities/prices/fee/funding rates and Fraction arithmetic",
+    "negative_controls": [
+      "private/nonallowlisted GET refused by spy",
+      "nonGET refused by original HttpRequest constructor",
+      "genuine PAPER P4 Risk/DispatchPlan envelope refused without original economic Source, FULL revision/transition unchanged"
+    ],
+    "qualification_inferred": false,
+    "backtest_genuine_p4_risk_dispatch": true,
+    "paper_request_mode": "Independent original P5 public synthetic OrderRequest/AlgoRequest from recorded order terms, envelopeNone at original construction. No approved envelope stripped or cast.",
+    "paper_native_risk_source_positive": "OPEN: original economic Source primary/protection and runtime attachment required; this component deliberately preserves its refusal.",
+    "unmeasured_scope": [
+      "SimExchange FM2 public wrapper parity",
+      "native PAPER risk/Source positive fullstart",
+      "native transport/latency",
+      "SHADOW real-position protective-only runtime",
+      "calibrated/live eligibility"
+    ]
+  },
+  "review": "same integrated review pending revised test814fd; no runtime qualification inferred"
+}

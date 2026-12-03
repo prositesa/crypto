@@ -1,0 +1,122 @@
+--- a/tests/safebox/guard/fakes.py
++++ b/tests/safebox/guard/fakes.py
+@@ -263,16 +263,25 @@
+             groups: dict[str, list[str]] = {"ContractTrade": ["Order", "Position"], "Wallet": []}
+             if on:
+                 groups["Wallet"] = ["AccountTransfer", "Withdraw"]
+-            result = {"readOnly": 0, "ips": list(self.ip_list), "permissions": groups}
++            result = {
++                "userID": 12345,
++                "readOnly": 0,
++                "ips": list(self.ip_list),
++                "permissions": groups,
++            }
+             return 200, json.dumps({"retCode": 0, "result": result})
+         if self.venue is Venue.OKX:
+             perm = "read_only,trade,withdraw" if on else "read_only,trade"
+-            row = {"perm": perm, "ip": ",".join(self.ip_list)}
++            row = {"uid": "12345", "mainUid": "12345", "perm": perm, "ip": ",".join(self.ip_list)}
+             return 200, json.dumps({"code": "0", "data": [row]})
+         return 200, json.dumps(
+             {
+-                "general": "FULL_ACCESS",
+-                "transfer": "FULL_ACCESS" if on else "NO_ACCESS",
++                "accountUid": "3c90c3cc-0d44-4b50-8888-8dd25736052a",
++                "permissions": {
++                    "general": "FULL_ACCESS",
++                    "transfer": "FULL_ACCESS" if on else "NO_ACCESS",
++                },
++                "allowedCidrBlock": None,
+                 "allowedCidrBlocks": [f"{ip}/32" for ip in self.ip_list],
+             }
+         )
+@@ -451,6 +460,13 @@
+         self.paths.append(path)
+         if self.failing or venue is not self.account.venue:
+             return None
++        if path in {"BN-R-API-RESTRICTIONS", "/sapi/v1/account/apiRestrictions"}:
++            status, body = self.account.permission()
++            return (
++                None
++                if status is None
++                else ReadAnswer(status, body.encode(), signing_fingerprint_sha256="a" * 64)
++            )
+         if path == "/fapi/v1/exchangeInfo":
+             rows = [
+                 {
+--- a/tests/safebox/guard/support.py
++++ b/tests/safebox/guard/support.py
+@@ -124,7 +124,16 @@
+         fake.leverage[SYMBOL] = leverage
+         fake.pnl[SYMBOL] = "USD"  # sbox's KR-W5 already set USD (KR-W5 tests start without)
+         status, body = fake.permission()
+-        permissions.observe(venue, classify(venue, status, body), clock.now_ns - SECOND)
++        read = classify(
++            venue,
++            status,
++            body,
++            key_fingerprint_sha256="a" * 64 if venue is Venue.BINANCE else None,
++        )
++        assert read.fingerprint is not None
++        # This healthy component rig starts with an explicitly approved synthetic identity.
++        permissions.baseline(venue, read.fingerprint)
++        permissions.observe(venue, read, clock.now_ns - SECOND)
+     items = {}
+     for venue in found:
+         # A clean start is restored from the ledger; an unclean one waits for two full reads.
+--- a/tests/safebox/guard/test_permissions.py
++++ b/tests/safebox/guard/test_permissions.py
+@@ -30,8 +30,8 @@
+ S = 1_000_000_000
+ T0 = gs.NOW_NS
+ ALL = (Venue.BINANCE, Venue.BYBIT, Venue.OKX, Venue.KRAKEN)
+-OFF = PermissionRead(outcome=Outcome.OFF)
+-ON = PermissionRead(outcome=Outcome.ON)
++OFF = PermissionRead(outcome=Outcome.OFF, fingerprint="account:12345")
++ON = PermissionRead(outcome=Outcome.ON, fingerprint="account:12345")
+ FAILED = PermissionRead(outcome=Outcome.READ_FAILED)
+ REFUSED = PermissionRead(outcome=Outcome.AUTH_REFUSED)
+ 
+@@ -41,6 +41,7 @@
+     connected = {v: v is not Venue.KRAKEN or kraken_connected for v in found}
+     permissions = PermissionBook.boot(connected, T0)
+     for venue in found:
++        permissions.baseline(venue, "account:12345")
+         permissions.observe(venue, OFF, T0)
+     return permissions
+ 
+--- a/tests/safebox/consent/test_consent_review.py
++++ b/tests/safebox/consent/test_consent_review.py
+@@ -54,8 +54,8 @@
+ 
+ BN, BY, OK = Venue.BINANCE, Venue.BYBIT, Venue.OKX
+ D = Decimal
+-OFF = PermissionRead(outcome=Outcome.OFF)
+-ON = PermissionRead(outcome=Outcome.ON)
++OFF = PermissionRead(outcome=Outcome.OFF, fingerprint="account:12345")
++ON = PermissionRead(outcome=Outcome.ON, fingerprint="account:12345")
+ 
+ 
+ def outbox(b: Book, template_id: str) -> list[dict[str, object]]:
+@@ -144,6 +144,8 @@
+     that read ON starts only after a fresh OFF read since the ON, and his START clears the ON."""
+     now = [10**18]
+     permissions = PermissionBook.boot({BN: True, BY: True, OK: False, Venue.KRAKEN: False}, now[0])
++    for venue in (BN, BY):
++        permissions.baseline(venue, "account:12345")
+     permits = GuardPermits(permissions, lock=threading.RLock(), now_ns=lambda: now[0])
+     assert not permits.go_live_ready()  # no read yet: UNKNOWN
+     permissions.observe(BN, OFF, now[0])
+--- a/tests/safebox/consent/test_sbx_si7.py
++++ b/tests/safebox/consent/test_sbx_si7.py
+@@ -46,8 +46,8 @@
+     from trader_safebox import sbx
+     from trader_safebox.gate.rootsock import root_handlers, root_verbs
+ 
+-OFF_READ = PermissionRead(outcome=Outcome.OFF)
+-ON_READ = PermissionRead(outcome=Outcome.ON)
++OFF_READ = PermissionRead(outcome=Outcome.OFF, fingerprint="key:sha256:" + "a" * 64)
++ON_READ = PermissionRead(outcome=Outcome.ON, fingerprint="key:sha256:" + "a" * 64)
+ 
+ 
+ def rig_numbers() -> CeilingSet:

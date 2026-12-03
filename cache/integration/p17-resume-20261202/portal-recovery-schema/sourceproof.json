@@ -1,0 +1,177 @@
+{
+  "status": "SOURCE_READY_STATIC_AND_PURE_SCHEMA_BUILD_ONLY",
+  "claim_head": "2ae430ca45d90220cb446d5be55307cbc0dd5fdf",
+  "observed_head": "2ae430ca45d90220cb446d5be55307cbc0dd5fdf",
+  "files": [
+    {
+      "path": "src/trader_domain/portal_wire_schema.py",
+      "before": {
+        "git_blob": "76f27a2bb02f83f24059dcd84ea50e6453e2d286",
+        "sha256": "6497276c7945108a3d540234a579a3c657ed6a01ece4eb83f15ff3ce46747005",
+        "bytes": 7049
+      },
+      "after": {
+        "sha256": "54ce55468bd511bfad1a1fb81e421d31680d37f8d763250012b0a45789765ac7",
+        "bytes": 8591
+      }
+    },
+    {
+      "path": "src/trader_domain/portal_recovery_wire.py",
+      "before": {
+        "git_blob": "4bb17d39c76db03cdff759d7d168414aa719fa26",
+        "sha256": "65d776b0f4d1412d34932d2efe47a919e7eaeaaa1a9963e844ec1fe172e8ee29",
+        "bytes": 8753
+      },
+      "after": {
+        "sha256": "3265e265f2797626d702c99c0409d97197df091370022af650bd7ee715f8c488",
+        "bytes": 8797
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_admin_wire_portal.py",
+      "before": {
+        "git_blob": "91fb54e7bb6f18ce46b6ab9214ffba0c598e8627",
+        "sha256": "52a7b0d828eadeabb83efc071598cd46eac9af7356901f477d0192de9035cd49",
+        "bytes": 6897
+      },
+      "after": {
+        "sha256": "8a21b75e82e97afa3cb5429bbe961d294f4eaa18564d396e2adc63d5681de2af",
+        "bytes": 6981
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_admin_wire_portal_schemas.py",
+      "before": {
+        "git_blob": "c15c4e5733a51e1ec6afca785cf5cb9215eac938",
+        "sha256": "01cd094dd96643a68d2da04a492a9b919b685fcd2860b4c186251fa9a749d1f6",
+        "bytes": 36766
+      },
+      "after": {
+        "sha256": "d88c8d89cf8f5fd72859b559af241372ecf41158005bd5eacc078d401aec14b9",
+        "bytes": 36946
+      }
+    },
+    {
+      "path": "tests/unit/domain/test_portal_wire_schema.py",
+      "before": {
+        "git_blob": "be4ca242e21b721129d1a2e6cc51505e112eff49",
+        "sha256": "cb9bdf2504786ced6806a266d2984b31769790ff7444a82a78012aa255103bda",
+        "bytes": 18272
+      },
+      "after": {
+        "sha256": "15f7bd8cbb030f6650d282fe735c2ebf85506fab8de23a1e443d63f427c31a40",
+        "bytes": 23538
+      }
+    }
+  ],
+  "source_patch_sha256": "23e9a023d79dfece1bcf04239e371a4ac3fc31b2c77718f36da2e8b3ba316497",
+  "patch_paths": [
+    "src/trader_domain/portal_recovery_wire.py",
+    "src/trader_domain/portal_wire_schema.py",
+    "tests/unit/domain/test_admin_wire_portal.py",
+    "tests/unit/domain/test_admin_wire_portal_schemas.py",
+    "tests/unit/domain/test_portal_wire_schema.py"
+  ],
+  "measured_causes": [
+    "PlainValidator defaults its JSON Schema input to Any: before schema showed observation title only and no original nested defs. Installed Pydantic directly uses json_schema_input_type only for schema input generation.",
+    "After exposing the original native model, Pydantic emits five Decimal-zero numeric bounds as float0.0. The existing canonical encoder refuses floats. Export normalizes only zero float bounds under numeric JSON Schema assertion keys to integer0, preserving the exact assertion; other floats/values remain unchanged."
+  ],
+  "annotation_only": {
+    "path": "src/trader_domain/portal_recovery_wire.py",
+    "removed_keyword_for_static_ast_comparison": "json_schema_input_type=RecoveryObservation",
+    "keyword_count": 1,
+    "remaining_ast_equals_before": true,
+    "before_sha256": "65d776b0f4d1412d34932d2efe47a919e7eaeaaa1a9963e844ec1fe172e8ee29",
+    "after_sha256": "3265e265f2797626d702c99c0409d97197df091370022af650bd7ee715f8c488",
+    "runtime_parser_serializer_and_models": "UNCHANGED"
+  },
+  "native_zero_bounds": [
+    {
+      "path": "/$defs/VenueFill/properties/quantity/anyOf/0/exclusiveMinimum",
+      "pydantic_value": "0.0"
+    },
+    {
+      "path": "/$defs/VenueFill/properties/price/anyOf/0/exclusiveMinimum",
+      "pydantic_value": "0.0"
+    },
+    {
+      "path": "/$defs/VenuePosition/properties/entry_price/anyOf/0/minimum",
+      "pydantic_value": "0.0"
+    },
+    {
+      "path": "/$defs/VenuePosition/properties/mark_price/anyOf/0/exclusiveMinimum",
+      "pydantic_value": "0.0"
+    },
+    {
+      "path": "/$defs/VenuePosition/properties/liquidation_price/anyOf/0/minimum",
+      "pydantic_value": "0.0"
+    }
+  ],
+  "export": {
+    "bytes": 92075,
+    "sha256": "8153092b3beb8bc6bdfd41e6d6e8a49fbd83dd7973ba4ab2dcd55063e011cde3",
+    "verbs": 36,
+    "v1_request_members": 24,
+    "learning": {
+      "wire_version": 2,
+      "request": "#/$defs/LearningReadRequestV2",
+      "reply": "#/$defs/LearningReadResponseV2"
+    },
+    "recovery": {
+      "wire_version": 2,
+      "request": "#/$defs/RecoveryReadRequestV2",
+      "reply": "#/$defs/RecoveryReadResponseV2"
+    },
+    "observation_ref": {
+      "$ref": "#/$defs/RecoveryObservation",
+      "title": "Observation"
+    }
+  },
+  "owner_dependency": {
+    "path": "src/trader_domain/admin_wire.py",
+    "working_sha256": "37a2ad00ade098f8cc474d140e84459c06c9a96c94c9ec425f5d5cdbe2255827",
+    "owner": "Root/P6 released READ row and separate PORTAL_RECOVERY_VERBS; no edits by this helper"
+  },
+  "preserved_controls": [
+    {
+      "path": "tests/unit/domain/test_admin_wire_portal.py",
+      "old_controls_retained": true,
+      "authorized_rename": {
+        "test_all_35_verbs_match_the_plan_permission_table": "test_all_36_verbs_match_the_plan_permission_table"
+      },
+      "added_functions": [
+        "test_all_36_verbs_match_the_plan_permission_table"
+      ]
+    },
+    {
+      "path": "tests/unit/domain/test_admin_wire_portal_schemas.py",
+      "old_controls_retained": true,
+      "authorized_rename": {},
+      "added_functions": []
+    },
+    {
+      "path": "tests/unit/domain/test_portal_wire_schema.py",
+      "old_controls_retained": true,
+      "authorized_rename": {},
+      "added_functions": [
+        "check_recovery_closed",
+        "check_recovery_frames",
+        "check_recovery_original_shape",
+        "test_recovery_schema_controls_detect_lost_family_bounds_and_original_structure"
+      ]
+    }
+  ],
+  "new_controls": "Original native recovery request/reply/refusal frames, separate V1/Learning family, bound and closed request/cursor controls, original nested schema structure/defaults/unbounded native nested integer, genuine exclusiveMinimum semantics and causal lost-family/bounds/opaque-observation/money-bound mutations. All original controls retained.",
+  "validator_scope": "default is an annotation; exclusiveMinimum is implemented, JSON number admits native integer subtype. Unknown assertion keywords still refuse. Generated original dataclass schema remains SHAPE; canonical/constructor/runtime validation stays stricter, no hand-edited duplicate DTO constraints.",
+  "static": {
+    "compile": "PASS5",
+    "ruff_check": "PASS5 --no-cache",
+    "ruff_format": "PASS5 --no-cache --check",
+    "mypy": "PASS5 configured strict --no-incremental --cache-dir nul --follow-imports=silent",
+    "pure_schema_build": "PASS92075/SHA8153092b; actual source/Pydantic generation only",
+    "unit_tests": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "execution": "Only exact five released source/test paths and this canonical cache proof written. No frontend/generated/dist/build output writes; no unit behavior tests, Linux, Docker, SSH, browser, Node, Git/stage/commit/sync.",
+  "scope_limit": "Schema source/build is not production serving, peer/factory/producer or native runtime acceptance; existing phase exits remain OPEN."
+}

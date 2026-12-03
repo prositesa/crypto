@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from decimal import Decimal
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 import pytest
 
@@ -18,11 +18,12 @@ from trader.store.repos.learn_adapt import LearnAdaptRepository
 from trader.store.repos.promotion_family import ForwardCohortError, ForwardCohortRepository
 from trader.store.repos.strategy import StrategyRepository
 from trader.store.runtime import ExecutionStoreRuntime
-from trader_domain.canonical_json import canonical_bytes, canonical_sha256
+from trader_domain.canonical_json import canonical_bytes, canonical_sha256, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.lab_retune_design import RetuneStudyDesign
 from trader_domain.lab_retune_grid import RetuneAxis, retune_grid
 from trader_domain.lab_retune_grid_codec import grid_payload
+from trader_domain.lab_retune_jobs import parameters_for_candidate
 from trader_domain.lab_retune_plan import RetuneStudyPlan
 from trader_domain.lab_retune_schedule import RetuneReason
 from trader_domain.lab_spec import RegistrationSource
@@ -45,6 +46,10 @@ def repository(owner: WriterThread, *, rows: int = 1000) -> ForwardCohortReposit
 
 async def original_candidates(
     store: ExecutionStoreRuntime,
+    *,
+    baseline_parameters: tuple[ParamValue, ...] | None = None,
+    baseline_wire: Literal["present", "absent", "null"] = "present",
+    ungridded_override: ParamValue | None = None,
 ) -> tuple[RegistrationSource, tuple[ForwardCohortMember, ...]]:
     grid = retune_grid((RetuneAxis("n", Decimal(2), Decimal(1), Decimal(1), Decimal(3)),))
     plan = RetuneStudyPlan(
@@ -56,24 +61,44 @@ async def original_candidates(
         candidate_ids=tuple(candidate.candidate_id for candidate in grid.candidates),
         status_quo_id=grid.status_quo.candidate_id,
     )
-    document = canonical_bytes(
-        {"format": "retune-source-v1", "plan": plan.to_payload(), "grid": grid_payload(grid)}
-    )
+    payload: dict[str, object] = {
+        "format": "retune-source-v1",
+        "plan": plan.to_payload(),
+        "grid": grid_payload(grid),
+    }
+    if baseline_parameters is not None and baseline_wire == "present":
+        payload["baseline_parameters"] = tuple(row.model_dump() for row in baseline_parameters)
+    elif baseline_wire == "null":
+        payload["baseline_parameters"] = None
+    document = canonical_bytes(payload)
     source = RegistrationSource(
         kind="RETUNE_STUDY",
         ref=plan.study_id,
         document_json=document.decode("ascii"),
         sha256=hashlib.sha256(document).hexdigest(),
     )
-    rules = tuple(
-        data.changed(
-            _rule(),
-            rule_version_id="rv_" + str(index).zfill(26),
-            params=(ParamValue(name="n", value=candidate.params[0][1]),),
-            spec_hash=canonical_sha256(()),
-        )
-        for index, candidate in enumerate(grid.candidates)
+    specs = tuple(
+        data.changed(data.spec(), name=parameter.name)
+        for parameter in baseline_parameters or ()
+        if parameter.name != "n"
     )
+    originals = []
+    for index, candidate in enumerate(grid.candidates):
+        parameters = parameters_for_candidate(candidate, baseline_parameters=baseline_parameters)
+        if index == 0 and ungridded_override is not None:
+            parameters = tuple(
+                ungridded_override if parameter.name == ungridded_override.name else parameter
+                for parameter in parameters
+            )
+        originals.append(
+            data.changed(
+                _rule(),
+                rule_version_id="rv_" + str(index).zfill(26),
+                params=parameters,
+                spec_hash=canonical_sha256(tuple(spec.model_dump() for spec in specs)),
+            )
+        )
+    rules = tuple(originals)
     manifest = data.changed(
         genesis(),
         challengers=(
@@ -91,7 +116,7 @@ async def original_candidates(
     members: list[ForwardCohortMember] = []
     for candidate, rule in zip(grid.candidates, rules, strict=True):
         receipt = await registrations.register(
-            _definition(rule),
+            _definition(rule, param_specs=specs),
             adapt_set_id=manifest.adapt_set_id,
             parent_strategy_version_id=None,
             deadline_ns=WAIT_NS,
@@ -103,6 +128,114 @@ async def original_candidates(
             )
         )
     return source, tuple(members)
+
+
+def full_baseline() -> tuple[ParamValue, ...]:
+    """Nine explicit unit DATA values; native codecs/retention/registration stay real."""
+    return (
+        ParamValue(name="n", value=Decimal(2)),
+        *(ParamValue(name=f"threshold_{index}", value=Decimal(10)) for index in range(1, 9)),
+    )
+
+
+async def test_full_original_baseline_closes_exact_native_parameters_and_reopens(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    baseline = full_baseline()
+    source, members = await original_candidates(runtime, baseline_parameters=baseline)
+    saved = await repository(runtime.core_writer).publish_retune(
+        source=source,
+        niche_id="niche-original",
+        policy_ref="policy-original",
+        champion_version_id=None,
+        members=members,
+        deadline_ns=WAIT_NS,
+    )
+    original_source = loads_strict(saved.artifact.request.source.document_json.encode("ascii"))
+    assert isinstance(original_source, dict)
+    assert canonical_bytes(original_source["baseline_parameters"]) == canonical_bytes(
+        tuple(row.model_dump() for row in baseline)
+    )
+    definitions = StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
+    for member in members:
+        native = await definitions.read(member.strategy_version_id, deadline_ns=WAIT_NS)
+        assert native is not None
+        body = loads_strict(native.definition_bytes)
+        assert isinstance(body, dict)
+        assert isinstance(body["param_values"], list)
+        assert len(body["param_values"]) == 9
+        actual = tuple(ParamValue.from_bytes(canonical_bytes(row)) for row in body["param_values"])
+        assert actual[1:] == baseline[1:]
+    settings, clock = runtime.core_writer.settings, runtime.clock
+    runtime.close()
+    reopened = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+    try:
+        reopened.open_writer(settings, wait_for_dead_holder=True)
+        assert (
+            await repository(reopened.core_writer).read_at(
+                saved.audit.sequence, deadline_ns=WAIT_NS
+            )
+            == saved
+        )
+    finally:
+        reopened.close()
+
+
+async def test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    source, members = await original_candidates(
+        runtime,
+        baseline_parameters=full_baseline(),
+        ungridded_override=ParamValue(name="threshold_8", value=Decimal(11)),
+    )
+    native = await StrategyRepository(runtime.core_writer, max_definition_bytes=262_144).read(
+        members[0].strategy_version_id, deadline_ns=WAIT_NS
+    )
+    assert native is not None
+    body = loads_strict(native.definition_bytes)
+    assert isinstance(body, dict)
+    assert isinstance(body["param_values"], list)
+    actual = tuple(ParamValue.from_bytes(canonical_bytes(row)) for row in body["param_values"])
+    assert len(actual) == 9
+    assert actual[0] == ParamValue(name="n", value=Decimal(1))
+    assert actual[-1] == ParamValue(name="threshold_8", value=Decimal(11))
+    assert full_baseline()[-1] == ParamValue(name="threshold_8", value=Decimal(10))
+    before = runtime.core_writer.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
+    with pytest.raises(ForwardCohortError, match="CANDIDATE_DEFINITION_MISMATCH"):
+        await repository(runtime.core_writer).publish_retune(
+            source=source,
+            niche_id="niche-original",
+            policy_ref="policy-original",
+            champion_version_id=None,
+            members=members,
+            deadline_ns=WAIT_NS,
+        )
+    assert (
+        runtime.core_writer.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
+        == before
+    )
+
+
+@pytest.mark.parametrize("baseline_wire", ["absent", "null"])
+async def test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
+    runtime: ExecutionStoreRuntime, baseline_wire: Literal["absent", "null"]
+) -> None:
+    source, members = await original_candidates(
+        runtime,
+        baseline_parameters=full_baseline(),
+        baseline_wire=baseline_wire,
+        ungridded_override=ParamValue(name="threshold_8", value=Decimal(11)),
+    )
+    saved = await repository(runtime.core_writer).publish_retune(
+        source=source,
+        niche_id="niche-original",
+        policy_ref="policy-original",
+        champion_version_id=None,
+        members=members,
+        deadline_ns=WAIT_NS,
+    )
+    assert saved.artifact.request.source == source
 
 
 async def test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(

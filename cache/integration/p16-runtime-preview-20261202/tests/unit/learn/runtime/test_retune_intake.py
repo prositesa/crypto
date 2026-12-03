@@ -44,6 +44,7 @@ from trader_domain.lab_vocab import Origin
 from trader_domain.learn_adapt import ParamChange, ParamSpec
 from trader_domain.learn_stage import EvidenceBook, Stage
 from trader_domain.learn_vocab import Direction
+from trader_domain.risk_records import JsonObject
 from trader_lab.retune_result import build_retune_study_document
 
 D = Decimal
@@ -285,7 +286,9 @@ def test_original_committed_proposal_enters_s0_and_keeps_source_refs(owner: Owne
     assert result.run.stage.stage is Stage.S0_PROPOSED
     assert result.run.status == "WAITING"
     assert result.run.evidence == ()
-    assert result.run.study is result.run.paper is result.run.admission is None
+    assert result.run.study is None
+    assert result.run.paper is None
+    assert result.run.admission is None
     stored = GateInput.from_bytes(LearnTrainingRepository(writer).gate_input("retune-input"))
     assert isinstance(stored.payload, RegisterInput)
     assert stored.source is EvidenceBook.HYPOTHETICAL
@@ -306,7 +309,7 @@ def test_original_committed_proposal_enters_s0_and_keeps_source_refs(owner: Owne
         ),
     }
 
-    def original_retention(connection: WriterConnection) -> dict[str, object]:
+    def original_retention(connection: WriterConnection) -> JsonObject:
         rows = connection.query(
             "SELECT audit_seq FROM learn_gate_input WHERE input_id=?", ("retune-input",)
         )
@@ -317,7 +320,8 @@ def test_original_committed_proposal_enters_s0_and_keeps_source_refs(owner: Owne
     retention = writer.call(original_retention)
     assert canonical_bytes(retention["original_source"]) == source.source_json
     committed = LabRepository(writer).get(source.batch_id).result
-    assert committed is not None and committed.result_document is not None
+    assert committed is not None
+    assert committed.result_document is not None
     assert source.result_data == committed.result_document.document.document_json.encode("utf-8")
 
 

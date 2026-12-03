@@ -30,12 +30,24 @@ if TYPE_CHECKING:
 
 
 class AutopsyHoldReason(StrEnum):
-    ORIGINAL_OWNER_UNAVAILABLE = "AUTOPSY_ORIGINAL_OWNER_UNAVAILABLE"
-    ORIGINAL_STORE_UNAVAILABLE = "AUTOPSY_ORIGINAL_STORE_UNAVAILABLE"
-    ORIGINAL_EXAMPLE_UNAVAILABLE = "AUTOPSY_ORIGINAL_EXAMPLE_UNAVAILABLE"
-    ORIGINAL_PASS1_UNAVAILABLE = "AUTOPSY_ORIGINAL_PASS1_UNAVAILABLE"
-    ORIGINAL_FULL_ACK_UNAVAILABLE = "AUTOPSY_ORIGINAL_FULL_ACK_UNAVAILABLE"
-    ORIGINAL_PUBLICATION_UNAVAILABLE = "AUTOPSY_ORIGINAL_PUBLICATION_UNAVAILABLE"
+    ORIGINAL_OWNER_UNAVAILABLE = (  # fence-guard: REAL Native source absence.
+        "AUTOPSY_ORIGINAL_OWNER_UNAVAILABLE"
+    )
+    ORIGINAL_STORE_UNAVAILABLE = (  # fence-guard: REAL Native source absence.
+        "AUTOPSY_ORIGINAL_STORE_UNAVAILABLE"
+    )
+    ORIGINAL_EXAMPLE_UNAVAILABLE = (  # fence-guard: REAL Native source absence.
+        "AUTOPSY_ORIGINAL_EXAMPLE_UNAVAILABLE"
+    )
+    ORIGINAL_PASS1_UNAVAILABLE = (  # fence-guard: REAL Native source absence.
+        "AUTOPSY_ORIGINAL_PASS1_UNAVAILABLE"
+    )
+    ORIGINAL_FULL_ACK_UNAVAILABLE = (  # fence-guard: REAL Native source absence.
+        "AUTOPSY_ORIGINAL_FULL_ACK_UNAVAILABLE"
+    )
+    ORIGINAL_PUBLICATION_UNAVAILABLE = (  # fence-guard: REAL Native source absence.
+        "AUTOPSY_ORIGINAL_PUBLICATION_UNAVAILABLE"
+    )
 
 
 class AutopsyHeldError(RuntimeError):
@@ -101,9 +113,13 @@ class AutopsyClient:
 
     def _ports(self) -> tuple[OriginalAutopsyOwner, OriginalAutopsyStore]:
         if self.owner is None:
-            raise AutopsyHeldError(AutopsyHoldReason.ORIGINAL_OWNER_UNAVAILABLE)
+            raise AutopsyHeldError(  # fence-guard: REAL Native source absence.
+                AutopsyHoldReason.ORIGINAL_OWNER_UNAVAILABLE,
+            )
         if self.store is None:
-            raise AutopsyHeldError(AutopsyHoldReason.ORIGINAL_STORE_UNAVAILABLE)
+            raise AutopsyHeldError(  # fence-guard: REAL Native source absence.
+                AutopsyHoldReason.ORIGINAL_STORE_UNAVAILABLE,
+            )
         return self.owner, self.store
 
     async def _example(self, example_id: str, deadline_ns: int) -> AutopsyExampleRef:
@@ -112,7 +128,9 @@ class AutopsyClient:
         original = await store.autopsy_example_ref(example_id, deadline_ns=deadline_ns)
         self._deadline(deadline_ns)
         if original is None:
-            raise AutopsyHeldError(AutopsyHoldReason.ORIGINAL_EXAMPLE_UNAVAILABLE)
+            raise AutopsyHeldError(  # fence-guard: REAL Native source absence.
+                AutopsyHoldReason.ORIGINAL_EXAMPLE_UNAVAILABLE,
+            )
         if original.example_id != example_id:
             raise AutopsyBridgeBindingError("AUTOPSY_ORIGINAL_EXAMPLE_CHANGED")
         return original
@@ -148,7 +166,9 @@ class AutopsyClient:
     def _publication(completed: AutopsyCompletion) -> None:
         original = completed.publication
         if original is None:
-            raise AutopsyHeldError(AutopsyHoldReason.ORIGINAL_PUBLICATION_UNAVAILABLE)
+            raise AutopsyHeldError(  # fence-guard: REAL Native source absence.
+                AutopsyHoldReason.ORIGINAL_PUBLICATION_UNAVAILABLE,
+            )
         journal = completed.journal
         if (
             original.context_ref != f"calls/{journal.call_id}.{original.call_payload_sha256}.json"
@@ -183,7 +203,9 @@ class AutopsyClient:
         completed = await owner.read_pass1_original(example, pass1, deadline_ns=deadline_ns)
         self._deadline(deadline_ns)
         if completed is None:
-            raise AutopsyHeldError(AutopsyHoldReason.ORIGINAL_PASS1_UNAVAILABLE)
+            raise AutopsyHeldError(  # fence-guard: REAL Native source absence.
+                AutopsyHoldReason.ORIGINAL_PASS1_UNAVAILABLE,
+            )
         self._pass1(completed, completed.request)
         if completed.request.example != example or completed.record != pass1:
             raise AutopsyBridgeBindingError("AUTOPSY_ORIGINAL_PASS1_CHANGED")
@@ -192,7 +214,9 @@ class AutopsyClient:
         )
         self._deadline(deadline_ns)
         if committed is None:
-            raise AutopsyHeldError(AutopsyHoldReason.ORIGINAL_FULL_ACK_UNAVAILABLE)
+            raise AutopsyHeldError(  # fence-guard: REAL Native source absence.
+                AutopsyHoldReason.ORIGINAL_FULL_ACK_UNAVAILABLE,
+            )
         if (
             committed.example_id != example.example_id
             or committed.example_sha256 != example.example_sha256

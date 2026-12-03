@@ -1,0 +1,385 @@
+{
+  "P8_review": {
+    "CAS24_followup_index": 23,
+    "bytes": 169115,
+    "note": "Later followup24 append observed; previous byte identity remains historical.",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\integrated-review-97df4d0d08.json",
+    "previous_Root_locator": {
+      "bytes": 156011,
+      "sha256": "e20e3b2ef88c699cd9a8595b2c31b7e171a4be516f1223ed7c72802b42091026"
+    },
+    "sha256": "cf833df4ba00e03168a32f2cbb34543977344efd7e6ea0e8fff79e63f8bc6755"
+  },
+  "donor": "8cbcb7f61c99c104b3626543c808de747799a01a",
+  "donor_delta_base": "d52f27438b8056e81574f2fe13adcf50a4a74478",
+  "donor_python22": [
+    {
+      "bytes": 10293,
+      "donor_equal": true,
+      "path": "src/trader/config/brain_keys.py",
+      "sha256": "17f8b239b4794d98477986d741e2bbc3d3ce27daf8476026c910d160a54ff034"
+    },
+    {
+      "bytes": 3565,
+      "donor_equal": true,
+      "path": "src/trader/config/ollama_settings.py",
+      "sha256": "a14bf32c83c0674697490ee589a4b15b22c61b7f775f2af059930ea26211e6ac"
+    },
+    {
+      "bytes": 7186,
+      "donor_equal": true,
+      "path": "src/trader_harness/providers/local/backend.py",
+      "sha256": "10cd43fb8d386706fc2edcf4eb2594e50b59930f9a1509fbbe8d06e695d71124"
+    },
+    {
+      "bytes": 29026,
+      "donor_equal": true,
+      "path": "src/trader_harness/providers/local/ollama.py",
+      "sha256": "83b0ace92e3c0482af3a32f80d3501cedb8346309a555ef8108c9fa70438dc58"
+    },
+    {
+      "bytes": 9237,
+      "donor_equal": true,
+      "path": "src/trader_harness/providers/local/rendered.py",
+      "sha256": "11f5df41e4ce0e86cff45bc95a34f5c4517f206026ca9f57c62b59d95f253b5e"
+    },
+    {
+      "bytes": 39426,
+      "donor_equal": true,
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "sha256": "fc8e036c90358752f58a643cf9dc298fe4b921817b05ce54f080a05ae0485bfc"
+    },
+    {
+      "bytes": 28978,
+      "donor_equal": true,
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "sha256": "a5bc15c35555f69e06f46f3f352e80358e6f4b0711e45947ae3304be7af1d2a6"
+    },
+    {
+      "bytes": 20601,
+      "donor_equal": true,
+      "path": "src/trader_harness/supervisor/startup.py",
+      "sha256": "00bb5e0c948c300ba45b4c512933e79cbd41be3d8d7a8e71dc172fb82b2f08cd"
+    },
+    {
+      "bytes": 29421,
+      "donor_equal": true,
+      "path": "src/trader_safebox/attestd/accounts.py",
+      "sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec"
+    },
+    {
+      "bytes": 16120,
+      "donor_equal": true,
+      "path": "src/trader_safebox/attestd/execution.py",
+      "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
+    },
+    {
+      "bytes": 9195,
+      "donor_equal": true,
+      "path": "src/trader_safebox/attestd/local_render_protocol.py",
+      "sha256": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5"
+    },
+    {
+      "bytes": 25856,
+      "donor_equal": true,
+      "path": "src/trader_safebox/attestd/protocol.py",
+      "sha256": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f"
+    },
+    {
+      "bytes": 25253,
+      "donor_equal": true,
+      "path": "src/trader_safebox/attestd/runtime.py",
+      "sha256": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5"
+    },
+    {
+      "bytes": 41158,
+      "donor_equal": true,
+      "path": "src/trader_safebox/attestd/server.py",
+      "sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63"
+    },
+    {
+      "bytes": 2795,
+      "donor_equal": true,
+      "path": "tests/safebox/attestd/test_local_render_execution.py",
+      "sha256": "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c"
+    },
+    {
+      "bytes": 5025,
+      "donor_equal": true,
+      "path": "tests/safebox/attestd/test_local_render_protocol.py",
+      "sha256": "89b147fc38746b20adceb8a23d2ac0eeaaff4c4d70f8e8eeff0a28cde4cb0f45"
+    },
+    {
+      "bytes": 28305,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_invocation_session.py",
+      "sha256": "c63b00512f8aab77c86f4708766eed41181541697f9869228da953639c9e6c32"
+    },
+    {
+      "bytes": 8156,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_local_backend.py",
+      "sha256": "548fba9a2d3674f431a2c3f44b90a476d8a3369ba44f4ad972326095a4130b5f"
+    },
+    {
+      "bytes": 1932,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_local_render_transport.py",
+      "sha256": "8eb404afd0d445269af2a257c400e250425c95349d68301a9e36e86855310786"
+    },
+    {
+      "bytes": 8273,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_local_rendered_inputs.py",
+      "sha256": "bbc2a9fce0e5db74b45c35165376ac34228fdd0ec954407f8553710802213e77"
+    },
+    {
+      "bytes": 4887,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_local_startup_settings.py",
+      "sha256": "122a5492f6aa6343bf3bd22eefb02c7f919fb03bbbc8a6d956a35b5b543ef96b"
+    },
+    {
+      "bytes": 4223,
+      "donor_equal": true,
+      "path": "tests/unit/config/test_ollama_settings.py",
+      "sha256": "916b19fd8113cf1c293d2ede68fc6697734b686c7921f205f830331ddd940c96"
+    }
+  ],
+  "head": "b3ecf80a575c3aec2cf37bafa6b2b6b773859534",
+  "kind": "IMMUTABLE_SOURCE_ASSOCIATION_NOT_REVIEW_OR_EXECUTION",
+  "limits": [
+    "No tests/Windows product execution/Linux/native/SSH/HTTP performed.",
+    "Old AttestCallClient methods AST-equivalent to recipient; render_local additive.",
+    "Legacy BrainInvocationV1 local FORECASTER raw backend branch has no protected-render credit.",
+    "Profile/Root policy/H5/factory/native observations remain separate unqualified facts.",
+    "Retained failed-task propagation is under SAME reviewer scrutiny; this record grants no lifetime acceptance."
+  ],
+  "manifest": {
+    "added": 3,
+    "changed": 7,
+    "other_rows_unchanged": true,
+    "rows": [
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/protocol.py",
+          "sha256": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/protocol.py",
+          "sha256": "bce6f61c0967febf1974f8e4ae99c1527a3caf5b7e07ac969c447433ef3c7def"
+        },
+        "path": "src/trader_safebox/attestd/protocol.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/server.py",
+          "sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/server.py",
+          "sha256": "f6630bfa5b8ebdf897cdc16a6283a6492d5e539299ad9742e68b76c72a276ad6"
+        },
+        "path": "src/trader_safebox/attestd/server.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "tests/safebox/attestd/test_server.py",
+          "sha256": "8a13590361a8993bd6595894d1e58760d657d6dbc388f2e93e5f39cbe5e44b9a"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "tests/safebox/attestd/test_server.py",
+          "sha256": "383ac2368a6b8d31284c6ce72d74b4135d15f92e8df2138d2cda2ecc8aa02855"
+        },
+        "path": "tests/safebox/attestd/test_server.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "tests/safebox/attestd/test_server_output.py",
+          "sha256": "30e1c7463e17aca853a7e209bfe02e7b79fca3b126d4c3fc403af52175fde1af"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "tests/safebox/attestd/test_server_output.py",
+          "sha256": "1544b34dbc6be1d8fab5331fa0eac703596ebd0b4e7b6f379e89ce28710b4b08"
+        },
+        "path": "tests/safebox/attestd/test_server_output.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/execution.py",
+          "sha256": "2970996727766e327086f6ad6cac5a70cd57cc162e765639935d5462fa26b7e9"
+        },
+        "path": "src/trader_safebox/attestd/execution.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/runtime.py",
+          "sha256": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/runtime.py",
+          "sha256": "f53e567ea1f4d51509f07996cc6dc3544f68d86a5dad641837d99a3c8a995929"
+        },
+        "path": "src/trader_safebox/attestd/runtime.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/accounts.py",
+          "sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec"
+        },
+        "before": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/accounts.py",
+          "sha256": "d51c5d70c06c173561cc662e20e6d22de8ba8d8a0dcb5246cfcd216fd1decebd"
+        },
+        "path": "src/trader_safebox/attestd/accounts.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "src/trader_safebox/attestd/local_render_protocol.py",
+          "sha256": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5"
+        },
+        "before": null,
+        "path": "src/trader_safebox/attestd/local_render_protocol.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "tests/safebox/attestd/test_local_render_protocol.py",
+          "sha256": "89b147fc38746b20adceb8a23d2ac0eeaaff4c4d70f8e8eeff0a28cde4cb0f45"
+        },
+        "before": null,
+        "path": "tests/safebox/attestd/test_local_render_protocol.py"
+      },
+      {
+        "after": {
+          "kind": "FILE",
+          "path": "tests/safebox/attestd/test_local_render_execution.py",
+          "sha256": "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c"
+        },
+        "before": null,
+        "path": "tests/safebox/attestd/test_local_render_execution.py"
+      }
+    ]
+  },
+  "paths27": [
+    "docs/HANDOFF.md",
+    "src/trader/config/brain_keys.py",
+    "src/trader/config/ollama_settings.py",
+    "src/trader_harness/providers/local/backend.py",
+    "src/trader_harness/providers/local/ollama.py",
+    "src/trader_harness/providers/local/rendered.py",
+    "src/trader_harness/supervisor/attest_client.py",
+    "src/trader_harness/supervisor/invocation.py",
+    "src/trader_harness/supervisor/startup.py",
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/local_render_protocol.py",
+    "src/trader_safebox/attestd/protocol.py",
+    "src/trader_safebox/attestd/runtime.py",
+    "src/trader_safebox/attestd/server.py",
+    "src/trader_safebox/data/MANIFEST.toml",
+    "tests/safebox/attestd/test_local_render_execution.py",
+    "tests/safebox/attestd/test_local_render_protocol.py",
+    "tests/safebox/attestd/test_server.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/unit/brain/test_attest_transport.py",
+    "tests/unit/brain/test_invocation_session.py",
+    "tests/unit/brain/test_local_backend.py",
+    "tests/unit/brain/test_local_render_transport.py",
+    "tests/unit/brain/test_local_rendered_inputs.py",
+    "tests/unit/brain/test_local_startup_settings.py",
+    "tests/unit/config/test_ollama_settings.py"
+  ],
+  "protected12": [
+    {
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_domain/brain_invocation.py",
+      "sha256": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "5534b9abadf0cb2184e0dfb3217a524caa40ad2e91fd239d76673e99fa054ad0",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_domain/brain_catalog.py",
+      "sha256": "337790f3cf3a0ae72065761ed8dbae630abfae3861e6a0ecb4466112636f3e29",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_domain/brain_work.py",
+      "sha256": "2f15c35e565fac2537b7929016135d18bbc1afcd3ddc7bae40847e9f14a6f435",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "sha256": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_harness/supervisor/runner.py",
+      "sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "src/trader_harness/supervisor/account_control.py",
+      "sha256": "d4c43bf3c5c4dc4c9f7aa09553bdd40b31b21a6a5f27fc3d12cef43e48514fbb",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "deploy/router/brain_cli_install.py",
+      "sha256": null,
+      "state": "ABSENT_IN_BOTH"
+    },
+    {
+      "path": "deploy/router/brain_root_policy.py",
+      "sha256": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
+      "state": "PRESENT_EQUAL"
+    },
+    {
+      "path": "deploy/router/supervisor_image.py",
+      "sha256": "0ed7b484cc54e31c558276473ba1d92cb3446d2ac311eb92ad80145d758eafd4",
+      "state": "PRESENT_EQUAL"
+    }
+  ],
+  "recipient_base": "33b0f01af0728fb808c5c91f1788b85887aca1df",
+  "static": {
+    "compile25": "PASS",
+    "direct_importer42_before": "3 inherited annotation errors",
+    "final_transport1": "PASS",
+    "focused_repair5": "PASS",
+    "format25": "PASS",
+    "ruff25": "PASS",
+    "strict_normal22": "PASS"
+  },
+  "tree": "54236dacc91f216196baaa033ef8169dc32132ff"
+}

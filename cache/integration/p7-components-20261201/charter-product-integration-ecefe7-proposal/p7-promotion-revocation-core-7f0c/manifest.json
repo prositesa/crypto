@@ -1,0 +1,117 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_LINUX_AND_NATIVE_UNRUN",
+  "current_base": "7f0cf8417d819c3a0268d98570f7ffe727c59f2f",
+  "donor": "71e08e9c620b63d22478daad857c0cfa9dd10a95",
+  "donor_original_publisher": "b967edc6a933a9da49545eacf9e3051236869155",
+  "patch": {
+    "sha256": "0e90e53d4cd1aa4c45fe7abfb78ca20f68c6e46458dd569dabcd5787c3baf641",
+    "bytes": 20916
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\p7-promotion-revocation-core-7f0c",
+  "files": {
+    "src/trader/sys/service/server.py": {
+      "before": "658c2fe54b286e328b558aff67812975e4327c4bc6a7ad2015822ae7aadb1ecc",
+      "after": "e3ace69e54574986972c495a61a2a8ebd01f19add7ca8458773fac058e2c93d9",
+      "before_bytes": 62473,
+      "after_bytes": 64840
+    },
+    "src/trader/sys/service/promotion_revocation.py": {
+      "before": null,
+      "after": "01e19cddd24e183d539ec48d57281d26eccbade1e470af0cb36789eb110c6445",
+      "before_bytes": null,
+      "after_bytes": 4932
+    },
+    "src/trader_domain/promotion_revocation.py": {
+      "before": null,
+      "after": "a44f2c3768f5fd76f9a0bbb257cb5d3e43a3aaeeea2064582f61e5b278046da2",
+      "before_bytes": null,
+      "after_bytes": 2408
+    },
+    "tests/unit/service/test_promotion_revocation_core.py": {
+      "before": null,
+      "after": "4e73673bcbf0860e437a3e95bb13f41254096da7278844b5c489ce4544c4c3ed",
+      "before_bytes": null,
+      "after_bytes": 8428
+    }
+  },
+  "closed_native_spec": {
+    "path": "existing core.sock, original admitted portal UID 1002",
+    "request": "promo.revoke.fence, request_id [0-9a-f]{32}, device_digest [0-9a-f]{64}, custody_revision 0..2**63-1, deadline_ns 0..2**63-1",
+    "reply": "promo.revoke.result, same request_id/device_digest/custody_revision, status DRAINED|HOLD",
+    "encoding": "same bounded four-byte big-endian health frame, strict canonical JSON and closed fields. No generic admin or HTTP/PortalVerb export.",
+    "binding": "Existing original publisher fence only, before start; no automatic binding. Missing owner -> HOLD. Registered exact-device publisher is cancelled and joined across original writer completion; pending/exceptional debt remains blocked. Physical channels close before waiting on retained drains, and no dependent writer disposal before those drains settle."
+  },
+  "controls": {
+    "tests/unit/service/test_promotion_revocation_core.py::test_registered_revocation_waits_for_original_full_and_retains_expired_drain": "Controlled publisher uses actual SQLite WriterThread and pre-COMMIT gate; canceled task must remain outstanding, concurrent near-expiry returns HOLD without losing debt, only physical FULL/verified audit head permits correlated DRAINED. Declared peer and publisher are test seams; no product/HUMAN acceptance.",
+    "tests/unit/service/test_promotion_revocation_core.py::test_core_revocation_reduces_only_on_closed_bound_portal_request": "Missing fence returns correlated HOLD; allowed ordinary UID 0 gets EOF on this separate private family; otherwise valid request plus human field gets BAD_REQUEST and never blocks registered effects."
+  },
+  "portal_followup": {
+    "src/trader_dash/_device_state.py": {
+      "hunks": "Closed durable state revision 2, promotion_fencing, per-device revocation revision; preserve raw legacy v1 decoding/encoding for unfenced custody.",
+      "donor_blob_sha256": "a835c73f24f83fc2e9805d7ea68cd81118b9748911aa5c96af0180b72291e088"
+    },
+    "src/trader_dash/devices.py": {
+      "hunks": "PromotionRevocationTicket and OriginalPromotionDrain, existing lock/disk begin/finish/pending/read capability, block lookup and normal synchronous revoke on pending debt; original active revocation first.",
+      "donor_blob_sha256": "49b3b9f64b52b83669d12682fbb7763e12882d8c8d1ae8d8dc705f20bda17f7e"
+    },
+    "src/trader_dash/pairing.py": {
+      "hunks": "bind_promotion_revoker + paired-UID/stamp checked async _unpair via original bounded request; release custody mutation locks before the native drain.",
+      "donor_blob_sha256": "0f36ff70c4157a59330792c6107e299021b4c95c6ae7d5931693d56fd8878532"
+    },
+    "src/trader_dash/promotion_revocation.py": {
+      "hunks": "Existing same custody and same PortalCoreClient adapter; begin then finish after exact native proof.",
+      "donor_blob_sha256": "df41e8f18e2b92c8207aa49b6f46b4118bfed1023bfcf43f4b59aec40600ec6f"
+    },
+    "src/trader_dash/core.py": {
+      "hunks": "Only independent reducing child/closure + same endpoint/peer/EOF and nonce/device/revision/status correlation before custody commit; preserve P7 separate sign-in/market, scalar book and Claude paths. Skip original donor approve_promotion hunks.",
+      "donor_blob_sha256": "ffd79664db48dbfa15c450e36e7fc20abf06e1da98b7eba4283b3fe495ac9b62"
+    }
+  },
+  "held_bindings": {
+    "core_product": "7f0c has no native promotion confirmation or device-indexed original PROMO publisher. No automatic binding permits success. Owner to supply same actual original publisher; not two writers or an approval scaffold.",
+    "portal_factory": "App-only 2b809950f0506ee0aaacf2a09efc7142cec88f8a7b5312f45aca1e0185a80d89 remains separate and needs actual Portal custody/client/revoker ports.",
+    "ai_book_claude_manual": "Current paired scalar writes carry the digest for request admission; no same-device registered asynchronous FULL effect ownership spans them. BrainAdmin uses original BrainJournal sync effects; manual AdminApi native UID/auth is not paired-device ownership. No coverage claimed.",
+    "p17": "Compose only disjoint new prefix dispatch and retained-lifetime hunks; preserve P17 c4d35611b2 recovery/learning/account and its public PortalVerb/schema tables. This private native action never enters that enum, and generic settings keep promo.* forbidden."
+  },
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 5 source files\r\n",
+      "stderr": ""
+    },
+    "checked_paths": {
+      "src/trader/sys/service/server.py": "e3ace69e54574986972c495a61a2a8ebd01f19add7ca8458773fac058e2c93d9",
+      "src/trader/sys/service/promotion_revocation.py": "01e19cddd24e183d539ec48d57281d26eccbade1e470af0cb36789eb110c6445",
+      "src/trader_domain/promotion_revocation.py": "a44f2c3768f5fd76f9a0bbb257cb5d3e43a3aaeeea2064582f61e5b278046da2",
+      "tests/unit/service/test_promotion_revocation_core.py": "4e73673bcbf0860e437a3e95bb13f41254096da7278844b5c489ce4544c4c3ed"
+    },
+    "compile": {
+      "exit": 0,
+      "paths": [
+        "src/trader/sys/service/server.py",
+        "src/trader/sys/service/promotion_revocation.py",
+        "src/trader_domain/promotion_revocation.py",
+        "tests/unit/service/test_promotion_revocation_core.py"
+      ]
+    },
+    "first_ruff": {
+      "exit": 1,
+      "reason": "Three composite test asserts and one test line exceeded configured width; split and formatted."
+    },
+    "first_mypy": {
+      "exit": 1,
+      "reason": "Standalone assertions permanently narrowed fence.debt true across awaits in test. Assert positive debt in the tuple of the HOLD reply facts, then verify cleared debt and collected durable result at DRAINED."
+    }
+  },
+  "apply": "Exact raw LF forward and reverse; unchanged source tracked files and new paths absent at base."
+}

@@ -583,7 +583,7 @@ def test_close_own_shorter_deadline_retains_the_pending_append_result_or_error(
             assert close_deadline < DEADLINE
             with pytest.raises(TimeoutError):
                 await bounded(runtime.close(source_clock, deadline_ns=close_deadline))
-            assert runtime.append_pending
+            assert bool(runtime.append_pending)
             assert not pending.done()
             assert runtime.snapshot("champion").quantity == 0
             sink.fail = append_fails

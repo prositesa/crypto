@@ -139,6 +139,7 @@ def test_stored_failed_or_aborted_outcome_has_its_original_per_trial_origin(
 def test_original_complete_envelope_is_read_across_bounded_record_pages(
     lab_owner: WriterThread,
 ) -> None:
+    assert MAX_GRID_POINTS == 81  # Keep the extra records crossing the original page boundary.
     registered, repository = batch(), LabRepository(lab_owner)
     original = delivery(registered.jobs[0])
     extra = tuple(

@@ -1,0 +1,64 @@
+{
+  "schema": "p17.closed-node-workflow-candidate.v1",
+  "status": "CACHE_ONLY_IMMUTABLE_PROPOSAL_NOT_ADOPTED_UNRUN",
+  "source_head": "3bb4e292cffdffaa3eba8f39c2db530e3c172bb4",
+  "frozen_frontend_head": "5bb02bfdf17103d378fdc90192eb68faa19f4431",
+  "original_node_input_profile": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p17-resume-20261202\\portal-v2-workflow\\node-input-profile.json",
+    "sha256": "da332c978a60292a5025e2e95311eb51a38dc3ee1d99497ff926000f0905a61f",
+    "unchanged": true
+  },
+  "source_input_count": 84,
+  "npm_archives": 12,
+  "node_version": "26.5.1",
+  "typescript_version": "7.0.2",
+  "component_qualification": "PORTAL_V2_NODE_CONTRACTS_ONLY",
+  "pytest_leg_accepted": false,
+  "phase_accepted": false,
+  "launch_authorized": false,
+  "canonical_paths_written": false,
+  "tracked_paths_written": false,
+  "source_proposal_paths": [
+    "scripts/linux_gate.py",
+    "_wf/claude-85437152/run_with_receipt.py",
+    "_wf/claude-85437152/qualify.py",
+    "scripts/linux_portal_node_control.py",
+    "scripts/linux-portal-node-runner.Dockerfile",
+    "deps/profiles/portal-v2-node-amd64.json",
+    "tests/unit/scaffold/test_portal_node_case.py"
+  ],
+  "fixed_steps": [
+    "node-version",
+    "npm-version",
+    "cache-add",
+    "npm-ci",
+    "typecheck",
+    "build",
+    "build-checks",
+    "contracts",
+    "untrusted-text"
+  ],
+  "expected_untrusted_tests": 95,
+  "contracts_test_count": "MEASURE_FROM_ACTUAL_TAP_NOT_GUESSED",
+  "capacity": "original official x86 slot and P6 admission; no native/production target",
+  "controller_behavior": "UNRUN; all simulated telemetry is unit DATA only",
+  "static": {
+    "compile": "PASS6+RELAY+Dockerfile-PYTHON+original_owner_embedded",
+    "helper_controllers_gate_ruff": "PASS at intended repository paths",
+    "canonical_workflow_ruff": "No introduced diagnostics; inherited parent50/246, candidate49/243. Full canonical Ruff is NOT claimed GREEN."
+  },
+  "pending": [
+    "P6 independent review and explicit source/canonical path release/adoption",
+    "Compose actual browser workflow parent without modifying frozen browser evidence",
+    "Official Linux paired-controller behavior and all causal negatives",
+    "Original clean detached full pre-gate and capacity admission",
+    "Actual offline Node image/install/typecheck/build/contracts/untrusted95 case",
+    "Exact source/summary/archive identity and physical retirement proof"
+  ],
+  "public_input_verification": {
+    "report_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p17-resume-20261202\\portal-v2-workflow\\node-input-verification.json",
+    "sha256": "42007262de7ba8aa0cc8e5ad7eb3754532183bb9be06f78e01e3fd742ef1e8fc",
+    "execution": "UNRUN"
+  },
+  "original_browser_packet_unchanged": true
+}

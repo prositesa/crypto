@@ -1,0 +1,126 @@
+{
+  "status": "READY_SOURCE_PREPARATION_ONLY",
+  "head": "95a7822aee3034d094f92812f9accd620bfccef8",
+  "tree": "e3c047f943b566e79edf71b528a1537911ff4c9e",
+  "branch": "codex/p16-native-currentmain-20261203",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p16-native-currentmain-20261203",
+  "pushed": false,
+  "original_head": "5eb3f46a5b3be8f9172c101ff6ffff264db14c91",
+  "ordinary_claim_parent": "151c99c6e29b746a5f1c2c4af070d7b37d137167",
+  "contained_frozen_current_main": "fe5d5d1154a73b9d6ac28cd41ef30bacd9149611",
+  "main_discovered_both_origin_and_github": "fe5d5d1154a73b9d6ac28cd41ef30bacd9149611",
+  "original_native_worktree_preserved": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p16-native-targets-20261202",
+  "original_pr277": {
+    "headRefOid": "5eb3f46a5b3be8f9172c101ff6ffff264db14c91",
+    "state": "OPEN",
+    "url": "https://github.com/prositesa/crypto/pull/277"
+  },
+  "independent_pr265_test4_test5": {
+    "headRefOid": "2cae572c62a39e391004b39df5036cb5b8301169",
+    "state": "OPEN",
+    "url": "https://github.com/prositesa/crypto/pull/265"
+  },
+  "changed_since_original_5eb": [
+    "docs/HANDOFF.md",
+    "docs/spec/operations.md",
+    "docs/spec/readme-answers.md",
+    "tests/unit/config/test_posture_and_phase_gate.py"
+  ],
+  "diff_from_contained_main": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "foreign_handoff": "Exact current-main bytes preserved after removing the sole P16 native-candidate row.",
+  "product_comparison": {
+    "scripts/linux_gate.py": {
+      "sha256": "634620fa130b8aa903aa8787fa199aeb8300eb2330b00a0b4497190252885797",
+      "bytes_unchanged": true,
+      "ast_sha256": "9565d333cb972d815fdf344087b144cebdad20feab6b08fd36d3f446dac45bda",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "sha256": "a5fc2011fefe9a4e285a1ea370a151a906b39b0555c7c192c50938b06ba15718",
+      "bytes_unchanged": true,
+      "ast_sha256": "958bd4004410d3c4e6c7404f7268cb72eeb474484a8ece6f141fe16b2a53dd59",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "5377ce1954cb10dd68e4f5c16fbcb57f72ea304b3aada76c85c7a4fe1bf22223",
+      "bytes_unchanged": true,
+      "ast_sha256": "385fae7316662a3a45dd11a03a275f5184127310397f190a63c84c4adf7f947d",
+      "ast_unchanged": true
+    }
+  },
+  "original_review_reused": {
+    "record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p16-resume-20261202\\target-source-review.json",
+    "sha256": "41fe517dd84459a252d69eb00605b9efa7c42537a21a6477fe3a142ed01802ce",
+    "grade": "CLOSED0_SOURCE_ONLY",
+    "boundary": "SOURCE_C0 only for exact unchanged 3 product/control files"
+  },
+  "all7_future_B_roots": [
+    "tests/architecture",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "tracked_scope_closure_files_byteheld": 38,
+  "all_compared_python_AST_held": true,
+  "comparison_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p16-resume-20261202\\owner-proposals\\native-currentmain-prepared.json",
+    "sha256": "10865f066ab841ba893331fed63a96a5dcfb37654bbf534acd90b2ad76b8ab9d",
+    "files": 39
+  },
+  "target_mapping": {
+    "test6": {
+      "root_login": "root@172.31.0.8",
+      "hostname": "trader-test6",
+      "actual_readback": "UNRUN",
+      "availability": "UNKNOWN",
+      "source": "5eb3f46a5b3be8f9172c101ff6ffff264db14c91"
+    },
+    "test7": {
+      "root_login": "root@172.31.0.9",
+      "hostname": "trader-test7",
+      "actual_readback": "UNRUN",
+      "availability": "UNKNOWN",
+      "source": "5eb3f46a5b3be8f9172c101ff6ffff264db14c91"
+    }
+  },
+  "same_original_inventory_record": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p16-resume-20261202\\target-source-review.json",
+    "physical_inventory": "UNRUN",
+    "new_physical_facts": null
+  },
+  "future_qualification": {
+    "official_new_PG": "UNRUN",
+    "expected_B": [
+      "tests/architecture",
+      "tests/safebox/gate/test_si5c_system.py",
+      "tests/unit/scaffold/test_linux_gate.py",
+      "tests/unit/scaffold/test_linux_gate_router.py",
+      "tests/unit/scaffold/test_linux_gate_serial.py",
+      "tests/unit/scaffold/test_linux_si9_root_control.py",
+      "tests/unit/scaffold/test_root_namespace_view.py"
+    ],
+    "expected_A": [],
+    "scope_authority": "Old5eb official PG B7/Aempty only; current candidate must receive its own official pre-gate when Root authorizes.",
+    "linux": "UNRUN",
+    "native": "UNRUN",
+    "actual_readback": "UNRUN",
+    "job_or_probe_count": 0
+  },
+  "coordination": {
+    "original_PR277_updated": false,
+    "PR265_changed_or_adopted": false,
+    "broker_queue_updated": false,
+    "allocation_requested_or_changed": false,
+    "capacity_or_availability_claimed": false,
+    "sync_invoked": false,
+    "source_or_phase_acceptance": false
+  }
+}

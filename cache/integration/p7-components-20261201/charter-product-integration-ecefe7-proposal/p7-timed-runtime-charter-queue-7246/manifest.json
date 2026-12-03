@@ -1,0 +1,61 @@
+{
+  "actual_unchanged_base": "72463c7aed477ef401d90c0c20a5bafcb5dfc134",
+  "required_prior_unadopted_patch": "e2d46a3b2926ef5d1e05f5a820c1ba8573b2ccc5d345b02562af02f0824e02c9",
+  "prior_manifest": "414125d9510b1fef24d819e8ee3557b17883d889010a24e07d0d37de7987a3eb",
+  "production_adoption": "HELD. Pair with actual P9 original monotonic lifetime creator and recovered missing/changed proof HOLD. No caller/producer adoption from this packet.",
+  "scope": "Existing _read_charter takes the original monotonic cap only for planned ordinary timed calls; _pump uses original remaining monotonic ns for those queued calls in both selection and wake. Plan-less calls, priority key, retry gate, status cap, pending-expire and pending wait preserve the original clock behavior.",
+  "equality": "Existing native Charter read cap remains exclusive; planned calls without an async Charter reader retain cap+1ns eligibility matching OriginalDeadlineV1. A nonpositive wait retires an expired row on the next original pump pass. Timing-unavailable plans are already refused before queue insertion by e2d46a3b and cannot create a spin.",
+  "controls": "Four cases pair original real Runtime submit and Queue/Charter with unchanged sealed START/typed compiler and live test source. Positive read returns original unit reader digest; actual pump test proves call at exact mono cap via original reader and declared I/O refusal, before separate debit owners. Past immutable mono cap refuses without entering Charter, even when original raw UTC looks live. Test watchdog uses FUNCTIONAL_JOURNAL_WAIT_MS only.",
+  "controllable_test_nodes": [
+    "tests/unit/service/test_original_timed_admission.py::test_timed_charter_read_uses_original_monotonic_cap",
+    "tests/unit/service/test_original_timed_admission.py::test_timed_queue_pump_offers_only_live_original_cap"
+  ],
+  "paths": {
+    "src/trader/agent/brain/runtime.py": {
+      "before": "7989d9bd4b2e292e44f3353bae6e70e5999e1856ad1570233445fba739e1d2e5",
+      "after": "37b0f1480ba093f4374b81083eb0426161ca15af61f6de5a920ad7a011cb454a",
+      "bytes": 174438
+    },
+    "tests/unit/service/test_original_timed_admission.py": {
+      "before": "be24285684e4a371f0c83b820721738752b6c223f71c939d73e118c72c89404b",
+      "after": "eb5f26ab92de152f486a8cae3052762a8597a89c63b5fda1a392308a8cc4f48e",
+      "bytes": 8003
+    }
+  },
+  "unchanged_fixture_sha256": "e22079b6678e435b67a35869d380c9517ed62322ac050e6bbcac700f8747d9e8",
+  "patch": {
+    "bytes": 6773,
+    "sha256": "166b46fe2edffa24249d470f0c6037ed280893330efbf542696620804b46a278"
+  },
+  "first_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    }
+  },
+  "actual_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "normal_mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "compile_exact_apply_readback": "PASS",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,51 @@
+{
+  "kind": "source-only-return",
+  "base": "8cbcb7f61c99c104b3626543c808de747799a01a",
+  "source_commit": "2bdb3133dd1793b1335c28872ff8f819b3301219",
+  "head": "5b2072e5f01b7739b7deaf35da614f6b816850b7",
+  "tree": "93d51146fb6bd73ff619141dd6624a30c6090de1",
+  "branch": "codex/p8-local-v1-charter-hold-8cb-20261202",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-local-v1-charter-hold-8cb-20261202",
+  "status": "clean",
+  "paths": {
+    "src/trader_harness/supervisor/invocation.py": {
+      "before_blob": "67aaad887703dcd9da1136c856437623b824bc9c",
+      "after_blob": "84b06f6fb56513816597d4aef6e2544956130b42",
+      "after_git_raw_sha256": "bee822ebb6747c5f43d9c71524cd713bc553ca6ccdcef515e6bfcdc4068c94bc"
+    },
+    "tests/unit/brain/test_local_v1_charter_hold.py": {
+      "before_blob": null,
+      "after_blob": "234ae327ee8c551c45c901f36172ea333ed8c16b",
+      "after_git_raw_sha256": "bfe91cf4aa08081e2ece4860854c7627a136f20a3b100080ebe6503ea94e0ed8"
+    }
+  },
+  "production_hunks": 2,
+  "new_cases_declared": 3,
+  "static": {
+    "compile": "PASS2",
+    "ruff": "PASS2",
+    "format": "PASS2",
+    "strict_mypy": "PASS2"
+  },
+  "runtime": "UNRUN",
+  "review": "SAME Review26 required; CAS24 old-boundary finding preserved",
+  "artifacts": {
+    "source.patch": {
+      "bytes": 8588,
+      "sha256": "8b5e7462f8a32337f074cec26ee5325d39b476efefa0a587ac22d6d3d0f48bf1"
+    },
+    "final-static.stdout.txt": {
+      "bytes": 146,
+      "sha256": "316c8c66c044e886ddcafc70d3278845992a2ffdbdabc5ec62d6c4219cd33c6f"
+    },
+    "preservation.stdout.txt": {
+      "bytes": 908,
+      "sha256": "31950882f018d4daaa04ef6a1a89f94bbd0b5c4aaed01a0fc7b0f9c0445aa4d9"
+    }
+  },
+  "limits": [
+    "No Linux/runtime/SSH/job/sync",
+    "No new PROBE support",
+    "No backend/adapter/normalizer/profile/RootPolicy/SPECS/WORK/V2/window/close changes"
+  ]
+}

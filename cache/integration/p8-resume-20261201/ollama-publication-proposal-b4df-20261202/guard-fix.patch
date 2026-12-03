@@ -1,0 +1,11 @@
+--- a/deploy/router/brain_startup.py
++++ b/deploy/router/brain_startup.py
+@@ -142,6 +142,8 @@
+     The four patterns are parity-tested against L0. A desired version is never
+     returned for absent, malformed, extra or undecodable observed output.
+     """
++    if type(stdout) is not bytes or not 0 < len(stdout) <= _CAP:
++        raise StartupHeldError("CLI_VERSION_UNOBSERVED")
+     if provider == "ollama":
+         try:
+             actual, _public_line_sha256 = _ollama_parse_cli_version(stdout)

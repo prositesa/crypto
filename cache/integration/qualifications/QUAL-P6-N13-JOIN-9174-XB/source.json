@@ -6,10 +6,10 @@
  "target": "x86",
  "source": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-join-preview-01a23026",
  "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\QUAL-P6-N13-JOIN-9174-XB",
- "status": "LEG_RUNNING",
- "leg_launched": "POSSIBLE_UNTIL_RECEIPT",
+ "status": "TERMINALITY_OR_IDENTITY_UNPROVEN",
+ "leg_launched": true,
  "owner_pid": 53632,
- "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\qualifications\\QUAL-P6-N13-JOIN-9174-XB\\source.json",
+ "receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\QUAL-P6-N13-JOIN-9174-XB.json",
  "before": {
   "utc": "2026-12-02T16:37:28Z",
   "head": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
@@ -426,5 +426,16 @@
   "tests/unit/venues"
  ],
  "scope_platform": "x86",
- "x86_only_mutation_policy": []
+ "x86_only_mutation_policy": [],
+ "gate_exit": 3,
+ "after": {
+  "utc": "2026-12-02T23:02:05Z",
+  "head": "9174a9ebdeb91dd7ae1dbaf927210ccfb9385a7d",
+  "tree": "dc9505c3648e8579e0df804a53b105cd106e12cb",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3104,
+  "tracked_index_sha256": "beb5b0ecc4bc7061abcdad347c12918fbbcacabd367b109082fe49b4cf8c3aad"
+ },
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED"
 }

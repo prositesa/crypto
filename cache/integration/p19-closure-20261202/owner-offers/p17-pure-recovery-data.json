@@ -1,0 +1,245 @@
+{
+  "head": "bb2fd563fbad8c5d8e6dadcc75c0cd6c535bfa1c",
+  "tree": "e532ac0c4f33db3b1cf9b6ee7c88da566bc9a7e9",
+  "base_main": "30bc036d26f6cba4a4db7465d1c8bdd338d11330",
+  "branch": "codex/p19-portal-data-contract-20261203",
+  "reviewed_original": "1edf67a3934ee7b718c0ee706308dfeee9e5602d",
+  "source_review": "same integrated C0; selected seven Git blobs exact from source; slice dependency changes listed below",
+  "files": [
+    {
+      "path": "src/trader/sys/power/__init__.py",
+      "role": "source",
+      "git_blob": "c559bf45b252baad939adf726f7069270cd63475",
+      "sha256": "f69289d746946958f97bba2e202afb97cba3456298c6759b8a318f3e06f1062f",
+      "bytes": 50
+    },
+    {
+      "path": "src/trader/sys/power/recovery_record.py",
+      "role": "source",
+      "git_blob": "4f61b8ac3edfcdf84eb0e8291fd378c581808d1b",
+      "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39",
+      "bytes": 5064
+    },
+    {
+      "path": "src/trader_domain/power_evidence.py",
+      "role": "source",
+      "git_blob": "d1b4b6356e32b65bddb954f721dcea03865403c6",
+      "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343",
+      "bytes": 5454
+    },
+    {
+      "path": "src/trader_domain/outage_model.py",
+      "role": "source",
+      "git_blob": "0103ea6335ea76c6ac3f176ab040588094037bb7",
+      "sha256": "97db1358ad2ca25f6792956611416df2788186dab36d0fc69bb4a9cafb59969a",
+      "bytes": 15735
+    },
+    {
+      "path": "tests/unit/sys/power/__init__.py",
+      "role": "direct_test",
+      "git_blob": "daeb26585644227cceb4e40d83fc05eb166851d5",
+      "sha256": "8238f1d14d5a64ce56d22f85ebad10d16bf471277717d7bfb7b2b63ef40d817b",
+      "bytes": 42
+    },
+    {
+      "path": "tests/unit/sys/power/test_recovery_record.py",
+      "role": "direct_test",
+      "git_blob": "e31e364bdf68d0e5d53a10a6f34277cf2a77ce59",
+      "sha256": "6d940664cd6dd65c185466b3fab604545bebc8fc4d890098933409f2b087ad02",
+      "bytes": 12923
+    },
+    {
+      "path": "tests/unit/domain/test_outage_model.py",
+      "role": "direct_test",
+      "git_blob": "6baa7d67fdd32b92fe6d17a95a7a918487c0a323",
+      "sha256": "d75618000eab438277712f788842703a12fe32a9ebf0e0675f6407ffecec5097",
+      "bytes": 24873
+    }
+  ],
+  "project_import_closure": {
+    "trader_domain.power_evidence": {
+      "path": "src/trader_domain/power_evidence.py",
+      "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343"
+    },
+    "trader_domain.outage_model": {
+      "path": "src/trader_domain/outage_model.py",
+      "sha256": "97db1358ad2ca25f6792956611416df2788186dab36d0fc69bb4a9cafb59969a"
+    },
+    "trader_domain.venues": {
+      "path": "src/trader_domain/venues.py",
+      "sha256": "42724e112ac71f79f1359830f278c893ebc99cafb17038f83abd12aa5768d4d6"
+    },
+    "trader_domain.exchange_models": {
+      "path": "src/trader_domain/exchange_models.py",
+      "sha256": "7dd9cdfad17694116ce577d2fb9c51857399c5a33f2a045c63eb30c79fc8fb8a"
+    },
+    "trader_domain.clock": {
+      "path": "src/trader_domain/clock.py",
+      "sha256": "4991e63c6277ee19d5a5f71933912b364fe5d3057e9bfcdad61e5fda6ea5d7a0"
+    },
+    "trader_domain.contract_family": {
+      "path": "src/trader_domain/contract_family.py",
+      "sha256": "495c8b2bfbb78f5347c7a5bfcecc410545cf423d7eeccd304b96188ae881a631"
+    },
+    "trader_domain.venue_models": {
+      "path": "src/trader_domain/venue_models.py",
+      "sha256": "3f8fa52335557e0d0f5038ddda15c0c16c640a75442075a9d39a477f191c9fee"
+    },
+    "trader_domain.risk_money": {
+      "path": "src/trader_domain/risk_money.py",
+      "sha256": "f35152f079f3a226821ce55c430e24f43b9c22fecc700ccf06cf0784884bafc7"
+    },
+    "trader_domain.venue_liquidation": {
+      "path": "src/trader_domain/venue_liquidation.py",
+      "sha256": "192ccc5e07915e8acbc781caa54e17ba00299f4273fb05eb9bc03304f27c7f1f"
+    },
+    "trader_domain.risk_records": {
+      "path": "src/trader_domain/risk_records.py",
+      "sha256": "7d24be40ca5a518661cf93a87c14c7118b0cd25c979aea366f0fd2adbe955e38"
+    },
+    "trader_domain.risk_intent": {
+      "path": "src/trader_domain/risk_intent.py",
+      "sha256": "4a9b704a74bd21bac1c22484017607687b667e3afbb130c8f88d1f2b57a40178"
+    },
+    "trader_domain.exec_ids": {
+      "path": "src/trader_domain/exec_ids.py",
+      "sha256": "82894adef6805a46df4e4fad511e9f51a7cdd49b172e3c12fe86c85932d34945"
+    },
+    "trader_domain.canonical_json": {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138"
+    },
+    "trader_domain.candles": {
+      "path": "src/trader_domain/candles.py",
+      "sha256": "8159162500f55820d459120e8ea1acbf0ff1798a3bbcc2ed4a0f6a008c13dcd6"
+    },
+    "trader_domain.market_models": {
+      "path": "src/trader_domain/market_models.py",
+      "sha256": "c80720104d804cd42b004c525cf2a5c1773c6232c4ea17a2a9543d00674d48ce"
+    },
+    "trader_domain.order_book": {
+      "path": "src/trader_domain/order_book.py",
+      "sha256": "bf0eb6e1287f69fb50f77bde6d65cad7e478c8972916f0b55dca0d58234941db"
+    },
+    "trader_domain.risk_codes": {
+      "path": "src/trader_domain/risk_codes.py",
+      "sha256": "0d8cd710af0148e2caa97f0eadf5556fc89aef1cea53dd0fcee7c6e9a89c8c4d"
+    },
+    "trader_domain.market_quality": {
+      "path": "src/trader_domain/market_quality.py",
+      "sha256": "ab36920b7093777ae0d90afe72519cd109f2ede3edcc6712af0f8b9a2b291d97"
+    },
+    "trader_domain.risk_inputs": {
+      "path": "src/trader_domain/risk_inputs.py",
+      "sha256": "5b2474e314fdd9dce8164f0c338f7f5038ece093d1d594ea177defa74978aac3"
+    },
+    "trader_domain.risk_reservations": {
+      "path": "src/trader_domain/risk_reservations.py",
+      "sha256": "4e78293acebfc34be601f9805cd0e916eac3d51e734bdb946eb5ee835690848e"
+    },
+    "trader_domain.risk_book": {
+      "path": "src/trader_domain/risk_book.py",
+      "sha256": "5064a6f6c9a4f0d40974eb77b2f2f5b4c772f6d9f983a94f3bf403f8e26bc073"
+    },
+    "trader_domain.risk_stats": {
+      "path": "src/trader_domain/risk_stats.py",
+      "sha256": "7afa66fda748f4cf010b48905a071bb1ef31cfe21f522f12d3a89d33937ea8b6"
+    },
+    "trader_domain.risk_limits": {
+      "path": "src/trader_domain/risk_limits.py",
+      "sha256": "37704046d712cb7c51bf0c5ec9af464ae918c54f68a64b4765a60e6c669dc70b"
+    },
+    "trader_domain.settlement": {
+      "path": "src/trader_domain/settlement.py",
+      "sha256": "642b362188a76ac7b6da23b644c2b82aaf9f60e08e74958877e4261684fd377a"
+    },
+    "trader_domain.risk_scope": {
+      "path": "src/trader_domain/risk_scope.py",
+      "sha256": "840ef9664164cb1a7d56a47deeafbfb228be7de756727309eb82b3f5e23d5d85"
+    },
+    "trader_domain.paper_financial": {
+      "path": "src/trader_domain/paper_financial.py",
+      "sha256": "500172ac37a79a36ea172f9409e2f4f4b2fcfaf9fa97a0cfc128ccd8fe1eafbe"
+    },
+    "trader_domain.venue_profile": {
+      "path": "src/trader_domain/venue_profile.py",
+      "sha256": "f9fc5f0fd11597c491d89bc87a4b5d5a17eda2e868ee38ab18bb03a98cba0fa7"
+    },
+    "trader_domain.venue_core": {
+      "path": "src/trader_domain/venue_core.py",
+      "sha256": "70aacbbf168b8adbe0c5ef023ff20867664646c563249ba8fd0e256020ab0d0c"
+    },
+    "trader_domain.paper_native_flat": {
+      "path": "src/trader_domain/paper_native_flat.py",
+      "sha256": "ea624885b22aec42392f5561a8115d327b537232ace0b54459e6853f1a2138aa"
+    },
+    "trader_domain.risk_ceilings": {
+      "path": "src/trader_domain/risk_ceilings.py",
+      "sha256": "3aa6c033b540f3912a3d3e78dd0123c5b2695c8831b7b38417654cb7b8ce9f89"
+    },
+    "trader_domain.paper_cash": {
+      "path": "src/trader_domain/paper_cash.py",
+      "sha256": "5d66ea726b29679758fea28af59a84c4d2e4a4cd05aa41dc8b4187bd5d91d296"
+    },
+    "trader_domain.paper_money": {
+      "path": "src/trader_domain/paper_money.py",
+      "sha256": "7eaeb18ff32e14d43d6bf0f25096447c3d6de2eb1907d22523812a752334ae17"
+    },
+    "trader_domain.guard_wire": {
+      "path": "src/trader_domain/guard_wire.py",
+      "sha256": "376fb2567f806d5669ddf56cbb7dfba5b01f676dcc9adcfb8b13015e755c8654"
+    },
+    "trader_domain.paper_ports": {
+      "path": "src/trader_domain/paper_ports.py",
+      "sha256": "a3ad5e60358ca8c93b6a83adda56ee0b92f90addf88bb6db1ed80f04167d51e1"
+    },
+    "trader_domain.user_events": {
+      "path": "src/trader_domain/user_events.py",
+      "sha256": "03b8cb22a839e4e6d7caba70d1b61c39cc287cd2a59f28956f5073e37ae85a8f"
+    },
+    "trader_domain.stream_seam": {
+      "path": "src/trader_domain/stream_seam.py",
+      "sha256": "73c3b37e8a2e6b9d19be3ff381868e2fd52a3793cade4e30a54ced74a9728769"
+    },
+    "trader_domain.financial_job_scope": {
+      "path": "src/trader_domain/financial_job_scope.py",
+      "sha256": "fc0e3a8b72ba08b7d73a33665929183d52cda73855cb9412b23fb1fcfa7e163c"
+    },
+    "trader_domain.risk_verdict": {
+      "path": "src/trader_domain/risk_verdict.py",
+      "sha256": "c99ee2c772b9a28fa822f4d90a9fd05317f4aad2593c63aae283391227cad1d6"
+    },
+    "trader_domain.risk_ports": {
+      "path": "src/trader_domain/risk_ports.py",
+      "sha256": "756ee345ff834bb55ccffbb4dc2c0eecbf409e435f483bd6bfef25222d3ab347"
+    },
+    "trader_domain.outcomes": {
+      "path": "src/trader_domain/outcomes.py",
+      "sha256": "4d891f64acda2d171994a9b00ee34ca43abf4c5be95617c88db7c8c6b5580985"
+    },
+    "trader.sys.power.recovery_record": {
+      "path": "src/trader/sys/power/recovery_record.py",
+      "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39"
+    }
+  },
+  "dependency_diff_from_reviewed_context": [
+    "src/trader_domain/clock.py",
+    "src/trader_domain/venue_models.py",
+    "src/trader_domain/exec_ids.py",
+    "src/trader_domain/risk_inputs.py",
+    "src/trader_domain/risk_limits.py",
+    "src/trader_domain/paper_financial.py",
+    "src/trader_domain/risk_ceilings.py",
+    "src/trader_domain/guard_wire.py"
+  ],
+  "runtime": "UNRUN; source/static contract only, not producer adoption or phase acceptance",
+  "release": "P19 authorizes P17 exact-content adoption of these source/direct-test files by ordinary commit; no service/I/O carrier or ownership takeover; qualify actual reader/source before acceptance",
+  "audit_payload_contract": {
+    "kind": "RECOVERY_OBSERVATION",
+    "action": "RECOVERY_OBSERVATION",
+    "book": "PAPER",
+    "shape": "RecoveryObservation v1; opaque recovery_id/publication_id associations; None and known-empty stay distinct",
+    "no_authority": "No S11/protection/resume/current-epoch receipt"
+  },
+  "reader_api": "Original WriterThread.read_snapshot(operation, timeout_ms=existing_actual_budget); operation(reader, check), original AuditLog(reader, original_clock, abort_check=check). AuditLog has no read_snapshot method. Use original snapshot/audit/outbox binding and current cut, bounded canonical decoder; no full audit replay per page or inferred epoch."
+}

@@ -1,0 +1,56 @@
+{
+  "status": "CANDIDATE_NAMED_SEAMS_ONLY_NO_SHARED_WRITE_OR_GRANT",
+  "source_head": "8772348e68",
+  "data_offer": "bb2fd563fbad8c5d8e6dadcc75c0cd6c535bfa1c",
+  "repository": "trader.store.repos.portal_recovery.PortalRecoveryRepository.read(query, deadline_ns=original_absolute_deadline)",
+  "request_family": {
+    "version": 2,
+    "verb": "recovery.observations",
+    "book": "PAPER",
+    "query": "limit1..64; optional cursor with audit_sequence/row_hash/outbox_sequence + after_outbox_sequence/after_audit_sequence",
+    "endpoint": "GET /api/v2/recovery/observations"
+  },
+  "source_facts": "Original paired audit/outbox publications only. No service state, S11, epoch, readiness or FULL from payload identifiers. Empty means this verified publication list only.",
+  "new_own_leaves": [
+    "src/trader_domain/portal_recovery_wire.py",
+    "src/trader/admin/api/portal_recovery.py",
+    "src/trader_dash/portal_recovery_http.py"
+  ],
+  "shared_named_hunks": [
+    {
+      "owner": "P6",
+      "path": "src/trader_domain/admin_wire.py",
+      "scope": "one RECOVERY_OBSERVATIONS READ enum/spec row peers0/1002 and a separate closed V2-family set; no V1 generic decoder or write permission"
+    },
+    {
+      "owner": "P6",
+      "path": "src/trader/sys/service/server.py",
+      "scope": "optional PortalRecoveryHandler constructor/bind, explicit V2 discriminator/decode branch, same original Core peer/native source checks before/after await and response binding; None -> unavailable"
+    },
+    {
+      "owner": "P6",
+      "path": "src/trader/sys/service/admin_composition.py",
+      "scope": "same _AdminLifetime captured CoreWriter/Clock/existing registered wait; current before/after; new read projection and exact restrictive integrity observer only"
+    },
+    {
+      "owner": "P7",
+      "path": "src/trader_dash/core.py",
+      "scope": "read_recovery + explicit overload/closed union/codec response binding through existing _read_reply/core.sock, original peer/deadline/EOF/owned cleanup"
+    },
+    {
+      "owner": "P7",
+      "path": "src/trader_dash/app.py",
+      "scope": "single strict paired GET classifier/_request/_recovery_get using new pure query/response helpers; zero body, existing headers and current checks, no writes/auth/stream or second client"
+    }
+  ],
+  "constraints": [
+    "P19 owns requested minimal L0 relocation of original RecoveryObservation/codec with Sys re-export; no parallel DTO/decoder",
+    "Original decoder once on bounded original bytes; original raw data and nullable distinctions retained",
+    "Source body limit262144 is not complete future-frame acceptance: exact encoded V2 frame rechecked after original projection under unchanged absolute deadline",
+    "Original cancellation/late audit failures preserved and observed through existing native lifetime; no arbitrary old-code whole-file replacement",
+    "HTTP unavailable503, changed cursor409, denied403, limit413; no unavailable->empty or automatic mutation/retry fallback",
+    "No frozen/canonical/foreign source edits, new source permissions or launch implied"
+  ],
+  "source_review": "repository C0/static2 only; typed transport and shared hunks not implemented or qualified",
+  "runtime_jobs": 0
+}

@@ -1,0 +1,28 @@
+{
+ "scenario": "S09",
+ "provider": "grok_cli",
+ "title": "documented-tool-event-on-controlled-owned-pipe",
+ "provenance": "SYNTHETIC",
+ "source": "brain PLAN B13/AMENDMENT 6; documented Grok top-level tool_call event; no vendor capture",
+ "derivation": "Controlled owned stdout contains a documented tool_call discriminator and a later clean result. Actual pipe observation produces the negative CallFault; independent DATA decoding and the existing normalizer classify it. Unit-only: exact fixture bytes also require the genuine UID1120/1134 route before acceptance; no authenticated receipt or CLI output is invented.",
+ "redactions": "No capture or account data. Entire controlled payload is synthetic: no email, token, identifiers, tool arguments, costs or credentials.",
+ "input": {
+  "kind": "owned_tool_fault",
+  "now_utc": "2026-10-24T15:30:00Z",
+  "exit_code": null,
+  "signal": null,
+  "stop": null,
+  "model": "grok-4.7",
+  "stdout_lines": [
+   "{\"text\":\"€\",\"type\":\"tool_call\"}",
+   "{\"type\":\"result\",\"answer\":\"late clean\"}"
+  ],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": "PROV.LOCKDOWN_VIOLATION",
+  "detail_code": "tool_use:attestd_tool_event",
+  "quota_until_utc": null,
+  "output_json": null
+ }
+}

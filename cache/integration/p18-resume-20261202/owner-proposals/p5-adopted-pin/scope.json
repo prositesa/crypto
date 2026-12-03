@@ -214,12 +214,23 @@
     "grade": "BUILD_METADATA_VERIFIED_ONLY_NO_CONTROLLER_BEHAVIOR"
   },
   "owned_verification_cleanup": {
-    "status": "CLEANUP_BLOCKED",
+    "status": "CLEANED_OWNED_TEMP_ONLY",
     "exact_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p5-adopted-pin\\sparse-pack-verify-_6e2zyp6",
     "source_proof": "Created by this build via tempfile.mkdtemp(prefix=sparse-pack-verify-) under this proposal; empty bare store indexed this exact pack; object IDs/types/sizes matched the explicit 96-object list before initial cleanup.",
     "initial_failure": "shutil.rmtree: WinError5 on Git-created read-only .idx (Attributes33/IsReadOnly=True).",
     "automatic_approval_review": "Native literal-path Remove-Item cleanup rejected: blocked by policy. No attribute/ACL change or alternate deletion retry.",
-    "preserved_contents": "Git-created pack/index/rev files; partial initial cleanup preserved after refusal."
+    "preserved_contents": "Git-created pack/index/rev files; partial initial cleanup preserved after refusal.",
+    "resolution": {
+      "at_utc": "2026-12-02T23:15:29.609014+00:00",
+      "owner_verified": "NAJI/NSDAA",
+      "resolved_exact_path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\p5-adopted-pin\\sparse-pack-verify-_6e2zyp6",
+      "inventory_entries": 11,
+      "nested_reparse_points": false,
+      "method": "Original native PowerShell Remove-Item -LiteralPath exact owned target -Recurse -Force after reviewed identity and inventory proof; no ACL/attribute edits or alternate deletion method",
+      "path_absent_verified": true,
+      "canonical_public_pack_retained_sha256": "0b0046f8c5af2573b69f1f722bbebcd4abed49f45cfff78ed944f5bb8136cbca",
+      "runtime_capacity_or_phase_credit": false
+    }
   },
   "tracked_controller": {
     "head": "75aea907628309be046984ec6b4d0323be1c2710",
@@ -275,7 +286,8 @@
       }
     ],
     "proof": "all three JSON pointer digests equal actual immutable product Git bytes; no classifier/control was executed",
-    "limit": "Existing P18 AnyIO13-tuple delta does not cover these three fields. P17/P12/Root own bounded composition, public-Git fixture extension and actual controls/adoption. Current pins and edited-record/protected negatives remain mandatory."
+    "limit": "Existing P18 AnyIO13-tuple delta does not cover these three fields. P17/P12/Root own bounded composition, public-Git fixture extension and actual controls/adoption. Current pins and edited-record/protected negatives remain mandatory.",
+    "r2_coverage": "The three measured fields are now covered by frozen R2 source/child controls at34c800; behavior/adoption remain UNRUN. Original7a scope remains AnyIO13 tuples only."
   },
   "composed_source_association": {
     "head": "a907e0afcc04fbbccaf30477ae440ba9bc568de3",
@@ -303,5 +315,63 @@
     "new_p17_three_fields": "NOT_COVERED; bounded successor/controller assets required; never mutate frozen/loaded source",
     "physical_job_grant": false,
     "canonical_workflow_changed_by_p18": false
+  },
+  "r2_source_association": {
+    "head": "34c800d1ec4930e31626389ebabf22b7e1f521f1",
+    "main_included": "f4a26fcfd (actual ancestor verified by source helper)",
+    "status": "READ_ONLY_FROZEN_SOURCE_AND_STATIC_LOG_ASSOCIATION_LINUX_UNRUN",
+    "checked_artifacts": [
+      {
+        "kind": "subject",
+        "path": "tests/fixtures/p18_workflow_pins/pregate.py.txt",
+        "bytes": 59430,
+        "sha256": "cce22c686eeec6f7c6a211f47434c5061b39e80d4a032a2351541dc534cab084"
+      },
+      {
+        "kind": "controls",
+        "path": "tests/fixtures/p18_workflow_pins/p5_adopted_pin_controls.py.txt",
+        "bytes": 6326,
+        "sha256": "f37df4ca9f8cabd79ba6dfad83d4229cfb80d80604ad02df87b9a623c9004421"
+      },
+      {
+        "kind": "pack",
+        "path": "tests/fixtures/p18_workflow_pins/public-git.pack",
+        "bytes": 635341,
+        "sha256": "37f910bd072cfe2105e4a7cc2e5ac3007c0399f5a64546589a2b509ded2fce19"
+      },
+      {
+        "kind": "child_controls",
+        "path": "tests/fixtures/p18_workflow_pins/historical_pin_child_controls.py.txt",
+        "bytes": 5432,
+        "sha256": "9d250c70cdbac5db728116751a423a903f9a18310a0da4834d307cfd179dc4a5"
+      }
+    ],
+    "source_json_sha256": "5024045840f0b1b3d4b77e3c38037c6f83318c7875f5a96e819e55782f30e955",
+    "official_static": {
+      "reported_process": 83900,
+      "reported_exit": 0,
+      "log": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p12-resume-20261202\\controller-34c8-r2\\pregate.log",
+      "bytes": 2194,
+      "sha256": "dedd0ffb18c8d447578edd7e6a399ea91d99806c7f0a8c4dc13900b838050376",
+      "head_in_log": "34c800d1e",
+      "merge_base_in_log": "f4a26fcfd",
+      "B": 4,
+      "A": 4,
+      "verdict_text": "PREGATE GREEN (static)"
+    },
+    "controllers": [
+      "P12 fence",
+      "P12 oracle",
+      "P18 adoption",
+      "P19 oracle"
+    ],
+    "causal_scope": "Original parent f37 runs first; three exact published P5 paper_plans pointers added by child9d250c; original current-pin/edited-consumer/wrong head-blob-path-digest/duplicate/protected negatives retained",
+    "sparse_pack": "Original96 publicobjects preserved plus only public paper_plans blob b6b116f20db44782fdb7e4020f0c715f1867c978;97objects/39readpairs; no unpack/protected-content read by P18",
+    "prior_evidence": "a907 source/static association retained unchanged; P12 preserves e06 RED. No historical outcome relabelled.",
+    "canonical_adoption": false,
+    "linux_or_native_credit": false,
+    "physical_jobs_by_p18": 0,
+    "allocation": "P6 calibration priority; candidate replacement only at explicit allocation",
+    "sync": "Existing shared sync lock and P6 no-competing-sync direction preserved"
   }
 }

@@ -1,0 +1,80 @@
+{
+  "schema": "p17.portal-84d-association-sourceproof.v1",
+  "status": "CACHE_ONLY_REVIEW_READY_BEHAVIOR_UNRUN",
+  "capture_commit": "19de1b36fb847fc8b4d82aac73cb64cc44e62356",
+  "capture_tree": "9ade8ddf7c25e2896c62fd0eda2d9771f1e2f4a8",
+  "parent_composed_manifest_sha256": "8d979b556bf118a8f53568321fb30c36a8f146e848f1782c98cb5de309d2237b",
+  "parent_profile_sha256": "cc6a2ad6434e3b85ef655fe6c9e3d308439c6595afcb85c47e4cba94aac57e9d",
+  "replacement_profile_sha256": "f8f861c5273c5628a60d7ccdffa0e6a053321717c3b87e488f2bef2d764f5b2b",
+  "bounded_profile_change_fields": [
+    "source_inputs_sha256",
+    "source_head"
+  ],
+  "profile_patch_roundtrip": {
+    "hunks": 3,
+    "exact_new_bytes": true,
+    "sha256": "1b1665d6450b364071948454076af5659329e692788e2e804575bfd6c5293162"
+  },
+  "controller_data_only_roundtrip": {
+    "hunks": 1,
+    "exact_new_bytes": true,
+    "changed_top_constants": [
+      "INPUT_RECORD_SHA256",
+      "SOURCE_HEAD",
+      "MANIFEST_SHA256"
+    ],
+    "all_function_bodies_ast_identical": true,
+    "sha256": "e562146c128f9d89b7f46ac62560c76a1e2778c0cbcf870cf58de73ef7b3f408"
+  },
+  "proposal_json_patch_test_replace_roundtrip": 16,
+  "counts": {
+    "node_product_inputs": 87,
+    "browser_portal_v2_inputs": 85,
+    "legacy_browser_inputs": 3,
+    "browser_record_union_inputs": 90,
+    "direct_bundle_pin_proof": 79,
+    "all_unique_component_git_inputs": 95,
+    "node_browser_fixture_union": 94
+  },
+  "public_inputs": "95 actual regular Git blobs verified; staged/committed81 and build178 references exact; no worktree substitution",
+  "public_archives_licenses_images": "13 archive SHA256 +12 npm SRI +3 standalone public licences exact; pinned image declarations unchanged, not executed/observed",
+  "receiver_changes": {
+    "receiver_source": {
+      "NEW": 6,
+      "CHANGED": 7,
+      "UNCHANGED": 0
+    },
+    "original_browser_fixture_source": {
+      "NEW": 0,
+      "CHANGED": 0,
+      "UNCHANGED": 7
+    },
+    "recovery_affected_control_source": {
+      "NEW": 6,
+      "CHANGED": 0,
+      "UNCHANGED": 0
+    },
+    "original_frame_source": {
+      "NEW": 0,
+      "CHANGED": 0,
+      "UNCHANGED": 1
+    }
+  },
+  "static": {
+    "compile": "PASS2; no application/controller imports",
+    "ruff_e9_f": "PASS2 --no-cache",
+    "builder_format": "PASS --no-cache --check",
+    "all_json": "PARSED",
+    "behavior": "ALL_UNRUN"
+  },
+  "old_packets": "All113 composed and8 prior input packet members reverified unchanged",
+  "runtime_source_head": "Input provenance only; future actual original receipt.before/after and pre-gate remain unchanged",
+  "source_c0_needs": [
+    "Fresh profile/input/controller-pin review or admission; old8d framework C0 does not qualify new84d bundle.",
+    "Associate existing root recovery receiver/source C0 and affected controls to exact13 receiver leaves; no runtime acceptance inherited.",
+    "Official actual Node/build/contracts/untrusted and portal-v2 browser behavior on exact new inputs remain UNRUN.",
+    "Recovery frontend DOM and native recovery transport/factory controls need their own actual affected behavior evidence; existing browser case is not expanded by this metadata."
+  ],
+  "old_framework_c0_qualifies_new_bundle": false,
+  "runtime_tests_install_download_adoption": "NONE"
+}

@@ -1,0 +1,313 @@
+diff --git a/src/trader/agent/brain/cycle.py b/src/trader/agent/brain/cycle.py
+index 7dd43ec065..e8ea65cc98 100644
+--- a/src/trader/agent/brain/cycle.py
++++ b/src/trader/agent/brain/cycle.py
+@@ -14,6 +14,7 @@ from dataclasses import dataclass, replace
+ from typing import TYPE_CHECKING
+ 
+ from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.discussion import late_deadline_ms
+ from trader.agent.brain.ensemble_modes import (
+     EnsembleModeHold,
+     EnsembleSelection,
+@@ -68,6 +69,7 @@ if TYPE_CHECKING:
+     from trader.agent.brain.baselines import BaselineBook, CapturedBaselinePack
+     from trader.agent.brain.routing import ForecastPreparer, ForecastRoute
+     from trader_domain.brain_catalog import ProviderId
++    from trader_domain.brain_invocation import OriginalCallWindowV1
+     from trader_domain.brain_records import (
+         ExchangeTimingV1,
+         FinalDecisionOrigin,
+@@ -799,6 +801,8 @@ class BrainCycleEngine:
+         routes: tuple[ForecastRoute, ...],
+         policy: CyclePolicy,
+         original: OriginalDeadlineV1 | None = None,
++        *,
++        original_call_window: OriginalCallWindowV1 | None = None,
+     ) -> JournalEntry:
+         native_start = CycleStartedRecord(
+             at_utc_ns=self._utc(),
+@@ -831,6 +835,7 @@ class BrainCycleEngine:
+                     at_utc_ns=self._utc(),
+                     started=started,
+                     forecast_deadline=original,
++                    original_call_window=original_call_window,
+                     original_cycle_policy=CyclePolicySnapshotV1(
+                         enabled=policy.enabled,
+                         symbols=policy.symbols,
+@@ -853,6 +858,39 @@ class BrainCycleEngine:
+                 start_record = CycleStartedRecordV3.model_validate(fields, strict=True)
+         return self.runtime.journal.append(start_record)
+ 
++    def _capture_timed_operation(
++        self, boundary: int, policy: CyclePolicy
++    ) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]:
++        owner = self.runtime._invocations  # noqa: SLF001 -- The original Runtime retains this publisher/clock.
++        if owner is None:
++            raise CycleRefusedError("ORIGINAL_CLOCK_OWNER_REQUIRED")
++        forecast: OriginalDeadlineV1 | None = None
++
++        def create() -> OriginalDeadlineV1:
++            nonlocal forecast
++            forecast = self._original_deadline(boundary, policy)
++            if self._capture_handoff is None or policy.original_configured_ensemble_policy is None:
++                return forecast
++            discussion_end = late_deadline_ms(boundary + policy.cadence_s * _MS_PER_S)
++            if discussion_end <= forecast.deadline_exch_ms:
++                return forecast
++            return deadline_at_exchange(forecast.origin, discussion_end)
++
++        try:
++            _operation, window = owner.capture_original_call_window(
++                create, observe=self.runtime.observe_timing
++            )
++        except RuntimeRefusedError as error:
++            if error.code not in {
++                "ORIGINAL_CLOCK_OWNER_REQUIRED",
++                "ACCOUNT_CONTEXT_UNAVAILABLE",
++            }:
++                raise
++            raise CycleRefusedError(error.code) from error
++        if forecast is None:
++            raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
++        return forecast, window
++
+     def _boundary_deadline(
+         self, boundary: int, policy: CyclePolicy, captured: CapturedBaselinePack | None = None
+     ) -> tuple[int, int, OriginalDeadlineV1 | None]:
+@@ -938,15 +976,8 @@ class BrainCycleEngine:
+         if type(supplied) is not CyclePolicy:
+             raise CycleRefusedError("NATIVE_CYCLE_POLICY_REQUIRED")
+         policy = replace(supplied)
+-        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
+-        captured = (
+-            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
+-        )
+-        if not policy.enabled:
+-            return CycleRun(cycle_id, "DISABLED", ())
+-        policy.require_forecast_v1()
+         existing = [e.record for e in self._entries()]
+-        if any(
++        recorded = any(
+             isinstance(
+                 row,
+                 (
+@@ -961,7 +992,14 @@ class BrainCycleEngine:
+             )
+             and row.cycle_id == cycle_id
+             for row in existing
+-        ):
++        )
++        if not policy.enabled:
++            if not recorded and self._capture_baseline is not None:
++                self._capture_baseline(boundary, policy)
++            return CycleRun(cycle_id, "DISABLED", ())
++        policy.require_forecast_v1()
++        handoff = None if self._capture_handoff is None else self._capture_handoff(policy)
++        if recorded:
+             if any(
+                 isinstance(row, CycleFinishedRecord) and row.cycle_id == cycle_id
+                 for row in existing
+@@ -970,6 +1008,9 @@ class BrainCycleEngine:
+                 decisions, reason = await self._finish_handoff(cycle_id, handoff)
+                 return CycleRun(cycle_id, "ALREADY_RECORDED", (), decisions, reason)
+             return CycleRun(cycle_id, "ALREADY_RECORDED", ())
++        captured = (
++            None if self._capture_baseline is None else self._capture_baseline(boundary, policy)
++        )
+         routes = self.runtime.forecast_routes()
+         policy, routes, mode_hold = self._mode_at_boundary(policy, routes)
+         if not routes or self._prepare is None:
+@@ -980,7 +1021,16 @@ class BrainCycleEngine:
+                 ("NTC.AI_UNAVAILABLE", "CORE." + (mode_hold or "CONTEXT_OR_ROUTE_UNAVAILABLE")),
+             )
+             return CycleRun(cycle_id, "CAPABILITY_UNAVAILABLE", (), handoff_reason=mode_hold)
+-        now, deadline, original = self._boundary_deadline(boundary, policy, captured)
++        original: OriginalDeadlineV1 | None
++        original_window = None
++        if self._original_timing:
++            original, original_window = self._capture_timed_operation(boundary, policy)
++            cut = original.origin.exchange_ms if captured is None else captured.as_of_exch_ms
++            if cut is None:
++                raise CycleRefusedError("ORIGINAL_EXCHANGE_TIMING_REQUIRED")
++            now, deadline = cut, original.deadline_utc_ns
++        else:
++            now, deadline, original = self._boundary_deadline(boundary, policy, captured)
+         build = self._build(now, policy.symbols) if captured is None else captured.build
+         if type(build) is not PackBuild:
+             raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
+@@ -991,7 +1041,15 @@ class BrainCycleEngine:
+         pack = EvidencePack.model_validate(build.pack.model_dump(mode="python"), strict=True)
+         if pack.as_of_exch_ms != now:
+             raise CycleRefusedError("ORIGINAL_PACK_CUT_REQUIRED")
+-        start = self._start_record(cycle_id, boundary, pack, routes, policy, original)
++        start = self._start_record(
++            cycle_id,
++            boundary,
++            pack,
++            routes,
++            policy,
++            original,
++            original_call_window=original_window,
++        )
+         self._open = (cycle_id, start.record_hash, pack.content_sha256(), routes)
+         self._attempts = {
+             request_id_of(cycle_id, Role.FORECASTER, r.provider_id, 0): (r, 0) for r in routes
+diff --git a/src/trader/agent/brain/discussion_engine.py b/src/trader/agent/brain/discussion_engine.py
+index 61661a4bef..9dfa6e0197 100644
+--- a/src/trader/agent/brain/discussion_engine.py
++++ b/src/trader/agent/brain/discussion_engine.py
+@@ -20,6 +20,7 @@ from decimal import Decimal
+ from typing import TYPE_CHECKING, Final, Protocol, cast
+ 
+ from trader.agent.brain.accounts import AccountBook
++from trader.agent.brain.call_timing import assess_owned_call_timing
+ from trader.agent.brain.candidates import candidate_plan as gate_plan
+ from trader.agent.brain.candidates import debate_history
+ from trader.agent.brain.daily_snapshots import DailySnapshotRefusedError, eligible_snapshot_entries
+@@ -57,7 +58,7 @@ from trader_domain.brain_ensemble import (
+     Skip,
+ )
+ from trader_domain.brain_ids import MAX_INT64, request_id_of
+-from trader_domain.brain_invocation import InvocationIntent, InvocationKind
++from trader_domain.brain_invocation import InvocationIntent, InvocationKind, OriginalCallWindowV1
+ from trader_domain.brain_outputs import (
+     Abstain,
+     AdvisorV1,
+@@ -617,12 +618,12 @@ class DiscussionEngine:
+         if completed is not None:
+             return episode, pack, completed
+         if isinstance(saved, EpisodeOpenedRecord):
++            if saved.original_call_window is None:
++                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE")
+             if saved.original_drift_sigma is None or saved.original_settings_sha256 is None:
+                 raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_UNAVAILABLE")
+             if settings_sha256 is not None and settings_sha256 != saved.original_settings_sha256:
+                 raise DiscussionRefusedError("DISCUSSION_POLICY_GENERATION_CHANGED")
+-            if saved.original_final_book is not self._final_book:
+-                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_FINAL_BOOK_REFUSED")
+         # Before this cycle's first candidate, exactly as the candidate gate's cut.
+         first = next(
+             i
+@@ -1182,6 +1183,30 @@ class DiscussionEngine:
+             return decisions[0].record_hash
+         return None
+ 
++    @staticmethod
++    def _opening_window(
++        parent: OriginalCallWindowV1 | None, deadline: OriginalDeadlineV1
++    ) -> OriginalCallWindowV1:
++        if parent is None:
++            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_UNAVAILABLE")
++        origin = deadline.origin.observation
++        expires = assess_owned_call_timing(deadline, deadline.origin).deadline_mono_ns
++        if (
++            origin is None
++            or expires is None
++            or parent.issued_mono_ns != origin.monotonic_ns
++            or expires > parent.expires_mono_ns
++        ):
++            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_REFUSED")
++        if expires == parent.expires_mono_ns:
++            return parent
++        return OriginalCallWindowV1(
++            issued_mono_ns=parent.issued_mono_ns,
++            expires_mono_ns=expires,
++            boot_id=parent.boot_id,
++            time_namespace=parent.time_namespace,
++        )
++
+     @staticmethod
+     def _opening_holds(
+         opening: JournalEntry, candidate: JournalEntry, start: JournalEntry, episode: Episode
+@@ -1196,6 +1221,7 @@ class DiscussionEngine:
+             saved.started_record_hash,
+             saved.pack_ref,
+             saved.t0_next_ms,
++            saved.original_final_book,
+             saved.final_origin,
+             saved.original_ensemble_mode,
+             saved.original_single_scope,
+@@ -1204,11 +1230,17 @@ class DiscussionEngine:
+             start.record_hash,
+             episode.pack_ref,
+             episode.t0_next_ms,
++            original.original_final_book,
+             original.final_origin,
+             original.original_ensemble_mode,
+             original.original_single_scope,
+         ):
+             raise DiscussionRefusedError("DISCUSSION_OPENING_BINDING_REFUSED")
++        if saved.original_call_window is not None:
++            deadline = deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms)
++            window = DiscussionEngine._opening_window(original.original_call_window, deadline)
++            if (saved.deadline, saved.original_call_window) != (deadline, window):
++                raise DiscussionRefusedError("DISCUSSION_ORIGINAL_WINDOW_REFUSED")
+ 
+     def _record_opening(
+         self,
+@@ -1221,8 +1253,6 @@ class DiscussionEngine:
+         if not isinstance(start.record, CycleStartedRecordV3):
+             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_START_REQUIRED")
+         original = start.record
+-        if original.original_final_book is not self._final_book:
+-            raise DiscussionRefusedError("DISCUSSION_ORIGINAL_FINAL_BOOK_REFUSED")
+         if original.original_settings_sha256 is not None and (
+             settings_sha256 != original.original_settings_sha256
+             or original.original_ensemble_policy
+@@ -1231,6 +1261,8 @@ class DiscussionEngine:
+             or original.original_routing is None
+         ):
+             raise DiscussionRefusedError("DISCUSSION_ORIGINAL_POLICY_BINDING_REFUSED")
++        deadline = deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms)
++        window = self._opening_window(original.original_call_window, deadline)
+         opened = self.runtime.observe_timing()
+         if opened.exchange_ms is None:
+             raise DiscussionRefusedError("DISCUSSION_OPENING_TIME_UNAVAILABLE")
+@@ -1245,7 +1277,8 @@ class DiscussionEngine:
+                 started_record_hash=start.record_hash,
+                 candidate_record_hash=candidate.record_hash,
+                 t0_next_ms=episode.t0_next_ms,
+-                deadline=deadline_at_exchange(original.forecast_deadline.origin, episode.late_ms),
++                deadline=deadline,
++                original_call_window=window,
+                 opened=opened,
+                 original_ensemble_policy=EnsemblePolicySnapshotV1.from_policy(episode.policy),
+                 original_routing=original.original_routing
+diff --git a/src/trader_domain/brain_records.py b/src/trader_domain/brain_records.py
+index 17d0895834..c2a9ae1ff7 100644
+--- a/src/trader_domain/brain_records.py
++++ b/src/trader_domain/brain_records.py
+@@ -146,7 +146,11 @@ from trader_domain.brain_ids import (
+     prediction_id_of,
+     request_id_of,
+ )
+-from trader_domain.brain_invocation import InvocationPublication, publication_data
++from trader_domain.brain_invocation import (
++    InvocationPublication,
++    OriginalCallWindowV1,
++    publication_data,
++)
+ from trader_domain.brain_management import (
+     ManagementScopeV1,
+     check_management_scope,
+@@ -2848,6 +2852,9 @@ class CycleStartedRecordV3(JournalRecord):
+     original_configured_ensemble_policy: EnsemblePolicySnapshotV1 | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
++    original_call_window: OriginalCallWindowV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:
+@@ -2923,6 +2930,9 @@ class EpisodeOpenedRecord(JournalRecord):
+     original_single_scope: OriginalSingleScopeV1 | None = Field(
+         default=None, exclude_if=lambda value: value is None
+     )
++    original_call_window: OriginalCallWindowV1 | None = Field(
++        default=None, exclude_if=lambda value: value is None
++    )
+ 
+     @model_validator(mode="after")
+     def _consistent(self) -> Self:

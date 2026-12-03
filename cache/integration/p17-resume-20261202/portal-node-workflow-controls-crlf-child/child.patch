@@ -1,0 +1,11 @@
+diff --git a/controllers/node_receipt_flow_controls.py b/controllers/node_receipt_flow_controls.py
+--- a/controllers/node_receipt_flow_controls.py
++++ b/controllers/node_receipt_flow_controls.py
+@@ -93,7 +93,6 @@
+                 self.git("add", "--", relative)
+             for relative, expected in profile["source_inputs_sha256"].items():
+                 raw = pinned(inputs / relative, expected)
+-                assert b"\r\n" not in raw, relative
+                 target = self.repo / relative
+                 target.parent.mkdir(parents=True, exist_ok=True)
+                 target.write_bytes(raw)

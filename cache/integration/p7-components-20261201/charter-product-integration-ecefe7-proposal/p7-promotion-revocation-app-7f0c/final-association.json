@@ -1,0 +1,37 @@
+{
+  "status": "APP_ONLY_FROZEN_PREREQUISITES_HELD",
+  "app_patch_sha256": "2b809950f0506ee0aaacf2a09efc7142cec88f8a7b5312f45aca1e0185a80d89",
+  "final_ruff_exit": 0,
+  "initial_ruff": "projection package marker absent; actual unchanged __init__ supplied; initial report retained",
+  "compile": "PASS",
+  "format": "PASS",
+  "normal_import": "HELD missing real ports; no stub",
+  "runtime": "UNRUN",
+  "test_source": {
+    "commit": "71e08e9c620b63d22478daad857c0cfa9dd10a95",
+    "path": "tests/unit/service/test_promotion_revocation.py",
+    "sha256": "c0e11448ff96769fd95d788b2194ff5184bc40d2d0a084d771ab22d2e987b8fc"
+  },
+  "controls": [
+    {
+      "node": "tests/unit/service/test_promotion_revocation.py::test_actual_paired_client_revoke_waits_for_original_confirmed_writer_before_success",
+      "association": "actual WriterThread FULL job pending; real Unix client busy; same custody blocked/debt, revoke task pending; release actual Writer gate; custody.finish asserts Writer collected before native ACK; revoked replay cannot admit, AuditLog unchanged; controlled tester roles/PairingData not native HUMAN approval",
+      "prerequisite": "donor promotion approval scaffold; association only, not adopted or run here"
+    },
+    {
+      "node": "tests/unit/service/test_promotion_revocation.py::test_unknown_core_drain_is_retained_as_debt_and_never_acknowledged",
+      "association": "fixed failing original fence quiesce produces HOLD twice with debt retained; no success ACK",
+      "limitation": "controlled quiesce fault; no physical success proof"
+    },
+    {
+      "node": "tests/unit/dash/test_promotion_revocation.py::test_native_wrong_ack_nonce_leaves_original_debt_and_never_finishes_revoke",
+      "association": "actual Unix wrong nonce response; client refuses; same custody debt retained"
+    },
+    {
+      "node": "tests/unit/dash/test_promotion_revocation.py::test_original_sync_revoke_and_reopen_cannot_acknowledge_pending_drain",
+      "association": "actual custody persistence/reopen; no drain acknowledgement from sync entry"
+    }
+  ],
+  "new_integration_control": "HELD until original standalone Core fence/Writer adapter released. Must exercise actual PairUnix admission and same custody/client, missing-handler cleanup, no success before original FULL drain; no mirror app-import test or fake backend.",
+  "scope": "Only import+pre-start original binding content patch; no prerequisite/scaffold/test adoption"
+}

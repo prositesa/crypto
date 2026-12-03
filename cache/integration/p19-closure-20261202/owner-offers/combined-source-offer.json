@@ -1,0 +1,238 @@
+{
+  "head": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "tree": "6f12bddb760fb7a054c3a492e61c93cf8b4a0a3b",
+  "branch": "codex/p19-s12-binding-offer-20261202",
+  "receiver_base": "4c75e84196bd74f1d75e2e1f2014fab8ab59816f",
+  "reviewed_assembly": "14f419c4411d5f4aa0e4a3b9c93dcc2404c109f8",
+  "reviewed_tree": "ecc0e6bb1047b009160a47b64881af3fc3254ed2",
+  "current_main_included": "fede2f989e988dbb73e80a9b0e434f19592a4db4",
+  "main_merge_scope": "949f387c615ff5c623b68cf1916b61183ca57f20 to14f docs/HANDOFF.md and operations.md only; foreignP6rows preserved/currentNative81723 disposition adopted",
+  "source_review": "SAME_INDEPENDENT_INTEGRATED_REVIEW_CLOSED0_IMPLEMENTED_SCOPE: exact10 changed source/test blobs +23 unchanged original037 selected blobs; currentmainfede2 doc-only merge verified; no hidden actor/financial/schema/clock change. accepted_source fields denote exact named reviewed source commits, NOT runtime/phase acceptance. Post-reviewa544 adds only the named REC1/MIR1 test file; source unchanged, test-only needs no independent review. Runtime remains UNRUN.",
+  "files": [
+    {
+      "path": "src/trader/sys/power/power_start.py",
+      "accepted_source": "b182da7e00cbb7f7f1269e0491f5452ed2b25d9f",
+      "git_blob": "dbe523e2cf0ede20efef4785a7b99f77fe640203",
+      "sha256": "936407524684ae6afad188cc85246e7590b3fc4465570370971f8fcea5ead67f"
+    },
+    {
+      "path": "src/trader/sys/power/alive.py",
+      "accepted_source": "b182da7e00cbb7f7f1269e0491f5452ed2b25d9f",
+      "git_blob": "bcdd7c209b606690d1a092f2a835ec848a93a2b6",
+      "sha256": "54958c8e0a88663a7cdf7b9753ee72c624b1d40930edc7d18e6d6ea1729ee20a"
+    },
+    {
+      "path": "src/trader/sys/power/crash_log.py",
+      "accepted_source": "b182da7e00cbb7f7f1269e0491f5452ed2b25d9f",
+      "git_blob": "9955ad217326dc9f28174903b25a775d12c858a3",
+      "sha256": "11ed40e26d023841398f3cd1a24a983f1a84bb3a277742fd5994368f4b4aebfd"
+    },
+    {
+      "path": "src/trader/sys/power/runtime.py",
+      "accepted_source": "b182da7e00cbb7f7f1269e0491f5452ed2b25d9f",
+      "git_blob": "b89337ffa2568f041f68f08393277b00657e98f0",
+      "sha256": "2b093bfe7676b0282356a71becb70517c75d91ea36c62d5d683f31786ac49218"
+    },
+    {
+      "path": "tests/unit/sys/power/test_power_start.py",
+      "accepted_source": "b182da7e00cbb7f7f1269e0491f5452ed2b25d9f",
+      "git_blob": "b41c327073d23b55a664273d78ddb2a339e45cf9",
+      "sha256": "a8cd62dc331326f9239c8e8cb6261c9bb3810fe6ee766114e6e12751f5ad6cc7"
+    },
+    {
+      "path": "tests/unit/sys/power/test_power_runtime.py",
+      "accepted_source": "b182da7e00cbb7f7f1269e0491f5452ed2b25d9f",
+      "git_blob": "936a3076cc8eb65e3857d47a2a8568099f880209",
+      "sha256": "7d2aaf81ee67c9c8579e73be6eaa674b92d22098567bccd6de306c547a225b24"
+    },
+    {
+      "path": "src/trader_domain/backup_model.py",
+      "accepted_source": "5ab779590db7972f28f69e236b27314a7e3a2fbb",
+      "git_blob": "89d4adcd514397ae9eb388c51910970dbb4525bf",
+      "sha256": "64c3c60f63c70c86cffcd2fcd3ee0d230fff33cf71d2f11411713e32e6d13d6b"
+    },
+    {
+      "path": "tests/unit/domain/test_backup_model.py",
+      "accepted_source": "5ab779590db7972f28f69e236b27314a7e3a2fbb",
+      "git_blob": "6a496588b6fc683e242e9280b479e3534c939a0c",
+      "sha256": "45e597c2950d7605781beb571dd6b13f92010098376dcce32ac0b526eef77a75"
+    },
+    {
+      "path": "src/trader/store/market_recovery.py",
+      "accepted_source": "d96c670c6e6062c6622a48486587a597fb555c48",
+      "git_blob": "e6d7adf702f9c748728dc993f9320e809bf03f62",
+      "sha256": "df934561d7291afeb3afbdda80adac0025cb1ccc28453bf7848c50d64f366fd0"
+    },
+    {
+      "path": "tests/unit/store/test_market_staging_custody.py",
+      "accepted_source": "1c4eca84fb7fd5f3b0475e74fdc34ecbe004d394",
+      "git_blob": "46eebb9c28a1c68db06069f3188b7a8261bf4a2c",
+      "sha256": "2342d535022b41ff6cde73aeff58b715eafe000624cc2d00fb1099feefba228d"
+    },
+    {
+      "path": "tests/unit/store/test_restore_publication_kill.py",
+      "accepted_source": "e75be6edfd5abc1823a064d9f8fac90285242af7",
+      "git_blob": "34b526e453911264dfc638da95178642aa092e73",
+      "sha256": "66d065cab0c725b8ea0546f1b7c96d777c547ed8af92fc702a34030ce468fdb4"
+    },
+    {
+      "path": "tests/unit/store/test_snapshot_publication_kill.py",
+      "accepted_source": "ea9819a3f9ec22a79fda07fe96feb49357880afe",
+      "git_blob": "6b95ca72735b84e26c287ca22f2c1e6f4e233cce",
+      "sha256": "18de704b64221300797d2b441fff93e2eb5c3910e740583637cfc6b2ecf8a490"
+    },
+    {
+      "path": "src/trader/sys/service/app.py",
+      "accepted_source": "82462c71d58aef4ff2b54ddc5c3e576445e2bdef",
+      "git_blob": "2f220ed890285c4e08b06c88db3f4d745e311c66",
+      "sha256": "8d31963fb26b64a7ab2b5c531b747e63089895e78661d57bfa90a6ba19b14fa4"
+    },
+    {
+      "path": "tests/unit/service/test_power_records_binding.py",
+      "accepted_source": "c5ec8dad9f80aa38514036bd37ee02c9f2a498a1",
+      "git_blob": "c231c0dc4ebf31bbf85e24a7d2a8194b52ce7b85",
+      "sha256": "a55b3b798e84957337864491e1a5f56e7f9dddc6d893ce6560283c4e393f3b66"
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "accepted_source": "b193f98b4ca232aa483f802cc9190a20b8a83fe7",
+      "git_blob": "9f5e841e8a84035d26f02bab672f2c0350a792f4",
+      "sha256": "8a073d64b8f09ca2acca25432f7ecd2edf9d8f59af572a1bc3d78bd10bf34b61"
+    },
+    {
+      "path": "src/trader/store/repos/recovery_observation.py",
+      "accepted_source": "b193f98b4ca232aa483f802cc9190a20b8a83fe7",
+      "git_blob": "f1523a022e343592236385656849a0e4d3a4558f",
+      "sha256": "d85d04ca6976ef5264465f6aee43d94214ec16ba80c36ca4b47a25273c18b960"
+    },
+    {
+      "path": "src/trader/sys/service/paper_financial_source.py",
+      "accepted_source": "a7885b0c4f104cd1cde4b2df893bcc19100f4ab7",
+      "git_blob": "ac99ea03385527e61b1030f2b2c69e6802f1020b",
+      "sha256": "77826337da3dff3b6372cc831f5579a902a17c4173733f6634da1f951391b071"
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "accepted_source": "249af0bffd7868c99cd10f8c2d67b269e6777043",
+      "git_blob": "364262fce52e15ede21337ab2048196d6d7e7161",
+      "sha256": "22ceeee0dcc82f59ab4a11fac6f5d2a0d62b114ea0d5065deba74ef4bd802b7a"
+    },
+    {
+      "path": "src/trader/sys/service/paper_service.py",
+      "accepted_source": "249af0bffd7868c99cd10f8c2d67b269e6777043",
+      "git_blob": "e4c33d7850ecae6cb5035131822f0354b597314e",
+      "sha256": "1a3b630ec9e314231d110b89fcc4f16e7d44f62142f37d954e39c3566575c46f"
+    },
+    {
+      "path": "src/trader_domain/power_evidence.py",
+      "accepted_source": "7c66588fbfa3c84503f00dc146c5f50d4fbbb698",
+      "git_blob": "d1b4b6356e32b65bddb954f721dcea03865403c6",
+      "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343"
+    },
+    {
+      "path": "src/trader/sys/power/recovery_record.py",
+      "accepted_source": "b1bc6f2bb9b39d0b1149d5d53b5e488871a7c80d",
+      "git_blob": "5b5dbf94bf0d553f0e31334da5e6e92d22e2d7b1",
+      "sha256": "b685882fec63b01e8d298eb0b8b23ebfce81b821524809e63b3dbaf8e91f9d14"
+    },
+    {
+      "path": "src/trader/sys/power/restart.py",
+      "accepted_source": "7c66588fbfa3c84503f00dc146c5f50d4fbbb698",
+      "git_blob": "bff962bf6ff51b4033d7847d8667aa4a2382b118",
+      "sha256": "6522d04e646a09b500cc2e4715f12f5495661eaf51a5db749268b3977a1b7b30"
+    },
+    {
+      "path": "tests/unit/sys/power/test_recovery_record.py",
+      "accepted_source": "b1bc6f2bb9b39d0b1149d5d53b5e488871a7c80d",
+      "git_blob": "b9cd6000c9e64c05e59ebdc29fb81d6fd48aa117",
+      "sha256": "3defd98ef93629b79f83e37109bb045e4c76604faf734fa8ef526c4c195db8e5"
+    },
+    {
+      "path": "tests/unit/store/test_recovery_observation.py",
+      "accepted_source": "1c4eca84fb7fd5f3b0475e74fdc34ecbe004d394",
+      "git_blob": "8bcf90e0563f5ee5b7fe71ac650e703e9c702c16",
+      "sha256": "eee779c305607ff69105ec35b8ee15fd1c80d0cbe21acb7d8e362e81c1cf8c5d"
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "accepted_source": "110f2f2260f97086ad73e712763aa9d50dc04c36",
+      "git_blob": "1d812d56185ef852a860c8da3c438b5354bfe7af",
+      "sha256": "6468dd1c4acafbc06133faf19db15eb6e083241df87742e2316d0667c7c2b98a"
+    },
+    {
+      "path": "src/trader/store/migrate.py",
+      "accepted_source": "110f2f2260f97086ad73e712763aa9d50dc04c36",
+      "git_blob": "0d46e50661db3dd0243e050540fa414e843d6fa4",
+      "sha256": "0cfc5a8f335371c7f4bd9f5d75eff5f018b34b5579a4d287222ce5d7e0e5b525"
+    },
+    {
+      "path": "src/trader/store/market_schema.py",
+      "accepted_source": "110f2f2260f97086ad73e712763aa9d50dc04c36",
+      "git_blob": "28eee7185c0684813b3830218c88b008e136941d",
+      "sha256": "a7b1a8a6e8cf606d6370bb4cf11a375fec948b3bae37e4f7db3d66786cb94126"
+    },
+    {
+      "path": "src/trader_domain/outage_model.py",
+      "accepted_source": "f3e7434163e8dab56f02c75909b0de63a8888d78",
+      "git_blob": "0103ea6335ea76c6ac3f176ab040588094037bb7",
+      "sha256": "97db1358ad2ca25f6792956611416df2788186dab36d0fc69bb4a9cafb59969a"
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "accepted_source": "0cad872813ac0b9598e1ea1fc45ad90e336d93dc",
+      "git_blob": "c3e3fe9cbf9f29dc28b0ef26599324f0e9091fc2",
+      "sha256": "6f3fe3879033023ec480dd5de89b44ba1bb2da8c7f9225d03811ec94d14e2322"
+    },
+    {
+      "path": "src/trader_domain/recovery_record.py",
+      "accepted_source": "b1bc6f2bb9b39d0b1149d5d53b5e488871a7c80d",
+      "git_blob": "4f61b8ac3edfcdf84eb0e8291fd378c581808d1b",
+      "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39"
+    },
+    {
+      "path": "tests/unit/config/test_phase19_exit_registration.py",
+      "accepted_source": "0cad872813ac0b9598e1ea1fc45ad90e336d93dc",
+      "git_blob": "4e063236f69909a5d2a3431571a22c484e5e3cf0",
+      "sha256": "1a9b16590247ee21a985e37daa72934c2a6836d7de25ed7dfd613db6f15f129f"
+    },
+    {
+      "path": "tests/unit/store/test_market_staging.py",
+      "accepted_source": "ea8a6aeaa52ee66394e3efa28682f28fba1fe1a6",
+      "git_blob": "d9303bbaba08955d24b664d7c50c2397a5b0c0f1",
+      "sha256": "7ab44229e5479943dd75e7fa59a6397e24899398b32fc58af1e970d4f929dccd"
+    },
+    {
+      "path": "tests/unit/store/test_owner_retirement.py",
+      "accepted_source": "ea8a6aeaa52ee66394e3efa28682f28fba1fe1a6",
+      "git_blob": "ea9cc7e8b857dc358bc2806eebde9d92c48e3c54",
+      "sha256": "40c4479513e022f82f38d3441595fc4710500dc3db1e9bb45b0e500d684f9a9d"
+    },
+    {
+      "path": "tests/unit/deploy/test_recorder_mirror_recovery.py",
+      "accepted_source": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+      "git_blob": "07f997c7f9136fbc1ae09f1c7feddb1d0eb68ae5",
+      "sha256": "0dcd0a0943dcaab822ddb7ae3bfcbaba29d2ba991d873d58693252ea12976b6b"
+    }
+  ],
+  "adoption": "UNAPPLIED to P6 actor; consume named released hunks, never whole-tree overwrite",
+  "runtime": "UNRUN: P19 product Linux/Docker/SSH/native0",
+  "test_status": "Focused static checks PASS on exact component sources. FullPG35bRED7; four child guards repaired, historicalP5pins2+currentEnum1 need sharedP12/P6R3 qualification/adoption. No rerun/acceptance credit yet.",
+  "still_open": [
+    "Original Market startup/unstarted-corrupt-owner binding; namedsource release pending",
+    "Core existing-only versus explicit keyless commissioning; namedsource release pending",
+    "Default VenueStart/registry/S11 and original per-position/time/gap facts",
+    "P10 original startup gap and fresh TriggerEngine rearming",
+    "Original supervisor/exit75/guard/mail/snapshot schedule/restore CLI composition",
+    "Approved recorder/mirror two-tool restart controls BUILT/staticPASS; actualexecution/nativeglobal/portal/drills/qualification/phaseclosure remain"
+  ],
+  "cache_transport": "Normal serial sync-state publication only; source branch commits/pushes separate. No competing sync/watch/lockbreak.",
+  "post_review_delta": {
+    "base": "14f419c4411d5f4aa0e4a3b9c93dcc2404c109f8",
+    "kind": "TEST_ONLY_ONE_NEW_FILE",
+    "product_source_unchanged": true,
+    "tests": 2,
+    "static_receipt": "static/recorder-mirror-a5445b1e6d.json",
+    "static_receipt_sha256": "ad7dfd407d41ec5fab66ff88de7f1d62605b3500e938883702fbf1dc5d0cd92c",
+    "runtime": "UNRUN; actual reserve/fsid/guards/HTTP/WS/pidfd/session/restart outcomes pending officialLinux"
+  }
+}

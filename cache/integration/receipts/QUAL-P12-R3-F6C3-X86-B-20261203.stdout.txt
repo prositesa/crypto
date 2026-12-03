@@ -1,0 +1,39 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/scaffold/test_p12_fence_controller.py tests/unit/scaffold/test_p12_oracle_controller.py tests/unit/scaffold/test_p18_pregate_adoption_controller.py tests/unit/scaffold/test_p19_oracle_controller.py
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 80%]
+.......................................................................F [100%]
+=================================== FAILURES ===================================
+___________ test_current_extracted_power_reason_set_remains_symbolic ___________
+tests/unit/scaffold/test_p19_oracle_controller.py:278: in test_current_extracted_power_reason_set_remains_symbolic
+    actual = findings(source, path, read_module=read_module)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/fixtures/p19_workflow_guards/candidate_guard.py.txt:1786: in findings
+    if not oracle_context(node):
+           ^^^^^^^^^^^^^^^^^^^^
+tests/fixtures/p19_workflow_guards/candidate_guard.py.txt:1449: in oracle_context
+    or builtin(ancestor.func, WRAPPERS | CONTAINERS) or data_constructor(ancestor)):
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^
+tests/fixtures/p19_workflow_guards/candidate_guard.py.txt:1055: in data_constructor
+    cls = declaration(ref)
+          ^^^^^^^^^^^^^^^^
+tests/fixtures/p19_workflow_guards/candidate_guard.py.txt:196: in declaration
+    parsed = parsed_module(module)
+             ^^^^^^^^^^^^^^^^^^^^^
+tests/fixtures/p19_workflow_guards/candidate_guard.py.txt:188: in parsed_module
+    text = read_module(module) if read_module else None
+           ^^^^^^^^^^^^^^^^^^^
+tests/unit/scaffold/test_p19_oracle_controller.py:270: in read_module
+    raise AssertionError(
+E   AssertionError: unresolved frozen35b module 'pytest.mark'; resolve its original Git candidates
+=========================== short test summary info ============================
+FAILED tests/unit/scaffold/test_p19_oracle_controller.py::test_current_extracted_power_reason_set_remains_symbolic
+1 failed, 359 passed in 21.28s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T23:45:14.770889+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 95452, "steps": {"snapshot": {"exit": 0, "seconds": 54.7, "tail": "{\"files\": 2814, \"directories\": 209, \"skipped\": 0}", "files": 2814, "directories": 209, "skipped": 0}, "install": {"exit": 0, "seconds": 3.8, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 24.8, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1, "passed": 359}, "deselected": 0, "failures": [{"id": "tests/unit/scaffold/test_p19_oracle_controller.py::test_current_extracted_power_reason_set_remains_symbolic", "kind": "failed", "fingerprint": "4cfd06ed69aab6c72daf97f446bc3f29a7d84fa3a4fecedbf058413d854bc5ee", "lines": ["E   AssertionError: unresolved frozen35b module 'pytest.mark'; resolve its original Git candidates"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - failed: tests/unit/scaffold/test_p19_oracle_controller.py::test_current_extracted_power_reason_set_remains_symbolic
+RED QUAL-P12-R3-F6C3-X86-B-20261203: pytest-B: 2 finding(s)

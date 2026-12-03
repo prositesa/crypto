@@ -1,0 +1,44 @@
+{
+  "kind": "SOURCE_CANDIDATE_ONLY",
+  "base": "b967edc6a933a9da49545eacf9e3051236869155",
+  "head": "71e08e9c620b63d22478daad857c0cfa9dd10a95",
+  "files": {
+    "src/trader/sys/service/promotion_revocation.py": "59a8e1ac380211bd6363b48542b6a34e7f5ad84a9e5c37a1f2d9cb91b9074e18",
+    "src/trader/sys/service/promotion_session.py": "889f00820598d06d14356370ccaca9bc73b2f0b061f0947c37b1cd1ad117298e",
+    "src/trader/sys/service/server.py": "15e8d85bca0cdb4c3b2e1d68f22e9d7c5526521b0a1e7d305934bdb47521f872",
+    "src/trader_dash/_device_state.py": "a835c73f24f83fc2e9805d7ea68cd81118b9748911aa5c96af0180b72291e088",
+    "src/trader_dash/core.py": "ffd79664db48dbfa15c450e36e7fc20abf06e1da98b7eba4283b3fe495ac9b62",
+    "src/trader_dash/devices.py": "49b3b9f64b52b83669d12682fbb7763e12882d8c8d1ae8d8dc705f20bda17f7e",
+    "src/trader_dash/pairing.py": "0f36ff70c4157a59330792c6107e299021b4c95c6ae7d5931693d56fd8878532",
+    "src/trader_dash/promotion_revocation.py": "df41e8f18e2b92c8207aa49b6f46b4118bfed1023bfcf43f4b59aec40600ec6f",
+    "src/trader_domain/promotion_revocation.py": "fbf2435780ed2a13fc12b62c6b01c4fb3c13962d732a35f6e9d8525dad53d86b",
+    "tests/unit/dash/test_promotion_revocation.py": "7011fbe3700ba351ebc0d16ed07274aa1ee02beb6ace8566a312aafe332facae",
+    "tests/unit/domain/test_promotion_revocation.py": "0c8c9eab087faa1c088a65ace8c9e698b77cbcf6c0c0a8381d3b50f45652f531",
+    "tests/unit/service/test_promotion_revocation.py": "c0e11448ff96769fd95d788b2194ff5184bc40d2d0a084d771ab22d2e987b8fc"
+  },
+  "patch_sha256": "46637f4b5e32fc7cb4721225aa8bce0bf75f9558ed8662db75314456a308f415",
+  "prerequisite_head": "b967edc6a9",
+  "prerequisite_paths": [
+    "src/trader/admin/api/api.py",
+    "src/trader/admin/api/promotion.py",
+    "src/trader/store/repos/promotion_approval.py",
+    "src/trader/sys/service/promotion_session.py",
+    "src/trader/sys/service/server.py",
+    "src/trader_dash/core.py",
+    "src/trader_domain/promotion_approval.py",
+    "tests/unit/service/test_promotion_approval.py"
+  ],
+  "review": "SAME integrated source CLOSED0",
+  "static": "AST/Ruff/format/mypy GREEN",
+  "runtime": "UNRUN",
+  "portal_composition": [
+    "PromotionDeviceRevoker(actual_custody,actual_PortalCoreClient)",
+    "actual_PortalPairingServer.bind_promotion_revoker(revoker)"
+  ],
+  "core_composition": [
+    "NativePromotionApproval(PromotionApprovalAdmin(actual_AdminApi,actual_Clock),pairing=None)",
+    "actual_CoreServer.bind_promotion_approval(handler) before listening"
+  ],
+  "missing": "OriginalPairingSource/current expiry source: approvals Unavailable; revocation drain reducing-only",
+  "authority": "No HUMAN/LIVE grant; actual operator/pairing admission retained"
+}

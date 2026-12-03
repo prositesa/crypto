@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 if TYPE_CHECKING:
     from trader_dash.core import PortalCoreClient
     from trader_dash.devices import DeviceCustody
+    from trader_dash.security import PortalSecurity, PrivateDeviceReply
+    from trader_domain.portal_security import RequestFacts
 
 
 class PromotionDeviceRevoker:
@@ -24,4 +26,20 @@ class PromotionDeviceRevoker:
             return False
         return await self.client.finish_promotion_revocation(
             self.custody, ticket, deadline_ns=deadline_ns
+        )
+
+    async def rotate_csrf(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        path: str,
+        cookie: object,
+        body: bytes,
+        *,
+        deadline_ns: int,
+    ) -> PrivateDeviceReply:
+        from trader_dash.promotion_rotation import rotate_original_csrf  # noqa: PLC0415 -- Original client is initialized before this closed leaf is loaded.
+
+        return await rotate_original_csrf(
+            self, security, facts, path, cookie, body, deadline_ns=deadline_ns
         )

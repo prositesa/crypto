@@ -1,0 +1,110 @@
+{
+  "authorization": "candidate-only Runtime/DomainV3/Budget by Root; P7 exactoptionalfields prerequisite only; no liveRoot/P7 source/paid/provider/native job change",
+  "base": "6826453e0272ab4e6f0febb07a9fe1be0280814b",
+  "before_tests": "ea07d72cc85bd168ecf9699171646f9cfbd1439f",
+  "checks": {
+    "after_runtime": "UNRUN",
+    "before_runtime": "UNRUN",
+    "compile": "PASS4",
+    "format": "PASS4",
+    "native": "UNRUN",
+    "ruff": "PASS4",
+    "strict_mypy_normal_imports": "PASS4"
+  },
+  "clean": true,
+  "controls": [
+    "oldSTARTwithoutWindow holds beforePlanappend",
+    "actualchangedBOOT/ns holds",
+    "expiredoriginalmono notrenewedbywallrollback",
+    "actualnativeFrame and forwardcorrectedreceipt withinoriginalcap staysPARSED",
+    "forwardwall2mswithinAAL doesnotretireoriginalslot"
+  ],
+  "kind": "P9_ORIGINAL_WINDOW_RUNTIME_CANDIDATE",
+  "patches": {
+    "full-source.patch": {
+      "bytes": 40623,
+      "sha256": "d2664242d05c3c041938d4e1647ea807a4b887a2debfb7a05c3a9dc39fba960b"
+    },
+    "product-after-before.patch": {
+      "bytes": 31308,
+      "sha256": "dcb2dd941b68abda1fe824539f5d06342e3317c777c3099ccd094a0984fc7ae9"
+    }
+  },
+  "paths": {
+    "docs/HANDOFF.md": {
+      "after_blob": "6b0abb4a84799e42e3c7cc9ab17c4146db5e7aa5",
+      "after_sha256": "275b7cc7bb3a67ab54b87482baced29f88570a51d3d3f17099ad03de9a2c2dad",
+      "before_blob": "8d6b9f13063af2d77f8d7434909eeeb48fc1247e"
+    },
+    "src/trader/agent/brain/budget.py": {
+      "after_blob": "124f7c8a0a19b70932d84ae3263864d244d7426a",
+      "after_sha256": "b9073848cf84d24ed0f03da777ea4737a287d3b8de0ab073d2dfc7a8b838137c",
+      "before_blob": "570cbb7dcc7117863e0980a9514c0a8524040402"
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "after_blob": "f0b39c7636887316eae28930eff4c01e5b35ac0f",
+      "after_sha256": "6eaca92be6937e09eee4f69ffc31678fb3d79a7812c66b01a889c4003a34b429",
+      "before_blob": "b47cf8c2a746f517ce712453485c8ef1bff0a517"
+    },
+    "src/trader_domain/brain_records.py": {
+      "after_blob": "a557b9b6db985f0d752119bfc11f867a2d8728bd",
+      "after_sha256": "26d852c22285680508e4b960125df5774171a45e5899a0d6cb622ff318949ea9",
+      "before_blob": "7ced4a86e72d635a39fbf539ab6f537ecbb748d2"
+    },
+    "tests/unit/brain/test_original_window_runtime.py": {
+      "after_blob": "e4e8c64ff548c39d6b490ad51874a0c373437e58",
+      "after_sha256": "340a997d446e48c90946d7a2d9b72002391ea21b91b40c800f5c3e7d77ad47d7",
+      "before_blob": null
+    }
+  },
+  "publication_successor": {
+    "change": "owned HANDOFF corrects six cases; source/control bytes unchanged",
+    "head": "0a2bc9523ce7a67bc84af660f5a6883233638404",
+    "previous_association_bytes": 4322,
+    "previous_association_sha256": "6ef6369c9f17c82a754dfcede310c90759e7f6f21c9e52b470c6162f60d304bd",
+    "source_control_paths_byte_equal": true,
+    "tree": "9c0a2df3d2038ce60b8ba3b42693ca959de839d1"
+  },
+  "remaining": [
+    "Actual official Linux BEFORE/AFTER controls and fixture/importer qualification",
+    "Existing positive timed fixtures without an actual publisher/window need explicit real producer adaptation",
+    "Native CoreInvocationProducer metadata chronology and AccountContextPublisher rawUTC window remain open",
+    "OutputCheck/native receipt UTC rollback and AAL _now/_ledger wall guards unchanged; no all-time-steps claim",
+    "P7Cycle/Opening producer/Mode prerequisites must be composed on actual Root recipient",
+    "SAME integrated independent review and actual recipient static/qualification required"
+  ],
+  "remote": "a9ee7dadffff49862884361e033ce22a22967737",
+  "source": "a9ee7dadffff49862884361e033ce22a22967737",
+  "source_audit": {
+    "budget_changed_existing_methods": [
+      "CallBudget._occupied",
+      "CallBudget.reserve"
+    ],
+    "budget_now_ledger_admit_windows_unchanged": true,
+    "legacy_scope_rules_ast_exact_after_rename": true,
+    "p7_window_field_ast_exact": true,
+    "runtime_changed_existing_methods": [
+      "BrainRuntime._check_queued",
+      "BrainRuntime._expire",
+      "BrainRuntime._management_slot_lifetime",
+      "BrainRuntime._plan_job",
+      "BrainRuntime._prepare",
+      "BrainRuntime._pump",
+      "BrainRuntime._read_charter",
+      "BrainRuntime._timed_answer",
+      "BrainRuntime.submit"
+    ],
+    "runtime_new_methods": [
+      "BrainRuntime._coordinator_timed_answer",
+      "BrainRuntime._dispatch_timing",
+      "BrainRuntime._ordinary_remaining",
+      "BrainRuntime._original_cap",
+      "BrainRuntime._original_clock",
+      "BrainRuntime._owned_timed_answer",
+      "BrainRuntime._plan_window",
+      "BrainRuntime._timed_slot_lifetime"
+    ],
+    "runtime_unmodified_existing_methods": 213
+  },
+  "tree": "bf3222560a9dff3ad5f45e67634835b88c6bfe27"
+}

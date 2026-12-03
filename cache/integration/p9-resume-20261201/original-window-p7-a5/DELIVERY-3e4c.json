@@ -1,0 +1,126 @@
+{
+  "status": "BUILD_STATIC_ONLY_FUNCTIONAL_UNRUN",
+  "base": "a5c15071bf7a9a8c695ca9cfd2db2cbac1bbe940",
+  "equivalent_source_pin": "a2b8b916a63321e695bd55906030d57c7c457883",
+  "claim": "a5cc3479e",
+  "pair_only": "15f928448c",
+  "per_call_source": "c74a803d1e",
+  "source": "3e4c53000eca72dc4fb849f4bd25eaaf67d796b3",
+  "tree": "c2e64f35307e1c4af05269f0f0fa583f1652b973",
+  "branch": "codex/p9-original-window-p7-a5",
+  "remote_exact": true,
+  "clean": true,
+  "root_original_frozen": "2d6cbf160b409b6191ede282b76e0c931e7bf7d0 (unchanged)",
+  "actual_api": {
+    "publisher_constructor": "AccountContextPublisher(journal, clock, identity:ContextIdentityReader)",
+    "core_constructor": "CoreInvocationProducer(journal, clock, publisher=same_publisher); constructor requires publisher.clock is clock",
+    "pair": "capture_original_call_window(factory:Callable[[],OriginalDeadlineV1], *, observe:Callable[[],ExchangeTimingV1])->tuple[OriginalDeadlineV1,OriginalCallWindowV1]",
+    "observation": "AccountContextPublisher.capture_completion_clock()->tuple[ClockBracketRead,str,str]|None; legacy name is observations only, never receipt/completion/execution/retirement proof before call",
+    "per_call": "capture_work_call_window(operation:OriginalCallWindowV1)->OriginalCallWindowV1 on SAMEPublisher/CoreProducer; legacy Work name reuses existing generic original operation/call transport"
+  },
+  "production_constructor_closure": [
+    "P7 service/brain.py::_CoreContextIdentityReader807 actual production identity source is retained",
+    "production_brain879 creates same AccountContextPublisher(journal,clock,identity),884 CoreInvocationProducer(journal,clock,publisher=contexts),885 runtime.bind_invocations; source unchanged",
+    "Existing ContextIdentity/Reader, ClockBracketRead/SystemClock.read_bracket, OriginalCallWindowV1, ExchangeTimingV1 and OriginalDeadlineV1 already exist; no type copied/changed",
+    "P7 purecall_timing module already byte-identical Root2d6c/7e60 SHA f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf, untouched"
+  ],
+  "capture_semantics": [
+    "Existing owner _measured surrounds each actual clock bracket; pre/post identities equal",
+    "Existing fresh factory executes once and exact original returned instance retained",
+    "Same Runtime observer supplies later owned fresh point; original/source/sample/creator-axis math use existing pure kernel",
+    "0<=first.before<=first.after<=origin.mono<=current.mono<=last.before<=last.after<original.cap, same measured boot/ns",
+    "existing OriginalCallWindowV1 issued=origin.mono, expires=origin.mono+deadlineUTC-origin.hostUTC; no renewed timer or MONO-to-UTC projection",
+    "Per-call SAMEcurrentclock+_measured must match parent boot/ns/order and be unexpired; end=min(parent.expires,actualBefore+existing_LIFETIME_NS); no operation-window producer added"
+  ],
+  "failure_contract": {
+    "missing_core_publisher_pair": "RuntimeRefusedError.code ORIGINAL_CLOCK_OWNER_REQUIRED",
+    "missing_core_publisher_per_call": "RuntimeRefusedError.code WORK_CLOCK_OWNER_REQUIRED",
+    "publisher_clock_or_identity_or_cap_unknown": "Existing _held()->RuntimeRefusedError.code ACCOUNT_CONTEXT_UNAVAILABLE; no new ContextHeld/authority DTO",
+    "factory_or_observer_failure": "Actual callback exceptions propagate unchanged; no blanket catch. NEW real factory OSError identity control retained. Existing Runtime observer independently retains its existing source-unavailable classification.",
+    "consumer": "Only genuine clock/lifetime absence becomes visible HOLD; real baseline/journal/cleanup errors stay visible. Do not catch all RuntimeError/OSError around the original producer and relabel it clock HOLD."
+  },
+  "required_p7_consumer_next": [
+    "Existing _run_boundary capturesbaseline943 before history check948; take existing/recovery branch FIRST and never invoke fresh factory there",
+    "For NEW cycle only start paired owner capture BEFORE actual capture_baseline; closure invokes actual baseline capture ONCE, retains captured pack/build/point then actual _original_deadline(boundary,policy,captured.captured) while bracket live",
+    "Use the same retained captured point/build after pair; never resample a captured-before-bracket point or weaken order validation",
+    "P7 single consolidator persists optional omittedNone original window in START3/Opening/derivedPlan references; older absent window remains UNKNOWN/HOLD, new boot cannot reuse numericMONO",
+    "No records/Cycle/Opening/Plan/history/source caller written in this offer; Budget/AAL/_now/_ledger/rawUTC/native chronology guards remain unchanged/OPEN"
+  ],
+  "scope_proof": "All original functions AST exact; only five added methods and imports. Publisher publish_invocation returnNone/body/RootUID/nonce/FD/custody/lifetimes unchanged. No capture_work_operation_window/WORK54/592f/Publication-return/schema/reader/wire/clock patches.",
+  "sibling_v3": {
+    "source": "5465a770ef85aa7251aa27b390d7536500e1118c",
+    "patch_sha256": "0e0913b508adaf0819caee65a99eda8dede9b2486a98ae9cb64b709cd9ec1a41",
+    "git_apply_check_on_actual_new_source": "PASS, UNAPPLIED; source remains separate one-owner content offer"
+  },
+  "static": {
+    "compile": "PASS AST-only3, no product execution",
+    "ruff": "PASS3 --no-cache; final observation-doc-only file checkPASS",
+    "format": "PASS3 --check --no-cache; final observation-doc-only file checkPASS",
+    "mypy": "PASS3 --strict --follow-imports=normal --no-incremental session9854 terminal0; final docstring-only neutral delta",
+    "old_functions": "all basea5 production function AST exact; source bodies/types of original clock/records/Cycle/factory unchanged"
+  },
+  "controls": {
+    "path": "tests/unit/brain/test_original_window_p7_owner.py",
+    "nodes": 7,
+    "cases": 15,
+    "kind": "declared UNIT DATA with actual BrainJournal, test_runtime.owner, SAMEPublisher/CoreProducer/Runtime observer and actual Cycle._original_deadline factory",
+    "cases_summary": [
+      "sub-ms fresh original pair/new sample/no publication or debit",
+      "missing bracket/publisher: factory not invoked",
+      "identity boot/ns changes during capture: refuse",
+      "earlier captured origin/unknown offset/consumed cap: no mint",
+      "actual paired parent vs existingTTL minimum",
+      "child boot/ns/elapsed/missingpublisher refuses",
+      "actual factory error preserves identity"
+    ],
+    "no_fixture_copy": "No old fixture files changed; no sessions/providers/model/native/protected-FS needed"
+  },
+  "proposed_linux_selectors": [
+    "tests/unit/brain/test_original_window_p7_owner.py",
+    "tests/unit/service/test_brain_account_context.py",
+    "tests/unit/brain/test_invocation_runtime.py"
+  ],
+  "runtime_linux_native": "UNRUN; jobs0; no paid/signin/credential/financial/phase credit",
+  "review": "Root SAME integrated review only; no helper C0 claim",
+  "sync": {
+    "before_source_session": 30783,
+    "before_source_terminal": "LOCK_HELD preserved",
+    "final_attempt": "follows packet creation; cache publication unverified"
+  },
+  "patches": {
+    "source-3e4c.patch": {
+      "bytes": 7663,
+      "sha256": "51221767e75faac64f56769c6a11ee26d59bc45c8a0433743250a6be4cb362ec"
+    },
+    "full-3e4c.patch": {
+      "bytes": 25780,
+      "sha256": "9a318ab9c1fd0860a27a2b8c93f0c267666c77c3ea59d0d6260ce2dda3cc2109"
+    }
+  },
+  "files": [
+    {
+      "path": "docs/HANDOFF.md",
+      "git_blob": "313d0da3faccd5e58307e63a833f8d715c060583",
+      "bytes": 116277,
+      "sha256": "930d3845768cacfca4f0a981bb52cadc27027ced905b65347c57e6a048bcb8fc"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "git_blob": "49a864624b5cf55ccabcf766668f4336784da87c",
+      "bytes": 174404,
+      "sha256": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c"
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "git_blob": "31ad1de83e7938d825100e9eb03cb8540e07410e",
+      "bytes": 76997,
+      "sha256": "5061c305343fc979d9dbebb51c9dfc231b203b1d85bd7dec107e51af9bb7e5f8"
+    },
+    {
+      "path": "tests/unit/brain/test_original_window_p7_owner.py",
+      "git_blob": "ea2deb7a8eeb10a35fc62285af12b28cd3f8a7c0",
+      "bytes": 13930,
+      "sha256": "8fd950d84880355121dd467c9c4e5b0003bc378c29392cad3dfd80c318d70441"
+    }
+  ]
+}

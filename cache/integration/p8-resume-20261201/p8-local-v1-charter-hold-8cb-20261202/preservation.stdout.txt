@@ -1,0 +1,11 @@
+base 8cbcb7f61c99c104b3626543c808de747799a01a
+source_head 2bdb3133dd1793b1335c28872ff8f819b3301219
+production diff exactly 2 hunks: CallPurpose import + V1 DECISION local HOLD
+entire invocation.py AST exact after reversing only intended import/guard/refusal mapping
+entire _work AST exact after same bounded reversal
+all other InvocationSession members EXACT: class-field, __init__, connect, control_ready, next_control, send_control, run, _frame, _refuse, _mark_reply, _call_scope, _cancel, _stop, aclose, _retire_owned, _join_close
+all other src paths byte-preserved by Git diff
+backend/adapter/normal AttestCallClient.execute/_exchange/normalizer/WORK/V2/window/close/STATUS/VERSION/raw codecs unchanged
+PROBE behavior preserved: _work DISABLED/local_backend_unavailable; actual backend INVALID_OUTPUT/local_request
+new test declares 3 cases; Linux/runtime execution UNRUN
+no Linux/SSH/job/sync performed

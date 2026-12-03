@@ -1,0 +1,31 @@
+{
+  "receiver_head": "d1fc3469e568645ae8d54852de60d059471a918a",
+  "supplier_head": "5465a770ef85aa7251aa27b390d7536500e1118c",
+  "patch_sha256": "0e0913b508adaf0819caee65a99eda8dede9b2486a98ae9cb64b709cd9ec1a41",
+  "source_sha256": "fb18b16b77f5f2522508aa0e620357a4280d64752f554bb27dca7066d7a9784d",
+  "new_test_sha256": "4ee633ceaf72742aca4c5794159fd2f1b8c7cedb86158e45d8665c0845aa6690",
+  "paths": [
+    "src/trader/sys/service/brain_account_context.py",
+    "tests/unit/service/test_brain_account_context_v3.py",
+    "tests/unit/service/test_brain_account_context.py",
+    "tests/unit/brain/test_invocation_runtime.py"
+  ],
+  "runtime": "UNRUN",
+  "checks": {
+    "ruff": {
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "strict-normal": {
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  }
+}

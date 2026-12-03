@@ -1,0 +1,29 @@
+{
+  "receiver_head": "5df5b40304e8f5ad1dadb17d01fc4f96d7fa8c88",
+  "supplier_head": "3e4c53000eca72dc4fb849f4bd25eaaf67d796b3",
+  "source_patch": "51221767e75faac64f56769c6a11ee26d59bc45c8a0433743250a6be4cb362ec",
+  "actual_paths": {
+    "src/trader/agent/brain/runtime.py": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c",
+    "src/trader/sys/service/brain_account_context.py": "c126c930229fbbff4bc95f5f1629e5a5e1ae94ce4081ba755006e06f4cf63853",
+    "tests/unit/brain/test_original_window_p7_owner.py": "8fd950d84880355121dd467c9c4e5b0003bc378c29392cad3dfd80c318d70441"
+  },
+  "old_functions_AST": "EXACT including prior nativeV3 arm",
+  "runtime": "UNRUN; standalone paired owner only, consumer binding still being built",
+  "checks": {
+    "ruff": {
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit_code": 0,
+      "stdout": "3 files already formatted\n",
+      "stderr": ""
+    },
+    "strict-normal": {
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 3 source files\n",
+      "stderr": ""
+    }
+  }
+}

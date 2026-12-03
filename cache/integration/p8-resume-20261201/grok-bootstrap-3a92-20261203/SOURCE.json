@@ -1,0 +1,72 @@
+{
+  "source": "3a92eccd94145775e3b878ceb5098fa1fba3728d",
+  "tree": "aa2148f2555c19885670257fb010e5e15730319b",
+  "base": "75862feceaf195198ed7fd6a345e7b52b5ec4171",
+  "native_source": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+  "main_ancestor": "fe5d5d1154a73b9d6ac28cd41ef30bacd9149611",
+  "changed_source_paths": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "matrix": {
+    "scripts/linux_gate.py": {
+      "before_blob": "3f22e6f752d0a17847e57ea5daf981a641065060",
+      "before_sha256": "b2e8b5d7f02b5b03a9c8253d2a4ca8e18e02ce2b4fe29429c479a04f3fae3c61",
+      "after_blob": "a170cdca44adb5c042c3bb195b6549087a2620f5",
+      "after_sha256": "552670bb17b20beba28476657385566e75e4499fcb9fc1f5531db038d6d543a6",
+      "after_bytes": 543271
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "before_blob": "5592aae2bd60935f33b5ff4e68f8ab6b3f66ad83",
+      "before_sha256": "8b94d2cce528bf4261a66503febebb73ba6552a1a1f2f283c1c16a9f5c34a671",
+      "after_blob": "f6cb068b5d33b0e2a79c3610ff4853a31a341074",
+      "after_sha256": "71249919b46aea8d4aab6c5b5c8ee68c55d0d71685d596baf0b4f99cdbfb3d5e",
+      "after_bytes": 254165
+    }
+  },
+  "patch": {
+    "bytes": 9824,
+    "sha256": "ca8777e2ebe2f784fe4cc0b75cc9c5e09d681c8b0bf4c55fdaa0adc05d8f79ef"
+  },
+  "review": {
+    "canonical": "p8-resume-20261201/integrated-review-97df4d0d08.json",
+    "bytes": 204015,
+    "sha256": "a087e33392d5cd366aba7657f8db2defefa9c1a9e97bf394850ab4a93d031dc8",
+    "followup": 29,
+    "source_status": "CLOSED0",
+    "prior_manifest_float_finding": "b14/d90 OPEN1 retained"
+  },
+  "static_pregate": {
+    "session": 82864,
+    "exit": 0,
+    "head": "3a92eccd94145775e3b878ceb5098fa1fba3728d",
+    "base": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+    "affected_B_paths": 14,
+    "leg_A": "NOT_REQUIRED"
+  },
+  "proposed_diagnostic_label": "DIAG-P8-GROK-BOOTSTRAP-3A92-XB",
+  "selectors": [
+    "tests/unit/scaffold/test_linux_gate_router.py::test_grok_payload_metadata_preserves_old_refusal_then_admits_exact_descriptor",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_grok_payload_metadata_refuses_changed_or_mismatched_descriptor",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_grok_manifest_independent_row_refuses_numerically_equal_float_size",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_grok_descriptor_keeps_source_default_and_foreign_rows_at_32_mib",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_non_grok_manifest_keeps_unselected_default_metadata_behavior",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_approved_payload_metadata_admits_one_exact_large_leaf_and_keeps_source_default",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_approved_payload_metadata_refuses_every_noncanonical_large_input",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_approved_payload_metadata_refuses_duplicate_json_keys",
+    "tests/unit/scaffold/test_linux_gate_router.py::test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec",
+    "tests/unit/scaffold/test_grok_private_tree_control.py::test_only_explicit_grok_selection_requests_its_payload",
+    "tests/unit/scaffold/test_grok_private_tree_control.py::test_payload_has_one_fixed_bundle_and_no_free_flags"
+  ],
+  "runtime": "UNRUN; allocation pending",
+  "qualification_accepted": false,
+  "phase_accepted": false,
+  "native_94773": "TERMINAL refusal with cleanup HELD, not predicate-address proof",
+  "preserved": [
+    "Claude exact-row allowance",
+    "source/default33554432B cap",
+    "totalpayload134217728B cap",
+    "all existing cases/targets/ownership/cleanup",
+    "no canonical tools or native retry"
+  ]
+}

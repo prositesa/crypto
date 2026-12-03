@@ -38,6 +38,8 @@ from trader_domain.learn_realism import (
 )
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader_domain.clock import Clock
 
 
@@ -126,6 +128,45 @@ class FillCalibrator:
     def batches(self) -> tuple[CalibrationBatch, ...]:
         return tuple(self._batches.values())
 
+    def restore_completed(
+        self, batches: tuple[CalibrationBatch, ...], *, deadline_check: Callable[[], None]
+    ) -> None:
+        """Restore posted original batches before accepting this session's work.
+
+        The original Store supplies the completed sequence. Keep its observations,
+        bounds, labels and exclusions without calling LE1 or writing another step.
+        A failed resource/duplicate check leaves this new runtime empty.
+        """
+        deadline_check()
+        if self._busy or self._observed or self._batches:
+            raise RuntimeError("calibration restoration requires an empty unowned session")
+        if type(batches) is not tuple or len(batches) > self._limit:
+            raise ValueError("original calibration batch window exceeded")
+        observed: dict[str, CalibrationObservation] = {}
+        completed: dict[str, CalibrationBatch] = {}
+        for batch in batches:
+            deadline_check()
+            if type(batch) is not CalibrationBatch:
+                raise ValueError("original completed calibration batch required")
+            _ref(batch.batch_ref)
+            if batch.batch_ref in completed:
+                raise ValueError("duplicate completed calibration batch identity")
+            if type(batch.observations) is not tuple or len(batch.observations) > self._limit:
+                raise ValueError("original observation window exceeded")
+            for observation in batch.observations:
+                deadline_check()
+                if type(observation) is not CalibrationObservation:
+                    raise ValueError("original calibration observation required")
+                previous = observed.get(observation.source_ref)
+                if previous is not None and not _same(previous, observation):
+                    raise ValueError("changed duplicate calibration source identity")
+                observed.setdefault(observation.source_ref, observation)
+                if len(observed) > self._limit:
+                    raise ValueError("original observation window exceeded")
+            completed[batch.batch_ref] = batch
+        deadline_check()
+        self._observed, self._batches = observed, completed
+
     def _remaining(self, deadline_ns: int) -> float:
         if type(deadline_ns) is not int or deadline_ns < 0:
             raise ValueError("original absolute monotonic deadline required")
@@ -202,6 +243,17 @@ class FillCalibrator:
             updates.append(CalibrationUpdate(series, bound, haircut, label, reason))
         return tuple(updates)
 
+    async def _install_after_ack(
+        self,
+        batch: CalibrationBatch,
+        candidate: dict[str, CalibrationObservation],
+        deadline_ns: int,
+    ) -> None:
+        await self._sink.exec_step(batch, deadline_ns=deadline_ns)
+        # No await or late clock refusal between durable ACK and installation.
+        self._observed = candidate
+        self._batches[batch.batch_ref] = batch
+
     async def _commit(
         self,
         batch: CalibrationBatch,
@@ -209,10 +261,11 @@ class FillCalibrator:
         deadline_ns: int,
     ) -> None:
         async with asyncio.timeout(self._remaining(deadline_ns)):
-            await self._sink.exec_step(batch, deadline_ns=deadline_ns)
-        # No await or late clock refusal between durable ACK and installation.
-        self._observed = candidate
-        self._batches[batch.batch_ref] = batch
+            # Timeout/cancellation settles this same original write and its
+            # local installation before propagating the caller's interruption.
+            await self._settle(
+                asyncio.create_task(self._install_after_ack(batch, candidate, deadline_ns))
+            )
 
     @staticmethod
     async def _settle(task: asyncio.Task[None]) -> None:
@@ -253,6 +306,7 @@ class FillCalibrator:
                 for left, right in zip(existing.observations, observations, strict=True)
             ):
                 raise ValueError("changed duplicate calibration batch identity")
+            # A completed original request replays before any deadline/LE1 work.
             return existing
         if self._busy:
             raise RuntimeError("calibration batch already owned by another operation")

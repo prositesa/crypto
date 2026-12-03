@@ -1,0 +1,77 @@
+"""Calibration-only original Store operations; execute only in an admitted Linux packet.
+
+The existing 12-row functional dataset is not production-history or load proof.
+No duration is adopted as a product budget; the protocol reports observations only.
+"""
+
+import asyncio
+import json
+from pathlib import Path
+
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from trader.admin.audit.anchor import Anchor
+from trader.admin.audit.audit import Audit, AuditContext
+from trader.admin.audit.verification import AuditVerification, VerificationReceipt
+from trader.store import core_database_settings
+from trader.store.writer_thread import WriterThread
+from trader_domain.clock import SystemClock
+
+
+def _append_sample(owner: WriterThread, number: int) -> None:
+    owner.call(
+        lambda writer: Audit(writer, owner.clock).append(
+            f"ROW_{number}",
+            {"sample": number},
+            AuditContext("SYSTEM", "test.audit_calibration"),
+        )
+    )
+
+
+def test_measure_original_full_incremental_and_anchor_operations(tmp_path: Path) -> None:
+    directory, anchor_directory = tmp_path / "data", tmp_path / "anchors"
+    directory.mkdir()
+    anchor_directory.mkdir()
+    clock = SystemClock()
+    owner = WriterThread(
+        core_database_settings(directory, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        for number in range(12):
+            _append_sample(owner, number)
+        verifier = AuditVerification(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+
+        async def read_operations() -> tuple[VerificationReceipt, VerificationReceipt]:
+            full = await verifier.verify(full=True)
+            incremental = await verifier.verify(full=False)
+            return full, incremental
+
+        full, incremental = asyncio.run(read_operations())
+        assert full.full
+        assert not incremental.full
+        assert full.head == incremental.head
+        assert full.head.sequence == 12
+        before_anchor = clock.monotonic_ns()
+        anchored = Anchor(owner, anchor_directory).save(full=False)
+        anchor_ns = clock.monotonic_ns() - before_anchor
+        assert anchored.sequence == full.head.sequence
+        assert anchored.row_hash == full.head.row_hash
+        # Public synthetic measurements only; no timing threshold or budget inference.
+        print(  # noqa: T201 -- Official calibration packet owns public observation capture.
+            "P18_AUDIT_CALIBRATION "
+            + json.dumps(
+                {
+                    "format": "p18.audit-calibration.v1",
+                    "scope": "FUNCTIONAL_TEST_DATA_ONLY",
+                    "audit_rows": full.head.sequence,
+                    "full_verify_ns": full.elapsed_ns,
+                    "incremental_verify_ns": incremental.elapsed_ns,
+                    "anchor_observed_ns": anchor_ns,
+                    "test_wait_ms": FUNCTIONAL_JOURNAL_WAIT_MS,
+                    "production_budget_adopted": False,
+                },
+                sort_keys=True,
+                separators=(",", ":"),
+            )
+        )
+    finally:
+        owner.close()

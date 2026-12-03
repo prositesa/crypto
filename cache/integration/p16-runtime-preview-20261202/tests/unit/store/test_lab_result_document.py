@@ -137,7 +137,9 @@ def test_legacy_result_none_preserves_wire_and_refuses_a_later_document(
     batch = repository.register(with_source())
     committed = repository.ingest(batch.batch_id, outcomes())
     assert committed.result_document is None
-    assert "result_document" not in loads_strict(committed.canonical_bytes())
+    payload = loads_strict(committed.canonical_bytes())
+    assert isinstance(payload, dict)
+    assert "result_document" not in payload
     before = audit_head(lab_owner, clock)
     with pytest.raises(RepositoryConflictError, match="COMMITTED_DOCUMENT_CONFLICT"):
         repository.ingest(batch.batch_id, outcomes(), result_document=document(batch))

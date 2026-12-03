@@ -84,6 +84,7 @@ from trader_domain.risk_records import (
     plain_object,
 )
 from trader_domain.risk_scope import ScopeKind
+from trader_domain.risk_trace import UsedRiskTrace
 from trader_domain.venues import InstrumentKey, VenueId, venue_of
 
 _ALIGNMENT: Final = Context(prec=4 * DECIMAL_MAX_DIGITS)
@@ -226,6 +227,9 @@ class RiskVerdict(_Answer):
     )
     policy_hash: Sha256Hex | None = Field(default=None, exclude_if=lambda value: value is None)
     gates: GateReport | None = Field(default=None, exclude_if=lambda value: value is None)
+    used_risk_trace: UsedRiskTrace | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -411,6 +415,9 @@ class ApprovedOrderIntent(_Answer):
     reservation_id: _Reference | None
     valid_until_utc_ns: _Time
     provenance: ApprovalProvenance | None = None
+    used_risk_trace: UsedRiskTrace | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     approval_hash: Annotated[StrictStr, Field(pattern=r"^(?:[0-9a-f]{64})?$")] = UNSEALED
 
     @model_validator(mode="after")

@@ -7,12 +7,15 @@ real PAPER result source for its current retained quality before a consumer acce
 
 from __future__ import annotations
 
+from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol, cast
 
 from trader_domain.learn_observations import (
+    AuditedPaperObservation,
     PaperObservation,
     PaperObservationPage,
     project_paper_observation,
+    project_paper_observation_at_audit_cut,
 )
 from trader_domain.paper_results import eligible_paper_results
 from trader_domain.risk_intent import RiskBook
@@ -20,6 +23,7 @@ from trader_domain.venue_models import VenueScope
 
 if TYPE_CHECKING:
     from trader.learn.record.recorder import PaperResultSource
+    from trader.store.audit_db import AuditHead
     from trader.store.repos.learn_training import LearnTrainingRepository, StoredTraining
     from trader_domain.paper_results import PaperResultBatch
 
@@ -44,6 +48,34 @@ def stored_paper_observation(row: StoredTraining, *, as_of_ns: int) -> PaperObse
         exclusions=row.exclusions,
         as_of_ns=as_of_ns,
     )
+
+
+def stored_paper_observation_at_audit_cut(row: StoredTraining) -> AuditedPaperObservation | None:
+    """Missing legacy audit provenance stays unavailable rather than receiving a sequence."""
+    if row.audit_sequence is None:
+        return None
+    return project_paper_observation_at_audit_cut(
+        row.example,
+        core_training_audit_sequence=row.audit_sequence,
+        source_event_id=row.source_event_id,
+        source_sha256=row.source_sha256,
+        recorded_ns=row.recorded_ns,
+        closed_utc_ns=row.closed_utc_ns,
+        quality_json=row.quality_json,
+        exclusions=row.exclusions,
+    )
+
+
+@dataclass(frozen=True, slots=True)
+class AuditedPaperObservationPage:
+    """One verified Core prefix; neither LAB cohort nor complete PAPER history."""
+
+    observations: tuple[AuditedPaperObservation, ...]
+    cut: AuditHead
+    next_cursor: str
+    has_more: bool
+    scanned_count: int
+    training_audit_highwater: int
 
 
 class PaperObservationReader:
@@ -160,3 +192,43 @@ class PaperObservationReader:
         if deadline_ns is not None:
             self._deadline(deadline_ns)
         return result
+
+    def paper_observations_page_at_audit_cut(
+        self,
+        *,
+        book: RiskBook,
+        through_audit: AuditHead,
+        deadline_ns: int,
+        after_id: str = "",
+        limit: int = 100,
+    ) -> AuditedPaperObservationPage:
+        """Recheck original PAPER quality after the bounded Core read has returned.
+
+        The synchronous caller keeps its existing owned-worker lifetime. No Core
+        Writer job waits for I/O on the separate original PAPER result owner.
+        """
+        self._deadline(deadline_ns)
+        page = self.repository.training_page_at_audit_cut(
+            book=book,
+            through_audit=through_audit,
+            deadline_ns=deadline_ns,
+            after_id=after_id,
+            limit=limit,
+        )
+        observations = []
+        for row in page.rows:
+            self._deadline(deadline_ns)
+            value = stored_paper_observation_at_audit_cut(row)
+            if value is not None and self._current_quality(
+                value.observation, deadline_ns=deadline_ns
+            ):
+                observations.append(value)
+        self._deadline(deadline_ns)
+        return AuditedPaperObservationPage(
+            observations=tuple(observations),
+            cut=page.cut,
+            next_cursor=page.next_cursor,
+            has_more=page.has_more,
+            scanned_count=page.scanned_count,
+            training_audit_highwater=page.training_audit_highwater,
+        )

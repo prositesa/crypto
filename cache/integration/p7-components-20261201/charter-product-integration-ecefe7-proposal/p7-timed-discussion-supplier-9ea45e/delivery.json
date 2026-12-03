@@ -1,0 +1,429 @@
+{
+  "status": "EXISTING_EXACT_SOURCE_SUPPLIER / READ_ONLY / NO_RUNTIME_OR_PHASE_ACCEPTANCE",
+  "producer_commit": "9ea45edcbdaf3385ccaf8f9fca8a32fe8ea2bef2",
+  "producer_tree": "8bf6e7f4c5713d7fa80ff1976fd02159c0521972",
+  "receiver_commit_compared": "c4d35611b23d62936c41bdc34f3c8d9d844c1bab",
+  "named_existing_source": {
+    "src/trader_domain/brain_portal_view.py": {
+      "git_blob": "3c3358fabaa05efa3734a27bf5d88d1f107b81da",
+      "bytes": 12779,
+      "sha256": "2e64a4fbf987ca550fa17f73d72c74a8150c2c111892eb44598397de96bf659a",
+      "definitions": {
+        "DiscussionRead": {
+          "first": 275,
+          "last": 280,
+          "sha256": "d325fb4331dad11e149cafdf8b4adddfb4fc7e1e25d7fded87681b5ddc66f92a"
+        },
+        "PortalDiscussionOpening": {
+          "first": 283,
+          "last": 292,
+          "sha256": "956ff3c8978a2ce357c29792416a94204108cf7ac01295e659aaf6302d232e97"
+        },
+        "PortalDiscussionDecision": {
+          "first": 295,
+          "last": 348,
+          "sha256": "4fdd16cc7eb648a2f9fa12622389c9766e15ec8c53704f8ca37be234a2621353"
+        },
+        "PortalDiscussionRow": {
+          "first": 351,
+          "last": 374,
+          "sha256": "aed5bab9d51c72cc145b65cb33e2c2e53b4d04c816671397fb28108edca56782"
+        },
+        "PortalDiscussionView": {
+          "first": 377,
+          "last": 391,
+          "sha256": "d7778a4101d1b216d880216f16de5f61fbaf572e7beb18ec8c6f3ebbf8cbe383"
+        }
+      }
+    },
+    "src/trader_domain/brain_adminwire.py": {
+      "git_blob": "4f6aae650fee6eaa909779390b8befc6712bf059",
+      "bytes": 20574,
+      "sha256": "fa59cc91dbab7cfe604ab2c0d9f29d25293f511959a4362a4e70cf571561360b",
+      "definitions": {
+        "AdminDiscussionReadV2": {
+          "first": 422,
+          "last": 431,
+          "sha256": "e62a7220167990a00f3216d23281b4be0f378d8f956eb9e4ae50b5fce9f0e76c"
+        },
+        "AdminDiscussionStateV2": {
+          "first": 434,
+          "last": 450,
+          "sha256": "8e1ace59514b48da5234fb9bdade43f70959f9cfd869a08be9ceab6a41b14551"
+        },
+        "decode_request": {
+          "first": 627,
+          "last": 628,
+          "sha256": "10347f106809296a55b00dcf47ffbfbb45cd081d37855d3952dc00db4d6a3af0"
+        },
+        "encode_reply": {
+          "first": 631,
+          "last": 646,
+          "sha256": "7cde5558c21f5611824c515e6dac00f6f5a6e20df0360c18d41eaa71c8384c18"
+        },
+        "decode_reply": {
+          "first": 649,
+          "last": 650,
+          "sha256": "9f930c99d05cd1f8a00834f07de073efe0d4b3a4bed0d3852fa4d2649fc26457"
+        }
+      }
+    },
+    "src/trader/agent/brain/readviews.py": {
+      "git_blob": "4bb81f1d8cf4c218feeb8fbe8ef8adea8d0c2f3e",
+      "bytes": 40811,
+      "sha256": "6c1fab1046b1955651a8516069eab8f3b8f3e6649882d414e23a7e9d54513cd0",
+      "definitions": {
+        "DiscussionOpeningFact": {
+          "first": 283,
+          "last": 290,
+          "sha256": "2d056666cb4feb52483273f6a6bda2f1dbf21d57cb9f2326c8d2791da18b9c1d"
+        },
+        "DiscussionDecisionFact": {
+          "first": 294,
+          "last": 307,
+          "sha256": "2bf7af5efcedea9f37261f2235c219d39d4a6ab28c7de350ec42cbeb4addbb4c"
+        },
+        "_Journal._discussion_opening": {
+          "first": 436,
+          "last": 467,
+          "sha256": "2f50bd27cd0166909727c8eaa63cb9d7e41f833f16781cdf746cafcedddd079d"
+        },
+        "_Journal._timed_discussion": {
+          "first": 469,
+          "last": 517,
+          "sha256": "99dc139dff3a3cb2353bfca5aa689ff70d265355bc7f97ecc769c06ab294fc29"
+        },
+        "BrainReadProjection.discussion_view": {
+          "first": 954,
+          "last": 969,
+          "sha256": "f162033a4ce51b060c29d95ab8136d9ab855c23c0cfc5fd9bf3dff74a6c906df"
+        }
+      }
+    },
+    "src/trader_domain/brain_records.py": {
+      "git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "bytes": 141329,
+      "sha256": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+      "definitions": {
+        "ExchangeTimingV1": {
+          "first": 2446,
+          "last": 2490,
+          "sha256": "633d1d038f4f5290b4c44d032b672afbf26624e58fa7e6576924d89049806128"
+        },
+        "OriginalDeadlineV1": {
+          "first": 2493,
+          "last": 2504,
+          "sha256": "2a1509df5e6e679c0c9471d07625d5ae3f89d9082b23cd6b148bf162c991c719"
+        },
+        "FinalDecisionOrigin": {
+          "first": 2774,
+          "last": 2787,
+          "sha256": "f1a86e2eea65c120535710bbbe486e0a9203188bebd7276aa8a5cd69c79d0a73"
+        },
+        "CycleStartedRecordV3": {
+          "first": 2814,
+          "last": 2895,
+          "sha256": "0bb25db95020763ae5b3b8b0ecc48c5b8104540e5d70ed458a388d312b7a3546"
+        },
+        "CandidateRecord": {
+          "first": 1522,
+          "last": 1580,
+          "sha256": "3622814acc1a385246b0767a429dd8ed5905bbabac31adb0bb84932526192223"
+        },
+        "EpisodeOpenedRecord": {
+          "first": 2898,
+          "last": 2949,
+          "sha256": "5992d2f478cf1a088698238aec0896656b14757f775afb2a84d3ba4edf3d6ad6"
+        },
+        "DecisionRecordV3": {
+          "first": 3114,
+          "last": 3140,
+          "sha256": "10c76199f22fd39e00d1c28289bc7c5b41e28f814c96c74f4afc61db42743b0e"
+        },
+        "OutcomeView": {
+          "first": 1606,
+          "last": 1641,
+          "sha256": "61f9fe83cca8a4472b540dbe4d78f6925b3c260efa04f7b8ed4e55a97dde5649"
+        },
+        "VoteView": {
+          "first": 1583,
+          "last": 1603,
+          "sha256": "31235932e08f52836d628bdc3ffae0f17d2faff46ec877721bbc7d8b9f478ad1"
+        }
+      }
+    },
+    "src/trader/sys/service/brain_admin.py": {
+      "git_blob": "21a468b5480b903fc901f6b5598995d91b72380e",
+      "bytes": 63676,
+      "sha256": "e5d13a5037b5dab3fc9205f70384bf670606e09526244ae3e49c46a1644da94e",
+      "definitions": {
+        "BrainAdmin.bind_discussion_projection": {
+          "first": 882,
+          "last": 891,
+          "sha256": "c7805a9a66ded05ad0dc5c08e145cc07dbdbbfcf5ab3cecc26595ee5e0dd0538"
+        },
+        "BrainAdmin._discussion_read": {
+          "first": 1425,
+          "last": 1447,
+          "sha256": "8b3b169f9d007a339e1858691db20010d8e8652590b8495897f3cad4013eb7a6"
+        }
+      }
+    },
+    "src/trader/sys/service/brain.py": {
+      "git_blob": "799cca9650f9a250ced8b626f3d4e7e06f1dacd0",
+      "bytes": 40884,
+      "sha256": "b2d13643767e02d3f4544ad76c44b98b4fcd4351a13b5d9c355ffdb71ee7a1a5",
+      "definitions": {
+        "production_brain": {
+          "first": 858,
+          "last": 936,
+          "sha256": "729899d3c6439a1619b45667cb216eb4a58bee019b32c417bfa28d98c32e75ea"
+        }
+      }
+    },
+    "src/trader/sys/service/server.py": {
+      "git_blob": "c9ae688b36d5c5da28d4e9d25095a86ffc059c24",
+      "bytes": 62473,
+      "sha256": "658c2fe54b286e328b558aff67812975e4327c4bc6a7ad2015822ae7aadb1ecc",
+      "definitions": {
+        "CoreServer._admin_frame": {
+          "first": 215,
+          "last": 270,
+          "sha256": "2627d2ca81d8b02c6b7393851f7f82a51ba589ec1f2ee7e663f8bac397777430"
+        }
+      }
+    },
+    "src/trader/agent/brain/journal.py": {
+      "git_blob": "f033a429673ab8b0dec9836a634ae6553fb9f0dc",
+      "bytes": 17342,
+      "sha256": "2dcfb45e8e7dc15842073c0d5ed71b4704fa3303de40a2212bb14e01633b7558",
+      "definitions": {
+        "BrainJournal.tail_from": {
+          "first": 185,
+          "last": 197,
+          "sha256": "9552b616656be124d24dfa2bc50283fc0e2fbac93ca5c0789c5ed20c9f20798b"
+        }
+      }
+    },
+    "src/trader_dash/core.py": {
+      "git_blob": "b08491c7c03d20c2c50f7e29961906d646642b52",
+      "bytes": 43409,
+      "sha256": "0d2ad333fb022c44f8c558a9a4b0eaf27010fa22306f4c07d23a56f5d3175161",
+      "definitions": {
+        "PortalCoreClient.read_discussions": {
+          "first": 367,
+          "last": 379,
+          "sha256": "de4de863c21cd34da42410d51d767878a2aec7ae7c5f7591932be4612eb2c7f5"
+        },
+        "PortalCoreClient._read_reply": {
+          "first": 389,
+          "last": 471,
+          "sha256": "8368368bc6d1be70d2f90aae5238aded77c82d65e833c69918831336c05ccd78"
+        }
+      }
+    },
+    "src/trader_dash/app.py": {
+      "git_blob": "8c60b7aa969a7c0a70fbf5d86c14a2bb379150f8",
+      "bytes": 53577,
+      "sha256": "1040a7ea0d3d3865ec014f0500253a96b5fd6ead5893960c0a1521724798e4e2",
+      "definitions": {
+        "_discussion_query": {
+          "first": 305,
+          "last": 314,
+          "sha256": "2c8275e10d60943644dfa528470a24d499f15a84e431dc8c1fa24ef5118c2195"
+        },
+        "_HTTP._get": {
+          "first": 404,
+          "last": 461,
+          "sha256": "1857e27efffbf1ac74e7c55ba20679a063778d0d9024f8e1ea2a67624379089b"
+        }
+      }
+    },
+    "tests/unit/domain/test_private_discussion.py": {
+      "git_blob": "4bfa7dcb0580beca1bca47cb31e47e3f845727dc",
+      "bytes": 10354,
+      "sha256": "b355e742ae53387018c6cb1bf7f73705396b62b7857fb59deb55efb99ed7c729",
+      "definitions": {
+        "test_discussion_request_has_exact_new_tag_and_legacy_bytes": {
+          "first": 45,
+          "last": 63,
+          "sha256": "1d594aaebd2ab6536aa0b34225ca712dea2ac6b042b1429a33dbef4bd1e9331d"
+        },
+        "test_discussion_roundtrip_keeps_real_prefix_and_legacy_unknowns": {
+          "first": 79,
+          "last": 111,
+          "sha256": "2e7364a5dacc8121681c927f41acb1aae78be5ab7344479b98b517abe3bda81e"
+        },
+        "test_timed_discussion_codec_preserves_original_opening_and_optional_paper_origin": {
+          "first": 115,
+          "last": 189,
+          "sha256": "93aa1d360e7a34a20a36b7ce3daad05de0a1e4b0db032141e8b51179111bc0c9"
+        },
+        "test_new_reply_uses_the_original_scalar_payload_cap": {
+          "first": 240,
+          "last": 266,
+          "sha256": "1ef09d856a307de3e61593f30f26759da9fc22cd9c7d4b690c6269bf8436efbe"
+        }
+      }
+    },
+    "tests/unit/service/test_predict_only_discussion.py": {
+      "git_blob": "6313fa21876eaa572df129560468c557837cadc6",
+      "bytes": 6445,
+      "sha256": "9bc080c00be85da927306e2355c68c30b4ec67a5966f3d3ace321e7b66c4df0e",
+      "definitions": {
+        "test_default_predict_produces_hypothetical_final_without_financial_authority": {
+          "first": 39,
+          "last": 118,
+          "sha256": "bb51fb465c8209cd5be32537bed847f23db293584651a9e7fa2b97646252a6e5"
+        }
+      }
+    }
+  },
+  "source_provenance": {
+    "original_maintained_read": "7102aa6ed3de5e3f68c018e2f5379c7c291e4206",
+    "timed_projection_and_typed_reads": "7bfe8956cba75ce4e079783b8be42ec766925cb2"
+  },
+  "consume": {
+    "http": {
+      "method": "GET",
+      "path": "/api/v1/decisions",
+      "paired_private": true,
+      "query": "Only optional single canonical positive integer limit. Default 64, range 1..128.",
+      "reply_keys": [
+        "projection",
+        "view"
+      ],
+      "projection": "private-discussion/v1",
+      "owner": "Existing PortalCoreClient.read_discussions; no access outside the same paired read path."
+    },
+    "native": {
+      "request_type": "AdminDiscussionReadV2",
+      "request_verb": "brain.discussion",
+      "reply_type": "AdminDiscussionStateV2",
+      "reply_verb": "brain.reply",
+      "version": 2,
+      "projection": "private-discussion/v1",
+      "query": "DiscussionRead(limit=...)",
+      "peer": "Original protected core.sock Portal peer UID 1002 and fixed rechecked peer.",
+      "correlation": "Exact request_id, version, projection, query, protected peer, EOF.",
+      "old_generic_read": "AdminReadV2 brain.discussion stays CAPABILITY_UNAVAILABLE."
+    },
+    "view": {
+      "fields": [
+        "source_entry_count",
+        "source_tip_hash",
+        "rows",
+        "total"
+      ],
+      "row_fields": [
+        "episode_id",
+        "cycle_id",
+        "symbol",
+        "pack_ref",
+        "opening",
+        "decision"
+      ],
+      "ordering": "Maintained verified source positions, bounded last rows in increasing physical order (not ordered by UTC).",
+      "source": "One actual BrainReadProjection bound after recovery, extending verified journal tail and checking count/tip. No synthetic history. Missing/broken prefix or oversized valid scalar payload is capability unavailable rather than empty."
+    },
+    "opening": {
+      "fields": [
+        "source_record_hash",
+        "at_utc_ns",
+        "opened",
+        "deadline",
+        "started_record_hash",
+        "candidate_record_hash",
+        "final_origin"
+      ],
+      "semantics": "Legacy opening null; timed opening carries exact native owned exchange observation and original deadline pair. Optional final_origin is omitted when absent. Opening can be present before a decision."
+    },
+    "decision": {
+      "fields": [
+        "source_record_hash",
+        "at_utc_ns",
+        "version",
+        "decision_id",
+        "mode",
+        "book",
+        "outcome",
+        "published",
+        "episode_opened_record_hash",
+        "final_call_record_hash",
+        "final_origin"
+      ],
+      "legacy_v1": "EARLY, book null, opening/publication/FINAL reference null, final_origin absent.",
+      "legacy_v2": "mode null, explicit historical PAPER or SIMULATION book, opening/publication/FINAL reference null, final_origin absent.",
+      "timed_v3": "EARLY, book null; paired exact opening hash with same optional final_origin. Published holds actual timing or explicit unavailable reason. A structured FINAL vote requires an original final_call_record_hash; missing FINAL may keep a nullable original reference. No coercion to v2 or requirement for origin on default hypothetical history.",
+      "final_origin": "Optional durable original HUMAN PAPER association: book PAPER, settings_generation, settings_record_hash, settings_sha256. This is historical display provenance only, not current read authorization, accepted trade, readiness, LIVE or execution status.",
+      "timing": "Opening/opened or decision/published is ExchangeTimingV1 with observation, exchange_ms and unavailable_reason; preserve genuine SOURCE_UNAVAILABLE/OFFSET_UNAVAILABLE without relabeling host UTC as exchange time. Deadline's retained deadline_utc_ns, deadline_exch_ms, origin is not renewed by reads.",
+      "content": "OutcomeView contains structured decision action/reason, FINAL and advisor vote refs, vetoes and relief. Raw outputs, prompts, passwords, provider tokens and money-grant/current financial state are not emitted."
+    }
+  },
+  "p17_current_gap": {
+    "first_ui_rejection": {
+      "path": "src/trader_dash/static/app.js",
+      "line": 866,
+      "git_blob": "b83be06427d2b8ff273738b6aebdae5cedcf69c0",
+      "sha256": "3f204915348ea0ef79eb1a6c723de21fc97682b1c08d5eb0b4d0cb8fcc460b63",
+      "existing_expression": "![1, 2].includes(decision.version)"
+    },
+    "typed_v1_v2_only": {
+      "src/trader_domain/brain_portal_view.py": {
+        "git_blob": "d40a36813b26cec7633bac6b9f6031619333554b",
+        "bytes": 10667,
+        "sha256": "a0bf905e2207ca3977385500ff540757bfca7cfc519b5a3d4af0f66a58eee714",
+        "definitions": {
+          "PortalDiscussionDecision": {
+            "first": 266,
+            "last": 296,
+            "sha256": "14de0e42d5d8d5c376c879ac25791f429a5e270beec7957f72d928102ac0a95b"
+          },
+          "PortalDiscussionRow": {
+            "first": 299,
+            "last": 314,
+            "sha256": "6f6aaa26786ba888754e80cfa00dc40bbca9872f9dd8e1fde72867f40688cbf4"
+          }
+        }
+      },
+      "src/trader/agent/brain/readviews.py": {
+        "git_blob": "be384d5d9ba4340ce183988fd4488be710f4178b",
+        "bytes": 35900,
+        "sha256": "9b4e4952ea8c7dd4a7caa5e21ae9460da157a63c3326e8dc1f9dcbd2163b094f",
+        "definitions": {
+          "DiscussionDecisionFact": {
+            "first": 272,
+            "last": 284,
+            "sha256": "4ad2b63a329df028be92f0a55a8d218312e17d579473be1c22790a7e23feceb1"
+          },
+          "_Journal._discussion": {
+            "first": 404,
+            "last": 431,
+            "sha256": "ebc30f7757a7b81e740d2c8b194cdb4b98c97786345f7d6d708d4b0c84ed1507"
+          }
+        }
+      }
+    },
+    "native_query_and_codec_ast_equal": [
+      "AdminDiscussionReadV2",
+      "AdminDiscussionStateV2",
+      "decode_request",
+      "encode_reply",
+      "decode_reply"
+    ],
+    "timed_types_absent_in_receiver": [
+      "CycleStartedRecordV3",
+      "EpisodeOpenedRecord",
+      "DecisionRecordV3",
+      "FinalDecisionOrigin",
+      "ExchangeTimingV1",
+      "OriginalDeadlineV1"
+    ],
+    "composition": "Renderer can consume exact existing P7 guarded response. In-branch producer adoption requires actual P7 timed records and original producer/projection; no leaf-only DTO graft, invented row or copy of P17 recovery/learning/UI/transport. Preserve P17 public PortalVerb family."
+  },
+  "optional_unsupplied_fact": {
+    "field_proposal": "PortalDiscussionOpening.candidate_horizon_s: HorizonS | None, omitted when unavailable, only if actual consumer requests it.",
+    "source_if_needed": "Existing _discussion_opening already hash-joins CandidateRecord.horizon_s. This is forecast candidate horizon, distinct from optional FINAL answer holding period. No current horizon field in the supplied display DTO. No source change or new inference staged."
+  },
+  "qualification": "Exact source and static structural association only; current Linux/native result remains separate and unclaimed."
+}

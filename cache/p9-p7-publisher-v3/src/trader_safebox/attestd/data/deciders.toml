@@ -1,0 +1,122 @@
+# SAFE_BOX decider profile facts; .cache/si-design/PLAN.md4.7/SI6A, brain AMENDMENT6.
+# Literal B5 facts copied without project imports. All tree pins remain UNKNOWN/HELD.
+# C9: cloud ceiling300s, FORECASTER/ADVISOR150s, FINAL210s; deadline margin2s.
+# No runnable profile or runtime authority: release tree pins are still unknown.
+# Codex deliberately omits -o/{last_file}: answers must come from attestd-owned pipes.
+# P78-2 R3: frozen status/version/sign-in/sign-out rows, the account entries the root helper
+# lstat-checks (custody facts: never in the L0 subset pin), the 256 KiB stderr cap and the
+# schema ids each call kind may carry (G3 placement S2: core supplies id and bytes).
+# Codex and grok device-auth screens are not captured: their sign-in rows stay fail-closed
+# (no URL host admitted, a code pattern that never matches) and they have no sign-out row.
+format = 1
+
+[limits]
+max_concurrent = 3
+per_provider = 1
+rss_cap_mib = 1536
+raw_output_cap_bytes = 4194304
+answer_cap_bytes = 65536
+argv_prompt_limit_bytes = 126976
+
+[[profiles]]
+provider = "claude_cli"
+runner_uid = 1131
+cli_uid = 1101
+binary = "/data/bin/claude_cli/2.1.292/bin/claude"
+version = "2.1.292"
+tree_sha256 = ""
+outer_timeout_ms = 300000
+account_operation_timeout_ms = 30000
+argv = ["-p", "--json-schema", "{schema_json}", "--output-format", "stream-json", "--verbose", "--model", "{model}", "--system-prompt-file", "{system_file}", "--tools", "", "--disallowedTools", "mcp__*", "--strict-mcp-config", "--settings", "{\"disableAllHooks\":true,\"disableClaudeAiConnectors\":true}", "--permission-mode", "dontAsk", "--permission-prompts", "none", "--no-session-persistence", "--disable-slash-commands", "--max-turns", "2"]
+env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["CLAUDE_CONFIG_DIR", "{home}/.claude"], ["CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "1"], ["DISABLE_AUTOUPDATER", "1"], ["ENABLE_CLAUDEAI_MCP_SERVERS", "false"], ["CLAUDE_CODE_MAX_RETRIES", "2"], ["API_TIMEOUT_MS", "{api_timeout_ms}"]]
+prompt_via = "STDIN"
+system_via = "FILE"
+model_pattern = "sonnet|opus|haiku|claude-[a-z0-9][a-z0-9.-]{0,62}"
+stderr_cap_bytes = 262144
+version_argv = ["--version"]
+status_argv = ["auth", "status"]
+account = [{kind = "dir", path = ".claude", modes = ["0700"]}, {kind = "file", path = ".claude/.credentials.json", modes = ["0400", "0600"]}]
+login = {argv = ["auth", "login"], kind = "PASTE_CODE", ttl_ms = 900000, idle_ms = 600000, url_hosts = ["claude.ai", "claude.com"], code_regex = '[\x21-\x7e]{8,2048}', menu_keys = [], paste_prompts = ["Paste code here if prompted"], success_detector = "Login successful"}
+logout = {argv = ["auth", "logout"]}
+sign_in_prompts = []
+
+[[profiles]]
+provider = "agy_cli"
+runner_uid = 1132
+cli_uid = 1102
+binary = "/data/bin/agy_cli/1.3.5/bin/agy"
+version = "1.3.5"
+# P78-2 R10: IMAGE preserves unrelated keys and enforces these exact B6 overrides.
+settings = {path = ".gemini/antigravity-cli/settings.json", overrides = {enableTelemetry = false, toolPermission = "strict", useG1Credits = false}}
+tree_sha256 = ""
+outer_timeout_ms = 300000
+account_operation_timeout_ms = 30000
+argv = ["-p", "{prompt}", "--output-format", "json", "--json-schema", "{schema_file}", "--model", "{model}", "--print-timeout", "{print_timeout}"]
+env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["AGY_CLI_DISABLE_AUTO_UPDATE", "1"]]
+prompt_via = "ARGV"
+system_via = "PROMPT"
+model_pattern = "gemini-[a-z0-9][a-z0-9.-]{0,62}"
+stderr_cap_bytes = 262144
+version_argv = ["--version"]
+account = [{kind = "dir", path = ".gemini", modes = ["0700"]}, {kind = "dir", path = ".gemini/antigravity-cli", modes = ["0700"]}, {kind = "file", path = ".gemini/antigravity-cli/antigravity-oauth-token", modes = ["0400", "0600"]}]
+login = {argv = [], kind = "PASTE_CODE", ttl_ms = 900000, idle_ms = 600000, url_hosts = ["accounts.google.com"], code_regex = '[\x21-\x7e]{8,2048}', menu_keys = [], paste_prompts = ["Or, paste the authorization code here"]}
+logout = {menu_key = "/logout"}
+sign_in_prompts = ['Authentication required\. Please visit the URL to log in:', "Or, paste the authorization code here"]
+
+[[profiles]]
+provider = "codex_cli"
+runner_uid = 1133
+cli_uid = 1103
+binary = "/data/bin/codex_cli/0.162.1/bin/codex"
+version = "0.162.1"
+tree_sha256 = ""
+outer_timeout_ms = 300000
+account_operation_timeout_ms = 30000
+argv = ["exec", "-", "--json", "--ephemeral", "--skip-git-repo-check", "--sandbox", "read-only", "-c", "features.shell_tool=false", "-c", "features.unified_exec=false", "-c", "web_search=disabled", "-c", "check_for_update_on_startup=false", "-m", "{model}", "--output-schema", "{schema_file}"]
+env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["CODEX_HOME", "{home}/.codex"]]
+prompt_via = "STDIN"
+system_via = "PROMPT"
+model_pattern = "gpt-[a-z0-9][a-z0-9.-]{0,62}"
+stderr_cap_bytes = 262144
+version_argv = ["--version"]
+status_argv = ["login", "status"]
+account = [{kind = "dir", path = ".codex", modes = ["0700"]}, {kind = "file", path = ".codex/auth.json", modes = ["0400", "0600"]}]
+login = {argv = ["login", "--device-auth"], kind = "DEVICE_CODE", ttl_ms = 900000, idle_ms = 600000, url_hosts = [], code_regex = '(?!)', menu_keys = [], paste_prompts = []}
+sign_in_prompts = []
+
+[[profiles]]
+provider = "grok_cli"
+runner_uid = 1134
+cli_uid = 1104
+binary = "/data/bin/grok_cli/1.0.52/bin/grok"
+version = "1.0.52"
+tree_sha256 = ""
+outer_timeout_ms = 300000
+account_operation_timeout_ms = 30000
+argv = ["--no-auto-update", "--cwd", "{cwd}", "-p", "{prompt}", "--output-format", "json", "--json-schema", "{schema_json}", "-m", "{model}", "--max-turns", "1", "--disable-web-search", "--no-subagents", "--no-plan", "--tools", "todo_write", "--disallowed-tools", "run_terminal_cmd,grep,read_file,search_replace,list_dir,web_search,web_fetch,todo_write,task,Agent"]
+env = [["PATH", "/data/bin/{provider}/{version}/bin:/usr/bin:/bin"], ["HOME", "{home}"], ["LANG", "C.UTF-8"], ["LC_ALL", "C.UTF-8"], ["TZ", "UTC"], ["TERM", "dumb"], ["NO_COLOR", "1"], ["TMPDIR", "{tmp}"], ["GROK_DISABLE_AUTOUPDATER", "1"], ["GROK_MEMORY", "0"]]
+prompt_via = "ARGV"
+system_via = "PROMPT"
+model_pattern = "grok-[a-z0-9][a-z0-9.-]{0,62}"
+stderr_cap_bytes = 262144
+version_argv = ["--version"]
+status_argv = ["models"]
+account = [{kind = "dir", path = ".grok", modes = ["0700"]}, {kind = "file", path = ".grok/auth.json", modes = ["0400", "0600"]}]
+login = {argv = ["login", "--device-auth"], kind = "DEVICE_CODE", ttl_ms = 900000, idle_ms = 600000, url_hosts = [], code_regex = '(?!)', menu_keys = [], paste_prompts = []}
+sign_in_prompts = []
+
+[schemas]
+# Schema ids each call kind may carry (S2). Empty: no schema is admitted, so a kind whose
+# template needs one stays HELD (ARMING, DRILL_CONSENT, CODE_REVIEW have no schema yet).
+ADVISOR = ["brain.advisor.v1"]
+ARMING = []
+BEAR = ["brain.advisor.v1"]
+BULL = ["brain.advisor.v1"]
+CODE_REVIEW = []
+DRILL_CONSENT = []
+FINAL = ["brain.decision.v1", "review.v2", "brain.decision.v2"]
+FORECASTER = ["brain.forecast.v1"]
+PROBE = ["brain.canary.v1"]
+RISK = ["brain.advisor.v1"]
+STATUS = []
+VERSION = []

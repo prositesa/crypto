@@ -1,0 +1,71 @@
+{
+  "actual_inputs": [
+    "Original Core strategy/decision/opportunity/trigger occurrence IDs and created UTC",
+    "Actual routed InstrumentKey/reference symbol/family",
+    "Existing RegisteredAuthority from actual source owner; model declaration does not mint it",
+    "Actual Core risk_reward/expected_value_r Decimal or None; no model fallback",
+    "Caller-owned fixed execution UTC expiry and monotonic dispatch cap, original TTL/valid-for/max-hold capture"
+  ],
+  "base": "6826453e0272ab4e6f0febb07a9fe1be0280814b",
+  "branch": "codex/p9-intent-mapper-682",
+  "contract": "intent_of(DecisionV2, *, core:CoreIntentInputs, entry_terms:CapturedEntryTerms|None)->MappedDecision|HeldIntent|NoTrade",
+  "files": [
+    {
+      "blob": "250953e373074f4a19dd322e5b312260f52baae3",
+      "bytes": 9682,
+      "path": "src/trader/agent/brain/intent.py",
+      "sha256": "022edade2bac96846a0e9bab8a40fd84848953f640ffd7d8a9b1c6cb339eb4d6"
+    },
+    {
+      "blob": "a126028c44215eb5cbd8042768b5223b90c6d829",
+      "bytes": 10144,
+      "path": "tests/unit/brain/test_intent.py",
+      "sha256": "69bcca8e05c35ea7a3d6250106ce08475f962f9b9742bc3859af597a5996d3c4"
+    }
+  ],
+  "head": "e6325b120c246960420178a3ca1335f7cf58803b",
+  "limitations": [
+    "Only empty triggers, one explicit LIMIT price with identical numeric low/price/high, GTX. Other entry/zone/conditional forms remain typed HOLD for genuine existing Plan owner.",
+    "Mapped source decision and terms are retained because TradeIntent lacks TTL/holding fields; actual entry consumer must bind P11 original management artifact before PRIMARY FULL. No hash/string/bool substitutes that artifact.",
+    "Core economic source producer, independent defined-net-profit EV gate, current-book PREDICT dry-run/RISK_REF, real caller/Intake/ExecEngine/PAPER wiring and native durable/reopen acceptance remain Root-owned OPEN.",
+    "No WINDOW/boot/identity or execution expiry is minted/projected from the model-call deadline. No new queue/book/ledger/Risk/protocol/source grants."
+  ],
+  "mapping": "Existing TradeIntent.model_validate owns decimal-string body validation and existing IntentKey/trade_intent_id owns ti_ formula; probability_pct/100 is recorded raw_confidence only; sizing is copied without confidence/size_factor multiplication; stop/TP fractions preserved; new entry uses original L0 NEW/NONE/leg0.",
+  "protected_existing_source": "Base-to-final Git diff is exactly NEW intent.py and NEW test_intent.py; all existing source/tests/Runtime/records/native/MANIFEST/financial code and original Root HANDOFF bytes unchanged.",
+  "review": "Parent SAME integrated review pending. No new review stream and no C0/functional/native/phase acceptance inferred.",
+  "scope": "Pure structural ordinary FINAL projection. MappedDecision retains SAME original DecisionV2 and SAME caller-owned entry terms. Not a Risk approval, order-sending port, authenticated authority, actual P11 profile capture or complete B16/B17 bridge.",
+  "static": {
+    "compile2": "PASS final",
+    "diff_check": "PASS",
+    "first_lint_failure": "15 actual style errors; source assert replaced by explicit None HOLD and bounded ordered refusal checks; all direct assertions retained",
+    "first_type_failure": "10 actual errors: string-to-Decimal constructor annotations and golden tuple mismatch; fixed by SAME L0 model_validate body, no cast/ignore/parser fork",
+    "ruff_check2": "PASS final",
+    "ruff_format_check2": "PASS final",
+    "strict_mypy_normal2": "PASS final",
+    "windows_formatter": "Initial un-escalated check/format stalled; exact owned PID44236/620940 verified, native Terminate returned0 and tool terminals collected. Those exits are CANCELLED, not passes. Escalated atomic Ruff format refused AccessDenied. Applied Ruff own stdin formatter output using authorized direct file write, then exact format --check PASS."
+  },
+  "sync": {
+    "claim": "249e2c75b saved before source;38553 official sync LOCK_HELD",
+    "final": "official sync attempted after this receipt; no global mutable-cache cut success inferred",
+    "initial": "un-escalated safe.directory refusal preserved; escalated76083 LOCK_HELD"
+  },
+  "tests": {
+    "declared_cases": 11,
+    "node_count": 9,
+    "nodes": [
+      "test_mapping_keeps_actual_listing_core_metadata_and_original_unrepresented_terms",
+      "test_more_confidence_never_changes_requested_size_or_intent_identity",
+      "test_short_projection_preserves_short_stop_and_ordered_targets",
+      "test_replay_keeps_id_but_distinct_actual_occurrence_has_distinct_id",
+      "test_unsupported_decision_keeps_its_plan_instead_of_immediate_entry",
+      "test_no_trade_needs_no_entry_terms_and_does_not_mint_an_intent_or_verdict",
+      "test_missing_or_different_execution_terms_do_not_drop_duration",
+      "test_registered_copy_and_routed_reference_must_match_without_minting_registration",
+      "test_actual_core_ratios_are_retained_and_l0_rejects_malformed_core_identity"
+    ],
+    "scope": "LONG and SHORT financial goldens; recorded confidence cannot buy size; replay and distinct actual occurrence identity; unsupported price-zone/TIF/trigger HOLD; no-trade no invented intent/verdict; missing/mismatched duration; registered statement/routing binding; nullable actual Core economics and malformed Core ID L0 validation",
+    "status": "ALL pytest/Linux/native UNRUN"
+  },
+  "tree": "ca7b9da15e7c1090c27901c6b90716afc555d350",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-intent-mapper-682"
+}

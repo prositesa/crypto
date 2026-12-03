@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import asyncio
 import threading
+from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
@@ -429,6 +430,44 @@ class LearningRuntime:
             distinct,
             new,
         )
+
+    async def has_pending(self, *, deadline_ns: int) -> bool:
+        """Read the actual original outboxes, bounded by the same drain horizon.
+
+        This is a physical-prefix continuation hint only. No upstream-complete,
+        healthy, admission or effect acknowledgment follows from an empty read.
+        """
+        self._check(deadline_ns)
+        if self._closed:
+            raise LearningRuntimeUnavailableError("LEARNING_RUNTIME_CLOSED")
+        for source, consumer in (
+            (self.training_source, "learn.training.v1"),
+            (self.autopsy_source, self.AUTOPSY_CONSUMER),
+        ):
+
+            def read(
+                writer: WriterConnection, source: Outbox = source, consumer: str = consumer
+            ) -> bool:
+                active = writer._active_read_budget() is not None  # noqa: SLF001 -- Preserve this original owner's parent lease.
+
+                def check() -> None:
+                    if active:
+                        writer.check_read_budget()
+                    self._check(deadline_ns)
+
+                with nullcontext() if active else writer.read_budget(check):
+                    check()
+                    cursor = source.cursor(consumer)
+                    after = 0 if cursor is None else cursor[0]
+                    pending = bool(source.read(after=after, limit=1))
+                    check()
+                    return pending
+
+            if await _settle_write(source.owner.run(read)):
+                self._check(deadline_ns)
+                return True
+        self._check(deadline_ns)
+        return False
 
     async def run_once(self, *, deadline_ns: int, limit: int) -> LearningBatch:
         """Consume one bounded wake; callers never infer readiness from a returned DTO."""

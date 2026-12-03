@@ -1,0 +1,1483 @@
+diff --git a/src/trader/sys/service/promotion_revocation.py b/src/trader/sys/service/promotion_revocation.py
+new file mode 100644
+index 0000000000..d7001e0420
+--- /dev/null
++++ b/src/trader/sys/service/promotion_revocation.py
+@@ -0,0 +1,154 @@
++"""Actual per-device Core task quiescence, never an original pairing source.
++
++The fence is marked before cancellation. Each registered task owns the original
++publisher await; that publisher drains its admitted Writer FULL on cancellation.
++A timeout/cancellation leaves its collector retained, blocked and visible as debt.
++No lock is held while cancellation, a writer or a transport is awaited.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import threading
++from typing import TYPE_CHECKING
++
++from trader.admin.api.api import EFFECT_BUDGET_NS
++
++if TYPE_CHECKING:
++    from trader_domain.clock import Clock
++
++
++class PromotionRevokedError(ValueError):
++    def __init__(self) -> None:
++        super().__init__("PROMOTION_DEVICE_REVOKED")
++
++
++class PromotionDrainHeldError(RuntimeError):
++    def __init__(self) -> None:
++        super().__init__("PROMOTION_REVOCATION_DRAIN_HELD")
++
++
++class PromotionEffectLease:
++    def __init__(
++        self, owner: PromotionRevocationFence, device: str, task: asyncio.Task[object]
++    ) -> None:
++        self.owner, self.device, self.task = owner, device, task
++        self.active = True
++
++    def require_current(self) -> None:
++        self.owner.require_current(self)
++
++    def close(self) -> None:
++        self.owner.release(self)
++
++
++class PromotionEffectScope:
++    """One confirmation's optional reducing lease; it grants no admission itself."""
++
++    def __init__(self, owner: PromotionRevocationFence) -> None:
++        self.owner = owner
++        self.lease: PromotionEffectLease | None = None
++
++    def admit(self, device: str) -> None:
++        if self.lease is not None:
++            raise PromotionDrainHeldError
++        self.lease = self.owner.admit(device)
++
++    def require_current(self) -> None:
++        if self.lease is not None:
++            self.lease.require_current()
++
++    def close(self) -> None:
++        if self.lease is not None:
++            self.lease.close()
++
++
++class PromotionRevocationFence:
++    def __init__(self, clock: Clock) -> None:
++        self.clock = clock
++        self._mutex = threading.Lock()
++        self._blocked: set[str] = set()
++        self._effects: dict[str, set[PromotionEffectLease]] = {}
++        self._drains: dict[str, asyncio.Task[None]] = {}
++        self._closed = False
++
++    def admit(self, device: str) -> PromotionEffectLease:
++        task = asyncio.current_task()
++        if task is None:
++            raise PromotionDrainHeldError
++        lease = PromotionEffectLease(self, device, task)
++        with self._mutex:
++            if self._closed or device in self._blocked:
++                raise PromotionRevokedError
++            self._effects.setdefault(device, set()).add(lease)
++        return lease
++
++    def require_current(self, lease: PromotionEffectLease) -> None:
++        with self._mutex:
++            if self._closed or not lease.active or lease.device in self._blocked:
++                raise PromotionRevokedError
++
++    def release(self, lease: PromotionEffectLease) -> None:
++        with self._mutex:
++            lease.active = False
++            values = self._effects.get(lease.device)
++            if values is not None:
++                values.discard(lease)
++                if not values:
++                    self._effects.pop(lease.device, None)
++
++    @staticmethod
++    def _observe(task: asyncio.Task[None]) -> None:
++        if not task.cancelled():
++            task.exception()
++
++    @staticmethod
++    async def _quiesce(tasks: tuple[asyncio.Task[object], ...]) -> None:
++        for task in tasks:
++            task.cancel()
++        outcomes = await asyncio.gather(*tasks, return_exceptions=True)
++        for result in outcomes:
++            if isinstance(result, BaseException) and not isinstance(
++                result, (asyncio.CancelledError, PromotionRevokedError)
++            ):
++                raise PromotionDrainHeldError from result
++
++    async def drain(self, device: str, *, deadline_ns: int) -> None:
++        with self._mutex:
++            self._blocked.add(device)
++            tasks = tuple({lease.task for lease in self._effects.get(device, ())})
++        pending = self._drains.get(device)
++        if pending is None:
++            pending = asyncio.create_task(self._quiesce(tasks))
++            pending.add_done_callback(self._observe)
++            self._drains[device] = pending
++        remaining = min(deadline_ns - self.clock.monotonic_ns(), EFFECT_BUDGET_NS)
++        if remaining <= 0:
++            raise PromotionDrainHeldError
++        try:
++            async with asyncio.timeout(remaining / 1_000_000_000):
++                await asyncio.shield(pending)
++        except TimeoutError:
++            raise PromotionDrainHeldError from None
++
++    @property
++    def debt(self) -> bool:
++        return any(
++            not task.done() or task.cancelled() or task.exception() is not None
++            for task in self._drains.values()
++        )
++
++    async def close(self) -> None:
++        with self._mutex:
++            self._closed = True
++            devices = tuple(self._effects)
++        for device in devices:
++            with self._mutex:
++                tasks = tuple({lease.task for lease in self._effects.get(device, ())})
++                self._blocked.add(device)
++            if device not in self._drains:
++                task = asyncio.create_task(self._quiesce(tasks))
++                task.add_done_callback(self._observe)
++                self._drains[device] = task
++        if self._drains:
++            await asyncio.gather(*(asyncio.shield(task) for task in self._drains.values()))
+diff --git a/src/trader/sys/service/promotion_session.py b/src/trader/sys/service/promotion_session.py
+index 4e75f7c74f..5575176f0e 100644
+--- a/src/trader/sys/service/promotion_session.py
++++ b/src/trader/sys/service/promotion_session.py
+@@ -21,6 +21,7 @@ import struct
+ from typing import TYPE_CHECKING, Protocol
+ 
+ from trader.admin.api.api import EFFECT_BUDGET_NS
++from trader.sys.service.promotion_revocation import PromotionEffectScope, PromotionRevocationFence
+ from trader_domain.health_wire import FRAME_HEADER_BYTES, frame_length
+ from trader_domain.promotion_approval import (
+     AdmittedPromotionRequest,
+@@ -113,6 +114,7 @@ class NativePromotionApproval:
+         self, publisher: ApprovalPublisher, *, pairing: OriginalPairingSource | None
+     ) -> None:
+         self.publisher, self.pairing = publisher, pairing
++        self.revocations = PromotionRevocationFence(publisher.clock)
+ 
+     async def serve(
+         self,
+@@ -141,6 +143,7 @@ class NativePromotionApproval:
+         deadline_ns = clock.monotonic_ns() + EFFECT_BUDGET_NS
+         session_id, nonce = os.urandom(16).hex(), os.urandom(32).hex()
+         active = True
++        effect = PromotionEffectScope(self.revocations)
+ 
+         def current() -> None:
+             if (
+@@ -151,6 +154,7 @@ class NativePromotionApproval:
+                 or _credentials(peer) != credentials
+             ):
+                 raise ApprovalSessionRefusedError
++            effect.require_current()
+ 
+         try:
+             async with asyncio.timeout(EFFECT_BUDGET_NS / _NS_PER_SECOND):
+@@ -178,6 +182,7 @@ class NativePromotionApproval:
+                 # A second confirmation is never consumed or admitted. No capability
+                 # is returned to the caller or retained after this invocation.
+                 admitted_confirmation = confirmation
++                effect.admit(confirmation.device_digest)
+                 admission_taken = False
+ 
+                 class CurrentAdmission:
+@@ -236,3 +241,4 @@ class NativePromotionApproval:
+             raise ApprovalSessionRefusedError from None
+         finally:
+             active = False
++            effect.close()
+diff --git a/src/trader/sys/service/server.py b/src/trader/sys/service/server.py
+index 9594f7e93c..a63da3870a 100644
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -28,10 +28,12 @@ from trader.marketdata.feeds import FeedClosedError, FeedPolicy
+ from trader.marketdata.health import HubHealth
+ from trader.sys.service.brain_admin import BrainAdmin
+ from trader.sys.service.brain_current_status import CurrentStatusOwner
++from trader.sys.service.promotion_revocation import PromotionDrainHeldError
+ from trader_domain import admin_wire
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import brain_wire as bw
+ from trader_domain import promotion_approval as pa
++from trader_domain import promotion_revocation as pr
+ from trader_domain import trade_display as td
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_records import SecurityEventKind
+@@ -228,6 +230,8 @@ class CoreServer:
+         reader: asyncio.StreamReader,
+         writer: asyncio.StreamWriter,
+     ) -> bool:
++        if frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
++            return await self._promotion_revocation_frame(frame, identity, native, writer)
+         # This recognizes only the closed canonical family. Its decoder still
+         # validates the complete bounded frame once, after original peer checks.
+         if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.approve.'):
+@@ -252,6 +256,42 @@ class CoreServer:
+             await handler.serve(cast("NativePeer", native), reader, writer, packet)
+         return True
+ 
++    async def _promotion_revocation_frame(
++        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
++    ) -> bool:
++        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
++            return False
++        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
++            return True
++        request = pr.request_frame(frame)
++        status: Literal["DRAINED", "HOLD"] = "HOLD"
++        handler = self._promotion_approval
++        if handler is not None:
++            try:
++                await handler.revocations.drain(
++                    request.device_digest, deadline_ns=request.deadline_ns
++                )
++            except PromotionDrainHeldError:
++                pass  # Block/debt remain owned; never acknowledge unknown cleanup.
++            else:
++                status = "DRAINED"
++        if peer_identity(native) != identity:
++            return True
++        writer.write(
++            pr.frame(
++                pr.RevocationReply(
++                    action="promo.revoke.result",
++                    request_id=request.request_id,
++                    device_digest=request.device_digest,
++                    custody_revision=request.custody_revision,
++                    status=status,
++                )
++            )
++        )
++        async with asyncio.timeout(WRITE_TIMEOUT_S):
++            await writer.drain()
++        return True
++
+     async def _admin_frame(
+         self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
+     ) -> bool:
+@@ -485,6 +525,8 @@ class CoreServer:
+                 task.cancel()
+             if tasks:
+                 await asyncio.gather(*tasks, return_exceptions=True)
++            if self._promotion_approval is not None:
++                await self._promotion_approval.revocations.close()
+             if self._writers:
+                 await asyncio.gather(*(_close_writer(writer) for writer in tuple(self._writers)))
+             self._writers.clear()
+diff --git a/src/trader_dash/_device_state.py b/src/trader_dash/_device_state.py
+index 7503a850fb..ec46bf7861 100644
+--- a/src/trader_dash/_device_state.py
++++ b/src/trader_dash/_device_state.py
+@@ -17,6 +17,7 @@ from trader_domain.portal_devices import (
+ )
+ 
+ _VERSION: Final = 1
++_FENCED_VERSION: Final = 2
+ 
+ 
+ _STATE_BYTES: Final = 1_048_576
+@@ -29,6 +30,7 @@ _HEX: Final = frozenset("0123456789abcdef")
+ 
+ 
+ _STATE_FIELDS: Final = frozenset({"version", "revision", "policy", "pairing", "devices"})
++_FENCED_STATE_FIELDS: Final = _STATE_FIELDS | {"promotion_fencing"}
+ 
+ 
+ _PAIR_FIELDS: Final = frozenset(
+@@ -39,6 +41,7 @@ _PAIR_FIELDS: Final = frozenset(
+ _DEVICE_FIELDS: Final = frozenset(
+     {"token_digest", "paired_ms", "last_seen_ms", "revoked", "csrf_digest"}
+ )
++_FENCED_DEVICE_FIELDS: Final = _DEVICE_FIELDS | {"promotion_revocation_revision"}
+ 
+ 
+ _POLICY_FIELDS: Final = frozenset(
+@@ -57,6 +60,7 @@ _POLICY_FIELDS: Final = frozenset(
+ class _Device:
+     record: DeviceRecord
+     csrf_digest: str
++    promotion_revocation_revision: int | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -65,6 +69,7 @@ class _State:
+     policy: DevicePolicy
+     pairing: PairingState | None
+     devices: tuple[_Device, ...]
++    promotion_fencing: bool = False
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+@@ -129,8 +134,11 @@ def _pairing(value: object) -> PairingState | None:
+     )
+ 
+ 
+-def _device(value: object) -> _Device:
+-    row = _mapping(value, _DEVICE_FIELDS)
++def _device(value: object, *, fenced: bool = False) -> _Device:
++    row = _mapping(value, _FENCED_DEVICE_FIELDS if fenced else _DEVICE_FIELDS)
++    pending = row["promotion_revocation_revision"] if fenced else None
++    revision = None if pending is None else _integer(pending)
++    _require(condition=revision is None or (revision > 0 and row["revoked"] is True))
+     return _Device(
+         DeviceRecord(
+             token_digest=_digest(row["token_digest"]),
+@@ -139,25 +147,38 @@ def _device(value: object) -> _Device:
+             revoked=_flag(row["revoked"]),
+         ),
+         _digest(row["csrf_digest"]),
++        revision,
+     )
+ 
+ 
+ def _decode(raw: bytes) -> _State:
+     _require(condition=0 < len(raw) <= _STATE_BYTES)
+-    row = _mapping(loads_strict(raw), _STATE_FIELDS)
+-    _require(condition=type(row["version"]) is int and row["version"] == _VERSION)
++    decoded = loads_strict(raw)
++    _require(condition=type(decoded) is dict)
++    values_by_name = cast("dict[str, object]", decoded)
++    version = values_by_name.get("version")
++    _require(condition=type(version) is int and version in {_VERSION, _FENCED_VERSION})
++    fenced = version == _FENCED_VERSION
++    row = _mapping(decoded, _FENCED_STATE_FIELDS if fenced else _STATE_FIELDS)
++    _require(condition=not fenced or row["promotion_fencing"] is True)
+     values = row["devices"]
+     _require(condition=type(values) is list)
+-    devices = tuple(_device(value) for value in cast("list[object]", values))
++    devices = tuple(_device(value, fenced=fenced) for value in cast("list[object]", values))
+     _require(condition=len({device.record.token_digest for device in devices}) == len(devices))
+-    return _State(
+-        _integer(row["revision"]), _policy(row["policy"]), _pairing(row["pairing"]), devices
++    revision = _integer(row["revision"])
++    _require(
++        condition=all(
++            device.promotion_revocation_revision is None
++            or device.promotion_revocation_revision <= revision
++            for device in devices
++        )
+     )
++    return _State(revision, _policy(row["policy"]), _pairing(row["pairing"]), devices, fenced)
+ 
+ 
+ def _encode(state: _State) -> bytes:
+     document = {
+-        "version": _VERSION,
++        "version": _FENCED_VERSION if state.promotion_fencing else _VERSION,
+         "revision": state.revision,
+         "policy": asdict(state.policy),
+         "pairing": None if state.pairing is None else asdict(state.pairing),
+@@ -165,6 +186,16 @@ def _encode(state: _State) -> bytes:
+             {**asdict(device.record), "csrf_digest": device.csrf_digest} for device in state.devices
+         ],
+     }
++    if state.promotion_fencing:
++        document["promotion_fencing"] = True
++        document["devices"] = [
++            {
++                **asdict(device.record),
++                "csrf_digest": device.csrf_digest,
++                "promotion_revocation_revision": device.promotion_revocation_revision,
++            }
++            for device in state.devices
++        ]
+     return (json.dumps(document, sort_keys=True, separators=(",", ":")) + "\n").encode("utf-8")
+ 
+ 
+diff --git a/src/trader_dash/core.py b/src/trader_dash/core.py
+index e63e85151a..ed93f33b12 100644
+--- a/src/trader_dash/core.py
++++ b/src/trader_dash/core.py
+@@ -22,6 +22,7 @@ from trader_dash.security import PortalSecurity
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import health_wire as hw
+ from trader_domain import promotion_approval as pa
++from trader_domain import promotion_revocation as pr
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_portal_view import BrainPortalView, PortalRead
+ from trader_domain.brain_records import AdminVerb
+@@ -34,6 +35,8 @@ if TYPE_CHECKING:
+     from types import TracebackType
+     from typing import Self
+ 
++    from trader_dash.devices import DeviceCustody, PromotionRevocationTicket
++    from trader_dash.promotion_revocation import PromotionDeviceRevoker
+     from trader_domain import trade_display as td
+ 
+ _CORE_UID: Final = 1001
+@@ -238,6 +241,21 @@ class PortalCoreClient:
+         self._cleanup: asyncio.Task[None] | None = None
+         self._operation: asyncio.Task[object] | None = None
+         self._market_channel: _MarketChannel | None = None
++        self._promotion_revocation_children: set[PortalCoreClient] = set()
++        self._promotion_revoker: PromotionDeviceRevoker | None = None
++
++    def bind_promotion_revoker(self, owner: PromotionDeviceRevoker) -> None:
++        """Explicit adapter composition enables its original custody before any issuer use."""
++        _require(
++            condition=not self._closed
++            and not self._busy
++            and self._cleanup is None
++            and not self._promotion_revocation_children
++            and self._promotion_revoker is None
++            and owner.client is self
++        )
++        owner.custody.enable_promotion_fencing()
++        self._promotion_revoker = owner
+ 
+     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
+         task = asyncio.create_task(_close_exchange(writer, endpoint))
+@@ -406,9 +424,19 @@ class PortalCoreClient:
+             condition=not self._closed
+             and not self._busy
+             and self._cleanup is None
++            and not self._promotion_revocation_children
+             and os.geteuid() == _PORTAL_UID
+         )
+         with security.paired_write(facts, cookie, WriteMethod.POST):
++            owner = self._promotion_revoker
++            if (
++                owner is None
++                or owner.custody is not security._custody  # noqa: SLF001 -- Same original custody; no token/CSRF is copied.
++                or not owner.custody.promotion_fencing_enabled()
++            ):
++                return pa.ApprovalUnavailable(
++                    action="promo.approve.unavailable", reason="ORIGINAL_OWNER_UNAVAILABLE"
++                )
+             start_frame = pa.packet_bytes(
+                 pa.ApprovalStart(action="promo.approve.start", intent=intent)
+             )
+@@ -473,6 +501,95 @@ class PortalCoreClient:
+         finally:
+             self._busy, self._operation = False, None
+ 
++    async def finish_promotion_revocation(
++        self, custody: DeviceCustody, ticket: PromotionRevocationTicket, *, deadline_ns: int
++    ) -> bool:
++        """Independent reducing channel; it can fence an already busy approval exchange.
++
++        The exact ACK is consumed only after actual Core peer/nonce checks and
++        original channel cleanup. A failure leaves original custody debt intact.
++        """
++        _require(
++            condition=not self._closed
++            and not self._promotion_revocation_children
++            and os.geteuid() == _PORTAL_UID
++        )
++        remaining = (deadline_ns - custody.clock.monotonic_ns()) / 1_000_000_000
++        _require(condition=remaining > 0)
++        request = pr.RevocationRequest(
++            action="promo.revoke.fence",
++            request_id=os.urandom(16).hex(),
++            device_digest=ticket.device_digest,
++            custody_revision=ticket.custody_revision,
++            deadline_ns=deadline_ns,
++        )
++        child = PortalCoreClient(self._path)
++        self._promotion_revocation_children.add(child)
++        endpoint = _Endpoint(self._path)
++        writer: asyncio.StreamWriter | None = None
++        child._busy, child._operation = True, asyncio.current_task()
++        try:
++            try:
++                async with asyncio.timeout(min(_TIMEOUT_S, remaining)):
++                    endpoint.open()
++                    reader, writer = await asyncio.open_unix_connection(self._path)
++                    original = _peer(writer, endpoint)
++                    writer.write(pr.frame(request))
++                    await writer.drain()
++                    header = await reader.readexactly(FRAME_HEADER_BYTES)
++                    body = await reader.readexactly(frame_length(header))
++                    reply = pr.reply_frame(header + body)
++                    _require(
++                        condition=_peer(writer, endpoint) == original
++                        and reply.request_id == request.request_id
++                        and reply.device_digest == ticket.device_digest
++                        and reply.custody_revision == ticket.custody_revision
++                        and reply.status == "DRAINED"
++                    )
++                    _require(condition=await reader.read(1) == b"")
++                    _require(condition=_peer(writer, endpoint) == original)
++            except BaseException as primary:
++                try:
++                    await child._finish(writer, endpoint)
++                except BaseException as secondary:
++                    raise primary from secondary
++                raise
++            else:
++                await child._finish(writer, endpoint)
++                active = True
++
++                class OriginalDrain:
++                    def require_drained(self, given: PromotionRevocationTicket) -> None:
++                        # Only this actual completed native ACK exchange creates the scope.
++                        _require(condition=active and given == ticket and reply.status == "DRAINED")
++
++                try:
++                    return custody.finish_promotion_revocation(ticket, OriginalDrain())
++                finally:
++                    active = False
++        finally:
++            child._busy, child._operation = False, None
++            if child._cleanup is None:
++                self._promotion_revocation_children.discard(child)
++
++    @property
++    def promotion_revocation_debt(self) -> bool:
++        return bool(self._promotion_revocation_children)
++
++    async def _close_promotion_revocations(self) -> None:
++        children = tuple(self._promotion_revocation_children)
++        results = await asyncio.gather(
++            *(child.close() for child in children), return_exceptions=True
++        )
++        failures = []
++        for child, result in zip(children, results, strict=True):
++            if isinstance(result, BaseException):
++                failures.append(result)
++            else:
++                self._promotion_revocation_children.discard(child)
++        if failures:
++            raise failures[0]
++
+     async def health(self) -> str:
+         """One fresh original public health exchange over the selected native owner."""
+         _require(
+@@ -600,9 +717,11 @@ class PortalCoreClient:
+         channel = self._market_channel
+ 
+         async def close_market() -> None:
+-            if channel is None:
+-                return
+-            await channel.close()
++            try:
++                await self._close_promotion_revocations()
++            finally:
++                if channel is not None:
++                    await channel.close()
+ 
+         try:
+             task = self._operation
+diff --git a/src/trader_dash/devices.py b/src/trader_dash/devices.py
+index 609457014a..6c53969f09 100644
+--- a/src/trader_dash/devices.py
++++ b/src/trader_dash/devices.py
+@@ -14,7 +14,7 @@ import os
+ import sys
+ from dataclasses import dataclass, field, replace
+ from pathlib import Path
+-from typing import TYPE_CHECKING, Final, Self
++from typing import TYPE_CHECKING, Final, Protocol, Self
+ 
+ from trader_dash._device_files import (
+     _STATE_NAME,
+@@ -66,6 +66,7 @@ __all__ = (
+     "DeviceLimitRefusedError",
+     "IssuedPairing",
+     "PairingRefusedError",
++    "PromotionRevocationTicket",
+     "create_portal_devices",
+     "open_portal_devices",
+ )
+@@ -108,9 +109,30 @@ class DeviceCredentials:
+     csrf: str = field(repr=False)
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class PromotionRevocationTicket:
++    """Original durable pending revision; DATA only, never a drain acknowledgement."""
++
++    device_digest: str
++    custody_revision: int
++    changed: bool
++
++
++class OriginalPromotionDrain(Protocol):
++    def require_drained(self, ticket: PromotionRevocationTicket) -> None:
++        """Re-enter the actual native Core ACK exchange, never a browser/boolean grant."""
++        ...
++
++
+ class DeviceCustody(_DeviceFiles):
+     """Current hash-only persistent lifecycle owner; no external operator authority."""
+ 
++    @property
++    def clock(self) -> Clock:
++        """The original owner's clock, not a caller-supplied freshness verdict."""
++        self._current()
++        return self._clock
++
+     @classmethod
+     def _owned(
+         cls,
+@@ -304,13 +326,23 @@ class DeviceCustody(_DeviceFiles):
+             return csrf
+ 
+     def revoke(self, digest: str) -> bool:
+-        """Persist revocation; operator authentication and SSE cancellation belong to adapters."""
++        """Persist the block; fenced custody never returns success before native drain.
++
++        Every original synchronous entry shares the durable mode/debt, including
++        objects opened before another process enabled it. Async adapters finish
++        the pending ticket outside this file guard. Legacy v1 custody is unchanged.
++        """
+         try:
+             digest = _digest(digest)
+         except ValueError:
+             return False
+         with self._guard():
+             snapshot = self._load()
++            if snapshot.state.promotion_fencing:
++                ticket = self._begin_promotion_revocation(snapshot, digest)
++                if ticket is not None:
++                    raise CustodyHeldError("PROMOTION_REVOCATION_DRAIN_REQUIRED")
++                return False
+             devices = tuple(
+                 replace(device, record=replace(device.record, revoked=True))
+                 if hmac.compare_digest(device.record.token_digest, digest)
+@@ -322,6 +354,99 @@ class DeviceCustody(_DeviceFiles):
+             self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+             return True
+ 
++    def enable_promotion_fencing(self) -> None:
++        """One-way original custody mode, persisted before a native PROMO issuer is used."""
++        with self._guard():
++            snapshot = self._load()
++            if snapshot.state.promotion_fencing:
++                return
++            state = self._next(snapshot.state)
++            devices = tuple(
++                replace(device, promotion_revocation_revision=state.revision)
++                if device.record.revoked
++                else device
++                for device in state.devices
++            )
++            self._commit(snapshot, replace(state, devices=devices, promotion_fencing=True))
++
++    def _begin_promotion_revocation(
++        self, snapshot: _Snapshot, digest: str
++    ) -> PromotionRevocationTicket | None:
++        for device in snapshot.state.devices:
++            if not hmac.compare_digest(device.record.token_digest, digest):
++                continue
++            if device.record.revoked:
++                revision = device.promotion_revocation_revision
++                return (
++                    None
++                    if revision is None
++                    else PromotionRevocationTicket(digest, revision, changed=False)
++                )
++            state = self._next(snapshot.state)
++            changed = replace(
++                device,
++                record=replace(device.record, revoked=True),
++                promotion_revocation_revision=state.revision,
++            )
++            devices = tuple(
++                changed if existing is device else existing for existing in state.devices
++            )
++            self._commit(snapshot, replace(state, devices=devices))
++            return PromotionRevocationTicket(digest, state.revision, changed=True)
++        return None
++
++    def begin_promotion_revocation(self, digest: str) -> PromotionRevocationTicket | None:
++        digest = _digest(digest)
++        with self._guard():
++            snapshot = self._load()
++            if not snapshot.state.promotion_fencing:
++                raise CustodyHeldError("PROMOTION_FENCING_REQUIRED")
++            return self._begin_promotion_revocation(snapshot, digest)
++
++    def finish_promotion_revocation(
++        self, ticket: PromotionRevocationTicket, source: OriginalPromotionDrain
++    ) -> bool:
++        # Native transport/peer/deadline checks happen before the custody lock.
++        source.require_drained(ticket)
++        digest = _digest(ticket.device_digest)
++        with self._guard():
++            snapshot = self._load()
++            found = next(
++                (
++                    device
++                    for device in snapshot.state.devices
++                    if hmac.compare_digest(device.record.token_digest, digest)
++                ),
++                None,
++            )
++            if not snapshot.state.promotion_fencing or found is None or not found.record.revoked:
++                raise CustodyHeldError("PROMOTION_REVOCATION_SOURCE_CHANGED")
++            if found.promotion_revocation_revision is None:
++                return False  # Another actual ACK already finished this same monotone block.
++            if found.promotion_revocation_revision != ticket.custody_revision:
++                raise CustodyHeldError("PROMOTION_REVOCATION_SOURCE_CHANGED")
++            cleared = replace(found, promotion_revocation_revision=None)
++            devices = tuple(
++                cleared if device is found else device for device in snapshot.state.devices
++            )
++            self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
++        return ticket.changed
++
++    def pending_promotion_revocations(self) -> tuple[PromotionRevocationTicket, ...]:
++        """Durable visible debt, including after native custody reopen."""
++        with self._guard():
++            return tuple(
++                PromotionRevocationTicket(
++                    device.record.token_digest, device.promotion_revocation_revision, changed=False
++                )
++                for device in self._load().state.devices
++                if device.promotion_revocation_revision is not None
++            )
++
++    def promotion_fencing_enabled(self) -> bool:
++        with self._guard():
++            return self._load().state.promotion_fencing
++
+     def records(self) -> tuple[DeviceRecord, ...]:
+         """Current digest-only inventory; it grants no request or operator authority."""
+         with self._guard():
+diff --git a/src/trader_dash/pairing.py b/src/trader_dash/pairing.py
+index ff80106bb6..bcc077abf6 100644
+--- a/src/trader_dash/pairing.py
++++ b/src/trader_dash/pairing.py
+@@ -15,7 +15,7 @@ import stat
+ import struct
+ import sys
+ from pathlib import Path
+-from typing import Final
++from typing import TYPE_CHECKING, Final
+ 
+ from trader_dash._device_sources import _native_sources, _SourceChangedError
+ from trader_dash.devices import CustodyBusyError, CustodyHeldError, DeviceCustody
+@@ -33,6 +33,9 @@ from trader_domain.portal_pairing_wire import (
+     payload_size,
+ )
+ 
++if TYPE_CHECKING:
++    from trader_dash.promotion_revocation import PromotionDeviceRevoker
++
+ PORTAL_UID: Final = 1002
+ DEPLOY_UID: Final = 1003
+ SOCKET_GID: Final = 1004
+@@ -300,6 +303,43 @@ class PortalPairingServer:
+         self._failure: BaseException | None = None
+         self._stopped = asyncio.Event()
+         self._started = self._closing = self._closed = False
++        self._promotion_revoker: PromotionDeviceRevoker | None = None
++
++    def bind_promotion_revoker(self, revoker: PromotionDeviceRevoker) -> None:
++        """Bind the original custody/native client reducing adapter before listening."""
++        if (
++            self._started
++            or self._closing
++            or self._promotion_revoker is not None
++            or revoker.custody is not self._custody
++        ):
++            raise PairingHeldError
++        self._promotion_revoker = revoker
++
++    async def _unpair(self, request: UnpairRequest, deadline: float) -> UnpairReply:
++        owner = self._promotion_revoker
++        if owner is None:
++            # Durable fenced custody raises HOLD, even through this old sync entry.
++            changed = self._custody.revoke(request.device_digest)
++        else:
++            changed = await owner.revoke(
++                request.device_digest, deadline_ns=int(deadline * 1_000_000_000)
++            )
++        return UnpairReply(v=1, verb="unpair.result", changed=changed)
++
++    async def _perform_current(
++        self,
++        request: PairingRequest,
++        peer: socket.socket,
++        stamp: tuple[int, int, int],
++        deadline: float,
++    ) -> PairingReply:
++        if type(request) is UnpairRequest:
++            self._before(peer, stamp, deadline)
++            return await self._unpair(request, deadline)
++        async with self._mutation:
++            self._before(peer, stamp, deadline)
++            return self._perform(request)
+ 
+     def _binding(self) -> None:
+         _native_process()
+@@ -435,20 +475,18 @@ class PortalPairingServer:
+                 frame = await _frame(peer)
+                 self._before(peer, stamp, deadline)
+                 request = decode_request(frame)
+-                async with self._mutation:
+-                    self._before(peer, stamp, deadline)
++                try:
++                    reply = await self._perform_current(request, peer, stamp, deadline)
++                except BaseException as error:
+                     try:
+-                        reply = self._perform(request)
+-                    except BaseException as error:
+-                        try:
+-                            self._current(peer, stamp)
+-                        except _EXPECTED:
+-                            BaseException.add_note(error, "PAIRING_SOURCE_POSTCHECK_HELD")
+-                        raise
+-                    self._before(peer, stamp, deadline)
+-                    encoded = encode_reply(reply)
+-                    self._before(peer, stamp, deadline)
+-                    await asyncio.get_running_loop().sock_sendall(peer, encoded)
++                        self._current(peer, stamp)
++                    except _EXPECTED:
++                        BaseException.add_note(error, "PAIRING_SOURCE_POSTCHECK_HELD")
++                    raise
++                self._before(peer, stamp, deadline)
++                encoded = encode_reply(reply)
++                self._before(peer, stamp, deadline)
++                await asyncio.get_running_loop().sock_sendall(peer, encoded)
+         except _EXPECTED:
+             pass  # No success or retry; an already committed lost reply remains uncertain.
+         except BaseException as error:
+diff --git a/src/trader_dash/promotion_revocation.py b/src/trader_dash/promotion_revocation.py
+new file mode 100644
+index 0000000000..baed2b5faa
+--- /dev/null
++++ b/src/trader_dash/promotion_revocation.py
+@@ -0,0 +1,27 @@
++"""Original custody block -> native Core quiescence -> original custody completion.
++
++Only the actual route/operator owner invokes this reducing adapter. It conveys no
++pairing source or HUMAN grant and copies no token/CSRF material. No lock spans IPC.
++"""
++
++from __future__ import annotations
++
++from typing import TYPE_CHECKING
++
++if TYPE_CHECKING:
++    from trader_dash.core import PortalCoreClient
++    from trader_dash.devices import DeviceCustody
++
++
++class PromotionDeviceRevoker:
++    def __init__(self, custody: DeviceCustody, client: PortalCoreClient) -> None:
++        self.custody, self.client = custody, client
++        client.bind_promotion_revoker(self)
++
++    async def revoke(self, digest: str, *, deadline_ns: int) -> bool:
++        ticket = self.custody.begin_promotion_revocation(digest)
++        if ticket is None:
++            return False
++        return await self.client.finish_promotion_revocation(
++            self.custody, ticket, deadline_ns=deadline_ns
++        )
+diff --git a/src/trader_domain/promotion_revocation.py b/src/trader_domain/promotion_revocation.py
+new file mode 100644
+index 0000000000..c2b6ed767a
+--- /dev/null
++++ b/src/trader_domain/promotion_revocation.py
+@@ -0,0 +1,51 @@
++"""Closed reducing PROMO fence frames; no pairing or HUMAN grant is represented."""
++
++from typing import Literal
++
++from trader_domain.health_wire import FRAME_HEADER_BYTES, frame_length
++from trader_domain.promotion_approval import (
++    ApprovalModel,
++    ApprovalWireError,
++    Count,
++    SessionId,
++    Sha256,
++)
++
++
++class RevocationRequest(ApprovalModel):
++    action: Literal["promo.revoke.fence"]
++    request_id: SessionId
++    device_digest: Sha256
++    custody_revision: Count
++    deadline_ns: Count
++
++
++class RevocationReply(ApprovalModel):
++    action: Literal["promo.revoke.result"]
++    request_id: SessionId
++    device_digest: Sha256
++    custody_revision: Count
++    status: Literal["DRAINED", "HOLD"]
++
++
++def frame(packet: RevocationRequest | RevocationReply) -> bytes:
++    raw = packet.canonical_bytes()
++    return len(raw).to_bytes(FRAME_HEADER_BYTES, "big") + raw
++
++
++def request_frame(raw: bytes) -> RevocationRequest:
++    if (
++        len(raw) < FRAME_HEADER_BYTES
++        or frame_length(raw[:FRAME_HEADER_BYTES]) != len(raw) - FRAME_HEADER_BYTES
++    ):
++        raise ApprovalWireError
++    return RevocationRequest.from_bytes(raw[FRAME_HEADER_BYTES:])
++
++
++def reply_frame(raw: bytes) -> RevocationReply:
++    if (
++        len(raw) < FRAME_HEADER_BYTES
++        or frame_length(raw[:FRAME_HEADER_BYTES]) != len(raw) - FRAME_HEADER_BYTES
++    ):
++        raise ApprovalWireError
++    return RevocationReply.from_bytes(raw[FRAME_HEADER_BYTES:])
+diff --git a/tests/unit/dash/test_promotion_revocation.py b/tests/unit/dash/test_promotion_revocation.py
+new file mode 100644
+index 0000000000..dda71aebb3
+--- /dev/null
++++ b/tests/unit/dash/test_promotion_revocation.py
+@@ -0,0 +1,208 @@
++"""Original Linux custody debt and native ACK mismatch; no HUMAN acceptance.
++
++Only tester role expectations are aligned. No installed path, production device,
++protected credential file, accepted pairing-source adapter or LIVE action is used.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++import sys
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.dash import test_security as original
++from tests.unit.domain.test_portal_http_prelude import facts
++from tests.unit.service import test_server as public_data
++from tests.unit.service.test_promotion_approval import intent
++from trader.sys.service import server
++from trader_dash import core
++from trader_dash._device_state import _decode, _encode
++from trader_dash.devices import CustodyHeldError, DeviceCustody
++from trader_dash.pairing import PortalPairingServer
++from trader_dash.promotion_revocation import PromotionDeviceRevoker
++from trader_domain import promotion_revocation as wire
++from trader_domain.portal_devices import token_digest
++from trader_domain.portal_pairing_wire import UnpairRequest
++from trader_domain.promotion_approval import ApprovalUnavailable
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original Linux custody and IPC")
++WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def test_legacy_v1_codec_keeps_exact_original_bytes() -> None:
++    raw = (
++        b'{"devices":[],"pairing":null,"policy":{"device_idle_ms":1,"device_max_ms":1,'
++        b'"max_devices":1,"pair_code_ttl_ms":1,"pair_lockout_ms":1,"pair_max_failures":1},'
++        b'"revision":0,"version":1}\n'
++    )
++    state = _decode(raw)
++    assert _encode(state) == raw
++    assert state.promotion_fencing is False
++
++
++def test_original_sync_revoke_and_reopen_cannot_acknowledge_pending_drain(tmp_path: Path) -> None:
++    with original.owners(tmp_path) as (custody, security, clock, entropy):
++        _cookie, _csrf, token = original.paired(custody, security)
++        digest = token_digest(token)
++        custody.enable_promotion_fencing()
++        with pytest.raises(CustodyHeldError, match="PROMOTION_REVOCATION_DRAIN_REQUIRED"):
++            custody.revoke(digest)
++        assert custody.lookup(token) is None
++        pending = custody.pending_promotion_revocations()
++        assert len(pending) == 1
++        assert pending[0].device_digest == digest
++        custody.close()
++        with DeviceCustody.open_owned(
++            tmp_path / "native-custody-DATA", clock, random_bytes=entropy
++        ) as reopened:
++            assert reopened.pending_promotion_revocations() == pending
++            with pytest.raises(CustodyHeldError, match="PROMOTION_REVOCATION_DRAIN_REQUIRED"):
++                reopened.revoke(digest)
++            assert reopened.lookup(token) is None
++
++
++def test_native_wrong_ack_nonce_leaves_original_debt_and_never_finishes_revoke(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        with original.owners(tmp_path) as (custody, security, clock, _entropy):
++            _cookie, _csrf, token = original.paired(custody, security)
++            path = tmp_path / "core.sock"
++            replies: list[asyncio.Task[None]] = []
++
++            async def serve(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++                try:
++                    header = await reader.readexactly(4)
++                    raw = header + await reader.readexactly(int.from_bytes(header, "big"))
++                    request = wire.request_frame(raw)
++                    first = "0" if request.request_id[0] != "0" else "1"
++                    writer.write(
++                        wire.frame(
++                            wire.RevocationReply(
++                                action="promo.revoke.result",
++                                request_id=first + request.request_id[1:],
++                                device_digest=request.device_digest,
++                                custody_revision=request.custody_revision,
++                                status="DRAINED",
++                            )
++                        )
++                    )
++                    await writer.drain()
++                finally:
++                    writer.close()
++                    await writer.wait_closed()
++
++            def accept(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++                replies.append(asyncio.create_task(serve(reader, writer)))
++
++            listener = await asyncio.start_unix_server(accept, path=path, cleanup_socket=False)
++            path.chmod(0o660)
++            client = core.PortalCoreClient(path)
++            try:
++                revoker = PromotionDeviceRevoker(custody, client)
++                with pytest.raises(core.PortalCoreRefusedError):
++                    await revoker.revoke(
++                        token_digest(token),
++                        deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
++                    )
++                assert custody.lookup(token) is None
++                assert len(custody.pending_promotion_revocations()) == 1
++                with pytest.raises(CustodyHeldError, match="PROMOTION_REVOCATION_DRAIN_REQUIRED"):
++                    custody.revoke(token_digest(token))
++            finally:
++                await client.close()
++                listener.close()
++                await listener.wait_closed()
++                if replies:
++                    await asyncio.gather(*replies)
++                path.unlink()
++
++    monkeypatch.setattr(core, "_CORE_UID", os.geteuid())
++    monkeypatch.setattr(core, "_PORTAL_UID", os.geteuid())
++
++    async def bounded() -> None:
++        async with asyncio.timeout(WAIT):
++            await run()
++
++    asyncio.run(bounded())
++
++
++def test_original_unpair_entry_without_native_drain_adapter_returns_no_success(
++    tmp_path: Path,
++) -> None:
++    async def run() -> None:
++        with original.owners(tmp_path) as (custody, security, _clock, _entropy):
++            _cookie, _csrf, token = original.paired(custody, security)
++            custody.enable_promotion_fencing()
++            owner = PortalPairingServer(custody)
++            request = UnpairRequest(v=1, verb="unpair", device_digest=token_digest(token))
++            with pytest.raises(CustodyHeldError, match="PROMOTION_REVOCATION_DRAIN_REQUIRED"):
++                await owner._unpair(request, asyncio.get_running_loop().time() + WAIT)
++            assert custody.lookup(token) is None
++            assert len(custody.pending_promotion_revocations()) == 1
++
++    asyncio.run(run())
++
++
++async def missing_handler_case(tmp_path: Path, patch: pytest.MonkeyPatch) -> None:
++    with original.owners(tmp_path) as (custody, security, _clock, _entropy):
++        cookie, csrf, token = original.paired(custody, security)
++        original_bytes = (tmp_path / "native-custody-DATA" / "devices.json").read_bytes()
++        allowed = server.CORE_PEER_UIDS | {os.geteuid()}
++        patch.setattr(server, "CORE_PEER_UIDS", allowed)
++        service = server.CoreServer(
++            public_data.FakePublicHub(),
++            public_data.health,
++            path=tmp_path / "core.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=allowed,
++        )
++        assert service._promotion_approval is None
++        await service.start()
++        client = core.PortalCoreClient(service.path)
++        try:
++            reply = await client.approve_promotion(security, facts(csrf=csrf), cookie, intent())
++            assert isinstance(reply, ApprovalUnavailable)
++            assert reply.reason == "ORIGINAL_OWNER_UNAVAILABLE"
++            assert (
++                tmp_path / "native-custody-DATA" / "devices.json"
++            ).read_bytes() == original_bytes
++            assert custody.promotion_fencing_enabled() is False
++            assert custody.pending_promotion_revocations() == ()
++            # The original valid v1 Unpair entry still works with no new adapter/publisher.
++            request = UnpairRequest(v=1, verb="unpair", device_digest=token_digest(token))
++            reply_unpair = await PortalPairingServer(custody)._unpair(
++                request, asyncio.get_running_loop().time() + WAIT
++            )
++            assert reply_unpair.changed is True
++            assert custody.lookup(token) is None
++            assert custody.promotion_fencing_enabled() is False
++        finally:
++            try:
++                await client.close()
++            finally:
++                await service.close()
++
++
++def test_unavailable_approval_does_not_enable_fencing_or_break_original_unpair(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    uid = os.geteuid()
++    monkeypatch.setattr(core, "_CORE_UID", uid)
++    monkeypatch.setattr(core, "_PORTAL_UID", uid)
++    monkeypatch.setattr(server, "PORTAL_PEER_UID", uid)
++
++    async def bounded() -> None:
++        async with asyncio.timeout(WAIT):
++            await missing_handler_case(tmp_path, monkeypatch)
++
++    asyncio.run(bounded())
+diff --git a/tests/unit/domain/test_promotion_revocation.py b/tests/unit/domain/test_promotion_revocation.py
+new file mode 100644
+index 0000000000..364faf5e9a
+--- /dev/null
++++ b/tests/unit/domain/test_promotion_revocation.py
+@@ -0,0 +1,49 @@
++"""Closed reducing frames; these values authenticate no device or HUMAN actor."""
++
++import pytest
++
++from trader_domain import promotion_revocation as wire
++from trader_domain.promotion_approval import ApprovalWireError
++
++
++def test_closed_request_round_trip_retains_original_cut_and_device() -> None:
++    request = wire.RevocationRequest(
++        action="promo.revoke.fence",
++        request_id="1" * 32,
++        device_digest="2" * 64,
++        custody_revision=7,
++        deadline_ns=123,
++    )
++    decoded = wire.request_frame(wire.frame(request))
++    assert decoded.request_id == "1" * 32
++    assert decoded.device_digest == "2" * 64
++    assert decoded.custody_revision == 7
++    assert decoded.deadline_ns == 123
++    assert set(type(decoded).model_fields) == {
++        "action",
++        "request_id",
++        "device_digest",
++        "custody_revision",
++        "deadline_ns",
++    }
++
++
++def test_approval_and_extra_browser_authority_fields_are_not_fence_requests() -> None:
++    raw = (
++        b'{"action":"promo.revoke.fence","custody_revision":7,"deadline_ns":123,'
++        b'"device_digest":"' + b"2" * 64 + b'","human":true,"request_id":"' + b"1" * 32 + b'"}'
++    )
++    with pytest.raises(ApprovalWireError):
++        wire.request_frame(len(raw).to_bytes(4, "big") + raw)
++    with pytest.raises(ApprovalWireError):
++        wire.reply_frame(
++            wire.frame(
++                wire.RevocationRequest(
++                    action="promo.revoke.fence",
++                    request_id="1" * 32,
++                    device_digest="2" * 64,
++                    custody_revision=7,
++                    deadline_ns=123,
++                )
++            )
++        )
+diff --git a/tests/unit/service/test_promotion_revocation.py b/tests/unit/service/test_promotion_revocation.py
+new file mode 100644
+index 0000000000..ce6580a339
+--- /dev/null
++++ b/tests/unit/service/test_promotion_revocation.py
+@@ -0,0 +1,261 @@
++"""Actual Unix confirmation/Writer FULL drain mechanics; no native HUMAN acceptance.
++
++The existing controlled PairingData reader and ordinary tester role expectations
++remain explicitly unqualified. No production token, installed endpoint or accepted
++OriginalPairingSource is supplied. The effect uses the original FULL repository;
++its genuinely absent proposal stays absent, never a synthetic APPROVED artifact.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import os
++import sys
++import threading
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.dash import test_security as original
++from tests.unit.domain.test_portal_http_prelude import facts
++from tests.unit.service import test_server as public_data
++from tests.unit.service.test_promotion_approval import PairingData, intent
++from trader.store import core_database_settings
++from trader.store.audit_db import AuditLog
++from trader.store.repos.promotion_approval import PromotionApprovalRepository
++from trader.store.writer_thread import WriterThread
++from trader.sys.service import promotion_session, server
++from trader.sys.service.promotion_revocation import (
++    PromotionDrainHeldError,
++    PromotionRevocationFence,
++    PromotionRevokedError,
++)
++from trader_dash import core
++from trader_dash.devices import CustodyHeldError
++from trader_dash.promotion_revocation import PromotionDeviceRevoker
++from trader_dash.security import AdmissionRefusedError
++from trader_domain.clock import ManualClock
++from trader_domain.portal_devices import token_digest
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from pathlib import Path
++
++    from trader.store.connection import WriterConnection
++    from trader_dash.devices import DeviceCustody, OriginalPromotionDrain, PromotionRevocationTicket
++    from trader_domain.promotion_approval import ApprovalIntent, ApprovalProposal
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original Unix IPC and Core FULL")
++WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
++
++
++class AbsentProposal:
++    def __init__(self, owner: WriterThread) -> None:
++        self.owner, self.calls = owner, 0
++
++    def pending(
++        self, writer: WriterConnection, value: ApprovalIntent, *, deadline_ns: int
++    ) -> ApprovalProposal | None:
++        del value, deadline_ns
++        assert self.owner.audit_connection_is_owned(writer)
++        assert writer.transaction_active
++        self.calls += 1
++        return None
++
++
++class WriterGate:
++    def __init__(self) -> None:
++        self.entered, self.draining = asyncio.Event(), asyncio.Event()
++        self.release = threading.Event()
++        self.collected = asyncio.Event()
++
++
++def observe_writer_completion(
++    writer: WriterThread, custody: DeviceCustody, gate: WriterGate, patch: pytest.MonkeyPatch
++) -> None:
++    actual_run, actual_finish = writer.run, custody.finish_promotion_revocation
++
++    async def run[T](operation: Callable[[WriterConnection], T]) -> T:
++        try:
++            return await actual_run(operation)
++        finally:
++            gate.collected.set()
++
++    def finish(ticket: PromotionRevocationTicket, source: OriginalPromotionDrain) -> bool:
++        assert gate.collected.is_set(), (
++            "native ACK cannot finish custody before original Writer collection"
++        )
++        return actual_finish(ticket, source)
++
++    patch.setattr(writer, "run", run)
++    patch.setattr(custody, "finish_promotion_revocation", finish)
++
++
++def make_handler(
++    writer: WriterThread,
++    custody: DeviceCustody,
++    token: str,
++    gate: WriterGate,
++    patch: pytest.MonkeyPatch,
++    clock: ManualClock,
++) -> tuple[promotion_session.NativePromotionApproval, AbsentProposal]:
++    proposals = AbsentProposal(writer)
++    observe_writer_completion(writer, custody, gate, patch)
++    repository = PromotionApprovalRepository(writer, proposals)
++    loop, main_thread = asyncio.get_running_loop(), threading.get_ident()
++
++    class QueuedPairing(PairingData):
++        def require_current(self, device_digest: str, *, deadline_ns: int) -> None:
++            super().require_current(device_digest, deadline_ns=deadline_ns)
++            if threading.get_ident() != main_thread:
++                loop.call_soon_threadsafe(gate.entered.set)
++                if not gate.release.wait(WAIT):
++                    raise RuntimeError("controlled Writer gate was not released")
++
++    handler = promotion_session.NativePromotionApproval(
++        repository, pairing=QueuedPairing(custody, token, clock)
++    )
++    actual_quiesce = handler.revocations._quiesce
++
++    async def quiesce(tasks: tuple[asyncio.Task[object], ...]) -> None:
++        gate.draining.set()
++        await actual_quiesce(tasks)
++
++    patch.setattr(handler.revocations, "_quiesce", quiesce)
++    return handler, proposals
++
++
++def verify_blocked(custody: DeviceCustody, token: str, task: asyncio.Task[bool]) -> None:
++    assert not task.done()
++    assert custody.lookup(token) is None
++    assert len(custody.pending_promotion_revocations()) == 1
++    # Actual custody reads stay available during the native drain.
++    assert custody.records()[0].revoked
++    with pytest.raises(CustodyHeldError, match="PROMOTION_REVOCATION_DRAIN_REQUIRED"):
++        custody.revoke(token_digest(token))
++
++
++def verify_replay(
++    custody: DeviceCustody, handler: promotion_session.NativePromotionApproval, token: str
++) -> None:
++    assert custody.revoke(token_digest(token)) is False
++    with pytest.raises(PromotionRevokedError):
++        handler.revocations.admit(token_digest(token))
++
++
++async def confirmed_case(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
++    with original.owners(tmp_path) as (custody, security, clock, _entropy):
++        cookie, csrf, token = original.paired(custody, security)
++        database = tmp_path / "core-data"
++        database.mkdir(mode=0o700)
++        writer = WriterThread(
++            core_database_settings(database, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS),
++            clock,
++        )
++        gate = WriterGate()
++        handler, proposals = make_handler(writer, custody, token, gate, monkeypatch, clock)
++        before = writer.call(
++            lambda connection: AuditLog(connection, clock).head(),
++            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++        )
++        allowed = server.CORE_PEER_UIDS | {os.geteuid()}
++        monkeypatch.setattr(server, "CORE_PEER_UIDS", allowed)
++        service = server.CoreServer(
++            public_data.FakePublicHub(),
++            public_data.health,
++            path=tmp_path / "core.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=allowed,
++        )
++        service.bind_promotion_approval(handler)
++        await service.start()
++        client = core.PortalCoreClient(service.path)
++        revoker = PromotionDeviceRevoker(custody, client)
++        approval = asyncio.create_task(
++            client.approve_promotion(security, facts(csrf=csrf), cookie, intent())
++        )
++        revocation: asyncio.Task[bool] | None = None
++        try:
++            await gate.entered.wait()  # Original admitted Writer job, before its FULL block.
++            assert client._busy
++            revocation = asyncio.create_task(
++                revoker.revoke(token_digest(token), deadline_ns=clock.monotonic_ns() + WAIT_NS)
++            )
++            await (
++                gate.draining.wait()
++            )  # Core block marked and actual session task is being drained.
++            verify_blocked(custody, token, revocation)
++            gate.release.set()
++            assert await revocation is True
++            outcome = (await asyncio.gather(approval, return_exceptions=True))[0]
++            assert isinstance(outcome, (core.PortalCoreRefusedError, AdmissionRefusedError))
++            assert proposals.calls == 0
++            assert custody.pending_promotion_revocations() == ()
++            assert not handler.revocations.debt
++            assert (
++                writer.call(
++                    lambda connection: AuditLog(connection, clock).verify(),
++                    wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
++                )
++                == before
++            )
++            assert (
++                await revoker.revoke(
++                    token_digest(token), deadline_ns=clock.monotonic_ns() + WAIT_NS
++                )
++                is False
++            )
++            verify_replay(custody, handler, token)
++        finally:
++            gate.release.set()
++            tasks = (approval,) if revocation is None else (approval, revocation)
++            for task in tasks:
++                if not task.done():
++                    task.cancel()
++            await asyncio.gather(*tasks, return_exceptions=True)
++            try:
++                await client.close()
++            finally:
++                try:
++                    await service.close()
++                finally:
++                    writer.close()
++
++
++def test_actual_paired_client_revoke_waits_for_original_confirmed_writer_before_success(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    uid = os.geteuid()
++    monkeypatch.setattr(core, "_CORE_UID", uid)
++    monkeypatch.setattr(core, "_PORTAL_UID", uid)
++    monkeypatch.setattr(server, "PORTAL_PEER_UID", uid)
++    monkeypatch.setattr(promotion_session, "_PORTAL_UID", uid)
++
++    async def bounded() -> None:
++        async with asyncio.timeout(WAIT):
++            await confirmed_case(tmp_path, monkeypatch)
++
++    asyncio.run(bounded())
++
++
++def test_unknown_core_drain_is_retained_as_debt_and_never_acknowledged(
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    async def run() -> None:
++        owner = PromotionRevocationFence(ManualClock(0))
++
++        async def failed(_tasks: tuple[asyncio.Task[object], ...]) -> None:
++            raise PromotionDrainHeldError
++
++        monkeypatch.setattr(owner, "_quiesce", failed)
++        for _ in range(2):
++            with pytest.raises(PromotionDrainHeldError):
++                await owner.drain("1" * 64, deadline_ns=WAIT_NS)
++            assert owner.debt
++        with pytest.raises(PromotionDrainHeldError):
++            await owner.close()
++
++    asyncio.run(run())

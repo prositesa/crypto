@@ -1,0 +1,1641 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -12663,6 +12663,8 @@
+         )
+     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
+     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
++    node = commands.add_parser("portal-node-contracts", help="offline x86 Node component")
++    node.add_argument("--label", required=True)
+     run = commands.add_parser("run", help="one command with network, no secrets")
+     run.add_argument("--label", default="run")
+     run.add_argument("rest", nargs=argparse.REMAINDER)
+@@ -12703,7 +12705,17 @@
+     return list(values[1:]) if values[:1] == ["--"] else list(values)
+ 
+ 
+-def _dispatch(args: argparse.Namespace) -> int:
++def _portal_node_module() -> Any:  # noqa: ANN401 -- One fixed Gate-owned helper.
++    path = ROOT / "scripts/linux_portal_node_control.py"
++    name = "_closed_portal_node_control"
++    spec = importlib.util.spec_from_file_location(name, path)
++    if spec is None or spec.loader is None:
++        raise InfraError("closed Node helper unavailable")
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return module
++def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Finite closed dispatch.
+     if args.command == "inner":
+         args.rest = _rest(args.rest)
+         return inner_main(args)
+@@ -12722,6 +12734,12 @@
+     label = validate_label(args.label)
+     if args.command == "gate":
+         return gate_main(label, serial=True) if args.serial else gate_main(label)
++    if args.command == "portal-node-contracts":
++        module = _portal_node_module()
++        try:
++            return int(module.outer(sys.modules[__name__], label))
++        except (module.NodeInfraError, OSError, ValueError, subprocess.TimeoutExpired) as error:
++            raise InfraError("closed Node setup/report unavailable") from error
+     job = _router_job_of(args)
+     if job is not None:
+         return router_main(label, job)
+--- /dev/null
++++ b/scripts/linux_portal_node_control.py
+@@ -0,0 +1,673 @@
++"""CANDIDATE ONLY: one offline development Node component; no browser/native/phase credit.
++
++The official qualifier owns the frozen source and receipt lock. The original Gate owns
++the image parent, artifact fd custody and Docker slot. Existing run_owned/DescendantOwner
++own each actual Linux subprocess/session. This module exposes no command selector.
++"""
++
++from __future__ import annotations
++
++# ruff: noqa: SLF001 -- Reuse the original fixed Gate custody/session/summary primitives.
++import hashlib
++import json
++import os
++import platform
++import re
++import struct
++import subprocess
++import sys
++import tempfile
++from pathlib import Path
++from typing import Any, Final
++
++CASE: Final = "portal-v2-contracts"
++QUALIFICATION: Final = "PORTAL_V2_NODE_CONTRACTS_ONLY"
++PROFILE: Final = "deps/profiles/portal-v2-node-amd64.json"
++DOCKERFILE: Final = "scripts/linux-portal-node-runner.Dockerfile"
++CONTROL: Final = "scripts/linux_portal_node_control.py"
++GATE_COMMAND: Final = "portal-node-contracts"
++SOURCE: Final = Path("/src")
++WORK: Final = Path("/work")
++IMAGE_INPUTS: Final = Path("/opt/portal-node-inputs")
++NODE: Final = "/opt/portal-node/node-v26.5.1-linux-x64/bin/node"
++NPM: Final = "/opt/portal-node/node-v26.5.1-linux-x64/lib/node_modules/npm/bin/npm-cli.js"
++MARKER: Final = "LINUX-GATE-RESULT "
++MAX_CAPTURE: Final = 4 * 1024 * 1024
++ELF_HEADER_BYTES: Final = 64
++ELF_X86_64: Final = 62
++NPM_COUNT: Final = 12
++UNTRUSTED_TESTS: Final = 95
++CONTAINER_UID: Final = 1000
++OUTPUT_LIMIT_EXIT: Final = 73
++PUBLIC_CACHE_ROOTS: Final = {
++    "node": "integration/p17-resume-20261202/public-artifacts/node",
++    "npm": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm",
++    "licenses": "integration/p17-resume-20261202/portal-node-workflow/public-artifacts/licenses",
++}
++SOURCE_EXTRAS: Final = {
++    "src/trader_dash/portal_bundle.py",
++    "tests/support/journal_wait.py",
++    "tests/support/owned_subprocess.py",
++    "tests/__init__.py",
++    "tests/support/__init__.py",
++}
++FRONTEND_ROOT_INPUTS: Final = {
++    ".gitattributes",
++    ".npmrc",
++    "package.json",
++    "package-lock.json",
++    "build.mjs",
++    "tsconfig.json",
++    "index.html",
++    "font-sources.json",
++    "header-contract.json",
++}
++TEST_FILES: Final = ("tests/contracts.test.mjs", "tests/untrusted_text.test.mjs")
++STEPS: Final = (
++    "node-version",
++    "npm-version",
++    "cache-add",
++    "npm-ci",
++    "typecheck",
++    "build",
++    "build-checks",
++    "contracts",
++    "untrusted-text",
++)
++SCRIPTS: Final = {
++    "typecheck": "tsc --noEmit",
++    "build": "node build.mjs",
++    "build:checks": "node tests/build.mjs",
++    "test": "node --test tests/contracts.test.mjs tests/untrusted_text.test.mjs",
++}
++ENVIRONMENT: Final = {
++    "HOME": "/scratch/portal-node-home",
++    "npm_config_userconfig": "/dev/null",
++    "npm_config_globalconfig": "/dev/null",
++    "npm_config_cache": "/scratch/npm-cache",
++    "npm_config_ignore_scripts": "true",
++    "npm_config_audit": "false",
++    "npm_config_fund": "false",
++    "npm_config_update_notifier": "false",
++    "npm_config_offline": "true",
++}
++
++# Only fixed argv below reach this bounded relay; it has no public CLI/caller command API.
++# The outer real owned session holds its unreaped leader and cleans actual descendants.
++RELAY: Final = """import subprocess,sys
++limit=4*1024*1024
++total=0
++with subprocess.Popen(
++    sys.argv[1:],stdin=subprocess.DEVNULL,stdout=subprocess.PIPE,stderr=subprocess.STDOUT
++) as child:
++    while True:
++        data=child.stdout.read(65536)
++        if not data: break
++        remaining=limit-total
++        sys.stdout.buffer.write(data[:max(0,remaining)])
++        sys.stdout.buffer.flush()
++        total+=len(data)
++        if total>limit:
++            child.kill()
++            child.wait()
++            print('\\nPORTAL_NODE_OUTPUT_LIMIT',flush=True)
++            raise SystemExit(73)
++    raise SystemExit(child.wait())
++"""
++compile(RELAY, "portal-node-bounded-relay", "exec")
++
++
++class NodeInfraError(RuntimeError):
++    """Unavailable/changed input, tool, report or retirement; never a component pass."""
++
++
++def need(condition: object, reason: str) -> None:
++    if not condition:
++        raise NodeInfraError(reason)
++
++
++def digest(body: bytes) -> str:
++    return hashlib.sha256(body).hexdigest()
++
++
++def pairs(items: list[tuple[str, Any]]) -> dict[str, Any]:
++    result: dict[str, Any] = {}
++    for key, value in items:
++        need(key not in result, "DUPLICATE_JSON_KEY")
++        result[key] = value
++    return result
++
++
++def read_json(body: bytes) -> dict[str, Any]:
++    value = json.loads(body, object_pairs_hook=pairs)
++    need(type(value) is dict, "OBJECT_REQUIRED")
++    return value
++
++
++def elf(body: bytes) -> None:
++    need(len(body) >= ELF_HEADER_BYTES and body[:6] == b"\x7fELF\x02\x01", "ELF64_LE_REQUIRED")
++    need(struct.unpack_from("<H", body, 18)[0] == ELF_X86_64, "X86_64_ELF_REQUIRED")
++
++
++def source_inputs(root: Path, profile: dict[str, Any]) -> dict[str, str]:
++    found: dict[str, str] = {}
++    for name, expected in profile["source_inputs_sha256"].items():
++        frontend = name.removeprefix("frontend/portal/")
++        public_frontend = name.startswith("frontend/portal/") and (
++            frontend in FRONTEND_ROOT_INPUTS
++            or (
++                frontend.split("/", 1)[0] in {"src", "public", "dist", "tests"}
++                and all(
++                    not part.startswith(".") and part != "node_modules"
++                    for part in frontend.split("/")
++                )
++            )
++        )
++        need(name in SOURCE_EXTRAS or public_frontend, "NON_PUBLIC_SOURCE_INPUT_REFUSED")
++        need(
++            isinstance(name, str)
++            and not name.startswith("/")
++            and ".." not in name.split("/")
++            and "\\" not in name,
++            "SOURCE_PATH_REFUSED",
++        )
++        path = root / name
++        need(
++            not path.is_symlink()
++            and not path.is_junction()
++            and path.resolve().is_relative_to(root.resolve()),
++            "SOURCE_LINK_REFUSED",
++        )
++        body = path.read_bytes()
++        need(digest(body) == expected, "FROZEN_INPUT_CHANGED:" + name)
++        found[name] = expected
++    need(
++        "frontend/portal/tests/entry.ts" in found and "tests/support/owned_subprocess.py" in found,
++        "INCOMPLETE_NODE_SOURCE_CLOSURE",
++    )
++    return found
++
++
++def profile_at(root: Path) -> tuple[bytes, dict[str, Any], bytes]:
++    body = (root / PROFILE).read_bytes()
++    profile = read_json(body)
++    dockerfile = (root / DOCKERFILE).read_bytes()
++    need(
++        profile["schema"] == "trader.linux-gate.portal-v2-node-amd64.v1"
++        and profile["platform"] == "linux/amd64",
++        "NODE_PROFILE_REFUSED",
++    )
++    need(
++        profile["closed_case"]["name"] == CASE and profile["container_user"] == "1000:1000",
++        "NODE_CASE_REFUSED",
++    )
++    need(
++        profile["expected_scripts"] == SCRIPTS
++        and profile["dockerfile"]["sha256"] == digest(dockerfile),
++        "NODE_SOURCE_CONTRACT_CHANGED",
++    )
++    need(profile["bindings"] == {"NODE": NODE, "NPM_CLI": NPM}, "NODE_BINARY_PATH_REFUSED")
++    need(profile["environment"] == ENVIRONMENT, "NODE_ENVIRONMENT_REFUSED")
++    need(
++        len(profile["npm"]) == NPM_COUNT
++        and len({r["package"] for r in profile["npm"]}) == NPM_COUNT,
++        "NPM_CLOSURE_REFUSED",
++    )
++    source_inputs(root, profile)
++    return body, profile, dockerfile
++
++
++def commands(profile: dict[str, Any]) -> dict[str, tuple[str, ...]]:
++    archives = tuple(str(IMAGE_INPUTS / "npm" / row["filename"]) for row in profile["npm"])
++    return {
++        "node-version": (NODE, "--version"),
++        "npm-version": (NODE, NPM, "--version"),
++        "cache-add": (NODE, NPM, "cache", "add", "--offline", "--ignore-scripts", *archives),
++        "npm-ci": (
++            NODE,
++            NPM,
++            "ci",
++            "--offline",
++            "--ignore-scripts",
++            "--include=optional",
++            "--no-audit",
++            "--no-fund",
++        ),
++        "typecheck": (NODE, NPM, "run", "typecheck"),
++        "build": (NODE, NPM, "run", "build"),
++        "build-checks": (NODE, NPM, "run", "build:checks"),
++        "contracts": (NODE, "--test", "--test-reporter=tap", TEST_FILES[0]),
++        "untrusted-text": (NODE, "--test", "--test-reporter=tap", TEST_FILES[1]),
++    }
++
++
++def tap(output: str, code: int) -> dict[str, int]:
++    names = ("tests", "suites", "pass", "fail", "cancelled", "skipped", "todo")
++    result = {}
++    for name in names:
++        rows = re.findall(r"^# " + name + r" ([0-9]+)$", output, flags=re.MULTILINE)
++        need(len(rows) == 1, "TAP_MISSING_OR_DUPLICATE_COUNT:" + name)
++        result[name] = int(rows[0])
++    plans = re.findall(r"^1\.\.([0-9]+)$", output, flags=re.MULTILINE)
++    need(
++        len(plans) == 1 and int(plans[0]) == result["tests"] and result["tests"] > 0,
++        "TAP_PLAN_REFUSED",
++    )
++    need(
++        result["tests"] == sum(result[k] for k in ("pass", "fail", "cancelled", "skipped", "todo")),
++        "TAP_COUNTS_DISAGREE",
++    )
++    need(
++        result["cancelled"] == result["skipped"] == result["todo"] == 0, "TAP_INCOMPLETE_EXECUTION"
++    )
++    need(
++        (code == 0 and result["fail"] == 0) or (code == 1 and result["fail"] > 0),
++        "TAP_EXIT_DISAGREES",
++    )
++    return result
++
++
++def terminal(summary: dict[str, Any], profile: dict[str, Any]) -> bool:
++    """Independent receipt/controller judge; missing proof remains UNKNOWN/INFRA."""
++    try:
++        need(summary["machine"] == "x86_64" and summary["case"] == CASE, "TERMINAL_CASE_DIFFERS")
++        need(
++            summary["sessions_closed"] is True
++            and summary["container_removed"] is True
++            and summary["auto_remove_requested"] is True
++            and summary["timed_out"] is False,
++            "RETIREMENT_UNPROVEN",
++        )
++        need(
++            summary["source_inputs_sha256"] == profile["source_inputs_sha256"],
++            "TERMINAL_SOURCE_DIFFERS",
++        )
++        need(
++            tuple(summary["steps"]) == STEPS and summary["rebuilt"]["exact_bytes"] is True,
++            "FIXED_STEPS_OR_BUILD_UNPROVEN",
++        )
++        for name, argv in commands(profile).items():
++            row = summary["steps"][name]
++            need(
++                row["argv"] == list(argv) and type(row["exit"]) is int and row["exit"] in (0, 1),
++                "FIXED_ARGV_OR_EXIT_DIFFERS",
++            )
++            need(
++                type(row["output_bytes"]) is int
++                and 0 <= row["output_bytes"] <= MAX_CAPTURE
++                and re.fullmatch(r"[0-9a-f]{64}", row["output_sha256"]) is not None,
++                "CAPTURE_UNPROVEN",
++            )
++            if name in {"contracts", "untrusted-text"}:
++                counts = row["tap"]
++                need(
++                    set(counts)
++                    == {"tests", "suites", "pass", "fail", "cancelled", "skipped", "todo"}
++                    and all(type(n) is int and n >= 0 for n in counts.values()),
++                    "TAP_SCHEMA_REFUSED",
++                )
++                need(
++                    counts["tests"] > 0
++                    and counts["cancelled"] == counts["skipped"] == counts["todo"] == 0
++                    and counts["tests"] == counts["pass"] + counts["fail"],
++                    "TAP_COUNTS_REFUSED",
++                )
++                need((row["exit"] == 0) == (counts["fail"] == 0), "TAP_EXIT_DIFFERS")
++                if name == "untrusted-text":
++                    need(counts["tests"] == UNTRUSTED_TESTS, "SOURCE95_INCOMPLETE")
++        need(
++            summary["rebuilt"]["manifest_sha256"]
++            == profile["source_inputs_sha256"]["frontend/portal/dist/assets.manifest.json"]
++            and summary["rebuilt"]["catalog_sha256"]
++            == profile["source_inputs_sha256"]["src/trader_dash/portal_bundle.py"],
++            "REBUILT_PIN_DIFFERS",
++        )
++        need(
++            summary["container_exit"]
++            == (1 if any(row["exit"] for row in summary["steps"].values()) else 0),
++            "CONTAINER_EXIT_DIFFERS",
++        )
++    except (NodeInfraError, KeyError, TypeError, ValueError, AttributeError):
++        return False
++    return True
++
++
++def installed(profile: dict[str, Any], frontend: Path) -> None:
++    lock = read_json((frontend / "package-lock.json").read_bytes())
++    names = {row["package"] for row in profile["npm"]}
++    actual = set()
++    for item in (frontend / "node_modules").glob("*/package.json"):
++        actual.add(read_json(item.read_bytes())["name"])
++    for item in (frontend / "node_modules").glob("@*/*/package.json"):
++        actual.add(read_json(item.read_bytes())["name"])
++    need(actual == names, "INSTALLED_PACKAGE_SET_DIFFERS")
++    for row in profile["npm"]:
++        package = frontend / "node_modules" / row["package"]
++        metadata = read_json((package / "package.json").read_bytes())
++        pin = lock["packages"]["node_modules/" + row["package"]]
++        need(
++            metadata["name"] == row["package"]
++            and metadata["version"] == row["version"] == pin["version"]
++            and row["integrity"] == pin["integrity"],
++            "INSTALLED_VERSION_OR_LOCK_DIFFERS",
++        )
++        for binary in row.get("native_binaries", []):
++            relative = binary["member"].removeprefix("package/")
++            body = (package / relative).read_bytes()
++            need(
++                len(body) == binary["bytes"] and digest(body) == binary["sha256"],
++                "INSTALLED_NATIVE_BINARY_DIFFERS",
++            )
++            elf(body)
++    need(
++        (frontend / "node_modules/.bin/tsc").resolve()
++        == (frontend / "node_modules/typescript/bin/tsc").resolve(),
++        "TYPECHECK_BINARY_BINDING_DIFFERS",
++    )
++
++
++def compare_build(profile: dict[str, Any]) -> dict[str, Any]:
++    names = [
++        name
++        for name in profile["source_inputs_sha256"]
++        if name.startswith("frontend/portal/dist/") or name == "src/trader_dash/portal_bundle.py"
++    ]
++    for name in names:
++        need(
++            (WORK / name).read_bytes() == (SOURCE / name).read_bytes(),
++            "REBUILT_RELEASE_DIFFERS:" + name,
++        )
++    declared = {
++        name.removeprefix("frontend/portal/dist/")
++        for name in names
++        if name.startswith("frontend/portal/dist/")
++    }
++    actual = {
++        p.relative_to(WORK / "frontend/portal/dist").as_posix()
++        for p in (WORK / "frontend/portal/dist").rglob("*")
++        if p.is_file()
++    }
++    need(actual == declared, "REBUILT_PAYLOAD_SET_DIFFERS")
++    return {
++        "manifest_sha256": digest(
++            (WORK / "frontend/portal/dist/assets.manifest.json").read_bytes()
++        ),
++        "catalog_sha256": digest((WORK / "src/trader_dash/portal_bundle.py").read_bytes()),
++        "dist_files": len(actual),
++        "exact_bytes": True,
++    }
++
++
++def inner() -> int:  # noqa: C901, PLR0912, PLR0915 -- One finite real session owner lifetime.
++    need(
++        sys.platform == "linux" and platform.machine() == "x86_64" and os.getuid() == CONTAINER_UID,
++        "LINUX_X86_UID1000_REQUIRED",
++    )
++    body, profile, _dockerfile = profile_at(SOURCE)
++    need((IMAGE_INPUTS / "profile.json").read_bytes() == body, "IMAGE_PROFILE_DIFFERS")
++    binary = Path(NODE).read_bytes()
++    need(digest(binary) == profile["node"]["node_sha256"], "NODE_BINARY_DIFFERS")
++    elf(binary)
++    source = source_inputs(SOURCE, profile)
++    for name in source:
++        destination = WORK / name
++        destination.parent.mkdir(parents=True, exist_ok=True)
++        with destination.open("xb") as target:
++            target.write((SOURCE / name).read_bytes())
++    frontend = WORK / "frontend/portal"
++    package = read_json((frontend / "package.json").read_bytes())
++    need(
++        package["scripts"] == SCRIPTS
++        and package["engines"] == {"node": "26.5.1", "npm": "11.17.0"},
++        "PACKAGE_COMMANDS_DIFFERS",
++    )
++    for path in (Path("/scratch/portal-node-home"), Path("/scratch/npm-cache")):
++        path.mkdir(mode=0o700)
++    environment = {
++        "PATH": str(Path(NODE).parent) + ":/usr/local/bin:/usr/bin:/bin",
++        "HOME": "/scratch/portal-node-home",
++        "LANG": "C.UTF-8",
++        "LC_ALL": "C.UTF-8",
++        "CI": "1",
++        **profile["environment"],
++    }
++    sys.path.insert(0, str(SOURCE))
++    from tests.support.owned_subprocess import (  # noqa: PLC0415 -- Verified original Linux owner.
++        WAIT_S,
++        DescendantOwner,
++        run_owned,
++    )
++
++    owner = DescendantOwner()
++    report: dict[str, Any] = {
++        "case": CASE,
++        "qualification": "UNQUALIFIED",
++        "machine": platform.machine(),
++        "profile_sha256": digest(body),
++        "source_inputs_sha256": source,
++        "steps": {},
++        "sessions_closed": False,
++        "rebuilt": None,
++    }
++    code = 3
++    try:
++        for name, argv in commands(profile).items():
++            done = run_owned(
++                [sys.executable, "-I", "-c", RELAY, *argv],
++                cwd=frontend,
++                env=environment,
++                timeout_s=WAIT_S,
++                encoding="latin-1",  # Preserve captured bytes, including an overflow cut in UTF-8.
++                owner=owner,
++            )
++            raw = (done.stdout + done.stderr).encode("latin-1")
++            print("===== " + name, flush=True)
++            sys.stdout.buffer.write(raw)
++            sys.stdout.buffer.flush()
++            print(flush=True)
++            step: dict[str, Any] = {
++                "argv": list(argv),
++                "exit": done.returncode,
++                "output_sha256": digest(raw),
++                "output_bytes": len(raw),
++                "tail": raw[-8192:].decode("utf-8", errors="replace"),
++            }
++            report["steps"][name] = step
++            need(
++                done.returncode != OUTPUT_LIMIT_EXIT and len(raw) <= MAX_CAPTURE,
++                "OUTPUT_CAPTURE_LIMIT",
++            )
++            output = raw.decode("utf-8")
++            if name == "node-version":
++                need(
++                    done.returncode == 0 and output.strip() == "v26.5.1",
++                    "ACTUAL_NODE_VERSION_DIFFERS",
++                )
++            elif name == "npm-version":
++                need(
++                    done.returncode == 0 and output.strip() == "11.17.0",
++                    "ACTUAL_NPM_VERSION_DIFFERS",
++                )
++            elif name in {"cache-add", "npm-ci"}:
++                need(done.returncode == 0, "OFFLINE_INSTALL_FAILED:" + name)
++                if name == "npm-ci":
++                    installed(profile, frontend)
++            elif name in {"contracts", "untrusted-text"}:
++                step["tap"] = tap(output, done.returncode)
++                if name == "untrusted-text":
++                    need(
++                        step["tap"]["tests"] == UNTRUSTED_TESTS,
++                        "UNTRUSTED_SOURCE95_NOT_FULLY_EXECUTED",
++                    )
++        report["rebuilt"] = compare_build(profile)
++        source_inputs(SOURCE, profile)
++        code = 1 if any(row["exit"] != 0 for row in report["steps"].values()) else 0
++    except BaseException as failure:  # noqa: BLE001 -- Retain original cancellation/error during real cleanup.
++        report["error"] = {"type": type(failure).__name__, "detail": str(failure)[:8192]}
++    finally:
++        try:
++            owner.close()
++            report["sessions_closed"] = owner.closed
++        except BaseException as cleanup:  # noqa: BLE001 -- Cleanup uncertainty never becomes success.
++            report["cleanup_error"] = {
++                "type": type(cleanup).__name__,
++                "detail": str(cleanup)[:8192],
++            }
++            code = 3
++    if code == 0 and report["sessions_closed"]:
++        report["qualification"] = QUALIFICATION
++    print("\n" + MARKER + json.dumps(report), flush=True)
++    return code
++
++
++def outer(gate: Any, label: str) -> int:  # noqa: ANN401 -- Original protected Gate module only.
++    body, profile, dockerfile = profile_at(gate.ROOT)
++    need(gate.runner_tag("amd64")[0] == profile["parent"]["tag"], "PARENT_SOURCE_TAG_DIFFERS")
++    need(
++        gate._sha256_of(gate.ROOT / "requirements.lock")
++        == profile["parent"]["requirements_lock_sha256"]
++        and gate._sha256_of(gate.ROOT / "requirements-dev.lock")
++        == profile["parent"]["requirements_dev_lock_sha256"],
++        "PARENT_REQUIREMENTS_DIFFERS",
++    )
++    need(gate.ensure_image("amd64") == profile["parent"]["tag"], "PARENT_TAG_DIFFERS")
++    need(
++        gate._sha256_of(gate.DOCKERFILE) == profile["parent"]["base_runner_dockerfile_sha256"],
++        "PARENT_DOCKERFILE_DIFFERS",
++    )
++    parent = gate._browser_image_metadata(profile["parent"]["tag"], profile["parent"]["id"])
++    key = gate.image_key(dockerfile, (body,), profile["parent"]["id"])
++    tag = "trader-linux-portal-node-test:" + key
++    run = gate.new_run_directory(label)
++    (run / "node-profile.json").write_bytes(body)
++    with tempfile.TemporaryDirectory(prefix="portal-node-inputs-") as tmp:
++        context = Path(tmp) / "context"
++        context.mkdir()
++        (context / "Dockerfile").write_bytes(dockerfile)
++        (context / "portal-v2-node-amd64.json").write_bytes(body)
++        for directory, rows in (
++            ("node", [profile["node_artifact"], profile["node_license_artifact"]]),
++            ("npm", profile["npm"]),
++            ("licenses", profile["source_license_inputs"]),
++        ):
++            (context / directory).mkdir()
++            for row in rows:
++                need(
++                    row["cache_relative"] == PUBLIC_CACHE_ROOTS[directory] + "/" + row["filename"],
++                    "NON_PUBLIC_ARTIFACT_PATH_REFUSED",
++                )
++                suffix = (
++                    ".tgz"
++                    if directory == "npm"
++                    else ".txt"
++                    if directory == "licenses"
++                    else ".tar.xz"
++                    if row["filename"].endswith(".tar.xz")
++                    else ".LICENSE"
++                )
++                artifact = gate._BrowserArtifact.from_row(
++                    directory,
++                    {"file": row["filename"], "bytes": row["bytes"], "sha256": row["sha256"]},
++                    suffix,
++                )
++                source = gate._root_role_cache() / row["cache_relative"]
++                gate._stage_browser_artifact(source, context / directory / artifact.name, artifact)
++        image_id = Path(tmp) / "image.id"
++        command = [
++            "docker",
++            "build",
++            "--platform",
++            "linux/amd64",
++            "--network=none",
++            "--pull=false",
++            "--progress=plain",
++            "--build-arg",
++            "BASE=" + profile["parent"]["tag"],
++            "--iidfile",
++            str(image_id),
++            "--tag",
++            tag,
++            str(context),
++        ]
++        with (run / "node-image.log").open("xb") as output:
++            done = subprocess.run(
++                command,
++                stdout=output,
++                stderr=subprocess.STDOUT,
++                check=False,
++                timeout=gate.BUILD_TIMEOUT_S,
++            )
++        need(done.returncode == 0, "NODE_IMAGE_BUILD_UNAVAILABLE")
++        identity = image_id.read_text(encoding="ascii").strip()
++    image = gate._browser_image_metadata(identity, identity)
++    need(
++        image["layers"][: len(parent["layers"])] == parent["layers"]
++        and len(image["layers"]) > len(parent["layers"]),
++        "NODE_PARENT_LAYERS_DIFFERS",
++    )
++    metadata = {
++        "tag": tag,
++        "id": identity,
++        "parent_id": profile["parent"]["id"],
++        "profile_sha256": digest(body),
++        "kind": "DEVELOPMENT_NODE_ONLY",
++    }
++    spec = gate.ContainerSpec(
++        image=identity,
++        command=(gate.VENV_PYTHON, "-I", "/src/" + CONTROL, "--inner"),
++        mounts=(
++            gate.source_mount(gate.ROOT),
++            gate.Mount(target=gate.WORK),
++            gate.Mount(target=gate.SCRATCH),
++        ),
++        labels=gate._labels(label, GATE_COMMAND),
++    )
++    outcome = gate.run_container(spec, run / "portal-node.log", gate.PYTEST_TIMEOUT_S, echo=True)
++    # Observe only this unique original label/step, never a potentially reused slot name.
++    gone = gate._docker(
++        [
++            "docker",
++            "container",
++            "ls",
++            "--all",
++            "--filter",
++            f"label={gate.LABEL_KEY}.label={label}",
++            "--filter",
++            f"label={gate.LABEL_KEY}.step={GATE_COMMAND}",
++            "--format",
++            "{{.ID}}",
++        ]
++    )
++    removed = gone.returncode == 0 and gone.stdout.strip() == ""
++    result = outcome.result or {}
++    completed = tuple(result.get("steps", {})) == STEPS
++    summary = {
++        **result,
++        "label": label,
++        "head": gate.git_head(),
++        "portal_node": metadata,
++        "container_removed": removed,
++        "auto_remove_requested": True,
++        "container_exit": outcome.exit_code,
++        "timed_out": outcome.timed_out,
++    }
++    proven = (
++        completed and terminal(summary, profile) and result.get("profile_sha256") == digest(body)
++    )
++    verdict = (
++        "GREEN"
++        if proven and outcome.exit_code == 0 and result.get("qualification") == QUALIFICATION
++        else "RED"
++        if proven and outcome.exit_code == 1
++        else "INFRA"
++    )
++    summary["verdict"] = verdict
++    gate._write_json(run / "summary.json", summary)
++    print(f"{'GREEN' if verdict == 'GREEN' else 'RED'} {label}: portal-node-contracts {verdict}")
++    return {"GREEN": 0, "RED": 1, "INFRA": 3}[verdict]
++
++
++if __name__ == "__main__":
++    if sys.argv[1:] != ["--inner"]:
++        raise SystemExit("closed Gate-owned inner entry only")
++    raise SystemExit(inner())
+--- /dev/null
++++ b/scripts/linux-portal-node-runner.Dockerfile
+@@ -0,0 +1,86 @@
++# CANDIDATE: separate offline Linux x86 Node BUILD/TEST layer; never production/P7/browser.
++ARG BASE=trader-linux-test:fdb408989ec3
++FROM ${BASE}
++USER 0:0
++RUN --network=none --mount=type=bind,source=.,target=/portal-node-inputs,ro <<'INSTALL_PORTAL_NODE'
++set -eu
++/usr/local/bin/python -I - <<'PYTHON'
++import base64
++import hashlib
++import json
++from pathlib import Path, PurePosixPath
++import shutil
++import struct
++import tarfile
++
++inputs = Path('/portal-node-inputs')
++profile_body = (inputs / 'portal-v2-node-amd64.json').read_bytes()
++profile = json.loads(profile_body)
++if profile['schema'] != 'trader.linux-gate.portal-v2-node-amd64.v1' or profile['platform'] != 'linux/amd64':
++    raise RuntimeError('closed Node profile refused')
++output = Path('/opt/portal-node-inputs')
++output.mkdir()
++(output / 'profile.json').write_bytes(profile_body)
++
++def verify(body, row):
++    if len(body) != row['bytes'] or hashlib.sha256(body).hexdigest() != row['sha256']:
++        raise RuntimeError('public archive/license/binary differs')
++
++def elf(body):
++    if len(body) < 64 or body[:6] != b'\x7fELF\x02\x01' or struct.unpack_from('<H', body, 18)[0] != 62:
++        raise RuntimeError('Linux x86 ELF64 little-endian required')
++
++node = profile['node']
++archive = inputs / 'node' / node['archive']
++verify(archive.read_bytes(), node)
++license_body = (inputs / 'node' / 'node-v26.5.1.LICENSE').read_bytes()
++if len(license_body) != node['license_bytes'] or hashlib.sha256(license_body).hexdigest() != node['license_sha256']:
++    raise RuntimeError('Node LICENSE differs')
++destination = Path('/opt/portal-node')
++destination.mkdir()
++with tarfile.open(archive, 'r:xz') as saved:
++    for member in saved.getmembers():
++        path = PurePosixPath(member.name)
++        if path.is_absolute() or '..' in path.parts or path.parts[0] != 'node-v26.5.1-linux-x64' or not (member.isfile() or member.isdir() or member.issym() or member.islnk()):
++            raise RuntimeError('Node archive member refused')
++    if saved.extractfile(node['license_member']).read() != license_body:
++        raise RuntimeError('Node archive/LICENSE association differs')
++    saved.extractall(destination, filter='data')
++node_body = (destination / node['node_member']).read_bytes()
++if len(node_body) != node['node_bytes'] or hashlib.sha256(node_body).hexdigest() != node['node_sha256']:
++    raise RuntimeError('Node binary differs')
++elf(node_body)
++if (destination / node['node_member']).stat().st_mode & 0o777 != node['node_mode']:
++    raise RuntimeError('Node binary mode differs')
++metadata = json.loads((destination / node['npm_package_member']).read_bytes())
++if metadata['name'] != 'npm' or metadata['version'] != node['npm_version']:
++    raise RuntimeError('bundled npm differs')
++(output / 'npm').mkdir()
++(output / 'licenses').mkdir()
++for row in profile['npm']:
++    source = inputs / 'npm' / row['filename']
++    body = source.read_bytes()
++    verify(body, row)
++    if hashlib.sha512(body).digest() != base64.b64decode(row['integrity'].removeprefix('sha512-'), validate=True):
++        raise RuntimeError('npm lock SRI differs')
++    with tarfile.open(source, 'r:gz') as saved:
++        metadata = json.loads(saved.extractfile(row['package_json_member']).read())
++        if metadata['name'] != row['package'] or metadata['version'] != row['version']:
++            raise RuntimeError('npm archive identity differs')
++        for notice in row['archive_licenses']:
++            notice_body = saved.extractfile(notice['member']).read()
++            verify(notice_body, notice)
++            name = row['package'].replace('@', '').replace('/', '--') + '--' + notice['member'].replace('/', '--')
++            (output / 'licenses' / name).write_bytes(notice_body)
++        for binary in row.get('native_binaries', []):
++            native = saved.extractfile(binary['member']).read()
++            verify(native, binary)
++            elf(native)
++    shutil.copyfile(source, output / 'npm' / row['filename'])
++for row in profile['source_license_inputs']:
++    body = (inputs / 'licenses' / row['filename']).read_bytes()
++    verify(body, row)
++    (output / 'licenses' / row['filename']).write_bytes(body)
++PYTHON
++INSTALL_PORTAL_NODE
++USER 1000:1000
+--- /dev/null
++++ b/deps/profiles/portal-v2-node-amd64.json
+@@ -0,0 +1,636 @@
++{
++  "schema": "trader.linux-gate.portal-v2-node-amd64.v1",
++  "status": "CACHE_ONLY_CLOSED_NODE_CANDIDATE_NOT_ADOPTED_OR_LAUNCH_AUTHORIZED",
++  "purpose": "SEPARATE_OFFLINE_BUILD_TEST_INPUT_PROFILE_NOT_PRODUCTION_OR_BROWSER_IMAGE",
++  "platform": "linux/amd64",
++  "container_user": "1000:1000",
++  "closed_case": {
++    "name": "portal-v2-contracts",
++    "qualification": "PORTAL_V2_NODE_CONTRACTS_ONLY",
++    "future_selector": "--node-case portal-v2-contracts",
++    "workflow_status": "CANDIDATE_PATCHES_ONLY; P6 REVIEW/RELEASE/ADOPTION REQUIRED; NO LAUNCH GRANT"
++  },
++  "parent": {
++    "tag": "trader-linux-test:fdb408989ec3",
++    "id": "sha256:8115a2d27ad5d3fed6c9a045a9c211ca300af0f0626e59289692a39449a03cce",
++    "base_runner_dockerfile_sha256": "23fd6428b283d635ec0d2557a2231a0419b03d392de72be14613f2bec2161edf",
++    "requirements_lock_sha256": "b663b6f78c2a4c0d600ac08ed1e01e3e50d8010188611d9dfdbc56aa45f66f98",
++    "requirements_dev_lock_sha256": "abad368d815a2376cf3f04a07d92cac0a0616903ddd42aef41b867a2a43fe3a9"
++  },
++  "artifact_roots": {
++    "node": ".cache/integration/p17-resume-20261202/public-artifacts/node",
++    "npm": ".cache/integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm"
++  },
++  "node": {
++    "kind": "public pinned build/test input acquisition only",
++    "url": "https://nodejs.org/dist/v26.5.1/node-v26.5.1-linux-x64.tar.xz",
++    "checksum_source": "https://nodejs.org/dist/v26.5.1/SHASUMS256.txt",
++    "archive": "node-v26.5.1-linux-x64.tar.xz",
++    "bytes": 33410380,
++    "sha256": "cc7b3484ade63bd203a9d304f21ec37a3b622b988d7bdecf1dc4d68fc44a91b7",
++    "node_member": "node-v26.5.1-linux-x64/bin/node",
++    "node_bytes": 148011296,
++    "elf": "64-bit little-endian x86-64; NOT EXECUTED",
++    "license_member": "node-v26.5.1-linux-x64/LICENSE",
++    "license_bytes": 157606,
++    "license_sha256": "148eacf7863ef4329224a29398623077200a27194aa075569faf4a0a85566ca5",
++    "status": "INPUT_VERIFIED; Linux build/test qualification UNRUN",
++    "node_sha256": "fb48e77df2f8e92fedfec39afa60a5f41563441f6b61316ada5fb295a431c2c6",
++    "node_mode": 493,
++    "npm_version": "11.17.0",
++    "npm_package_member": "node-v26.5.1-linux-x64/lib/node_modules/npm/package.json",
++    "no_execution": true
++  },
++  "npm": [
++    {
++      "package": "@esbuild/linux-x64",
++      "version": "0.28.2",
++      "url": "https://registry.npmjs.org/@esbuild/linux-x64/-/linux-x64-0.28.2.tgz",
++      "integrity": "sha512-4xTZr1FUmSoQW4XIWmit3tzQrUTZM+N3P0XV8xROKYF50XfI7xeO90+1bZvNwxIufQ9hDQVRJH5YhgPVF8A/HQ==",
++      "filename": "esbuild-linux-x64-0.28.2.tgz",
++      "bytes": 4741809,
++      "sha256": "9573bb2233aab0f9ea7647d5cca9726113cc1768de61d66b17267f4db84488f6",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "cpu": [
++        "x64"
++      ],
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [],
++      "native_binaries": [
++        {
++          "member": "package/bin/esbuild",
++          "bytes": 11427952,
++          "sha256": "e1698a3d5c6c0798fee4fd3b5cc816651f460c63d390a7a26ea4beb0b1884100",
++          "elf": "ELF64 little-endian x86-64; NOT EXECUTED"
++        }
++      ],
++      "license_fallback": "frontend/portal/public/licenses/esbuild.txt and esbuild tarball MIT license; native tarball has no license member",
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/esbuild-linux-x64-0.28.2.tgz"
++    },
++    {
++      "package": "@types/react",
++      "version": "19.3.3",
++      "url": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
++      "integrity": "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==",
++      "filename": "types-react-19.3.3.tgz",
++      "bytes": 77922,
++      "sha256": "1d6df62163586f9794cfc73513343eed23ecf1b4267fd1d3e2e29bbf29234a5e",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "react/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "react/LICENSE",
++          "bytes": 1141,
++          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/types-react-19.3.3.tgz"
++    },
++    {
++      "package": "@types/react-dom",
++      "version": "19.3.0",
++      "url": "https://registry.npmjs.org/@types/react-dom/-/react-dom-19.3.0.tgz",
++      "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
++      "filename": "types-react-dom-19.3.0.tgz",
++      "bytes": 8185,
++      "sha256": "0782e1cd4af4a6a030843235a48e55dc690c36f9428b0b672dc53350806dcf21",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "react-dom/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "react-dom/LICENSE",
++          "bytes": 1141,
++          "sha256": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/types-react-dom-19.3.0.tgz"
++    },
++    {
++      "package": "@typescript/typescript-linux-x64",
++      "version": "7.0.2",
++      "url": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
++      "integrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
++      "filename": "typescript-typescript-linux-x64-7.0.2.tgz",
++      "bytes": 9669334,
++      "sha256": "7ecad6f67377e831856367ab062ef394f21506a611405bf8ac0ff039348637d3",
++      "optional": true,
++      "os": [
++        "linux"
++      ],
++      "cpu": [
++        "x64"
++      ],
++      "license": "Apache-2.0",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 9197,
++          "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
++        },
++        {
++          "member": "package/NOTICE.txt",
++          "bytes": 48860,
++          "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
++        }
++      ],
++      "native_binaries": [
++        {
++          "member": "package/lib/tsc",
++          "bytes": 24101026,
++          "sha256": "4f2de678286401759b3fb4475bafe35b8f32b4b3a07d92642bbf37eadc9b34a4",
++          "elf": "ELF64 little-endian x86-64; NOT EXECUTED"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/typescript-typescript-linux-x64-7.0.2.tgz"
++    },
++    {
++      "package": "csstype",
++      "version": "3.2.4",
++      "url": "https://registry.npmjs.org/csstype/-/csstype-3.2.4.tgz",
++      "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==",
++      "filename": "csstype-3.2.4.tgz",
++      "bytes": 146990,
++      "sha256": "398d2fefbbc0ccab66ae4d66b0398cc936f8c4647c06b7e6d423f0d2570e45fc",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 1062,
++          "sha256": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/csstype-3.2.4.tgz"
++    },
++    {
++      "package": "esbuild",
++      "version": "0.28.2",
++      "url": "https://registry.npmjs.org/esbuild/-/esbuild-0.28.2.tgz",
++      "integrity": "sha512-HKVLS8dvII+xoKW9kmqxbRKrnWEXfJJr/FZhhJmiqIB0e053QNYFqOBouTMO/k5sID4MvCiUCvv8b9M4h32wIA==",
++      "filename": "esbuild-0.28.2.tgz",
++      "bytes": 34207,
++      "sha256": "e045f94c235c7adc50e77ba2a579c7bec41b496b6b47c3a7845f7c1e19959a88",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": true,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": {
++        "esbuild": "bin/esbuild"
++      },
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE.md",
++          "bytes": 1069,
++          "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/esbuild-0.28.2.tgz"
++    },
++    {
++      "package": "fancy-canvas",
++      "version": "2.1.0",
++      "url": "https://registry.npmjs.org/fancy-canvas/-/fancy-canvas-2.1.0.tgz",
++      "integrity": "sha512-nifxXJ95JNLFR2NgRV4/MxVP45G9909wJTEKz5fg/TZS20JJZA6hfgRVh/bC9bwl2zBtBNcYPjiBE4njQHVBwQ==",
++      "filename": "fancy-canvas-2.1.0.tgz",
++      "bytes": 5970,
++      "sha256": "cf223308dce249ad87fd9a6114054c1302b3ef9cd2104968a94a27c56b92c7e2",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [],
++      "license_fallback": "frontend/portal/public/licenses/fancy-canvas.txt (verified upstream text already tracked; npm tarball has no license member)",
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/fancy-canvas-2.1.0.tgz"
++    },
++    {
++      "package": "lightweight-charts",
++      "version": "5.3.0",
++      "url": "https://registry.npmjs.org/lightweight-charts/-/lightweight-charts-5.3.0.tgz",
++      "integrity": "sha512-w16fu2/FteUkIJdgc9G2tOCKs1fwFSqnqF8+kMgHGv0uGIfcfpEJhziSaQbML1yrkbeg4nQXV3msjmhBzhLNhw==",
++      "filename": "lightweight-charts-5.3.0.tgz",
++      "bytes": 626949,
++      "sha256": "7d9e9ab2b1a91db18a916fd5d5e17d7dd19a7dc7da022fd0d23f06bdd92ecc2a",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "Apache-2.0",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 11347,
++          "sha256": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/lightweight-charts-5.3.0.tgz"
++    },
++    {
++      "package": "react",
++      "version": "19.3.1",
++      "url": "https://registry.npmjs.org/react/-/react-19.3.1.tgz",
++      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw==",
++      "filename": "react-19.3.1.tgz",
++      "bytes": 26394,
++      "sha256": "56936913918dcf1f7a6fe58784e79df54b18200a88655ce809cf5e9c4ef871aa",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 1088,
++          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/react-19.3.1.tgz"
++    },
++    {
++      "package": "react-dom",
++      "version": "19.3.1",
++      "url": "https://registry.npmjs.org/react-dom/-/react-dom-19.3.1.tgz",
++      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
++      "filename": "react-dom-19.3.1.tgz",
++      "bytes": 1410652,
++      "sha256": "8b49975821eec6311e00d2b3f4b8337923253c876517388a33f9839c61ab262e",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 1088,
++          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/react-dom-19.3.1.tgz"
++    },
++    {
++      "package": "scheduler",
++      "version": "0.28.0",
++      "url": "https://registry.npmjs.org/scheduler/-/scheduler-0.28.0.tgz",
++      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw==",
++      "filename": "scheduler-0.28.0.tgz",
++      "bytes": 10011,
++      "sha256": "302995d590e3c0a11eeb40d1d0f299c1df1800135d599d85cdd5faeb614f32d6",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "MIT",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": null,
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 1088,
++          "sha256": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/scheduler-0.28.0.tgz"
++    },
++    {
++      "package": "typescript",
++      "version": "7.0.2",
++      "url": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
++      "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
++      "filename": "typescript-7.0.2.tgz",
++      "bytes": 365612,
++      "sha256": "da2513f4b95176d6dde8b51aab7afe8a927656c9d277369793f77f7e59371c08",
++      "optional": false,
++      "os": null,
++      "cpu": null,
++      "license": "Apache-2.0",
++      "hasInstallScript": false,
++      "status": "ACQUIRED_PUBLIC_ONLY",
++      "package_json_member": "package/package.json",
++      "bin": {
++        "tsc": "./bin/tsc"
++      },
++      "archive_licenses": [
++        {
++          "member": "package/LICENSE",
++          "bytes": 9197,
++          "sha256": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47"
++        },
++        {
++          "member": "package/vendor/vscode-jsonrpc/License.txt",
++          "bytes": 1095,
++          "sha256": "ec9ee83580841e8eb687aca9867f221503809ba6426c7f876ede17d91b9fcfd0"
++        },
++        {
++          "member": "package/NOTICE.txt",
++          "bytes": 48860,
++          "sha256": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b"
++        }
++      ],
++      "cache_relative": "integration/p17-resume-20261202/portal-v2-workflow/public-artifacts/npm/typescript-7.0.2.tgz"
++    }
++  ],
++  "lock": {
++    "path": "frontend/portal/package-lock.json",
++    "sha256": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be",
++    "all_platform_entries": 56,
++    "linux_x64_install_entries": 12
++  },
++  "expected_scripts": {
++    "typecheck": "tsc --noEmit",
++    "build": "node build.mjs",
++    "build:checks": "node tests/build.mjs",
++    "test": "node --test tests/contracts.test.mjs tests/untrusted_text.test.mjs"
++  },
++  "environment": {
++    "HOME": "/scratch/portal-node-home",
++    "npm_config_userconfig": "/dev/null",
++    "npm_config_globalconfig": "/dev/null",
++    "npm_config_cache": "/scratch/npm-cache",
++    "npm_config_ignore_scripts": "true",
++    "npm_config_audit": "false",
++    "npm_config_fund": "false",
++    "npm_config_update_notifier": "false",
++    "npm_config_offline": "true"
++  },
++  "bindings": {
++    "NODE": "/opt/portal-node/node-v26.5.1-linux-x64/bin/node",
++    "NPM_CLI": "/opt/portal-node/node-v26.5.1-linux-x64/lib/node_modules/npm/bin/npm-cli.js"
++  },
++  "commands": [
++    [
++      "NODE",
++      "--version"
++    ],
++    [
++      "NODE",
++      "NPM_CLI",
++      "--version"
++    ],
++    [
++      "NODE",
++      "NPM_CLI",
++      "cache",
++      "add",
++      "--offline",
++      "--ignore-scripts",
++      "/opt/portal-node-inputs/npm/esbuild-linux-x64-0.28.2.tgz",
++      "/opt/portal-node-inputs/npm/types-react-19.3.3.tgz",
++      "/opt/portal-node-inputs/npm/types-react-dom-19.3.0.tgz",
++      "/opt/portal-node-inputs/npm/typescript-typescript-linux-x64-7.0.2.tgz",
++      "/opt/portal-node-inputs/npm/csstype-3.2.4.tgz",
++      "/opt/portal-node-inputs/npm/esbuild-0.28.2.tgz",
++      "/opt/portal-node-inputs/npm/fancy-canvas-2.1.0.tgz",
++      "/opt/portal-node-inputs/npm/lightweight-charts-5.3.0.tgz",
++      "/opt/portal-node-inputs/npm/react-19.3.1.tgz",
++      "/opt/portal-node-inputs/npm/react-dom-19.3.1.tgz",
++      "/opt/portal-node-inputs/npm/scheduler-0.28.0.tgz",
++      "/opt/portal-node-inputs/npm/typescript-7.0.2.tgz"
++    ],
++    [
++      "NODE",
++      "NPM_CLI",
++      "ci",
++      "--offline",
++      "--ignore-scripts",
++      "--include=optional",
++      "--no-audit",
++      "--no-fund"
++    ],
++    [
++      "NODE",
++      "NPM_CLI",
++      "run",
++      "typecheck"
++    ],
++    [
++      "NODE",
++      "NPM_CLI",
++      "run",
++      "build"
++    ],
++    [
++      "NODE",
++      "NPM_CLI",
++      "run",
++      "build:checks"
++    ],
++    [
++      "NODE",
++      "--test",
++      "--test-reporter=tap",
++      "tests/contracts.test.mjs"
++    ],
++    [
++      "NODE",
++      "--test",
++      "--test-reporter=tap",
++      "tests/untrusted_text.test.mjs"
++    ]
++  ],
++  "execution_copy": "Only verified frozen frontend source/public/dist, original src/trader_dash/portal_bundle.py and tests/support/journal_wait.py copied into owned scratch repo; never host node_modules/config/credentials. Frozen source remains read-only; build modifies scratch only.",
++  "source_extra_inputs": [
++    "frontend/portal/tests/build.mjs",
++    "frontend/portal/tests/contracts.test.mjs",
++    "frontend/portal/tests/untrusted_text.test.mjs",
++    "frontend/portal/tests/untrusted_text.corpus.json",
++    "tests/support/journal_wait.py",
++    "frontend/portal/tests/entry.ts",
++    "tests/support/owned_subprocess.py",
++    "tests/__init__.py",
++    "tests/support/__init__.py"
++  ],
++  "acceptance_requirements": [
++    "Full original detached clean-source pre-gate and assigned official capacity/lock",
++    "Separate fixed-step Node case/source profile/terminal receipt; no arbitrary argv or production image",
++    "Network-none install/build/tests; scripts disabled; esbuild AND TypeScript Linux optional packages required",
++    "Actual offline npm cache consumption/version/arch/dynamic-dependency/report behavior UNRUN",
++    "Compare rebuilt dist/manifest/catalog to frozen exact bundle; source must remain unchanged",
++    "Capture every fixed-step exit and exact final TAP pass/fail/error/skip counts plus terminal owned container/child cleanup; missing/changed/unproved means UNKNOWN/INFRA",
++    "No full-B/browser/native/phase credit from component-only result"
++  ],
++  "dockerfile": {
++    "proposed_path": "scripts/linux-portal-node-runner.Dockerfile",
++    "sha256": "c15db3f42c1f31c927a7febe601322f322a6c3e38e2462905f4ea2178a98ba02",
++    "embedded_python_compile": "PASS_STATIC_ONLY"
++  },
++  "proposed_path": "deps/profiles/portal-v2-node-amd64.json",
++  "staged_basename": "portal-v2-node-amd64.json",
++  "terminal_count_rule": "Each actual fixed TAP invocation has one nonzero complete plan and exact pass/fail/cancelled/skipped/todo counts; untrusted_text must execute95 original tests. Contracts count comes from actual TAP, never a guessed total. Missing/changed/partial/skip/cleanup proof means INFRA/UNKNOWN.",
++  "source_head": "5bb02bfdf17103d378fdc90192eb68faa19f4431",
++  "immutable_inputs_record": {
++    "file": "immutable-inputs.json",
++    "sha256": "fc5bfc5f4d6081be4a5f9c654004cbf94fffe2de0dc32fe6186e68ac50eac2a3"
++  },
++  "source_inputs_sha256": {
++    "frontend/portal/.gitattributes": "ed7c409de50a1c538b9f7b8caf92a571a069203d2739d573735c817c9c3fda8a",
++    "frontend/portal/.npmrc": "c47d533dc7f60ac4c158cc7719951332c86bcb9729fefc1883c37add3c91ad86",
++    "frontend/portal/build.mjs": "48f38005127db84a09217b9220fc835efedc96c834ecc93a17ee435e32fffdc0",
++    "frontend/portal/dist/THIRD-PARTY-NOTICES.txt": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec",
++    "frontend/portal/dist/assets.manifest.json": "58f64a09cddf373ea07f27b2d15427f47364f396a9229861ac48b989543b3548",
++    "frontend/portal/dist/assets/chunk-CILUXAR6.js": "19ae72aa33d8ced5f3a3d369a2dc4245b10e23eb5c2c1a9e7c9c917de86e4ea3",
++    "frontend/portal/dist/assets/chunk-IB3OMPMT.js": "11247d28c5c2fb3d976002c2b55fecb6ba19fd88153e11d2c7af5832fd6ff331",
++    "frontend/portal/dist/assets/portal-GFAFOHKS.css": "4af50d5f46c0bccd5cf1ba311ffe6e86898cd04de298a110c358ad5a013198e3",
++    "frontend/portal/dist/assets/portal-OWU2GH5T.js": "72936791ff6c44d9442056cf4a56ffc9ff339a61eff9f48110895399271ad4fe",
++    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
++    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
++    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
++    "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
++    "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
++    "frontend/portal/dist/index.html": "5223e9d623d57a836c73565e3d24bdee3c3d7a52319a3976bacbf903e9d2a76c",
++    "frontend/portal/dist/licenses/csstype.txt": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e",
++    "frontend/portal/dist/licenses/esbuild.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
++    "frontend/portal/dist/licenses/fancy-canvas.txt": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18",
++    "frontend/portal/dist/licenses/ibm-plex-sans-arabic.OFL.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
++    "frontend/portal/dist/licenses/lightweight-charts.NOTICE": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
++    "frontend/portal/dist/licenses/lightweight-charts.txt": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
++    "frontend/portal/dist/licenses/noto-naskh-arabic.OFL.txt": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
++    "frontend/portal/dist/licenses/react-dom.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
++    "frontend/portal/dist/licenses/react.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
++    "frontend/portal/dist/licenses/scheduler.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
++    "frontend/portal/dist/licenses/tslib.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
++    "frontend/portal/dist/licenses/types-react-dom.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
++    "frontend/portal/dist/licenses/types-react.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
++    "frontend/portal/dist/licenses/typescript.NOTICE": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b",
++    "frontend/portal/dist/licenses/typescript.txt": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47",
++    "frontend/portal/font-sources.json": "4ab25ffdebf1f1a649d093310e62776808eb18122510da42356003e36a6b4b26",
++    "frontend/portal/header-contract.json": "53715743a05710fa4be50e79318a31688c553b84b77185c0a8ac30ca723481ef",
++    "frontend/portal/index.html": "a77ac813a958ce8864067dee0d61f9d724de4d6c73f151d77ace456271e6f61b",
++    "frontend/portal/package-lock.json": "d5b111ebf79b74a47e018968166432e2827276f158393dca6080d099aa0118be",
++    "frontend/portal/package.json": "61bb2a49f3adf79f464e86bbca18ba68174392be43bd5908ce7d9e2fb8c62764",
++    "frontend/portal/public/THIRD-PARTY-NOTICES.txt": "5b04f6d7e5659afbe08984358897dfd59d6e3407218dc5f90ebad715183153ec",
++    "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
++    "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
++    "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
++    "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
++    "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
++    "frontend/portal/public/licenses/csstype.txt": "11d55bd4541c75ee7879547ac49089c489163dae49551389713c3d026cab383e",
++    "frontend/portal/public/licenses/esbuild.txt": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
++    "frontend/portal/public/licenses/fancy-canvas.txt": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18",
++    "frontend/portal/public/licenses/ibm-plex-sans-arabic.OFL.txt": "7e6b2818edbd8f6a01ae80641cc8f16a51080d08fb4e532be3a0b6f74adb07da",
++    "frontend/portal/public/licenses/lightweight-charts.NOTICE": "f76c6afab94884448f0426e30d6e9d555ca7247894cd3484e477d2f87513036e",
++    "frontend/portal/public/licenses/lightweight-charts.txt": "70c9d5382506dd184465425c08a99ad9bd6d9ac1313c252968ba0b585e5ef823",
++    "frontend/portal/public/licenses/noto-naskh-arabic.OFL.txt": "a7a5a25eb188bf1cd96982030d53e23c33485c69b1044a562254226857ee13af",
++    "frontend/portal/public/licenses/react-dom.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
++    "frontend/portal/public/licenses/react.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
++    "frontend/portal/public/licenses/scheduler.txt": "da6d3703ed11cbe42bd212c725957c98da23cbff1998c05fa4b3d976d1a58e93",
++    "frontend/portal/public/licenses/tslib.txt": "210b19e543130388c68654b7497e967119ce17145f66ab7d85688fbd70f08751",
++    "frontend/portal/public/licenses/types-react-dom.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
++    "frontend/portal/public/licenses/types-react.txt": "c2cfccb812fe482101a8f04597dfc5a9991a6b2748266c47ac91b6a5aae15383",
++    "frontend/portal/public/licenses/typescript.NOTICE": "f5c708b59114507b8b27b48181b6883d106bbca0c1634bbee45b5e344237b66b",
++    "frontend/portal/public/licenses/typescript.txt": "a7d00bfd54525bc694b6e32f64c7ebcf5e6b7ae3657be5cc12767bce74654a47",
++    "frontend/portal/src/AccountPanel.tsx": "6dd3ca3b07bf9633f9f80c6b2f59373f0ff4dd2c28f41045281d44f832fc2ea9",
++    "frontend/portal/src/App.tsx": "58bdfd75c426e6f97ab24cebbf5b73ae9baa3fae54cae3b1c3ec3333b53502c7",
++    "frontend/portal/src/Chart.tsx": "a6c22ac2a8c2784aa56bebc3d89e84d8036a031c7ae8a3e34d4c5b5cf87108e9",
++    "frontend/portal/src/LearningPanel.tsx": "2304c41df9dc5981100cc65460255baa2b2bfdf37f7fe6c1a577e1e9200ed618",
++    "frontend/portal/src/account.ts": "aa0af940a9f14e2001d898046f2d8b8691524ed050126ccb5fb43638754c06c5",
++    "frontend/portal/src/api.ts": "8c237d84208943da6447cb49731ee942d77ee07e2f5fbae69746356559e6baea",
++    "frontend/portal/src/assets.d.ts": "35d26ea66c86da9701e4f4b467913481ffeae910761cea34c775c5dacb7f8eaa",
++    "frontend/portal/src/fonts.css": "bbd575772a1a99d07e76cd38f6bb5c4d530c753bcb0169a7c40b564c24c60ab0",
++    "frontend/portal/src/freshness.ts": "6e21c2f7da54efe4712821607da8ebca00a4c6752927fd37bbc22d7b9713cc70",
++    "frontend/portal/src/i18n.ts": "c1762d936c56d3ccf61b94093a5e59d92aac2fdcd537e6fde0f4b58de5a99263",
++    "frontend/portal/src/json.ts": "9b23736c29b3daf91985db88fa49cdec581cd4e910f5d67787ef2374270d31e1",
++    "frontend/portal/src/learning.ts": "ec4aa61543842a550c4af11a6578a88e524adad23a8feff6ab1f5e6b862531a1",
++    "frontend/portal/src/main.tsx": "103eb4fbb15ebc35c0959d171fed2cbdb260deea1fa52dd1fafee67695482d4e",
++    "frontend/portal/src/portal.css": "fb7839ec5bc0277b222ec5a358421f4899cb5cc64f7333fccde798ac3bcea169",
++    "frontend/portal/src/protocol.ts": "5674f322099ef78c0a2e32f699326814a58982cee50ef7e32b173e41186bc280",
++    "frontend/portal/src/stream.ts": "de233041ea44241a0de6100dd3c97a7122c13f546cd2f340866fbf1995d34968",
++    "frontend/portal/src/untrusted_text.ts": "4f4894e0cecb71f9c6100fbe81b91af214b3120c42faa0c904e9f4809d777200",
++    "frontend/portal/tests/build.mjs": "54f2cc9036f5386ebb66b544d314b5a0b522f2750a8e97e7e3954831012ffd1e",
++    "frontend/portal/tests/contracts.test.mjs": "64279c9259070fdc1a74c9ab869c2b24b5903b9cca9bf0a3ae0328c147e478f0",
++    "frontend/portal/tests/untrusted_text.corpus.json": "be9385760d250e243505f96f332dd0c05380968fb53c3d08e6c63af20eaf08dc",
++    "frontend/portal/tests/untrusted_text.test.mjs": "269505139a1effd1212a117794b6c037b9204830081e59e59cdae47e725b09a1",
++    "frontend/portal/tsconfig.json": "9972d1892d9800c4534c4b126b209b37a3924150b0dc594a8edf70a360cbed62",
++    "src/trader_dash/portal_bundle.py": "fc1ca19f6324d307cfe2c4fa15cfffceb6be359a8fd3cd08398504d29ebdde73",
++    "tests/support/journal_wait.py": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820",
++    "frontend/portal/tests/entry.ts": "6389699b754cf9a876365e469d36c265b852c9eaaaad4c9597e60b523e4a0434",
++    "tests/support/owned_subprocess.py": "e9b48695cde702ad8e7371c6012ec9dd32d63d7f0dc1c7e1907c950f8b8c66c0",
++    "tests/__init__.py": "45870a507dc767166f9a8462031b8a059f9bf55fdb223f03d065a845a55f2c48",
++    "tests/support/__init__.py": "30b4020cbd6ec73a2cf7372f0bc2bfb10362897ff822eb76de165fe851784cb5"
++  },
++  "node_source_metadata_sha256": "598a99f67678add870436c3cfdd865135ca54e0c5f886adad1d31c55aee33bf7",
++  "input_profile_origin": {
++    "path": "portal-v2-workflow/node-input-profile.json",
++    "sha256": "da332c978a60292a5025e2e95311eb51a38dc3ee1d99497ff926000f0905a61f",
++    "unchanged": true
++  },
++  "proposal_source_head": "3bb4e292cffdffaa3eba8f39c2db530e3c172bb4",
++  "node_artifact": {
++    "filename": "node-v26.5.1-linux-x64.tar.xz",
++    "bytes": 33410380,
++    "sha256": "cc7b3484ade63bd203a9d304f21ec37a3b622b988d7bdecf1dc4d68fc44a91b7",
++    "cache_relative": "integration/p17-resume-20261202/public-artifacts/node/node-v26.5.1-linux-x64.tar.xz"
++  },
++  "node_license_artifact": {
++    "filename": "node-v26.5.1.LICENSE",
++    "bytes": 157606,
++    "sha256": "148eacf7863ef4329224a29398623077200a27194aa075569faf4a0a85566ca5",
++    "cache_relative": "integration/p17-resume-20261202/public-artifacts/node/node-v26.5.1.LICENSE"
++  },
++  "source_license_inputs": [
++    {
++      "filename": "esbuild.txt",
++      "bytes": 1069,
++      "sha256": "b40ec5baec7bb34fa5b1c09521fa3cd52d5fad7adafed74932a2010d3612a681",
++      "source_path": "frontend/portal/public/licenses/esbuild.txt",
++      "cache_relative": "integration/p17-resume-20261202/portal-node-workflow/public-artifacts/licenses/esbuild.txt"
++    },
++    {
++      "filename": "fancy-canvas.txt",
++      "bytes": 1060,
++      "sha256": "52d2ba0c8f8f4532bd524358d679693ff3dd9e40c56fe0c0c63061ed0733aa18",
++      "source_path": "frontend/portal/public/licenses/fancy-canvas.txt",
++      "cache_relative": "integration/p17-resume-20261202/portal-node-workflow/public-artifacts/licenses/fancy-canvas.txt"
++    }
++  ],
++  "control": {
++    "path": "scripts/linux_portal_node_control.py",
++    "sha256": "e020d0e62b5836b467c89cd7df6583291f812beeaa07ed99cb7d988648c32dc3"
++  }
++}
+--- /dev/null
++++ b/tests/unit/scaffold/test_portal_node_case.py
+@@ -0,0 +1,191 @@
++"""UNRUN Linux controls for the actual proposed closed helper; never Node qualification DATA."""
++
++from __future__ import annotations
++
++import copy
++import json
++import sys
++
++import pytest
++from scripts import linux_portal_node_control as subject
++
++from tests.conftest import PROJECT_ROOT
++from tests.support.owned_subprocess import WAIT_S, DescendantOwner, run_owned
++
++
++@pytest.fixture
++def profile() -> dict:
++    return json.loads((PROJECT_ROOT / "deps/profiles/portal-v2-node-amd64.json").read_bytes())
++
++
++def tap(count: int, failed: int = 0) -> str:
++    return (
++        f"TAP version 13\n1..{count}\n# tests {count}\n# suites 0\n"
++        f"# pass {count - failed}\n# fail {failed}\n# cancelled 0\n# skipped 0\n# todo 0\n"
++    )
++
++
++def report(profile: dict) -> dict:
++    """Explicit simulated controller telemetry only; no real Node/image result is inferred."""
++    result = {
++        "case": "portal-v2-contracts",
++        "machine": "x86_64",
++        "sessions_closed": True,
++        "container_removed": True,
++        "auto_remove_requested": True,
++        "timed_out": False,
++        "container_exit": 0,
++        "source_inputs_sha256": profile["source_inputs_sha256"],
++        "rebuilt": {
++            "exact_bytes": True,
++            "manifest_sha256": profile["source_inputs_sha256"][
++                "frontend/portal/dist/assets.manifest.json"
++            ],
++            "catalog_sha256": profile["source_inputs_sha256"]["src/trader_dash/portal_bundle.py"],
++        },
++        "steps": {
++            name: {"argv": list(argv), "exit": 0, "output_sha256": "a" * 64, "output_bytes": 128}
++            for name, argv in subject.commands(profile).items()
++        },
++    }
++    for name, count in (("contracts", 1), ("untrusted-text", 95)):
++        result["steps"][name]["tap"] = subject.tap(tap(count), 0)
++    return result
++
++
++def test_fixed_commands_include_every_actual_package_test_once_and_remain_offline(
++    profile: dict,
++) -> None:
++    commands = subject.commands(profile)
++    assert tuple(commands) == (
++        "node-version",
++        "npm-version",
++        "cache-add",
++        "npm-ci",
++        "typecheck",
++        "build",
++        "build-checks",
++        "contracts",
++        "untrusted-text",
++    )
++    node = "/opt/portal-node/node-v26.5.1-linux-x64/bin/node"
++    npm = "/opt/portal-node/node-v26.5.1-linux-x64/lib/node_modules/npm/bin/npm-cli.js"
++    assert commands["npm-ci"] == (
++        node,
++        npm,
++        "ci",
++        "--offline",
++        "--ignore-scripts",
++        "--include=optional",
++        "--no-audit",
++        "--no-fund",
++    )
++    assert commands["contracts"] == (
++        node,
++        "--test",
++        "--test-reporter=tap",
++        "tests/contracts.test.mjs",
++    )
++    assert commands["untrusted-text"] == (
++        node,
++        "--test",
++        "--test-reporter=tap",
++        "tests/untrusted_text.test.mjs",
++    )
++    assert len(profile["npm"]) == 12
++    assert "frontend/portal/tests/entry.ts" in profile["source_inputs_sha256"]
++    assert profile["environment"]["npm_config_userconfig"] == "/dev/null"
++    assert profile["environment"]["npm_config_globalconfig"] == "/dev/null"
++
++
++@pytest.mark.parametrize(
++    "malformed",
++    [
++        tap(95) + "# tests 95\n",
++        tap(0),
++        tap(95).replace("# skipped 0", "# skipped 1"),
++        tap(95).replace("1..95", "1..94"),
++        tap(95).replace("# cancelled 0\n", ""),
++    ],
++)
++def test_missing_duplicate_skip_partial_and_disagreeing_tap_counts_refuse(malformed: str) -> None:
++    with pytest.raises(subject.NodeInfraError):
++        subject.tap(malformed, 0)
++
++
++def test_actual_tap_failure_is_red_data_and_does_not_become_pass() -> None:
++    assert subject.tap(tap(95, 1), 1)["fail"] == 1
++    with pytest.raises(subject.NodeInfraError):
++        subject.tap(tap(95, 1), 0)
++
++
++@pytest.mark.parametrize(
++    "fault",
++    [
++        "command",
++        "source",
++        "step",
++        "sessions",
++        "container",
++        "timeout",
++        "manifest",
++        "catalog",
++        "skip",
++        "untrusted94",
++        "duplicatecounts",
++        "exit",
++    ],
++)
++def test_terminal_controller_refuses_every_unproved_boundary(profile: dict, fault: str) -> None:
++    original = report(profile)
++    assert subject.terminal(original, profile)
++    broken = copy.deepcopy(original)
++    if fault == "command":
++        broken["steps"]["npm-ci"]["argv"].remove("--offline")
++    elif fault == "source":
++        del broken["source_inputs_sha256"]["frontend/portal/tests/entry.ts"]
++    elif fault == "step":
++        del broken["steps"]["contracts"]
++    elif fault == "sessions":
++        broken["sessions_closed"] = False
++    elif fault == "container":
++        broken["container_removed"] = False
++    elif fault == "timeout":
++        broken["timed_out"] = True
++    elif fault == "manifest":
++        broken["rebuilt"]["manifest_sha256"] = "b" * 64
++    elif fault == "catalog":
++        broken["rebuilt"]["catalog_sha256"] = "b" * 64
++    elif fault == "skip":
++        broken["steps"]["untrusted-text"]["tap"]["skipped"] = 1
++    elif fault == "untrusted94":
++        broken["steps"]["untrusted-text"]["tap"] = subject.tap(tap(94), 0)
++    elif fault == "duplicatecounts":
++        broken["steps"]["contracts"]["tap"]["unrecognised"] = 1
++    else:
++        broken["container_exit"] = 1
++    assert not subject.terminal(broken, profile)
++    assert subject.terminal(original, profile)
++
++
++def test_real_session_relay_bounds_output_and_reaps_original_owner() -> None:
++    """Linux-only executable control, not run by this Windows preparation task."""
++    payload = "import sys;sys.stdout.buffer.write(b'x'*(4*1024*1024+1))"
++    compile(payload, "closed-relay-output-control", "exec")
++    owner = DescendantOwner()
++    try:
++        done = run_owned(
++            [sys.executable, "-I", "-c", subject.RELAY, sys.executable, "-I", "-c", payload],
++            timeout_s=WAIT_S,
++            owner=owner,
++        )
++        assert done.returncode == 73
++        assert 4_194_304 <= len(done.stdout.encode()) <= 4_194_400
++        assert done.stdout.endswith("PORTAL_NODE_OUTPUT_LIMIT\n")
++    finally:
++        owner.close()
++    assert owner.closed
++
++
++def test_relay_syntax_is_compiled_before_any_future_child() -> None:
++    assert compile(subject.RELAY, "closed-relay-control", "exec")

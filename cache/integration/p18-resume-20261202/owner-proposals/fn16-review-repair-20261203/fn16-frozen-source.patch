@@ -1,0 +1,405 @@
+--- a/src/trader_safebox/consent/permissions.py
++++ b/src/trader_safebox/consent/permissions.py
+@@ -86,6 +86,7 @@
+     outcome: Outcome
+     ip_bound: bool = True
+     fingerprint: str | None = None
++    signing_fingerprint_sha256: str | None = None
+ 
+ 
+ @dataclass(frozen=True, slots=True, kw_only=True)
+@@ -275,7 +276,7 @@
+     *,
+     key_fingerprint_sha256: str | None = None,
+ ) -> PermissionRead:
+-    """One permission read's outcome from its HTTP status (None: no answer) and body."""
++    """Prefer the signed account UID; a public SPKI fallback is only a key baseline."""
+     if status is None or status >= HTTP_SERVER_ERROR or status in {HTTP_TOO_MANY, HTTP_TEAPOT}:
+         return PermissionRead(outcome=Outcome.READ_FAILED)
+     try:
+@@ -298,7 +299,10 @@
+         )
+         read = replace(
+             read,
+-            fingerprint=f"key:sha256:{key_fingerprint_sha256}" if valid else None,
++            fingerprint=(
++                (read.fingerprint or f"key:sha256:{key_fingerprint_sha256}") if valid else None
++            ),
++            signing_fingerprint_sha256=key_fingerprint_sha256 if valid else None,
+         )
+     return read
+ 
+@@ -328,6 +332,7 @@
+     mailed_ns: int | None = None
+     fingerprint: str | None = None
+     observed_fingerprint: str | None = None
++    observed_signing_fingerprint_sha256: str | None = None
+     identity_read_ns: int | None = None
+     fingerprint_ok: bool = False
+     ip_bound: bool = True
+@@ -388,6 +393,7 @@
+         slot.next_read_ns = at_ns + NORMAL_NS
+         slot.ip_bound = read.ip_bound
+         slot.observed_fingerprint = read.fingerprint or None
++        slot.observed_signing_fingerprint_sha256 = read.signing_fingerprint_sha256
+         slot.identity_read_ns = at_ns
+         slot.fingerprint_ok = (
+             slot.fingerprint is not None
+--- a/src/trader_safebox/consent/live.py
++++ b/src/trader_safebox/consent/live.py
+@@ -72,6 +72,8 @@
+     VenueSwitches,
+     targets,
+ )
++from trader_safebox.gate.admission import AcceptedConnection
++from trader_safebox.gate.web import Devices, require_web_lease
+ from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTx
+ from trader_safebox.mail.budget import DAY_NS
+ from trader_safebox.mail.identity import Identity, MailIdentity
+@@ -375,43 +377,59 @@
+         accounts = self._accounts
+         return None if accounts is None else accounts.identity_change(venue)
+ 
+-    def account_approve(self, venue: Venue, fingerprint: str, *, peer: str) -> None:
+-        """His paired page's existing account.approve; no automatic baseline at boot or read."""
+-        if peer != WEB_PEER:
+-            raise ActPeerError("account approval only through web.sock")
++    def account_approve(
++        self,
++        venue: Venue,
++        fingerprint: str,
++        *,
++        lease: AcceptedConnection,
++        cookie: str,
++        devices: Devices,
++    ) -> None:
++        """The current paired device approves inside the original ledger transaction."""
++        require_web_lease(lease, "account.approve")
+         with self._act:
+             accounts = self._accounts
+             if accounts is None or accounts.observed_identity(venue) != fingerprint:
+                 raise ActRefusedError("IDENTITY", (venue,))
+-            if self._account_baselines.get(venue) == fingerprint:
+-                return
++            unchanged = self._account_baselines.get(venue) == fingerprint
+             content = {
+                 "format": "VENUE_IDENTITY_V1",
+                 "venue": venue.value,
+                 "fingerprint": fingerprint,
+             }
+-            with self._ledger.atomic() as tx:
++            with self._ledger.transaction() as tx:
+                 now = self._clock.now_utc_ns()
+-                opened = self.approvals.open(tx, ApprovalKind.ACCOUNT_CHANGE, content, now_ns=now)
+-                self.approvals.decide(
+-                    tx,
+-                    opened.approval_id,
+-                    content=content,
+-                    shown_fingerprint=opened.fingerprint,
+-                    approve=True,
+-                    now_ns=now,
+-                )
+-                self.outbox.queue(
+-                    tx,
+-                    "RECEIPT_APPROVAL",
+-                    {
+-                        "approval_kind": ApprovalKind.ACCOUNT_CHANGE.value,
+-                        "fingerprint": opened.fingerprint,
+-                        "decision": APPROVED,
+-                    },
+-                )
+-            # Never hold the guard lock across SQLite I/O. If a new read completed
+-            # meanwhile, baseline recomputes equality and keeps that new identity held.
++                devices.require_in(tx, cookie, now)
++                require_web_lease(lease, "account.approve")
++                if not unchanged:
++                    opened = self.approvals.open(
++                        tx, ApprovalKind.ACCOUNT_CHANGE, content, now_ns=now
++                    )
++                    self.approvals.decide(
++                        tx,
++                        opened.approval_id,
++                        content=content,
++                        shown_fingerprint=opened.fingerprint,
++                        approve=True,
++                        now_ns=now,
++                    )
++                    self.outbox.queue(
++                        tx,
++                        "RECEIPT_APPROVAL",
++                        {
++                            "approval_kind": ApprovalKind.ACCOUNT_CHANGE.value,
++                            "fingerprint": opened.fingerprint,
++                            "decision": APPROVED,
++                        },
++                    )
++                # A wait or completed SQL does not preserve device or lease validity.
++                devices.require_in(tx, cookie, self._clock.now_utc_ns())
++                require_web_lease(lease, "account.approve")
++            if unchanged:
++                return
++            # The guard never holds its lock across SQLite I/O. A newer observed
++            # account still differs from this committed baseline and remains held.
+             self._account_baselines[venue] = fingerprint
+             accounts.baseline(venue, fingerprint)
+             self._changed()
+--- a/src/trader_safebox/consent/acts.py
++++ b/src/trader_safebox/consent/acts.py
+@@ -30,6 +30,7 @@
+ )
+ from trader_safebox.consent.venues import ALL_VENUES, WEB_PEER
+ from trader_safebox.gate.admission import AcceptedConnection
++from trader_safebox.gate.web import DeviceError, Devices, LeaseWebHandler
+ from trader_safebox.ledger import Ledger, LedgerKind
+ from trader_safebox.mail.identity import IdentityError
+ from trader_safebox.mail.templates import MailSchemaError
+@@ -93,11 +94,13 @@
+         active: Callable[[], Collection[Venue]],
+         release_sha256: Callable[[], str] = lambda: "",
+         activate: KeyActivation | None = None,
++        devices: Devices | None = None,
+     ) -> None:
+         self._consent = consent
+         self._active = active
+         self._release = release_sha256
+         self._keys: KeyActivation = activate or NoKeys()
++        self._devices = devices
+ 
+     def handlers(self) -> Mapping[str, WebHandler]:
+         return MappingProxyType(
+@@ -106,12 +109,14 @@
+                 "golive": self.golive,
+                 "start": self.start,
+                 "key.activate": self.key_activate,
+-                "account.approve": self.account_approve,
+                 "mail.recipient.save": self.recipient_save,
+                 "sb.approve": lambda args: self.decide(args, approve=True),
+                 "sb.reject": lambda args: self.decide(args, approve=False),
+             }
+         )
++
++    def lease_handlers(self) -> Mapping[str, LeaseWebHandler]:
++        return MappingProxyType({"account.approve": self.account_approve})
+ 
+     def ceilings_save(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+         """{numbers, version}: version is the one he saw (a stale page is refused)."""
+@@ -179,13 +184,20 @@
+             return {"refused": "KEY_SWAP"}
+         return {"v": name, "venue_switch": self._consent.switch_state(venue).value}
+ 
+-    def account_approve(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
++    def account_approve(
++        self, lease: AcceptedConnection, cookie: str, args: Mapping[str, object]
++    ) -> Mapping[str, object] | None:
+         name = _venue(args.get("v"), all_ok=False)
+         fingerprint = args.get("fingerprint")
+         if set(args) != {"v", "fingerprint"} or name is None or type(fingerprint) is not str:
+             return None
+-        try:
+-            self._consent.account_approve(Venue(name), fingerprint, peer=WEB_PEER)
++        devices = self._devices
++        if devices is None:
++            raise DeviceError("paired device unavailable")
++        try:
++            self._consent.account_approve(
++                Venue(name), fingerprint, lease=lease, cookie=cookie, devices=devices
++            )
+         except ActRefusedError:
+             return {"refused": "IDENTITY"}
+         return {"v": name, "approved": True}
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -749,13 +749,14 @@
+         active=lambda: {v for v in Venue if ready(v)},
+         release_sha256=seams.release_sha256,
+         activate=seams.key_activation,
++        devices=web.devices,
+     )
+     return serve_web(
+         _unique(acts.handlers(), his.handlers(), web.pairing.device_handlers()),
+         web.devices,
+         ledger,
+         clock,
+-        lease_handlers=None if charter is None else charter.handlers(),
++        lease_handlers=_unique(his.lease_handlers(), {} if charter is None else charter.handlers()),
+         no_device=web.pairing.web_handlers(),
+     )
+ 
+--- a/src/trader_safebox/approve/fingerprints.py
++++ b/src/trader_safebox/approve/fingerprints.py
+@@ -23,7 +23,7 @@
+ from enum import StrEnum
+ from typing import Final
+ 
+-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
++from trader_safebox.ledger import Ledger, LedgerKind, LedgerTransaction, LedgerTx
+ 
+ FINGERPRINT_HEX: Final = 8
+ EXPIRY_NS: Final = 30 * 86_400 * 1_000_000_000
+@@ -88,6 +88,27 @@
+     return content_sha256(content)[:FINGERPRINT_HEX]
+ 
+ 
++def _rows(
++    transaction: LedgerTx | LedgerTransaction,
++    statement: str,
++    parameters: tuple[object, ...] = (),
++) -> tuple[tuple[object, ...], ...]:
++    if isinstance(transaction, LedgerTransaction):
++        return transaction.rows(statement, parameters)
++    return tuple(transaction.execute(statement, parameters))
++
++
++def _change(
++    transaction: LedgerTx | LedgerTransaction,
++    statement: str,
++    parameters: tuple[object, ...] = (),
++) -> None:
++    if isinstance(transaction, LedgerTransaction):
++        transaction.change(statement, parameters)
++    else:
++        transaction.execute(statement, parameters)
++
++
+ class Approvals:
+     """sbox.db approval: the open items he may decide on the paired page."""
+ 
+@@ -96,15 +117,21 @@
+         with ledger.atomic() as tx:
+             tx.execute(_TABLE)
+ 
+-    def _open_counts(self, tx: LedgerTx, now_ns: int) -> dict[str, int]:
+-        found = tx.execute(
++    def _open_counts(self, tx: LedgerTx | LedgerTransaction, now_ns: int) -> dict[str, int]:
++        found = _rows(
++            tx,
+             "SELECT kind, COUNT(*) FROM approval WHERE state = ? AND expires_ns > ? GROUP BY kind",
+             (OPEN_STATE, now_ns),
+         )
+         return {str(kind): int(str(count)) for kind, count in found}
+ 
+     def open(
+-        self, tx: LedgerTx, kind: ApprovalKind, content: Mapping[str, object], *, now_ns: int
++        self,
++        tx: LedgerTx | LedgerTransaction,
++        kind: ApprovalKind,
++        content: Mapping[str, object],
++        *,
++        now_ns: int,
+     ) -> Opened:
+         """A new item inside ``tx`` (the caller queues APPROVAL_NEEDED in the same one)."""
+         counts = self._open_counts(tx, now_ns)
+@@ -115,7 +142,8 @@
+         approval_id = "apv_" + secrets.token_hex(8)
+         sha = content_sha256(content)
+         expires = now_ns + EXPIRY_NS
+-        tx.execute(
++        _change(
++            tx,
+             "INSERT INTO approval (approval_id, kind, content, content_sha256, opened_ns, "
+             "expires_ns, state, decided_ns) VALUES (?, ?, ?, ?, ?, ?, ?, 0)",
+             (approval_id, kind.value, canonical(content), sha, now_ns, expires, OPEN_STATE),
+@@ -128,7 +156,7 @@
+ 
+     def decide(
+         self,
+-        tx: LedgerTx,
++        tx: LedgerTx | LedgerTransaction,
+         approval_id: object,
+         *,
+         content: Mapping[str, object],
+@@ -139,7 +167,8 @@
+         """His decision inside ``tx``: bound to the stored content, single use, unexpired."""
+         if type(approval_id) is not str or type(shown_fingerprint) is not str:
+             raise ApprovalError("FORGED")
+-        found = tx.execute(
++        found = _rows(
++            tx,
+             "SELECT kind, content_sha256, expires_ns, state FROM approval WHERE approval_id = ?",
+             (approval_id,),
+         )
+@@ -155,7 +184,8 @@
+         if shown_fingerprint != str(sha)[:FINGERPRINT_HEX]:
+             raise ApprovalError("FINGERPRINT")
+         decision = APPROVED if approve else REJECTED
+-        tx.execute(
++        _change(
++            tx,
+             "UPDATE approval SET state = ?, decided_ns = ? WHERE approval_id = ? AND state = ?",
+             (decision, now_ns, approval_id, OPEN_STATE),
+         )
+--- a/src/trader_safebox/mail/queue.py
++++ b/src/trader_safebox/mail/queue.py
+@@ -20,7 +20,7 @@
+ from dataclasses import dataclass
+ from typing import Final
+ 
+-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
++from trader_safebox.ledger import Ledger, LedgerKind, LedgerTransaction, LedgerTx
+ from trader_safebox.mail.budget import (
+     DAY_NS,
+     Decision,
+@@ -72,6 +72,27 @@
+     state: str
+ 
+ 
++def _rows(
++    transaction: LedgerTx | LedgerTransaction,
++    statement: str,
++    parameters: tuple[object, ...] = (),
++) -> tuple[tuple[object, ...], ...]:
++    if isinstance(transaction, LedgerTransaction):
++        return transaction.rows(statement, parameters)
++    return tuple(transaction.execute(statement, parameters))
++
++
++def _change(
++    transaction: LedgerTx | LedgerTransaction,
++    statement: str,
++    parameters: tuple[object, ...] = (),
++) -> None:
++    if isinstance(transaction, LedgerTransaction):
++        transaction.change(statement, parameters)
++    else:
++        transaction.execute(statement, parameters)
++
++
+ class Outbox:
+     """sbox.db outbox (thread safe through the ledger's lock)."""
+ 
+@@ -84,7 +105,7 @@
+ 
+     def _insert(
+         self,
+-        tx: LedgerTx,
++        tx: LedgerTx | LedgerTransaction,
+         template_id: str,
+         fields: Mapping[str, str],
+         *,
+@@ -93,17 +114,23 @@
+         condition: str,
+         also_to: str,
+     ) -> int:
+-        tx.execute(
++        _change(
++            tx,
+             "INSERT INTO outbox (template_id, fields, source, urgent, condition, also_to, state, "
+             "lane, queued_ns, done_ns) VALUES (?, ?, ?, ?, ?, ?, ?, '', ?, 0)",
+             (template_id, json.dumps(dict(fields), sort_keys=True, ensure_ascii=False),
+              source.value, int(urgent), condition, also_to, QUEUED, self._clock.now_utc_ns()),
+         )  # fmt: skip
+-        found = tx.execute("SELECT last_insert_rowid()")
++        found = _rows(tx, "SELECT last_insert_rowid()")
+         return int(str(found[0][0]))
+ 
+     def queue(
+-        self, tx: LedgerTx, template_id: str, fields: Mapping[str, object], *, also_to: str = ""
++        self,
++        tx: LedgerTx | LedgerTransaction,
++        template_id: str,
++        fields: Mapping[str, object],
++        *,
++        also_to: str = "",
+     ) -> int:
+         """sbox's own mail (a receipt, a notice) inside the act's transaction ``tx``."""
+         template = self.templates.get(template_id)

@@ -1,0 +1,214 @@
+{
+  "schema": "p17.current-parent-composition-source.v1",
+  "status": "CACHE_ONLY_REVIEW_READY_BEHAVIOR_UNRUN",
+  "canonical_actual_parents": {
+    "qualify.py": "1c77adb7ee7fda6e12426556f2b7a5b24b9c5edd384380e4882174de0932a6c5",
+    "run_with_receipt.py": "11b80bd44d2ecc0471125469c08ba1a318247533b233529ea2f9d1560865e274"
+  },
+  "pregate_sha256": "5ff22e4583645fa46205dce7f29df481fd903937d7838fb265cc1c1ef225f634",
+  "composition": {
+    "qualify.py": {
+      "non_overlapping_content_edits": {
+        "current_p6": 10,
+        "browser": 2,
+        "node": 13
+      },
+      "automatic_conflicts": [],
+      "explicit_resolution": "early named Node/browser/native pair refusal before allocation/child"
+    },
+    "run_with_receipt.py": {
+      "non_overlapping_content_edits": {
+        "current_p6": 3,
+        "browser": 12,
+        "node": 11
+      },
+      "automatic_conflicts": [],
+      "explicit_resolution": "early named Node/browser/native pair refusal before allocation/child"
+    }
+  },
+  "preservation": {
+    "qualify.py": {
+      "changed_existing_nodes": [
+        "options",
+        "archive_logs",
+        "main"
+      ],
+      "unchanged_existing_nodes": 29,
+      "new_nodes": [
+        "node_case"
+      ],
+      "critical_p6_grok_recovery_cleanup": "EXACT_AST_UNCHANGED"
+    },
+    "run_with_receipt.py": {
+      "changed_existing_nodes": [
+        "browser_case_args",
+        "browser_case_source",
+        "_browser_report_matches",
+        "browser_case_terminal",
+        "run_receipted"
+      ],
+      "unchanged_existing_nodes": 18,
+      "new_nodes": [
+        "node_case_args",
+        "_node_control",
+        "node_case_source",
+        "node_case_terminal",
+        "browser_case_spec",
+        "browser_selector",
+        "_portal_v2_inputs"
+      ]
+    },
+    "scripts/linux_gate.py": {
+      "changed_existing_nodes": [
+        "_parser",
+        "_dispatch"
+      ],
+      "unchanged_existing_nodes": 345,
+      "new_nodes": [
+        "_portal_node_module"
+      ]
+    }
+  },
+  "fixed_node_lifecycle_bodies_ast_identical": [
+    "admission_controls",
+    "assert_retained",
+    "node_harness",
+    "pinned",
+    "post_child_controls",
+    "tap_data",
+    "terminal_controls"
+  ],
+  "removed_old_parent_cli": "New library has no old635/2bc invocation entry",
+  "mode_conflicts": [
+    "Node/browser",
+    "Node/native including all four P6 diagnostics",
+    "browser/native including activation-calibration"
+  ],
+  "public_input_exports": {
+    "count": 92,
+    "git_sha_and_size_matched": true,
+    "binary_fonts": [
+      {
+        "path": "frontend/portal/dist/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf",
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
+        "crlf_pairs_preserved": 8
+      },
+      {
+        "path": "frontend/portal/dist/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf",
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
+        "crlf_pairs_preserved": 2
+      },
+      {
+        "path": "frontend/portal/dist/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf",
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
+        "crlf_pairs_preserved": 3
+      },
+      {
+        "path": "frontend/portal/dist/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf",
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
+        "crlf_pairs_preserved": 3
+      },
+      {
+        "path": "frontend/portal/dist/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf",
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+        "crlf_pairs_preserved": 134
+      },
+      {
+        "path": "frontend/portal/public/fonts/ibm-plex-sans-arabic-400-6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9.ttf",
+        "sha256": "6f611412270a132bbac838da9259d4c68569b4175f3b3b8fa3fa36a30b56dab9",
+        "crlf_pairs_preserved": 8
+      },
+      {
+        "path": "frontend/portal/public/fonts/ibm-plex-sans-arabic-500-b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74.ttf",
+        "sha256": "b8363ab9f733dfa4f8e96b8b2102c24b5cf4110fb96d1d3d9a9412f6fb49cf74",
+        "crlf_pairs_preserved": 2
+      },
+      {
+        "path": "frontend/portal/public/fonts/ibm-plex-sans-arabic-600-597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467.ttf",
+        "sha256": "597bd5502e5997be4414e4c9c88834b30ff3784250c84f20bce2b20e53ebd467",
+        "crlf_pairs_preserved": 3
+      },
+      {
+        "path": "frontend/portal/public/fonts/ibm-plex-sans-arabic-700-691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f.ttf",
+        "sha256": "691e0c891a38637ae6bbdb69700f8042cb0724a137bee615068ffdb92244f61f",
+        "crlf_pairs_preserved": 3
+      },
+      {
+        "path": "frontend/portal/public/fonts/noto-naskh-arabic-400-700-67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f.ttf",
+        "sha256": "67b5a525a661b607971fbd3f96a81b89d3a768e74534fca84f18ac97e6fab72f",
+        "crlf_pairs_preserved": 134
+      }
+    ]
+  },
+  "sealed_packets": {
+    "portal-node-workflow": {
+      "manifest_sha256": "f515cf9b817dfdc6a0b354ef357740e089c8859ca5dbe9196298ce7645c97666",
+      "members_unchanged": 20
+    },
+    "portal-node-workflow-controls-child": {
+      "manifest_sha256": "69e41510734569ddc4832ed9b2cda4d2d0c74df66bff809b3606b0bb815463cc",
+      "members_unchanged": 5
+    },
+    "portal-node-workflow-controls-crlf-child": {
+      "manifest_sha256": "80715b9f74240b703aba5a0b5755f8818c43758b50130ba8b6eb116b9758b219",
+      "members_unchanged": 3
+    },
+    "portal-c9d8-inputs": {
+      "manifest_sha256": "6784ddbd0ec12e2f6121547b196df88babc34a13cdf03e728779a947812b761d",
+      "members_unchanged": 8
+    }
+  },
+  "static": {
+    "compile_modules": 9,
+    "embedded_compile": [
+      "original Node controller pregate",
+      "Node helper relay",
+      "Dockerfile PYTHON installer"
+    ],
+    "ruff_e9_f": "PASS9",
+    "new_source_format": "PASS6",
+    "canonical_full_ruff": {
+      "qualify.py": {
+        "before_count": 246,
+        "after_count": 243,
+        "introduced": []
+      },
+      "run_with_receipt.py": {
+        "before_count": 50,
+        "after_count": 49,
+        "introduced": []
+      }
+    },
+    "whole_canonical_lint_green": false,
+    "behavior": "ALL_UNRUN"
+  },
+  "paired_controls": [
+    "current default/P6/Grok namespaces same as actual current parent",
+    "Node/browser/allP6/Grok mixed requests refuse CASE_CONFLICT before child",
+    "complete original P7 and fresh c9d8 portal-v2 matrices",
+    "fixed Node GREEN/selected RED/unknown retirement marker+lock preservation",
+    "exact source/summary/image/label/archive binding",
+    "post-child/source/ZIP-byte/cleanup fault retention"
+  ],
+  "source_acceptance": "OPEN: fresh same-reviewer C0 required; no inherited old C0",
+  "adoption_launch_runtime_qualification": "OPEN; no grant or runtime/phase acceptance",
+  "owner_patch_sha256": "8121d3702ce064325ad2ec622518f892c97b6b3dbc958c05faa211c996e7e429",
+  "controllers_patch_sha256": "aad1c45b66ad122bae35a46b8ed67b7d32612cee9885ef7d65c8702814d322ff",
+  "patch_roundtrip": {
+    "owner_files": [
+      "_wf/claude-85437152/qualify.py",
+      "_wf/claude-85437152/run_with_receipt.py",
+      "scripts/linux_gate.py",
+      "scripts/linux_portal_node_control.py",
+      "scripts/linux-portal-node-runner.Dockerfile",
+      "deps/profiles/portal-v2-node-amd64.json",
+      "tests/unit/scaffold/test_portal_node_case.py"
+    ],
+    "controller_files": [
+      "controllers/browser_flow_controls.py",
+      "controllers/composed_flow_controls.py",
+      "controllers/node_flow_controls.py"
+    ],
+    "method": "In-memory unified patch application to exact cached before bytes equals every candidate byte; no Git or application execution"
+  }
+}

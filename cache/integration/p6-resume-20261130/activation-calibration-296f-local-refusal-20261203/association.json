@@ -1,0 +1,129 @@
+{
+  "format": "p6.activation-calibration.local-courier-refusal.v1",
+  "disposition": "LOCAL_COURIER_REFUSED_BEFORE_MKRUN",
+  "source": {
+    "head": "296f1e46ed0f060306d169a3c586ebf753b6b56a",
+    "tree": "3e9c4dd7a63e1fba12f8d99295a1ca3c9e2b7d33",
+    "frozen": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203",
+    "gate": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203\\scripts\\linux_gate.py",
+      "bytes": 633526,
+      "sha256": "b4aa79fad9b2b52a763b47095e6c714bd6203ca1acf58b46fa172f804ce87ee4"
+    },
+    "rows": 3114,
+    "public": 3114,
+    "metadata_equal_with_and_without_all_public": true
+  },
+  "original_run": {
+    "label": "DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203",
+    "summary": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203\\run-0001\\summary.json",
+      "bytes": 414,
+      "sha256": "757ef3927317b991222b83b639475c53448bc477094ce1c6a14084c3a5453951"
+    },
+    "verdict": "INFRA",
+    "qualification": "UNQUALIFIED",
+    "error_class": "InfraError",
+    "receipt_disposition_retained": "UNKNOWN",
+    "pack": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\linux-gate\\DIAG-P6-ACTIVATION-CAL-296F-NATIVE-20261203\\run-0001\\courier\\router-pack.tar.gz",
+      "bytes": 15868483,
+      "sha256": "104a7518500890008697982b58cd4a5f44b284971e02a2016753438dd1c64c45"
+    },
+    "pack_source_files": 3114,
+    "pack_sidecar_rows": 3115,
+    "selected_public_names_equal_pack": true
+  },
+  "selected_packet": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p6-full-closure\\sbox-role-installed-cohort-20261106\\packet-arm-namespace-current-v1\\ARTIFACT_PACKET.json",
+    "bytes": 21113,
+    "sha256": "6d738dfdce83ddd4264adf025dd90112d382f38e911b3ddf13abe194c6afd341",
+    "source_head": "c6215877fa3c4d28f21400c34db16c9cf4cc7ef4",
+    "source_files": 2897,
+    "source_zip_sha256": "d3fe2653e566cb1426df9039089a88bd1ee623cf67f69814d5568344d486ac19",
+    "source_inventory_sha256": "e9bde0ffccbae5e33e0aea8aa7ee6ced5e2858a007ac097ab6aa2c1c7ec72221",
+    "target": {
+      "python": "cp314",
+      "platform": "manylinux_2_41_aarch64"
+    }
+  },
+  "reproduction": {
+    "kind": "original frozen local courier build only",
+    "session_id": 90458,
+    "exit_code": 1,
+    "module_load": "ModuleType plus compile/exec public frozen Gate; no pyc write",
+    "invocation": "_role_courier_inputs(new_owned_staging, existing_pack, RouterJob(\"pytest\",\"B\",(),\"p6-native-activation-calibration\",\"test\"), actual_all_public_metadata, actual_pack_source)",
+    "stdout": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-calibration-gate-2357-01a23026\\.cache\\offline-calibration-296f-courier-20261203\\offline-reproduction.stdout.txt",
+      "bytes": 316,
+      "sha256": "2d109de21d1701a5a54092d4992fe9d1299c0b60b0097ebf07dce6835d91968b"
+    },
+    "stderr": {
+      "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p6-calibration-gate-2357-01a23026\\.cache\\offline-calibration-296f-courier-20261203\\offline-reproduction.stderr.txt",
+      "bytes": 1912,
+      "sha256": "922cb365acb1ace2cedf7be5f04f53503caec83831d5bfe9951db53fb25814fd"
+    },
+    "logs": "Exact observed stdout and both stderr traceback copies retained; original command printed then re-raised. The preceding sandbox-only Git dubious-ownership refusal is excluded from this authorized owner-context reproduction."
+  },
+  "first_error": {
+    "class": "InfraError",
+    "message": "installed-role current producer source binding refused",
+    "frames": [
+      {
+        "function": "_role_courier_inputs",
+        "line": 9662
+      },
+      {
+        "function": "_role_prepare_courier",
+        "line": 5851
+      },
+      {
+        "function": "_role_fresh_artifacts",
+        "line": 5327
+      }
+    ]
+  },
+  "call_order": [
+    {
+      "function": "_router_role_run",
+      "line": 9757,
+      "operation": "check_target preflight"
+    },
+    {
+      "function": "_router_role_run",
+      "line": 9764,
+      "operation": "P6 role-lock preflight"
+    },
+    {
+      "function": "_router_role_run",
+      "line": 9766,
+      "operation": "public source pack"
+    },
+    {
+      "function": "_router_role_run",
+      "line": 9769,
+      "operation": "courier inputs: observed local refusal"
+    },
+    {
+      "function": "_router_role_run",
+      "line": 9782,
+      "operation": "remote precondition census, after refusal"
+    },
+    {
+      "function": "_router_role_run",
+      "line": 9803,
+      "operation": "first native mkrun, after refusal"
+    }
+  ],
+  "claims": {
+    "no_native_measurements": true,
+    "mkrun_unreachable_after_this_local_exception": true,
+    "target_cleanup_proved": false,
+    "target_lock_released_proved": false,
+    "original_unknown_changed": false,
+    "source_edited": false,
+    "remote_called_by_reproduction": false,
+    "packet_relabelled": false,
+    "all_public_patch_needed": false
+  }
+}

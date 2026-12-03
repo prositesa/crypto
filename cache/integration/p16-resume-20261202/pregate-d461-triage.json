@@ -1,0 +1,472 @@
+{
+  "grade": "READONLY_PREGATE_TRIAGE_NO_QUALIFICATION",
+  "date": "2026-12-03",
+  "source": {
+    "head": "d461f2ced296c6a2cd0addf48c96f75567c724ae",
+    "merge_base": "056124cf194e60d95880953b604f740709d9fc63",
+    "worktree": "C:/Users/NSDAA/CRYPTO/.cache/integration/p16-composed-pregate-20261203",
+    "changed_files": 364,
+    "changed_python_files": 347,
+    "frozen_source_preserved": true
+  },
+  "evidence": {
+    "log": "C:/Users/NSDAA/CRYPTO/.cache/integration/p16-resume-20261202/pregate-d461-20261203.log",
+    "log_sha256": "4b255ce5878aaf1e2b4544594c00ea2a2ed2e9d424da833875af8803771b2ded",
+    "complete_log_lines": 100,
+    "mypy_report": "C:/Users/NSDAA/CRYPTO/.cache/integration/pregate-reports/mypy-d461f2ced2-dvp1w0zo",
+    "terminal_exit": 1
+  },
+  "first_failure": {
+    "first_printed_failure": "FENCE-GUARD RED, net_new=13 in 2 files",
+    "first_aggregate_failing_check": "ruff check: 10 findings",
+    "limitation": "Official PG retains only the last 15 Ruff output lines. Exact details below were recovered by a read-only Windows Ruff DIAG on the same clean frozen head and exact 347-file inventory; PG was not rerun."
+  },
+  "ruff": {
+    "count": 10,
+    "p16_path_failures": 0,
+    "owner_counts": {
+      "P12": 7,
+      "P15": 3
+    },
+    "findings": [
+      {
+        "owner": "P15",
+        "path": "src/trader/learn/gate/intake.py",
+        "row": 87,
+        "code": "RUF100",
+        "message": "Unused `noqa` directive (unused: `PLR0913`)"
+      },
+      {
+        "owner": "P12",
+        "path": "src/trader_domain/lab_result_document.py",
+        "row": 15,
+        "code": "TC001",
+        "message": "Move application import `trader_domain.lab_spec.RegistrationSource` into a type-checking block"
+      },
+      {
+        "owner": "P12",
+        "path": "src/trader_domain/lab_result_document.py",
+        "row": 17,
+        "code": "TC001",
+        "message": "Move application import `trader_domain.risk_records.Sha256Hex` into a type-checking block"
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/domain/test_lab_result_document.py",
+        "row": 140,
+        "code": "RUF043",
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw"
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/domain/test_lab_result_document.py",
+        "row": 150,
+        "code": "RUF043",
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw"
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/domain/test_lab_result_document.py",
+        "row": 158,
+        "code": "RUF043",
+        "message": "Pattern passed to `match=` contains metacharacters but is neither escaped nor raw"
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/lab/test_retune_result.py",
+        "row": 120,
+        "code": "E501",
+        "message": "Line too long (101 > 100)"
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/lab/test_retune_result.py",
+        "row": 134,
+        "code": "PT018",
+        "message": "Assertion should be broken down into multiple parts"
+      },
+      {
+        "owner": "P15",
+        "path": "tests/unit/learn/runtime/test_retune_intake.py",
+        "row": 320,
+        "code": "PT018",
+        "message": "Assertion should be broken down into multiple parts"
+      },
+      {
+        "owner": "P15",
+        "path": "tests/unit/learn/test_retune_runtime.py",
+        "row": 255,
+        "code": "PLR0915",
+        "message": "Too many statements (58 > 50)"
+      }
+    ],
+    "scope": "All inherited foreign predecessor paths; no new P16-path Ruff finding."
+  },
+  "format": {
+    "count": 2,
+    "p16_path_failures": 0,
+    "files": [
+      "tests/unit/domain/test_lab_result_document.py",
+      "tests/unit/lab/test_retune_result.py"
+    ],
+    "owner": "P12",
+    "action": "Adopt named original 9833 test formatting/assertion deltas."
+  },
+  "mypy": {
+    "count": 11,
+    "files": 7,
+    "p16_path_failures": 0,
+    "owner_counts": {
+      "P12": 3,
+      "P13": 1,
+      "P15": 7
+    },
+    "findings": [
+      {
+        "owner": "P15",
+        "path": "src/trader_domain/lab_retune_ingest.py",
+        "lines": [
+          530
+        ],
+        "count": 2,
+        "cause": "Outcome rows inferred as object before is_status_quo/candidate_id reads.",
+        "repair": "Original b7e3 explicit CandidateNumbers | TrialOutcome row type."
+      },
+      {
+        "owner": "P15",
+        "path": "tests/unit/domain/test_lab_retune_jobs.py",
+        "lines": [
+          135
+        ],
+        "count": 1,
+        "cause": "Updates mapping inferred str-only while containing TimeWindow.",
+        "repair": "Original b7e3 dict[str, str | TimeWindow] annotation."
+      },
+      {
+        "owner": "P13",
+        "path": "tests/unit/shadow/test_runtime.py",
+        "lines": [
+          601
+        ],
+        "count": 1,
+        "cause": "Mypy retains append_pending property narrowing across awaited completion.",
+        "repair": "Original 720feb test hunk uses bool(runtime.append_pending), preserving actual property transition."
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/domain/test_lab_result_document.py",
+        "lines": [
+          162
+        ],
+        "count": 2,
+        "cause": "Intentional invalid mutable input has malformed type-ignore placement/syntax.",
+        "repair": "Original 9833 outcomes=list(outcomes) with correctly placed ignore[arg-type]; retain runtime refusal control."
+      },
+      {
+        "owner": "P12",
+        "path": "tests/unit/store/test_lab_result_document.py",
+        "lines": [
+          140
+        ],
+        "count": 1,
+        "cause": "Decoded object used as a container without native narrowing.",
+        "repair": "Original 9833 decoded mapping narrowing."
+      },
+      {
+        "owner": "P15",
+        "path": "tests/unit/learn/runtime/test_retune_intake.py",
+        "lines": [
+          288,
+          315
+        ],
+        "count": 3,
+        "cause": "Chained identity compares unrelated optional verdict enums; return annotation conflicts with original JsonObject.",
+        "repair": "Original b7e3 separate None assertions and JsonObject return annotation."
+      },
+      {
+        "owner": "P15",
+        "path": "tests/unit/learn/test_retune_runtime.py",
+        "lines": [
+          317
+        ],
+        "count": 1,
+        "cause": "EvaluationFailure constructor is keyword-only; fixture uses positional args.",
+        "repair": "Original b7e3 EvaluationFailure(candidate_id=..., code=...) and extracted original helper also resolves 58-statement Ruff."
+      }
+    ]
+  },
+  "pin_oracle": {
+    "count": 38,
+    "files": 11,
+    "p16_owned_findings": 21,
+    "foreign_predecessor_findings": 17,
+    "file_groups": [
+      {
+        "owner": "P16",
+        "provenance": "P16-owned",
+        "path": "tests/unit/config/test_promotion_keys.py",
+        "count": 5,
+        "lines": [
+          112,
+          119,
+          121,
+          172,
+          208
+        ],
+        "subjects": [
+          "trader.config.promotion_keys.MIN_N_FLOOR",
+          "trader.config.promotion_keys.RELATIVE_LIVE_CAP"
+        ]
+      },
+      {
+        "owner": "P12",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/domain/test_lab_result_document.py",
+        "count": 4,
+        "lines": [
+          146,
+          167,
+          222,
+          228
+        ],
+        "subjects": [
+          "trader_domain.lab_ledger.MAX_GRID_POINTS",
+          "trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES"
+        ]
+      },
+      {
+        "owner": "P13",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/domain/test_paper_report.py",
+        "count": 1,
+        "lines": [
+          387
+        ],
+        "subjects": [
+          "trader_domain.lab_vocab.MAX_REF_CHARS"
+        ]
+      },
+      {
+        "owner": "P12",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/lab/test_cost_table.py",
+        "count": 2,
+        "lines": [
+          185,
+          225
+        ],
+        "subjects": [
+          "trader_domain.cost_table.BAND_EDGES_BPS"
+        ]
+      },
+      {
+        "owner": "P12",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/lab/test_registration_source.py",
+        "count": 5,
+        "lines": [
+          68,
+          70,
+          77,
+          78,
+          79
+        ],
+        "subjects": [
+          "trader_domain.lab_spec.MAX_REGISTRATION_SOURCE_BYTES"
+        ]
+      },
+      {
+        "owner": "P12",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/lab/test_replay_statistics.py",
+        "count": 2,
+        "lines": [
+          61,
+          82
+        ],
+        "subjects": [
+          "trader_domain.replay_facts.MAX_BAR_CAPACITY"
+        ]
+      },
+      {
+        "owner": "P14",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/learn/runtime/test_learning_view.py",
+        "count": 2,
+        "lines": [
+          314,
+          318
+        ],
+        "subjects": [
+          "trader.store.repos.learn_view.MAX_PAGE_BYTES",
+          "trader.store.repos.learn_view.MAX_ROW_BYTES"
+        ]
+      },
+      {
+        "owner": "P16",
+        "provenance": "P16-owned",
+        "path": "tests/unit/promo/test_approval_assessment.py",
+        "count": 3,
+        "lines": [
+          449,
+          450,
+          451
+        ],
+        "subjects": [
+          "trader.learn.promote.models.MAX_DOCUMENT_BYTES"
+        ]
+      },
+      {
+        "owner": "P16",
+        "provenance": "P16-owned",
+        "path": "tests/unit/promo/test_promotion_policy.py",
+        "count": 8,
+        "lines": [
+          241,
+          252,
+          253,
+          254,
+          458,
+          483,
+          484,
+          488
+        ],
+        "subjects": [
+          "trader.config.promotion_keys.RELATIVE_LIVE_CAP",
+          "trader_domain.promo_alloc.KEY_CAP_CONTROLLED_LIVE",
+          "trader_domain.promo_alloc.KEY_CAP_FULL_LIVE",
+          "trader.config.promotion_keys.MIN_N_FLOOR"
+        ]
+      },
+      {
+        "owner": "P16",
+        "provenance": "P16-owned",
+        "path": "tests/unit/promo/test_roster_bounds.py",
+        "count": 5,
+        "lines": [
+          104,
+          60,
+          62,
+          63,
+          99
+        ],
+        "subjects": [
+          "trader.learn.promote.models.MAX_CANDIDATES",
+          "trader.learn.promote.models.MAX_SOURCES",
+          "trader.learn.promote.models.MAX_DOCUMENT_BYTES",
+          "trader.learn.promote.models.MAX_PARTICIPANTS"
+        ]
+      },
+      {
+        "owner": "P12",
+        "provenance": "adopted foreign predecessor",
+        "path": "tests/unit/store/test_lab_origin.py",
+        "count": 1,
+        "lines": [
+          152
+        ],
+        "subjects": [
+          "trader_domain.lab_ledger.MAX_GRID_POINTS"
+        ]
+      }
+    ],
+    "p16_bounded_repairs": "Keep native subject symbols in actual fixtures, add independent literal oracle assertions for exact key names and document/roster limits. Do not rename legacy uppercase allocation aliases or seed a relative cap.",
+    "p16_independent_literals": {
+      "MIN_N_FLOOR": "inv.evidence.min_n_floor",
+      "RELATIVE_LIVE_CAP": "promo.alloc.live.cap_fraction",
+      "KEY_CAP_CONTROLLED_LIVE": "promo.alloc.CONTROLLED_LIVE.cap_fraction",
+      "KEY_CAP_FULL_LIVE": "promo.alloc.FULL_LIVE.cap_fraction",
+      "min_n_floor_value": 30,
+      "MAX_DOCUMENT_BYTES": 262144,
+      "MAX_CANDIDATES": 81,
+      "MAX_PARTICIPANTS": 163,
+      "MAX_SOURCES": 174
+    },
+    "foreign_literals": {
+      "MAX_GRID_POINTS": 81,
+      "MAX_REGISTRATION_SOURCE_BYTES": 1048576,
+      "MAX_REF_CHARS_native_lab": 160,
+      "MAX_BAR_CAPACITY": 43200,
+      "MAX_ROW_BYTES": 262144,
+      "MAX_PAGE_BYTES": 1048576
+    },
+    "notes": [
+      "9833 already provides independent literals for the four domain result-document and five registration-source findings; compare named hunks.",
+      "Paper report line387 is a valid native Lab ref round-trip input of length160, not a failing 200-char PAPER-ref boundary; do not alter the native opaque PAPER ABI.",
+      "CostTable has an existing explicit Decimal tuple oracle (5,10,25,50,100,200); D=Decimal calls are not credited by self_oracle_guard.independent(). Route the exact recognition limitation to P6, or adopt an owner-reviewed directly recognizable independent numeric oracle without weakening amount checks."
+    ]
+  },
+  "control": {
+    "literal_pass_findings_logged": 0,
+    "strict_projection_findings_logged": 0,
+    "async_clock_encoding_findings_logged": 0,
+    "literal_file_sha_pin_errors_logged": 0,
+    "native_or_component_tests_run_here": 0,
+    "qualification_credit": "None. Absence of a logged control finding is not runtime/control acceptance. Official affected A/B scope was not emitted because PG exited RED."
+  },
+  "fence": {
+    "net_new": 13,
+    "files": 2,
+    "shim": 0,
+    "real_marked": 0,
+    "findings": [
+      {
+        "owner": "P14",
+        "path": "src/trader/agent/brain/autopsy.py",
+        "token": "_ORIGINAL",
+        "count": 12,
+        "lines": [
+          33,
+          34,
+          35,
+          36,
+          37,
+          38,
+          104,
+          106,
+          115,
+          151,
+          186,
+          195
+        ],
+        "measured_behavior": "Six ORIGINAL_*_UNAVAILABLE refusal enum members and their uses; no function-identity/census/self-tamper check."
+      },
+      {
+        "owner": "P12",
+        "path": "src/trader_lab/__main__.py",
+        "token": "vars()",
+        "count": 1,
+        "lines": [
+          69
+        ],
+        "measured_behavior": "argparse Namespace fields feed original validated WorkerRequest; no class/instance identity image or donation refusal."
+      }
+    ],
+    "action": "P6 owns PG/fence tool. Request narrow valid-work classification or supported reviewed REAL treatment under original source ownership, with controls. Do not bypass/refuse-drop real original provenance/admission protections or blanket-waive the guard."
+  },
+  "adoption_constraints": [
+    {
+      "owner": "P12",
+      "source": "9833c45458da450144b1dcb9d5c2a6c70c5c9c51",
+      "action": "Named remaining lab_result_document annotations/tests/registration-source literals/retune-result formatting only. Do not restore whole lab.py: _replay_result is already adopted and later _origin_read/origin_for_pending must remain."
+    },
+    {
+      "owner": "P15",
+      "source": "b7e3cbcdf4fdf212e5e31d7deae4130da07e0b68",
+      "action": "Named five affected source/test deltas address all P15 mypy/Ruff findings; preserve current integrations and owner docs."
+    },
+    {
+      "owner": "P13",
+      "source": "720feb88d3d5154cfa6dd3f7f3b7e20bda2018bc",
+      "action": "Exact shadow property assertion hunk only, preserving subsequent source integrations."
+    },
+    {
+      "owner": "P14",
+      "source": "569d1d49820bae98b2066e9988bf3d6833891ac6",
+      "status": "Separate integration gap, not a diagnostic in this PG log.",
+      "action": "Do not adopt report-only: MajorTrigger/MAJOR_TRIGGER_ORDER are absent from frozen rollback kernel and require original released MAJOR dependency bundle first. Final retention deadline repair is already present; do not duplicate it."
+    }
+  ],
+  "work_done": "Complete log/full mypy report read; exact frozen Ruff/format DIAG recovered; original APIs/source and owner successor deltas inspected read-only. No source/tool/Git mutations, PG rerun, imports, tests, Linux or native job. Only this canonical summary was written.",
+  "root_separate_scope": "Bootstrap/registrar lookup and subsequent actual integration/qualification remain Root-owned; this triage grants no phase acceptance."
+}

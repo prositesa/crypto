@@ -1768,6 +1768,895 @@
         "This is one bounded source C0 conclusion, not final merged-source acceptance, deployment, model run or whole P8 GREEN. Original native9/v1 and all older RED/UNKNOWN/source verdicts retain their exact historical scope.",
         "All21 prior followups remain unchanged, including followup20 OPEN2 and followup21 source-only closure. Only the same canonical review is CAS-appended; new bytes are not claimed already published."
       ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T19:26:36.443136+00:00",
+      "reviewer": "/root/sync_retirement_execution; same independent integrated source review, no production authoring or runtime execution",
+      "verdict": "CLOSED0 bounded source review after caller OPEN2 and P9 port OPEN1 repairs; original findings preserved below, all Linux/native/runtime evidence remains UNRUN",
+      "scope": "One followup joins the private immutable-tree descriptor/deadline candidate, closed Ollama server caller and proposed workflow mapping with the affected local backend port onto actual P9 receiver6ee3. Separate immutable candidates are not an already integrated or qualified final source.",
+      "prior_review": {
+        "bytes": 118352,
+        "sha256": "3f580cd5b8fe8de39f7186b00ce8acfddfaa8a96e183e2df4545f38f2c986339",
+        "followups": 22,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "historical_findings_and_repairs": [
+        {
+          "id": "CALLER-41C-TERMINAL-RETENTION",
+          "before_head": "41c927a997d0380ba2dfc8d491642999e55b8ac5",
+          "before_status": "OPEN: the original parent deadline or cancellation could raise before waitpid/read; cleanup then reaped the actual child but closed the report pipe without retaining its available completed record.",
+          "after_head": "60b3cf6930c9fa394de4fd30792adcaf4530f69a",
+          "status": "CLOSED0_SOURCE_ONLY",
+          "closure": "Parent retains the initial actual read prefix. Only after original descendants.retire returns actual completion does it nonblockingly inspect available pipe bytes within the original cleanup timer, capped at RECORD_LIMIT4096 plus one oversize byte. Exact canonical closed worker bodies plus EOF are COMPLETE diagnostic records; missing, truncated, open-writer/EAGAIN, invalid, oversized or exhausted allowance remain UNKNOWN with only observed bounded fragment hex. The same primary object, args and cause remain raised and receive a terminal-record note; record observation/closure failures remain independent cleanup debt. No second wait, new timer, result acceptance or replacement verdict is introduced."
+        },
+        {
+          "id": "CALLER-41C-RETIREMENT-SIGNAL",
+          "before_head": "41c927a997d0380ba2dfc8d491642999e55b8ac5",
+          "before_status": "OPEN: the existing _RoleSignals.retiring flag was set only in the outer run finalizer, after parent/worker descendant retirement; another SIGINT/SIGTERM could interrupt actual cleanup.",
+          "after_head": "60b3cf6930c9fa394de4fd30792adcaf4530f69a",
+          "status": "CLOSED0_SOURCE_ONLY",
+          "closure": "The actual outer signal owner is passed into native parent and its fork-copy worker. Each owned cleanup scope temporarily sets retiring=True before original retirement and restores the previous value afterward. The existing handler records further interrupts without raising through cleanup. Original primary remains primary with an interruption note; a first interrupt during otherwise successful cleanup is raised afterward as the existing ControlError. The original process-reap, descriptor-close, normal-unmount order and fixed containment allowance remain unchanged."
+        },
+        {
+          "id": "P9-BCE-LOCAL-CHARTER-BYPASS",
+          "before_head": "bce2754e59f5a5851e87beca81f5393da255a5c7",
+          "before_status": "OPEN: _work accepted a genuine charter-bound BrainInvocationV2 FORECASTER and selected OwnedLocalBackend.execute(request), dropping context.expected_charter_sha256 before direct HTTP. The existing AttestCallClient/SAFE_BOX HelperExecution._render route instead transfers the original expected hash, reads authenticated current charter bytes, compares their hash and renders the prompt. Invocation replay/binding checks alone are not that producer.",
+          "after_head": "f78bd0f8b671b7f60b908eb3625b214e8765b62c",
+          "status": "CLOSED0_BY_EXPLICIT_HOLD",
+          "closure": "BrainInvocationV2 now joins the existing local refusal condition before the backend, with the original SANDBOX_UNAVAILABLE/charter_binding_refused mapping. The genuine V2 negative control constructs a real backend, passes the original guard, retains expected charter and request identity, asserts backend/HTTP is never called, checks the original CALL_RESULT refusal and replay rejection. WORK V2 remains its original distinct explicit refusal. The missing actual typed SAFE_BOX charter read/hash/render producer remains an explicit runtime HOLD, not a default, fabricated READY or exemption based on absent SPECS."
+        }
+      ],
+      "candidates": {
+        "private_descriptor_and_deadline": {
+          "head": "8b0255db06918a477138ccad33cfa4d58ddf0e00",
+          "tree": "049f125ddd53a4e7eafc4decc83f16da31188cf8",
+          "base": "bba1c7822327e53fcc32b59936fa7497cd9f2a8f",
+          "private_source_head": "e0eb28d424e797ba044a252c5e6d247b1e6cfa80",
+          "private_two_path_patch": {
+            "bytes": 27052,
+            "sha256": "949f778b75568b0e98e8671b51552eb57653154ff0fc5bea8b1cd28dcbf7284f"
+          },
+          "deadline_two_path_patch": {
+            "bytes": 13768,
+            "sha256": "1435ba7151b5cb03bb5709b20266cae23958de01f096d7809369561c70423d5f"
+          }
+        },
+        "caller_before": {
+          "head": "41c927a997d0380ba2dfc8d491642999e55b8ac5",
+          "tree": "51fe8cb5ecc0c0371a99395dc3e47701a02a2b53",
+          "base": "bba1c7822327e53fcc32b59936fa7497cd9f2a8f",
+          "five_PY_patch": {
+            "bytes": 64115,
+            "sha256": "aa48fd66669240213a9179d9e0821efe243a203875581b235be7f98dc283062d"
+          }
+        },
+        "caller_repair": {
+          "head": "60b3cf6930c9fa394de4fd30792adcaf4530f69a",
+          "tree": "4fdcac961430770ed3d00c484f17c7e0167d236f",
+          "base": "41c927a997d0380ba2dfc8d491642999e55b8ac5",
+          "source_and_control_patch": {
+            "bytes": 28103,
+            "sha256": "fda21750283f9651734ea9b6835b8fdf9f7744d1f2cedbdeecdc33dff7c6eccb"
+          }
+        },
+        "P9_port_before": {
+          "head": "bce2754e59f5a5851e87beca81f5393da255a5c7",
+          "tree": "db0c2e72fc0172c484e9bad8207ea37f466a63b6",
+          "receiver": "6ee3f0321dd77f216285d14cabe2d18fc5a9b856",
+          "donor": "e3bff507993dbce7abafb98a0ab813699444bb56",
+          "ten_PY_patch": {
+            "bytes": 90895,
+            "sha256": "0a29880cdea410cc45b4a7f62aafd3bde772a7ac286ebf860c967f9ad344a475"
+          },
+          "preservation_record": {
+            "path": "p8-resume-20261201/p8-local-backend-p9-6ee3-20261202/preservation.stdout.txt",
+            "bytes": 10593,
+            "sha256": "acd654b77d3518da5d8f60ba7d9cd08f5c9c9180109c112e48854560f3ed243a"
+          }
+        },
+        "P9_charter_hold_repair": {
+          "head": "f78bd0f8b671b7f60b908eb3625b214e8765b62c",
+          "tree": "ac41e25399d13edcb2379d7946fcad48e19e97cb",
+          "base": "bce2754e59f5a5851e87beca81f5393da255a5c7"
+        },
+        "workflow_proposal": {
+          "path": ".cache/integration/p8-ollama-server-workflow-2bc-20261202",
+          "three_hunk_patch": {
+            "bytes": 1680,
+            "sha256": "d9dfcf7a4fea903be98b2a209bc5b3c9fdeec3324f65ea5a23106c9489c57050"
+          },
+          "before": {
+            "qualify_sha256": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d",
+            "receipt_sha256": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530"
+          },
+          "proposed": {
+            "qualify_sha256": "992e9124b8096773020a89fde30d49d0d81cd98855b33abc43342dc983369916",
+            "receipt_sha256": "652d2312c9087f8b86620ccc3f50e7afef8b8e985a59b3fa4898a837199988e4"
+          },
+          "adopted": false
+        }
+      },
+      "checked": {
+        "private_payload_and_v1_preservation": "verify_bundle still validates the original approved row first; only its existing verified payload body is factored without semantic change. _APPROVED and original install_tree/publish/measure/_close_all stay unchanged. The private CPU row is closed, absent from the public approved table and selected by no free path/provider/pin argument. Public installation remains HELD. The same Run retains its stage FD from birth before held-list ownership transfer; descriptor minting follows original durable publish/measure/fsync and rechecks the same inode. Duplicated immutable stage/binary FDs have one close/debt owner; ambiguous numeric-FD retirement is not retried.",
+        "absolute_deadline": "The observation API only clamps to min(original startup budget, explicit absolute deadline). Exact integer/domain/expiration validation precedes descriptor/proc/socket I/O. Existing tree/process/socket checks remain before/after and within the original outer owned worker hard boundary; this source review grants no filesystem/syscall latency benchmark.",
+        "actual_private_caller": "Original _RoleChildren authority is established before worker birth. Worker requires actual changed mount namespace, successful unshare and private propagation, then fresh tmpfs /data before any fixed DATA writes. It makes only the fixed CPU bin subtree executable read-only, uses the retained private descriptor and exact closed kernel server argv/UID, and obtains actual pidfd/procstart/exe/UID/listen+accepted-socket/cgroup/kernel-clock/API-version facts. Readiness is not inferred from logs, desired CLI version, caller booleans or missing process/future state. Parent DATA/mount identities and fixed frozen source before/after remain checked.",
+        "retirement_and_terminal_fragments": "Worker owns actual descendants retirement before leaf/Run close and normal reverse unmount; parent independently owns/reaps its worker and adopted descendants with original fixed cleanup allowance. The new nonblocking report harvest runs only after actual retirement, retains available bounded prefix/body on the original failure, and never turns UNKNOWN/RED into success. Existing successful worker print remains public run evidence. Signal suppression is confined to owned cleanup, preserves deferred cancellation, and restores the prior guard before later source/marker postchecks.",
+        "finite_judge_and_original_cases": "The new case remains the exact ollama-private-server-0.40.3 B/test3 DIAG case, with fixed original CPU bundle source, source pack and all eleven SOURCE_PINS verified. Original native/public/CLI case sets, role child/signals/containment-timer implementations and finite old all-selection remain unchanged. Terminal report requires actual source/snapshot/cleanup facts and explicitly keeps installed/activated/models_loaded/model_executed/ai_available/phase_accepted false.",
+        "workflow_mapping": "The proposed three hunks only add the fixed test3/B DIAG mapping and allow this exact case to share the original Grok protected-source snapshot branch. Inverting those hunks yields the exact before hashes; prior Grok/Claude/P6 branches and selector restrictions remain intact. Candidate files were read only, not adopted or written live. The separately authored test-only carrier uses original run_owned, exact read-only .txt fixtures, source before/after and closed terminal/argv rejection controls. Its authored tests are not independently source-approved by their author and remain 1 outer/47 expected inner UNRUN.",
+        "P9_real_receiver_and_WORK": "Port was reviewed against actual receiver6ee3 rather than donor replacement. Brain wire/native invocation/spec/catalog/runner/attest/link/account and brain_work files are raw byte-equal to receiver. Original _work domain/CallWindow/deadline prefix, BrainRunner work_window keywords and refusal/result-routing tail are AST-identical. Genuine local WORK V2 is explicitly refused with its original req2/context and WORK_RESULT path; it is never relabelled as the old request. Only the original BrainCallRequest FORECASTER can reach the legacy local owner, and all charter-bound BrainInvocationV2 now remain explicitly HELD pending the real original Charter producer.",
+        "P9_close_settings_and_imports": "The coalesced aclose/_retire_owned/_join_close/_stop implementations are AST-exact to reviewed cd16, preserving all-owned joins, retained results/errors, one owner under concurrent/cancelled waiters and parent deadlock avoidance. Startup and adapter/Settings5/direct settings controls are byte-exact to reviewed e3bff. _shutdown_connected remains exact receiver code; the original main entry calls bootstrap with no new factory. Settings retain all five strict unset H rows and no operational defaults. Local HTTP imports use the existing pinned httpx2 dependency; no Root files, private descriptors, credential reads or new execution profile are imported as a P9 factory.",
+        "repair_preservation": "At60b3 only four existing caller functions change; independent AST comparison preserves49 other callable nodes. Gate, SI9, old caller test and all kernel/private installer/server dependencies are raw exact41c. Atf78 only InvocationSession._work changes in production;21 other callable nodes remain AST-exactbce, including WORK route/window and coalesced close. The new real V2 test is additive; no old test body or assertion was weakened."
+      },
+      "source_pins": {
+        "private": [
+          {
+            "path": "deploy/router/brain_cli_install.py",
+            "bytes": 85016,
+            "sha256": "58893c81cb6eb009550379f5075e2e0b194aa6c40ed4b47461845dadab88a5da"
+          },
+          {
+            "path": "deploy/router/brain_ollama_server.py",
+            "bytes": 29182,
+            "sha256": "ddbf50a35c1af91669caebd39eb59b5869d14db71bed2c51a340ace16a4da5ff"
+          }
+        ],
+        "caller_repair": [
+          {
+            "path": "scripts/linux_cli_install_control.py",
+            "bytes": 87325,
+            "sha256": "f4f81a197043a367785ae7493bab7433bb6242f57cdfdd3f6ec9d1895e3a651a"
+          },
+          {
+            "path": "tests/unit/scaffold/test_ollama_terminal_retention.py",
+            "bytes": 12931,
+            "sha256": "5b0bd0dec647b2cd32c8d60999b2359bde74e27cdf4b448545c27ae88d273be6"
+          }
+        ],
+        "P9_repair": [
+          {
+            "path": "src/trader_harness/supervisor/invocation.py",
+            "bytes": 27223,
+            "sha256": "8277e2292a2f684bd5007da42c41dd18faee31667c343b33a880d9e7ac0255ec"
+          },
+          {
+            "path": "tests/unit/brain/test_invocation_session.py",
+            "bytes": 27469,
+            "sha256": "3f71876e6c26ec742935b65afcbd3cfcba144e0b311cf5e9365921150eae74dc"
+          },
+          {
+            "path": "src/trader_harness/providers/local/backend.py",
+            "bytes": 6410,
+            "sha256": "cddc3e2d9f48763dd673e12d01b2497bf274b656bd040bd0876d69ab55aad572"
+          },
+          {
+            "path": "src/trader_harness/providers/local/ollama.py",
+            "bytes": 28473,
+            "sha256": "0aac33e1965cfc2c31386f9a31b77a3578121731a3d91b2cc63eef15e78a0811"
+          },
+          {
+            "path": "src/trader_harness/supervisor/startup.py",
+            "bytes": 20601,
+            "sha256": "00bb5e0c948c300ba45b4c512933e79cbd41be3d8d7a8e71dc172fb82b2f08cd"
+          },
+          {
+            "path": "src/trader/config/brain_keys.py",
+            "bytes": 10293,
+            "sha256": "17f8b239b4794d98477986d741e2bbc3d3ce27daf8476026c910d160a54ff034"
+          },
+          {
+            "path": "src/trader/config/ollama_settings.py",
+            "bytes": 3174,
+            "sha256": "7e32fa374093e821164eb32cec62d3c8bec55a5df027a16bbe41b8f33f861fb9"
+          }
+        ]
+      },
+      "explicit_unproven_boundaries": [
+        "All newly read private, deadline, caller, terminal-retention, P9-port, V2-hold and workflow controls are Linux/native UNRUN in this review. Author-reported static PASS is not independently executed test evidence, and no source C0 is runtime GREEN.",
+        "Public OLLAMA SPECS, installed Root profile/factory and actual trusted observation transfer to the different-UID runner remain absent/HELD. The current original SAFE_BOX Charter read/hash/render port is still missing locally; this repair closes the bypass by refusal, not by completing that producer.",
+        "Actual fresh private mount namespace is the caller's required precondition before fixed/data writes. A State object, namespace identity alone, model/version result or marker does not establish production cold activation/exclusive shared DATA or authority over another container.",
+        "The private server case observes process/socket/version only. It does not prove model inventory/residency, actual model output, semantic conformance, provider login, production activation, phase acceptance, PAPER order/durable result/restart closure or the whole eighth phase.",
+        "The synchronous leaf remains confined to the original owned worker boundary; this review records no native latency/resource calibration and authorizes no direct event-loop invocation, runtime probes, live requests or RouterOS change."
+      ],
+      "identity_and_tests": "Exact60b3/f78 head/tree and clean status were independently read back, with complete source/test deltas and actual constructors/enums/codecs. Actual kernel/SAFE_BOX/protocol contracts were read without imports or execution. Root reports normal public pushes; no new network publication proof is claimed by this source review.",
+      "limits": [
+        "No production/test source edit, import execution, pre-gate, Windows/Linux test, job, SSH, process/namespace/server/HTTP probe, credential/protected-file read, sync call/monitor or production action performed.",
+        "One canonical CAS append only. All22 prior followups and root fields remain unchanged, including historical followup20 OPEN2 and followup21 source-only closure. Historical41c OPEN2/bce OPEN1 are retained above with exact successor associations, not rewritten into prior GREEN.",
+        "The test-only workflow carrier was authored by this reviewer and is explicitly outside its independent source C0; the three proposed production mapping hunks were independently reviewed before that authoring. No tool adoption or runtime claim follows.",
+        "This is bounded source closure on separate immutable candidates. Normal integration/current-main qualification and their actual receipts/cleanup remain necessary. New review bytes are not claimed already synchronized or published."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T20:12:39.153068+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review, neither production candidate authored by reviewer",
+      "verdict": "CLOSED0 bounded source review of optional five-value runtime-policy codec/readers and original SAFE_BOX LOCAL_RENDER integration; static/source scope only, Linux/native/runtime remains UNRUN and actual Ollama profile/production grant remains HOLD",
+      "scope": "One followup for the two separately frozen immutable candidates. Reuses unchanged reviewed f78/cd16/e3bff local-owner components and reads actual new context/Charter/render/caller/codec seams by content. This is not final source integration, tool adoption, native execution or phase acceptance.",
+      "prior_review": {
+        "bytes": 136909,
+        "sha256": "c28c3950e0fec6e657defb1ecf78f1775fb7dc268fa59f84f46911ecfeae05ff",
+        "followups": 23,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "candidates": {
+        "optional_policy_codec": {
+          "head": "bc6ce74ef0f59a65640c0c957fd5dc3604913741",
+          "tree": "dffc2622190bd29ac43172d65dc372c643fa470c",
+          "base_prefix": "54f60",
+          "patch": {
+            "bytes": 27603,
+            "sha256": "b04d80f61afbba9840b527dead8fc358c324c718acfe1d45c2175e8569a05c86"
+          },
+          "scope": "12 changed paths: four production files, two new direct test files, four current RootPolicy hash literals, one bounded manifest update and HANDOFF."
+        },
+        "local_render": {
+          "head": "8cbcb7f61c99c104b3626543c808de747799a01a",
+          "tree": "56e6f3de981fafed825e27f155e37de61503c76c",
+          "actual_receiver": "d52f27438b8056e81574f2fe13adcf50a4a74478",
+          "reviewed_prerequisite": "f78bd0f8b671b7f60b908eb3625b214e8765b62c",
+          "join": "241ce306ba1a00de69f299a7fdd084e3ac9245dc",
+          "incremental_eighteen_PY_patch": {
+            "bytes": 75842,
+            "sha256": "aad3755c709aadaf30bc7e8d0804cf1910e6efa74784ee9f2a98a32b72a50162"
+          },
+          "eight_manifest_rows_patch_reported": {
+            "bytes": 2653,
+            "sha256": "cf50fe7631f28148ebe98c7426969cc8ea19f6cb720eefb664aae4a8925492fe"
+          },
+          "scope": "Ordinary receiver join preserves d52 main. Four prior f78 prerequisite paths remain part of the full22-PY goal; the independent incremental review targets18 exact new/modified Python subjects plus eight manifest rows, without replacing whole source files."
+        }
+      },
+      "checked": {
+        "optional_schema_and_old_bytes": "RuntimePolicy adds only optional ollama_local_limits. If absent, encode omits None and projects the exact old ten integer fields/format/canonical LF bytes. If present, the nested object must contain exactly num_thread, num_ctx, num_predict, timeout_s and max_response_bytes, all exact int rather than bool, with the same existing engineering bounds. Missing/null/partial/extra/wrong-type/duplicate/noncanonical blocks refuse without defaults. No model, profile, provenance, bootstrap or readiness field is accepted.",
+        "optional_limits": {
+          "num_thread": [
+            1,
+            16
+          ],
+          "num_ctx": [
+            1,
+            131072
+          ],
+          "num_predict": [
+            1,
+            32768
+          ],
+          "timeout_s": [
+            60,
+            900
+          ],
+          "max_response_bytes": [
+            1,
+            4194304
+          ]
+        },
+        "same_clock_and_reader_ABI": "Root _decode_clock_budgets validates an optional block but returns the same two original budget integers. SAFE_BOX transport_policy.decode validates it while returning the same ten-field RuntimePolicyData; AttestdBudgets remains frame_timeout_ms/helper_cleanup_timeout_ms/policy_sha256. Original clock/helper ceilings, freshness, protected file identity, read caps, directory custody and loader error behavior remain unchanged.",
+        "same_publication_lifetime": "publish constructs validated optional DATA through dataclasses.replace and original encode before using the same protected path and _parent/_read_existing/_publish_absent pipeline. Original exclusive temp creation, root ownership, bounded writes, fsync, no-replace publication, concurrent-winner comparison, inode-owned cleanup and independent descriptor closures are unchanged. Existing content mismatch is refused rather than overwritten. This adds no new asynchronous task, cancellation path, default settings producer, lock across network I/O or alternate publisher.",
+        "IMAGE_projection": "brain_services reads the protected runtime policy only when ollama is explicitly present, refuses missing/invalid local values before service construction and emits only the five closed local flags for runner@ollama. Legacy non-Ollama-only construction keeps the exact previous default transport flags and performs no optional policy load. Other old service declarations, UIDs, ownership and fixed transport flag order remain unchanged. SettingsLocalLimits.policy_fields returns a fresh five-value dict; it neither reads bootstrap nor supplies operational values.",
+        "original_protected_context": "AccountBindings keeps the original _load wrapper and factors its body into _load_context returning (binding, raw). Independent AST normalization against actual d52._load is exact after only the function name/return type and final tuple return are normalized. Original SAFE_BOX UID1120, actual profile/runner, read-only protected export, raw decode, native identity/clock-domain before/after, mount snapshot and fresh expiry recheck remain in the same original body. for_local_render binds the exact original call and reads the original calls/call_id.payload_sha256.json export, then projects its actual account/nonce/request/debit/invocation hashes, raw context hash and original native window.",
+        "original_Charter_and_render": "HelperExecution.render_local requires the actual local context port and an original bound ollama FORECASTER CallRunV2. It reads protected context before rendering, calls the same original _render twice, reads context again and requires equal rendered/context observations. _render remains the original authenticated charter_core read/hash comparison and render_prompt. It neither adds a renderer nor treats request fields/DTOs as permission. The window bounds the render operation and is not renewed for the following HTTP call.",
+        "paired_wire_and_projection": "The closed local.render request preserves original encode_call payload plus account/start_nonce/request_sha256/dispatch_record_hash. The closed local.rendered response correlates actual runnerUID1139, provider, call/payload/model/schema/expected Charter and context fields. Server profile authentication distinguishes UID1139 from serverUID1109; Runner authenticates the existing real attestdUID1120 UNIX peer, the same peer/socket through EOF and refuses any received descriptor, extra frame or output discriminator. The mirror validates actual native boot/time domain, immutable request digest/schema/nonce and fresh original monotonic window before HTTP.",
+        "FILE_and_INLINE": "The original RenderedPrompt.system_file remains an exact bool. FILE projection sends the returned system string separately and returned prompt once. INLINE projection sends an empty separate system and the already inlined prompt once. Schema remains the original schema bytes. No request.model_copy or prompt mutation changes original request ID/hash/context; backend and Core keep the original request while only actual rendered input DATA is projected into the HTTP body.",
+        "caller_and_budgets": "BrainInvocationV2 FORECASTER selects _LocalPort; WORK V2 remains the original explicit refusal and is never converted. _LocalPort uses the same AttestCallClient and owned backend, retains original metadata, checks protected native domain/window after render and clamps HTTP to the remaining original expiry. Backend verifies request binding and its actual HELLO nonce, then uses the same owner task/adapter/one-call lifetime. Existing request deadline, local limits, Core guard/debit/replay/correlation/result timestamps and actual answer-text SHA remain unchanged.",
+        "transport_lifetime_and_authority": "The client creates one connection, bounds frame/EOF reads with the existing transport budget, rejects SCM_RIGHTS, and finalizes through original _close_exchange. The server uses the existing authenticated connection/profile/slot pool, owns render and disconnect tasks, cancels/joins them with the original pattern, and releases the slot in finally. Its reply has no output FD and performs no helper spawn, CallOutput seal, attestation.submit, Parsed construction or execution/retirement receipt. Slot release covers that render operation only, not completion of the separate HTTP/model task. No actual cancellation/cleanup success is inferred from this source reading.",
+        "Core_output_boundary": "LOCAL_RENDER carries prompt DATA, not an answer or signed execution result. Actual HTTP still produces the existing BrainCallResult with original request/account/model IDs and SHA of actual answer text. Original BrainRunner/OutputCheck/semantic validation and later Core/SafeBox admission remain separate and unchanged. A render reply is never relabelled as attested model output, readiness, canary, accepted vote or Risk authority.",
+        "imports": "Runner mirror imports no SAFE_BOX implementation. The new account_control reference uses the existing module-only cycle with attributes accessed inside runtime functions rather than an undefined imported object during module initialization. Protocol leaf defers decode_local_render import until the original call codec is defined; TYPE_CHECKING annotation does not install an execution provider."
+      },
+      "preservation": {
+        "protected12_git_check": {
+          "method": "git diff --quiet actual_d52 immutable commit versus immutable8cb with the twelve literal paths",
+          "exit_code": 0,
+          "paths": [
+            "src/trader_domain/brain_wire.py",
+            "src/trader_domain/brain_invocation.py",
+            "src/trader_domain/brain_specs.py",
+            "src/trader_domain/brain_catalog.py",
+            "src/trader_domain/brain_work.py",
+            "src/trader_safebox/attestd/spawn_profile.py",
+            "src/trader_safebox/attestd/data/deciders.toml",
+            "src/trader_harness/supervisor/runner.py",
+            "src/trader_harness/supervisor/account_control.py",
+            "deploy/router/brain_cli_install.py",
+            "deploy/router/brain_root_policy.py",
+            "deploy/router/supervisor_image.py"
+          ],
+          "limit": "The earlier author string EXACT was not treated as proof of a path list; this independent exact immutable Git comparison supplies the actual association."
+        },
+        "local_render_manifest": "Independently parsed actual d52/current manifests: changed only protocol/server/execution/runtime/accounts rows and added only local_render_protocol plus its two direct SAFE_BOX test rows. All eight file SHA values match actual current files; format/lock and every other row remain unchanged.",
+        "optional_codec_manifest": "Changed only transport_policy row and added only test_ollama_transport_policy row, both actual file hashes match; other manifest entries preserved.",
+        "current_pins": "The four permitted RootPolicy literals now contain actual9165fdd4b10a1556f7e014ac5683c02d719319d95ce663a7bb171beb7be32302; their remaining code/controls are unchanged. Optional-codec production edits remain limited to RuntimePolicy/closed validators/one brain_services branch."
+      },
+      "source_pins": {
+        "optional_codec": [
+          {
+            "path": "deploy/router/brain_runtime_policy.py",
+            "bytes": 15893,
+            "sha256": "dc42c6b2b146dff781c1c8048d44d6668a8857deaa27c08a7c26c987d3e0507b"
+          },
+          {
+            "path": "deploy/router/brain_root_policy.py",
+            "bytes": 88668,
+            "sha256": "9165fdd4b10a1556f7e014ac5683c02d719319d95ce663a7bb171beb7be32302"
+          },
+          {
+            "path": "deploy/router/supervisor_image.py",
+            "bytes": 196106,
+            "sha256": "8466b84e187e04cb6281b9d6284e2ab233ecf3a72127fa4441761c3831dbe0a2"
+          },
+          {
+            "path": "src/trader_safebox/attestd/transport_policy.py",
+            "bytes": 9411,
+            "sha256": "683013b2cf6cddf2f6e48e5135796c77ac5af40ebbf6e9bf5b88c42e591165c4"
+          }
+        ],
+        "local_render_incremental18": [
+          {
+            "path": "src/trader/config/ollama_settings.py",
+            "bytes": 3565,
+            "sha256": "a14bf32c83c0674697490ee589a4b15b22c61b7f775f2af059930ea26211e6ac"
+          },
+          {
+            "path": "src/trader_harness/providers/local/backend.py",
+            "bytes": 7186,
+            "sha256": "10cd43fb8d386706fc2edcf4eb2594e50b59930f9a1509fbbe8d06e695d71124"
+          },
+          {
+            "path": "src/trader_harness/providers/local/ollama.py",
+            "bytes": 29026,
+            "sha256": "83b0ace92e3c0482af3a32f80d3501cedb8346309a555ef8108c9fa70438dc58"
+          },
+          {
+            "path": "src/trader_harness/providers/local/rendered.py",
+            "bytes": 9237,
+            "sha256": "11f5df41e4ce0e86cff45bc95a34f5c4517f206026ca9f57c62b59d95f253b5e"
+          },
+          {
+            "path": "src/trader_harness/supervisor/attest_client.py",
+            "bytes": 39426,
+            "sha256": "fc8e036c90358752f58a643cf9dc298fe4b921817b05ce54f080a05ae0485bfc"
+          },
+          {
+            "path": "src/trader_harness/supervisor/invocation.py",
+            "bytes": 28978,
+            "sha256": "a5bc15c35555f69e06f46f3f352e80358e6f4b0711e45947ae3304be7af1d2a6"
+          },
+          {
+            "path": "src/trader_safebox/attestd/accounts.py",
+            "bytes": 29421,
+            "sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec"
+          },
+          {
+            "path": "src/trader_safebox/attestd/execution.py",
+            "bytes": 16120,
+            "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd"
+          },
+          {
+            "path": "src/trader_safebox/attestd/local_render_protocol.py",
+            "bytes": 9195,
+            "sha256": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5"
+          },
+          {
+            "path": "src/trader_safebox/attestd/protocol.py",
+            "bytes": 25856,
+            "sha256": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f"
+          },
+          {
+            "path": "src/trader_safebox/attestd/runtime.py",
+            "bytes": 25253,
+            "sha256": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5"
+          },
+          {
+            "path": "src/trader_safebox/attestd/server.py",
+            "bytes": 41158,
+            "sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63"
+          },
+          {
+            "path": "tests/safebox/attestd/test_local_render_execution.py",
+            "bytes": 2795,
+            "sha256": "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c"
+          },
+          {
+            "path": "tests/safebox/attestd/test_local_render_protocol.py",
+            "bytes": 5025,
+            "sha256": "89b147fc38746b20adceb8a23d2ac0eeaaff4c4d70f8e8eeff0a28cde4cb0f45"
+          },
+          {
+            "path": "tests/unit/brain/test_invocation_session.py",
+            "bytes": 28305,
+            "sha256": "c63b00512f8aab77c86f4708766eed41181541697f9869228da953639c9e6c32"
+          },
+          {
+            "path": "tests/unit/brain/test_local_render_transport.py",
+            "bytes": 1932,
+            "sha256": "8eb404afd0d445269af2a257c400e250425c95349d68301a9e36e86855310786"
+          },
+          {
+            "path": "tests/unit/brain/test_local_rendered_inputs.py",
+            "bytes": 8273,
+            "sha256": "bbc2a9fce0e5db74b45c35165376ac34228fdd0ec954407f8553710802213e77"
+          },
+          {
+            "path": "tests/unit/config/test_ollama_settings.py",
+            "bytes": 4223,
+            "sha256": "916b19fd8113cf1c293d2ede68fc6697734b686c7921f205f830331ddd940c96"
+          }
+        ]
+      },
+      "tests_and_identity": "Both exact head/tree and clean status independently read back. New direct controls were read but never imported/run: strict optional fields/types/bounds/legacy encoding and readers; FILE/INLINE paired DTOs; original request/hash preservation; UID1109-versus1139/nonce/debit/schema/window mismatches; actual UID/endpoint pre-connection denial; existing profile-table absence; and synthetic Charter pre-spawn refusal. No positive authenticated transport, actual Charter success, repeated cancellation or actual Linux execution is claimed from those negative/synthetic controls.",
+      "remaining_boundaries": [
+        "The original typed render path now exists as source, but current real Ollama launch profile, installed SPECS/factory/readiness, native Root observation transfer and runtime activation remain absent/HELD. No source constructor, local.rendered record or configured five values grants them.",
+        "Optional five-value publish is an explicit DATA seam only. There is no new HUMAN producer, bootstrap read/probe, operational default or activation of selected values. Production configuration/custody and actual integration still require their original owners and evidence.",
+        "Only original FORECASTER request and current bound Charter path are covered; WORK V2, management, advisor and probe authority are not added to local execution. Actual model output, semantic qualification, resident three models, native PAPER order/durability/restart and whole P8 remain unproven.",
+        "Linux/native/source-train qualification, runtime/cancellation/resource measurements and exact resulting-main integration remain necessary. Static/source C0 cannot stand in for those actual receipts and cleanup."
+      ],
+      "limits": [
+        "No source/test/tool edits, imports, pre-gate, Windows/Linux tests/jobs, SSH, live process/network/namespace/HTTP probes, credentials/protected bootstrap reads, sync calls/monitoring or production actions performed.",
+        "This is one canonical CAS append after exact136909/c28c3950/23. All23 previous followups and root fields remain unchanged; the former41c/bce OPEN findings and their followup23 refusal/retention closures remain historical rather than rewritten.",
+        "The immutable protected12 Git association is independently measured. Author-reported static PASS, source publication and supplied ancillary patch descriptions are not promoted to runtime or new remote proof. Newly written review bytes are not claimed synchronized."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T20:51:37.213443+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review, no CLI production or test authoring",
+      "verdict": "CLOSED0 bounded CLI-version witness, absolute-deadline repair and paired finite consumer integration; Linux/vendor/native/runtime remains UNRUN",
+      "scope": "Continue the same review across immutable6a witness,522 deadline repair and final1f0 composite on actual current parent3b82. This is source closure of the fixed private version child and consumer, not actual CLI/API version evidence or full P8 acceptance.",
+      "prior_review": {
+        "bytes": 156011,
+        "sha256": "e20e3b2ef88c699cd9a8595b2c31b7e171a4be516f1223ed7c72802b42091026",
+        "followups": 24,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "historical_finding_and_repair": {
+        "id": "CLI-6A-FINAL-VERSION-DEADLINE",
+        "before_head": "6a881f7364ef565146963d2d974524296fcda23f",
+        "before_status": "OPEN1: the absolute VERSION deadline was checked by output/proc readers, but final installed.check/owner.check followed only the longer whole-role timer check. Acceptance could occur after the original VERSION deadline.",
+        "repair_head": "52260cac23045197ebfea08a89d80ace73a1188d",
+        "repair_tree": "5313ce799706787422cf49665304db33527bfa98",
+        "status": "CLOSED0_SOURCE_ONLY",
+        "closure": "The same captured absolute deadline is rechecked with clock.mono_ns() >= deadline after final descriptor, server and role checks and immediately before acceptance. No timer is recreated, extended or guessed. run.observation is stored before these rechecks, so completed measured facts survive refusal. A real final-check exception still propagates as the same primary object/args/cause rather than being replaced by a later deadline check.",
+        "repair_patch": {
+          "bytes": 6248,
+          "sha256": "5faf45a67cb8c108112f40c082eac4d27245b42df12084f29ceb97c728945a93"
+        },
+        "controls": "Before/exact/after boundary coordinates for each final check and primary identity/cause preservation were read only; Linux UNRUN."
+      },
+      "candidates": {
+        "initial_witness": {
+          "head": "6a881f7364ef565146963d2d974524296fcda23f",
+          "tree": "40398121e6368cd80bf858ef2c5be98a7debeefc",
+          "base": "99e052e2836baca45c9d2c1292df4571a01faac1",
+          "patch": {
+            "bytes": 26763,
+            "sha256": "a35c965fd1fdd63e79c11b9dbc5f4118e10d27a4f72e7f17bd7b37b6861900ac"
+          },
+          "consumer_at_this_source": "UNAPPLIED: the old strict judge intentionally rejected the new field; this remains historical and is not retagged by final source acceptance."
+        },
+        "deadline_repair": {
+          "head": "52260cac23045197ebfea08a89d80ace73a1188d",
+          "tree": "5313ce799706787422cf49665304db33527bfa98",
+          "base": "6a881f7364ef565146963d2d974524296fcda23f",
+          "CLI_bytes": 96381,
+          "CLI_sha256": "d16dbe596f92fa9fb4db90d4aeb0f762f7b85c1964719996837d4770c0eb5372"
+        },
+        "final_composite": {
+          "head": "1f0cb1469fd2b478fad08997e455b86eb000e745",
+          "tree": "deabbb7ac2f247d785e20e81c9e32f3318fb5868",
+          "actual_parent": "3b82c93f3b278b355150ba5be0ba5ff8d9c83ed7",
+          "branch": "codex/p8-ollama-cli-composite-3b82-20261202",
+          "patch": {
+            "bytes": 33905,
+            "sha256": "08798f99207a51b43876cae3bbff69911f04c03ae820e90853ef75acb85a86e1"
+          },
+          "source_return": {
+            "bytes": 4956,
+            "sha256": "1ac44f6e91e24441866f067a6604d277da163eff6f5f0eef6935fdfb7f652434"
+          },
+          "consumer_input": {
+            "bytes": 936,
+            "sha256": "64a9e27dc6eb7c66cba4cf67499804d4d569ec7afbed1d22bf73fd4b6e7c8556",
+            "applied_by_content": true
+          }
+        }
+      },
+      "checked": {
+        "fixed_child_only_host": "Only the private version child overrides OLLAMA_HOST with the explicitly released fixed127.0.0.1:0. The existing service environment is copied with dict union and its server11434 value remains unchanged. No configurable endpoint, Root profile, global environment or runtime-policy default is added. Root separately reported the official pinned Host parser accepts port0; this review grants no native behavior measurement from that source fact.",
+        "original_command_and_UID": "The version argv is derived from the actual same ServiceSpec.command wrapper and held installed descriptor: fixed ollama serve becomes the same binary --version under the original setpriv/prlimit/cap-drop/no-new-privileges command, cwd and environment. Existing UID1109 and retained pidfd path remain in force; this does not execute the version command as Root or reuse the server API result as CLI evidence.",
+        "actual_process_pairing": "One original outer worker _RoleChildren owner covers both server and version child. The version child's non-inheritable pidfd must be terminal while unreaped. Original bounded proc readers measure parent-bound PID birth ticks before/after and all four actual UID fields; actual /proc/self/fdinfo must still bind that same PID before native waitpid. waitpid must return that child. No missing process/future state, guessed UID or caller READY is used as physical retirement proof.",
+        "parser_and_private_output": "The parser accepts only two exact LF lines: the disconnected warning and a full numeric three-component client-version warning, with bounded digit counts. It returns the actually captured version and SHA256 of only the validated public client line. Unknown, malformed, extra, server-only or missing-client output is refused before digest/logging. The native read is nonblocking, byte-capped and requires EOF plus terminal pidfd; incomplete inherited writers and oversized bytes refuse. No arbitrary stdout is copied into evidence.",
+        "one_deadline_and_completed_facts": "One absolute deadline is set before version spawn from the original owner's VERSION budget. Original whole-role timer remains active through bounded output/identity work, and the522 repair checks the same VERSION deadline after final rechecks and before returning. Actual parsed/wait-status facts are retained before version/status/deadline refusals. Wrong numeric version or nonzero wait status stays diagnostic measured DATA rather than passing or losing the original error.",
+        "retirement_and_FD_debt": "The version child remains in the same original process/namespace owner and existing cleanup shield/two-second allowance. Worker retirement actually reaps descendants, then retires owner/descriptors and normal mounts in the prior order. Version log/pidfd channels are attempted once only after physical retirement succeeds; failure is retained as the same visible debt and an ambiguous numeric FD is not retried. No nested child owner, additional timeout, watcher or lazy unmount is introduced.",
+        "paired_finite_consumer": "Actual final ollama_server_findings requires the exact closed CLI record, actual client version0.40.3, wait_status0 and a CLI PID different from the concurrently observed server PID before adding that validated record to the existing exact expected dictionary. Missing/malformed/extra-field/digest/UID/status/version/same-PID/unreaped/nonterminal cases remain explicit failures. All original source/snapshot/pin/namespace/cleanup predicates and public installed/activated/models_loaded/model_executed/ai_available/phase_accepted false fields remain unchanged.",
+        "fixture_association": "Against actual parent3b82 the prior private-server fixture changes only _report's required CLI field; retention fixture changes only _terminal's corresponding field. Old private, retirement-callee and Befc boundary/error assertions are untouched. The old6a strict-judge rejection stays under6a's immutable source; new paired acceptance belongs only to the new final source/fixture and is a source assertion, not an executed GREEN result."
+      },
+      "preservation": {
+        "immutable_protected10_check": {
+          "method": "git diff --quiet actual3b82 immutable commit versus immutable1f0 with the ten literal paths",
+          "exit_code": 0,
+          "paths": [
+            "deploy/router/brain_root_policy.py",
+            "deploy/router/brain_runtime_policy.py",
+            "deploy/router/supervisor_image.py",
+            "src/trader_safebox/attestd/transport_policy.py",
+            "src/trader_safebox/data/MANIFEST.toml",
+            "scripts/linux_gate.py",
+            "scripts/linux_si9_root_control.py",
+            "tests/unit/scaffold/test_linux_cli_install_control.py",
+            "tests/unit/deploy/test_brain_clock_daemon_relay.py",
+            "tests/unit/deploy/test_brain_status_cancel_native.py"
+          ]
+        },
+        "SOURCE_PINS": "Independent AST equality against parent3b82: the complete original SOURCE_PINS dictionary is unchanged, including actual current RootPolicy9165fdd4b10a1556f7e014ac5683c02d719319d95ce663a7bb171beb7be32302. No old0a81 pin was carried over from initial6a.",
+        "bounded_source_methods": "Independent AST comparison actual3b82→1f0 changes exactly ollama_server_findings/_ollama_worker_retire/_ollama_worker/_ollama_completed_record/run_ollama_private_server and preserves56 other existing callable nodes counted by ast.walk. Every _ollama_cli_* helper is AST-exact to reviewed522, including the absolute-deadline repair. Native/signal/terminal-retention functions, Gate/SI9, public profiles and all protected dependencies remain unchanged.",
+        "repair_scope": "Independent6a→522 comparison changes only the old _ollama_cli_version plus one new deadline helper; all66 other existing callable nodes in that AST-walk scope remain exact. Counts include nested/protocol callables and are not mixed with the author's narrower top-level counts."
+      },
+      "source_pins": [
+        {
+          "path": "scripts/linux_cli_install_control.py",
+          "before_sha256": "b1a4e96718ccfba8806e82a4963351f357bc270c0dcdc803207de98a44829669",
+          "bytes": 96899,
+          "sha256": "f8ede9bcf33584962aa9b563fc95c086d63d1951c12d9a112bd1a45c9ab6f80c"
+        },
+        {
+          "path": "tests/unit/scaffold/test_ollama_cli_version_control.py",
+          "bytes": 16918,
+          "sha256": "7e578c7b1152885d4e74ebca97f352a5227a52d8c3a4835273a0c8250779b839"
+        },
+        {
+          "path": "tests/unit/scaffold/test_ollama_private_server_control.py",
+          "bytes": 12914,
+          "sha256": "5a04cc840c982203a628a3bc67f4034261cfd9a84394fb7ae5fc0943086a5041"
+        },
+        {
+          "path": "tests/unit/scaffold/test_ollama_terminal_retention.py",
+          "bytes": 13987,
+          "sha256": "735d6313a01c78b9d2ae8cc3ecf0bfded52d89202080d7cc09eeba58f07ab388"
+        }
+      ],
+      "identity_and_tests": "Final1f0 exact HEAD/tree and clean status were independently read back; source patch/return byte pins and four actual immutable code/test hashes match. Parser, command derivation, actual pipe/UID-boundary controls, deadline coordinates, original-error retention and ten paired-consumer negative classes were read but not imported or executed. Author-reported static4 PASS is not Linux/vendor evidence.",
+      "remaining_boundaries": [
+        "CLI process/version, child-only port0 behavior, namespace/mount lifetime and actual cleanup remain native UNRUN in this review. The source record cannot stand in for a real measured invocation.",
+        "The witness remains the fixed private DIAG case, not public installation/activation, model residency/inference, provider authentication, production readiness, semantic proof, PAPER order/durable result/restart closure or whole P8 GREEN.",
+        "Same installed binary/server checks and CLI observation are distinct evidence channels; one actual version source does not substitute for the other. Current public Root/SPECS/factory/H producer and source integration/qualification obligations retain their prior scope.",
+        "Root's separate proposed new-module work is outside this CLI review and receives no adoption/source/runtime authorization from it."
+      ],
+      "limits": [
+        "No production/test/tool source edit, import execution, pre-gate, Windows/Linux test/job, SSH, process/namespace/vendor/HTTP probe, credentials/protected bootstrap read, sync call/monitor or production action performed.",
+        "One canonical CAS25 append only after exact156011/e20e3/24. All24 earlier followups and root fields remain unchanged. Historical6a OPEN1,522 source repair and old strict-consumer rejection remain associated with their exact old sources rather than retroactively changed to GREEN.",
+        "CLOSED0 is source scope on final immutable1f0. Normal exact-source qualification, actual runtime evidence and cleanup remain outstanding; newly appended review bytes are not claimed already synchronized."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T21:18:46.368958+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review, no production/test authoring",
+      "verdict": "CLOSED0 bounded V1 DECISION Charter-hold repair only. The separately read Root publication CODE PROPOSAL below is NOT_APPLIED/PARTIAL_NOT_C0 and receives no source/runtime adoption from this verdict.",
+      "scope": "Immutable8cb legacy-decision boundary to actual5b207 successor. CLI1f0/followup25 remains separate. Preserve the earlier review and explicitly correct its missed V1 branch rather than rewrite historical source verdicts.",
+      "prior_review": {
+        "bytes": 169115,
+        "sha256": "cf833df4ba00e03168a32f2cbb34543977344efd7e6ea0e8fff79e63f8bc6755",
+        "followups": 25,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "historical_finding_and_repair": {
+        "id": "LOCAL-8CB-V1-DECISION-CHARTER-BYPASS",
+        "reported_by": "Root actual recipient/source review; independently confirmed afterward by this reviewer",
+        "before_head": "8cbcb7f61c99c104b3626543c808de747799a01a",
+        "before_status": "OPEN1: _work sends BrainInvocationV2 through _LocalPort/protected render, but its V1 else selects OwnedLocalBackend directly. execute(request) passes rendered=None to the unchanged adapter, whose original normalizer accepts DECISION. Therefore a genuine V1 FORECASTER decision could reach raw HTTP without the original expected-Charter producer.",
+        "review_boundary_correction": "Followup24 did not close this V1 DECISION branch. Active Core V2 behavior or absent public Ollama profile is not protection of that branch and cannot justify its acceptance. That missed source boundary is acknowledged here; the historical followup24 bytes/verdict remain unchanged and must not be used as V1-protection evidence.",
+        "after_head": "5b2072e5f01b7739b7deaf35da614f6b816850b7",
+        "after_tree": "93d51146fb6bd73ff619141dd6624a30c6090de1",
+        "production_source_commit": "2bdb3133dd1793b1335c28872ff8f819b3301219",
+        "status": "CLOSED0_BY_EXPLICIT_HOLD_SOURCE_ONLY",
+        "closure": "Within the existing Ollama branch, legacy_decision is true only for BrainInvocationV1 with original CallPurpose.DECISION. It joins the original refusal condition and maps to existing SANDBOX_UNAVAILABLE/charter_binding_refused before backend/HTTP. V1 PROBE retains DISABLED/local_backend_unavailable; V2 protected render, WORK, STATUS/VERSION, existing native guard/clock/window, raw bytes, coalesced close, adapter normalizer and normal execute/exchange source remain unchanged.",
+        "patch": {
+          "bytes": 8588,
+          "sha256": "8b5e7462f8a32337f074cec26ee5325d39b476efefa0a587ac22d6d3d0f48bf1"
+        },
+        "source_return": {
+          "bytes": 1899,
+          "sha256": "ef090b48ce0ae6fed130852f73660300105f58d74be3bd53d7d9b231c626a455"
+        }
+      },
+      "checked": {
+        "actual_source_delta": "Immutable8cb→5b207 production changes only one CallPurpose import and InvocationSession._work. Independent inverse-AST removal of the legacy_decision assignment/condition and corresponding refusal selections returns the exact original8cb._work. All21 other existing callable nodes are unchanged; every other product file remains exact8cb. No broad hold, old-source overwrite, codec/provider/profile/default grant or HTTP implementation edit is introduced.",
+        "genuine_V1_negative": "The new parameterized control builds the original valid BrainInvocationV1/request/context for OLLAMA, a real existing backend owner and matching unit-only scope, passes the original guard, then checks the exact DECISION refusal before backend invocation. It asserts original CALL_RESULT identity/outcome/reason/detail, absent output/exit, unchanged encoded original frame bytes and replay rejection. Synthetic scope metadata is explicitly not an actual ACK/profile/readiness proof.",
+        "PROBE_preservation": "The paired V1 PROBE control retains the original DISABLED refusal and identical bytes through the same guard. A separate direct actual backend PROBE call preserves the original adapter INVALID_OUTPUT/local_request result and forbids reaching _exchange; this is a unit source control, not production authorization.",
+        "identity": "Exact5b207 head/tree and clean status independently read back. Raw source/test/patch pins match. Only HANDOFF, invocation source and a new direct test file differ from8cb; no old test body or assertion was weakened."
+      },
+      "source_pins": [
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "before_sha256": "a5bc15c35555f69e06f46f3f352e80358e6f4b0711e45947ae3304be7af1d2a6",
+          "bytes": 29372,
+          "sha256": "bee822ebb6747c5f43d9c71524cd713bc553ca6ccdcef515e6bfcdc4068c94bc"
+        },
+        {
+          "path": "tests/unit/brain/test_local_v1_charter_hold.py",
+          "bytes": 6528,
+          "sha256": "bfe91cf4aa08081e2ece4860854c7627a136f20a3b100080ebe6503ea94e0ed8"
+        }
+      ],
+      "unapplied_Root_publication_proposal": {
+        "status": "PROPOSAL_ONLY_NOT_APPLIED_PARTIAL_CODE_REVIEW_NOT_C0",
+        "scope": "Bounded read of actual proposed publisher/RootPolicy VERSION environment/parent pidfd additions only. Named lifecycle hooks are not implementations. This section records code notes for Root before any shared release and is excluded from the V1 CLOSED0 verdict.",
+        "base": "b4df288e3027033af83cfaa3932cf1a7f56f43a1",
+        "artifacts": [
+          {
+            "path": "ollama-publication-proposal-b4df-20261202/root-source-proposal.patch",
+            "bytes": 21438,
+            "sha256": "4923f3a1378fb15b81cbe3dac06449cd58bac266e24a5c2c56b0b5e02468a988"
+          },
+          {
+            "path": "ollama-publication-proposal-b4df-20261202/source-pins-and-lifecycle.json",
+            "bytes": 6818,
+            "sha256": "51f6860601c6fe0738be0fe3368502401a6beb23033cbec5d3e36f37fd6e6aaf"
+          },
+          {
+            "path": "ollama-publication-proposal-b4df-20261202/startup-publication.py.txt",
+            "bytes": 14912,
+            "sha256": "dcc1e6ee7856baec2e8dc7afc8ccae862647638c0fc74e7bf9181ec9ae787d8d"
+          }
+        ],
+        "read_code": "Parent-born O_EXCL token creation and retained inode/directory FDs; root/dir/inode/byte before-after checks; original write/fsync/rename; tombstone NO_REPLACE withdrawal/restoration and visible foreign replacement debt; sticky independent close failures; new actual Root parent pidfd/all-UID check and stored birth; fixed VERSION-only HOST0 transform; strict client-line parser; same receipt/domain/installed-server/version correlation and minimum-age expiry. These are code observations, not measured operation or adoption.",
+        "measured_notes": [
+          {
+            "id": "PROPOSAL-PARSE-VERSION-COMMON-INPUT-GUARD",
+            "status": "P2_CODE_NOTE_OPEN",
+            "cause": "The proposed parse_version special-cases ollama before the original common type(stdout)isbytes and 0<len(stdout)<=_CAP guard. Thus the original closed input refusal is bypassed for that provider: None would raise AttributeError at splitlines, while a correctly shaped bytearray can pass the bytes parser. Existing production collection may supply bounded bytes, but that does not preserve the function's existing input contract.",
+            "bounded_direction": "Apply the same original byte/type/cap guard before entering the new provider branch; preserve the single reused client parser and closed refusal. No runtime reproduction/test was performed."
+          },
+          {
+            "id": "PROPOSAL-PUBLICATION-WRITER-EXCLUSION",
+            "status": "UNPROVEN_REQUIRED_ACTUAL_LIFECYCLE_FACT",
+            "cause": "_PublicationBirth.write checks the prior named target and then calls os.replace. Continuous ownership of its own birth FD does not atomically exclude another legitimate publisher replacing the named target between those steps. The proposed code alone cannot claim preservation of a concurrent newer target; the older legacy path also had this window.",
+            "bounded_direction": "Before release, the actual existing sole-publisher/installation lane must prove exclusion for this operation, or the measured write contract needs an approved bounded remedy. No new watcher/mutex, force overwrite or claim that named hooks already enforce exclusion is credited."
+          }
+        ],
+        "original_contract_read": "Actual b4df brain_startup_coordinator._observation fourth parameter is a lower-bound started timestamp, not a current/future-time upper bound. Passing before.measured_mono_ns therefore keeps that original lower-bound semantics; no incorrect future-time finding was raised. Freshness is separately governed by the proposal's minimum-age expiry.",
+        "declared_missing_implementation": [
+          "Current installation lane EXEC closes the relevant descriptors. A fixed closed fork operation preserving the parent token file/dir and the same server/installed-descriptor FD graph is not supplied by this proposal.",
+          "Actual Child attachment, original sole-reaper terminal/status callback and lifecycle withdrawal before server retirement are named required seams, not implemented authority. A receipt hash or child-emitted FD/path is not a substitute.",
+          "Runner v2 protected observation reader/factory and same actual root/server pidfd/birth/UID/domain/age/limits rechecks at construction and before every HTTP are not implemented here. Existing v1 reader/coordinator compatibility still needs the named code integration.",
+          "Public approved Ollama profile/SPECS, actual H producer/configuration and production installation/readiness remain absent/HELD. Neither this proposal nor the V1 fix grants them."
+        ],
+        "not_claimed": "No imports, tests, probes, fixed-worker launch, parent/child FDs, public file write/withdraw, actual CLI/API result, activation, native cleanup or final source C0 was executed or accepted. Compile-only author metadata and lifecycle descriptions are not runtime evidence."
+      },
+      "remaining_boundaries": [
+        "All three new V1/PROBE direct control cases remain Linux UNRUN in this review; author-reported static2 PASS is not runtime evidence.",
+        "The V1 decision branch is closed by explicit refusal. The real V2 original SAFE_BOX render path remains separately reviewed source, while actual profile/factory/H settings and authenticated native execution/cleanup remain subject to their original HOLD and qualification obligations.",
+        "Source closure does not prove model residency/output, provider sign-in, PAPER order/durable result/restart, production release or whole eighth-phase acceptance. CLI1f0/followup25 retains its independent exact scope."
+      ],
+      "limits": [
+        "No production/test/tool edits, imports, pre-gate, Windows/Linux tests/jobs, SSH, live process/namespace/HTTP probes, credentials/protected bootstrap reads, sync calls/monitoring or production actions performed.",
+        "One canonical CAS26 append only after exact169115/cf833df4/25. All25 earlier followups/root fields remain unchanged. Followup24's missed V1 boundary is corrected explicitly rather than rewritten or hidden.",
+        "No new independent report or proposal adoption. Newly appended review bytes are not claimed already synchronized."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T21:21:13.659923+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated source review, named-method inspection only",
+      "verdict": "OPEN1 addendum: completed owned-task failure can be lost to external aclose/close joiners. Followup26 remains V1-hold C0 only and is not overall InvocationSession-close C0.",
+      "scope": "Root's close finding arrived after the completed CAS26 tool write. This explicit append preserves all prior bytes rather than silently rewriting26 or earlier21/24. CLI1f0/followup25 is separate and unchanged.",
+      "prior_review": {
+        "bytes": 180680,
+        "sha256": "844092dde8b95a1ffb2965310283bcaf62fe4b56fc9f963c2f58ce9741ffb044",
+        "followups": 26,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [
+        {
+          "id": "LOCAL-8CB-COMPLETED-CHILD-ERROR-UNREPORTED",
+          "status": "OPEN",
+          "reported_by": "Root actual recipient review; independently confirmed by immutable named-method source inspection",
+          "source_head": "8cbcb7f61c99c104b3626543c808de747799a01a",
+          "actual_recipient_reported": "b3ecf80a575c3aec2cf37bafa6b2b6b773859534",
+          "preserved_in_V1_successor": "5b2072e5f01b7739b7deaf35da614f6b816850b7",
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "cause": "_stop sets last_refusal for a finished failed task without raising its actual exception. _retire_owned stores that exception only in _close_results, does not append it to errors, and can clear _receive/_active after the task is done. _join_close consumes only the close owner's task/_close_error, never _close_results. An external aclose can therefore clear those handles before run observes the failed child, allowing close joiners to receive success despite the child's completed original OSError.",
+          "required_outcome": "After every owned receive/work join and independent backend/link cleanup, the original completed child error must remain visible to the owner and all close joiners with identity/args/cause retained. Only cancellation actually owned by close may be exempt; completed tasks/results/debt must not be silently dropped or replaced by generic flags.",
+          "repair_state": "Root assigned a bounded isolated successor on5b to the source author. No repair source pin or runtime/control PASS is credited by this addendum."
+        }
+      ],
+      "checked": "Read only immutable8cb InvocationSession.run/_stop/aclose/_retire_owned/_join_close. The actual path stores the failed task in a dictionary but has no consumption by close joiners; source preservation of that implementation was not proof that its error-reporting contract was complete.",
+      "historical_boundaries": "Earlier followup21 coalesced-close source verdict and followup24 preservation remain historical; neither may be used to waive this newly confirmed failure. Followup26 V1 decision refusal stays valid within its explicitly limited branch scope. No historical GREEN/source verdict is rewritten.",
+      "limits": [
+        "No tests, runtime reproduction, imports, source edits, pre-gate/jobs/SSH/sync/process probes or production actions performed.",
+        "Current OPEN is recorded immediately in the same canonical review after CAS26 had already completed; no parallel report and no full re-audit.",
+        "The future repair must be associated before->after under its exact immutable source and actual failed/affected controls; no overall close or phase GREEN is asserted."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T22:06:10.269374+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review, no production or test authoring",
+      "verdict": "CLOSED0 bounded completed-child error visibility and cancellation-provenance source repair; Linux/runtime remains UNRUN, Root publisher proposal receives no C0",
+      "scope": "Exact5b207→e25 isolated successor. Reuses unchanged current V1/V2/WORK/render and coalesced-close contracts and inspects only actual new harvesting/provenance/error publication plus direct controls. Does not retag earlier source findings or claim whole P8 acceptance.",
+      "prior_review": {
+        "bytes": 184279,
+        "sha256": "40c8a2365d474b1fceb4b1203a419d4e843f3c72fd86cb56be90bfa0eacddd2f",
+        "followups": 27,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "historical_finding_and_repair": {
+        "id": "LOCAL-8CB-COMPLETED-CHILD-ERROR-UNREPORTED",
+        "before_head": "8cbcb7f61c99c104b3626543c808de747799a01a",
+        "retained_before_head": "5b2072e5f01b7739b7deaf35da614f6b816850b7",
+        "before_status": "OPEN1 recorded in followup27: completed receive/work OSError could be stored only in _close_results and then hidden from owner/close joiners after external aclose cleared the handles before run observed the exception.",
+        "after_head": "e25b0a59e6c97c54cedcaf707bcdc7c8934c9294",
+        "after_tree": "d7334675eb98ee826e66cfe6c02afb0960a30249",
+        "base": "5b2072e5f01b7739b7deaf35da614f6b816850b7",
+        "status": "CLOSED0_SOURCE_ONLY",
+        "closure": "After each actual owned task join, _harvest_close_result calls task.result(), retains the actual value or caught exception and returns every non-exempt failure to the existing error list. Retirement still attempts all owned joins and independent backend/link cleanup before publishing one sticky close-owner result. Identical exception objects are deduplicated by identity, not text. All non-cancelled joiners receive the same original failure/args/cause, and later run/aclose cannot silently succeed merely because handles were cleared."
+      },
+      "candidate": {
+        "head": "e25b0a59e6c97c54cedcaf707bcdc7c8934c9294",
+        "tree": "d7334675eb98ee826e66cfe6c02afb0960a30249",
+        "branch": "codex/p8-invocation-close-failure-5b207-20261203",
+        "patch": {
+          "bytes": 19431,
+          "sha256": "24c1994dafc96df6f06814804ce24ab108c3c239bb9449e49d7687bf25a9c690"
+        },
+        "source_return": {
+          "bytes": 7216,
+          "sha256": "6ff7ec1e3568a8c36d5db0023aa693c4cabf385efdfba1b97347eaec1a51d79a"
+        }
+      },
+      "checked": {
+        "same_owner_and_cleanup_order": "aclose still creates one owner task before awaiting; _join_close stays shielded and coalesces all callers. The owner still joins receive/work only, never its waiting pump parent, and independently attempts backend and link retirement even after one join fails. Pending/unconfirmed tasks keep strong handles and debt; aclose never rearms a failed owner or invents retirement from missing handles.",
+        "actual_error_harvest": "task.result() supplies the real terminal outcome. Completed OSError/ValueError and cleanup failures are retained before handle clearing and raised after cleanup. _close_results remains the retained evidence of both values and failures; it is no longer the only destination for a completed child exception. Identity-based deduplication removes only duplicate references to the exact same error, preserving distinct independent failures and original causes.",
+        "owned_cancellation_receipt": "The actual close owner requests cancellation with its unique per-session object only when no cancellation is pending, and records provenance only if task.cancel returns accepted. It records the native cancellation-request count at that point. An exemption later requires the actual CancelledError message identity plus unchanged count; a merely cancelled task or matching-looking data is not an ownership receipt.",
+        "known_Core_behavior": "The original non-close _stop call preserves task.cancel() with no message. Its known accepted request is recorded only if no previous cancellation was pending, and an exemption requires actual empty args and the same native count. A close owner does not reissue a cancellation over an already pending Core request. Existing _cancel behavior, frame matching and raw wire remain unchanged.",
+        "unexpected_cancel_visibility": "Preexisting/unrecorded external cancellation, changed cancellation message, additional cancellation or changed count remains a visible failure after cleanup. A second actual cancel with the same object message still fails the count check. If cooperative task cleanup transforms cancellation into a non-cancellation error, that error is not exempt and remains visible. WeakKeyDictionary stores provenance without taking ownership away from original strong pending/result handles.",
+        "direct_causal_controls": "New controls use the original InvocationSession constructor, run/_work, actual BrainLink object and BrainRunner boundary, with injected transport/work OSError and a causal pause before the receive pump consumes completion. They check concurrent external close joiners and the pump receive the same original exception/errno/args/cause only after independent backend/link cleanup and exactly one close owner. Test-only _connected startup is explicitly not peer/HELLO/ACK proof; link.acknowledged stays false.",
+        "cancellation_controls": "Read controls exercise a real original _cancel call with pending Core cancellation, known no-message cancellation, preexisting external cancellation and a second real child cancel with identical object message. They verify original cancellation count/message behavior, cleanup completion and retained unexpected failure. All are source-read UNRUN controls, not authenticated/native runtime evidence.",
+        "old_test_change": "The old completed-receive-error test now expects and identifies its original ValueError from aclose in the failed branch; successful results and existing retained-result assertions remain. Every other old test definition is AST-exact to5b207. No baseline assertion is removed to hide the original causal failure."
+      },
+      "preservation": {
+        "production_changed": [
+          "InvocationSession.__init__",
+          "InvocationSession._stop",
+          "InvocationSession._retire_owned"
+        ],
+        "new_private_helper": "InvocationSession._harvest_close_result",
+        "independently_AST_exact": [
+          "run",
+          "_work",
+          "aclose",
+          "_join_close",
+          "_cancel",
+          "_frame"
+        ],
+        "tracked_scope": "Actual Git difference is only HANDOFF, invocation source, one old direct test file and one new direct test file. All other tracked product/pin/manifest/provider/Root/Gate/SI9 sources remain unchanged; no source pin consumer or MF edit was introduced.",
+        "V1_and_prior_scope": "The current V1 DECISION Charter hold, V2 protected render, WORK window/routing and existing backend/adapter execution source remain exact5b207. CLI1f0/followup25 and the separately unapplied publisher proposal retain their independent boundaries."
+      },
+      "source_pins": [
+        {
+          "path": "src/trader_harness/supervisor/invocation.py",
+          "before_sha256": "bee822ebb6747c5f43d9c71524cd713bc553ca6ccdcef515e6bfcdc4068c94bc",
+          "bytes": 30893,
+          "sha256": "8bc28dc58d4322c2147b696913bb8ca134689de868938cb03973bfd0bac11785"
+        },
+        {
+          "path": "tests/unit/brain/test_invocation_session.py",
+          "bytes": 28576,
+          "sha256": "9ecd9a903d9702a4b560c45c1ece575a5fa5a2c114761152ffd4dba3c0e0c099"
+        },
+        {
+          "path": "tests/unit/brain/test_invocation_close_failures.py",
+          "bytes": 13664,
+          "sha256": "466d05be9e6102c392df3da5c1df63cbd2e3ea67d26a4bd054b1e917bfffae5d"
+        }
+      ],
+      "identity_and_tests": "Exacte25 HEAD/tree and clean status, raw immutable source/test/patch and source-return pins independently read back. All runtime/Windows/Linux/native controls remain UNRUN by this reviewer; author-reported static3 PASS is not execution or whole-source qualification.",
+      "remaining_boundaries": [
+        "Only the reported completed-child failure/cancellation-provenance scope is source-closed. Actual official failed/affected Linux qualification and current-main integration remain required; synthetic boundary controls grant no actual peer/ACK, installed profile, READY or production execution.",
+        "Earlier followup21/24 source verdicts and followup27 OPEN remain exact historical records. This successor association closes the new OPEN in source rather than rewriting prior history or inferring that old sources had the repaired behavior.",
+        "Root publication artifacts remain NOT_APPLIED/PARTIAL_NOT_C0 with their explicit implementation/race/input-guard boundaries. No new Root release, profile/SPECS/H source, runtime/cold DATA authority or full eighth-phase GREEN follows from this review."
+      ],
+      "limits": [
+        "No source/test/tool edit, import execution, pre-gate, Windows/Linux test/job, SSH, process/namespace/HTTP probe, credentials/protected bootstrap read, sync call/monitor or production action performed.",
+        "One canonical CAS28 append after exact184279/40c8a236/27. All27 prior followups/root fields remain unchanged, no parallel report or rollback.",
+        "This is source evidence only; newly appended review bytes are not claimed synchronized and no runtime result was fabricated."
+      ]
+    },
+    {
+      "reviewed_utc": "2026-12-02T23:06:43.271809+00:00",
+      "reviewer": "/root/sync_retirement_execution; same integrated independent source review, no production/test authoring",
+      "verdict": "CLOSED0 bounded Grok bootstrap fixed-payload descriptor plus independent manifest-row canonical-input repair; all new runtime/native controls remain UNRUN",
+      "scope": "Actual immutable b14 initial change, d90 ordinary-main join with the same two product files, then3a92 measured manifest-only numeric-alias fix. The initially reported OPEN1 and actual successor association are preserved in this one followup29 because the fix arrived before the planned OPEN-only CAS was written.",
+      "prior_review": {
+        "bytes": 194092,
+        "sha256": "86fd60017c081857a8bbaab3cea6ef3e451d4bdcdf404132b65b2227b7b7dac3",
+        "followups": 28,
+        "all_prior_fields_and_followups_preserved": true
+      },
+      "source_findings": [],
+      "historical_finding_and_repair": {
+        "id": "GROK-BOOTSTRAP-MANIFEST-NUMERIC-SIZE-ALIAS",
+        "severity": "Bounded canonical-input defect; no expanded artifact pin/cap or native-failure attribution",
+        "before_head": "b14ebe9e0959c4c15d72326c6dc63f4f45b2560f",
+        "same_product_main_join": "d90cb7ad2b17022c537c4f61cd02157f181fb0cc",
+        "before_status": "OPEN1 reported from actual source inspection: binding payload size was strict int, but role-manifest artifacts were checked only by dictionary equality. Embedded json.loads retains floats. Independent manifest size117883989.0 compares equal to binding size117883989, so that field could pass without meeting the manifest's exact integer schema.",
+        "counterexample_scope": "A source-level data fragment, not an executed Windows/project test or complete native exploit: binding.payload[fixed_leaf] has integer117883989 and the exact fixed SHA, while an independent body.artifacts[fixed_leaf] has float117883989.0 and the same SHA. The old grok_payload_row returned the fixed descriptor; rows_ok then validated only the original integer binding rows. Protected hashes and extraction still limited actual payload bytes/pin.",
+        "old_control_gap": "The initial _grok_bootstrap_binding returned the same rows object in binding.payload and body.artifacts. Its float-size negative changed the binding too and was refused by the binding-only type check; it did not exercise an independent manifest-only float.",
+        "after_head": "3a92eccd94145775e3b878ceb5098fa1fba3728d",
+        "after_tree": "aa2148f2555c19885670257fb010e5e15730319b",
+        "status": "CLOSED0_SOURCE_ONLY",
+        "closure": "grok_payload_row now independently requires body.artifacts to be a dict containing only the fixed leaf, that leaf to be a dict with exact size/sha256 keys, size to be exact int, and the row to equal the fixed descriptor before comparing it to binding rows. The new control makes independent objects via the existing JSON round-trip, proves their integer/float rows are numerically equal yet of distinct types, and requires the manifest-only float to be refused while the binding remains integer.",
+        "fix_patch": {
+          "bytes": 2653,
+          "sha256": "ae2126ff9ed5094d1407d483742b5f062aa4ff63c34a73c5d07c5083f28681ab"
+        }
+      },
+      "candidates": {
+        "initial": {
+          "head": "b14ebe9e0959c4c15d72326c6dc63f4f45b2560f",
+          "tree": "79900abbec9323851623fcdbf3af5973c57bc534",
+          "base": "75862feceaf195198ed7fd6a345e7b52b5ec4171",
+          "two_path_patch": {
+            "bytes": 8622,
+            "sha256": "7d6c5d4f253480233b438db119df47c3933591f06d259ccd5983713df9d85f57"
+          }
+        },
+        "ordinary_main_join": {
+          "head": "d90cb7ad2b17022c537c4f61cd02157f181fb0cc",
+          "product_association": "Independent git diff --quiet b14 versus d90 for scripts/linux_gate.py and tests/unit/scaffold/test_linux_gate_router.py returned exit0. The review does not treat documentation-only main changes as new product bytes."
+        },
+        "final": {
+          "head": "3a92eccd94145775e3b878ceb5098fa1fba3728d",
+          "tree": "aa2148f2555c19885670257fb010e5e15730319b",
+          "base": "d90cb7ad2b17022c537c4f61cd02157f181fb0cc",
+          "branch": "codex/p8-grok-bootstrap-payload-20261203"
+        }
+      },
+      "checked": {
+        "actual_protected_inputs": "The existing root bootstrap first reads the guarded binding and checks binding_sha, then reads immutable role-payload.json and checks the manifest SHA from that binding. The new descriptor consumes those actual binding/manifest objects at payload unpack. Duplicate-key hook, root file/FD/identity checks and timer/path validation are unchanged; no caller selector or model field grants a larger row.",
+        "one_fixed_payload": "The exception is exactly grok_cli-1.0.52-linux-x86.bundle.tar.gz, size117883989 and SHA592fa0a34bdc3ce654421b2a1c7480110863ebf017b389009dff0e1ab9dd8f3e, with one binding row and one independently validated manifest row under the exact Grok format. The descriptor is a fixed tuple, not arbitrary supplement metadata. Unknown, extra, wrong name/hash/size/type or mismatched rows refuse.",
+        "old_source_and_default_caps": "Source unpack does not receive the Grok descriptor. Default rows still require size exact int/nonnegative and at most33554432 bytes, with unchanged maximum row count20000. Non-Grok manifests return None and preserve previous default behavior. No general payload/source/file limit was raised.",
+        "old_Claude_and_total_pack_limits": "approved_payload_rows is AST-exact to the old source and keeps the same closed Claude110318926-byte leaf/pin. Existing source snapshot cap268435456 and compressed payload pack cap134217728 remain unchanged. The Grok change permits only its one fixed larger member within the existing actual compressed-pack/hash checks; it introduces no open total-cap or arbitrary large-leaf escape.",
+        "actual_extraction": "unpack still rejects duplicate/unknown/missing tar members, wrong directories/file types, linknames, sparse files and size mismatch. Each byte buffer is bounded by the selected binding row size, actual bytes are SHA-checked, and extraction remains explicit O_EXCL/O_NOFOLLOW with fixed mode/fsync and original owned cleanup. The float defect never changed these actual binding byte counts.",
+        "repair_preservation": "Independent d90→3a92 AST comparison changes only embedded grok_payload_row. rows_ok/unpack/approved_payload_rows/read/pairs remain exact d90. Every old test definition is AST-exact and one independent-manifest float negative is added; no existing positive or refusal assertion is weakened.",
+        "test_boundaries": "Read the new exact-descriptor positive, old-default refusal, wrong metadata classes, source/default/foreign-row caps, non-Grok fallback and new independent manifest-only float control. These test definitions execute selected pure metadata helpers when run by the official Linux path; this reviewer neither imported nor executed them on Windows."
+      },
+      "source_pins": {
+        "initial": [
+          {
+            "path": "scripts/linux_gate.py",
+            "bytes": 543015,
+            "sha256": "b5f467266f8d2c85791b007b1b6ada8f1adc650c250c056b085a87987d29ccc1"
+          },
+          {
+            "path": "tests/unit/scaffold/test_linux_gate_router.py",
+            "bytes": 253242,
+            "sha256": "daaed2bef707cdb297c417abefb62e7b5e5cad6bd3fb261fa4a69ddbf8b78675"
+          }
+        ],
+        "final": [
+          {
+            "path": "scripts/linux_gate.py",
+            "bytes": 543271,
+            "sha256": "552670bb17b20beba28476657385566e75e4499fcb9fc1f5531db038d6d543a6"
+          },
+          {
+            "path": "tests/unit/scaffold/test_linux_gate_router.py",
+            "bytes": 254165,
+            "sha256": "71249919b46aea8d4aab6c5b5c8ee68c55d0d71685d596baf0b4f99cdbfb3d5e"
+          }
+        ]
+      },
+      "identity_and_tests": "Actual final HEAD/tree/clean status and initial/fix patch plus two file SHA pins independently read back. All validation conclusions are bounded source analysis/AST preservation, not executed counterexamples, Windows tests, project imports, runtime qualification or artifact allocation.",
+      "remaining_boundaries": [
+        "New runtime/Linux/native metadata controls remain UNRUN in this review. Root reported old d90 full static pre-gate exit0 before the fix; that does not qualify successor3a92 or prove native execution. Any successor checks belong to their own exact source/results.",
+        "Historical native94773 Gate/qualifier failure and cleanupHELD remain unchanged and unattributed by this review. The actual failing predicate/address was not proven by this canonical-input finding, and no native failure is reclassified or erased.",
+        "No package/large-bundle payload was scanned or allocated, no tool policy/receipt/lock/runner was changed, and no Root profile/SPECS/H producer, production or phase GREEN follows.",
+        "Root publisher construction analysis is a separate read-only queued task; this Grok source C0 does not accept its unapplied proposal or supply the missing lifetime barriers."
+      ],
+      "limits": [
+        "No source/test/tool edits, import execution, Windows/Linux tests/jobs, SSH, process/namespace/artifact probes, credentials/protected bootstrap reads, sync calls/monitoring or production actions performed.",
+        "One canonical followup29 CAS append after exact194092/86fd6001/28. All28 prior followups/root fields remain unchanged; the b14/d90 OPEN1 is retained before->after in this same record rather than inventing an earlier canonical OPEN29 write.",
+        "This is bounded source closure only. New review bytes are not claimed synchronized, and actual exact-source qualification/cleanup remains necessary."
+      ]
     }
   ]
 }

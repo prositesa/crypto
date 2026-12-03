@@ -1,0 +1,291 @@
+{
+  "status": "SOURCE_SEALED_STATIC_PASS_NO_SERVING_OR_RUNTIME_ACCEPTANCE",
+  "commit": "08a93f2cfea2b86e59392f6f3babb88ba960a7cb",
+  "parent": "539d152179c8f89e3f44b902dd95b2e58dfa0e42",
+  "source_paths_exactly": 6,
+  "files": [
+    {
+      "path": "src/trader/admin/api/portal_recovery.py",
+      "before": {
+        "exists": false,
+        "git_blob": null,
+        "sha256": null,
+        "bytes": null
+      },
+      "after": {
+        "exists": true,
+        "git_blob": "9797e2050f39a8e8e5d573ef641e00f1c914babf",
+        "sha256": "b419c1198e1469dc7f945bff27fb92faeb980981c79bb458bc646078af93459a",
+        "bytes": 8864
+      },
+      "current_working_equals_after_git": true
+    },
+    {
+      "path": "src/trader_dash/app.py",
+      "before": {
+        "exists": true,
+        "git_blob": "a6ca6e59c968f4cfa7c5a414179fc9e71a041455",
+        "sha256": "9e6bd3c9b5a101201bef3d2c597ac933c470c015e5a00655c8256b41e1151630",
+        "bytes": 54437
+      },
+      "after": {
+        "exists": true,
+        "git_blob": "735642ff9d4c6a8e0c2410fb5735c203dfc6c8c3",
+        "sha256": "93b29b81afca9fb0fa5b731b1420d9d6286e13e4b61ab9aa3d254fb8e2b3018e",
+        "bytes": 55386
+      },
+      "current_working_equals_after_git": true
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "before": {
+        "exists": true,
+        "git_blob": "4b98346ef43e4d9794883abb90b1d3fd3a99f5d6",
+        "sha256": "ab6b4596210cbc3194b07e01046e887084fb7688f43768876d3c4b744a828dc6",
+        "bytes": 43101
+      },
+      "after": {
+        "exists": true,
+        "git_blob": "2514dccc8aebd4253b36c18b523cdd3c8457959a",
+        "sha256": "2abd03c3acea45ff084bbd6fbbe0e4230806fdc0de8f8a4d7100f2bc3650796d",
+        "bytes": 44064
+      },
+      "current_working_equals_after_git": true
+    },
+    {
+      "path": "src/trader_dash/portal_recovery_http.py",
+      "before": {
+        "exists": false,
+        "git_blob": null,
+        "sha256": null,
+        "bytes": null
+      },
+      "after": {
+        "exists": true,
+        "git_blob": "b9eaf51539b92b43c2854efac648095c8c6cc5ef",
+        "sha256": "a3141176e7899cc0bb2fee014334d2046ac814753bd75eb3a99d4f17f3e72ea7",
+        "bytes": 4694
+      },
+      "current_working_equals_after_git": true
+    },
+    {
+      "path": "tests/unit/admin_api/test_portal_recovery.py",
+      "before": {
+        "exists": false,
+        "git_blob": null,
+        "sha256": null,
+        "bytes": null
+      },
+      "after": {
+        "exists": true,
+        "git_blob": "5f5733316129cd80971ad297ebe9e26831b27e07",
+        "sha256": "f4b336b19e3e3657c36b86d8e41ce6b5bfe7e3a5380db4d88801e23d8c7fbcdd",
+        "bytes": 7562
+      },
+      "current_working_equals_after_git": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_recovery.py",
+      "before": {
+        "exists": false,
+        "git_blob": null,
+        "sha256": null,
+        "bytes": null
+      },
+      "after": {
+        "exists": true,
+        "git_blob": "16adf667fee9d7472ad72124bbd5561a53783911",
+        "sha256": "191588f7c9f6f37ec09e353698f59c2aee2d8cf77eef671cce2440c9ab52ca15",
+        "bytes": 10942
+      },
+      "current_working_equals_after_git": true
+    }
+  ],
+  "patch": {
+    "name": "source.patch",
+    "sha256": "95f0ef5b67f516731b77b06d941d8203a1348cc59b3e1d424a8f2c3352c12419",
+    "bytes": 39384,
+    "paths": [
+      "src/trader/admin/api/portal_recovery.py",
+      "src/trader_dash/app.py",
+      "src/trader_dash/core.py",
+      "src/trader_dash/portal_recovery_http.py",
+      "tests/unit/admin_api/test_portal_recovery.py",
+      "tests/unit/dash/test_http_recovery.py"
+    ],
+    "excludes": [
+      "docs/HANDOFF.md",
+      "docs/evidence/phase-17/report.md"
+    ]
+  },
+  "checks": {
+    "compile": {
+      "status": "PASS",
+      "files": 6,
+      "method": "Python314 compile(exact Git-matching bytes, exec, dont_inherit=True), no product imports/execution"
+    },
+    "actual_commands": [
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+          "check",
+          "--no-cache",
+          "src/trader/admin/api/portal_recovery.py",
+          "src/trader_dash/app.py",
+          "src/trader_dash/core.py",
+          "src/trader_dash/portal_recovery_http.py",
+          "tests/unit/admin_api/test_portal_recovery.py",
+          "tests/unit/dash/test_http_recovery.py"
+        ],
+        "exit_code": 0,
+        "stdout": "All checks passed!",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+          "format",
+          "--no-cache",
+          "--check",
+          "src/trader/admin/api/portal_recovery.py",
+          "src/trader_dash/app.py",
+          "src/trader_dash/core.py",
+          "src/trader_dash/portal_recovery_http.py",
+          "tests/unit/admin_api/test_portal_recovery.py",
+          "tests/unit/dash/test_http_recovery.py"
+        ],
+        "exit_code": 0,
+        "stdout": "6 files already formatted",
+        "stderr": ""
+      },
+      {
+        "command": [
+          "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+          "--no-incremental",
+          "--cache-dir",
+          "nul",
+          "--follow-imports=silent",
+          "src/trader/admin/api/portal_recovery.py",
+          "src/trader_dash/app.py",
+          "src/trader_dash/core.py",
+          "src/trader_dash/portal_recovery_http.py",
+          "tests/unit/admin_api/test_portal_recovery.py",
+          "tests/unit/dash/test_http_recovery.py"
+        ],
+        "exit_code": 0,
+        "stdout": "Success: no issues found in 6 source files",
+        "stderr": ""
+      }
+    ],
+    "source_stable_before_and_after": true,
+    "tests": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "references": [
+    {
+      "name": "original_wire",
+      "commit": "539d152179c8f89e3f44b902dd95b2e58dfa0e42",
+      "files": [
+        {
+          "path": "src/trader_domain/portal_recovery_wire.py",
+          "git_blob": "4bb17d39c76db03cdff759d7d168414aa719fa26",
+          "sha256": "65d776b0f4d1412d34932d2efe47a919e7eaeaaa1a9963e844ec1fe172e8ee29",
+          "bytes": 8753
+        },
+        {
+          "path": "tests/unit/domain/test_portal_recovery_wire.py",
+          "git_blob": "0e6354662b70cb2ae214d98833f5bda2f413a402",
+          "sha256": "e15a559a3f91540a6f79d1b79881d45b7f0e6f4cf834795a1befc38ec701d140",
+          "bytes": 17127
+        }
+      ]
+    },
+    {
+      "name": "original_codec_move",
+      "commit": "0260bae5cf4a6f77b5225113333101c5a8f1e773",
+      "files": [
+        {
+          "path": "src/trader_domain/recovery_record.py",
+          "git_blob": "4f61b8ac3edfcdf84eb0e8291fd378c581808d1b",
+          "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39",
+          "bytes": 5064
+        },
+        {
+          "path": "src/trader/sys/power/recovery_record.py",
+          "git_blob": "5b5dbf94bf0d553f0e31334da5e6e92d22e2d7b1",
+          "sha256": "b685882fec63b01e8d298eb0b8b23ebfce81b821524809e63b3dbaf8e91f9d14",
+          "bytes": 520
+        },
+        {
+          "path": "src/trader_domain/power_evidence.py",
+          "git_blob": "d1b4b6356e32b65bddb954f721dcea03865403c6",
+          "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343",
+          "bytes": 5454
+        },
+        {
+          "path": "src/trader_domain/outage_model.py",
+          "git_blob": "0103ea6335ea76c6ac3f176ab040588094037bb7",
+          "sha256": "97db1358ad2ca25f6792956611416df2788186dab36d0fc69bb4a9cafb59969a",
+          "bytes": 15735
+        }
+      ]
+    },
+    {
+      "name": "original_snapshot_reader",
+      "commit": "8772348e68b652c9c81cd9e1b604494b3a926e49",
+      "files": [
+        {
+          "path": "src/trader/store/repos/portal_recovery.py",
+          "git_blob": "8435e9e5ee9a643eaa83a49f1c81ce2e6b7a08b0",
+          "sha256": "43455b18725a67feebb958bdfc2afca931d19496b849de6814eae171acf3c1b4",
+          "bytes": 13621
+        }
+      ]
+    }
+  ],
+  "review": {
+    "status": "SOURCE-CLOSED0",
+    "scope": "same integrated independent reviewer for committed six-file source",
+    "evidence": "Root task explicitly reported CLOSED0 and compile/Ruff/format/mypy6PASS before sealing. This seal independently records actual same six-file static commands/output, not another source review or runtime qualification."
+  },
+  "leases": {
+    "P7": "Explicit candidate-only READ release consumed for core.py read_recovery + closed READ codec union/overload/response binding and app.py paired GET /api/v2/recovery/observations. Original core.sock framing/peer/EOF/cleanup and HTTP admission are reused. No write/auth/server/factory permission granted.",
+    "named_owner_seams_reference": {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p17-resume-20261202\\recovery-native-v2-owner-seams.json",
+      "sha256": "a449a0d3a0a8af977a6314dfbca79e7ddf950d7486d7d446bf08f3c6627893e3",
+      "status": "unapplied shared-owner proposal; P7-released client/GET portions are implemented only in this committed candidate."
+    },
+    "P6": "Shared permission enum/spec, optional CoreServer recovery handler/branch and original _AdminLifetime/factory composition remain missing/unapplied and owner-held. No fallback peer set is installed; API SOURCE_UNAVAILABLE is deliberate when registration is absent.",
+    "P19": "Original codec relocation/re-exports only; no recovery service/IO producer is adopted by this source packet."
+  },
+  "measured_open_shared_paths": [
+    {
+      "path": "src/trader_domain/admin_wire.py",
+      "commit": "08a93f2cfea2b86e59392f6f3babb88ba960a7cb",
+      "git_blob": "ae1c8f64c44170cb0248c4d386a6705674c76a4a",
+      "sha256": "9b73cf7fad50d660aa95f3d01a1162a2f063302922b3c7a18a358f5411562b08",
+      "recovery_registration_or_hook_markers_present": []
+    },
+    {
+      "path": "src/trader/sys/service/server.py",
+      "commit": "08a93f2cfea2b86e59392f6f3babb88ba960a7cb",
+      "git_blob": "fdf4d75b58e57c8c9dcbe748d6ca6c1f444ccdf5",
+      "sha256": "e5d4f5172f8a7220cbf7a5af8c08eeb942b9fd2bae1129f228a3817d890d20f3",
+      "recovery_registration_or_hook_markers_present": []
+    },
+    {
+      "path": "src/trader/sys/service/admin_composition.py",
+      "commit": "08a93f2cfea2b86e59392f6f3babb88ba960a7cb",
+      "git_blob": "bd959c60df7a21563f64e958dc47a5596733d953",
+      "sha256": "0727a8aa333fbb5a40c8a5b1e72faa1ee599a09371f2ac4fc7a52318354e743a",
+      "recovery_registration_or_hook_markers_present": []
+    }
+  ],
+  "behavior_scope": "Original audited raw repository -> original strict L0 decoder -> typed V2 projection is source-composed. Closed HTTP parser/status/wrapper and actual CoreClient response-family controls are authored. Original repository/API and all HTTP/client tests are UNRUN.",
+  "unproved": [
+    "No P6 shared permission/CoreServer/lifetime/factory binding.",
+    "No native producer/serving/paired end-to-end acceptance, qualified test7, TLS/role/image/deploy or whole-phase GREEN.",
+    "No S11/epoch/readiness/cash/resume authority derives from opaque IDs or this packet."
+  ],
+  "execution": "CACHE-only seal from immutable Git blobs; no source/Git/stage mutations, tests/runtime/Linux/Docker/SSH/Node/browser/sync."
+}

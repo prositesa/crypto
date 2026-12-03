@@ -48,6 +48,25 @@ not establish installed code availability: AdaptBook stays unavailable until the
 P10/P16 strategy registration and runtime catalogue are joined. RuleVersionId is not a
 StrategyVersionId and no prefix conversion or substitute catalogue is created.
 
+The original P10 CRP3 LONG catalogue, its nine registered parameter selections and
+CodeRuleDefinition factory are now composed from f2a4e8aeb with only the released
+bar-enum/primitive supplier hunks. Full-parameter research RuleVersions reuse the
+original constructor through P15 8b3cd87189. Research version/set identities now bind
+the original pre-issue source, parent/spec/full parameter vector and actual study/candidate
+identities, excluding current clocks. LAB manifests reuse the original incumbent/cell
+transition and preserve OFF/THROTTLED cells and all unrelated references. P12 released
+the minimal original RegistrationSource class under its same qualified name; direct
+fixtures replace missing retune-only dependencies. This four-path composition from
+698d0b0422 is source-C0/static-pass, with 18 test functions UNRUN. These DATA factories
+supply no automatic version class/label, activation or installed-code authority.
+
+NativeRegisteredRules now reads the original P16 registration and the specific P14
+RuleVersion provenance on the same Core owner. It rebuilds the definition through
+the actual P10 catalogue factory and compares its complete semantic bytes/hash with
+the native receipt. The original registrar closure is composed unchanged from695ea;
+the new binding is source-C0 and static-pass, with 18 new and 22 original cases UNRUN.
+This read binding grants no active AdaptBook, stage, HUMAN or trading authority.
+
 LearningCenter now reads bounded original Gate rows at a stable table-specific audit cut.
 It reports current adaptation separately, with specific pointer and control-event audit
 references; a later unrelated audit cannot replace either source. Oversized rows retain
@@ -69,11 +88,14 @@ reader binds original bytes and the specific set audit inside the registrar's cu
 It never opens another job or transaction, and preserves any original caller read lease.
 These seven paths are reviewed C0; the new deadline/provenance controls are Linux UNRUN.
 
-The recorder, LearningRuntime and native Autopsy source now forward the same absolute
-monotonic deadline to physical PAPER reads. A partial immutable entry-risk projection binds
-the full original accepted intent, verdict, approval and RiskCheckRecord without reevaluation.
-Missing original Kelly and multiplier operands remain explicit None values. Both source
-deltas are reviewed C0; their direct controls are Linux UNRUN.
+The recorder, LearningRuntime and native Autopsy source forward the same absolute
+monotonic deadline to physical PAPER reads. EntryRiskProjection binds the full original
+accepted intent, verdict, approval and RiskCheckRecord without reevaluation. The sealed P10
+USED trace now supplies actual converted requested risk, ordered native multipliers and Kelly
+phase when retained. Legacy None bytes are preserved; unavailable m_learn and state references
+remain explicit None. The bounded neutral dependency and consumer delta is reviewed C0 with
+21 cases Linux UNRUN; actual P10 production capture and accepted ENTRY composition remain
+separate obligations.
 
 Scoped rollback now reads the actual pending action and original effect, restores only its
 owned dimensions and records the effect ACK, gate/epoch CAS, config, audit and outbox in
@@ -85,8 +107,13 @@ reader are composed by their original commits, without claiming their producer/c
 
 The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
 Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
-Their original source review and current static checks pass; actual HUMAN supplier, Store and
-prompt binding, full knowledge-card workflow and Linux controls remain OPEN.
+Their bounded prior source review and static checks passed. A later P18 positive control
+measured valid source references being rejected by the generic sink scanner predicate.
+The proposed knowledge wrapper d07133b285 was held before any Root commit, and its exact
+untracked copies were removed after hash verification. P18 owns the released loader/text
+repair through the original predicate with valid-reference and secret-canary controls.
+Actual HUMAN supplier, Store/prompt binding, full knowledge workflow and Linux controls
+remain OPEN; no current end-to-end card acceptance follows from the prior source review.
 
 The actual Core memory repository now retains immutable snapshot revisions, typed memory,
 lesson and hypothesis projections, specific source/audit references and its outbox in one FULL.
@@ -131,6 +158,70 @@ The two-file Store delta is source-reviewed C0; its 30 cases and production sche
 are Linux UNRUN. Core catalogue 6/7/9/10/11/12 preserves PAPER-only8. This custody does not
 install a cost model, replace the original LE6 monitor, or prove L8 activation. Actual sink,
 monitor/effect publication and statistical supplier joins remain open.
+
+Whole static retry on exact clean 4bc907ed19 includes current main30bc and all saved source.
+The previous source/guard failures are closed. The only two remaining failures are historical
+P5 paper_runtime source pins at exit-evidence.json:1609/1647, which the original pre-gate
+mapping does not yet associate with the published P5 product. Original evidence remains
+unchanged; the official tool owner received the measured valid-work defect. No Linux ran.
+Original outbox wake/lifetime composition is now claimed in NEW learn/service.py and its
+direct runtime control; existing app/PAPER commit hooks remain owner-held pending release.
+
+The five missing LE6 pure reducers are now built in learn_decay.py: rule-state decay,
+execution-quality steps, regime levels, symbol throttles and recovery. They reuse the
+original LE1 score/solver and admission history, with one downward score, original causal
+orders/elapsed spans, explicit policies, loss/freeze restrictions and retained rollback/cost
+requests. The independent source review is C0; 48 direct cases are Linux UNRUN. This pure
+DATA contract does not provide observation custody or FULL effects. DecayWatch/RecoveryWatch,
+actual source/reference joins and equal-factor quality-throttle extension integration remain
+open; monitor state must resume from original durable custody before native acceptance.
+
+LearningService now owns the existing runtime borrower: startup replays original outbox
+cursors, actual post-COMMIT wakes coalesce without a new queue, and every continuation keeps
+one caller-owned admission/deadline. A physical same-owner cursor/row read decides bounded
+continuation; a held source waits for a genuine new wake. Retirement settles the active child
+and preserves original errors before returning the borrowed writers. The three-file source
+delta is reviewed C0 and passes Ruff/format/mypy; five actual-Store controls are Linux UNRUN.
+The actual app supervisor, owner budget factory and post-COMMIT attachment remain owner
+integrations; this service class alone does not claim native startup or PAPER completion.
+
+P13 concrete OriginalCalibrationSink uses the original repository and actual FULL receipt.
+The same integrated review found and closed a source defect in the late-COMMIT handoff:
+the corrected adapter retains the same sink task through ACK and synchronous local state
+installation before propagating its original timeout/cancellation. The consumed source is
+exact ec0d3072e5 plus the original sink from b3f9369025. Completed replay precedes expiry
+without repeating LE1 or SQL work. The six actual-Store integration cases, including a native
+COMMIT barrier after the final check, are Linux UNRUN; no runtime before/after result is claimed.
+P6 explicitly released candidate-only P13 consumption of the exact Core9/10/11/12 tuples
+and original owner DDL. This removes the source assembly hold, without runtime acceptance.
+The two historical pre-gate pin rows are source-reviewed C0 and routed, by P6 instruction,
+to P12's next isolated tool successor; the loaded canonical tools remain unchanged.
+
+The repository now exposes steps_page for actual persisted calibration batches at a fixed
+physical exec_step cut. It reads only sequence/length metadata before the caller byte budget,
+then returns original batch bytes and their specific audit references through the existing
+reader. Oversized rows retain the cursor and explicit LIMIT; an empty physical prefix is not
+upstream completeness. All prior 608 repository lines/methods remain unchanged. This delta
+is source-C0 with 16 actual-Store cases Linux UNRUN. The restart factory now consumes
+these original batches and observations from one fixed physical cut. Explicit page, batch
+and byte bounds plus the original monotonic deadline apply through decoding and the final
+single installation. A used runtime cannot be overwritten; expiry, cancellation or an
+oversized history installs no partial state. Exact P13 source 2cb3e34798 is composed with
+the same integrated source review C0 and current Ruff/format/mypy checks; the original
+reopen, expired replay, no-LE1/no-new-SQL and resource/expiry controls remain Linux UNRUN.
+
+The additional PAPER audit-cut reader uses the original Core AuditHead and verifies
+its specific sequence, database and row hash through the original audit verifier.
+Training membership uses Core audit order, while returning the exact original
+training audit sequence and strategy identity. Fresh PAPER quality and exclusions
+are still checked at read time; empty filtered pages retain raw continuation.
+The legacy temporal API and its canonical bytes remain unchanged. The four-path
+composition from ef8c18c7c2 is source-C0/static-pass with 12 causal cases UNRUN.
+A Core cut does not prove a LAB cohort, physical scheduling slot or complete upstream
+delivery. A separate measured producer/schema issue remains: SQL7 and record_training
+compare original PaperOperationClock close UTC with Core recording UTC. Clock
+backsteps alone must not reject a completed trade; the original SQL7 is preserved
+while its bounded forward-migration correction is coordinated with the Store owner.
 
 ## Existing source and evidence
 
@@ -207,8 +298,9 @@ an enum cannot substitute for original plan/brain/fill/cost provenance.
 1. Qualify the current runtime checkpoint and saved source-reviewed repairs with
    every failed/affected check, preserving old/new evidence association.
    Include `test_learn_static.py`: its filesystem inputs are not import edges.
-2. Complete LE4 original ingestion and LE5 registered-rule storage, scoped rollback,
-   genesis/recovery and authenticated HUMAN operations through the existing Store writer.
+2. Complete LE4 original normalized ingestion and LE5 installed catalogue/genesis bindings,
+   and authenticated HUMAN operations through the existing Store writer. Connect the LE6
+   reducers to original observations, persisted monitor recovery and real FULL effects.
    The released migration6+7/Class S/exit-name hunks are composed. Original
    entry/context/strategy registration and authenticated service/risk bindings
    remain owner integrations; no second database or authority is introduced.

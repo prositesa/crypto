@@ -1,0 +1,178 @@
+{
+  "status": "ACTIVE_CANDIDATE_CACHE_ONLY_UNAPPLIED",
+  "source_head": "7095c0bf1b1c51651552010a3959c4e986a907d0",
+  "owner": "P17 readonly adapter offer for P6 owner review; no original PaperRepository edit",
+  "namespace_reason": "Existing service RetainedJob lifetime and original Writer owner are composed at their own service layer; no admin-to-service authority bypass or private producer loan is introduced.",
+  "files": [
+    {
+      "path": "src/trader/sys/service/paper_reads.py",
+      "sha256": "d229c283809f3b56d61dd21ca870b0d747e6ca3a25040e49e762d3b2a2d86e31",
+      "bytes": 5164,
+      "direct_controls": []
+    },
+    {
+      "path": "tests/unit/service/test_paper_reads.py",
+      "sha256": "3a2a312e9b45eccd02cf5b171263aa786e42cd1c4efac88f1005e81ce3e11874",
+      "bytes": 22884,
+      "direct_controls": [
+        "test_genuine_native_composition_returns_only_original_cut_and_batches",
+        "test_reentrant_public_reads_queue_one_writer_job_and_use_sequential_budgets",
+        "test_known_none_and_missing_financial_owner_are_distinct_original_results",
+        "test_registered_caller_wait_retains_queued_job_and_drains_original_completion",
+        "test_queued_expiry_keeps_original_clock_deadline_and_never_enters_financial_port",
+        "test_cancelled_caller_retains_late_original_audit_error_and_actual_pool_cleanup",
+        "test_actual_current_close_withholds_a_genuine_completed_read",
+        "test_original_clock_expiry_after_genuine_financial_read_prevents_batches_and_result",
+        "test_actual_financial_sql_is_interrupted_by_its_original_clock_budget",
+        "test_actual_borrowed_writer_retirement_keeps_native_error_and_drains_before_reopen"
+      ]
+    }
+  ],
+  "patch": {
+    "path": "adapter-offer/paper-read-adapter.patch",
+    "sha256": "b8f883e2c644305991e4dc7a92f3f9c95089fb2b39b47eeb1a36f1acb9d08193"
+  },
+  "api": {
+    "type": "PaperReadResult = tuple[PaperFinancialCut | None, tuple[PaperResultBatch, ...]]",
+    "constructor": "PaperReadOwner(settings: Settings, paper: PaperRepository) -> None; requires the actual running loop",
+    "read": "async read(scope: VenueScope, *, after: int, limit: int, deadline_ns: int) -> PaperReadResult",
+    "close": "async close(*, deadline_ns: int) -> PaperReadResult | None",
+    "quiesce": "async quiesce() -> PaperReadResult | None",
+    "reap": "async reap() -> None",
+    "lifetime_properties": [
+      "pending",
+      "uncollected",
+      "physical_reaped",
+      "release_ready"
+    ]
+  },
+  "source_proof": [
+    {
+      "path": "src/trader/store/repos/paper.py",
+      "git_blob": "43bbabb9814bd80540f702b88503f6a2cfd25785",
+      "sha256": "b155ce0486a037e9ad70d8cb6337970685c60d598b3695062a8d4c7264c26553",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/store/connection.py",
+      "git_blob": "84dd2e5a597ef9b6b46e3d3d515fed301eb0cb01",
+      "sha256": "04a4bb8d7f51109a9492457fa30499a77a6428dfef92b5e0d29296929ebfb95d",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "git_blob": "c54e5830f76bb1f03eebffc31bc70f6af089fb74",
+      "sha256": "3e93af6d7a4a036472449f19a17698a1dc8f3161c2f6d07d69b03c3596dbc3e7",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/sys/service/retained_job.py",
+      "git_blob": "3a0e6498549f05e642b11393ac450241ed6b5d06",
+      "sha256": "0c355f7bb064c5d2799d66a4b6bf8594e1951880c84dfc280b7769ae0a1aadb3",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/learn/memory/native_store.py",
+      "git_blob": "9c147efcfad254e341fee9e951578b47c60b41f6",
+      "sha256": "42439bd2b290fa3d9831f2df6aa8f623b664d4d8a092bc2e24935688fe05cc6f",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/config/keys.py",
+      "git_blob": "518824d5ddd65f7a8545d00bbd3ef9b8ac650fa9",
+      "sha256": "bf041e411ddda1249bedbf911dffa6e10420bb01bd7c41125082fd0b8d8b38a3",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/config/settings.py",
+      "git_blob": "52ba1b45c0267b8fb94d09f80b51c18280fffb9e",
+      "sha256": "54c1786727cbc2d19a4f4a82bd97d9337168c5ee689ccf4efcd62cf90e6a9d1c",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/paper_financial.py",
+      "git_blob": "fd080ddc2f3fec430f740850be59d066040531f9",
+      "sha256": "9d57c97260cfaddf7ce90923aee37c42ddc51a653798980c31709cb1689fceb6",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/paper_results.py",
+      "git_blob": "81d7119aade4aefe1c3f784d32854203113e373b",
+      "sha256": "3130f45928e02fc469b586bfa2d3f1e961d7292ea19fe70a3d829896d6f44cd1",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/paper/__init__.py",
+      "git_blob": "2bc95a00e93cc574b05db99ae00964ea006c6b18",
+      "sha256": "9e81a9c01d6ccb116f0ac325dbf31770e4c05564affd8ea588d2f3a5ef5e51aa",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/paper/test_financial_root.py",
+      "git_blob": "bfe5888eef58070850b7bf97374cf53be6313f37",
+      "sha256": "22a74975c587c13f1659cbe99fa9567e07581f570dcb91314bea31e8291f2efb",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/service/test_native_paper_initial_state.py",
+      "git_blob": "180ddc254158eaf6dad99e61381a1ff88ff81d3b",
+      "sha256": "2e40a092eace44c2df1a61ed267701def0a459a13391a516cbe8cf1b65f4f82e",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/support/journal_wait.py",
+      "git_blob": "84e0fab6d5915e0c71f2c0fd40737455ae015c57",
+      "sha256": "411aca1541dcdc15a752a8301eb4e72a28b034f5d3cc428d4bdf3d2df7edc820",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader/sys/service/paper_runtime.py",
+      "sha256": "55d538088a589da06e07737a821a4e7a7939b060e503bcbf61f2bc66807bf3ad",
+      "reason": "Actual existing composition selects the same registered caller wait key; no new wait policy."
+    }
+  ],
+  "composition": {
+    "caller_wait": "Select exactly the existing PHASE_5_JOURNAL_KEYS exec.journal.db_timeout_ms positive native-int value from caller original Settings; reuse original RetainedJob(clock=paper.owner.clock, wait_ms=value). No default or guessed wait/Clock conversion is added.",
+    "job": "The original RetainedJob retains one callback, which invokes one original WriterThread.call(read). Both public repository calls re-enter that original Writer synchronously without another submitted Writer job or await.",
+    "financial_budget": "Original writer.read_budget(check) encloses unchanged public financial_cut() and its physical audit/mirror replay. SQL VM progress/decoder/exit checks use the same original owner/Clock/deadline.",
+    "result_budget": "Restore the financial budget before calling unchanged result_batches(..., deadline_ns=caller_deadline). The original method installs its own read budget and original per-job scope. Nested read budgets are prohibited, never bypassed.",
+    "no_private_authority": "Production leaf imports no private registry, producer loan, NativeWork, origin signer, task census or _in_job_scope. Public owner.audit_connection_is_owned is a physical ownership check, not a new permission.",
+    "deadline": "Caller absolute deadline is unchanged at admission, retained callback entry, original queued job entry, original SQL progress/decoders, sequential budget boundary, Writer completion and async exposure. Clock movement causes expiration, never remint/retry.",
+    "retention": "Caller timeout/cancellation retains the actual completion/error. No restart/resend can replace an uncollected job. Adapter close stops admissions/exposure; quiesce drains actual original result/error; reap retains the physical pool-join task. Late native errors preserve identity.",
+    "store_lifetime": "Adapter borrows the existing PaperRepository/Writer/Store and never closes/replaces it. Production owner must retain this adapter and finish quiesce/reap before disposing the borrowed Store. Actual original owner retirement is observed and original errors remain visible.",
+    "read_only": "Uses original read-only Writer budget and native model returns only; no financial math, money effect, Store/schema/writer/producer creation, DTO serialization, frame truncation or history synthesis.",
+    "none_and_missing": "A financially bound but uninitialized native cut remains None. An unbound original repository retains RepositoryError(PAPER_FINANCIAL_NOT_BOUND). No zero wallet/NAV/default facts are invented.",
+    "cut_scope": "The two native values are from one original admitted Writer job. read_budget opens no transaction: no new stable snapshot epoch, atomic history highwater or financial health claim is asserted."
+  },
+  "static": {
+    "compile": "PASS2, compile source bytes only; no module import or product execution",
+    "ruff_check": "PASS2, current pyproject and intended relative stdin filenames, --no-cache, byte-exact stdin",
+    "ruff_format": "PASS2, same byte-exact intended-path check, --no-cache",
+    "mypy": "PASS2 strict configured source modules; actual mypy process_options plus explicit BuildSource(path,module,text) for cache-only new leaves; --no-incremental --cache-dir nul --follow-imports=silent. No stub, cast, ignore or tracked staging.",
+    "git_apply_check": "PASS combined two-new-file patch against exact current source; check only, never applied",
+    "tests": "UNRUN",
+    "native_runtime": "UNRUN",
+    "tool_versions": {
+      "python": "C:/Python314/python.exe 3.14 static compile",
+      "ruff": "0.16.10",
+      "mypy": "2.4.0 compiled"
+    }
+  },
+  "open_integration": [
+    "P6 owner review/release and tracked adoption of this exact new leaf/test offer.",
+    "Actual production factory binds original Settings, PaperRepository/Clock and this retained lifecycle; future peer/core/HTTP permission and cleanup composition is OPEN.",
+    "Future financial-source integrity observer must observe original direct/grouped/late audit failures during collection/drain without suppressing the native error.",
+    "Future transport performs its actual current peer/issuer/correlation checks and final same-Clock deadline check after projection/encoding, with real frame-size refusal; this adapter grants none of those authorities.",
+    "Native initial producer/read/restart/cancellation controls and all runtime execution remain UNRUN; no phase acceptance follows from static checks."
+  ],
+  "supersedes": {
+    "status": "SUPERSEDED_UNAPPLIED",
+    "old_raw_artifacts": {
+      "financial-cut-owner.patch": "864bed4f2210d51483ce1205dd7409ffa4941bd638e30314951669b3596ecba3",
+      "financial-cut-controls.patch": "5e13dbdbedd8d2088f3073963dd6dc9238ff4cd1dd59b9264bf25d973914a309",
+      "proposal.json": "63203adf8737ec76cdf624c87f6c419c9ad8645df858d28f2284e6a3504a552c"
+    },
+    "reason": "Public reentrant composition avoids changing foreign PaperRepository and adds the missing retained registered caller wait around queued work."
+  },
+  "execution": "CACHE-only files; no tracked edits, tests, Windows product behavior, Node, Linux, SSH, Docker, Git mutation or sync."
+}

@@ -1,0 +1,155 @@
+{
+  "P8_CAS28_review": {
+    "current_bytes": 194092,
+    "current_sha256": "86fd60017c081857a8bbaab3cea6ef3e451d4bdcdf404132b65b2227b7b7dac3",
+    "followup_index": 27,
+    "observed_before_bytes": 194092,
+    "observed_before_sha256": "86fd60017c081857a8bbaab3cea6ef3e451d4bdcdf404132b65b2227b7b7dac3",
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p8-resume-20261201\\integrated-review-97df4d0d08.json",
+    "verdict": "CLOSED0 bounded completed-child error visibility and cancellation-provenance source repair; Linux/runtime remains UNRUN, Root publisher proposal receives no C0"
+  },
+  "V1_hold_source": "5b2072e5f01b7739b7deaf35da614f6b816850b7",
+  "affected_direct_test_modules": [
+    "tests/unit/brain/test_local_v1_charter_hold.py",
+    "tests/unit/brain/test_invocation_close_failures.py",
+    "tests/unit/brain/test_invocation_session.py"
+  ],
+  "base": "b3ecf80a575c3aec2cf37bafa6b2b6b773859534",
+  "donor": "e25b0a59e6c97c54cedcaf707bcdc7c8934c9294",
+  "head": "a7eff0ba7895b56a25850abb530a28b3f686fbb1",
+  "kind": "LOCAL_RENDER_LIFETIME_IMMUTABLE_SOURCE_ASSOCIATION_NOT_REVIEW",
+  "limits": [
+    "No pytest/runtime/Windows product execution/Linux/native/SSH/network/provider/capacity probes performed.",
+    "Donor source C0 is not recipient review, functional success or phase acceptance.",
+    "No actual profile/SPECS/model/H5/Root-policy values or readiness created.",
+    "Normal AttestCallClient execute/_exchange and attest_result fixes on Root current were deliberately not imported.",
+    "Original b3 source and its previous association remain immutable."
+  ],
+  "manifest": "BYTE_EXACT_BASE; no bound row exists for any four changed Python paths",
+  "method_AST_equal_to_V1_hold_step": [
+    "run",
+    "_work",
+    "aclose",
+    "_join_close",
+    "_cancel",
+    "_frame"
+  ],
+  "method_delta_from_base": [
+    "__init__",
+    "_work",
+    "_stop",
+    "_retire_owned"
+  ],
+  "new_private_helper": [
+    "_harvest_close_result"
+  ],
+  "paths5": [
+    "docs/HANDOFF.md",
+    "src/trader_harness/supervisor/invocation.py",
+    "tests/unit/brain/test_invocation_close_failures.py",
+    "tests/unit/brain/test_invocation_session.py",
+    "tests/unit/brain/test_local_v1_charter_hold.py"
+  ],
+  "protected12": [
+    {
+      "equal": true,
+      "path": "src/trader_harness/supervisor/attest_client.py",
+      "sha256": "fc8e036c90358752f58a643cf9dc298fe4b921817b05ce54f080a05ae0485bfc"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_harness/supervisor/attest_result.py",
+      "sha256": "e4fb17d5e7cfb9b1edfd839f34717cd911b364997663f0af12a801de868d9101"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_domain/brain_wire.py",
+      "sha256": "cda3c93ef9ca86a010b91b7c1bc239e96bbddc7c629b08ba3f2062b8cc2b22fd"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_domain/brain_invocation.py",
+      "sha256": "0f521cf893f28bd88e3d58eb6cad3fea582e303f761b09f044dc1c01d11bee29"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_domain/brain_work.py",
+      "sha256": "2f15c35e565fac2537b7929016135d18bbc1afcd3ddc7bae40847e9f14a6f435"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_domain/brain_records.py",
+      "sha256": "f154689e6dc9d39ad2feba2816d8d45b9cd673bd70e21e932d09452140d3eb30"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_domain/brain_catalog.py",
+      "sha256": "337790f3cf3a0ae72065761ed8dbae630abfae3861e6a0ecb4466112636f3e29"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_domain/brain_specs.py",
+      "sha256": "5534b9abadf0cb2184e0dfb3217a524caa40ad2e91fd239d76673e99fa054ad0"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_harness/supervisor/runner.py",
+      "sha256": "6295d899646c26afa590fd7474b3a3d990859f2b9d20db26fd99adce315d6e01"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_safebox/attestd/spawn_profile.py",
+      "sha256": "4a6e09c923c89c674c1a096f53898a980e5ae6ccafcc5d8711df338a156e03f5"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_safebox/attestd/data/deciders.toml",
+      "sha256": "4247de082cebed51588f1a4b3b56d7f93d941e92f0b75e14deaf0a13a047fab8"
+    },
+    {
+      "equal": true,
+      "path": "src/trader_safebox/data/MANIFEST.toml",
+      "sha256": "5b05e82eaad4015d16e2d9ff2b0b876d2cc2a8e7809c05fcfe16e302628a87c2"
+    }
+  ],
+  "provided_close_patch": {
+    "bytes": 19431,
+    "path": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\integration\\p8-invocation-close-failure-5b207-20261203\\.cache\\source-return\\invocation-close-failure-5b207\\invocation-close-failure.patch",
+    "sha256": "24c1994dafc96df6f06814804ce24ab108c3c239bb9449e49d7687bf25a9c690"
+  },
+  "python4": [
+    {
+      "bytes": 30893,
+      "donor_equal": true,
+      "path": "src/trader_harness/supervisor/invocation.py",
+      "sha256": "8bc28dc58d4322c2147b696913bb8ca134689de868938cb03973bfd0bac11785"
+    },
+    {
+      "bytes": 13664,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_invocation_close_failures.py",
+      "sha256": "466d05be9e6102c392df3da5c1df63cbd2e3ea67d26a4bd054b1e917bfffae5d"
+    },
+    {
+      "bytes": 28576,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_invocation_session.py",
+      "sha256": "9ecd9a903d9702a4b560c45c1ece575a5fa5a2c114761152ffd4dba3c0e0c099"
+    },
+    {
+      "bytes": 6528,
+      "donor_equal": true,
+      "path": "tests/unit/brain/test_local_v1_charter_hold.py",
+      "sha256": "bfe91cf4aa08081e2ece4860854c7627a136f20a3b100080ebe6503ea94e0ed8"
+    }
+  ],
+  "static": {
+    "compile4": "PASS",
+    "diffcheck": "PASS",
+    "format4": "PASS",
+    "mypy_terminal_session": 42559,
+    "ruff_no_cache4": "PASS",
+    "strict_normal_imports_no_incremental4": "PASS"
+  },
+  "tree": "008b4e99f042566edeee4f8b1c43fe2e2a398262"
+}

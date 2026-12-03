@@ -1,0 +1,49 @@
+{
+ "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\frozen\\DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE",
+ "label": "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE",
+ "command": [
+  "scripts/linux_gate.py",
+  "router-pytest",
+  "--leg",
+  "B",
+  "--label",
+  "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE",
+  "--target",
+  "test3",
+  "--root-control",
+  "grok-private-tree-1.0.52"
+ ],
+ "before": {
+  "utc": "2026-12-02T21:57:51Z",
+  "head": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+  "tree": "4ff49fb6ee6e71eb6d3a23104a3807ee5b687f12",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3070,
+  "tracked_index_sha256": "4f108e42e46f7689a6d25a4716824be1620ef8a152b71d4ccd457ce4073785de"
+ },
+ "after": {
+  "utc": "2026-12-02T22:47:12Z",
+  "head": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+  "tree": "4ff49fb6ee6e71eb6d3a23104a3807ee5b687f12",
+  "detached": true,
+  "status_porcelain": [],
+  "tracked_files": 3070,
+  "tracked_index_sha256": "4f108e42e46f7689a6d25a4716824be1620ef8a152b71d4ccd457ce4073785de"
+ },
+ "scope": {
+  "base": "cc893e78892ef677c7c17d41b56c586758e0a307",
+  "leg": "B",
+  "target": "test3",
+  "native_case": "grok-private-tree-1.0.52",
+  "qualification": "NATIVE_CASE_ONLY",
+  "pytest_leg_accepted": false,
+  "phase_accepted": false
+ },
+ "state": "TERMINAL",
+ "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+ "exit": 1,
+ "result_lines": [],
+ "worktree_lock": "locked",
+ "child_pid": 163956
+}

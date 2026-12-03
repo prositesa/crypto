@@ -1,0 +1,67 @@
+diff --git a/tests/unit/domain/test_learn_definitions.py b/tests/unit/domain/test_learn_definitions.py
+index e1f0363086..9d9ebc31d4 100644
+--- a/tests/unit/domain/test_learn_definitions.py
++++ b/tests/unit/domain/test_learn_definitions.py
+@@ -11,7 +11,6 @@ from typing import Any
+ import pytest
+ from pydantic import ValidationError
+ 
+-from tests.unit.domain.test_lab_retune_jobs import study_inputs
+ from tests.unit.learn.test_adapt import (
+     changed,
+     param_change,
+@@ -32,9 +31,6 @@ from trader.plans.catalogue import crp3_catalogue_genesis, rule_definition
+ from trader_domain.brain_pack import RegimeBucket
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.contract_family import ContractFamily
+-from trader_domain.lab_retune_grid import RetuneAxis, retune_grid
+-from trader_domain.lab_retune_grid_codec import grid_payload
+-from trader_domain.lab_retune_jobs import parameters_for_candidate
+ from trader_domain.lab_spec import RegistrationSource
+ from trader_domain.learn_adapt import (
+     AdaptationSet,
+@@ -310,32 +306,28 @@ def test_research_identity_and_classification_use_original_typed_record_validati
+ def identity_inputs() -> tuple[
+     RuleVersion, CodeRuleDefinition, RegistrationSource, str, str, tuple[ParamValue, ...]
+ ]:
+-    parent, specs, definition = definition_case()
+-    spec = next(row for row in specs if row.name == "m_v")
+-    current = next(row.value for row in parent.params if row.name == spec.name)
+-    grid = retune_grid((RetuneAxis(spec.name, current, spec.grid_step, spec.lo, spec.hi),))
+-    plan, _experiment, _context = study_inputs(grid, lineage_id=parent.lineage_id)
+-    candidate = next(row for row in grid.candidates if not row.is_status_quo)
+-    selected = parameters_for_candidate(candidate, parent.params)
+-    # Original pre-issue source: no selected child RuleVersion is in these bytes.
++    parent, _specs, definition = definition_case()
++    selected = parameters(parent, m_v=Decimal("1.75"))
++    study_id, candidate_id = "synthetic-original-study", "synthetic-original-candidate"
++    # Independent external pre-issue DATA, without a recipe/job producer claim
++    # or a selected child RuleVersion in the original source document.
+     data = canonical_bytes(
+         {
+-            "format": "retune-source-v1",
+-            "plan": plan.to_payload(),
+-            "grid": grid_payload(grid),
+-            "baseline_parameters": tuple(value.model_dump() for value in parent.params),
++            "input": "independently supplied pre-issue research selection",
++            "parent_rule_version_id": parent.rule_version_id,
++            "parameters": tuple(value.model_dump() for value in selected),
+         }
+     )
+     source = RegistrationSource(
+-        kind="RETUNE_STUDY",
+-        ref=plan.study_id,
++        kind="RESEARCH_SELECTION_DATA",
++        ref=study_id,
+         document_json=data.decode("ascii"),
+         sha256=sha256(data).hexdigest(),
+     )
+-    return parent, definition, source, plan.study_id, candidate.candidate_id, selected
++    return parent, definition, source, study_id, candidate_id, selected
+ 
+ 
+-def test_original_grid_full_vector_identity_can_construct_a_research_rule_version() -> None:
++def test_original_source_full_vector_identity_can_construct_a_research_rule_version() -> None:
+     parent, definition, source, study_id, candidate_id, selected = identity_inputs()
+     identity = research_rule_version_id(
+         source=source,

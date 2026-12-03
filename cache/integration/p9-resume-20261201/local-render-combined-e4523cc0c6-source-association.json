@@ -1,0 +1,404 @@
+{
+  "base": "6826453e0272ab4e6f0febb07a9fe1be0280814b",
+  "branch": "codex/p9-local-combined-682",
+  "changed_paths": [
+    {
+      "after_blob": "1b7fce62650ebb7f277002921d2decaa578db596",
+      "after_bytes": 89737,
+      "after_sha256": "416634131fb7f32af639d243bcd5f384fe8a7714bb76650ce465392a91f06421",
+      "before_blob": "8d6b9f13063af2d77f8d7434909eeeb48fc1247e",
+      "path": "docs/HANDOFF.md"
+    },
+    {
+      "after_blob": "40f7df7777d35136ff7aca646ea0e4200dd7f8e6",
+      "after_bytes": 10871,
+      "after_sha256": "1668fd2041c567868f50d70ec1a4d614420bc25e992140abbc78fc6c8ea496fc",
+      "before_blob": "4ebc03b5dfa825aab76fc63c76a760228b085813",
+      "path": "src/trader/config/brain_keys.py"
+    },
+    {
+      "after_blob": "fb51a42a4a253424c8107cc5adf30690034c5368",
+      "after_bytes": 3565,
+      "after_sha256": "a14bf32c83c0674697490ee589a4b15b22c61b7f775f2af059930ea26211e6ac",
+      "before_blob": null,
+      "path": "src/trader/config/ollama_settings.py"
+    },
+    {
+      "after_blob": "4391b927d678d7efc0e389d0bcfe6ed60d7c1d06",
+      "after_bytes": 7186,
+      "after_sha256": "10cd43fb8d386706fc2edcf4eb2594e50b59930f9a1509fbbe8d06e695d71124",
+      "before_blob": null,
+      "path": "src/trader_harness/providers/local/backend.py"
+    },
+    {
+      "after_blob": "d9e5b90b845da5eff1822e9490ad8d8052a95885",
+      "after_bytes": 29026,
+      "after_sha256": "83b0ace92e3c0482af3a32f80d3501cedb8346309a555ef8108c9fa70438dc58",
+      "before_blob": null,
+      "path": "src/trader_harness/providers/local/ollama.py"
+    },
+    {
+      "after_blob": "ab9cb022f4f7a0dce1be42efd4879258c0d0aa32",
+      "after_bytes": 9237,
+      "after_sha256": "11f5df41e4ce0e86cff45bc95a34f5c4517f206026ca9f57c62b59d95f253b5e",
+      "before_blob": null,
+      "path": "src/trader_harness/providers/local/rendered.py"
+    },
+    {
+      "after_blob": "c601e02dfa322b36786fd44fb44707de4bf9cfe0",
+      "after_bytes": 40733,
+      "after_sha256": "0a9cb80cb4dfb57e6e145c9275d510691cc0b42e5623eb6c5d9e78711c5ae4a9",
+      "before_blob": "cbf88492aec23ecdf53aff928d098b5179e3047b",
+      "path": "src/trader_harness/supervisor/attest_client.py"
+    },
+    {
+      "after_blob": "19d8b41e85e96d28ce15d983ab5c6932b50b370a",
+      "after_bytes": 30893,
+      "after_sha256": "8bc28dc58d4322c2147b696913bb8ca134689de868938cb03973bfd0bac11785",
+      "before_blob": "cd4bdc4527ff844fbdd172e2ceebe36de383a84b",
+      "path": "src/trader_harness/supervisor/invocation.py"
+    },
+    {
+      "after_blob": "32a5b14c9cf16d781d982e8e05eaad074db5da71",
+      "after_bytes": 20601,
+      "after_sha256": "00bb5e0c948c300ba45b4c512933e79cbd41be3d8d7a8e71dc172fb82b2f08cd",
+      "before_blob": "ce6949d1827f2542e3c41f2bbafc0c5fc2438e0b",
+      "path": "src/trader_harness/supervisor/startup.py"
+    },
+    {
+      "after_blob": "48a4946f76a659441477ca6c42c69ee776317d0f",
+      "after_bytes": 29421,
+      "after_sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec",
+      "before_blob": "d50f7d141f701849f6ad342deeb9da58ed3918ae",
+      "path": "src/trader_safebox/attestd/accounts.py"
+    },
+    {
+      "after_blob": "e71730bac56018fb5ea8241233b6442eaa05ef92",
+      "after_bytes": 16120,
+      "after_sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd",
+      "before_blob": "273ca1669d42722ccf4ed544112c440ded9a1fd9",
+      "path": "src/trader_safebox/attestd/execution.py"
+    },
+    {
+      "after_blob": "32eed66dbb54a039ac81cc2d351a0ff8437e85ba",
+      "after_bytes": 9195,
+      "after_sha256": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5",
+      "before_blob": null,
+      "path": "src/trader_safebox/attestd/local_render_protocol.py"
+    },
+    {
+      "after_blob": "7fe169294c4626e272e7d90fdbbbb2cb7748df6e",
+      "after_bytes": 25856,
+      "after_sha256": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f",
+      "before_blob": "064dc3d2f7ee2ea81920e521e0bd0990a5ebac30",
+      "path": "src/trader_safebox/attestd/protocol.py"
+    },
+    {
+      "after_blob": "1f810a5e9eab52c1391a03b14096029f986739d2",
+      "after_bytes": 25253,
+      "after_sha256": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5",
+      "before_blob": "c4afc6a8c20599b935c5cbe3af8ee950f959028a",
+      "path": "src/trader_safebox/attestd/runtime.py"
+    },
+    {
+      "after_blob": "785964af4c7bad13e3cadb8dfcd8e877f220fb7c",
+      "after_bytes": 41158,
+      "after_sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63",
+      "before_blob": "f8b8d49e7df83647b97b9d279a85c78d9fa3442c",
+      "path": "src/trader_safebox/attestd/server.py"
+    },
+    {
+      "after_blob": "1e5573b3d64b4a182937964ec7729af9054f341d",
+      "after_bytes": 51332,
+      "after_sha256": "5b05e82eaad4015d16e2d9ff2b0b876d2cc2a8e7809c05fcfe16e302628a87c2",
+      "before_blob": "8c91c712e0ec4f3c2f2b0e2e2d2ed0065cdedfb0",
+      "path": "src/trader_safebox/data/MANIFEST.toml"
+    },
+    {
+      "after_blob": "4a382a475724a756da3533ea4a6076742d0f62da",
+      "after_bytes": 2795,
+      "after_sha256": "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c",
+      "before_blob": null,
+      "path": "tests/safebox/attestd/test_local_render_execution.py"
+    },
+    {
+      "after_blob": "7960f84cb0990dfb1bc180fc84b04abf5f92d5d3",
+      "after_bytes": 5025,
+      "after_sha256": "89b147fc38746b20adceb8a23d2ac0eeaaff4c4d70f8e8eeff0a28cde4cb0f45",
+      "before_blob": null,
+      "path": "tests/safebox/attestd/test_local_render_protocol.py"
+    },
+    {
+      "after_blob": "621b629f69179d806a6b7041eb656173e35cb28e",
+      "after_bytes": 25639,
+      "after_sha256": "8a13590361a8993bd6595894d1e58760d657d6dbc388f2e93e5f39cbe5e44b9a",
+      "before_blob": "951f8afd7be578f9c76f10476638f08c21728bfe",
+      "path": "tests/safebox/attestd/test_server.py"
+    },
+    {
+      "after_blob": "7535af386c5295eb88f6ab2c7e72f370f9edbb2b",
+      "after_bytes": 17063,
+      "after_sha256": "30e1c7463e17aca853a7e209bfe02e7b79fca3b126d4c3fc403af52175fde1af",
+      "before_blob": "27ea61263a9f966f256e6fce66aa796b4690fb67",
+      "path": "tests/safebox/attestd/test_server_output.py"
+    },
+    {
+      "after_blob": "a4df34f074a904e06c9ef742a1ab6f597ba260bb",
+      "after_bytes": 9680,
+      "after_sha256": "4d5b8922c85e94058d54b1780f2732ddfa70ee39a3dea08ab91ba34bbbb1ce05",
+      "before_blob": "aaafe10374464c9595ae1e20e9094bd2762f68b9",
+      "path": "tests/unit/brain/test_attest_transport.py"
+    },
+    {
+      "after_blob": "407e7dc67ab0607f1ef704df83cff1deef98eb88",
+      "after_bytes": 13664,
+      "after_sha256": "466d05be9e6102c392df3da5c1df63cbd2e3ea67d26a4bd054b1e917bfffae5d",
+      "before_blob": null,
+      "path": "tests/unit/brain/test_invocation_close_failures.py"
+    },
+    {
+      "after_blob": "bfec1a895105706a81e25ccf69c95667aa2ff829",
+      "after_bytes": 28576,
+      "after_sha256": "9ecd9a903d9702a4b560c45c1ece575a5fa5a2c114761152ffd4dba3c0e0c099",
+      "before_blob": "5a77332f4c7e822967496978e5a16dc3a7c4ce51",
+      "path": "tests/unit/brain/test_invocation_session.py"
+    },
+    {
+      "after_blob": "23d035370a6c3d917a1ba08e43acf6233034ad23",
+      "after_bytes": 8156,
+      "after_sha256": "548fba9a2d3674f431a2c3f44b90a476d8a3369ba44f4ad972326095a4130b5f",
+      "before_blob": null,
+      "path": "tests/unit/brain/test_local_backend.py"
+    },
+    {
+      "after_blob": "02accf9bf3612c2eca93dfe285bb89e6868fba3c",
+      "after_bytes": 1932,
+      "after_sha256": "8eb404afd0d445269af2a257c400e250425c95349d68301a9e36e86855310786",
+      "before_blob": null,
+      "path": "tests/unit/brain/test_local_render_transport.py"
+    },
+    {
+      "after_blob": "9e148ffe2a8a5afd935b51ac70924d96fb0ce3cc",
+      "after_bytes": 8273,
+      "after_sha256": "bbc2a9fce0e5db74b45c35165376ac34228fdd0ec954407f8553710802213e77",
+      "before_blob": null,
+      "path": "tests/unit/brain/test_local_rendered_inputs.py"
+    },
+    {
+      "after_blob": "dce7b72937dfd768105cf81a2db1b24b8b8086b6",
+      "after_bytes": 4887,
+      "after_sha256": "122a5492f6aa6343bf3bd22eefb02c7f919fb03bbbc8a6d956a35b5b543ef96b",
+      "before_blob": null,
+      "path": "tests/unit/brain/test_local_startup_settings.py"
+    },
+    {
+      "after_blob": "234ae327ee8c551c45c901f36172ea333ed8c16b",
+      "after_bytes": 6528,
+      "after_sha256": "bfe91cf4aa08081e2ece4860854c7627a136f20a3b100080ebe6503ea94e0ed8",
+      "before_blob": null,
+      "path": "tests/unit/brain/test_local_v1_charter_hold.py"
+    },
+    {
+      "after_blob": "68b0879974ed2ecbe7f4f4422c1fadb1dfd31ea7",
+      "after_bytes": 4223,
+      "after_sha256": "916b19fd8113cf1c293d2ede68fc6697734b686c7921f205f830331ddd940c96",
+      "before_blob": null,
+      "path": "tests/unit/config/test_ollama_settings.py"
+    }
+  ],
+  "claim": "81b04a3ee",
+  "clean": true,
+  "created_utc": "2026-12-02T23:07:17.241606+00:00",
+  "functional": {
+    "affected_importers": "Official qualification must derive full actual affected/importer scope before launch; this static result is not functional acceptance.",
+    "changed_tests": [
+      "tests/safebox/attestd/test_local_render_execution.py",
+      "tests/safebox/attestd/test_local_render_protocol.py",
+      "tests/safebox/attestd/test_server.py",
+      "tests/safebox/attestd/test_server_output.py",
+      "tests/unit/brain/test_attest_transport.py",
+      "tests/unit/brain/test_invocation_close_failures.py",
+      "tests/unit/brain/test_invocation_session.py",
+      "tests/unit/brain/test_local_backend.py",
+      "tests/unit/brain/test_local_render_transport.py",
+      "tests/unit/brain/test_local_rendered_inputs.py",
+      "tests/unit/brain/test_local_startup_settings.py",
+      "tests/unit/brain/test_local_v1_charter_hold.py",
+      "tests/unit/config/test_ollama_settings.py"
+    ],
+    "linux_jobs": 0,
+    "native_jobs": 0,
+    "status": "UNRUN"
+  },
+  "head": "e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a",
+  "integration": {
+    "conflicts": [
+      "docs/HANDOFF.md current P9 row",
+      "attest_client.py import list only"
+    ],
+    "donor_invocation_bytes_exact": true,
+    "method": "normal merge into isolated current recipient",
+    "new_client_function": "AttestCallClient.render_local",
+    "protected_root_paths_exact": [
+      "src/trader/agent/brain/runtime.py",
+      "src/trader_domain/brain_invocation.py",
+      "src/trader/sys/service/brain_account_context.py",
+      "src/trader_domain/brain_records.py",
+      "src/trader_domain/brain_wire.py",
+      "src/trader_harness/supervisor/attest_result.py",
+      "src/trader_safebox/attestd/data/deciders.toml"
+    ],
+    "resolution": "Retain current P9 row and current ClockBracketRead/caller clock; union donor local-render imports. No whole source file restore.",
+    "root_client_original_function_ast_exact": 45,
+    "root_normalizer_bytes_exact": true
+  },
+  "limits": [
+    "No Runtime/financial/native/phase acceptance from source/static",
+    "No profile/SPECS/MODELS/RootPolicy/UID grant",
+    "Actual missing local readiness/limits/profile sources remain HOLD",
+    "New and affected functional cases ALLUNRUN",
+    "Current Root caller MONO/UTC fix retained; no all-clock-step closure claimed"
+  ],
+  "manifest": {
+    "changed_rows": [
+      {
+        "path": "src/trader_safebox/attestd/protocol.py",
+        "sha256": "2836622ddcca96558c8442bb6e4bec5ce615016e0a053b31e50ce615fecf2f7f",
+        "status": "MATCH"
+      },
+      {
+        "path": "src/trader_safebox/attestd/server.py",
+        "sha256": "e35c7635ff7171e65ee636b89a4a4735d805e6c78c57e57621a202e72bdfec63",
+        "status": "MATCH"
+      },
+      {
+        "path": "tests/safebox/attestd/test_server.py",
+        "sha256": "8a13590361a8993bd6595894d1e58760d657d6dbc388f2e93e5f39cbe5e44b9a",
+        "status": "MATCH"
+      },
+      {
+        "path": "tests/safebox/attestd/test_server_output.py",
+        "sha256": "30e1c7463e17aca853a7e209bfe02e7b79fca3b126d4c3fc403af52175fde1af",
+        "status": "MATCH"
+      },
+      {
+        "path": "src/trader_safebox/attestd/execution.py",
+        "sha256": "93da0c6ebf04759c30911aad039e0ce20d5e87659da746410dce21ff97fe8bfd",
+        "status": "MATCH"
+      },
+      {
+        "path": "src/trader_safebox/attestd/runtime.py",
+        "sha256": "9d784ef6e4d893f1c2268c4698a56f6b580c28b35383ec95130fcfde6a35fdc5",
+        "status": "MATCH"
+      },
+      {
+        "path": "src/trader_safebox/attestd/accounts.py",
+        "sha256": "068f4bc16e2bd54db5b48f85a26aff0c4874c0fb930cc417e928bdd0d5d7d2ec",
+        "status": "MATCH"
+      },
+      {
+        "path": "src/trader_safebox/attestd/local_render_protocol.py",
+        "sha256": "d175f688fd1f2b0c5ac541664314ce9ba36cc74616420e1fd0fc9d568b549ab5",
+        "status": "MATCH"
+      },
+      {
+        "path": "tests/safebox/attestd/test_local_render_protocol.py",
+        "sha256": "89b147fc38746b20adceb8a23d2ac0eeaaff4c4d70f8e8eeff0a28cde4cb0f45",
+        "status": "MATCH"
+      },
+      {
+        "path": "tests/safebox/attestd/test_local_render_execution.py",
+        "sha256": "2bf5356f7bb33df97caf90a40ee59902547a2882c5fc374f7e5e20ff5107a47c",
+        "status": "MATCH"
+      }
+    ],
+    "exact_donor_manifest": true,
+    "locks_format_and_other_rows_preserved": true,
+    "unchanged_rows": 323
+  },
+  "owner": "Root Codex01a23055 / p9_local_combined / win-naji",
+  "parents": [
+    "81b04a3ee8800a2c77aec3d9d07961b3037f65c2",
+    "a7eff0ba7895b56a25850abb530a28b3f686fbb1"
+  ],
+  "patch": {
+    "bytes": 198996,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\local-render-combined-e4523cc0c6.patch",
+    "sha256": "f335604791110486aec1ebf7eeec0a87b223dd1ae915a58f9bafb77a31946ac9"
+  },
+  "python_scope": [
+    "src/trader/config/brain_keys.py",
+    "src/trader/config/ollama_settings.py",
+    "src/trader_harness/providers/local/backend.py",
+    "src/trader_harness/providers/local/ollama.py",
+    "src/trader_harness/providers/local/rendered.py",
+    "src/trader_harness/supervisor/attest_client.py",
+    "src/trader_harness/supervisor/invocation.py",
+    "src/trader_harness/supervisor/startup.py",
+    "src/trader_safebox/attestd/accounts.py",
+    "src/trader_safebox/attestd/execution.py",
+    "src/trader_safebox/attestd/local_render_protocol.py",
+    "src/trader_safebox/attestd/protocol.py",
+    "src/trader_safebox/attestd/runtime.py",
+    "src/trader_safebox/attestd/server.py",
+    "tests/safebox/attestd/test_local_render_execution.py",
+    "tests/safebox/attestd/test_local_render_protocol.py",
+    "tests/safebox/attestd/test_server.py",
+    "tests/safebox/attestd/test_server_output.py",
+    "tests/unit/brain/test_attest_transport.py",
+    "tests/unit/brain/test_invocation_close_failures.py",
+    "tests/unit/brain/test_invocation_session.py",
+    "tests/unit/brain/test_local_backend.py",
+    "tests/unit/brain/test_local_render_transport.py",
+    "tests/unit/brain/test_local_rendered_inputs.py",
+    "tests/unit/brain/test_local_startup_settings.py",
+    "tests/unit/brain/test_local_v1_charter_hold.py",
+    "tests/unit/config/test_ollama_settings.py"
+  ],
+  "remote_head_verified": true,
+  "schema": "p9_combined_source_association_v1",
+  "source_donors": [
+    "b3ecf80a575c3aec2cf37bafa6b2b6b773859534",
+    "a7eff0ba7895b56a25850abb530a28b3f686fbb1"
+  ],
+  "source_review": {
+    "canonical": "review-b64543.json",
+    "scope": "a7 donor source conditional C0; combined import-only conflict composition awaits same-review association, not a new review stream",
+    "snapshot_bytes": 739109,
+    "snapshot_sha256": "e51b0173f11702062dd3e8f37cb781b49766722ed23a18947b11af3dd2457f4b"
+  },
+  "static_checks": [
+    {
+      "exit": 0,
+      "name": "compile",
+      "paths": 27
+    },
+    {
+      "exit": 0,
+      "name": "ruff check --no-cache",
+      "paths": 27,
+      "result": "All checks passed!"
+    },
+    {
+      "exit": 0,
+      "name": "ruff format --check --no-cache",
+      "paths": 27,
+      "result": "27 files already formatted"
+    },
+    {
+      "exit": 0,
+      "name": "mypy --strict --follow-imports=normal",
+      "paths": 27,
+      "result": "Success: no issues found in 27 source files"
+    }
+  ],
+  "sync": {
+    "claim_result": "LOCK_HELD",
+    "claim_session": 36757,
+    "initial_result": "LOCK_HELD",
+    "initial_session": 18971,
+    "override": false
+  },
+  "tree": "d3f175c479a3e3ba4b1f4e2b3d8e77fe7ed36a2c",
+  "worktree": "C:\\Users\\NSDAA\\.codex\\worktrees\\e4de\\CRYPTO\\.cache\\p9-local-combined-682"
+}

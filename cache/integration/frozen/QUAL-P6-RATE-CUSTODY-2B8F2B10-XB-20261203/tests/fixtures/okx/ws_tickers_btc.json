@@ -1,0 +1,50 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/public",
+  "params": {
+   "id": "sub1",
+   "op": "subscribe",
+   "args": [
+    {
+     "channel": "tickers",
+     "instId": "BTC-USDT-SWAP"
+    }
+   ]
+  },
+  "captured_utc": "2026-10-15T23:08:52.064Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:50 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27cedcf19a428-JED"
+  },
+  "trimmed": true,
+  "note": "tickers: first 10 frames; full 16-field rows every push (no deltas, unlike Bybit).",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105732064,
+  "end_local_ms": 1792105790310,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 352
+  },
+  "frames_kept": 10
+ },
+ "frames": [
+  {"t":1792105733419,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82240.7","lastSz":"18.05","askPx":"82240.7","askSz":"221.86","bidPx":"82240.6","bidSz":"3004.66","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.4764","vol24h":"11370847.64","ts":"1792105732068"}]}},
+  {"t":1792105733612,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82240.7","lastSz":"18.05","askPx":"82240.7","askSz":"221.86","bidPx":"82240.6","bidSz":"3005.05","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.6569","vol24h":"11370865.69","ts":"1792105732265"}]}},
+  {"t":1792105733868,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82240.7","lastSz":"18.05","askPx":"82240.7","askSz":"221.86","bidPx":"82240.6","bidSz":"3006.08","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.6569","vol24h":"11370865.69","ts":"1792105732466"}]}},
+  {"t":1792105733967,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82240.7","lastSz":"11.35","askPx":"82240.7","askSz":"258.29","bidPx":"82240.6","bidSz":"3012.36","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.6569","vol24h":"11370865.69","ts":"1792105732639"}]}},
+  {"t":1792105734177,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82240.7","lastSz":"11.35","askPx":"82240.7","askSz":"258.29","bidPx":"82240.6","bidSz":"3012.45","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.6569","vol24h":"11370865.69","ts":"1792105732761"}]}},
+  {"t":1792105734278,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82240.7","lastSz":"11.35","askPx":"82240.7","askSz":"258.29","bidPx":"82240.6","bidSz":"3012.45","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.6569","vol24h":"11370865.69","ts":"1792105732865"}]}},
+  {"t":1792105734401,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82243.1","lastSz":"0.01","askPx":"82243.2","askSz":"20.58","bidPx":"82243.1","bidSz":"2791.27","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113708.6569","vol24h":"11370865.69","ts":"1792105733065"}]}},
+  {"t":1792105734613,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82243.1","lastSz":"0.01","askPx":"82243.2","askSz":"20.58","bidPx":"82243.1","bidSz":"2817.99","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113709.2709","vol24h":"11370927.09","ts":"1792105733268"}]}},
+  {"t":1792105734820,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82243.1","lastSz":"0.01","askPx":"82243.2","askSz":"20.64","bidPx":"82243.1","bidSz":"2824.94","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113709.2709","vol24h":"11370927.09","ts":"1792105733466"}]}},
+  {"t":1792105734976,"msg":{"arg":{"channel":"tickers","instId":"BTC-USDT-SWAP"},"data":[{"instType":"SWAP","instId":"BTC-USDT-SWAP","last":"82243.2","lastSz":"0.75","askPx":"82243.2","askSz":"1.2","bidPx":"82243.1","bidSz":"2843.73","open24h":"81522","high24h":"82624.9","low24h":"79725.3","sodUtc0":"81641.4","sodUtc8":"82383.6","volCcy24h":"113709.2709","vol24h":"11370927.09","ts":"1792105733623"}]}}
+ ]
+}

@@ -1,0 +1,185 @@
+{
+  "format": "p17.statement-orders-source.v1",
+  "base_head": "112672268699b365399a17e2ffb240afaa554762",
+  "scope": [
+    {
+      "path": "src/trader/store/repos/account_statements.py",
+      "sha256": "30778d155601b5bd5408fb144a3f3b514cea06f0ece33fe99f830e39017dee3c",
+      "bytes": 20722,
+      "base_blob": "11a76ac4fade051806a9161b01a3eaeb212a7f24"
+    },
+    {
+      "path": "src/trader_domain/account_statement.py",
+      "sha256": "a4933fe01cfe1336e49529399e8e874e7ae5dde336644eea1bda3b27e5aa2559",
+      "bytes": 13874,
+      "base_blob": "3755bb97df5701f3fca6f8ddf936d5b06a1ce083"
+    },
+    {
+      "path": "tests/unit/store/test_account_statements.py",
+      "sha256": "0b59694e9616242e2f5bb29356957f860c239f56563e363d5c293d32114cd1e0",
+      "bytes": 18529,
+      "base_blob": "dfde307868ab648a39d03afab69d51759ee1b727"
+    },
+    {
+      "path": "tests/unit/domain/test_account_statement.py",
+      "sha256": "7421eff67e91e43d0173903d8f5e2101efa95e42e94d6f4da82adf9e8b2ea4f7",
+      "bytes": 6957,
+      "base_blob": "586efb73e95a803edb0cb97c5fd6ff15bc3f05ff"
+    },
+    {
+      "path": "src/trader/store/repos/statement_orders.py",
+      "sha256": "38b9cb76c768da94a275e7160717625582b14b6f080183e84e236b512b723465",
+      "bytes": 13439,
+      "base_blob": null
+    },
+    {
+      "path": "tests/unit/store/test_statement_orders.py",
+      "sha256": "4fdf24800f20bdab6eae93dbc48996ce1f04f05e39616bd1e49a7fcd8ac76b59",
+      "bytes": 17936,
+      "base_blob": null
+    }
+  ],
+  "source_contracts": [
+    {
+      "path": "src/trader/store/repos/order_machine.py",
+      "sha256": "1773a57fa781e8daf5bfb3b0dae008c21888bc4f6b72e700f0c62771cfa9123d",
+      "bytes": 66604,
+      "blob_at_base": "88383a76b1c63af8c949b7bf1387da354c98ef8f"
+    },
+    {
+      "path": "src/trader/store/repos/models.py",
+      "sha256": "d620daaec1bcb5c0ebee69a0f9057d999df737f859dfb1e05242d4bfc151e3d3",
+      "bytes": 25732,
+      "blob_at_base": "8f18b5a0e6a50501ff47572b96ddbb99d146e1a6"
+    },
+    {
+      "path": "src/trader/store/journal_db.py",
+      "sha256": "5b8686d34aa5943d39395ece82e33af6d4bbfbf1db3d2eb0a147663385c0e700",
+      "bytes": 25715,
+      "blob_at_base": "a8c94b309ee7628ada34228f43f9116c6463403d"
+    },
+    {
+      "path": "src/trader_domain/exec_journal.py",
+      "sha256": "55156f241773a08ed84245cad4ddfb06e1c3fcf0619ac2ad2b3a612d790d0c3a",
+      "bytes": 38267,
+      "blob_at_base": "d5aa8d617e4efad2221c59966bf5539bce278477"
+    },
+    {
+      "path": "src/trader_domain/exec_machine.py",
+      "sha256": "2cbe920d9779427fc08598de9168a4fe97454edfa370935f295ad161e0acb5cc",
+      "bytes": 126677,
+      "blob_at_base": "36b2893da6f468734ecfc91b283d065c0320b283"
+    },
+    {
+      "path": "src/trader/sys/service/order_records.py",
+      "sha256": "0773102dd3bb5a3c52d990089767c43e46742b9d8f0fb496aa375130ec92ef2e",
+      "bytes": 23838,
+      "blob_at_base": "6800958827e2d7b15eef63880ca8f070e9d754e4"
+    },
+    {
+      "path": "tests/unit/store/test_order_machine.py",
+      "sha256": "04554428cfd0e02bad014a786626f5aacfd85906049f37dadf614074d13dabcb",
+      "bytes": 20621,
+      "blob_at_base": "62e61828113ef30edb8713825d181a07ab6760d9"
+    },
+    {
+      "path": "tests/unit/execution/test_native_tx1.py",
+      "sha256": "1c453b48b6593f73c59ca7622aa35d3bb40c1de7860deafe658919881ace8a63",
+      "bytes": 17592,
+      "blob_at_base": "4d1638b16292ae946404697753b8472c55833af9"
+    },
+    {
+      "path": "src/trader_safebox/guard/shell.py",
+      "sha256": "e89d854045715c420e7dea08cd333ba824892cb91c5edbd860566a3d75f58839",
+      "bytes": 219500,
+      "blob_at_base": "a3bd52897a86b58187dd76e444ffad3edca9366f"
+    },
+    {
+      "path": "src/trader_safebox/guard/view.py",
+      "sha256": "16779f3854abe5d86270a91d030db6947c57f92eaa357e1f769c67231da4e220",
+      "bytes": 107842,
+      "blob_at_base": "f3e92dd5da3d45798636e2410c5859de644bc1cb"
+    }
+  ],
+  "patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p17-resume-20261202\\statement-orders.patch",
+    "sha256": "789bb2d271eb88c4e2095a4841aab705f89828a37052ba68c449c2f7e8816f9b",
+    "bytes": 40711
+  },
+  "static": {
+    "compile": "PASS: six files; no imports or bytecode",
+    "ruff_check": "PASS: All checks passed!; --no-cache, six paths",
+    "ruff_format": "PASS: 6 files already formatted; --no-cache --check",
+    "mypy": "PASS: Success: no issues found in 6 source files; --cache-dir=nul"
+  },
+  "legacy_ast_preservation": {
+    "src/trader/store/repos/account_statements.py": {
+      "unchanged_existing_function_bodies": 15,
+      "permitted_changed_methods": [
+        "AccountStatementRepository._orders"
+      ]
+    },
+    "src/trader_domain/account_statement.py": {
+      "unchanged_existing_function_bodies": 11,
+      "permitted_changed_methods": [
+        "StatementRow.native_scope_and_fields"
+      ]
+    },
+    "tests/unit/store/test_account_statements.py": {
+      "unchanged_existing_function_bodies": 9,
+      "permitted_changed_methods": []
+    },
+    "tests/unit/domain/test_account_statement.py": {
+      "unchanged_existing_function_bodies": 8,
+      "permitted_changed_methods": []
+    }
+  },
+  "behavior": "UNRUN: no tests, runtime, Linux, Docker or SSH jobs",
+  "review": "READY for parent integrated independent source reviewer; not accepted phase evidence",
+  "truthful_limits": [
+    "No interval history/reconciliation completeness producer is invented.",
+    "No PAPER native machine history or settlement asset inferred.",
+    "Machine/legacy rows remain distinct state observations; no financial totals or financial deduplication claim.",
+    "No current dispatch/order is substituted for audited historical request.",
+    "Unique earlier DISPATCH_RESERVE/action/component/key and original metadata/codecs are required; missing match stays explicit UNKNOWN."
+  ],
+  "controls": [
+    "Original FULL Risk/TX1/PRIMARY after-images and historical request source cut despite later mutable SENT.",
+    "Machine effect/hash/canonical body/scope/key/request corruption refused.",
+    "Original dispatch effect/body/binding corruption refused.",
+    "Later replayed reservation cannot hide behind cached earlier historical match.",
+    "Original read abort identity retained.",
+    "Half-open observed UTC fallback versus late exchange event time, venue and auditcut.",
+    "Independent native machine/request row/byte source budgets.",
+    "Actual CSV/original FULL export receipt with distinct legacy/machine provenance and preserved unknown coverage.",
+    "Domain machine source restricted to order/LIVE; legacy golden/existing tests AST unchanged.",
+    "Actual KR-W1 limitPrice alias mapping through original builder and wire codec, exact text preserved.",
+    "Genuine old native CREATED outside narrow current window plus actual CLAIMED fits literal two retained source slots; cumulative bytes overflow separately refused."
+  ],
+  "review_repairs": [
+    {
+      "finding": "KR-W1 actual limitPrice omitted from safe request field projection",
+      "source": "guard/shell.py::_kraken_row -> guard/view.py KR-ORDER price=limitPrice; KR-W1 maps to KR-ORDER",
+      "repair": "Exact request_limitPrice text; no price/quote conversion",
+      "control": "Actual backstop_request Action DATA -> original WriteRequest encode/decode -> same _request_values projection; literal 60348.125/ioc/sell and no price/px fallback; behavior UNRUN"
+    },
+    {
+      "finding": "Old out-of-window native history cumulatively charged before filtering; narrowing could not restore valid work",
+      "prior_patch_sha256": "5c724c5145273b64d0d2ce895e6f48ca872d9244db648d1a4d3f233c4eef7e00",
+      "prior_report_sha256": "8b9a5511d971089fcc58f030869e660a93bd8fcbabaeb3a73a4006ddb494cbce",
+      "before_source_order": {
+        "cumulative_charge_statement": 1,
+        "window_filter_statement": 5,
+        "charge_before_window": true
+      },
+      "after_source_order": {
+        "cumulative_charge_statement": 7,
+        "window_filter_statement": 6,
+        "charge_before_window": false
+      },
+      "counterexample": "SOURCE ONLY: literal source limit 2; old genuine CREATED outside window + one actual current CLAIMED + its unique reservation charged 3 and refused. After filtering, only current machine+reservation consume 2. Native fixture control authored, not executed.",
+      "repair": "Every scanned machine retains original check/deadline, finite per-row byte limit and original decoder/identity validation. Only matching window+venue material enters cumulative row/byte budget; original output cap, advancing pages and bounded request cache preserved.",
+      "overflow_controls": "Source row overflow; per-row byte overflow before decoder; retained aggregate byte overflow with both individual native rows fitting. All UNRUN."
+    }
+  ]
+}

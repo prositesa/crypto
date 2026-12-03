@@ -1,0 +1,144 @@
+{
+  "status": "DESIGN_ONLY_PENDING_P9_OWNER_COORDINATION_AND_RELEASE",
+  "target": "72463c7aed477ef401d90c0c20a5bafcb5dfc134",
+  "source_pins": {
+    "src/trader/agent/brain/cycle.py": {
+      "blob": "7dd43ec0651ed8bcc2af55e987df59eb1360616c",
+      "bytes": 51080,
+      "sha256": "948b6f2611a970f0eec12c347c2f4b161d98873f0ec21b48beb98aed54f29fdf",
+      "anchors": [
+        "_run_boundary",
+        "_boundary_deadline",
+        "_original_deadline",
+        "_start_record"
+      ]
+    },
+    "src/trader/sys/service/brain_cycle.py": {
+      "blob": "ee8ab17cbe1560800c087a2e9b002069a0504bf8",
+      "bytes": 15881,
+      "sha256": "c2b152d7232b1c92c52da4bd35e17deaeb32abc24b37bfd8f7b679de1f0f0adc",
+      "anchors": [
+        "production_cycle",
+        "capture",
+        "captured_policy",
+        "capture_handoff"
+      ]
+    },
+    "src/trader/agent/brain/baselines.py": {
+      "blob": "fd3df5ef8c55109e54f14089f6238769dbc2ee93",
+      "bytes": 11714,
+      "sha256": "258582e76ee36f828891c04823faf99e15f4393f510018a0e89e47836cc83648",
+      "anchors": [
+        "BaselineBook.capture",
+        "CapturedBaselinePack"
+      ]
+    },
+    "src/trader/agent/brain/discussion_engine.py": {
+      "blob": "61661a4befa4007d95358376f3c55e27d8e47dd2",
+      "bytes": 61799,
+      "sha256": "f0acb5dd477bd68e51efb8e92b1277342e2315d6c1d61246b89fed41a82010b0",
+      "anchors": [
+        "_open",
+        "_opening_holds",
+        "_record_opening",
+        "_call_deadline",
+        "_plan_for"
+      ]
+    },
+    "src/trader/agent/brain/discussion.py": {
+      "blob": "d700fc0d72d7face91a82a75aca6329acb6de855",
+      "bytes": 36120,
+      "sha256": "91b7dde9f49737119be0651d6ad2125d47dd74d66466b4d15630e58851dbfa1f",
+      "anchors": [
+        "LATE_AFTER_NEXT_CYCLE_S",
+        "late_deadline_ms"
+      ]
+    },
+    "src/trader/agent/brain/debate.py": {
+      "blob": "9af1d81c1dd30962f3d952944b377ead92d06ba4",
+      "bytes": 26150,
+      "sha256": "071358f78d1bbcb761b401aa6adbbb06904a6d2d499b3cf084b82f3d539ea047",
+      "anchors": [
+        "Episode.late_ms",
+        "_order"
+      ]
+    },
+    "src/trader/agent/brain/timing.py": {
+      "blob": "e5a1d43c88e72c2455de7df1a1b0ee76d0767366",
+      "bytes": 1347,
+      "sha256": "ca269a6b78367af7b98073ab3c0672aa430acc921443e361817fb3dd68d63c71",
+      "anchors": [
+        "deadline_at_exchange",
+        "deadline_within"
+      ]
+    },
+    "src/trader_domain/brain_records.py": {
+      "blob": "17d08958340d17013394c9110018b9f77eda68b9",
+      "bytes": 141030,
+      "sha256": "b7102027dbb2954296fc683ccc5d4f365653b1f1c6221fd770653b49a9ed16e9",
+      "anchors": [
+        "CycleStartedRecordV3",
+        "EpisodeOpenedRecord",
+        "AiCallPlannedRecord",
+        "BaselineCohortRecord"
+      ]
+    },
+    "src/trader/agent/brain/runtime.py": {
+      "blob": "0b93a9e0023070e4421910b55b4bb9c2faa2a90a",
+      "bytes": 173202,
+      "sha256": "5e731d85dad43303bb5db195f780ba6f4c7c024cf55f204f7aa1079baa5a50eb",
+      "anchors": [
+        "CoreInvocationProducer",
+        "BrainRuntime._plan_scope"
+      ]
+    },
+    "src/trader/sys/service/brain.py": {
+      "blob": "799cca9650f9a250ced8b626f3d4e7e06f1dacd0",
+      "bytes": 40884,
+      "sha256": "b2d13643767e02d3f4544ad76c44b98b4fcd4351a13b5d9c355ffdb71ee7a1a5",
+      "anchors": [
+        "production_brain",
+        "BrainService.bind_market"
+      ]
+    }
+  },
+  "supplier": {
+    "pin": "3e4c53000eca72dc4fb849f4bd25eaaf67d796b3",
+    "delivery_sha256": "36433dd37c16ed8c81d74a2f0e1cafa429af7ee3371f14b7ffa4f83d9a0ffdca",
+    "patch_sha256": "51221767e75faac64f56769c6a11ee26d59bc45c8a0433743250a6be4cb362ec",
+    "existing_actual_api": {
+      "publisher_constructor": "AccountContextPublisher(journal, clock, identity:ContextIdentityReader)",
+      "core_constructor": "CoreInvocationProducer(journal, clock, publisher=same_publisher); constructor requires publisher.clock is clock",
+      "pair": "capture_original_call_window(factory:Callable[[],OriginalDeadlineV1], *, observe:Callable[[],ExchangeTimingV1])->tuple[OriginalDeadlineV1,OriginalCallWindowV1]",
+      "observation": "AccountContextPublisher.capture_completion_clock()->tuple[ClockBracketRead,str,str]|None; legacy name is observations only, never receipt/completion/execution/retirement proof before call",
+      "per_call": "capture_work_call_window(operation:OriginalCallWindowV1)->OriginalCallWindowV1 on SAMEPublisher/CoreProducer; legacy Work name reuses existing generic original operation/call transport"
+    }
+  },
+  "measured_runtime_relations": {
+    "forecast": "Cycle._original_deadline: due = boundary + policy.cycle_offset_s*1000 and F = due + policy.forecast_deadline_s*1000. Valid originally owned sample must be within due..F and aligned cadence.",
+    "discussion": "_open uses retained t0_next or computes boundary + recorded cycle cadence*1000. Episode.late_ms = t0_next+300*1000. _record_opening currently obtains the distinct D=episode.late_ms from the original START forecast origin, never its expiry.",
+    "orderings": "For offset=30, forecast span=300, cadence=900, ends are F=boundary+330s and D=boundary+1200s. A legal offset=120, span=600, cadence=300 gives F=boundary+720s and D=boundary+600s. Neither fixed order can be assumed.",
+    "role": "debate._order uses min(board.now+existing role timeout, episode.late_ms); _call_deadline uses deadline_within(opening.deadline, actual order deadline), preserving original origin/pair. Existing repair reuses issued original attempt deadline. P9 owns replacement of its raw current exchange/UTC late predicates, not this arithmetic."
+  },
+  "preferred_fresh_proposal": {
+    "parent": "Authorize the existing combined operation cap max(F,D) only if original timed cycle has the existing configured eligible discussion handoff; F alone for a forecast-only operation. No dependence on mark-owner present at START. Original PAPER/CONFIG/Mode/H gates keep their scope and no new handoff.",
+    "fresh": "Verify existing cycle records and same-boundary durable baseline cohort first. Fresh admission uses the real 3e4c publisher pair with a factory that calls existing capture_baseline exactly once inside first/last bracket, retains its actual CapturedBaselinePack and creates original F on its point. Factory returns deadline_at_exchange on the SAME point for the policy-derived parent end, or the same F object when no later parent. Observe callback is existing owned Runtime. Preserve existing separate started observation and exact pack cut; never replace old/absent origin by a later observation.",
+    "baseline_history": "BaselineBook.capture appends BaselineCohortRecord before START; no START plus prior cohort is still history. Retain existing cohort, no fresh factory for it and no AI plans without the original parent proof. Preserve independent baseline-only route/quota-disabled/non-AI behavior on truly new boundaries; determine typed owner pre-factory failure handling without treating real baseline/journal errors as clock HOLD.",
+    "storage": "Optional omitted-None original_call_window on START3 is the actual parent cap, while existing forecast_deadline remains F unchanged. Operation cap is derivable from actual immutable policy/lifecycle without any UI or unowned input. P9 must confirm field meaning. Old bytes, closed codec families, mode/SINGLE metadata and FINAL origin unchanged.",
+    "opening": "A real newly opened episode always retains current exact deadline_at_exchange(START.forecast_deadline.origin,D). Cannot copy a forecast-only window when D>F. Under measured broader parent, verify D's same-axis bound lies within parent and retain a same-id/same-issue exact narrowing to D (unchanged bytes if equal). This is captured-root DATA projection, no factory/clock renewal. Existing saved Opening remains immutable and completed historical result reads remain before new-call guards.",
+    "plan": "Existing Plan has hashed START and OPENING references and exact original role deadline. Require real inherited scope under that physical chain, then same publisher current call proof via capture_work_call_window(parent narrowed to caller's actual role deadline) at existing admission seam. Boot/namespace mismatch, expired parent, missing old window or absent publisher hold before new native work. No change to role defaults/repair semantics or raw payload/pack producer."
+  },
+  "owner_interfaces_pending_before_writes": [
+    "P9 confirm START.original_call_window outer operation meaning and original_cadence/mark-independent proposal before either writer changes fields. Alternative fresh Opening factory would reanchor current point, contradict current START-origin retention; needs separate explicit contract approval and cannot recover old START.",
+    "3e4c exposes factory only on CoreInvocationProducer/same AccountContextPublisher; cycle receives BrainRuntime. P9 alone supplies a narrow Runtime delegation using retained _invocations and its existing observe_timing callback or exposes the same existing producer explicitly. No duplicate owner creation/Clock or guessed proof.",
+    "If boot mismatch must hold before appending even Opening DATA, Core currently has only pair and per-call methods; use actual owner current-lifetime validation of the retained window without remint, or P9 confirm checking at first existing call before Plan/debit (no Window from old history) is sufficient. Publisher's capture_completion_clock is an existing observational seam. No new boot identity getter or caller Boolean invented.",
+    "Do not use held e2d46a3b/166b46fe on production before this paired scope/identity proof. Runtime _plan_scope/cap/etc integration and any new Plan field owned by P9; ask P9 where exact per-call bound returns/persists before consumer source changes."
+  ],
+  "existing_other_product_guards": "Native context/C13, original risk/quorum/mark/config checks and original Mode six controls preserved. Withdrawn extra SINGLE scope guard remains withdrawn. No WORK/54/V4 reader, code owner or runtime changes.",
+  "causal_control_design": [
+    "Fresh exact baseline point/pack called once, retained pair; correct narrower F and D in both legal cap orderings.",
+    "Prior baseline-only and old START/Opening absent proof: no new factory/call, retain real history. Same boot post-F before D can still open with real mark owner, changed boot/namespace or expired D refuses.",
+    "Existing timed product fixtures without publisher need the already released actual Linux offline publisher+bracket fixture or deliberate HOLD; no fabricated window or fallback. Use actual Linux after component integration."
+  ],
+  "artifact_limit": "Design/ref only. Source patch, live write, Runtime execution and qualification absent."
+}

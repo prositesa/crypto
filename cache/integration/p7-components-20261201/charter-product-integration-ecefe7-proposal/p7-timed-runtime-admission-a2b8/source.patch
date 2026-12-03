@@ -1,0 +1,197 @@
+--- a/src/trader/agent/brain/runtime.py
++++ b/src/trader/agent/brain/runtime.py
+@@ -24,6 +24,7 @@
+ 
+ from trader.agent.brain.accounts import AccountBook
+ from trader.agent.brain.budget import BudgetRefusedError, CallBudget
++from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
+ from trader.agent.brain.check import OutputCheck
+ from trader.agent.brain.journal import BrainJournal, JournalBrokenError
+ from trader.agent.brain.providers_state import ProviderBook
+@@ -2912,6 +2913,15 @@
+             raise RuntimeRefusedError("PLANNED_EPISODE_BINDING_REFUSED")
+         return opened[0].final_origin
+ 
++    @staticmethod
++    def _original_plan_mono_cap(plan: AiCallPlannedRecord) -> int:
++        original = plan.original_deadline
++        timing = assess_owned_call_timing(original, original.origin)
++        cap = timing.deadline_mono_ns
++        if timing.state is not CallTimingState.IN_WINDOW or cap is None:
++            raise RuntimeRefusedError("ORIGINAL_CALL_TIMING_UNAVAILABLE")
++        return cap
++
+     def _plan_job(self, job: BrainJob) -> tuple[str | None, FinalDecisionOrigin | None]:
+         if job.plan is None:
+             return None, None
+@@ -2929,7 +2939,7 @@
+             raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
+         # The raw request/material must not reach a journal before this boundary.
+         self._check_prompt(job)
+-        if self.clock.now_utc_ns() > plan.request.deadline_utc_ns:
++        if self.clock.monotonic_ns() > self._original_plan_mono_cap(plan):
+             raise RuntimeRefusedError("DEADLINE_ELAPSED")
+         final_origin = self._plan_scope(plan)
+         self._require_paper_origin(final_origin)
+@@ -2997,9 +3007,12 @@
+             held, future, planned_record_hash=planned_record_hash, final_origin=final_origin
+         )
+         if request.purpose is CallPurpose.DECISION and self._charter_reader is not None:
+-            # Convert once for this queue lifetime. Budget retries never renew it.
+-            remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
+-            queued.charter_deadline_mono_ns = self.clock.monotonic_ns() + remaining
++            if held.plan is None:
++                # Legacy conversion is retained for the original queue lifetime.
++                remaining = max(0, request.deadline_utc_ns - self.clock.now_utc_ns())
++                queued.charter_deadline_mono_ns = self.clock.monotonic_ns() + remaining
++            else:
++                queued.charter_deadline_mono_ns = self._original_plan_mono_cap(held.plan)
+         priority = 0 if request.role is Role.FORECASTER else 1
+         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
+         self._queued.add(request.request_id)
+@@ -3175,7 +3188,13 @@
+             raise RuntimeRefusedError("CORE_STOPPED")
+         if not self.available:
+             raise RuntimeRefusedError("BRAIN_OWNER_FAILED")
+-        if self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns:
++        plan = queued.job.plan
++        elapsed = (
++            self.clock.now_utc_ns() > queued.job.request.deadline_utc_ns
++            if plan is None
++            else self.clock.monotonic_ns() > self._original_plan_mono_cap(plan)
++        )
++        if elapsed:
+             raise RuntimeRefusedError("DEADLINE_ELAPSED")
+         if (
+             queued.charter_deadline_mono_ns is not None
+--- /dev/null
++++ b/tests/unit/service/test_original_timed_admission.py
+@@ -0,0 +1,128 @@
++"""Scope original timed admission before the distinct native producer/receipt gates."""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.unit.brain import pack_builders as packs
++from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing actual STATUS owner fixture.
++from tests.unit.service.paper_v3_fixture import PendingReader, _p9_59_world
++from trader.agent.brain.prompts import compile_forecast_call
++from trader.agent.brain.runtime import BrainJob, RuntimeRefusedError
++from trader_domain.brain_records import AiCallPlannedRecord, AiDispatchRecordV3
++from trader_domain.clock import NS_PER_MS, WALL_CLOCK_ALLOWANCE_NS
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from tests.unit.service.paper_v3_fixture import _P9ProducerWorld4
++
++
++def _original_forecast(given: _P9ProducerWorld4) -> tuple[BrainJob, AiCallPlannedRecord, int]:
++    (route,) = given.runtime.forecast_routes()
++    cycle = given.cycle
++    policy = cycle._current_policy()
++    deadline = cycle._original_deadline(packs.AS_OF_MS, policy)
++    start = cycle._start_record(packs.CYCLE, packs.AS_OF_MS, given.pack, (route,), policy, deadline)
++    compiled = compile_forecast_call(
++        route, packs.CYCLE, given.pack, deadline.deadline_utc_ns, 0, None
++    )
++    plan = compiled.plan(
++        provider_id=route.provider_id,
++        episode_id=None,
++        symbol=None,
++        round_no=0,
++        attempt=0,
++        started_record_hash=start.record_hash,
++        episode_opened_record_hash=None,
++        original_deadline=deadline,
++        at_utc_ns=given.clock.now_utc_ns(),
++    )
++    origin = deadline.origin.observation
++    assert origin is not None
++    cap = origin.monotonic_ns + deadline.deadline_utc_ns - origin.host_utc_ns
++    return (
++        BrainJob(route.provider_id, plan.request, None, None, 0, 0, given.pack, None, plan=plan),
++        plan,
++        cap,
++    )
++
++
++def _move_across_only_one_axis(
++    given: _P9ProducerWorld4, plan: AiCallPlannedRecord, cap: int, *, expired: bool
++) -> None:
++    margin = 2 * NS_PER_MS
++    step = 2 * margin
++    assert step < WALL_CLOCK_ALLOWANCE_NS
++    mono = cap + margin if expired else cap - margin
++    given.clock.advance_ns(mono - given.clock.monotonic_ns())
++    given.clock.step_utc_ns(-step if expired else step)
++    assert given.clock.monotonic_ns() == mono
++    assert (given.clock.now_utc_ns() > plan.request.deadline_utc_ns) is not expired
++
++
++@pytest.mark.parametrize("expired", [False, True], ids=["mono-in-window", "mono-expired"])
++def test_original_plan_admission_keeps_monotonic_cap_when_small_wall_step_crosses_utc(
++    tmp_path: Path, owned_status_files: Path, expired: bool
++) -> None:
++    async def run() -> None:
++        async with _p9_59_world(
++            tmp_path, owned_status_files, charter_reader=PendingReader()
++        ) as given:
++            job, plan, cap = _original_forecast(given)
++            before = given.journal.replay()
++            _move_across_only_one_axis(given, plan, cap, expired=expired)
++            if expired:
++                with pytest.raises(RuntimeRefusedError, match=r"^DEADLINE_ELAPSED$"):
++                    given.runtime.submit(job)
++                assert given.journal.replay() == before
++                return
++
++            # Public submit seals the original plan synchronously before pump or transport.
++            future = given.runtime.submit(job)
++            try:
++                (queued,) = (row[3] for row in given.runtime._queue if row[3].future is future)
++                assert queued.charter_deadline_mono_ns == cap
++                issued = given.journal.replay()
++                assert issued[: len(before)] == before
++                (accepted,) = issued[len(before) :]
++                assert accepted.record == plan
++                assert queued.planned_record_hash == accepted.record_hash
++            finally:
++                await given.runtime.cancel(plan.request.request_id)
++                with pytest.raises(RuntimeRefusedError, match=r"^CANCEL_REQUESTED$"):
++                    await future
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("expired", [False, True], ids=["mono-in-window", "mono-expired"])
++def test_actual_queued_plan_checks_owned_time_before_native_dispatch(
++    tmp_path: Path, owned_status_files: Path, expired: bool
++) -> None:
++    async def run() -> None:
++        async with _p9_59_world(
++            tmp_path, owned_status_files, charter_reader=PendingReader()
++        ) as given:
++            job, plan, cap = _original_forecast(given)
++            future = given.runtime.submit(job)
++            try:
++                (queued,) = (row[3] for row in given.runtime._queue if row[3].future is future)
++                _move_across_only_one_axis(given, plan, cap, expired=expired)
++                if expired:
++                    with pytest.raises(RuntimeRefusedError, match=r"^DEADLINE_ELAPSED$"):
++                        given.runtime._check_queued(queued)
++                else:
++                    given.runtime._check_queued(queued)
++                assert not any(
++                    isinstance(entry.record, AiDispatchRecordV3) for entry in given.journal.replay()
++                )
++            finally:
++                await given.runtime.cancel(plan.request.request_id)
++                with pytest.raises(RuntimeRefusedError, match=r"^CANCEL_REQUESTED$"):
++                    await future
++
++    asyncio.run(run())

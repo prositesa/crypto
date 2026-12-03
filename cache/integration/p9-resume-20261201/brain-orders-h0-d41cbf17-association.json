@@ -1,0 +1,64 @@
+{
+  "P6_compatibility": {
+    "AST_equal_to_base": [
+      "ProductionExecutionBootstrap.bind_tool_authorities",
+      "ProductionExecutionBootstrap.submit_tool",
+      "ProductionExecutionBootstrap.submit_paper",
+      "NativePaperExecution._submit_result"
+    ],
+    "pin": "296f1e46ed0f060306d169a3c586ebf753b6b56a"
+  },
+  "actual_contract": "BrainOrderConsumer(journal,clock,authorities=BookBrainAuthorities,load_pack,bootstrap=None,prepare=None), notify(actualEntry), awaitadvance(), close(), last_run",
+  "base": "62b3b040782e635b467945284dddea3f5645d30d",
+  "branch": "codex/p9-brain-orders-production",
+  "durable_effect_dedup": "Existing ExecEngine PRIMARY DispatchKey(intent.intent_id,PRIMARY,0,0) and existing Core Store; IntentIntake _records is RAM-only; no brain seen-map/queue/ledger added",
+  "files": [
+    {
+      "blob": "e4772739f93ebd66a0507545c1ceb15dea6c0a74",
+      "bytes": 7861,
+      "path": "src/trader/sys/service/brain_orders.py",
+      "sha256": "200c1abb5a79c5b3da969bfba6a0aad39c97d4bbbb4e10bed683ea6fa70fd40a"
+    },
+    {
+      "blob": "1aac3bb48107540e0be4f5bb30c93a9efff184fc",
+      "bytes": 8951,
+      "path": "tests/unit/service/test_brain_orders.py",
+      "sha256": "3ffd3b65053007589a7539ba349ff9cdda47dc06386301a92d69f18ad5e2dfc3"
+    }
+  ],
+  "head": "d41cbf173a821e56b66704cdc04d70016dd62745",
+  "next_real_contracts": [
+    "P10 current b341e089 plan_eval.intent_of_plan exists; genuine pre-Risk FIRE/Decision-to-Plan/economicSeed caller missing in base. Do not duplicate PlanBook latch or its risk evaluation.",
+    "Actual Core-created metadata may bind original Decision/Candidate/Opening refs via existing canonical IDs; actual strategy/trigger/venue/cost/term producer is still required, no guessed field values.",
+    "TradeIntent base has no triggers/entry-zone/TTL/maxHold; these must remain with original P10/P6 plan/entry/exit owners, not discarded by plain projection.",
+    "P7 named BrainService once-bind fanout + same event task wake/advance + seal-before-close still unreleased/unapplied; app actual bootstrap authority binding/lifetime must remain original.",
+    "B16 PREDICT producer/dry_run and brain RISK_REF journal pair are absent/unallocated here; actual native Risk verdict/audit pointer exists but no new brain record is fabricated.",
+    "Actual Risk/Intake/ExecEngine/PAPER full/reopen/duplicate/manual-lock/outage/malformed-health end-to-end controls remain OPEN; H0 source/test static is not acceptance."
+  ],
+  "prepared_port": "Callable[[actualDecisionV2,actualDecisionEntry,actualFinalEntry,originalEvidencePack],tuple[TradeIntent,originalMonoCap]|None]; no default mapper/field minting/trigger boolean; real P10 terms producer MUST exist before production binding",
+  "review": "Root SAME integrated review pending; no C0/phase/native/financial grant",
+  "same_execution_return": "ONE ProductionExecutionBootstrap.submit_tool -> NativePaperService.submit_tool -> NativePaperExecution._submit_result -> actual IntentionIntake/ExecEngine -> ToolSubmission(latest actual rechecked RiskVerdict,ExecutionReport); NO evaluate_paper before submit",
+  "scope": "H0 safe executable accepted-decision caller; NOT the complete B16/B17 production bridge",
+  "source_preserved": "Every existing src/MF/record-pair/wire/native/financial file remains byte-exact62b3; no existing service/app/callback/lifetime edits",
+  "src_tree": "3fe1ed524a7c55562c8474922f6ea1c7e0d240cf",
+  "static": {
+    "compile_ruff_format2": "PASS",
+    "diff_check": "PASS",
+    "newtest": "strict normal/no-incremental1 session51972 terminal0",
+    "source": "strict normal/no-incremental1 session96191 terminal0"
+  },
+  "sync": {
+    "claim": "318cc8beaa4fc46f1e93ec4df950320a0f8e6a51 pushed before source",
+    "claim_attempt": "59355 LOCK_HELD preserved",
+    "final_attempt": "26454 attempted/pending; no success inferred"
+  },
+  "tests": {
+    "bootstrap_mapper_or_Risk_doubles": false,
+    "declared_cases": 4,
+    "execution": "ALL pytest/Linux/native UNRUN",
+    "nodes": 3,
+    "scope": "actual Runtime FINAL/Decision3 -> same real Human Files/accepted authority/pack -> missingprepare H0; actual idle Human PREDICT_ONLY revocation; close seals admission; actual NO_TRADE no entry"
+  },
+  "tree": "08af96e587b4f5e4bf5885a2330186bd9c523337",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-brain-orders-production"
+}

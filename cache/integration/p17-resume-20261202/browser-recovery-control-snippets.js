@@ -1,0 +1,15 @@
+((()=>{const e=document.querySelector('.learning-panel input[type=number]');Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(e,"SAFE");e.dispatchEvent(new Event('input',{bubbles:true}));return true})());
+(window.location.hash='system');
+(document.querySelector('.learning-panel input[type=number]'));
+(document.querySelector('.learning-run h3 bdi')?.textContent==="SAFE");
+(document.querySelector('.learning-run .learning-summary dd bdi').textContent==="SAFE");
+(!window.__recovery_xss && !document.querySelector('.learning-panel img,.learning-panel script,.learning-panel iframe'));
+(document.querySelector('.learning-run h3 bdi')?.textContent==="SAFE");
+(document.querySelector('.learning-run h3 bdi')?.textContent==="SAFE");
+(document.querySelector('.learning-panel').textContent.includes("SAFE"));
+(document.querySelectorAll('.learning-run').length===2);
+(!navigator.onLine && document.querySelector('.learning-panel p.account-unknown'));
+(document.querySelectorAll('.learning-run').length===2);
+(navigator.onLine && !document.querySelector('.learning-panel .table-controls button').disabled);
+(window.location.hash='accounts');
+(document.querySelector('.account-panel .account-form'));

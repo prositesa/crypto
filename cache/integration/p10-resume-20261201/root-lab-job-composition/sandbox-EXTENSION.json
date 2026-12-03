@@ -1,0 +1,187 @@
+{
+  "accepted_leaf_source": "05ec22fa815b4a4a31464cbe4b3f03cce5f35912",
+  "files": {
+    "deploy/router/Dockerfile": {
+      "after": {
+        "blob": "f0b7735fd10897a7e87c617924c09cc9bde4521e",
+        "bytes": 11542,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "1ce434694d633ca28859536b8754d71af149e326c691ad98f5bbd905a09d9215"
+      },
+      "before": {
+        "blob": "1468a133472047fed62eeb9d7a3c99dadf2cc55f",
+        "bytes": 11527,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "9ce8d1a07057f030bf2bcc7ec861a3ab037a3568ba23f8adb61b937309e82dbc"
+      }
+    },
+    "deploy/router/lab_sandbox.py": {
+      "after": {
+        "blob": "345ee7a6d44eedbf9b6d129d8bcda8cc71e948d6",
+        "bytes": 8202,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "56e6d042620d74d3ef8a7024dc7ae7eb7a1ae90bc686807a8751d296e55de7b9"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "sha256": null
+      }
+    },
+    "deploy/router/supervisor.py": {
+      "after": {
+        "blob": "95243b2b851aecc58b49f5cc4f1d8d954fead433",
+        "bytes": 263145,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "858a6892b6772aac9ab03078d411850997b589c55fb42b409be5881b485b815a"
+      },
+      "before": {
+        "blob": "3897187776e3fa192145280bdae347fa8649544f",
+        "bytes": 260341,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc"
+      }
+    },
+    "deploy/router/supervisor_image.py": {
+      "after": {
+        "blob": "ba65024fa62ae38c5fbb7290dd23cf343ca1ac15",
+        "bytes": 210793,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "a0d494b36daf48bdb2729450adc3d2067e95ce4b802b4cc99bdc8a2ca56c805b"
+      },
+      "before": {
+        "blob": "ddde140913be819b51c3553dfbd35985bb1d7e2c",
+        "bytes": 210181,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "51d747b81b78c81b666f33a8ba91a022971c5160d166b396fa195bfd4da6a4b1"
+      }
+    },
+    "tests/unit/deploy/test_lab_job_channel.py": {
+      "after": {
+        "blob": "784361425e5ee559852dc51e2a144cb851b4c987",
+        "bytes": 6783,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "6b0df38f8b7dc150af97e68cc8d90d6046a9ef31c331026d6c0606ab3d01f874"
+      },
+      "before": {
+        "blob": "8b72b03c73a6525bd96ab6067cb811c5ed7a3955",
+        "bytes": 6685,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "8c41272e129bf22f1747125e8779fe3eae7b451c614e37d98227c5d61d71ea95"
+      }
+    },
+    "tests/unit/deploy/test_lab_job_fds.py": {
+      "after": {
+        "blob": "086f320eb4b8c7cc21b3a484f0d91ab3d82ea87f",
+        "bytes": 10166,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "089a14180c2afe787088ebcf9071d5a9cb010043807c35202cd7a82709b9e246"
+      },
+      "before": {
+        "blob": "8bf9796e378ca384f0d020a2fda44fbb106d5f63",
+        "bytes": 9764,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "ac7914761331d1b0d16a6c96e4eab956272e01b5f017966f11bc5d633f9761f7"
+      }
+    },
+    "tests/unit/deploy/test_lab_sandbox.py": {
+      "after": {
+        "blob": "46094a68b38768ba5350a58be72471c177de2201",
+        "bytes": 8894,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "9d816ef25769b97d309d9ebc8f6f019ea6520976b5f364136fdd64715916b931"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "sha256": null
+      }
+    },
+    "tests/unit/deploy/test_lab_sandbox_supervisor.py": {
+      "after": {
+        "blob": "61ecaa70ef3a5fea835bdda55ce378bfd42345e1",
+        "bytes": 6315,
+        "exists": true,
+        "mode": "100644",
+        "sha256": "b056209ab4d3561fc7a8eb2bb5fcbef7fd587855f466b2af3220f0f4e8ee993e"
+      },
+      "before": {
+        "blob": null,
+        "bytes": null,
+        "exists": false,
+        "sha256": null
+      }
+    }
+  },
+  "frozen_manifest": {
+    "path": "MANIFEST.json",
+    "sha256": "9106ca7e0de419aaf48d8ee11594e81433c4ab7f7b8bbb9272f756312fd12cac",
+    "unchanged": true
+  },
+  "head": "29c16334e90ae45b0ff62714ebb0ab901ba5e3fe",
+  "kernel_binding": {
+    "final_p6_composition": "Remeasure final composed kernel and bind actual IMAGE.KERNEL_SHA; never copy incoming Root wholesale.",
+    "image_kernel_sha_matches": true,
+    "incoming_sha256": "858a6892b6772aac9ab03078d411850997b589c55fb42b409be5881b485b815a"
+  },
+  "open": [
+    {
+      "required_entries": [
+        "lab_job.py",
+        "lab_sandbox.py"
+      ],
+      "source_unmodified": true,
+      "state": "OPEN",
+      "subject": "P6 scripts/deploy/build_image_context.py::ROUTER_FILES"
+    },
+    {
+      "state": "OPEN",
+      "subject": "Keyless Fin/Chronos two-FD NoNet profile"
+    },
+    {
+      "state": "OPEN",
+      "subject": "CPU locks/assets/OS/native admission and actual worker tests"
+    },
+    {
+      "state": "OPEN_SEPARATE_PROPOSAL_NO_DEFAULT_PATH",
+      "subject": "Normalized LAB event archive custody/config"
+    }
+  ],
+  "patch": {
+    "bytes": 40436,
+    "path": "sandbox-1dbd-to-29c16334e90a.patch",
+    "sha256": "2c8bc7c9c9fd4cac2f75d1e949cd94d6e162c26e91537fbb37af2a83345507bf"
+  },
+  "profile_scope": "Only actual BACKTEST_JOB four owned descriptors. Existing two-descriptor Fin path is unchanged and is not thereby NoNet-qualified.",
+  "review": "SAME reviewer SOURCE_C0/CLOSED0, Root supplied approval; no test/runtime claim",
+  "root_before": "1dbd125df5f8cd45e8295003cb8e22cf23417a5b",
+  "root_parent_with_exact_accepted_leaf": "09b530b6481632827572f4157691b7cf7cfdb822",
+  "source_paths": [
+    "deploy/router/supervisor.py",
+    "deploy/router/supervisor_image.py",
+    "deploy/router/Dockerfile",
+    "deploy/router/lab_sandbox.py",
+    "tests/unit/deploy/test_lab_sandbox.py",
+    "tests/unit/deploy/test_lab_job_fds.py",
+    "tests/unit/deploy/test_lab_job_channel.py",
+    "tests/unit/deploy/test_lab_sandbox_supervisor.py"
+  ],
+  "static": "Accepted unchanged Ruff/mypy/compile source association; no rerun here",
+  "status": "SOURCE_C0_CLOSED0_TESTS_UNRUN",
+  "tests": "UNRUN",
+  "tree": "fac004facd01e79ad2f2766574b4f8538bca5472"
+}

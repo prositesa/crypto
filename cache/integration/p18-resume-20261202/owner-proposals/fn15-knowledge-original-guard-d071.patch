@@ -1,0 +1,84 @@
+--- a/src/trader/learn/memory/knowledge.py
++++ b/src/trader/learn/memory/knowledge.py
+@@ -17,7 +17,6 @@
+ 
+ from trader.config.secret_scan import looks_like_secret
+ from trader.learn.memory.cards import CardBatchHoldCode, CardBatchHoldError, load_card_batch
+-from trader.obs.sink_scanner import scan_text
+ from trader_domain.lab_vocab import Ref
+ from trader_domain.learn_pack import build_learning_pack
+ 
+@@ -60,7 +59,7 @@
+ 
+ def _ref_has_secret(value: Ref) -> bool:
+     try:
+-        return looks_like_secret(value) or bool(scan_text(value))
++        return looks_like_secret(value)
+     except Exception:  # noqa: BLE001 -- Scanner errors refuse metadata without exposing their payload.
+         return True
+ 
+--- a/tests/unit/learn/runtime/test_knowledge_pack.py
++++ b/tests/unit/learn/runtime/test_knowledge_pack.py
+@@ -11,6 +11,7 @@
+ import pytest
+ 
+ from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
++from trader.agent.brain.prompts import BP2_BASE_SOURCE, BP2_PORTFOLIO_SOURCE
+ from trader.learn.memory import knowledge as adapter
+ from trader.learn.memory.cards import CardBatchHoldCode, CardBatchHoldError
+ from trader.learn.memory.knowledge import KnowledgeBatch, KnowledgePack, build_knowledge_pack
+@@ -317,16 +318,15 @@
+     assert error.__cause__ is None
+ 
+ 
+-@pytest.mark.parametrize("scanner", ["looks_like_secret", "scan_text"])
+-def test_metadata_scanner_errors_fail_closed_without_retaining_payload(
+-    monkeypatch: pytest.MonkeyPatch, scanner: str
++def test_original_metadata_guard_errors_fail_closed_without_retaining_payload(
++    monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+     payload = "synthetic metadata scanner failure"
+ 
+     def failed_scan(_value: str) -> bool:
+         raise RuntimeError(payload)
+ 
+-    monkeypatch.setattr(adapter, scanner, failed_scan)
++    monkeypatch.setattr(adapter, "looks_like_secret", failed_scan)
+     error = _held(_batch(), Code.SECRET_REFUSED)
+     assert payload not in str(error)
+     assert payload not in repr(error)
+@@ -338,7 +338,6 @@
+         raise AssertionError("oversized metadata reached scanner")
+ 
+     monkeypatch.setattr(adapter, "looks_like_secret", forbidden_scan)
+-    monkeypatch.setattr(adapter, "scan_text", forbidden_scan)
+     _held(replace(_batch(), source_ref=" " * (SPEC_REF_CHARS + 1)), Code.INPUT_REFUSED)
+ 
+ 
+@@ -347,3 +346,26 @@
+     assert result.source_ref == SOURCE_REF
+     assert SOURCE_REF in repr(result)
+     assert result.batch_sha256 in repr(result)
++
++
++@pytest.mark.parametrize(
++    "source_ref",
++    [
++        "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED",
++        BP2_BASE_SOURCE.artifact,
++        BP2_BASE_SOURCE.source_status,
++        BP2_PORTFOLIO_SOURCE.artifact,
++        BP2_PORTFOLIO_SOURCE.source_status,
++    ],
++)
++def test_original_public_references_and_copies_retain_exact_pack_provenance(
++    source_ref: str,
++) -> None:
++    # Original public DATA, not permission to adopt a candidate role card.
++    for supplied in (source_ref, source_ref.encode("utf-8").decode("utf-8")):
++        result = _build(replace(_batch(), source_ref=supplied))
++        assert result.source_ref == supplied
++        assert supplied in repr(result)
++        assert result.pack.cards != INSUFFICIENT
++        assert isinstance(result.pack.cards, tuple)
++        assert result.pack.cards[0].card_id == "card-a"

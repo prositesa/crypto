@@ -1,0 +1,183 @@
+diff --git a/src/trader/sys/service/promotion_revocation.py b/src/trader/sys/service/promotion_revocation.py
+--- a/src/trader/sys/service/promotion_revocation.py
++++ b/src/trader/sys/service/promotion_revocation.py
+@@ -102,7 +102,9 @@
+             pending = asyncio.create_task(self._quiesce(tasks))
+             pending.add_done_callback(self._observe)
+             self._drains[device] = pending
+-        remaining = min(deadline_ns - self.clock.monotonic_ns(), EFFECT_BUDGET_NS)
++        started = self.clock.monotonic_ns()
++        expires = min(deadline_ns, started + EFFECT_BUDGET_NS)
++        remaining = expires - started
+         if remaining <= 0:
+             raise PromotionDrainHeldError
+         try:
+@@ -110,6 +112,8 @@
+                 await asyncio.shield(pending)
+         except TimeoutError:
+             raise PromotionDrainHeldError from None
++        if self.clock.monotonic_ns() >= expires:
++            raise PromotionDrainHeldError
+ 
+     @property
+     def debt(self) -> bool:
+@@ -131,4 +135,9 @@
+                 task.add_done_callback(self._observe)
+                 self._drains[device] = task
+         if self._drains:
+-            await asyncio.gather(*(asyncio.shield(task) for task in self._drains.values()))
++            outcomes = await asyncio.gather(
++                *(asyncio.shield(task) for task in self._drains.values()), return_exceptions=True
++            )
++            for outcome in outcomes:
++                if isinstance(outcome, BaseException):
++                    raise outcome
+diff --git a/tests/unit/service/test_promotion_revocation_core.py b/tests/unit/service/test_promotion_revocation_core.py
+--- a/tests/unit/service/test_promotion_revocation_core.py
++++ b/tests/unit/service/test_promotion_revocation_core.py
+@@ -12,11 +12,16 @@
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.service.test_server import FakePublicHub, health
++from trader.admin.api.api import EFFECT_BUDGET_NS
+ from trader.store import core_database_settings
+ from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+ from trader.store.writer_thread import WriterThread
+ from trader.sys.service import server
+-from trader.sys.service.promotion_revocation import PromotionRevocationFence, PromotionRevokedError
++from trader.sys.service.promotion_revocation import (
++    PromotionDrainHeldError,
++    PromotionRevocationFence,
++    PromotionRevokedError,
++)
+ from trader_domain import promotion_revocation as wire
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.clock import NS_PER_MS, ManualClock
+@@ -111,8 +116,16 @@
+             lease.close()
+ 
+ 
++@pytest.mark.parametrize(
++    ("requested_ns", "release_ns"),
++    [
++        pytest.param(_WAIT_NS, None, id="inside-budget"),
++        pytest.param(EFFECT_BUDGET_NS - 1, EFFECT_BUDGET_NS - 1, id="request-deadline"),
++        pytest.param(_WAIT_NS, EFFECT_BUDGET_NS, id="owner-budget"),
++    ],
++)
+ def test_registered_revocation_waits_for_original_full_and_retains_expired_drain(
+-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, requested_ns: int, release_ns: int | None
+ ) -> None:
+     async def run() -> None:
+         clock = ManualClock(0)
+@@ -129,7 +142,7 @@
+                 pending: asyncio.Task[bytes] | None = None
+                 try:
+                     await asyncio.wait_for(effect.entered.wait(), _WAIT_S)
+-                    command = _request("1", clock.monotonic_ns() + _WAIT_NS)
++                    command = _request("1", clock.monotonic_ns() + requested_ns)
+                     pending = asyncio.create_task(_exchange(service.path, wire.frame(command)))
+                     await asyncio.wait_for(effect.cancelled.wait(), _WAIT_S)
+                     assert not pending.done()
+@@ -144,10 +157,12 @@
+                     assert not pending.done()
+                     with pytest.raises(PromotionRevokedError):
+                         fence.admit(_DEVICE)
++                    if release_ns is not None:
++                        clock.advance_ns(release_ns)
+                     effect.release.set()
+                     drained = wire.reply_frame(await pending)
+                     assert (drained.status, drained.request_id, drained.device_digest) == (
+-                        "DRAINED",
++                        "DRAINED" if release_ns is None else "HOLD",
+                         command.request_id,
+                         command.device_digest,
+                     )
+@@ -157,12 +172,86 @@
+                     assert effect.collected == await writer.run(
+                         lambda handle: AuditLog(handle, clock).verify()
+                     )
++                    if release_ns is not None:
++                        retry = _request("4", clock.monotonic_ns() + _WAIT_NS)
++                        confirmed = wire.reply_frame(
++                            await _exchange(service.path, wire.frame(retry))
++                        )
++                        assert (confirmed.status, confirmed.request_id) == (
++                            "DRAINED",
++                            retry.request_id,
++                        )
+                 finally:
+                     effect.release.set()
+                     work = (publisher,) if pending is None else (publisher, pending)
+                     await asyncio.gather(*work, return_exceptions=True)
+         finally:
+             writer.close()
++
++    asyncio.run(run())
++
++
++async def _rejecting_publisher(
++    fence: PromotionRevocationFence, device: str, admitted: asyncio.Event, failure: RuntimeError
++) -> None:
++    lease = fence.admit(device)
++    admitted.set()
++    try:
++        await asyncio.Event().wait()
++    except asyncio.CancelledError:
++        raise failure from None
++    finally:
++        lease.close()
++
++
++def test_close_joins_every_original_writer_drain_before_reraising_retained_error(
++    tmp_path: Path,
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(0)
++        fence = PromotionRevocationFence(clock)
++        effect = _FullWriterEffect()
++        failed_device = "c" * 64
++        failure = RuntimeError("declared registered publisher failure")
++        admitted = asyncio.Event()
++        database = tmp_path / "core-data"
++        database.mkdir(mode=0o700)
++        writer = WriterThread(
++            core_database_settings(database, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
++        )
++
++        failed = asyncio.create_task(_rejecting_publisher(fence, failed_device, admitted, failure))
++        healthy = asyncio.create_task(effect.publish(fence, writer))
++        closing: tuple[asyncio.Task[None], ...] = ()
++        try:
++            await asyncio.wait_for(admitted.wait(), _WAIT_S)
++            await asyncio.wait_for(effect.entered.wait(), _WAIT_S)
++            with pytest.raises(PromotionDrainHeldError) as retained:
++                await fence.drain(failed_device, deadline_ns=clock.monotonic_ns() + _WAIT_NS)
++            assert retained.value.__cause__ is failure
++            closing = (asyncio.create_task(fence.close()), asyncio.create_task(fence.close()))
++            await asyncio.wait_for(effect.cancelled.wait(), _WAIT_S)
++            # Observe after callbacks already ready from the failed collector, without a timer.
++            turn = asyncio.Event()
++            asyncio.get_running_loop().call_soon(turn.set)
++            await turn.wait()
++            assert not healthy.done()
++            assert all(not owner.done() for owner in closing)
++            effect.release.set()
++            outcomes = await asyncio.gather(*closing, return_exceptions=True)
++            assert all(outcome is retained.value for outcome in outcomes)
++            assert effect.collected == await writer.run(
++                lambda handle: AuditLog(handle, clock).verify()
++            )
++            assert fence.debt
++        finally:
++            effect.release.set()
++            if not failed.done():
++                failed.cancel()
++            try:
++                await asyncio.gather(failed, healthy, *closing, return_exceptions=True)
++            finally:
++                writer.close()
+ 
+     asyncio.run(run())
+ 

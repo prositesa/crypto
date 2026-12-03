@@ -1,0 +1,248 @@
+diff --git a/src/trader/sys/service/promotion_revocation.py b/src/trader/sys/service/promotion_revocation.py
+index d124a425b5..217dd5cf50 100644
+--- a/src/trader/sys/service/promotion_revocation.py
++++ b/src/trader/sys/service/promotion_revocation.py
+@@ -177,7 +177,9 @@ class PromotionRevocationFence:
+             self._rotation_drains.pop(key)
+ 
+     async def _wait(self, pending: asyncio.Task[None], *, deadline_ns: int) -> None:
+-        remaining = min(deadline_ns - self.clock.monotonic_ns(), EFFECT_BUDGET_NS)
++        started = self.clock.monotonic_ns()
++        expires = min(deadline_ns, started + EFFECT_BUDGET_NS)
++        remaining = expires - started
+         if remaining <= 0:
+             raise PromotionDrainHeldError
+         try:
+@@ -185,6 +187,8 @@ class PromotionRevocationFence:
+                 await asyncio.shield(pending)
+         except TimeoutError:
+             raise PromotionDrainHeldError from None
++        if self.clock.monotonic_ns() >= expires:
++            raise PromotionDrainHeldError
+ 
+     @property
+     def debt(self) -> bool:
+@@ -207,4 +211,9 @@ class PromotionRevocationFence:
+                 self._drains[device] = task
+         pending = (*self._drains.values(), *self._rotation_drains.values())
+         if pending:
+-            await asyncio.gather(*(asyncio.shield(task) for task in pending))
++            outcomes = await asyncio.gather(
++                *(asyncio.shield(task) for task in pending), return_exceptions=True
++            )
++            for outcome in outcomes:
++                if isinstance(outcome, BaseException):
++                    raise outcome
+diff --git a/tests/unit/service/test_promotion_revocation.py b/tests/unit/service/test_promotion_revocation.py
+index ce6580a339..480806aa38 100644
+--- a/tests/unit/service/test_promotion_revocation.py
++++ b/tests/unit/service/test_promotion_revocation.py
+@@ -22,7 +22,7 @@ from tests.unit.domain.test_portal_http_prelude import facts
+ from tests.unit.service import test_server as public_data
+ from tests.unit.service.test_promotion_approval import PairingData, intent
+ from trader.store import core_database_settings
+-from trader.store.audit_db import AuditLog
++from trader.store.audit_db import AuditContext, AuditHead, AuditLog
+ from trader.store.repos.promotion_approval import PromotionApprovalRepository
+ from trader.store.writer_thread import WriterThread
+ from trader.sys.service import promotion_session, server
+@@ -259,3 +259,199 @@ def test_unknown_core_drain_is_retained_as_debt_and_never_acknowledged(
+             await owner.close()
+ 
+     asyncio.run(run())
++
++
++class FullDrainEffect:
++    """Controlled registered publisher owning an actual original Writer FULL."""
++
++    def __init__(self) -> None:
++        self.entered, self.cancelled = asyncio.Event(), asyncio.Event()
++        self.release = threading.Event()
++        self.collected: AuditHead | None = None
++
++    async def publish(self, fence: PromotionRevocationFence, writer: WriterThread) -> None:
++        loop = asyncio.get_running_loop()
++        lease = fence.admit("2" * 64, custody_revision=7)
++
++        def operation(handle: WriterConnection) -> AuditHead:
++            assert writer.audit_connection_is_owned(handle)
++            with handle.transaction():
++                result = AuditLog(handle, writer.clock).append_pending(
++                    "PROMO_DRAIN_UNIT_EFFECT", {}, AuditContext(actor="unit", component="promo")
++                )
++                loop.call_soon_threadsafe(self.entered.set)
++                if not self.release.wait(WAIT):
++                    raise TimeoutError("controlled original FULL was not released")
++            return result
++
++        task = asyncio.create_task(writer.run(operation))
++        cancelled = False
++        try:
++            while True:
++                try:
++                    self.collected = await asyncio.shield(task)
++                except asyncio.CancelledError:
++                    if task.cancelled():
++                        raise
++                    cancelled = True
++                    self.cancelled.set()
++                else:
++                    if cancelled:
++                        raise asyncio.CancelledError
++                    return
++        finally:
++            lease.close()
++
++
++async def drain_effect(
++    fence: PromotionRevocationFence,
++    device: str,
++    deadline_ns: int,
++    *,
++    rotation: bool,
++) -> None:
++    if rotation:
++        await fence.drain_before(device, 8, deadline_ns=deadline_ns)
++    else:
++        await fence.drain(device, deadline_ns=deadline_ns)
++
++
++@pytest.mark.parametrize("rotation", [False, True], ids=["revoke", "rotation"])
++@pytest.mark.parametrize(
++    ("requested_ns", "release_ns"),
++    [
++        pytest.param(WAIT_NS, None, id="inside-budget"),
++        pytest.param(4_999_999_999, 4_999_999_999, id="request-deadline"),
++        pytest.param(WAIT_NS, 5_000_000_000, id="owner-budget"),
++    ],
++)
++def test_original_full_join_checks_effective_deadline_before_ack(
++    tmp_path: Path,
++    requested_ns: int,
++    release_ns: int | None,
++    *,
++    rotation: bool,
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(0)
++        fence = PromotionRevocationFence(clock)
++        effect = FullDrainEffect()
++        database = tmp_path / "core-data"
++        database.mkdir(mode=0o700)
++        writer = WriterThread(
++            core_database_settings(database, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
++        )
++        publisher = asyncio.create_task(effect.publish(fence, writer))
++        pending: asyncio.Task[None] | None = None
++        try:
++            await effect.entered.wait()
++            pending = asyncio.create_task(
++                drain_effect(fence, "2" * 64, requested_ns, rotation=rotation)
++            )
++            await effect.cancelled.wait()
++            assert not pending.done()
++            assert fence.debt
++            if release_ns is not None:
++                clock.advance_ns(release_ns)
++            effect.release.set()
++            if release_ns is None:
++                await pending
++            else:
++                with pytest.raises(PromotionDrainHeldError):
++                    await pending
++            assert publisher.done()
++            assert effect.collected == await writer.run(
++                lambda handle: AuditLog(handle, clock).verify()
++            )
++            # A distinct new observation has a new valid request cut. The FULL
++            # already completed; no committed result is rolled back or lost.
++            await drain_effect(fence, "2" * 64, clock.monotonic_ns() + WAIT_NS, rotation=rotation)
++            with pytest.raises(PromotionRevokedError):
++                fence.admit("2" * 64, custody_revision=7)
++        finally:
++            effect.release.set()
++            work = (publisher,) if pending is None else (publisher, pending)
++            try:
++                await asyncio.gather(*work, return_exceptions=True)
++                await fence.close()
++            finally:
++                writer.close()
++
++    async def bounded() -> None:
++        async with asyncio.timeout(WAIT):
++            await run()
++
++    asyncio.run(bounded())
++
++
++async def rejecting_publisher(
++    fence: PromotionRevocationFence,
++    admitted: asyncio.Event,
++    failure: RuntimeError,
++) -> None:
++    lease = fence.admit("3" * 64, custody_revision=7)
++    admitted.set()
++    try:
++        await asyncio.Event().wait()
++    except asyncio.CancelledError:
++        raise failure from None
++    finally:
++        lease.close()
++
++
++@pytest.mark.parametrize("rotation", [False, True], ids=["revoke-error", "rotation-error"])
++def test_close_waits_for_every_original_full_before_raising_retained_error(
++    tmp_path: Path,
++    *,
++    rotation: bool,
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(0)
++        fence = PromotionRevocationFence(clock)
++        effect = FullDrainEffect()
++        admitted = asyncio.Event()
++        failure = RuntimeError("declared controlled publisher failure")
++        database = tmp_path / "core-data"
++        database.mkdir(mode=0o700)
++        writer = WriterThread(
++            core_database_settings(database, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
++        )
++        failed = asyncio.create_task(rejecting_publisher(fence, admitted, failure))
++        healthy = asyncio.create_task(effect.publish(fence, writer))
++        closing: tuple[asyncio.Task[None], ...] = ()
++        try:
++            await admitted.wait()
++            await effect.entered.wait()
++            with pytest.raises(PromotionDrainHeldError) as retained:
++                await drain_effect(fence, "3" * 64, WAIT_NS, rotation=rotation)
++            assert retained.value.__cause__ is failure
++            closing = (asyncio.create_task(fence.close()), asyncio.create_task(fence.close()))
++            await effect.cancelled.wait()
++            # Advance an actual event-loop turn so an already failed collector
++            # can reach either close waiter; no timer or busy polling is used.
++            turn = asyncio.Event()
++            asyncio.get_running_loop().call_soon(turn.set)
++            await turn.wait()
++            assert not healthy.done()
++            assert all(not waiter.done() for waiter in closing)
++            effect.release.set()
++            outcomes = await asyncio.gather(*closing, return_exceptions=True)
++            assert all(outcome is retained.value for outcome in outcomes)
++            assert effect.collected == await writer.run(
++                lambda handle: AuditLog(handle, clock).verify()
++            )
++            assert fence.debt
++        finally:
++            effect.release.set()
++            if not failed.done():
++                failed.cancel()
++            try:
++                await asyncio.gather(failed, healthy, *closing, return_exceptions=True)
++            finally:
++                writer.close()
++
++    async def bounded() -> None:
++        async with asyncio.timeout(WAIT):
++            await run()
++
++    asyncio.run(bounded())

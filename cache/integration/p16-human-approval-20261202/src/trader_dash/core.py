@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from typing import Self
 
     from trader_dash.devices import DeviceCustody, PromotionRevocationTicket
+    from trader_dash.promotion_pairing import OriginalPromotionPairingIssuer
     from trader_dash.promotion_revocation import PromotionDeviceRevoker
     from trader_domain import trade_display as td
 
@@ -243,6 +244,7 @@ class PortalCoreClient:
         self._market_channel: _MarketChannel | None = None
         self._promotion_revocation_children: set[PortalCoreClient] = set()
         self._promotion_revoker: PromotionDeviceRevoker | None = None
+        self._promotion_pairing_issuer: OriginalPromotionPairingIssuer | None = None
 
     def bind_promotion_revoker(self, owner: PromotionDeviceRevoker) -> None:
         """Explicit adapter composition enables its original custody before any issuer use."""
@@ -256,6 +258,33 @@ class PortalCoreClient:
         )
         owner.custody.enable_promotion_fencing()
         self._promotion_revoker = owner
+
+    def bind_promotion_pairing_issuer(self, owner: OriginalPromotionPairingIssuer) -> None:
+        """Explicit complete original issuer/rotation-owner composition, never a POST."""
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and not self._promotion_revocation_children
+            and self._promotion_pairing_issuer is None
+            and owner.client is self
+            and owner.revoker is self._promotion_revoker
+        )
+        owner.custody.enable_promotion_current_source()
+        self._promotion_pairing_issuer = owner
+
+    def _approval_confirmation(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        challenge: pa.ApprovalChallenge,
+        intent: pa.ApprovalIntent,
+    ) -> bytes:
+        issuer = self._promotion_pairing_issuer
+        if issuer is not None:
+            return issuer.confirmation(security, facts, cookie, challenge, intent)
+        return _promotion_confirmation(security, facts, cookie, challenge, intent)
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))
@@ -461,7 +490,9 @@ class PortalCoreClient:
                             reply: pa.ApprovalReply | pa.ApprovalUnavailable = challenge
                         elif isinstance(challenge, pa.ApprovalChallenge):
                             writer.write(
-                                _promotion_confirmation(security, facts, cookie, challenge, intent)
+                                self._approval_confirmation(
+                                    security, facts, cookie, challenge, intent
+                                )
                             )
                             # This original admission scope holds no custody lock.
                             # Its exit rechecks revocation before consuming a reply.

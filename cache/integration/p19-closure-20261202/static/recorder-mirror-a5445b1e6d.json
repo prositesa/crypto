@@ -1,0 +1,37 @@
+{
+  "kind": "STATIC_ONLY_UNRUN_RUNTIME",
+  "head": "a5445b1e6da2455cb27f050705efbdb949ce4358",
+  "claim": "379ef8d332177ee4145298fd9aa700b2889663e4",
+  "base": "14f419c4411d5f4aa0e4a3b9c93dcc2404c109f8",
+  "tree": "6f12bddb760fb7a054c3a492e61c93cf8b4a0a3b",
+  "path": "tests/unit/deploy/test_recorder_mirror_recovery.py",
+  "sha256": "0dcd0a0943dcaab822ddb7ae3bfcbaba29d2ba991d873d58693252ea12976b6b",
+  "bytes": 19477,
+  "lines": 469,
+  "clean": true,
+  "net_changed_paths": [
+    "tests/unit/deploy/test_recorder_mirror_recovery.py"
+  ],
+  "HANDOFF": "finished own row retired; exact base bytes",
+  "checks": {
+    "ruff_lint": "PASS All checks passed!",
+    "ruff_format": "PASS 1 file already formatted",
+    "mypy": "PASS Success: no issues found in 1 source file",
+    "AST_compile": "PASS exact same file is the child; no imports/execution",
+    "test_inventory": "exactly two functions, one selected original-tool SIGKILL/restart each",
+    "Git": "committed/work/static bytes equal; exact base and one new path; original tools/helpers untouched"
+  },
+  "runtime": "UNRUN",
+  "pytest": "UNRUN",
+  "children": "UNRUN",
+  "network": "UNRUN",
+  "Linux": "UNRUN",
+  "scope_limits": [
+    "Component process-kill evidence only; no whole-container, power-loss, PAPER/S11, or phase acceptance.",
+    "Recorder requires actual original reserve headroom; insufficient filesystem capacity refuses honestly, never mocked/bypassed.",
+    "Real disk guard, fsid/config and original history_move.init remain active; their target-specific outcomes are UNRUN.",
+    "Localhost protocol, thread/socket/session cleanup and restart behavior remain runtime-UNRUN despite compiled source.",
+    "Recorder prefix uses actual native append handle plus flush; prior complete row verified through observed original fsync inode/size.",
+    "Mirror restores unfinished stage and restarts original .part wb; no Range expectation or invented tape gap field."
+  ]
+}

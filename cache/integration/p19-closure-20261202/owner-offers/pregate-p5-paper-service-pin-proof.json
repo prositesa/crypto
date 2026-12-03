@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "status": "STATIC_SOURCE_PROOF_ONLY_UNADOPTED_TOOL_DEFECT",
+  "failed_pregate_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+  "log_sha256": "aa15d515ad76010c4b1657fb49bebcffe00dec851ec46b829a025610fd18c3b1",
+  "consumer": "docs/evidence/phase-5/exit-evidence.json",
+  "consumer_sha256": "ce6595ab96d97576c86e869a402f28d11edf8b1433e72fd61eaf7d15a60e21b1",
+  "rows": [
+    {
+      "line": 1610,
+      "json_fields": [
+        "current_time_calibration",
+        "static",
+        "source_sha256"
+      ],
+      "target": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "line": 1648,
+      "json_fields": [
+        "current_time_calibration",
+        "source_review",
+        "product_and_test_hashes"
+      ],
+      "target": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    }
+  ],
+  "verified_original_git_objects": [
+    {
+      "head": "9451525f4010176e83a516f7dbc542f684841dad",
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "head": "e5298ce0fc3ca2a1e6ea387ade833e6d0fc02685",
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    },
+    {
+      "head": "21d3d9256e81f0ea301836ec7cadbbca50aa1782",
+      "path": "src/trader/sys/service/paper_service.py",
+      "sha256": "1c48022e4a056736954618bb0d0af3e52dd358925a3b26742a85e889c8588e51"
+    }
+  ],
+  "correction": "The unchanged published P5 ledger requires two exact recorded fields in the official pregate classifier, retaining publication-byte/product-blob/line checks. Do not repin or alter the historical ledger.",
+  "canonical_helper_changed": false,
+  "runtime_executed": false
+}

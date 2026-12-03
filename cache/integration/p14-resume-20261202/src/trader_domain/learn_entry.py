@@ -6,12 +6,12 @@ omits sizing, prices, decision and timestamps. Existing GateAnswer/approval
 checks retain their original consistency rules; they do not authenticate a
 publication, authorize execution or establish durable native custody here.
 
-No risk evaluation, account read, clock or price reconstruction occurs. Requested
-risk is copied only for RISK_FRACTION sizing; a NOTIONAL_FRACTION is not converted.
-Approved risk is the original verdict's max_loss_fraction. The current originals
-do not retain named multipliers or Kelly phase/state references, so those fields
-remain None with explicit reasons. In particular no empty chain, m_learn=1 or
-BOOTSTRAP guess is supplied, and this projection cannot complete a FrozenPlan.
+No risk evaluation, account read, clock or price reconstruction occurs. An original
+USED trace supplies its converted request, ordered operands and actual Kelly state.
+Without it, only a RISK_FRACTION request is copied; NOTIONAL_FRACTION stays unknown.
+Approved risk remains the verdict's max_loss_fraction. Native operands are kept in
+their own vocabulary, with no learning source refs, m_learn or Kelly reference invented.
+The legacy None path keeps its original bytes and explicit missing facts.
 P10 retains the original opening plan and planned entry; the approval's worst
 entry price is never substituted for it.
 """
@@ -21,7 +21,7 @@ from __future__ import annotations
 from enum import StrEnum
 from typing import TYPE_CHECKING, Literal, Self
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.exchange_models import PositionDirection, Side
@@ -40,6 +40,7 @@ from trader_domain.risk_intent import (
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import Sha256Hex, content_hash, plain_object
 from trader_domain.risk_sizing import KellyPhase  # noqa: TC001 -- Pydantic resolves DTO fields.
+from trader_domain.risk_trace import UsedRiskMultiplier, UsedRiskTrace  # noqa: TC001 -- Pydantic resolves original DTO fields.
 from trader_domain.risk_verdict import NotNegative, RiskVerdict, VerdictDecision
 from trader_domain.venues import InstrumentKey  # noqa: TC001 -- Pydantic resolves DTO fields.
 
@@ -93,11 +94,14 @@ class EntryRiskProjection(LabModel):
     requested_sizing_value: Share
     requested_risk_fraction: Share | None
     approved_risk_fraction: NotNegative | None
-    multiplier_chain: tuple[MultiplierRecord, ...] | None
+    multiplier_chain: tuple[MultiplierRecord, ...] | tuple[UsedRiskMultiplier, ...] | None
     m_learn: Share | None
     kelly_phase: KellyPhase | None
     kelly_state_ref: Ref | None
     missing: tuple[EntryMissingReason, ...]
+    used_risk_trace: UsedRiskTrace | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def explicit_missing(self) -> Self:
@@ -135,6 +139,8 @@ def _same_approval(
     """Original verifier _shape/_price_shape equalities, without recalculation."""
     GateAnswer(verdict=verdict, approval=approval)
     approval.verify()
+    if approval.used_risk_trace != verdict.used_risk_trace:
+        raise EntryProjectionError("ENTRY_APPROVAL_USED_RISK_TRACE_CHANGED")
     if (
         approval.key != intent.instrument_key
         or approval.quantity != verdict.approved_quantity
@@ -207,15 +213,31 @@ def project_entry(
     sizing = recorded_intent.sizing
     if sizing is None or verdict.limit_set_hash is None:
         raise EntryProjectionError("ENTRY_ORIGINAL_SIZING_OR_LIMITS_UNAVAILABLE")
-    requested = sizing.value if sizing.basis is SizingBasis.RISK_FRACTION else None
+    trace = risk_record.used_risk_trace
+    if trace is not None and (
+        trace.strategy_version_id != recorded_intent.strategy_version_id
+        or trace.requested_sizing_basis is not sizing.basis
+        or trace.requested_sizing_value != sizing.value
+    ):
+        raise EntryProjectionError("ENTRY_ORIGINAL_USED_RISK_REQUEST_CHANGED")
+    requested = (
+        trace.requested_risk_fraction
+        if trace is not None
+        else sizing.value
+        if sizing.basis is SizingBasis.RISK_FRACTION
+        else None
+    )
+    multiplier_chain = None if trace is None else trace.multipliers
+    kelly_phase = None if trace is None else trace.kelly.phase
+    kelly_state_ref = None if trace is None else trace.kelly.state_ref
     provenance = approval.provenance
     missing = {
-        EntryMissingReason.MULTIPLIER_CHAIN_NOT_RECORDED,
         EntryMissingReason.M_LEARN_NOT_RECORDED,
-        EntryMissingReason.KELLY_PHASE_NOT_RECORDED,
-        EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED,
     }
     for value, reason in (  # fence-guard: REAL Risk units unavailable.
+        (multiplier_chain, EntryMissingReason.MULTIPLIER_CHAIN_NOT_RECORDED),
+        (kelly_phase, EntryMissingReason.KELLY_PHASE_NOT_RECORDED),
+        (kelly_state_ref, EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED),
         (requested, EntryMissingReason.REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION),
         (verdict.max_loss_fraction, EntryMissingReason.APPROVED_RISK_FRACTION_NOT_RECORDED),
         (recorded_intent.decision_id, EntryMissingReason.DECISION_ID_NOT_RECORDED),
@@ -247,9 +269,10 @@ def project_entry(
         requested_sizing_value=sizing.value,
         requested_risk_fraction=requested,
         approved_risk_fraction=verdict.max_loss_fraction,
-        multiplier_chain=None,
+        multiplier_chain=multiplier_chain,
         m_learn=None,
-        kelly_phase=None,
-        kelly_state_ref=None,
+        kelly_phase=kelly_phase,
+        kelly_state_ref=kelly_state_ref,
         missing=tuple(reason for reason in EntryMissingReason if reason in missing),
+        used_risk_trace=trace,
     )

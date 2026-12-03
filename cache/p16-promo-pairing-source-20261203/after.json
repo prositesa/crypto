@@ -1,0 +1,212 @@
+{
+  "baseline_commit": "daec65eef8",
+  "files": {
+    "src/trader/sys/service/promotion_pairing.py": {
+      "new_path": true,
+      "sha256": "4c334282d0b568d3edcd097ebdaba7c1c7e8727954fceef4cd907e922ad29b73"
+    },
+    "src/trader/sys/service/promotion_revocation.py": {
+      "changed_original_declarations": [
+        "PromotionEffectLease",
+        "PromotionEffectLease.__init__",
+        "PromotionEffectScope",
+        "PromotionEffectScope.admit",
+        "PromotionRevocationFence",
+        "PromotionRevocationFence.__init__",
+        "PromotionRevocationFence.admit",
+        "PromotionRevocationFence.close",
+        "PromotionRevocationFence.debt",
+        "PromotionRevocationFence.drain",
+        "PromotionRevocationFence.require_current"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "PromotionRevocationFence._old",
+        "PromotionRevocationFence._rotation_done",
+        "PromotionRevocationFence._wait",
+        "PromotionRevocationFence.drain_before"
+      ],
+      "new_path": false,
+      "sha256": "c6c12ace07aa24d879313952e7a9995537205bbaaaf402afeb52ed70c4d50a67",
+      "unchanged_original_count": 12
+    },
+    "src/trader/sys/service/promotion_session.py": {
+      "changed_original_declarations": [
+        "NativePromotionApproval",
+        "NativePromotionApproval.__init__",
+        "NativePromotionApproval.serve"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "NativePromotionApproval._confirmation",
+        "NativePromotionApproval._source"
+      ],
+      "new_path": false,
+      "sha256": "cec207a3b9a0c2789c911eb3d2ab5f0fdfdcf45064edf208224ab6e042d0decd",
+      "unchanged_original_count": 12
+    },
+    "src/trader_dash/_device_state.py": {
+      "changed_original_declarations": [
+        "_Device",
+        "_State",
+        "_decode",
+        "_device",
+        "_encode"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [],
+      "new_path": false,
+      "sha256": "21fdde94e538c5616367e8f3bc6dbee29a9622882b7683ccb8c97b0afcbf6fff",
+      "unchanged_original_count": 9
+    },
+    "src/trader_dash/core.py": {
+      "changed_original_declarations": [
+        "PortalCoreClient",
+        "PortalCoreClient.__init__",
+        "PortalCoreClient.approve_promotion"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "PortalCoreClient._approval_confirmation",
+        "PortalCoreClient.bind_promotion_pairing_issuer"
+      ],
+      "new_path": false,
+      "sha256": "0d96c33b138b1ee2ec923cf225f39c1447d68eeecb5a4920c932ba674412c91a",
+      "unchanged_original_count": 39
+    },
+    "src/trader_dash/devices.py": {
+      "changed_original_declarations": [
+        "DeviceCustody",
+        "DeviceCustody._begin_promotion_revocation",
+        "DeviceCustody.rotate_csrf"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "DeviceCustody._begin_promotion_rotation",
+        "DeviceCustody.begin_promotion_rotation",
+        "DeviceCustody.enable_promotion_current_source",
+        "DeviceCustody.finish_promotion_rotation",
+        "DeviceCustody.pending_promotion_rotations",
+        "DeviceCustody.promotion_pairing",
+        "OriginalRotationDrain",
+        "OriginalRotationDrain.require_drained",
+        "PromotionRotationTicket"
+      ],
+      "new_path": false,
+      "sha256": "9c80cb9229c7bc6336e2bb589e3b6854115f9adadda686f9ecbbc2981f6bc107",
+      "unchanged_original_count": 34
+    },
+    "src/trader_dash/promotion_pairing.py": {
+      "new_path": true,
+      "sha256": "b624239424d896d14e2f61a15cc01fd533309c45f41d19d12adf8593cb9cec7c"
+    },
+    "src/trader_dash/promotion_revocation.py": {
+      "changed_original_declarations": [
+        "PromotionDeviceRevoker"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "PromotionDeviceRevoker.rotate_csrf"
+      ],
+      "new_path": false,
+      "sha256": "c6bc67b49e11d658893aa4f52cd4bb7a175e2dc0ed87cde3485ecf5e918520c2",
+      "unchanged_original_count": 2
+    },
+    "src/trader_dash/promotion_rotation.py": {
+      "new_path": true,
+      "sha256": "8fa04c89c4c34991cb32d8d19632237f57ad0e0d2d39b327ada712a856017522"
+    },
+    "src/trader_dash/security.py": {
+      "changed_original_declarations": [
+        "PortalSecurity"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "PortalSecurity._begin_promotion_rotation",
+        "PortalSecurity._finish_promotion_rotation",
+        "PortalSecurity.rotate_csrf_async"
+      ],
+      "new_path": false,
+      "sha256": "5959903cf53b115a84e75e4bbc342d888a7046b5fcc4de9b0c2c1e3de23fe323",
+      "unchanged_original_count": 31
+    },
+    "src/trader_domain/promotion_pairing.py": {
+      "new_path": true,
+      "sha256": "dc5a8f7f98dba14cfed233c460246f1fd752d3ad3811e99489e08bcf488274f3"
+    },
+    "src/trader_domain/promotion_revocation.py": {
+      "changed_original_declarations": [
+        "frame"
+      ],
+      "deleted_original_declarations": [],
+      "new_declarations": [
+        "RotationFenceReply",
+        "RotationFenceRequest",
+        "rotation_reply_frame",
+        "rotation_request_frame"
+      ],
+      "new_path": false,
+      "sha256": "2b2f2c226693d2281b0e82daffacb1ae89e2e4974d13cca1c0cbb8dfc78d4167",
+      "unchanged_original_count": 4
+    },
+    "tests/unit/dash/test_promotion_rotation.py": {
+      "new_path": true,
+      "sha256": "f71a983b1854a99945deba85bbd0f139b1e7c5da06374facb75933e1e7dd7f21"
+    },
+    "tests/unit/domain/test_promotion_pairing.py": {
+      "new_path": true,
+      "sha256": "f7b6c665d68b3ae1a6819df8a2006a3ecb8b804aaf376a804def3e1680badedc"
+    },
+    "tests/unit/service/test_promotion_pairing.py": {
+      "new_path": true,
+      "sha256": "1e9fb0287aaafce0b5e2207967124736cd371fbdb78c819246d87d9bb5e396e7"
+    }
+  },
+  "independent_review": "CLOSED0_SOURCE_ONLY_15_HASHES_MATCH",
+  "linux_tests": "UNRUN",
+  "pre_repair_hashes": {
+    "src/trader/sys/service/promotion_pairing.py": "4c334282d0b568d3edcd097ebdaba7c1c7e8727954fceef4cd907e922ad29b73",
+    "src/trader/sys/service/promotion_revocation.py": "f2f28679a98772355577779463970ba7e2238433e9580d0d779a5790e1900f4a",
+    "src/trader/sys/service/promotion_session.py": "cec207a3b9a0c2789c911eb3d2ab5f0fdfdcf45064edf208224ab6e042d0decd",
+    "src/trader_dash/_device_state.py": "21fdde94e538c5616367e8f3bc6dbee29a9622882b7683ccb8c97b0afcbf6fff",
+    "src/trader_dash/core.py": "0d96c33b138b1ee2ec923cf225f39c1447d68eeecb5a4920c932ba674412c91a",
+    "src/trader_dash/devices.py": "5fe9c478612127b99caf25ee64be6049389c380240592c3867b622a92cb6a0dd",
+    "src/trader_dash/promotion_pairing.py": "b624239424d896d14e2f61a15cc01fd533309c45f41d19d12adf8593cb9cec7c",
+    "src/trader_dash/promotion_revocation.py": "c6bc67b49e11d658893aa4f52cd4bb7a175e2dc0ed87cde3485ecf5e918520c2",
+    "src/trader_dash/promotion_rotation.py": "18736e152c182a3092d50082ca68fcbd69610db7ffdea0cde642f73f518dc8ce",
+    "src/trader_dash/security.py": "5959903cf53b115a84e75e4bbc342d888a7046b5fcc4de9b0c2c1e3de23fe323",
+    "src/trader_domain/promotion_pairing.py": "dc5a8f7f98dba14cfed233c460246f1fd752d3ad3811e99489e08bcf488274f3",
+    "src/trader_domain/promotion_revocation.py": "2b2f2c226693d2281b0e82daffacb1ae89e2e4974d13cca1c0cbb8dfc78d4167",
+    "tests/unit/dash/test_promotion_rotation.py": "77114498fa4a6e28b8061340393070add40cc50e0fec3025969298dff0f7312f",
+    "tests/unit/domain/test_promotion_pairing.py": "f7b6c665d68b3ae1a6819df8a2006a3ecb8b804aaf376a804def3e1680badedc",
+    "tests/unit/service/test_promotion_pairing.py": "3c037f5aaee21918e506e0b96caa6e9f84ffded268b5e20af2060d7edbdff54d"
+  },
+  "repairs": [
+    "Retire completed successful rotation collectors; retain actual cutoff and unknown debt",
+    "Recheck original immutable deadline after entropy immediately before custody commit; no IO in callback"
+  ],
+  "static_checks": {
+    "affected_repair_5_ruff_format_mypy": "PASS",
+    "ast": "PASS",
+    "foundation_15_ruff_format_mypy_ast_diff": "PASS"
+  },
+  "untouched_legacy": {
+    "src/trader/store/repos/promotion_approval.py": {
+      "exact_baseline_bytes": true,
+      "sha256": "82646ebf3d4a380863e464740dbd9dae2e49e862eb0c383e3558ecc9b71b4c95"
+    },
+    "src/trader/sys/service/server.py": {
+      "exact_baseline_bytes": true,
+      "sha256": "15e8d85bca0cdb4c3b2e1d68f22e9d7c5526521b0a1e7d305934bdb47521f872"
+    },
+    "src/trader_dash/app.py": {
+      "exact_baseline_bytes": true,
+      "sha256": "f30f8f4b882b796584c91980b235aa47f29a7522ea4d6350e4d540ca6284a2c5"
+    },
+    "src/trader_domain/promotion_approval.py": {
+      "exact_baseline_bytes": true,
+      "sha256": "df668f1aba7486e14d22971a63bab897b4749f1537584163e530b5d72035d99f"
+    }
+  },
+  "runtime_acceptance": "OPEN_UNRUN_UNWIRED"
+}

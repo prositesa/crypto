@@ -1,0 +1,23 @@
+{
+  "grade": "CANDIDATE_SOURCE_C0_STATIC_ONLY",
+  "head": "c5e6bf02c007459d0468bf992b328eef0b6c87e0",
+  "branch": "codex/p16-pairing-drain-20261203",
+  "base": "98ae287678759068a6aadf331809163a15281540",
+  "source_review": "SAME integrated CLOSED0",
+  "source_sha256": "768a9959b6df7d01e123e7975a3006e31faa8faeabaf5555837a584620802075",
+  "test_sha256": "2f6237a7deb910f10119c9f5458c8cd8293369de71d9941b383817de55ed3eb5",
+  "files": [
+    "src/trader/sys/service/promotion_revocation.py",
+    "tests/unit/service/test_promotion_revocation.py"
+  ],
+  "production_methods_changed": ["PromotionRevocationFence._wait", "PromotionRevocationFence.close"],
+  "cause": [
+    "The original clock deadline and owner budget were not rechecked after collection.",
+    "A cleanup failure could return before the other original FULL operations settled."
+  ],
+  "preserved": "All V3 cutoff, rotation, successful collector retirement, admission and codec behavior outside the two methods.",
+  "static": "AST/Ruff/format/mypy2/diff checks GREEN",
+  "runtime": "Linux/native UNRUN; no job, service adoption or HUMAN authority",
+  "evidence": "C:/Users/NSDAA/CRYPTO/.cache/p16-promo-pairing-drain-20261203/after.json",
+  "remote_readback": "Exact c5e6bf02c007459d0468bf992b328eef0b6c87e0 confirmed; worktree clean."
+}

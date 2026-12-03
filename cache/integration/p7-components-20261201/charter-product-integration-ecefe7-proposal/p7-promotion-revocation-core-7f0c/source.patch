@@ -1,0 +1,531 @@
+diff --git a/src/trader/sys/service/server.py b/src/trader/sys/service/server.py
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -28,9 +28,14 @@
+ from trader.marketdata.health import HubHealth
+ from trader.sys.service.brain_admin import BrainAdmin
+ from trader.sys.service.brain_current_status import CurrentStatusOwner
++from trader.sys.service.promotion_revocation import (
++    PromotionDrainHeldError,
++    PromotionRevocationFence,
++)
+ from trader_domain import admin_wire
+ from trader_domain import brain_adminwire as aw
+ from trader_domain import brain_wire as bw
++from trader_domain import promotion_revocation as pr
+ from trader_domain import trade_display as td
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_records import SecurityEventKind
+@@ -182,6 +187,7 @@
+         ):
+             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
+         self._brain_admin: BrainAdmin | None = None
++        self._promotion_revocations: PromotionRevocationFence | None = None
+         self._hub = hub
+         self._health = health
+         self._path = path
+@@ -211,6 +217,51 @@
+         ):
+             raise ValueError("native Core brain admin owner required")
+         self._brain_admin = admin
++
++    def bind_promotion_revocations(self, owner: PromotionRevocationFence) -> None:
++        """Bind the existing effect owner's reducing fence before Core starts."""
++        if (
++            self._path.name != "core.sock"
++            or self._start_attempted
++            or self._closing
++            or self._promotion_revocations is not None
++        ):
++            raise ValueError("CORE_PROMOTION_REVOCATION_OWNER_REQUIRED")
++        self._promotion_revocations = owner
++
++    async def _promotion_revocation_frame(
++        self, frame: bytes, identity: PeerIdentity, native: PeerSocket, writer: asyncio.StreamWriter
++    ) -> bool:
++        if not frame[FRAME_HEADER_BYTES:].startswith(b'{"action":"promo.revoke.'):
++            return False
++        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
++            return True
++        request = pr.request_frame(frame)
++        status: Literal["DRAINED", "HOLD"] = "HOLD"
++        owner = self._promotion_revocations
++        if owner is not None:
++            try:
++                await owner.drain(request.device_digest, deadline_ns=request.deadline_ns)
++            except PromotionDrainHeldError:
++                pass  # The original collector remains owned and cannot acknowledge unknown cleanup.
++            else:
++                status = "DRAINED"
++        if self._closing or peer_identity(native) != identity:
++            return True
++        writer.write(
++            pr.frame(
++                pr.RevocationReply(
++                    action="promo.revoke.result",
++                    request_id=request.request_id,
++                    device_digest=request.device_digest,
++                    custody_revision=request.custody_revision,
++                    status=status,
++                )
++            )
++        )
++        async with asyncio.timeout(WRITE_TIMEOUT_S):
++            await writer.drain()
++        return True
+ 
+     async def _admin_frame(
+         self,
+@@ -589,6 +640,9 @@
+         if before is not None:
+             before()
+         await self._close_owned()
++        revocations = self._promotion_revocations
++        if revocations is not None:
++            await revocations.close()
+         dependent, self._before_disposal = self._before_disposal, None
+         if dependent is not None:
+             await dependent()
+@@ -661,6 +715,8 @@
+                 header = await reader.readexactly(FRAME_HEADER_BYTES)
+                 size = frame_length(header)
+                 frame = header + await reader.readexactly(size)
++            if await self._promotion_revocation_frame(frame, identity, native, writer):
++                return
+             if await self._admin_frame(frame, identity, native, writer, reader=reader):
+                 return
+             try:
+diff --git a/src/trader/sys/service/promotion_revocation.py b/src/trader/sys/service/promotion_revocation.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader/sys/service/promotion_revocation.py
+@@ -0,0 +1,134 @@
++"""Actual per-device Core task quiescence, never an original pairing source.
++
++The fence is marked before cancellation. Each registered task owns the original
++publisher await; that publisher drains its admitted Writer FULL on cancellation.
++A timeout/cancellation leaves its collector retained, blocked and visible as debt.
++No lock is held while cancellation, a writer or a transport is awaited.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import threading
++from typing import TYPE_CHECKING
++
++from trader.admin.api.api import EFFECT_BUDGET_NS
++
++if TYPE_CHECKING:
++    from trader_domain.clock import Clock
++
++
++class PromotionRevokedError(ValueError):
++    def __init__(self) -> None:
++        super().__init__("PROMOTION_DEVICE_REVOKED")
++
++
++class PromotionDrainHeldError(RuntimeError):
++    def __init__(self) -> None:
++        super().__init__("PROMOTION_REVOCATION_DRAIN_HELD")
++
++
++class PromotionEffectLease:
++    def __init__(
++        self, owner: PromotionRevocationFence, device: str, task: asyncio.Task[object]
++    ) -> None:
++        self.owner, self.device, self.task = owner, device, task
++        self.active = True
++
++    def require_current(self) -> None:
++        self.owner.require_current(self)
++
++    def close(self) -> None:
++        self.owner.release(self)
++
++
++class PromotionRevocationFence:
++    def __init__(self, clock: Clock) -> None:
++        self.clock = clock
++        self._mutex = threading.Lock()
++        self._blocked: set[str] = set()
++        self._effects: dict[str, set[PromotionEffectLease]] = {}
++        self._drains: dict[str, asyncio.Task[None]] = {}
++        self._closed = False
++
++    def admit(self, device: str) -> PromotionEffectLease:
++        """Register the enclosing original publisher that joins its admitted FULL work."""
++        task = asyncio.current_task()
++        if task is None:
++            raise PromotionDrainHeldError
++        lease = PromotionEffectLease(self, device, task)
++        with self._mutex:
++            if self._closed or device in self._blocked:
++                raise PromotionRevokedError
++            self._effects.setdefault(device, set()).add(lease)
++        return lease
++
++    def require_current(self, lease: PromotionEffectLease) -> None:
++        with self._mutex:
++            if self._closed or not lease.active or lease.device in self._blocked:
++                raise PromotionRevokedError
++
++    def release(self, lease: PromotionEffectLease) -> None:
++        with self._mutex:
++            lease.active = False
++            values = self._effects.get(lease.device)
++            if values is not None:
++                values.discard(lease)
++                if not values:
++                    self._effects.pop(lease.device, None)
++
++    @staticmethod
++    def _observe(task: asyncio.Task[None]) -> None:
++        if not task.cancelled():
++            task.exception()
++
++    @staticmethod
++    async def _quiesce(tasks: tuple[asyncio.Task[object], ...]) -> None:
++        for task in tasks:
++            task.cancel()
++        outcomes = await asyncio.gather(*tasks, return_exceptions=True)
++        for result in outcomes:
++            if isinstance(result, BaseException) and not isinstance(
++                result, (asyncio.CancelledError, PromotionRevokedError)
++            ):
++                raise PromotionDrainHeldError from result
++
++    async def drain(self, device: str, *, deadline_ns: int) -> None:
++        with self._mutex:
++            self._blocked.add(device)
++            tasks = tuple({lease.task for lease in self._effects.get(device, ())})
++        pending = self._drains.get(device)
++        if pending is None:
++            pending = asyncio.create_task(self._quiesce(tasks))
++            pending.add_done_callback(self._observe)
++            self._drains[device] = pending
++        remaining = min(deadline_ns - self.clock.monotonic_ns(), EFFECT_BUDGET_NS)
++        if remaining <= 0:
++            raise PromotionDrainHeldError
++        try:
++            async with asyncio.timeout(remaining / 1_000_000_000):
++                await asyncio.shield(pending)
++        except TimeoutError:
++            raise PromotionDrainHeldError from None
++
++    @property
++    def debt(self) -> bool:
++        return any(
++            not task.done() or task.cancelled() or task.exception() is not None
++            for task in self._drains.values()
++        )
++
++    async def close(self) -> None:
++        with self._mutex:
++            self._closed = True
++            devices = tuple(self._effects)
++        for device in devices:
++            with self._mutex:
++                tasks = tuple({lease.task for lease in self._effects.get(device, ())})
++                self._blocked.add(device)
++            if device not in self._drains:
++                task = asyncio.create_task(self._quiesce(tasks))
++                task.add_done_callback(self._observe)
++                self._drains[device] = task
++        if self._drains:
++            await asyncio.gather(*(asyncio.shield(task) for task in self._drains.values()))
+diff --git a/src/trader_domain/promotion_revocation.py b/src/trader_domain/promotion_revocation.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader_domain/promotion_revocation.py
+@@ -0,0 +1,75 @@
++"""Closed reducing PROMO fence frames for the existing portal peer."""
++
++from typing import Annotated, Literal, Self
++
++from pydantic import BaseModel, ConfigDict, Field
++
++from trader_domain.brain_ids import MAX_INT64, Sha256Hex
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.health_wire import FRAME_HEADER_BYTES, MAX_FRAME_BYTES, WireError, frame_length
++
++_RequestId = Annotated[str, Field(strict=True, pattern=r"^[0-9a-f]{32}$")]
++_Count = Annotated[int, Field(strict=True, ge=0, le=MAX_INT64)]
++
++
++class RevocationWireError(WireError):
++    def __init__(self) -> None:
++        super().__init__("PROMOTION_REVOCATION_DOCUMENT_REFUSED")
++
++
++class _Packet(BaseModel):
++    model_config = ConfigDict(frozen=True, extra="forbid", strict=True, allow_inf_nan=False)
++
++    request_id: _RequestId
++    device_digest: Sha256Hex
++    custody_revision: _Count
++
++    def canonical_bytes(self) -> bytes:
++        raw = canonical_bytes(self.model_dump(mode="python"))
++        if not 0 < len(raw) <= MAX_FRAME_BYTES:
++            raise RevocationWireError
++        return raw
++
++    @classmethod
++    def from_bytes(cls, raw: bytes) -> Self:
++        if type(raw) is not bytes or not 0 < len(raw) <= MAX_FRAME_BYTES:
++            raise RevocationWireError
++        try:
++            document = loads_strict(raw)
++            if canonical_bytes(document) != raw:
++                raise RevocationWireError
++            return cls.model_validate(document, strict=True)
++        except ValueError:
++            raise RevocationWireError from None
++
++
++class RevocationRequest(_Packet):
++    action: Literal["promo.revoke.fence"]
++    deadline_ns: _Count
++
++
++class RevocationReply(_Packet):
++    action: Literal["promo.revoke.result"]
++    status: Literal["DRAINED", "HOLD"]
++
++
++def frame(packet: RevocationRequest | RevocationReply) -> bytes:
++    raw = packet.canonical_bytes()
++    return len(raw).to_bytes(FRAME_HEADER_BYTES, "big") + raw
++
++
++def _payload(raw: bytes) -> bytes:
++    try:
++        if frame_length(raw[:FRAME_HEADER_BYTES]) != len(raw) - FRAME_HEADER_BYTES:
++            raise RevocationWireError
++    except WireError:
++        raise RevocationWireError from None
++    return raw[FRAME_HEADER_BYTES:]
++
++
++def request_frame(raw: bytes) -> RevocationRequest:
++    return RevocationRequest.from_bytes(_payload(raw))
++
++
++def reply_frame(raw: bytes) -> RevocationReply:
++    return RevocationReply.from_bytes(_payload(raw))
+diff --git a/tests/unit/service/test_promotion_revocation_core.py b/tests/unit/service/test_promotion_revocation_core.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/service/test_promotion_revocation_core.py
+@@ -0,0 +1,210 @@
++"""Core reducing revocation over Unix and actual FULL; the peer is declared unit DATA."""
++
++from __future__ import annotations
++
++import asyncio
++import os
++import threading
++from contextlib import asynccontextmanager
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service.test_server import FakePublicHub, health
++from trader.store import core_database_settings
++from trader.store.audit_db import AuditContext, AuditHead, AuditLog
++from trader.store.writer_thread import WriterThread
++from trader.sys.service import server
++from trader.sys.service.promotion_revocation import PromotionRevocationFence, PromotionRevokedError
++from trader_domain import promotion_revocation as wire
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.health_wire import FRAME_HEADER_BYTES, ErrorReply, decode_reply
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator
++    from pathlib import Path
++
++    from trader.store.connection import WriterConnection
++
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++_DEVICE = "b" * 64
++
++
++@asynccontextmanager
++async def _core(
++    path: Path, monkeypatch: pytest.MonkeyPatch, fence: PromotionRevocationFence | None, *, uid: int
++) -> AsyncIterator[server.CoreServer]:
++    def peer(_native: server.PeerSocket) -> server.PeerIdentity:
++        return server.PeerIdentity(1, uid, os.getgid())
++
++    with monkeypatch.context() as patch:
++        patch.setattr(server, "peer_identity", peer)
++        service = server.CoreServer(
++            FakePublicHub(), health, path=path / "core.sock", socket_gid=os.getgid()
++        )
++        if fence is not None:
++            service.bind_promotion_revocations(fence)
++        await service.start()
++        try:
++            yield service
++        finally:
++            await service.close()
++
++
++def _request(nonce: str, deadline_ns: int) -> wire.RevocationRequest:
++    return wire.RevocationRequest(
++        action="promo.revoke.fence",
++        request_id=nonce * 32,
++        device_digest=_DEVICE,
++        custody_revision=7,
++        deadline_ns=deadline_ns,
++    )
++
++
++async def _exchange(path: Path, frame: bytes) -> bytes:
++    async with asyncio.timeout(_WAIT_S):
++        reader, writer = await asyncio.open_unix_connection(path)
++        try:
++            writer.write(frame)
++            await writer.drain()
++            return await reader.read()
++        finally:
++            writer.close()
++            await writer.wait_closed()
++
++
++class _FullWriterEffect:
++    """This declared publisher registers a real WriterThread task and joins its FULL result."""
++
++    def __init__(self) -> None:
++        self.entered = asyncio.Event()
++        self.cancelled = asyncio.Event()
++        self.release = threading.Event()
++        self.collected: AuditHead | None = None
++
++    async def publish(self, fence: PromotionRevocationFence, writer: WriterThread) -> None:
++        loop = asyncio.get_running_loop()
++        lease = fence.admit(_DEVICE)
++
++        def operation(handle: WriterConnection) -> AuditHead:
++            assert writer.audit_connection_is_owned(handle)
++            with handle.transaction():
++                result = AuditLog(handle, writer.clock).append_pending(
++                    "PROMO_UNIT_EFFECT", {}, AuditContext(actor="unit", component="promo")
++                )
++                loop.call_soon_threadsafe(self.entered.set)
++                if not self.release.wait(_WAIT_S):
++                    raise TimeoutError("test did not release original FULL transaction")
++            return result
++
++        task = asyncio.create_task(writer.run(operation))
++        try:
++            self.collected = await asyncio.shield(task)
++        except asyncio.CancelledError:
++            self.cancelled.set()
++            self.collected = await asyncio.shield(task)
++            raise
++        finally:
++            lease.close()
++
++
++def test_registered_revocation_waits_for_original_full_and_retains_expired_drain(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(0)
++        fence = PromotionRevocationFence(clock)
++        effect = _FullWriterEffect()
++        database = tmp_path / "core-data"
++        database.mkdir(mode=0o700)
++        writer = WriterThread(
++            core_database_settings(database, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
++        )
++        try:
++            async with _core(tmp_path, monkeypatch, fence, uid=server.PORTAL_PEER_UID) as service:
++                publisher = asyncio.create_task(effect.publish(fence, writer))
++                pending: asyncio.Task[bytes] | None = None
++                try:
++                    await asyncio.wait_for(effect.entered.wait(), _WAIT_S)
++                    command = _request("1", clock.monotonic_ns() + _WAIT_NS)
++                    pending = asyncio.create_task(_exchange(service.path, wire.frame(command)))
++                    await asyncio.wait_for(effect.cancelled.wait(), _WAIT_S)
++                    assert not pending.done()
++                    assert not publisher.done()
++                    near_expiry = _request("2", clock.monotonic_ns() + 1)
++                    reply = wire.reply_frame(await _exchange(service.path, wire.frame(near_expiry)))
++                    assert (reply.status, reply.request_id, fence.debt) == (
++                        "HOLD",
++                        near_expiry.request_id,
++                        True,
++                    )
++                    assert not pending.done()
++                    with pytest.raises(PromotionRevokedError):
++                        fence.admit(_DEVICE)
++                    effect.release.set()
++                    drained = wire.reply_frame(await pending)
++                    assert (drained.status, drained.request_id, drained.device_digest) == (
++                        "DRAINED",
++                        command.request_id,
++                        command.device_digest,
++                    )
++                    assert drained.custody_revision == command.custody_revision
++                    assert effect.collected is not None
++                    assert not fence.debt
++                    assert effect.collected == await writer.run(
++                        lambda handle: AuditLog(handle, clock).verify()
++                    )
++                finally:
++                    effect.release.set()
++                    work = (publisher,) if pending is None else (publisher, pending)
++                    await asyncio.gather(*work, return_exceptions=True)
++        finally:
++            writer.close()
++
++    asyncio.run(run())
++
++
++@pytest.mark.parametrize("case", ["unbound", "wrong_peer", "invalid_frame"])
++def test_core_revocation_reduces_only_on_closed_bound_portal_request(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, case: str
++) -> None:
++    async def run() -> None:
++        clock = ManualClock(0)
++        fence = PromotionRevocationFence(clock)
++        request = _request("3", _WAIT_NS)
++        encoded = wire.frame(request)
++        if case == "invalid_frame":
++            body = canonical_bytes({**request.model_dump(mode="python"), "human": True})
++            encoded = len(body).to_bytes(FRAME_HEADER_BYTES, "big") + body
++        bound = None if case == "unbound" else fence
++        uid = 0 if case == "wrong_peer" else server.PORTAL_PEER_UID
++        async with _core(tmp_path, monkeypatch, bound, uid=uid) as service:
++            raw = await _exchange(service.path, encoded)
++            if case == "unbound":
++                reply = wire.reply_frame(raw)
++                assert (
++                    reply.status,
++                    reply.request_id,
++                    reply.device_digest,
++                    reply.custody_revision,
++                ) == (
++                    "HOLD",
++                    request.request_id,
++                    request.device_digest,
++                    request.custody_revision,
++                )
++            elif case == "wrong_peer":
++                assert raw == b""
++            else:
++                refusal = decode_reply(raw)
++                assert isinstance(refusal, ErrorReply)
++                assert refusal.code == "BAD_REQUEST"
++            if bound is not None:
++                unaffected = fence.admit(_DEVICE)
++                unaffected.require_current()
++                unaffected.close()
++
++    asyncio.run(run())

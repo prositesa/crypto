@@ -1,0 +1,280 @@
+{
+  "status": "READY_LOCAL_SOURCE_ONLY",
+  "head": "95a7822aee3034d094f92812f9accd620bfccef8",
+  "tree": "e3c047f943b566e79edf71b528a1537911ff4c9e",
+  "claim": "151c99c6e29b746a5f1c2c4af070d7b37d137167",
+  "base": "5eb3f46a5b3be8f9172c101ff6ffff264db14c91",
+  "main": "fe5d5d1154a73b9d6ac28cd41ef30bacd9149611",
+  "branch": "codex/p16-native-currentmain-20261203",
+  "product_paths": [
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "future_B_scope": [
+    "tests/architecture",
+    "tests/safebox/gate/test_si5c_system.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py",
+    "tests/unit/scaffold/test_linux_gate_serial.py",
+    "tests/unit/scaffold/test_linux_si9_root_control.py",
+    "tests/unit/scaffold/test_root_namespace_view.py"
+  ],
+  "A_scope": [],
+  "scope_closure_files": 38,
+  "files": {
+    "scripts/linux_gate.py": {
+      "sha256": "634620fa130b8aa903aa8787fa199aeb8300eb2330b00a0b4497190252885797",
+      "bytes_unchanged": true,
+      "ast_sha256": "9565d333cb972d815fdf344087b144cebdad20feab6b08fd36d3f446dac45bda",
+      "ast_unchanged": true
+    },
+    "tests/architecture/__init__.py": {
+      "sha256": "1dbdc8f998d37a067446d11524d218ef83a0339031b24bc795d18899991ca927",
+      "bytes_unchanged": true,
+      "ast_sha256": "06ab757d08a5a2a5c542bc7ff0a24f98ff61d001de3bba265868b8516b272f2c",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/__init__.py": {
+      "sha256": "0e16fc343ab4094791ffb751a4ece72ec5d2b572e32045fb924ade8d914834f0",
+      "bytes_unchanged": true,
+      "ast_sha256": "8bd602531994eebaf4942b885d277c4480c6389ee63f14faa64f1c67fe0aa441",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/clock.py": {
+      "sha256": "cc0a016f39094340c3983c883ba0fb8fc66a7e437eb891f716fe515a95193f60",
+      "bytes_unchanged": true,
+      "ast_sha256": "1fe7b50ec45163c24c8ab4ca77cc8ed11a2d8ab31b38870adc3ba58741b1e156",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/contracts.py": {
+      "sha256": "51c95b8cf84f590b993abe680917a15b4a4917a13e1bf003748c7ab8ec154596",
+      "bytes_unchanged": true,
+      "ast_sha256": "2af4254ec733f009eef1a61f448536804672d84a1c1170cc1e6c59e5f2b81426",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/encoding.py": {
+      "sha256": "c8af4b5134789f055d59804e39a1c71b77ab69548e8398408816a1e862cf6f1e",
+      "bytes_unchanged": true,
+      "ast_sha256": "72ede19bac793cd8e71120953ca80ccd1176e29f14d3ca80377ef1064924a363",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/exec_static.py": {
+      "sha256": "fbdaedd0d017798ce7f1a635cb3502eff6dc57313ac75fd8fba90f8d876d367d",
+      "bytes_unchanged": true,
+      "ast_sha256": "de4df38a314d19e7a400f5e0275b8ad85ed63cc4a431cb28a0192c7ae408be5e",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/hygiene.py": {
+      "sha256": "1307a17cb381f45fa4ab5886de9ffc5baf9da9cbf42286d6dea23afd5ea9bad6",
+      "bytes_unchanged": true,
+      "ast_sha256": "45a7a789b4057adc566468a25d4a2b662ce8a0a437218ab6330bdb1ff7e4f78a",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/imports.py": {
+      "sha256": "21b0e4cc1eca56f72fe524084c60208f36cbf4089482824f6ba28700e6f0beab",
+      "bytes_unchanged": true,
+      "ast_sha256": "15aa50ddb1bcb7b964062528d29c22da7736fae121c5b3e3dbfdb03972ecaf4e",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/linter.py": {
+      "sha256": "b76069822c1fffe7c71f95d1946fa15f47a5d5ee6f1ade20e7826994a0a6bd9b",
+      "bytes_unchanged": true,
+      "ast_sha256": "d6c0710a5d8d1c3fd992fb8b68b243cce05afb7f06d461ee16348bf9d6f42c02",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/mojibake.py": {
+      "sha256": "93ed1c8715d61299db65ca575e6e2627f2f10d0f7a94a0bd0cff412f1cf31804",
+      "bytes_unchanged": true,
+      "ast_sha256": "34d01cc9590d9537747cfa3cb04211eaad8e222e1ca5029ecc468e7ec6ab0d7a",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/money.py": {
+      "sha256": "7d5138bd07fe3faebddf22a603a6bcf18eaefe1f8d63daa806a127f89459000d",
+      "bytes_unchanged": true,
+      "ast_sha256": "eabef2c34f336985e05f2ca8e24f41cde92b5d1b376b1b6a9c2d69d9cf489011",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/plans_static.py": {
+      "sha256": "a24263ef8cd50602117ce68d8f8daf3cb9874574172a9d1f361f5066bd603f8f",
+      "bytes_unchanged": true,
+      "ast_sha256": "49aef898b6905b0594396f46a8eab7c78ab2add034851eb32e41a76e83198f53",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/scope.py": {
+      "sha256": "7727d46ed3b43574b6fe8c5281111eb82ba3302476456aff0c7082784b259dd9",
+      "bytes_unchanged": true,
+      "ast_sha256": "405d3302b9eff031a8bde0b46ca4d1aaaedd3d07633843e1225e0f4cd180dab5",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/scope_brain.py": {
+      "sha256": "4ea3f8d8bbb130640a45bb0f4aa05b6e612fb1134624d161863aa020a7d36138",
+      "bytes_unchanged": true,
+      "ast_sha256": "635e5dcf09a66365310709eb4b612159c0cb383e7ee44a8d9e5a60bf43c39b4a",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/scope_kr.py": {
+      "sha256": "73f05579c9eda057f8bf8034b34c62cc4c00f4f894c3e999851f265e152d144c",
+      "bytes_unchanged": true,
+      "ast_sha256": "748764804c431af4e125ea09b82be84cc353066de607812e3d5f8d4c28e1bcd6",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/scope_mv.py": {
+      "sha256": "b352b7698c5ec6cf11b7d33e4aeaa11d1f26e1927ee7075799ab050483d05c2e",
+      "bytes_unchanged": true,
+      "ast_sha256": "8c0c0f9c50a43e7cd33e291442f9d2e3d8f167e1bc0d7c47b23f67a9e763b1ed",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/scope_sb.py": {
+      "sha256": "b66f8d902c288739c73eac81248762db342323bee5e7d6785aeff43983e857e6",
+      "bytes_unchanged": true,
+      "ast_sha256": "db9fdf87ce6f5a5b58ab69dbdc2245d3026296f781aa9c7cba7ab04949941335",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/sources.py": {
+      "sha256": "d17c58ffa55b0eb9a729f76ba91276b137a2b9c72875d19974ee991343e2e83d",
+      "bytes_unchanged": true,
+      "ast_sha256": "7333f6c6503c734d99e287cfcb845afcc2898c3efaea5f02b225793568e959f6",
+      "ast_unchanged": true
+    },
+    "tests/architecture/rules/vault_crypto.py": {
+      "sha256": "c0d7f9c895d910f20f1b58e6d7da73c496131e559142f27d96e316c126e2b470",
+      "bytes_unchanged": true,
+      "ast_sha256": "253f0500818f63e61696a569c3c8c3128e6a20b058dbcf211ace64ad57d1373a",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_ctl_risk_scope.py": {
+      "sha256": "c1e41a8b67c1c15c89d5ee0d4a3108a320484a4ca1c8599fbf2bad204c372bb1",
+      "bytes_unchanged": true,
+      "ast_sha256": "048baeaaea15aaace861946b35647d9981337cded9e174b69c704916049de6fe",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_exec_static.py": {
+      "sha256": "59f5ded00d5fc3ee85c886931834549de1944833343da7a8987812f5533babd0",
+      "bytes_unchanged": true,
+      "ast_sha256": "764584c3a357a6fbbc6ddb993c53dd058a79f9cec1d065bbede0c2d2d0638355",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_import_contracts.py": {
+      "sha256": "1f221c90a7da29ec58845f028b97ddf1a02a8053fb68662ae291a2fbaa7d090a",
+      "bytes_unchanged": true,
+      "ast_sha256": "24c4def7b13b7049ba9c17205dd3b56ac3ee3ed9b052bb4fd8362812c3369678",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_import_contracts_mv.py": {
+      "sha256": "136a99b563886be73df73f0cb891dfc56ea79776c27b3a44f98c0ab1402ffc95",
+      "bytes_unchanged": true,
+      "ast_sha256": "d7abcae4f5dd5d08c9c9389fac47854bfb9d8b1ad564dad15de4bb9233ffcbae",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_import_contracts_sb.py": {
+      "sha256": "4ffec0fbaec93b730376ece2ac91939e8714abdace0babe56bf2ac173e5e0ee9",
+      "bytes_unchanged": true,
+      "ast_sha256": "d6674418eecf467dd2974d847378d673a16a1683e3b8b667cb5314e4b7bfbcd2",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_plans_static.py": {
+      "sha256": "7586a54f725bc572a4264c4297e113365b958ee876311346a31c0c290824ee08",
+      "bytes_unchanged": true,
+      "ast_sha256": "4e83dac771f652da53be6ae49cd84c83087618a1420b961c619042871e0239c1",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_process_boundaries.py": {
+      "sha256": "8fcdff3c3693221e674a88b2ea291014b9f1c9c6c0a5432f1e7781cbd1798bef",
+      "bytes_unchanged": true,
+      "ast_sha256": "e52ec549042aa45b97a0c4abe1ed1747a67ac55460668d3486b8fedbb52f46d0",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_risk_static.py": {
+      "sha256": "392568ee343ac473b24253c4fc5fa9fb0bc6398cc57e0ec821d34199ff54ba38",
+      "bytes_unchanged": true,
+      "ast_sha256": "14e738e4c9fdfb51cb3d95655463b0c95bad451d4c5d0579417bf6b9060b4e92",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_source_text.py": {
+      "sha256": "459e7f3358c16c7e0173e017a3dd6c08168edddc55ac682ace1d027191d17a70",
+      "bytes_unchanged": true,
+      "ast_sha256": "8002b8641e1f8d82b8a17812d64e7b0196cd8de0f77ee7c70934eeceb238cf20",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_status_current_scope.py": {
+      "sha256": "9e51aaff5520838cb36349567bfff2d0a92bc200c494072c41489b300e658885",
+      "bytes_unchanged": true,
+      "ast_sha256": "9cfa35f3abaaf959b0df11a4d5716b07c3919a36afef8c3ee6eb1921ee8cd03a",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_tripwires.py": {
+      "sha256": "065d30d6da22ad959f6f34436fed36d7973ce3636175a830285c34122fb19fe2",
+      "bytes_unchanged": true,
+      "ast_sha256": "0f5c4ce74f42ef3959235c0c7f2b141530dff03ce4dfd0f3871306e9906e1cc0",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_venue_static.py": {
+      "sha256": "d37d6ce03016a6486061fd6011f7bcbae6b74ec85cc518ab2ed71fababa9933a",
+      "bytes_unchanged": true,
+      "ast_sha256": "9f1f9f39a17da725058ec028841682def5ab1d96485170dd7accfa7fe8032289",
+      "ast_unchanged": true
+    },
+    "tests/architecture/test_working_limits_writers.py": {
+      "sha256": "424816bdee13cf6d0808420ba25de266c5e8bb1c1f7a342243f9f0a74b3c33f5",
+      "bytes_unchanged": true,
+      "ast_sha256": "d2e9d0e0e7d30f483047d0a5defcf58665e46544cb6514dd3fc1b47b3028dd59",
+      "ast_unchanged": true
+    },
+    "tests/safebox/gate/test_si5c_system.py": {
+      "sha256": "4f06627095c2106c698dea9a47fee022eca73022e1821dd964a2a9e3c0e44804",
+      "bytes_unchanged": true,
+      "ast_sha256": "a198022d7a997f99050cb5db98fbb33202d01022e487fa2761ad84482dbe72af",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_linux_gate.py": {
+      "sha256": "a5fc2011fefe9a4e285a1ea370a151a906b39b0555c7c192c50938b06ba15718",
+      "bytes_unchanged": true,
+      "ast_sha256": "958bd4004410d3c4e6c7404f7268cb72eeb474484a8ece6f141fe16b2a53dd59",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_linux_gate_router.py": {
+      "sha256": "5377ce1954cb10dd68e4f5c16fbcb57f72ea304b3aada76c85c7a4fe1bf22223",
+      "bytes_unchanged": true,
+      "ast_sha256": "385fae7316662a3a45dd11a03a275f5184127310397f190a63c84c4adf7f947d",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_linux_gate_serial.py": {
+      "sha256": "0133e85583c687594dfb5c627a4535fae044cab77666a84109a234b72304194e",
+      "bytes_unchanged": true,
+      "ast_sha256": "6fa1e011e46ef8b14b55e3bbdc73a949d9246a17a0095c64b26c90215b2f9c0d",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_linux_si9_root_control.py": {
+      "sha256": "84f721a8c43fee660488d392df3225e0413ef71de513bc0b0971293abcebe34d",
+      "bytes_unchanged": true,
+      "ast_sha256": "983833802050262c6886143b1dbb3f43935442986f057cdffce04a0846dd2ed7",
+      "ast_unchanged": true
+    },
+    "tests/unit/scaffold/test_root_namespace_view.py": {
+      "sha256": "ad52d3747bbae33478d0a9117e9b30406a1c09b3a270f2169eeb2323d180a5ce",
+      "bytes_unchanged": true,
+      "ast_sha256": "a3cefcae5f861de3307d63fa3718e291287b2e5049da361b6e28ca0694c7cb23",
+      "ast_unchanged": true
+    }
+  },
+  "foreign_handoff_exact_main": true,
+  "original_source_preserved": true,
+  "merge_delta_from_5eb": [
+    "docs/HANDOFF.md",
+    "docs/spec/operations.md",
+    "docs/spec/readme-answers.md",
+    "tests/unit/config/test_posture_and_phase_gate.py"
+  ],
+  "candidate_diff_from_main": [
+    "docs/HANDOFF.md",
+    "scripts/linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate.py",
+    "tests/unit/scaffold/test_linux_gate_router.py"
+  ],
+  "native_actual_readback": "UNRUN",
+  "jobs_launched": 0,
+  "PG_launched": false,
+  "synced": false,
+  "pushed": false
+}

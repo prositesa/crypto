@@ -1,0 +1,37 @@
+===== snapshot
+===== install: /opt/venv/bin/python -m pip install --isolated --no-index --no-deps --no-build-isolation --disable-pip-version-check --quiet -e /work
+===== pytest-B: /opt/venv/bin/python -m pytest -p scripts.linux_gate --linux-gate-report /scratch/report-pytest-B.json --basetemp=/scratch/basetemp --continue-on-collection-errors -o verbosity_assertions=2 --tb=short -q tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock
+F
+LINUX-GATE-FAILURE-PROGRESS {"id": "tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock", "kind": "failed", "fingerprint": "f8be00afade8b1ff652526b80e531080683d8e56059a6a9b41b1771c900f07eb", "lines": ["E   assert not True", "E    +  where True = locked()", "E    +    where locked = <asyncio.locks.Lock object at 0x? [locked]>.locked", "E    +      where <asyncio.locks.Lock object at 0x? [locked]> = <trader.sys.service.paper_execution.NativePaperExecution object at 0x?>._lock"]}
+                                                                        [100%]
+=================================== FAILURES ===================================
+_________ test_actual_market_writer_wait_does_not_hold_execution_lock __________
+tests/unit/service/test_default_paper_execution.py:1608: in test_actual_market_writer_wait_does_not_hold_execution_lock
+    run_async(scenario())
+tests/unit/marketdata/support.py:150: in run_async
+    return asyncio.run(coroutine)
+           ^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:205: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/runners.py:128: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.14/asyncio/base_events.py:720: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+tests/unit/service/test_default_paper_execution.py:1603: in scenario
+    assert not owner._lock.locked()
+E   assert not True
+E    +  where True = locked()
+E    +    where locked = <asyncio.locks.Lock object at 0x7c5469909010 [locked]>.locked
+E    +      where <asyncio.locks.Lock object at 0x7c5469909010 [locked]> = <trader.sys.service.paper_execution.NativePaperExecution object at 0x7c54698156a0>._lock
+=========================== short test summary info ============================
+FAILED tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock
+1 failed in 29.70s
+
+LINUX-GATE-RESULT {"started_utc": "2026-12-02T22:51:19.586876+00:00", "machine": "x86_64", "python": "3.14.8", "max_rss_kib": 338840, "steps": {"snapshot": {"exit": 0, "seconds": 109.2, "tail": "{\"files\": 3126, \"directories\": 213, \"skipped\": 0}", "files": 3126, "directories": 213, "skipped": 0}, "install": {"exit": 0, "seconds": 3.0, "tail": ""}, "pytest-B": {"exit": 1, "seconds": 33.3, "tail": "", "report": {"exit_status": 1, "outcomes": {"failed": 1}, "deselected": 0, "failures": [{"id": "tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock", "kind": "failed", "fingerprint": "f8be00afade8b1ff652526b80e531080683d8e56059a6a9b41b1771c900f07eb", "lines": ["E   assert not True", "E    +  where True = locked()", "E    +    where locked = <asyncio.locks.Lock object at 0x? [locked]>.locked", "E    +      where <asyncio.locks.Lock object at 0x? [locked]> = <trader.sys.service.paper_execution.NativePaperExecution object at 0x?>._lock"]}], "skips": {}, "skip_ids": {}}}}}
+  - step pytest-B failed with exit 1
+  - step pytest-B passed 0 tests, fewer than 1: the suite did not run through
+  - failed: tests/unit/service/test_default_paper_execution.py::test_actual_market_writer_wait_does_not_hold_execution_lock
+RED DIAG-P6-PAPER-LOCK-BEFORE-XB-20261203: pytest-B: 3 finding(s)

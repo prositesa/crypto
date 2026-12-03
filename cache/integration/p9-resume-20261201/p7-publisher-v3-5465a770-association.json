@@ -1,0 +1,78 @@
+{
+  "affected_proposal": [
+    "tests/unit/service/test_brain_account_context_v3.py",
+    "tests/unit/service/test_brain_account_context.py",
+    "tests/unit/brain/test_invocation_runtime.py"
+  ],
+  "base": "a5c15071bf7a9a8c695ca9cfd2db2cbac1bbe940",
+  "branch": "codex/p9-p7-publisher-v3",
+  "constructor_contract": [
+    "Existing P7 AccountContextPublisher(journal:BrainJournal, clock:Clock, identity:ContextIdentityReader)",
+    "Existing P7 CoreInvocationProducer(journal, clock, publisher=publisher).produce(job,session,debit:NativeAiDispatch)->NativeBrainInvocation",
+    "Producer already accepts AiDispatchRecordV3 and creates BrainInvocationV2 plus physically appended AiInvocationRecordV3 after original debit; publisher protocol/returnNone remains unchanged",
+    "BrainInvocationV2/InvocationMetadataV2/NativeBrainInvocation/AiDispatchRecordV3/AiInvocationRecordV3 all already exist on exact P7 base; no new DTO/import dependencies except existing AiDispatchRecordV3",
+    "context.scope_record_hash remains actual START/Candidate hash; context.dispatch_record_hash is actual original debit hash; no scope/debit substitution",
+    "No InvocationPublication9/capture-window/new field/native profile/schema/model/SPECS/grant/MANAGEMENT renewal included"
+  ],
+  "content_patch": {
+    "bytes": 1099,
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p9-resume-20261201\\p7-publisher-v3-5465a770.patch",
+    "scope": "ONLY source import AiDispatchRecordV3 plus publish_invocation accepted-debit arm",
+    "sha256": "0e0913b508adaf0819caee65a99eda8dede9b2486a98ae9cb64b709cd9ec1a41"
+  },
+  "coordination": "p9_admission_join original call-window capture proposal owns NEW methods only, separate isolated source; no edit overlap with these existing publisher hunks; eventual owner composes once",
+  "direct_controls": {
+    "declared_cases": 5,
+    "lineage": "declared original START + actual compiler plan appended + strictV3 DATA debit with actual plan hash + actual Core producer INV3 + real filesystem publisher, independent runner/SafeBox payload roundtrip and physical reopen",
+    "native_unchanged": "No raw native result, nonce, UID, boot/ns, window, Charter/schema/model or protected mount bypass; export bound checks unchanged",
+    "negative_node": "test_actual_v3_invocation_cannot_export_mismatched_or_unavailable_originals[nonce,debit,identity]",
+    "positive_node": "test_actual_v3_producer_publishes_original_native_export_after_plan_and_debit[150-150,600-300]",
+    "validity": "Declared debit/clock/identity DATA; real file uid/gid fixture. Not full Budget/STATUS/activation/native custody/provider/admission proof"
+  },
+  "head": "5465a770ef85aa7251aa27b390d7536500e1118c",
+  "new_test": {
+    "bytes": 9490,
+    "git_blob": "be00bb15eac64afcec8cff421da814503920be84",
+    "path": "tests/unit/service/test_brain_account_context_v3.py",
+    "sha256": "4ee633ceaf72742aca4c5794159fd2f1b8c7cedb86158e45d8665c0845aa6690"
+  },
+  "source": {
+    "after": {
+      "bytes": 73239,
+      "git_blob": "0ce2fc1a8f727109ad2fd0df35522bac931031da",
+      "sha256": "fb18b16b77f5f2522508aa0e620357a4280d64752f554bb27dca7066d7a9784d"
+    },
+    "before": {
+      "bytes": 73141,
+      "git_blob": "7190f2119acf1b2d60b9e7090dd5102c04112a74",
+      "sha256": "1ddc845ab8efc529aafe98c3dabbbce55ece06c4d51a46160a2ba442ae9f3e36"
+    },
+    "path": "src/trader/sys/service/brain_account_context.py"
+  },
+  "source_findings": {
+    "before": "Existing P7 Core producer accepts and emits timed debitV3, while actual publisher allowed arm admits only debit1/2 and refuses before file publication",
+    "evidence": "exact current source branch/constructor inspection; actual before/after Linux UNRUN",
+    "preservation": "Exact inverse of the two source hunks restores every original publisher byte; all other source files/native/MF/old tests unchanged"
+  },
+  "src_tree": "b7b4d2d0c9471415886fc1d5879be3fbb4d0a5ee",
+  "static": {
+    "compile2": "PASS",
+    "diff_check": "PASS",
+    "initial_fixture_static": "Two attr-defined errors from transitive PACK import fixed by importing actual defining discussion_builders.PACK; no type ignores/Any/casts added",
+    "mypy_strict_normal_no_incremental2": "session12056 terminal0; Success: no issues found in 2 source files",
+    "ruff_check_no_cache2": "PASS",
+    "ruff_format_check2": "PASS",
+    "source_inverse2hunks": "PASS"
+  },
+  "status": {
+    "all_test_execution": "UNRUN",
+    "claim_push_before_source": "3b40639746",
+    "claim_sync": "42182 terminal LOCK_HELD, preserved",
+    "final_sync": "68198 attempted/pending; success not inferred",
+    "official_owner": "Root same integrated reviewer / P7 actual consumer qualification",
+    "phase_native_financial_grant": false,
+    "source_review_C0": false
+  },
+  "tree": "d9608046b969ced98af9ff914447e29b8997cecb",
+  "worktree": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\p9-p7-publisher-v3"
+}

@@ -1,0 +1,1261 @@
+diff --git a/src/trader/sys/service/admin_composition.py b/src/trader/sys/service/admin_composition.py
+index bd959c60df7a21563f64e958dc47a5596733d953..0fd422d0d5162fb8733bb73330cf52ad7a390c4a 100644
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -26,6 +26,7 @@ from trader.admin.api.api import (
+ )
+ from trader.admin.api.portal_accounts import PortalAccountReadApi
+ from trader.admin.api.portal_learning import PortalLearningDispatcher, PortalLearningReadApi
++from trader.admin.api.portal_recovery import PortalRecoveryDispatcher, PortalRecoveryReadApi
+ from trader.config.settings import Settings
+ from trader.execution.ejournal import StateDirectory
+ from trader.learn.view import LearningCenter
+@@ -34,6 +35,7 @@ from trader.store.errors import StoreError
+ from trader.store.migrate import MigrationError
+ from trader.store.repos.learn_view import LearnViewRepository
+ from trader.store.repos.portal_accounts import PortalAccountRepository
++from trader.store.repos.portal_recovery import PortalRecoveryRepository
+ from trader.store.runtime import ExecutionStoreRuntime
+ from trader.sys.control.actions import ControlDesk
+ from trader.sys.control.authority import AuthorityState, VoidReason
+@@ -69,6 +71,11 @@ from trader_domain.portal_learning_wire import (
+     LearningReadRequestV2,
+     LearningReadResponseV2,
+ )
++from trader_domain.portal_recovery_wire import (
++    RecoveryReadRefusedV2,
++    RecoveryReadRequestV2,
++    RecoveryReadResponseV2,
++)
+ 
+ if TYPE_CHECKING:
+     from trader.store.writer_thread import WriterThread
+@@ -195,6 +202,7 @@ class _AdminLifetime:
+         self._api: AdminApi | None = None
+         self._accounts: PortalAccountDispatcher | None = None
+         self._learning: PortalLearningDispatcher | None = None
++        self._recovery: PortalRecoveryDispatcher | None = None
+         self._publication: DurableRiskPublication | None = None
+         self._safety: _SafetySnapshot | None = None
+         self._safety_owner: SafetyRuntime | None = None
+@@ -273,6 +281,27 @@ class _AdminLifetime:
+             )
+         return reply
+ 
++    async def handle_recovery_v2(
++        self, uid: int, request: RecoveryReadRequestV2
++    ) -> RecoveryReadResponseV2:
++        recovery = self._recovery
++        if self._api is None or recovery is None or not self._current():
++            return self._recovery_unavailable(request)
++        reply = await recovery.handle_recovery_v2(uid, request)
++        return reply if self._current() else self._recovery_unavailable(request)
++
++    @staticmethod
++    def _recovery_unavailable(request: RecoveryReadRequestV2) -> RecoveryReadRefusedV2:
++        return RecoveryReadRefusedV2(
++            v=2,
++            request_id=request.request_id,
++            verb="refused",
++            request_verb="recovery.observations",
++            book="PAPER",
++            code=PortalRefusalCode.UNAVAILABLE,
++            detail="SOURCE_UNAVAILABLE",
++        )
++
+     def _observed(self, task: asyncio.Task[None]) -> None:
+         if task.cancelled() or task.exception() is not None:
+             self._api = None
+@@ -310,6 +339,15 @@ class _AdminLifetime:
+                 ),
+                 request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
+             )
++            self._recovery = PortalRecoveryDispatcher(
++                PortalRecoveryReadApi(
++                    PortalRecoveryRepository(
++                        self._writer, timeout_ms=self._store.journal_timeout_ms
++                    ),
++                    integrity=self.integrity_failed,
++                ),
++                request_wait_ns=self._store.journal_timeout_ms * NS_PER_MS,
++            )
+             return compose_admin(
+                 self._store,
+                 publication=self._publication,
+@@ -402,6 +440,7 @@ class _AdminLifetime:
+             "account.fills",
+             "account.orders",
+             "learn.status",
++            "recovery.observations",
+         ):
+             raise ValueError("ADMIN_INTEGRITY_VERB_REFUSED")
+         self._integrity_failed = self._withdrawn = True
+@@ -545,6 +584,7 @@ class AdminServerFactory:
+                 admin=lifetime,
+                 portal_accounts=lifetime,
+                 portal_learning=lifetime,
++                portal_recovery=lifetime,
+             )
+         safety = None
+         if self._settings is not None:
+diff --git a/src/trader/sys/service/server.py b/src/trader/sys/service/server.py
+index fdf4d75b58e57c8c9dcbe748d6ca6c1f444ccdf5..77bffe9226ec4888aaea968aa4d92e9bf7b578f8 100644
+--- a/src/trader/sys/service/server.py
++++ b/src/trader/sys/service/server.py
+@@ -34,6 +34,7 @@ from trader_domain import brain_adminwire as aw
+ from trader_domain import brain_wire as bw
+ from trader_domain import portal_account_wire as paw
+ from trader_domain import portal_learning_wire as plw
++from trader_domain import portal_recovery_wire as prw
+ from trader_domain import trade_display as td
+ from trader_domain.brain_catalog import ProviderId
+ from trader_domain.brain_records import SecurityEventKind
+@@ -133,6 +134,37 @@ class PortalLearningHandler(Protocol):
+     ) -> plw.LearningReadResponseV2: ...
+ 
+ 
++class PortalRecoveryHandler(Protocol):
++    async def handle_recovery_v2(
++        self, uid: int, request: prw.RecoveryReadRequestV2
++    ) -> prw.RecoveryReadResponseV2: ...
++
++
++def _recovery_unavailable(request: prw.RecoveryReadRequestV2) -> prw.RecoveryReadRefusedV2:
++    return prw.RecoveryReadRefusedV2(
++        v=2,
++        request_id=request.request_id,
++        verb="refused",
++        request_verb="recovery.observations",
++        book="PAPER",
++        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
++        detail="SOURCE_UNAVAILABLE",
++    )
++
++
++def _recovery_request(frame: bytes) -> prw.RecoveryReadRequestV2 | None:
++    """A malformed recovery family cannot fall through to another codec or an action."""
++    try:
++        value = loads_strict(frame[FRAME_HEADER_BYTES:])
++    except (CanonicalJsonError, ValueError, TypeError):
++        raise WireError("invalid recovery discriminator") from None
++    if type(value) is not dict or type(value.get("verb")) is not str:
++        raise WireError("invalid recovery discriminator")
++    if value["verb"].startswith("recovery."):
++        return prw.decode_recovery_request(frame)
++    return None
++
++
+ def _learning_unavailable(request: plw.LearningReadRequestV2) -> plw.LearningReadRefusedV2:
+     return plw.LearningReadRefusedV2(
+         v=2,
+@@ -279,6 +311,7 @@ class CoreServer:
+         admin: AdminHandler | None = None,
+         portal_accounts: PortalAccountHandler | None = None,
+         portal_learning: PortalLearningHandler | None = None,
++        portal_recovery: PortalRecoveryHandler | None = None,
+     ) -> None:
+         if not path.is_absolute() or path.name in {"", ".", ".."}:
+             raise ValueError("public endpoint must be an absolute public socket path")
+@@ -300,6 +333,7 @@ class CoreServer:
+         self._admin = admin
+         self._portal_accounts = portal_accounts
+         self._portal_learning = portal_learning
++        self._portal_recovery = portal_recovery
+         self._server: asyncio.Server | None = None
+         self._tasks: set[asyncio.Task[None]] = set()
+         self._writers: set[asyncio.StreamWriter] = set()
+@@ -324,6 +358,11 @@ class CoreServer:
+             raise ValueError("the learning read owner must bind once before start")
+         self._portal_learning = handler
+ 
++    def bind_portal_recovery(self, handler: PortalRecoveryHandler) -> None:
++        if self._portal_recovery is not None or self._closing or self._start_attempted:
++            raise ValueError("the recovery read owner must bind once before start")
++        self._portal_recovery = handler
++
+     def bind_brain_admin(self, admin: BrainAdmin) -> None:
+         if (
+             type(self) is not CoreServer
+@@ -827,6 +866,10 @@ class CoreServer:
+         if learning is not None:
+             await self._answer_portal_learning(writer, identity, native, learning)
+             return True
++        recovery = _recovery_request(frame)
++        if recovery is not None:
++            await self._answer_portal_recovery(writer, identity, native, recovery)
++            return True
+         return False
+ 
+     async def _public_request(
+@@ -973,6 +1016,39 @@ class CoreServer:
+         async with asyncio.timeout(WRITE_TIMEOUT_S):
+             await writer.drain()
+ 
++    async def _answer_portal_recovery(
++        self,
++        writer: asyncio.StreamWriter,
++        identity: PeerIdentity,
++        native: PeerSocket,
++        request: prw.RecoveryReadRequestV2,
++    ) -> None:
++        if not self._account_current(native, identity):
++            return
++        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.RECOVERY_OBSERVATIONS].peers
++        handler = self._portal_recovery
++        if identity.uid not in peers:
++            reply: prw.RecoveryReadResponseV2 = prw.RecoveryReadRefusedV2(
++                v=2,
++                request_id=request.request_id,
++                verb="refused",
++                request_verb="recovery.observations",
++                book="PAPER",
++                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
++                detail="PEER_REFUSED",
++            )
++        elif handler is None:
++            reply = _recovery_unavailable(request)
++        else:
++            reply = await handler.handle_recovery_v2(identity.uid, request)
++        prw.validate_recovery_response(request, reply)
++        encoded = prw.encode_recovery_reply(reply)
++        if not self._account_current(native, identity):
++            return
++        writer.write(encoded)
++        async with asyncio.timeout(WRITE_TIMEOUT_S):
++            await writer.drain()
++
+     async def _answer_admin(
+         self, writer: asyncio.StreamWriter, uid: int, request: admin_wire.AdminRequest
+     ) -> None:
+diff --git a/src/trader_domain/admin_wire.py b/src/trader_domain/admin_wire.py
+index ae1c8f64c44170cb0248c4d386a6705674c76a4a..917a48061263614f4f15452f61c3c2cf75495547 100644
+--- a/src/trader_domain/admin_wire.py
++++ b/src/trader_domain/admin_wire.py
+@@ -512,6 +512,7 @@ class PortalVerb(StrEnum):
+     ACCOUNT_INCOME = "account.income"
+     ACCOUNT_EQUITY_SERIES = "account.equity_series"
+     LEARN_STATUS = "learn.status"
++    RECOVERY_OBSERVATIONS = "recovery.observations"
+     SETTINGS_VIEW = "settings.view"
+     ARCHIVE_STATUS = "archive.status"
+     TAPE_STATUS = "tape.status"
+@@ -607,6 +608,7 @@ PORTAL_VERB_SPECS: Final = MappingProxyType(
+         PortalVerb.ACCOUNT_INCOME: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+         PortalVerb.ACCOUNT_EQUITY_SERIES: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+         PortalVerb.LEARN_STATUS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
++        PortalVerb.RECOVERY_OBSERVATIONS: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+         PortalVerb.SETTINGS_VIEW: _portal_row("read", (0, 1002), PortalConfirmation.NONE),
+         PortalVerb.ARCHIVE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+         PortalVerb.TAPE_STATUS: _portal_row("read", (0, 1002, 1003), PortalConfirmation.NONE),
+@@ -923,6 +925,8 @@ PORTAL_SCHEMA_VERBS: Final = PORTAL_READ_VERBS | PORTAL_DONE_VERBS | PORTAL_STRE
+ """The verbs ``PortalRequest`` carries."""
+ PORTAL_LEARNING_VERBS: Final = frozenset({PortalVerb.LEARN_STATUS})
+ """Read through the closed V2 codec in portal_learning_wire, outside PortalRequest V1."""
++PORTAL_RECOVERY_VERBS: Final = frozenset({PortalVerb.RECOVERY_OBSERVATIONS})
++"""Read through the closed V2 recovery codec, outside the original V1 union."""
+ PORTAL_DEFERRED_VERBS: Final = MappingProxyType(
+     {
+         PortalVerb.ORDERS_MANUAL_PREVIEW: "FN6",
+diff --git a/src/trader_domain/portal_recovery_wire.py b/src/trader_domain/portal_recovery_wire.py
+index 4bb17d39c76db03cdff759d7d168414aa719fa26..6ff4fb4f062ec1077bf61706ff5c83c8d2cf6880 100644
+--- a/src/trader_domain/portal_recovery_wire.py
++++ b/src/trader_domain/portal_recovery_wire.py
+@@ -52,7 +52,7 @@ def _original_observation(value: object) -> RecoveryObservation:
+ 
+ _Observation = Annotated[
+     RecoveryObservation,
+-    PlainValidator(_original_observation),
++    PlainValidator(_original_observation, json_schema_input_type=RecoveryObservation),
+     PlainSerializer(recovery_observation_payload, return_type=dict[str, object]),
+ ]
+ 
+diff --git a/src/trader_domain/portal_wire_schema.py b/src/trader_domain/portal_wire_schema.py
+index 76f27a2bb02f83f24059dcd84ea50e6453e2d286..e5f1d14f7daeac4403b00d051be00f1819ab0c93 100644
+--- a/src/trader_domain/portal_wire_schema.py
++++ b/src/trader_domain/portal_wire_schema.py
+@@ -6,8 +6,8 @@ FN0: "typed API/SSE adapters, runtime validation ... without changing backend ve
+ "TypeScript types do not replace server authority or runtime payload validation"). Everything
+ here is DERIVED from ``trader_domain.admin_wire``: the ``PortalRequest`` union, the three reply
+ models, ``PortalRefusalCode``, ``PortalVerb``, ``PORTAL_VERB_SPECS`` and
+-``PORTAL_DEFERRED_VERBS``. The separate V2 learning definitions are derived from
+-``portal_learning_wire`` and have their own request/reply references. Nothing is
++``PORTAL_DEFERRED_VERBS``. The separate V2 learning/recovery definitions are derived from
++their original wire modules and have their own request/reply references. Nothing is
+ restated by hand; the original V1 unions and codecs stay unchanged.
+ 
+ The document is one canonical JSON object (``trader_domain.canonical_json``: sorted keys, ASCII,
+@@ -18,8 +18,8 @@ timestamps, so the same models give the same bytes and the same SHA-256 on every
+   ``PortalReply`` (the discriminated unions, discriminator ``verb``); every ``$ref`` points into
+   this one ``$defs``;
+ * ``x-portal`` holds the declarative pins: per verb its plan kind, its sorted peer UIDs, its
+-  confirmation and how it is answered (``read``, ``done``, ``stream``, ``learning-v2`` or
+-  ``deferred``), deferred payload owners and the closed refusal codes.
++  confirmation and how it is answered (``read``, ``done``, ``stream``, ``learning-v2``,
++  ``recovery-v2`` or ``deferred``), deferred payload owners and the closed refusal codes.
+ 
+ The schema is a wire SHAPE only. Model validators that JSON Schema cannot state (the ordered
+ income window, the pinned settings key and its typed repetition, the native integer version, the
+@@ -38,6 +38,7 @@ from trader_domain.admin_wire import (
+     PORTAL_DONE_VERBS,
+     PORTAL_LEARNING_VERBS,
+     PORTAL_READ_VERBS,
++    PORTAL_RECOVERY_VERBS,
+     PORTAL_STREAM_VERBS,
+     PORTAL_VERB_SPECS,
+     PortalDoneReply,
+@@ -50,6 +51,7 @@ from trader_domain.admin_wire import (
+ )
+ from trader_domain.canonical_json import canonical_bytes
+ from trader_domain.portal_learning_wire import LearningReadRequestV2, LearningReadResponseV2
++from trader_domain.portal_recovery_wire import RecoveryReadRequestV2, RecoveryReadResponseV2
+ 
+ PORTAL_WIRE_SCHEMA_VERSION: Final = 1
+ """The version of this export's layout; the wire's own ``v`` stays the models' ``Literal[1]``."""
+@@ -59,6 +61,9 @@ JSON_SCHEMA_DIALECT: Final = "draft 2020-12"
+ (architecture rule SCOPE-URL); the consumer pins the dialect itself."""
+ _REF_TEMPLATE: Final = "#/$defs/{model}"
+ _DEFS: Final = "$defs"
++_NUMBER_BOUNDS: Final = frozenset(
++    {"minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf"}
++)
+ 
+ 
+ class PortalWireSchemaError(ValueError):
+@@ -83,10 +88,32 @@ _LEARNING_REQUEST: Final = TypeAdapter(LearningReadRequestV2)
+ _LEARNING_REPLY: Final[TypeAdapter[LearningReadResponseV2]] = TypeAdapter(
+     Annotated[LearningReadResponseV2, Field(discriminator="verb")]
+ )
++_RECOVERY_REQUEST: Final = TypeAdapter(RecoveryReadRequestV2)
++_RECOVERY_REPLY: Final[TypeAdapter[RecoveryReadResponseV2]] = TypeAdapter(
++    Annotated[RecoveryReadResponseV2, Field(discriminator="verb")]
++)
++
++
++def _schema_value(value: object) -> object:
++    if isinstance(value, dict):
++        return {
++            key: int(item)
++            if key in _NUMBER_BOUNDS and type(item) is float and item == 0
++            else _schema_value(item)
++            for key, item in value.items()
++        }
++    if isinstance(value, list):
++        return [_schema_value(item) for item in value]
++    return value
+ 
+ 
+ def _union_schema[T](adapter: TypeAdapter[T]) -> dict[str, object]:
+-    return adapter.json_schema(mode="validation", ref_template=_REF_TEMPLATE)
++    # Pydantic represents original Decimal zero bounds as 0.0. JSON Schema's
++    # exact integer 0 has the same meaning and fits the canonical integer format.
++    return {
++        key: _schema_value(value)
++        for key, value in adapter.json_schema(mode="validation", ref_template=_REF_TEMPLATE).items()
++    }
+ 
+ 
+ def _merge_defs(target: dict[str, object], schema: dict[str, object]) -> dict[str, object]:
+@@ -111,6 +138,8 @@ def _answered_by(verb: PortalVerb) -> str:
+         return "stream"
+     if verb in PORTAL_LEARNING_VERBS:
+         return "learning-v2"
++    if verb in PORTAL_RECOVERY_VERBS:
++        return "recovery-v2"
+     if verb in PORTAL_DEFERRED_VERBS:
+         return "deferred"
+     raise PortalWireSchemaError(f"{verb.value} has neither a schema nor a deferring task")
+@@ -136,6 +165,8 @@ def portal_wire_schema() -> dict[str, object]:
+     defs["PortalReply"] = _merge_defs(defs, _union_schema(_REPLY))
+     defs["LearningReadRequestV2"] = _merge_defs(defs, _union_schema(_LEARNING_REQUEST))
+     defs["LearningReadResponseV2"] = _merge_defs(defs, _union_schema(_LEARNING_REPLY))
++    defs["RecoveryReadRequestV2"] = _merge_defs(defs, _union_schema(_RECOVERY_REQUEST))
++    defs["RecoveryReadResponseV2"] = _merge_defs(defs, _union_schema(_RECOVERY_REPLY))
+     for model in (PortalReadReply, PortalDoneReply, PortalRefusedReply):
+         if model.__name__ not in defs:
+             raise PortalWireSchemaError(f"{model.__name__} is missing from the reply union")
+@@ -153,6 +184,11 @@ def portal_wire_schema() -> dict[str, object]:
+                 "request": f"#/{_DEFS}/LearningReadRequestV2",
+                 "reply": f"#/{_DEFS}/LearningReadResponseV2",
+             },
++            "recovery": {
++                "wire_version": 2,
++                "request": f"#/{_DEFS}/RecoveryReadRequestV2",
++                "reply": f"#/{_DEFS}/RecoveryReadResponseV2",
++            },
+             "verbs": _verb_pins(),
+             "deferred": {verb.value: task for verb, task in PORTAL_DEFERRED_VERBS.items()},
+             "refusal_codes": [code.value for code in PortalRefusalCode],
+diff --git a/tests/unit/domain/test_admin_wire_portal.py b/tests/unit/domain/test_admin_wire_portal.py
+index 91fb54e7bb6f18ce46b6ab9214ffba0c598e8627..37af03dc9391048acf01319e626093f3a672f5df 100644
+--- a/tests/unit/domain/test_admin_wire_portal.py
++++ b/tests/unit/domain/test_admin_wire_portal.py
+@@ -25,6 +25,7 @@ EXPECTED = {
+     PortalVerb.ACCOUNT_INCOME: ("read", {0, 1002}, PortalConfirmation.NONE),
+     PortalVerb.ACCOUNT_EQUITY_SERIES: ("read", {0, 1002}, PortalConfirmation.NONE),
+     PortalVerb.LEARN_STATUS: ("read", {0, 1002}, PortalConfirmation.NONE),
++    PortalVerb.RECOVERY_OBSERVATIONS: ("read", {0, 1002}, PortalConfirmation.NONE),
+     PortalVerb.SETTINGS_VIEW: ("read", {0, 1002}, PortalConfirmation.NONE),
+     PortalVerb.ARCHIVE_STATUS: ("read", {0, 1002, 1003}, PortalConfirmation.NONE),
+     PortalVerb.TAPE_STATUS: ("read", {0, 1002, 1003}, PortalConfirmation.NONE),
+@@ -73,8 +74,8 @@ EXPECTED = {
+ }
+ 
+ 
+-def test_all_35_verbs_match_the_plan_permission_table() -> None:
+-    assert len(PortalVerb) == 35
++def test_all_36_verbs_match_the_plan_permission_table() -> None:
++    assert len(PortalVerb) == 36
+     assert set(PORTAL_VERB_SPECS) == set(PortalVerb) == set(EXPECTED)
+     for verb, (kind, peers, confirmation) in EXPECTED.items():
+         spec = PORTAL_VERB_SPECS[verb]
+diff --git a/tests/unit/domain/test_admin_wire_portal_schemas.py b/tests/unit/domain/test_admin_wire_portal_schemas.py
+index c15c4e5733a51e1ec6afca785cf5cb9215eac938..c4e02766f4cad97d1f7562733354008d07ef0814 100644
+--- a/tests/unit/domain/test_admin_wire_portal_schemas.py
++++ b/tests/unit/domain/test_admin_wire_portal_schemas.py
+@@ -260,8 +260,11 @@ def check_verb_sets(m: ModuleType) -> None:
+     learning = {v.value for v in m.PORTAL_LEARNING_VERBS}
+     assert learning == {"learn.status"}
+     assert not learning & (schema | set(deferred))
+-    assert schema | set(deferred) | learning == {v.value for v in m.PortalVerb}
+-    assert len(m.PortalVerb) == 35
++    recovery = {v.value for v in m.PORTAL_RECOVERY_VERBS}
++    assert recovery == {"recovery.observations"}
++    assert not recovery & (schema | set(deferred) | learning)
++    assert schema | set(deferred) | learning | recovery == {v.value for v in m.PortalVerb}
++    assert len(m.PortalVerb) == 36
+     reads = {v.value for v in m.PORTAL_READ_VERBS}
+     done = {v.value for v in m.PORTAL_DONE_VERBS}
+     stream = {v.value for v in m.PORTAL_STREAM_VERBS}
+diff --git a/tests/unit/domain/test_portal_wire_schema.py b/tests/unit/domain/test_portal_wire_schema.py
+index be4ca242e21b721129d1a2e6cc51505e112eff49..2522d6a64ac8e9cd22a494218467c3e4f469204a 100644
+--- a/tests/unit/domain/test_portal_wire_schema.py
++++ b/tests/unit/domain/test_portal_wire_schema.py
+@@ -28,6 +28,7 @@ from tests.unit.domain.test_admin_wire_portal_schemas import (
+     SAMPLES,
+     frame,
+ )
++from tests.unit.domain.test_portal_recovery_wire import _known, _reply, _request, _row
+ from trader_domain import admin_wire
+ from trader_domain import portal_wire_schema as schema_module
+ from trader_domain.admin_wire import (
+@@ -35,6 +36,7 @@ from trader_domain.admin_wire import (
+     PORTAL_DONE_VERBS,
+     PORTAL_LEARNING_VERBS,
+     PORTAL_READ_VERBS,
++    PORTAL_RECOVERY_VERBS,
+     PORTAL_SCHEMA_VERBS,
+     PORTAL_STREAM_VERBS,
+     PORTAL_VERB_SPECS,
+@@ -43,13 +45,18 @@ from trader_domain.admin_wire import (
+ )
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+ from trader_domain.health_wire import FRAME_HEADER_BYTES
++from trader_domain.portal_recovery_wire import (
++    RecoveryReadRefusedV2,
++    encode_recovery_reply,
++    encode_recovery_request,
++)
+ from trader_domain.portal_wire_schema import (
+     PORTAL_WIRE_SCHEMA_VERSION,
+     export_portal_wire_schema,
+     portal_wire_schema,
+ )
+ 
+-EXPORT_SHA256 = "e7cd13cbf17d3c8094737fbbde540a3c81ef9173d74503d5441572c7fcbcbd22"
++EXPORT_SHA256 = "8153092b3beb8bc6bdfd41e6d6e8a49fbd83dd7973ba4ab2dcd55063e011cde3"
+ """The SHA-256 of the exported bytes. It moves with admin_wire.py (lesson 6): a change of a portal
+ model, verb, peer, confirmation, deferral or refusal code changes it, and is reviewed here."""
+ 
+@@ -60,7 +67,7 @@ Check = Callable[[Doc], None]
+ 
+ # --- a minimal JSON Schema validator over the exported subset -----------------------------------
+ 
+-_ANNOTATIONS = frozenset({"title", "description", "discriminator"})
++_ANNOTATIONS = frozenset({"title", "description", "discriminator", "default"})
+ _ASSERTIONS = frozenset(
+     {
+         "$ref",
+@@ -75,6 +82,7 @@ _ASSERTIONS = frozenset(
+         "maxLength",
+         "minimum",
+         "maximum",
++        "exclusiveMinimum",
+         "anyOf",
+         "oneOf",
+         "items",
+@@ -152,14 +160,18 @@ def _valid_scalar(schema: Doc, value: object) -> bool:
+     if type(value) is int:
+         minimum: int = schema.get("minimum", value)
+         maximum: int = schema.get("maximum", value)
+-        return minimum <= value <= maximum
++        return minimum <= value <= maximum and (
++            "exclusiveMinimum" not in schema or value > schema["exclusiveMinimum"]
++        )
+     return True
+ 
+ 
+ def _valid_combinators(root: Doc, schema: Doc, value: object) -> bool:
+     checks = (
+         "$ref" not in schema or is_valid(root, _resolve(root, schema["$ref"]), value),
+-        "type" not in schema or _json_type(value) == schema["type"],
++        "type" not in schema
++        or _json_type(value) == schema["type"]
++        or (schema["type"] == "number" and type(value) is int),
+         "const" not in schema or _same(value, schema["const"]),
+         "enum" not in schema or any(_same(value, option) for option in schema["enum"]),
+         "anyOf" not in schema or any(is_valid(root, s, value) for s in schema["anyOf"]),
+@@ -288,6 +300,8 @@ def _answered_by(verb: PortalVerb) -> str:
+         return "stream"
+     if verb in PORTAL_LEARNING_VERBS:
+         return "learning-v2"
++    if verb in PORTAL_RECOVERY_VERBS:
++        return "recovery-v2"
+     return "deferred"
+ 
+ 
+@@ -308,7 +322,7 @@ def check_pins(doc: Doc) -> None:
+         }
+         for verb, spec in PORTAL_VERB_SPECS.items()
+     }
+-    assert len(expected) == len(PortalVerb) == 35
++    assert len(expected) == len(PortalVerb) == 36
+     assert pins["verbs"] == expected
+     codes = [code.value for code in PortalRefusalCode]
+     assert "RATE_CAPPED" in codes
+@@ -325,6 +339,85 @@ def check_pins(doc: Doc) -> None:
+         "learn.status": "#/$defs/LearningReadReplyV2",
+         "refused": "#/$defs/LearningReadRefusedV2",
+     }
++    assert pins["recovery"] == {
++        "wire_version": 2,
++        "request": "#/$defs/RecoveryReadRequestV2",
++        "reply": "#/$defs/RecoveryReadResponseV2",
++    }
++    assert doc["$defs"]["RecoveryReadRequestV2"]["properties"]["verb"]["const"] == (
++        "recovery.observations"
++    )
++    assert doc["$defs"]["RecoveryReadResponseV2"]["discriminator"]["mapping"] == {
++        "recovery.observations": "#/$defs/RecoveryReadReplyV2",
++        "refused": "#/$defs/RecoveryReadRefusedV2",
++    }
++
++
++def check_recovery_frames(doc: Doc) -> None:
++    request = _request()
++    request_data = encode_recovery_request(request)
++    reply = _reply((_row(_known()),))
++    reply_data = encode_recovery_reply(reply)
++    assert valid_frame(doc, "RecoveryReadRequestV2", request_data)
++    assert valid_frame(doc, "RecoveryReadResponseV2", reply_data)
++    refused = RecoveryReadRefusedV2(
++        v=2,
++        request_id=request.request_id,
++        verb="refused",
++        request_verb="recovery.observations",
++        book="PAPER",
++        code=PortalRefusalCode.UNAVAILABLE,
++        detail="SOURCE_UNAVAILABLE",
++    )
++    assert valid_frame(doc, "RecoveryReadResponseV2", encode_recovery_reply(refused))
++    for union in ("PortalRequest", "LearningReadRequestV2"):
++        assert not valid_frame(doc, union, request_data)
++    for union in ("PortalReply", "LearningReadResponseV2"):
++        assert not valid_frame(doc, union, reply_data)
++
++
++def check_recovery_closed(doc: Doc) -> None:
++    request = _request().model_dump(mode="python")
++    for change in ({"book": "LIVE"}, {"v": 1}, {"uid": 0}):
++        assert not valid_frame(doc, "RecoveryReadRequestV2", frame({**request, **change}))
++    for limit in (0, 65, True):
++        changed = {**request, "query": {"limit": limit, "cursor": None}}
++        assert not valid_frame(doc, "RecoveryReadRequestV2", frame(changed))
++    cut = {"audit_sequence": 2, "row_hash": "a" * 64, "outbox_sequence": 4}
++    for after in (0, True):
++        cursor = {"cut": cut, "after_outbox_sequence": after, "after_audit_sequence": 1}
++        changed = {**request, "query": {"limit": 1, "cursor": cursor}}
++        assert not valid_frame(doc, "RecoveryReadRequestV2", frame(changed))
++    properties = doc["$defs"]["RecoveryObservationRowV2"]["properties"]
++    assert not is_valid(doc, properties["outbox_utc_ns"], -1)
++    assert not is_valid(doc, properties["outbox_utc_ns"], 2**63)
++
++
++def check_recovery_original_shape(doc: Doc) -> None:
++    defs = doc["$defs"]
++    observation = defs["RecoveryObservationRowV2"]["properties"]["observation"]
++    assert observation.get("$ref") == "#/$defs/RecoveryObservation"
++    assert set(defs["RecoveryObservation"]["properties"]) == {
++        "recovery_id",
++        "power",
++        "outage",
++        "publication_id",
++        "v",
++    }
++    assert set(defs["PowerStartEvidence"]["required"]) == {
++        "restart",
++        "crashes_in_hour",
++        "unknown",
++    }
++    assert defs["OutageWindow"]["properties"]["start_ms"]["type"] == "integer"
++    assert "maximum" not in defs["OutageWindow"]["properties"]["start_ms"]
++    assert defs["OutageWindow"]["properties"]["precision_s"]["default"] == 10
++    quantity = defs["VenueFill"]["properties"]["quantity"]
++    numeric = next(item for item in quantity["anyOf"] if item.get("type") == "number")
++    assert type(numeric["exclusiveMinimum"]) is int
++    assert numeric["exclusiveMinimum"] == 0
++    assert is_valid(doc, numeric, 1)
++    assert not is_valid(doc, numeric, 0)
+ 
+ 
+ CHECKS: tuple[Check, ...] = (
+@@ -333,6 +426,9 @@ CHECKS: tuple[Check, ...] = (
+     check_invalid_refused,
+     check_deferred_absent,
+     check_pins,
++    check_recovery_frames,
++    check_recovery_closed,
++    check_recovery_original_shape,
+ )
+ 
+ 
+@@ -384,6 +480,8 @@ def test_validator_refuses_unknown_keywords() -> None:
+         is_valid(doc, {"type": "string", "format": "email"}, "a")
+     with pytest.raises(SchemaKeywordError):
+         is_valid(doc, {"$ref": "other.json#/x"}, "a")
++    with pytest.raises(SchemaKeywordError):
++        is_valid(doc, {"type": "integer", "multipleOf": 2}, 4)
+ 
+ 
+ # --- document mutants: each turns its control RED -----------------------------------------------
+@@ -453,6 +551,26 @@ def test_mutant_confirmation_changed() -> None:
+     _bites(check_pins, bad)
+ 
+ 
++def test_recovery_schema_controls_detect_lost_family_bounds_and_original_structure() -> None:
++    missing = copy.deepcopy(_doc())
++    missing["$defs"]["RecoveryReadRequestV2"]["properties"]["verb"]["const"] = "foreign.read"
++    _bites(check_recovery_frames, missing)
++    unbounded = copy.deepcopy(_doc())
++    del unbounded["$defs"]["RecoveryQueryV2"]["properties"]["limit"]["maximum"]
++    _bites(check_recovery_closed, unbounded)
++    zero = copy.deepcopy(_doc())
++    del zero["$defs"]["RecoveryCursorV2"]["properties"]["after_outbox_sequence"]["exclusiveMinimum"]
++    _bites(check_recovery_closed, zero)
++    opaque = copy.deepcopy(_doc())
++    opaque["$defs"]["RecoveryObservationRowV2"]["properties"]["observation"] = {"type": "object"}
++    _bites(check_recovery_original_shape, opaque)
++    weakened = copy.deepcopy(_doc())
++    quantity = weakened["$defs"]["VenueFill"]["properties"]["quantity"]
++    numeric = next(item for item in quantity["anyOf"] if item.get("type") == "number")
++    numeric["exclusiveMinimum"] = -1
++    _bites(check_recovery_original_shape, weakened)
++
++
+ # --- source mutants: an executed copy of the real module with one fault --------------------------
+ 
+ _serial = count()
+diff --git a/tests/unit/service/test_recovery_factory.py b/tests/unit/service/test_recovery_factory.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..dce323a604ca7e532910663e23bd04c63b569c3e
+--- /dev/null
++++ b/tests/unit/service/test_recovery_factory.py
+@@ -0,0 +1,335 @@
++"""Original factory/Core/client/paired HTTP and audited recovery publication DATA.
++
++The original FULL publisher fixture supplies opaque public observations, never
++an adopted P19 recovery/resume producer. Ordinary-UID role leaves are DATA; no
++installed UID1002, HUMAN grant, TLS, deployment or native qualification is given.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import json
++import os
++import sys
++from dataclasses import replace
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.dash import test_http_reads as reads
++from tests.unit.service.test_admin_account_binding import (
++    native_account_factory as native_account_factory,  # noqa: PLC0414 -- Original fixture registration.
++)
++from tests.unit.service.test_server import FakePublicHub, health
++from tests.unit.store.test_portal_recovery import _census, _publish
++from trader.admin.api import portal_recovery as recovery_api
++from trader.store.repos.portal_recovery import (
++    PortalRecoveryRepository,
++    RecoveryReadPage,
++    RecoveryReadQuery,
++)
++from trader.sys.service import admin_composition as composition
++from trader.sys.service import server
++from trader_dash.core import PortalCoreClient
++from trader_dash.portal_recovery_http import RECOVERY_READ_PATH
++from trader_domain import admin_wire
++from trader_domain.clock import NS_PER_MS
++from trader_domain.portal_devices import token_digest
++from trader_domain.portal_recovery_wire import (
++    RecoveryQueryV2,
++    RecoveryReadRefusedV2,
++    RecoveryReadReplyV2,
++    RecoveryReadRequestV2,
++)
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader.store.connection import WriterConnection
++    from trader.store.runtime import ExecutionStoreRuntime
++    from trader.store.writer_thread import WriterThread
++    from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++
++type NativeFactory = tuple[
++    ExecutionStoreRuntime, ProductionExecutionBootstrap, composition.AdminServerFactory
++]
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original native Store/Core owners")
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++def request(identity: str = "recovery-factory") -> RecoveryReadRequestV2:
++    return RecoveryReadRequestV2(
++        v=2,
++        request_id=identity,
++        verb="recovery.observations",
++        book="PAPER",
++        query=RecoveryQueryV2(limit=64, cursor=None),
++    )
++
++
++def binding(
++    lifetime: composition._AdminLifetime, store: ExecutionStoreRuntime
++) -> PortalRecoveryRepository:
++    dispatcher = lifetime._recovery
++    assert type(dispatcher) is recovery_api.PortalRecoveryDispatcher
++    assert type(dispatcher._api) is recovery_api.PortalRecoveryReadApi
++    repository = dispatcher._api.repository
++    assert type(repository) is PortalRecoveryRepository
++    assert lifetime._writer is repository.owner is store.core_writer
++    assert repository._clock is dispatcher._clock is dispatcher._api._clock is store.clock
++    assert repository._timeout_ms == store.journal_timeout_ms == FUNCTIONAL_JOURNAL_WAIT_MS
++    assert dispatcher._wait_ns == store.journal_timeout_ms * NS_PER_MS
++    assert dispatcher._api._integrity == lifetime.integrity_failed
++    assert lifetime._current()
++    return repository
++
++
++def original_row(
++    owner: WriterThread, publication: tuple[int, tuple[str, ...], bytes]
++) -> dict[str, object]:
++    audit_sequence, events, payload = publication
++    assert len(events) == 1
++
++    def read(writer: WriterConnection) -> dict[str, object]:
++        audits = writer.query(
++            "SELECT row_hash,ts_utc_ns FROM audit_log WHERE seq=?", (audit_sequence,)
++        )
++        outbox = writer.query(
++            "SELECT seq,ts_utc_ns,audit_seq FROM event_outbox WHERE event_id=?", (events[0],)
++        )
++        assert len(audits) == 1
++        assert len(outbox) == 1
++        row_hash, audit_utc_ns = audits[0]
++        outbox_sequence, outbox_utc_ns, original_sequence = outbox[0]
++        assert original_sequence == audit_sequence
++        return {
++            "outbox_sequence": outbox_sequence,
++            "event_id": events[0],
++            "audit_sequence": audit_sequence,
++            "audit_row_hash": row_hash,
++            "audit_utc_ns": audit_utc_ns,
++            "outbox_utc_ns": outbox_utc_ns,
++            "payload_sha256": hashlib.sha256(payload).hexdigest(),
++            "observation": json.loads(payload),
++        }
++
++    return owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++
++@pytest.mark.parametrize("populated", [False, True])
++def test_real_factory_core_client_and_paired_get_preserve_original_recovery(  # noqa: PLR0915 -- One original factory through native/paired reads, revocation and retirement.
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    native_account_factory: NativeFactory,
++    populated: bool,
++) -> None:
++    store, bootstrap, factory = native_account_factory
++    owner = store.core_writer
++    publication = _publish(owner, "معرّف استعادة أصلي") if populated else None
++    expected_rows = [] if publication is None else [original_row(owner, publication)]
++
++    async def run() -> None:  # noqa: PLR0915 -- Keep the same concrete owners held through the full read lifetime.
++        async with reads.http_data(tmp_path, monkeypatch) as value:
++            await value.native.service.close()
++            uid = os.geteuid()
++            spec = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.RECOVERY_OBSERVATIONS]
++            assert spec.peers == frozenset({0, 1002})
++            assert spec.kind == "read"
++            assert spec.confirmation is admin_wire.PortalConfirmation.NONE
++            with monkeypatch.context() as roles:
++                # Preserve the real closed table; only this ordinary OS UID is DATA.
++                roles.setattr(admin_wire, "PORTAL_PEERS", admin_wire.PORTAL_PEERS | {uid})
++                specs = {
++                    **admin_wire.PORTAL_VERB_SPECS,
++                    admin_wire.PortalVerb.RECOVERY_OBSERVATIONS: replace(
++                        spec, peers=spec.peers | {uid}
++                    ),
++                }
++                roles.setattr(admin_wire, "PORTAL_VERB_SPECS", specs)
++                roles.setattr(recovery_api, "PORTAL_VERB_SPECS", specs)
++                halted = asyncio.Event()
++                factory.bind_lifetime(halted)
++                endpoint = factory(
++                    FakePublicHub(),
++                    health,
++                    path=value.native.path,
++                    socket_gid=os.getgid(),
++                    allowed_uids=server.CORE_PEER_UIDS,
++                )
++                endpoint.bind_brain_admin(value.native.admin)
++                lifetime = factory._lifetime
++                assert type(lifetime) is composition._AdminLifetime
++                try:
++                    await asyncio.shield(lifetime._startup)
++                    repository = binding(lifetime, store)
++                    assert endpoint._portal_recovery is lifetime
++                    assert type(value.native.client) is PortalCoreClient
++                    assert lifetime._safety is None
++                    await endpoint.start()
++                    missing = await reads.exchange(value.application, RECOVERY_READ_PATH)
++                    assert missing.status == 403
++                    assert b"recovery_id" not in missing.body
++                    cookie, _csrf = await value.pair()
++                    before = _census(owner), value.observation()
++                    native = await value.native.client.read_recovery(request())
++                    assert isinstance(native, RecoveryReadReplyV2)
++                    assert [row.model_dump(mode="json") for row in native.rows] == expected_rows
++                    reply = await reads.exchange(
++                        value.application, RECOVERY_READ_PATH, cookie=cookie
++                    )
++                    assert reply.status == 200
++                    assert reply.headers[b"cache-control"] == b"no-store"
++                    content = json.loads(reply.body)
++                    assert content["projection"] == "private-recovery/v2"
++                    assert content["next_cursor"] is None
++                    data = content["data"]
++                    assert data["verb"] == "recovery.observations"
++                    assert data["book"] == "PAPER"
++                    assert data["query"] == {"limit": 64, "cursor": None}
++                    assert data["rows"] == expected_rows
++                    assert data["cut"] == native.cut.model_dump(mode="json")
++                    assert data["as_of_utc_ns"] > 0
++                    if populated:
++                        observation = data["rows"][0]["observation"]
++                        assert observation["recovery_id"] == "معرّف استعادة أصلي"
++                        assert observation["publication_id"] == "opaque association"
++                        assert observation["power"] is None
++                        assert observation["outage"] is None
++                    assert (_census(owner), value.observation()) == before
++                    assert binding(lifetime, store) is repository
++                    assert not halted.is_set()
++                    value.custody.revoke(token_digest(cookie.split("=", 1)[1]))
++                    revoked_before = _census(owner), value.observation()
++                    revoked = await reads.exchange(
++                        value.application, RECOVERY_READ_PATH, cookie=cookie
++                    )
++                    assert revoked.status == 403
++                    assert b"recovery_id" not in revoked.body
++                    assert (_census(owner), value.observation()) == revoked_before
++                finally:
++                    await endpoint.close()
++                    await factory.reap()
++                    await bootstrap.reap()
++                assert not owner.closed
++                after = _census(owner)
++                retired = await lifetime.handle_recovery_v2(uid, request("retired-recovery"))
++                assert isinstance(retired, RecoveryReadRefusedV2)
++                assert retired.detail == "SOURCE_UNAVAILABLE"
++                assert retired.request_verb == "recovery.observations"
++                assert retired.book == "PAPER"
++                assert _census(owner) == after
++
++    asyncio.run(run())
++
++
++def test_original_recovery_integrity_observer_restricts_the_same_factory_owner(
++    tmp_path: Path,
++    native_account_factory: NativeFactory,
++) -> None:
++    store, bootstrap, factory = native_account_factory
++    _publish(store.core_writer)
++
++    async def run() -> None:
++        halted = asyncio.Event()
++        factory.bind_lifetime(halted)
++        endpoint = factory(
++            FakePublicHub(),
++            health,
++            path=tmp_path / "recovery-integrity.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        lifetime = factory._lifetime
++        assert type(lifetime) is composition._AdminLifetime
++        try:
++            await asyncio.shield(lifetime._startup)
++            repository = binding(lifetime, store)
++            assert isinstance(
++                await lifetime.handle_recovery_v2(1002, request()), RecoveryReadReplyV2
++            )
++            before = _census(store.core_writer)
++            # Original observer notification DATA, not forged corruption/authority.
++            lifetime.integrity_failed("recovery.observations")
++            assert halted.is_set()
++            assert bootstrap.closed_now()
++            assert lifetime._integrity_failed
++            assert lifetime._withdrawn
++            assert lifetime._api is None
++            assert lifetime._writer is repository.owner is store.core_writer
++            refused = await lifetime.handle_recovery_v2(1002, request("integrity-withdrawn"))
++            assert isinstance(refused, RecoveryReadRefusedV2)
++            assert refused.detail == "SOURCE_UNAVAILABLE"
++            assert _census(store.core_writer) == before
++        finally:
++            await endpoint.close()
++            await factory.reap()
++            await bootstrap.reap()
++        assert not store.core_writer.closed
++
++    asyncio.run(run())
++
++
++def test_factory_rechecks_current_after_original_recovery_read_completes(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    native_account_factory: NativeFactory,
++) -> None:
++    store, bootstrap, factory = native_account_factory
++    _publish(store.core_writer)
++
++    async def run() -> None:
++        halted = asyncio.Event()
++        factory.bind_lifetime(halted)
++        endpoint = factory(
++            FakePublicHub(),
++            health,
++            path=tmp_path / "recovery-current.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({0, 1002, 1003}),
++        )
++        lifetime = factory._lifetime
++        assert type(lifetime) is composition._AdminLifetime
++        finished, resume = asyncio.Event(), asyncio.Event()
++        task = None
++        try:
++            await asyncio.shield(lifetime._startup)
++            repository = binding(lifetime, store)
++            original = repository.read
++
++            async def suspend_completed(
++                query: RecoveryReadQuery, *, deadline_ns: int
++            ) -> RecoveryReadPage:
++                page = await original(query, deadline_ns=deadline_ns)
++                assert len(page.rows) == 1
++                finished.set()
++                await asyncio.wait_for(resume.wait(), _WAIT_S)
++                assert store.clock.monotonic_ns() < deadline_ns
++                return page
++
++            with monkeypatch.context() as suspension:
++                suspension.setattr(repository, "read", suspend_completed)
++                before = _census(store.core_writer)
++                task = asyncio.create_task(
++                    lifetime.handle_recovery_v2(1002, request("current-after-await"))
++                )
++                await asyncio.wait_for(finished.wait(), _WAIT_S)
++                halted.set()  # The original owner stop signal, after a genuine completed read.
++                resume.set()
++                reply = await asyncio.wait_for(asyncio.shield(task), _WAIT_S)
++                assert isinstance(reply, RecoveryReadRefusedV2)
++                assert reply.detail == "SOURCE_UNAVAILABLE"
++                assert lifetime._writer is repository.owner is store.core_writer
++                assert _census(store.core_writer) == before
++        finally:
++            resume.set()
++            if task is not None and not task.done():
++                await asyncio.wait_for(asyncio.shield(task), _WAIT_S)
++            await endpoint.close()
++            await factory.reap()
++            await bootstrap.reap()
++        assert not store.core_writer.closed
++
++    asyncio.run(run())
+diff --git a/tests/unit/service/test_server_learning.py b/tests/unit/service/test_server_learning.py
+index a9374c8ce7b88c5f63002ef27c7d254499411f93..5e0942217e521cec174b9dfb1ceffea22b160f9b 100644
+--- a/tests/unit/service/test_server_learning.py
++++ b/tests/unit/service/test_server_learning.py
+@@ -183,7 +183,7 @@ async def learning_case(
+         service = server.CoreServer(
+             hub,
+             health,
+-            path=tmp_path / "learning.sock" if transport is None else transport[0],
++            path=tmp_path / "core.sock" if transport is None else transport[0],
+             socket_gid=os.getgid(),
+             allowed_uids=frozenset({other if learn_peer == "public_unadmitted" else uid}),
+             admin=admin,
+diff --git a/tests/unit/service/test_server_recovery.py b/tests/unit/service/test_server_recovery.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..91121de14f2f1b664e724584b9c054ae21ed5423
+--- /dev/null
++++ b/tests/unit/service/test_server_recovery.py
+@@ -0,0 +1,245 @@
++"""Original Core/Unix/client recovery reads; ordinary expected role IDs are test DATA."""
++
++from __future__ import annotations
++
++import asyncio
++import os
++import sys
++from contextlib import asynccontextmanager
++from dataclasses import dataclass, field, replace
++from types import MappingProxyType
++from typing import TYPE_CHECKING, Literal
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.dash.test_core_accounts import client_quiescent, reached
++from tests.unit.domain.test_portal_recovery_wire import _request
++from tests.unit.service.test_server import FakePublicHub, health
++from tests.unit.service.test_server_accounts import AdminSpy, exchange
++from tests.unit.store.conftest import clock as clock  # noqa: PLC0414 -- Native fixture registration.
++from tests.unit.store.conftest import data_dir as data_dir  # noqa: PLC0414 -- Native fixture registration.
++from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Original Writer fixture.
++from tests.unit.store.test_portal_recovery import _census, _publish
++from trader.admin.api import portal_recovery as recovery_api
++from trader.store.repos.portal_recovery import PortalRecoveryRepository
++from trader.sys.service import server
++from trader_dash import core
++from trader_domain import admin_wire
++from trader_domain import health_wire as hw
++from trader_domain import portal_recovery_wire as prw
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_MS, ManualClock
++
++if TYPE_CHECKING:
++    from collections.abc import AsyncIterator
++    from pathlib import Path
++
++    from trader.store.writer_thread import WriterThread
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original Linux Unix IPC")
++_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++
++class ObservedApi(recovery_api.PortalRecoveryReadApi):
++    def __init__(self, owner: WriterThread) -> None:
++        super().__init__(PortalRecoveryRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++        self.calls: list[tuple[int, prw.RecoveryReadRequestV2, int]] = []
++        self.mode: Literal["source", "late", "hold"] = "source"
++        self.entered, self.release = asyncio.Event(), asyncio.Event()
++
++    async def handle(
++        self, uid: int, request: prw.RecoveryReadRequestV2, *, deadline_ns: int
++    ) -> prw.RecoveryReadResponseV2:
++        self.calls.append((uid, request, deadline_ns))
++        self.entered.set()
++        if self.mode == "hold":
++            await reached(self.release)
++        result = await super().handle(uid, request, deadline_ns=deadline_ns)
++        if self.mode == "late":
++            assert isinstance(result, prw.RecoveryReadReplyV2)
++            original_clock = self.repository.owner.clock
++            assert isinstance(original_clock, ManualClock)
++            original_clock.advance_ns(deadline_ns - original_clock.monotonic_ns())
++        return result
++
++
++@dataclass
++class RecoveryCase:
++    service: server.CoreServer
++    client: core.PortalCoreClient
++    dispatcher: recovery_api.PortalRecoveryDispatcher
++    api: ObservedApi
++    admin: AdminSpy
++    hub: FakePublicHub
++    clients: list[asyncio.Task[prw.RecoveryReadResponseV2]] = field(default_factory=list)
++
++    async def quiesce(self) -> None:
++        if self.service._tasks:
++            async with asyncio.timeout(_WAIT_S):
++                await asyncio.gather(*tuple(self.service._tasks))
++        assert self.service.active_clients == 0
++        assert not self.service._writers
++
++
++@asynccontextmanager
++async def recovery_case(
++    tmp_path: Path,
++    patch: pytest.MonkeyPatch,
++    owner: WriterThread,
++    *,
++    composition: Literal["init", "bind", "absent"] = "init",
++    denied: bool = False,
++) -> AsyncIterator[RecoveryCase]:
++    uid = os.geteuid()
++    other = next(value for value in (0, 1002) if value != uid)
++    with patch.context() as roles:
++        # Expected role constants are DATA. Endpoint, SO_PEERCRED and EOF run unchanged.
++        roles.setattr(core, "_CORE_UID", uid)
++        roles.setattr(core, "_PORTAL_UID", uid)
++        roles.setattr(server, "CORE_PEER_UIDS", server.CORE_PEER_UIDS | {uid, other})
++        roles.setattr(admin_wire, "PORTAL_PEERS", admin_wire.PORTAL_PEERS | {uid, other})
++        specs = dict(admin_wire.PORTAL_VERB_SPECS)
++        key = admin_wire.PortalVerb.RECOVERY_OBSERVATIONS
++        specs[key] = replace(specs[key], peers=frozenset({other if denied else uid}))
++        original_policy = MappingProxyType(specs)
++        roles.setattr(admin_wire, "PORTAL_VERB_SPECS", original_policy)
++        roles.setattr(recovery_api, "PORTAL_VERB_SPECS", original_policy)
++        api = ObservedApi(owner)
++        dispatcher = recovery_api.PortalRecoveryDispatcher(api, request_wait_ns=_WAIT_NS)
++        admin, hub = AdminSpy(), FakePublicHub()
++        service = server.CoreServer(
++            hub,
++            health,
++            path=tmp_path / "core.sock",
++            socket_gid=os.getgid(),
++            allowed_uids=frozenset({uid}),
++            admin=admin,
++            portal_recovery=dispatcher if composition == "init" else None,
++        )
++        if composition == "bind":
++            service.bind_portal_recovery(dispatcher)
++        await service.start()
++        value = RecoveryCase(
++            service, core.PortalCoreClient(service.path), dispatcher, api, admin, hub
++        )
++        try:
++            yield value
++        finally:
++            try:
++                api.release.set()
++                await value.client.close()
++            finally:
++                dispatcher.close()
++                await service.close()
++                if value.clients:
++                    async with asyncio.timeout(_WAIT_S):
++                        await asyncio.gather(*value.clients, return_exceptions=True)
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize("composition", ["init", "bind"])
++@pytest.mark.parametrize("populated", [False, True])
++async def test_original_core_reads_exact_source_and_known_empty_without_side_effects(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    owner: WriterThread,
++    composition: Literal["init", "bind"],
++    populated: bool,
++) -> None:
++    published = _publish(owner) if populated else None
++    before = _census(owner)
++    async with recovery_case(tmp_path, monkeypatch, owner, composition=composition) as value:
++        request = _request()
++        deadline = owner.clock.monotonic_ns() + _WAIT_NS
++        response = await value.client.read_recovery(request)
++        assert isinstance(response, prw.RecoveryReadReplyV2)
++        assert response.query == request.query
++        assert len(response.rows) == int(populated)
++        if published is not None:
++            assert response.rows[0].event_id == published[1][0]
++            assert response.rows[0].audit_sequence == published[0]
++            assert response.rows[0].observation.power is None
++        assert value.api.calls == [(os.geteuid(), request, deadline)]
++        assert value.admin.calls == []
++        assert value.hub.health_reads == 0
++        assert _census(owner) == before
++        await value.quiesce()
++        client_quiescent(value.client)
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize("denial", ["peer", "absent"])
++async def test_uncomposed_and_unadmitted_reads_do_not_reach_source_or_admin(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread, denial: str
++) -> None:
++    async with recovery_case(
++        tmp_path,
++        monkeypatch,
++        owner,
++        composition="absent" if denial == "absent" else "init",
++        denied=denial == "peer",
++    ) as value:
++        result = await value.client.read_recovery(_request())
++        assert isinstance(result, prw.RecoveryReadRefusedV2)
++        assert result.detail == ("PEER_REFUSED" if denial == "peer" else "SOURCE_UNAVAILABLE")
++        assert not value.api.calls
++        assert not value.admin.calls
++        await value.quiesce()
++
++
++@pytest.mark.asyncio
++@pytest.mark.parametrize(
++    "change",
++    [{"v": 1}, {"v": True}, {"book": "LIVE"}, {"verb": "recovery.resume"}, {"actor": "HUMAN"}],
++)
++async def test_known_recovery_family_never_falls_back_to_another_decoder(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    owner: WriterThread,
++    change: dict[str, object],
++) -> None:
++    async with recovery_case(tmp_path, monkeypatch, owner) as value:
++        body = canonical_bytes({**_request().model_dump(mode="python"), **change})
++        frame = len(body).to_bytes(hw.FRAME_HEADER_BYTES, "big") + body
++        response = hw.decode_reply(await exchange(value.service.path, frame))
++        assert isinstance(response, hw.ErrorReply)
++        assert response.code == "BAD_REQUEST"
++        assert not value.api.calls
++        assert not value.admin.calls
++        await value.quiesce()
++
++
++@pytest.mark.asyncio
++async def test_completed_original_projection_cannot_extend_its_native_deadline(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread
++) -> None:
++    _publish(owner)
++    async with recovery_case(tmp_path, monkeypatch, owner) as value:
++        value.api.mode = "late"
++        before = owner.clock.monotonic_ns()
++        response = await value.client.read_recovery(_request())
++        assert isinstance(response, prw.RecoveryReadRefusedV2)
++        assert response.detail == "SOURCE_UNAVAILABLE"
++        assert owner.clock.monotonic_ns() == before + _WAIT_NS
++        await value.quiesce()
++
++
++@pytest.mark.asyncio
++async def test_client_cancellation_closes_original_exchange_and_owner_is_settled(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, owner: WriterThread
++) -> None:
++    _publish(owner)
++    async with recovery_case(tmp_path, monkeypatch, owner) as value:
++        value.api.mode = "hold"
++        request = asyncio.create_task(value.client.read_recovery(_request()))
++        value.clients.append(request)
++        await reached(value.api.entered)
++        request.cancel()
++        with pytest.raises(asyncio.CancelledError):
++            await request
++        client_quiescent(value.client)
++        value.api.release.set()
++        await value.quiesce()
++        assert not owner.closed

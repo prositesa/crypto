@@ -82,6 +82,8 @@ class EffectivePolicy:
     The policy owner supplies the native reference/hash. The desk invents no hash recipe.
     The projection must include the effective criteria after every active demotion pin;
     an omitted or stale value cannot be replaced with the request or a default here.
+    The two historical actual-account bound aliases are separate financial DATA,
+    excluded from shared criterion fingerprints; their real owner still gates LIVE.
     min_n_floor is the same owner's current class-C inv.evidence.min_n_floor;
     it is an independent argument, outside the H-policy maps and demotion pins.
     """

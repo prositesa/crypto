@@ -28,6 +28,7 @@ from tests.unit.store.test_lab import lab_migration, lab_owner
 from trader.learn.lab.jobs import LabCoordinator
 from trader.learn.lab.spool import FileLabSpool
 from trader.learn.retune import (
+    RetuneRun,
     RetuneRuntimeError,
     RetuneStudyRuntime,
     prepare_retune_batch,
@@ -41,6 +42,7 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.lab_ledger import FailedTrial, GridPoint, Registration
+from trader_domain.lab_result_document import BatchResultDocument
 from trader_domain.lab_retune_design import RetuneStudyDesign
 from trader_domain.lab_retune_gate import RetuneGatePolicy, StudyNumbers
 from trader_domain.lab_retune_grid import RetuneAxis, RetuneGrid, retune_grid
@@ -193,6 +195,38 @@ def original_spool(tmp_path: Path, retired: list[str]) -> FileLabSpool:
     return make_spool(root, lambda batch: retired.append(batch.batch_id))
 
 
+def _record_failed_study_document(
+    spool: FileLabSpool,
+    run: RetuneRun,
+    execution: RetuneExecution,
+    policy: RetuneGatePolicy,
+) -> tuple[RetuneStudyResult, BatchResultDocument]:
+    """Retain the original failure roster and form its one L0 study document."""
+    batch = run.batch
+    failures: list[EvaluationFailure] = []
+    for outcome in execution.outcomes:
+        assert isinstance(outcome, FailedTrial)
+        spool.record_failure(batch.batch_id, outcome)
+        failures.append(EvaluationFailure(candidate_id=outcome.job.trial_ref, code=outcome.reason))
+    assert spool.failures(batch.batch_id) == execution.outcomes
+    result = reduce_study(
+        run.plan,
+        run.grid,
+        tuple(failures),
+        StudyNumbers(pbo=None, candidate_count=0, no_edge=None, cost_multiple=Decimal(2)),
+        policy,
+    )
+    assert batch.source is not None
+    document = build_retune_study_document(
+        batch_id=batch.batch_id,
+        registration_source=batch.source,
+        jobs=batch.jobs,
+        outcomes=execution.outcomes,
+        result=result,
+    )
+    return result, document
+
+
 def _assert_retune_restart(  # noqa: PLR0913 -- Original restart inputs.
     *,
     data_dir: Path,
@@ -267,8 +301,7 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
     with descriptors(tmp_path) as (template, _):
         batch, plan, grid, recording = prepared(template.deadline_utc_ns)
         started = runtime.start(batch)
-        assert started.plan == plan
-        assert started.grid == grid
+        assert (started.plan, started.grid) == (plan, grid)
         assert started.committed is None
         assert spool.batch(batch.batch_id) == batch
         assert repository.get(batch.batch_id).stages == ("SPOOLED",)
@@ -310,27 +343,8 @@ def test_actual_worker_failure_commit_restart_and_original_spool_recovery(
         assert observed.deadline_utc_ns == batch.deadline_utc_ns
         assert observed.deadline_mono_ns == PROCESSING_DEADLINE
         assert observed.delivery_deadline_mono_ns == template.delivery_deadline_mono_ns
-        failed_evaluations: list[EvaluationFailure] = []
-        for outcome in execution.outcomes:
-            assert isinstance(outcome, FailedTrial)
-            spool.record_failure(batch.batch_id, outcome)
-            failed_evaluations.append(EvaluationFailure(outcome.job.trial_ref, outcome.reason))
-        assert spool.failures(batch.batch_id) == execution.outcomes
-        # Reduce the actual failed roster once; no numeric success or eligible proposal is made.
-        result = reduce_study(
-            plan,
-            grid,
-            tuple(failed_evaluations),
-            StudyNumbers(pbo=None, candidate_count=0, no_edge=None, cost_multiple=Decimal(2)),
-            gate_policy,
-        )
-        assert batch.source is not None
-        result_document = build_retune_study_document(
-            batch_id=batch.batch_id,
-            registration_source=batch.source,
-            jobs=batch.jobs,
-            outcomes=execution.outcomes,
-            result=result,
+        result, result_document = _record_failed_study_document(
+            spool, started, execution, gate_policy
         )
 
     def interrupted_after_commit() -> None:

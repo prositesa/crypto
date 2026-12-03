@@ -1,0 +1,93 @@
+{
+  "base": "7f0cf8417d819c3a0268d98570f7ffe727c59f2f",
+  "prerequisite": {
+    "patch_sha256": "4b1d1b96ab204b7483e9a32926fe59278f09b0c97df8563702c7a832e3c29d80",
+    "manifest_sha256": "240be784d918d787d3058decb816a758929a5376668e09e7256863708d463713"
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\original-window-timed-book-7f0c",
+  "patch": {
+    "sha256": "b65222f24594e56a34d362d82a32d0cf478593b2f51102ffcdc5843cac41062a",
+    "bytes": 16631
+  },
+  "paths": {
+    "src/trader/agent/brain/cycle.py": {
+      "before": "1c36fafce8bb2b2b490bde60243bd817fdf343d61e7e6eb1205dfab2af21689c",
+      "after": "e23653438d7ff963c2d2d2710a0c3d6475ed0a9f4980c6bce6b427ef1041cdc0",
+      "before_bytes": 54475,
+      "after_bytes": 53592
+    },
+    "src/trader/agent/brain/discussion_engine.py": {
+      "before": "676b080b8250d497f921d5311c908bd1ac4f055a92c7dcd1369b580788d15bba",
+      "after": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+      "before_bytes": 63539,
+      "after_bytes": 63319
+    },
+    "tests/unit/brain/test_ensemble_modes.py": {
+      "before": "0c668fa530835491d5b94f822785b3fb4a6f1945f47f193c0a84aa74194c4ef1",
+      "after": "586e8a74665e346749189b3131291aad0bcc6d4b0a5902e8b9668b975e3b1bd7",
+      "before_bytes": 18488,
+      "after_bytes": 22166
+    },
+    "tests/unit/service/paper_v3_fixture.py": {
+      "before": "bc04ffde57a1baf673bb7ce040a98fc4f83575d0ee6073e3ed04f1d1dae5873b",
+      "after": "c4de6a7e6b64b70bf19f35a7626a7a68e9e2f4b6f55590419588525141bc33b8",
+      "before_bytes": 39916,
+      "after_bytes": 40312
+    }
+  },
+  "contracts": {
+    "admission_order": "Retain market baseline capture first. Persist existing durable no-route and MODE holds before a native bracket or AI pair attempt. Existing recorded/recovery branch returns before invoking any pair.",
+    "timed_parent": "Only a configured mode/routing selection with installed handoff preserves the original max(F,D) parent; PREDICT_ONLY and PAPER share the same timing rule. Missing marks do not shrink D. No qualifying handoff retains F. No new sample used for market baseline, deadline renewal, independent clock, or native owner.",
+    "budget": "No Runtime/debit/current-domain/update of old rows in this patch. Existing P9 compatibility and old windows are separate dependencies.",
+    "book": "Timed Opening uses actual original_final_book of its exact linked START, and reads join the same field. Existing untimed reader/compiler fallback remains. Existing final_origin/HUMAN PAPER owner and strict financial authority stay unchanged.",
+    "fixture": "Opt-in AiBook.PREDICT_ONLY leaves genuine default settings and current probes; final_schema explicitly selects the expected actual delivered request schema, default remains FINAL2. Native unit transport uses existing actual publisher and read-back, no paid request or open sockets."
+  },
+  "prepared_controls": [
+    "tests/unit/brain/test_ensemble_modes.py::test_actual_timed_skip_precedes_window_capture_when_no_route_is_admitted[no-ready-route]",
+    "tests/unit/brain/test_ensemble_modes.py::test_actual_timed_skip_precedes_window_capture_when_no_route_is_admitted[single-hold]"
+  ],
+  "dependent_control": "Genuine PREDICT_ONLY FINAL1/full bound clock window is EXIT's dedicated new direct test. EXIT's factory compiler/handoff is a separate required patch.",
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 5 source files\r\n",
+      "stderr": ""
+    },
+    "checked_paths": {
+      "src/trader/agent/brain/cycle.py": "e23653438d7ff963c2d2d2710a0c3d6475ed0a9f4980c6bce6b427ef1041cdc0",
+      "src/trader/agent/brain/discussion_engine.py": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+      "tests/unit/brain/test_ensemble_modes.py": "586e8a74665e346749189b3131291aad0bcc6d4b0a5902e8b9668b975e3b1bd7",
+      "tests/unit/service/paper_v3_fixture.py": "c4de6a7e6b64b70bf19f35a7626a7a68e9e2f4b6f55590419588525141bc33b8"
+    },
+    "compile": {
+      "exit": 0,
+      "paths": [
+        "src/trader/agent/brain/cycle.py",
+        "src/trader/agent/brain/discussion_engine.py",
+        "tests/unit/brain/test_ensemble_modes.py",
+        "tests/unit/service/paper_v3_fixture.py"
+      ]
+    },
+    "first_route_only_mypy": {
+      "exit": 1,
+      "reason": "cycle.py:1032 assigned OriginalDeadlineV1|None to inferred OriginalDeadlineV1",
+      "resolution": "Declare optional original typed variable before timed/legacy assignment."
+    },
+    "first_format": {
+      "exit": 1,
+      "resolution": "Ruff format only to wrap tests and flatten fitting condition. AST declarations unchanged."
+    }
+  },
+  "apply_readback": "Forward/reverse verified raw LF bytes with per-command core.autocrlf=false. First run used host CRLF checkout conversion; normalized contents matched every postimage.",
+  "status": "CACHE_ONLY / UNAPPLIED / LINUX_UNRUN / NATIVE_UNRUN"
+}

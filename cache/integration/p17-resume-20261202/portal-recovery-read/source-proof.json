@@ -1,0 +1,73 @@
+{
+  "status": "SOURCE_READY_STATIC_ONLY_UNCOMMITTED",
+  "claim_head": "496ec8b8147a05e0074b2e9823ab673aaf8c4971",
+  "observed_head": "3a4ea0beb558f45310fec0aef925faccca6c2023",
+  "files": [
+    {
+      "path": "src/trader/store/repos/portal_recovery.py",
+      "sha256": "43455b18725a67feebb958bdfc2afca931d19496b849de6814eae171acf3c1b4",
+      "bytes": 13621,
+      "controls": []
+    },
+    {
+      "path": "tests/unit/store/test_portal_recovery.py",
+      "sha256": "4dcc11a01cfb1722e4bedbf1a6e47cdc84072bd19cf9057e166ebf98cecc15dd",
+      "bytes": 18025,
+      "controls": [
+        "test_original_publications_preserve_exact_bytes_refs_and_read_without_effects",
+        "test_known_empty_is_only_a_verified_empty_publication_list",
+        "test_dual_cut_seq_paging_retains_ties_and_opaque_duplicates_across_new_events",
+        "test_native_verified_prefix_is_reused_instead_of_full_replay_each_page",
+        "test_audited_foreign_book_or_context_never_becomes_recovery_source",
+        "test_native_outbox_decoder_refuses_admitted_malformed_stored_rows",
+        "test_original_append_only_outbox_trigger_stays_enforced",
+        "test_body_and_complete_source_page_limits_precede_native_outbox_decode",
+        "test_resource_limit_can_be_reduced_at_the_same_original_cursor",
+        "test_query_resource_values_are_native_and_bounded",
+        "test_cursor_binds_both_native_cuts_and_its_exact_last_outbox_audit_pair",
+        "test_original_absolute_deadline_is_checked_after_genuine_native_decode",
+        "test_caller_cancel_settles_same_actual_reader_and_preserves_late_audit_identity",
+        "test_actual_owner_close_retires_reader_before_its_error_returns"
+      ]
+    }
+  ],
+  "patch_sha256": "27e0d8509373434a23f0e5398364306e20890436161c86cd7b32c31be8bbd912",
+  "measured_source": {
+    "publisher_commit": "a7885b0c4f",
+    "publisher_path": "src/trader/store/repos/recovery_observation.py",
+    "publisher_sha256": "d85d04ca6976ef5264465f6aee43d94214ec16ba80c36ca4b47a25273c18b960",
+    "publisher_adoption": "ABSENT; no producer IO/service acceptance asserted",
+    "context": "Core / recovery / PAPER; RECOVERY_OBSERVATION audit action and outbox kind, native optional context columns None",
+    "outbox": "Original events.read_events verifies canonical payload, stored hash, derived event_id, and exact audited payload association. Native seq is paging order; no opaque recovery/publication-id uniqueness assumption.",
+    "prefix": "Original ReaderThread supplies NativeAuditPrefix; AuditLog.verify_new reuses verified native prefix or genuine original fallback. No per-page full census/new cache/reader.",
+    "lifetime": "Original ReaderThread.run returns immediately if its task is cancelled; outer same-task shield/settle instead preserves physical _work finally cleanup and late error beside original caller cancellation."
+  },
+  "api": {
+    "constructor": "PortalRecoveryRepository(owner: WriterThread, *, timeout_ms: int)",
+    "read": "async read(query: RecoveryReadQuery, *, deadline_ns: int) -> RecoveryReadPage",
+    "cut": "RecoveryReadCut(audit_sequence, row_hash, outbox_sequence)",
+    "cursor": "RecoveryReadCursor(cut, after_outbox_sequence, after_audit_sequence); page limit is not part of fact scope",
+    "query": "RecoveryReadQuery(limit=64, cursor=None)",
+    "row": "RecoveryPublication(outbox_sequence,event_id,audit_sequence,audit_row_hash,audit_utc_ns,outbox_utc_ns,payload_sha256,payload: bytes)",
+    "page": "RecoveryReadPage(as_of_utc_ns,cut,rows,next_cursor)",
+    "limit": "PortalRecoveryLimitError(PORTAL_RECOVERY_LIMIT); complete source page refused, no truncation/skip"
+  },
+  "bounds": "Metadata and stored payload byte counts before native event decoding; exact native reference metadata + raw stored payload bound <= original MAX_FRAME_BYTES 262144. This source-page representation is not a guessed future transport envelope; actual L2 exact encoding/frame/deadline remains OPEN.",
+  "cut": "Actual verified audit head/hash and SQL MAX(event_outbox.seq) captured together on same native snapshot. Continuation validates both original boundaries and exact last outbox/audit pair; new publications excluded from original cut.",
+  "static": {
+    "compile": "PASS2",
+    "ruff_check": "PASS2 --no-cache",
+    "ruff_format": "PASS2 --no-cache --check",
+    "mypy": "PASS2 --no-incremental --cache-dir nul --follow-imports=silent (configured strict)",
+    "whitespace": "PASS2",
+    "tests": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "limitations": [
+    "Unit fixture uses original audited Core FULL/outbox operations with public DATA; original P19 retained recovery producer remains unadopted.",
+    "Known empty refers only to a verified empty publication list; no flat positions, S11, epoch, resume authority or financial health is inferred.",
+    "Future typed Sys codec/wire/L2 API/current peer/factory/route/observer composition remains OPEN.",
+    "Native derived event_id plus existing UNIQUE means same-kind/same-audit/same-payload duplicates cannot coexist; causal ties control uses genuine different outbox kinds under one audit row without disabling schema/triggers."
+  ],
+  "execution": "Only named two tracked source leaves written; no other source edits, tests, runtime, SSH, Linux, Node, Docker, Git writes or sync."
+}

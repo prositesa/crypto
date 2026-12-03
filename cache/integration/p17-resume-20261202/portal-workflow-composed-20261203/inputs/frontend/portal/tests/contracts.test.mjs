@@ -1,0 +1,689 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { parseJson, PayloadRefused, decodeDiscussions, decodeFrame, advance, emptyStream, PortalReadClient, decodeMarketPage, decodeMarketDetail, readTiming, transportBoundMs, displayAgeMs, freshnessStatus, expiryDelayMs, PortalStream } from "../.build/contracts.mjs";
+import { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObservationAgeMs } from "../.build/contracts.mjs";
+import { exchangeSymbol, text } from "../.build/contracts.mjs";
+import { learningQuery, learningPath, decodeLearning } from "../.build/contracts.mjs";
+import { learningSourceMarkup } from "../.build/contracts.mjs";
+
+const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
+const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
+assert.notEqual(journalWait, null);
+const FUNCTIONAL_JOURNAL_WAIT_MS = Number(journalWait[1].replaceAll("_", ""));
+
+test("original int64 nanoseconds retain their exact value", () => {
+  assert.equal(parseJson('{"at_utc_ns":9007199254740993}').at_utc_ns, 9007199254740993n);
+});
+test("duplicate keys are refused at every depth", () => {
+  for (const source of ['{"v":1,"v":1}', '{"a":{"x":0,"x":1}}', '{"__proto__":{},"__proto__":{}}']) assert.throws(() => parseJson(source), PayloadRefused);
+});
+test("JSON numbers cannot smuggle financial binary floats or overflow", () => {
+  for (const source of ["1.5", "1e4", "NaN", "Infinity", "9223372036854775808", "-0", "01", "[1,]", '{"x":1,}']) assert.throws(() => parseJson(source), PayloadRefused);
+  assert.equal(parseJson('"1.5"'), "1.5");
+});
+test("null, false and a known zero remain distinct", () => {
+  assert.deepEqual(parseJson('[null,false,0]'), [null, false, 0]);
+});
+test("payload and nesting bounds refuse before consumer rendering", () => {
+  assert.throws(() => parseJson('"' + "x".repeat(262_144) + '"'), PayloadRefused);
+  assert.throws(() => parseJson("[".repeat(34) + "0" + "]".repeat(34)), PayloadRefused);
+  assert.throws(() => parseJson('"\\ud800"'), PayloadRefused);
+});
+const encode = value => JSON.stringify(value);
+const hello = () => decodeFrame(encode({ v: 1, kind: "hello", topic: "stream", seq: 7, as_of_ms: 0, epoch: "sourceA", topics: ["account"] }));
+const snapshot = seq => decodeFrame(encode({ v: 1, kind: "snapshot", topic: "account", seq, as_of_ms: 0, rows: [] }));
+const delta = seq => decodeFrame(encode({ v: 1, kind: "delta", topic: "account", seq, as_of_ms: 0, rows: [[["id", "owned-row"]]] }));
+
+test("first frame must be hello and event id binds original epoch and sequence", () => {
+  assert.throws(() => advance(emptyStream(), snapshot(7), "sourceA.7"), PayloadRefused);
+  assert.throws(() => advance(emptyStream(), hello(), "sourceB.7"), PayloadRefused);
+  const state = advance(emptyStream(), hello(), "sourceA.7");
+  assert.equal(state.epoch, "sourceA"); assert.equal(state.seq, 7n); assert.equal(state.ready.size, 0);
+});
+test("fresh snapshot precedes every delta, including after a resync", () => {
+  let state = advance(emptyStream(), hello(), "sourceA.7");
+  assert.throws(() => advance(state, delta(8), "sourceA.8"), PayloadRefused);
+  state = advance(state, snapshot(8), "sourceA.8");
+  state = advance(state, delta(9), "sourceA.9");
+  assert.ok(state.ready.has("account"));
+  const resync = decodeFrame(encode({ v: 1, kind: "resync", topic: "account", seq: 10, as_of_ms: 0, reason: "SOURCE_RESTARTED" }));
+  state = advance(state, resync, "sourceA.10");
+  assert.equal(state.ready.size, 0);
+  assert.throws(() => advance(state, delta(11), "sourceA.11"), PayloadRefused);
+});
+test("duplicate, skipped, reversed and second hello frames cannot advance a stream", () => {
+  const state = advance(emptyStream(), hello(), "sourceA.7");
+  for (const seq of [6, 7, 9]) assert.throws(() => advance(state, snapshot(seq), `sourceA.${seq}`), PayloadRefused);
+  assert.throws(() => advance(state, hello(), "sourceA.7"), PayloadRefused);
+});
+test("stream rows have unique fields and reject unknown wire keys", () => {
+  assert.throws(() => decodeFrame(encode({ v: 1, kind: "snapshot", topic: "account", seq: 8, as_of_ms: 0, rows: [[["balance", "1"], ["balance", "2"]]] })), PayloadRefused);
+  assert.throws(() => decodeFrame(encode({ v: 1, kind: "heartbeat", topic: "stream", seq: 8, as_of_ms: 0, extra: true })), PayloadRefused);
+});
+test("a new epoch starts with no ready topic from the old connection", () => {
+  let old = advance(emptyStream(), hello(), "sourceA.7");
+  old = advance(old, snapshot(8), "sourceA.8");
+  const restarted = decodeFrame(encode({ v: 1, kind: "hello", topic: "stream", seq: 1, as_of_ms: 0, epoch: "sourceB", topics: ["account"] }));
+  const state = advance(emptyStream(), restarted, "sourceB.1");
+  assert.equal(old.ready.size, 1); assert.equal(state.ready.size, 0);
+});
+function discussionEnvelope() {
+  return { projection: "private-discussion/v1", view: {
+    source_entry_count: 1, source_tip_hash: "a".repeat(64), total: 1, rows: [{
+      episode_id: "epi_" + "0".repeat(26), cycle_id: "cyc_" + "0".repeat(26), symbol: "BTCUSDT", pack_ref: "pk_" + "0".repeat(16), opening: null,
+      decision: { source_record_hash: "b".repeat(64), at_utc_ns: 1, version: 2, decision_id: "dec_" + "0".repeat(26), mode: null, book: "PAPER", published: null, episode_opened_record_hash: null, final_call_record_hash: null,
+        outcome: { pack_ref: "pk_" + "0".repeat(16), symbol: "BTCUSDT", kind: "NO_DECISION", action: null, source: null, reason: "AI_UNAVAILABLE", final: null, votes: [], blocking: [], relieved_by: null },
+      },
+    }],
+  } };
+}
+test("a valid empty journal is distinct from an unavailable or inconsistent journal", () => {
+  const value = { projection: "private-discussion/v1", view: { source_entry_count: 0, source_tip_hash: "a".repeat(64), total: 0, rows: [] } };
+  assert.equal(decodeDiscussions(parseJson(encode(value))).rows.length, 0);
+  value.view.total = 1;
+  assert.throws(() => decodeDiscussions(parseJson(encode(value))), PayloadRefused);
+});
+test("PAPER legacy NO_DECISION stays PAPER and never becomes a filled trade", () => {
+  const view = decodeDiscussions(parseJson(encode(discussionEnvelope())));
+  assert.equal(view.rows[0].book, "PAPER");
+  assert.equal(view.rows[0].kind, "NO_DECISION");
+  assert.equal(view.rows[0].action, null);
+  assert.equal(view.rows[0].source, null);
+});
+test("scope mismatch, fabricated publication and a LIVE legacy book are refused", () => {
+  const scope = discussionEnvelope(); scope.view.rows[0].decision.outcome.symbol = "ETHUSDT";
+  const publication = discussionEnvelope(); publication.view.rows[0].decision.published = true;
+  const live = discussionEnvelope(); live.view.rows[0].decision.book = "LIVE";
+  for (const value of [scope, publication, live]) assert.throws(() => decodeDiscussions(parseJson(encode(value))), PayloadRefused);
+});
+
+// Source monotonic readings and browser readings deliberately have unrelated origins.
+function marketSource({ verdictNs = 18_000_000_000, markNs = 19_999_000_000 } = {}) {
+  const record = {
+    symbol: "BTCUSDT", pair: "BTCUSDT", venue: "USD_M", contract_type_raw: "PERPETUAL",
+    status_raw: "TRADING", underlying_raw: "COIN", base_asset: "BTC", quote_asset: "USDT", margin_asset: "USDT",
+    tick_size: "0.1", step_size: "0.001", min_price: "0", max_price: "0", contract_size: null,
+    delivery_ms: null, onboard_ms: null, percent_price_up: null, percent_price_down: null,
+    min_notional: null, contract_value: null,
+  };
+  const mark = { symbol: "BTCUSDT", mark: "16", index: "16", next_funding_ms: 28_800_000,
+    event_ms: 0, source: "STREAM", estimated_settle: null, funding_rate: "0", venue_tag: null };
+  return {
+    record,
+    snapshot: { record, top: null, top_received_mono_ns: null, top_throttled: false, mark,
+      mark_received_mono_ns: markNs, session: null, session_received_mono_ns: null,
+      book_state: "EMPTY", book_last_update_id: null },
+    verdict: { symbol: "BTCUSDT", family: "CRYPTO_PERPETUAL", session_group: "NONE", state: "FRESH", own_state: "FRESH",
+      excluded: false, provisional: false, inputs: [], reasons: [], gate_open: false, ntc_codes: [],
+      as_of_mono_ns: verdictNs, book_judged: false },
+    ticker24h: null,
+  };
+}
+function marketReply(options) {
+  return { v: 1, request_id: "http", verb: "trade.universe", page: {
+    as_of_mono_ns: 20_000_000_000, revision: 1, rows: [marketSource(options)], next_after: null,
+  } };
+}
+function detailReply() {
+  const bar = (open, closed) => ({ symbol: "BTCUSDT", timeframe: "1m", kind: "TRADE", source: "STREAM",
+    open_time_ms: open, close_time_ms: open + 59_999, open: "16", high: "17", low: "15", close: "16",
+    volume: "1", quote_volume: "16", trades: 1, taker_buy_volume: "0", taker_buy_quote_volume: "0", closed });
+  return { v: 1, request_id: "http", verb: "trade.detail", symbol: "BTCUSDT", detail: {
+    as_of_mono_ns: 20_000_000_000, selection: "SELECTED", ...marketSource(),
+    open_interest: null, book: null, book_verified_mono_ns: null,
+    closed_candles: [bar(0, true)], forming_candle: bar(60_000, false),
+    candle_observed_mono_ns: 18_000_000_000, forming_received_mono_ns: 19_000_000_000, recent_trades: [],
+  } };
+}
+test("an HTTP read retains request start through complete body/decode instead of starting age at publication", async () => {
+  let browserNow = 300;
+  const client = new PortalReadClient(5_000, {
+    now: () => browserNow,
+    fetch: async input => {
+      assert.equal(input, "/api/v1/market/symbols?limit=64");
+      const body = new ReadableStream({ start(controller) {
+        browserNow = 3_700;
+        controller.enqueue(new TextEncoder().encode(encode(marketReply())));
+        controller.close();
+      } });
+      return new Response(body, { status: 200, headers: { "content-type": "application/json" } });
+    },
+  });
+  const read = await client.markets();
+  assert.deepEqual(read.timing, { startedMonoMs: 300, receivedMonoMs: 3_700 });
+  assert.equal(read.value.rows[0].mark.value, "16");
+  // Independent publication is 100 ms after receipt; a later label tick cannot
+  // discard the 3,400 ms already spent inside the request.
+  const age = displayAgeMs(read.value.rows[0].mark.sourceAgeMs, read.timing, 3_800, true);
+  assert.equal(age, 3_501n);
+  assert.equal(freshnessStatus(age), "stale");
+});
+test("the original verdict age survives a fast HTTP read and cannot present an old FRESH verdict as current", () => {
+  const page = decodeMarketPage(parseJson(encode(marketReply({ verdictNs: 15_500_000_000 }))));
+  assert.equal(page.rows[0].quality, "FRESH");
+  assert.equal(page.rows[0].qualityAgeMs, 4_500n);
+  assert.equal(displayAgeMs(page.rows[0].qualityAgeMs, readTiming(200, 205), 210, true), 4_510n);
+  assert.equal(freshnessStatus(displayAgeMs(page.rows[0].qualityAgeMs, readTiming(200, 205), 210, true)), "stale");
+});
+test("fractional source, HTTP and publication intervals round conservatively at the existing stale boundary", () => {
+  const page = decodeMarketPage(parseJson(encode(marketReply({ markNs: 17_002_000_000 }))));
+  const timing = readTiming(100.25, 100.5);
+  assert.equal(transportBoundMs(timing), 1n);
+  const age = displayAgeMs(page.rows[0].mark.sourceAgeMs, timing, 100.75, true);
+  assert.equal(age, 3_000n);
+  assert.equal(freshnessStatus(age), "stale");
+  const fractionalSource = decodeMarketPage(parseJson(encode(marketReply({ markNs: 19_999_999_999 }))));
+  assert.equal(fractionalSource.rows[0].mark.sourceAgeMs, 1n);
+});
+test("forming candles age from their own receipt while closed history remains explicitly historical", () => {
+  const detail = decodeMarketDetail(parseJson(encode(detailReply())), "BTCUSDT");
+  assert.equal(detail.candleAgeMs, 1_000n);
+  assert.equal(detail.candles[0].closed, true);
+  assert.equal(detail.candles[1].closed, false);
+  const timing = readTiming(40, 45);
+  assert.equal(freshnessStatus(displayAgeMs(detail.candleAgeMs, timing, 50, true)), "fresh");
+  assert.equal(freshnessStatus(displayAgeMs(detail.candleAgeMs, timing, 2_040, true)), "stale");
+  assert.equal(freshnessStatus(displayAgeMs(detail.candleAgeMs, timing, 50, false)), "unknown");
+  assert.equal(freshnessStatus(displayAgeMs(detail.candleAgeMs, timing, 8_000, true)), "stale");
+  assert.equal(detail.candles[0].close, "16");
+  assert.equal(detail.candles[0].closed, true);
+});
+test("a disconnect or regressed browser clock is UNKNOWN; reconnect does not refresh the source receipt", () => {
+  const timing = readTiming(7, 10);
+  assert.equal(displayAgeMs(1n, timing, 9, true), null);
+  assert.equal(displayAgeMs(1n, timing, 11, false), null);
+  assert.equal(freshnessStatus(displayAgeMs(1n, timing, 4_000, true)), "stale");
+  assert.equal(expiryDelayMs(2_999n), 1);
+  assert.equal(expiryDelayMs(3_000n), null);
+  assert.equal(expiryDelayMs(null), null);
+});
+
+function deferred() {
+  let resolve;
+  const promise = new Promise(done => { resolve = done; });
+  return { promise, resolve: () => resolve() };
+}
+const eventLoopTurn = () => new Promise(resolve => setImmediate(resolve));
+function browserScope(fetcher) {
+  const document = new EventTarget(); document.hidden = false;
+  const window = new EventTarget();
+  const values = { document, window, navigator: { onLine: true }, fetch: fetcher };
+  const prior = new Map();
+  for (const [name, value] of Object.entries(values)) {
+    prior.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
+    Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
+  }
+  return { document, window, restore() {
+    for (const [name, descriptor] of prior) {
+      if (descriptor === undefined) delete globalThis[name];
+      else Object.defineProperty(globalThis, name, descriptor);
+    }
+  } };
+}
+function streamEvent(frame, epoch = "sourceA") {
+  return `id: ${epoch}.${frame.seq}\ndata: ${encode(frame)}\n\n`;
+}
+const streamHello = () => ({ v: 1, kind: "hello", topic: "stream", seq: 7, as_of_ms: 0, epoch: "sourceA", topics: ["account"] });
+const streamSnapshot = () => ({ v: 1, kind: "snapshot", topic: "account", seq: 8, as_of_ms: 0, rows: [[["id", "original-snapshot"]]] });
+const streamPolicy = { clientDeadMs: FUNCTIONAL_JOURNAL_WAIT_MS, reconnectDelaysMs: [FUNCTIONAL_JOURNAL_WAIT_MS] };
+
+test("onFrame stop prevents connected and all later frames already buffered in the same chunk", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const cancelled = deferred(), frames = [], states = [];
+  let signal;
+  const body = new ReadableStream({
+    start(controller) { controller.enqueue(new TextEncoder().encode(streamEvent(streamHello()) + streamEvent(streamSnapshot()))); },
+    cancel() { cancelled.resolve(); },
+  });
+  const browser = browserScope(async (_input, init) => {
+    signal = init.signal;
+    return new Response(body, { headers: { "content-type": "text/event-stream" } });
+  });
+  const stream = new PortalStream({ topics: ["account"], policy: streamPolicy,
+    onFrame(frame) { frames.push(frame.kind); stream.stop(); }, onState(state) { states.push(state); },
+  });
+  try {
+    stream.start();
+    await cancelled.promise;
+    await eventLoopTurn();
+    assert.deepEqual(frames, ["hello"]);
+    assert.deepEqual(states, ["connecting", "stopped"]);
+    assert.equal(signal.aborted, true);
+    assert.equal(body.locked, false);
+  } finally {
+    stream.stop();
+    await eventLoopTurn();
+    browser.restore();
+  }
+});
+
+test("a late buffered read from the old generation cannot publish into a restarted connection", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const oldConnected = deferred(), newConnected = deferred(), oldCancelled = deferred();
+  const frames = [], states = [], bodies = [];
+  let oldController, calls = 0, connectedCount = 0;
+  const browser = browserScope(async (_input, init) => {
+    const index = ++calls;
+    const body = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(streamEvent(streamHello())));
+        if (index === 1) oldController = controller;
+        else init.signal.addEventListener("abort", () => { try { controller.close(); } catch { /* Already cancelled by the test's owner. */ } }, { once: true });
+      },
+      cancel() { if (index === 1) oldCancelled.resolve(); },
+    });
+    bodies.push(body);
+    return new Response(body, { headers: { "content-type": "text/event-stream" } });
+  });
+  const stream = new PortalStream({ topics: ["account"], policy: streamPolicy,
+    onFrame(frame) { frames.push(frame.kind); },
+    onState(state) {
+      states.push(state);
+      if (state === "connected") {
+        connectedCount += 1;
+        if (connectedCount === 1) oldConnected.resolve();
+        if (connectedCount === 2) newConnected.resolve();
+      }
+    },
+  });
+  try {
+    stream.start();
+    await oldConnected.promise;
+    stream.stop(); stream.start();
+    await newConnected.promise;
+    // Same epoch/next sequence is valid DATA. The original connection identity,
+    // rather than the payload's coincidentally valid seq, must reject this read.
+    oldController.enqueue(new TextEncoder().encode(streamEvent(streamSnapshot())));
+    await oldCancelled.promise;
+    await eventLoopTurn();
+    assert.deepEqual(frames, ["hello", "hello"]);
+    assert.equal(connectedCount, 2);
+    assert.equal(states.at(-1), "connected");
+    assert.equal(bodies[0].locked, false);
+  } finally {
+    stream.stop();
+    try { oldController?.close(); } catch { /* The deliberately abort-insensitive fixture was already cancelled. */ }
+    await eventLoopTurn();
+    browser.restore();
+  }
+  assert.equal(bodies[1].locked, false);
+});
+
+// Account fixture DATA follows the actual portal_account_wire.py field sets.
+// Synthetic amounts below are contract inputs only; no fixture enters the UI bundle.
+function wire(value, sorted = false) {
+  if (typeof value === "bigint") return value.toString();
+  if (value === null || typeof value !== "object") return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(item => wire(item, sorted)).join(",")}]`;
+  const entries = Object.entries(value);
+  if (sorted) entries.sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  return `{${entries.map(([key, item]) => `${JSON.stringify(key)}:${wire(item, sorted)}`).join(",")}}`;
+}
+function nativeQuery(q, cursor = null) {
+  return { v: 2, request_id: "http-account", verb: `account.${q.kind}`, book: "LIVE", venue_id: q.venue, from_ms: q.fromMs, to_ms: q.toMs, limit: q.limit, cursor };
+}
+function nativeQueryHash(q) {
+  const { request_id: _request, cursor: _cursor, ...projection } = nativeQuery(q);
+  return createHash("sha256").update(wire(projection, true)).digest("hex");
+}
+function accountFixture(q, { requested = null, next = null, venue = "BINANCE", segment = "USD_M", missing = [] } = {}) {
+  const common = { book: "LIVE", venue_id: venue, venue: segment, observed_utc_ns: 9007199254740993n };
+  const observations = {
+    balances: { ...common, row_kind: "balance", snapshot_id: "native-snapshot", margin_asset: "XBT", wallet_balance: "9007199254740993.123456789", available_balance: null, unrealized_pnl: "0", exchange_time_ms: null, maker_fee: null, taker_fee: "0.0004", fee_tier: null },
+    income: { ...common, row_kind: "income", income_id: "native-income", symbol: null, transaction_id: "native-transaction", income_type: "FUNDING_FEE", asset: "USDC", amount: "-0.00000001", event_time_ms: q.fromMs },
+    fills: { ...common, row_kind: "fill", symbol: "BTC-USDT-SWAP", trade_id: "raw-trade", order_id: "raw-order", client_id: null, side: "BUY", qty: "0.01", price: "9007199254740993.1", commission: "0", commission_asset: "USDT", realized_pnl: "0.001", realized_pnl_asset: null, event_time_ms: q.fromMs, ownership: "UNMANAGED" },
+    orders: { ...common, row_kind: "order", client_id: "raw-client", intent_id: "raw-intent", symbol: "PF_XBTUSD", order_id: null, algo_id: "raw-algo", kind: "CONDITIONAL", side: null, order_type: "STOP_MARKET", tif: null, qty: null, price: null, trigger: "99.1", reduce_only: true, close_position: null, state: "OBSERVED", cum_qty: "0", average_price: null, origin: "HUMAN", last_exchange_T: null },
+  };
+  return { projection: "private-account/v2", data: { v: 2, request_id: "http-account", verb: `account.${q.kind}`, query: nativeQuery(q, requested), as_of_utc_ns: 9007199256740994n, cut: { sequence: 100, row_hash: "a".repeat(64) }, rows: [observations[q.kind]], missing_venues: missing, next_cursor: next }, next_cursor: next === null ? null : Buffer.from(wire(next, true)).toString("base64url") };
+}
+function originalCursor(q, after = 90) {
+  return { cut: { sequence: 100, row_hash: "a".repeat(64) }, query_sha256: nativeQueryHash(q), after_audit_seq: after, after_key: q.kind === "fills" ? ["LIVE", "BINANCE", "BTCUSDT", "raw-trade"] : ["native-row"] };
+}
+test("account query hash matches the native canonical field set, with exact int64 dates", async () => {
+  const q = accountQuery("fills", "OKX", 9007199254740993n, 9007199254741993n);
+  assert.equal(await accountQueryHash(q), nativeQueryHash(q));
+  const url = new URL(accountPath(q), "https://portal.invalid");
+  assert.equal(url.pathname, "/api/v2/account/fills");
+  assert.equal(url.searchParams.get("from_ms"), "9007199254740993");
+  assert.equal(url.searchParams.get("limit"), "64");
+  assert.throws(() => accountQuery("income", null, 10n, 10n), PayloadRefused);
+  assert.throws(() => accountQuery("orders", null, 0n, 1n), PayloadRefused);
+});
+test("all four native LIVE shapes preserve decimal strings, original assets and nullable fields", async () => {
+  for (const kind of ["balances", "income", "fills", "orders"]) {
+    const events = kind === "income" || kind === "fills";
+    const q = accountQuery(kind, null, events ? 10n : null, events ? 1000n : null);
+    const source = accountFixture(q);
+    const page = await decodeAccount(parseJson(wire(source)), q);
+    assert.equal(page.kind, "page");
+    assert.equal(page.rows[0].observedUtcNs, 9007199254740993n);
+    assert.equal(page.asOfUtcNs, 9007199256740994n);
+    assert.equal(page.rows[0].fields["wallet_balance"], source.data.rows[0].wallet_balance);
+    for (const [name, value] of Object.entries(source.data.rows[0])) {
+      if (!["book", "row_kind", "venue_id", "venue", "observed_utc_ns"].includes(name)) {
+        assert.equal(page.rows[0].fields[name], typeof value === "number" ? BigInt(value) : value);
+      }
+    }
+    if (kind === "balances") { assert.equal(page.rows[0].fields.margin_asset, "XBT"); assert.equal(page.rows[0].fields.available_balance, null); }
+    if (kind === "fills") assert.equal(page.rows[0].fields.realized_pnl_asset, null);
+    if (kind === "orders") { assert.equal(page.rows[0].fields.close_position, null); assert.equal(page.rows[0].fields.reduce_only, true); }
+  }
+});
+test("account replies reject wrong query, book, native segment, extra fields and event-window escape", async () => {
+  const q = accountQuery("income", "BINANCE", 10n, 1000n);
+  const cases = [];
+  for (const mutate of [
+    value => { value.data.query.venue_id = "OKX"; },
+    value => { value.data.query.limit = 32; },
+    value => { value.data.query.from_ms = 11; },
+    value => { value.data.query.book = "PAPER"; },
+    value => { value.data.rows[0].venue = "OKX_SWAP"; },
+    value => { value.data.rows[0].event_time_ms = 1000; },
+    value => { value.data.rows[0].amount = 1.5; },
+    value => { value.data.rows[0].health = "READY"; },
+    value => { value.data.request_id = "other-request"; },
+  ]) { const value = accountFixture(q); mutate(value); cases.push(value); }
+  for (const source of cases) await assert.rejects(async () => decodeAccount(parseJson(wire(source)), q), PayloadRefused);
+});
+test("native amount text rejects exponent, noncanonical zero/trailing zero and fabricated known-null asset", async () => {
+  const q = accountQuery("balances", null);
+  for (const amount of ["1e9", "0.10", "-0", "NaN", "01", "1."]) {
+    const source = accountFixture(q); source.data.rows[0].wallet_balance = amount;
+    await assert.rejects(decodeAccount(parseJson(wire(source)), q), PayloadRefused);
+  }
+  const fills = accountQuery("fills", null, 10n, 1000n), source = accountFixture(fills);
+  source.data.rows[0].realized_pnl_asset = "USDT";
+  await assert.rejects(decodeAccount(parseJson(wire(source)), fills), PayloadRefused);
+});
+test("the original cursor token is forwarded unchanged and reply binds its full query and original cut", async () => {
+  const q = accountQuery("fills", null, 10n, 1000n);
+  const firstCursor = originalCursor(q), first = accountFixture(q, { next: firstCursor });
+  const page = await decodeAccount(parseJson(wire(first)), q);
+  assert.equal(page.next.token, first.next_cursor);
+  assert.equal(new URL(accountPath(q, page.next), "https://portal.invalid").searchParams.get("cursor"), first.next_cursor);
+  const second = accountFixture(q, { requested: firstCursor, next: originalCursor(q, 80) });
+  assert.equal((await decodeAccount(parseJson(wire(second)), q, page.next)).next.cursor.afterSequence, 80n);
+  for (const mutate of [
+    value => { value.data.cut.row_hash = "b".repeat(64); },
+    value => { value.data.query.cursor.query_sha256 = "b".repeat(64); },
+    value => { value.data.next_cursor.after_audit_seq = 90; },
+    value => { value.data.next_cursor.query_sha256 = "c".repeat(64); },
+  ]) {
+    const source = structuredClone(second); mutate(source);
+    await assert.rejects(decodeAccount(parseJson(wire(source)), q, page.next), PayloadRefused);
+  }
+  await assert.rejects(decodeAccount(parseJson(wire(second)), accountQuery("fills", "OKX", 10n, 1000n), page.next), PayloadRefused);
+});
+test("unknown sources and empty observations never turn into known zeros or a healthy account", async () => {
+  const q = accountQuery("balances", null);
+  const source = accountFixture(q, { missing: ["OKX", "KRAKEN"] });
+  source.data.rows = [];
+  const page = await decodeAccount(parseJson(wire(source)), q);
+  assert.deepEqual(page.rows, []);
+  assert.deepEqual(page.missingVenues, ["OKX", "KRAKEN"]);
+  assert.equal(Object.hasOwn(page, "total"), false);
+  source.data.missing_venues = ["OKX", "OKX"];
+  await assert.rejects(decodeAccount(parseJson(wire(source)), q), PayloadRefused);
+});
+test("Store observation ages include source age plus whole RTT/local elapsed, and disconnect is unknown", async () => {
+  const q = accountQuery("balances", null), page = await decodeAccount(parseJson(wire(accountFixture(q))), q);
+  const timing = readTiming(17, 117.2);
+  assert.equal(accountObservationAgeMs(page, page.rows[0], timing, 117.5, true), 105n);
+  assert.equal(accountObservationAgeMs(page, page.rows[0], timing, 117.5, false), null);
+  assert.equal(accountObservationAgeMs(page, page.rows[0], timing, 116, true), null);
+  const future = { ...page.rows[0], observedUtcNs: page.asOfUtcNs + 1n };
+  assert.equal(accountObservationAgeMs(page, future, timing, 117.5, true), null);
+  assert.equal(freshnessStatus(accountObservationAgeMs(page, page.rows[0], timing, 3117.5, true)), "stale");
+});
+test("native cursor-changed/source-unavailable envelopes retain truthful HTTP failure states", async () => {
+  const q = accountQuery("balances", null);
+  for (const [status, detail, expected] of [[409, "CURSOR_CHANGED", "PAGE_CHANGED"], [503, "SOURCE_UNAVAILABLE", "UNAVAILABLE"], [413, "LIMIT", "LIMIT"]]) {
+    const source = { projection: "private-account/v2", data: { v: 2, request_id: "http-account", verb: "refused", code: detail === "LIMIT" ? "LIMIT" : "UNAVAILABLE", detail }, next_cursor: null };
+    const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire(source), { status, headers: { "content-type": "application/json" } }) });
+    await assert.rejects(client.account(q), error => error.code === expected);
+  }
+});
+test("a cancelled buffered account response cannot publish after a newer read", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const q = accountQuery("balances", null), source = accountFixture(q);
+  const started = deferred(); let first, calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => {
+    calls += 1;
+    if (calls !== 1) return new Response(wire(source), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(controller) { first = controller; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.account(q);
+  const cancelled = assert.rejects(old, error => error.code === "CANCELLED");
+  await started.promise;
+  const current = await client.account(q);
+  assert.equal(current.value.rows[0].fields.wallet_balance, "9007199254740993.123456789");
+  first.enqueue(new TextEncoder().encode(wire(source))); first.close();
+  await cancelled;
+  assert.equal(calls, 2);
+  client.cancel();
+});
+
+test("a legal native Unicode cursor over 4096 characters survives initial read, forwarding and continuation", async () => {
+  const q = accountQuery("fills", "BINANCE", 10n, 1000n);
+  const original = originalCursor(q);
+  original.after_key = ["LIVE", "BINANCE", "币".repeat(64), "成".repeat(512)];
+  // canonical_json is ASCII: native non-ASCII scalars are escaped before Base64.
+  const nativeToken = value => Buffer.from(wire(value, true).replace(/[\u007f-\uffff]/g, character => `\\u${character.charCodeAt(0).toString(16).padStart(4, "0")}`)).toString("base64url");
+  const first = accountFixture(q, { next: original });
+  first.data.rows[0].symbol = original.after_key[2]; first.data.rows[0].trade_id = original.after_key[3];
+  first.next_cursor = nativeToken(original);
+  assert.ok(first.next_cursor.length > 4096 && first.next_cursor.length < 65536);
+  const later = { ...original, after_audit_seq: 80 };
+  const second = accountFixture(q, { requested: original, next: later });
+  second.data.rows[0].symbol = original.after_key[2]; second.data.rows[0].trade_id = original.after_key[3];
+  second.next_cursor = nativeToken(later);
+  const requests = [];
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(new URL(input, "https://portal.invalid"));
+    return new Response(wire(requests.length === 1 ? first : second), { headers: { "content-type": "application/json" } });
+  } });
+  const page = (await client.account(q)).value;
+  assert.equal(page.next.token, first.next_cursor);
+  const continuation = (await client.account(q, page.next)).value;
+  assert.equal(requests[1].searchParams.get("cursor"), first.next_cursor);
+  assert.deepEqual(continuation.cut, page.cut);
+  assert.equal(continuation.next.cursor.queryHash, page.next.cursor.queryHash);
+  assert.equal(continuation.rows[0].fields.trade_id, "成".repeat(512));
+  const long = "x".repeat(4097);
+  assert.equal(parseJson(JSON.stringify(long)), long);
+  assert.throws(() => text(long), PayloadRefused); // Ordinary field default remains 4096.
+  assert.equal(parseJson(JSON.stringify("x".repeat(65537))).length, 65537); // Native learning rationales can exceed the account-token bound.
+  assert.throws(() => text("x".repeat(65537)), PayloadRefused);
+});
+test("the two-row 250/500ms age arithmetic requires a second scheduling pass before the parent tick", async () => {
+  // This pure control proves the independent inputs/delays, not React effect rearming.
+  // The actual effect/mutant case is specified in account-expiry-browser.md and is UNRUN.
+  const q = accountQuery("balances", null), page = await decodeAccount(parseJson(wire(accountFixture(q))), q);
+  const timing = readTiming(1000, 1000);
+  const rows = [{ ...page.rows[0], observedUtcNs: page.asOfUtcNs - 2_750_000_000n }, { ...page.rows[0], observedUtcNs: page.asOfUtcNs - 2_500_000_000n }];
+  const delays = now => rows.map(row => expiryDelayMs(accountObservationAgeMs(page, row, timing, now, true)));
+  assert.deepEqual(delays(1000), [250, 500]);
+  assert.deepEqual(delays(1250), [null, 250]);
+  assert.deepEqual(delays(1500), [null, null]);
+});
+test("native Chinese symbols survive original universe, detail, discussion and encoded pagination", async () => {
+  const symbol = "币安人生USDT";
+  const replace = value => JSON.parse(encode(value).replaceAll('"BTCUSDT"', JSON.stringify(symbol)).replaceAll('"BTC"', '"币安人生"'));
+  const initial = replace(marketReply()); initial.page.next_after = symbol;
+  const detail = replace(detailReply());
+  assert.equal(decodeMarketPage(parseJson(encode(initial))).rows[0].symbol, symbol);
+  assert.equal(decodeMarketPage(parseJson(encode(initial))).nextAfter, symbol);
+  assert.equal(decodeMarketDetail(parseJson(encode(detail)), symbol).symbol, symbol);
+  assert.equal(decodeDiscussions(parseJson(encode(replace(discussionEnvelope())))).rows[0].symbol, symbol);
+  const requests = [];
+  const client = new PortalReadClient(5_000, { now: () => 1, fetch: async input => {
+    const url = new URL(input, "https://portal.invalid"); requests.push(url);
+    const source = url.pathname.endsWith("snapshot") ? detail : url.searchParams.has("after") ? { ...initial, page: { ...initial.page, rows: [], next_after: null } } : initial;
+    return new Response(encode(source), { headers: { "content-type": "application/json" } });
+  } });
+  const page = (await client.markets()).value;
+  assert.equal((await client.markets(page.nextAfter, page.revision)).value.rows.length, 0);
+  assert.equal((await client.detail(symbol)).value.symbol, symbol);
+  assert.equal(requests[1].searchParams.get("after"), symbol);
+  assert.equal(requests[2].searchParams.get("symbol"), symbol);
+  assert.equal(exchangeSymbol("😀".repeat(64)), "😀".repeat(64));
+  for (const invalid of ["btcusdt", "币安人生usdt", "ABC DEF", "AB\u0000", "AB\u200b", "A".repeat(65), "\ue000", "\u2028"]) {
+    assert.throws(() => exchangeSymbol(invalid), PayloadRefused);
+    await assert.rejects(client.detail(invalid), PayloadRefused);
+  }
+});
+
+// Authored from portal_learning_wire.py and its original L0 model constructors.
+// These are consumer codec controls; they establish neither native production nor Store joins.
+const learningAudit = (sequence = 1) => ({ sequence, row_hash: "a".repeat(64), utc_ns: 100, database_name: "core.db" });
+function learningRun(id = "1".repeat(64)) {
+  return {
+    run_id: id, revision: 1, proposal_id: null, lineage_id: "lineage-a", variant_ref: "variant-a", stage: "S0", status: "WAITING", before_sha256: null,
+    stage_state: { prereg_hash: "a".repeat(64), policy_hash: "b".repeat(64), variant_ref: "variant-a", stage: "S0", m_state: null, entered_ns: 100, window_end_ns: null, evidence_digests: [] },
+    audit: learningAudit(), preregistration: { schema_version: 1, lineage_id: "lineage-a", scope: { lineage_id: "lineage-a", family: "CRYPTO_PERPETUAL", regime_bucket: "UNKNOWN" }, before: "1E-8", after: "2E-8", policy_hash: "b".repeat(64), proposer: { kind: "CODE", provider: null, model: null, cli_version: null, episode_ref: null, actor_ref: "original-code" }, variants: ["variant-a"], pairing_key: { kind: "STUDY", ref: "original-study" }, book: "PAPER", registered_ns: 100, window_open_ns: 101 },
+    prereg_sha256: "a".repeat(64), policy_sha256: "b".repeat(64), entry_sha256: null, operation_id: null, result_sha256: null,
+    input_refs: [{ input_id: "input-a", source_event_id: null, source_sha256: null, original_refs: null, audit: learningAudit() }], evidence_refs: null,
+    epoch: { lineage_id: "lineage-a", start_ns: 100, end_ns: 200, budget: { alpha: "1E-8", tests: 0, discoveries: 0 }, pending_run_id: null }, epoch_key: "epoch-a", epoch_revision: 1, epoch_audit: learningAudit(),
+    window_close_ns: null, pending_actions: null, probation: null, rollback: null, admission: null, original_reason_codes: [], missing_reasons: ["BACKTEST_RESULT_UNAVAILABLE"], autopsy_ref: null, autopsy_reason: "EXACT_AUTOPSY_JOIN_UNAVAILABLE",
+  };
+}
+function learningFixture(query = learningQuery(), runs = [learningRun()]) {
+  return { projection: "private-learning/v2", data: {
+    v: 2, request_id: "http-learning", verb: "learn.status", query: { after_run_id: query.afterRunId, gate_audit_highwater: query.gateAuditHighwater, limit: query.limit },
+    page: { runs, next_cursor: runs.at(-1)?.run_id ?? query.afterRunId, has_more: false, scanned_count: runs.length, gate_audit_highwater: query.gateAuditHighwater ?? 1,
+      captured_core_utc_ns: 9007199254740993n, adaptation_current: null, adaptation_current_pointer_audit: null, adaptation_current_control_event_audit: null, missing_reasons: [], source_payload_bytes: 4096, row_payload_budget_bytes: 262144, page_payload_budget_bytes: 1048576 },
+  } };
+}
+const learningDecode = (source, query = learningQuery()) => decodeLearning(parseJson(wire(source)), query);
+function currentEvent(kind = "GENESIS", rationale = "original rationale") {
+  const body = { event_id: "chg_" + "0".repeat(26), sequence: 1, kind, control: { freeze: "HOLD", baseline_set_id: null, safe_holds: [], pins: [] }, ...(kind === "GENESIS" ? { manifest_hash: "c".repeat(64), after_config_version: 1 } : { command: { command_id: "original-human-command", rationale, target_set_id: null, confirmation_ref: null, change_ref: null } }) };
+  return kind === "GENESIS" ? body : { ...body, authorization_audit_seq: 2, human_request: { event: structuredClone(body), target_set_id: null } };
+}
+function withCurrent(source, event = currentEvent()) {
+  source.data.page.adaptation_current = { manifest: null, config_version: 1, event_sequence: 1, event_json: event, rule_versions: [] };
+  source.data.page.adaptation_current_pointer_audit = learningAudit(9);
+  source.data.page.adaptation_current_control_event_audit = learningAudit(10);
+  return source;
+}
+test("learning retains original metadata, scientific Decimal text, null and the exact unavailable Autopsy join", () => {
+  const page = learningDecode(withCurrent(learningFixture()));
+  assert.equal(page.capturedCoreUtcNs, 9007199254740993n);
+  assert.equal(page.runs[0].preregistration.before, "1E-8");
+  assert.equal(page.runs[0].epoch.budget.alpha, "1E-8");
+  assert.equal(page.runs[0].stage_state.m_state, null);
+  assert.equal(page.runs[0].evidence_refs, null);
+  assert.equal(page.runs[0].autopsy_ref, null);
+  assert.equal(page.runs[0].autopsy_reason, "EXACT_AUTOPSY_JOIN_UNAVAILABLE");
+  assert.equal(page.gateAuditHighwater, 1n);
+  assert.equal(page.source.adaptation_current_pointer_audit.sequence, 9); // Current observations can be newer than the historical cut.
+  assert.equal(page.adaptationCurrent.event_json.manifest_hash, "c".repeat(64));
+  assert.equal(Object.hasOwn(page, "ready"), false);
+});
+test("learning continuation forwards the native run cursor/cut/limit exactly and rejects cross-query facts", async () => {
+  const q = learningQuery("", null, 1), first = learningFixture(q); first.data.page.has_more = true;
+  const requests = [];
+  const nextQuery = learningQuery("1".repeat(64), 1n, 1), second = learningFixture(nextQuery, [learningRun("2".repeat(64))]);
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    requests.push(new URL(input, "https://portal.invalid"));
+    return new Response(wire(requests.length === 1 ? first : second), { headers: { "content-type": "application/json" } });
+  } });
+  const initial = (await client.learning(q)).value;
+  const next = (await client.learning(learningQuery(initial.nextCursor, initial.gateAuditHighwater, initial.query.limit))).value;
+  assert.equal(next.runs[0].run_id, "2".repeat(64));
+  assert.deepEqual([...requests[1].searchParams], [["limit", "1"], ["after_run_id", initial.nextCursor], ["gate_audit_highwater", "1"]]);
+  assert.equal(learningPath(nextQuery), requests[1].pathname + requests[1].search);
+  for (const bad of [learningQuery("1".repeat(64), 2n, 1), learningQuery("1".repeat(64), 1n, 2)]) assert.throws(() => learningDecode(second, bad), PayloadRefused);
+  assert.throws(() => learningQuery("1".repeat(64)), PayloadRefused);
+  for (const limit of [0, 65, 1.5, "1"]) assert.throws(() => learningQuery("", null, limit), PayloadRefused);
+});
+test("learning refuses unknown/nested fields, missing original metadata, changed cuts and non-progressing pages", () => {
+  const changes = [
+    s => { s.data.page.runs[0].unknown = true; },
+    s => { s.data.page.runs[0].preregistration.proposer.unknown = true; },
+    s => { delete s.data.page.runs[0].autopsy_reason; },
+    s => { s.data.page.runs[0].autopsy_reason = "AVAILABLE"; },
+    s => { s.data.page.runs[0].audit.sequence = 2; },
+    s => { s.data.page.runs[0].input_refs[0].audit.sequence = 2; },
+    s => { s.data.page.runs[0].epoch_audit.sequence = 2; },
+    s => { s.data.page.runs[0].run_id = "INVALID"; },
+    s => { s.data.page.runs[0].preregistration.policy_hash = "INVALID"; },
+    s => { s.data.page.runs[0].preregistration.policy_hash += "\n"; },
+    s => { s.data.page.runs[0].preregistration.before = 1; },
+    s => { s.data.page.runs[0].preregistration.before = "NaN"; },
+    s => { s.data.page.runs[0].preregistration.before = "1E-31"; },
+    s => { s.data.page.runs[0].preregistration.before = "1.0000000000000000000000000000000000000000"; },
+    s => { s.data.page.runs[0].stage_state.evidence_digests = ["a".repeat(64)]; },
+    s => { s.data.page.scanned_count = 0; },
+    s => { s.data.page.next_cursor = "2".repeat(64); },
+    s => { s.data.page.runs.push(structuredClone(s.data.page.runs[0])); s.data.page.scanned_count = 2; },
+    s => { s.data.page.source_payload_bytes = 1048577; },
+  ];
+  for (const change of changes) { const source = learningFixture(); change(source); assert.throws(() => learningDecode(source), PayloadRefused); }
+  const empty = learningFixture(learningQuery(), []); empty.data.page.has_more = true;
+  assert.throws(() => learningDecode(empty), PayloadRefused);
+});
+test("current learning event shapes retain the exact HUMAN authorization/request join", () => {
+  assert.equal(learningDecode(withCurrent(learningFixture(), currentEvent("FREEZE"))).adaptationCurrent.event_json.authorization_audit_seq, 2);
+  for (const change of [
+    e => { delete e.authorization_audit_seq; },
+    e => { e.human_request.event.command.rationale = "different request"; },
+    e => { e.operation_id = "extra"; },
+    e => { e.command = null; },
+    e => { e.control.safe_holds = ["z", "a"]; },
+  ]) {
+    const event = currentEvent("FREEZE"); change(event);
+    assert.throws(() => learningDecode(withCurrent(learningFixture(), event)), PayloadRefused);
+  }
+  const event = currentEvent(); event.authorization_audit_seq = 2; event.human_request = null;
+  assert.throws(() => learningDecode(withCurrent(learningFixture(), event)), PayloadRefused);
+});
+test("native learning rationales above the former 65536 parser bound and finite scientific measurements remain lossless", () => {
+  const rationale = "original-" + "r".repeat(65_537);
+  const source = withCurrent(learningFixture(), currentEvent("FREEZE", rationale));
+  const rollback = { change_ref: "original-change", policy_hash: "d".repeat(64), rows: Array.from({ length: 10 }, (_, index) => ({ trigger: `RB${index + 1}`, status: "NOT_APPLICABLE", action: "NONE", scope: "NONE", measured: index === 0 ? [["original finite measurement", "1E+9999"], ["unmeasured", null]] : [] })), component_action: "NONE", rollback_refs: [], revert_refs: [], pause_clock: false, raise_cost_model: false, missing: [], suspended: [] };
+  source.data.page.runs[0].rollback = rollback;
+  assert.ok(Buffer.byteLength(wire(source)) < 262_144);
+  const page = learningDecode(source);
+  assert.equal(page.adaptationCurrent.event_json.command.rationale, rationale);
+  assert.equal(page.adaptationCurrent.event_json.human_request.event.command.rationale, rationale);
+  assert.equal(page.runs[0].rollback.rows[0].measured[0][1], "1E+9999");
+  assert.equal(page.runs[0].rollback.rows[0].measured[1][1], null);
+  assert.throws(() => text(rationale), PayloadRefused); // Ordinary/native/account field limits were not widened.
+  source.data.page.runs[0].rollback.rows[0].measured[0][1] = "Infinity";
+  assert.throws(() => learningDecode(source), PayloadRefused);
+});
+test("the actual learning renderer strips hostile RefChange old/new while retaining exact numeric text and raw refs", () => {
+  // Original RefChange.old/new are Ref (1..160 codepoints), not Decimal fields.
+  const reference = { kind: "REF", slot: "ROUTING", lineage_id: null, old: "old-ref\u202e\u200b\u0007", new: '<script>alert("x")</script>\u2066\u200d\u0085' };
+  const original = structuredClone(reference), markup = learningSourceMarkup(reference);
+  assert.equal(/[\u202e\u200b\u0007\u2066\u200d\u0085]/u.test(markup), false);
+  assert.ok(markup.includes('>old-ref</bdi>'));
+  assert.ok(markup.includes('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;'));
+  assert.equal(markup.includes('<script>'), false); // React text escaping stays active.
+  assert.deepEqual(reference, original); // Only rendered display text is stripped.
+  const amounts = learningSourceMarkup({ old: "1E-8", new: "-9007199254740993.123456789", measured: [["native measurement", "1E+9999"]] });
+  for (const exact of ["1E-8", "-9007199254740993.123456789", "1E+9999"]) assert.ok(amounts.includes(`>${exact}</bdi>`));
+});
+test("learning LIMIT is explicit and never causes an automatic retry or local truncation", async () => {
+  let calls = 0;
+  const refusal = { projection: "private-learning/v2", data: { v: 2, request_id: "http-learning", verb: "refused", code: "LIMIT", detail: "LIMIT" } };
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls += 1; return new Response(wire(refusal), { status: 413, headers: { "content-type": "application/json" } }); } });
+  await assert.rejects(client.learning(learningQuery()), error => error.code === "LIMIT");
+  assert.equal(calls, 1);
+});
+test("cancelled learning reads cannot publish late bytes and share the original request lifetime", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const query = learningQuery(), source = learningFixture(query), started = deferred(); let first, calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => {
+    calls += 1;
+    if (calls !== 1) return new Response(wire(source), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(controller) { first = controller; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.learning(query), cancelled = assert.rejects(old, error => error.code === "CANCELLED");
+  await started.promise;
+  const current = await client.learning(query);
+  assert.equal(current.value.runs[0].run_id, "1".repeat(64));
+  first.enqueue(new TextEncoder().encode(wire(source))); first.close(); await cancelled;
+  assert.equal(displayAgeMs(0n, current.timing, 11.5, true), 2n);
+  assert.equal(displayAgeMs(0n, current.timing, 11.5, false), null);
+  assert.equal(current.value.runs[0].status, "WAITING"); // Local elapsed never reclassifies historical runs.
+  assert.equal(calls, 2);
+});

@@ -1,0 +1,26 @@
+{
+ "scenario": "S25",
+ "provider": "agy_cli",
+ "title": "an API-key sign-in",
+ "provenance": "SYNTHETIC",
+ "source": "brain plan 5.2 (forbidden environment) and CAPTURED .cache/brain-design/captures/agy/02-success.txt (sha256 21a44b6bd2d7276a..., captured 2026-10-15)",
+ "derivation": "agy prints no authentication method in any output; the only API-key route is GEMINI_API_KEY or GOOGLE_API_KEY in the environment, both forbidden names that task B6 asserts absent before a spawn",
+ "redactions": "redacted on the router (e-mail, JWT, keys, account ids, URL query values, long tokens) and again by .cache/brain-impl/B5/redact.py (uuids, session and vendor object ids, thinking signatures, cost figures)",
+ "input": {
+  "kind": "not_applicable",
+  "now_utc": "2026-10-15T19:00:00Z",
+  "exit_code": null,
+  "signal": null,
+  "stop": null,
+  "model": null,
+  "stdout_lines": [],
+  "stderr_lines": []
+ },
+ "expect": {
+  "reason": null,
+  "detail_code": null,
+  "quota_until_utc": null,
+  "output_json": null
+ },
+ "not_applicable": "agy shows no auth method; an API key can only arrive through the forbidden environment names GEMINI_API_KEY and GOOGLE_API_KEY (brain_specs.ENV_FORBIDDEN_NAMES), which the runner never passes"
+}

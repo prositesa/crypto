@@ -1,0 +1,43 @@
+--- a/scripts/linux_gate.py
++++ b/scripts/linux_gate.py
+@@ -12663,6 +12663,8 @@
+         )
+     lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
+     lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
++    node = commands.add_parser("portal-node-contracts", help="offline x86 Node component")
++    node.add_argument("--label", required=True)
+     run = commands.add_parser("run", help="one command with network, no secrets")
+     run.add_argument("--label", default="run")
+     run.add_argument("rest", nargs=argparse.REMAINDER)
+@@ -12703,7 +12705,17 @@
+     return list(values[1:]) if values[:1] == ["--"] else list(values)
+ 
+ 
+-def _dispatch(args: argparse.Namespace) -> int:
++def _portal_node_module() -> Any:  # noqa: ANN401 -- One fixed Gate-owned helper.
++    path = ROOT / "scripts/linux_portal_node_control.py"
++    name = "_closed_portal_node_control"
++    spec = importlib.util.spec_from_file_location(name, path)
++    if spec is None or spec.loader is None:
++        raise InfraError("closed Node helper unavailable")
++    module = importlib.util.module_from_spec(spec)
++    sys.modules[name] = module
++    spec.loader.exec_module(module)
++    return module
++def _dispatch(args: argparse.Namespace) -> int:  # noqa: PLR0911 -- Finite closed dispatch.
+     if args.command == "inner":
+         args.rest = _rest(args.rest)
+         return inner_main(args)
+@@ -12722,6 +12734,12 @@
+     label = validate_label(args.label)
+     if args.command == "gate":
+         return gate_main(label, serial=True) if args.serial else gate_main(label)
++    if args.command == "portal-node-contracts":
++        module = _portal_node_module()
++        try:
++            return int(module.outer(sys.modules[__name__], label))
++        except (module.NodeInfraError, OSError, ValueError, subprocess.TimeoutExpired) as error:
++            raise InfraError("closed Node setup/report unavailable") from error
+     job = _router_job_of(args)
+     if job is not None:
+         return router_main(label, job)

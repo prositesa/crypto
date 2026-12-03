@@ -1,0 +1,77 @@
+--- a/src/trader/learn/memory/cards.py
++++ b/src/trader/learn/memory/cards.py
+@@ -28,7 +28,6 @@
+ from pydantic import TypeAdapter
+ 
+ from trader.config.secret_scan import looks_like_secret
+-from trader.obs.sink_scanner import scan_text
+ from trader.obs.untrusted_text import CardLintCode, card_is_refused, lint_card_text
+ from trader_domain.canonical_json import loads_strict
+ from trader_domain.learn_pack import (
+@@ -122,12 +121,7 @@
+ 
+ def _text(summary: str, card_id: str) -> None:
+     try:
+-        secret = (
+-            looks_like_secret(summary)
+-            or looks_like_secret(card_id)
+-            or bool(scan_text(summary))
+-            or bool(scan_text(card_id))
+-        )
++        secret = looks_like_secret(summary) or looks_like_secret(card_id)
+     except Exception:  # noqa: BLE001 -- A scanner failure must not expose its payload or error text.
+         secret = True
+     if secret:
+--- a/tests/security/test_card_loader.py
++++ b/tests/security/test_card_loader.py
+@@ -9,6 +9,7 @@
+ import pytest
+ 
+ from tests.security.test_secret_sinks import CANARIES, VENUE_SECRETS
++from trader.agent.brain.prompts import BP2_BASE_SOURCE, BP2_PORTFOLIO_SOURCE
+ from trader.learn.memory import cards as intake
+ from trader.learn.memory.cards import (
+     CardBatchHoldCode,
+@@ -240,10 +241,10 @@
+ def test_scanner_failure_is_a_fixed_hold_without_payload_context(
+     monkeypatch: pytest.MonkeyPatch,
+ ) -> None:
+-    def broken(_text: str) -> tuple[object, ...]:
++    def broken(_text: str) -> bool:
+         raise RuntimeError("synthetic-private-scanner-error")
+ 
+-    monkeypatch.setattr(intake, "scan_text", broken)
++    monkeypatch.setattr(intake, "looks_like_secret", broken)
+     error = _held(_raw([_row()]), {"card-a": b"original artifact a"}, Code.SECRET_REFUSED)
+     assert "synthetic-private-scanner-error" not in str(error)
+ 
+@@ -292,3 +293,29 @@
+             b"[]", expected_batch_sha256=_sha(b"[]"), original_card_bytes=cast("Any", None)
+         )
+     assert caught.value.code is Code.SOURCE_UNAVAILABLE
++
++
++@pytest.mark.parametrize("field", ["card_id", "summary"])
++@pytest.mark.parametrize(
++    "public_text",
++    [
++        "ACCOUNT_OPERATION_RETIREMENT_UNCONFIRMED",
++        BP2_BASE_SOURCE.artifact,
++        BP2_BASE_SOURCE.source_status,
++        BP2_PORTFOLIO_SOURCE.artifact,
++        BP2_PORTFOLIO_SOURCE.source_status,
++    ],
++)
++def test_original_public_card_data_and_copies_pass_the_original_loader(
++    field: str, public_text: str
++) -> None:
++    for supplied in (public_text, public_text.encode("utf-8").decode("utf-8")):
++        row = _row()
++        row[field] = supplied
++        expected = KnowledgeCard.model_validate(row, strict=True)
++        sources = {expected.card_id: b"original artifact a"}
++        result = _load(_raw([row]), sources)
++        assert result == (expected,)
++        assert getattr(result[0], field) == supplied
++        if field == "summary":
++            assert result[0].packed().summary.text == supplied

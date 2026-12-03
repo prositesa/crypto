@@ -1,0 +1,38 @@
+{
+  "source_head": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+  "source_tree": "4ff49fb6ee6e71eb6d3a23104a3807ee5b687f12",
+  "current_main": "52c99fe3b84e56192306479f03a7007c1c4821cf",
+  "original_bfa2": "bfa2b5600872e26773e9117170f7692540608566",
+  "native_base": "cc893e78892ef677c7c17d41b56c586758e0a307",
+  "changed_paths": [
+    "AGENTS.md",
+    "docs/HANDOFF.md",
+    "docs/spec/operations.md",
+    "docs/spec/readme-answers.md",
+    "tests/unit/config/test_posture_and_phase_gate.py"
+  ],
+  "scope": "All tracked production/test/data bytes equal BFA2 except four Markdown paths and one doc-contract assertion row",
+  "doc_test": {
+    "path": "tests/unit/config/test_posture_and_phase_gate.py",
+    "old_expected": [
+      "root",
+      [
+        "original whole",
+        "current delta",
+        "no relabelled whole run"
+      ]
+    ],
+    "new_expected": [
+      "root",
+      [
+        "Shared validator joins original whole",
+        "no relabelled whole run"
+      ]
+    ],
+    "rest_AST_equal": true,
+    "after_raw_git_sha256": "a934c460fd9f2b336cc892f2f852b3b00e91172feb11fa091d423d9e3fbf5254"
+  },
+  "reused": "exact BFA2 x86 B32/A32 unaffected Grok control scope",
+  "native": "UNRUN",
+  "phase_accepted": false
+}

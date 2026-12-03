@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <meta name="referrer" content="no-referrer">
+  <title>البوابة الخاصة</title>
+  <link rel="stylesheet" href="/static/app.82274458f24d99a0328bdd27e9f42049bac77e4aff548f38d70b50e9d381f5c7.css">
+  <script src="/static/app.0af52748838f3bc7e81e4383c9aac820bbbb3c731f76e08adeee082e35577449.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">انتقل إلى المحتوى</a>
+  <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
+    <div class="brand-row">
+      <a class="brand" href="#overview" aria-label="البوابة الخاصة، نظرة عامة">
+        <span class="brand-mark" aria-hidden="true">◈</span><span class="nav-label">البوابة الخاصة</span>
+      </a>
+      <button class="icon-button" id="nav-toggle" type="button" aria-label="طي القائمة" aria-controls="sidebar-content" aria-expanded="true">☰</button>
+    </div>
+    <div class="sidebar-content" id="sidebar-content">
+      <label class="field-label" for="provider-select">المزوّد</label>
+      <select id="provider-select">
+        <option value="codex_cli">Codex</option>
+        <option value="claude_cli">Claude</option>
+        <option value="agy_cli">Gemini · agy</option>
+        <option value="grok_cli">Grok</option>
+        <option value="copilot_cli">GitHub Copilot</option>
+        <option value="kimi_cli">Kimi</option>
+      </select>
+      <label class="field-label" for="account-select">عرض الحساب</label>
+      <select id="account-select" disabled><option value="">كل الحسابات في الصفحة</option></select>
+      <label class="search-field" for="provider-search">
+        <span class="visually-hidden">ابحث في المزوّدين</span>
+        <input id="provider-search" type="search" placeholder="ابحث في المزوّدين" autocomplete="off" maxlength="64">
+        <kbd dir="ltr">Ctrl K</kbd>
+      </label>
+      <nav aria-label="أقسام الصفحة">
+        <a class="nav-link active" href="#overview" aria-label="نظرة عامة"><span aria-hidden="true">◫</span> نظرة عامة</a>
+        <a class="nav-link" href="#trade" aria-label="السوق والتداول القرائي"><span aria-hidden="true">⌁</span> السوق</a>
+        <a class="nav-link" href="#brains" aria-label="المزوّدون"><span aria-hidden="true">◇</span> المزوّدون</a>
+        <a class="nav-link" href="#accounts" aria-label="الحسابات"><span aria-hidden="true">▤</span> الحسابات</a>
+        <a class="nav-link" href="#device" aria-label="هذا الجهاز"><span aria-hidden="true">⌑</span> هذا الجهاز</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <p class="eyebrow">الرصيد الحقيقي</p>
+        <p class="balance">غير متاح</p>
+        <p class="muted small">لا تتوفر بيانات مالية في هذا العرض.</p>
+        <div class="device-label"><span class="status-dot" aria-hidden="true"></span><span id="device-state">الجهاز لم يُتحقق منه</span></div>
+      </div>
+    </div>
+  </aside>
+
+  <main id="main" tabindex="-1">
+    <header class="page-header" id="overview">
+      <div><p class="eyebrow">مساحتك الخاصة</p><h1 id="greeting">أهلًا بك</h1><p class="muted">عرض واضح للحسابات والمزوّدين، من بياناتهم المتاحة.</p></div>
+      <div class="header-actions">
+        <button class="icon-button" id="theme-toggle" type="button" aria-label="تشغيل الوضع الداكن" aria-pressed="false">◐</button>
+        <button class="button primary" id="refresh" type="button">تحديث العرض <span aria-hidden="true">↻</span></button>
+      </div>
+    </header>
+
+    <p class="notice" id="notice" role="status" aria-live="polite" aria-atomic="true">لم تُقرأ البيانات بعد.</p>
+    <noscript><p class="notice warning">يلزم تفعيل JavaScript للاقتران وقراءة العرض الخاص. لا تُعرض بيانات محفوظة بديلة.</p></noscript>
+
+    <section class="stats-grid" aria-label="ملخص العرض">
+      <article class="card stat-card"><div><p class="eyebrow">الحسابات لدى المزوّد</p><p class="stat-value" id="account-count">—</p><p class="muted small" id="account-count-note">بانتظار القراءة</p></div><span class="empty-ring" aria-label="لا يوجد قياس لاستخدام الحدود"></span></article>
+      <article class="card stat-card"><div><p class="eyebrow">الحساب المفعّل</p><p class="stat-value compact" id="active-account">غير معلوم</p><p class="muted small">التفعيل وحده لا يثبت الجاهزية</p></div><span class="stat-symbol" aria-hidden="true">◇</span></article>
+      <article class="card stat-card"><div><p class="eyebrow">جاهزية التنفيذ</p><p class="stat-value compact">غير متحققة</p><p class="muted small">لا تُستنتج من إعداد نموذج أو حساب</p></div><span class="chip neutral">UNVERIFIED</span></article>
+    </section>
+
+    <section class="card activity" aria-labelledby="activity-title">
+      <div class="section-heading"><div><h2 id="activity-title">النشاط خلال 7 أيام</h2><p class="muted small">لا تتوفر ملاحظات نشاط في هذا العرض.</p></div><span class="chip neutral">غير متاح</span></div>
+      <div class="empty-activity"><span aria-hidden="true">┄ ┄ ┄</span><p>ستظهر القياسات حين تتوفر من مصدرها.</p><p class="muted small">لا يُعرض غياب البيانات كصفر نشاط.</p></div>
+    </section>
+
+    <section class="trade-panel" id="trade" aria-labelledby="trade-title">
+      <div class="section-heading"><div><p class="eyebrow">السوق</p><h2 id="trade-title">مساحة التداول</h2><p class="muted small">بيانات السوق من المصدر، والأوامر معطّلة في هذا العرض القرائي.</p></div><div class="trade-actions"><span class="chip" id="trade-connection">بانتظار الاقتران</span><button class="button" id="trade-refresh" type="button">تحديث السوق ↻</button></div></div>
+      <p class="trade-notice" id="trade-notice" role="status" aria-live="polite">أقرن هذا الجهاز لقراءة السوق.</p>
+      <div class="trade-symbol-bar">
+        <div><p class="eyebrow">العقد المحدد</p><h3 id="trade-symbol" dir="ltr">—</h3><p class="muted small" id="trade-family">لم يُحدّد عقد</p></div>
+        <div><span class="muted small">آخر سعر</span><strong id="trade-last" dir="ltr">—</strong></div>
+        <div><span class="muted small">تغيّر 24 ساعة</span><strong id="trade-change" dir="ltr">—</strong></div>
+        <div><span class="muted small">سعر العلامة / المؤشر</span><strong id="trade-mark" dir="ltr">—</strong></div>
+        <div><span class="muted small">التمويل / الوقت المتبقي عند المصدر</span><strong id="trade-funding" dir="ltr">—</strong></div>
+        <div><span class="muted small">الفائدة المفتوحة</span><strong id="trade-interest" dir="ltr">—</strong></div>
+      </div>
+      <div class="trade-stat-strip"><span id="trade-range">أعلى / أدنى 24 ساعة: غير متاح</span><span id="trade-volume">حجم 24 ساعة: غير متاح</span><span id="trade-quality">حالة المصدر عند آخر قياس: غير متاحة</span><span id="trade-age">عمر البيانات: غير متاح</span></div>
+      <div class="trade-layout">
+        <section class="trade-box trade-markets" aria-labelledby="market-list-title">
+          <h3 id="market-list-title">العقود الآجلة</h3>
+          <label class="visually-hidden" for="trade-search">ابحث في جميع العقود</label><input id="trade-search" type="search" placeholder="ابحث عن رمز" autocomplete="off" maxlength="128" dir="ltr">
+          <label class="visually-hidden" for="trade-filter">مجموعة العقود</label><select id="trade-filter"><option value="">كل المجموعات</option><option value="CRYPTO_PERPETUAL">دائمة · أصول رقمية</option><option value="TRADIFI_PERPETUAL">دائمة · TradFi</option><option value="UNKNOWN">غير مصنف</option></select>
+          <div class="trade-table-scroll"><table class="trade-table"><thead><tr><th scope="col">الرمز</th><th scope="col">آخر سعر</th><th scope="col">24h</th></tr></thead><tbody id="trade-market-rows"><tr><td colspan="3">لم تُقرأ قائمة العقود.</td></tr></tbody></table></div>
+          <div class="trade-pagination"><button class="button" id="trade-prev" type="button" disabled>السابق</button><span id="trade-page" class="small">—</span><button class="button" id="trade-next" type="button" disabled>التالي</button></div><p class="muted small" id="trade-list-state">كل الأرقام تبقى غير متاحة حتى تُقرأ من مصدرها.</p>
+        </section>
+        <section class="trade-box trade-chart" aria-labelledby="trade-chart-title"><div class="section-heading"><h3 id="trade-chart-title">الرسم السعري</h3><span class="muted small">شموع دقيقة واحدة · إغلاق / تشكّل</span></div><p class="muted small" id="trade-chart-state">لا توجد شموع مقروءة.</p><svg id="trade-chart-svg" viewBox="0 0 800 260" role="img" aria-labelledby="trade-chart-title trade-chart-state"><path class="chart-grid" d="M0 40H800 M0 100H800 M0 160H800 M0 220H800"/><path id="trade-chart-line" class="chart-line" d=""/></svg><div class="trade-chart-axis"><span id="trade-chart-from">—</span><span id="trade-chart-to">—</span></div></section>
+        <section class="trade-box trade-book" aria-labelledby="trade-book-title"><div class="section-heading"><h3 id="trade-book-title">دفتر الأوامر</h3><span id="trade-book-state" class="small muted">غير متاح</span></div><p id="trade-book-unit" class="muted small">السعر / الكمية</p><div class="trade-book-head"><span>السعر</span><span>الكمية</span></div><div id="trade-asks" class="trade-levels"><p class="muted small">لا توجد عروض بيع مقروءة.</p></div><p class="trade-spread" id="trade-spread" dir="ltr">—</p><div id="trade-bids" class="trade-levels"><p class="muted small">لا توجد عروض شراء مقروءة.</p></div></section>
+        <section class="trade-box trade-recent" aria-labelledby="trade-recent-title"><div class="section-heading"><h3 id="trade-recent-title">آخر التنفيذات المجمّعة</h3><span id="trade-selection" class="small muted">لم يُحدّد عقد</span></div><div class="trade-table-scroll"><table class="trade-table"><thead><tr><th scope="col">السعر</th><th scope="col">الكمية</th><th scope="col">الجهة المبادرة</th><th scope="col">وقت المصدر</th></tr></thead><tbody id="trade-print-rows"><tr><td colspan="4">لا يوجد سجل تنفيذات مقروء.</td></tr></tbody></table></div></section>
+        <section class="trade-box trade-order" aria-labelledby="trade-order-title"><h3 id="trade-order-title">إدخال أمر</h3><p class="muted small">قراءة فقط. إرسال الأوامر غير مفعّل في هذه الصفحة.</p><fieldset disabled><legend class="visually-hidden">خيارات الأوامر معطّلة</legend><label>النوع<select><option>Limit</option><option>Market</option><option>Stop</option><option>TP / SL</option><option>Close</option></select></label><label>السعر<input type="text" placeholder="غير متاح" dir="ltr"></label><label>الحجم<input type="text" placeholder="غير متاح" dir="ltr"></label><label>الهامش / الرافعة<input type="text" placeholder="غير متاح"></label><button class="button" type="button" disabled>إرسال أمر</button></fieldset><div class="trade-live-controls"><button class="button" type="button" disabled>GO LIVE</button><button class="button danger" type="button" disabled>STOP LIVE</button></div></section>
+      </div>
+    </section>
+
+    <section id="brains" aria-labelledby="brains-title">
+      <div class="section-heading"><div><h2 id="brains-title">المزوّدون</h2><p class="muted">اختر مزوّدًا لقراءة حساباته. لا يبدأ ذلك تسجيل دخول أو طلبًا مدفوعًا.</p></div><span class="small muted" id="view-time">لم يُحدّث</span></div>
+      <div class="provider-grid" id="provider-grid">
+        <button class="provider-tile pastel-blue selected" type="button" data-provider="codex_cli" aria-pressed="true"><span class="provider-band" aria-hidden="true">⌘</span><span class="provider-name" dir="ltr">Codex</span><span class="provider-caption">بانتظار القراءة</span></button>
+        <button class="provider-tile pastel-coral" type="button" data-provider="claude_cli" aria-pressed="false"><span class="provider-band" aria-hidden="true">✳</span><span class="provider-name" dir="ltr">Claude</span><span class="provider-caption">لم يُقرأ الآن</span></button>
+        <button class="provider-tile pastel-sage" type="button" data-provider="agy_cli" aria-pressed="false"><span class="provider-band" aria-hidden="true">✧</span><span class="provider-name" dir="ltr">Gemini · agy</span><span class="provider-caption">لم يُقرأ الآن</span></button>
+        <button class="provider-tile pastel-grey" type="button" data-provider="grok_cli" aria-pressed="false"><span class="provider-band" aria-hidden="true">⌁</span><span class="provider-name" dir="ltr">Grok</span><span class="provider-caption">لم يُقرأ الآن</span></button>
+        <button class="provider-tile pastel-lilac" type="button" data-provider="copilot_cli" aria-pressed="false"><span class="provider-band" aria-hidden="true">⌑</span><span class="provider-name" dir="ltr">GitHub Copilot</span><span class="provider-caption">لم يُقرأ الآن</span></button>
+        <button class="provider-tile pastel-sand" type="button" data-provider="kimi_cli" aria-pressed="false"><span class="provider-band" aria-hidden="true">◈</span><span class="provider-name" dir="ltr">Kimi</span><span class="provider-caption">لم يُقرأ الآن</span></button>
+      </div>
+    </section>
+
+    <section class="card" id="accounts" aria-labelledby="accounts-title">
+      <div class="section-heading"><div><h2 id="accounts-title">الحسابات والإعدادات</h2><p class="muted small" id="account-page">لم تُقرأ الحسابات بعد.</p></div><span class="chip neutral" id="signin-state">حالة الدخول غير معلومة</span></div>
+      <div class="models" id="models"><p class="muted">النماذج المهيّأة غير معروضة بعد.</p></div>
+      <p class="muted small">ملاحظات الهوية الحالية غير متاحة؛ لا يُستنتج بريد الحساب من سجل تفعيله.</p>
+      <div class="account-list" id="account-list"><p class="empty-copy">اقرأ عرض المزوّد لعرض الحسابات الفعلية.</p></div>
+      <div class="card-actions"><button class="button" id="next-page" type="button" disabled>الصفحة التالية</button><button class="button danger" id="disable-open" type="button" disabled>تعطيل المزوّد</button></div>
+      <p class="muted small" id="write-help">لإجراء تغييرات، أقرن هذا الجهاز في الصفحة الحالية.</p>
+    </section>
+
+    <section class="card pairing-card" id="device" aria-labelledby="pair-title">
+      <div><p class="eyebrow">وصول خاص</p><h2 id="pair-title">إقران هذا الجهاز</h2><p class="muted">أدخل رمز الإقران الصادر لك. يُستخدم مرة واحدة وتنتهي صلاحيته بعد 10 دقائق.</p><p class="muted small">يبقى رمز الحماية في هذه الصفحة فقط؛ إعادة فتحها قد تتطلب إقرانًا جديدًا لإجراء تغييرات.</p></div>
+      <form id="pair-form" method="post" action="/api/v1/devices/pair" autocomplete="off">
+        <label class="field-label" for="pair-code">رمز الإقران · 8 أحرف</label>
+        <input id="pair-code" name="code" class="code-input" type="text" dir="ltr" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" minlength="8" maxlength="8" pattern="[A-Za-z2-7]{8}" required disabled aria-describedby="pair-note">
+        <button class="button primary" id="pair-submit" type="submit" disabled>إقران الجهاز</button>
+        <p class="muted small" id="pair-note">لا يُحفظ الرمز في الصفحة أو سجلها.</p>
+      </form>
+    </section>
+    <footer><span>البيانات الخاصة تُقرأ عند الطلب.</span><span>لا تتوفر في هذه الصفحة أوامر تداول.</span></footer>
+  </main>
+
+  <dialog id="disable-dialog" aria-labelledby="disable-title" aria-describedby="disable-description">
+    <form id="disable-form">
+      <h2 id="disable-title">تعطيل المزوّد</h2>
+      <p id="disable-description">سيُرسل طلب تعطيل المزوّد المحدد. تسجيل الطلب وحده لا يثبت توقف كل عمل جارٍ.</p>
+      <p class="provider-confirm" id="disable-provider"></p>
+      <label class="field-label" for="disable-confirm">اكتب «تعطيل» للتأكيد</label>
+      <input id="disable-confirm" type="text" autocomplete="off" required>
+      <div class="card-actions"><button class="button danger" id="disable-submit" type="submit">إرسال طلب التعطيل</button><button class="button" id="disable-cancel" type="button">إلغاء</button></div>
+    </form>
+  </dialog>
+</body>
+</html>

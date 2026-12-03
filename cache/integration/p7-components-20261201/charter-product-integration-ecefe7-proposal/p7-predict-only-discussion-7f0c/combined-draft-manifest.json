@@ -1,0 +1,23 @@
+{
+  "status": "CACHE_DRAFT_NOT_APPLIED_RUNTIME_UNRUN",
+  "base": "7f0cf8417d819c3a0268d98570f7ffe727c59f2f",
+  "paths": [
+    "src/trader/sys/service/brain_cycle.py",
+    "tests/unit/service/test_predict_only_discussion.py"
+  ],
+  "test_sha256": "d2c290a6aa20f340ba37db8ad6e172ea014add405c09bdb78e44959f31ac3b07",
+  "combined_patch_sha256": "1372049b0bdf2f5427d1a05dec24973788e93939819eb643d51d5a0d46465826",
+  "source_only_patch_sha256": "c0710a2bf9a815e73c6889fb63f561abe0e660aa6dc0828617722ff4436957f5",
+  "source_only_strict_normal": "PASS1 actual full7f projection",
+  "changed_functions": [
+    "production_cycle",
+    "prepare_discussion",
+    "capture_handoff",
+    "finish"
+  ],
+  "fixture_contract": "candidate-owned production_world(*, ai_book:AiBook=AiBook.PAPER); PREDICT_ONLY leaves actual default; drive emits original FINAL1 answer for issued schema1",
+  "engine_dependency": "candidate-owned dynamic original timed START/Opening book, legacy fallback unchanged",
+  "integration_static": "PENDING original fixture/Engine source overlay",
+  "scope_proof": "actual producer/receive\u2192durable Decision3 EARLY+read projection hypothetical; PAPER/SIM authorityNone; no manualdecision/no intentpublisher/no native deployment claim",
+  "missing": "B3 resolved barrierlabel producer/current-book B16 dry_run wiring not supplied; no label-resolution or RiskDryRun PASS claimed"
+}

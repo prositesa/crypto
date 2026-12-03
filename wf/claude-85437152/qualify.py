@@ -32,6 +32,7 @@ import sys
 import traceback
 import zipfile
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
 _spec = importlib.util.spec_from_file_location(
@@ -115,7 +116,7 @@ def options(argv: list[str] | None = None) -> argparse.Namespace:
         ):
             parser.error("native recovery needs a new label, explicit original leg/target and no launch/case/batch/selection options")
         return args
-    p6_capabilities = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
+    p6_capabilities = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build", "p6-native-activation-calibration"}
     if p6_capabilities and (not args.diagnostic or args.base):
         parser.error("P6 capability case is diagnostic only and takes no pre-gate base")
     if args.native_case is not None and (
@@ -504,7 +505,7 @@ def native_case(
     frozen: Path, args: argparse.Namespace, before: dict[str, Any], pre: subprocess.CompletedProcess[str] | None,
     base: str | None, output: Path, logs: Path, data: dict[str, Any],
 ) -> tuple[int, bool]:
-    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
+    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build", "p6-native-activation-calibration"}
     if args.native_case == "brain-cli-approved-installed":
         data["focused_proofs"] = install_focused_proof(frozen, before, pre, args.focused_proof)
     data.update(
@@ -534,7 +535,7 @@ def native_case(
     run_dir = dirs[0]
     data["native_run"] = run_dir.name
     if diagnostic_case:
-        terminal = p6_diagnostic_terminal(run_dir, args.label, run, args.native_case)
+        terminal = p6_diagnostic_terminal(run_dir, args.label, run, args.native_case, frozen=frozen)
         data["diagnostic"] = terminal
         data["native_summary_sha256"] = terminal["summary_sha256"]
         observed = terminal["observation"]
@@ -679,8 +680,53 @@ def final_delta_leg(frozen: Path, args: argparse.Namespace, before: dict[str, An
     return code if can_remove else 3, can_remove
 
 
+def p6_activation_calibration_complete(frozen: Path, summary: dict[str, Any]) -> bool:
+    """Rejudge this frozen Gate's closed DATA; grant no phase or pytest leg."""
+    pack, router = summary.get("pack"), summary.get("router")
+    if (
+        type(pack) is not dict
+        or type(router) is not dict
+        or type(pack.get("role_inputs")) is not dict
+        or pack["role_inputs"].get("head") != summary.get("head")
+        or type(router.get("run")) is not str
+    ):
+        return False
+    expected = {}
+    gate_source = None
+    for name in ("linux_gate.py", "linux_si9_root_control.py"):
+        path = frozen / "scripts" / name
+        if path.is_symlink() or path.is_junction() or not path.is_file():
+            return False
+        data = path.read_bytes()
+        expected[name] = hashlib.sha256(data).hexdigest()
+        if name == "linux_gate.py":
+            gate_source = data
+    if summary.get("root_control_source") != expected or gate_source is None:
+        return False
+    module_name = "_p6_activation_calibration_terminal_gate"
+    previous = sys.modules.get(module_name)
+    module = ModuleType(module_name)
+    module.__file__ = str(frozen / "scripts/linux_gate.py")
+    sys.modules[module_name] = module
+    try:
+        program = compile(gate_source, module.__file__, "exec", dont_inherit=True)
+        exec(program, module.__dict__)  # noqa: S102 -- Exact frozen public Gate bytes, compiled first; no bytecode write.
+        return (
+            module.root_role_findings(
+                summary, pack["role_inputs"], calibration=True, run=router["run"]
+            )
+            == []
+        )
+    finally:
+        if previous is None:
+            del sys.modules[module_name]
+        else:
+            sys.modules[module_name] = previous
+
+
 def p6_diagnostic_terminal(
-    run_dir: Path, label: str, run: dict[str, Any], case: str = "p6-native-capabilities"
+    run_dir: Path, label: str, run: dict[str, Any], case: str = "p6-native-capabilities",
+    *, frozen: Path | None = None,
 ) -> dict[str, Any]:
     """Observe this closed diagnostic only; any incomplete identity remains UNKNOWN."""
     result: dict[str, Any] = {
@@ -688,7 +734,7 @@ def p6_diagnostic_terminal(
         "summary_sha256": None, "exit": 3,
         "phase_accepted": None, "pytest_leg_accepted": None,
     }
-    if case not in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}:
+    if case not in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build", "p6-native-activation-calibration"}:
         return result
     path = run_dir / "summary.json"
     try:
@@ -734,6 +780,13 @@ def p6_diagnostic_terminal(
             and snapshot["exit"] == 0
             and type(control) is dict and control.get("case") == case
         )
+        if case == "p6-native-activation-calibration":
+            calibration = control.get("calibration") if type(control) is dict else None
+            if (frozen is None or type(calibration) is not dict
+                    or control.get("calibration_storage_retired") is not True
+                    or calibration.get("namespace_cleanup") != "RETIRED_AFTER_OWNED_DESCENDANTS"
+                    or calibration.get("key_intake_closed") is not True):
+                return result
         if (
             summary.get("verdict") == "RED" and code != 0 and completed
             and lines[-1].startswith(f"RED {label}: {case} component only;")
@@ -747,6 +800,11 @@ def p6_diagnostic_terminal(
             and summary.get("qualification") == "DIAGNOSTIC_NOT_QUALIFYING"
             and completed
         ):
+            if (
+                case == "p6-native-activation-calibration"
+                and (frozen is None or not p6_activation_calibration_complete(frozen, summary))
+            ):
+                return result
             if case == "p6-native-image-build":
                 transfer = summary.get("p6_image_transfer")
                 router = summary.get("router")
@@ -1456,7 +1514,7 @@ def main(argv: list[str] | None = None) -> int:  # noqa: C901, PLR0912, PLR0915 
     if args.browser_case is not None:
         require_unused_browser_label(output, args.label)
     output.mkdir(parents=True, exist_ok=False)  # A used label never overwrites/replays evidence.
-    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build"}
+    diagnostic_case = args.native_case in {"p6-native-capabilities", "p6-native-engine-prerequisite", "p6-native-image-build", "p6-native-activation-calibration"}
     if args.diagnostic and not diagnostic_case:
         return diagnostic(args, source, output)
     source_id = receipt.ident(source)

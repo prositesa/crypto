@@ -1,0 +1,42 @@
+{
+  "format": "owned-native-global-runtime-disposition.v1",
+  "label": "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE",
+  "source_head": "ff3cc1a922aef6fb22d29c5b545f403ae9a59b25",
+  "archive_sha256": "2831826abca0f95d4c44aa536060d02904d2e33549cdaa78b8631221f1117913",
+  "source_review": "same independent P6 owner reviewer; source/creation/log/cleanup trace association",
+  "disposition": "GLOBAL_RUNTIME_RETIRED_BEFORE_ROLE_EXEC",
+  "global_runtime_period_closed": true,
+  "target": "test3",
+  "target_namespace_artifact_debt": "HELD",
+  "original_receipt": "UNKNOWN_UNCHANGED",
+  "namespace_removed": null,
+  "cgroup_removed": null,
+  "cleanup_accepted": false,
+  "phase_accepted": false,
+  "proof": {
+    "standalone_start_has_process_spawn": false,
+    "only_execve_line": 450,
+    "source_refused_emitters_all_before_execve": true,
+    "actual_cleanup_reached_census_line": 307,
+    "actual_original_owner_retirement_check_line": 300,
+    "actual_absence_uncertainty_checked_before_census": true,
+    "original_owner_retirement": "original require_retired_owner accepted same run, dev/ino, boot and namespaces plus ESRCH or readable pidfd",
+    "owned_run": "DIAG-P8-GROK-PRIVATE-TREE-FF3CC-NATIVE--role-9b93e278f943cc04c952091c2add2abd",
+    "dev": 27,
+    "ino": 27674307
+  },
+  "preserved": [
+    "receipt",
+    "frozen source",
+    "namespace files",
+    "locks"
+  ],
+  "not_credited": [
+    "Grok subject execution",
+    "ELF execution",
+    "installation",
+    "activation",
+    "namespace cleanup",
+    "native qualification"
+  ]
+}

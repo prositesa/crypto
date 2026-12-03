@@ -1,0 +1,175 @@
+{
+  "format": "p6.startup-rate-authoring-transfer/v2",
+  "status": "FROZEN_BY_CONTENT_TRANSFER_ONLY_RUNTIME_UNRUN_ROOT_REVIEW_PENDING",
+  "head": "d2ab454a9af2ae33d7012f3062784548ee0c2962",
+  "tree": "d50f2faa1210e1b025b4495b75f92f108e3759d8",
+  "prior_frozen_subjects": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\FROZEN-RETURN.json",
+    "bytes": 12513,
+    "sha256": "5bec1c4112adb6fe1e71fc8b03989fffd959758640b063431f5bbe45dde6b2cc"
+  },
+  "superseded_transfer": "Do not apply root4c75-bounded.patch as a complete destination change: it includes carrier inheritance/context. Keep it as historical inspection only. Never merge/copy the whole carrier into Root.",
+  "artifacts": [
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\inventory-authoring-320ec-to-d2ab.patch",
+      "base": "320ecfe62e865ff5d1ac2f729fd8d49b80fafbeb",
+      "tip": "d2ab454a9af2ae33d7012f3062784548ee0c2962",
+      "bytes": 63247,
+      "sha256": "119bbdbdb0bdfefa9fa26f78b0b7273806c1342462695008fdb7c9916638ce7f",
+      "paths": [
+        "docs/HANDOFF.md",
+        "scripts/linux_trade_portal_control.py",
+        "src/trader/adapters/base/sbox_verbs.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "src/trader_domain/custody_inventory.py",
+        "src/trader_safebox/data/MANIFEST.toml",
+        "src/trader_safebox/gate/senders.py",
+        "src/trader_safebox/gate/verbs.py",
+        "src/trader_safebox/sbx.py",
+        "src/trader_safebox/vault/keys.py",
+        "tests/safebox/gate/test_custody_read.py",
+        "tests/safebox/vault/test_custody_inventory.py",
+        "tests/unit/domain/test_custody_inventory.py",
+        "tests/unit/service/test_native_write_owner.py",
+        "tests/unit/transport/test_custody_read.py"
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\write-owner-authoring-e0c5-to-1b260.patch",
+      "base": "e0c5dc7338fdbfe9213fd5b3e5322511cf2130ff",
+      "tip": "1b260cbeb79a52e8ee55e5931fda5a078655301b",
+      "bytes": 23441,
+      "sha256": "e0b19337040f6eaa866a42293c5361f7ac26115cceed9fdfd85e07f5e2851cb2",
+      "paths": [
+        "docs/HANDOFF.md",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "tests/unit/service/test_native_startup_partial_read.py",
+        "tests/unit/service/test_native_write_owner.py",
+        "tests/unit/transport/test_sbox_close_owner.py"
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\client-retirement-authoring-5ad-to-5947.patch",
+      "base": "5ad7162495a8e4b7ca6dd495ca67e8aee4edd9fc",
+      "tip": "5947bde3914edf54dbd8ee5b4a14dcad1b35da94",
+      "bytes": 22896,
+      "sha256": "c98d8827e59b336c486dd18027a0eb47979f759ef9810761e2b036ac78caeb25",
+      "paths": [
+        "src/trader/adapters/base/sbox_client.py",
+        "tests/unit/transport/test_sbox_close_owner.py"
+      ]
+    },
+    {
+      "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\historical-rate-prerequisites-root4c75.patch",
+      "base": "4c75e84196bd74f1d75e2e1f2014fab8ab59816f",
+      "tip": "d2ab454a9af2ae33d7012f3062784548ee0c2962",
+      "bytes": 77830,
+      "sha256": "97c6f0c2b5cbaa99178c3ab88c1956fbea8154c6b26006571e85d14fdc8d6805",
+      "paths": [
+        "src/trader/adapters/base/face_context.py",
+        "src/trader/adapters/base/gate_face.py",
+        "src/trader/adapters/base/sbox_client.py",
+        "src/trader/adapters/binance/budget.py",
+        "src/trader/adapters/binance/market_client.py",
+        "src/trader/adapters/binance/parse_market.py",
+        "src/trader/adapters/binance/trade_face.py",
+        "src/trader/execution/rate.py",
+        "src/trader/sys/service/trade_rates.py",
+        "tests/hardening/h3/test_write_paths.py",
+        "tests/unit/adapters/binance/test_trade_face.py",
+        "tests/unit/service/test_trade_rates.py",
+        "tests/unit/transport/test_rate_before_send.py",
+        "tests/unit/transport/test_rate_cancel_after_reply.py"
+      ]
+    }
+  ],
+  "destination_dependency_facts": [
+    "Root4c75 SignedVenueClient constructor has only profile_source/live_lock and no original retirement callback, close API, BeforeSend or OutcomeObserver.",
+    "Root4c75 face_context/GateWriter, NativeGateData and BinanceTradeFace also lack the reviewed pre-send/decoded-result hooks. Write-owner patch requires that historical rate/client prerequisite context; it cannot type-check against bare4c75 alone.",
+    "Historical rate prerequisite artifact is limited to the original reviewed b13/b64/129 rate family plus current sbox-client cleanup; it excludes app/Brain/runtime/recon/recovered-risk/runtime-inputs inheritance. Root must review/select those original content hunks and fixture forwarding, preserving its current receiver.",
+    "Inventory authoring delta320ec->d2ab contains only newly authored local metadata producer/codec/caller/pins/controls. It has no implicit authority from prior rate/P9 code; adapt its bootstrap context by content after prerequisite selection.",
+    "Original owner deltae0c5->1b260 contains only bootstrap client/profile/callback/drain and direct owner/partial controls. Its underlying actual same-Recon fixture destination must be checked on Root, not assumed from candidate."
+  ],
+  "excluded_legacy_inheritance": [
+    "src/trader/agent/brain/routing.py",
+    "src/trader/agent/brain/runtime.py",
+    "src/trader/sys/service/app.py",
+    "src/trader/sys/service/brain.py",
+    "src/trader/sys/service/recon_runtime.py",
+    "src/trader/sys/service/recovered_risk_source.py",
+    "src/trader/sys/service/runtime_inputs.py"
+  ],
+  "source_freeze": "All working tracked source clean at d2ab. No source edit after commit. No push/network/runtime/Linux/Root composition performed in this authoring turn.",
+  "static_association": {
+    "frozen_combined": {
+      "record": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p6-resume-20261130\\startup-rate-1b260-01a23026\\final-static\\result.json",
+      "sha256": "ac1578b1ec1961f98cabe3dcdb9e4659eacd3ca6e4cdbe3e075de8c447c4ba71",
+      "codes": [
+        0,
+        0,
+        0
+      ],
+      "before_after_same": true,
+      "currently_unchanged_inputs": [
+        "src/trader_domain/custody_inventory.py",
+        "src/trader/adapters/base/sbox_verbs.py",
+        "src/trader_safebox/vault/keys.py",
+        "src/trader_safebox/gate/senders.py",
+        "src/trader_safebox/gate/verbs.py",
+        "src/trader_safebox/sbx.py",
+        "src/trader/sys/service/execution_bootstrap.py",
+        "scripts/linux_trade_portal_control.py",
+        "tests/unit/domain/test_custody_inventory.py",
+        "tests/safebox/gate/test_custody_read.py",
+        "tests/safebox/vault/test_custody_inventory.py",
+        "tests/unit/service/test_native_write_owner.py",
+        "tests/unit/service/test_native_startup_partial_read.py",
+        "tests/unit/transport/test_sbox_close_owner.py"
+      ],
+      "later_changed_inputs": [
+        "tests/unit/transport/test_custody_read.py"
+      ]
+    },
+    "later_test_only_repair": {
+      "path": "tests/unit/transport/test_custody_read.py",
+      "sha256": "6c693b4e487400bc5740725b3fe67138a19b057833dd892cb1009075f70ea75c",
+      "reason": "Use a complete valid legacy SENT answer in the negative and verify legacy decoder accepts it; malformed old SENT-only body was too weak.",
+      "compile": "PASS",
+      "ruff": "PASS",
+      "strict_normal_mypy1": "PASS",
+      "observed_exec_exitcode": 0
+    },
+    "runtime": "UNRUN"
+  },
+  "pins": {
+    "manifest_changed": [
+      "src/trader_safebox/vault/keys.py",
+      "src/trader_safebox/sbx.py",
+      "src/trader_safebox/gate/senders.py",
+      "src/trader_safebox/gate/verbs.py"
+    ],
+    "manifest_added": [
+      "tests/safebox/gate/test_custody_read.py",
+      "tests/safebox/vault/test_custody_inventory.py"
+    ],
+    "manifest_removed": [],
+    "manifest_other_bytes_exact_after_reversing_six": true,
+    "export_only_one_literal": true
+  },
+  "actual_before": {
+    "head": "5ad7162495a8e4b7ca6dd495ca67e8aee4edd9fc",
+    "fingerprint": "ee070a1830769f49d47740c326e512228c4e93fed111b706df62067b47bcb54a",
+    "failed_tests": 1,
+    "passed_tests": 0,
+    "same_test_sha256": "ff5eeedb972ad4da10cd0b15deae4441610621a3839522330e8828d02f982c6e",
+    "limits": "Test-composed Unix/decoder/rates/callback witness, no physical FD leak or productionbinding claim."
+  },
+  "remaining": [
+    "Actual Linux BEFORE/AFTER for this combined source and all failed/affected/native safety are UNRUN; Root alone allocates/launches.",
+    "Original rate_cancel_after_reply native-slot/direct stale observercancel->retirement_failure oracle is preserved until actual RED; no assertion weakened before measurement.",
+    "Actual configured VenueRegistry still needs original verified AccountSeedStore/per-venue Clock/Rate/Stream/Finisher/Guard/Desk actors and LIVE-capable StageA. Missing any keeps LIVEuncomposed; PAPER remains independent.",
+    "Existing BinanceTradeFace._release/_settle Exception suppression is unchanged preexisting debt needing its own firstcausal.",
+    "Root9174/app/Runtime/WORK/native-time/P8/privateaccount scopes untouched; oldWIP6ffdlisting test retained inhistory but outsideboundedpatch."
+  ],
+  "next": "Same Root integrated reviewer inspects exact new shared hunks and historical prerequisite dependency, composes by content into current Root preserving Runtime994/strictCharter/P8, then runs actual destination static and allocated failed/affected controls. No phase/native/qualification credit from this packet."
+}

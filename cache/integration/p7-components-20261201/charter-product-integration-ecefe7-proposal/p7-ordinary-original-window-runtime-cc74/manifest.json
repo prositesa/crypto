@@ -1,0 +1,118 @@
+{
+  "status": "CACHE_ONLY / UNAPPLIED / P9_SOURCE_REVIEW_AND_P7_COMPAT_REVIEW_PENDING / LINUX_AND_NATIVE_UNRUN",
+  "recipient": "cc74e43d45e8dfac748c336c3bf118afe0e99043",
+  "recipient_tree": "f8e764240567af2a8d0fee73dbed4005dbf2e9d0",
+  "donor": "a9ee7dadffff49862884361e033ce22a22967737",
+  "donor_docs_head": "0a2bc9523ce7a67bc84af660f5a6883233638404",
+  "donor_return_sha256": "f7441761aa4dafd145b822c89ca3e405fd8735a3added77ae13e7fdc569c9a76",
+  "donor_product_patch_sha256": "dcb2dd941b68abda1fe824539f5d06342e3317c777c3099ccd094a0984fc7ae9",
+  "patch": {
+    "bytes": 39425,
+    "sha256": "84fe0f9148bc5eca328fe68477e4dac54023a22047f0f9113e4124846ccf3bc9"
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\p7-ordinary-original-window-runtime-cc74",
+  "files": {
+    "src/trader/agent/brain/runtime.py": {
+      "before": "b6d6822457144c6ce1e18e0244557d0bf54e5ad55c5a4f62e03faffbf5d8082c",
+      "after": "db4efe446a459a3f30b3e62c27d95dc1333fa762ba8c02a3b6a413cb04417563",
+      "before_git_blob": "49a864624b5cf55ccabcf766668f4336784da87c",
+      "donor_after": "6eaca92be6937e09eee4f69ffc31678fb3d79a7812c66b01a889c4003a34b429"
+    },
+    "src/trader/agent/brain/budget.py": {
+      "before": "78de3c67ef32d00e8c06cc39f53cc0c674614d6e8071d44eb658abfc2419080c",
+      "after": "04864c08903d9d749302fa65b8654f3c84136c9aa3fc532bbe851178261b3bf3",
+      "before_git_blob": "14ed509065263e6f7057cc07d7e332633fc6cf04",
+      "donor_after": "b9073848cf84d24ed0f03da777ea4737a287d3b8de0ab073d2dfc7a8b838137c"
+    },
+    "src/trader_domain/brain_records.py": {
+      "before": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+      "after": "7b7e86d00806c9141b7500ecd7a656dfc4722dcec82618d533585dd3c412d4ff",
+      "before_git_blob": "c2a9ae1ff7395b770862e6d0654d05759bc14d5a",
+      "donor_after": "26d852c22285680508e4b960125df5774171a45e5899a0d6cb622ff318949ea9"
+    },
+    "tests/unit/brain/test_original_window_runtime.py": {
+      "before": null,
+      "after": "8fe1604261859879c3fff1d2e085ac7dc10f2cecded74e14aeed40b6956c22c1",
+      "before_git_blob": null,
+      "donor_after": "340a997d446e48c90946d7a2d9b72002391ea21b91b40c800f5c3e7d77ad47d7"
+    }
+  },
+  "source_compatibility": {
+    "runtime_existing_changed": [
+      "__init__",
+      "_check_queued",
+      "_expire",
+      "_plan_job",
+      "_prepare",
+      "_pump",
+      "_read_charter",
+      "_timed_answer",
+      "submit"
+    ],
+    "runtime_new": [
+      "_dispatch_timing",
+      "_ordinary_remaining",
+      "_original_cap",
+      "_original_clock",
+      "_owned_timed_answer",
+      "_plan_window",
+      "_timed_slot_lifetime"
+    ],
+    "current_domain_adapter": "Exact donor additive CoreInvocationProducer.capture_completion_clock delegates already existing AccountContextPublisher.capture_completion_clock. The original publish_invocation -> None, verified Charter comparison, material, lease/send/cleanup, operation observer and role routing stay on current P7.",
+    "timed_admit": "Bound historical START/Opening via original plan/hash, reject missing or different boot/ns, cap the ordinary queue by original owned mono, read Charter before one actual discharge observation, and refuse unavailable/late before the debit. Existing call_timing kernel reused unmodified.",
+    "ordinary_budget": "One optional V3 slot callback on current CallBudget plus shared _occupied in view/_admit and reserve validation. Unknown unresolved ordinary native occupation stays occupied; no UTC retry is invented for native saturation. Existing UTC anchors, ledger, rate windows, exact no-window code and V1/V2/MGT/PROBE paths preserve behavior.",
+    "record_validators": "Reused donor scope body; V1 still enforces raw original deadline field and same identity checks. V3 timed admission owns lifetime after scope held; original tags/fields/serialization byte assignments unchanged.",
+    "omitted": "No donor WORK54, coordinator, NativePublication9, V4 debit, management horizon, P7 source replacement, new clock/kernel or Window type. No HANDOFF source change."
+  },
+  "controls": {
+    "tests/unit/brain/test_original_window_runtime.py::test_old_start_without_original_window_holds_before_plan_append": "Actual journal historical missing Window; no PLAN/debit/send.",
+    "tests/unit/brain/test_original_window_runtime.py::test_saved_original_window_rejects_current_domain_change_before_queue[boot]": "Actual same publisher bracket and boot measurement changes.",
+    "tests/unit/brain/test_original_window_runtime.py::test_saved_original_window_rejects_current_domain_change_before_queue[namespace]": "Actual same publisher bracket and namespace measurement changes.",
+    "tests/unit/brain/test_original_window_runtime.py::test_expired_original_mono_is_not_renewed_by_wall_rollback": "Real original cap passed; rollback cannot renew; no plan or native frame.",
+    "tests/unit/brain/test_original_window_runtime.py::test_forward_corrected_receipt_keeps_original_native_call_and_parsed_answer": "Actual P7 CALL_INVOKE_V2 with protected FS export/correlated debit; original mono still inside while fresh source exchange timestamp exceeds original tag. Declared native input, no provider.",
+    "tests/unit/brain/test_original_window_runtime.py::test_forward_wall_label_does_not_retire_original_inflight_slot": "Actual published invocation first. Owner mono still live across allowed +2ms wall step; retained original occupation."
+  },
+  "open_exact_boundaries": [
+    "Existing P7 CoreInvocationProducer.produce raw issued_utc_ns/deadline constructor and AccountContextPublisher.publish_invocation/_window remain unsolved for general wall correction, before/after original write.",
+    "Current OutputCheck, Runtime receive raw native UTC checks, CallBudget _now/_ledger/AAL and DiscussionEngine original _call_deadline / wait arithmetic unchanged.",
+    "Current preexisting timed positive fixtures that lack actual bound producer/window need truthful adaptation if encountered. No historical window minted."
+  ],
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 7 source files\r\n",
+      "stderr": ""
+    },
+    "checked_paths": {
+      "src/trader/agent/brain/runtime.py": "db4efe446a459a3f30b3e62c27d95dc1333fa762ba8c02a3b6a413cb04417563",
+      "src/trader/agent/brain/budget.py": "04864c08903d9d749302fa65b8654f3c84136c9aa3fc532bbe851178261b3bf3",
+      "src/trader_domain/brain_records.py": "7b7e86d00806c9141b7500ecd7a656dfc4722dcec82618d533585dd3c412d4ff",
+      "tests/unit/brain/test_original_window_runtime.py": "8fe1604261859879c3fff1d2e085ac7dc10f2cecded74e14aeed40b6956c22c1",
+      "tests/unit/brain/test_budget.py": "d5f6d88d6d93c61814f8e75d895e90dc70c9c6af3c7af17cf557f397a5de3056",
+      "tests/unit/service/test_paper_brain_authority.py": "3514fbb714e0c37adc4ea843dac31742de8a4c45c62302a462a3099c6f0813a3",
+      "tests/unit/service/test_predict_only_discussion.py": "644caf5810e10c513d407db4fb72f906bb7a30f57f8455ca8108d30e879d710e"
+    },
+    "compile": {
+      "exit": 0,
+      "paths": [
+        "src/trader/agent/brain/runtime.py",
+        "src/trader/agent/brain/budget.py",
+        "src/trader_domain/brain_records.py",
+        "tests/unit/brain/test_original_window_runtime.py"
+      ]
+    },
+    "first_source_ruff": "Eager Callable annotation needed runtime import; unformatted changed blocks in budget/pump/identity.",
+    "previous_projection_static": "Initial missing deploy.router and scripts.linux_uid_peer_fixture imports; after exact 60 tracked Python deploy/scripts blobs the prior cache retained deploy.router attr-defined. Final invocation uses a fresh normal-import cache, no stubs, skips or ignores."
+  },
+  "apply": "Exact forward and reverse isolate; raw LF roundtrip."
+}

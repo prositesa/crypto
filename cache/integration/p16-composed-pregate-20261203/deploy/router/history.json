@@ -1,0 +1,37 @@
+{
+  "schema": 1,
+  "root": "/history/archive",
+  "run_dir": "/data/recorder/public-market-run",
+  "disk": {
+    "mount": "/history",
+    "marker": ".trader-history-disk",
+    "uuid": "adcca550-41ca-4759-9cad-2a608faec3b5",
+    "min_bytes": 1000000000000,
+    "separate_from": ["/", "/data"]
+  },
+  "floor": {
+    "share": 0,
+    "extra_bytes": 50000000000
+  },
+  "trades": {
+    "binance": {"from": "earliest"},
+    "bybit": {"from": "earliest"},
+    "okx": {"from": "earliest"},
+    "kraken": {"from": "earliest"}
+  },
+  "venues": {
+    "bybit": {"enabled": true},
+    "okx": {"enabled": true},
+    "kraken": {"enabled": true}
+  },
+  "mbit": {
+    "archive": 0,
+    "venues": 0,
+    "mirror": 0
+  },
+  "rolling": {
+    "forecast_days": 60,
+    "growth_window_days": 30,
+    "full_margin_bytes": 20000000000
+  }
+}

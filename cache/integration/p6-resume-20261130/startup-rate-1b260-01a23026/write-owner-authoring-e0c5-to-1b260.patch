@@ -1,0 +1,442 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 74f2181f78..17b42be40b 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -15,7 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
+ 
+ ## Now
+ 
+-- P6 STARTUP/RATE CALLER BUILD 2026-12-02 (Codex 01a23026 / p6_rate_binding / win-naji): resumed isolated historical5947/6ffd carrier from actual Root4c75 by ordinary history. Own candidate-only sbox_client lifetime, execution_bootstrap/exec_wiring native write/profile/rate constructor hunks, actual read-scope/startup source joins and direct causal tests; app and Root9174/receiving trees remain untouched. Preserve same original request/deadline/peer/retirement, keyless PAPER and explicit unavailable LIVE without actual configured custody. Read public source only; no credentials/bootstrap/blob contents, runtime/network/probe or Windows/Linux tests. Original BEFORE ee070a and conditional source5947/static PG retain their identities; all new runtime/partial-failure/native acceptance UNRUN. Source review returns to Root after exact candidate freeze; sole sync owner preserved.
++- P6 STARTUP/RATE CALLER BUILD 2026-12-02 (Codex 01a23026 / p6_rate_binding / win-naji): isolated5947/6ffd carrier now includes Root4c75 by ordinary mergee0c5 (docs conflicts only, source preserved). Actual bootstrap bind_runtime_failure constructs one keyless SignedVenueClient over same NativeGateWriteProfile/Clock/handler; missing real software/custody producers keep LIVE closed. Original close joins before borrowed metadata disposal; three native owner/Unix controls and two same-Recon partial/failed USER-TRADES controls are static GREEN, runtime UNRUN. Own candidate bootstrap/client/direct tests plus NEW trader_domain/custody_inventory.py and its direct tests for the released typed CONFIGURED/ABSENT/UNKNOWN proposal; original gate.read/SafeBox/Core shared hunks remain proposed until Root coordination. No app/Root9174 edits or credentials/bootstrap/blob reads/runtime/network/probe. Original BEFORE ee070a/conditional5947 evidence unchanged; final source review/actual startup/native acceptance OPEN, sole sync owner preserved.
+ 
+ 
+ - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.
+diff --git a/src/trader/sys/service/execution_bootstrap.py b/src/trader/sys/service/execution_bootstrap.py
+index 4c0436fd02..f2487eabcc 100644
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -13,6 +13,7 @@ from dataclasses import dataclass
+ from functools import partial
+ from typing import TYPE_CHECKING, Protocol, cast
+ 
++from trader.adapters.base.sbox_client import SignedVenueClient
+ from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
+ from trader.adapters.base.transport import (
+     HttpTransport,
+@@ -24,6 +25,7 @@ from trader.adapters.base.transport import (
+ )
+ from trader.adapters.binance.adapter import default_budgets
+ from trader.adapters.binance.endpoints import HostKind
++from trader.adapters.binance.license import software_live_lock
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.stream_names import BinanceStreamCatalog
+ from trader.admin.ctl.clock_service import (
+@@ -78,6 +80,7 @@ from trader.sys.service.runtime_inputs import (
+     RuntimeInputsUnavailableError,
+ )
+ from trader.sys.service.sbox_channel import (
++    NativeGateWriteProfile,
+     NativeImageChannelProfile,
+     NativeImageRegistry,
+     NativeReadOpener,
+@@ -292,6 +295,7 @@ class ProductionExecutionBootstrap:
+         self._closed = False
+         self._entered = False
+         self._runtime_failure_port: Callable[[BaseException], None] | None = None
++        self._write_client: SignedVenueClient | None = None
+         self._context_identity_reader: object = _UNBOUND_CONTEXT_IDENTITY
+         self._management_brain: object = _UNBOUND_MANAGEMENT_BRAIN
+         self._market_closed = False
+@@ -330,6 +334,17 @@ class ProductionExecutionBootstrap:
+             or not callable(handler)
+         ):
+             raise ValueError("NATIVE_RUNTIME_FAILURE_PORT_REQUIRED")
++        # The same service owns the original connection cleanup and its failure
++        # callback. Missing actual phase/settings producers keep LIVE closed;
++        # IMAGE metadata supplies expected peer DATA, never software admission.
++        self._write_client = SignedVenueClient(
++            self._clock,
++            profile_source=NativeGateWriteProfile(
++                self._settings, self._clock, metadata=self._profile
++            ),
++            live_lock=software_live_lock(None, None),
++            on_retirement_failure=handler,
++        )
+         self._runtime_failure_port = handler
+ 
+     def bind_context_identity_reader(self, reader: ContextIdentityReader | None) -> None:
+@@ -1081,6 +1096,15 @@ class ProductionExecutionBootstrap:
+                 await channel.close()
+             except BaseException as error:  # noqa: BLE001 -- Retain each actual channel debt.
+                 failures.append(error)
++        if self._write_client is not None:
++            try:
++                await self._write_client.close()
++            except BaseException as error:  # noqa: BLE001 -- Keep original RPC debt before disposing borrowed IMAGE metadata.
++                failures.append(error)
++            if not self._write_client.release_ready:
++                if not failures:
++                    failures.append(RuntimeError("NATIVE_WRITE_CLIENT_RETIREMENT_UNCONFIRMED"))
++                raise BaseExceptionGroup("NATIVE_INPUT_WORKER_RETIREMENT_UNCONFIRMED", failures)
+         try:
+             await self._profile.close()
+         except BaseException as error:  # noqa: BLE001 -- Native policy FD/pool debt is retained.
+@@ -1129,6 +1153,7 @@ class ProductionExecutionBootstrap:
+             and self._stream_opener.release_ready
+             and self.streams.release_ready
+             and self._guard_facts.release_ready
++            and (self._write_client is None or self._write_client.release_ready)
+             and self._profile.release_ready
+             and all(owner.release_ready for owner in self._registries.values())
+             and (self.inputs is None or self.inputs.reconciliation_retired)
+diff --git a/tests/unit/service/test_native_startup_partial_read.py b/tests/unit/service/test_native_startup_partial_read.py
+new file mode 100644
+index 0000000000..0caa6df444
+--- /dev/null
++++ b/tests/unit/service/test_native_startup_partial_read.py
+@@ -0,0 +1,152 @@
++"""Partial actual read packets cannot become a complete native startup observation.
++
++The connection peer is declared model DATA. The original SafeBox read codec,
++Binance parser, Recon pass, native source and Store run unchanged; this fixture
++establishes neither configured keys nor installed IMAGE/LIVE authority.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from contextlib import AsyncExitStack, closing
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.contract.venue.fixtures import world
++from tests.safebox.gate.fakes import BOOT_B, FakeClock
++from tests.unit.adapters.binance.test_recon_reads import LISTING, sent
++from tests.unit.recon.test_primary_recovery import OneWayGate
++from tests.unit.recon.test_recon_fakebinance import Corrected
++from tests.unit.service.test_app import settings_at
++from tests.unit.service.test_lost_primary_native import AccountFrame
++from tests.unit.store.test_order_machine import machine_rig
++from trader.adapters.base.sbox_verbs import GateReadRequest, SboxGateReader
++from trader.adapters.binance.recon_reads import BinanceReconReads
++from trader.config import keys
++from trader.recon.recon import Recon, ReconKeys
++from trader.sys.service.recon_runtime import NativeLocalStateSource, NativeReconHeldError
++from trader.sys.service.sbox_channel import NativeImageChannelProfile, NativeReadOpener
++from trader.sys.venues.registry import RetainedAccountReader
++from trader_domain.clock import ManualClock
++from trader_domain.contract_family import ContractVenue
++from trader_safebox.gate.journal import Journal
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.guard_wire import GateOutcome
++
++
++@pytest.mark.parametrize("fault", ["failed", "partial"])
++def test_native_startup_keeps_failed_or_partial_original_fill_packet_unavailable(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
++) -> None:
++    """One USD-M reader's incomplete original return is never an empty FULL account."""
++    settings = settings_at(tmp_path / "settings")
++    venue, venue_clock = world()
++    gate_directory = tmp_path / "gate"
++    gate_directory.mkdir(mode=0o700)
++    core_directory = tmp_path / "core"
++    core_directory.mkdir(mode=0o700)
++    with (
++        machine_rig(core_directory) as current,
++        closing(Journal(gate_directory, boot_id=BOOT_B, clock=FakeClock())) as journal,
++    ):
++        clock = current.risk.runtime.clock
++        assert type(clock) is ManualClock
++        venue_clock.step_utc_ns(clock.now_utc_ns() - venue_clock.now_utc_ns())
++
++        class FaultAtOriginalFillRead(OneWayGate):
++            def __init__(self) -> None:
++                super().__init__(venue)
++                self.failed_reads = 0
++                self.seen: list[tuple[GateReadRequest, int]] = []
++
++            async def read(self, request: GateReadRequest, *, deadline_ns: int) -> GateOutcome:
++                self.seen.append((request, deadline_ns))
++                assert clock.monotonic_ns() < deadline_ns
++                if request.read_id.endswith("USER-TRADES"):
++                    self.failed_reads += 1
++                    if fault == "failed":
++                        return sent(request.request_id, {}, status=503)
++                    # One full documented request page leaves later rows unknown.
++                    # The original parser, not a donated ClassifiedOutcome,
++                    # decides that these 70 rows cannot prove completeness.
++                    assert request.params["limit"] == "70"
++                    return sent(request.request_id, [{"orderId": row} for row in range(1, 71)])
++                return await super().read(request, deadline_ns=deadline_ns)
++
++        exchange = FaultAtOriginalFillRead()
++
++        async def open_model(opener: NativeReadOpener, *, deadline_ns: int) -> AccountFrame:
++            assert opener._purpose == "gate.read"
++            return AccountFrame(exchange, journal, opener._purpose, deadline_ns)
++
++        monkeypatch.setattr(NativeReadOpener, "open", open_model)
++        financial_before = current.risk.durable.repository.financial_snapshot()
++
++        async def scenario() -> None:
++            async with AsyncExitStack() as owned:
++                profile = NativeImageChannelProfile(settings, clock)
++                owned.push_async_callback(profile.close)
++                opener = NativeReadOpener(clock, profile_source=profile, purpose="gate.read")
++                owned.push_async_callback(opener.close)
++                gate = SboxGateReader(opener, clock)
++                reader = BinanceReconReads(
++                    current.record.scope, reader=gate, clock=clock, listing=LISTING
++                )
++                policy = ReconKeys.from_settings(
++                    settings,
++                    settle_window_ms=settings.get(keys.EXEC_SETTLE_WINDOW_MS),
++                    indeterminate_recheck_ms=settings.get(keys.EXEC_INDETERMINATE_RECHECK_MS),
++                    reduce_only_attempts=settings.get(keys.EXEC_RETRY_REDUCE_ONLY_ATTEMPTS),
++                )
++                account = RetainedAccountReader(
++                    venue=current.record.scope.venue_id,
++                    clock=clock,
++                    max_age_ms=policy.account_max_age_ms,
++                )
++                source = NativeLocalStateSource(
++                    current.risk.runtime,
++                    current.risk.durable,
++                    current.machine,
++                    book=current.record.scope.book,
++                    venue_id=current.record.scope.venue_id,
++                )
++                recon = Recon(
++                    book=current.record.scope.book,
++                    venue_id=current.record.scope.venue_id,
++                    reads={ContractVenue.USD_M: reader},
++                    clock=clock,
++                    corrected=Corrected(clock),
++                    local=source,
++                    keys=policy,
++                    boot_id=current.machine.boot_id,
++                    account=account,
++                    async_local=source,
++                )
++                source.bind_recon(recon, account, settings=settings)
++                await source.start(settings)
++                owned.push_async_callback(source.quiesce)
++                graph = source._read_graph
++                assert graph == ((ContractVenue.USD_M, reader),)
++                with pytest.raises(
++                    NativeReconHeldError, match="RECON_COMPLETE_NATIVE_FILLS_REQUIRED"
++                ):
++                    await recon.full("STARTUP_PARTIAL_READ", boot=True, execute=False)
++                assert exchange.failed_reads == 1
++                assert exchange.seen
++                assert all(request.segment == "USD_M" for request, _deadline in exchange.seen)
++                assert source._read_graph is graph
++                assert recon._pass_task is None
++                assert recon.passes == []
++                assert source._adopting is None
++                assert source._jobs is not None
++                assert not source._jobs.uncollected
++                assert current.risk.durable.repository.financial_snapshot() == financial_before
++            assert source._owned_jobs is not None
++            assert source._owned_jobs.physical_reaped
++
++        asyncio.run(scenario())
++        assert current.risk.durable.repository.financial_snapshot() == financial_before
+diff --git a/tests/unit/service/test_native_write_owner.py b/tests/unit/service/test_native_write_owner.py
+new file mode 100644
+index 0000000000..a89fe17b1b
+--- /dev/null
++++ b/tests/unit/service/test_native_write_owner.py
+@@ -0,0 +1,166 @@
++"""Actual bootstrap owns its keyless write client and original Unix cleanup.
++
++Declared same-UID local replies prove transport lifetime only. Missing actual
++software/custody producers keep LIVE closed; no signer or venue order is claimed.
++"""
++
++from __future__ import annotations
++
++import asyncio
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.service.test_paper_profiles import _core
++from tests.unit.transport.test_sbox_client import _request
++from tests.unit.transport.test_sbox_close_owner import _rpc, _turn
++from trader.adapters.base.sbox_client import ClientRefusedError, SignedVenueClient
++from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++from trader.sys.service.sbox_channel import NativeGateWriteProfile
++from trader_domain.clock import NS_PER_MS, ManualClock
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++def test_bootstrap_binds_one_original_write_owner_without_opening_live(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    clock = ManualClock(0)
++    with _core(tmp_path, clock) as (settings, store):
++        owner = ProductionExecutionBootstrap(settings, store)
++        before_binding = owner._write_client
++        assert before_binding is None
++        failures: list[BaseException] = []
++        owner.bind_runtime_failure(failures.append)
++        client = owner._write_client
++        assert type(client) is SignedVenueClient
++        profile = client._profile_source
++        assert type(profile) is NativeGateWriteProfile
++        assert profile._metadata is owner._profile
++        assert profile._clock is client._clock is store.clock
++        assert profile._settings is settings
++        assert client._live_lock is None
++        assert client._on_retirement_failure == failures.append
++        with pytest.raises(ValueError, match="NATIVE_RUNTIME_FAILURE_PORT_REQUIRED"):
++            owner.bind_runtime_failure(failures.append)
++        assert owner._write_client is client
++
++        async def forbidden_connection(*_args: object, **_kwargs: object) -> None:
++            pytest.fail("missing actual LIVE producers reached the socket")
++
++        monkeypatch.setattr(asyncio, "open_unix_connection", forbidden_connection)
++
++        async def scenario() -> None:
++            deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            try:
++                with pytest.raises(ClientRefusedError, match="SBOX_SOFTWARE_LOCK_MISSING"):
++                    await client.write(_request(), send_by_ns=deadline, deadline_ns=deadline)
++                assert owner._profile._job is None
++                assert owner._paper_startup is None
++            finally:
++                await owner.reap()
++            assert client.release_ready
++            assert owner.workers_retired
++            assert owner._profile.release_ready
++            assert failures == []
++
++        asyncio.run(scenario())
++
++
++def test_bootstrap_retains_the_actual_write_cleanup_before_its_borrowed_metadata(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with _core(tmp_path, ManualClock(0)) as (settings, store):
++        owner = ProductionExecutionBootstrap(settings, store)
++        failures: list[BaseException] = []
++        owner.bind_runtime_failure(failures.append)
++        client = owner._write_client
++        assert type(client) is SignedVenueClient
++
++        async def scenario() -> None:
++            close_entered = asyncio.Event()
++            original_close = SignedVenueClient.close
++
++            async def observe_close(actual: SignedVenueClient) -> None:
++                if actual is client:
++                    close_entered.set()
++                await original_close(actual)
++
++            monkeypatch.setattr(SignedVenueClient, "close", observe_close)
++            async with _rpc(tmp_path, monkeypatch, phase="close", client=client) as case:
++                operation = case.start()
++                await asyncio.wait_for(case.entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                retirement = asyncio.create_task(owner.reap())
++                try:
++                    await asyncio.wait_for(close_entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++                    assert not retirement.done()
++                    retained_before = owner.workers_retired
++                    assert not retained_before
++                    assert not owner._profile.closed_now()
++                    retirement.cancel("only the bootstrap close observer")
++                    with pytest.raises(asyncio.CancelledError):
++                        await retirement
++                    retirement = asyncio.create_task(owner.reap())
++                    await _turn()
++                    assert not retirement.done()
++                    assert not owner._profile.closed_now()
++                finally:
++                    case.release.set()
++                    result = await operation
++                    await retirement
++                assert case.outcomes == [result]
++                assert case.writers[0].finished
++                assert case.writers[0].close_calls == case.writers[0].wait_calls == 1
++                assert client.release_ready
++                assert owner._profile.release_ready
++                assert owner.workers_retired
++                assert failures == []
++                await owner.reap()
++
++        asyncio.run(scenario())
++
++
++def test_original_write_failure_holds_bootstrap_metadata_and_keeps_the_same_error(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    failure = OSError("declared fault after actual original close acknowledgement")
++    with _core(tmp_path, ManualClock(0)) as (settings, store):
++        owner = ProductionExecutionBootstrap(settings, store)
++        failures: list[BaseException] = []
++        owner.bind_runtime_failure(failures.append)
++        client = owner._write_client
++        assert type(client) is SignedVenueClient
++
++        async def scenario() -> None:
++            try:
++                async with _rpc(
++                    tmp_path, monkeypatch, phase="none", close_failure=failure, client=client
++                ) as case:
++                    result = await case.start()
++                    assert case.outcomes == [result]
++                    assert case.writers[0].finished
++                    assert client.retirement_failure is failure
++                    assert failures == [failure]
++                    with pytest.raises(
++                        BaseExceptionGroup, match="NATIVE_INPUT_WORKER_RETIREMENT_UNCONFIRMED"
++                    ) as first:
++                        await owner.reap()
++                    assert first.value.exceptions == (failure,)
++                    assert not owner._profile.closed_now()
++                    assert not owner.workers_retired
++                    with pytest.raises(
++                        BaseExceptionGroup, match="NATIVE_INPUT_WORKER_RETIREMENT_UNCONFIRMED"
++                    ) as repeated:
++                        await owner.reap()
++                    assert repeated.value is first.value
++                    assert case.writers[0].close_calls == case.writers[0].wait_calls == 1
++            finally:
++                # The declared fault follows a real completed close. This fixture
++                # disposes unused metadata only; it never clears the owner's debt.
++                await owner._profile.close()
++            assert not client.release_ready
++            assert not owner.workers_retired
++
++        asyncio.run(scenario())
+diff --git a/tests/unit/transport/test_sbox_close_owner.py b/tests/unit/transport/test_sbox_close_owner.py
+index 7ab39eef65..70749df320 100644
+--- a/tests/unit/transport/test_sbox_close_owner.py
++++ b/tests/unit/transport/test_sbox_close_owner.py
+@@ -115,13 +115,15 @@ async def _rpc(
+     *,
+     phase: str,
+     close_failure: OSError | None = None,
++    client: SignedVenueClient | None = None,
+ ) -> AsyncIterator[_Rpc]:
+     entered, release, server_done = asyncio.Event(), asyncio.Event(), asyncio.Event()
+     close_entered, close_release = asyncio.Event(), asyncio.Event()
+     if phase != "close":
+         close_release.set()
+     data, request_id = request_frame(_request())
+-    client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
++    if client is None:
++        client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
+     case = _Rpc(client, entered, release, data, request_id, phase, server_done)
+     original_open = asyncio.open_unix_connection
+ 

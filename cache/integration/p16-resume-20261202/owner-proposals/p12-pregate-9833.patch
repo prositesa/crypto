@@ -1,0 +1,191 @@
+diff --git a/src/trader_domain/lab_result_document.py b/src/trader_domain/lab_result_document.py
+index 089a06d36a..564ed69e2b 100644
+--- a/src/trader_domain/lab_result_document.py
++++ b/src/trader_domain/lab_result_document.py
+@@ -12,9 +12,9 @@ from typing import TYPE_CHECKING, Annotated, Literal, Self
+ from pydantic import Field
+ 
+ from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, TrialDelivery
+-from trader_domain.lab_spec import RegistrationSource
++from trader_domain.lab_spec import RegistrationSource  # noqa: TC001 -- Pydantic runtime field.
+ from trader_domain.lab_vocab import LabModel, Ref
+-from trader_domain.risk_records import Sha256Hex
++from trader_domain.risk_records import Sha256Hex  # noqa: TC001 -- Pydantic runtime fields.
+ 
+ if TYPE_CHECKING:
+     from trader_domain.lab_ledger import TrialOutcome
+diff --git a/tests/unit/domain/test_lab_result_document.py b/tests/unit/domain/test_lab_result_document.py
+index bd1eee00be..7d58d7be2a 100644
+--- a/tests/unit/domain/test_lab_result_document.py
++++ b/tests/unit/domain/test_lab_result_document.py
+@@ -13,13 +13,13 @@ from pydantic import ValidationError
+ 
+ from tests.unit.lab.test_lab_ledger import delivery, jobs
+ from trader_domain.canonical_json import canonical_bytes, loads_strict
+-from trader_domain.lab_ledger import MAX_GRID_POINTS, FailedTrial, TrialDelivery, TrialOutcome
++from trader_domain.lab_ledger import FailedTrial, TrialDelivery, TrialOutcome
+ from trader_domain.lab_result_document import (
+     BatchResultDocument,
+     FailedOutcomeBinding,
+     SealedOutcomeBinding,
+ )
+-from trader_domain.lab_spec import MAX_REGISTRATION_SOURCE_BYTES, RegistrationSource
++from trader_domain.lab_spec import RegistrationSource
+ 
+ BATCH_ID = hashlib.sha256(b"original registered batch").hexdigest()
+ OTHER_BATCH_ID = hashlib.sha256(b"another registered batch").hexdigest()
+@@ -137,17 +137,15 @@ def test_document_requires_the_original_batch_source_and_every_original_terminal
+         )
+     else:
+         actual_outcomes = (outcomes[0],)
+-    with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_INPUT_MISMATCH$"):
+-        document.require_inputs(
+-            batch_id=batch_id, source=actual_source, outcomes=actual_outcomes
+-        )
++    with pytest.raises(ValueError, match=r"^LAB_RESULT_DOCUMENT_INPUT_MISMATCH$"):
++        document.require_inputs(batch_id=batch_id, source=actual_source, outcomes=actual_outcomes)
+ 
+ 
+-@pytest.mark.parametrize("count", [0, MAX_GRID_POINTS + 1])
++@pytest.mark.parametrize("count", [0, 81 + 1])
+ def test_factory_bounds_terminal_input_allocation_before_building_document(count: int) -> None:
+     source, result, outcomes = original_inputs()
+     boundary_input = (outcomes[0],) * count
+-    with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
++    with pytest.raises(ValueError, match=r"^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
+         BatchResultDocument.for_inputs(
+             batch_id=BATCH_ID, source=source, outcomes=boundary_input, document=result
+         )
+@@ -155,16 +153,17 @@ def test_factory_bounds_terminal_input_allocation_before_building_document(count
+ 
+ def test_factory_requires_an_immutable_original_terminal_input_tuple() -> None:
+     source, result, outcomes = original_inputs()
+-    with pytest.raises(ValueError, match="^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
++    with pytest.raises(ValueError, match=r"^LAB_RESULT_DOCUMENT_OUTCOMES_REQUIRED$"):
++        # Deliberately exercise the external mutable input at the runtime boundary.
+         BatchResultDocument.for_inputs(
+             batch_id=BATCH_ID,
+             source=source,
+-            outcomes=list(outcomes),  # type: ignore[arg-type] -- Actual external wrong-type input.
++            outcomes=list(outcomes),  # type: ignore[arg-type]
+             document=result,
+         )
+ 
+ 
+-@pytest.mark.parametrize("count", [0, MAX_GRID_POINTS + 1])
++@pytest.mark.parametrize("count", [0, 81 + 1])
+ def test_external_document_decoder_bounds_terminal_cell_allocation(count: int) -> None:
+     source, result, outcomes = original_inputs()
+     original = outcomes[0]
+@@ -219,12 +218,12 @@ def test_external_document_decoder_uses_existing_canonical_and_hash_validation(
+ 
+ def test_embedded_document_keeps_the_existing_registration_source_byte_bound() -> None:
+     source, _, outcomes = original_inputs()
+-    at_bound = b'"' + b"r" * (MAX_REGISTRATION_SOURCE_BYTES - 2) + b'"'
++    at_bound = b'"' + b"r" * (1_048_576 - 2) + b'"'
+     result = original_document(at_bound, kind="EXTERNAL_RESULT", ref="allocated-result")
+     document = BatchResultDocument.for_inputs(
+         batch_id=BATCH_ID, source=source, outcomes=outcomes, document=result
+     )
+     assert document.document.document_json.encode("utf-8") == at_bound
+-    beyond_bound = b'"' + b"r" * (MAX_REGISTRATION_SOURCE_BYTES - 1) + b'"'
++    beyond_bound = b'"' + b"r" * (1_048_576 - 1) + b'"'
+     with pytest.raises(ValidationError):
+         original_document(beyond_bound, kind="EXTERNAL_RESULT", ref="oversized-result")
+diff --git a/tests/unit/lab/test_registration_source.py b/tests/unit/lab/test_registration_source.py
+index 1d722780b1..ab63f05b7c 100644
+--- a/tests/unit/lab/test_registration_source.py
++++ b/tests/unit/lab/test_registration_source.py
+@@ -5,7 +5,7 @@ import hashlib
+ import pytest
+ from pydantic import ValidationError
+ 
+-from trader_domain.lab_spec import MAX_REGISTRATION_SOURCE_BYTES, RegistrationSource
++from trader_domain.lab_spec import RegistrationSource
+ 
+ 
+ def original_source(document: str) -> RegistrationSource:
+@@ -65,17 +65,17 @@ def test_changed_document_with_the_original_reference_is_rejected() -> None:
+ 
+ 
+ def test_the_allocation_bound_accepts_its_exact_canonical_edge_and_refuses_the_next_byte() -> None:
+-    exact = '"' + "x" * (MAX_REGISTRATION_SOURCE_BYTES - 2) + '"'
++    exact = '"' + "x" * (1_048_576 - 2) + '"'
+     source = original_source(exact)
+-    assert len(source.document_json.encode("utf-8")) == MAX_REGISTRATION_SOURCE_BYTES
++    assert len(source.document_json.encode("utf-8")) == 1_048_576
+     with pytest.raises(ValidationError):
+         original_source(exact[:-1] + 'x"')
+ 
+ 
+ def test_the_bound_counts_utf8_bytes_before_non_ascii_canonicalization() -> None:
+     # Character count fits, but UTF-8 byte count exceeds the independent allocation.
+-    document = '"' + "\u0639" * (MAX_REGISTRATION_SOURCE_BYTES // 2) + '"'
+-    assert len(document) <= MAX_REGISTRATION_SOURCE_BYTES
+-    assert len(document.encode("utf-8")) > MAX_REGISTRATION_SOURCE_BYTES
++    document = '"' + "\u0639" * (1_048_576 // 2) + '"'
++    assert len(document) <= 1_048_576
++    assert len(document.encode("utf-8")) > 1_048_576
+     with pytest.raises(ValueError, match="byte allocation"):
+         original_source(document)
+diff --git a/tests/unit/lab/test_retune_result.py b/tests/unit/lab/test_retune_result.py
+index 70b7bde504..63f73373c6 100644
+--- a/tests/unit/lab/test_retune_result.py
++++ b/tests/unit/lab/test_retune_result.py
+@@ -34,9 +34,7 @@ type Inputs = tuple[RegisteredBatch, RetuneStudyResult, tuple[TrialOutcome, ...]
+ 
+ def original_inputs(lineage_id: str) -> Inputs:
+     axes = (
+-        RetuneAxis(
+-            "risk_fraction", Decimal("0.5"), Decimal("0.1"), Decimal("0.4"), Decimal("0.6")
+-        ),
++        RetuneAxis("risk_fraction", Decimal("0.5"), Decimal("0.1"), Decimal("0.4"), Decimal("0.6")),
+     )
+     design = RetuneStudyDesign()
+     grid_policy = RetuneGridPolicy()
+@@ -93,8 +91,7 @@ def original_inputs(lineage_id: str) -> Inputs:
+         ),
+     )
+     outcomes: tuple[TrialOutcome, ...] = tuple(
+-        FailedTrial(job=job, outcome="FAILED", reason="P12_WORKER_INCOMPLETE")
+-        for job in batch.jobs
++        FailedTrial(job=job, outcome="FAILED", reason="P12_WORKER_INCOMPLETE") for job in batch.jobs
+     )
+     return batch, result, outcomes
+ 
+@@ -117,7 +114,9 @@ def test_original_result_bytes_and_all_failed_trials_are_bound_to_one_batch() ->
+     assert document.document.sha256 == hashlib.sha256(raw).hexdigest()
+     assert document.batch_id == batch.batch_id
+     assert document.source_sha256 == batch.source.sha256
+-    assert tuple(item.job for item in document.outcomes) == tuple(job.digest() for job in batch.jobs)
++    assert tuple(item.job for item in document.outcomes) == tuple(
++        job.digest() for job in batch.jobs
++    )
+     assert all(
+         isinstance(item, FailedOutcomeBinding)
+         and item.outcome == "FAILED"
+@@ -131,7 +130,8 @@ def test_original_result_bytes_and_all_failed_trials_are_bound_to_one_batch() ->
+ def test_another_original_study_cannot_supply_the_registration_or_jobs() -> None:
+     batch, result, outcomes = original_inputs("crp1_pump_follow")
+     other, _, other_outcomes = original_inputs("crp1_other")
+-    assert batch.source is not None and other.source is not None
++    assert batch.source is not None
++    assert other.source is not None
+     with pytest.raises(ValueError, match="RETUNE_RESULT_SOURCE_MISMATCH"):
+         build_retune_study_document(
+             batch_id=batch.batch_id,
+diff --git a/tests/unit/store/test_lab_result_document.py b/tests/unit/store/test_lab_result_document.py
+index c26fb52332..a046de77cd 100644
+--- a/tests/unit/store/test_lab_result_document.py
++++ b/tests/unit/store/test_lab_result_document.py
+@@ -137,7 +137,9 @@ def test_legacy_result_none_preserves_wire_and_refuses_a_later_document(
+     batch = repository.register(with_source())
+     committed = repository.ingest(batch.batch_id, outcomes())
+     assert committed.result_document is None
+-    assert "result_document" not in loads_strict(committed.canonical_bytes())
++    payload = loads_strict(committed.canonical_bytes())
++    assert isinstance(payload, dict)
++    assert "result_document" not in payload
+     before = audit_head(lab_owner, clock)
+     with pytest.raises(RepositoryConflictError, match="COMMITTED_DOCUMENT_CONFLICT"):
+         repository.ingest(batch.batch_id, outcomes(), result_document=document(batch))

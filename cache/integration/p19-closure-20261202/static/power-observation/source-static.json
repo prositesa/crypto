@@ -1,0 +1,15 @@
+{
+  "base": "1edf67a3934ee7b718c0ee706308dfeee9e5602d",
+  "scope_sha256": {
+    "src/trader/sys/power/power_start.py": "936407524684ae6afad188cc85246e7590b3fc4465570370971f8fcea5ead67f",
+    "src/trader/sys/power/alive.py": "54958c8e0a88663a7cdf7b9753ee72c624b1d40930edc7d18e6d6ea1729ee20a",
+    "src/trader/sys/power/crash_log.py": "11ed40e26d023841398f3cd1a24a983f1a84bb3a277742fd5994368f4b4aebfd",
+    "src/trader/sys/power/runtime.py": "2b093bfe7676b0282356a71becb70517c75d91ea36c62d5d683f31786ac49218",
+    "tests/unit/sys/power/test_power_start.py": "a8cd62dc331326f9239c8e8cb6261c9bb3810fe6ee766114e6e12751f5ad6cc7",
+    "tests/unit/sys/power/test_power_runtime.py": "7d2aaf81ee67c9c8579e73be6eaa674b92d22098567bccd6de306c547a225b24"
+  },
+  "static": "Ruff/format/mypy6/AST/compile PASS; two original mypy interface issues repaired (Protocol keyword name/test non-export import)",
+  "removed": "Own-return CrashLog checks/Alive reader return check/CleanStop output guard and exact donor fragments; always-instance revalidation only. External JSON, constructors, order, ownership, FD/lifetime/fsync protections retained.",
+  "added": "Original single alive read captured once +readonly previous_alive/start_stamps; no gap calculation, policy, clock reread or wire change; five actual-file scenarios written",
+  "runtime": "UNRUN: no product import/test/child/Linux execution"
+}

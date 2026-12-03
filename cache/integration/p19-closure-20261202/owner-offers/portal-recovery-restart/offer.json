@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "head": "c5377e3bd378fceb912f441e5a352910f4b0887d",
+  "base": "2be62f2b289f13cdc4a566b94e424f1b8c3b0282",
+  "branch": "codex/p19-portal-recovery-restart-20261203",
+  "source_paths": [
+    {
+      "path": "tests/integration/test_portal_recovery_restart.py",
+      "sha256": "20357eb566b047edba848799e35fd1840c69476f9803340a5bf1d2450d5d25e1",
+      "git_blob": "6339a08170f48309d3b0af85f61758df49c9a00c"
+    }
+  ],
+  "selector": "tests/integration/test_portal_recovery_restart.py::test_same_portal_client_reconnects_after_core_restart_with_retained_dual_cut",
+  "patch": {
+    "path": "source.patch",
+    "sha256": "2fcfea522cd2a1b9da3cae4fd2f903b31e49235ea8a3f6d87308fb0076df0da0",
+    "scope": "REVIEWABLE ONE NEW TEST ONLY; source transfer by published commit/Git blob, not whole P17 adoption"
+  },
+  "verified_by_root": [
+    "exact net one-file delta",
+    "clean worktree",
+    "source Git blob/hash",
+    "AST/compile",
+    "reverse apply-check",
+    "canonical patch byte identity"
+  ],
+  "helper_reported_static": {
+    "ruff_check": "PASS",
+    "ruff_format": "PASS",
+    "strict_mypy_single_new_test": "PASS after cold import closure; no issues in1source file",
+    "diff_check": "PASS",
+    "stdout_archived": false
+  },
+  "case": "Same original PortalCoreClient/paired application stays alive; original CoreServer/AdminLifetime/bootstrap/Store close and fresh Runtime/Writer over same database; original startup-grade audit-only creates different audit/outbox counters; seeded original publication facts define expected rows; old cursor excludes later C, fresh cut includes C; real peer/EOF untouched, paired revocation and bounded retirement.",
+  "runtime": "UNRUN: no pytest/product/network/native/child executed on Windows",
+  "does_not_prove": [
+    "S12 actual service producer",
+    "complete PAPER lifecycle/S11",
+    "epoch/opaque ID authority",
+    "installed UID1002/TLS",
+    "phase acceptance",
+    "Core OS-process/PID1 restart: this is original owner/factory/runtime replacement within one test process"
+  ],
+  "owner": "P17 consumes only new test from published c537; P19 a544 and shared P17 product source unchanged",
+  "sync": "Canonical normal serial sync-state only, no competing publisher"
+}

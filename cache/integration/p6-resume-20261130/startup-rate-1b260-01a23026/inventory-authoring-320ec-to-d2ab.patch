@@ -1,0 +1,1572 @@
+diff --git a/docs/HANDOFF.md b/docs/HANDOFF.md
+index 3cb23bda4f..bcf2e53120 100644
+--- a/docs/HANDOFF.md
++++ b/docs/HANDOFF.md
+@@ -15,7 +15,7 @@ Rule: one short line per real state change, open work only. Finished lines are d
+ 
+ ## Now
+ 
+-- P6 STARTUP/RATE CALLER BUILD 2026-12-02 (Codex 01a23026 / p6_rate_binding / win-naji): isolated5947/6ffd carrier now includes Root4c75 by ordinary mergee0c5 (docs conflicts only, source preserved). Actual bootstrap bind_runtime_failure constructs one keyless SignedVenueClient over same NativeGateWriteProfile/Clock/handler; missing real software/custody producers keep LIVE closed. Original close joins before borrowed metadata disposal; three native owner/Unix controls and two same-Recon partial/failed USER-TRADES controls are static GREEN, runtime UNRUN. Own candidate bootstrap/client/direct tests plus NEW trader_domain/custody_inventory.py and its direct tests for the released typed CONFIGURED/ABSENT/UNKNOWN proposal; Root/P7/P9 released candidate-only named shared hunks: vault/keys.py original signer generations/metadata, gate/senders.py VaultKeys inventory (helper custody_inventory), gate/verbs.py GateRead reserved local branch, sbx.py existing constructor argument and adapters/base/sbox_verbs.py SboxGateReader local decoder (p6_rate_binding). NEW tests/safebox/vault/test_custody_inventory.py is helper-owned; no other SafeBox/Runtime/WORK/native-time/P8 source is released. No app/Root9174 edits or credentials/bootstrap/blob reads/runtime/network/probe. Original BEFORE ee070a/conditional5947 evidence unchanged; final source review/actual startup/native acceptance OPEN, sole sync owner preserved.
++- P6 STARTUP/RATE CALLER BUILD 2026-12-02 (Codex 01a23026 / p6_rate_binding / win-naji): isolated5947/6ffd + ordinary Root4c75/e0c5. Actual bootstrap owns keyless native write/profile/callback/drain before borrowed metadata; local custody now flows original successful key holder/generation + native metadata -> SAME gate.read/Core opener/pool/receipt cutoff/close -> bootstrap original metadata cap once. Closed four-venue CONFIGURED/ABSENT/UNKNOWN DATA grants no keys/scope/flat/READY; missing actual registry/seed/Clock/Rate/Stream/Finisher keeps LIVE uncomposed and independent PAPER unchanged. Root/P7/P9 exact shared lease covers vault/keys, gate/senders/verbs, sbx constructor arg and Core sbox_verbs; new L0 codec/direct vault/read/owner/partial controls plus currentMF6 and eager export1 travel together. Frozen-source combined compile/Ruff/format/strict-normal mypy15 PASS; strengthened complete legacy-exchange negative then passed its own static1. Every new runtime/native/phase result remains UNRUN; original BEFORE ee070a/conditional5947 preserved. No app/Root9174/WORK/native-time/P8 edits or agent credential/bootstrap/blob read, network/probe/Linux launch. Original WIP6ffd listing test retained but not part of the bounded proposal; same Root integrated review precedes composition, sole sync owner preserved.
+ 
+ 
+ - SHARED-TOOL SCOPE RESULT/NOTICE 2026-12-02 (Root Codex 01a23026 / win-naji): measured browser Dockerfile/profile changes were omitted from the old affected scope. Root owns bounded aa32-to5ff selection repair after loaded f883 PG completed; only the exact pair requires the existing tracked profile consumer in B and file-I/O A, with missing consumer RED. Outside three statements all tool bytes/guards stay exact; independent review CLOSED0 and actual Linux9 real-Git controls passed (result2bf89dc0). Old loaded jobs keep their pins; no product/native/phase or historical acceptance relabel follows.
+diff --git a/scripts/linux_trade_portal_control.py b/scripts/linux_trade_portal_control.py
+index 9076cd6970..59a2fa7218 100644
+--- a/scripts/linux_trade_portal_control.py
++++ b/scripts/linux_trade_portal_control.py
+@@ -396,6 +396,7 @@ EXPORT_SOURCE = (
+     "src/trader_domain/clock_plan.py",
+     "src/trader_domain/clock_service.py",
+     "src/trader_domain/contract_family.py",
++    "src/trader_domain/custody_inventory.py",
+     "src/trader_domain/exchange_models.py",
+     "src/trader_domain/exec_ids.py",
+     "src/trader_domain/exec_journal.py",
+diff --git a/src/trader/adapters/base/sbox_verbs.py b/src/trader/adapters/base/sbox_verbs.py
+index d995a1250c..496a8811a6 100644
+--- a/src/trader/adapters/base/sbox_verbs.py
++++ b/src/trader/adapters/base/sbox_verbs.py
+@@ -43,6 +43,12 @@ from trader_domain.charter import CharterDigest
+ from trader_domain.clock import Clock, ClockOffsetUnavailableError
+ from trader_domain.clock_service import ObservedExchangeTime, OwnedExchangeObservation
+ from trader_domain.contract_family import ContractVenue
++from trader_domain.custody_inventory import (
++    CUSTODY_READ_ID,
++    CustodyInventory,
++    CustodyInventoryError,
++    decode_inventory,
++)
+ from trader_domain.exec_ids import OWN_CLIENT_ID_RE
+ from trader_domain.guard_wire import CeilingView, GateOutcome, GuardFacts, WireError, decode
+ from trader_domain.risk_intent import RiskBook
+@@ -277,6 +283,16 @@ def decode_read_answer(body: bytes, request_id: str) -> GateOutcome:
+     return result
+ 
+ 
++def _decode_custody_inventory(body: bytes, request_id: str) -> CustodyInventory:
++    payload = _payload_of(body, READ_VERB) if type(body) is bytes else None
++    if payload is not None:
++        try:
++            return decode_inventory(canonical_bytes(payload), request_id)
++        except (CustodyInventoryError, CanonicalJsonError):
++            pass
++    raise VerbRefusedError("SBOX_CUSTODY_ANSWER_REFUSED")
++
++
+ class WriteStatusKind(StrEnum):
+     SENT = "SENT"
+     NEVER_SENT = "NEVER_SENT"
+@@ -641,6 +657,24 @@ class SboxGateReader:
+             lambda answer: _decode_scoped_write_status(answer, client_id, venue, segment, symbol),
+         )
+ 
++    async def custody_inventory(self, request_id: str, *, deadline_ns: int) -> CustodyInventory:
++        """Read public custody DATA on the original authenticated read pool and cap."""
++        if type(deadline_ns) is not int or deadline_ns <= 0:
++            raise VerbRefusedError("SBOX_DEADLINE_REFUSED")
++        request = GateReadRequest(request_id, VenueId.BINANCE, "USD_M", CUSTODY_READ_ID, {})
++
++        def received() -> None:
++            self._remaining_s(deadline_ns)
++
++        return await self._request(
++            self._opener,
++            read_request_body(request),
++            deadline_ns,
++            lambda answer: _decode_custody_inventory(answer, request_id),
++            received,
++            wait_for_close=True,
++        )
++
+     async def charter_digest(self, *, deadline_ns: int) -> CharterDigest:
+         """Read the actual SafeBox charter head on the existing bounded read pool."""
+         if type(deadline_ns) is not int or deadline_ns <= 0:
+diff --git a/src/trader/sys/service/execution_bootstrap.py b/src/trader/sys/service/execution_bootstrap.py
+index f2487eabcc..7dec4992a8 100644
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -14,7 +14,12 @@ from functools import partial
+ from typing import TYPE_CHECKING, Protocol, cast
+ 
+ from trader.adapters.base.sbox_client import SignedVenueClient
+-from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
++from trader.adapters.base.sbox_verbs import (
++    LinkFailureError,
++    SboxGateReader,
++    StreamHub,
++    VerbRefusedError,
++)
+ from trader.adapters.base.transport import (
+     HttpTransport,
+     PatternScrubber,
+@@ -122,6 +127,7 @@ if TYPE_CHECKING:
+     from trader.sys.service.tool_simulation import ConfiguredSimulationJob
+     from trader_domain.ai_health import AiHealthPort
+     from trader_domain.clock import Clock
++    from trader_domain.custody_inventory import CustodyInventory
+     from trader_domain.market_models import StreamHost
+     from trader_domain.risk_inputs import InstrumentRiskListing
+     from trader_domain.risk_intent import TradeIntent
+@@ -257,6 +263,7 @@ class ProductionExecutionBootstrap:
+             for venue in (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX)
+         }
+         self._registry_inputs: dict[VenueId, RegistryInput] = {}
++        self._custody_inventory: CustodyInventory | None = None
+         self._read_opener = NativeReadOpener(
+             store.clock, profile_source=self._profile, purpose="gate.read"
+         )
+@@ -960,10 +967,21 @@ class ProductionExecutionBootstrap:
+                 raise BaseExceptionGroup("NATIVE_INPUT_LIFETIME_FAILURE", failures)
+ 
+     async def _load_registry_metadata(self) -> None:
+-        # All three fixed readers share this original read deadline. This reads
+-        # installed planning DATA only; it neither declares connected venues
+-        # nor approves a current slot/software lock/private request.
++        # Custody and installed planning DATA share the original metadata cap;
++        # neither declares connected venues nor approves a current slot,
++        # software lock or private request.
+         deadline = self._metadata_timeouts.read_deadline_ns()
++        if self.closed_now():
++            return
++        try:
++            inventory = await self.reads.custody_inventory(
++                "native-custody-" + str(deadline), deadline_ns=deadline
++            )
++        except (LinkFailureError, VerbRefusedError):
++            inventory = None
++        if self.closed_now():
++            return
++        self._custody_inventory = inventory
+         for venue, owner in self._registries.items():
+             if self._closed:
+                 return
+diff --git a/src/trader_domain/custody_inventory.py b/src/trader_domain/custody_inventory.py
+new file mode 100644
+index 0000000000..a292169e07
+--- /dev/null
++++ b/src/trader_domain/custody_inventory.py
+@@ -0,0 +1,120 @@
++"""Closed nonsecret custody observation DATA, without endpoint or send authority.
++
++Only the actual producer can distinguish an absent credential from unavailable
++custody. This codec supplies no such producer, clock, key or permission.
++"""
++
++import re
++from dataclasses import dataclass
++from enum import StrEnum
++from typing import Final
++
++from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
++from trader_domain.venues import VenueId
++
++CUSTODY_READ_ID: Final = "CORE-CUSTODY-V1"
++CUSTODY_PAYLOAD_CAP_BYTES: Final = 2048
++"""Engineering byte bound for this four-venue metadata payload, never a deadline."""
++
++_REQUEST_ID: Final = re.compile(r"[A-Za-z0-9_.:-]{1,64}", re.ASCII)
++_VENUES: Final = (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX, VenueId.KRAKEN)
++_KIND: Final = "custody.inventory"
++_VERSION: Final = 1
++
++
++class CustodyInventoryError(ValueError):
++    """A fixed refusal which includes no untrusted payload or custody detail."""
++
++    def __init__(self) -> None:
++        super().__init__("CUSTODY_INVENTORY_REFUSED")
++
++
++class CustodyState(StrEnum):
++    CONFIGURED = "CONFIGURED"
++    ABSENT = "ABSENT"
++    UNKNOWN = "UNKNOWN"
++
++
++def _request_id(value: object) -> str:
++    if type(value) is not str or _REQUEST_ID.fullmatch(value) is None:
++        raise CustodyInventoryError
++    return value
++
++
++@dataclass(frozen=True, slots=True)
++class VenueCustody:
++    venue: VenueId
++    state: CustodyState
++
++    def __post_init__(self) -> None:
++        if type(self.venue) is not VenueId or type(self.state) is not CustodyState:
++            raise CustodyInventoryError
++
++
++@dataclass(frozen=True, slots=True)
++class CustodyInventory:
++    request_id: str
++    venues: tuple[VenueCustody, ...]
++
++    def __post_init__(self) -> None:
++        _request_id(self.request_id)
++        if (
++            type(self.venues) is not tuple
++            or len(self.venues) != len(_VENUES)
++            or any(type(row) is not VenueCustody for row in self.venues)
++            or tuple(row.venue for row in self.venues) != _VENUES
++        ):
++            raise CustodyInventoryError
++
++
++def encode_inventory(value: CustodyInventory) -> bytes:
++    """Encode one validated observation in the sole canonical byte form."""
++    if type(value) is not CustodyInventory:
++        raise CustodyInventoryError
++    checked = CustodyInventory(value.request_id, value.venues)
++    body = canonical_bytes(
++        {
++            "kind": _KIND,
++            "version": _VERSION,
++            "request_id": checked.request_id,
++            "venues": [
++                {"venue": row.venue.value, "state": row.state.value} for row in checked.venues
++            ],
++        }
++    )
++    if len(body) > CUSTODY_PAYLOAD_CAP_BYTES:
++        raise CustodyInventoryError
++    return body
++
++
++def decode_inventory(raw: bytes, request_id: str) -> CustodyInventory:
++    """Decode this exact request's canonical observation; malformed is never UNKNOWN."""
++    expected = _request_id(request_id)
++    if type(raw) is not bytes or not 0 < len(raw) <= CUSTODY_PAYLOAD_CAP_BYTES:
++        raise CustodyInventoryError
++    try:
++        value = loads_strict(raw)
++        if (
++            type(value) is not dict
++            or set(value) != {"kind", "version", "request_id", "venues"}
++            or value["kind"] != _KIND
++            or type(value["version"]) is not int
++            or value["version"] != _VERSION
++            or value["request_id"] != expected
++            or type(value["venues"]) is not list
++            or canonical_bytes(value) != raw
++        ):
++            raise CustodyInventoryError
++        rows: list[VenueCustody] = []
++        for row in value["venues"]:
++            if (
++                type(row) is not dict
++                or set(row) != {"venue", "state"}
++                or type(row["venue"]) is not str
++                or type(row["state"]) is not str
++            ):
++                raise CustodyInventoryError
++            rows.append(VenueCustody(VenueId(row["venue"]), CustodyState(row["state"])))
++        return CustodyInventory(expected, tuple(rows))
++    except (CanonicalJsonError, ValueError, TypeError):
++        raise CustodyInventoryError from None
+diff --git a/src/trader_safebox/data/MANIFEST.toml b/src/trader_safebox/data/MANIFEST.toml
+index b56d24ceb6..a6a871b0d5 100644
+--- a/src/trader_safebox/data/MANIFEST.toml
++++ b/src/trader_safebox/data/MANIFEST.toml
+@@ -892,7 +892,7 @@ sha256 = "a9e3838ad9dbe949f09c02bf2d3c78d62873dc3d7da6227cbab15282b541831e"
+ [[file]]
+ path = "src/trader_safebox/vault/keys.py"
+ kind = "FILE"
+-sha256 = "331a917c463106e9e25d736a8f6cfc86eba2286be64d9ed57f07d35f5c2a4a86"
++sha256 = "49ec82d180a305d33d2075bf0cd2923729b20547fa0287120bfd453d1a8a5a02"
+ 
+ 
+ [[file]]
+@@ -1102,7 +1102,7 @@ sha256 = "3b29c175348c1783de43a1561657e37b7543b97818c9eb5373bc68a204f910a0"
+ [[file]]
+ path = "src/trader_safebox/sbx.py"
+ kind = "FILE"
+-sha256 = "1b27cc57c6076ff4141079eee741058d57bf966ee4226770f0d5a63f6feda158"
++sha256 = "70760bc9e82e7bb8cf4e4176c5b49b4ed022d8c4a5772cc6c46249c679f523af"
+ 
+ 
+ [[file]]
+@@ -1168,7 +1168,7 @@ sha256 = "d2fc385f2a1acf50f8d443e8b41d82aa0fffa48aa76879a4dd08b4179f9de65c"
+ [[file]]
+ path = "src/trader_safebox/gate/senders.py"
+ kind = "FILE"
+-sha256 = "09e14455296307850570984dd801237f1ad0ff2654eead6790552584d0ddc3e3"
++sha256 = "5afdce4307b8dacbc8d6c8aaf2460c3604ac3ee31dd263078347ad88095c7e5e"
+ 
+ 
+ [[file]]
+@@ -1270,7 +1270,7 @@ sha256 = "3c1205f97c9f81fec56fb9ea0805bd6748416944c4b1e7aa6a55af89aedf6fe9"
+ [[file]]
+ path = "src/trader_safebox/gate/verbs.py"
+ kind = "FILE"
+-sha256 = "7ec701aedfa39365e84bd3fb0635dcc28cc64bb1cddaed32f20bbe3d44b27b16"
++sha256 = "9a1ee78d05c233b5e7ba0f37a4ebcfc5de631d1315daa140bde3a99643c6d8b0"
+ 
+ 
+ [[file]]
+@@ -2342,3 +2342,13 @@ sha256 = "f209ff8f76c2df9adf8730ca7c4ef0a50f50f2d6699e4c9c375a83f4ff2553e8"
+ path = "tests/safebox/gate/test_relay_scoped_native.py"
+ kind = "FILE"
+ sha256 = "894e0bb21d03d660ea5cf5add21f16d2a93c6a62eb1a0a1e962b21878663edf0"
++
++[[file]]
++path = "tests/safebox/gate/test_custody_read.py"
++kind = "FILE"
++sha256 = "7019563d189f21fe64240d518691c2108a0bf81d64e2f4cc85038cb279d5d4da"
++
++[[file]]
++path = "tests/safebox/vault/test_custody_inventory.py"
++kind = "FILE"
++sha256 = "bf9c2dd1aa9fe307c9d7338fa7eefc8d8245f29923acc4a250cb02a5675cae67"
+diff --git a/src/trader_safebox/gate/senders.py b/src/trader_safebox/gate/senders.py
+index a6a4a9ccfa..8deb27afdf 100644
+--- a/src/trader_safebox/gate/senders.py
++++ b/src/trader_safebox/gate/senders.py
+@@ -26,7 +26,7 @@ Owner document: .cache/si-design/PLAN.md 4.4 ("The sender", PLAT-12), 4.5 (no au
+ 
+ import threading
+ from collections import deque
+-from collections.abc import Callable, Iterable
++from collections.abc import Callable, Iterable, Mapping
+ from enum import StrEnum
+ from types import MappingProxyType
+ from typing import Final, Protocol, cast
+@@ -42,7 +42,7 @@ from trader_safebox.gate.server import (
+ from trader_safebox.sign import SignedRequest, SigningRefusedError, binance, bybit, kraken, okx
+ from trader_safebox.vault.clock import Clock
+ from trader_safebox.vault.errors import VaultError
+-from trader_safebox.vault.keys import HmacSigningKey, KeyManager, SigningKey
++from trader_safebox.vault.keys import HmacSigningKey, KeyCustodyShape, KeyManager, SigningKey
+ from trader_safebox.venues import CanonicalRequest, Kind
+ from trader_safebox.wire import FaultPhase, Venue
+ 
+@@ -73,6 +73,7 @@ KEY_LABELS: Final = MappingProxyType(
+         Venue.KRAKEN: "kraken",
+     }
+ )
++_CUSTODY_VENUES: Final = (Venue.BINANCE, Venue.BYBIT, Venue.OKX, Venue.KRAKEN)
+ _NS_PER_S: Final = 1_000_000_000
+ _CATALOG_READS: Final = frozenset(
+     {
+@@ -155,6 +156,48 @@ class VaultKeys:
+         if found is not None:
+             found.close()
+ 
++    def custody_inventory(self) -> Mapping[str, str]:
++        """Observe existing native custody without loading a key or holding its lock over I/O."""
++        unknown = {venue.value: "UNKNOWN" for venue in _CUSTODY_VENUES}
++        with self._lock:
++            held = dict(self._keys)
++        metadata = {
++            venue: self._manager.custody_metadata(
++                KEY_LABELS[venue],
++                hmac=venue in self._hmac,
++                require_passphrase=venue is Venue.OKX,
++            )
++            for venue in _CUSTODY_VENUES
++        }
++        generations = {row.generation for row in metadata.values()}
++        if None in generations or len(generations) != 1:
++            return MappingProxyType(unknown)
++        result = dict(unknown)
++        with self._lock:
++            for venue in _CUSTODY_VENUES:
++                original = held.get(venue)
++                current = self._keys.get(venue)
++                row = metadata[venue]
++                if original is not current:
++                    continue
++                if row.shape is KeyCustodyShape.ABSENT:
++                    if original is None:
++                        result[venue.value] = "ABSENT"
++                elif row.shape is KeyCustodyShape.COMPLETE and (
++                    (
++                        venue in self._hmac
++                        and type(original) is HmacSigningKey
++                        and original.load_generation == row.generation
++                    )
++                    or (
++                        venue not in self._hmac
++                        and type(original) is SigningKey
++                        and original.load_generation == row.generation
++                    )
++                ):
++                    result[venue.value] = "CONFIGURED"
++        return MappingProxyType(result)
++
+ 
+ class Nonces:
+     """Kraken's nonce: max(hwm + 1, basis), strictly increasing across writes and reads."""
+diff --git a/src/trader_safebox/gate/verbs.py b/src/trader_safebox/gate/verbs.py
+index 030b96e459..b43b4ecd04 100644
+--- a/src/trader_safebox/gate/verbs.py
++++ b/src/trader_safebox/gate/verbs.py
+@@ -231,6 +231,12 @@ class Reader(Protocol):
+     ) -> Delivered | Undelivered: ...
+ 
+ 
++class CustodySource(Protocol):
++    """Nonsecret observations from the existing native key owner only."""
++
++    def custody_inventory(self) -> Mapping[str, str]: ...
++
++
+ class GateRead:
+     """gate.read: GET only (exact READ rows excepted), costed and capped by G18's CORE lane."""
+ 
+@@ -243,12 +249,14 @@ class GateRead:
+         events: Events,
+         clock: Clock,
+         in_flight: int = READS_IN_FLIGHT,
++        custody: CustodySource | None = None,
+     ) -> None:
+         self._clocks = clocks
+         self._weights = weights
+         self._reader = reader
+         self._events = events
+         self._clock = clock
++        self._custody = custody
+         self._cap = in_flight
+         self._lock = threading.Lock()
+         self._busy: dict[str, int] = {}
+@@ -285,11 +293,46 @@ class GateRead:
+                 return outcome_payload(refused(request_id, GuardCode.RATE, READ_BUSY_RETRY_MS))
+             self._busy[role] = self._busy.get(role, 0) + 1
+         try:
++            if target == "CORE-CUSTODY-V1":
++                if (
++                    target_key != "read_id"
++                    or role != "core"
++                    or venue is not Venue.BINANCE
++                    or segment != "USD_M"
++                    or params
++                ):
++                    return None
++                return self._custody_payload(request_id)
+             return outcome_payload(self._read(request_id, venue, segment, target, params, role))
+         finally:
+             with self._lock:
+                 self._busy[role] -= 1
+ 
++    def _custody_payload(self, request_id: str) -> Mapping[str, object]:
++        """A local metadata answer, never an exchange SENT or a signing result."""
++        states = {venue.value: "UNKNOWN" for venue in Venue}
++        observed: Mapping[str, str] | None = None
++        if self._custody is not None:
++            try:
++                observed = self._custody.custody_inventory()
++            except Exception:  # noqa: BLE001 -- Unavailable native metadata cannot prove absence; no private detail crosses.
++                observed = None
++        if (
++            isinstance(observed, Mapping)
++            and set(observed) == set(states)
++            and all(
++                type(state) is str and state in {"CONFIGURED", "ABSENT", "UNKNOWN"}
++                for state in observed.values()
++            )
++        ):
++            states.update(observed)
++        return {
++            "kind": "custody.inventory",
++            "version": 1,
++            "request_id": request_id,
++            "venues": [{"venue": venue.value, "state": states[venue.value]} for venue in Venue],
++        }
++
+     def _read(
+         self,
+         request_id: str,
+diff --git a/src/trader_safebox/sbx.py b/src/trader_safebox/sbx.py
+index b52cd98f36..b75637f281 100644
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -965,7 +965,14 @@ def _run(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual owned SafeBox r
+         entries=None if shell is None else shell.runtime,
+         two_stops=shell,  # SI6's pinned two-stops refusal, the one re-placement (G14 (6))
+     )
+-    reads = GateRead(clocks=clocks, weights=weights, reader=io.reader, events=ledger, clock=clock)
++    reads = GateRead(
++        clocks=clocks,
++        weights=weights,
++        reader=io.reader,
++        events=ledger,
++        clock=clock,
++        custody=seams.keys if isinstance(seams.keys, VaultKeys) else None,
++    )
+ 
+     def word() -> str:
+         if stops.halted:
+diff --git a/src/trader_safebox/vault/keys.py b/src/trader_safebox/vault/keys.py
+index 8dacbc4421..6a934ac5f9 100644
+--- a/src/trader_safebox/vault/keys.py
++++ b/src/trader_safebox/vault/keys.py
+@@ -292,6 +292,26 @@ class GeneratedKey:
+     generation: int
+ 
+ 
++class KeyCustodyShape(StrEnum):
++    COMPLETE = "COMPLETE"
++    ABSENT = "ABSENT"
++    UNKNOWN = "UNKNOWN"
++
++
++@dataclass(frozen=True, slots=True)
++class KeyCustodyMetadata:
++    """Nonsecret native index observation, never key validity or send authority."""
++
++    generation: int | None
++    shape: KeyCustodyShape
++
++
++def _load_generation(value: int | None) -> int | None:
++    if value is not None and (type(value) is not int or not 0 <= value <= _MAX_UINT64):
++        raise KeyMismatchError("key load generation refused")
++    return value
++
++
+ class _NoExport:
+     __slots__ = ()
+ 
+@@ -317,12 +337,15 @@ class _NoExport:
+ class SigningKey(_NoExport):
+     """Opaque vault-owned DER holder; not admission, safe-point or approval authority."""
+ 
+-    __slots__ = ("_private", "_record")
++    __slots__ = ("_load_generation", "_private", "_record")
+ 
+-    def __init__(self, private: Secret, record: _KeyRecord) -> None:
++    def __init__(
++        self, private: Secret, record: _KeyRecord, *, load_generation: int | None = None
++    ) -> None:
+         if type(private) is not Secret or type(record) is not _KeyRecord:
+             raise KeyMismatchError("key holder refused")
+         self._private, self._record = private, _snapshot_record(record)
++        self._load_generation = _load_generation(load_generation)
+ 
+     def __repr__(self) -> str:
+         return "***"
+@@ -348,6 +371,10 @@ class SigningKey(_NoExport):
+     def fingerprint_sha256(self) -> str:
+         return self._record.fingerprint_sha256
+ 
++    @property
++    def load_generation(self) -> int | None:
++        return None if self._private.is_wiped else self._load_generation
++
+     def sign(self, message: bytes) -> bytes:
+         if type(message) is not bytes:
+             raise KeyMismatchError("signing input refused")
+@@ -375,6 +402,48 @@ class KeyManager:
+             raise KeyRecordCorruptError("key record label refused")
+         return row
+ 
++    def custody_metadata(
++        self, label: str, *, hmac: bool, require_passphrase: bool = False
++    ) -> KeyCustodyMetadata:
++        """Observe fixed native record names without fetching any record value.
++
++        Each native index read verifies the existing namespace. A stable empty
++        set is absence; partial, staged or extra names cannot prove completeness.
++        Material validity still belongs to the original successful key loader.
++        """
++        try:
++            if (
++                not _boolean(hmac)
++                or not _boolean(require_passphrase)
++                or (require_passphrase and not hmac)
++            ):
++                return KeyCustodyMetadata(None, KeyCustodyShape.UNKNOWN)
++            parts: tuple[str, ...] = ("keyid", "secret") if hmac else ("private", "meta")
++            if require_passphrase:
++                parts = (*parts, "passphrase")
++            expected = frozenset(_name(label, part, staged=False) for part in parts)
++            prefix = "key_" + validate_label(label) + "_"
++            before = self._vault.generation()
++            names = self._vault.names(prefix)
++            after = self._vault.generation()
++            if (
++                type(before) is not int
++                or type(after) is not int
++                or not 0 <= before <= _MAX_UINT64
++                or before != after
++            ):
++                return KeyCustodyMetadata(None, KeyCustodyShape.UNKNOWN)
++            if not names:
++                return KeyCustodyMetadata(before, KeyCustodyShape.ABSENT)
++            shape = (
++                KeyCustodyShape.COMPLETE
++                if len(names) == len(expected) and frozenset(names) == expected
++                else KeyCustodyShape.UNKNOWN
++            )
++            return KeyCustodyMetadata(before, shape)
++        except Exception:  # noqa: BLE001 -- Native metadata unavailability exposes no record or error text.
++            return KeyCustodyMetadata(None, KeyCustodyShape.UNKNOWN)
++
+     def public_key(self, label: str, *, staged: bool = False) -> GeneratedKey:
+         generation = self._vault.generation()
+         record = self._read_record(label, staged=staged)
+@@ -462,7 +531,7 @@ class KeyManager:
+                 # Check the actual stored private/public pair and native signing
+                 # operation, never a caller-supplied match/READY boolean.
+                 _signature(private, record, b"trader-sbox/key-pair-check/1")
+-                result = SigningKey(private, record)
++                result = SigningKey(private, record, load_generation=generation)
+         finally:
+             if result is None:
+                 private.wipe()
+@@ -528,7 +597,7 @@ class KeyManager:
+                 passphrase = self._vault.fetch(_name(label, "passphrase", staged=False))
+             if self._vault.generation() != generation:
+                 raise VaultGenerationChangedError
+-            result = HmacSigningKey(secret, key_id, passphrase)
++            result = HmacSigningKey(secret, key_id, passphrase, load_generation=generation)
+         finally:
+             if result is None:
+                 if secret is not None:
+@@ -545,9 +614,16 @@ class HmacSigningKey(_NoExport):
+     portal export or a device/venue admission proof. No HMAC key bytes leave.
+     """
+ 
+-    __slots__ = ("_api_key_id", "_passphrase", "_secret")
++    __slots__ = ("_api_key_id", "_load_generation", "_passphrase", "_secret")
+ 
+-    def __init__(self, secret: Secret, api_key_id: str, passphrase: Secret | None) -> None:
++    def __init__(
++        self,
++        secret: Secret,
++        api_key_id: str,
++        passphrase: Secret | None,
++        *,
++        load_generation: int | None = None,
++    ) -> None:
+         if (
+             type(secret) is not Secret
+             or (passphrase is not None and type(passphrase) is not Secret)
+@@ -561,6 +637,7 @@ class HmacSigningKey(_NoExport):
+             _header_id(api_key_id),
+             passphrase,
+         )
++        self._load_generation = _load_generation(load_generation)
+ 
+     def __repr__(self) -> str:
+         return "***"
+@@ -572,6 +649,12 @@ class HmacSigningKey(_NoExport):
+     def api_key_id(self) -> str:
+         return _header_id(self._api_key_id)
+ 
++    @property
++    def load_generation(self) -> int | None:
++        if self._secret.is_wiped or (self._passphrase is not None and self._passphrase.is_wiped):
++            return None
++        return self._load_generation
++
+     def passphrase(self) -> str:
+         if self._passphrase is None:
+             raise KeyNotFoundError("passphrase unavailable")
+diff --git a/tests/safebox/gate/test_custody_read.py b/tests/safebox/gate/test_custody_read.py
+new file mode 100644
+index 0000000000..f00010e531
+--- /dev/null
++++ b/tests/safebox/gate/test_custody_read.py
+@@ -0,0 +1,115 @@
++"""Local metadata on the original served read verb, without exchange/signing claims."""
++
++from collections.abc import Mapping
++
++import pytest
++
++from tests.safebox.gate.test_verbs import World, sbox, world
++from tests.safebox.gate.wirepeer import served
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.custody_inventory import CustodyState, decode_inventory
++from trader_safebox.gate.verbs import GateRead
++
++__all__ = ["world"]
++
++
++class DeclaredCustody:
++    """Only local protocol DATA; positive native custody is tested on the real vault."""
++
++    def __init__(self, *, failure: bool = False) -> None:
++        self.calls = 0
++        self.failure = failure
++
++    def custody_inventory(self) -> Mapping[str, str]:
++        self.calls += 1
++        if self.failure:
++            raise ValueError("declared unavailable metadata")
++        return {"BINANCE": "CONFIGURED", "BYBIT": "ABSENT", "OKX": "UNKNOWN", "KRAKEN": "ABSENT"}
++
++
++def _payload() -> dict[str, object]:
++    return {
++        "request_id": "custody-1",
++        "venue": "BINANCE",
++        "segment": "USD_M",
++        "read_id": "CORE-CUSTODY-V1",
++        "params": {},
++    }
++
++
++def _bind(world: World, custody: DeclaredCustody | None) -> None:
++    world.reads = GateRead(
++        clocks=world.gate.clocks,
++        weights=world.gate.weights,
++        reader=world.reader,
++        events=world.ledger,
++        clock=world.clock,
++        custody=custody,
++    )
++
++
++def test_original_read_verb_returns_local_custody_without_sending(world: World) -> None:
++    custody = DeclaredCustody()
++    _bind(world, custody)
++    with served("sbox.sock", "core", sbox(world)) as core:
++        answer = core.ask("gate.read", _payload())
++    assert answer is not None
++    result = decode_inventory(canonical_bytes(answer), "custody-1")
++    assert tuple(row.state for row in result.venues) == (
++        CustodyState.CONFIGURED,
++        CustodyState.ABSENT,
++        CustodyState.UNKNOWN,
++        CustodyState.ABSENT,
++    )
++    assert "outcome" not in answer
++    assert "sign_ts" not in answer
++    assert world.reader.calls == []
++    assert custody.calls == 1
++
++
++@pytest.mark.parametrize("source", ["missing", "unavailable"])
++def test_missing_or_unavailable_native_source_stays_unknown(world: World, source: str) -> None:
++    custody = None if source == "missing" else DeclaredCustody(failure=True)
++    _bind(world, custody)
++    with served("sbox.sock", "core", sbox(world)) as core:
++        answer = core.ask("gate.read", _payload())
++    assert answer is not None
++    result = decode_inventory(canonical_bytes(answer), "custody-1")
++    assert all(row.state is CustodyState.UNKNOWN for row in result.venues)
++    assert world.reader.calls == []
++
++
++@pytest.mark.parametrize("fault", ["params", "segment", "venue", "method", "path"])
++def test_local_custody_query_keeps_the_original_closed_request(world: World, fault: str) -> None:
++    custody = DeclaredCustody()
++    _bind(world, custody)
++    payload = _payload()
++    if fault == "params":
++        payload["params"] = {"symbol": "BTCUSDT"}
++    elif fault == "segment":
++        payload["segment"] = "COIN_M"
++    elif fault == "venue":
++        payload["venue"] = "BYBIT"
++    elif fault == "method":
++        payload["method"] = "GET"
++    else:
++        payload["path"] = "/fapi/v1/openOrders"
++    with served("sbox.sock", "core", sbox(world)) as core:
++        assert core.ask("gate.read", payload) is None
++    assert world.reader.calls == []
++    assert custody.calls == 0
++
++
++def test_local_custody_read_does_not_bypass_original_inflight_limit(world: World) -> None:
++    custody = DeclaredCustody()
++    _bind(world, custody)
++    world.reads._busy["core"] = world.reads._cap
++    try:
++        with served("sbox.sock", "core", sbox(world)) as core:
++            answer = core.ask("gate.read", _payload())
++    finally:
++        world.reads._busy.clear()
++    assert answer is not None
++    assert answer["outcome"] == "REFUSED"
++    assert custody.calls == 0
++    assert world.reader.calls == []
+diff --git a/tests/safebox/vault/test_custody_inventory.py b/tests/safebox/vault/test_custody_inventory.py
+new file mode 100644
+index 0000000000..f16e4446a7
+--- /dev/null
++++ b/tests/safebox/vault/test_custody_inventory.py
+@@ -0,0 +1,292 @@
++"""Native vault custody metadata over declared test material, without query-time loads."""
++
++from __future__ import annotations
++
++import base64
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.safebox.vault.test_writer_runtime import world
++from trader_safebox.gate.senders import VaultKeys
++from trader_safebox.vault.filevault import FileVault
++from trader_safebox.vault.keys import (
++    HmacSigningKey,
++    KeyAlgorithm,
++    KeyCustodyMetadata,
++    KeyCustodyShape,
++    KeyManager,
++)
++from trader_safebox.vault.secret import Secret
++from trader_safebox.wire import Venue
++
++if TYPE_CHECKING:
++    from tests.safebox.vault.test_writer_runtime import World
++
++__all__ = ("world",)
++
++_ABSENT = {"BINANCE": "ABSENT", "BYBIT": "ABSENT", "OKX": "ABSENT", "KRAKEN": "ABSENT"}
++_UNKNOWN = {"BINANCE": "UNKNOWN", "BYBIT": "UNKNOWN", "OKX": "UNKNOWN", "KRAKEN": "UNKNOWN"}
++
++
++def _fetch_trap(monkeypatch: pytest.MonkeyPatch) -> None:
++    def refused(self: FileVault, name: str) -> Secret:
++        del self, name
++        raise AssertionError("INVENTORY_MUST_NOT_FETCH_RECORD_VALUES")
++
++    monkeypatch.setattr(FileVault, "fetch", refused)
++
++
++def _configured(world: World, venue: Venue) -> tuple[KeyManager, VaultKeys]:
++    manager = KeyManager(world.vault, world.clock)
++    if venue is Venue.BINANCE:
++        manager.generate("binance")
++        manager.set_api_key_id("binance", "public-binance-test-id")
++    elif venue is Venue.BYBIT:
++        manager.generate("bybit", KeyAlgorithm.RSA_2048)
++        manager.set_api_key_id("bybit", "public-bybit-test-id")
++    elif venue is Venue.OKX:
++        world.store("key_okx_keyid", b"public-okx-test-id")
++        world.store("key_okx_secret", b"public-okx-test-material")
++        world.store("key_okx_passphrase", b"public-okx-test-passphrase")
++    else:
++        world.store("key_kraken_keyid", b"public-kraken-test-id")
++        world.store("key_kraken_secret", base64.b64encode(b"public-kraken-test-material"))
++    keys = VaultKeys(manager)
++    loaded = keys.key(venue)
++    assert loaded is not None
++    assert loaded.load_generation == world.vault.generation()
++    return manager, keys
++
++
++def test_verified_empty_native_vault_is_absent_without_loading_any_key(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    manager = KeyManager(world.vault, world.clock)
++    keys = VaultKeys(manager)
++    _fetch_trap(monkeypatch)
++    assert dict(keys.custody_inventory()) == _ABSENT
++    assert keys._keys == {}
++    metadata = manager.custody_metadata("binance", hmac=False)
++    assert metadata.shape is KeyCustodyShape.ABSENT
++    assert metadata.generation == world.vault.generation()
++
++
++@pytest.mark.parametrize("venue", [Venue.BINANCE, Venue.BYBIT, Venue.OKX, Venue.KRAKEN])
++def test_only_original_successfully_loaded_native_key_is_configured(
++    world: World, monkeypatch: pytest.MonkeyPatch, venue: Venue
++) -> None:
++    _manager, keys = _configured(world, venue)
++    expected = dict(_ABSENT)
++    expected[venue.value] = "CONFIGURED"
++    _fetch_trap(monkeypatch)
++    try:
++        assert dict(keys.custody_inventory()) == expected
++        held = keys._keys[venue]
++        assert repr(held) == str(held) == "***"
++    finally:
++        keys.drop(venue)
++
++
++@pytest.mark.parametrize(
++    "names",
++    [
++        ("key_binance_private",),
++        ("key_binance_meta",),
++        ("key_binance_private_next", "key_binance_meta_next"),
++        ("key_binance_private", "key_binance_meta", "key_binance_extra"),
++    ],
++)
++def test_partial_staged_or_extra_names_never_prove_absence_or_configuration(
++    world: World, monkeypatch: pytest.MonkeyPatch, names: tuple[str, ...]
++) -> None:
++    for name in names:
++        world.store(name, b"declared-incomplete-test-material")
++    manager = KeyManager(world.vault, world.clock)
++    keys = VaultKeys(manager)
++    _fetch_trap(monkeypatch)
++    metadata = manager.custody_metadata("binance", hmac=False)
++    assert metadata.shape is KeyCustodyShape.UNKNOWN
++    assert metadata.generation == world.vault.generation()
++    expected = dict(_ABSENT)
++    expected["BINANCE"] = "UNKNOWN"
++    assert dict(keys.custody_inventory()) == expected
++
++
++def test_complete_record_names_do_not_donate_a_failed_key_load(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world.store("key_binance_private", b"declared-invalid-private-test-material")
++    world.store("key_binance_meta", b"{}")
++    manager = KeyManager(world.vault, world.clock)
++    keys = VaultKeys(manager)
++    assert keys.key(Venue.BINANCE) is None
++    _fetch_trap(monkeypatch)
++    metadata = manager.custody_metadata("binance", hmac=False)
++    assert metadata.shape is KeyCustodyShape.COMPLETE
++    expected = dict(_ABSENT)
++    expected["BINANCE"] = "UNKNOWN"
++    assert dict(keys.custody_inventory()) == expected
++
++
++def test_unavailable_native_metadata_is_unknown_instead_of_absent(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    manager = KeyManager(world.vault, world.clock)
++    keys = VaultKeys(manager)
++
++    def unavailable(self: FileVault, prefix: str = "") -> tuple[str, ...]:
++        del self, prefix
++        raise OSError("DECLARED_METADATA_UNAVAILABLE")
++
++    monkeypatch.setattr(FileVault, "names", unavailable)
++    _fetch_trap(monkeypatch)
++    metadata = manager.custody_metadata("binance", hmac=False)
++    assert metadata.shape is KeyCustodyShape.UNKNOWN
++    assert metadata.generation is None
++    assert dict(keys.custody_inventory()) == _UNKNOWN
++
++
++def test_change_inside_original_metadata_cut_keeps_the_inventory_unknown(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    manager = KeyManager(world.vault, world.clock)
++    keys = VaultKeys(manager)
++    names = FileVault.names
++    mutations: list[int] = []
++
++    def changing(self: FileVault, prefix: str = "") -> tuple[str, ...]:
++        original = names(self, prefix)
++        mutations.append(len(mutations))
++        world.store("public_cut_race", str(len(mutations)).encode("ascii"))
++        return original
++
++    monkeypatch.setattr(FileVault, "names", changing)
++    _fetch_trap(monkeypatch)
++    assert dict(keys.custody_inventory()) == _UNKNOWN
++    assert len(mutations) == 4
++
++
++def test_four_venue_metadata_cuts_must_have_the_same_original_generation(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    manager = KeyManager(world.vault, world.clock)
++    keys = VaultKeys(manager)
++    original = KeyManager.custody_metadata
++
++    def changed_after_first(
++        self: KeyManager, label: str, *, hmac: bool, require_passphrase: bool = False
++    ) -> KeyCustodyMetadata:
++        found = original(self, label, hmac=hmac, require_passphrase=require_passphrase)
++        if label == "binance":
++            world.store("public_between_cuts", b"declared-generation-change")
++        return found
++
++    monkeypatch.setattr(KeyManager, "custody_metadata", changed_after_first)
++    _fetch_trap(monkeypatch)
++    assert dict(keys.custody_inventory()) == _UNKNOWN
++
++
++def test_stale_original_holder_cannot_be_relabelled_with_a_new_metadata_generation(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _manager, keys = _configured(world, Venue.BINANCE)
++    original = keys._keys[Venue.BINANCE]
++    generation = original.load_generation
++    world.store("public_other_write", b"declared-new-generation")
++    _fetch_trap(monkeypatch)
++    try:
++        expected = dict(_ABSENT)
++        expected["BINANCE"] = "UNKNOWN"
++        assert dict(keys.custody_inventory()) == expected
++        assert original.load_generation == generation
++        assert generation != world.vault.generation()
++    finally:
++        keys.drop(Venue.BINANCE)
++
++
++def test_query_does_not_hold_cache_lock_and_rechecks_its_same_original_entry(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _manager, keys = _configured(world, Venue.BINANCE)
++    native_names = FileVault.names
++    dropped: list[Venue] = []
++
++    def drop_during_query(self: FileVault, prefix: str = "") -> tuple[str, ...]:
++        assert keys._lock.acquire(blocking=False)
++        keys._lock.release()
++        if prefix == "key_binance_":
++            keys.drop(Venue.BINANCE)
++            dropped.append(Venue.BINANCE)
++        return native_names(self, prefix)
++
++    monkeypatch.setattr(FileVault, "names", drop_during_query)
++    _fetch_trap(monkeypatch)
++    try:
++        expected = dict(_ABSENT)
++        expected["BINANCE"] = "UNKNOWN"
++        assert dict(keys.custody_inventory()) == expected
++        assert dropped == [Venue.BINANCE]
++        assert keys._keys == {}
++    finally:
++        keys.drop(Venue.BINANCE)
++
++
++def test_absent_records_do_not_erase_a_contradictory_original_held_key(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _manager, keys = _configured(world, Venue.BINANCE)
++    world.vault.batch(
++        world.vault.generation(),
++        stores=(),
++        deletes=("key_binance_private", "key_binance_meta"),
++    )
++    _fetch_trap(monkeypatch)
++    try:
++        expected = dict(_ABSENT)
++        expected["BINANCE"] = "UNKNOWN"
++        assert dict(keys.custody_inventory()) == expected
++        assert Venue.BINANCE in keys._keys
++    finally:
++        keys.drop(Venue.BINANCE)
++
++
++def test_closed_native_holder_does_not_retain_a_configured_observation(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    _manager, keys = _configured(world, Venue.BINANCE)
++    held = keys._keys[Venue.BINANCE]
++    held.close()
++    _fetch_trap(monkeypatch)
++    try:
++        expected = dict(_ABSENT)
++        expected["BINANCE"] = "UNKNOWN"
++        assert held.load_generation is None
++        assert dict(keys.custody_inventory()) == expected
++    finally:
++        keys.drop(Venue.BINANCE)
++
++
++def test_legacy_holder_without_an_original_load_generation_stays_unknown(
++    world: World, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    world.store("key_okx_keyid", b"public-legacy-test-id")
++    world.store("key_okx_secret", b"public-legacy-test-material")
++    world.store("key_okx_passphrase", b"public-legacy-test-passphrase")
++    keys = VaultKeys(KeyManager(world.vault, world.clock))
++    # A native legacy constructor still has no original-load observation. This
++    # donated cache value is deliberately negative DATA, never a valid producer.
++    old = HmacSigningKey(
++        Secret(b"public-legacy-test-material"),
++        "public-legacy-test-id",
++        Secret(b"public-legacy-test-passphrase"),
++    )
++    keys._keys[Venue.OKX] = old
++    _fetch_trap(monkeypatch)
++    try:
++        expected = dict(_ABSENT)
++        expected["OKX"] = "UNKNOWN"
++        assert old.load_generation is None
++        assert dict(keys.custody_inventory()) == expected
++    finally:
++        keys.drop(Venue.OKX)
+diff --git a/tests/unit/domain/test_custody_inventory.py b/tests/unit/domain/test_custody_inventory.py
+new file mode 100644
+index 0000000000..c709dc5609
+--- /dev/null
++++ b/tests/unit/domain/test_custody_inventory.py
+@@ -0,0 +1,198 @@
++"""Independent literal custody metadata contracts; no producer or authority claim."""
++
++import json
++from typing import cast
++
++import pytest
++
++from trader_domain.custody_inventory import (
++    CUSTODY_READ_ID,
++    CustodyInventory,
++    CustodyInventoryError,
++    CustodyState,
++    VenueCustody,
++    decode_inventory,
++    encode_inventory,
++)
++from trader_domain.venues import VenueId
++
++_WIRE = (
++    b'{"kind":"custody.inventory","request_id":"custody:1","venues":['
++    b'{"state":"CONFIGURED","venue":"BINANCE"},'
++    b'{"state":"ABSENT","venue":"BYBIT"},'
++    b'{"state":"UNKNOWN","venue":"OKX"},'
++    b'{"state":"UNKNOWN","venue":"KRAKEN"}],"version":1}'
++)
++
++
++def _inventory(request_id: str) -> CustodyInventory:
++    return CustodyInventory(
++        request_id,
++        (
++            VenueCustody(VenueId.BINANCE, CustodyState.CONFIGURED),
++            VenueCustody(VenueId.BYBIT, CustodyState.ABSENT),
++            VenueCustody(VenueId.OKX, CustodyState.UNKNOWN),
++            VenueCustody(VenueId.KRAKEN, CustodyState.UNKNOWN),
++        ),
++    )
++
++
++def test_closed_v1_literal_round_trip_preserves_each_distinct_observation() -> None:
++    inventory = _inventory("custody:1")
++    assert CUSTODY_READ_ID == "CORE-CUSTODY-V1"
++    assert encode_inventory(inventory) == _WIRE
++    assert decode_inventory(_WIRE, "custody:1") == inventory
++    assert inventory.venues[1].state is CustodyState.ABSENT
++    assert inventory.venues[2].state is CustodyState.UNKNOWN
++
++
++@pytest.mark.parametrize("state", [CustodyState.ABSENT, CustodyState.UNKNOWN])
++def test_all_absent_and_all_unknown_remain_different_data(state: CustodyState) -> None:
++    inventory = CustodyInventory(
++        "same-request",
++        tuple(
++            VenueCustody(venue, state)
++            for venue in (VenueId.BINANCE, VenueId.BYBIT, VenueId.OKX, VenueId.KRAKEN)
++        ),
++    )
++    raw = encode_inventory(inventory)
++    restored = decode_inventory(raw, "same-request")
++    assert restored == inventory
++    assert all(row.state is state for row in restored.venues)
++
++
++def test_read_request_id_accepts_original_safe_64_character_boundary() -> None:
++    request_id = "Aa09_.:-" * 8
++    inventory = _inventory(request_id)
++    assert len(request_id) == 64
++    assert decode_inventory(encode_inventory(inventory), request_id) == inventory
++
++
++@pytest.mark.parametrize("request_id", ["", "x" * 65, "space id", "line\n", "أ©", True, 1, None])
++def test_constructor_refuses_unsafe_or_nontext_request_ids(request_id: object) -> None:
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        _inventory(cast("str", request_id))
++
++
++@pytest.mark.parametrize("fault", ["missing", "duplicate", "reordered", "list"])
++def test_constructor_requires_the_complete_declared_venue_order(fault: str) -> None:
++    original = _inventory("custody:1").venues
++    if fault == "missing":
++        rows = original[:-1]
++    elif fault == "duplicate":
++        rows = (*original[:-1], original[0])
++    elif fault == "reordered":
++        rows = (original[1], original[0], *original[2:])
++    else:
++        rows = cast("tuple[VenueCustody, ...]", list(original))
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        CustodyInventory("custody:1", rows)
++
++
++@pytest.mark.parametrize(
++    ("venue", "state"), [("BINANCE", CustodyState.CONFIGURED), (VenueId.BINANCE, "CONFIGURED")]
++)
++def test_constructor_requires_native_venue_and_state_enums(venue: object, state: object) -> None:
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        VenueCustody(cast("VenueId", venue), cast("CustodyState", state))
++
++
++@pytest.mark.parametrize(
++    ("field", "value"),
++    [
++        ("approved", True),
++        ("kind", "custody.inventory.other"),
++        ("version", 2),
++        ("version", True),
++        ("version", "1"),
++        ("request_id", "another-request"),
++        ("request_id", "x" * 65),
++        ("venues", {}),
++    ],
++)
++def test_decoder_refuses_changed_or_extra_top_fields(field: str, value: object) -> None:
++    document = json.loads(_WIRE)
++    document[field] = value
++    raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        decode_inventory(raw, "custody:1")
++
++
++@pytest.mark.parametrize("field", ["kind", "version", "request_id", "venues"])
++def test_decoder_refuses_missing_top_fields(field: str) -> None:
++    document = json.loads(_WIRE)
++    document.pop(field)
++    raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        decode_inventory(raw, "custody:1")
++
++
++@pytest.mark.parametrize(
++    "fault",
++    [
++        "missing",
++        "extra",
++        "duplicate",
++        "reordered",
++        "venue",
++        "state",
++        "extra_field",
++        "missing_field",
++        "scalar",
++        "bool",
++    ],
++)
++def test_decoder_refuses_closed_row_schema_changes_without_unknown_fallback(fault: str) -> None:
++    document = json.loads(_WIRE)
++    rows = document["venues"]
++    if fault == "missing":
++        rows.pop()
++    elif fault == "extra":
++        rows.append({"venue": "NEW", "state": "UNKNOWN"})
++    elif fault == "duplicate":
++        rows[3] = dict(rows[0])
++    elif fault == "reordered":
++        rows[0], rows[1] = rows[1], rows[0]
++    elif fault == "venue":
++        rows[0]["venue"] = "NEW"
++    elif fault == "state":
++        rows[0]["state"] = "READY"
++    elif fault == "extra_field":
++        rows[0]["key"] = "not-accepted"
++    elif fault == "missing_field":
++        rows[0].pop("state")
++    elif fault == "scalar":
++        rows[0] = None
++    else:
++        rows[0]["state"] = True
++    raw = json.dumps(document, sort_keys=True, separators=(",", ":")).encode("ascii")
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        decode_inventory(raw, "custody:1")
++
++
++@pytest.mark.parametrize(
++    "raw",
++    [
++        b"",
++        b"{}",
++        b"[]",
++        b"true",
++        b"null",
++        b"not-json",
++        b"\xff",
++        b"\xef\xbb\xbf" + _WIRE,
++        b" " + _WIRE,
++        _WIRE + b"\n",
++        _WIRE.replace(b'"version":1', b'"version":1,"version":1'),
++        _WIRE.replace(b'"state":"ABSENT"', b'"state":"ABSENT","state":"UNKNOWN"'),
++        b" " * 2049,
++    ],
++)
++def test_decoder_refuses_invalid_or_noncanonical_wire(raw: bytes) -> None:
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        decode_inventory(raw, "custody:1")
++
++
++def test_decoder_correlates_the_expected_request_without_relabeling() -> None:
++    with pytest.raises(CustodyInventoryError, match=r"^CUSTODY_INVENTORY_REFUSED$"):
++        decode_inventory(_WIRE, "another-request")
+diff --git a/tests/unit/service/test_native_write_owner.py b/tests/unit/service/test_native_write_owner.py
+index a89fe17b1b..e2ea3cca26 100644
+--- a/tests/unit/service/test_native_write_owner.py
++++ b/tests/unit/service/test_native_write_owner.py
+@@ -13,12 +13,16 @@ import pytest
+ 
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.service.test_paper_profiles import _core
++from tests.unit.transport.test_custody_read import DeclaredLink, DeclaredOpener, _answer
+ from tests.unit.transport.test_sbox_client import _request
+ from tests.unit.transport.test_sbox_close_owner import _rpc, _turn
+ from trader.adapters.base.sbox_client import ClientRefusedError, SignedVenueClient
++from trader.adapters.base.sbox_verbs import SboxGateReader
+ from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
++from trader.sys.service.gate_timeouts import GateTimeouts
+ from trader.sys.service.sbox_channel import NativeGateWriteProfile
+ from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.custody_inventory import CustodyInventory, CustodyState
+ 
+ if TYPE_CHECKING:
+     from pathlib import Path
+@@ -69,6 +73,61 @@ def test_bootstrap_binds_one_original_write_owner_without_opening_live(
+         asyncio.run(scenario())
+ 
+ 
++@pytest.mark.parametrize("state", ["ABSENT", "UNKNOWN", "unavailable"])
++def test_bootstrap_consumes_one_local_observation_on_its_original_metadata_cutoff(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, state: str
++) -> None:
++    with _core(tmp_path, ManualClock(0)) as (settings, store):
++        owner = ProductionExecutionBootstrap(settings, store)
++        # This control isolates the local custody leg; native image-registry
++        # readers have their own original metadata/custody controls.
++        owner._registries = {}
++        captured: list[int] = []
++        original_cutoff = GateTimeouts.read_deadline_ns
++
++        def observe_cutoff(actual: GateTimeouts) -> int:
++            value = original_cutoff(actual)
++            captured.append(value)
++            return value
++
++        monkeypatch.setattr(GateTimeouts, "read_deadline_ns", observe_cutoff)
++        link = DeclaredLink(b"")
++        opener = DeclaredOpener(link)
++        owner.reads = SboxGateReader(opener, store.clock)
++        original_read = SboxGateReader.custody_inventory
++
++        async def observe_read(
++            actual: SboxGateReader, request_id: str, *, deadline_ns: int
++        ) -> CustodyInventory:
++            if state != "unavailable":
++                link.body = _answer(request_id=request_id, state=state)
++            return await original_read(actual, request_id, deadline_ns=deadline_ns)
++
++        monkeypatch.setattr(SboxGateReader, "custody_inventory", observe_read)
++
++        async def scenario() -> None:
++            try:
++                await owner._load_registry_metadata()
++                assert len(captured) == 1
++                assert opener.deadlines == captured
++                result = owner._custody_inventory
++                if state == "unavailable":
++                    assert result is None
++                else:
++                    assert result is not None
++                    expected = CustodyState.ABSENT if state == "ABSENT" else CustodyState.UNKNOWN
++                    assert all(row.state is expected for row in result.venues)
++                assert owner.inputs is None
++                assert owner._registry_inputs == {}
++                assert owner._paper_startup is None
++                assert link.close_calls == 1
++                assert link.finished
++            finally:
++                await owner.reap()
++
++        asyncio.run(scenario())
++
++
+ def test_bootstrap_retains_the_actual_write_cleanup_before_its_borrowed_metadata(
+     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ ) -> None:
+diff --git a/tests/unit/transport/test_custody_read.py b/tests/unit/transport/test_custody_read.py
+new file mode 100644
+index 0000000000..405c333d3d
+--- /dev/null
++++ b/tests/unit/transport/test_custody_read.py
+@@ -0,0 +1,192 @@
++"""Original Core read pool and close consume a distinct local custody payload.
++
++The declared frame link is protocol DATA, not a kernel peer or installed-image proof.
++"""
++
++from __future__ import annotations
++
++import asyncio
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from trader.adapters.base.sbox_verbs import (
++    FrameLink,
++    LinkFailureError,
++    SboxGateReader,
++    decode_read_answer,
++)
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.custody_inventory import CustodyState
++from trader_domain.guard_wire import GateOutcomeKind
++
++
++def _answer(*, request_id: str = "custody-1", state: str = "ABSENT") -> bytes:
++    return canonical_bytes(
++        {
++            "v": 1,
++            "verb": "gate.read",
++            "payload": {
++                "kind": "custody.inventory",
++                "version": 1,
++                "request_id": request_id,
++                "venues": [
++                    {"venue": name, "state": state}
++                    for name in ("BINANCE", "BYBIT", "OKX", "KRAKEN")
++                ],
++            },
++        }
++    )
++
++
++def _exchange_answer() -> bytes:
++    return canonical_bytes(
++        {
++            "v": 1,
++            "verb": "gate.read",
++            "payload": {
++                "request_id": "custody-1",
++                "outcome": "SENT",
++                "sent": {"status": 200, "rate_headers": {}, "body": "[]", "sign_ts": 1},
++                "refusal": None,
++                "not_ready": None,
++                "fault_phase": None,
++            },
++        }
++    )
++
++
++class DeclaredLink:
++    def __init__(self, body: bytes) -> None:
++        self.body = body
++        self.sent: list[bytes] = []
++        self.close_calls = 0
++        self.closing = asyncio.Event()
++        self.release = asyncio.Event()
++        self.release.set()
++        self.finished = False
++        self.advance: tuple[ManualClock, int] | None = None
++
++    async def send(self, body: bytes) -> None:
++        self.sent.append(body)
++
++    async def receive(self) -> bytes:
++        if self.advance is not None:
++            clock, amount = self.advance
++            clock.advance_ns(amount)
++        return self.body
++
++    async def close(self) -> None:
++        self.close_calls += 1
++        self.closing.set()
++        await self.release.wait()
++        self.finished = True
++
++
++class DeclaredOpener:
++    def __init__(self, link: DeclaredLink) -> None:
++        self.link = link
++        self.deadlines: list[int] = []
++
++    async def open(self, *, deadline_ns: int) -> FrameLink:
++        self.deadlines.append(deadline_ns)
++        return self.link
++
++
++def test_inventory_uses_the_same_opener_and_original_deadline_without_a_signed_result() -> None:
++    async def scenario() -> None:
++        link = DeclaredLink(_answer())
++        opener = DeclaredOpener(link)
++        reader = SboxGateReader(opener, ManualClock(0))
++        deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        result = await reader.custody_inventory("custody-1", deadline_ns=deadline)
++        assert all(row.state is CustodyState.ABSENT for row in result.venues)
++        assert opener.deadlines == [deadline]
++        assert len(link.sent) == 1
++        assert loads_strict(link.sent[0]) == {
++            "v": 1,
++            "verb": "gate.read",
++            "payload": {
++                "request_id": "custody-1",
++                "venue": "BINANCE",
++                "segment": "USD_M",
++                "read_id": "CORE-CUSTODY-V1",
++                "params": {},
++            },
++        }
++        assert link.close_calls == 1
++        assert link.finished
++        assert reader._open == 0
++
++    asyncio.run(scenario())
++
++
++def test_inventory_rechecks_the_original_receipt_cutoff() -> None:
++    async def scenario() -> None:
++        clock = ManualClock(0)
++        deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        link = DeclaredLink(_answer())
++        link.advance = clock, deadline
++        opener = DeclaredOpener(link)
++        reader = SboxGateReader(opener, clock)
++        with pytest.raises(LinkFailureError, match="SBOX_LINK_READ_DEADLINE"):
++            await reader.custody_inventory("custody-1", deadline_ns=deadline)
++        assert opener.deadlines == [deadline]
++        assert link.close_calls == 1
++        assert link.finished
++
++    asyncio.run(scenario())
++
++
++@pytest.mark.parametrize(
++    "body",
++    [
++        _answer(request_id="foreign"),
++        _exchange_answer(),
++    ],
++)
++def test_foreign_or_exchange_payload_never_becomes_local_custody(body: bytes) -> None:
++    if body == _exchange_answer():
++        assert decode_read_answer(body, "custody-1").outcome is GateOutcomeKind.SENT
++
++    async def scenario() -> None:
++        link = DeclaredLink(body)
++        reader = SboxGateReader(DeclaredOpener(link), ManualClock(0))
++        with pytest.raises(LinkFailureError, match="SBOX_LINK_READ_PROTOCOL"):
++            await reader.custody_inventory(
++                "custody-1", deadline_ns=FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            )
++        assert link.close_calls == 1
++        assert link.finished
++
++    asyncio.run(scenario())
++
++
++def test_cancelled_inventory_observer_keeps_original_close_and_pool_slot() -> None:
++    async def scenario() -> None:
++        link = DeclaredLink(_answer())
++        link.release.clear()
++        reader = SboxGateReader(DeclaredOpener(link), ManualClock(0))
++        task = asyncio.create_task(
++            reader.custody_inventory(
++                "custody-1", deadline_ns=FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++            )
++        )
++        try:
++            await asyncio.wait_for(link.closing.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            task.cancel("only the observer")
++            turn = asyncio.Event()
++            asyncio.get_running_loop().call_soon(turn.set)
++            await turn.wait()
++            assert reader._open == 1
++            assert not link.finished
++        finally:
++            link.release.set()
++            with pytest.raises(asyncio.CancelledError):
++                await task
++        assert reader._open == 0
++        assert link.close_calls == 1
++        assert link.finished
++
++    asyncio.run(scenario())

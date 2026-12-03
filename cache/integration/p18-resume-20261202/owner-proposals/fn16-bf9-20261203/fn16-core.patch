@@ -1,0 +1,547 @@
+--- a/src/trader_safebox/gate/server.py
++++ b/src/trader_safebox/gate/server.py
+@@ -165,6 +165,8 @@
+     headers: Mapping[str, str]
+     body: bytes
+     sample: ClockSample | None = None
++    signing_fingerprint_sha256: str | None = None
++    """Internal read metadata from the actual signer; never an exchange body/header field."""
+ 
+ 
+ @dataclass(frozen=True, slots=True)
+--- a/src/trader_safebox/gate/senders.py
++++ b/src/trader_safebox/gate/senders.py
+@@ -27,6 +27,7 @@
+ import threading
+ from collections import deque
+ from collections.abc import Callable, Iterable
++from dataclasses import replace
+ from enum import StrEnum
+ from types import MappingProxyType
+ from typing import Final, Protocol, cast
+@@ -622,8 +623,18 @@
+             connection = self._opener.open(venue, request.host)
+         except (SigningRefusedError, VaultError, ConnectError):
+             return Undelivered(FaultPhase.CONNECT)
+-        return connection.exchange(
++        answer = connection.exchange(
+             signed,
+             timeout_s=self._timeout,
+             body_cap=self._cap if body_cap_bytes is None else body_cap_bytes,
+         )
++        if isinstance(answer, Delivered):
++            # Bind metadata to the exact opaque key used above, not the response or a
++            # separately loaded key. HMAC uses the signed response's account UID.
++            return replace(
++                answer,
++                signing_fingerprint_sha256=(
++                    key.fingerprint_sha256 if isinstance(key, SigningKey) else None
++                ),
++            )
++        return answer
+--- a/src/trader_safebox/guard/shell.py
++++ b/src/trader_safebox/guard/shell.py
+@@ -255,7 +255,7 @@
+ 
+ PERMISSION_READS: Final[Mapping[Venue, ReadRow | None]] = MappingProxyType(
+     {
+-        Venue.BINANCE: None,  # apiRestrictions lives on api.binance.com: not admitted yet
++        Venue.BINANCE: _row("USD_M", "BN-R-API-RESTRICTIONS"),
+         # The one /v5/user read (4.6 G2), named by its exact READ row: AMD5 refuses every other
+         # /v5/user path, so the path itself is never written in code (EXC-7).
+         Venue.BYBIT: _row("BYBIT_LINEAR", "BY-R-QUERY-API"),
+@@ -280,6 +280,7 @@
+     status: int
+     body: bytes
+     headers: Mapping[str, str] = field(default_factory=dict)
++    signing_fingerprint_sha256: str | None = None
+ 
+ 
+ def _economic_bad_number(_text: str) -> object:
+@@ -767,7 +768,12 @@
+         self._weights.note_response(
+             venue, status=result.status, headers=result.headers, now_ms=self._now_ms()
+         )
+-        return ReadAnswer(status=result.status, body=result.body, headers=result.headers)
++        return ReadAnswer(
++            status=result.status,
++            body=result.body,
++            headers=result.headers,
++            signing_fingerprint_sha256=result.signing_fingerprint_sha256,
++        )
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -3424,14 +3430,27 @@
+ 
+     def _permissions(self, venue: Venue, now: int) -> None:
+         book = self.runtime.permissions
+-        if not book.due(venue, now):
+-            return
++        with self.runtime.locked():
++            if not book.due(venue, now):
++                return
+         row = PERMISSION_READS.get(venue)
+         answer = None if row is None else self.reader.read(venue, row)
+-        if answer is None:
+-            book.failed_to_send(venue, now)
+-            return
+-        book.observe(venue, classify(venue, answer.status, answer.body), now)
++        # Network I/O is outside the runtime lock. His approval can race this read;
++        # observe recomputes the match against the baseline actually committed.
++        with self.runtime.locked():
++            if answer is None:
++                book.failed_to_send(venue, now)
++                return
++            book.observe(
++                venue,
++                classify(
++                    venue,
++                    answer.status,
++                    answer.body,
++                    key_fingerprint_sha256=answer.signing_fingerprint_sha256,
++                ),
++                now,
++            )
+ 
+     # --- B1 ------------------------------------------------------------------------------------
+ 
+--- a/src/trader_safebox/consent/permissions.py
++++ b/src/trader_safebox/consent/permissions.py
+@@ -21,10 +21,11 @@
+ 
+ import json
+ from collections.abc import Mapping
+-from dataclasses import dataclass, field
++from dataclasses import dataclass, field, replace
+ from enum import StrEnum
+ from types import MappingProxyType
+ from typing import Final
++from uuid import UUID
+ 
+ from trader_safebox.wire import HumanResume, HumanResumeKind, PermissionState, Venue
+ 
+@@ -44,6 +45,8 @@
+ 
+ RELAY_IPS: Final = frozenset({"84.8.101.215"})
+ """The pinned relay addresses (today only FIXED_IP); changed only by his act (PC2-29)."""
++
++KEY_FINGERPRINT_HEX: Final = 64
+ 
+ HTTP_OK: Final = 200
+ HTTP_UNAUTHORIZED: Final = 401
+@@ -113,7 +116,8 @@
+ BYBIT_GROUPS: Final = frozenset(
+     {
+         "ContractTrade", "Spot", "Wallet", "Options", "Derivatives", "CopyTrading",
+-        "BlockTrade", "Exchange", "NFT", "Affiliate", "Earn",
++        "BlockTrade", "Exchange", "NFT", "Affiliate", "Earn", "FiatP2P",
++        "FiatConvertBroker", "FiatBitPay", "BitCard", "ByXPost", "Compliance", "FiatGlobalPay",
+     }
+ )  # fmt: skip
+ OKX_SAFE: Final = frozenset({"read_only", "trade"})
+@@ -163,7 +167,7 @@
+         Venue.KRAKEN: "error",
+     }
+     value = document.get(names[venue])
+-    if value is None or value in {0, "0"}:
++    if value is None or value in (0, "0"):
+         return None
+     return str(value)
+ 
+@@ -198,8 +202,12 @@
+         if any(not isinstance(token, str) for token in tokens):
+             return PermissionRead(outcome=Outcome.UNPARSEABLE)
+         risky = risky or any(token not in allowed for token in tokens)
++    uid = result.get("userID")
++    identity = f"account:{uid}" if type(uid) is int and uid > 0 else None
+     return PermissionRead(
+-        outcome=Outcome.ON if risky else Outcome.OFF, ip_bound=_ip_bound(result.get("ips"))
++        outcome=Outcome.ON if risky else Outcome.OFF,
++        ip_bound=_ip_bound(result.get("ips")),
++        fingerprint=identity,
+     )
+ 
+ 
+@@ -214,23 +222,44 @@
+         return PermissionRead(outcome=Outcome.UNPARSEABLE)
+     ips = row.get("ip")
+     entries = [item for item in ips.split(",") if item] if isinstance(ips, str) else None
++    uid = row.get("uid")
++    identity = (
++        f"account:{uid}" if type(uid) is str and uid and uid.isascii() and uid.isdecimal() else None
++    )
+     return PermissionRead(
+-        outcome=Outcome.ON if tokens & OKX_RISKY else Outcome.OFF, ip_bound=_ip_bound(entries)
++        outcome=Outcome.ON if tokens & OKX_RISKY else Outcome.OFF,
++        ip_bound=_ip_bound(entries),
++        fingerprint=identity,
+     )
+ 
+ 
+ def _kraken(document: object) -> PermissionRead:
+     if not isinstance(document, dict):
+         return PermissionRead(outcome=Outcome.UNPARSEABLE)
+-    general, transfer = document.get("general"), document.get("transfer")
+-    if general not in KRAKEN_GENERAL or not isinstance(transfer, str):
+-        return PermissionRead(outcome=Outcome.UNPARSEABLE)
+-    if transfer not in KRAKEN_GENERAL:
+-        return PermissionRead(outcome=Outcome.UNPARSEABLE)
+-    on = transfer != KRAKEN_TRANSFER_OFF
++    permissions = document.get("permissions")
++    if not isinstance(permissions, dict) or set(permissions) != {"general", "transfer"}:
++        return PermissionRead(outcome=Outcome.UNPARSEABLE)
++    general, transfer = permissions.get("general"), permissions.get("transfer")
++    if (
++        type(general) is not str
++        or type(transfer) is not str
++        or general not in KRAKEN_GENERAL
++        or transfer not in KRAKEN_GENERAL
++    ):
++        return PermissionRead(outcome=Outcome.UNPARSEABLE)
++    uid = document.get("accountUid")
++    try:
++        identity = f"account:{UUID(uid)}" if type(uid) is str else None
++    except ValueError:
++        identity = None
++    legacy = document.get("allowedCidrBlock")
++    bound = _ip_bound(document.get("allowedCidrBlocks"))
++    if legacy is not None:
++        bound = bound and _ip_bound([legacy])
+     return PermissionRead(
+-        outcome=Outcome.ON if on else Outcome.OFF,
+-        ip_bound=_ip_bound(document.get("allowedCidrBlocks")),
++        outcome=Outcome.ON if transfer != KRAKEN_TRANSFER_OFF else Outcome.OFF,
++        ip_bound=bound,
++        fingerprint=identity,
+     )
+ 
+ 
+@@ -239,7 +268,13 @@
+ )
+ 
+ 
+-def classify(venue: Venue, status: int | None, body: bytes | str) -> PermissionRead:
++def classify(
++    venue: Venue,
++    status: int | None,
++    body: bytes | str,
++    *,
++    key_fingerprint_sha256: str | None = None,
++) -> PermissionRead:
+     """One permission read's outcome from its HTTP status (None: no answer) and body."""
+     if status is None or status >= HTTP_SERVER_ERROR or status in {HTTP_TOO_MANY, HTTP_TEAPOT}:
+         return PermissionRead(outcome=Outcome.READ_FAILED)
+@@ -254,7 +289,18 @@
+         return PermissionRead(outcome=Outcome.READ_FAILED)
+     if status != HTTP_OK or code is not None:
+         return PermissionRead(outcome=Outcome.UNPARSEABLE)
+-    return _PARSERS[venue](document)
++    read = _PARSERS[venue](document)
++    if key_fingerprint_sha256 is not None:
++        valid = (
++            type(key_fingerprint_sha256) is str
++            and len(key_fingerprint_sha256) == KEY_FINGERPRINT_HEX
++            and all(letter in "0123456789abcdef" for letter in key_fingerprint_sha256)
++        )
++        read = replace(
++            read,
++            fingerprint=f"key:sha256:{key_fingerprint_sha256}" if valid else None,
++        )
++    return read
+ 
+ 
+ # ---------------------------------------------------------------------------------------------
+@@ -281,7 +327,9 @@
+     unknown_since_ns: int | None = None
+     mailed_ns: int | None = None
+     fingerprint: str | None = None
+-    fingerprint_ok: bool = True
++    observed_fingerprint: str | None = None
++    identity_read_ns: int | None = None
++    fingerprint_ok: bool = False
+     ip_bound: bool = True
+ 
+ 
+@@ -308,8 +356,13 @@
+ 
+     def baseline(self, venue: Venue, fingerprint: str) -> None:
+         """His approved key or account fingerprint (account.approve)."""
+-        slot = self._slots[venue]
+-        slot.fingerprint, slot.fingerprint_ok = fingerprint, True
++        slot = self._slots.get(venue)
++        if slot is None:
++            return
++        slot.fingerprint = fingerprint
++        slot.fingerprint_ok = (
++            slot.observed_fingerprint is not None and slot.observed_fingerprint == fingerprint
++        )
+ 
+     # --- reads -------------------------------------------------------------------------------
+ 
+@@ -334,8 +387,13 @@
+             notices.append(Notice(kind="KEY_REJECTED_CLEARED", venue=venue, reason=None))
+         slot.next_read_ns = at_ns + NORMAL_NS
+         slot.ip_bound = read.ip_bound
+-        if read.fingerprint is not None and slot.fingerprint is not None:
+-            slot.fingerprint_ok = read.fingerprint == slot.fingerprint
++        slot.observed_fingerprint = read.fingerprint or None
++        slot.identity_read_ns = at_ns
++        slot.fingerprint_ok = (
++            slot.fingerprint is not None
++            and read.fingerprint is not None
++            and read.fingerprint == slot.fingerprint
++        )
+         if read.outcome is Outcome.ON:
+             notices.extend(self._on(venue, slot))
+         else:
+@@ -477,6 +535,26 @@
+             return PermissionState.UNKNOWN
+         return PermissionState.OFF
+ 
++    def observed_identity(self, venue: Venue, now_ns: int) -> str | None:
++        """A good signed read's identity, no older than the original activation cadence."""
++        slot = self._slots.get(venue)
++        if (
++            slot is None
++            or not slot.connected
++            or slot.identity_read_ns is None
++            or now_ns - slot.identity_read_ns > FRESH_OFF_NS
++        ):
++            return None
++        return slot.observed_fingerprint
++
++    def identity_change(self, venue: Venue, now_ns: int) -> Mapping[str, str] | None:
++        """Public identities for his existing account.approve control; never a credential."""
++        observed = self.observed_identity(venue, now_ns)
++        slot = self._slots.get(venue)
++        if slot is None or observed is None or slot.fingerprint == observed:
++            return None
++        return {"old": slot.fingerprint or "", "new": observed}
++
+     def approved(self, venue: Venue) -> bool:
+         """The fingerprint matches his baseline and the key is bound to RELAY_IPS only."""
+         slot = self._slots.get(venue)
+--- a/src/trader_safebox/consent/live.py
++++ b/src/trader_safebox/consent/live.py
+@@ -44,6 +44,7 @@
+ release notice (a new GO LIVE press binds the new hash).
+ """
+ 
++import json
+ import re
+ import secrets
+ import threading
+@@ -53,7 +54,12 @@
+ from decimal import Decimal
+ from typing import Final, Protocol
+ 
+-from trader_safebox.approve.fingerprints import ApprovalKind, Approvals
++from trader_safebox.approve.fingerprints import (
++    APPROVED,
++    ApprovalKind,
++    Approvals,
++    content_sha256,
++)
+ from trader_safebox.approve.phrase import PhraseStore
+ from trader_safebox.consent.ceilings import CeilingSet, CeilingStore, Saved
+ from trader_safebox.consent.halt import HALT_PEERS, S1_HALT_SOURCES, HaltPeerError, halted_from
+@@ -66,7 +72,7 @@
+     VenueSwitches,
+     targets,
+ )
+-from trader_safebox.ledger import Ledger, LedgerKind, LedgerTx
++from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTx
+ from trader_safebox.mail.budget import DAY_NS
+ from trader_safebox.mail.identity import Identity, MailIdentity
+ from trader_safebox.mail.queue import Outbox
+@@ -154,6 +160,28 @@
+     def started(self, venue: Venue) -> None:
+         with self._lock:
+             self._book.start(venue)
++
++    def observed_identity(self, venue: Venue) -> str | None:
++        with self._lock:
++            return self._book.observed_identity(venue, self._now())
++
++    def identity_change(self, venue: Venue) -> Mapping[str, str] | None:
++        with self._lock:
++            return self._book.identity_change(venue, self._now())
++
++    def baseline(self, venue: Venue, fingerprint: str) -> None:
++        with self._lock:
++            self._book.baseline(venue, fingerprint)
++
++
++class AccountPermits(Protocol):
++    """The public-identity facet of the SAME original PermissionBook."""
++
++    def observed_identity(self, venue: Venue) -> str | None: ...
++
++    def identity_change(self, venue: Venue) -> Mapping[str, str] | None: ...
++
++    def baseline(self, venue: Venue, fingerprint: str) -> None: ...
+ 
+ 
+ class KeyActivation(Protocol):
+@@ -215,6 +243,8 @@
+         self._lock = threading.Lock()
+         self._listeners: list[Callable[[], None]] = []
+         self._permits: Permits = NoPermits()
++        self._accounts: AccountPermits | None = None
++        self._account_baselines = self._load_account_baselines()
+         with ledger.atomic() as tx:
+             tx.execute(_TABLE)
+             released = self._release(tx) if ceilings.release_due else None
+@@ -296,7 +326,101 @@
+         with self._act:
+             self._permits = permits
+ 
++    def _load_account_baselines(self) -> dict[Venue, str]:
++        """Restore only his original committed ACCOUNT_CHANGE decisions, in ledger order."""
++        rows = self._ledger.read(
++            "SELECT approval_id, content, content_sha256 FROM approval "
++            "WHERE kind = ? AND state = ?",
++            (ApprovalKind.ACCOUNT_CHANGE.value, APPROVED),
++        )
++        contents = {str(identifier): (str(content), str(sha)) for identifier, content, sha in rows}
++        baselines: dict[Venue, str] = {}
++        for _, fields in self._ledger.rows(LedgerKind.APPROVAL_DECIDED):
++            if fields.get("decision") != APPROVED:
++                continue
++            stored = contents.get(str(fields.get("approval_id")))
++            if stored is None:
++                continue
++            raw, sha = stored
++            try:
++                content = json.loads(raw)
++            except ValueError:
++                raise LedgerError("account approval unavailable") from None
++            if not isinstance(content, dict) or content.get("format") != "VENUE_IDENTITY_V1":
++                continue  # Other historical ACCOUNT_CHANGE content is not a key baseline.
++            if (
++                set(content) != {"format", "venue", "fingerprint"}
++                or type(content["venue"]) is not str
++                or type(content["fingerprint"]) is not str
++                or not content["fingerprint"]
++                or content_sha256(content) != sha
++                or fields.get("content_sha256") != sha
++            ):
++                raise LedgerError("account approval unavailable")
++            try:
++                venue = Venue(content["venue"])
++            except ValueError:
++                raise LedgerError("account approval unavailable") from None
++            baselines[venue] = content["fingerprint"]
++        return baselines
++
++    def bind_accounts(self, accounts: AccountPermits) -> None:
++        """Restore approved identities into the existing book; an unread identity stays HOLD."""
++        with self._act:
++            self._accounts = accounts
++            for venue, fingerprint in self._account_baselines.items():
++                accounts.baseline(venue, fingerprint)
++
++    def account_change(self, venue: Venue) -> Mapping[str, str] | None:
++        accounts = self._accounts
++        return None if accounts is None else accounts.identity_change(venue)
++
++    def account_approve(self, venue: Venue, fingerprint: str, *, peer: str) -> None:
++        """His paired page's existing account.approve; no automatic baseline at boot or read."""
++        if peer != WEB_PEER:
++            raise ActPeerError("account approval only through web.sock")
++        with self._act:
++            accounts = self._accounts
++            if accounts is None or accounts.observed_identity(venue) != fingerprint:
++                raise ActRefusedError("IDENTITY", (venue,))
++            if self._account_baselines.get(venue) == fingerprint:
++                return
++            content = {
++                "format": "VENUE_IDENTITY_V1",
++                "venue": venue.value,
++                "fingerprint": fingerprint,
++            }
++            with self._ledger.atomic() as tx:
++                now = self._clock.now_utc_ns()
++                opened = self.approvals.open(tx, ApprovalKind.ACCOUNT_CHANGE, content, now_ns=now)
++                self.approvals.decide(
++                    tx,
++                    opened.approval_id,
++                    content=content,
++                    shown_fingerprint=opened.fingerprint,
++                    approve=True,
++                    now_ns=now,
++                )
++                self.outbox.queue(
++                    tx,
++                    "RECEIPT_APPROVAL",
++                    {
++                        "approval_kind": ApprovalKind.ACCOUNT_CHANGE.value,
++                        "fingerprint": opened.fingerprint,
++                        "decision": APPROVED,
++                    },
++                )
++            # Never hold the guard lock across SQLite I/O. If a new read completed
++            # meanwhile, baseline recomputes equality and keeps that new identity held.
++            self._account_baselines[venue] = fingerprint
++            accounts.baseline(venue, fingerprint)
++            self._changed()
++
+     def _changed(self) -> None:
++        accounts = self._accounts
++        if accounts is not None:
++            for venue, fingerprint in self._account_baselines.items():
++                accounts.baseline(venue, fingerprint)
+         for listener in tuple(self._listeners):
+             listener()
+ 
+--- a/src/trader_safebox/consent/acts.py
++++ b/src/trader_safebox/consent/acts.py
+@@ -39,7 +39,7 @@
+ RootHandler = Callable[[Mapping[str, object]], Mapping[str, object]]
+ SI7_WEB_VERBS: Final = frozenset(
+     {"ceilings.save", "golive", "start", "key.activate", "mail.recipient.save", "sb.approve",
+-     "sb.reject"}
++     "sb.reject", "account.approve"}
+ )  # fmt: skip
+ SI7_ROOT_VERBS: Final = frozenset({"mail.set", "phrase.set"})
+ MAIL_SET_ARGS: Final = frozenset({"sender", "recipient", "smtp_host", "smtp_port"})
+@@ -106,6 +106,7 @@
+                 "golive": self.golive,
+                 "start": self.start,
+                 "key.activate": self.key_activate,
++                "account.approve": self.account_approve,
+                 "mail.recipient.save": self.recipient_save,
+                 "sb.approve": lambda args: self.decide(args, approve=True),
+                 "sb.reject": lambda args: self.decide(args, approve=False),
+@@ -177,6 +178,17 @@
+         except KeySwapError:
+             return {"refused": "KEY_SWAP"}
+         return {"v": name, "venue_switch": self._consent.switch_state(venue).value}
++
++    def account_approve(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
++        name = _venue(args.get("v"), all_ok=False)
++        fingerprint = args.get("fingerprint")
++        if set(args) != {"v", "fingerprint"} or name is None or type(fingerprint) is not str:
++            return None
++        try:
++            self._consent.account_approve(Venue(name), fingerprint, peer=WEB_PEER)
++        except ActRefusedError:
++            return {"refused": "IDENTITY"}
++        return {"v": name, "approved": True}
+ 
+     def recipient_save(self, args: Mapping[str, object]) -> Mapping[str, object] | None:
+         recipient = args.get("recipient")
+--- a/src/trader_safebox/sbx.py
++++ b/src/trader_safebox/sbx.py
+@@ -563,7 +563,9 @@
+                     runtime.cancel_user_start(venue, record.seq)
+         publisher.consent_id = state.consent_id
+ 
+-    consent.bind_permits(guard_permits(shell))
++    permits = guard_permits(shell)
++    consent.bind_permits(permits)
++    consent.bind_accounts(permits)
+     push()
+     consent.subscribe(push)
+ 

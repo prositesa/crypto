@@ -1,0 +1,3035 @@
+{
+ "format": 1,
+ "venue": "BINANCE",
+ "why": "si-design 4.6 Binance USD-M and COIN-M; P5 4.4, 4.5 and AMENDMENT 5 section 3",
+ "domains": [
+  "binance.com"
+ ],
+ "write_encoding": "QUERY",
+ "max_read_weight": 200,
+ "segments": {
+  "USD_M": {
+   "hosts": [
+    "fapi.binance.com"
+   ],
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN"
+  },
+  "COIN_M": {
+   "hosts": [
+    "dapi.binance.com"
+   ],
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN"
+  },
+  "BINANCE_SPOT": {
+   "hosts": [],
+   "families": [
+    "SPOT"
+   ],
+   "slot": "MAIN"
+  },
+  "BINANCE_MARGIN": {
+   "hosts": [],
+   "families": [
+    "MARGIN"
+   ],
+   "slot": "MAIN"
+  },
+  "BINANCE_OPTIONS": {
+   "hosts": [],
+   "families": [
+    "OPTION",
+    "OPTION_TRADFI"
+   ],
+   "slot": "MAIN"
+  },
+  "BINANCE_STOCKS": {
+   "hosts": [],
+   "families": [
+    "STOCK"
+   ],
+   "slot": "MAIN"
+  },
+  "BINANCE_CONVERT": {
+   "hosts": [],
+   "families": [
+    "CONVERT"
+   ],
+   "slot": "MAIN"
+  }
+ },
+ "row_hosts": {
+  "BN-R-API-RESTRICTIONS": [
+   "api.binance.com"
+  ]
+ },
+ "read_prefixes": [
+  {
+   "host": "fapi.binance.com",
+   "prefix": "/fapi/v1/",
+   "segments": [
+    "USD_M"
+   ],
+   "pool": "IP"
+  },
+  {
+   "host": "fapi.binance.com",
+   "prefix": "/fapi/v2/",
+   "segments": [
+    "USD_M"
+   ],
+   "pool": "IP"
+  },
+  {
+   "host": "fapi.binance.com",
+   "prefix": "/fapi/v3/",
+   "segments": [
+    "USD_M"
+   ],
+   "pool": "IP"
+  },
+  {
+   "host": "dapi.binance.com",
+   "prefix": "/dapi/v1/",
+   "segments": [
+    "COIN_M"
+   ],
+   "pool": "IP"
+  },
+  {
+   "host": "dapi.binance.com",
+   "prefix": "/dapi/v2/",
+   "segments": [
+    "COIN_M"
+   ],
+   "pool": "IP"
+  }
+ ],
+ "rows": [
+  {
+   "id": "BN-UM-ORDER-NEW",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/order",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 0,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.4: ORDER count 1, IP 0",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": true
+    },
+    "side": {
+     "type": "enum",
+     "values": [
+      "BUY",
+      "SELL"
+     ],
+     "required": true
+    },
+    "positionSide": {
+     "type": "enum",
+     "values": [
+      "BOTH"
+     ],
+     "required": false
+    },
+    "type": {
+     "type": "enum",
+     "values": [
+      "LIMIT",
+      "MARKET"
+     ],
+     "required": true
+    },
+    "timeInForce": {
+     "type": "enum",
+     "values": [
+      "GTC",
+      "IOC",
+      "FOK",
+      "GTX",
+      "GTD"
+     ],
+     "required": false
+    },
+    "quantity": {
+     "type": "decimal",
+     "required": true
+    },
+    "price": {
+     "type": "decimal",
+     "required": false
+    },
+    "reduceOnly": {
+     "type": "bool",
+     "required": false
+    },
+    "newClientOrderId": {
+     "type": "client_id",
+     "required": true
+    },
+    "selfTradePreventionMode": {
+     "type": "enum",
+     "values": [
+      "EXPIRE_TAKER",
+      "EXPIRE_MAKER",
+      "EXPIRE_BOTH"
+     ],
+     "required": true
+    },
+    "newOrderRespType": {
+     "type": "enum",
+     "values": [
+      "ACK",
+      "RESULT"
+     ],
+     "required": false
+    },
+    "goodTillDate": {
+     "type": "int",
+     "min": 1,
+     "max": 253402300799000,
+     "required": false
+    },
+    "priceMatch": {
+     "type": "enum",
+     "values": [
+      "OPPONENT",
+      "OPPONENT_5",
+      "QUEUE",
+      "QUEUE_5"
+     ],
+     "required": false
+    }
+   },
+   "headers": {},
+   "rules": [
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "reduceOnly",
+       "in": [
+        "true"
+       ]
+      },
+      {
+       "param": "price",
+       "present": false
+      },
+      {
+       "param": "timeInForce",
+       "present": false
+      }
+     ],
+     "why": "4.6: MARKET only with reduceOnly=true"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "LIMIT"
+       ]
+      },
+      {
+       "param": "priceMatch",
+       "present": false
+      }
+     ],
+     "then": [
+      {
+       "param": "price",
+       "present": true
+      },
+      {
+       "param": "timeInForce",
+       "present": true
+      }
+     ],
+     "why": "4.6: a risk-increasing order is LIMIT with a price and a timeInForce"
+    },
+    {
+     "when": [
+      {
+       "param": "priceMatch",
+       "present": true
+      }
+     ],
+     "then": [
+      {
+       "param": "reduceOnly",
+       "in": [
+        "true"
+       ]
+      },
+      {
+       "param": "price",
+       "present": false
+      }
+     ],
+     "why": "4.6: no priceMatch on risk-increasing orders (refused by name on entries)"
+    },
+    {
+     "when": [
+      {
+       "param": "timeInForce",
+       "in": [
+        "GTD"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "goodTillDate",
+       "present": true
+      }
+     ],
+     "why": "DOC: GTD carries goodTillDate"
+    },
+    {
+     "when": [
+      {
+       "param": "goodTillDate",
+       "present": true
+      }
+     ],
+     "then": [
+      {
+       "param": "timeInForce",
+       "in": [
+        "GTD"
+       ]
+      }
+     ],
+     "why": "DOC: goodTillDate only with GTD"
+    }
+   ],
+   "protect_forms": [],
+   "why": "4.6 Binance POST order; P5 4.4 WRITE_TABLE"
+  },
+  {
+   "id": "BN-UM-ORDER-CANCEL",
+   "kind": "WRITE",
+   "method": "DELETE",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/order",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: DELETE order weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": true
+    },
+    "origClientOrderId": {
+     "type": "client_id",
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 DELETE order (by origClientOrderId); P5 4.4"
+  },
+  {
+   "id": "BN-UM-ORDER-AMEND",
+   "kind": "WRITE",
+   "method": "PUT",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/order",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 0,
+   "weight_without_symbol": null,
+   "weight_source": "P5 notes: PUT order IP 0",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": true
+    },
+    "side": {
+     "type": "enum",
+     "values": [
+      "BUY",
+      "SELL"
+     ],
+     "required": true
+    },
+    "quantity": {
+     "type": "decimal",
+     "required": true
+    },
+    "price": {
+     "type": "decimal",
+     "required": true
+    },
+    "origClientOrderId": {
+     "type": "client_id",
+     "required": true
+    },
+    "reduceOnly": {
+     "type": "bool",
+     "required": false
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 PUT order (an amend is re-checked as it will stand); P5 4.4 (LIMIT only; COIN-M needs price and quantity, DOC CM-UM C.2)"
+  },
+  {
+   "id": "BN-UM-ALGO-NEW",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/algoOrder",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 0,
+   "weight_without_symbol": null,
+   "weight_source": "change log 2026-06-20: algoOrder weight follows the order limits",
+   "body": "DEFAULT",
+   "params": {
+    "algoType": {
+     "type": "enum",
+     "values": [
+      "CONDITIONAL"
+     ],
+     "required": true
+    },
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": true
+    },
+    "side": {
+     "type": "enum",
+     "values": [
+      "BUY",
+      "SELL"
+     ],
+     "required": true
+    },
+    "positionSide": {
+     "type": "enum",
+     "values": [
+      "BOTH"
+     ],
+     "required": false
+    },
+    "type": {
+     "type": "enum",
+     "values": [
+      "STOP_MARKET",
+      "TAKE_PROFIT_MARKET",
+      "STOP",
+      "TAKE_PROFIT",
+      "TRAILING_STOP_MARKET"
+     ],
+     "required": true
+    },
+    "timeInForce": {
+     "type": "enum",
+     "values": [
+      "GTC",
+      "IOC",
+      "FOK",
+      "GTX"
+     ],
+     "required": false
+    },
+    "quantity": {
+     "type": "decimal",
+     "required": false
+    },
+    "price": {
+     "type": "decimal",
+     "required": false
+    },
+    "triggerPrice": {
+     "type": "decimal",
+     "required": false
+    },
+    "workingType": {
+     "type": "enum",
+     "values": [
+      "MARK_PRICE",
+      "CONTRACT_PRICE"
+     ],
+     "required": false
+    },
+    "priceProtect": {
+     "type": "enum",
+     "values": [
+      "TRUE",
+      "FALSE"
+     ],
+     "required": false
+    },
+    "reduceOnly": {
+     "type": "bool",
+     "required": false
+    },
+    "closePosition": {
+     "type": "enum",
+     "values": [
+      "true"
+     ],
+     "required": false
+    },
+    "clientAlgoId": {
+     "type": "client_id",
+     "required": true
+    },
+    "activatePrice": {
+     "type": "decimal",
+     "required": false
+    },
+    "callbackRate": {
+     "type": "decimal",
+     "required": false
+    },
+    "selfTradePreventionMode": {
+     "type": "enum",
+     "values": [
+      "EXPIRE_TAKER",
+      "EXPIRE_MAKER",
+      "EXPIRE_BOTH"
+     ],
+     "required": false
+    },
+    "newOrderRespType": {
+     "type": "enum",
+     "values": [
+      "ACK",
+      "RESULT"
+     ],
+     "required": false
+    }
+   },
+   "headers": {},
+   "rules": [
+    {
+     "when": [
+      {
+       "param": "closePosition",
+       "present": false
+      }
+     ],
+     "then": [
+      {
+       "param": "reduceOnly",
+       "in": [
+        "true"
+       ]
+      }
+     ],
+     "why": "4.6: algo orders closePosition=true or reduceOnly=true ONLY"
+    },
+    {
+     "when": [
+      {
+       "param": "closePosition",
+       "present": true
+      }
+     ],
+     "then": [
+      {
+       "param": "quantity",
+       "present": false
+      },
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET"
+       ]
+      }
+     ],
+     "why": "DOC -4137: no quantity with closePosition; closePosition only on the MARKET types"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP",
+        "STOP_MARKET",
+        "TRAILING_STOP_MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "workingType",
+       "in": [
+        "MARK_PRICE"
+       ]
+      },
+      {
+       "param": "priceProtect",
+       "not_in": [
+        "TRUE"
+       ]
+      }
+     ],
+     "why": "4.6: STOP, STOP_MARKET and TRAILING_STOP_MARKET require workingType=MARK_PRICE and priceProtect absent or false (G1: an omission is refused; the venue default is contract price, QR-07)"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET",
+        "STOP",
+        "TAKE_PROFIT"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "triggerPrice",
+       "present": true
+      },
+      {
+       "param": "callbackRate",
+       "present": false
+      },
+      {
+       "param": "activatePrice",
+       "present": false
+      }
+     ],
+     "why": "DOC: a stop or take-profit carries triggerPrice, no trailing fields"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP",
+        "TAKE_PROFIT"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "price",
+       "present": true
+      }
+     ],
+     "why": "DOC: the limit stop types carry a price"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET",
+        "TRAILING_STOP_MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "price",
+       "present": false
+      },
+      {
+       "param": "timeInForce",
+       "present": false
+      }
+     ],
+     "why": "DOC: the market stop types carry no price"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "TRAILING_STOP_MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "callbackRate",
+       "present": true
+      },
+      {
+       "param": "triggerPrice",
+       "present": false
+      }
+     ],
+     "why": "DOC: a trailing stop carries callbackRate"
+    }
+   ],
+   "protect_forms": [
+    {
+     "form": "VALID_STOP",
+     "all": [
+      {
+       "param": "algoType",
+       "in": [
+        "CONDITIONAL"
+       ]
+      },
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET"
+       ]
+      },
+      {
+       "param": "workingType",
+       "in": [
+        "MARK_PRICE"
+       ]
+      },
+      {
+       "param": "priceProtect",
+       "not_in": [
+        "TRUE"
+       ]
+      },
+      {
+       "param": "activatePrice",
+       "present": false
+      },
+      {
+       "param": "callbackRate",
+       "present": false
+      },
+      {
+       "param": "price",
+       "present": false
+      }
+     ],
+     "why": "4.5 VALID_STOP: Binance algo STOP_MARKET, MARK_PRICE, priceProtect false, no activatePrice or callbackRate; only STOP_MARKET can be a VALID_STOP (4.6)"
+    }
+   ],
+   "why": "4.6 Binance POST algoOrder (algoType CONDITIONAL); P5 4.4"
+  },
+  {
+   "id": "BN-UM-ALGO-CANCEL",
+   "kind": "WRITE",
+   "method": "DELETE",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/algoOrder",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: DELETE algoOrder weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": false
+    },
+    "clientAlgoId": {
+     "type": "client_id",
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 DELETE algoOrder (by clientAlgoId); P5 4.4"
+  },
+  {
+   "id": "BN-UM-LEVERAGE",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/leverage",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: leverage weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": true
+    },
+    "leverage": {
+     "type": "int",
+     "min": 1,
+     "max": 50,
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST leverage (1..50; SETTING, flat-only, G15)"
+  },
+  {
+   "id": "BN-UM-MARGIN-TYPE",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/marginType",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: marginType weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,30}(?:_[0-9]{6})?$",
+     "required": true
+    },
+    "marginType": {
+     "type": "enum",
+     "values": [
+      "ISOLATED"
+     ],
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST marginType (ISOLATED only)"
+  },
+  {
+   "id": "BN-UM-LISTEN-KEY-NEW",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/listenKey",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "GUARD",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: listenKey weight 1",
+   "body": "DEFAULT",
+   "params": {},
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST and PUT listenKey (sbox's own user stream only: core never holds a listenKey, ATK-21)"
+  },
+  {
+   "id": "BN-UM-LISTEN-KEY-KEEP",
+   "kind": "WRITE",
+   "method": "PUT",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/listenKey",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "GUARD",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: listenKey weight 1",
+   "body": "DEFAULT",
+   "params": {},
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST and PUT listenKey (sbox's own user stream only: core never holds a listenKey, ATK-21)"
+  },
+  {
+   "id": "BN-CM-ORDER-NEW",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/order",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "COIN-M IP weight UNVERIFIED: costed 1 (conservative)",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": true
+    },
+    "side": {
+     "type": "enum",
+     "values": [
+      "BUY",
+      "SELL"
+     ],
+     "required": true
+    },
+    "positionSide": {
+     "type": "enum",
+     "values": [
+      "BOTH"
+     ],
+     "required": false
+    },
+    "type": {
+     "type": "enum",
+     "values": [
+      "LIMIT",
+      "MARKET"
+     ],
+     "required": true
+    },
+    "timeInForce": {
+     "type": "enum",
+     "values": [
+      "GTC",
+      "IOC",
+      "FOK",
+      "GTX"
+     ],
+     "required": false
+    },
+    "quantity": {
+     "type": "pattern",
+     "pattern": "^[1-9][0-9]{0,9}$",
+     "required": true
+    },
+    "price": {
+     "type": "decimal",
+     "required": false
+    },
+    "reduceOnly": {
+     "type": "bool",
+     "required": false
+    },
+    "newClientOrderId": {
+     "type": "client_id",
+     "required": true
+    },
+    "selfTradePreventionMode": {
+     "type": "enum",
+     "values": [
+      "EXPIRE_TAKER",
+      "EXPIRE_MAKER",
+      "EXPIRE_BOTH"
+     ],
+     "required": false
+    },
+    "newOrderRespType": {
+     "type": "enum",
+     "values": [
+      "ACK",
+      "RESULT"
+     ],
+     "required": false
+    }
+   },
+   "headers": {},
+   "rules": [
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "reduceOnly",
+       "in": [
+        "true"
+       ]
+      },
+      {
+       "param": "price",
+       "present": false
+      },
+      {
+       "param": "timeInForce",
+       "present": false
+      }
+     ],
+     "why": "4.6: MARKET only with reduceOnly=true"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "LIMIT"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "price",
+       "present": true
+      },
+      {
+       "param": "timeInForce",
+       "present": true
+      }
+     ],
+     "why": "4.6: a risk-increasing order is LIMIT with a price and a timeInForce"
+    },
+    {
+     "when": [],
+     "then": [
+      {
+       "param": "reduceOnly",
+       "in": [
+        "true"
+       ]
+      }
+     ],
+     "why": "4.6 / Q22: COIN-M risk-increasing writes stay refused until P5 C-11's COIN-M algo parameters are VERIFIED and Q24 is answered"
+    }
+   ],
+   "protect_forms": [],
+   "why": "4.6 Binance POST order; P5 4.4 WRITE_TABLE"
+  },
+  {
+   "id": "BN-CM-ORDER-CANCEL",
+   "kind": "WRITE",
+   "method": "DELETE",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/order",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: DELETE order weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": true
+    },
+    "origClientOrderId": {
+     "type": "client_id",
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 DELETE order (by origClientOrderId); P5 4.4"
+  },
+  {
+   "id": "BN-CM-ORDER-AMEND",
+   "kind": "WRITE",
+   "method": "PUT",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/order",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "COIN-M IP weight UNVERIFIED: costed 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": true
+    },
+    "side": {
+     "type": "enum",
+     "values": [
+      "BUY",
+      "SELL"
+     ],
+     "required": true
+    },
+    "quantity": {
+     "type": "pattern",
+     "pattern": "^[1-9][0-9]{0,9}$",
+     "required": true
+    },
+    "price": {
+     "type": "decimal",
+     "required": true
+    },
+    "origClientOrderId": {
+     "type": "client_id",
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 PUT order (an amend is re-checked as it will stand); P5 4.4 (LIMIT only; COIN-M needs price and quantity, DOC CM-UM C.2)"
+  },
+  {
+   "id": "BN-CM-ALGO-NEW",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/algoOrder",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "COIN-M IP weight UNVERIFIED (P5 C-11): costed 1 (conservative)",
+   "body": "DEFAULT",
+   "params": {
+    "algoType": {
+     "type": "enum",
+     "values": [
+      "CONDITIONAL"
+     ],
+     "required": true
+    },
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": true
+    },
+    "side": {
+     "type": "enum",
+     "values": [
+      "BUY",
+      "SELL"
+     ],
+     "required": true
+    },
+    "positionSide": {
+     "type": "enum",
+     "values": [
+      "BOTH"
+     ],
+     "required": false
+    },
+    "type": {
+     "type": "enum",
+     "values": [
+      "STOP_MARKET",
+      "TAKE_PROFIT_MARKET",
+      "STOP",
+      "TAKE_PROFIT",
+      "TRAILING_STOP_MARKET"
+     ],
+     "required": true
+    },
+    "timeInForce": {
+     "type": "enum",
+     "values": [
+      "GTC",
+      "IOC",
+      "FOK",
+      "GTX"
+     ],
+     "required": false
+    },
+    "quantity": {
+     "type": "pattern",
+     "pattern": "^[1-9][0-9]{0,9}$",
+     "required": false
+    },
+    "price": {
+     "type": "decimal",
+     "required": false
+    },
+    "triggerPrice": {
+     "type": "decimal",
+     "required": false
+    },
+    "workingType": {
+     "type": "enum",
+     "values": [
+      "MARK_PRICE",
+      "CONTRACT_PRICE"
+     ],
+     "required": false
+    },
+    "priceProtect": {
+     "type": "enum",
+     "values": [
+      "TRUE",
+      "FALSE"
+     ],
+     "required": false
+    },
+    "reduceOnly": {
+     "type": "bool",
+     "required": false
+    },
+    "closePosition": {
+     "type": "enum",
+     "values": [
+      "true"
+     ],
+     "required": false
+    },
+    "clientAlgoId": {
+     "type": "client_id",
+     "required": true
+    },
+    "activatePrice": {
+     "type": "decimal",
+     "required": false
+    },
+    "callbackRate": {
+     "type": "decimal",
+     "required": false
+    },
+    "selfTradePreventionMode": {
+     "type": "enum",
+     "values": [
+      "EXPIRE_TAKER",
+      "EXPIRE_MAKER",
+      "EXPIRE_BOTH"
+     ],
+     "required": false
+    },
+    "newOrderRespType": {
+     "type": "enum",
+     "values": [
+      "ACK",
+      "RESULT"
+     ],
+     "required": false
+    }
+   },
+   "headers": {},
+   "rules": [
+    {
+     "when": [
+      {
+       "param": "closePosition",
+       "present": false
+      }
+     ],
+     "then": [
+      {
+       "param": "reduceOnly",
+       "in": [
+        "true"
+       ]
+      }
+     ],
+     "why": "4.6: algo orders closePosition=true or reduceOnly=true ONLY"
+    },
+    {
+     "when": [
+      {
+       "param": "closePosition",
+       "present": true
+      }
+     ],
+     "then": [
+      {
+       "param": "quantity",
+       "present": false
+      },
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET"
+       ]
+      }
+     ],
+     "why": "DOC -4137: no quantity with closePosition; closePosition only on the MARKET types"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP",
+        "STOP_MARKET",
+        "TRAILING_STOP_MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "workingType",
+       "in": [
+        "MARK_PRICE"
+       ]
+      },
+      {
+       "param": "priceProtect",
+       "not_in": [
+        "TRUE"
+       ]
+      }
+     ],
+     "why": "4.6: STOP, STOP_MARKET and TRAILING_STOP_MARKET require workingType=MARK_PRICE and priceProtect absent or false (G1: an omission is refused; the venue default is contract price, QR-07)"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET",
+        "STOP",
+        "TAKE_PROFIT"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "triggerPrice",
+       "present": true
+      },
+      {
+       "param": "callbackRate",
+       "present": false
+      },
+      {
+       "param": "activatePrice",
+       "present": false
+      }
+     ],
+     "why": "DOC: a stop or take-profit carries triggerPrice, no trailing fields"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP",
+        "TAKE_PROFIT"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "price",
+       "present": true
+      }
+     ],
+     "why": "DOC: the limit stop types carry a price"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET",
+        "TAKE_PROFIT_MARKET",
+        "TRAILING_STOP_MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "price",
+       "present": false
+      },
+      {
+       "param": "timeInForce",
+       "present": false
+      }
+     ],
+     "why": "DOC: the market stop types carry no price"
+    },
+    {
+     "when": [
+      {
+       "param": "type",
+       "in": [
+        "TRAILING_STOP_MARKET"
+       ]
+      }
+     ],
+     "then": [
+      {
+       "param": "callbackRate",
+       "present": true
+      },
+      {
+       "param": "triggerPrice",
+       "present": false
+      }
+     ],
+     "why": "DOC: a trailing stop carries callbackRate"
+    }
+   ],
+   "protect_forms": [
+    {
+     "form": "VALID_STOP",
+     "all": [
+      {
+       "param": "algoType",
+       "in": [
+        "CONDITIONAL"
+       ]
+      },
+      {
+       "param": "type",
+       "in": [
+        "STOP_MARKET"
+       ]
+      },
+      {
+       "param": "workingType",
+       "in": [
+        "MARK_PRICE"
+       ]
+      },
+      {
+       "param": "priceProtect",
+       "not_in": [
+        "TRUE"
+       ]
+      },
+      {
+       "param": "activatePrice",
+       "present": false
+      },
+      {
+       "param": "callbackRate",
+       "present": false
+      },
+      {
+       "param": "price",
+       "present": false
+      }
+     ],
+     "why": "4.5 VALID_STOP: Binance algo STOP_MARKET, MARK_PRICE, priceProtect false, no activatePrice or callbackRate; only STOP_MARKET can be a VALID_STOP (4.6)"
+    }
+   ],
+   "why": "4.6 Binance POST algoOrder (algoType CONDITIONAL); P5 4.4; COIN-M parameters UNVERIFIED (P5 C-11)"
+  },
+  {
+   "id": "BN-CM-ALGO-CANCEL",
+   "kind": "WRITE",
+   "method": "DELETE",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/algoOrder",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: DELETE algoOrder weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": false
+    },
+    "clientAlgoId": {
+     "type": "client_id",
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 DELETE algoOrder (by clientAlgoId); P5 4.4"
+  },
+  {
+   "id": "BN-CM-LEVERAGE",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/leverage",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: leverage weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": true
+    },
+    "leverage": {
+     "type": "int",
+     "min": 1,
+     "max": 50,
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST leverage (1..50; SETTING, flat-only, G15)"
+  },
+  {
+   "id": "BN-CM-MARGIN-TYPE",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/marginType",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: marginType weight 1",
+   "body": "DEFAULT",
+   "params": {
+    "symbol": {
+     "type": "pattern",
+     "pattern": "^[A-Z0-9]{2,20}USD_(?:PERP|[0-9]{6})$",
+     "required": true
+    },
+    "marginType": {
+     "type": "enum",
+     "values": [
+      "ISOLATED"
+     ],
+     "required": true
+    }
+   },
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST marginType (ISOLATED only)"
+  },
+  {
+   "id": "BN-CM-LISTEN-KEY-NEW",
+   "kind": "WRITE",
+   "method": "POST",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/listenKey",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "GUARD",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: listenKey weight 1",
+   "body": "DEFAULT",
+   "params": {},
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST and PUT listenKey (sbox's own user stream only: core never holds a listenKey, ATK-21)"
+  },
+  {
+   "id": "BN-CM-LISTEN-KEY-KEEP",
+   "kind": "WRITE",
+   "method": "PUT",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/listenKey",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "GUARD",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "DOC: listenKey weight 1",
+   "body": "DEFAULT",
+   "params": {},
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "4.6 POST and PUT listenKey (sbox's own user stream only: core never holds a listenKey, ATK-21)"
+  },
+  {
+   "id": "BN-UM-R-ORDER",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/order",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-ALGO-ORDER",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/algoOrder",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-OPEN-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/openOrders",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": 40,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-OPEN-ALGO-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/openAlgoOrders",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": 40,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-ALL-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/allOrders",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-ALL-ALGO-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/allAlgoOrders",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-USER-TRADES",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/userTrades",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-FORCE-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/forceOrders",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 20,
+   "weight_without_symbol": 50,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-INCOME",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/income",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 30,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-SYMBOL-CONFIG",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/symbolConfig",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-ACCOUNT-CONFIG",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/accountConfig",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-POSITION-SIDE-DUAL",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/positionSide/dual",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 30,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-MULTI-ASSETS-MARGIN",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/multiAssetsMargin",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 30,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-API-TRADING-STATUS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/apiTradingStatus",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": 10,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-LEVERAGE-BRACKET",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/leverageBracket",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-COMMISSION-RATE",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/commissionRate",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 20,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-ORDER-AMENDMENT",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/orderAmendment",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-POSITION-RISK",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v3/positionRisk",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-BALANCE",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v3/balance",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-UM-R-ACCOUNT",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v3/account",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 (DOC weight)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-ORDER",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/order",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; weight as USD-M (connector)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-OPEN-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/openOrders",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": 40,
+   "weight_source": "P5 4.5 twin; endpoints.py: COIN-M openOrders costs the same (connector)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-OPEN-ALGO-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/openAlgoOrders",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-ALL-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/allOrders",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; endpoints.py: 'After CM migration: 5 flat' (measured counter)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-USER-TRADES",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/userTrades",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-FORCE-ORDERS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/forceOrders",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-INCOME",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/income",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-POSITION-RISK",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/positionRisk",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 5,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; endpoints.py: MEASURED 2026-10-10, 5",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-BALANCE",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/balance",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-ACCOUNT",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/account",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-LEVERAGE-BRACKET",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v2/leverageBracket",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-CM-R-COMMISSION-RATE",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "COIN_M"
+   ],
+   "path": "/dapi/v1/commissionRate",
+   "families": [
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": null,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5 twin; DOC weight not in the saved sources: costed at the venue maximum",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-R-API-RESTRICTIONS",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M",
+    "COIN_M"
+   ],
+   "path": "/sapi/v1/account/apiRestrictions",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL",
+    "COIN_M_PERPETUAL",
+    "COIN_M_DELIVERY"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "P5 4.5: spot host, weight 1 (the only /sapi row, 4.6)",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "signed GET read with its DOC weight (4.6, G18)"
+  },
+  {
+   "id": "BN-R-UM-EXCHANGE-INFO",
+   "kind": "READ",
+   "method": "GET",
+   "segments": [
+    "USD_M"
+   ],
+   "path": "/fapi/v1/exchangeInfo",
+   "families": [
+    "CRYPTO_PERPETUAL",
+    "QUARTERLY_DELIVERY",
+    "TRADIFI_PERPETUAL"
+   ],
+   "slot": "MAIN",
+   "licensed": true,
+   "enabled": true,
+   "minter": "ANY",
+   "pool": "IP",
+   "weight": 1,
+   "weight_without_symbol": null,
+   "weight_source": "Official USD-M exchange-information GET weight 1; native perpetual/settlement metadata, no trading authority",
+   "body": "DEFAULT",
+   "params": null,
+   "headers": {},
+   "rules": [],
+   "protect_forms": [],
+   "why": "Official USD-M exchange-information GET weight 1; native perpetual/settlement metadata, no trading authority"
+  }
+ ],
+ "deny": [
+  {
+   "match": "token",
+   "value": "withdraw",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing withdraw; FV-L7"
+  },
+  {
+   "match": "token",
+   "value": "transfer",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing transfer; FV-L7"
+  },
+  {
+   "match": "token",
+   "value": "subaccount",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing sub-account; FV-L7 (sub-account administration)"
+  },
+  {
+   "match": "token",
+   "value": "lending",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing lending; FV-L7"
+  },
+  {
+   "match": "token",
+   "value": "earn",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing earn; FV-L7"
+  },
+  {
+   "match": "token",
+   "value": "loan",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing loan; FV-L7"
+  },
+  {
+   "match": "token",
+   "value": "copytrading",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing copytrading"
+  },
+  {
+   "match": "token",
+   "value": "tradingbot",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing tradingBot; C-FV14"
+  },
+  {
+   "match": "token",
+   "value": "deposit",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "FV-L7: no deposit-address path"
+  },
+  {
+   "match": "token",
+   "value": "batch",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: batch orders (create, amend, cancel)"
+  },
+  {
+   "match": "token",
+   "value": "cancelall",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: cancel-all, cancel-all-after, countdownCancelAll (no dead-man switch)"
+  },
+  {
+   "match": "token",
+   "value": "masscancel",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: mass-cancel"
+  },
+  {
+   "match": "token",
+   "value": "allopenorders",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "P5 4.4: allOpenOrders refused by name (cancel-all)"
+  },
+  {
+   "match": "token",
+   "value": "algoopenorders",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "P5 4.4: algoOpenOrders refused by name (cancel-all)"
+  },
+  {
+   "match": "token",
+   "value": "positionmargin",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6 / P5 4.4: positionMargin (add-margin) refused by name"
+  },
+  {
+   "match": "path",
+   "value": "/fapi/v1/order/test",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6 / P5 4.4: /order/test"
+  },
+  {
+   "match": "path",
+   "value": "/dapi/v1/order/test",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6 / P5 4.4: /order/test"
+  },
+  {
+   "match": "path",
+   "value": "/fapi/v1/positionSide/dual",
+   "methods": [
+    "POST"
+   ],
+   "except": [],
+   "why": "4.6: positionSide dual (POST)"
+  },
+  {
+   "match": "path",
+   "value": "/dapi/v1/positionSide/dual",
+   "methods": [
+    "POST"
+   ],
+   "except": [],
+   "why": "4.6: positionSide dual (POST)"
+  },
+  {
+   "match": "path",
+   "value": "/fapi/v1/multiAssetsMargin",
+   "methods": [
+    "POST"
+   ],
+   "except": [],
+   "why": "4.6: multi-assets (POST)"
+  },
+  {
+   "match": "path",
+   "value": "/fapi/v1/listenKey",
+   "methods": [
+    "DELETE"
+   ],
+   "except": [],
+   "why": "4.6: listenKey DELETE"
+  },
+  {
+   "match": "path",
+   "value": "/dapi/v1/listenKey",
+   "methods": [
+    "DELETE"
+   ],
+   "except": [],
+   "why": "4.6: listenKey DELETE"
+  },
+  {
+   "match": "path",
+   "value": "/fapi/v1/stock/contract",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "FV-L10: the TradFi agreement is his act"
+  },
+  {
+   "match": "prefix",
+   "value": "/sapi/v1/algo/",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "C-FV14: venue execution services (TWAP, VP)"
+  },
+  {
+   "match": "prefix",
+   "value": "/sapi/v1/portfolio/",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "readme :78: Portfolio Margin refused"
+  },
+  {
+   "match": "prefix",
+   "value": "/sapi/v1/asset/",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "4.6: every path containing asset (Binance asset service: transfers, dust conversion, dividends)"
+  },
+  {
+   "match": "prefix",
+   "value": "/sapi/",
+   "methods": [
+    "*"
+   ],
+   "except": [
+    "/sapi/v1/account/apiRestrictions",
+    "/sapi/v1/margin/",
+    "/sapi/v1/convert/",
+    "/sapi/v1/equity/"
+   ],
+   "why": "4.6: every /sapi path except the one GET (the FV products keep their own prefixes, judged by their selectors)"
+  },
+  {
+   "match": "path",
+   "value": "/sapi/v1/account/apiRestrictions",
+   "methods": [
+    "POST",
+    "PUT",
+    "DELETE",
+    "PATCH"
+   ],
+   "except": [],
+   "why": "4.6: the one /sapi row is a GET"
+  },
+  {
+   "match": "path",
+   "value": "/sapi/v1/margin/isolated/account",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "FV-L10: enabling or disabling an isolated margin account is his act"
+  },
+  {
+   "match": "path",
+   "value": "/sapi/v1/equity/account/disclaimer",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "FV-L10: the stocks disclaimer is his"
+  },
+  {
+   "match": "host",
+   "value": "papi.binance.com",
+   "methods": [
+    "*"
+   ],
+   "except": [],
+   "why": "readme :78 / FV 5.2: Portfolio Margin refused"
+  },
+  {
+   "match": "param",
+   "value": "positionSide",
+   "methods": [
+    "POST",
+    "PUT",
+    "DELETE",
+    "PATCH"
+   ],
+   "except": [],
+   "allowed": [
+    "BOTH"
+   ],
+   "refused": null,
+   "path": null,
+   "why": "4.6 / P5 AMENDMENT 5: positionSide other than BOTH"
+  }
+ ],
+ "selectors": [
+  {
+   "segment": "BINANCE_SPOT",
+   "host": "api.binance.com",
+   "prefix": "/api/",
+   "when": [],
+   "why": "FV 5.2 Spot: api.binance.com /api/v3 (not built)"
+  },
+  {
+   "segment": "BINANCE_MARGIN",
+   "host": "api.binance.com",
+   "prefix": "/sapi/v1/margin/",
+   "when": [],
+   "why": "FV 5.2 isolated margin (not built)"
+  },
+  {
+   "segment": "BINANCE_CONVERT",
+   "host": "api.binance.com",
+   "prefix": "/sapi/v1/convert/",
+   "when": [],
+   "why": "FV 5.2 Convert (not built)"
+  },
+  {
+   "segment": "BINANCE_CONVERT",
+   "host": "fapi.binance.com",
+   "prefix": "/fapi/v1/convert/",
+   "when": [],
+   "why": "FV 5.2 Futures Convert (not built)"
+  },
+  {
+   "segment": "BINANCE_STOCKS",
+   "host": "api.binance.com",
+   "prefix": "/sapi/v1/equity/",
+   "when": [],
+   "why": "FV 5.2 US Stocks (not built)"
+  },
+  {
+   "segment": "BINANCE_OPTIONS",
+   "host": "eapi.binance.com",
+   "prefix": null,
+   "when": [],
+   "why": "FV 5.2 Options (not built)"
+  },
+  {
+   "segment": "USD_M",
+   "host": "fapi.binance.com",
+   "prefix": null,
+   "when": [],
+   "why": "the USD-M host"
+  },
+  {
+   "segment": "COIN_M",
+   "host": "dapi.binance.com",
+   "prefix": null,
+   "when": [],
+   "why": "the COIN-M host"
+  }
+ ],
+ "replace": [],
+ "constants": {}
+}

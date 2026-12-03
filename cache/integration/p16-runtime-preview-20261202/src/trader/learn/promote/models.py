@@ -22,6 +22,7 @@ from pydantic import (
 )
 
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, content_id, loads_strict
+from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY
 from trader_domain.promo_alloc import AllocPolicy
 from trader_domain.promo_criteria import Gate
 from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
@@ -31,8 +32,8 @@ from trader_domain.promo_stage import LIVE_TIERS, LiveSubState, Stage
 from trader_domain.risk_intent import StrategyVersionId
 
 MAX_DOCUMENT_BYTES = 262_144
-MAX_SOURCES = 32
-MAX_PARTICIPANTS = 2 * MAX_SOURCES + 1  # Bounded request family plus champion/challenger roster.
+MAX_CANDIDATES = RETUNE_GRID_POLICY.max_candidates
+MAX_PARTICIPANTS = 2 * MAX_CANDIDATES + 1  # Requested and original niche rosters plus incumbent.
 MAX_CRITERIA = 128
 MAX_PINS = 32
 MAX_POLICY_VALUES = 256
@@ -86,6 +87,11 @@ class SourceKind(StrEnum):
     LIVE_AUTHORITY = "LIVE_AUTHORITY"
     HUMAN_APPROVAL = "HUMAN_APPROVAL"
     MONITOR = "MONITOR"
+
+
+# One original registration and PAPER artifact per whole-cohort member, plus
+# the bounded shared/current owner coordinates. The roster is never truncated.
+MAX_SOURCES = 2 * MAX_CANDIDATES + len(SourceKind)
 
 
 class SourceReference(PromotionModel):
@@ -269,7 +275,7 @@ class PromotionState(PromotionModel):
 class PromotionNiche(PromotionModel):
     niche_id: Ref
     champion_id: StrategyVersionId | None = None
-    challenger_ids: Annotated[tuple[StrategyVersionId, ...], Field(max_length=MAX_SOURCES)] = ()
+    challenger_ids: Annotated[tuple[StrategyVersionId, ...], Field(max_length=MAX_CANDIDATES)] = ()
 
     @model_validator(mode="after")
     def _roster(self) -> Self:
@@ -289,7 +295,7 @@ class PromotionInput(PromotionModel):
     recorded_ns: Count
     family_id: Ref
     candidate_ids: Annotated[
-        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_SOURCES)
+        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_CANDIDATES)
     ]
     sources: Annotated[tuple[SourceReference, ...], Field(min_length=1, max_length=MAX_SOURCES)]
 
@@ -320,8 +326,9 @@ class ObserveStartInput(PromotionModel):
     """Request an actual zero-order OBSERVE start, never a statistical gate PASS.
 
     Missing references remain explicit. The Core desk must load the original
-    registration, current policy, forward family and readiness DATA before a
-    positive assignment; a reference alone supplies none of those facts.
+    registration, current policy and whole forward family before the bootstrap
+    assignment. Legacy readiness references remain historical DATA; this edge
+    creates no order, statistical verdict or financial admission.
     """
 
     kind: Literal["START_OBSERVE"] = "START_OBSERVE"
@@ -331,7 +338,7 @@ class ObserveStartInput(PromotionModel):
     recorded_ns: Count
     family_id: Ref | None
     candidate_ids: Annotated[
-        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_SOURCES)
+        tuple[StrategyVersionId, ...], Field(min_length=1, max_length=MAX_CANDIDATES)
     ]
     registration_ref: Ref | StrategyVersionId | None
     readiness_ref: Ref | None
@@ -359,7 +366,13 @@ class ObserveStartInput(PromotionModel):
             (SourceKind.OBSERVE_READINESS, self.readiness_ref),
         ):
             matches = tuple(source for source in self.sources if source.kind is kind)
-            if len(matches) > 1 or (matches and matches[0].artifact_id != expected):
+            if kind is SourceKind.STRATEGY:
+                # The whole cohort carries every member's original registration.
+                # Only the candidate's named registration is this bootstrap ref.
+                selected = tuple(source for source in matches if source.artifact_id == expected)
+                if len(selected) > 1 or (expected is not None and matches and not selected):
+                    raise ValueError("PROMOTION_BOOTSTRAP_SOURCE_REFERENCE_MISMATCH")
+            elif len(matches) > 1 or (matches and matches[0].artifact_id != expected):
                 raise ValueError("PROMOTION_BOOTSTRAP_SOURCE_REFERENCE_MISMATCH")
         return self
 

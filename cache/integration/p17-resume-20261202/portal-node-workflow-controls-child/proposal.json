@@ -1,0 +1,61 @@
+{
+  "schema": "p17.node-paired-controller-child.v1",
+  "status": "CACHE_ONLY_REVIEW_READY_ALL_BEHAVIOR_UNRUN",
+  "sealed_parent": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p17-resume-20261202\\portal-node-workflow",
+    "manifest_sha256": "f515cf9b817dfdc6a0b354ef357740e089c8859ca5dbe9196298ce7645c97666",
+    "members": 20,
+    "all_bytes_preserved": true
+  },
+  "canonical_parent_sha256": {
+    "run_with_receipt.py": "635ce7ad2ad974bed956a0907785faa24ca7ea89fc74fcbea66f767a41b86530",
+    "qualify.py": "2bc349c94e09557e67d52578e017157f73ba6f90d981edc832c419c80cc2863d"
+  },
+  "unchanged_owner_patches": {
+    "source-owner.patch": "62b861e20eb555f0db845ccab8899bb36b784d57f67885a70c736ebd6d4dc635",
+    "workflow-owner.patch": "34a6ca7af84df6b1334d0e046504fb2b27403cd9569bd085bdf5c2927418a619",
+    "qualify.py.patch": "90584afd9b17cd7f98a54c49193340ac52c9fcb8d6e405347bfcfe3b76852154",
+    "run_with_receipt.py.patch": "b57761b031d37d1b61c5df875d20573591ab8257d16e2a960234955d86adde3b"
+  },
+  "p7_controller": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-browser-20261202\\workflow-candidate\\browser_workflow_harness.py",
+    "sha256": "2c75db088f7e50afb8b4098ca079ab0f0bf86763d0d48e9e0ca4c66c484ff504",
+    "unchanged": true
+  },
+  "controller": {
+    "path": "controllers/node_receipt_flow_controls.py",
+    "sha256": "1932d8977a9db1ffa08b0154821dcd1e0399b2e63306f062dea292e1c6a13618",
+    "bytes": 21878
+  },
+  "actual_flow": [
+    "unchanged P7 Harness.run -> actual qualify.main",
+    "actual run_receipted -> actual node_case_source / node_case_terminal",
+    "actual qualify.node_case -> actual archive_logs / cleanup",
+    "actual final result publication, source rechecks and original receipt proof retention"
+  ],
+  "simulation_only": [
+    "Original P7 simulated Gate child",
+    "Node child summary, TAP, labels and image telemetry DATA",
+    "Named post-child/archive/cleanup causal fault injections"
+  ],
+  "planned_node_children": 22,
+  "admission_refusal_subjects": 11,
+  "matrix": [
+    "GREEN -> component-only proof and exact archived receipt/source/summary; cleanup observed",
+    "Selected contract RED -> original RED proof, never GREEN; exact archive; cleanup observed",
+    "Container/session unknown -> original marker owner/child PID, lock reason and worktree retained",
+    "Wrong label/head/machine/source/manifest/catalog/image metadata -> UNKNOWN + original marker/lock",
+    "Missing summary/duplicate terminal markers -> UNKNOWN + original marker/lock",
+    "Closed direct receipt refusals; unchanged sealed parser controls",
+    "Dirty source and exception after child -> original child proof retained; no cleanup/qualification",
+    "Changed summary and source bytes during ZIP archive -> preservation refusal",
+    "Independent cleanup lock owner remains unchanged",
+    "All original P7 browser/default/admission/terminal/collision/post-child controls called unchanged"
+  ],
+  "behavior": "UNRUN",
+  "source_accepted": false,
+  "phase_accepted": false,
+  "node_or_docker_executed": false,
+  "tracked_or_canonical_written": false,
+  "next": "Same reviewer finite C0, then P6 composition/admission and official Linux paired-controller execution"
+}

@@ -24,7 +24,7 @@ from trader.learn.view import LearningCenter
 from trader.store.audit_db import AuditContext, AuditLog
 from trader.store.repos.base import RepositoryError, outbox_pending
 from trader.store.repos.learn_training import LearnTrainingRepository
-from trader.store.repos.learn_view import MAX_PAGE_BYTES, MAX_ROW_BYTES, LearnViewRepository
+from trader.store.repos.learn_view import LearnViewRepository
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import ManualClock
 from trader_domain.learn_admission import AdmissionCandidate, AdmissionScope
@@ -311,11 +311,11 @@ def test_page_budget_stops_before_the_unreturned_raw_row_and_resume_loses_nothin
         )
         assert resumed.next_cursor > page.next_cursor
         assert not seen.intersection(row.run_id for row in resumed.runs)
-        assert resumed.source_payload_bytes <= MAX_PAGE_BYTES
+        assert resumed.source_payload_bytes <= 1_048_576
         seen.update(row.run_id for row in resumed.runs)
         page = resumed
     assert seen == expected
-    assert first.row_payload_budget_bytes == MAX_ROW_BYTES
+    assert first.row_payload_budget_bytes == 262_144
 
 
 def test_original_pending_hard_action_and_s3_state_remain_visible(owner: WriterThread) -> None:

@@ -1,0 +1,92 @@
+{
+  "utc": "2026-12-02T22:14:05.697399+00:00",
+  "base": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+  "test_offer_head": "ef2eab29673f618cc7579cc1c7ee21dca12d408b",
+  "released_claim_head": "d029a34e91654dd9e95589f8b2c5a8777bf48115",
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-exit-registration\\CRYPTO",
+  "pins": [
+    {
+      "path": "src/trader/config/keys.py",
+      "sha256": "6f3fe3879033023ec480dd5de89b44ba1bb2da8c7f9225d03811ec94d14e2322",
+      "ast": "PASS",
+      "compile": "PASS"
+    },
+    {
+      "path": "tests/unit/config/test_phase19_exit_registration.py",
+      "sha256": "1a9b16590247ee21a985e37daa72934c2a6836d7de25ed7dfd613db6f15f129f",
+      "ast": "PASS",
+      "compile": "PASS"
+    }
+  ],
+  "exact_offered_patch": "1eb73b22461a02f150d742645b0077523ff724b42c456c50380af5a341b0820e",
+  "scope": "exact PHASE_19_EXIT_NAMES tuple + map19; no other keys/default/algorithm/LIVE edit",
+  "test_unchanged": true,
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "src/trader/config/keys.py",
+        "tests/unit/config/test_phase19_exit_registration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "src/trader/config/keys.py",
+        "tests/unit/config/test_phase19_exit_registration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\exit-registration-applied\\mypy-cache",
+        "src/trader/config/keys.py",
+        "tests/unit/config/test_phase19_exit_registration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "qualification": "APPLIED isolated candidate source, ready for same integrated reviewer; no C0 or acceptance inferred from static checks",
+  "runtime": "UNRUN: no pytest/import probe/product/Linux/SSH/target probe/sync",
+  "committed_head": "0cad872813ac0b9598e1ea1fc45ad90e336d93dc",
+  "net_paths_from_base": [
+    "src/trader/config/keys.py",
+    "tests/unit/config/test_phase19_exit_registration.py"
+  ],
+  "worktree_status": "",
+  "combined_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\phase19-exit-registration-source-and-test.patch",
+    "sha256": "322fdad9032515fa3d6422863fb6dda870f751f27dff44c1f91a5011c05a4c15"
+  }
+}

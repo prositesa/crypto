@@ -1,0 +1,39 @@
+{
+  "status": "FROZEN_CACHE_ONLY_NOT_APPLIED",
+  "base": "7f0cf8417d819c3a0268d98570f7ffe727c59f2f",
+  "owned_raw_sha256": {
+    "src/trader/sys/service/brain_cycle.py": "ec48a95bf404ea32ec6ed59880761f86c9c1efc855ed1f3b6f0e383b703d660c",
+    "tests/unit/service/test_predict_only_discussion.py": "9bc080c00be85da927306e2355c68c30b4ec67a5966f3d3ace321e7b66c4df0e"
+  },
+  "dependency_raw_sha256": {
+    "tests/unit/service/paper_v3_fixture.py": "c4de6a7e6b64b70bf19f35a7626a7a68e9e2f4b6f55590419588525141bc33b8",
+    "src/trader/agent/brain/discussion_engine.py": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+    "src/trader_domain/brain_records.py": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+    "src/trader/agent/brain/cycle.py": "e23653438d7ff963c2d2d2710a0c3d6475ed0a9f4980c6bce6b427ef1041cdc0"
+  },
+  "patch": "final-v3-source-test.patch",
+  "patch_sha256": "3bb7d1488f0de7a0ae5ad4e7d22aea2e2b16bd287d5ca705b05f663b5f82c627",
+  "compile": "PASS2",
+  "ruff": "PASS2",
+  "format": "PASS2",
+  "strict_normal": "PASS2 follow-imports=normal; no shadow/stubs/ignores",
+  "strict_normal_exit": 0,
+  "strict_report_sha256": "0c37c4158c91ef55c724ba017bf6465f26018199badb08e3ff13f98acdf056c2",
+  "actual_apply_check_exit": 0,
+  "cache": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p7-components-20261201\\pt-tmp\\p7-predict-only-discussion-7f0c\\.mypy_cache",
+  "runtime": "UNRUN",
+  "source_changes": "only captured START book selector and Nonebook hypothetical eligibility; PAPER actualorigin/currentowner/Hpolicy guards preserved",
+  "test_flow": "same original fixture ai_book=PREDICT_ONLY native_invocations=True, actualdrive final_schema=brain.decision.v1; actualRuntime/producer durable EARLY +readview label; PAPER/SIM accepted_entryNone/authoritiesempty; no manualDecision/no orderpublisher/fakeapproval",
+  "window_proof": "one same START/Opening issue/expiry/boot/namespace; issue matches original observed mono; D=next cycle+300s independently mapped using original offset/host/mono and exceeds forecast cap",
+  "not_claimed": [
+    "Linux runtime success",
+    "native deployment",
+    "B3 resolved outcome-label producer",
+    "B16 current-book dry_run wiring",
+    "full financial order or Phase GREEN"
+  ],
+  "prior_RED_preserved": [
+    "integrated-strict-normal.txt",
+    "final-v2-strict-normal.txt"
+  ]
+}

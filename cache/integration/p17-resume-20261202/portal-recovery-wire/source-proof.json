@@ -1,0 +1,117 @@
+{
+  "status": "SOURCE_READY_STATIC_ONLY_UNCOMMITTED",
+  "claim_head": "c621a7eb179f8a17ab91442cda0c4f7201212eee",
+  "observed_head": "c621a7eb179f8a17ab91442cda0c4f7201212eee",
+  "files": [
+    {
+      "path": "src/trader_domain/portal_recovery_wire.py",
+      "sha256": "65d776b0f4d1412d34932d2efe47a919e7eaeaaa1a9963e844ec1fe172e8ee29",
+      "bytes": 8753,
+      "controls": []
+    },
+    {
+      "path": "tests/unit/domain/test_portal_recovery_wire.py",
+      "sha256": "e15a559a3f91540a6f79d1b79881d45b7f0e6f4cf834795a1befc38ec701d140",
+      "bytes": 17127,
+      "controls": [
+        "test_independent_request_and_empty_reply_goldens_retain_original_framing",
+        "test_native_unread_unknown_and_known_empty_facts_stay_distinct_and_lossless",
+        "test_original_decimal_and_nested_large_integer_facts_do_not_gain_wire_bounds_or_float",
+        "test_untrusted_nested_extras_reach_original_codec_before_any_lossy_dataclass_parsing",
+        "test_trusted_encoding_uses_original_payload_without_a_decode_roundtrip",
+        "test_equivalent_noncanonical_nested_decimal_cannot_be_normalized_away",
+        "test_same_dual_cut_allows_resource_reduction_and_opaque_duplicate_associations",
+        "test_query_rejects_non_native_resources_and_unowned_authority_fields",
+        "test_source_cut_native_integer_and_hash_bounds",
+        "test_request_family_version_book_and_extras_are_closed",
+        "test_reply_rows_and_native_source_times_stay_within_exact_query_and_cuts",
+        "test_payload_hash_and_cursor_last_pair_cannot_be_cross_bound",
+        "test_refusal_keeps_explicit_family_and_original_code",
+        "test_response_correlation_rejects_cross_request_query_and_foreign_family",
+        "test_frame_raw_header_length_canonical_and_eof_boundaries_are_original",
+        "test_exact_frame_edge_measures_envelope_and_refuses_extra_byte_without_truncation"
+      ]
+    }
+  ],
+  "patch_sha256": "679d36810b3ee87912dc3c4425f243f37c5f3cc76fdc6b58fc213bc2e89de64d",
+  "original_dependencies": [
+    {
+      "path": "src/trader_domain/recovery_record.py",
+      "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/power_evidence.py",
+      "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/outage_model.py",
+      "sha256": "97db1358ad2ca25f6792956611416df2788186dab36d0fc69bb4a9cafb59969a",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/canonical_json.py",
+      "sha256": "f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/health_wire.py",
+      "sha256": "c92b13cbf0bb85be673ad21a4996ae507a6ce3f378f2685322aa2d06aabd4123",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/admin_wire.py",
+      "sha256": "9b73cf7fad50d660aa95f3d01a1162a2f063302922b3c7a18a358f5411562b08",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/portal_learning_wire.py",
+      "sha256": "ddc5ee85efeb7fce1ef9861bacf89de8c4c6168b622281f91601f5a81d4debc2",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/portal_account_wire.py",
+      "sha256": "d4670a3fbdf72796dff549cbd315b4315e6c9a70a27324210765c4cc2f7eea43",
+      "working_equals_git": true
+    }
+  ],
+  "measured_cause": "Original RecoveryObservation is a stdlib dataclass; direct nested Pydantic parsing can discard untrusted extra fields. The original strict RecoveryObservation codec rejects changes by checking the complete original canonical form. New wire invokes that original codec before nested fields can vanish.",
+  "wire_api": {
+    "cut": "RecoveryAuditCutV2(audit_sequence,row_hash,outbox_sequence)",
+    "cursor": "RecoveryCursorV2(cut,after_outbox_sequence,after_audit_sequence)",
+    "query": "RecoveryQueryV2(limit,cursor)",
+    "request": "RecoveryReadRequestV2(v=2,request_id,verb=recovery.observations,book=PAPER,query)",
+    "row": "RecoveryObservationRowV2(outbox_sequence,event_id,audit_sequence,audit_row_hash,audit_utc_ns,outbox_utc_ns,payload_sha256,observation: ORIGINAL RecoveryObservation)",
+    "reply": "RecoveryReadReplyV2(v=2,request_id,verb=recovery.observations,book=PAPER,query,as_of_utc_ns,cut,rows,next_cursor)",
+    "refused": "RecoveryReadRefusedV2(v=2,request_id|None,verb=refused,request_verb=recovery.observations,book=PAPER,code: original PortalRefusalCode,detail)",
+    "response": "RecoveryReadResponseV2 = RecoveryReadReplyV2 | RecoveryReadRefusedV2",
+    "codecs": [
+      "encode_recovery_request",
+      "decode_recovery_request",
+      "encode_recovery_reply",
+      "decode_recovery_reply",
+      "validate_recovery_response"
+    ]
+  },
+  "contracts": {
+    "native": "No parallel recovery/power/outage models or decoder. Original observation payload/encode/decode functions retain native Decimal, enum, nullable facts and large integers. Trusted encode uses Python mode and the original payload serializer, with no decode/roundtrip or origin identity fence.",
+    "untrusted": "Nested untrusted values are canonical encoded and passed through original decode_recovery_observation. Complete frame is canonical and closed, refuses unknown/missing/lossy fields, duplicate keys, bool/version misuse and foreign family/book.",
+    "cuts": "Native Core transport references/times are int64; original nested model limits are unchanged. Audit0 retains genesis/outbox0. Continuation retains dual cut and exact last outbox/audit pair; rows ascend by actual outbox sequence, not opaque IDs or audit sequence alone.",
+    "resources": "1..64 request resource limit is not in cursor fact scope. Same original cursor permits legitimate resource reduction. Full actual canonical encoded body must fit original MAX_FRAME_BYTES262144; refusal does not truncate facts.",
+    "refusals": "Required request_verb/book distinguish this read family. SOURCE_UNAVAILABLE and CURSOR_CHANGED use original UNAVAILABLE; LIMIT/PEER_REFUSED/BAD_REQUEST keep their original corresponding code.",
+    "correlation": "validate_recovery_response requires request_id and exact query for success. Known-request refusals must retain request_id. Original 4-byte length semantics reject truncation/trailing bytes/oversize.",
+    "authority": "Opaque IDs, audited refs and typed wire grant no S11/epoch/readiness/resume/cash authority."
+  },
+  "static": {
+    "compile": "PASS2",
+    "ruff_check": "PASS2 --no-cache",
+    "ruff_format": "PASS2 --no-cache --check",
+    "mypy": "PASS2 configured strict --no-incremental --cache-dir nul --follow-imports=silent",
+    "whitespace": "PASS2",
+    "tests": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "open": "Actual L2 original-row projection, permissions/server/Core client/HTTP/factory/native producer integration remains owner work; this source changes none of those shared paths.",
+  "execution": "Only named new domain leaf/test written; no tests/product execution, Windows behavior, Linux, Docker, SSH, Node, Git writes, stage or sync."
+}

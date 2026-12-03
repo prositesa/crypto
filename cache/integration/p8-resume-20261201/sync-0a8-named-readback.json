@@ -1,0 +1,59 @@
+{
+  "remote_commit": "0a8bf98e6700fcf26735133b3e92704f307ee915",
+  "recorded_at_utc": "2026-12-02T21:27:44.861662+00:00",
+  "scope": "six named public metadata artifacts only; raw Git bytes/blob/SHA verified; missing paths confirmed absent with ls-tree",
+  "counts": {
+    "MATCH": 2,
+    "DIFFERENT": 1,
+    "PENDING": 3
+  },
+  "rows": [
+    {
+      "path": "cache/integration/p8-resume-20261201/integrated-review-97df4d0d08.json",
+      "status": "DIFFERENT",
+      "local_bytes": 184279,
+      "local_sha256": "40c8a2365d474b1fceb4b1203a419d4e843f3c72fd86cb56be90bfa0eacddd2f",
+      "remote_bytes": 118352,
+      "remote_sha256": "3f580cd5b8fe8de39f7186b00ce8acfddfaa8a96e183e2df4545f38f2c986339",
+      "blob": "b8c23fa237153f2cc36ab59e276a01bb85bb7c9d"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/ollama-private-server-1f0cb-static-20261202/result.json",
+      "status": "PENDING",
+      "local_bytes": 689,
+      "local_sha256": "508de097dcef0ab950627c0685dea038a00d6306bd9f85f0f35c1799c94bd1cb"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/ollama-private-server-1f0cb-static-20261202/stdout.txt",
+      "status": "PENDING",
+      "local_bytes": 4023,
+      "local_sha256": "365273fddf93b9a13b05622e5d07563eb508fdd67a4851a03597db75ab395d6c"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/ollama-publication-proposal-b4df-20261202/root-source-proposal.patch",
+      "status": "MATCH",
+      "bytes": 21438,
+      "sha256": "4923f3a1378fb15b81cbe3dac06449cd58bac266e24a5c2c56b0b5e02468a988",
+      "blob": "b37f0e464be90ecda7a33dc83297c0781f369345"
+    },
+    {
+      "path": "cache/integration/p8-resume-20261201/ollama-publication-proposal-b4df-20261202/guard-fix.patch",
+      "status": "PENDING",
+      "local_bytes": 503,
+      "local_sha256": "ace997eb525d94bfc2e36b12d8be2f2d2ba69cd27de47cf65fc949864e2ec877"
+    },
+    {
+      "path": "cache/integration/p13-resume-20261202/qualification-720-cleanup.json",
+      "status": "MATCH",
+      "bytes": 1031,
+      "sha256": "4d1be53eb3cb515e17617786302e0e5978eaf11977cf8a1a41f3870167745258",
+      "blob": "064f7ae3afe69e5dcb4609851427ab1c4638b10c"
+    }
+  ],
+  "limitations": [
+    "not all mutable cache",
+    "not owner terminal or publication-success receipt",
+    "this proof was created after the verified snapshot",
+    "no archive/filter/deletion/lock override"
+  ]
+}

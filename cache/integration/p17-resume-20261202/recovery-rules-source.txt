@@ -1,0 +1,38 @@
+// Validation metadata derived from the actual native models, not the opaque serialization schema.
+// src/trader_domain/portal_recovery_wire.py: 3265e265f2797626d702c99c0409d97197df091370022af650bd7ee715f8c488
+// src/trader_domain/recovery_record.py: 534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39
+// src/trader_domain/power_evidence.py: 202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343
+// src/trader_domain/outage_model.py: 97db1358ad2ca25f6792956611416df2788186dab36d0fc69bb4a9cafb59969a
+// src/trader_domain/venue_models.py: 7ab1bda649c5b3625e3b21ed08b2c71243bae9bd066434bb5898f8ed9333f353
+// src/trader_domain/canonical_json.py: f4e5109d6e6227e8ccf7413b0cead39f0d07d9c87def73b58acd9f1b80b13138
+const RULES: Readonly<Record<string, Rule>> = {
+  "BootClass": {"values":["PROCESS_RESTART","HOST_REBOOT"]},
+  "ContractFamily": {"values":["CRYPTO_PERPETUAL","QUARTERLY_DELIVERY","TRADIFI_PERPETUAL","COIN_M_PERPETUAL","COIN_M_DELIVERY","UNKNOWN"]},
+  "ContractVenue": {"values":["USD_M","COIN_M","BYBIT_LINEAR","OKX_SWAP","KRAKEN_PF"]},
+  "InstrumentKey": {"type":"object","fields":{"segment":{"ref":"ContractVenue"},"symbol":{"type":"symbol"}}},
+  "MarginType": {"values":["ISOLATED","CROSSED","UNKNOWN"]},
+  "OutageEvent": {"type":"object","fields":{"kind":{"ref":"OutageEventKind"},"fact":{"any":[{"ref":"VenueFill"},{"ref":"VenueIncome"}]}}},
+  "OutageEventKind": {"values":["FILL","STOP_HIT","TAKE_PROFIT","TRAILING","FUNDING","LIQUIDATION","ADL","DELIVERY_SETTLEMENT","EXTERNAL_CLOSE"]},
+  "OutageRecord": {"type":"object","fields":{"boot_class":{"ref":"BootClass"},"window":{"ref":"OutageWindow"},"nvme_wait_ms":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]},"container_start_ms":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]},"recovered_ms":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]},"protected_ms":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]},"gap_events":{"any":[{"type":"array","items":{"ref":"OutageEvent"}},{"type":"null"}]},"positions_before":{"any":[{"type":"array","items":{"ref":"PositionState"}},{"type":"null"}]},"positions_after":{"any":[{"type":"array","items":{"ref":"PositionState"}},{"type":"null"}]}}},
+  "OutageWindow": {"type":"object","fields":{"start_ms":{"type":"integer","ge":"0"},"end_ms":{"type":"integer","ge":"0"},"precision_s":{"type":"integer","ge":"1"}}},
+  "Ownership": {"values":["OWN","FOREIGN","EXCHANGE_LIQUIDATION","EXCHANGE_ADL","EXCHANGE_SETTLEMENT"]},
+  "PositionState": {"type":"object","fields":{"position":{"ref":"VenuePosition"},"protection":{"ref":"ProtectionState"},"verified_at_ms":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]}}},
+  "PowerStartEvidence": {"type":"object","fields":{"restart":{"ref":"RestartEvidence"},"crashes_in_hour":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]},"unknown":{"type":"array","items":{"ref":"PowerUnknown"}}}},
+  "PowerUnknown": {"values":["ALIVE_REFUSED","ALIVE_UNREADABLE","CLOCK_JUMP","OUTAGE_WINDOW_REFUSED","CRASH_LOG_REFUSED","CRASH_LOG_FILE_REFUSED","START_NOT_RECORDED"]},
+  "ProtectionState": {"values":["VERIFIED","PENDING","MISSING","UNKNOWN"]},
+  "QuantityUnit": {"values":["BASE","CONTRACT_INVERSE","CONTRACT_LINEAR"]},
+  "RecoveryAuditCutV2": {"type":"object","fields":{"audit_sequence":{"type":"integer","ge":"0","le":"9223372036854775807"},"row_hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},"outbox_sequence":{"type":"integer","ge":"0","le":"9223372036854775807"}}},
+  "RecoveryCursorV2": {"type":"object","fields":{"cut":{"ref":"RecoveryAuditCutV2"},"after_outbox_sequence":{"type":"integer","le":"9223372036854775807","gt":"0"},"after_audit_sequence":{"type":"integer","le":"9223372036854775807","gt":"0"}}},
+  "RecoveryObservation": {"type":"object","fields":{"recovery_id":{"type":"string"},"power":{"any":[{"ref":"PowerStartEvidence"},{"type":"null"}]},"outage":{"any":[{"ref":"OutageRecord"},{"type":"null"}]},"publication_id":{"any":[{"type":"string"},{"type":"null"}]},"v":{"values":[1]}}},
+  "RecoveryObservationRowV2": {"type":"object","fields":{"outbox_sequence":{"type":"integer","le":"9223372036854775807","gt":"0"},"event_id":{"type":"string","pattern":"^[0-9a-f]{64}$"},"audit_sequence":{"type":"integer","le":"9223372036854775807","gt":"0"},"audit_row_hash":{"type":"string","pattern":"^[0-9a-f]{64}$"},"audit_utc_ns":{"type":"integer","ge":"0","le":"9223372036854775807"},"outbox_utc_ns":{"type":"integer","ge":"0","le":"9223372036854775807"},"payload_sha256":{"type":"string","pattern":"^[0-9a-f]{64}$"},"observation":{"ref":"RecoveryObservation"}}},
+  "RecoveryQueryV2": {"type":"object","fields":{"limit":{"type":"integer","ge":"1","le":"64"},"cursor":{"any":[{"ref":"RecoveryCursorV2"},{"type":"null"}]}}},
+  "RestartEvidence": {"type":"object","fields":{"boot_class":{"any":[{"ref":"BootClass"},{"type":"null"}]},"window":{"any":[{"ref":"OutageWindow"},{"type":"null"}]}}},
+  "RiskBook": {"values":["BACKTEST","SIMULATION","PAPER","LIVE"]},
+  "Side": {"values":["BUY","SELL","UNKNOWN"]},
+  "VenueFill": {"type":"object","fields":{"scope":{"ref":"VenueScope"},"key":{"ref":"InstrumentKey"},"trade_id":{"type":"string"},"order_id":{"type":"string"},"client_id":{"any":[{"type":"string"},{"type":"null"}]},"side":{"ref":"Side"},"quantity":{"type":"decimal","gt":"0"},"price":{"type":"decimal","gt":"0"},"commission":{"any":[{"type":"decimal"},{"type":"null"}]},"commission_asset":{"any":[{"type":"string"},{"type":"null"}]},"realized_pnl":{"any":[{"type":"decimal"},{"type":"null"}]},"event_time_ms":{"type":"integer","ge":"0"},"ownership":{"ref":"Ownership"}}},
+  "VenueId": {"values":["BINANCE","BYBIT","OKX","KRAKEN"]},
+  "VenueIncome": {"type":"object","fields":{"scope":{"ref":"VenueScope"},"key":{"any":[{"ref":"InstrumentKey"},{"type":"null"}]},"transaction_id":{"type":"string"},"income_type":{"type":"string"},"asset":{"type":"string"},"amount":{"type":"decimal"},"event_time_ms":{"type":"integer","ge":"0"}}},
+  "VenuePosition": {"type":"object","fields":{"scope":{"ref":"VenueScope"},"key":{"ref":"InstrumentKey"},"family":{"ref":"ContractFamily"},"signed_quantity":{"type":"decimal"},"qty_unit":{"ref":"QuantityUnit"},"entry_price":{"any":[{"type":"decimal","ge":"0"},{"type":"null"}]},"mark_price":{"any":[{"type":"decimal","gt":"0"},{"type":"null"}]},"liquidation_price":{"any":[{"type":"decimal","ge":"0"},{"type":"null"}]},"leverage":{"any":[{"type":"integer","ge":"1"},{"type":"null"}]},"margin_type":{"ref":"MarginType"},"margin_asset":{"type":"string"},"unrealized_pnl":{"any":[{"type":"decimal"},{"type":"null"}]},"update_time_ms":{"any":[{"type":"integer","ge":"0"},{"type":"null"}]}}},
+  "VenueScope": {"type":"object","fields":{"book":{"ref":"RiskBook"},"venue_id":{"ref":"VenueId"},"segment":{"ref":"ContractVenue"}}},
+  "RecoveryReadReplyV2": {"type":"object","fields":{"v":{"values":[2]},"request_id":{"type":"string","pattern":"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"},"verb":{"values":["recovery.observations"]},"book":{"values":["PAPER"]},"query":{"ref":"RecoveryQueryV2"},"as_of_utc_ns":{"type":"integer","ge":"0","le":"9223372036854775807"},"cut":{"ref":"RecoveryAuditCutV2"},"rows":{"type":"array","items":{"ref":"RecoveryObservationRowV2"},"max":64},"next_cursor":{"any":[{"ref":"RecoveryCursorV2"},{"type":"null"}]}}},
+};

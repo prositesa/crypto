@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "head": "b1bc6f2bb9b39d0b1149d5d53b5e488871a7c80d",
+  "parent": "bb2fd563fbad8c5d8e6dadcc75c0cd6c535bfa1c",
+  "tree": "e2dfabc4babbf7a28129d78ae5436ffe53bd9223",
+  "paths": [
+    {
+      "path": "src/trader_domain/recovery_record.py",
+      "sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39",
+      "git_blob": "4f61b8ac3edfcdf84eb0e8291fd378c581808d1b"
+    },
+    {
+      "path": "src/trader/sys/power/recovery_record.py",
+      "sha256": "b685882fec63b01e8d298eb0b8b23ebfce81b821524809e63b3dbaf8e91f9d14",
+      "git_blob": "5b5dbf94bf0d553f0e31334da5e6e92d22e2d7b1"
+    },
+    {
+      "path": "tests/unit/sys/power/test_recovery_record.py",
+      "sha256": "3defd98ef93629b79f83e37109bb045e4c76604faf734fa8ef526c4c195db8e5",
+      "git_blob": "b9cd6000c9e64c05e59ebdc29fb81d6fd48aa117"
+    }
+  ],
+  "source_review": "SAME_INDEPENDENT_REVIEW_CLOSED0_LAYOUT_ONLY",
+  "codec_byte_identical_to_original": true,
+  "public_legacy_exports": [
+    "RECOVERY_OBSERVATION_VERSION",
+    "RecoveryObservation",
+    "RecoveryRecordError",
+    "decode_recovery_observation",
+    "encode_recovery_observation",
+    "recovery_observation_payload"
+  ],
+  "checks": {
+    "ruff_check_3": "PASS",
+    "ruff_format_3": "PASS",
+    "strict_mypy_3": "PASS",
+    "ast_compile_3": "PASS",
+    "test_nonimport_ast_and_goldens": "EXACT_PARENT",
+    "domain_project_import_closure": "41modules_NO_SYS_OR_SERVICE"
+  },
+  "runtime": "UNRUN",
+  "linux_or_phase_acceptance": false,
+  "instructions": "Consume only this minimal layout commit/delta. Legacy six names remain direct aliases to the one original domain codec. No service/producer/wire/goldens/authority change; no parallel DTO or decoder."
+}

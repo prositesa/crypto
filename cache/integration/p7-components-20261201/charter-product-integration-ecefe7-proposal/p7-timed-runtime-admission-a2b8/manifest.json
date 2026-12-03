@@ -1,0 +1,77 @@
+{
+  "before_head": "a2b8b916a63321e695bd55906030d57c7c457883",
+  "same_runtime_bytes_at": "14ba61ba827d6fdac2b66bb19ea8d37030d53152",
+  "exact_runtime_hunks": [
+    "_plan_job deadline only",
+    "submit Charter deadline setup only",
+    "_check_queued ordinary timed check only",
+    "one pure original-cap projection using released kernel"
+  ],
+  "same_clock": "app.py supplies ports.clock to both native Paper runtime and BrainService factory, brain.py passes same Clock to BrainRuntime and binds native ObservedExchangeTime before start. paper_clock.NativePaperClockBundle uses runtime._clock for existing _OwnedExchangeTime; ctl/clock_service._OwnedExchangeTime.observe captures that Clock monotonic then UTC. No restored queue/boot/namespace authority or seconds guessed.",
+  "original_ownership": "Use immutable original Plan pair and actual already-saved origin in common kernel, then current Runtime monotonic comparison. Reuse original derived Charter cap; preserve existing reader cap exclusivity and all real later ownership/debit/dispatch. Before or at monotonic expiry follows existing separately bounded Charter semantics.",
+  "recovery_adoption_status": "HELD; production path has no proven current-boot lifetime for the saved original origin. The patch is a live-current-lifetime design pending actual owner root. Do not apply independently.",
+  "missing_recovery_proof": {
+    "actual_history": "Cycle._run_boundary re-enters handoff after durable FINISH. Discussion._record_opening and _call_deadline derive from saved START.forecast_deadline.origin; Runtime._plan_scope only proves the durable link and can borrow a recovered original.",
+    "port": "Actual owner proof joining retained START/original deadline mono origin to present supported Clock lifetime, or owner-established refusal/HOLD before a recovered creation of a new planned call. No such proof in this pinned OriginalDeadlineV1/ExchangeObservationV1. VenueId, fresh offset, physical order, integer relation and wall coherence do not identify a boot."
+  },
+  "unmodified_downstream_declared_open": [
+    "_read_charter dual remaining raw UTC and _pump queue/pending deadlines",
+    "AiDispatchRecordV3 legacy envelope validator and CallBudget.reserve raw UTC",
+    "receive/_timed_answer/OutputCheck/Runner/native and _plan_scope/SINGLE owner work"
+  ],
+  "control_scope": "Direct real Runtime public submit and actual owned queued post-Charter check, before distinct pre-send/raw-datetime gates. Same real Runtime fixture writes genuine START/compiled PLAN; a 4ms wall step (<20ms existing allowance) separates original mono cap (-/+2ms) from UTC; after assertion cancel original queued future with actual cancel callback/lifecycle.",
+  "fixtures": {
+    "tests/unit/service/paper_v3_fixture.py": "e22079b6678e435b67a35869d380c9517ed62322ac050e6bbcac700f8747d9e8",
+    "src/trader/agent/brain/call_timing.py": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf"
+  },
+  "paths": {
+    "src/trader/agent/brain/runtime.py": {
+      "before": "5e731d85dad43303bb5db195f780ba6f4c7c024cf55f204f7aa1079baa5a50eb",
+      "after": "7989d9bd4b2e292e44f3353bae6e70e5999e1856ad1570233445fba739e1d2e5",
+      "bytes": 174033
+    },
+    "tests/unit/service/test_original_timed_admission.py": {
+      "before": null,
+      "after": "be24285684e4a371f0c83b820721738752b6c223f71c939d73e118c72c89404b",
+      "bytes": 5448
+    }
+  },
+  "patch": {
+    "bytes": 9099,
+    "sha256": "e2d46a3b2926ef5d1e05f5a820c1ba8573b2ccc5d345b02562af02f0824e02c9"
+  },
+  "first_static": {
+    "initial_draft": "Ruff reported raw-regex and typographic line length only, normal mypy two passed; resolved without waiver.",
+    "final_draft": {
+      "ruff": {
+        "exit": 0,
+        "stdout": "All checks passed!\n",
+        "stderr": ""
+      },
+      "format": {
+        "exit": 1,
+        "stdout": "unformatted: File would be reformatted\n   --> tests\\unit\\service\\test_original_timed_admission.py:47:12\n    |\n46  |     cap = origin.monotonic_ns + deadline.deadline_utc_ns - origin.host_utc_ns\n    -     return BrainJob(\n    -         route.provider_id, plan.request, None, None, 0, 0, given.pack, None, plan=plan\n    -     ), plan, cap\n47  +     return (\n48  +         BrainJob(route.provider_id, plan.request, None, None, 0, 0, given.pack, None, plan=plan),\n49  +         plan,\n50  +         cap,\n51  +     )\n52  |\n--------------------------------------------------------------------------------\n86  |             try:\n    -                 (queued,) = (\n    -                     row[3] for row in given.runtime._queue if row[3].future is future\n    -                 )\n87  +                 (queued,) = (row[3] for row in given.runtime._queue if row[3].future is future)\n88  |                 assert queued.charter_deadline_mono_ns == cap\n--------------------------------------------------------------------------------\n112 |             try:\n    -                 (queued,) = (\n    -                     row[3] for row in given.runtime._queue if row[3].future is future\n    -                 )\n113 +                 (queued,) = (row[3] for row in given.runtime._queue if row[3].future is future)\n114 |                 _move_across_only_one_axis(given, plan, cap, expired=expired)\n--------------------------------------------------------------------------------\n120 |                 assert not any(\n    -                     isinstance(entry.record, AiDispatchRecordV3)\n    -                     for entry in given.journal.replay()\n121 +                     isinstance(entry.record, AiDispatchRecordV3) for entry in given.journal.replay()\n122 |                 )\n    |\n\n1 file would be reformatted, 1 file already formatted\n",
+        "stderr": ""
+      }
+    }
+  },
+  "actual_static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "normal_mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 2 source files\r\n",
+      "stderr": ""
+    }
+  },
+  "compile_exact_reversible_apply": "PASS",
+  "runtime": "UNRUN"
+}

@@ -1,0 +1,78 @@
+{
+  "status": "CACHE_ONLY_UNAPPLIED_LINUX_AND_NATIVE_UNRUN",
+  "base": "7f0cf8417d819c3a0268d98570f7ffe727c59f2f",
+  "prerequisite": {
+    "manifest_sha256": "c02a089426b28ecd3db3eb8bcfb1f581f5b5b7e14cb3a7e46b8869cc80a6f0cc",
+    "source_sha256": "0e90e53d4cd1aa4c45fe7abfb78ca20f68c6e46458dd569dabcd5787c3baf641"
+  },
+  "patch": {
+    "bytes": 8223,
+    "sha256": "3087096b78d1ed97f69e740aad970f89dbbe45d5973f689e6bb3b2debb790196"
+  },
+  "projection": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\pt-tmp\\p7-normal-final-fcdc\\p7-promotion-revocation-core-7f0c-causal",
+  "paths": {
+    "src/trader/sys/service/promotion_revocation.py": {
+      "before": "01e19cddd24e183d539ec48d57281d26eccbade1e470af0cb36789eb110c6445",
+      "after": "b9f5bbee36cd3090e7a21be8c9e80380e9b421915afcbd58ab648e799b63c249",
+      "before_bytes": 4932,
+      "after_bytes": 5276
+    },
+    "tests/unit/service/test_promotion_revocation_core.py": {
+      "before": "4e73673bcbf0860e437a3e95bb13f41254096da7278844b5c489ce4544c4c3ed",
+      "after": "4bc0279a472e22611dd4a6eb5d2e9dfd02062094b3eca086226ee26c7bed4ffc",
+      "before_bytes": 8428,
+      "after_bytes": 12133
+    }
+  },
+  "unchanged": {
+    "src/trader/sys/service/server.py": "e3ace69e54574986972c495a61a2a8ebd01f19add7ca8458773fac058e2c93d9",
+    "src/trader_domain/promotion_revocation.py": "a44f2c3768f5fd76f9a0bbb257cb5d3e43a3aaeeea2064582f61e5b278046da2"
+  },
+  "review_findings": {
+    "effective_deadline": "Use the one original effective monotonic expiry as min(request deadline, original wait start + effect budget) for initial async wait and for post-join success. At or after expiry the Core reply remains HOLD; retained collector remains available for a later valid observation.",
+    "retirement": "Join all owned shielded drains even if one fails. Propagate the first retained failure only after all settle; repeat close joins the same drains and preserves the same debt."
+  },
+  "direct_controls": {
+    "full_ack": [
+      "tests/unit/service/test_promotion_revocation_core.py::test_registered_revocation_waits_for_original_full_and_retains_expired_drain[inside-budget]",
+      "tests/unit/service/test_promotion_revocation_core.py::test_registered_revocation_waits_for_original_full_and_retains_expired_drain[request-deadline]",
+      "tests/unit/service/test_promotion_revocation_core.py::test_registered_revocation_waits_for_original_full_and_retains_expired_drain[owner-budget]"
+    ],
+    "full_ack_association": "Same actual WriterThread open transaction and owned ManualClock, deadline advance before release. Both request and effective owner-cap boundary return HOLD after eventual FULL; a separate fresh correlated request can read the retained completed drain. No real budget enlarged.",
+    "close": "tests/unit/service/test_promotion_revocation_core.py::test_close_joins_every_original_writer_drain_before_reraising_retained_error",
+    "close_association": "Two registered devices: one actual registered task raises a retained causal failure; a second actual WriterThread FULL stays pending through two close waiters. Both report same first error only after FULL verifies, failure debt remains. No product or paid provider execution."
+  },
+  "static": {
+    "ruff": {
+      "exit": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    "mypy": {
+      "exit": 0,
+      "stdout": "Success: no issues found in 4 source files\r\n",
+      "stderr": ""
+    },
+    "checked_paths": {
+      "src/trader/sys/service/promotion_revocation.py": "b9f5bbee36cd3090e7a21be8c9e80380e9b421915afcbd58ab648e799b63c249",
+      "tests/unit/service/test_promotion_revocation_core.py": "4bc0279a472e22611dd4a6eb5d2e9dfd02062094b3eca086226ee26c7bed4ffc"
+    },
+    "compile": {
+      "exit": 0,
+      "paths": [
+        "src/trader/sys/service/promotion_revocation.py",
+        "tests/unit/service/test_promotion_revocation_core.py"
+      ]
+    },
+    "first_ruff": {
+      "exit": 1,
+      "reason": "Two test PLR0915 findings for nested failure publisher; moved only that test helper to module scope."
+    }
+  },
+  "apply": "Forward and reverse verified raw LF bytes with per-command core.autocrlf=false."
+}

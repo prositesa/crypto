@@ -1,0 +1,40 @@
+{
+  "original_label": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026",
+  "original_receipt": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\receipts\\DIAG-P6-NATIVE-IMAGE-06BC-01A23026.json",
+  "original_receipt_sha256": "a769de7445c265078f1b47eaa6ad63da2e67caad176cff0499ab9553c853bbf9",
+  "original_head": "06bc235c8ec0bd56d846076bbd3fef36add512bf",
+  "original_transport_state": "TERMINAL",
+  "original_transport_exit": 1,
+  "original_target": "test",
+  "original_container": "trader-test",
+  "original_role_reference": "DIAG-P6-NATIVE-IMAGE-06BC-01A23026--role-7548279c3a664ec33b98e6c08d1f5c76",
+  "original_role_pid": 19,
+  "original_role_start_ticks": 46792705,
+  "disposition": "EXTERNALLY_ABORTED_BY_CONFIRMED_PARENT_RESET",
+  "reservation_active": false,
+  "scope": "CAPACITY_AND_TARGET_RESERVATION_ONLY",
+  "external_fact": "The user confirmed completed restart/recreation of the original test container after the original IMAGE attempt began.",
+  "user_confirmation": {
+    "thread_id": "01a23026-1bd4-70d2-86f2-55ad5d90a985",
+    "turn_id": "01a236be-ed08-72b1-a7a8-203d6fe77182",
+    "message_id": "01a2376b-c0da-7612-a6ab-bdc9bd0dfed9",
+    "question_call_id": "call_5edce5a293e94785839aed93fb83305b"
+  },
+  "source_review": {
+    "reviewer": "p6_native_owner_review",
+    "verdict": "C0_CONDITIONAL_CAPACITY_DISPOSITION",
+    "basis": "Original processes stay within the container PID namespace; completed parent reset aborts that lifetime. New reachability or a kill request alone is insufficient.",
+    "references": [
+      "https://man7.org/linux/man-pages/man7/pid_namespaces.7.html",
+      "https://android.googlesource.com/kernel/common/+/e92049ae4548ba09e53eaa9c8f6964b07ea274c9/kernel/pid_namespace.c"
+    ]
+  },
+  "original_image_verdict": "UNKNOWN_UNACCEPTED",
+  "original_metrics_accepted": false,
+  "original_namespace_removed": null,
+  "original_cgroup_removed": null,
+  "original_receipt_modified": false,
+  "original_files_frozen_source_and_locks_retained": true,
+  "fresh_run_requires": "Original official target lock, current identity, source readiness and global capacity; no override or caller boolean.",
+  "recorded_utc": "2026-12-02T21:17:10.072899+00:00"
+}

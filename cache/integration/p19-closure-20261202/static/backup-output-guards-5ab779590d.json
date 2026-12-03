@@ -1,0 +1,71 @@
+{
+  "kind": "WINDOWS_STATIC_SOURCE_ONLY",
+  "head": "5ab779590db7972f28f69e236b27314a7e3a2fbb",
+  "parent": "1edf67a3934ee7b718c0ee706308dfeee9e5602d",
+  "tree": "eaf036b7af27cddccfc310c11b83c472137d9a00",
+  "clean": true,
+  "files": [
+    {
+      "path": "src/trader_domain/backup_model.py",
+      "sha256": "64c3c60f63c70c86cffcd2fcd3ee0d230fff33cf71d2f11411713e32e6d13d6b",
+      "bytes": 50895,
+      "git_work_static_bytes_equal": true
+    },
+    {
+      "path": "tests/unit/domain/test_backup_model.py",
+      "sha256": "45e597c2950d7605781beb571dd6b13f92010098376dcce32ac0b526eef77a75",
+      "bytes": 86277,
+      "git_work_static_bytes_equal": true
+    }
+  ],
+  "removed_output_post_init": [
+    "RetentionPlan",
+    "MarketStartDecision",
+    "RestoreDecision",
+    "DrillResult",
+    "CensusRefusalRow",
+    "SnapshotCensus"
+  ],
+  "retired_donor_rows": {
+    "MarketStartDecision": 5,
+    "RestoreDecision": 7,
+    "DrillResult": 9,
+    "CensusRefusalRow": 6,
+    "SnapshotCensus_forged_constructions_in_one_test": 8
+  },
+  "retired_pytest_cases": 28,
+  "retired_negative_construction_scenarios": 35,
+  "unchanged_AST": "All other source/test AST equal exact parent; only unused MarketStartDecision test import additionally removed",
+  "checks": [
+    {
+      "command": "ruff check --no-cache src/trader_domain/backup_model.py tests/unit/domain/test_backup_model.py",
+      "status": "PASS",
+      "output": "All checks passed!"
+    },
+    {
+      "command": "ruff format --no-cache --check src/trader_domain/backup_model.py tests/unit/domain/test_backup_model.py",
+      "status": "PASS",
+      "output": "2 files already formatted"
+    },
+    {
+      "command": "mypy --no-incremental --cache-dir <canonical backup-output-mypy> src/trader_domain/backup_model.py tests/unit/domain/test_backup_model.py",
+      "status": "PASS",
+      "output": "Success: no issues found in 2 source files"
+    },
+    {
+      "command": "AST exact parent-minus-six-guards/five-test-functions/dead-import comparison + compile both files without import or execution",
+      "status": "PASS"
+    },
+    {
+      "command": "git diff --cached --check; staged/work blob equality; final parent/changed paths/clean worktree/committed bytes",
+      "status": "PASS"
+    }
+  ],
+  "retained": "frozen/slots and original inputs/marker/daily/JSON/name/path grammar, disk census and foreign refusals, pruning/stopped-Core/freshness/urgency result algorithms, real positive assertions; _tuple_of still used by DirectoryListing and foreign_root; MARKET_CORRUPT_NAME retained for actual name-format contract positives",
+  "runtime": "UNRUN",
+  "pytest": "UNRUN",
+  "Linux": "UNRUN",
+  "native": "UNRUN",
+  "push": "NOT_PERFORMED",
+  "sync": "NOT_PERFORMED"
+}

@@ -1,0 +1,187 @@
+"""UNRUN workflow controls; no GitHub, SSH, native child or live capture."""
+
+from __future__ import annotations
+
+import importlib.util
+import json
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import pytest
+
+
+def _tools() -> tuple[Any, Any]:
+    path = Path(__file__).with_name("candidate") / "qualify.py"
+    spec = importlib.util.spec_from_file_location("grok_case_candidate", path)
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module, module.receipt
+
+
+def test_closed_native_args_and_unchanged_old_browser_image_choices() -> None:
+    qualify, receipt = _tools()
+    case = "grok-private-tree-1.0.52"
+    assert receipt.native_case_args("GROK", case) == [
+        "router-pytest",
+        "--leg",
+        "B",
+        "--label",
+        "GROK",
+        "--target",
+        "test3",
+        "--root-control",
+        case,
+    ]
+    args = qualify.options(
+        ["SOURCE", "GROK", "--leg", "B", "--target", "test3", "--native-case", case]
+    )
+    assert args.native_case == case
+    assert not args.diagnostic
+    assert not args.selectors
+    assert receipt.NATIVE_CASE_QUALIFICATIONS[case] == "DIAGNOSTIC_NOT_QUALIFYING"
+    assert (
+        qualify.options(
+            ["SOURCE", "BROWSER", "--leg", "B", "--browser-case", "portal-claude"]
+        ).browser_case
+        == "portal-claude"
+    )
+    assert (
+        qualify.options(
+            [
+                "SOURCE",
+                "IMAGE",
+                "--leg",
+                "B",
+                "--target",
+                "test",
+                "--native-case",
+                "p6-native-image-build",
+                "--diagnostic",
+                "--router-reason",
+                "IMAGE",
+            ]
+        ).native_case
+        == "p6-native-image-build"
+    )
+    for bad in (
+        ["--leg", "A", "--target", "test3"],
+        ["--leg", "B", "--target", "x86"],
+        ["--leg", "B", "--target", "test2"],
+        ["--leg", "B", "--target", "test3", "--diagnostic"],
+        ["--leg", "B", "--target", "test3", "--router-reason", "unbound"],
+        ["--leg", "B", "--target", "test3", "--", "tests/other.py"],
+    ):
+        with pytest.raises(SystemExit):
+            qualify.options(["SOURCE", "GROK", "--native-case", case, *bad])
+    with pytest.raises(receipt.ReceiptRefusedError):
+        receipt.command_leg(receipt.native_case_args("GROK", case))
+
+
+def _native(*, code: int = 0) -> tuple[Any, Any, dict[str, Any], dict[str, Any]]:
+    qualify, receipt = _tools()
+    before = {
+        "head": "a" * 40,
+        "tree": "b" * 40,
+        "tracked_index_sha256": "c" * 64,
+        "detached": True,
+        "status_porcelain": [],
+    }
+    verdict = "GREEN" if code == 0 else "RED"
+    summary = {
+        "target": {"name": "test3", "hostname": "trader-test3", "host": "root@172.31.0.5"},
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+        "namespace_removed": True,
+        "complete": True,
+        "verdict": verdict,
+        "qualification": "DIAGNOSTIC_NOT_QUALIFYING" if code == 0 else "UNQUALIFIED",
+        "steps": {"snapshot-after": {"exit": 0}},
+        "root_control": {
+            "case": "grok-private-tree-1.0.52",
+            "source_head": before["head"],
+            "source_sha256": "d" * 64,
+            "source_files": 9,
+        },
+        "pack": {
+            "role_inputs": {"head": before["head"], "source_sha256": "d" * 64, "source_files": 9}
+        },
+    }
+    run = {
+        "state": "TERMINAL",
+        "identity": "PROVEN_CLEAN_AND_UNCHANGED",
+        "exit": code,
+        "before": before,
+        "after": dict(before),
+        "result_lines": [f"{verdict} GROK: grok-private-tree-1.0.52 component only; retained"],
+    }
+    return qualify, receipt, summary, run
+
+
+@pytest.mark.parametrize("code", [0, 1])
+def test_native_terminal_binds_data_snapshot_without_invented_release_producer(
+    tmp_path: Path, code: int
+) -> None:
+    qualify, _receipt, summary, run = _native(code=code)
+    (tmp_path / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    verdict, remove, digest = qualify.native_case_terminal(
+        tmp_path, SimpleNamespace(native_case="grok-private-tree-1.0.52", label="GROK"), run
+    )
+    assert verdict == ("NATIVE_CASE_GREEN" if code == 0 else "NATIVE_CASE_RED")
+    assert remove is True
+    assert isinstance(digest, str)
+    assert len(digest) == 64
+    assert "current_producer" not in summary["pack"]["role_inputs"]
+
+
+@pytest.mark.parametrize(
+    "mutation", ["head", "sha", "count", "snapshot_bool", "namespace", "after", "phase", "target"]
+)
+def test_native_terminal_keeps_missing_or_changed_bindings_unproven(
+    tmp_path: Path, mutation: str
+) -> None:
+    qualify, _receipt, summary, run = _native()
+    if mutation == "head":
+        summary["root_control"]["source_head"] = "0" * 40
+    elif mutation == "sha":
+        summary["root_control"]["source_sha256"] = "0" * 64
+    elif mutation == "count":
+        summary["pack"]["role_inputs"]["source_files"] = True
+    elif mutation == "snapshot_bool":
+        summary["steps"]["snapshot-after"]["exit"] = False
+    elif mutation == "namespace":
+        summary["namespace_removed"] = False
+    elif mutation == "after":
+        run["after"]["tree"] = "0" * 40
+    elif mutation == "phase":
+        summary["phase_accepted"] = True
+    else:
+        summary["target"]["name"] = "test2"
+    (tmp_path / "summary.json").write_text(json.dumps(summary), encoding="utf-8")
+    assert qualify.native_case_terminal(
+        tmp_path, SimpleNamespace(native_case="grok-private-tree-1.0.52", label="GROK"), run
+    ) == ("NATIVE_CASE_TERMINALITY_OR_IDENTITY_UNPROVEN", False, None)
+
+
+def test_native_case_still_requires_full_frozen_pregate_before_any_child(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _qualify, receipt, _summary, run = _native()
+    monkeypatch.setattr(receipt, "CANON", tmp_path)
+    monkeypatch.setattr(receipt, "ident", lambda _path: run["before"])
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        pytest.fail("native validation launched a child")
+
+    monkeypatch.setattr(receipt.subprocess, "Popen", forbidden)
+    with pytest.raises(receipt.ReceiptRefusedError, match="NATIVE_CASE"):
+        receipt.run_receipted(
+            tmp_path,
+            "GROK",
+            receipt.native_case_args("GROK", "grok-private-tree-1.0.52"),
+            native_case="grok-private-tree-1.0.52",
+            expected=run["before"],
+            pre=None,
+        )

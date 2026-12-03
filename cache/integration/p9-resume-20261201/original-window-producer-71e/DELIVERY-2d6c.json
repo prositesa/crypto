@@ -1,0 +1,120 @@
+{
+  "status": "BUILD_STATIC_ONLY_FUNCTIONAL_UNRUN",
+  "base": "71e9415d5e65dccf50215e09a6cf0f96023a5935",
+  "claim": "fb6c357af",
+  "source": "2d6cbf160b409b6191ede282b76e0c931e7bf7d0",
+  "tree": "1de2020652eebcb3a66a284154a35d191ca6631a",
+  "branch": "codex/p9-original-window-producer-71e",
+  "remote_exact": true,
+  "source_clean": true,
+  "constructor": "AccountContextPublisher(journal, clock, identity); CoreInvocationProducer(journal, clock, publisher=same_publisher)",
+  "api": "capture_original_call_window(factory: Callable[[], OriginalDeadlineV1], *, observe: Callable[[], ExchangeTimingV1]) -> tuple[OriginalDeadlineV1, OriginalCallWindowV1]",
+  "callbacks": "factory=lambda: actual_cycle._original_deadline(boundary, original_policy); observe=same_runtime.observe_timing; no historical factory/read-time remint",
+  "production_owner": [
+    "service/brain.py::_CoreContextIdentityReader.measure (existing actual boot/time-domain owner)",
+    "production_brain same clock -> AccountContextPublisher -> CoreInvocationProducer -> runtime.bind_invocations (unchanged)"
+  ],
+  "capture": [
+    "Existing capture_completion_clock before and after is used as observation only, never completion/execution/retirement proof",
+    "The actual original factory is called once and its actual returned instance is retained unchanged",
+    "Current same Runtime observer captures a fresh owned point; source/usable selected sample/original creator-axis/cap use exact call_timing7e60 pure kernel",
+    "Equal measured boot/ns on both brackets; first.before<=first.after<=origin.mono<=current.mono<=last.before<=last.after<original_cap",
+    "Existing OriginalCallWindowV1 issued=actual origin mono, expires=origin.mono+deadlineUTC-origin.hostUTC; no UTC-from-MONO projection",
+    "Existing per-call capture_work_call_window rechecks current measured domain and min(parent cap, original CALL TTL); unchanged"
+  ],
+  "legacy_and_unknown": [
+    "No records/Cycle/Opening/Plan/publisher V3/runtime admission/wire/reader/default bytes changed",
+    "P7 consumer/persistence is still OPEN; optional absent historical window must stay UNKNOWN/HOLD, never invoke factory on recovery",
+    "Missing publisher or clock bracket refuses before original factory. Changed identity, stale origin, offset/source absence or consumed cap refuses. No window/debit/journal entry manufactured",
+    "Budget._now/_ledger/AAL, raw UTC validators/gates and ordinary native chronology remain OPEN/unchanged; this is not a UTC guard waiver"
+  ],
+  "pure_prerequisite": {
+    "source": "7e60f2ff2747f369a154121f6367fd98f645fc16",
+    "path": "src/trader/agent/brain/call_timing.py",
+    "byte_exact": true
+  },
+  "static": {
+    "compile": "PASS 5 AST-only, no product execution",
+    "ruff_check": "PASS 5 --no-cache",
+    "ruff_format": "PASS 5 --check --no-cache",
+    "mypy": "PASS 5 --strict --follow-imports=normal --no-incremental; session21493 terminal0",
+    "first_mypy": "4 test-only import/name errors; session81451 terminal1; corrected in NEW leaf only",
+    "AST_preservation": "All existing production function bodies exact; added only two named owner methods. Every existing timing test body exact; ready changes only optional clock signature and selected clock first assignment"
+  },
+  "new_tests": {
+    "path": "tests/unit/brain/test_original_window_producer.py",
+    "nodes": 4,
+    "cases": 8,
+    "unit_data_only": true,
+    "scenarios": [
+      "actual Cycle factory -> same measured publisher/CoreProducer; actual later sample accepted, sub-ms exact-axis cap; original instance and no journal/budget/send effects; same per-call cap bounded",
+      "missing bracket/publisher: no factory invocation",
+      "boot/ns change inside factory: refuse",
+      "stale actual earlier factory result/unknown offset/consumed cap: refuse"
+    ]
+  },
+  "proposed_linux_selectors": [
+    "tests/unit/brain/test_original_window_producer.py",
+    "tests/unit/brain/test_original_timing_runtime.py",
+    "tests/unit/service/test_brain_account_context.py"
+  ],
+  "linux_native_runtime": {
+    "launched": 0,
+    "functional": "UNRUN",
+    "no_paid_signin_credentials_native_or_financial_credit": true
+  },
+  "files": [
+    {
+      "path": "docs/HANDOFF.md",
+      "git_blob": "fa5fd3c7635d8e7432f42d2f8e604d816ec61b7a",
+      "size": 89085,
+      "sha256": "f96d08858e2b071f56cbfca7167ad46b5429510d4e04550cb682e67a19f954ca"
+    },
+    {
+      "path": "src/trader/agent/brain/call_timing.py",
+      "git_blob": "df66dde45a067768846fdc0c2a033bfe5d91169b",
+      "size": 4643,
+      "sha256": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf"
+    },
+    {
+      "path": "src/trader/agent/brain/runtime.py",
+      "git_blob": "b47cf8c2a746f517ce712453485c8ef1bff0a517",
+      "size": 244864,
+      "sha256": "03f9dc8d66f24fd89f8bdeb50a7534b221f3eb59098644c8823e0e75a85c1d31"
+    },
+    {
+      "path": "src/trader/sys/service/brain_account_context.py",
+      "git_blob": "4cebc8e83bcd8962e4c7e3c4bea939e40f07418d",
+      "size": 91666,
+      "sha256": "dc62d5c110903a3ee14bd512bafc9ae54cabd0cd9ccb07470fc34bef031eecb5"
+    },
+    {
+      "path": "tests/unit/brain/test_original_timing_runtime.py",
+      "git_blob": "39cefad03645af0f55852a5ac4361eaceeb0b696",
+      "size": 18413,
+      "sha256": "f69ac5ee7a74e1d203bdd18ccaa52906fc18472f0cd3d37a97f8f467a6b9dca7"
+    },
+    {
+      "path": "tests/unit/brain/test_original_window_producer.py",
+      "git_blob": "816ed27cb131ac4e9a8fb4c37899540242ecc8b0",
+      "size": 10513,
+      "sha256": "eda1894c5615c79ea47ddda3907d7ce839545d1e229f9b3a0beae621d6e611fb"
+    }
+  ],
+  "patches": {
+    "source-2d6c.patch": {
+      "bytes": 10126,
+      "sha256": "0754e4bdd1088ff268da2a6a1d6d43ba38695818da38d026e9359e8239eda337"
+    },
+    "full-2d6c.patch": {
+      "bytes": 25897,
+      "sha256": "5fffdf37910182c032fe2d2a039815e9e1e44674c28716444b751552a016a7ff"
+    }
+  },
+  "review": "Root existing SAME integrated review only; no helper review/C0 claim",
+  "sync": {
+    "before_source_session": 30817,
+    "before_source_terminal": "LOCK_HELD preserved",
+    "final": "official attempt follows packet creation; no wait/breaklock/watcher"
+  }
+}

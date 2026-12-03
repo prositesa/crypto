@@ -10,10 +10,8 @@ from trader.config.promotion_keys import (
     ACTIVE_GATES,
     CATALOG_NAMES,
     LEGACY_NAMES,
-    MIN_N_FLOOR,
     POLICY_DIRECTIONS,
     PROBATION_DAYS,
-    RELATIVE_LIVE_CAP,
     PromotionPolicyIncompleteError,
     project_promotion_policy,
 )
@@ -109,16 +107,18 @@ def test_catalog_uses_documented_seeds_and_leaves_unsettled_relative_cap_unset()
     assert settings.values["promo.max_concurrent_challengers"] == 3
     assert settings.values["promo.probation.min_trades"] == 100
     assert settings.values[PROBATION_DAYS] == 14
-    assert settings.values[MIN_N_FLOOR] == 30
+    assert settings.values["inv.evidence.min_n_floor"] == 30
     assert settings.values["promo.gate.paper_to_shadow.min_trades"] == Decimal(100)
     assert settings.values["promo.gate.paper_to_shadow.min_days"] == Decimal(14)
     assert settings.values["promo.paper.min_n_eff"] == Decimal(80)
     assert settings.values["promo.paper.backtest_consistency_z"] == Decimal("-2.33")
     assert settings.values["promo.paper.elond"] is True
-    assert registry.resolve(RELATIVE_LIVE_CAP).default.kind is DefaultKind.OPTIONAL_UNSET
-    assert RELATIVE_LIVE_CAP not in settings.values
+    assert (
+        registry.resolve("promo.alloc.live.cap_fraction").default.kind is DefaultKind.OPTIONAL_UNSET
+    )
+    assert "promo.alloc.live.cap_fraction" not in settings.values
     projection = project_promotion_policy(settings.values)
-    assert projection.missing_keys == (RELATIVE_LIVE_CAP,)
+    assert projection.missing_keys == ("promo.alloc.live.cap_fraction",)
     assert projection.relative_live_cap is None
     with pytest.raises(PromotionPolicyIncompleteError, match=r"SYS\.POLICY_INCOMPLETE"):
         projection.legacy_values(actual_live_cap=Decimal("0.1"))
@@ -127,7 +127,7 @@ def test_catalog_uses_documented_seeds_and_leaves_unsettled_relative_cap_unset()
 def test_explicit_lowercase_projection_covers_original_gates_and_one_actual_cap_binding() -> None:
     registry = default_registry()
     settings = build_settings(
-        valid_bootstrap(), (row(registry.resolve(RELATIVE_LIVE_CAP), '"0.5"'),)
+        valid_bootstrap(), (row(registry.resolve("promo.alloc.live.cap_fraction"), '"0.5"'),)
     )
     before = dict(settings.values)
     projection = project_promotion_policy(settings.values)
@@ -169,7 +169,7 @@ def test_all_policy_keys_keep_original_human_and_ai_fences_and_floor_rejects_row
         assert name == name.lower()
         assert rule is not None
         assert rule.ai_reach is AiReach.NEVER
-        if name == MIN_N_FLOOR:
+        if name == "inv.evidence.min_n_floor":
             assert key.cls is KeyClass.C
             assert key.restrictable is False
         else:
@@ -189,7 +189,8 @@ def test_all_policy_keys_keep_original_human_and_ai_fences_and_floor_rejects_row
     for actor in (HUMAN, SYSTEM, GOVERNOR):
         with pytest.raises(ConfigError):
             build_settings(
-                valid_bootstrap(), (row(registry.resolve(MIN_N_FLOOR), "30", actor=actor),)
+                valid_bootstrap(),
+                (row(registry.resolve("inv.evidence.min_n_floor"), "30", actor=actor),),
             )
 
 
@@ -205,7 +206,7 @@ def test_all_policy_keys_keep_original_human_and_ai_fences_and_floor_rejects_row
         ("promo.max_concurrent_challengers", "true"),
         ("promo.paper.min_trades", "1.0"),
         ("promo.paper.eprocess_alpha", '"1"'),
-        (RELATIVE_LIVE_CAP, '"0"'),
+        ("promo.alloc.live.cap_fraction", '"0"'),
     ],
 )
 def test_actual_consumer_domains_reject_wrong_types_units_and_forbidden_waivers(

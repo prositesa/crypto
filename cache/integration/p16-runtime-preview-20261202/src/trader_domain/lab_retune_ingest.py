@@ -526,7 +526,8 @@ def _decoded_result(
     require_full_roster(plan, [outcome.candidate_id for outcome in outcomes])
     if tuple(outcome.candidate_id for outcome in outcomes) != plan.candidate_ids:
         raise RetuneIngestError("outcomes must follow the registered roster order")
-    for row in (*candidates, *outcomes):
+    status_rows: tuple[CandidateNumbers | TrialOutcome, ...] = (*candidates, *outcomes)
+    for row in status_rows:
         if row.is_status_quo != (row.candidate_id == plan.status_quo_id):
             raise RetuneIngestError("the status quo flag does not match the registered study")
     proposals = _proposals(shape.result["proposals"])

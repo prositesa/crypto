@@ -84,7 +84,7 @@ class RetuneOrigin:
     result_data: bytes
 
     @classmethod
-    def from_committed(  # noqa: PLR0913 -- The candidate, Core policy and admitted read allocations are explicit.
+    def from_committed(
         cls,
         repository: LabRepository,
         *,

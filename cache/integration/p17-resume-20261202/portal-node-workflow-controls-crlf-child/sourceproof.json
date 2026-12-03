@@ -1,0 +1,16 @@
+{
+  "schema": "p17.node-controller-finite-crlf-repair.v1",
+  "status": "CACHE_ONLY_ALL_BEHAVIOR_UNRUN",
+  "parent_manifest_sha256": "69e41510734569ddc4832ed9b2cda4d2d0c74df66bff809b3606b0bb815463cc",
+  "parent_bytes_preserved": 5,
+  "sealed_node_parent": "f515cf9b817dfdc6a0b354ef357740e089c8859ca5dbe9196298ce7645c97666",
+  "finding": "Generic CRLF-byte absence assertion rejects legitimate binary TTF inputs before lifecycle matrix. Exact SHA association already validates each input.",
+  "scope": "Delete exactly one assert; retain pinned(path, expected), binary source bytes and all constructors/controls unchanged.",
+  "before_controller_sha256": "1932d8977a9db1ffa08b0154821dcd1e0399b2e63306f062dea292e1c6a13618",
+  "after_controller_sha256": "5ed1aa7861897215c95d99fb3de0a95f3f1d46fcd3b6f76ba6e339f127bb5fae",
+  "compile": "PASS: controller and embedded pregate; no imports",
+  "ruff": "PASS: --no-cache --select E9,F",
+  "format": "PASS: --no-cache --check",
+  "behavior": "UNRUN",
+  "runtime_or_canonical_effects": false
+}

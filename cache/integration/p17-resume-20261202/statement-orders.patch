@@ -1,0 +1,912 @@
+diff --git a/src/trader/store/repos/account_statements.py b/src/trader/store/repos/account_statements.py
+--- a/src/trader/store/repos/account_statements.py
++++ b/src/trader/store/repos/account_statements.py
+@@ -21,9 +21,9 @@
+     FillRow,
+     IncomeRow,
+     OrderEventRow,
+-    OrderMachineRow,
+     OrderRow,
+ )
++from trader.store.repos.statement_orders import StatementOrders
+ from trader_domain.account_statement import (
+     STATEMENT_CONTENT_BYTES,
+     STATEMENT_MAX_ROWS,
+@@ -338,6 +338,7 @@
+         # Page immutable audited after-images, including late received native
+         # events. Each query advances; original read deadlines bound the work.
+         after = 0
++        machines = StatementOrders(reader, query, cut, rows.check)
+         while after < cut:
+             rows.check()
+             selected = reader.query(
+@@ -357,16 +358,13 @@
+                 if not isinstance(payload, dict):
+                     raise StatementSourceError("STATEMENT_AUDIT_ORDER_REFUSED")
+                 if payload.get("table") == "order_machine":
+-                    machine = OrderMachineRow.model_validate_json(
+-                        canonical_bytes(payload.get("after")), strict=True
+-                    )
+-                    if payload.get("effect_hash") != effect_hash(machine):
+-                        raise AuditIntegrityError("STATEMENT_ORDER_MACHINE_AFTER_CHANGED")
+-                    if (
+-                        query.from_ms * NS_PER_MS <= machine.ts_utc_ns < query.to_ms * NS_PER_MS
+-                        and (query.venue_id is None or machine.venue_id is query.venue_id)
+-                    ):
+-                        rows.missing.add(StatementGap.ORDER_MACHINE_HISTORY_NOT_PROJECTED)
++                    projected = machines.project(payload, sequence)
++                    if projected is not None:
++                        if projected.event_time_ms is None:
++                            rows.missing.add(StatementGap.ORDER_EVENT_TIME_UNAVAILABLE)
++                        if dict(projected.values)["request_audit_seq"] is None:
++                            rows.missing.add(StatementGap.ORDER_REQUEST_HISTORY_UNAVAILABLE)
++                        rows.append(projected)
+                 self._order_after(payload, sequence, query, rows)
+ 
+     @staticmethod
+diff --git a/src/trader_domain/account_statement.py b/src/trader_domain/account_statement.py
+--- a/src/trader_domain/account_statement.py
++++ b/src/trader_domain/account_statement.py
+@@ -73,6 +73,7 @@
+     MISSING_MAKER = "MISSING_MAKER"
+     MISSING_REALIZED_PNL_ASSET = "MISSING_REALIZED_PNL_ASSET"
+     ORDER_MACHINE_HISTORY_NOT_PROJECTED = "ORDER_MACHINE_HISTORY_NOT_PROJECTED"
++    ORDER_REQUEST_HISTORY_UNAVAILABLE = "ORDER_REQUEST_HISTORY_UNAVAILABLE"
+     ORDER_EVENT_TIME_UNAVAILABLE = "ORDER_EVENT_TIME_UNAVAILABLE"
+ 
+ 
+@@ -100,7 +101,7 @@
+ 
+ class StatementRow(_Closed):
+     section: Literal["income", "fill", "order", "balance", "start_observation", "end_observation"]
+-    source_table: Literal["income", "fill", "order", "account_snapshot"]
++    source_table: Literal["income", "fill", "order", "order_machine", "account_snapshot"]
+     source_key: Annotated[tuple[_Text, ...], Field(min_length=1, max_length=4)]
+     audit_seq: Annotated[int, Field(strict=True, ge=1, le=2**63 - 1)]
+     book: Literal[RiskBook.LIVE, RiskBook.PAPER]
+@@ -125,8 +126,12 @@
+             if self.section in {"balance", "start_observation", "end_observation"}
+             else self.section
+         )
+-        if expected != self.source_table:
++        if expected != self.source_table and not (
++            self.section == "order" and self.source_table == "order_machine"
++        ):
+             raise ValueError("the statement section and original table differ")
++        if self.source_table == "order_machine" and self.book is not RiskBook.LIVE:
++            raise ValueError("the original PRIMARY machine has no PAPER history producer")
+         return self
+ 
+ 
+diff --git a/tests/unit/store/test_account_statements.py b/tests/unit/store/test_account_statements.py
+--- a/tests/unit/store/test_account_statements.py
++++ b/tests/unit/store/test_account_statements.py
+@@ -5,6 +5,7 @@
+ from concurrent.futures import Future
+ from contextlib import suppress
+ from decimal import Decimal
++from pathlib import Path
+ from threading import Event
+ from typing import Literal, cast
+ 
+@@ -15,6 +16,7 @@
+ from tests.unit.execution.test_journal_model import make_record
+ from tests.unit.recon.test_compare import fill
+ from tests.unit.store.e4_support import owner as owner  # noqa: PLC0414 -- Pytest fixture.
++from tests.unit.store.test_order_machine import machine_rig
+ from tests.unit.store.test_portal_account_reads import balance, deadline, income
+ from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
+ from trader.store.connection import ReaderConnection, WriterConnection
+@@ -36,6 +38,44 @@
+ 
+ def repository(owner: WriterThread) -> AccountStatementRepository:
+     return AccountStatementRepository(owner, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
++
++
++def test_native_primary_history_exports_original_machine_and_legacy_sources_without_totals(
++    tmp_path: Path,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        owner = current.risk.runtime.core_writer
++        assert current.risk.runtime.journal.claim_sent(current.record)
++        cut = owner.call(lambda writer: AuditLog(writer, owner.clock).verify())
++        exported = asyncio.run(
++            repository(owner).export(
++                StatementQuery(
++                    book=RiskBook.LIVE,
++                    venue_id=VenueId.BINANCE,
++                    from_ms=0,
++                    to_ms=owner.clock.now_utc_ns() // NS_PER_MS + 1,
++                ),
++                StatementFormat.CSV,
++                deadline_ns=deadline(owner),
++            )
++        )
++        machines = [row for row in exported.document.rows if row.source_table == "order_machine"]
++        legacy = [row for row in exported.document.rows if row.source_table == "order"]
++        assert [dict(row.values)["state"] for row in machines] == ["CREATED", "SENT"]
++        assert [dict(row.values)["revision"] for row in machines] == [1, 2]
++        assert [dict(row.values)["state"] for row in legacy] == ["CREATED", "SENT"]
++        assert all(row.section == "order" for row in (*machines, *legacy))
++        assert not any(row.section in {"income", "fill"} for row in exported.document.rows)
++        assert StatementGap.ORDER_MACHINE_HISTORY_NOT_PROJECTED not in exported.document.missing
++        assert StatementGap.ORDER_REQUEST_HISTORY_UNAVAILABLE not in exported.document.missing
++        assert StatementGap.HISTORY_COVERAGE_UNAVAILABLE in exported.document.missing
++        assert StatementGap.RECONCILIATION_COVERAGE_UNAVAILABLE in exported.document.missing
++        assert exported.document.source_cut == AccountAuditCut(
++            sequence=cut.sequence, row_hash=cut.row_hash
++        )
++        assert exported.audit_receipt is not None
++        assert exported.audit_receipt.sequence > cut.sequence
++        assert b"order_machine" in exported.body
+ 
+ 
+ @pytest.mark.asyncio
+diff --git a/tests/unit/domain/test_account_statement.py b/tests/unit/domain/test_account_statement.py
+--- a/tests/unit/domain/test_account_statement.py
++++ b/tests/unit/domain/test_account_statement.py
+@@ -157,3 +157,16 @@
+             rows=original.rows,
+             missing=original.missing,
+         )
++
++
++def test_machine_source_is_distinct_order_data_and_cannot_label_income_or_fills() -> None:
++    original = document().rows[0]
++    values = original.model_dump(mode="python")
++    values.update(section="order", source_table="order_machine", values=(("state", "CREATED"),))
++    machine = StatementRow.model_validate(values, strict=True)
++    assert machine.source_table == "order_machine"
++    with pytest.raises(ValidationError):
++        StatementRow.model_validate({**values, "book": RiskBook.PAPER}, strict=True)
++    for section in ("income", "fill", "balance"):
++        with pytest.raises(ValidationError):
++            StatementRow.model_validate({**values, "section": section}, strict=True)
+diff --git a/src/trader/store/repos/statement_orders.py b/src/trader/store/repos/statement_orders.py
+new file mode 100644
+--- /dev/null
++++ b/src/trader/store/repos/statement_orders.py
+@@ -0,0 +1,318 @@
++"""Original audited PRIMARY history, never send or completeness authority.
++
++Request fields require a unique earlier DISPATCH_RESERVE in the same verified
++snapshot. No mutable order/dispatch, raw request or signing fields are exported.
++"""
++
++from __future__ import annotations
++
++import hashlib
++from typing import TYPE_CHECKING
++
++from pydantic import TypeAdapter
++
++from trader.store.audit_db import AuditIntegrityError
++from trader.store.journal_db import key_text
++from trader.store.repos.base import effect_hash
++from trader.store.repos.models import DispatchRow, OrderMachineRow
++from trader.store.repos.order_machine import decode_order
++from trader_domain.account_statement import (
++    STATEMENT_CONTENT_BYTES,
++    STATEMENT_MAX_ROWS,
++    StatementLimitError,
++    StatementRow,
++)
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import NS_PER_MS
++from trader_domain.contract_family import decimal_text
++from trader_domain.exec_ids import DispatchKey, DispatchPurpose
++from trader_domain.exec_journal import DispatchRecord
++from trader_domain.exec_machine import OrderRecord, OrderState, PendingOp
++from trader_domain.guard_wire import WriteRequest, decode
++from trader_domain.risk_intent import RiskBook
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++
++    from trader.store.connection import ReaderConnection
++    from trader_domain.account_statement import StatementQuery
++
++_KEY = TypeAdapter(DispatchKey)
++_IMMUTABLE = (
++    "scope",
++    "key",
++    "family",
++    "client_id",
++    "quantity",
++    "settle_window_ns",
++    "fills_cursor",
++    "pre_dispatch_position",
++)
++_REQUEST_FIELDS = (
++    "side",
++    "type",
++    "orderType",
++    "ordType",
++    "price",
++    "px",
++    "limitPrice",
++    "timeInForce",
++)
++
++
++def _request_values(native: WriteRequest | None) -> dict[str, str | None]:
++    """Exact native parameter names/text, including Kraken's KR-W1 collar."""
++    return {
++        "request_" + field: None if native is None else native.params.get(field)
++        for field in _REQUEST_FIELDS
++    }
++
++
++def _machine(payload: dict[str, object], book: RiskBook) -> tuple[OrderMachineRow, OrderRecord]:
++    try:
++        row = OrderMachineRow.model_validate_json(
++            canonical_bytes(payload.get("after")), strict=True
++        )
++        baseline, current = decode_order(row.baseline_json), decode_order(row.current_json)
++        key = _KEY.validate_json(row.dk, strict=True)
++    except (ValueError, ArithmeticError) as error:
++        raise AuditIntegrityError("STATEMENT_ORDER_MACHINE_DOCUMENT_CHANGED") from error
++    if payload.get("effect_hash") != effect_hash(row):
++        raise AuditIntegrityError("STATEMENT_ORDER_MACHINE_AFTER_CHANGED")
++    if (
++        payload.get("table") != "order_machine"
++        or payload.get("key") != [row.dk]
++        or key_text(key) != row.dk
++        or key.intent_id != row.intent_id
++        or key.purpose is not DispatchPurpose.PRIMARY
++        or row.book is not book
++        or row.book is not RiskBook.LIVE
++        or hashlib.sha256(row.baseline_json.encode("ascii")).hexdigest() != row.baseline_hash
++        or hashlib.sha256(row.current_json.encode("ascii")).hexdigest() != row.current_hash
++        or (row.book, row.venue_id, row.venue, row.symbol, row.client_id)
++        != (
++            current.scope.book,
++            current.scope.venue_id,
++            current.key.segment,
++            current.key.symbol,
++            current.client_id,
++        )
++        or any(getattr(baseline, field) != getattr(current, field) for field in _IMMUTABLE)
++        or baseline.state is not OrderState.CREATED
++        or baseline.cumulative_quantity != 0
++        or baseline.pending_op is not PendingOp.NONE
++        or any(
++            getattr(baseline, field) is not None
++            for field in (
++                "order_id",
++                "last_source",
++                "last_exchange_ms",
++                "last_observed_mono_ns",
++                "verification_due_mono_ns",
++                "expiry_reason_raw",
++                "fills_cursor",
++                "pre_dispatch_position",
++            )
++        )
++        or row.stage not in {"CREATED", "CLAIMED", "SIGNED", "SETTLED"}
++        or (row.claim_mono_ns is None) != (row.claim_utc_ns is None)
++        or current.sent_mono_ns != row.claim_mono_ns
++        or current.sent_exchange_ms != row.signed_ts_ms
++        or current.acceptance_horizon_mono_ns != row.horizon_mono_ns
++        or (row.horizon_mono_ns is not None and row.horizon_mono_ns > row.original_horizon_mono_ns)
++    ):
++        raise AuditIntegrityError("STATEMENT_ORDER_MACHINE_BINDING_CHANGED")
++    return row, current
++
++
++def _dispatch(
++    payload: dict[str, object],
++    machine: OrderMachineRow,
++    current: OrderRecord,
++) -> DispatchRecord:
++    try:
++        row = DispatchRow.model_validate_json(canonical_bytes(payload.get("after")), strict=True)
++        record = DispatchRecord.from_body(loads_strict(row.record_json.encode("ascii")))
++    except (ValueError, ArithmeticError) as error:
++        raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_DOCUMENT_CHANGED") from error
++    if payload.get("effect_hash") != effect_hash(row):
++        raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_AFTER_CHANGED")
++    if (
++        payload.get("table") != "dispatch"
++        or payload.get("key") != machine.dk
++        or payload.get("phase") != "TX1_RESERVED"
++        or row.dk != machine.dk
++        or key_text(record.key) != machine.dk
++        or record.key.purpose is not DispatchPurpose.PRIMARY
++        or row.intent_id != record.key.intent_id
++        or row.purpose != record.key.purpose.value
++        or (row.attempt, row.slice) != (record.key.attempt, record.key.slice)
++        or (row.client_id, row.book, row.venue_id, row.venue, row.symbol, row.family, row.qty)
++        != (
++            current.client_id,
++            current.scope.book,
++            current.scope.venue_id,
++            current.key.segment,
++            current.key.symbol,
++            current.family,
++            current.quantity,
++        )
++        or (record.client_id, record.scope, record.instrument, record.family, record.quantity)
++        != (current.client_id, current.scope, current.key, current.family, current.quantity)
++        or row.request_hash != machine.request_hash
++        or record.request_hash != machine.request_hash
++        or row.canonical_request != record.canonical_request.decode("ascii")
++        or canonical_bytes(record.body()).decode("ascii") != row.record_json
++        or row.kind != (None if record.kind is None else record.kind.value)
++        or row.side != (None if record.side is None else record.side.value)
++        or row.reduce_only is not record.reduce_only
++        or row.state != "CREATED"
++        or row.revision != 1
++        or row.sent_utc_ns is not None
++        or row.ts_utc_ns != row.reserved_utc_ns
++    ):
++        raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_BINDING_CHANGED")
++    return record
++
++
++class StatementOrders:
++    """One snapshot's bounded source work and immutable reservation joins."""
++
++    def __init__(
++        self,
++        reader: ReaderConnection,
++        query: StatementQuery,
++        cut: int,
++        check: Callable[[], None],
++    ) -> None:
++        self.reader, self.query, self.cut, self.check = reader, query, cut, check
++        self._source_rows = 0
++        self._source_bytes = 0
++        self._requests: dict[str, tuple[int, DispatchRecord]] = {}
++
++    def _consume(self, byte_count: int) -> None:
++        self.check()
++        self._source_rows += 1
++        self._source_bytes += byte_count
++        if self._source_rows > STATEMENT_MAX_ROWS or self._source_bytes > STATEMENT_CONTENT_BYTES:
++            raise StatementLimitError("STATEMENT_ORDER_SOURCE_LIMIT")
++
++    def _request(
++        self,
++        machine: OrderMachineRow,
++        current: OrderRecord,
++        sequence: int,
++    ) -> tuple[int, DispatchRecord] | None:
++        self.check()
++        # Original canonical key fragment; no LIKE wildcard interpretation.
++        # Decode the entire bounded match before extracting any request field.
++        fragment = '"key":' + canonical_bytes(machine.dk).decode("ascii")
++        selected = self.reader.query(
++            "SELECT seq,input_ref,actor,payload_json FROM audit_log WHERE book=?"
++            " AND action='DISPATCH_RESERVE'"
++            " AND component='execution.db_journal' AND seq<? AND seq<=?"
++            " AND instr(payload_json,?)>0 ORDER BY seq LIMIT 2",
++            (self.query.book.value, sequence, self.cut, fragment),
++        )
++        if len(selected) > 1:
++            raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_AMBIGUOUS")
++        if not selected:
++            return None
++        reserve_sequence, input_ref, actor, encoded = selected[0]
++        if type(reserve_sequence) is not int or type(encoded) is not str:
++            raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_SOURCE_CHANGED")
++        result = self._requests.get(machine.dk)
++        if result is None:
++            self._consume(len(encoded))
++            payload = loads_strict(encoded.encode("ascii"))
++            if not isinstance(payload, dict):
++                raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_SOURCE_CHANGED")
++            record = _dispatch(payload, machine, current)
++            result = reserve_sequence, record
++            self._requests[machine.dk] = result
++        cached_sequence, record = result
++        if (
++            cached_sequence != reserve_sequence
++            or input_ref != record.request_hash
++            or actor != record.origin.value
++        ):
++            raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_SOURCE_CHANGED")
++        self._binding(record, machine, current, reserve_sequence, sequence)
++        return result
++
++    @staticmethod
++    def _binding(
++        record: DispatchRecord,
++        machine: OrderMachineRow,
++        current: OrderRecord,
++        reserve_sequence: int,
++        sequence: int,
++    ) -> None:
++        if (
++            reserve_sequence >= sequence
++            or record.request_hash != machine.request_hash
++            or key_text(record.key) != machine.dk
++            or record.key.intent_id != machine.intent_id
++            or (record.client_id, record.scope, record.instrument, record.family, record.quantity)
++            != (current.client_id, current.scope, current.key, current.family, current.quantity)
++        ):
++            raise AuditIntegrityError("STATEMENT_ORDER_REQUEST_BINDING_CHANGED")
++
++    def project(self, payload: dict[str, object], sequence: int) -> StatementRow | None:
++        self.check()
++        byte_count = len(canonical_bytes(payload))
++        if byte_count > STATEMENT_CONTENT_BYTES:
++            raise StatementLimitError("STATEMENT_ORDER_SOURCE_LIMIT")
++        if type(sequence) is not int or not 0 < sequence <= self.cut:
++            raise AuditIntegrityError("STATEMENT_ORDER_MACHINE_CUT_CHANGED")
++        machine, current = _machine(payload, self.query.book)
++        event_ns = (
++            machine.ts_utc_ns
++            if current.last_exchange_ms is None
++            else current.last_exchange_ms * NS_PER_MS
++        )
++        if not self.query.from_ms * NS_PER_MS <= event_ns < self.query.to_ms * NS_PER_MS or (
++            self.query.venue_id is not None and machine.venue_id is not self.query.venue_id
++        ):
++            return None
++        # Scanned historical rows retain a per-row bound and the original caller
++        # deadline. Only in-window/in-venue material consumes this export's
++        # cumulative source budget, so narrowing a period can actually help.
++        self._consume(byte_count)
++        matched = self._request(machine, current, sequence)
++        request_sequence, request = matched if matched is not None else (None, None)
++        native = None if request is None else decode(WriteRequest, request.canonical_request)
++        values: dict[str, str | int | bool | None] = {
++            "client_id": current.client_id,
++            "intent_id": machine.intent_id,
++            "symbol": current.key.symbol,
++            "family": current.family.value,
++            "revision": machine.revision,
++            "stage": machine.stage,
++            "state": None if current.state is None else current.state.value,
++            "qty": decimal_text(current.quantity),
++            "cum_qty": decimal_text(current.cumulative_quantity),
++            "order_id": current.order_id,
++            "pending_op": current.pending_op.value,
++            "last_source": None if current.last_source is None else current.last_source.value,
++            "last_exchange_T": current.last_exchange_ms,
++            "sent_exchange_ms": current.sent_exchange_ms,
++            "request_audit_seq": request_sequence,
++            "kind": None if request is None or request.kind is None else request.kind.value,
++            "side": None if request is None or request.side is None else request.side.value,
++        }
++        # Preserve exact venue-native text; absence remains UNKNOWN. No asset guess.
++        values.update(_request_values(native))
++        self.check()
++        return StatementRow(
++            section="order",
++            source_table="order_machine",
++            source_key=(machine.dk,),
++            audit_seq=sequence,
++            book=RiskBook.LIVE,
++            venue_id=machine.venue_id,
++            venue=machine.venue,
++            observed_utc_ns=machine.ts_utc_ns,
++            event_time_ms=current.last_exchange_ms,
++            values=tuple(values.items()),
++        )
+diff --git a/tests/unit/store/test_statement_orders.py b/tests/unit/store/test_statement_orders.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/store/test_statement_orders.py
+@@ -0,0 +1,420 @@
++"""Original FULL Risk/TX1/machine history; synthetic business/exchange DATA.
++
++These read controls grant no LIVE, SafeBox, financial completeness or deployment
++authority. Corruption subjects are detached copies of actual audited payloads.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++from decimal import Decimal
++from typing import TYPE_CHECKING
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.execution.test_order_table import native
++from tests.unit.store.test_order_machine import MachineRig, machine_rig, machine_row
++from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
++from trader.store.migrate import require_full
++from trader.store.repos import statement_orders as module
++from trader.store.repos.base import effect_hash, record_plain
++from trader.store.repos.models import DispatchRow, OrderMachineRow
++from trader.store.repos.statement_orders import StatementOrders
++from trader_domain.account_statement import StatementLimitError, StatementQuery
++from trader_domain.canonical_json import canonical_bytes
++from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.exchange_models import OrderStatus
++from trader_domain.exec_machine import EvidenceSource
++from trader_domain.guard_wire import WriteRequest, decode, encode
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venues import VenueId
++from trader_safebox.guard.backstops import Action, Attribution, Backstop, Form, Trigger
++from trader_safebox.guard.money import Side
++from trader_safebox.guard.rules import Role
++from trader_safebox.guard.shell import backstop_request
++from trader_safebox.wire import Venue
++
++if TYPE_CHECKING:
++    from collections.abc import Callable
++    from pathlib import Path
++
++    from trader.store.connection import ReaderConnection, WriterConnection
++    from trader_domain.account_statement import StatementRow
++
++
++def original_payload(current: MachineRig, action: str) -> tuple[int, dict[str, object]]:
++    owner = current.risk.runtime.core_writer
++
++    def read(reader: ReaderConnection, check: Callable[[], None]) -> tuple[int, dict[str, object]]:
++        audit = AuditLog(reader, owner.clock, abort_check=check)
++        audit.verify_new()
++        selected = reader.query("SELECT seq FROM audit_log WHERE action=? ORDER BY seq", (action,))
++        assert len(selected) == 1
++        sequence = selected[0][0]
++        assert type(sequence) is int
++        return sequence, dict(audit.payload(sequence))
++
++    return asyncio.run(owner.read_snapshot(read, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++
++
++def query(current: MachineRig, *, venue: VenueId | None = None) -> StatementQuery:
++    return StatementQuery(
++        book=RiskBook.LIVE,
++        venue_id=venue,
++        from_ms=0,
++        to_ms=current.risk.runtime.clock.now_utc_ns() // NS_PER_MS + 1,
++    )
++
++
++def project(
++    current: MachineRig,
++    payload: dict[str, object],
++    sequence: int,
++    *,
++    selection: StatementQuery | None = None,
++    cut: int | None = None,
++) -> StatementRow | None:
++    owner = current.risk.runtime.core_writer
++
++    def read(reader: ReaderConnection, check: Callable[[], None]) -> StatementRow | None:
++        head = AuditLog(reader, owner.clock, abort_check=check).verify_new()
++        return StatementOrders(
++            reader, selection or query(current), head.sequence if cut is None else cut, check
++        ).project(payload, sequence)
++
++    return asyncio.run(owner.read_snapshot(read, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++
++
++def changed_after(payload: dict[str, object], **changes: object) -> dict[str, object]:
++    original = OrderMachineRow.model_validate_json(canonical_bytes(payload["after"]), strict=True)
++    updated = original.model_copy(update=changes)
++    return {**payload, "after": record_plain(updated), "effect_hash": effect_hash(updated)}
++
++
++def test_original_primary_after_image_has_unique_historical_request_and_safe_native_fields(
++    tmp_path: Path,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        sequence, payload = original_payload(current, "ORDER_MACHINE_CREATED")
++        reserve_sequence, _ = original_payload(current, "DISPATCH_RESERVE")
++        created = machine_row(current)
++        assert current.risk.runtime.journal.claim_sent(current.record)
++        # The materialized dispatch is now SENT, but the join remains original TX1.
++        result = project(current, payload, sequence, cut=sequence)
++        assert result is not None
++        values = dict(result.values)
++        assert result.source_table == "order_machine"
++        assert result.source_key == (machine_row(current).dk,)
++        assert result.audit_seq == sequence
++        assert result.observed_utc_ns == created.ts_utc_ns
++        assert result.event_time_ms is None
++        assert values["state"] == "CREATED"
++        assert values["revision"] == 1
++        assert values["stage"] == "CREATED"
++        assert values["request_audit_seq"] == reserve_sequence < sequence
++        assert values["side"] == "BUY"
++        assert values["request_side"] == "BUY"
++        assert values["request_type"] == "LIMIT"
++        assert values["request_price"] == "82760"
++        assert values["request_timeInForce"] == "GTC"
++        assert values["request_px"] is None
++        assert values["request_ordType"] is None
++        assert not {
++            "baseline_json",
++            "current_json",
++            "record_json",
++            "canonical_request",
++            "boot_id",
++            "clock_json",
++            "request_hash",
++            "signed_ts_ms",
++            "financial_head",
++            "margin_asset",
++            "realized_pnl",
++        }.intersection(values)
++        assert result.realized_pnl_asset is None
++
++
++@pytest.mark.parametrize("subject", ["effect", "hash", "body", "scope", "key", "request"])
++def test_changed_audited_effect_hash_body_scope_or_request_never_projects(
++    tmp_path: Path,
++    subject: str,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        sequence, payload = original_payload(current, "ORDER_MACHINE_CREATED")
++        if subject == "effect":
++            payload["effect_hash"] = "0" * 64
++        elif subject == "hash":
++            payload = changed_after(payload, current_hash="0" * 64)
++        elif subject == "body":
++            row = machine_row(current)
++            noncanonical = row.current_json + " "
++            payload = changed_after(
++                payload,
++                current_json=noncanonical,
++                current_hash=hashlib.sha256(noncanonical.encode("ascii")).hexdigest(),
++            )
++        elif subject == "scope":
++            payload = changed_after(payload, symbol="ETHUSDT")
++        elif subject == "key":
++            payload["key"] = ["foreign"]
++        else:
++            payload = changed_after(payload, request_hash="0" * 64)
++        with pytest.raises(AuditIntegrityError, match="STATEMENT_ORDER_"):
++            project(current, payload, sequence)
++
++
++def test_original_dispatch_codec_refuses_changed_after_and_record_bindings(tmp_path: Path) -> None:
++    with machine_rig(tmp_path) as current:
++        _, payload = original_payload(current, "DISPATCH_RESERVE")
++        machine = machine_row(current)
++        with pytest.raises(AuditIntegrityError, match="REQUEST_AFTER_CHANGED"):
++            module._dispatch({**payload, "effect_hash": "0" * 64}, machine, current.initial)
++        row = DispatchRow.model_validate_json(canonical_bytes(payload["after"]), strict=True)
++        updated = row.model_copy(update={"symbol": "ETHUSDT"})
++        with pytest.raises(AuditIntegrityError, match="REQUEST_BINDING_CHANGED"):
++            module._dispatch(
++                {**payload, "after": record_plain(updated), "effect_hash": effect_hash(updated)},
++                machine,
++                current.initial,
++            )
++        malformed = row.model_copy(update={"record_json": "{}"})
++        with pytest.raises(AuditIntegrityError, match="REQUEST_DOCUMENT_CHANGED"):
++            module._dispatch(
++                {
++                    **payload,
++                    "after": record_plain(malformed),
++                    "effect_hash": effect_hash(malformed),
++                },
++                machine,
++                current.initial,
++            )
++
++
++def test_later_replayed_reservation_cannot_hide_behind_cached_historical_match(
++    tmp_path: Path,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        owner = current.risk.runtime.core_writer
++        created_seq, created = original_payload(current, "ORDER_MACHINE_CREATED")
++        _, reserved = original_payload(current, "DISPATCH_RESERVE")
++
++        def replay(writer: WriterConnection) -> None:
++            # Deliberately corrupt DATA history through a real FULL audit append;
++            # this is neither a native reservation nor admission/dispatch proof.
++            require_full(writer)
++            with writer.transaction():
++                AuditLog(writer, owner.clock).append_pending(
++                    "DISPATCH_RESERVE",
++                    reserved,
++                    AuditContext(
++                        current.record.origin.value, "execution.db_journal", RiskBook.LIVE
++                    ),
++                    input_ref=current.record.request_hash,
++                )
++
++        owner.call(replay)
++        assert current.risk.runtime.journal.claim_sent(current.record)
++        claimed_seq, claimed = original_payload(current, "ORDER_MACHINE_CLAIMED")
++
++        def read(reader: ReaderConnection, check: Callable[[], None]) -> None:
++            head = AuditLog(reader, owner.clock, abort_check=check).verify_new()
++            history = StatementOrders(reader, query(current), head.sequence, check)
++            earlier = history.project(created, created_seq)
++            assert earlier is not None
++            with pytest.raises(AuditIntegrityError, match="REQUEST_AMBIGUOUS"):
++                history.project(claimed, claimed_seq)
++
++        asyncio.run(owner.read_snapshot(read, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++
++
++def test_original_read_abort_is_retained_before_request_or_projection_completion(
++    tmp_path: Path,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        sequence, payload = original_payload(current, "ORDER_MACHINE_CREATED")
++        owner = current.risk.runtime.core_writer
++        interrupted = TimeoutError("original immutable caller deadline")
++
++        def read(reader: ReaderConnection, owner_check: Callable[[], None]) -> None:
++            head = AuditLog(reader, owner.clock, abort_check=owner_check).verify_new()
++            checks = 0
++
++            def check() -> None:
++                nonlocal checks
++                owner_check()
++                checks += 1
++                if checks == 2:
++                    raise interrupted
++
++            StatementOrders(reader, query(current), head.sequence, check).project(payload, sequence)
++
++        with pytest.raises(TimeoutError) as observed:
++            asyncio.run(owner.read_snapshot(read, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++        assert observed.value is interrupted
++
++
++def test_original_exchange_time_selects_late_event_in_half_open_window_and_source_cut(
++    tmp_path: Path,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        assert current.risk.runtime.journal.claim_sent(current.record)
++        sent = current.machine.read(current.record.key)
++        current.oms.acknowledge(
++            current.record.key,
++            sent,
++            native(sent, OrderStatus.NEW, source=EvidenceSource.QUERY, exchange_ms=1000),
++        )
++        sequence, payload = original_payload(current, "ORDER_MACHINE_NATIVE_EVIDENCE")
++        selected = StatementQuery(book=RiskBook.LIVE, venue_id=None, from_ms=1000, to_ms=1001)
++        result = project(current, payload, sequence, selection=selected)
++        assert result is not None
++        assert result.event_time_ms == 1000
++        assert result.observed_utc_ns == machine_row(current).ts_utc_ns
++        assert result.observed_utc_ns // NS_PER_MS > selected.to_ms
++        assert dict(result.values)["state"] == "ACKED"
++        assert (
++            project(
++                current,
++                payload,
++                sequence,
++                selection=StatementQuery(
++                    book=RiskBook.LIVE, venue_id=None, from_ms=999, to_ms=1000
++                ),
++            )
++            is None
++        )
++        assert (
++            project(current, payload, sequence, selection=query(current, venue=VenueId.OKX)) is None
++        )
++        with pytest.raises(AuditIntegrityError, match="MACHINE_CUT_CHANGED"):
++            project(current, payload, sequence, cut=sequence - 1)
++
++
++@pytest.mark.parametrize("budget", ["rows", "bytes", "bytes_total"])
++def test_original_machine_and_request_have_independent_bounded_source_budget(
++    tmp_path: Path,
++    monkeypatch: pytest.MonkeyPatch,
++    budget: str,
++) -> None:
++    with machine_rig(tmp_path) as current:
++        sequence, payload = original_payload(current, "ORDER_MACHINE_CREATED")
++        if budget == "rows":
++            # One real machine consumes the first slot; its actual request is second.
++            monkeypatch.setattr(module, "STATEMENT_MAX_ROWS", 1)
++        elif budget == "bytes":
++            monkeypatch.setattr(
++                module, "STATEMENT_CONTENT_BYTES", len(canonical_bytes(payload)) - 1
++            )
++        else:
++            _, request = original_payload(current, "DISPATCH_RESERVE")
++            machine_bytes, request_bytes = (
++                len(canonical_bytes(payload)),
++                len(canonical_bytes(request)),
++            )
++            # Both individual original rows fit; their retained aggregate does not.
++            byte_limit = max(machine_bytes, request_bytes)
++            assert machine_bytes <= byte_limit
++            assert request_bytes <= byte_limit
++            assert machine_bytes + request_bytes > byte_limit
++            monkeypatch.setattr(module, "STATEMENT_CONTENT_BYTES", byte_limit)
++        with pytest.raises(StatementLimitError, match="STATEMENT_ORDER_SOURCE_LIMIT"):
++            project(current, payload, sequence)
++
++
++def test_original_observed_utc_is_half_open_when_exchange_time_is_unknown(tmp_path: Path) -> None:
++    with machine_rig(tmp_path) as current:
++        sequence, payload = original_payload(current, "ORDER_MACHINE_CREATED")
++        observed = machine_row(current).ts_utc_ns // NS_PER_MS
++        assert (
++            project(
++                current,
++                payload,
++                sequence,
++                selection=StatementQuery(
++                    book=RiskBook.LIVE, venue_id=None, from_ms=observed, to_ms=observed + 1
++                ),
++            )
++            is not None
++        )
++        assert (
++            project(
++                current,
++                payload,
++                sequence,
++                selection=StatementQuery(
++                    book=RiskBook.LIVE, venue_id=None, from_ms=observed - 1, to_ms=observed
++                ),
++            )
++            is None
++        )
++
++
++def test_old_native_history_does_not_consume_a_narrow_later_statement_budget(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    with machine_rig(tmp_path) as current:
++        created_seq, created = original_payload(current, "ORDER_MACHINE_CREATED")
++        owner = current.risk.runtime.core_writer
++        clock = owner.clock
++        assert isinstance(clock, ManualClock)
++        clock.advance_ns(NS_PER_MS)
++        assert current.risk.runtime.journal.claim_sent(current.record)
++        claimed_seq, claimed = original_payload(current, "ORDER_MACHINE_CLAIMED")
++        now_ms = clock.now_utc_ns() // NS_PER_MS
++        selection = StatementQuery(
++            book=RiskBook.LIVE, venue_id=VenueId.BINANCE, from_ms=now_ms, to_ms=now_ms + 1
++        )
++        # Literal independent oracle: exactly one retained machine plus its one
++        # genuine reservation fit two slots. Earlier observed history is excluded.
++        monkeypatch.setattr(module, "STATEMENT_MAX_ROWS", 2)
++
++        def read(reader: ReaderConnection, check: Callable[[], None]) -> None:
++            head = AuditLog(reader, clock, abort_check=check).verify_new()
++            history = StatementOrders(reader, selection, head.sequence, check)
++            assert history.project(created, created_seq) is None
++            result = history.project(claimed, claimed_seq)
++            assert result is not None
++            assert dict(result.values)["state"] == "SENT"
++            assert result.observed_utc_ns == clock.now_utc_ns()
++            assert dict(result.values)["request_audit_seq"] is not None
++
++        asyncio.run(owner.read_snapshot(read, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS))
++
++
++def test_real_kraken_guard_collar_alias_preserves_exact_request_text() -> None:
++    # Actual original guard builder, only DATA: no PRIMARY/native venue claim,
++    # signer, permission or exchange producer is created for this alias control.
++    action = Action(
++        backstop=Backstop.B2,
++        trigger=Trigger.B2,
++        role=Role.GFL,
++        venue=Venue.KRAKEN,
++        symbol="PF_XBTUSD",
++        closes=Side.LONG,
++        form=Form.CLOSE_IOC,
++        qty=Decimal("0.0037"),
++        price=Decimal("60348.125"),
++        attribution=Attribution.MARKET_BACKSTOP,
++    )
++    segment, endpoint, params = backstop_request(action, "gflL00" + "0" * 26)
++    assert (segment, endpoint) == ("KRAKEN_PF", "KR-W1")
++    assert params["limitPrice"] == "60348.125"
++    wire = WriteRequest(
++        request_id="kr-alias-data",
++        venue=VenueId.KRAKEN,
++        segment=segment,
++        endpoint_id=endpoint,
++        params=params,
++        client_id="gflL00" + "0" * 26,
++        intent_id=None,
++        envelope=None,
++    )
++    actual = module._request_values(decode(WriteRequest, encode(wire)))
++    assert actual["request_limitPrice"] == "60348.125"
++    assert actual["request_orderType"] == "ioc"
++    assert actual["request_side"] == "sell"
++    assert actual["request_price"] is None
++    assert actual["request_px"] is None

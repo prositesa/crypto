@@ -1,0 +1,25 @@
+{
+  "status": "FINAL_DRAFT_STATIC_PENDING_NOT_APPLIED",
+  "owned_paths": [
+    "src/trader/sys/service/brain_cycle.py",
+    "tests/unit/service/test_predict_only_discussion.py"
+  ],
+  "source_sha256": "ec48a95bf404ea32ec6ed59880761f86c9c1efc855ed1f3b6f0e383b703d660c",
+  "test_sha256": "ea4bc44e05da6084bc7059eea282f1a09fca79e8e9abf26d7d607239292de2e9",
+  "patch_sha256": "79a08d1527f663693cd16c77dc917e1b1e6bded1837b6a5b5f48b7ea6c5b14a8",
+  "dependencies": {
+    "tests/unit/service/paper_v3_fixture.py": "c4de6a7e6b64b70bf19f35a7626a7a68e9e2f4b6f55590419588525141bc33b8",
+    "src/trader/agent/brain/discussion_engine.py": "af7dcbc329205eda22f0da0a90e0666e43d081ca1b09b3c19f72cac1f6bbe9a6",
+    "src/trader_domain/brain_records.py": "df252d4fa6c9ae7a00c408e850617e22f7d7551a1584d0f38fd3eef5d0369517",
+    "src/trader/agent/brain/cycle.py": "e23653438d7ff963c2d2d2710a0c3d6475ed0a9f4980c6bce6b427ef1041cdc0"
+  },
+  "static": {
+    "integrated-format": 0,
+    "integrated-ruff": 0,
+    "integrated-format-check": 0
+  },
+  "compile": "PASS2",
+  "runtime": "UNRUN",
+  "B3": "resolved outcome labels OPEN; EARLY display label only covered",
+  "B16": "current-book dry_run port OPEN; not authored"
+}

@@ -1,0 +1,29 @@
+{
+  "receiver_head": "72463c7aed477ef401d90c0c20a5bafcb5dfc134",
+  "reader_patch": "12c990a97c5ca4a649f3e5b67c71c04d8a15023589a1c487c6409affb48e2da8",
+  "control_patch": "fc5cc39a509fa1b22422fe3936fd485f50e6957fc67fba6d272cccf7d1260743",
+  "paths": {
+    "src/trader/sys/service/paper_brain_authority.py": "74f1b5ad3451f1d941113ea7ac8ecedcee6a2a14ae5040b2b8af63188cbd4a12",
+    "tests/unit/service/test_paper_brain_authority.py": "701b4fbab3a9213897c7751ef94c5d3e164b4cea6f712fed8b7b45c82f87ac56",
+    "src/trader/agent/brain/call_timing.py": "f59ce1665743a69e081590c5a808224420b56aec340a1a3f1506de5b78bedebf",
+    "tests/unit/service/paper_v3_fixture.py": "e22079b6678e435b67a35869d380c9517ed62322ac050e6bbcac700f8747d9e8"
+  },
+  "runtime": "UNRUN; actual P9 Runtime _timed_answer successor required before causal selection",
+  "checks": {
+    "ruff": {
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    "format": {
+      "exit_code": 0,
+      "stdout": "4 files already formatted\n",
+      "stderr": ""
+    },
+    "strict-normal": {
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 4 source files\n",
+      "stderr": ""
+    }
+  }
+}

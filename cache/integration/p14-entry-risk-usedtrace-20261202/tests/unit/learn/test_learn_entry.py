@@ -1,0 +1,235 @@
+"""Accepted public risk-producer inputs; this is not native publication authority proof."""
+
+from __future__ import annotations
+
+from dataclasses import replace
+from decimal import Decimal
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.unit.risk.engine_support import entry_case, without_guard
+from tests.unit.risk.support import ULID_B
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.learn_entry import (
+    EntryMissingReason,
+    EntryProjectionError,
+    EntryRiskProjection,
+    project_entry,
+)
+from trader_domain.risk_evaluate import evaluate
+from trader_domain.risk_intent import OrderKind, SizingBasis, parse_intent_json
+from trader_domain.risk_records import GENESIS_HASH, content_hash, plain_object
+from trader_domain.risk_verdict import VerdictDecision, check_record
+
+if TYPE_CHECKING:
+    from tests.unit.risk.engine_support import EngineCase
+    from trader_domain.risk_intent import TradeIntent
+    from trader_domain.risk_records import RiskCheckRecord
+    from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
+
+
+D = Decimal
+
+
+def changed_intent(case: EngineCase, **updates: object) -> EngineCase:
+    original = case[0]
+    document = original.model_dump(mode="json") | updates
+    intent = parse_intent_json(canonical_bytes(document))
+    # Keep the original six immutable evaluation operands; change only the
+    # explicit intent under test, without querying a current account or clock.
+    return intent, case[1], case[2], case[3], case[4], case[5]
+
+
+def produced(
+    case: EngineCase | None = None,
+) -> tuple[TradeIntent, RiskVerdict, ApprovedOrderIntent, RiskCheckRecord]:
+    originals = entry_case() if case is None else case
+    answer = evaluate(*originals)
+    assert answer.verdict.decision in {
+        VerdictDecision.APPROVED,
+        VerdictDecision.APPROVED_CLIPPED,
+    }
+    assert answer.approval is not None
+    answer.approval.verify()
+    record = check_record(
+        originals[0],
+        answer.verdict,
+        prev_hash=GENESIS_HASH,
+        at_utc_ns=originals[1].now_utc_ns,
+    )
+    record.verify()
+    return originals[0], answer.verdict, answer.approval, record
+
+
+def test_projects_original_requested_and_approved_risk_without_using_notional() -> None:
+    intent, verdict, approval, record = produced()
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.requested_sizing_basis is SizingBasis.RISK_FRACTION
+    assert projected.requested_sizing_value == D("0.00015")
+    assert projected.requested_risk_fraction == D("0.00015")
+    assert projected.approved_risk_fraction == verdict.max_loss_fraction
+    assert projected.approved_risk_fraction != verdict.approved_notional_fraction
+    assert projected.intent_id == intent.intent_id
+    assert projected.intent_sha256 == content_hash(plain_object(intent))
+    assert projected.strategy_version_id == intent.strategy_version_id
+    assert projected.decision_id == intent.decision_id
+    assert projected.key == intent.instrument_key
+    assert projected.verdict_hash == verdict.verdict_hash
+    assert projected.approval_hash == approval.approval_hash
+    assert projected.risk_record_hash == record.record_hash
+    assert projected.risk_record_at_utc_ns == record.at_utc_ns
+    assert projected.limit_set_hash == verdict.limit_set_hash
+    assert projected.inputs_hash == verdict.inputs_hash
+    assert projected.policy_hash == verdict.policy_hash
+    assert projected.derived_hash == verdict.derived_hash
+    assert approval.provenance is not None
+    assert projected.provenance_sha256 == content_hash(plain_object(approval.provenance))
+
+
+def test_unrecorded_named_brakes_and_kelly_do_not_acquire_neutral_defaults() -> None:
+    intent, verdict, approval, record = produced()
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.multiplier_chain is None
+    assert projected.m_learn is None
+    assert projected.kelly_phase is None
+    assert projected.kelly_state_ref is None
+    assert projected.missing == (
+        EntryMissingReason.MULTIPLIER_CHAIN_NOT_RECORDED,
+        EntryMissingReason.M_LEARN_NOT_RECORDED,
+        EntryMissingReason.KELLY_PHASE_NOT_RECORDED,
+        EntryMissingReason.KELLY_STATE_REF_NOT_RECORDED,
+        EntryMissingReason.DECISION_CONTEXT_NOT_RECORDED,
+    )
+    assert projected.decision_context_sha256 is None
+
+
+def test_notional_request_stays_a_notional_request_without_a_new_risk_conversion() -> None:
+    case = changed_intent(entry_case(), sizing={"basis": "NOTIONAL_FRACTION", "value": "0.01"})
+    intent, verdict, approval, record = produced(case)
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.requested_sizing_basis is SizingBasis.NOTIONAL_FRACTION
+    assert projected.requested_sizing_value == D("0.01")
+    assert projected.requested_risk_fraction is None
+    assert EntryMissingReason.REQUESTED_RISK_REQUIRES_ORIGINAL_CONVERSION in projected.missing
+    assert projected.approved_risk_fraction == verdict.max_loss_fraction
+
+
+def test_a_clipped_original_retains_the_actual_verdict_fraction() -> None:
+    case = changed_intent(entry_case(), sizing={"basis": "RISK_FRACTION", "value": "0.01"})
+    intent, verdict, approval, record = produced(case)
+    assert verdict.decision is VerdictDecision.APPROVED_CLIPPED
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.requested_risk_fraction == D("0.01")
+    assert projected.approved_risk_fraction == verdict.max_loss_fraction
+    assert projected.approved_risk_fraction is not None
+    assert projected.approved_risk_fraction < projected.requested_risk_fraction
+
+
+def test_original_policy_hash_does_not_reconstruct_or_name_missing_factors() -> None:
+    case = changed_intent(entry_case(), sizing={"basis": "RISK_FRACTION", "value": "0.01"})
+    policy = replace(case[5], downward_multipliers=(D("0.8"), D("0.8")))
+    originals = case[0], case[1], case[2], case[3], case[4], policy
+    intent, verdict, approval, record = produced(originals)
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.policy_hash == policy.policy_hash
+    assert projected.multiplier_chain is None
+    assert projected.m_learn is None
+    assert EntryMissingReason.MULTIPLIER_CHAIN_NOT_RECORDED in projected.missing
+    assert EntryMissingReason.M_LEARN_NOT_RECORDED in projected.missing
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"sizing": {"basis": "RISK_FRACTION", "value": "0.00014"}},
+        {"entry_price": "82761.00"},
+        {"decision_id": f"dec_{ULID_B}"},
+        {"created_utc_ns": entry_case()[0].created_utc_ns + 1},
+    ],
+    ids=["size", "planned-price", "decision", "creation-time"],
+)
+def test_full_original_binding_refuses_different_content_with_the_same_intent_id(
+    updates: dict[str, object],
+) -> None:
+    originals = entry_case()
+    intent, verdict, approval, record = produced(originals)
+    changed = changed_intent(originals, **updates)[0]
+    assert changed.intent_id == intent.intent_id
+    with pytest.raises(EntryProjectionError, match="ORIGINAL_FULL_INTENT_CHANGED"):
+        project_entry(changed, verdict, approval, risk_record=record)
+
+
+def test_actual_approval_for_another_entry_is_refused_by_the_original_gate_contract() -> None:
+    intent, verdict, _approval, record = produced()
+    other = changed_intent(entry_case(), strategy_version_id="other_vol@v1.2#9f3a1c22")
+    other_intent, _other_verdict, other_approval, _other_record = produced(other)
+    assert other_intent.intent_id != intent.intent_id
+    with pytest.raises(ValueError, match="approval belongs to another verdict"):
+        project_entry(intent, verdict, other_approval, risk_record=record)
+
+
+def test_actual_verdict_from_another_original_policy_cannot_replace_the_recorded_one() -> None:
+    originals = entry_case()
+    intent, _verdict, approval, record = produced(originals)
+    policy = replace(originals[5], engine_version="other-public-risk-version")
+    other = originals[0], originals[1], originals[2], originals[3], originals[4], policy
+    _intent, other_verdict, _approval, _record = produced(other)
+    with pytest.raises(EntryProjectionError, match="ORIGINAL_VERDICT_CHANGED"):
+        project_entry(intent, other_verdict, approval, risk_record=record)
+
+
+def test_an_original_rejected_evaluation_is_not_an_entry_projection() -> None:
+    originals = entry_case()
+    intent, _verdict, approval, _record = produced(originals)
+    rejected = evaluate(*originals[:5], without_guard(originals[5]))
+    assert rejected.verdict.decision is VerdictDecision.REJECTED
+    record = check_record(
+        intent,
+        rejected.verdict,
+        prev_hash=GENESIS_HASH,
+        at_utc_ns=originals[1].now_utc_ns,
+    )
+    with pytest.raises(EntryProjectionError, match="ACCEPTED_OPENING_VERDICT_REQUIRED"):
+        project_entry(intent, rejected.verdict, approval, risk_record=record)
+
+
+def test_an_original_dry_run_never_acquires_an_entry_projection() -> None:
+    originals = entry_case()
+    intent, _verdict, approval, _record = produced(originals)
+    preview = evaluate(*originals[:5], replace(originals[5], dry_run=True))
+    assert preview.verdict.dry_run
+    assert preview.approval is None
+    record = check_record(
+        intent,
+        preview.verdict,
+        prev_hash=GENESIS_HASH,
+        at_utc_ns=originals[1].now_utc_ns,
+    )
+    with pytest.raises(EntryProjectionError, match="ACCEPTED_OPENING_VERDICT_REQUIRED"):
+        project_entry(intent, preview.verdict, approval, risk_record=record)
+
+
+def test_a_marketable_worst_price_does_not_become_a_planned_entry() -> None:
+    case = changed_intent(entry_case(), order_kind="MARKET", entry_price=None, time_in_force=None)
+    intent, verdict, approval, record = produced(case)
+    assert intent.order_kind is OrderKind.MARKET
+    assert intent.entry_price is None
+    assert approval.order_kind is OrderKind.LIMIT
+    assert approval.entry_price is not None
+    projected = project_entry(intent, verdict, approval, risk_record=record)
+    assert projected.intent_sha256 == content_hash(plain_object(intent))
+    assert record.intent["entry_price"] is None
+    assert projected.requested_risk_fraction == D("0.00015")
+    assert projected.approved_risk_fraction == verdict.max_loss_fraction
+    assert projected.kelly_phase is None
+
+
+def test_canonical_projection_round_trip_preserves_explicit_missing_data() -> None:
+    intent, verdict, approval, record = produced()
+    original = project_entry(intent, verdict, approval, risk_record=record)
+    read_back = EntryRiskProjection.from_bytes(original.canonical_bytes())
+    assert read_back == original
+    assert read_back.multiplier_chain is None
+    assert read_back.kelly_phase is None
+    assert read_back.missing == original.missing

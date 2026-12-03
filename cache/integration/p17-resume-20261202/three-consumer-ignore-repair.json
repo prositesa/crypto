@@ -1,0 +1,31 @@
+{
+  "head": "795ca2a81c4564858a37eb232e6a62e914a6bb20",
+  "files": {
+    "tests/safebox/guard/test_economic_storage_recovery.py": {
+      "before_sha256": "db0b4edd6965a2941f7a592894472eee250fe51de30372124c1c98fee8e4b4b6",
+      "after_sha256": "4c1a437d19f7037d4dd565232f18c5b616e351f9fdc68b144952ac445d6273a8",
+      "runtime_ast_sha256": "73d3726ecafb20d6de258af0cf016a93d4a3cc98a0ba0178967aa7f42ab1e439",
+      "runtime_ast_identical": true
+    },
+    "tests/safebox/guard/test_economic_state.py": {
+      "before_sha256": "f6e9cb2a39dd0d8b55679272cf0f6701627cfd0788003cf7bbcaa78548b1b8de",
+      "after_sha256": "ef39220f39177fa6cd247a062534f3a85fd87c8775227fb22ad46c1fe415f24d",
+      "runtime_ast_sha256": "797b5e504cf5c953ab0b266f4f210564b18d3b22abf0859fe2a5cc6cbb789c95",
+      "runtime_ast_identical": true
+    }
+  },
+  "scope": "Exactly3 unused arg-type ignore comments removed from2 direct FakeGuardReader consumers.",
+  "rca": "The previous return-only FakeGuardReader.read contract repair makes these3 old ignores unnecessary. Actual call arguments, fixtures, executable AST and oracles are unchanged.",
+  "checks": {
+    "runtime_ast": "IDENTICAL both files",
+    "exact_delta": "PASS: after bytes equal before with exactly the3 comments removed",
+    "ruff": "PASS2 --no-cache",
+    "format": "PASS2 --no-cache",
+    "mypy": "PASS2",
+    "compile": "PASS2",
+    "diff_check": "PASS",
+    "tests": "UNRUN"
+  },
+  "boundaries": "No fakes.py, other ignores, source/helper, frozen aac, runtime, Git stage/commit/sync or test execution changes."
+}
+

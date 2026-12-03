@@ -1,0 +1,121 @@
+{
+  "utc": "2026-12-02T22:02:40.798592+00:00",
+  "base": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+  "claim_head": "af22602a82dfd7b1040999120cd835662b31930e",
+  "claim_pushed": true,
+  "root": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase19-exit-registration\\CRYPTO",
+  "test_scope": [
+    "tests/unit/config/test_phase19_exit_registration.py"
+  ],
+  "test_sha256": "1a9b16590247ee21a985e37daa72934c2a6836d7de25ed7dfd613db6f15f129f",
+  "expected_names": [
+    "data_volume_create_pass",
+    "durability_failure_pass",
+    "power_records_pass",
+    "resume_protocol_pass",
+    "supervisor_restart_pass",
+    "snapshot_restore_pass",
+    "guard_notice_pass",
+    "kill_restart_coverage_pass",
+    "portal_recovery_pass",
+    "drill_pass_fraction",
+    "selected_projects_reconciled",
+    "final_train_integrated_acceptance_pass",
+    "merge_release_sync_cleanup_pass",
+    "regression_green",
+    "docs_updated",
+    "user_approval"
+  ],
+  "expected_source": "literal test-owned tuple; no subject constant, report parser or monkeypatch registration",
+  "ast": "PASS",
+  "compile": "PASS: test and unapplied keys candidate only; no imports or product execution",
+  "test_functions_source": 10,
+  "keys_offer": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\phase19-exit-registration-keys.patch",
+    "sha256": "1eb73b22461a02f150d742645b0077523ff724b42c456c50380af5a341b0820e",
+    "base_blob": "99b009c8b1fcea79ff28f72d30cbb8d217c6d458",
+    "base_sha256": "64a8781a8b98ae87fcee439775fb5d0ad803f9b4c1a19ee981325b6bc62c3de9",
+    "candidate_sha256": "6f3fe3879033023ec480dd5de89b44ba1bb2da8c7f9225d03811ec94d14e2322",
+    "state": "UNAPPLIED: exact keys19 tuple plus map19 only, pending P6 release"
+  },
+  "checks": [
+    {
+      "label": "ruff",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "check",
+        "--no-cache",
+        "tests/unit/config/test_phase19_exit_registration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "label": "ruff-format",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/ruff.exe",
+        "format",
+        "--check",
+        "--no-cache",
+        "tests/unit/config/test_phase19_exit_registration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "1 file already formatted\n",
+      "stderr": ""
+    },
+    {
+      "label": "mypy",
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\exit-registration-offer\\mypy-cache",
+        "tests/unit/config/test_phase19_exit_registration.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 1 source file\r\n",
+      "stderr": ""
+    },
+    {
+      "label": "keys-patch-apply-check-only",
+      "command": [
+        "git",
+        "apply",
+        "--check",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\phase19-exit-registration-keys.patch"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    },
+    {
+      "label": "diff-check",
+      "command": [
+        "git",
+        "diff",
+        "--check"
+      ],
+      "exit_code": 0,
+      "stdout": "",
+      "stderr": ""
+    }
+  ],
+  "runtime": "UNRUN: no pytest/Linux/probes/SSH/sync; keys19 absent on actual frozen source",
+  "limitation": "Registration-dependent controls intentionally require adoption of the separate keys19 hunk; static PASS is not behavioral or phase acceptance. Synthetic all-True inputs write no phase_gate rows or LIVE authority.",
+  "test_head": "ef2eab29673f618cc7579cc1c7ee21dca12d408b",
+  "status": "",
+  "changed_paths": [
+    "docs/HANDOFF.md",
+    "tests/unit/config/test_phase19_exit_registration.py"
+  ],
+  "test_patch": {
+    "path": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\owner-offers\\phase19-exit-registration-test.patch",
+    "sha256": "8ae8e1a25d46853a48891fb86f9f2e3b0b4091f539f3a237b70e58b178ffe946",
+    "scope": [
+      "tests/unit/config/test_phase19_exit_registration.py"
+    ]
+  }
+}

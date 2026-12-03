@@ -1,0 +1,48 @@
+{
+  "schema": "p17.portal-c9d8-receipt-metadata-child.v1",
+  "status": "RECONCILE_INPUT_ONLY_NO_LAUNCH_NO_QUALIFICATION",
+  "canonical_composition_parents": {
+    "qualify.py": {
+      "sha256": "1c77adb7ee7fda6e12426556f2b7a5b24b9c5edd384380e4882174de0932a6c5",
+      "bytes": 108360,
+      "role": "CURRENT_READ_ONLY_COMPOSITION_PARENT_NOT_INVOCATION_GRANTED"
+    },
+    "run_with_receipt.py": {
+      "sha256": "11b80bd44d2ecc0471125469c08ba1a318247533b233529ea2f9d1560865e274",
+      "bytes": 44623,
+      "role": "CURRENT_READ_ONLY_COMPOSITION_PARENT_NOT_INVOCATION_GRANTED"
+    }
+  },
+  "capture": {
+    "capture_commit": "496ec8b8147a05e0074b2e9823ab673aaf8c4971",
+    "capture_tree": "151474d1069e5115047f5e9978a5bbbebb610afe",
+    "capture_commit_role": "INPUT_PROVENANCE_ONLY_NOT_A_FUTURE_HEAD_EQUALITY_GATE",
+    "future_frozen_head": "Captured separately by original qualifier/receipt.ident at each clean detached invocation before the full pre-gate",
+    "required_same_invocation_identity": "before/after HEAD/tree/tracked identity unchanged; summary.head equals that invocation receipt.before.head",
+    "backend_only_future_commits": "May reuse this input hash association when every relevant tracked regular input byte remains identical; the future invocation still needs its own actual frozen HEAD/full pre-gate/receipt",
+    "forbidden_substitutions": [
+      "No old58f64/5bb runtime qualification",
+      "No summary.head forced to capture496 across future backend-only commits",
+      "No old635ce7/2bc349 canonical invocation"
+    ]
+  },
+  "expected_component_tags": {
+    "node": "PORTAL_V2_NODE_CONTRACTS_ONLY",
+    "browser": "PORTAL_V2_BROWSER_ONLY"
+  },
+  "pytest_leg_accepted": false,
+  "phase_accepted": false,
+  "required_future_fields": [
+    "actual clean detached frozen before/after identity and full pre-gate receipt",
+    "actual selected case/source input hashes and current composed profile/helper/Dockerfile hashes",
+    "actual image identity/platform and actual terminal reports/session/container cleanup",
+    "actual source/summary/receipt archive byte readback; no old58 credit"
+  ],
+  "source_head_schema_assessment": {
+    "browser_runtime": "_portal_v2_inputs derives relevant inputs; terminal binds actual run.before.head, not5bb",
+    "node_runtime": "profile_at/terminal do not compare informational profile.source_head; terminal binds actual run.before.head",
+    "old_browser_controller": "SOURCE_HEAD5bb+fc5 immutable record is sealed fixture metadata; new association required",
+    "valid_work_defect_if_added": "Rejecting an unchanged relevant input set solely because future backend-only HEAD differs from capture496 would be a new invalid-work refusal; leave CODE to reconcile"
+  },
+  "one_code_writer": "p17_reconcile/P6; no workflow code in this packet"
+}

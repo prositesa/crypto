@@ -1,0 +1,58 @@
+{
+  "status": "CACHE_PROPOSAL_BLOCKED_ON_ORIGINAL_PORTS_NOT_APPLIED",
+  "source_head": "7f0cf8417d819c3a0268d98570f7ffe727c59f2f",
+  "donor": "71e08e9c620b63d22478daad857c0cfa9dd10a95",
+  "donor_patch_sha256": "46637f4b5e32fc7cb4721225aa8bce0bf75f9558ed8662db75314456a308f415",
+  "path": "src/trader_dash/app.py",
+  "old_sha256": "1040a7ea0d3d3865ec014f0500253a96b5fd6ead5893960c0a1521724798e4e2",
+  "new_sha256": "cbfcda3ad09f6aa595f342aec9335179f4f2fc230057fa7b2ad82b3f5a476089",
+  "patch_sha256": "2b809950f0506ee0aaacf2a09efc7142cec88f8a7b5312f45aca1e0185a80d89",
+  "static": {
+    "format": 0,
+    "ruff": 1,
+    "format-check": 0
+  },
+  "compile": "PASS",
+  "normal_import": "BLOCKED actual imports/ports absent; no stubs/shadow",
+  "runtime": "UNRUN",
+  "changed_functions": [
+    "lifespan"
+  ],
+  "binding_order": [
+    "actual custody",
+    "PortalSecurity(same custody)",
+    "PortalPairingServer(same custody)",
+    "PortalCoreClient(same protected path)",
+    "PromotionDeviceRevoker(same custody,same client) enables durable fencing through original client",
+    "same pairing.bind_promotion_revoker before start",
+    "existing HTTP/seal/start/observer/cleanup unchanged"
+  ],
+  "missing_portal_paths": [
+    "src/trader_dash/_device_state.py",
+    "src/trader_dash/devices.py",
+    "src/trader_dash/pairing.py",
+    "src/trader_dash/promotion_revocation.py",
+    "src/trader_dash/core.py reducing-only methods",
+    "src/trader_domain/promotion_revocation.py"
+  ],
+  "core_blocker": "Donor _promotion_revocation_frame reads self._promotion_approval.revocations. Current Core lacks approval and fence binding. P6 must release independent same fence binding/dispatch/close with missing-handler HOLD; do not adopt b967 Admin/DB/HUMAN scaffold.",
+  "no_authority": "No approval issuer/pairing source/grant/DB adoption; missing source remains unavailable",
+  "existing_controls": {
+    "tests/unit/dash/test_promotion_revocation.py::test_original_sync_revoke_and_reopen_cannot_acknowledge_pending_drain": "donor real custody debt/reopen; no factory proof",
+    "tests/unit/dash/test_promotion_revocation.py::test_native_wrong_ack_nonce_leaves_original_debt_and_never_finishes_revoke": "donor actual socket wrong ACK; needs reducing closure; no successful drain claim",
+    "tests/unit/dash/test_promotion_revocation.py::test_original_unpair_entry_without_native_drain_adapter_returns_no_success": "donor actual unpair HOLD without adapter"
+  },
+  "new_controls_plan": [
+    "Factory resource fixture: inject only actual preopened custody fixture path; keep actual PortalCoreClient/PortalPairingServer constructors, before real start failure verify durable fencing via reopen and original cleanup. Native PairUnix success not claimed.",
+    "After independent Core port release: actual Core socket/client/same custody unpair while original effect publisher pending; no ACK until original FULL drain; failure retains pending revision/reopen debt; cancellation cleanup visible. Existing original deadline only."
+  ],
+  "affected_existing": [
+    "tests/unit/dash/test_app.py",
+    "tests/unit/dash/test_devices.py",
+    "tests/unit/dash/test_pairing.py",
+    "tests/unit/dash/test_security.py",
+    "tests/unit/dash/test_core.py",
+    "tests/unit/service/test_server.py"
+  ],
+  "scope": "app-only content patch ready; coupling source controls held rather than fake unavailable ports"
+}

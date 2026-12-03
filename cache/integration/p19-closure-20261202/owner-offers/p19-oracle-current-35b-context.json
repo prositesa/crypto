@@ -1,0 +1,47 @@
+{
+  "schema_version": 1,
+  "frozen_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+  "runtime_executed": false,
+  "canonical_helper_changed": false,
+  "read_module_keys_are_real_module_names": true,
+  "modules": [
+    {
+      "read_module_key": "tests.unit.sys.power.test_power_start",
+      "path": "tests/unit/sys/power/test_power_start.py",
+      "git_blob": "b41c327073d23b55a664273d78ddb2a339e45cf9",
+      "sha256": "a8cd62dc331326f9239c8e8cb6261c9bb3810fe6ee766114e6e12751f5ad6cc7",
+      "bytes": 52131
+    },
+    {
+      "read_module_key": "trader.sys.power.power_start",
+      "path": "src/trader/sys/power/power_start.py",
+      "git_blob": "dbe523e2cf0ede20efef4785a7b99f77fe640203",
+      "sha256": "936407524684ae6afad188cc85246e7590b3fc4465570370971f8fcea5ead67f",
+      "bytes": 19019
+    },
+    {
+      "read_module_key": "trader.sys.power.restart",
+      "path": "src/trader/sys/power/restart.py",
+      "git_blob": "bff962bf6ff51b4033d7847d8667aa4a2382b118",
+      "sha256": "6522d04e646a09b500cc2e4715f12f5495661eaf51a5db749268b3977a1b7b30",
+      "bytes": 2824
+    },
+    {
+      "read_module_key": "trader_domain.power_evidence",
+      "path": "src/trader_domain/power_evidence.py",
+      "git_blob": "d1b4b6356e32b65bddb954f721dcea03865403c6",
+      "sha256": "202a4a738c1043f765f69ecb8004265a90e5524f8b38a7c6d22af60aeb74f343",
+      "bytes": 5454
+    }
+  ],
+  "primary_observation": {
+    "test": "test_the_reason_set_is_closed_and_partitioned_by_step",
+    "path": "tests/unit/sys/power/test_power_start.py",
+    "line": 1017,
+    "actual_live_cb734_finding": "unpinned subject constant trader.sys.power.power_start.STOP_REASONS in fixture/row/oracle",
+    "expected_combined_oracle_finding": [],
+    "reason": "The own symbolic string Enum class, closed finite frozenset constants and legacy explicit reexports were extracted without changing their definitions. This is not a name waiver or runtime counterfeit fence."
+  },
+  "dependency_packet": "owner-offers/p17-pure-recovery-data.json",
+  "use": "P12 reads exact Git objects and original module closure; preserve existing276 controls. If candidate6923 fails current context, report measured firstcause before algorithm changes; no adoption or Linux success inferred."
+}

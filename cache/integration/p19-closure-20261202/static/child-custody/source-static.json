@@ -1,0 +1,58 @@
+{
+  "parent_head": "35b63eaf3776d05e91eba8e8a0510e0758a555fc",
+  "tests_executed": false,
+  "qualifying_runtime_result": false,
+  "ast_and_compile": "PASS",
+  "hashes": {
+    "tests/unit/store/test_market_staging_custody.py": "2342d535022b41ff6cde73aeff58b715eafe000624cc2d00fb1099feefba228d",
+    "tests/unit/store/test_recovery_observation.py": "eee779c305607ff69105ec35b8ee15fd1c80d0cbe21acb7d8e362e81c1cf8c5d"
+  },
+  "checks": [
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\child-custody\\ruff-cache",
+        "tests\\unit\\store\\test_market_staging_custody.py",
+        "tests\\unit\\store\\test_recovery_observation.py"
+      ],
+      "exit_code": 0,
+      "stdout": "All checks passed!\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:\\Users\\NSDAA\\CRYPTO\\.venv\\Scripts\\ruff.exe",
+        "format",
+        "--check",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\child-custody\\ruff-cache",
+        "tests\\unit\\store\\test_market_staging_custody.py",
+        "tests\\unit\\store\\test_recovery_observation.py"
+      ],
+      "exit_code": 0,
+      "stdout": "2 files already formatted\n",
+      "stderr": ""
+    },
+    {
+      "command": [
+        "C:/Users/NSDAA/CRYPTO/.venv/Scripts/mypy.exe",
+        "--strict",
+        "--follow-imports=silent",
+        "--no-incremental",
+        "--cache-dir",
+        "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p19-closure-20261202\\static\\child-custody\\mypy-cache",
+        "tests\\unit\\store\\test_market_staging_custody.py",
+        "tests\\unit\\store\\test_recovery_observation.py"
+      ],
+      "exit_code": 0,
+      "stdout": "Success: no issues found in 2 source files\n",
+      "stderr": ""
+    }
+  ],
+  "head": "1c4eca84fb7fd5f3b0475e74fdc34ecbe004d394",
+  "source_commit": "7cd92772fcf2cf34709a41286a933622efff1a9e",
+  "scope_release": "finished helper claim removed; full diff from35b contains only2 tests",
+  "ast_impact_proof": "full AST equal after named subprocess->run_owned invocation/import transformation; compile/assertions/child constants unchanged"
+}

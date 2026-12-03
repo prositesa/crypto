@@ -37,8 +37,12 @@ from trader_domain.promotion_approval import (
     decode_packet,
     packet_bytes,
 )
+from trader_domain.promotion_pairing import NativeApprovalConfirmationV2, decode_confirmation
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
+    from trader.sys.service.promotion_pairing import NativePromotionPairingFactory
     from trader_domain.clock import Clock
 
 _CREDENTIALS = struct.Struct("3i")
@@ -111,10 +115,46 @@ class NativePromotionApproval:
     """
 
     def __init__(
-        self, publisher: ApprovalPublisher, *, pairing: OriginalPairingSource | None
+        self,
+        publisher: ApprovalPublisher,
+        *,
+        pairing: OriginalPairingSource | None,
+        native_pairing: NativePromotionPairingFactory | None = None,
+        revocations: PromotionRevocationFence | None = None,
     ) -> None:
+        if native_pairing is not None and (pairing is not None or revocations is None):
+            raise ValueError("PROMOTION_NATIVE_SHARED_FENCE_REQUIRED")
+        if revocations is not None and revocations.clock is not publisher.clock:
+            raise ValueError("PROMOTION_ORIGINAL_CLOCK_REQUIRED")
         self.publisher, self.pairing = publisher, pairing
-        self.revocations = PromotionRevocationFence(publisher.clock)
+        self.native_pairing = native_pairing
+        self.revocations = (
+            revocations if revocations is not None else PromotionRevocationFence(publisher.clock)
+        )
+
+    def _confirmation(self, raw: bytes) -> ApprovalConfirmation | NativeApprovalConfirmationV2:
+        if self.native_pairing is not None:
+            return decode_confirmation(raw)
+        legacy = decode_packet(raw)
+        if not isinstance(legacy, ApprovalConfirmation):
+            raise ApprovalSessionRefusedError
+        return legacy
+
+    def _source(
+        self,
+        confirmation: ApprovalConfirmation | NativeApprovalConfirmationV2,
+        current: Callable[[], None],
+        deadline_ns: int,
+    ) -> OriginalPairingSource:
+        if self.native_pairing is not None:
+            if not isinstance(confirmation, NativeApprovalConfirmationV2):
+                raise ApprovalSessionRefusedError
+            return self.native_pairing.bind(
+                confirmation, clock=self.publisher.clock, current=current, deadline_ns=deadline_ns
+            )
+        if self.pairing is None:
+            raise ApprovalSessionRefusedError
+        return self.pairing
 
     async def serve(
         self,
@@ -125,7 +165,8 @@ class NativePromotionApproval:
     ) -> None:
         credentials = _credentials(peer)
         pairing = self.pairing
-        if pairing is None:
+        native_pairing = self.native_pairing
+        if pairing is None and native_pairing is None:
             # The current repository has no accepted native source for this
             # effect-point revocation read. Keep that composition gap explicit.
             writer.write(
@@ -138,7 +179,6 @@ class NativePromotionApproval:
             async with asyncio.timeout(EFFECT_BUDGET_NS / _NS_PER_SECOND):
                 await writer.drain()
             return
-        pairing_source: OriginalPairingSource = pairing
         clock = self.publisher.clock
         deadline_ns = clock.monotonic_ns() + EFFECT_BUDGET_NS
         session_id, nonce = os.urandom(16).hex(), os.urandom(32).hex()
@@ -170,11 +210,10 @@ class NativePromotionApproval:
                 current()
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 body = await reader.readexactly(frame_length(header))
-                confirmation = decode_packet(header + body)
+                confirmation = self._confirmation(header + body)
                 current()
                 if (
-                    not isinstance(confirmation, ApprovalConfirmation)
-                    or confirmation.session_id != session_id
+                    confirmation.session_id != session_id
                     or not hmac.compare_digest(confirmation.nonce, nonce)
                     or confirmation.intent_sha256 != start.intent.body_sha256
                 ):
@@ -182,7 +221,13 @@ class NativePromotionApproval:
                 # A second confirmation is never consumed or admitted. No capability
                 # is returned to the caller or retained after this invocation.
                 admitted_confirmation = confirmation
-                effect.admit(confirmation.device_digest)
+                revision = (
+                    confirmation.pairing.custody_revision
+                    if isinstance(confirmation, NativeApprovalConfirmationV2)
+                    else None
+                )
+                effect.admit(confirmation.device_digest, custody_revision=revision)
+                pairing_source = self._source(confirmation, current, deadline_ns)
                 admission_taken = False
 
                 class CurrentAdmission:

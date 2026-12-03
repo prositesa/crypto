@@ -1,0 +1,83 @@
+{
+  "status": "SOURCE_READY_STATIC_ONLY_UNCOMMITTED",
+  "observed_head": "539d152179c8f89e3f44b902dd95b2e58dfa0e42",
+  "file": {
+    "path": "tests/unit/dash/test_http_recovery.py",
+    "sha256": "191588f7c9f6f37ec09e353698f59c2aee2d8cf77eef671cce2440c9ab52ca15",
+    "bytes": 10942,
+    "controls": [
+      "test_closed_get_path_default_and_percent_encoded_native_limit_are_projected",
+      "test_cursor_token_retains_independent_native_bytes_and_allows_resource_reduction",
+      "test_malformed_duplicate_unowned_and_oversized_raw_selectors_are_refused",
+      "test_cursor_json_must_be_closed_native_and_exactly_canonical",
+      "test_original_client_decoder_and_http_projection_preserve_decimal_large_integer_and_nulls",
+      "test_original_refusal_family_code_and_detail_have_distinct_http_status",
+      "test_http_and_actual_core_decoder_reject_foreign_request_or_query_correlation",
+      "test_original_core_response_branch_refuses_foreign_families_and_malformed_known_family",
+      "test_complete_http_wrapper_exact_edge_and_extra_byte_refuse_without_truncation"
+    ]
+  },
+  "patch_sha256": "8de338b4cc909b0717c2d4281f73c75c87235f0fa35cf0615f8c0749104fa623",
+  "working_source_dependencies": [
+    {
+      "path": "src/trader_dash/portal_recovery_http.py",
+      "working_sha256": "a3141176e7899cc0bb2fee014334d2046ac814753bd75eb3a99d4f17f3e72ea7",
+      "working_equals_git": false
+    },
+    {
+      "path": "src/trader_dash/core.py",
+      "working_sha256": "2abd03c3acea45ff084bbd6fbbe0e4230806fdc0de8f8a4d7100f2bc3650796d",
+      "working_equals_git": false
+    },
+    {
+      "path": "src/trader_domain/portal_recovery_wire.py",
+      "working_sha256": "65d776b0f4d1412d34932d2efe47a919e7eaeaaa1a9963e844ec1fe172e8ee29",
+      "working_equals_git": true
+    },
+    {
+      "path": "src/trader_domain/recovery_record.py",
+      "working_sha256": "534a50316dbda358bc3e6375bb77a11677dd2fea8201145637e024d52e20cc39",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/domain/test_portal_recovery_wire.py",
+      "working_sha256": "e15a559a3f91540a6f79d1b79881d45b7f0e6f4cf834795a1befc38ec701d140",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_reads.py",
+      "working_sha256": "ca63190a84f8f30853042406ff267e8b47eceb173bba70f91ad6aef6376728d2",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_learning.py",
+      "working_sha256": "c866169c5152c0cee29ab18fe55f020cbcf580e6892889c1eae9a2e8dc84768c",
+      "working_equals_git": true
+    },
+    {
+      "path": "tests/unit/dash/test_http_accounts.py",
+      "working_sha256": "4308a0a9493b3b13d21fcf6f8a08abb7d7e888f729d391894293adca57dc6c58",
+      "working_equals_git": true
+    }
+  ],
+  "scope": "Pure original HTTP query/response helpers and actual PortalCoreClient _read_response family decoder. Original wire/L0 observation DTOs are public protocol DATA, not producer/admission acceptance.",
+  "coverage": [
+    "Independent canonical cursor bytes/base64 token, dual cut and native continuation pair; request limit can reduce1..64 at same cut.",
+    "Duplicate/encoded-duplicate/malformed/oversized query, noncanonical/duplicate cursor JSON, int64/hash/bool cursor bounds.",
+    "Original L0 exact Decimal, arbitrary nested large integer, None vs known empty through actual _read_response plus HTTP wrapper.",
+    "Explicit SOURCE_UNAVAILABLE503, CURSOR_CHANGED409, PEER_REFUSED403, LIMIT413 and BAD_REQUEST400, with closed original refusal family.",
+    "Actual Core helper rejects foreign account/learning responses, wrong request/query, malformed known recovery family, request-as-reply and trailing bytes.",
+    "Measure actual complete HTTP wrapper envelope, exact262144 positive and one-byte-over LIMIT while both original Core frames still fit; original facts retained without truncation."
+  ],
+  "static": {
+    "compile": "PASS1",
+    "ruff_check": "PASS1 --no-cache",
+    "ruff_format": "PASS1 --no-cache --check",
+    "mypy": "PASS1 configured strict --no-incremental --cache-dir nul --follow-imports=silent",
+    "whitespace": "PASS1",
+    "tests": "UNRUN",
+    "runtime": "UNRUN"
+  },
+  "open": "Root owns original repository/API positive and shared Core/GET/source composition. Shared recovery permission row absent at inspection; API honestly returns SOURCE_UNAVAILABLE. No paired ASGI/native CoreServer/factory/producer acceptance is claimed by these pure tests.",
+  "execution": "Only the named new test path written. No production source changes, tests, runtime, Windows product behavior, Linux, Node, SSH, Docker, Git writes, stage or sync."
+}

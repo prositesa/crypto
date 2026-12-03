@@ -1,0 +1,51 @@
+compile2 PASS
+CHECK ruff 1
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_local_v1_charter_hold.py:140:13
+    |
+138 |                 detail,
+139 |             )
+140 |             assert result.output_json is None and result.exit_code is None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+141 |             assert encode_frame(LinkFrame(LinkVerb.CALL_INVOKE, native)) == original_bytes
+142 |             with pytest.raises(ValueError, match="replay"):
+    |
+help: Break down assertion into multiple parts
+    |
+139 |             )
+    -             assert result.output_json is None and result.exit_code is None
+140 +             assert result.output_json is None
+141 +             assert result.exit_code is None
+142 |             assert encode_frame(LinkFrame(LinkVerb.CALL_INVOKE, native)) == original_bytes
+    |
+
+pytest-composite-assertion: [*] Assertion should be broken down into multiple parts
+   --> tests\unit\brain\test_local_v1_charter_hold.py:173:13
+    |
+171 |                 "local_request",
+172 |             )
+173 |             assert result.output_json is None and result.exit_code is None
+    |             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+174 |             assert not backend.cleanup_failed
+175 |         finally:
+    |
+help: Break down assertion into multiple parts
+    |
+172 |             )
+    -             assert result.output_json is None and result.exit_code is None
+173 +             assert result.output_json is None
+174 +             assert result.exit_code is None
+175 |             assert not backend.cleanup_failed
+    |
+
+Found 2 errors.
+[*] 2 fixable with the `--fix` option.
+
+
+CHECK ruff 0
+2 files already formatted
+
+
+CHECK mypy 0
+Success: no issues found in 2 source files
+

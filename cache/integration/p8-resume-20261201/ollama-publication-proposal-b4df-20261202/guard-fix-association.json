@@ -1,0 +1,80 @@
+{
+  "scope": "CORRECTIVE_PROPOSAL_ONLY_NOT_APPLIED_NOT_QUALIFIED",
+  "root_base": "b4df288e3027033af83cfaa3932cf1a7f56f43a1",
+  "target": "deploy/router/brain_startup.py::parse_version",
+  "original3_unchanged": {
+    "root-source-proposal.patch": "4923f3a1378fb15b81cbe3dac06449cd58bac266e24a5c2c56b0b5e02468a988",
+    "source-pins-and-lifecycle.json": "51f6860601c6fe0738be0fe3368502401a6beb23033cbec5d3e36f37fd6e6aaf",
+    "startup-publication.py.txt": "dcc1e6ee7856baec2e8dc7afc8ccae862647638c0fc74e7bf9181ec9ae787d8d"
+  },
+  "before_reconstructed_proposal_sha256": "1ea71d10ee467464b1f7e99974ae8229efbd5ec0029e1c728c7ea7ada2065521",
+  "after_guard_correction_sha256": "fa63b35513c87ca0ac11299f94adc622133c0eb7ea704fe462f94b7c9230fe8f",
+  "correction": "Add exact-bytes/nonempty/64KiB guard before Ollama branch; retain old common pattern/type/length guard and existing StartupHeldError(CLI_VERSION_UNOBSERVED) mapping.",
+  "review_P2": "Ollama bypassed common validation: None can raise AttributeError and bytearray can be accepted.",
+  "static": {
+    "compile_before_after": "PASS2 in-memory; no module imports or product function execution",
+    "whole_module_AST": "EXACT after removing added guard only",
+    "direct_DATA": "10 synthetic public inputs evaluated only against new guard predicate; not product runtime/pytest",
+    "cases": [
+      {
+        "name": "none",
+        "guard_refuses": true
+      },
+      {
+        "name": "bytearray",
+        "guard_refuses": true
+      },
+      {
+        "name": "memoryview",
+        "guard_refuses": true
+      },
+      {
+        "name": "text",
+        "guard_refuses": true
+      },
+      {
+        "name": "empty",
+        "guard_refuses": true
+      },
+      {
+        "name": "oversize",
+        "guard_refuses": true
+      },
+      {
+        "name": "bytes_subclass",
+        "guard_refuses": true
+      },
+      {
+        "name": "valid_client_lines",
+        "guard_refuses": false
+      },
+      {
+        "name": "exact_cap",
+        "guard_refuses": false
+      },
+      {
+        "name": "one_byte",
+        "guard_refuses": false
+      }
+    ]
+  },
+  "write_race": {
+    "status": "OPEN_REQUIRED_BEFORE_ROOT_ACCEPTANCE",
+    "location": "startup-publication.py.txt::_PublicationBirth.write lines113-115",
+    "actual_window": "_target identity comparison then os.replace; a foreign target can appear/change between those operations.",
+    "custody_limit": "Birth FD/dirfd/tempname proves continuously owned inode custody only, not sole-writer exclusion. Post-replace own-inode check cannot recover an overwritten foreign target.",
+    "missing_contract": "An actual sole-publisher barrier/owned publication lane covering prepare/check/replace is not implemented or proved. Root acceptance stays HELD pending executable serialization/ownership and foreign-race preservation.",
+    "no_false_fix": "No flock, caller boolean, placeholder permission or race-safety claim added."
+  },
+  "patch": {
+    "file": "guard-fix.patch",
+    "bytes": 503,
+    "sha256": "ace997eb525d94bfc2e36b12d8be2f2d2ba69cd27de47cf65fc949864e2ec877"
+  },
+  "limits": [
+    "Original three canonical artifacts immutable; no whole-source duplicate written",
+    "No tracked Root source or frozen V1hold5b edit",
+    "No product runtime/pytest/Linux/SSH/jobs/sync",
+    "Original exec/inherited-FD, Runner-reader, profile/SPECS/Hproducer gaps remain OPEN"
+  ]
+}

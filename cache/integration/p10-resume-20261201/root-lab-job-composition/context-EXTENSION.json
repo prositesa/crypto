@@ -1,0 +1,47 @@
+{
+  "schema": "p10.root-lab-context-extension.v1",
+  "source_branch": "codex/p10-lab-context-e4de",
+  "before": {
+    "commit": "29c16334e90ae45b0ff62714ebb0ab901ba5e3fe",
+    "blob": "2f8167d89c583708a3cb19abf27252dd6d84a848",
+    "bytes": 29778,
+    "sha256": "1327178d88d2f0384ddf768676818d9371f740d031acfbb1a9472f1cdd5b1c3c"
+  },
+  "after": {
+    "commit": "a9d67e441eb6db231b75f77a34d09764d81d5301",
+    "blob": "6b1e34c3aa57f80528eeb6e0c5fdc09ba17a5693",
+    "bytes": 29818,
+    "sha256": "fc5c809eead25bd1459f5e6ac06198e335d755a1a1ca35f841aab2356d77820a"
+  },
+  "tree": "b73466c64d54657d45f8039d304d1f860365edfb",
+  "source_paths": [
+    "scripts/deploy/build_image_context.py"
+  ],
+  "added_router_files": [
+    "lab_job.py",
+    "lab_sandbox.py"
+  ],
+  "patch": {
+    "name": "context-29c16334-to-a9d67e441eb6.patch",
+    "bytes": 445,
+    "sha256": "884f767a5d68bf6f83738a36d7975dd7ee076acaa70504defc65d49c1ae3d806"
+  },
+  "original_manifest": {
+    "name": "MANIFEST.json",
+    "sha256": "9106ca7e0de419aaf48d8ee11594e81433c4ab7f7b8bbb9272f756312fd12cac"
+  },
+  "sandbox_extension": {
+    "name": "sandbox-EXTENSION.json",
+    "sha256": "eacf73d2f689676618a5816e1628f767ea55708e7c84fd809edf42a50943364a"
+  },
+  "review": "SAME_REVIEW_SOURCE_C0_CLOSED0",
+  "static": "compile/Ruff/check/format/mypy/diff-check passed; removal of exactly two tuple literals restores complete before AST",
+  "tests": "UNRUN",
+  "runtime": "OPEN",
+  "open": [
+    "Final composed IMAGE/kernel hashes and Linux qualification",
+    "MODEL_INFERENCE two-FIFO NoNet profile for FinBERT/Chronos",
+    "Actual CPU dependency locks/assets/native runtime admission"
+  ],
+  "composition": "P6 composes named content with its current IMAGE/P8 source; no whole-file replacement"
+}

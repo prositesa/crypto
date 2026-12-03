@@ -1,0 +1,1017 @@
+diff --git a/deploy/router/Dockerfile b/deploy/router/Dockerfile
+index 1468a133472047fed62eeb9d7a3c99dadf2cc55f..f0b7735fd10897a7e87c617924c09cc9bde4521e 100644
+--- a/deploy/router/Dockerfile
++++ b/deploy/router/Dockerfile
+@@ -73,7 +73,7 @@ RUN set -eux; \
+     install -d -m 0700 -o deploy -g deploy /home/deploy; \
+     install -d -m 0700 -o lab -g lab /home/lab
+ 
+-COPY --chmod=0644 supervisor.py supervisor_image.py lab_job.py /usr/local/lib/trader-vps/
++COPY --chmod=0644 supervisor.py supervisor_image.py lab_job.py lab_sandbox.py /usr/local/lib/trader-vps/
+ # Original L10 namespace imports stay available under isolated Python -I.
+ RUN install -d -m 0755 -o root -g root /opt/trader \
+     /usr/local/lib/python3.14/site-packages/deploy/router
+diff --git a/deploy/router/lab_sandbox.py b/deploy/router/lab_sandbox.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..345ee7a6d44eedbf9b6d129d8bcda8cc71e948d6
+--- /dev/null
++++ b/deploy/router/lab_sandbox.py
+@@ -0,0 +1,239 @@
++# Existing deploy leaves use the original namespace layout without an initializer.
++# ruff: noqa: INP001
++"""Native syscall restriction for the original pipe-only BACKTEST child.
++
++Call in that child after its owner establishes no_new_privs and before exec.
++This leaf creates no process, changes no identity/limits and makes no readiness
++claim. It denies socket operations, including AF_UNIX; Fin must not use it.
++File permissions, clear groups, closed inherited FDs and read-only source remain
++the original owner's obligations. Ordinary read/write on an inherited socket
++would still work; this is not a filesystem, database or mount boundary.
++"""
++
++from __future__ import annotations
++
++import ctypes
++import errno
++import os
++import sys
++from dataclasses import dataclass
++from typing import Final, Literal
++
++# Filter semantics and inheritance:
++# https://docs.kernel.org/userspace-api/seccomp_filter.html
++# Native syscall numbers (Linux UAPI, v6.12; AArch64 uses asm-generic numbering):
++# https://github.com/torvalds/linux/blob/v6.12/arch/x86/entry/syscalls/syscall_64.tbl
++# https://github.com/torvalds/linux/blob/v6.12/arch/x86/include/uapi/asm/unistd.h
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/asm-generic/unistd.h
++# https://github.com/torvalds/linux/blob/v6.12/scripts/syscall.tbl
++# Arches = ELF machine | __AUDIT_ARCH_64BIT | __AUDIT_ARCH_LE; structures/constants:
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/audit.h
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/elf-em.h
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/seccomp.h
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/prctl.h
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/filter.h
++# https://github.com/torvalds/linux/blob/v6.12/include/uapi/linux/bpf_common.h
++# TSYNC's positive failing-TID result:
++# https://github.com/torvalds/linux/blob/v6.12/kernel/seccomp.c
++_PR_GET_NO_NEW_PRIVS: Final = 39
++_SET_MODE_FILTER: Final = 1
++_FILTER_FLAG_TSYNC: Final = 1
++_KILL_PROCESS: Final = 0x80000000
++_ERRNO: Final = 0x00050000
++_ALLOW: Final = 0x7FFF0000
++_LD_W_ABS: Final = 0x20
++_JMP_JEQ_K: Final = 0x15
++_JMP_JGE_K: Final = 0x35
++_RET_K: Final = 0x06
++_ARCH_OFFSET: Final = 4
++_NR_OFFSET: Final = 0
++_UNSUPPORTED_NR: Final = 512
++_LP64_BYTES: Final = 8
++_SOCK_FILTER_BYTES: Final = 8
++_SOCK_FPROG_BYTES: Final = 16
++_FILTER_POINTER_OFFSET: Final = 8
++
++
++class LabSandboxError(RuntimeError):
++    """The required child restriction was not installed; the caller must not exec."""
++
++
++@dataclass(frozen=True, slots=True)
++class LabSandboxPolicy:
++    workload: Literal["BACKTEST_JOB"]
++
++    def __post_init__(self) -> None:
++        if self.workload != "BACKTEST_JOB":
++            raise ValueError("LAB sandbox supports only the pipe-only BACKTEST_JOB")
++
++
++@dataclass(frozen=True, slots=True)
++class _NativeAbi:
++    audit_arch: int
++    seccomp: int
++    denied: tuple[int, ...]
++
++
++_X86_64: Final = _NativeAbi(
++    audit_arch=0xC000003E,
++    seccomp=317,
++    denied=(
++        41,  # socket
++        42,  # connect
++        43,  # accept
++        44,  # sendto
++        45,  # recvfrom
++        46,  # sendmsg
++        47,  # recvmsg
++        48,  # shutdown
++        49,  # bind
++        50,  # listen
++        51,  # getsockname
++        52,  # getpeername
++        53,  # socketpair
++        54,  # setsockopt
++        55,  # getsockopt
++        101,  # ptrace
++        288,  # accept4
++        299,  # recvmmsg
++        307,  # sendmmsg
++        310,  # process_vm_readv
++        311,  # process_vm_writev
++        425,  # io_uring_setup
++        426,  # io_uring_enter
++        427,  # io_uring_register
++        438,  # pidfd_getfd
++    ),
++)
++_AARCH64: Final = _NativeAbi(
++    audit_arch=0xC00000B7,
++    seccomp=277,
++    denied=(
++        117,  # ptrace
++        198,  # socket
++        199,  # socketpair
++        200,  # bind
++        201,  # listen
++        202,  # accept
++        203,  # connect
++        204,  # getsockname
++        205,  # getpeername
++        206,  # sendto
++        207,  # recvfrom
++        208,  # setsockopt
++        209,  # getsockopt
++        210,  # shutdown
++        211,  # sendmsg
++        212,  # recvmsg
++        242,  # accept4
++        243,  # recvmmsg
++        269,  # sendmmsg
++        270,  # process_vm_readv
++        271,  # process_vm_writev
++        425,  # io_uring_setup
++        426,  # io_uring_enter
++        427,  # io_uring_register
++        438,  # pidfd_getfd
++    ),
++)
++
++
++class _SockFilter(ctypes.Structure):
++    _fields_ = (
++        ("code", ctypes.c_ushort),
++        ("jt", ctypes.c_ubyte),
++        ("jf", ctypes.c_ubyte),
++        ("k", ctypes.c_uint32),
++    )
++
++
++class _SockFprog(ctypes.Structure):
++    _fields_ = (("len", ctypes.c_ushort), ("filter", ctypes.POINTER(_SockFilter)))
++
++
++def _native_abi() -> _NativeAbi:
++    if (
++        sys.platform != "linux"
++        or sys.byteorder != "little"
++        or ctypes.sizeof(ctypes.c_void_p) != _LP64_BYTES
++        or ctypes.sizeof(ctypes.c_long) != _LP64_BYTES
++        or ctypes.sizeof(_SockFilter) != _SOCK_FILTER_BYTES
++        or ctypes.sizeof(_SockFprog) != _SOCK_FPROG_BYTES
++        or _SockFprog.filter.offset != _FILTER_POINTER_OFFSET
++    ):
++        raise LabSandboxError("LAB_SANDBOX_UNSUPPORTED_NATIVE_ABI")
++    machine = os.uname().machine
++    if machine == "x86_64":
++        return _X86_64
++    if machine == "aarch64":
++        return _AARCH64
++    raise LabSandboxError("LAB_SANDBOX_UNSUPPORTED_NATIVE_ABI")
++
++
++def _program(abi: _NativeAbi) -> tuple[ctypes.Array[_SockFilter], _SockFprog]:
++    instructions = [
++        _SockFilter(_LD_W_ABS, 0, 0, _ARCH_OFFSET),
++        _SockFilter(_JMP_JEQ_K, 1, 0, abi.audit_arch),
++        _SockFilter(_RET_K, 0, 0, _KILL_PROCESS),
++        _SockFilter(_LD_W_ABS, 0, 0, _NR_OFFSET),
++        # Reject x32's high bit, the legacy x86 range 512..547 even without that
++        # bit, and unsupported future numbers. Foreign compat arch dies above.
++        _SockFilter(_JMP_JGE_K, 0, 1, _UNSUPPORTED_NR),
++        _SockFilter(_RET_K, 0, 0, _KILL_PROCESS),
++    ]
++    for number in abi.denied:
++        instructions.extend(
++            (
++                _SockFilter(_JMP_JEQ_K, 0, 1, number),
++                _SockFilter(_RET_K, 0, 0, _ERRNO | errno.EPERM),
++            )
++        )
++    instructions.append(_SockFilter(_RET_K, 0, 0, _ALLOW))
++    filters = (_SockFilter * len(instructions))(*instructions)
++    return filters, _SockFprog(len(filters), filters)
++
++
++def apply_lab_sandbox(policy: LabSandboxPolicy) -> None:
++    """Install the fixed child filter, or raise visibly before the original exec.
++
++    TSYNC requires every current thread to share the filter; any nonzero result
++    is failure, including a positive unsynchronized thread ID. The filter and
++    no_new_privs are inherited across the original exec and cannot be relaxed.
++    ptrace/process_vm and pidfd_getfd are denied to prevent importing sockets or
++    manipulating another process. This does not restrict paths opened via /proc.
++    """
++    if policy.workload != "BACKTEST_JOB":
++        raise ValueError("LAB sandbox requires its closed BACKTEST_JOB policy")
++    abi = _native_abi()
++    filters, program = _program(abi)
++    try:
++        libc = ctypes.CDLL(None, use_errno=True)
++        prctl, syscall = libc.prctl, libc.syscall
++    except (OSError, AttributeError) as error:
++        raise LabSandboxError("LAB_SANDBOX_KERNEL_INTERFACE_UNAVAILABLE") from error
++    prctl.restype, syscall.restype = ctypes.c_int, ctypes.c_long
++    ctypes.set_errno(0)
++    observed = prctl(
++        ctypes.c_int(_PR_GET_NO_NEW_PRIVS),
++        ctypes.c_ulong(0),
++        ctypes.c_ulong(0),
++        ctypes.c_ulong(0),
++        ctypes.c_ulong(0),
++    )
++    if observed != 1:
++        raise LabSandboxError(
++            f"LAB_SANDBOX_NNP_REQUIRED result={observed} errno={ctypes.get_errno()}"
++        )
++    ctypes.set_errno(0)
++    result = syscall(
++        ctypes.c_long(abi.seccomp),
++        ctypes.c_uint(_SET_MODE_FILTER),
++        ctypes.c_uint(_FILTER_FLAG_TSYNC),
++        ctypes.byref(program),
++    )
++    if result != 0:
++        raise LabSandboxError(
++            f"LAB_SANDBOX_INSTALL_FAILED result={result} errno={ctypes.get_errno()}"
++        )
++    # Keep the backing array alive through the kernel's copy above.
++    del filters
+diff --git a/deploy/router/supervisor.py b/deploy/router/supervisor.py
+index 3897187776e3fa192145280bdae347fa8649544f..95243b2b851aecc58b49f5cc4f1d8d954fead433 100644
+--- a/deploy/router/supervisor.py
++++ b/deploy/router/supervisor.py
+@@ -98,6 +98,8 @@ _CHILD_READY_COUNT: Final = 4
+ _CHILD_FAILURE: Final = 127
+ _PR_SET_DUMPABLE: Final = 4
+ _PR_SET_CHILD_SUBREAPER: Final = 36
++_PR_SET_NO_NEW_PRIVS: Final = 38
++_PR_GET_NO_NEW_PRIVS: Final = 39
+ _SAFE_FD: Final = 10
+ # IMAGE identities are literals, never supplied by a release or a socket peer.
+ # Brain AMENDMENT6 separates untrusted runner code from the official CLI uid.
+@@ -304,6 +306,7 @@ class ServiceSpec:
+     model_io_fds: tuple[int, int] | None = None
+     lab_job_fds: tuple[int, int, int, int] | None = None
+     lab_limits: LabLimits | None = None
++    lab_sandbox: Callable[[], None] | None = None
+ 
+     def __post_init__(self) -> None:
+         if self.name not in _UIDS or not self.argv or not Path(self.argv[0]).is_absolute():
+@@ -336,6 +339,10 @@ class ServiceSpec:
+         self._lab_fields()
+ 
+     def _lab_fields(self) -> None:
++        if (self.lab_job_fds is None) != (self.lab_sandbox is None):
++            raise SupervisorError("Lab syscall policy requires the actual four owned job FDs")
++        if self.lab_sandbox is not None and not callable(self.lab_sandbox):
++            raise SupervisorError("trusted Lab syscall callable required")
+         if self.lab_limits is not None and (
+             self.name != "lab" or self.nproc != self.lab_limits.processes
+         ):
+@@ -1029,6 +1036,38 @@ def _lab_job_io(descriptors: object) -> None:
+             raise SupervisorError("Lab output/stderr require actual write-only FIFOs")
+ 
+ 
++def _restrict_lab_child(restrict: Callable[[], None] | None) -> None:
++    """Actual fork-child NNP precedes the fixed IMAGE filter and original exec."""
++    if restrict is None:
++        raise SupervisorError("trusted Lab syscall callable absent")
++    libc = ctypes.CDLL(None, use_errno=True)
++    prctl = libc.prctl
++    prctl.restype = ctypes.c_int
++    if (
++        prctl(
++            ctypes.c_int(_PR_SET_NO_NEW_PRIVS),
++            ctypes.c_ulong(1),
++            ctypes.c_ulong(0),
++            ctypes.c_ulong(0),
++            ctypes.c_ulong(0),
++        )
++        != 0
++    ):
++        raise SupervisorError("LAB_NO_NEW_PRIVS_SET_FAILED")
++    if (
++        prctl(
++            ctypes.c_int(_PR_GET_NO_NEW_PRIVS),
++            ctypes.c_ulong(0),
++            ctypes.c_ulong(0),
++            ctypes.c_ulong(0),
++            ctypes.c_ulong(0),
++        )
++        != 1
++    ):
++        raise SupervisorError("LAB_NO_NEW_PRIVS_NOT_OBSERVED")
++    restrict()
++
++
+ def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited channels preserve the original fork ABI.
+     argv: tuple[str, ...],
+     cwd: Path,
+@@ -1039,6 +1078,7 @@ def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited cha
+     model_io: tuple[int, ...] = (),
+     *,
+     lab_job: tuple[int, ...] = (),
++    lab_sandbox: Callable[[], None] | None = None,
+ ) -> None:
+     incoming, outgoing, null = fds[:3]
+     readiness = fds[3] if len(fds) == _CHILD_READY_COUNT else -1
+@@ -1090,8 +1130,13 @@ def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited cha
+             if descriptor > KEY_FD and descriptor not in kept:
+                 with suppress(OSError):
+                     os.close(descriptor)
++        if lab_job:
++            _restrict_lab_child(lab_sandbox)
+         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
+-    except BaseException:  # noqa: BLE001 -- Fork child must never render secrets or tracebacks.
++    except BaseException as error:  # noqa: BLE001 -- Fork child renders only a public type, never payloads/tracebacks.
++        if lab_job:
++            with suppress(OSError):
++                os.write(2, ("LAB_JOB_START_FAILED " + type(error).__name__ + "\n").encode("ascii"))
+         os._exit(_CHILD_FAILURE)
+ 
+ 
+@@ -1973,6 +2018,7 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
+     private_read: int | None = None,
+     model_io_fds: tuple[int, int] | None = None,
+     lab_job_fds: tuple[int, int, int, int] | None = None,
++    lab_sandbox: Callable[[], None] | None = None,
+ ) -> Child:
+     """Mechanics only; Supervisor.start selects the privileged production command."""
+     if ready_fd is not None and (type(ready_fd) is not int or ready_fd != HELPER_READY_FD):
+@@ -1990,7 +2036,11 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
+         if ready_fd is not None or metadata or private_read is not None:
+             raise SupervisorError("model channel mixed with privileged metadata")
+         _model_io(model_io_fds)
++    if lab_job_fds is None and lab_sandbox is not None:
++        raise SupervisorError("Lab syscall policy requires owned job descriptors")
+     if lab_job_fds is not None:
++        if not callable(lab_sandbox):
++            raise SupervisorError("trusted Lab syscall callable required")
+         if (
+             incoming is not None
+             or ready_fd is not None
+@@ -2049,7 +2099,14 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
+         if pid == 0:
+             if lab_job:
+                 _child_exec(
+-                    argv, cwd, env, tuple(safe), tuple(held), private, lab_job=tuple(lab_job)
++                    argv,
++                    cwd,
++                    env,
++                    tuple(safe),
++                    tuple(held),
++                    private,
++                    lab_job=tuple(lab_job),
++                    lab_sandbox=lab_sandbox,
+                 )
+             elif model_io:
+                 _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
+@@ -2087,7 +2144,7 @@ def _signal_group(pid: int, number: int) -> None:
+         os.killpg(pid, number)
+ 
+ 
+-def _service_child(
++def _service_child(  # noqa: PLR0913 -- Preserve the original birth ABI plus the fixed Lab syscall policy.
+     argv: tuple[str, ...],
+     cwd: Path,
+     env: Mapping[str, str],
+@@ -2096,12 +2153,23 @@ def _service_child(
+     *,
+     track_pidfd: bool,
+     lab_job_fds: tuple[int, int, int, int] | None = None,
++    lab_sandbox: Callable[[], None] | None = None,
+ ) -> Child:
+     """Retain Core/Lab birth handles; preserve unrelated services' old fork ABI."""
+     if lab_job_fds is not None:
+         if model_io_fds is not None:
+             raise SupervisorError("Lab job cannot inherit the model channel")
+-        return _fork_exec(argv, cwd, env, incoming, track_pidfd=True, lab_job_fds=lab_job_fds)
++        return _fork_exec(
++            argv,
++            cwd,
++            env,
++            incoming,
++            track_pidfd=True,
++            lab_job_fds=lab_job_fds,
++            lab_sandbox=lab_sandbox,
++        )
++    if lab_sandbox is not None:
++        raise SupervisorError("Lab syscall policy cannot target another service channel")
+     if track_pidfd:
+         if model_io_fds is None:
+             return _fork_exec(argv, cwd, env, incoming, track_pidfd=True)
+@@ -2484,8 +2552,11 @@ class LabJobLaunch:
+     processing_deadline_ns: int
+     delivery_deadline_ns: int
+     cleanup_deadline_ns: int
++    lab_sandbox: Callable[[], None] | None = None
+ 
+     def __post_init__(self) -> None:
++        if not callable(self.lab_sandbox):
++            raise SupervisorError("BACKTEST requires its trusted IMAGE syscall policy")
+         if (
+             len(self.argv) < len(_BACKTEST_ENTRY) + 1
+             or not Path(self.argv[0]).is_absolute()
+@@ -2791,6 +2862,7 @@ class _ModelChannel:
+                 model_io_fds=None,
+                 lab_job_fds=(owned[0], owned[1], output_write, stderr_write),
+                 lab_limits=launch.limits,
++                lab_sandbox=launch.lab_sandbox,
+             )
+             self.owner.start(row, current)
+         finally:
+@@ -4208,6 +4280,7 @@ class Supervisor:
+                     runtime.spec.model_io_fds,
+                     track_pidfd=True,
+                     lab_job_fds=runtime.spec.lab_job_fds,
++                    lab_sandbox=runtime.spec.lab_sandbox,
+                 )
+             else:
+                 child = _service_child(
+diff --git a/deploy/router/supervisor_image.py b/deploy/router/supervisor_image.py
+index ddde140913be819b51c3553dfbd35985bb1d7e2c..ba65024fa62ae38c5fbb7290dd23cf343ca1ac15 100644
+--- a/deploy/router/supervisor_image.py
++++ b/deploy/router/supervisor_image.py
+@@ -34,6 +34,7 @@ import subprocess
+ import sys
+ from contextlib import AbstractContextManager, contextmanager, suppress
+ from dataclasses import dataclass, replace
++from functools import partial
+ from pathlib import Path
+ from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
+ 
+@@ -42,13 +43,14 @@ if TYPE_CHECKING:
+     from types import ModuleType
+ 
+     from deploy.router import lab_job as lab_job_types
++    from deploy.router import lab_sandbox as lab_sandbox_types
+     from deploy.router import portal_tls as portal_tls_types
+     from deploy.router import supervisor as kernel_types
+     from deploy.router import trader_release as native_release_types
+ 
+ LIB: Final = Path("/usr/local/lib/trader-vps")
+ KERNEL: Final = LIB / "supervisor.py"
+-KERNEL_SHA: Final = "5b3ad6af7af386b20ca5eb4f2a52f3d3bdbfd11aa638e87dfd594a84993f82fc"
++KERNEL_SHA: Final = "858a6892b6772aac9ab03078d411850997b589c55fb42b409be5881b485b815a"
+ _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
+     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
+ )
+@@ -754,6 +756,7 @@ class Services:
+ MODEL_PROFILE: Final = LIB / "model-worker.json"
+ LAB_JOB_PROFILE: Final = LIB / "lab-worker.json"
+ LAB_JOB_MODULE: Final = LIB / "lab_job.py"
++LAB_SANDBOX_MODULE: Final = LIB / "lab_sandbox.py"
+ _MODEL_PROFILE_FIELDS: Final = frozenset(
+     {
+         "python",
+@@ -824,6 +827,12 @@ _JOB_BOUND_FIELDS: Final = (
+ _JOB_CHANNEL_FIELDS: Final = ("max_control_bytes", "max_stderr_bytes", "frame_timeout_ms")
+ 
+ 
++class LabSandboxModule(Protocol):
++    LabSandboxPolicy: type[lab_sandbox_types.LabSandboxPolicy]
++
++    def apply_lab_sandbox(self, policy: lab_sandbox_types.LabSandboxPolicy) -> None: ...
++
++
+ class LabJobModule(Protocol):
+     JobResources: type[lab_job_types.JobResources]
+     JobBounds: type[lab_job_types.JobBounds]
+@@ -854,6 +863,7 @@ class _ImageJobHooks:
+     kernel: Kernel
+     module: LabJobModule
+     policy: lab_job_types.LabJobPolicy
++    lab_sandbox: Callable[[], None]
+ 
+     def prepare(
+         self,
+@@ -895,6 +905,7 @@ class _ImageJobHooks:
+             launch.deadlines.deadline_ns,
+             launch.deadlines.delivery_deadline_ns,
+             launch.deadlines.cleanup_deadline_ns,
++            lab_sandbox=self.lab_sandbox,
+         )
+ 
+ 
+@@ -981,7 +992,9 @@ def _lab_job_service(
+         controls["max_control_bytes"],
+         controls["max_stderr_bytes"],
+     )
+-    hooks = _ImageJobHooks(k, module, policy)
++    sandbox = cast("LabSandboxModule", _image_module(LAB_SANDBOX_MODULE, "_lab_sandbox"))
++    restrict = partial(sandbox.apply_lab_sandbox, sandbox.LabSandboxPolicy(workload="BACKTEST_JOB"))
++    hooks = _ImageJobHooks(k, module, policy, restrict)
+     return (
+         k.ServiceSpec(
+             "lab", (str(python), "-I", "-m", "trader_lab"), release.path, nproc=resources.processes
+diff --git a/tests/unit/deploy/test_lab_job_channel.py b/tests/unit/deploy/test_lab_job_channel.py
+index 8b72b03c73a6525bd96ab6067cb811c5ed7a3955..784361425e5ee559852dc51e2a144cb851b4c987 100644
+--- a/tests/unit/deploy/test_lab_job_channel.py
++++ b/tests/unit/deploy/test_lab_job_channel.py
+@@ -22,6 +22,7 @@ from typing import TYPE_CHECKING
+ import pytest
+ from deploy.router import supervisor as sup
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.deploy.test_lab_job_fds import restrict_job
+ from tests.unit.deploy.test_model_worker_supervisor import _start, model_owner
+ 
+ if TYPE_CHECKING:
+@@ -60,6 +61,7 @@ class _StartupFailure:
+             cleanup_deadline_ns,
+             cleanup_deadline_ns,
+             cleanup_deadline_ns,
++            lab_sandbox=restrict_job,
+         )
+ 
+ 
+diff --git a/tests/unit/deploy/test_lab_job_fds.py b/tests/unit/deploy/test_lab_job_fds.py
+index 8bf9796e378ca384f0d020a2fda44fbb106d5f63..086f320eb4b8c7cc21b3a484f0d91ab3d82ea87f 100644
+--- a/tests/unit/deploy/test_lab_job_fds.py
++++ b/tests/unit/deploy/test_lab_job_fds.py
+@@ -13,6 +13,7 @@ from dataclasses import dataclass, replace
+ from typing import TYPE_CHECKING, Any
+ 
+ import pytest
++from deploy.router import lab_sandbox
+ from deploy.router import supervisor as sup
+ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.deploy.test_model_worker_supervisor import model_owner as model_owner  # noqa: PLC0414 -- Explicit pytest fixture re-export.
+@@ -81,6 +82,11 @@ def job_io(tmp_path: Path) -> Iterator[JobIo]:
+                 os.close(fd)
+ 
+ 
++def restrict_job() -> None:
++    """Actual reviewed leaf; only the original fork child invokes this callable."""
++    lab_sandbox.apply_lab_sandbox(lab_sandbox.LabSandboxPolicy(workload="BACKTEST_JOB"))
++
++
+ def limits(**changes: Any) -> sup.LabLimits:
+     return sup.LabLimits(
+         **{
+@@ -140,6 +146,7 @@ def test_lab_job_command_adds_only_explicit_prlimit_bounds(tmp_path: Path, job_i
+         nproc=PROCESSES,
+         lab_job_fds=job_io.descriptors,
+         lab_limits=limits(),
++        lab_sandbox=restrict_job,
+     )
+     command = spec.command()
+     assert command[0] == "/usr/bin/setpriv"
+@@ -170,6 +177,7 @@ def test_lab_job_spec_refuses_mixed_or_incomplete_resource_declarations(
+         "nproc": PROCESSES,
+         "lab_job_fds": job_io.descriptors,
+         "lab_limits": limits(),
++        "lab_sandbox": restrict_job,
+     }
+     if wrong == "service":
+         fields["name"] = "core"
+@@ -225,7 +233,10 @@ def test_lab_job_spawn_refuses_other_channels_before_any_fork(
+ 
+     monkeypatch.setattr(os, "fork", no_fork)
+     incoming = job_io.descriptors[0] if mixed == "key" else None
+-    options: dict[str, Any] = {"lab_job_fds": job_io.descriptors}
++    options: dict[str, Any] = {
++        "lab_job_fds": job_io.descriptors,
++        "lab_sandbox": restrict_job,
++    }
+     if mixed == "ready":
+         options["ready_fd"] = 4
+     elif mixed == "metadata":
+@@ -255,6 +266,7 @@ def test_lab_job_real_start_maps_four_fds_stderr_and_retains_actual_pidfd(
+             model_io_fds=None,
+             lab_job_fds=job_io.descriptors,
+             lab_limits=limits(),
++            lab_sandbox=restrict_job,
+         )
+         model_owner.start(row, model_owner.clock.mono_ns())
+         child = row.child
+diff --git a/tests/unit/deploy/test_lab_sandbox.py b/tests/unit/deploy/test_lab_sandbox.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..46094a68b38768ba5350a58be72471c177de2201
+--- /dev/null
++++ b/tests/unit/deploy/test_lab_sandbox.py
+@@ -0,0 +1,206 @@
++# Existing deploy tests use the original namespace layout without an initializer.
++# ruff: noqa: INP001
++"""Actual Linux child restrictions; no privileged launch/UID/mount isolation claim.
++
++Deliberately retained test pipe readers and a UDP socket are controls, not the
++production FD set. The original supervisor must close every non-job descriptor.
++"""
++
++from __future__ import annotations
++
++import os
++import signal
++import sys
++from pathlib import Path
++
++import pytest
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.support.owned_subprocess import run_owned
++
++ROOT = Path(__file__).resolve().parents[3]
++PAYLOAD = b"original recorded public input\n"
++WAIT_SECONDS = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++
++# This second interpreter has only the inherited filter, not an imported leaf or
++# monkeypatched syscall API. Its fixed input/output coordinates are the job ABI.
++AFTER_EXEC = r"""
++import ctypes,errno,fcntl,json,math,os,socket,stat,sys
++out_reader,err_reader,udp_fd,udp_port=map(int,sys.argv[1:])
++expected=b'original recorded public input\n'
++for descriptor in (8,9):
++    assert stat.S_ISREG(os.fstat(descriptor).st_mode)
++    assert fcntl.fcntl(descriptor,fcntl.F_GETFL)&os.O_ACCMODE == os.O_RDONLY
++    assert os.fstat(descriptor).st_size == len(expected)
++assert os.pread(8,4096,0) == expected
++assert os.read(9,4096) == expected
++for writer,reader,data in ((10,out_reader,b'output'),(11,err_reader,b'diagnostic')):
++    assert os.write(writer,data) == len(data)
++    assert os.read(reader,64) == data
++    os.close(writer)
++    assert os.read(reader,1) == b''
++    os.close(reader)
++assert math.sqrt(81) == 9
++denied=[]
++for family in (socket.AF_INET,socket.AF_INET6):
++    for kind in (socket.SOCK_STREAM,socket.SOCK_DGRAM):
++        try:
++            created=socket.socket(family,kind)
++        except OSError as error:
++            assert error.errno == errno.EPERM
++            denied.append([family,kind])
++        else:
++            created.close()
++            raise AssertionError('new network socket was permitted')
++try:
++    pair=socket.socketpair()
++except OSError as error:
++    assert error.errno == errno.EPERM
++else:
++    for item in pair:
++        item.close()
++    raise AssertionError('new AF_UNIX socketpair was permitted')
++libc=ctypes.CDLL(None,use_errno=True)
++libc.syscall.restype=ctypes.c_long
++native=os.uname().machine
++numbers=(42,46,47,101,310,311) if native=='x86_64' else (203,211,212,117,270,271)
++for number in (*numbers,425,426,427,438):
++    ctypes.set_errno(0)
++    result=libc.syscall(ctypes.c_long(number),ctypes.c_long(-1),ctypes.c_long(0),
++                        ctypes.c_long(0),ctypes.c_long(0),ctypes.c_long(0),ctypes.c_long(0))
++    assert result == -1 and ctypes.get_errno() == errno.EPERM,(number,result,ctypes.get_errno())
++# A real pre-filter UDP socket bound to itself; without this filter the packet
++# would go only to this owned fixture. A bad-FD rejection cannot pass this check.
++import struct
++address=ctypes.create_string_buffer(
++    struct.pack('=HH4s8s',socket.AF_INET,socket.htons(udp_port),socket.inet_aton('127.0.0.1'),b'\0'*8))
++libc.sendto.restype=ctypes.c_ssize_t
++ctypes.set_errno(0)
++sent=libc.sendto(ctypes.c_int(udp_fd),ctypes.c_char_p(b'x'),ctypes.c_size_t(1),
++                 ctypes.c_int(0),ctypes.byref(address),ctypes.c_uint(16))
++assert sent == -1 and ctypes.get_errno() == errno.EPERM
++os.close(udp_fd)
++os.close(8)
++os.close(9)
++os.write(1,(json.dumps({'new_sockets_denied':len(denied),'udp_denied':True,
++                       'uring_denied':True,'inherited_io':True,'exec_inherited':True})+'\n').encode('ascii'))
++"""
++
++CHILD = r"""
++import ctypes,errno,fcntl,mmap,os,resource,socket,sys
++root,mode,source,after_exec=sys.argv[1:]
++resource.setrlimit(resource.RLIMIT_CORE,(0,0))
++sys.path.insert(0,root)
++from deploy.router import lab_sandbox as sandbox
++policy=sandbox.LabSandboxPolicy(workload='BACKTEST_JOB')
++libc=ctypes.CDLL(None,use_errno=True)
++libc.prctl.restype=ctypes.c_int
++libc.syscall.restype=ctypes.c_long
++assert libc.prctl(ctypes.c_int(38),ctypes.c_ulong(1),ctypes.c_ulong(0),
++                  ctypes.c_ulong(0),ctypes.c_ulong(0)) == 0
++native=os.uname().machine
++if mode=='install-failure':
++    # An actual prior kernel filter refuses the production install syscall.
++    # It allows PR_GET_NO_NEW_PRIVS, so failure must be visible at installation.
++    seccomp_number=317 if native=='x86_64' else 277
++    code=(sandbox._SockFilter*4)(
++        sandbox._SockFilter(0x20,0,0,0),
++        sandbox._SockFilter(0x15,0,1,seccomp_number),
++        sandbox._SockFilter(0x06,0,0,0x00050000|errno.EACCES),
++        sandbox._SockFilter(0x06,0,0,0x7fff0000))
++    program=sandbox._SockFprog(len(code),code)
++    assert libc.prctl(ctypes.c_int(22),ctypes.c_ulong(2),ctypes.byref(program),
++                      ctypes.c_ulong(0),ctypes.c_ulong(0)) == 0
++    try:
++        sandbox.apply_lab_sandbox(policy)
++    except sandbox.LabSandboxError as error:
++        os.write(2,(str(error)+'\n').encode('ascii'))
++        raise SystemExit(78)
++    raise AssertionError('EXEC_REACHED_WITHOUT_REQUIRED_FILTER')
++if mode in ('legacy-range','x32','compat'):
++    if mode=='compat':
++        # Native x86-64 code invokes i386 getpid through int80: no pointer args.
++        memory=mmap.mmap(-1,4096,prot=mmap.PROT_READ|mmap.PROT_WRITE|mmap.PROT_EXEC)
++        memory.write(b'\xf3\x0f\x1e\xfa\xb8\x14\x00\x00\x00\xcd\x80\xc3')
++        entry=ctypes.CFUNCTYPE(ctypes.c_long)(ctypes.addressof(ctypes.c_char.from_buffer(memory)))
++    sandbox.apply_lab_sandbox(policy)
++    if mode=='compat':
++        entry()
++    else:
++        number=512 if mode=='legacy-range' else 0x40000000+39
++        libc.syscall(ctypes.c_long(number),ctypes.c_long(0),ctypes.c_long(0),ctypes.c_long(0))
++    raise AssertionError('UNSUPPORTED_ABI_REACHED')
++assert mode=='exercise'
++udp=socket.socket(socket.AF_INET,socket.SOCK_DGRAM)
++udp.bind(('127.0.0.1',0))
++udp_port=udp.getsockname()[1]
++udp_fd=udp.detach()
++# Relocate all fixture FDs before occupying8/9/10/11, so accidental low-FD
++# overlap cannot close another fixture. Only these deliberate controls survive exec.
++job=os.open(source,os.O_RDONLY|os.O_CLOEXEC)
++recipe=os.open(source,os.O_RDONLY|os.O_CLOEXEC)
++out_reader,out_writer=os.pipe2(os.O_CLOEXEC)
++err_reader,err_writer=os.pipe2(os.O_CLOEXEC)
++originals=(job,recipe,out_writer,err_writer,out_reader,err_reader,udp_fd)
++safe=[]
++try:
++    for descriptor in originals:
++        safe.append(fcntl.fcntl(descriptor,fcntl.F_DUPFD_CLOEXEC,32))
++    for target,descriptor in zip((8,9,10,11),safe[:4],strict=True):
++        os.dup2(descriptor,target,inheritable=True)
++    for descriptor in safe[4:]:
++        os.set_inheritable(descriptor,True)
++    for descriptor in originals:
++        if descriptor not in (8,9,10,11):
++            os.close(descriptor)
++    for descriptor in safe[:4]:
++        os.close(descriptor)
++    sandbox.apply_lab_sandbox(policy)
++    os.execv(sys.executable,[sys.executable,'-I','-c',after_exec,
++                            *map(str,safe[4:]),str(udp_port)])
++finally:
++    # exec success replaces the process. Every error exits this owned child;
++    # never retry numeric fixture closes after the low-slot remapping.
++    pass
++"""
++
++
++def command(tmp_path: Path, mode: str) -> list[str]:
++    compile(CHILD, "<lab-sandbox-child>", "exec")
++    compile(AFTER_EXEC, "<lab-sandbox-after-exec>", "exec")
++    source = tmp_path / "original-batch"
++    source.write_bytes(PAYLOAD)
++    return [sys.executable, "-I", "-c", CHILD, str(ROOT), mode, str(source), AFTER_EXEC]
++
++
++def test_filter_survives_exec_and_denies_network_while_original_pipe_and_file_io_work(
++    tmp_path: Path,
++) -> None:
++    result = run_owned(command(tmp_path, "exercise"), timeout_s=WAIT_SECONDS)
++    assert result.returncode == 0, result.stderr
++    assert result.stderr == ""
++    assert '"new_sockets_denied": 4' in result.stdout
++    assert '"udp_denied": true' in result.stdout
++    assert '"uring_denied": true' in result.stdout
++    assert '"inherited_io": true' in result.stdout
++    assert '"exec_inherited": true' in result.stdout
++
++
++def test_actual_kernel_installation_failure_stops_before_exec_and_remains_visible(
++    tmp_path: Path,
++) -> None:
++    result = run_owned(command(tmp_path, "install-failure"), timeout_s=WAIT_SECONDS)
++    assert result.returncode == 78
++    assert result.stdout == ""
++    assert "LAB_SANDBOX_INSTALL_FAILED result=-1 errno=13" in result.stderr
++    assert "EXEC_REACHED" not in result.stderr
++
++
++@pytest.mark.parametrize("mode", ["legacy-range", "x32", "compat"])
++def test_unsupported_syscall_range_and_compat_cannot_bypass_native_filter(
++    tmp_path: Path, mode: str
++) -> None:
++    if mode != "legacy-range" and os.uname().machine != "x86_64":
++        pytest.skip("x32/int80 controls execute only on their actual native x86-64 host")
++    result = run_owned(command(tmp_path, mode), timeout_s=WAIT_SECONDS)
++    assert result.returncode == -signal.SIGSYS
++    assert "UNSUPPORTED_ABI_REACHED" not in result.stderr
+diff --git a/tests/unit/deploy/test_lab_sandbox_supervisor.py b/tests/unit/deploy/test_lab_sandbox_supervisor.py
+new file mode 100644
+index 0000000000000000000000000000000000000000..61ecaa70ef3a5fea835bdda55ce378bfd42345e1
+--- /dev/null
++++ b/tests/unit/deploy/test_lab_sandbox_supervisor.py
+@@ -0,0 +1,193 @@
++# Existing deploy controls use the original standalone namespace.
++# ruff: noqa: INP001
++"""Actual original-child hook/NNP/filter/exec controls; no UID/IMAGE admission claim.
++
++The existing fixture adapts only the privileged command/root boundary. All
++Supervisor.start, fork, four borrowed FDs, pidfd, syscalls, exec and reap are real.
++"""
++
++from __future__ import annotations
++
++import ctypes
++import errno
++import json
++import os
++import select
++import sys
++from dataclasses import replace
++from typing import TYPE_CHECKING
++
++import pytest
++from deploy.router import lab_sandbox as sandbox
++from deploy.router import supervisor as sup
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.deploy.test_lab_job_fds import (
++    JobIo,
++    limits,
++    line,
++    restrict_job,
++)
++from tests.unit.deploy.test_lab_job_fds import job_io as job_io  # noqa: PLC0414 -- Original actual-FD fixture.
++from tests.unit.deploy.test_model_worker_supervisor import model_owner as model_owner  # noqa: PLC0414 -- The original real-child fixture.
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++AFTER_EXEC = r"""
++import ctypes,errno,json,os,socket
++libc=ctypes.CDLL(None,use_errno=True)
++libc.prctl.restype=ctypes.c_int
++assert libc.prctl(ctypes.c_int(39),ctypes.c_ulong(0),ctypes.c_ulong(0),
++                  ctypes.c_ulong(0),ctypes.c_ulong(0)) == 1
++assert os.read(8,128) == b'original-job'
++assert os.read(9,128) == b'original-recipe'
++denied=0
++for family in (socket.AF_INET,socket.AF_INET6):
++    try:
++        item=socket.socket(family,socket.SOCK_STREAM)
++    except OSError as error:
++        assert error.errno == errno.EPERM
++        denied+=1
++    else:
++        item.close()
++        raise AssertionError('new network socket permitted')
++try:
++    pair=socket.socketpair()
++except OSError as error:
++    assert error.errno == errno.EPERM
++    denied+=1
++else:
++    for item in pair:item.close()
++    raise AssertionError('new AF_UNIX socketpair permitted')
++a,b=os.fstat(2),os.fstat(11)
++assert (a.st_dev,a.st_ino)==(b.st_dev,b.st_ino)
++os.write(10,(json.dumps({'actual_nnp':True,'denied':denied,'inherited_io':True})+'\n').encode())
++os.write(2,b'ACTUAL_SANDBOX_STDERR\n')
++"""
++FIN_EXEC = (
++    "import os,socket; a,b=socket.socketpair();a.close();b.close();"
++    "os.write(1,b'FIN_SOCKETPAIR_OK\\n')"
++)
++
++
++def deny_install_then_apply() -> None:
++    """A real prior child filter refuses the actual production install syscall."""
++    libc = ctypes.CDLL(None, use_errno=True)
++    libc.prctl.restype = ctypes.c_int
++    number = sandbox._native_abi().seccomp
++    instructions = (sandbox._SockFilter * 4)(
++        sandbox._SockFilter(0x20, 0, 0, 0),
++        sandbox._SockFilter(0x15, 0, 1, number),
++        sandbox._SockFilter(0x06, 0, 0, 0x00050000 | errno.EACCES),
++        sandbox._SockFilter(0x06, 0, 0, 0x7FFF0000),
++    )
++    program = sandbox._SockFprog(len(instructions), instructions)
++    assert (
++        libc.prctl(
++            ctypes.c_int(22),
++            ctypes.c_ulong(2),
++            ctypes.byref(program),
++            ctypes.c_ulong(0),
++            ctypes.c_ulong(0),
++        )
++        == 0
++    )
++    restrict_job()
++
++
++def terminal(owner: sup.Supervisor, child: sup.Child) -> int:
++    assert child.pid_fd is not None
++    assert select.select([child.pid_fd], [], [], WAIT_S)[0]
++    result = os.waitid(os.P_PID, child.pid, os.WEXITED | os.WNOWAIT)
++    assert result is not None
++    assert result.si_code == os.CLD_EXITED
++    owner._reap(owner.clock.mono_ns())
++    row = owner.services["lab"]
++    assert row.child is None
++    assert row.retiring_io is None
++    assert not row.cleanup_unconfirmed
++    return result.si_status
++
++
++def launch(
++    owner: sup.Supervisor,
++    io: JobIo,
++    program: str,
++    *,
++    fail_install: bool = False,
++) -> sup.Child:
++    compile(program, "<actual Lab sandbox after-exec control>", "exec")
++    row = owner.services["lab"]
++    row.spec = replace(
++        row.spec,
++        argv=(sys.executable, "-I", "-B", "-c", program),
++        nproc=1,
++        model_io_fds=None,
++        lab_job_fds=io.descriptors,
++        lab_limits=limits(),
++        lab_sandbox=deny_install_then_apply if fail_install else restrict_job,
++    )
++    owner.start(row, owner.clock.mono_ns())
++    child = row.child
++    assert child is not None
++    assert child.pid_fd is not None
++    return child
++
++
++def test_original_start_installs_real_nnp_and_filter_before_exec(
++    model_owner: sup.Supervisor,
++    job_io: JobIo,
++) -> None:
++    child = launch(model_owner, job_io, AFTER_EXEC)
++    assert json.loads(line(job_io.output)) == {
++        "actual_nnp": True,
++        "denied": 3,
++        "inherited_io": True,
++    }
++    assert line(job_io.stderr) == b"ACTUAL_SANDBOX_STDERR\n"
++    assert terminal(model_owner, child) == 0
++
++
++def test_actual_install_failure_reaches_original_stderr_and_never_executes(
++    model_owner: sup.Supervisor,
++    job_io: JobIo,
++) -> None:
++    program = "import os;os.write(10,b'EXEC_REACHED\\n')"
++    child = launch(model_owner, job_io, program, fail_install=True)
++    assert line(job_io.stderr) == b"LAB_JOB_START_FAILED LabSandboxError\n"
++    assert terminal(model_owner, child) == 127
++    assert not select.select([job_io.output], [], [], 0)[0]
++
++
++def test_fin_two_fd_path_keeps_socketpair_available(
++    model_owner: sup.Supervisor,
++) -> None:
++    compile(FIN_EXEC, "<actual Fin unchanged syscall control>", "exec")
++    row = model_owner.services["lab"]
++    row.spec = replace(row.spec, argv=(sys.executable, "-I", "-B", "-c", FIN_EXEC))
++    model_owner.start(row, model_owner.clock.mono_ns())
++    child = row.child
++    assert child is not None
++    assert child.pid_fd is not None
++    assert line(child.log_fd) == b"FIN_SOCKETPAIR_OK\n"
++    assert terminal(model_owner, child) == 0
++
++
++def test_four_fd_launch_requires_the_trusted_policy_before_any_fork(
++    tmp_path: Path,
++    job_io: JobIo,
++    monkeypatch: pytest.MonkeyPatch,
++) -> None:
++    def refuse_fork() -> int:
++        pytest.fail("an unprotected BACKTEST reached the original fork")
++
++    monkeypatch.setattr(os, "fork", refuse_fork)
++    with pytest.raises(sup.SupervisorError, match="trusted Lab syscall callable"):
++        sup._fork_exec(
++            (sys.executable, "-I", "-c", "pass"),
++            tmp_path,
++            {},
++            None,
++            lab_job_fds=job_io.descriptors,
++        )

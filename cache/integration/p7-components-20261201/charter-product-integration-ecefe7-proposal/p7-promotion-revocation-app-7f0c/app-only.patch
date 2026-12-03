@@ -1,0 +1,18 @@
+--- a/src/trader_dash/app.py
++++ b/src/trader_dash/app.py
+@@ -26,6 +26,7 @@
+ from trader_dash.http_market_stream import PATH as STREAM_PATH
+ from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError, stream_query
+ from trader_dash.pairing import PortalPairingServer
++from trader_dash.promotion_revocation import PromotionDeviceRevoker
+ from trader_dash.security import (
+     MAX_BODY_BYTES,
+     PAIR_PATH,
+@@ -1261,6 +1262,7 @@
+             security = PortalSecurity(self._custody, self._request_policy)
+             self._pair = PortalPairingServer(self._custody)
+             self._client = PortalCoreClient(self._path)
++            self._pair.bind_promotion_revoker(PromotionDeviceRevoker(self._custody, self._client))
+             self._http = _HTTP(security, self._client)
+             self._seal(security)
+             await self._pair.start()

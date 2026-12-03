@@ -1,0 +1,1868 @@
+diff --git a/src/trader/adapters/base/face_context.py b/src/trader/adapters/base/face_context.py
+index 80d51837b2..ec5c4d8762 100644
+--- a/src/trader/adapters/base/face_context.py
++++ b/src/trader/adapters/base/face_context.py
+@@ -13,6 +13,7 @@ face that receives a ``DispatchContext`` still rebuilds the frame with its ONE b
+ it unless the rebuild hashes to ``gate_request_sha256``.
+ """
+ 
++from collections.abc import Callable
+ from dataclasses import dataclass
+ from typing import Protocol
+ 
+@@ -73,9 +74,27 @@ class DispatchContextSource(Protocol):
+     async def context(self, key: DispatchKey, *, deadline_ns: int) -> DispatchContext | None: ...
+ 
+ 
++class BeforeSend(Protocol):
++    """One bound local reservation consumed before the first frame byte."""
++
++    @property
++    def consumed(self) -> bool: ...
++
++    def consume(self, data: bytes) -> None: ...
++
++
++OutcomeObserver = Callable[[GateOutcome], None]
++
++
+ class GateWriter(Protocol):
+     """No frame byte leaves at or after ``send_by_ns``; the reply wait ends at deadline_ns."""
+ 
+     async def write(
+-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
++        self,
++        request: WriteRequest,
++        *,
++        send_by_ns: int,
++        deadline_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome: ...
+diff --git a/src/trader/adapters/base/gate_face.py b/src/trader/adapters/base/gate_face.py
+index fe59eaba11..d7e7df328d 100644
+--- a/src/trader/adapters/base/gate_face.py
++++ b/src/trader/adapters/base/gate_face.py
+@@ -40,9 +40,11 @@ from queue import Queue
+ from typing import Final, Protocol
+ 
+ from trader.adapters.base.face_context import (
++    BeforeSend,
+     DispatchContext,
+     DispatchContextSource,
+     GateWriter,
++    OutcomeObserver,
+     RegistryBinding,
+     RegistryInput,
+ )
+@@ -185,15 +187,42 @@ class NativeGateData:
+         self._active = None
+ 
+     async def _write(
+-        self, face: object, key: DispatchKey, wire: WriteRequest, send_by: int, deadline: int
++        self,
++        face: object,
++        key: DispatchKey,
++        wire: WriteRequest,
++        send_by: int,
++        deadline: int,
++        *,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
+         self._begin(face, key, wire)
+         reply: GateOutcome | None = None
++        observed: GateOutcome | None = None
++
++        def capture(outcome: GateOutcome) -> None:
++            nonlocal observed
++            observed = outcome
++            if on_outcome is not None:
++                on_outcome(outcome)
++
+         try:
+-            reply = await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
++            if before_send is None:
++                reply = await self._gate.write(
++                    wire, send_by_ns=send_by, deadline_ns=deadline, on_outcome=capture
++                )
++            else:
++                reply = await self._gate.write(
++                    wire,
++                    send_by_ns=send_by,
++                    deadline_ns=deadline,
++                    before_send=before_send,
++                    on_outcome=capture,
++                )
+             return reply
+         finally:
+-            self._finish(face, key, wire, reply)
++            self._finish(face, key, wire, reply if reply is not None else observed)
+ 
+     def take(self, key: DispatchKey) -> tuple[WriteRequest, GateOutcome | None] | None:
+         """Detach original native codec DATA; this grants no execution truth."""
+diff --git a/src/trader/adapters/base/sbox_client.py b/src/trader/adapters/base/sbox_client.py
+index f9261cc62f..166ed65a21 100644
+--- a/src/trader/adapters/base/sbox_client.py
++++ b/src/trader/adapters/base/sbox_client.py
+@@ -12,10 +12,13 @@ import re
+ import socket
+ import struct
+ import sys
++from collections.abc import AsyncIterator, Callable
++from contextlib import asynccontextmanager
+ from dataclasses import dataclass
+ from enum import StrEnum
+ from typing import Protocol
+ 
++from trader.adapters.base.face_context import BeforeSend, OutcomeObserver
+ from trader.adapters.base.license import SoftwareAdmission, SoftwareLockRefusedError
+ from trader_domain.canonical_json import CanonicalJsonError, canonical_bytes, loads_strict
+ from trader_domain.clock import Clock
+@@ -166,11 +169,128 @@ class SignedVenueClient:
+         *,
+         profile_source: ChannelProfileSource | None,
+         live_lock: SoftwareAdmission | None,
++        on_retirement_failure: Callable[[BaseException], None] | None = None,
+     ) -> None:
+         self._clock = clock
+         self._profile_source = profile_source
+         self._live_lock = live_lock
+         self._last_mono = -1
++        self._on_retirement_failure = on_retirement_failure
++        self._retirement_failure: BaseException | None = None
++        self._retirement_writers: list[asyncio.StreamWriter] = []
++        self._loop: asyncio.AbstractEventLoop | None = None
++        self._operations: dict[asyncio.Future[None], asyncio.Task[object]] = {}
++        self._retirements: set[asyncio.Task[None]] = set()
++        self._closing: asyncio.Task[None] | None = None
++        self._closed = False
++
++    def _same_loop(self) -> asyncio.AbstractEventLoop:
++        loop = asyncio.get_running_loop()
++        if self._loop is None:
++            self._loop = loop
++        elif self._loop is not loop:
++            raise ClientRefusedError("SBOX_CLIENT_LOOP_CHANGED")
++        return loop
++
++    @asynccontextmanager
++    async def _operation(self) -> AsyncIterator[None]:
++        loop = self._same_loop()
++        if self._closed:
++            raise ClientRefusedError("SBOX_CLIENT_CLOSED")
++        task = asyncio.current_task()
++        if task is None:
++            raise ClientRefusedError("SBOX_CLIENT_OPERATION_REQUIRED")
++        completion: asyncio.Future[None] = loop.create_future()
++        self._operations[completion] = task
++        try:
++            yield
++        finally:
++            # This marks this call's own scope, not its caller's larger Task or
++            # a physical close. Original socket retirement is owned separately.
++            del self._operations[completion]
++            completion.set_result(None)
++
++    def _close_observed(self, task: asyncio.Task[None]) -> None:
++        if not task.cancelled() and task.exception() is None:
++            self._retirements.discard(task)
++
++    async def _close_original(self, writer: asyncio.StreamWriter, limits: ChannelLimits) -> None:
++        try:
++            await self._close(writer, limits)
++        except BaseException as failure:
++            self._retain_retirement_failure(writer, failure)
++            raise
++
++    async def _retire_writer(self, writer: asyncio.StreamWriter, limits: ChannelLimits) -> None:
++        task = asyncio.create_task(self._close_original(writer, limits))
++        self._retirements.add(task)
++        task.add_done_callback(self._close_observed)
++        # Observer cancellation cannot cancel the original close or renew its cap.
++        await asyncio.shield(task)
++
++    async def _retire(self) -> None:
++        if self._operations:
++            # Internal call completions only: awaiting their callers' larger
++            # Tasks here could deadlock a caller that closes after its RPC.
++            await asyncio.gather(*(asyncio.shield(done) for done in tuple(self._operations)))
++        if self._retirements:
++            await asyncio.gather(
++                *(asyncio.shield(task) for task in tuple(self._retirements)),
++                return_exceptions=True,
++            )
++        if self._retirement_failure is not None:
++            raise self._retirement_failure
++
++    async def close(self) -> None:
++        """Stop new RPCs and join the same original calls and socket retirements."""
++        self._same_loop()
++        self._closed = True
++        if asyncio.current_task() in self._operations.values():
++            raise ClientRefusedError("SBOX_CLIENT_CLOSE_FROM_ACTIVE_RPC")
++        if self._closing is None:
++            self._closing = asyncio.create_task(self._retire())
++            self._closing.add_done_callback(self._close_observed)
++        await asyncio.shield(self._closing)
++
++    @property
++    def release_ready(self) -> bool:
++        """Client calls and their original closes drained; no trading authority."""
++        closing = self._closing
++        return (
++            self._closed
++            and not self._operations
++            and not self._retirements
++            and self._retirement_failure is None
++            and closing is not None
++            and closing.done()
++            and not closing.cancelled()
++            and closing.exception() is None
++        )
++
++    @property
++    def retirement_failure(self) -> BaseException | None:
++        """The original unconfirmed connection retirement, independent of its RPC result."""
++        return self._retirement_failure
++
++    def _retain_retirement_failure(
++        self, writer: asyncio.StreamWriter, failure: BaseException
++    ) -> None:
++        # Keep the actual connection owned when retirement could not be established.
++        self._retirement_writers.append(writer)
++        previous = self._retirement_failure
++        self._retirement_failure = (
++            failure
++            if previous is None
++            else BaseExceptionGroup("SBOX_RETIREMENT_FAILURES", [previous, failure])
++        )
++        if self._on_retirement_failure is not None:
++            try:
++                self._on_retirement_failure(failure)
++            except Exception as notification:  # noqa: BLE001 -- Retain failure of the actual halt owner too.
++                self._retirement_failure = BaseExceptionGroup(
++                    "SBOX_RETIREMENT_NOTIFICATION_FAILED",
++                    [self._retirement_failure, notification],
++                )
+ 
+     def _remaining(self, deadline_ns: int) -> float:
+         now = self._clock.monotonic_ns()
+@@ -208,7 +328,13 @@ class SignedVenueClient:
+         return validated
+ 
+     async def write(
+-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
++        self,
++        request: WriteRequest,
++        *,
++        send_by_ns: int,
++        deadline_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
+         """``send_by_ns`` ends every step up to and including the frame write; only the
+         reply wait may last until ``deadline_ns``.
+@@ -217,6 +343,10 @@ class SignedVenueClient:
+         so the caller's stored horizon covers that signing only while the frame left before
+         its send cutoff (execution.dispatch.send_window). Nothing is retried here.
+         """
++        if self._retirement_failure is not None:
++            raise ClientRefusedError("SBOX_RETIREMENT_UNCONFIRMED")
++        if self._closed:
++            raise ClientRefusedError("SBOX_CLIENT_CLOSED")
+         if (
+             type(deadline_ns) is not int
+             or type(send_by_ns) is not int
+@@ -236,18 +366,26 @@ class SignedVenueClient:
+         if remaining <= 0:
+             raise ClientRefusedError("SBOX_DEADLINE_REFUSED")
+         # Bound profile/phase producers too; they cannot manufacture a cached pass after timeout.
+-        try:
+-            async with asyncio.timeout(remaining):
+-                await self._admit(send_by_ns)
+-                pin, limits = await self._profile(send_by_ns)
+-        except SoftwareLockRefusedError:
+-            reason = "SBOX_SOFTWARE_LOCK_CLOSED"
+-        except TimeoutError:
+-            reason = "SBOX_PRODUCER_DEADLINE"
+-        else:
+-            return await self._exchange(
+-                data, request_id, pin, limits, deadline_ns, send_by_ns=send_by_ns
+-            )
++        async with self._operation():
++            try:
++                async with asyncio.timeout(remaining):
++                    await self._admit(send_by_ns)
++                    pin, limits = await self._profile(send_by_ns)
++            except SoftwareLockRefusedError:
++                reason = "SBOX_SOFTWARE_LOCK_CLOSED"
++            except TimeoutError:
++                reason = "SBOX_PRODUCER_DEADLINE"
++            else:
++                return await self._exchange(
++                    data,
++                    request_id,
++                    pin,
++                    limits,
++                    deadline_ns,
++                    send_by_ns=send_by_ns,
++                    before_send=before_send,
++                    on_outcome=on_outcome,
++                )
+         raise ClientRefusedError(reason)
+ 
+     async def _admit(self, deadline_ns: int) -> None:
+@@ -260,7 +398,7 @@ class SignedVenueClient:
+         if admitted is not True:
+             raise SoftwareLockRefusedError("SOFTWARE_LOCK_CLOSED")
+ 
+-    async def _exchange(
++    async def _exchange(  # noqa: PLR0913 -- One RPC and its original two internal hooks.
+         self,
+         data: bytes,
+         request_id: str,
+@@ -269,30 +407,46 @@ class SignedVenueClient:
+         deadline_ns: int,
+         *,
+         send_by_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
+-        writer: asyncio.StreamWriter | None = None
+-        reason = "IO"
+-        try:
+-            async with asyncio.timeout(
+-                min(limits.connect_timeout_ms / 1000, self._remaining(send_by_ns))
+-            ):
+-                reader, writer = await asyncio.open_unix_connection(_SOCKET_PATH)
+-            self._check_peer(writer, pin)
+-            # Still before any request byte: a cutoff reached while connecting is NOT_SENT.
+-            self._remaining(send_by_ns)
+-            return await self._roundtrip(
+-                reader, writer, data, request_id, limits, deadline_ns, send_by_ns=send_by_ns
+-            )
+-        except TimeoutError:
+-            reason = "DEADLINE"
+-        except OSError:
++        async with self._operation():
++            writer: asyncio.StreamWriter | None = None
+             reason = "IO"
+-        finally:
+-            if writer is not None:
+-                await self._close(writer, limits)
++            try:
++                async with asyncio.timeout(
++                    min(limits.connect_timeout_ms / 1000, self._remaining(send_by_ns))
++                ):
++                    reader, writer = await asyncio.open_unix_connection(_SOCKET_PATH)
++                self._check_peer(writer, pin)
++                # Still before any request byte: a cutoff reached while connecting is NOT_SENT.
++                self._remaining(send_by_ns)
++                return await self._roundtrip(
++                    reader,
++                    writer,
++                    data,
++                    request_id,
++                    limits,
++                    deadline_ns,
++                    send_by_ns=send_by_ns,
++                    before_send=before_send,
++                    on_outcome=on_outcome,
++                )
++            except TimeoutError:
++                reason = "DEADLINE"
++            except OSError:
++                reason = "IO"
++            finally:
++                if writer is not None:
++                    try:
++                        await self._retire_writer(writer, limits)
++                    except asyncio.CancelledError:
++                        raise
++                    except Exception:  # noqa: BLE001, S110 -- The original close task retains and reports its failure independently of the RPC result.
++                        pass
+         raise ChannelFailureError(ChannelPhase.CONNECT, reason)
+ 
+-    async def _roundtrip(
++    async def _roundtrip(  # noqa: PLR0913 -- The original frame lifecycle and its one permit.
+         self,
+         reader: asyncio.StreamReader,
+         writer: asyncio.StreamWriter,
+@@ -302,6 +456,8 @@ class SignedVenueClient:
+         deadline_ns: int,
+         *,
+         send_by_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
+         """Framing only. The production caller must have checked the peer BEFORE this method.
+ 
+@@ -313,17 +469,21 @@ class SignedVenueClient:
+         reason = "IO"
+         try:
+             async with asyncio.timeout(self._remaining(deadline_ns)):
+-                await self._send(writer, data, limits, send_by_ns)
++                await self._send(writer, data, limits, send_by_ns, before_send=before_send)
+                 phase = ChannelPhase.READ
+                 reply = await self._receive(reader, limits, deadline_ns)
+                 self._remaining(deadline_ns)
+-                return decode_reply(reply, request_id)
++                outcome = decode_reply(reply, request_id)
+         except ProtocolRefusedError:
+             reason = "PROTOCOL"
+         except TimeoutError:
+             reason = "DEADLINE"
+         except (OSError, EOFError):
+             reason = "IO"
++        else:
++            if on_outcome is not None:
++                on_outcome(outcome)
++            return outcome
+         raise ChannelFailureError(phase, reason)
+ 
+     @staticmethod
+@@ -339,11 +499,33 @@ class SignedVenueClient:
+             raise ClientRefusedError("SBOX_PEER_REFUSED")
+ 
+     async def _send(
+-        self, writer: asyncio.StreamWriter, data: bytes, limits: ChannelLimits, deadline_ns: int
++        self,
++        writer: asyncio.StreamWriter,
++        data: bytes,
++        limits: ChannelLimits,
++        deadline_ns: int,
++        *,
++        before_send: BeforeSend | None = None,
+     ) -> None:
+         async with asyncio.timeout(
+             min(limits.frame_timeout_ms / 1000, self._remaining(deadline_ns))
+         ):
++            # A different in-flight call may have failed retirement while this one connected.
++            if self._retirement_failure is not None:
++                raise ClientRefusedError("SBOX_RETIREMENT_UNCONFIRMED")
++            if self._closed:
++                raise ClientRefusedError("SBOX_CLIENT_CLOSED")
++            if before_send is not None:
++                try:
++                    before_send.consume(data)
++                except ClientRefusedError:
++                    raise
++                except Exception as error:
++                    raise ClientRefusedError("SBOX_PRE_SEND_REFUSED") from error
++                try:
++                    self._remaining(deadline_ns)
++                except TimeoutError:
++                    raise ClientRefusedError("SBOX_DEADLINE_REFUSED") from None
+             writer.write(struct.pack("!I", len(data)) + data)
+             await writer.drain()
+ 
+@@ -364,8 +546,5 @@ class SignedVenueClient:
+     @staticmethod
+     async def _close(writer: asyncio.StreamWriter, limits: ChannelLimits) -> None:
+         writer.close()
+-        try:
+-            async with asyncio.timeout(limits.frame_timeout_ms / 1000):
+-                await writer.wait_closed()
+-        except (OSError, TimeoutError):
+-            return
++        async with asyncio.timeout(limits.frame_timeout_ms / 1000):
++            await writer.wait_closed()
+diff --git a/src/trader/adapters/binance/budget.py b/src/trader/adapters/binance/budget.py
+index dcebdeecda..bb119878da 100644
+--- a/src/trader/adapters/binance/budget.py
++++ b/src/trader/adapters/binance/budget.py
+@@ -135,6 +135,14 @@ class WeightBudget:
+         lane_cap(limit_per_minute, self._fraction)
+         self._limit = limit_per_minute
+ 
++    def adopt_policy(self, *, limit_per_minute: int, non_protect_fraction: float) -> None:
++        """Update the existing pool without discarding its charges or throttle state."""
++        if type(limit_per_minute) is not int or type(non_protect_fraction) not in (int, float):
++            raise TypeError("a native rate limit and fraction are required")
++        lane_cap(limit_per_minute, non_protect_fraction)
++        self._limit = limit_per_minute
++        self._fraction = non_protect_fraction
++
+     # -- admission ---------------------------------------------------------------------------
+ 
+     def admit(self, lane: Lane, weight: int) -> Ticket:
+diff --git a/src/trader/adapters/binance/market_client.py b/src/trader/adapters/binance/market_client.py
+index ccdff80dbf..e52ce43908 100644
+--- a/src/trader/adapters/binance/market_client.py
++++ b/src/trader/adapters/binance/market_client.py
+@@ -94,7 +94,7 @@ from trader.adapters.binance.market_endpoints import (
+ )
+ from trader.adapters.binance.parse_instrument_risk import parse_instrument_risk
+ from trader.adapters.binance.parse_mark_price_klines import parse_mark_price_klines
+-from trader.adapters.binance.parse_market import parse_server_time
++from trader.adapters.binance.parse_market import parse_rate_limits, parse_server_time
+ from trader.adapters.binance.parse_market_rest import (
+     Parsed,
+     parse_book_tickers_all,
+@@ -108,7 +108,7 @@ from trader.adapters.binance.parse_market_rest import (
+     parse_usdm_funding_history,
+     parse_usdm_quote_statistics_24h,
+ )
+-from trader.adapters.binance.parsing import ParseFailure
++from trader.adapters.binance.parsing import ParseContext, ParseFailure
+ from trader_domain.candles import drop_forming_bar, is_bar_closed, parse_timeframe
+ from trader_domain.clock import (
+     NS_PER_MS,
+@@ -118,7 +118,7 @@ from trader_domain.clock import (
+ )
+ from trader_domain.clock_service import OwnedExchangeTime
+ from trader_domain.contract_family import ContractVenue
+-from trader_domain.exchange_models import Symbol
++from trader_domain.exchange_models import RateLimitInterval, RateLimitType, Symbol
+ from trader_domain.mark_price_klines import MarkPriceKlinePage
+ from trader_domain.market_models import (
+     MAX_INT64,
+@@ -331,6 +331,16 @@ def _fault_of(outcome_class: OutcomeClass, rule: str, http_status: int | None) -
+     return MarketRestFault.UNREADABLE
+ 
+ 
++@dataclass(frozen=True, slots=True)
++class VenueRateObservation:
++    """Minute limits from one listing request, aged from its actual start."""
++
++    venue: ContractVenue
++    weight_limit_per_minute: int
++    order_limit_per_minute: int
++    started_mono_ns: int
++
++
+ class BinanceMarketClient:
+     """``MarketRest`` for Binance: the public reads of both futures hosts. See the module docstring.
+ 
+@@ -372,15 +382,49 @@ class BinanceMarketClient:
+         self._samples: list[str] = []
+         self._source_operations = _SourceOperations(self)
+         self._risk_source_terminal: tuple[_ProducerInvocation, InstrumentRiskListing] | None = None
++        self._rate_observations: dict[ContractVenue, VenueRateObservation] = {}
++        self._listing_generations: dict[ContractVenue, int] = {}
+ 
+     # -- the port ----------------------------------------------------------------------------
+ 
+     async def fetch_listing(self, venue: ContractVenue) -> Listing:
+         """``exchangeInfo`` of one host as a ``Listing`` (weight 1, cap ``EXCHANGE_INFO``)."""
+         endpoint = self._local("exchange_info", lambda: exchange_info_endpoint(_venue(venue)))
++        started = self._clock.monotonic_ns()
++        generation = self._listing_generations.get(venue, 0) + 1
++        self._listing_generations[venue] = generation
++        self._rate_observations.pop(venue, None)
+         payload = await self._get(endpoint)
+         fetched_utc_ns = self._clock.now_utc_ns()
+-        return self._rows(endpoint, lambda: parse_listing(venue, payload, fetched_utc_ns))
++        listing = self._rows(endpoint, lambda: parse_listing(venue, payload, fetched_utc_ns))
++        if self._listing_generations.get(venue) == generation:
++            try:
++                limits = parse_rate_limits(payload, ParseContext(fetched_utc_ns))
++            except (ParseFailure, ValueError):
++                limits = ()
++            weight = [
++                row.limit
++                for row in limits
++                if row.rate_limit_type is RateLimitType.REQUEST_WEIGHT
++                and row.interval is RateLimitInterval.MINUTE
++                and row.interval_num == 1
++            ]
++            orders = [
++                row.limit
++                for row in limits
++                if row.rate_limit_type is RateLimitType.ORDERS
++                and row.interval is RateLimitInterval.MINUTE
++                and row.interval_num == 1
++            ]
++            if len(weight) == len(orders) == 1 and 0 <= started <= self._clock.monotonic_ns():
++                self._rate_observations[venue] = VenueRateObservation(
++                    venue, weight[0], orders[0], started
++                )
++        return listing
++
++    def rate_limit_observation(self, venue: ContractVenue) -> VenueRateObservation | None:
++        """The last complete original listing request; the caller checks its age."""
++        return self._rate_observations.get(_venue(venue))
+ 
+     async def fetch_depth(self, venue: ContractVenue, symbol: str, limit: int) -> DepthSnapshot:
+         """A depth snapshot; ``limit`` is one of 5, 10, 20, 50, 100, 500, 1000 (weight 2 to 20).
+@@ -859,5 +903,6 @@ __all__ = [
+     "ExchangeNow",
+     "ExchangeNowSource",
+     "MarketReadDiagnostics",
++    "VenueRateObservation",
+     "exchange_now_from_owned",
+ ]
+diff --git a/src/trader/adapters/binance/parse_market.py b/src/trader/adapters/binance/parse_market.py
+index 72cf53a4d0..8f4b3127df 100644
+--- a/src/trader/adapters/binance/parse_market.py
++++ b/src/trader/adapters/binance/parse_market.py
+@@ -115,6 +115,15 @@ def _rate_limit(raw: object, ctx: ParseContext, index: int) -> RateLimit:
+     )
+ 
+ 
++def parse_rate_limits(raw: object, ctx: ParseContext) -> tuple[RateLimit, ...]:
++    """Read the existing exchangeInfo rate-limit rows without changing listing parsing."""
++    obj = as_object(raw, "exchangeInfo")
++    return tuple(
++        _rate_limit(item, ctx, index)
++        for index, item in enumerate(as_array(obj.get("rateLimits", []), "rateLimits"))
++    )
++
++
+ def _filters_by_type(obj: Mapping[str, object]) -> dict[str, Mapping[str, object]]:
+     found: dict[str, Mapping[str, object]] = {}
+     for index, item in enumerate(as_array(required(obj, "filters"), "filters")):
+@@ -213,10 +222,7 @@ def parse_exchange_info(raw: object, ctx: ParseContext) -> ParsedExchangeInfo:
+             duplicate symbol).
+     """
+     obj = as_object(raw, "exchangeInfo")
+-    limits = tuple(
+-        _rate_limit(item, ctx, index)
+-        for index, item in enumerate(as_array(obj.get("rateLimits", []), "rateLimits"))
+-    )
++    limits = parse_rate_limits(obj, ctx)
+     specs: list[InstrumentSpec] = []
+     skipped: list[SkippedSymbol] = []
+     for item in as_array(required(obj, "symbols"), "symbols"):
+diff --git a/src/trader/adapters/binance/trade_face.py b/src/trader/adapters/binance/trade_face.py
+index 70c9699fb3..4f42564f94 100644
+--- a/src/trader/adapters/binance/trade_face.py
++++ b/src/trader/adapters/binance/trade_face.py
+@@ -22,9 +22,11 @@ from typing import Protocol
+ from pydantic import BaseModel
+ 
+ from trader.adapters.base.face_context import (
++    BeforeSend,
+     DispatchContext,
+     DispatchContextSource,
+     GateWriter,
++    OutcomeObserver,
+     RegistryBinding,
+     RegistryInput,
+ )
+@@ -95,6 +97,10 @@ class RateSource(Protocol):
+         """Return an admission whose request never reached the gate."""
+         ...
+ 
++    def send_permit(
++        self, permit: object, request: WriteRequest, *, scope: VenueScope
++    ) -> BeforeSend: ...
++
+     def settle(self, permit: object, reply: GateOutcome | None) -> None:
+         """Account the gate's answer: its rate headers, 429/418 and Retry-After."""
+         ...
+@@ -280,7 +286,7 @@ class BinanceTradeFace:
+         token: DispatchToken,
+         proposed: NativeRequest,
+         deadline_ns: int,
+-    ) -> tuple[WriteRequest, object, int]:
++    ) -> tuple[WriteRequest, object, int, BeforeSend]:
+         if (
+             self._registry is None
+             or self._contexts is None
+@@ -320,10 +326,11 @@ class BinanceTradeFace:
+             raise TradeFaceRefusedError("TRADE_RATE_UNAVAILABLE")
+         try:
+             self._remaining(send_by)
++            before_send = self._rates.send_permit(permit, wire, scope=self._scope)
+         except Exception:
+             self._release(permit)
+             raise
+-        return wire, permit, send_by
++        return wire, permit, send_by, before_send
+ 
+     def _release(self, permit: object) -> None:
+         try:
+@@ -340,16 +347,36 @@ class BinanceTradeFace:
+             pass
+ 
+     async def _write_gate(
+-        self, key: DispatchKey, wire: WriteRequest, send_by: int, deadline: int
++        self,
++        key: DispatchKey,
++        wire: WriteRequest,
++        send_by: int,
++        deadline: int,
++        before_send: BeforeSend,
++        on_outcome: OutcomeObserver,
+     ) -> GateOutcome:
+         data = self._native_data
+         if data is not self._original_data or self._gate is None:
+             raise TradeFaceRefusedError("TRADE_NATIVE_DATA_BINDING_CHANGED")
+         if data is not None and key.purpose is DispatchPurpose.PRIMARY:
+-            return await data._write(self, key, wire, send_by, deadline)  # noqa: SLF001 -- Original prepared native call only.
+-        return await self._gate.write(wire, send_by_ns=send_by, deadline_ns=deadline)
++            return await data._write(  # noqa: SLF001 -- Original prepared native call only.
++                self,
++                key,
++                wire,
++                send_by,
++                deadline,
++                before_send=before_send,
++                on_outcome=on_outcome,
++            )
++        return await self._gate.write(
++            wire,
++            send_by_ns=send_by,
++            deadline_ns=deadline,
++            before_send=before_send,
++            on_outcome=on_outcome,
++        )
+ 
+-    async def _run(
++    async def _run(  # noqa: C901 -- One write retains distinct before/after-frame outcomes.
+         self,
+         operation: WriteOperation,
+         token: DispatchToken,
+@@ -358,13 +385,16 @@ class BinanceTradeFace:
+     ) -> ClassifiedWriteOutcome:
+         wire: WriteRequest | None = None
+         permit: object | None = None
++        before_send: BeforeSend | None = None
+         send_by = 0
+         try:
+             async with asyncio.timeout(self._remaining(deadline_ns)):
+-                wire, permit, send_by = await self._prepare(operation, token, request, deadline_ns)
++                wire, permit, send_by, before_send = await self._prepare(
++                    operation, token, request, deadline_ns
++                )
+         except Exception:  # noqa: BLE001 - before RPC only; private producer/model detail never escapes
+             wire = None
+-        if wire is None or self._gate is None or permit is None:
++        if wire is None or self._gate is None or permit is None or before_send is None:
+             if permit is not None:
+                 self._release(permit)
+             return classify_write_outcome(segment=self._scope.segment, local_refused=True)
+@@ -374,8 +404,23 @@ class BinanceTradeFace:
+         # time the stored horizon covers (send_by + the gate timeout).
+         reply: GateOutcome | None = None
+         before_gate: ClassifiedWriteOutcome | None = None
++
++        def capture(outcome: GateOutcome) -> None:
++            nonlocal reply
++            reply = outcome
++
+         try:
+-            reply = await self._write_gate(token.key, wire, send_by, deadline_ns)
++            reply = await self._write_gate(
++                token.key, wire, send_by, deadline_ns, before_send, capture
++            )
++        except asyncio.CancelledError:
++            if reply is not None:
++                self._settle(permit, reply)
++            elif before_send.consumed:
++                self._settle(permit, None)
++            else:
++                self._release(permit)
++            raise
+         except (ClientRefusedError, ProtocolRefusedError):
+             # The client raises both before any byte reaches sbox.sock (lock, profile, frame).
+             before_gate = classify_write_outcome(segment=self._scope.segment, local_refused=True)
+diff --git a/src/trader/execution/rate.py b/src/trader/execution/rate.py
+index effa8bf572..bad89943b3 100644
+--- a/src/trader/execution/rate.py
++++ b/src/trader/execution/rate.py
+@@ -98,6 +98,9 @@ class _OrderBudget:
+         self._charges: deque[_OrderCharge] = deque()
+         self._observation: _OrderObservation | None = None
+ 
++    def adopt_cap(self, cap: int) -> None:
++        self._cap = cap
++
+     def admit(self, lane: Lane, weight: BudgetSnapshot) -> None:
+         now = self._clock.monotonic_ns()
+         if weight.banned_until_mono_ns is not None:
+@@ -240,6 +243,49 @@ class RateGovernor:
+                 _ReduceBudget(clock),
+             )
+ 
++    def adopt_policy(self, venue: VenueId, policy: VenueRatePolicy) -> None:
++        """Update actual limits without replacing the budgets or open tickets."""
++        if type(policy) is not VenueRatePolicy:
++            raise ValueError("a native venue rate policy is required")
++        route = self._route(venue)
++        cap = _cap(policy.order_limit_per_minute, policy.order_fraction)
++        with route.lock:
++            adopt_weight = getattr(route.weight, "adopt_policy", None)
++            if not callable(adopt_weight):
++                raise TypeError("the shared weight budget cannot adopt a new policy")
++            adopt_weight(
++                limit_per_minute=policy.weight_limit_per_minute,
++                non_protect_fraction=policy.weight_fraction,
++            )
++            route.orders.adopt_cap(cap)
++
++    def recheck(self, ticket: GovernorTicket) -> None:
++        """Recheck an already charged ticket against the current budget before sending."""
++        if type(ticket) is not GovernorTicket:
++            raise ValueError("a native governor ticket is required")
++        route = self._route(ticket.venue)
++        with route.lock:
++            self._take(route, ticket)
++            now = self._clock.monotonic_ns()
++            admitted = ticket.budget_ticket.admitted_mono_ns
++            if now < admitted or now - admitted >= _WINDOW_NS:
++                raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
++            weight = route.weight.snapshot()
++            if weight.banned_until_mono_ns is not None:
++                raise BudgetRefusal(RefusalReason.BAN_ACTIVE, weight.banned_until_mono_ns - now)
++            if ticket.budget_ticket.lane is Lane.PROTECT:
++                return
++            if weight.throttled_until_mono_ns is not None:
++                raise BudgetRefusal(
++                    RefusalReason.THROTTLE_ACTIVE, weight.throttled_until_mono_ns - now
++                )
++            if weight.cap_non_protect is None or weight.used_estimate > weight.cap_non_protect:
++                raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
++            if ticket.counts_as_order:
++                used, cap, _observed = route.orders.snapshot()
++                if used > cap:
++                    raise BudgetRefusal(RefusalReason.WEIGHT_CAP, 0)
++
+     def admit(
+         self,
+         venue: VenueId,
+diff --git a/src/trader/sys/service/trade_rates.py b/src/trader/sys/service/trade_rates.py
+index bedaaa2461..99e96062a7 100644
+--- a/src/trader/sys/service/trade_rates.py
++++ b/src/trader/sys/service/trade_rates.py
+@@ -21,10 +21,20 @@ from dataclasses import dataclass
+ from types import MappingProxyType
+ from typing import Final
+ 
++from trader.adapters.base.sbox_client import ClientRefusedError
+ from trader.adapters.base.transport import rate_limit_headers_from_pairs, retry_after_from_pairs
+ from trader.execution.rate import GovernorTicket, RateGovernor
+-from trader_domain.guard_wire import FaultPhase, GateEffect, GateOutcome, GateOutcomeKind
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.guard_wire import (
++    FaultPhase,
++    GateEffect,
++    GateOutcome,
++    GateOutcomeKind,
++    WriteRequest,
++    decode,
++)
+ from trader_domain.rate_budget import BudgetRefusal, Lane, RateLimitHeaders
++from trader_domain.venue_models import VenueScope
+ from trader_domain.venue_write_binding import WriteOperation, WriteRow
+ from trader_domain.venues import VenueId
+ 
+@@ -70,6 +80,63 @@ class RatePermit:
+     row: WriteRow
+ 
+ 
++def _economic_request(request: WriteRequest) -> tuple[object, ...]:
++    envelope = request.envelope
++    return (
++        request.venue,
++        request.segment,
++        request.endpoint_id,
++        tuple(sorted(request.params.items())),
++        request.client_id,
++        request.intent_id,
++        None
++        if envelope is None
++        else (
++            envelope.origin,
++            envelope.effect,
++            envelope.reference_symbol,
++            envelope.declared_stop,
++            envelope.worst_entry_price,
++            envelope.target_leverage,
++            envelope.margin_type,
++        ),
++    )
++
++
++class RateSendPermit:
++    """One original ticket and economic request, consumed at the first-byte boundary."""
++
++    def __init__(self, governor: RateGovernor, permit: RatePermit, request: WriteRequest) -> None:
++        self._governor, self._permit = governor, permit
++        self._request = _economic_request(request)
++        self._consumed = False
++
++    @property
++    def consumed(self) -> bool:
++        return self._consumed
++
++    def consume(self, data: bytes) -> None:
++        if self._consumed:
++            raise ClientRefusedError("TRADE_RATE_PERMIT_CONSUMED")
++        self._consumed = True
++        try:
++            outer = loads_strict(data)
++        except ValueError:
++            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED") from None
++        if type(outer) is not dict or "payload" not in outer:
++            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED")
++        try:
++            request = decode(WriteRequest, canonical_bytes(outer["payload"]))
++        except (ValueError, TypeError, KeyError):
++            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED") from None
++        if _economic_request(request) != self._request:
++            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED")
++        try:
++            self._governor.recheck(self._permit.ticket)
++        except (BudgetRefusal, ValueError, TypeError):
++            raise ClientRefusedError("TRADE_RATE_PRE_SEND_REFUSED") from None
++
++
+ class GovernorRateSource:
+     """The face's RateSource over the shared core RateGovernor of one venue."""
+ 
+@@ -88,6 +155,7 @@ class GovernorRateSource:
+         self._venue = venue
+         self._weights: Mapping[str, int] = MappingProxyType(dict(weights))
+         self._open: set[int] = set()
++        self._bound: set[int] = set()
+ 
+     async def acquire(
+         self, row: WriteRow, *, effect: GateEffect | None, deadline_ns: int
+@@ -116,6 +184,30 @@ class GovernorRateSource:
+         self._open.add(id(ticket))
+         return RatePermit(ticket, row)
+ 
++    def send_permit(
++        self, permit: object, request: WriteRequest, *, scope: VenueScope
++    ) -> RateSendPermit:
++        reducing = (
++            request.envelope is not None and request.envelope.effect is GateEffect.RISK_REDUCING
++        ) or (
++            request.envelope is None
++            and isinstance(permit, RatePermit)
++            and permit.row.operation in CANCELS
++        )
++        if (
++            type(permit) is not RatePermit
++            or id(permit.ticket) not in self._open
++            or id(permit.ticket) in self._bound
++            or request.endpoint_id != permit.row.endpoint_id
++            or request.venue is not scope.venue_id
++            or permit.ticket.venue is not scope.venue_id
++            or request.segment != scope.segment.value
++            or (permit.ticket.budget_ticket.lane is Lane.PROTECT) != reducing
++        ):
++            raise TradeRateError("TRADE_RATE_PERMIT_BINDING_REFUSED")
++        self._bound.add(id(permit.ticket))
++        return RateSendPermit(self._governor, permit, request)
++
+     def release(self, permit: object) -> None:
+         """No byte left core: refund the admission once."""
+         self._governor.refund(self._take(permit).ticket)
+@@ -144,4 +236,5 @@ class GovernorRateSource:
+         if type(permit) is not RatePermit or id(permit.ticket) not in self._open:
+             raise TradeRateError("TRADE_RATE_FOREIGN_OR_SETTLED_PERMIT")
+         self._open.remove(id(permit.ticket))
++        self._bound.discard(id(permit.ticket))
+         return permit
+diff --git a/tests/hardening/h3/test_write_paths.py b/tests/hardening/h3/test_write_paths.py
+index c502071245..04821b44a6 100644
+--- a/tests/hardening/h3/test_write_paths.py
++++ b/tests/hardening/h3/test_write_paths.py
+@@ -119,7 +119,13 @@ from tests.unit.service.test_tool_sock import NoDispatch
+ from tests.unit.service.test_tool_sock import frame as tool_frame
+ from tests.unit.vault.support import FakeConsole, canary
+ from trader.adapters.base import license as base_license
+-from trader.adapters.base.face_context import GateWriter, RegistryBinding, RegistryInput
++from trader.adapters.base.face_context import (
++    BeforeSend,
++    GateWriter,
++    OutcomeObserver,
++    RegistryBinding,
++    RegistryInput,
++)
+ from trader.adapters.base.license import SoftwarePhaseCheck, VenueLicensing
+ from trader.adapters.base.sbox_client import (
+     ChannelFailureError,
+@@ -916,11 +922,23 @@ class GateProbe:
+         self.failures: list[str] = []
+ 
+     async def write(
+-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
++        self,
++        request: WriteRequest,
++        *,
++        send_by_ns: int,
++        deadline_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
+         self.frames.append(request)
+         try:
+-            return await self.client.write(request, send_by_ns=send_by_ns, deadline_ns=deadline_ns)
++            return await self.client.write(
++                request,
++                send_by_ns=send_by_ns,
++                deadline_ns=deadline_ns,
++                before_send=before_send,
++                on_outcome=on_outcome,
++            )
+         except (ClientRefusedError, ChannelFailureError) as error:
+             self.failures.append(str(error))
+             raise
+diff --git a/tests/unit/adapters/binance/test_trade_face.py b/tests/unit/adapters/binance/test_trade_face.py
+index 9af485787e..47d06f3847 100644
+--- a/tests/unit/adapters/binance/test_trade_face.py
++++ b/tests/unit/adapters/binance/test_trade_face.py
+@@ -13,9 +13,16 @@ from typing import cast
+ 
+ import pytest
+ 
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+ from tests.unit.config.support import valid_bootstrap
+ from tests.unit.execution.test_venue_models import algo, dispatch_key, order, scope
+-from trader.adapters.base.face_context import DispatchContext, RegistryBinding, RegistryInput
++from trader.adapters.base.face_context import (
++    BeforeSend,
++    DispatchContext,
++    OutcomeObserver,
++    RegistryBinding,
++    RegistryInput,
++)
+ from trader.adapters.base.license import software_phase_check
+ from trader.adapters.base.sbox_client import (
+     ChannelFailureError,
+@@ -27,11 +34,15 @@ from trader.adapters.base.sbox_client import (
+     PeerMode,
+     ProtocolRefusedError,
+     SignedVenueClient,
++    request_frame,
+ )
++from trader.adapters.binance.budget import WeightBudget
+ from trader.adapters.binance.license import software_live_lock
+ from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
+ from trader.adapters.binance.trade_face import BinanceTradeFace, TradeFaceRefusedError
+ from trader.config import Settings, build_settings
++from trader.execution.rate import RateGovernor, VenueRatePolicy
++from trader.sys.service.trade_rates import GovernorRateSource
+ from trader_domain.clock import ManualClock
+ from trader_domain.contract_family import ContractVenue
+ from trader_domain.exchange_models import MarginType
+@@ -69,6 +80,7 @@ from trader_domain.venue_models import (
+     VenueAlgo,
+     VenueOrder,
+     VenueResult,
++    VenueScope,
+     WorkingType,
+ )
+ from trader_domain.venue_ports import DispatchToken
+@@ -137,6 +149,16 @@ class ContextData:
+         return self.value
+ 
+ 
++class _TestBeforeSend:
++    def __init__(self) -> None:
++        self.consumed = False
++
++    def consume(self, data: bytes) -> None:
++        assert data
++        assert not self.consumed
++        self.consumed = True
++
++
+ class RateData:
+     def __init__(self) -> None:
+         self.allowed = True
+@@ -163,6 +185,13 @@ class RateData:
+         if self.fail_accounting:
+             raise RuntimeError("synthetic accounting fault")
+ 
++    def send_permit(
++        self, permit: object, request: WriteRequest, *, scope: VenueScope
++    ) -> BeforeSend:
++        assert permit is not None
++        assert request.venue is scope.venue_id
++        return _TestBeforeSend()
++
+     def settle(self, permit: object, reply: GateOutcome | None) -> None:
+         self.settled.append((permit, reply))
+         if self.fail_accounting:
+@@ -177,9 +206,18 @@ class GateData:
+         self.foreign = False
+ 
+     async def write(
+-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
++        self,
++        proposed: WriteRequest,
++        *,
++        send_by_ns: int,
++        deadline_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
++        del on_outcome  # This fixture has no suspension after constructing its reply.
+         assert 0 < send_by_ns <= deadline_ns
++        if before_send is not None:
++            before_send.consume(request_frame(proposed)[0])
+         self.calls.append(proposed)
+         self.deadlines.append((send_by_ns, deadline_ns))
+         if self.error is not None:
+@@ -411,9 +449,18 @@ class SentGate(GateData):
+     """The gate answers SENT 200 with a body that carries fill-looking fields."""
+ 
+     async def write(
+-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
++        self,
++        proposed: WriteRequest,
++        *,
++        send_by_ns: int,
++        deadline_ns: int,
++        before_send: BeforeSend | None = None,
++        on_outcome: OutcomeObserver | None = None,
+     ) -> GateOutcome:
++        del on_outcome  # This fixture has no suspension after constructing its reply.
+         assert 0 < send_by_ns <= deadline_ns
++        if before_send is not None:
++            before_send.consume(request_frame(proposed)[0])
+         self.calls.append(proposed)
+         return GateOutcome(
+             request_id=proposed.request_id,
+@@ -1087,6 +1134,65 @@ def test_deadline_lost_after_admission_releases_it_before_any_rpc() -> None:
+     assert rates.settled == []
+ 
+ 
++@pytest.mark.parametrize("after_consume", [False, True])
++def test_cancellation_retires_the_actual_rate_ticket_around_permit_consumption(
++    after_consume: bool,
++) -> None:
++    """A local Gate fixture exposes the boundary; it makes no peer or venue claim."""
++    proposed = order(envelope=declared())
++    data = rig(proposed, expected_order())
++    clock = ManualClock(0)
++    governor = RateGovernor(
++        {VenueId.BINANCE: VenueRatePolicy(2400, 0.5, 1200, 0.5)}, clock, WeightBudget
++    )
++    rates = GovernorRateSource(governor)
++    entered = asyncio.Event()
++
++    class WaitingGate:
++        async def write(
++            self,
++            proposed: WriteRequest,
++            *,
++            send_by_ns: int,
++            deadline_ns: int,
++            before_send: BeforeSend | None = None,
++            on_outcome: OutcomeObserver | None = None,
++        ) -> GateOutcome:
++            del on_outcome  # This fixture never completes a reply.
++            assert 0 < send_by_ns <= deadline_ns
++            assert before_send is not None
++            if after_consume:
++                before_send.consume(request_frame(proposed)[0])
++            entered.set()
++            await asyncio.Event().wait()
++            raise AssertionError("the test always cancels this pending gate")
++
++    async def exercise() -> None:
++        face = BinanceTradeFace(
++            proposed.scope,
++            clock,
++            rows=WRITE_TABLE,
++            gate=WaitingGate(),
++            registry=RegistryInput(data.registry, PIN),
++            contexts=data.contexts,
++            rates=rates,
++        )
++        task = asyncio.create_task(
++            face.submit_order(
++                data.token, proposed, deadline_ns=FUNCTIONAL_JOURNAL_WAIT_MS * 1000000
++            )
++        )
++        await asyncio.wait_for(entered.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++        task.cancel()
++        with pytest.raises(asyncio.CancelledError):
++            await task
++        snapshot = governor.snapshot(VenueId.BINANCE)
++        assert snapshot.open_tickets == 0
++        assert snapshot.weight.own_in_window == (1 if after_consume else 0)
++
++    asyncio.run(exercise())
++
++
+ def test_gate_gets_the_stored_cutoff_for_the_frame_and_the_caller_deadline_for_the_reply() -> None:
+     """P5 6/T3 (AMENDMENT 5): the gate may sign up to its timeout after the frame write, so the
+     frame must leave before the stored send cutoff; only the reply wait may run to the deadline."""
+diff --git a/tests/unit/service/test_trade_rates.py b/tests/unit/service/test_trade_rates.py
+index ad898f2beb..1ae675d240 100644
+--- a/tests/unit/service/test_trade_rates.py
++++ b/tests/unit/service/test_trade_rates.py
+@@ -5,11 +5,15 @@ No gate, socket or exchange is used: each GateOutcome below is declared test dat
+ 
+ import asyncio
+ import json
++from dataclasses import replace
+ from typing import cast
+ 
+ import pytest
+ 
+ from tests.conftest import PROJECT_ROOT
++from tests.unit.adapters.binance.test_trade_face import declared
++from tests.unit.transport.test_sbox_client import _request
++from trader.adapters.base.sbox_client import ClientRefusedError, request_frame
+ from trader.adapters.binance.budget import WeightBudget
+ from trader.adapters.binance.trade_endpoints import WRITE_TABLE, row_for
+ from trader.execution.rate import RateGovernor, VenueRatePolicy
+@@ -33,6 +37,8 @@ from trader_domain.guard_wire import (
+     SentAnswer,
+ )
+ from trader_domain.rate_budget import Lane
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venue_models import VenueScope
+ from trader_domain.venue_write_binding import WriteOperation, WriteRow
+ from trader_domain.venues import VenueId
+ 
+@@ -58,6 +64,40 @@ def permit(rates: GovernorRateSource, row: WriteRow, effect: GateEffect | None)
+     return value
+ 
+ 
++@pytest.mark.parametrize("change", ["metadata", "economic"])
++def test_send_permit_binds_economics_once_without_binding_transport_metadata(change: str) -> None:
++    rates, governor, _clock = source()
++    row = row_for(UM, WriteOperation.ORDER_NEW)
++    ticket = permit(rates, row, GateEffect.RISK_INCREASING)
++    scope = VenueScope(book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=UM)
++    wire = replace(
++        _request(),
++        endpoint_id=row.endpoint_id,
++        segment=UM.value,
++        intent_id="SYNTHETIC_INTENT",
++        envelope=declared(),
++    )
++    guard = rates.send_permit(ticket, wire, scope=scope)
++    with pytest.raises(TradeRateError):
++        rates.send_permit(ticket, wire, scope=scope)
++    if change == "metadata":
++        assert wire.envelope is not None
++        updated = replace(
++            wire,
++            request_id="SYNTHETIC_NEW_FRAME",
++            envelope=replace(wire.envelope, mark_event_ms=123, facts_seq=456),
++        )
++        guard.consume(request_frame(updated)[0])
++    else:
++        updated = replace(wire, params={**wire.params, "quantity": "999"})
++        with pytest.raises(ClientRefusedError):
++            guard.consume(request_frame(updated)[0])
++    with pytest.raises(ClientRefusedError):
++        guard.consume(request_frame(wire)[0])
++    rates.release(ticket)
++    assert governor.snapshot(VenueId.BINANCE).open_tickets == 0
++
++
+ def sent(status: int, headers: dict[str, str]) -> GateOutcome:
+     return GateOutcome(
+         request_id="SYNTHETIC_E11",
+diff --git a/tests/unit/transport/test_rate_before_send.py b/tests/unit/transport/test_rate_before_send.py
+new file mode 100644
+index 0000000000..cff4514618
+--- /dev/null
++++ b/tests/unit/transport/test_rate_before_send.py
+@@ -0,0 +1,414 @@
++"""A real local frame checks the original rate reservation before any byte."""
++
++from __future__ import annotations
++
++import asyncio
++import inspect
++import struct
++from dataclasses import replace
++from typing import TYPE_CHECKING, Any, cast
++
++import pytest
++
++import trader.adapters.base.sbox_client as client_module
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.adapters.binance.test_trade_face import declared
++from tests.unit.transport.test_sbox_client import _reply, _request
++from trader.adapters.base.sbox_client import (
++    ChannelFailureError,
++    ChannelLimits,
++    ChannelPhase,
++    ClientRefusedError,
++    ImagePeerPin,
++    PeerMode,
++    SignedVenueClient,
++    request_frame,
++)
++from trader.adapters.binance.budget import WeightBudget
++from trader.adapters.binance.trade_endpoints import row_for
++from trader.execution.rate import RateGovernor, VenueRatePolicy
++from trader.sys.service.trade_rates import GovernorRateSource
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import NS_PER_MS, ManualClock
++from trader_domain.contract_family import ContractVenue
++from trader_domain.guard_wire import GateEffect, GateOutcome, GateOutcomeKind, SentAnswer, encode
++from trader_domain.risk_intent import RiskBook
++from trader_domain.venue_models import VenueScope
++from trader_domain.venue_write_binding import WriteOperation
++from trader_domain.venues import VenueId
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++
++@pytest.mark.parametrize("lowered", [False, True])
++def test_rate_change_after_connection_before_frame_uses_the_original_ticket(  # noqa: PLR0915 -- One connection and ticket lifecycle.
++    tmp_path: Path, lowered: bool
++) -> None:
++    """This enters at the framing seam; it does not assert peer authentication."""
++
++    async def exercise() -> None:  # noqa: PLR0915 -- Keep the physical frame and policy change in one lifetime.
++        clock = ManualClock(0)
++        governor = RateGovernor(
++            {VenueId.BINANCE: VenueRatePolicy(100, 1.0, 2, 0.5)}, clock, WeightBudget
++        )
++        rates = GovernorRateSource(governor)
++        row = row_for(ContractVenue.USD_M, WriteOperation.ORDER_NEW)
++        deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        permit = await rates.acquire(row, effect=GateEffect.RISK_INCREASING, deadline_ns=deadline)
++        assert permit is not None
++        wire = replace(
++            _request(),
++            endpoint_id=row.endpoint_id,
++            segment=ContractVenue.USD_M.value,
++            intent_id="SYNTHETIC_RATE_INTENT",
++            envelope=declared(),
++        )
++        data, request_id = request_frame(wire)
++        connected, proceed, finished = asyncio.Event(), asyncio.Event(), asyncio.Event()
++        received: list[bytes] = []
++
++        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++            try:
++                received.append(await reader.read(4))
++                if received[-1]:
++                    length = struct.unpack("!I", received[-1])[0]
++                    assert await reader.readexactly(length) == data
++                    reply = _reply()
++                    writer.write(struct.pack("!I", len(reply)) + reply)
++                    await writer.drain()
++            finally:
++                writer.close()
++                await writer.wait_closed()
++                finished.set()
++
++        path = tmp_path / "rate.sock"
++        listener = await asyncio.start_unix_server(server, path=str(path))
++
++        async def send() -> None:
++            reader, writer = await asyncio.open_unix_connection(str(path))
++            connected.set()
++            try:
++                await proceed.wait()
++                make_guard = getattr(rates, "send_permit", None)
++                scope = VenueScope(
++                    book=RiskBook.LIVE, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
++                )
++                guard = make_guard(permit, wire, scope=scope) if callable(make_guard) else None
++                client = SignedVenueClient(clock, profile_source=None, live_lock=None)
++                kwargs: dict[str, Any] = {"send_by_ns": deadline}
++                if "before_send" in inspect.signature(client._roundtrip).parameters:
++                    kwargs["before_send"] = guard
++                call = client._roundtrip(
++                    reader,
++                    writer,
++                    data,
++                    request_id,
++                    ChannelLimits(100, 1000, 65536),
++                    deadline,
++                    **kwargs,
++                )
++                if lowered:
++                    with pytest.raises(ClientRefusedError):
++                        await call
++                else:
++                    assert (await call).outcome is GateOutcomeKind.REFUSED
++            finally:
++                writer.close()
++                await writer.wait_closed()
++
++        task = asyncio.create_task(send())
++        try:
++            await asyncio.wait_for(connected.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            if lowered:
++                governor.adopt_policy(VenueId.BINANCE, VenueRatePolicy(100, 1.0, 1, 0.5))
++            proceed.set()
++            await task
++        finally:
++            proceed.set()
++            await asyncio.gather(task, return_exceptions=True)
++            await asyncio.wait_for(finished.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            listener.close()
++            await listener.wait_closed()
++            print("P6_RATE_FRAME_HEADER_BYTES", len(received[0]) if received else 0)  # noqa: T201 -- Actual framing evidence without payloads.
++            if received and received[0]:
++                rates.settle(permit, None)
++            else:
++                rates.release(permit)
++        assert received == ([b""] if lowered else [struct.pack("!I", len(data))])
++        assert governor.snapshot(VenueId.BINANCE).open_tickets == 0
++
++    asyncio.run(exercise())
++
++
++@pytest.mark.parametrize("failure", [OSError("close failed"), TimeoutError("close timed out")])
++def test_frame_cleanup_error_remains_visible(failure: Exception) -> None:
++    """A fault-injected local writer only; this makes no peer or delivery claim."""
++
++    class FailingClose:
++        def close(self) -> None:
++            pass
++
++        async def wait_closed(self) -> None:
++            raise failure
++
++    with pytest.raises(type(failure)):
++        asyncio.run(
++            SignedVenueClient._close(
++                cast("asyncio.StreamWriter", FailingClose()), ChannelLimits(100, 1000, 65536)
++            )
++        )
++
++
++@pytest.mark.parametrize("cancelled", [False, True])
++def test_wrong_peer_and_retirement_failure_are_both_observable(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, cancelled: bool
++) -> None:
++    """Real peer refusal and an injected close fault remain independent."""
++
++    async def exercise() -> None:
++        done = asyncio.Event()
++        received: list[bytes] = []
++        failure = (
++            asyncio.CancelledError("close cancelled")
++            if cancelled
++            else OSError("original close failure")
++        )
++        original_open = asyncio.open_unix_connection
++
++        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++            try:
++                received.append(await reader.read())
++            finally:
++                writer.close()
++                await writer.wait_closed()
++                done.set()
++
++        class WriterWithFailedRetirement:
++            def __init__(self, original: asyncio.StreamWriter) -> None:
++                self.original = original
++
++            def get_extra_info(self, name: str) -> object:
++                return self.original.get_extra_info(name)
++
++            def close(self) -> None:
++                self.original.close()
++
++            async def wait_closed(self) -> None:
++                await self.original.wait_closed()
++                raise failure
++
++        async def open_with_fault(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
++            reader, writer = await original_open(path)
++            return reader, cast("asyncio.StreamWriter", WriterWithFailedRetirement(writer))
++
++        path = tmp_path / "retirement.sock"
++        listener = await asyncio.start_unix_server(server, path=str(path))
++        monkeypatch.setattr(client_module, "_SOCKET_PATH", str(path))
++        monkeypatch.setattr(asyncio, "open_unix_connection", open_with_fault)
++        failures: list[BaseException] = []
++        client = SignedVenueClient(
++            ManualClock(0),
++            profile_source=None,
++            live_lock=None,
++            on_retirement_failure=failures.append,
++        )
++        data, request_id = request_frame(_request())
++        deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        try:
++            expected = asyncio.CancelledError if cancelled else ClientRefusedError
++            with pytest.raises(expected) as captured:
++                await client._exchange(
++                    data,
++                    request_id,
++                    ImagePeerPin(PeerMode.UID, 1010),
++                    ChannelLimits(100, 1000, 65536),
++                    deadline,
++                    send_by_ns=deadline,
++                )
++            if cancelled:
++                assert isinstance(captured.value.__context__, ClientRefusedError)
++            else:
++                assert "PEER_REFUSED" in str(captured.value)
++            await asyncio.wait_for(done.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            assert received == [b""]
++            assert client.retirement_failure is failure
++            assert failures == [failure]
++            with pytest.raises(ClientRefusedError, match="RETIREMENT_UNCONFIRMED"):
++                await client.write(_request(), send_by_ns=deadline, deadline_ns=deadline)
++        finally:
++            listener.close()
++            await listener.wait_closed()
++
++    asyncio.run(exercise())
++
++
++@pytest.mark.parametrize("reply_sent", [False, True])
++def test_framing_result_and_retirement_error_are_independent(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, reply_sent: bool
++) -> None:
++    """Real local frames only: the peer check is deliberately outside this component witness."""
++
++    async def exercise() -> None:
++        received: list[bytes] = []
++        done = asyncio.Event()
++        failure = OSError("original close fault")
++        failures: list[BaseException] = []
++        original_open = asyncio.open_unix_connection
++        data, request_id = request_frame(_request())
++        sent = GateOutcome(
++            request_id=request_id,
++            outcome=GateOutcomeKind.SENT,
++            sent=SentAnswer(status=200, rate_headers={}, body="{}", sign_ts=1),
++            refusal=None,
++            not_ready=None,
++            fault_phase=None,
++        )
++        reply = canonical_bytes(
++            {"v": 1, "verb": "gate.write", "payload": loads_strict(encode(sent))}
++        )
++
++        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++            try:
++                size = struct.unpack("!I", await reader.readexactly(4))[0]
++                received.append(await reader.readexactly(size))
++                if reply_sent:
++                    writer.write(struct.pack("!I", len(reply)) + reply)
++                    await writer.drain()
++            finally:
++                writer.close()
++                await writer.wait_closed()
++                done.set()
++
++        class WriterWithFailedRetirement:
++            def __init__(self, original: asyncio.StreamWriter) -> None:
++                self.original = original
++
++            def write(self, data: bytes) -> None:
++                self.original.write(data)
++
++            async def drain(self) -> None:
++                await self.original.drain()
++
++            def close(self) -> None:
++                self.original.close()
++
++            async def wait_closed(self) -> None:
++                await self.original.wait_closed()
++                raise failure
++
++        async def open_with_fault(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
++            reader, writer = await original_open(path)
++            return reader, cast("asyncio.StreamWriter", WriterWithFailedRetirement(writer))
++
++        path = tmp_path / "result-retirement.sock"
++        listener = await asyncio.start_unix_server(server, path=str(path))
++        monkeypatch.setattr(client_module, "_SOCKET_PATH", str(path))
++        monkeypatch.setattr(asyncio, "open_unix_connection", open_with_fault)
++        # This isolates framed outcome preservation; the real kernel peer check has separate tests.
++        monkeypatch.setattr(SignedVenueClient, "_check_peer", lambda *_args: None)
++        client = SignedVenueClient(
++            ManualClock(0),
++            profile_source=None,
++            live_lock=None,
++            on_retirement_failure=failures.append,
++        )
++        deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++
++        async def exchange() -> GateOutcome:
++            return await client._exchange(
++                data,
++                request_id,
++                ImagePeerPin(PeerMode.UID, 1010),
++                ChannelLimits(100, 1000, 65536),
++                deadline,
++                send_by_ns=deadline,
++            )
++
++        try:
++            if reply_sent:
++                assert await exchange() == sent
++            else:
++                with pytest.raises(ChannelFailureError) as captured:
++                    await exchange()
++                assert captured.value.phase is ChannelPhase.READ
++                assert captured.value.may_have_reached_gate
++            await asyncio.wait_for(done.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            assert received == [data]
++            assert failures == [failure]
++            assert client.retirement_failure is failure
++        finally:
++            listener.close()
++            await listener.wait_closed()
++
++    asyncio.run(exercise())
++
++
++def test_already_connected_frame_stays_unsent_after_retirement_failure(
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
++) -> None:
++    """A second connection is already open when the first fails retirement."""
++
++    async def exercise() -> None:
++        received: list[bytes] = []
++        both_closed = asyncio.Event()
++        original_open = asyncio.open_unix_connection
++
++        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++            try:
++                received.append(await reader.read())
++            finally:
++                writer.close()
++                await writer.wait_closed()
++                if len(received) == 2:
++                    both_closed.set()
++
++        class FailedRetirement:
++            def __init__(self, writer: asyncio.StreamWriter) -> None:
++                self.writer = writer
++
++            def get_extra_info(self, name: str) -> object:
++                return self.writer.get_extra_info(name)
++
++            def close(self) -> None:
++                self.writer.close()
++
++            async def wait_closed(self) -> None:
++                await self.writer.wait_closed()
++                raise OSError("first connection failed retirement")
++
++        async def open_with_fault(path: str) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
++            reader, writer = await original_open(path)
++            return reader, cast("asyncio.StreamWriter", FailedRetirement(writer))
++
++        path = tmp_path / "concurrent-retirement.sock"
++        listener = await asyncio.start_unix_server(server, path=str(path))
++        _, pending = await original_open(str(path))
++        monkeypatch.setattr(client_module, "_SOCKET_PATH", str(path))
++        monkeypatch.setattr(asyncio, "open_unix_connection", open_with_fault)
++        client = SignedVenueClient(ManualClock(0), profile_source=None, live_lock=None)
++        data, request_id = request_frame(_request())
++        deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++        limits = ChannelLimits(100, 1000, 65536)
++        try:
++            with pytest.raises(ClientRefusedError, match="PEER_REFUSED"):
++                await client._exchange(
++                    data,
++                    request_id,
++                    ImagePeerPin(PeerMode.UID, 1010),
++                    limits,
++                    deadline,
++                    send_by_ns=deadline,
++                )
++            assert isinstance(client.retirement_failure, OSError)
++            with pytest.raises(ClientRefusedError, match="RETIREMENT_UNCONFIRMED"):
++                await client._send(pending, data, limits, deadline)
++        finally:
++            pending.close()
++            await pending.wait_closed()
++            await asyncio.wait_for(both_closed.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            listener.close()
++            await listener.wait_closed()
++        assert received == [b"", b""]
++
++    asyncio.run(exercise())
+diff --git a/tests/unit/transport/test_rate_cancel_after_reply.py b/tests/unit/transport/test_rate_cancel_after_reply.py
+new file mode 100644
+index 0000000000..94b752743f
+--- /dev/null
++++ b/tests/unit/transport/test_rate_cancel_after_reply.py
+@@ -0,0 +1,184 @@
++"""Cancellation after a framed reply cannot erase the original native reply.
++
++The test uses a local synthetic peer and deliberately bypasses authentication at the
++framing seam. It proves no actual peer identity, signer, venue order, or financial effect.
++"""
++
++from __future__ import annotations
++
++import asyncio
++import hashlib
++import struct
++from queue import Queue
++from typing import TYPE_CHECKING, cast
++
++import pytest
++
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.unit.adapters.binance.test_trade_face import PIN, declared, expected_order, rig
++from tests.unit.execution.test_venue_models import order
++from tests.unit.transport.test_sbox_client import ProfileData, _admission
++from trader.adapters.base import sbox_client
++from trader.adapters.base.face_context import RegistryInput
++from trader.adapters.base.gate_face import NativeGateData
++from trader.adapters.base.sbox_client import (
++    ChannelLimits,
++    ChannelProfile,
++    ImagePeerPin,
++    PeerMode,
++    SignedVenueClient,
++)
++from trader.adapters.binance.trade_endpoints import WRITE_TABLE
++from trader.adapters.binance.trade_face import BinanceTradeFace
++from trader_domain.canonical_json import canonical_bytes, loads_strict
++from trader_domain.clock import ManualClock
++from trader_domain.guard_wire import GateOutcome, GateOutcomeKind, SentAnswer, WriteRequest, encode
++from trader_domain.linear_write import frame_sha256
++
++if TYPE_CHECKING:
++    from pathlib import Path
++
++    from trader_domain.exec_ids import DispatchKey
++
++
++@pytest.mark.parametrize("native_slot", [True, False], ids=["native-slot", "direct"])
++def test_cancel_after_decoded_sent_retains_native_reply_and_retirement_debt(  # noqa: C901, PLR0915 -- One owned cancellation and connection lifecycle.
++    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, native_slot: bool
++) -> None:
++    async def exercise() -> None:  # noqa: PLR0915 -- Keep the peer and reply owner in one lifecycle.
++        done = asyncio.Event()
++        closing = asyncio.Event()
++        release = asyncio.Event()
++        original_open = asyncio.open_unix_connection
++        owned_writers: list[asyncio.StreamWriter] = []
++        received: list[bytes] = []
++        failures: list[BaseException] = []
++        proposed = order(envelope=declared())
++        parts = rig(proposed, expected_order())
++        clock = ManualClock(0)
++        limits = ChannelLimits(100, 1000, 65536)
++        profile = ProfileData(ChannelProfile(ImagePeerPin(PeerMode.UID, 1010), limits))
++        client = SignedVenueClient(
++            clock,
++            profile_source=profile,
++            live_lock=_admission(),
++            on_retirement_failure=failures.append,
++        )
++        face = BinanceTradeFace(
++            proposed.scope,
++            clock,
++            rows=WRITE_TABLE,
++            gate=client,
++            registry=RegistryInput(parts.registry, PIN),
++            contexts=parts.contexts,
++            rates=parts.rates,
++        )
++        native = NativeGateData(client, clock)
++        signed_slot: Queue[tuple[object, DispatchKey, str, int, str]] = Queue(maxsize=1)
++        signed_owner = object()
++        if native_slot:
++            native.bind_signed_channel(signed_slot, signed_owner)
++            face.bind_native_data(native)
++        assert parts.contexts.value is not None
++        request_id = parts.contexts.value.request_id
++        original_sent = GateOutcome(
++            request_id=request_id,
++            outcome=GateOutcomeKind.SENT,
++            sent=SentAnswer(status=200, rate_headers={}, body="{}", sign_ts=1),
++            refusal=None,
++            not_ready=None,
++            fault_phase=None,
++        )
++        reply = canonical_bytes(
++            {"v": 1, "verb": "gate.write", "payload": loads_strict(encode(original_sent))}
++        )
++
++        async def server(reader: asyncio.StreamReader, writer: asyncio.StreamWriter) -> None:
++            try:
++                length = struct.unpack("!I", await reader.readexactly(4))[0]
++                received.append(await reader.readexactly(length))
++                writer.write(struct.pack("!I", len(reply)) + reply)
++                await writer.drain()
++            finally:
++                writer.close()
++                await writer.wait_closed()
++                done.set()
++
++        class HeldRetirement:
++            def __init__(self, writer: asyncio.StreamWriter) -> None:
++                self.writer = writer
++
++            def write(self, data: bytes) -> None:
++                self.writer.write(data)
++
++            async def drain(self) -> None:
++                await self.writer.drain()
++
++            def close(self) -> None:
++                self.writer.close()
++
++            async def wait_closed(self) -> None:
++                closing.set()
++                await release.wait()
++                await self.writer.wait_closed()
++
++        async def open_with_held_retirement(
++            path: str,
++        ) -> tuple[asyncio.StreamReader, asyncio.StreamWriter]:
++            reader, writer = await original_open(path)
++            owned_writers.append(writer)
++            return reader, cast("asyncio.StreamWriter", HeldRetirement(writer))
++
++        path = tmp_path / "synthetic-cancel-after-reply.sock"
++        listener = await asyncio.start_unix_server(server, path=str(path))
++        monkeypatch.setattr(sbox_client, "_SOCKET_PATH", str(path))
++        monkeypatch.setattr(asyncio, "open_unix_connection", open_with_held_retirement)
++        # The actual SO_PEERCRED test is separate; this is only the framed outcome boundary.
++        monkeypatch.setattr(SignedVenueClient, "_check_peer", lambda *_args: None)
++        task = asyncio.create_task(
++            face.submit_order(parts.token, proposed, deadline_ns=1_000_000_000)
++        )
++        try:
++            await asyncio.wait_for(closing.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            # Entering close means the actual _roundtrip already decoded the complete response.
++            assert len(received) == 1
++            task.cancel()
++            with pytest.raises(asyncio.CancelledError) as cancellation:
++                await task
++            assert client.retirement_failure is not None
++            assert failures == [client.retirement_failure]
++            assert isinstance(cancellation.value, asyncio.CancelledError)
++            if native_slot:
++                retained = native.take(proposed.dispatch_key)
++                assert retained is not None
++                wire, outcome = retained
++                assert type(wire) is WriteRequest
++                assert wire.request_id == request_id
++                assert outcome == original_sent
++                assert original_sent.sent is not None
++                assert signed_slot.get_nowait() == (
++                    signed_owner,
++                    proposed.dispatch_key,
++                    frame_sha256(wire),
++                    original_sent.sent.sign_ts,
++                    hashlib.sha256(encode(original_sent)).hexdigest(),
++                )
++            assert signed_slot.empty()
++            assert len(parts.rates.settled) == 1
++            assert parts.rates.settled[0][1] == original_sent
++            assert parts.rates.released == []
++        finally:
++            release.set()
++            if not task.done():
++                task.cancel()
++            try:
++                await asyncio.gather(task, return_exceptions=True)
++                for writer in owned_writers:
++                    writer.close()
++                    await writer.wait_closed()
++                await asyncio.wait_for(done.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
++            finally:
++                listener.close()
++                await listener.wait_closed()
++
++    asyncio.run(exercise())

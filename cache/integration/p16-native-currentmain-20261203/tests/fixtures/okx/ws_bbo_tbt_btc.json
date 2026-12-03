@@ -1,0 +1,56 @@
+{
+ "header": {
+  "source_url": "wss://ws.okx.com:443/ws/v5/public",
+  "params": {
+   "id": "sub2",
+   "op": "subscribe",
+   "args": [
+    {
+     "channel": "bbo-tbt",
+     "instId": "BTC-USDT-SWAP"
+    }
+   ]
+  },
+  "captured_utc": "2026-10-15T23:08:52.064Z",
+  "http_status": 101,
+  "response_headers_subset": {
+   "Date": "Thu, 15 Oct 2026 23:08:50 GMT",
+   "Connection": "upgrade",
+   "upgrade": "websocket",
+   "sec-websocket-extensions": "permessage-deflate",
+   "cf-cache-status": "DYNAMIC",
+   "Server": "cloudflare",
+   "CF-RAY": "a4b27cedcf19a428-JED"
+  },
+  "trimmed": true,
+  "note": "bbo-tbt: first 15 frames; one level each side, seqId but NO prevSeqId and no action. Unsubscribed at +50 s.",
+  "keyless": true,
+  "window_s": 58.0,
+  "connect_local_ms": 1792105732064,
+  "end_local_ms": 1792105790310,
+  "close": null,
+  "frame_time_field": "t = local PC receive (or send) clock in ms; the PC clock ran about 1.0-1.1 s AHEAD of the venue clocks during this capture (see time.json)",
+  "stats": {
+   "frames": 977,
+   "seqId_non_increasing": 0
+  },
+  "frames_kept": 15
+ },
+ "frames": [
+  {"t":1792105734712,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82243.2","20.64","0","7"]],"bids":[["82243.1","2824.94","0","84"]],"ts":"1792105733401","seqId":346454241601}]}},
+  {"t":1792105734871,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82243.2","1.2","0","6"]],"bids":[["82243.1","2843.73","0","86"]],"ts":"1792105733561","seqId":346454241685}]}},
+  {"t":1792105734881,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82243.2","1.2","0","6"]],"bids":[["82243.1","2843.72","0","86"]],"ts":"1792105733571","seqId":346454241707}]}},
+  {"t":1792105734903,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1038.15","0","18"]],"bids":[["82248.9","1928.97","0","85"]],"ts":"1792105733591","seqId":346454243277}]}},
+  {"t":1792105734912,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1038.18","0","20"]],"bids":[["82248.9","1951.73","0","75"]],"ts":"1792105733601","seqId":346454243528}]}},
+  {"t":1792105734973,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1038.18","0","20"]],"bids":[["82248.9","1963.88","0","76"]],"ts":"1792105733661","seqId":346454243973}]}},
+  {"t":1792105735002,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1038.2","0","21"]],"bids":[["82248.9","1965.18","0","78"]],"ts":"1792105733691","seqId":346454244035}]}},
+  {"t":1792105735022,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1038.2","0","21"]],"bids":[["82248.9","1965.19","0","79"]],"ts":"1792105733711","seqId":346454244055}]}},
+  {"t":1792105735031,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1038.2","0","21"]],"bids":[["82248.9","1996.14","0","82"]],"ts":"1792105733721","seqId":346454244078}]}},
+  {"t":1792105735041,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1039.45","0","22"]],"bids":[["82248.9","1996.14","0","82"]],"ts":"1792105733731","seqId":346454244115}]}},
+  {"t":1792105735051,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1039.46","0","23"]],"bids":[["82248.9","1996.14","0","82"]],"ts":"1792105733741","seqId":346454244122}]}},
+  {"t":1792105735071,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1039.46","0","23"]],"bids":[["82248.9","1996.26","0","83"]],"ts":"1792105733761","seqId":346454244135}]}},
+  {"t":1792105735093,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1039.46","0","23"]],"bids":[["82248.9","2003.13","0","84"]],"ts":"1792105733771","seqId":346454244148}]}},
+  {"t":1792105735093,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1039.47","0","24"]],"bids":[["82248.9","2003.13","0","84"]],"ts":"1792105733781","seqId":346454244156}]}},
+  {"t":1792105735111,"msg":{"arg":{"channel":"bbo-tbt","instId":"BTC-USDT-SWAP"},"data":[{"asks":[["82249","1039.47","0","24"]],"bids":[["82248.9","2003.15","0","85"]],"ts":"1792105733801","seqId":346454244173}]}}
+ ]
+}

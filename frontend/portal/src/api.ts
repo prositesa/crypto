@@ -12,6 +12,8 @@ import { decodeRecovery, recoveryPath } from "./recovery";
 import type { RecoveryPage, RecoveryQuery } from "./recovery";
 import { decodeSystemStatus, systemStatusPath } from "./system_status";
 import type { SystemStatusKind, SystemStatusSnapshot } from "./system_status";
+import { decodeLibrary, libraryPath, libraryQuery, LibraryRequestLimitError } from "./library";
+import type { LibraryPage, LibraryQuery } from "./library";
 
 export type ReadError = "UNAVAILABLE" | "AUTH_REQUIRED" | "PAGE_CHANGED" | "INVALID_RESPONSE" | "DEADLINE" | "CANCELLED" | "BAD_REQUEST" | "LIMIT";
 export class PortalReadError extends Error {
@@ -99,6 +101,23 @@ export class PortalReadClient {
       if (status !== expected) throw new PayloadRefused();
       throw new PortalReadError(status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
     }, true, "status-native");
+  }
+
+  async library(query: LibraryQuery): Promise<TimedRead<LibraryPage>> {
+    const request = libraryQuery(query.resource, query.filters, query.limit, query.version, query.cursor);
+    let path: string;
+    try { path = libraryPath(request); }
+    catch (error) { if (error instanceof LibraryRequestLimitError) throw new PortalReadError("LIMIT"); throw error; }
+    return this.get(path, (value, status) => {
+      const decoded = decodeLibrary(value, request);
+      if (decoded.kind === "page") {
+        if (status !== 200) throw new PayloadRefused();
+        return decoded;
+      }
+      const expected = decoded.code === "CURSOR_CHANGED" ? 409 : decoded.code === "LIMIT" ? 413 : decoded.code === "BAD_REQUEST" ? 400 : 503;
+      if (status !== expected) throw new PayloadRefused();
+      throw new PortalReadError(status === 409 ? "PAGE_CHANGED" : status === 413 ? "LIMIT" : status === 400 ? "BAD_REQUEST" : "UNAVAILABLE");
+    }, true);
   }
 
   private async get<T>(path: string, decode: (value: Json, status: number) => T | Promise<T>, accountErrors = false, integerMode: IntegerMode = "int64"): Promise<TimedRead<T>> {

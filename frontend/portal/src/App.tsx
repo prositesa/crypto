@@ -13,6 +13,7 @@ import { AccountPanel } from "./AccountPanel";
 import { LearningPanel } from "./LearningPanel";
 import { RecoveryPanel } from "./RecoveryPanel";
 import { SystemStatusPanel } from "./SystemStatusPanel";
+import { LibraryPanel } from "./LibraryPanel";
 import { strip_untrusted } from "./untrusted_text";
 import { displayAgeMs, expiryDelayMs, freshnessStatus } from "./freshness";
 import type { ReadTiming, TimedRead } from "./freshness";
@@ -20,7 +21,7 @@ import type { ReadTiming, TimedRead } from "./freshness";
 // Initial candidate reuses the supplier's _TIMEOUT_S=5.0. Router qualification must
 // measure the HTTP path before this value is accepted; no latency claim is made.
 const client = new PortalReadClient(5_000);
-const pages = ["home", "accounts", "markets", "positions", "brains", "opportunities", "learning", "lab", "safety", "system"] as const;
+const pages = ["home", "accounts", "markets", "positions", "brains", "opportunities", "learning", "library", "lab", "safety", "system"] as const;
 type Page = typeof pages[number];
 interface ReadState<T> { status: "unavailable" | "loading" | "ready" | "failed"; value: T | null; error: ReadError | null; timing: ReadTiming | null }
 const absent = <T,>(): ReadState<T> => ({ status: "unavailable", value: null, error: null, timing: null });
@@ -318,13 +319,14 @@ export function App() {
   else if (page === "positions") content = <><Card title={t.positions}><Empty>{t.positionsUnknown}</Empty><p className="muted">{t.paperSeparate}</p></Card><Card title={t.statements}><Empty>{t.statementsUnknown}</Empty></Card></>;
   else if (page === "safety") content = <><Card title={t.safety}><Empty>{t.noRisk}</Empty><p className="muted">{t.safetyUnavailable}</p></Card><Card title={t.protection}><Empty>{t.protectionUnknown}</Empty></Card></>;
   else if (page === "learning") content = <LearningPanel client={client} locale={locale} now={now} available={displayAvailable} />;
+  else if (page === "library") content = <LibraryPanel client={client} locale={locale} available={displayAvailable} />;
   else if (page === "opportunities" || page === "lab") content = <Card title={t[page]}><Empty>{t[page === "opportunities" ? "noOpportunityData" : "noLabData"]}</Empty></Card>;
   else content = <><SystemStatusPanel client={client} locale={locale} available={displayAvailable} /><RecoveryPanel client={client} locale={locale} now={now} available={displayAvailable} /><div className="two-column">{["health", "dataArchive", "security", "audit", "settings", "updates"].map(key => <Card key={key} title={t[key as TextKey]}><Empty>{t.noSystemData}</Empty></Card>)}</div><Card title={t.safety}><p>{t.help}</p><p className="muted">{t.noSecret}</p></Card></>;
 
   return <>
     <a className="skip-link" href="#main-content" onClick={event => { event.preventDefault(); main.current?.focus(); }}>{t.skip}</a>
     <aside className="sidebar" aria-label={t.workspace}><a href="#home" className="brand"><span className="brand-mark" aria-hidden="true">◈</span>{t.brand}</a><span className="nav-caption">{t.workspace}</span>
-      <nav>{pages.map((item, index) => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{["⌂", "▥", "↗", "▤", "✧", "⌕", "◌", "▦", "◇", "☷"][index]}</span>{t[item]}</a>)}</nav>
+      <nav>{pages.map((item, index) => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}><span className="nav-icon" aria-hidden="true">{["⌂", "▥", "↗", "▤", "✧", "⌕", "◌", "▤", "▦", "◇", "☷"][index]}</span>{t[item]}</a>)}</nav>
       <div className="sidebar-note"><span className="status-dot unknown-dot" /><p>{t.runtimeUnknown}</p><small>{t.noSecret}</small></div>
     </aside>
     <div className="workspace"><header className="topbar"><span className="page-breadcrumb">{t.brand}<span aria-hidden="true"> / </span><strong>{t[page]}</strong></span><div className="top-actions"><button className="quiet palette-trigger" aria-haspopup="dialog" onClick={() => palette.current?.showModal()}>{t.search} <kbd>Ctrl K</kbd></button><button className="quiet" onClick={() => setLocale(locale === "ar" ? "en" : "ar")} lang={locale === "ar" ? "en" : "ar"}>{t.language}</button><button className="quiet" aria-expanded={notifications} onClick={() => setNotifications(!notifications)}>{t.notification}</button><span className="avatar" aria-hidden="true">◈</span></div></header>
@@ -332,7 +334,7 @@ export function App() {
       <div className="safety-bar"><div className="safety-actions"><button className="stop-button" disabled title={t.safetyUnavailable}>{t.stop}</button><button disabled title={t.safetyUnavailable}>{t.emergency}</button></div><span>{t.runtimeUnknown}</span><button className="go-button" disabled title={t.safetyUnavailable}>{t.goLive}</button></div>
       <main id="main-content" className="content" ref={main} tabIndex={-1}><div className="page-heading"><div><p className="eyebrow">{page === "home" ? t.greeting : t.workspace}</p><h1>{t[page]}</h1><p className="muted">{page === "home" ? t.overview : page === "brains" && newest ? newest.symbol : t.readOnly}</p></div>{readPageAvailable && <button onClick={refresh} className="refresh-button">↻ {t.refresh}</button>}</div>{content}<footer className="footer-note">{t.paperSeparate}</footer></main>
     </div>
-    <nav className="mobile-nav" aria-label={t.workspace}>{["home", "markets", "positions", "brains"].map(item => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}>{t[item as Page]}</a>)}<details className="mobile-more"><summary>{t.more}</summary><div>{["accounts", "opportunities", "learning", "lab", "safety", "system"].map(item => <a href={`#${item}`} key={item} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}>{t[item as Page]}</a>)}</div></details></nav>
+    <nav className="mobile-nav" aria-label={t.workspace}>{["home", "markets", "positions", "brains"].map(item => <a href={`#${item}`} key={item} aria-current={page === item ? "page" : undefined}>{t[item as Page]}</a>)}<details className="mobile-more"><summary>{t.more}</summary><div>{["accounts", "opportunities", "learning", "library", "lab", "safety", "system"].map(item => <a href={`#${item}`} key={item} onClick={event => event.currentTarget.closest("details")?.removeAttribute("open")}>{t[item as Page]}</a>)}</div></details></nav>
     <dialog className="command-palette" ref={palette} aria-label={t.workspace}><form method="dialog"><div className="palette-header"><label>{t.workspace}<input autoFocus type="search" value={paletteSearch} onChange={event => setPaletteSearch(event.target.value.slice(0, 128))} /></label><button aria-label={t.close}>×</button></div></form><nav>{pages.filter(item => t[item].toLowerCase().includes(paletteSearch.toLowerCase())).map(item => <a key={item} href={`#${item}`} onClick={() => palette.current?.close()}>{t[item]}</a>)}</nav></dialog>
   </>;
 }

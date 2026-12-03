@@ -10,6 +10,7 @@ import { learningSourceMarkup } from "../.build/contracts.mjs";
 import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
 import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
 import { systemStatusPath, decodeSystemStatus, systemStatusMarkup, systemStatusPanelMarkup } from "../.build/contracts.mjs";
+import { libraryQuery, libraryFilters, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError, libraryMarkup, libraryPanelMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -1202,4 +1203,133 @@ test("the original one-inflight client cancels a late system read before a newer
   const old = client.systemStatus("live"), rejected = assert.rejects(old, e => e.code === "CANCELLED"); await started.promise;
   const current = await client.systemStatus("risk"); first.enqueue(new TextEncoder().encode(wire(source))); first.close(); await rejected;
   assert.equal(current.value.kind, "risk"); assert.equal(current.value.rows[0].last_observed_ns, 2n ** 80n + 17n); assert.equal(calls, 2);
+});
+
+// Original portal_library.LibraryPage metadata. No private publication is bundled in JS.
+const libraryVersion = "a".repeat(64);
+function libraryCardFixture(id = "card-a", changes = {}) {
+  return { id, batch: 1, source: { document: "Original document", pages: "pp.2, 4–6" }, kind: "principle", title: "Original title", summary_en: "Full original English summary, 0.15 R.", use: "knowledge", verdict: "KNOWLEDGE ONLY", evidence_quality: "weak", warnings: ["Original warning"], test_rule: null,
+    canon: { batch: 1, title: "Original title", batch_verdict: "KNOWLEDGE ONLY", home: "M-A", also_cited_in: ["M-B"], moved_by: [], not_rule_reason: null },
+    runtime_citations: { status: "MISSING", discussion_ids: null, trial_ids: null },
+    details_json: '{"id":' + JSON.stringify(id) + ',"original_integer":1208925819614629174706193,"nullable":null,"flag":false}', canon_details_json: '{"home":"M-A","also_cited_in":["M-B"]}', ...changes };
+}
+function libraryMethodFixture() {
+  return { canonical_id: "M-A", name: "Original method", family: "original-family", subfamily: "original-subfamily", kind: "research", side: "both", brain_card: "Complete English method summary.", sources: [{ batch: 1, id: "card-a", batch_verdict: "ADOPT (protocol)", pages: "p.9", evidence: null, role: "original protocol", card: true, primary_home: true, item: false, note: null }], verdict: "ADOPT", verdict_reason: "Original editorial reason.", evidence_quality: { grade: "strong", note: "Original qualification." }, runtime_citations: { status: "MISSING", discussion_ids: null, trial_ids: null }, details_json: '{"canonical_id":"M-A","definition":{"live_path":"Original prose, not permission"},"lab":null}' };
+}
+function libraryFixture(query = libraryQuery(), { rows = null, total = null, next = null, version = libraryVersion } = {}) {
+  const selected = rows ?? (query.resource === "cards" ? [libraryCardFixture()] : [libraryMethodFixture()]);
+  return { projection: "private-library/v1", version, resource: query.resource, filters: { ...query.filters }, content_language: "en", total: total ?? selected.length, rows: selected, next_cursor: next };
+}
+const libraryDecode = (source, query = libraryQuery()) => decodeLibrary(parseJson(wire(source)), query);
+
+test("library metadata retains full source prose, pages, nullable qualifiers and original large integer detail text", () => {
+  const source = libraryFixture(), card = libraryDecode(source).rows[0];
+  assert.equal(card.summary_en, source.rows[0].summary_en); assert.equal(card.source.pages, "pp.2, 4–6");
+  assert.deepEqual(card.warnings, ["Original warning"]); assert.equal(card.details_json, source.rows[0].details_json);
+  assert.ok(card.details_json.includes("1208925819614629174706193")); assert.equal(card.canon_details_json, source.rows[0].canon_details_json);
+  assert.equal(card.runtime_citations.status, "MISSING"); assert.equal(card.runtime_citations.discussion_ids, null); assert.equal(card.runtime_citations.trial_ids, null);
+  const method = libraryDecode(libraryFixture(libraryQuery("methods")), libraryQuery("methods")).rows[0];
+  assert.equal(method.sources[0].batch_verdict, "ADOPT (protocol)"); assert.equal(method.sources[0].evidence, null); assert.equal(method.sources[0].item, false);
+  assert.equal(method.brain_card, "Complete English method summary."); assert.equal(method.verdict, "ADOPT"); // Editorial DATA only.
+});
+
+test("library cursor canonical bytes match original ASCII JSON for Unicode filters and preserve scope when page size reduces", () => {
+  const filters = libraryFilters({ q: "Ω" }), query = libraryQuery("cards", filters, 2);
+  const native = { version: libraryVersion, resource: "cards", filters, after_id: "card-b" };
+  const golden = '{"after_id":"card-b","filters":{"batch":null,"document":null,"evidence_quality":null,"family":null,"id":null,"kind":null,"q":"\\u03a9","subfamily":null,"verdict":null},"resource":"cards","version":"' + libraryVersion + '"}';
+  assert.equal(libraryCursorToken(native), Buffer.from(golden, "ascii").toString("base64url"));
+  const first = libraryDecode(libraryFixture(query, { rows: [libraryCardFixture("card-a"), libraryCardFixture("card-b")], total: 3, next: native }), query);
+  const reduced = libraryQuery("cards", first.filters, 1, first.version, first.next.cursor), path = new URL(libraryPath(reduced), "https://portal.invalid");
+  assert.equal(path.pathname, "/api/v2/library/cards"); assert.equal(path.searchParams.get("limit"), "1"); assert.equal(path.searchParams.get("q"), null);
+  assert.equal(path.searchParams.get("cursor"), first.next.token); assert.equal(path.searchParams.get("version"), libraryVersion);
+  const last = libraryDecode(libraryFixture(reduced, { rows: [libraryCardFixture("card-c")], total: 3 }), reduced);
+  assert.equal(last.rows[0].id, "card-c"); assert.equal(last.next, null);
+  assert.throws(() => libraryQuery("methods", filters, 1, libraryVersion, native), PayloadRefused);
+  assert.throws(() => libraryQuery("cards", libraryFilters({ q: "different" }), 1, libraryVersion, native), PayloadRefused);
+});
+
+test("library success binding rejects foreign version, family, filters, order, size and fabricated runtime citation facts", () => {
+  const query = libraryQuery("cards", libraryFilters({ id: "card-a" }), 1, libraryVersion);
+  for (const change of [
+    s => { s.projection = "private-learning/v2"; }, s => { s.extra = true; }, s => { s.version = "b".repeat(64); }, s => { s.resource = "methods"; }, s => { s.filters.id = "card-b"; },
+    s => { s.content_language = "ar"; }, s => { s.rows[0].id = "card-b"; }, s => { s.rows[0].ready = true; }, s => { s.rows[0].batch = true; },
+    s => { s.rows[0].runtime_citations.discussion_ids = ["discussion-1"]; }, s => { s.rows[0].runtime_citations.status = "AVAILABLE"; }, s => { s.rows.push(structuredClone(s.rows[0])); },
+    s => { s.rows[0].canon.title = "unbound"; }, s => { s.total = 0; }, s => { delete s.rows[0].details_json; }, s => { s.rows = [libraryMethodFixture()]; },
+  ]) { const source = libraryFixture(query); change(source); assert.throws(() => libraryDecode(source, query), PayloadRefused); }
+  const two = libraryQuery("cards", libraryFilters(), 2), source = libraryFixture(two, { rows: [libraryCardFixture("b"), libraryCardFixture("a")] });
+  assert.throws(() => libraryDecode(source, two), PayloadRefused);
+});
+
+test("a library continuation must identify its actual last row and the unchanged published snapshot", () => {
+  const query = libraryQuery("cards", libraryFilters(), 1), next = { version: libraryVersion, resource: "cards", filters: query.filters, after_id: "card-a" };
+  for (const change of [s => { s.next_cursor.after_id = "other"; }, s => { s.next_cursor.version = "b".repeat(64); }, s => { s.next_cursor.filters.q = "foreign"; }, s => { s.next_cursor.limit = 1; }, s => { s.next_cursor.resource = "methods"; }]) {
+    const source = libraryFixture(query, { total: 2, next: structuredClone(next) }); change(source); assert.throws(() => libraryDecode(source, query), PayloadRefused);
+  }
+  const cursor = libraryDecode(libraryFixture(query, { total: 2, next }), query).next.cursor;
+  const later = libraryQuery("cards", query.filters, 1, libraryVersion, cursor);
+  assert.throws(() => libraryDecode(libraryFixture(later), later), PayloadRefused); // Repeated last ID cannot publish as the next page.
+});
+
+test("library reads accept known empty only in their exact scope and never fabricate absent cards", () => {
+  const query = libraryQuery("cards", libraryFilters({ id: "unknown" }));
+  const page = libraryDecode(libraryFixture(query, { rows: [], total: 0 }), query);
+  assert.equal(page.total, 0n); assert.deepEqual(page.rows, []); assert.equal(page.next, null);
+  for (const invalid of [0, 129, true, 1.5]) assert.throws(() => libraryQuery("cards", libraryFilters(), invalid), PayloadRefused);
+  assert.throws(() => libraryFilters({ verdict: "READY" }), PayloadRefused);
+  assert.throws(() => libraryQuery("cards", libraryFilters({ family: "method-only" })), PayloadRefused);
+});
+
+test("library fixed refusals require the corresponding HTTP status and never become a successful empty page", async () => {
+  for (const [code, status, expected] of [["CURSOR_CHANGED", 409, "PAGE_CHANGED"], ["LIMIT", 413, "LIMIT"], ["BAD_REQUEST", 400, "BAD_REQUEST"], ["UNAVAILABLE", 503, "UNAVAILABLE"]]) {
+    let calls = 0; const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; return new Response(wire({ projection: "private-library/v1", code }), { status, headers: { "content-type": "application/json" } }); } });
+    await assert.rejects(client.library(libraryQuery()), e => e.code === expected); assert.equal(calls, 1);
+    const wrong = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(wire({ projection: "private-library/v1", code }), { status: 200, headers: { "content-type": "application/json" } }) });
+    await assert.rejects(wrong.library(libraryQuery()), e => e.code === "INVALID_RESPONSE");
+  }
+  const auth = new PortalReadClient(5_000, { now: () => 10, fetch: async () => new Response(null, { status: 403 }) });
+  await assert.rejects(auth.library(libraryQuery()), e => e.code === "AUTH_REQUIRED");
+});
+
+test("library requests preserve the original h11 bound and never issue an automatic smaller retry", async () => {
+  const large = libraryQuery("cards", libraryFilters({ q: "x".repeat(8192) }));
+  assert.throws(() => libraryPath(large), LibraryRequestLimitError);
+  let calls = 0; const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; throw Error("unexpected request"); } });
+  await assert.rejects(client.library(large), e => e.code === "LIMIT"); assert.equal(calls, 0);
+  const oversized = libraryFixture(); oversized.rows[0].summary_en = "x".repeat(262144);
+  const body = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; return new Response(wire(oversized), { headers: { "content-type": "application/json" } }); } });
+  await assert.rejects(body.library(libraryQuery()), e => e.code === "INVALID_RESPONSE"); assert.equal(calls, 1);
+});
+
+test("the actual library GET captures its request before awaits and uses original one-inflight cancellation cleanup", { timeout: FUNCTIONAL_JOURNAL_WAIT_MS }, async () => {
+  const started = deferred(), requests = []; let buffered;
+  const mutable = { ...libraryQuery(), filters: { ...libraryFilters() } };
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async (input, init) => {
+    requests.push(String(input)); assert.equal(init.method, "GET"); assert.equal(init.credentials, "same-origin"); assert.equal(init.cache, "no-store");
+    if (requests.length > 1) return new Response(wire(libraryFixture()), { headers: { "content-type": "application/json" } });
+    return new Response(new ReadableStream({ start(c) { buffered = c; }, pull() { started.resolve(); } }), { headers: { "content-type": "application/json" } });
+  } });
+  const old = client.library(mutable), rejected = assert.rejects(old, e => e.code === "CANCELLED"); await started.promise;
+  mutable.resource = "methods"; mutable.filters.id = "foreign";
+  const current = await client.library(libraryQuery()); buffered.enqueue(new TextEncoder().encode(wire(libraryFixture()))); buffered.close(); await rejected;
+  assert.equal(current.value.resource, "cards"); assert.equal(current.value.filters.id, null); assert.deepEqual(requests, ["/api/v2/library/cards?limit=64", "/api/v2/library/cards?limit=64"]);
+});
+
+test("actual library React rendering labels English content, preserves static links and keeps runtime citations explicitly missing", () => {
+  const rawId = 'card-<script>inert()</script>', source = libraryFixture(); source.rows[0] = libraryCardFixture(rawId, { summary_en: '<img src=x onerror="inert()">\u202eOriginal English' });
+  const page = libraryDecode(source), markup = libraryMarkup(page), ar = libraryMarkup(page, "ar"), offline = libraryMarkup(page, "en", true);
+  assert.ok(markup.includes("Original source content in English")); assert.ok(ar.includes("محتوى المصدر الأصلي بالإنجليزية"));
+  assert.ok(markup.includes("Original editorial verdict")); assert.ok(markup.includes("pp.2, 4–6")); assert.ok(markup.includes("Original warning"));
+  assert.ok(markup.includes('data-library-reference="M-A"')); assert.ok(markup.includes('data-library-reference="M-B"')); assert.ok(markup.includes('href="#library"'));
+  assert.ok(markup.includes("Runtime discussion and trial citations are unavailable")); assert.ok(markup.includes("discussion_ids")); assert.ok(markup.includes(">null</dd>"));
+  assert.ok(markup.includes("1208925819614629174706193")); assert.ok(markup.includes(libraryVersion)); assert.ok(offline.includes("Retained snapshot"));
+  assert.equal(markup.includes("<script>"), false); assert.equal(markup.includes("<img "), false); assert.ok(markup.includes("&lt;script&gt;"));
+  assert.equal(markup.includes("GO LIVE"), false); assert.equal(markup.includes("discussion-1"), false);
+});
+
+test("library initial React controls are manual, Arabic-capable and remain disabled offline without transport effects", () => {
+  let calls = 0; const client = new PortalReadClient(5_000, { now: () => 10, fetch: async () => { calls++; throw Error("manual read required"); } });
+  const markup = libraryPanelMarkup(client), ar = libraryPanelMarkup(client, "ar"), offline = libraryPanelMarkup(client, "en", false);
+  assert.ok(markup.includes("Read from beginning")); assert.ok(markup.includes('value="8"')); assert.ok(markup.includes("Cards")); assert.ok(markup.includes("Canonical methods"));
+  assert.ok(markup.includes("The library has not been read yet")); assert.ok(ar.includes("لم تُقرأ المكتبة بعد"));
+  assert.equal(calls, 0); assert.ok((offline.match(/disabled=""/g) ?? []).length >= 4); // Mounted effects and user interactions remain browser controls.
 });

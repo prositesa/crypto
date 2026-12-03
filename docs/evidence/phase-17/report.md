@@ -11,6 +11,10 @@ Current result: source/build/static review only. P17 has launched zero
 Linux/Docker/SSH/native jobs. No P17 phase GREEN, production acceptance or
 runtime/deployment result is inferred from the work below.
 
+User STOP2026-12-03: development, tests and reviews are paused. Preserve all
+current work and finish official synchronization, monitoring a held lock
+without breaking it. No phase work resumes without an explicit user request.
+
 ## One remaining-work list
 
 | Exit scope | Actual result and remaining requirement |
@@ -565,3 +569,16 @@ The Learning repair consumes P14d0ee with only the original41-line Writer
 narrowing dependency. The Recovery repair carries its existing absolute H
 into original snapshot admission before schema/prefix work. Claims are
 published before source edits; source review and qualification remain open.
+
+At the user stop, all P17 helpers stopped and no owned job/session remained.
+The seven Library frontend paths are preserved as WIP: TypeScript and MJS
+syntax passed, with an earlier in-memory compilation before final type/style
+cleanup. No final review, CSS integration, new dist or browser step was done;
+the old b5 dist remains intentionally unchanged. The exact package-data row
+is written and TOML-only checked; wheel behavior remains UNRUN.
+
+The original Writer narrowing method and P14 Learning deltas/two original
+control files are preserved: scoped static5 passes, all20 behaviors UNRUN,
+joined review PENDING. The three Recovery horizon source edits are preserved
+without static or behavioral verification; the two planned H test files were
+not written. These are saved unfinished changes, not accepted repairs.

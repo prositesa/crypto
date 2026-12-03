@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 from decimal import Decimal
 from typing import TYPE_CHECKING, Literal
@@ -138,216 +139,84 @@ def full_baseline() -> tuple[ParamValue, ...]:
     )
 
 
-async def test_full_original_baseline_closes_exact_native_parameters_and_reopens(
+def test_full_original_baseline_closes_exact_native_parameters_and_reopens(
     runtime: ExecutionStoreRuntime,
 ) -> None:
-    baseline = full_baseline()
-    source, members = await original_candidates(runtime, baseline_parameters=baseline)
-    saved = await repository(runtime.core_writer).publish_retune(
-        source=source,
-        niche_id="niche-original",
-        policy_ref="policy-original",
-        champion_version_id=None,
-        members=members,
-        deadline_ns=WAIT_NS,
-    )
-    original_source = loads_strict(saved.artifact.request.source.document_json.encode("ascii"))
-    assert isinstance(original_source, dict)
-    assert canonical_bytes(original_source["baseline_parameters"]) == canonical_bytes(
-        tuple(row.model_dump() for row in baseline)
-    )
-    definitions = StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
-    for member in members:
-        native = await definitions.read(member.strategy_version_id, deadline_ns=WAIT_NS)
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        baseline = full_baseline()
+        source, members = await original_candidates(runtime, baseline_parameters=baseline)
+        saved = await repository(runtime.core_writer).publish_retune(
+            source=source,
+            niche_id="niche-original",
+            policy_ref="policy-original",
+            champion_version_id=None,
+            members=members,
+            deadline_ns=WAIT_NS,
+        )
+        original_source = loads_strict(saved.artifact.request.source.document_json.encode("ascii"))
+        assert isinstance(original_source, dict)
+        assert canonical_bytes(original_source["baseline_parameters"]) == canonical_bytes(
+            tuple(row.model_dump() for row in baseline)
+        )
+        definitions = StrategyRepository(runtime.core_writer, max_definition_bytes=262_144)
+        for member in members:
+            native = await definitions.read(member.strategy_version_id, deadline_ns=WAIT_NS)
+            assert native is not None
+            body = loads_strict(native.definition_bytes)
+            assert isinstance(body, dict)
+            assert isinstance(body["param_values"], list)
+            assert len(body["param_values"]) == 9
+            actual = tuple(
+                ParamValue.from_bytes(canonical_bytes(row)) for row in body["param_values"]
+            )
+            assert actual[1:] == baseline[1:]
+        settings, clock = runtime.core_writer.settings, runtime.clock
+        runtime.close()
+        reopened = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        try:
+            reopened.open_writer(settings, wait_for_dead_holder=True)
+            assert (
+                await repository(reopened.core_writer).read_at(
+                    saved.audit.sequence, deadline_ns=WAIT_NS
+                )
+                == saved
+            )
+        finally:
+            reopened.close()
+
+    asyncio.run(async_case(runtime))
+
+
+def test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        source, members = await original_candidates(
+            runtime,
+            baseline_parameters=full_baseline(),
+            ungridded_override=ParamValue(name="threshold_8", value=Decimal(11)),
+        )
+        native = await StrategyRepository(runtime.core_writer, max_definition_bytes=262_144).read(
+            members[0].strategy_version_id, deadline_ns=WAIT_NS
+        )
         assert native is not None
         body = loads_strict(native.definition_bytes)
         assert isinstance(body, dict)
         assert isinstance(body["param_values"], list)
-        assert len(body["param_values"]) == 9
         actual = tuple(ParamValue.from_bytes(canonical_bytes(row)) for row in body["param_values"])
-        assert actual[1:] == baseline[1:]
-    settings, clock = runtime.core_writer.settings, runtime.clock
-    runtime.close()
-    reopened = ExecutionStoreRuntime(clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    try:
-        reopened.open_writer(settings, wait_for_dead_holder=True)
-        assert (
-            await repository(reopened.core_writer).read_at(
-                saved.audit.sequence, deadline_ns=WAIT_NS
-            )
-            == saved
+        assert len(actual) == 9
+        assert actual[0] == ParamValue(name="n", value=Decimal(1))
+        assert actual[-1] == ParamValue(name="threshold_8", value=Decimal(11))
+        assert full_baseline()[-1] == ParamValue(name="threshold_8", value=Decimal(10))
+        before = runtime.core_writer.call(
+            lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")
         )
-    finally:
-        reopened.close()
-
-
-async def test_native_ungridded_parameter_mismatch_cannot_close_full_baseline(
-    runtime: ExecutionStoreRuntime,
-) -> None:
-    source, members = await original_candidates(
-        runtime,
-        baseline_parameters=full_baseline(),
-        ungridded_override=ParamValue(name="threshold_8", value=Decimal(11)),
-    )
-    native = await StrategyRepository(runtime.core_writer, max_definition_bytes=262_144).read(
-        members[0].strategy_version_id, deadline_ns=WAIT_NS
-    )
-    assert native is not None
-    body = loads_strict(native.definition_bytes)
-    assert isinstance(body, dict)
-    assert isinstance(body["param_values"], list)
-    actual = tuple(ParamValue.from_bytes(canonical_bytes(row)) for row in body["param_values"])
-    assert len(actual) == 9
-    assert actual[0] == ParamValue(name="n", value=Decimal(1))
-    assert actual[-1] == ParamValue(name="threshold_8", value=Decimal(11))
-    assert full_baseline()[-1] == ParamValue(name="threshold_8", value=Decimal(10))
-    before = runtime.core_writer.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
-    with pytest.raises(ForwardCohortError, match="CANDIDATE_DEFINITION_MISMATCH"):
-        await repository(runtime.core_writer).publish_retune(
-            source=source,
-            niche_id="niche-original",
-            policy_ref="policy-original",
-            champion_version_id=None,
-            members=members,
-            deadline_ns=WAIT_NS,
-        )
-    assert (
-        runtime.core_writer.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
-        == before
-    )
-
-
-@pytest.mark.parametrize("baseline_wire", ["absent", "null"])
-async def test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
-    runtime: ExecutionStoreRuntime, baseline_wire: Literal["absent", "null"]
-) -> None:
-    source, members = await original_candidates(
-        runtime,
-        baseline_parameters=full_baseline(),
-        baseline_wire=baseline_wire,
-        ungridded_override=ParamValue(name="threshold_8", value=Decimal(11)),
-    )
-    saved = await repository(runtime.core_writer).publish_retune(
-        source=source,
-        niche_id="niche-original",
-        policy_ref="policy-original",
-        champion_version_id=None,
-        members=members,
-        deadline_ns=WAIT_NS,
-    )
-    assert saved.artifact.request.source == source
-
-
-async def test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(
-    runtime: ExecutionStoreRuntime,
-) -> None:
-    source, members = await original_candidates(runtime)
-    repo = repository(runtime.core_writer)
-    saved = await repo.publish_retune(
-        source=source,
-        niche_id="niche-original",
-        policy_ref="policy-original",
-        champion_version_id=None,
-        members=members,
-        deadline_ns=WAIT_NS,
-    )
-    assert len(saved.artifact.registered_members) == 3
-    assert tuple(member.strategy_version_id for member in saved.artifact.registered_members) == (
-        tuple(member.strategy_version_id for member in members)
-    )
-    assert saved.artifact.request.source == source
-    assert not hasattr(saved.artifact.request, "complete")
-    assert not hasattr(saved.artifact.request.members[0], "paper_reference")
-    assert saved.payload_sha256 == hashlib.sha256(saved.artifact.canonical_bytes()).hexdigest()
-    assert await repo.read_at(saved.audit.sequence, deadline_ns=WAIT_NS) == saved
-    runtime.core_writer.call(
-        lambda writer: AuditLog(writer, runtime.clock).append(
-            "UNRELATED_COHORT_DATA", {}, AuditContext("SYSTEM", "unit.cohort")
-        ),
-        wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-    )
-    assert (
-        await repo.publish_retune(
-            source=source,
-            niche_id="niche-original",
-            policy_ref="policy-original",
-            champion_version_id=None,
-            members=members,
-            deadline_ns=WAIT_NS,
-        )
-        == saved
-    )
-    settings = runtime.core_writer.settings
-    runtime.close()
-    reopened = ExecutionStoreRuntime(runtime.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    try:
-        reopened.open_writer(settings, wait_for_dead_holder=True)
-        assert (
-            await repository(reopened.core_writer).read_at(
-                saved.audit.sequence, deadline_ns=WAIT_NS
-            )
-            == saved
-        )
-        assert (
-            reopened.core_writer.call(lambda writer: writer.query("SELECT key FROM config")) == []
-        )
-    finally:
-        reopened.close()
-
-
-@pytest.mark.parametrize("change", ["omit", "reorder", "duplicate"])
-async def test_original_plan_rejects_winner_subset_reordering_or_duplicate_version(
-    runtime: ExecutionStoreRuntime, change: str
-) -> None:
-    source, members = await original_candidates(runtime)
-    changed = members[1:] if change == "omit" else tuple(reversed(members))
-    if change == "duplicate":
-        changed = (
-            members[0],
-            members[1].model_copy(update={"strategy_version_id": members[0].strategy_version_id}),
-            members[2],
-        )
-    with pytest.raises(ValueError, match=r"WHOLE_ORIGINAL_ROSTER|DISTINCT_REGISTERED_MEMBERS"):
-        ForwardCohortRequest(
-            source=source,
-            niche_id="niche-original",
-            policy_ref="policy-original",
-            champion_version_id=None,
-            members=changed,
-        )
-
-
-async def test_registered_member_must_match_its_actual_grid_parameters(
-    runtime: ExecutionStoreRuntime,
-) -> None:
-    source, members = await original_candidates(runtime)
-    changed = (
-        members[0].model_copy(update={"strategy_version_id": members[1].strategy_version_id}),
-        members[1].model_copy(update={"strategy_version_id": members[0].strategy_version_id}),
-        members[2],
-    )
-    with pytest.raises(ForwardCohortError, match="CANDIDATE_DEFINITION_MISMATCH"):
-        await repository(runtime.core_writer).publish_retune(
-            source=source,
-            niche_id="niche-original",
-            policy_ref="policy-original",
-            champion_version_id=None,
-            members=changed,
-            deadline_ns=WAIT_NS,
-        )
-
-
-async def test_pending_original_full_rolls_back_the_cohort_with_its_caller(
-    runtime: ExecutionStoreRuntime,
-) -> None:
-    source, members = await original_candidates(runtime)
-    owner, repo = runtime.core_writer, repository(runtime.core_writer)
-    before = owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
-
-    def fail(writer: WriterConnection) -> None:
-        with writer.transaction():
-            repo.publish_retune_pending(
-                writer,
+        with pytest.raises(ForwardCohortError, match="CANDIDATE_DEFINITION_MISMATCH"):
+            await repository(runtime.core_writer).publish_retune(
                 source=source,
                 niche_id="niche-original",
                 policy_ref="policy-original",
@@ -355,32 +224,28 @@ async def test_pending_original_full_rolls_back_the_cohort_with_its_caller(
                 members=members,
                 deadline_ns=WAIT_NS,
             )
-            raise RuntimeError("original caller rollback")
+        assert (
+            runtime.core_writer.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
+            == before
+        )
 
-    with pytest.raises(RuntimeError, match="original caller rollback"):
-        owner.call(fail, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == before
+    asyncio.run(async_case(runtime))
 
 
-async def test_deadline_after_original_append_rolls_back_new_cohort(
-    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize("baseline_wire", ["absent", "null"])
+def test_legacy_baseline_absent_or_null_preserves_grid_subset_binding(
+    runtime: ExecutionStoreRuntime, baseline_wire: Literal["absent", "null"]
 ) -> None:
-    source, members = await original_candidates(runtime)
-    owner = runtime.core_writer
-    before = owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
-    clock = runtime.clock
-    assert isinstance(clock, ManualClock)
-    original = WriterConnection.execute
-
-    def expire(writer: WriterConnection, sql: str, params: Params = ()) -> WriteResult:
-        result = original(writer, sql, params)
-        if sql.startswith("INSERT INTO audit_log"):
-            clock.advance_ns(max(0, WAIT_NS - clock.monotonic_ns()))
-        return result
-
-    monkeypatch.setattr(WriterConnection, "execute", expire)
-    with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
-        await repository(owner).publish_retune(
+    async def async_case(
+        runtime: ExecutionStoreRuntime, baseline_wire: Literal["absent", "null"]
+    ) -> None:
+        source, members = await original_candidates(
+            runtime,
+            baseline_parameters=full_baseline(),
+            baseline_wire=baseline_wire,
+            ungridded_override=ParamValue(name="threshold_8", value=Decimal(11)),
+        )
+        saved = await repository(runtime.core_writer).publish_retune(
             source=source,
             niche_id="niche-original",
             policy_ref="policy-original",
@@ -388,15 +253,20 @@ async def test_deadline_after_original_append_rolls_back_new_cohort(
             members=members,
             deadline_ns=WAIT_NS,
         )
-    assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == before
+        assert saved.artifact.request.source == source
+
+    asyncio.run(async_case(runtime, baseline_wire))
 
 
-async def test_exhausted_original_audit_allocation_does_not_publish_or_claim_absence(
+def test_actual_full_closes_every_original_candidate_and_recovers_exact_receipt(
     runtime: ExecutionStoreRuntime,
 ) -> None:
-    source, members = await original_candidates(runtime)
-    with pytest.raises(ForwardCohortError, match="SEARCH_ALLOCATION_EXHAUSTED"):
-        await repository(runtime.core_writer, rows=1).publish_retune(
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        source, members = await original_candidates(runtime)
+        repo = repository(runtime.core_writer)
+        saved = await repo.publish_retune(
             source=source,
             niche_id="niche-original",
             policy_ref="policy-original",
@@ -404,3 +274,184 @@ async def test_exhausted_original_audit_allocation_does_not_publish_or_claim_abs
             members=members,
             deadline_ns=WAIT_NS,
         )
+        assert len(saved.artifact.registered_members) == 3
+        assert tuple(
+            member.strategy_version_id for member in saved.artifact.registered_members
+        ) == (tuple(member.strategy_version_id for member in members))
+        assert saved.artifact.request.source == source
+        assert not hasattr(saved.artifact.request, "complete")
+        assert not hasattr(saved.artifact.request.members[0], "paper_reference")
+        assert saved.payload_sha256 == hashlib.sha256(saved.artifact.canonical_bytes()).hexdigest()
+        assert await repo.read_at(saved.audit.sequence, deadline_ns=WAIT_NS) == saved
+        runtime.core_writer.call(
+            lambda writer: AuditLog(writer, runtime.clock).append(
+                "UNRELATED_COHORT_DATA", {}, AuditContext("SYSTEM", "unit.cohort")
+            ),
+            wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        )
+        assert (
+            await repo.publish_retune(
+                source=source,
+                niche_id="niche-original",
+                policy_ref="policy-original",
+                champion_version_id=None,
+                members=members,
+                deadline_ns=WAIT_NS,
+            )
+            == saved
+        )
+        settings = runtime.core_writer.settings
+        runtime.close()
+        reopened = ExecutionStoreRuntime(
+            runtime.clock, journal_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS
+        )
+        try:
+            reopened.open_writer(settings, wait_for_dead_holder=True)
+            assert (
+                await repository(reopened.core_writer).read_at(
+                    saved.audit.sequence, deadline_ns=WAIT_NS
+                )
+                == saved
+            )
+            assert (
+                reopened.core_writer.call(lambda writer: writer.query("SELECT key FROM config"))
+                == []
+            )
+        finally:
+            reopened.close()
+
+    asyncio.run(async_case(runtime))
+
+
+@pytest.mark.parametrize("change", ["omit", "reorder", "duplicate"])
+def test_original_plan_rejects_winner_subset_reordering_or_duplicate_version(
+    runtime: ExecutionStoreRuntime, change: str
+) -> None:
+    async def async_case(runtime: ExecutionStoreRuntime, change: str) -> None:
+        source, members = await original_candidates(runtime)
+        changed = members[1:] if change == "omit" else tuple(reversed(members))
+        if change == "duplicate":
+            changed = (
+                members[0],
+                members[1].model_copy(
+                    update={"strategy_version_id": members[0].strategy_version_id}
+                ),
+                members[2],
+            )
+        with pytest.raises(ValueError, match=r"WHOLE_ORIGINAL_ROSTER|DISTINCT_REGISTERED_MEMBERS"):
+            ForwardCohortRequest(
+                source=source,
+                niche_id="niche-original",
+                policy_ref="policy-original",
+                champion_version_id=None,
+                members=changed,
+            )
+
+    asyncio.run(async_case(runtime, change))
+
+
+def test_registered_member_must_match_its_actual_grid_parameters(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        source, members = await original_candidates(runtime)
+        changed = (
+            members[0].model_copy(update={"strategy_version_id": members[1].strategy_version_id}),
+            members[1].model_copy(update={"strategy_version_id": members[0].strategy_version_id}),
+            members[2],
+        )
+        with pytest.raises(ForwardCohortError, match="CANDIDATE_DEFINITION_MISMATCH"):
+            await repository(runtime.core_writer).publish_retune(
+                source=source,
+                niche_id="niche-original",
+                policy_ref="policy-original",
+                champion_version_id=None,
+                members=changed,
+                deadline_ns=WAIT_NS,
+            )
+
+    asyncio.run(async_case(runtime))
+
+
+def test_pending_original_full_rolls_back_the_cohort_with_its_caller(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        source, members = await original_candidates(runtime)
+        owner, repo = runtime.core_writer, repository(runtime.core_writer)
+        before = owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
+
+        def fail(writer: WriterConnection) -> None:
+            with writer.transaction():
+                repo.publish_retune_pending(
+                    writer,
+                    source=source,
+                    niche_id="niche-original",
+                    policy_ref="policy-original",
+                    champion_version_id=None,
+                    members=members,
+                    deadline_ns=WAIT_NS,
+                )
+                raise RuntimeError("original caller rollback")
+
+        with pytest.raises(RuntimeError, match="original caller rollback"):
+            owner.call(fail, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == before
+
+    asyncio.run(async_case(runtime))
+
+
+def test_deadline_after_original_append_rolls_back_new_cohort(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def async_case(runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch) -> None:
+        source, members = await original_candidates(runtime)
+        owner = runtime.core_writer
+        before = owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log"))
+        clock = runtime.clock
+        assert isinstance(clock, ManualClock)
+        original = WriterConnection.execute
+
+        def expire(writer: WriterConnection, sql: str, params: Params = ()) -> WriteResult:
+            result = original(writer, sql, params)
+            if sql.startswith("INSERT INTO audit_log"):
+                clock.advance_ns(max(0, WAIT_NS - clock.monotonic_ns()))
+            return result
+
+        monkeypatch.setattr(WriterConnection, "execute", expire)
+        with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
+            await repository(owner).publish_retune(
+                source=source,
+                niche_id="niche-original",
+                policy_ref="policy-original",
+                champion_version_id=None,
+                members=members,
+                deadline_ns=WAIT_NS,
+            )
+        assert owner.call(lambda writer: writer.query("SELECT COUNT(*) FROM audit_log")) == before
+
+    asyncio.run(async_case(runtime, monkeypatch))
+
+
+def test_exhausted_original_audit_allocation_does_not_publish_or_claim_absence(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        source, members = await original_candidates(runtime)
+        with pytest.raises(ForwardCohortError, match="SEARCH_ALLOCATION_EXHAUSTED"):
+            await repository(runtime.core_writer, rows=1).publish_retune(
+                source=source,
+                niche_id="niche-original",
+                policy_ref="policy-original",
+                champion_version_id=None,
+                members=members,
+                deadline_ns=WAIT_NS,
+            )
+
+    asyncio.run(async_case(runtime))

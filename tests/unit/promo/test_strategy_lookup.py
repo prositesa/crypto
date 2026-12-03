@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING
 
 import pytest
@@ -50,63 +51,77 @@ def test_unpublished_prospective_definition_lookup_is_read_only_and_absent(
     assert _counts(runtime) == before
 
 
-async def test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published(
+def test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published(
     runtime: ExecutionStoreRuntime,
 ) -> None:
-    rule = _rule()
-    _publish(runtime.core_writer, genesis(), (rule,))
-    definition = _definition(rule)
-    original = await _register(runtime, definition)
-    # A second research source would create different DATA metadata. Lookup
-    # preserves the original source before any new set or rule is retained.
-    prospective_rule = data.changed(
-        rule, rule_version_id="rv_" + "1" * 26, created_utc_ns=rule.created_utc_ns + 1
-    )
-    prospective = _definition(prospective_rule)
-    assert prospective.rule_version_id != definition.rule_version_id
-    assert prospective.content_bytes() == definition.content_bytes()
-    before = _counts(runtime)
-    checks: list[int] = []
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        rule = _rule()
+        _publish(runtime.core_writer, genesis(), (rule,))
+        definition = _definition(rule)
+        original = await _register(runtime, definition)
+        # A second research source would create different DATA metadata. Lookup
+        # preserves the original source before any new set or rule is retained.
+        prospective_rule = data.changed(
+            rule, rule_version_id="rv_" + "1" * 26, created_utc_ns=rule.created_utc_ns + 1
+        )
+        prospective = _definition(prospective_rule)
+        assert prospective.rule_version_id != definition.rule_version_id
+        assert prospective.content_bytes() == definition.content_bytes()
+        before = _counts(runtime)
+        checks: list[int] = []
 
-    def read(writer: WriterConnection) -> StrategyRegistrationReceipt | None:
-        with writer.transaction(), writer.read_budget(lambda: checks.append(1)):
-            lease = writer._active_read_budget()
-            found = _repository(runtime).find_definition_pending(
-                writer,
-                prospective,
-                deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
-            )
-            assert writer._active_read_budget() is lease
-            return found
+        def read(writer: WriterConnection) -> StrategyRegistrationReceipt | None:
+            with writer.transaction(), writer.read_budget(lambda: checks.append(1)):
+                lease = writer._active_read_budget()
+                found = _repository(runtime).find_definition_pending(
+                    writer,
+                    prospective,
+                    deadline_ns=runtime.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
+                assert writer._active_read_budget() is lease
+                return found
 
-    assert runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == original
-    assert checks
-    assert _counts(runtime) == before
+        assert (
+            runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == original
+        )
+        assert checks
+        assert _counts(runtime) == before
+
+    asyncio.run(async_case(runtime))
 
 
-async def test_lookup_keeps_real_short_id_collision_refusal_without_writes(
+def test_lookup_keeps_real_short_id_collision_refusal_without_writes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
-    rule = _rule()
-    _publish(runtime.core_writer, genesis(), (rule,))
-    left = _definition(rule, operation="operation:fixture:55700")
-    right = _definition(rule, operation="operation:fixture:96109")
-    assert left.content_sha256()[:8] == right.content_sha256()[:8] == "3740b21c"
-    assert left.content_sha256() != right.content_sha256()
-    await _register(runtime, left)
-    before = _counts(runtime)
+    async def async_case(
+        runtime: ExecutionStoreRuntime,
+    ) -> None:
+        rule = _rule()
+        _publish(runtime.core_writer, genesis(), (rule,))
+        left = _definition(rule, operation="operation:fixture:55700")
+        right = _definition(rule, operation="operation:fixture:96109")
+        assert left.content_sha256()[:8] == right.content_sha256()[:8] == "3740b21c"
+        assert left.content_sha256() != right.content_sha256()
+        await _register(runtime, left)
+        before = _counts(runtime)
 
-    def read(writer: WriterConnection) -> None:
-        with writer.transaction():
-            _repository(runtime).find_definition_pending(
-                writer,
-                right,
-                deadline_ns=runtime.clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
-            )
+        def read(writer: WriterConnection) -> None:
+            with writer.transaction():
+                _repository(runtime).find_definition_pending(
+                    writer,
+                    right,
+                    deadline_ns=runtime.clock.monotonic_ns()
+                    + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000,
+                )
 
-    with pytest.raises(StrategyCollisionError, match="SHORT_ID_FULL_HASH_COLLISION"):
-        runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
-    assert _counts(runtime) == before
+        with pytest.raises(StrategyCollisionError, match="SHORT_ID_FULL_HASH_COLLISION"):
+            runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
+        assert _counts(runtime) == before
+
+    asyncio.run(async_case(runtime))
 
 
 def test_lookup_retains_original_full_transaction_and_deadline_requirements(

@@ -775,10 +775,9 @@ def _raise_actual_retained_native_errors(
     original = owner._runtime._failure
     if original is not None and all(original is not old for old in failures):
         failures.append(original)
-    if owner._runtime._closed or owner._repository._closed:
-        original = owner._last_error
-        if original is not None and all(original is not old for old in failures):
-            failures.append(original)
+    original = owner._last_error
+    if original is not None and all(original is not old for old in failures):
+        failures.append(original)
     if failures:
         if observed is not None and all(observed is not old for old in failures):
             failures.append(observed)

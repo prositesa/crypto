@@ -53,10 +53,13 @@ ENTRY_PRICE = "82760.00"
 STOP_PRICE = "81518.60"
 HASH_A = content_hash("support a")
 HASH_B = content_hash("support b")
-# Fixed fixture data, not a second runtime source of defaults.
+# Fixed fixture data, not a second runtime source of defaults. It follows the registry's exact
+# default texts (the limit-set content hash depends on them): P4 AMENDMENT 7 and
+# RISK-LIMITS-USER-20261127 (PR239) set per-trade 0.10, ten open positions, leverage 50 globally
+# and per family, daily 0.20, drawdown 0.25 with BLOCK_ONLY.
 _P4_FIXTURE_LIMIT_VALUES = MappingProxyType(
     {
-        "risk.limits.max_risk_per_trade_fraction": Decimal("0.005"),
+        "risk.limits.max_risk_per_trade_fraction": Decimal("0.10"),
         "risk.limits.initial_risk_fraction": Decimal("0.0025"),
         "risk.limits.probe_risk_fraction": Decimal("0.001"),
         "risk.limits.kelly_fraction": Decimal("0.25"),
@@ -76,7 +79,7 @@ _P4_FIXTURE_LIMIT_VALUES = MappingProxyType(
             ContractFamily.COIN_M_PERPETUAL,
             ContractFamily.COIN_M_DELIVERY,
         ),
-        "risk.limits.max_open_positions": 6,
+        "risk.limits.max_open_positions": 10,
         "risk.limits.max_portfolio_cvar_fraction": Decimal("0.04"),
         "risk.limits.max_stress_loss_fraction": Decimal("0.12"),
         "risk.limits.max_position_stress_fraction": Decimal("0.03"),
@@ -86,24 +89,24 @@ _P4_FIXTURE_LIMIT_VALUES = MappingProxyType(
         "risk.limits.family.tradifi_perpetual.max_risk_fraction": Decimal("0.0075"),
         "risk.limits.family.coin_m_perpetual.max_risk_fraction": Decimal("0.0075"),
         "risk.limits.family.coin_m_delivery.max_risk_fraction": Decimal("0.005"),
-        "risk.limits.family.crypto_perpetual.max_leverage": 5,
-        "risk.limits.family.quarterly_delivery.max_leverage": 5,
-        "risk.limits.family.tradifi_perpetual.max_leverage": 3,
-        "risk.limits.family.coin_m_perpetual.max_leverage": 3,
-        "risk.limits.family.coin_m_delivery.max_leverage": 3,
+        "risk.limits.family.crypto_perpetual.max_leverage": 50,
+        "risk.limits.family.quarterly_delivery.max_leverage": 50,
+        "risk.limits.family.tradifi_perpetual.max_leverage": 50,
+        "risk.limits.family.coin_m_perpetual.max_leverage": 50,
+        "risk.limits.family.coin_m_delivery.max_leverage": 50,
         "risk.limits.family.crypto_perpetual.max_spread_bps": Decimal(15),
         "risk.limits.family.quarterly_delivery.max_spread_bps": Decimal(25),
         "risk.limits.family.tradifi_perpetual.max_spread_bps": Decimal(30),
         "risk.limits.family.coin_m_perpetual.max_spread_bps": Decimal(20),
         "risk.limits.family.coin_m_delivery.max_spread_bps": Decimal(20),
-        "risk.limits.max_leverage": 5,
+        "risk.limits.max_leverage": 50,
         "risk.limits.min_liq_buffer_ratio": Decimal("3.0"),
         "risk.limits.min_liq_sigma_multiple": Decimal("4.0"),
         "risk.limits.min_liq_distance_fraction": Decimal("0.08"),
         "risk.limits.allowed_margin_types": (MarginType.ISOLATED,),
-        "risk.limits.daily_loss_fraction": Decimal("0.02"),
-        "risk.limits.max_drawdown_fraction": Decimal("0.10"),
-        "risk.limits.drawdown_breach_action": DrawdownAction.FLATTEN,
+        "risk.limits.daily_loss_fraction": Decimal("0.20"),
+        "risk.limits.max_drawdown_fraction": Decimal("0.25"),
+        "risk.limits.drawdown_breach_action": DrawdownAction.BLOCK_ONLY,
         "risk.limits.loss_velocity_fraction": Decimal("0.015"),
         "risk.limits.loss_velocity_window_s": 3600,
         "risk.limits.max_consecutive_losses": 10,

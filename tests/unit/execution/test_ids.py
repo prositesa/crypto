@@ -99,6 +99,9 @@ def test_the_original_catalogues_and_amended_role_append_order_are_exact() -> No
         "KILL_FLATTEN",
         "LIQ_REDUCE",
         "EXCESS_CLOSE",
+        # ec8ff7078c: recovered management evidence, appended after the original catalogue.
+        "MANAGEMENT_CLOSE",
+        "MANAGEMENT_REDUCE",
     )
     assert tuple(owner.value for owner in Ownership) == (
         "OWN",

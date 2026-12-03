@@ -57,6 +57,9 @@ def _run_submit(market: _Market) -> tuple[str, list[str]]:
     async def scenario() -> str:
         owner = SimpleNamespace(
             _lock=asyncio.Lock(),
+            # f756672d8e: _submit_result takes the real FIFO operation turn (lock, tail, loop).
+            _operation_tail=None,
+            _loop=asyncio.get_running_loop(),
             _admit=lambda _intent, _deadline_ns: calls.append("admit"),
             _observe_market=observe_market,
             # OBSERVE-ONCE-PER-SUBMIT-20261121: the TX1 plan's observation (this stub engine
@@ -68,6 +71,7 @@ def _run_submit(market: _Market) -> tuple[str, list[str]]:
         )
         # The real wrapper delegates to its current result method; keep both original paths.
         owner._submit_result = MethodType(NativePaperExecution._submit_result, owner)
+        owner._operation_turn = MethodType(NativePaperExecution._operation_turn, owner)
         report = await NativePaperExecution._submit(
             cast("NativePaperExecution", owner), cast("TradeIntent", "intent"), 1
         )

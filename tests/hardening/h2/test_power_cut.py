@@ -297,7 +297,10 @@ def check_midnight_outage(*, omit_closed_result: bool = False) -> None:
     assert state.ledger.equity == D(957)
     # The day start is 1003 (wallet 998 at 00:00 plus 5 unrealised): the loss booked at
     # exactly 00:00 counts against today's limit and never vanishes into a new baseline.
-    assert state.day.loss(state.ledger.nav) == Fraction(46, 1003)
+    # The daily loss is today's closed net result -33 over that start; marks never enter it
+    # (RISK-LIMITS-USER-20261127, DayLedger.loss).
+    assert state.day.start_equity == D(1003)
+    assert state.day.loss(state.ledger.nav) == Fraction(33, 1003)
     assert state.day.realized_net.fraction == Fraction(-33)
     assert state.realized_seen == ("h2-midnight:closed-quantity-1",)
     assert report.state is StartState.RUNNING, (report.reasons, not_match(rig.recon.last))

@@ -65,9 +65,9 @@ NO_DATABASE_PACKAGES = ("trader_shim", "trader_harness", "trader_lab")
 # exact number of openers, so a new opener anywhere in trader_safebox, or one more in these files,
 # is a violation.
 SAFE_BOX_OWN_DATABASE_OPENERS = {
-    SRC
-    / "trader_safebox"
-    / "ledger.py": 2,  # own ledger writer and read-only existing-state observer
+    # Own ledger writer; the SI9 R3 existing-only BOUND-init writer (_connect_existing, 6d3794a860:
+    # mode=rw, no create); the read-only existing-state observer.
+    SRC / "trader_safebox" / "ledger.py": 3,
     SRC / "trader_safebox" / "gate" / "journal.py": 1,  # the sbox journal's placement index
     SRC / "trader_safebox" / "gate" / "web.py": 1,  # sbox.db.device (web.sock's device check)
     SRC / "trader_safebox" / "gate" / "attest.py": 1,  # SI6A existing owned sbox.db DATA receipts
@@ -131,17 +131,22 @@ def test_the_safe_box_opens_exactly_its_pinned_own_databases() -> None:
         assert len(find_openers(source)) == count, path
         assert is_safe_box_own_database_file(path, source, count), path
     ledger = SRC / "trader_safebox" / "ledger.py"
-    planted = "import sqlite3\nsqlite3.connect('sbox.db')\nsqlite3.connect('sbox.db')\n"
-    assert is_safe_box_own_database_file(ledger, planted, 2)
-    assert not is_safe_box_own_database_file(ledger, planted, 3)
-    assert not is_safe_box_own_database_file(ledger, planted, 1)
-    extra = planted + "sqlite3.connect('sbox.db')\n"
-    assert len(find_openers(extra)) == 3
+    opener = "sqlite3.connect('sbox.db')\n"
+    planted = "import sqlite3\n" + opener * 3
+    assert len(find_openers(planted)) == 3
+    assert is_safe_box_own_database_file(ledger, planted, 3)
+    assert not is_safe_box_own_database_file(ledger, planted, 4)
+    assert not is_safe_box_own_database_file(ledger, planted, 2)
+    extra = planted + opener
+    assert len(find_openers(extra)) == 4
     assert not is_safe_box_own_database_file(ledger, extra, len(find_openers(extra)))
-    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 2)
-    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 2)
-    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "market.db"), 2)
-    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 2)
+    fewer = "import sqlite3\n" + opener * 2
+    assert len(find_openers(fewer)) == 2
+    assert not is_safe_box_own_database_file(ledger, fewer, len(find_openers(fewer)))
+    assert not is_safe_box_own_database_file(SRC / "trader" / "ledger.py", planted, 3)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "core.db"), 3)
+    assert not is_safe_box_own_database_file(ledger, planted.replace("sbox.db", "market.db"), 3)
+    assert not is_safe_box_own_database_file(ledger, planted + "import trader.store\n", 3)
 
 
 def ledger_observer_is_read_only(source: str) -> bool:
@@ -476,21 +481,38 @@ def test_a_read_only_open_the_way_dash_does_it_cannot_write_or_checkpoint(
 
 
 def attest_store_has_owned_open(source: str) -> bool:
-    """Pin the real SI6A constructor's native fences, not a general SQLite allowance."""
+    """Pin the real SI6A open's native fences, not a general SQLite allowance.
+
+    3020210d26 moved the unchanged fenced open from ``__init__`` into ``_open``; both
+    constructors (``__init__`` and the ``from_bound`` classmethod) must reach it.
+    """
     tree = ast.parse(source)
     stores = [
         node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "AttestStore"
     ]
     if len(stores) != 1:
         return False
-    constructors = [
-        node
-        for node in stores[0].body
-        if isinstance(node, ast.FunctionDef) and node.name == "__init__"
-    ]
-    if len(constructors) != 1:
+    methods = {
+        name: [
+            node
+            for node in stores[0].body
+            if isinstance(node, ast.FunctionDef) and node.name == name
+        ]
+        for name in ("__init__", "from_bound", "_open")
+    }
+    if any(len(found) != 1 for found in methods.values()):
         return False
-    guards = [node for node in constructors[0].body if isinstance(node, ast.Try)]
+    if not all(
+        any(
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Attribute)
+            and node.func.attr == "_open"
+            for node in ast.walk(methods[name][0])
+        )
+        for name in ("__init__", "from_bound")
+    ):
+        return False
+    guards = [node for node in methods["_open"][0].body if isinstance(node, ast.Try)]
     constants = [
         (node.target.id, ast.literal_eval(node.value))
         for node in tree.body
@@ -562,6 +584,12 @@ def test_the_attest_store_pin_requires_actual_existing_owned_native_open() -> No
     assert not is_safe_box_own_database_file(path, source + "\n# core.db\n", 1)
     assert not is_safe_box_own_database_file(path, source + "\n# market.db\n", 1)
     assert not is_safe_box_own_database_file(path, source + "\nimport trader.store\n", 1)
+    # Both constructors must reach the one fenced open (3020210d26 moved it into _open).
+    for caller in ("        self._open(", "        result._open("):
+        assert source.count(caller) == 1
+        bypassed = source.replace(caller, caller.replace("._open(", "._skip("))
+        assert not attest_store_has_owned_open(bypassed)
+        assert not is_safe_box_own_database_file(path, bypassed, 1)
 
 
 @pytest.mark.parametrize(

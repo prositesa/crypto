@@ -250,6 +250,11 @@ class NativePaperRuntime:
             raise RuntimeError("PAPER_RUNTIME_ORIGINAL_STORE_RESULT_REQUIRED")
         return store
 
+    def require_result_source(self) -> PaperRepository:
+        """The SAME opened result source after observed startup and lifetime checks."""
+        self.require_configuration_store()
+        return cast("PaperRepository", self._paper)
+
     def require_opened_configuration_store(self) -> ExecutionStoreRuntime:
         """Actual completed Store constructor origin, not observed startup/ACTIVE."""
         self.require_current_metadata()

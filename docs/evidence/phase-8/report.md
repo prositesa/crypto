@@ -22,9 +22,15 @@ exception is Claude; the generic native log does not identify its exact predicat
 Cleanup then lacked namespace-census.json and failed before its first unlink.
 The owned nonce and frozen source remain HELD; no retry or cleanup credit.
 Archive2831826a was byte/CRC verified (307152B,17 members), with the small
-canonical grok-ff3cc-native-result-20261203.json retaining this result. A bounded
-closed-descriptor repair is being built separately under P6 release, without
-raising the134217728B total cap. Formal P6 closure is not a dependency. Prepared
+canonical grok-ff3cc-native-result-20261203.json retaining this result. The bounded
+repair3a92eccd94145775e3b878ceb5098fa1fba3728d is built/pushed with independent
+source review29 CLOSED0 and full static PG82864 GREEN; its direct Linux controls
+remain queued. Default/source32MiB, Claude and total134217728B caps are preserved.
+P6 disposition5e111eca closes only the global runtime period as
+GLOBAL_RUNTIME_RETIRED_BEFORE_ROLE_EXEC from actual owner/source proof; test3
+namespace/files/locks and the original frozen source stay HELD. No original
+UNKNOWN receipt, cleanup or execution acceptance is changed. Formal P6 closure
+is not a dependency. Prepared
 Kimi/Copilot source91da00a8fe was joined by P9 at6581880a9a, without an execution grant.
 
 The original private installer descriptor, owned Ollama process/socket/version
@@ -46,6 +52,10 @@ e25b0a59e6c97c54cedcaf707bcdc7c8934c9294 now retains the same completed exceptio
 for the owner and all close joiners after cleanup; integrated review28 closes
 that source repair. Linux/runtime controls remain UNRUN. Current-producer or
 absent-profile assumptions do not replace protection of every legacy branch.
+Current remote P9e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a already composes this
+package:22/24 Python files and MF8 match; only P9 AiBook and normalizer additions
+differ. No further port/repin is needed. P9 confirms all new functional tests
+remain UNRUN, so source presence and static27 PASS are not runtime acceptance.
 
 Actual public profiles, Root publication/retirement and per-call protected-reader
 rechecks remain open. The canonical ollama-publication-proposal-b4df-20261202
@@ -54,6 +64,19 @@ worker exec drops the required FD graph; its explicit owned handoff still needs
 implementation. P6 and P17 confirmed no authenticated HUMAN settings writer for
 the five Ollama H keys. These stay unset; the codec creates neither values nor an
 admission grant. Startup remains HELD, with no model/SPECS/ai_available promotion.
+
+The new independent DATA intent is built at4dd39cd61fcc29ba0f1e074900adf49e6a1ca411
+and byte-preserved on current-main carrier7bd00f4d65254fc3bc4f63781846624ef2e2f630.
+It requires all five values and their expected versions, with strict immutable
+canonical encoding and no actor, purpose, frame, defaults, write or grant.
+Integrated review30 is CLOSED0 SOURCE ONLY; official static PG26569 passed
+B3/A1. Linux remains UNRUN. Canonical ollama-settings-intent-7bd-20261203 binds
+the actual patch/pins/stdout. The privileged chain still needs a distinct
+authenticated SETTINGS issuer, original FULL configuration_row publication,
+current-H5 capture/recheck and Root publication before its first owned policy.
+A materialized row or Portal UID alone supplies neither HUMAN authority nor
+applied runtime settings. Preserve current Root M59 generation behavior rather
+than the older history-only owner in this auxiliary source.
 
 Actual Linux build BUILD-P8-CLI5-E0DB completed on December 2 from clean
 e0db57c99f09c850bdffd0ef3c30c5639916803b, using the existing common builder

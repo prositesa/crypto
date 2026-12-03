@@ -173,7 +173,7 @@ suppress-none-returning = false
 
 [tool.ruff.lint.flake8-type-checking]
 # Pydantic needs these annotations at runtime.
-runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic_settings.BaseSettings"]
+runtime-evaluated-base-classes = ["pydantic.BaseModel", "pydantic_settings.BaseSettings", "trader_domain.lab_vocab.LabModel"]
 
 [tool.ruff.lint.isort]
 known-first-party = [

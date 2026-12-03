@@ -30,6 +30,7 @@ from genesis, exactly as before.
 
 from __future__ import annotations
 
+import asyncio
 import weakref
 from asyncio import get_running_loop
 from bisect import bisect_right
@@ -3532,6 +3533,74 @@ class PaperRepository:
             return None if index is None else self._saved_at(writer, chain, index)
 
         return self.owner.call(read)
+
+    async def operation_with_deadline(
+        self, scope: VenueScope, operation_id: str, *, deadline_ns: int
+    ) -> PaperSaved | None:
+        """Read the checked original receipt on this owner within the caller's H.
+
+        The old synchronous operation executes inline on its actual Writer,
+        under this read lease. No event-loop call(), new thread, write, Store,
+        clock or replacement deadline is introduced. Cancellation settles this
+        same original submitted read before it is propagated.
+        """
+        if type(deadline_ns) is not int or deadline_ns < 0:
+            raise RepositoryError("PAPER_OPERATION_ORIGINAL_READ_DEADLINE_REQUIRED")
+        owner, clock = self.owner, self.owner.clock
+
+        def deadline() -> None:
+            if self.owner is not owner or owner.clock is not clock:
+                raise RepositoryError("PAPER_OPERATION_ORIGINAL_OWNER_CHANGED")
+            if clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("PAPER_OPERATION_ORIGINAL_READ_DEADLINE_EXPIRED")
+
+        def read(writer: WriterConnection) -> PaperSaved | None:
+            def check() -> None:
+                deadline()
+                if not owner.audit_connection_is_owned(writer):
+                    raise RepositoryError("PAPER_OPERATION_ORIGINAL_WRITER_REQUIRED")
+
+            check()
+            active = writer._active_read_budget() is not None
+            with writer.narrow_read_budget(check) if active else writer.read_budget(check):
+                writer.check_read_budget()
+                # WriterThread.call is inline on this SAME actual owner thread.
+                # This keeps the existing operation body/call shape unchanged.
+                result = self.operation(scope, operation_id)
+                writer.check_read_budget()
+                return result
+
+        deadline()
+        task = asyncio.create_task(owner.run(_in_job_scope(read)), name="paper-operation-read")
+        result = await self._settle_operation_read(task)
+        deadline()
+        return result
+
+    @staticmethod
+    async def _settle_operation_read(
+        task: asyncio.Task[PaperSaved | None],
+    ) -> PaperSaved | None:
+        """Settle the same original read before propagating any caller withdrawal."""
+        cancelled: asyncio.CancelledError | None = None
+        while True:
+            try:
+                result = await asyncio.shield(task)
+            except asyncio.CancelledError as error:
+                if task.cancelled():
+                    raise
+                if cancelled is None:
+                    cancelled = error
+            except BaseException as error:
+                if cancelled is not None:
+                    raise BaseExceptionGroup(
+                        "PAPER receipt read cancellation and original Store failure",
+                        [cancelled, error],
+                    ) from None
+                raise
+            else:
+                if cancelled is not None:
+                    raise cancelled
+                return result
 
     def batches(self, scope: VenueScope, *, after: int, limit: int) -> tuple[PaperSaved, ...]:
         if (

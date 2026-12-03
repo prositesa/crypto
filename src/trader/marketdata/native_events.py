@@ -34,20 +34,50 @@ from trader_domain.trade_display import AggregateTradeEvent
 
 if TYPE_CHECKING:
     from trader.marketdata.ingest import IngestSource
+    from trader.marketdata.paper_capture import RawPaperCapture
     from trader_domain.market_models import BookTop, MarkPriceTick
     from trader_domain.trade_display import AggregateTrade
+
+
+def _capture_original(
+    capture: "Callable[[NativeData], RawPaperCapture]", row: NativeData
+) -> "RawPaperCapture":
+    captured = capture(row)
+    if captured.raw != row:
+        raise ValueError("PAPER capture RAW binding changed")
+    return captured
 
 
 class NativeEventPublisher:
     """Read-only original RAW/GAP producer owned by the hub event-loop owner."""
 
     def __init__(
-        self, broker: EventBroker, snapshot: Callable[[], ClockOffsetSnapshot | None]
+        self,
+        broker: EventBroker,
+        snapshot: Callable[[], ClockOffsetSnapshot | None],
+        *,
+        paper_capture: "Callable[[NativeData], RawPaperCapture] | None" = None,
     ) -> None:
         self._broker = broker
         self._snapshot = snapshot
         self._seen: dict[NativeDataKey, NativeData] = {}
         self._aggregate_ids: dict[NativeDataKey, int] = {}
+        self._paper_capture = paper_capture
+
+    def set_paper_capture(self, capture: "Callable[[NativeData], RawPaperCapture] | None") -> None:
+        """Attach or detach one synchronous original-owner capture before this same broker."""
+        self._paper_capture = capture
+
+    def compare_paper_capture(
+        self,
+        expected: "Callable[[NativeData], RawPaperCapture] | None",
+        replacement: "Callable[[NativeData], RawPaperCapture] | None",
+    ) -> bool:
+        """Replace only the retained binding owned on this hub event loop."""
+        if self._paper_capture is not expected:
+            return False
+        self._paper_capture = replacement
+        return True
 
     def _prune(self) -> frozenset[str]:
         symbols = self._broker.native_symbols()
@@ -138,6 +168,15 @@ class NativeEventPublisher:
             self._first_sink_gap(row, previous, source)
             self._aggregate_gap(event, row)
             self._seen[row.key] = row
+            paper_capture = None
+            paper_capture_error = None
+            capture = self._paper_capture
+            if capture is not None and row.key.kind is NativeDataKind.AGGREGATE_TRADE:
+                try:
+                    paper_capture = _capture_original(capture, row)
+                except Exception as error:  # noqa: BLE001 -- Extra read failure stays visible beside unchanged RAW; it is not feed loss.
+                    paper_capture = None
+                    paper_capture_error = error
             self._broker.publish(
                 MarketEvent(
                     kind=MarketEventKind.RAW_BAR
@@ -146,6 +185,8 @@ class NativeEventPublisher:
                     as_of_mono_ns=origin.receipt.mono_ns,
                     symbol=row.key.symbol,
                     native=row,
+                    paper_capture=paper_capture,
+                    paper_capture_error=paper_capture_error,
                 )
             )
 

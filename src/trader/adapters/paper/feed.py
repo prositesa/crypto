@@ -31,6 +31,7 @@ from trader_domain.trade_display import AggregateTrade
 from trader_domain.venue_core import CoreTrade
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from decimal import Decimal
 
     from trader.marketdata.events import (
@@ -38,8 +39,10 @@ if TYPE_CHECKING:
         NativeData,
         NativeDataKey,
     )
+    from trader.marketdata.paper_capture import RawPaperCapture
     from trader_domain.clock import Clock, OffsetObservation
     from trader_domain.market_models import StreamHost
+    from trader_domain.paper_capture import CapturedMarketInputs
     from trader_domain.venue_models import VenueScope
     from trader_domain.venues import InstrumentKey
 
@@ -62,6 +65,20 @@ class PaperTradeObservation:
     clock_projection: OffsetObservation | None
     blocked_series: frozenset[NativeDataKey]
     unavailable: tuple[PaperTradeUnavailable, ...]
+    paper_capture: RawPaperCapture | None = None
+    paper_capture_error: Exception | None = None
+
+    def captured_inputs(self) -> Mapping[InstrumentKey, CapturedMarketInputs]:
+        """An explicit missing capture never selects the legacy latest-view path.
+
+        Keep the original RAW trade available for durable economic duplicate
+        lookup. A new application will refuse the empty capture before matching.
+        Read errors remain on the original capture/error fields for the caller.
+        """
+        capture = self.paper_capture
+        if capture is None or self.paper_capture_error is not None:
+            return {}
+        return capture.inputs
 
 
 def _normal_quantity(
@@ -242,4 +259,14 @@ class PaperTradeReader:
                 source_event_ref=f"aggTrade:{self._scope.segment.value}:{raw.symbol}:{raw.aggregate_id}",
             )
         )
-        return PaperTradeObservation(key, data, None, trade, projection, blocked, tuple(problems))
+        return PaperTradeObservation(
+            key,
+            data,
+            None,
+            trade,
+            projection,
+            blocked,
+            tuple(problems),
+            event.paper_capture,
+            event.paper_capture_error,
+        )

@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
 from hashlib import sha256
-from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
+from typing import TYPE_CHECKING, Literal, Protocol, cast, overload, runtime_checkable
 
 from trader.adapters.paper.gap_replay import (
     GapReadBudget,
@@ -130,6 +130,13 @@ _NOT_FOUND = -2013
 _NOT_WORKING = -2011
 _INVALID = -2010
 type WriteRequest = OrderRequest | AlgoRequest | CancelRequest | AmendRequest | SettingRequest
+
+
+@runtime_checkable
+class _PaperTradeDeadlineStore(Protocol):
+    async def operation_with_deadline(
+        self, scope: VenueScope, operation_id: str, *, deadline_ns: int
+    ) -> PaperSaved | None: ...
 
 
 class _NativeGenesisSource(Protocol):
@@ -863,25 +870,10 @@ class PaperVenue:
             return tuple(row.profile.key for row in state.engines)
         return tuple(row.key for row in self.settings.profiles)
 
-    async def observe_trade(
-        self,
-        key: InstrumentKey,
-        trade: CoreTrade,
-        *,
-        captured: Mapping[InstrumentKey, CapturedMarketInputs] | None = None,
-    ) -> PaperSaved:
-        """Consume one original ordered print through the existing durable PAPER path.
-
-        The market owner supplies original sequence/provenance in delivery order. This
-        boundary does not subscribe to or reconstruct a coalesced display stream.
-        Explicit captured inputs replace latest reads for every prepared key. The
-        mapping is detached before Store/lock awaits; the original DTOs are frozen.
-        Receipt capture and attribution remain the original producer's job.
-        """
+    def _trade_identity(self, key: InstrumentKey, trade: CoreTrade) -> tuple[str, str]:
         profile = self._profile(key)
         if type(trade) is not CoreTrade or profile.maker_queue is None:
             raise ValueError("original typed trade and explicit FM2 policy required")
-        captured_inputs = None if captured is None else dict(captured)
         identity = f"MARKET_TRADE:{key.text}:{trade.sequence}"
         digest = sha256(
             canonical_json(
@@ -896,14 +888,73 @@ class PaperVenue:
                 )
             ).encode("ascii")
         ).hexdigest()
+        return identity, digest
+
+    @staticmethod
+    def _checked_trade_receipt(duplicate: PaperSaved | None, digest: str) -> PaperSaved | None:
+        if duplicate is not None and duplicate.transition.input_digest != digest:
+            raise ValueError("trade identity changed its original input")
+        return duplicate
+
+    def _trade_receipt(self, identity: str, digest: str) -> PaperSaved | None:
+        return self._checked_trade_receipt(self.store.operation(self.scope, identity), digest)
+
+    async def _deadline_trade_receipt(
+        self, identity: str, digest: str, *, deadline_ns: int
+    ) -> PaperSaved | None:
+        if not isinstance(self.store, _PaperTradeDeadlineStore):
+            raise PaperMarketUnavailableError("deadline-bound original receipt Store unavailable")
+        duplicate = await self.store.operation_with_deadline(
+            self.scope, identity, deadline_ns=deadline_ns
+        )
+        return self._checked_trade_receipt(duplicate, digest)
+
+    def trade_receipt(self, key: InstrumentKey, trade: CoreTrade) -> PaperSaved | None:
+        """Read the original checked receipt without a new capture, match or install."""
+        return self._trade_receipt(*self._trade_identity(key, trade))
+
+    async def trade_receipt_with_deadline(
+        self, key: InstrumentKey, trade: CoreTrade, *, deadline_ns: int
+    ) -> PaperSaved | None:
+        """Read the same original receipt asynchronously within its owner's H."""
+        identity, digest = self._trade_identity(key, trade)
+        return await self._deadline_trade_receipt(identity, digest, deadline_ns=deadline_ns)
+
+    async def observe_trade(
+        self,
+        key: InstrumentKey,
+        trade: CoreTrade,
+        *,
+        captured: Mapping[InstrumentKey, CapturedMarketInputs] | None = None,
+        deadline_ns: int | None = None,
+    ) -> PaperSaved:
+        """Consume one original ordered print through the existing durable PAPER path.
+
+        The market owner supplies original sequence/provenance in delivery order. This
+        boundary does not subscribe to or reconstruct a coalesced display stream.
+        Explicit captured inputs replace latest reads for every prepared key. The
+        mapping is detached before Store/lock awaits; the original DTOs are frozen.
+        Receipt capture and attribution remain the original producer's job.
+        """
+        identity, digest = self._trade_identity(key, trade)
+        if deadline_ns is not None:
+            if type(deadline_ns) is not int or deadline_ns < 0:
+                raise ValueError("original absolute trade receipt deadline required")
+            if not isinstance(self.store, _PaperTradeDeadlineStore):
+                raise PaperMarketUnavailableError(
+                    "deadline-bound original receipt Store unavailable"
+                )
+        captured_inputs = None if captured is None else dict(captured)
         async with _economic_lock(self):
             before = await self._load()
             if before is None:
                 before = await self._genesis(self._clock())
-            duplicate = self.store.operation(self.scope, identity)
+            duplicate = (
+                self._trade_receipt(identity, digest)
+                if deadline_ns is None
+                else await self._deadline_trade_receipt(identity, digest, deadline_ns=deadline_ns)
+            )
             if duplicate is not None:
-                if duplicate.transition.input_digest != digest:
-                    raise ValueError("trade identity changed its original input")
                 return duplicate
             clock = self._clock()
             plan = self._plan(before, clock)

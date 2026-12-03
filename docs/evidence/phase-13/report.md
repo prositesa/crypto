@@ -616,6 +616,47 @@ WatchControl/service attachment remain missing. Service defaults are still v1;
 this package does not claim native paired PAPER results, genuine calibration,
 complete Lab/Sim parity, native runtime acceptance or full BT18 closure.
 
+## Native RAW, cost reference and clipped-R construction
+
+The original P10 collector/hooks/CAS now connect to the same native PAPER Hub.
+The callback captures immutable market facts before queue delivery; explicit
+missing inputs remain unavailable and zero normal quantity does not manufacture
+a gap. Original economic identity returns the first FULL receipt through an
+asynchronous same-Writer bounded read retained inside the actual pending
+operation. Native queue-V2 is selected only by explicit validated policies; the
+default V1 branch, original loan, deadline and constructors remain.
+
+The prospective cost-reference source reuses the exact P12 estimator and
+manifest. Its DATA association retains actual intent/dispatch/source facts,
+including the original ENTRY identity on a protective opposite-side SYSTEM
+close. ESTIMATE is not an observed calibration sample. The original t_m reference,
+numeric bps boundary, LE1 supplier and before-dispatch service attachment remain
+missing. No cost activation or permission follows from a DATA/FULL receipt.
+
+The new clipped-R bridge delegates to original LE1 winsor and EbEProcess with
+explicit clip bounds/alpha, quantized effective support and ordered updates.
+Original exact ratios pass through the existing LEARN_CTX boundary; no doubled
+return, sign-only replacement or invented STRESS2 source is supplied. The real
+matured ordered STRESS2 producer, coverage and service binding remain open.
+
+Same integrated independent review closed the RAW style V4, Cost V4 and numerical
+leaf deltas. Actual compile23, Ruff23, format23 and strict mypy23 passed; the three
+files with later annotation/return edits passed affected strict mypy3, and the
+formatter changes have explicit AST equality. The Ruff runtime-base declaration
+adds only the existing LabModel Pydantic base, preserving every architecture,
+dependency and other configuration value. All new functional controls are UNRUN.
+The separate frozen16b4 official B39740 is still running with F/E markers, last
+proved96 percent; it qualifies none of these later bytes.
+
+A receiving P16 Linux diagnostic measured AR-P05 as the sole broken architecture
+contract (16 PASS/1 FAIL): adapter runtime/first_live reach SQLite transitively
+through Store imports. The next owned repair moves the original physical
+Audit/FULL/ACK implementation into a Core-owned service/repository behind a
+neutral typed port. No SQL-ban waiver or phase acceptance is requested.
+
+Actual static association:
+.cache/integration/p13-resume-20261202/resumed-build-20261203/built23-static.json.
+
 ## Remaining work and exit evidence
 
 This is the single remaining-work list. Each row remains OPEN until its actual

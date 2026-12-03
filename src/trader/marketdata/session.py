@@ -44,7 +44,7 @@ import math
 from collections.abc import Awaitable, Callable, Collection, Coroutine, Iterable, Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from types import MappingProxyType
-from typing import Any, Final, Self
+from typing import TYPE_CHECKING, Any, Final, Self
 
 from trader.marketdata.book_sync import (
     BookHealth,
@@ -172,6 +172,13 @@ RESTART_DELAY_NS: Final = 5 * NS_PER_S
 STOP_WAIT_S: Final = 40
 """Engineering bound, no document id: the real-time bound of ``stop``. The supervisor needs at most
 three rounds of ten seconds; the jobs end the moment they are cancelled."""
+
+if TYPE_CHECKING:
+    from trader.marketdata.events import NativeData
+    from trader.marketdata.paper_capture import BookOrigin, RawPaperCapture
+    from trader_domain.order_book import BookView
+    from trader_domain.venues import InstrumentKey
+
 
 MAINTENANCE_TICK_NS: Final = NS_PER_S
 """Engineering bound, no document id: the period of the maintenance job."""
@@ -914,6 +921,22 @@ class MarketHub:
     def view(self) -> MarketViewImpl:
         """The read side (the ``MarketView`` of Phase 4): snapshots, books and verdicts."""
         return self._view
+
+    def set_paper_capture(self, capture: "Callable[[NativeData], RawPaperCapture] | None") -> None:
+        """Attach/detach the caller-owned synchronous capture on this existing publisher."""
+        self._native_events.set_paper_capture(capture)
+
+    def compare_paper_capture(
+        self,
+        expected: "Callable[[NativeData], RawPaperCapture] | None",
+        replacement: "Callable[[NativeData], RawPaperCapture] | None",
+    ) -> bool:
+        """Attach or detach only the retained callback binding on this owner."""
+        return self._native_events.compare_paper_capture(expected, replacement)
+
+    def paper_book_origin(self, key: "InstrumentKey", book: "BookView") -> "BookOrigin | None":
+        """Borrow this hub's original keeper metadata; no read or timestamp is renewed."""
+        return self._sync.book_origin(key, book)
 
     @property
     def watched(self) -> tuple[str, ...]:

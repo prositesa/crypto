@@ -180,6 +180,26 @@ All 24 causal controls remain UNRUN. The native financial Source currently admit
 its retained MARKET route; a genuine GAP route remains required, with its own
 history/funding/clock binding. This source is not qualified by frozen16b4.
 
+### RAW integration review and bounded receipt repair
+
+The frozen RAW candidate joins original P10 capture, its owned subscription,
+retained native MARKET trade delivery and completed economic receipt replay.
+Same integrated review measured one P2 at two callers: Source precheck and the
+inner Venue duplicate lookup reach synchronous Store.operation/owner.call with
+no original caller horizon. The next repair adds a bounded asynchronous read on
+the same original repository/Writer and carries H through both native callers;
+legacy API remains intact. Candidate6/11 controls are not accepted or executed.
+Original publisher/Hub callback CAS is being supplied by P10.
+
+The original native factory is V1. The next queue-V2 factory delegates that same
+actual inputs/market/key/H factory and adds required QueuePolicy, retaining its
+measured RTT, fees, UNCALI status and unchanged default. Its readonly queue
+factor port reads the same current compiled-settings loan. Full H6/STRESS2 is
+separate. Current Scope/legacy fill keys cannot isolate two accounts merely by
+adding a label: paired-state custody is an ABI proposal, with no schema change.
+The original P14 exact net-R projection and P12 numeric bridge will replace the
+legacy display value at the evidence boundary; missing exact facts stay UNKNOWN.
+
 ## Proven source and existing evidence
 
 - Preserved lane `cae1880dc88d8364bbc3d939c8c3229db458ed32` contains twelve

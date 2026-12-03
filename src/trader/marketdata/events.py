@@ -35,7 +35,7 @@ from collections.abc import Collection, Iterable
 from dataclasses import dataclass
 from enum import StrEnum
 from types import MappingProxyType
-from typing import Final
+from typing import TYPE_CHECKING, Final
 
 from trader.marketdata.feeds import (
     BoundedFeed,
@@ -53,6 +53,9 @@ from trader_domain.market_ports import KlineEvent, PartialDepthEvent
 from trader_domain.market_quality import MAX_NAME_CHARS, GlobalVerdict, SymbolVerdict
 from trader_domain.stream_seam import StreamFrame
 from trader_domain.trade_display import AggregateTrade, TradeDisplayChange
+
+if TYPE_CHECKING:
+    from trader.marketdata.paper_capture import RawPaperCapture
 
 MAX_SUBSCRIPTIONS: Final = 64
 """Engineering bound, no document id: event subscriptions open at the same time."""
@@ -249,7 +252,23 @@ class MarketEvent:
     display: TradeDisplayChange | None = None
     native: NativeData | None = None
     gap: NativeGap | None = None
+    paper_capture: "RawPaperCapture | None" = None
+    paper_capture_error: Exception | None = None
     detail: str = ""
+
+    def _check_paper_capture(self) -> None:
+        """Optional original-RAW metadata keeps a single external coordinate."""
+        if self.paper_capture is not None or self.paper_capture_error is not None:
+            if (
+                self.native is None
+                or self.native.key.kind is not NativeDataKind.AGGREGATE_TRADE
+                or self.kind is not MarketEventKind.RAW_TICK
+            ):
+                raise ValueError("PAPER capture accompanies only an original aggregate trade")
+            if self.paper_capture is not None and (
+                self.paper_capture_error is not None or self.paper_capture.raw != self.native
+            ):
+                raise ValueError("PAPER capture retains its original RAW binding or a read error")
 
     def __post_init__(self) -> None:
         """Refuse an event whose payload does not belong to its kind."""
@@ -278,6 +297,7 @@ class MarketEvent:
                 self.kind is MarketEventKind.RAW_BAR
             ):
                 raise ValueError("native event kind and symbol must match its value")
+        self._check_paper_capture()
         if self.gap is not None and self.symbol != self.gap.key.symbol:
             raise ValueError("gap symbol must match its series")
         if needed is None and not self.detail:

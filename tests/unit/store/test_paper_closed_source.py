@@ -80,6 +80,25 @@ async def _journal_shape(paper: PaperRepository) -> tuple[tuple[Row, ...], tuple
     )
 
 
+def _observe_owner_queries(
+    paper: PaperRepository, monkeypatch: pytest.MonkeyPatch
+) -> tuple[list[object | None], list[str]]:
+    leases: list[object | None] = []
+    unleased_sql: list[str] = []
+    original_query = WriterConnection.query
+
+    def query(writer: WriterConnection, sql: str, params: Params = ()) -> list[Row]:
+        if paper.owner.audit_connection_is_owned(writer):
+            token = writer._active_read_budget()
+            leases.append(token)
+            if token is None:
+                unleased_sql.append(sql)
+        return original_query(writer, sql, params)
+
+    monkeypatch.setattr(WriterConnection, "query", query)
+    return leases, unleased_sql
+
+
 def test_actual_closed_read_keeps_specific_saved_native_cash_rows_and_quality(
     initial_inputs: InitialInputs,
     monkeypatch: pytest.MonkeyPatch,
@@ -98,19 +117,11 @@ def test_actual_closed_read_keeps_specific_saved_native_cash_rows_and_quality(
             )
             before = await _journal_shape(case.paper)
             reader = NativePaperClosedRepository(case.paper, limits=_allocation())
-            leases: list[object | None] = []
-            original_query = WriterConnection.query
-
-            def observe_query(writer: WriterConnection, sql: str, params: Params = ()) -> list[Row]:
-                if case.paper.owner.audit_connection_is_owned(writer):
-                    leases.append(writer._active_read_budget())
-                return original_query(writer, sql, params)
-
             with monkeypatch.context() as observe:
-                observe.setattr(WriterConnection, "query", observe_query)
+                leases, unleased_sql = _observe_owner_queries(case.paper, observe)
                 source = await reader.read(event_id, deadline_ns=market_cases._deadline(actual))
             assert leases
-            assert all(token is not None for token in leases)
+            assert all(token is not None for token in leases), tuple(unleased_sql[:8])
             assert isinstance(source, OriginalPaperClosedSource)
             assert source.saved == original_saved
             assert source.completion_event.event_id == event_id

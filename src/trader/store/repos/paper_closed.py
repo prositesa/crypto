@@ -134,6 +134,15 @@ class NativePaperClosedRepository:
         if self.clock.monotonic_ns() >= deadline_ns:
             raise TimeoutError("PAPER_CLOSED_SOURCE_DEADLINE_EXPIRED")
 
+    def _admission(self, deadline_ns: int) -> None:
+        if (
+            self.paper.owner is not self.owner
+            or self.owner.clock is not self.clock
+            or self.owner.closed
+        ):
+            raise AuditIntegrityError("PAPER_CLOSED_SOURCE_OWNER_CHANGED")
+        self._deadline(deadline_ns)
+
     def _check(self, writer: WriterConnection, deadline_ns: int) -> Callable[[], None]:
         def check() -> None:
             if (
@@ -406,18 +415,19 @@ class NativePaperClosedRepository:
         return economic, cut
 
     async def read(self, completion_event_id: str, *, deadline_ns: int) -> PaperClosedSourceResult:
-        self._deadline(deadline_ns)
+        self._admission(deadline_ns)
         remaining = (deadline_ns - self.clock.monotonic_ns()) / 1_000_000_000
         if remaining <= 0:
             raise TimeoutError("PAPER_CLOSED_SOURCE_DEADLINE_EXPIRED")
         async with asyncio.timeout(remaining):
             task = asyncio.create_task(
-                self.owner.run(
+                self.owner.run_read(
                     _in_job_scope(
                         lambda writer: self.read_pending(
                             writer, completion_event_id, deadline_ns=deadline_ns
                         )
-                    )
+                    ),
+                    check=lambda: self._admission(deadline_ns),
                 )
             )
             try:
@@ -431,5 +441,5 @@ class NativePaperClosedRepository:
                             "PAPER closed source read and cleanup both failed", [original, cleanup]
                         ) from None
                 raise
-        self._deadline(deadline_ns)
+        self._admission(deadline_ns)
         return result

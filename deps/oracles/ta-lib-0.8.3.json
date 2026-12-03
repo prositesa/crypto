@@ -1,0 +1,119 @@
+{
+  "format": "P12_TALIB_TEST_ORACLE_V1",
+  "purpose": "Test-only independent ATR14 oracle for original CRP3 bar_primitives; no production import.",
+  "observed_on": "2026-12-03",
+  "wrapper": {
+    "name": "TA-Lib",
+    "version": "0.8.3",
+    "repository": "https://github.com/TA-Lib/ta-lib-python",
+    "tag": "v0.8.3",
+    "commit": "46cfa3e76bb8bba8cc3d8e34b2509682407439fa",
+    "project_file": {
+      "path": "pyproject.toml",
+      "git_blob": "6e24a9f71fa3a222eb101bc03b5b46ebe791bb48"
+    },
+    "declared_runtime_dependencies": [
+      "numpy"
+    ],
+    "build_file": {
+      "path": "setup.py",
+      "git_blob": "aa57ad9b5f28cd23af4dac494e25408b10fa2cc7"
+    },
+    "wheel_workflow": {
+      "path": ".github/workflows/wheels.yml",
+      "git_blob": "00269740acd9cb640a9161f3c6d30060d0437981"
+    },
+    "root_notice_file": null
+  },
+  "c_library": {
+    "version": "0.8.3",
+    "repository": "https://github.com/TA-Lib/ta-lib",
+    "tag": "v0.8.3",
+    "commit": "62021c1d14ef5499505af5547384cab509adf3fc",
+    "distribution": "ta-lib-0.8.3-src.tar.gz",
+    "url": "https://github.com/TA-Lib/ta-lib/releases/download/v0.8.3/ta-lib-0.8.3-src.tar.gz",
+    "source_sha256_declared_by_wrapper": "28b1179b178a0db15f3dad0d846ef77f18eb06db5dfc5b5a8ca153a9ea5d84e6",
+    "linkage_declared_by_release": "static",
+    "atr_source": {
+      "path": "src/ta_func/ta_ATR.c",
+      "git_blob": "935ab047ca6d07118f243b465892906b35b792de"
+    },
+    "root_notice_file": null
+  },
+  "metadata_sources": [
+    "https://pypi.org/project/TA-Lib/0.8.3/#files",
+    "https://pypi.org/pypi/TA-Lib/0.8.3/json",
+    "https://github.com/TA-Lib/ta-lib-python/releases/expanded_assets/v0.8.3",
+    "https://api.github.com/repos/TA-Lib/ta-lib-python/git/ref/tags/v0.8.3",
+    "https://api.github.com/repos/TA-Lib/ta-lib/git/ref/tags/v0.8.3"
+  ],
+  "wheels": [
+    {
+      "architecture": "x86_64",
+      "filename": "ta_lib-0.8.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "url": "https://files.pythonhosted.org/packages/3c/b2/2223540d6e9458db44918284cf0cb0f77eb1fe2366f78cabd10bfaa0f75c/ta_lib-0.8.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl",
+      "published_sha256": "7119c9c082cd82fecb286ef40170ab08720a5ac9f98da94b4d6154eabea05647",
+      "github_uploaded_utc": "2026-10-28T22:41:16Z",
+      "downloaded_sha256": null
+    },
+    {
+      "architecture": "aarch64",
+      "filename": "ta_lib-0.8.3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "url": "https://files.pythonhosted.org/packages/0c/ff/a2aff3c2468c495cd5876bddb369fffde296d1a5ba05f53ba8a0423061db/ta_lib-0.8.3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl",
+      "published_sha256": "e5c27b0ff24e46d49e7106ed335bd4635969d602533a852a6b6fddb7b97d7f35",
+      "github_uploaded_utc": "2026-10-28T22:41:14Z",
+      "downloaded_sha256": null
+    }
+  ],
+  "licences": [
+    {
+      "local_path": "deps/licenses/ta-lib-python-0.8.3.LICENSE",
+      "upstream_path": "LICENSE",
+      "repository": "TA-Lib/ta-lib-python",
+      "commit": "46cfa3e76bb8bba8cc3d8e34b2509682407439fa",
+      "git_blob": "bac52bae9c40e69c198372b87b7e22b410c06b64",
+      "spdx": "BSD-2-Clause",
+      "bytes": 1269,
+      "sha256": "78dbb65a3526ca5cf3c9eb8a0648d6293651ca40f6d414a626b45ef2406ae5d0"
+    },
+    {
+      "local_path": "deps/licenses/ta-lib-python-0.8.3.COPYRIGHT",
+      "upstream_path": "COPYRIGHT",
+      "repository": "TA-Lib/ta-lib-python",
+      "commit": "46cfa3e76bb8bba8cc3d8e34b2509682407439fa",
+      "git_blob": "8aa18b0bc98301135e9262c68ebc65e0e98013e7",
+      "spdx": null,
+      "bytes": 163,
+      "sha256": "e75a0e1fe36190063aba8eb9076962ff31c5d71d540c002a5c47b0e65415c3bf"
+    },
+    {
+      "local_path": "deps/licenses/ta-lib-c-0.8.3.LICENSE",
+      "upstream_path": "LICENSE",
+      "repository": "TA-Lib/ta-lib",
+      "commit": "62021c1d14ef5499505af5547384cab509adf3fc",
+      "git_blob": "59655ee2b5b40e6f298768e94955ef1c08596baf",
+      "spdx": "BSD-3-Clause",
+      "bytes": 1483,
+      "sha256": "a33e883898aa6ed78e7192bbd2d7f49659709691cff01f0ce7fc984db8a688dc"
+    }
+  ],
+  "native_api": {
+    "module": "trader_domain.scan_features",
+    "callable": "bar_primitives",
+    "result": "classes.atr_ref",
+    "source_git_blob": "41bcf9223bf7c78f1a5b1199a2d9688b3fd2bd8a",
+    "source_ref": "03517c1fd0c63b2f5ae67281ced392bba4946c17",
+    "arithmetic": "Original Fraction/Decimal unchanged.",
+    "test_path": "tests/unit/lab/test_talib_oracle.py",
+    "comparison_scope": "Closed-form integer ATR14 fixture, original preceding endpoint/window/prefix and distinct unavailable/NaN contracts. No arbitrary-series bitwise-equivalence claim."
+  },
+  "evidence_status": {
+    "published_wheel_hashes": "MATCHED between official PyPI and GitHub release metadata",
+    "wheel_bytes_verified": false,
+    "wheel_metadata_inspected": false,
+    "installed": false,
+    "x86_comparison": "UNRUN",
+    "native_comparison": "UNRUN",
+    "dependency_lock_addition": "OPEN with original dependency owner; no lock or installer changed"
+  }
+}

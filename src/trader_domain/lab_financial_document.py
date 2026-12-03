@@ -124,15 +124,18 @@ class LabFinancialEpisodeDocument(LabModel):
     management_source_wire: Annotated[
         StrictStr | None, Field(exclude_if=lambda value: value is None)
     ] = None
+    episode_source_wire: Annotated[
+        StrictStr | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
-    @field_validator("management_source_wire")
+    @field_validator("management_source_wire", "episode_source_wire")
     @classmethod
     def _canonical_management_source(cls, value: str | None) -> str | None:
         if value is None:
             return None
         raw = value.encode("utf-8")
         if canonical_bytes(loads_strict(raw)) != raw:
-            raise ValueError("original management source uses its canonical native wire bytes")
+            raise ValueError("original source uses its canonical native wire bytes")
         return value
 
     @model_validator(mode="after")

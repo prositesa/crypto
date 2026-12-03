@@ -109,14 +109,25 @@ class RecipeGeneratedInputs(GeneratedInputBindings):
         )
         self._economics: dict[tuple[Profile, str], Crp3Economics] = {}
 
-    def _context(self, event: ReplayEvent) -> PlanContext:
+    def _context_source(self, event: ReplayEvent) -> _ContextSource | None:
         self.checkpoint()
         key = event_order_key(event)
         for source in reversed(self._contexts):
             self.checkpoint()
             row = source.publication
             if row.before_event == key and row.available_ns <= event.available_ns:
-                return source.context
+                return source
+        return None
+
+    def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None:
+        """Return the original current publication without decoding or renewing its facts."""
+        source = self._context_source(event)
+        return None if source is None else source.publication
+
+    def _context(self, event: ReplayEvent) -> PlanContext:
+        source = self._context_source(event)
+        if source is not None:
+            return source.context
         # CostFacts has no independent timestamp. An older context cannot attest
         # its G8 costs for this query merely because static parameters match.
         raise GeneratedInputsUnavailableError("GENERATED_CURRENT_PLAN_CONTEXT_UNAVAILABLE")

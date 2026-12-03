@@ -19,6 +19,7 @@ from trader_domain.clock import NS_PER_MS
 from trader_domain.crp3_economics import Crp3Economics
 from trader_domain.crp3_plan import Crp3Setup, compose_crp3_plan
 from trader_domain.data_manifest import DataManifest
+from trader_domain.lab_input import GeneratedContextPublication
 from trader_domain.latency_model import Profile
 from trader_domain.learn_adapt import AdaptationSet, CellKey, RuleVersion
 from trader_domain.manage_vocab import ManageAction, ManageReason
@@ -35,6 +36,11 @@ from trader_domain.rule_specs import K_F, Crp3RuleSpec
 from trader_domain.scan_features import ATR_WINDOW_BARS
 from trader_domain.strategy_definition import CodeRuleDefinition
 from trader_domain.venues import InstrumentKey
+from trader_lab.episode_source import (
+    EpisodeDecisionSource,
+    EpisodeSourceRegistration,
+    capture_episode_decision,
+)
 from trader_lab.finance import (
     ManagementRiskDecision,
     ProducedManagementIntent,
@@ -59,7 +65,7 @@ from trader_lab.plan_source import (
     RawPlanReplay,
     RawPlanSource,
 )
-from trader_lab.risk_source import CausalRiskSource
+from trader_lab.risk_source import CausalRiskSource, RiskSourceUnavailableError
 from trader_lab.runner import (
     BacktestRunner,
     KernelResult,
@@ -134,6 +140,8 @@ class GeneratedInputBindings(Protocol):
 
     risk: CausalRiskSource
 
+    def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None: ...
+
     def economics_for(self, profile: Profile, plan_id: str) -> Crp3Economics | None: ...
 
     def publications(
@@ -199,6 +207,9 @@ class GeneratedDriverSnapshot:
     management_pending_cancels: Annotated[
         tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
     ] = ()
+    episode_source_missing: Annotated[
+        tuple[str, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -223,6 +234,8 @@ class GeneratedCaseDriver:
         allocation: GeneratedAllocation,
         family_rule_spec: bytes,
         strategy: GeneratedStrategyBinding,
+        episode_registration: EpisodeSourceRegistration | None = None,
+        max_episode_source_bytes: int | None = None,
     ) -> None:
         validate_generated_registration(
             runner.job, definition, family_rule_spec=family_rule_spec, strategy=strategy
@@ -251,6 +264,8 @@ class GeneratedCaseDriver:
             allocation,
         )
         self.family_rule_spec, self.strategy = family_rule_spec, strategy
+        self._episode_registration = episode_registration
+        self._max_episode_source_bytes = max_episode_source_bytes
         self._epochs = {row.epoch_id: row for row in manifest.epochs}
         self._completed: tuple[KernelResult, ...] = ()
         self._consumed, self._case_count = 0, 0
@@ -284,6 +299,8 @@ class GeneratedCaseDriver:
         self._management_decisions: list[ManagementRiskDecision] = []
         self._management_seen: set[tuple[Profile, str, int, ManageReason, ManageAction]] = set()
         self._management_pending_cancels: list[ProducedManagementIntent] = []
+        if episode_registration is not None and max_episode_source_bytes is not None:
+            runner.finance.configure_episode_sources(max_episode_source_bytes, self._checkpoint)
 
     def _checkpoint(self) -> None:
         self.runner.checkpoint(self._completed)
@@ -320,7 +337,61 @@ class GeneratedCaseDriver:
                 )
             ),
             tuple(self._management_pending_cancels),
+            ()
+            if not self._intents
+            else tuple(
+                reason
+                for reason, absent in (
+                    (
+                        "ORIGINAL_EPISODE_SOURCE_REGISTRATION_UNAVAILABLE",
+                        self._episode_registration is None,
+                    ),
+                    (
+                        "ORIGINAL_EPISODE_SOURCE_ALLOCATION_UNAVAILABLE",
+                        self._max_episode_source_bytes is None,
+                    ),
+                )
+                if absent
+            ),
         )
+
+    def capture_at(
+        self,
+        profile: Profile,
+        produced: ProducedPlanIntent,
+        setup: Crp3Setup,
+        *,
+        pairing_ref: str | None,
+    ) -> EpisodeDecisionSource | None:
+        """Capture the actual completed setup/FIRE before current risk input can fail."""
+        registration, finance = self._episode_registration, self.runner.finance
+        if registration is None or self._max_episode_source_bytes is None:
+            return None
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        event = produced.fire.projection.raw_event
+        if event.available_ns != self.runner.clock.now_utc_ns():
+            raise ValueError("episode capture retains the actual current FIRE boundary")
+        context = self.bindings.context_publication(event)
+        try:
+            risk = self.bindings.risk.at(
+                produced.fire.projection.replay_boundary, event.available_ns
+            )
+        except RiskSourceUnavailableError:
+            risk = None
+        source = capture_episode_decision(
+            registration,
+            profile,
+            produced,
+            setup,
+            context_publication=context,
+            risk=risk,
+            pairing_ref=pairing_ref,
+            max_source_bytes=finance.remaining_episode_source_bytes(),
+            checkpoint=self._checkpoint,
+        )
+        finance.retain_episode_decision(source)
+        return source
 
     def _position(self, profile: Profile, event: ReplayEvent) -> ReferenceProfilePosition:
         finance = self.runner.finance
@@ -578,6 +649,7 @@ class GeneratedCaseDriver:
             if profile in profiles:
                 raise ValueError("one actual generated occurrence per profile and pairing key")
             profiles.add(profile)
+            self.capture_at(profile, produced, setup, pairing_ref=pair)
             self._checkpoint()
             facts = self.bindings.kernel(profile, produced, position)
             self._checkpoint()

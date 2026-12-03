@@ -845,6 +845,7 @@ async def begin_stage(
             origin,
             current_boot_id=engine._boot_id,
             verify_deadline_ms=verify_deadline_ms,
+            checkpoint_cut=previous,
         )
         if (
             desk._covers.get(origin.trade_id) is not None
@@ -1432,6 +1433,7 @@ async def _reconcile_terminal_checkpoint(
                 stage.origin,
                 current_boot_id=engine._boot_id,
                 verify_deadline_ms=records_module.original_verify_deadline_ms(stage.origin),
+                checkpoint_cut=actual,
             )
         stage.completion = None
     # A distinct/unknown/adjustment failure or any concurrent failure keeps HOLD.

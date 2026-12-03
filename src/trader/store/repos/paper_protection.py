@@ -9,7 +9,7 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Same-package original PAPER replay, on its owned Writer.
 from bisect import bisect_right
-from dataclasses import dataclass, replace
+from dataclasses import dataclass, field, replace
 from decimal import Decimal
 from fractions import Fraction
 from functools import lru_cache
@@ -94,6 +94,23 @@ if TYPE_CHECKING:
 
 
 @dataclass(frozen=True, slots=True)
+class ProtectionCheckpointFills:
+    """DATA projected from the exact checked checkpoint's original native fill rows."""
+
+    native_fill_ids: tuple[tuple[str, str], ...]
+    fill_ids: tuple[tuple[str, str], ...]
+    reduced_quantity: Decimal
+    reduction_fills: tuple[VenueFill, ...]
+
+
+@dataclass(frozen=True, slots=True)
+class _CheckedCheckpoint:
+    origin: PaperProtectionOrigin
+    trade: TradeRecord
+    fill_projection: ProtectionCheckpointFills | None
+
+
+@dataclass(frozen=True, slots=True)
 class ProtectionCheckpointCut:
     """Specific committed checkpoint DATA, not a permission or an effect receipt."""
 
@@ -101,6 +118,8 @@ class ProtectionCheckpointCut:
     sequence: int
     cover_sha256: str
     image: bytes
+    # Derived from the same immutable image/rows, not another reference coordinate or grant.
+    fill_projection: ProtectionCheckpointFills | None = field(default=None, compare=False)
 
 
 PROTECTION_CHECKPOINT_KIND = "PAPER_PROTECTION_CHECKPOINT_V1"
@@ -636,14 +655,17 @@ def _check_checkpoint_reductions(
     checkpoint: OutboxEvent,
     origin: PaperProtectionOrigin,
     trade: TradeRecord,
-) -> None:
+) -> ProtectionCheckpointFills:
     """Replay the recorded reduction IDs against the checkpoint's historical Saved."""
     entry_ids = {(fill.order_id, fill.trade_id) for fill in origin.fills}
     if not entry_ids.issubset(trade.fill_ids):
         raise AuditIntegrityError("PAPER_PROTECTION_ORIGINAL_ENTRY_FILLS_REQUIRED")
     reductions = set(trade.fill_ids) - entry_ids
     if not reductions and trade.reduced_quantity == 0:
-        return
+        native_ids = tuple((fill.order_id, fill.trade_id) for fill in origin.fills)
+        return ProtectionCheckpointFills(
+            native_ids, tuple(sorted(native_ids)), trade.reduced_quantity, ()
+        )
     saved = _checkpoint_saved(paper, writer, checkpoint, trade.scope)
     orders = {
         row.order_id: row
@@ -655,11 +677,18 @@ def _check_checkpoint_reductions(
     }
     amount = Fraction(0)
     skipped: set[str] = set()
+    opening = {(fill.order_id, fill.trade_id): fill for fill in origin.fills}
+    complete_ids: list[tuple[str, str]] = []
+    verified_reductions: list[VenueFill] = []
     for item in read_items(writer, saved.transition.fills):
         fill = item.fill
+        identity = fill.order_id, fill.trade_id
+        if identity in opening:
+            if fill != opening[identity]:
+                raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_OPENING_FILL_CHANGED")
+            complete_ids.append(identity)
         if fill.key != trade.key or fill.order_id not in orders:
             continue
-        identity = fill.order_id, fill.trade_id
         if identity not in reductions:
             skipped.add(fill.order_id)
             continue
@@ -676,8 +705,18 @@ def _check_checkpoint_reductions(
             raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_REDUCING_FILL_CHANGED")
         reductions.remove(identity)
         amount += Fraction(fill.quantity)
+        verified_reductions.append(fill)
+        complete_ids.append(identity)
     if reductions or amount != Fraction(trade.reduced_quantity):
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_REDUCING_FILL_CHANGED")
+    # Preserve Saved chronology above; E2's fill_ids field uses canonical identity order.
+    # Sorting identities retains duplicates, so cardinality/omissions still refuse.
+    canonical_ids = tuple(sorted(complete_ids))
+    if canonical_ids != trade.fill_ids:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_FILL_ORDER_CHANGED")
+    return ProtectionCheckpointFills(
+        tuple(complete_ids), canonical_ids, trade.reduced_quantity, tuple(verified_reductions)
+    )
 
 
 def check_checkpoint(
@@ -687,6 +726,17 @@ def check_checkpoint(
     *,
     checkpoint: OutboxEvent | None = None,
 ) -> PaperProtectionOrigin:
+    """Preserve the original origin-returning API after one full native-row validation."""
+    return _checked_checkpoint(paper, writer, payload, checkpoint=checkpoint).origin
+
+
+def _checked_checkpoint(
+    paper: PaperRepository,
+    writer: WriterConnection,
+    payload: object,
+    *,
+    checkpoint: OutboxEvent | None = None,
+) -> _CheckedCheckpoint:
     """Replay joins the stored image to its actual original fill/plan window."""
     fields = {
         "format",
@@ -780,9 +830,10 @@ def check_checkpoint(
 
     if extended:
         _retained_trade_completion(payload, trade)
+    fill_projection = None
     if checkpoint is not None:
-        _check_checkpoint_reductions(paper, writer, checkpoint, origin, trade)
-    return origin
+        fill_projection = _check_checkpoint_reductions(paper, writer, checkpoint, origin, trade)
+    return _CheckedCheckpoint(origin, trade, fill_projection)
 
 
 def _retained_trade_completion(payload: dict[str, Any], trade: TradeRecord) -> _TradeCompletion:
@@ -923,7 +974,7 @@ def _checkpoint_text(checkpoint: OutboxEvent, key: str) -> str:
 
 def _checkpoint_row(
     paper: PaperRepository, writer: WriterConnection, checkpoint: OutboxEvent
-) -> None:
+) -> _CheckedCheckpoint:
     paper._home(writer)
     if (
         paper._risk is None
@@ -933,7 +984,7 @@ def _checkpoint_row(
         != checkpoint.payload
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_CHECKPOINT_EVENT_REQUIRED")
-    check_checkpoint(paper, writer, checkpoint.payload, checkpoint=checkpoint)
+    return _checked_checkpoint(paper, writer, checkpoint.payload, checkpoint=checkpoint)
 
 
 def _checkpoint_saved(
@@ -1547,12 +1598,16 @@ def latest_checkpoint(
 def _checkpoint_cut(
     paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
 ) -> ProtectionCheckpointCut:
-    _checkpoint_row(paper, writer, event)
+    checked = _checkpoint_row(paper, writer, event)
     image = _checkpoint_text(event, "cover_json").encode("ascii")
     digest = _checkpoint_text(event, "cover_sha256")
     if sha256(image).hexdigest() != digest:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_DIGEST_CHANGED")
-    return ProtectionCheckpointCut(event.event_id, event.sequence, digest, image)
+    if checked.fill_projection is None:
+        raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_FILL_PROJECTION_REQUIRED")
+    return ProtectionCheckpointCut(
+        event.event_id, event.sequence, digest, image, checked.fill_projection
+    )
 
 
 def checkpoint_recovery_cut(

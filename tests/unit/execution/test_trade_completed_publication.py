@@ -19,6 +19,7 @@ from trader.execution.protection import ProtectionError
 from trader.risk.memory_store import InvalidCommit
 from trader.store.audit_db import AuditIntegrityError, AuditLog
 from trader.store.repos import paper_protection as protection_store
+from trader.sys.service import paper_protection_records as protection_records
 from trader.sys.service import paper_protection_source
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
 from trader_domain.exec_machine import TradeEffectKind, TradeState
@@ -32,7 +33,11 @@ if TYPE_CHECKING:
     from trader.store.connection import Row, WriterConnection
     from trader.store.repos.events import OutboxEvent
     from trader.store.repos.paper import PaperRepository
-    from trader.store.repos.paper_protection import PaperProtectionOrigin, _CheckpointImage
+    from trader.store.repos.paper_protection import (
+        PaperProtectionOrigin,
+        ProtectionCheckpointCut,
+        _CheckpointImage,
+    )
     from trader.sys.service.paper_financial_source import NativePaperFinancialSource
     from trader_domain.clock import Clock
     from trader_domain.exec_machine import TradeReconcileEvidence, TradeRecord
@@ -681,5 +686,121 @@ def test_a_foreign_failed_call_keeps_its_debt_after_original_commit_reconciliati
             assert generation_after_refusal == 2
             assert pending_count == 0, diagnostics
             assert not source_pending, diagnostics
+
+    asyncio.run(scenario())
+
+
+@dataclass(slots=True)
+class _ActualCommittedCuts:
+    rows: list[tuple[PaperProtectionOrigin, ProtectionCheckpointCut, bool]] = field(
+        default_factory=list
+    )
+
+    def install(self, monkeypatch: pytest.MonkeyPatch) -> None:
+        original = paper_protection_source.checkpoint_committed
+
+        def committed(
+            source: NativePaperFinancialSource,
+            captured: object,
+            writer: WriterConnection,
+            event_id: str,
+        ) -> None:
+            original(source, captured, writer, event_id)
+            if isinstance(captured, paper_protection_source._Checkpoint):
+                cut = captured.stage.committed_cut
+                if cut is not None:
+                    self.rows.append(
+                        (captured.stage.origin, cut, "trade_completion_json" in captured.payload)
+                    )
+
+        monkeypatch.setattr(paper_protection_source, "checkpoint_committed", committed)
+
+
+async def _actual_checked_cut(
+    actual: _ActualSettingChain, origin: PaperProtectionOrigin
+) -> ProtectionCheckpointCut:
+    paper = actual.original.active.case.paper
+    deadline = market_cases._deadline(actual)
+    result = await paper.owner.run(
+        lambda writer: protection_store.checkpoint_recovery_cut(
+            paper, writer, origin, deadline_ns=deadline
+        )
+    )
+    if result is None:
+        raise AssertionError("original committed checkpoint required")
+    return result
+
+
+def test_original_closed_cover_recovery_requires_its_complete_checked_fill_cut(
+    initial_inputs: InitialInputs,
+    monkeypatch: pytest.MonkeyPatch,
+    crossing_peer: market_peer._CrossingPeer,
+) -> None:
+    """Genuine complete-cut replay, different-cut rejection and actual missing projection."""
+
+    async def scenario() -> None:
+        observed, fulls = _ActualCommittedCuts(), _Fulls()
+        observed.install(monkeypatch)
+        fulls.observe(monkeypatch)
+        async with market_cases._actual_primary(
+            initial_inputs, monkeypatch, observe_cost=False
+        ) as actual:
+            trade_id = await _open_protected(actual, crossing_peer)
+            opening_origin = observed.rows[-1][0]
+            opening_cut = await _actual_checked_cut(actual, opening_origin)
+            await _cross_stop(actual, crossing_peer, monkeypatch, trade_id)
+            await _close(actual, trade_id)
+            (origin, callback_cut, _completed) = next(row for row in observed.rows if row[2])
+            closed_cut = await _actual_checked_cut(actual, origin)
+            owner = actual.original.active.case.runtime.require_native_protection()._owner
+            verify_ms = protection_records.original_verify_deadline_ms(origin)
+            restored = protection_records.decode_cover(
+                closed_cut.image,
+                origin,
+                current_boot_id=owner.engine._boot_id,
+                verify_deadline_ms=verify_ms,
+                checkpoint_cut=closed_cut,
+            )
+            state, reduced_quantity, fill_ids = (
+                restored.trade.state,
+                restored.trade.reduced_quantity,
+                restored.trade.fill_ids,
+            )
+            projection = closed_cut.fill_projection
+            if projection is None:
+                raise AssertionError("actual checked native fill projection required")
+            original_binding = protection_records.initial_binding(
+                origin, current_boot_id=owner.engine._boot_id, verify_deadline_ms=verify_ms
+            )[0]
+            same_binding = restored.binding == original_binding
+            wanted_ids = set(projection.fill_ids)
+            saved = fulls.rows[-1][2]
+            actual_native_ids = tuple(
+                (row.fill.order_id, row.fill.trade_id)
+                for row in saved.transition.fills
+                if (row.fill.order_id, row.fill.trade_id) in wanted_ids
+            )
+            assert projection.native_fill_ids == actual_native_ids
+            assert state is TradeState.CLOSED
+            assert reduced_quantity > 0
+            assert reduced_quantity == projection.reduced_quantity
+            assert fill_ids == projection.fill_ids
+            assert same_binding
+            with pytest.raises(InvalidCommit, match="ORIGINAL_CHECKPOINT_IMAGE_CHANGED"):
+                protection_records.decode_cover(
+                    closed_cut.image,
+                    origin,
+                    current_boot_id=owner.engine._boot_id,
+                    verify_deadline_ms=verify_ms,
+                    checkpoint_cut=opening_cut,
+                )
+            with pytest.raises(InvalidCommit, match="ORIGINAL_CHECKPOINT_LEDGER_REQUIRED"):
+                protection_records.decode_cover(
+                    callback_cut.image,
+                    origin,
+                    current_boot_id=owner.engine._boot_id,
+                    verify_deadline_ms=verify_ms,
+                    checkpoint_cut=callback_cut,
+                )
 
     asyncio.run(scenario())

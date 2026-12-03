@@ -2,16 +2,17 @@
 
 from dataclasses import replace
 from decimal import Decimal
+from hashlib import sha256
 from typing import Any
 
 import pytest
 from pydantic import BaseModel
 
 from tests.unit.config.support import valid_bootstrap
-from tests.unit.risk.engine_support import registered_for
+from tests.unit.risk.engine_support import entry_case, management_case, registered_for
 from tests.unit.risk.family_support import FamilyCase, family_case, family_spec
 from tests.unit.risk.input_support import NOW_UTC_NS
-from tests.unit.risk.support import ULID_A
+from tests.unit.risk.support import ARMING_ID, ULID_A
 from tests.unit.risk.test_paper_config_source import _risk_selection
 from tests.unit.risk.test_paper_native_context import paper_native_case
 from trader.admin.ctl import virtual_account as native
@@ -32,9 +33,9 @@ from trader_domain.paper_config import (
     same_paper_risk_selection,
 )
 from trader_domain.risk_codes import RiskCode
-from trader_domain.risk_evaluate import evaluate, fast_day_loss
-from trader_domain.risk_inputs import DepthFact, FastBookUse
-from trader_domain.risk_intent import AuthorityKind, RiskBook, TradeIntent
+from trader_domain.risk_evaluate import classify_effect, evaluate, fast_day_loss
+from trader_domain.risk_inputs import DepthFact, FastBookUse, RiskInputs
+from trader_domain.risk_intent import AuthorityKind, IntentEffect, RiskBook, TradeIntent
 from trader_domain.risk_limits import (
     FAST_DAILY_LOSS_KEY,
     FAST_LIMIT_KEYS,
@@ -44,7 +45,12 @@ from trader_domain.risk_limits import (
 )
 from trader_domain.risk_ports import GateAnswer
 from trader_domain.risk_records import GENESIS_HASH
-from trader_domain.risk_replay import DecisionContextV2, DecisionContextV3, capture_decision_context
+from trader_domain.risk_replay import (
+    DecisionContext,
+    DecisionContextV2,
+    DecisionContextV3,
+    capture_decision_context,
+)
 from trader_domain.risk_verify import verify_approval
 from trader_domain.venues import VenueId
 
@@ -504,3 +510,129 @@ def test_op2_native_v3_carries_selected_operands_through_capture_roundtrip_and_r
         expected_record_bytes=context.cited_record().to_json().encode("ascii"),
     )
     assert replayed.answer == answer
+
+
+def op2_widening_case(*, max_open_positions: int) -> FamilyCase:
+    """The original fully funded held long; only its real proposed wider stop is armed."""
+    intent, inputs, limits, state, derived, policy = management_case()
+    # Validate the complete original fixture before adding any OP2 operands. This
+    # keeps the actual MOVE_PROTECTION null fields and held/guard coordinates.
+    inputs = RiskInputs.model_validate_json(inputs.model_dump_json())
+    intent = TradeIntent.model_validate(
+        {
+            **intent.model_dump(mode="json"),
+            "origin": "AI",
+            "authority_ref": ARMING_ID,
+            "authority_kind": "ARMING",
+            "authority_valid_until_utc_ns": NOW_UTC_NS + 60 * NS_PER_S,
+            "authority_scope": {
+                "symbols": [intent.reference_symbol],
+                "clusters": [],
+                "families": [],
+                "excluded_symbols": [],
+                "sides": ["LONG"],
+            },
+            "budget_class": "FAST",
+        }
+    )
+    assert isinstance(policy.guard, GuardFacts)
+    guard = replace(
+        policy.guard,
+        registered_authorities={ARMING_ID: registered_for(intent)},
+    )
+    policy = replace(
+        policy,
+        guard=guard,
+        fast_limits=FastLimits(
+            risk_fraction_of_normal=D("0.5"),
+            max_open_positions=max_open_positions,
+            daily_loss_fraction=D("0.005"),
+        ),
+    )
+    inputs = changed(
+        inputs,
+        fast_use=FastBookUse(
+            open_trades=1,
+            day_loss_usd=D(0),
+            day_start_equity_usd=D(10_000),
+            as_of_utc_ns=NOW_UTC_NS,
+        ),
+    )
+    return intent, inputs, limits, state, derived, policy
+
+
+@pytest.mark.parametrize(("count_limit", "allowed"), [(1, True), (0, False)])
+def test_op2_zero_count_closes_actual_protection_widening(
+    count_limit: int, *, allowed: bool
+) -> None:
+    case = op2_widening_case(max_open_positions=count_limit)
+    assert classify_effect(case[0], case[1]) is IntentEffect.RISK_INCREASING
+    # Widening opens no trade: reaching the positive cap1 does not bar it.
+    answer = evaluate(*case)
+    assert answer.verdict.effect is IntentEffect.RISK_INCREASING
+    assert (RiskCode.FAST_POSITIONS_MAX in answer.verdict.reason_codes) is not allowed
+    assert (answer.protection_approval is not None) is allowed
+    assert answer.approval is None
+    if allowed:
+        assert verify_approval(*case, answer)
+
+
+@pytest.mark.parametrize("action", ["REDUCE", "CLOSE", "MOVE_PROTECTION"])
+def test_op2_zero_count_keeps_original_reductions_outside_fast_facts(action: str) -> None:
+    case = op2_widening_case(max_open_positions=0)
+    document = case[0].model_dump(mode="json")
+    if action == "MOVE_PROTECTION":
+        # Original held stop82000, new stop82500: an actual tightening below the mark.
+        document["protection"] = {
+            "stop": {"trigger_price": "82500", "working_type": "MARK_PRICE"},
+            "take_profits": [],
+            "trailing": None,
+        }
+    else:
+        document.update(
+            action=action,
+            order_kind="MARKET",
+            protection=None,
+            timeframe=None,
+            reduce_fraction="0.5" if action == "REDUCE" else None,
+        )
+    intent = TradeIntent.model_validate(document)
+    inputs = changed(case[1], fast_use=None)
+    assert classify_effect(intent, inputs) is IntentEffect.RISK_REDUCING
+    answer = evaluate(intent, inputs, *case[2:])
+    assert answer.verdict.effect is IntentEffect.RISK_REDUCING
+    assert answer.verdict.reason_codes == ()
+    assert answer.protection_approval is None
+
+
+def test_op2_v1_capture_refuses_unrepresentable_fast_only_policy() -> None:
+    case = op2_case()
+    assert case[5].fast_limits is not None
+    assert case[5].gate_policy is not None
+    assert case[5].gate_policy.partial_depth_max_age_ns is None
+    with pytest.raises(ValueError, match="v1 cannot store the FAST limits"):
+        DecisionContext.capture(
+            *case,
+            record_prev_hash=GENESIS_HASH,
+            record_at_utc_ns=NOW_UTC_NS,
+        )
+
+
+def test_op2_v1_none_policy_keeps_actual_legacy_bytes(capsys: pytest.CaptureFixture[str]) -> None:
+    case = entry_case()
+    assert case[5].fast_limits is None
+    assert case[1].fast_use is None
+    assert case[0].budget_class is None
+    original = DecisionContext.capture(
+        *case, record_prev_hash=GENESIS_HASH, record_at_utc_ns=NOW_UTC_NS
+    )
+    data = original.to_bytes()
+    restored = DecisionContext.from_bytes(data, expected_context_hash=original.context_hash)
+    assert restored.payload.policy.restore().fast_limits is None
+    assert restored.to_bytes() == data
+    # The first official Linux control records this actual digest; it is not an
+    # invented golden or a product-source checksum. The successor must match it.
+    with capsys.disabled():
+        print(  # noqa: T201 -- Retain the actual public compatibility digest in the official Linux log.
+            "OP2_V1_NONE_CANONICAL_BYTES_SHA256=" + sha256(data).hexdigest()
+        )

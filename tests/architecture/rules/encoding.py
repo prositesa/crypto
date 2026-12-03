@@ -119,16 +119,22 @@ def _enclosing_function(
     call: ast.Call, parents: dict[ast.AST, ast.AST], name: str
 ) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
     node: ast.AST = call
+    lineage: set[ast.AST] = {call}
     while node in parents:
         child, node = node, parents[node]
+        lineage.add(node)
         if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
             return node if child in node.body else None
         if isinstance(node, ast.ClassDef | ast.Lambda):
             return None
-        if isinstance(node, ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp) and any(
-            isinstance(target, ast.Name) and target.id == name
-            for generator in node.generators
-            for target in ast.walk(generator.target)
+        if (
+            isinstance(node, ast.ListComp | ast.SetComp | ast.DictComp | ast.GeneratorExp)
+            and node.generators[0].iter not in lineage
+            and any(
+                isinstance(target, ast.Name) and target.id == name
+                for generator in node.generators
+                for target in ast.walk(generator.target)
+            )
         ):
             return None
     return None
@@ -183,6 +189,9 @@ def _parameter_rebound(function: ast.FunctionDef | ast.AsyncFunctionDef, name: s
             if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
                 pending.extend(node.args.defaults)
                 pending.extend(value for value in node.args.kw_defaults if value is not None)
+            else:
+                pending.extend(node.bases)
+                pending.extend(keyword.value for keyword in node.keywords)
             continue
         if isinstance(node, ast.Lambda):
             pending.extend(node.args.defaults)

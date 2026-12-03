@@ -145,3 +145,27 @@ def test_other_lexical_binding_paths_cannot_borrow_the_outer_literal(body: str) 
     source = 'from typing import Literal\nimport os\ndef stream(fd, mode: Literal["rb"]):\n' + body
     compile(source, "mode-lexical-binding.py", "exec")
     assert [row.rule for row in scan_text(scan_encodings, source)] == ["ENC-2"]
+
+
+@pytest.mark.parametrize(
+    "header", ['(mode := "r") and object', 'object, metaclass=(mode := "r") and type']
+)
+def test_class_header_rebinding_cannot_borrow_binary_parameter(header: str) -> None:
+    source = (
+        "from typing import Literal\nimport os\n"
+        'def stream(fd, mode: Literal["rb"]):\n'
+        f"    class Local({header}):\n        pass\n"
+        "    return os.fdopen(fd, mode)\n"
+    )
+    compile(source, "class-header-mode.py", "exec")
+    assert [row.rule for row in scan_text(scan_encodings, source)] == ["ENC-2"]
+
+
+def test_outermost_comprehension_iterable_keeps_enclosing_binary_parameter() -> None:
+    source = (
+        "from typing import Literal\nimport os\n"
+        'def stream(fd, mode: Literal["rb"]):\n'
+        "    return [mode for mode in os.fdopen(fd, mode)]\n"
+    )
+    compile(source, "outer-iterable-mode.py", "exec")
+    assert scan_text(scan_encodings, source) == []

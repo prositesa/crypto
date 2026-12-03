@@ -569,7 +569,9 @@ def _service_quote_inputs(
         )
     )
     require_native_paper_inputs(preview, runtime, quotes)
-    execution = paper_execution.NativePaperExecution(runtime, preview, clock, financial, market.hub)
+    execution = paper_execution.NativePaperExecution(
+        runtime, preview, clock, financial, market.hub, authorities=inputs.authorities
+    )
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
     return runtime
 

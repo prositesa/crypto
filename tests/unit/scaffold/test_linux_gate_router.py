@@ -3009,6 +3009,9 @@ def test_release_courier_refuses_changed_portal_bytes_against_real_captured_pack
     """Original archive/source binding; no in-process code replacement/authenticity fence."""
     names = {
         **_captured_portal_sources(),
+        "deploy/router/bootstrap.example.toml": (
+            PROJECT_ROOT / "deploy/router/bootstrap.example.toml"
+        ).read_bytes(),
         "requirements.lock": b"lock DATA",
         "requirements-dev.lock": b"dev DATA",
         "scripts/linux_gate.py": (PROJECT_ROOT / "scripts/linux_gate.py").read_bytes(),

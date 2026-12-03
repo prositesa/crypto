@@ -18,6 +18,7 @@ import re
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from sys import _current_frames
 from threading import Event, get_ident
 from traceback import extract_tb
 from types import SimpleNamespace
@@ -544,6 +545,18 @@ def _record_actual_configuration_observation(
     original = store.observe_configuration
     original_core_observation = core.observe_configuration
     original_worker_observation = core._observe_configuration
+    original_work = core._work
+    running_operations: list[str] = []
+
+    def observed_work(operation: Any) -> Any:
+        name = getattr(operation, "__qualname__", type(operation).__qualname__)
+        code = getattr(operation, "__code__", None)
+        label = str(name) if code is None else f"{name}:{code.co_firstlineno}"
+        running_operations.append(label)
+        try:
+            return original_work(operation)
+        finally:
+            running_operations.pop()
 
     def observed_worker(started: Event) -> tuple[int, int, int, int] | None:
         writer = core._writer
@@ -575,10 +588,27 @@ def _record_actual_configuration_observation(
                     core._config_started is not None and core._config_started.is_set()
                 ),
             }
+        writer_stack: list[str] = []
+        frame = None if core._owner is None else _current_frames().get(core._owner)
+        while frame is not None and len(writer_stack) < 32:
+            code = frame.f_code
+            filename = code.co_filename.rsplit("/", 1)[-1].rsplit("\\", 1)[-1]
+            writer_stack.append(f"{filename}:{frame.f_lineno}:{code.co_name}")
+            frame = frame.f_back
         actual = original_core_observation(deadline_ns)
         if actual is None:
             print(  # noqa: T201 -- Original scheduling facts only, not approval or a substituted result.
                 "P11-NORMAL-CONFIGURATION-CORE " + json.dumps(before, sort_keys=True),
+                flush=True,
+            )
+            print(  # noqa: T201 -- Callable names/definition lines only; never arguments, rows or result values.
+                "P11-NORMAL-CONFIGURATION-WRITER-WORK "
+                + json.dumps(
+                    {
+                        "running_operations": list(running_operations),
+                        "writer_stack_before": writer_stack,
+                    }
+                ),
                 flush=True,
             )
         return actual
@@ -606,6 +636,7 @@ def _record_actual_configuration_observation(
 
     monkeypatch.setattr(core, "_observe_configuration", observed_worker)
     monkeypatch.setattr(core, "observe_configuration", observed_core)
+    monkeypatch.setattr(core, "_work", observed_work)
     monkeypatch.setattr(store, "observe_configuration", observed)
 
 

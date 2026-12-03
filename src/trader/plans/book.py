@@ -295,14 +295,7 @@ class PlanBook:
                 return await self._change(
                     record, status=ExecutionPlanStatus.SUSPENDED, reason=reason
                 )
-            state = record.evaluator_state
-            if record.status is ExecutionPlanStatus.SUSPENDED:
-                # A new arming lifetime cannot reuse the old tape's offsets,
-                # trigger edge or ARM window. Counts and immutable limits stay.
-                state = replace(state, previous=Tri.UNKNOWN, arm_until_ms=None, crosses=())
-            return await self._change(
-                record, status=ExecutionPlanStatus.ARMED, reason=None, evaluator_state=state
-            )
+            return await self._change(record, status=ExecutionPlanStatus.ARMED, reason=None)
 
         return await self._operation(plan_id, operation)
 
@@ -532,6 +525,7 @@ class PlanBook:
         for record in rows:
             if record.status in _TERMINAL or record.status is ExecutionPlanStatus.TRIGGERED:
                 continue
+            state = record.evaluator_state
             if now_utc_ns >= record.not_after_utc_ns:
                 status, reason = ExecutionPlanStatus.EXPIRED, "PLAN_EXPIRED"
             elif restart_gap_ms > RESTART_GAP_MS:
@@ -544,7 +538,16 @@ class PlanBook:
                     if record.reason == "OCO_UNTIL_FLAT"
                     else "RESTART_RECHECK_REQUIRED"
                 )
-            await self._change(record, status=status, reason=reason, observed_utc_ns=now_utc_ns)
+                # Only recovery starts a new tape lifetime. Ordinary readiness
+                # suspension keeps its activation-side and continuous-tape state.
+                state = replace(state, previous=Tri.UNKNOWN, arm_until_ms=None, crosses=())
+            await self._change(
+                record,
+                status=status,
+                reason=reason,
+                observed_utc_ns=now_utc_ns,
+                evaluator_state=state,
+            )
 
     async def close(self) -> None:
         self._closed = True

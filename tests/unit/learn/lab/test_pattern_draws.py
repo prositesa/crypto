@@ -310,6 +310,49 @@ class PhysicalRead:
     completed: bool = False
 
 
+def test_independent_scoped_repository_budget_keeps_original_source_and_writer_lease(
+    lab_owner: WriterThread, clock: ManualClock
+) -> None:
+    repository = LabRepository(lab_owner)
+    registered = repository.register(with_source())
+    repository.ingest(registered.batch_id, outcomes(), result_document=document(registered))
+    cut = audit_head(lab_owner, clock)
+    deadline_ns = horizon(lab_owner)
+    expected = reader(repository).read(
+        registered.batch_id,
+        registered.jobs[0].trial_ref,
+        through_audit=cut,
+        deadline_ns=deadline_ns,
+    )
+
+    def read_without_parent(writer: WriterConnection) -> None:
+        assert writer._active_read_budget() is None
+        assert not writer.transaction_active
+        current = reader(LabRepository(lab_owner, check_budget=writer.check_read_budget))
+        actual = current.read(
+            registered.batch_id,
+            registered.jobs[0].trial_ref,
+            through_audit=cut,
+            deadline_ns=deadline_ns,
+        )
+        assert actual == expected
+        assert actual.partial_source is not None
+        assert actual.partial_source.registered == registered
+        assert actual.partial_source.origin.ingest_audit == cut
+        assert actual.candidate is None
+        assert set(actual.holds) == MISSING_MATCHED_SOURCE
+        assert writer._active_read_budget() is None
+        assert writer._read_budget_check is None
+        assert writer._read_budget_error is None
+        assert writer.audit_observer_owned
+        assert not writer.transaction_active
+        assert writer.query("SELECT 1") == [(1,)]
+        assert AuditLog(writer, clock).head() == cut
+
+    lab_owner.call(read_without_parent)
+    assert audit_head(lab_owner, clock) == cut
+
+
 @pytest.mark.parametrize("ending", ["deadline", "repository"])
 def test_original_deadline_and_repository_budget_interrupt_real_writer_sql(
     lab_owner: WriterThread,

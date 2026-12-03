@@ -29,6 +29,7 @@ from trader_domain.fill_calibration import CalibrationLabel
 from trader_domain.phase13_exit import ExitKey, ExitReason, Phase13ExitFacts, evaluate_exit
 from trader_domain.phase13_exit_facts import (
     OriginCounts,
+    OriginCoverage,
     RequestAudit,
     RequestOrigin,
     SpyRequest,
@@ -786,15 +787,15 @@ _MUTANTS: Final = [
     ),
     pytest.param(
         "_non_get_fact",
-        "all(counts.requests > 0",
-        "any(counts.requests > 0",
+        "all(audit.observed(counts.origin)",
+        "any(audit.observed(counts.origin)",
         check_an_unobserved_origin_makes_its_request_keys_unknown,
         id="one-observed-origin-is-enough",
     ),
     pytest.param(
         "_non_get_fact",
-        "counts.requests > 0 for",
-        "counts.requests >= 0 for",
+        "audit.observed(counts.origin) for",
+        "True for",
         check_an_unobserved_origin_makes_its_request_keys_unknown,
         id="empty-origin-counted-as-observed",
     ),
@@ -807,14 +808,14 @@ _MUTANTS: Final = [
     ),
     pytest.param(
         "_shadow_creating_fact",
-        "if shadow.requests == 0:",
+        "if not audit.observed(RequestOrigin.SHADOW):",
         "if False:",
         check_an_empty_session_is_unknown,
         id="empty-session-shadow-as-zero",
     ),
     pytest.param(
         "_shadow_creating_fact",
-        "if shadow.requests == 0:",
+        "if not audit.observed(RequestOrigin.SHADOW):",
         "if False:",
         check_an_unobserved_origin_makes_its_request_keys_unknown,
         id="unobserved-shadow-as-zero",
@@ -986,6 +987,49 @@ def test_original_policy_verdict_refuses_non_boolean_standins(value: object) -> 
     changes: dict[str, Any] = {"policy_allowed": value}
     with pytest.raises(ValueError, match="policy_allowed"):
         replace(_req(SHADOW, "GET", "/fapi/v1/time"), **changes)
+
+
+def test_complete_local_operations_can_observe_zero_http_without_positive_request_counts() -> None:
+    coverage = tuple(
+        OriginCoverage(origin, 1, 0, 0, trace_complete=True) for origin in RequestOrigin
+    )
+    audit = facts_module.audit_requests((), WRITE_TABLE, coverage=coverage)
+    facts = _assemble(audit=audit)
+    assert _request_pair(facts) == (0, 0)
+    assert facts.shadow_non_allowlisted_requests == 0
+    assert all(row.requests == 0 for row in audit.counts)
+    assert _request_pair(_assemble(audit=_audit())) == (None, None)
+
+
+@pytest.mark.parametrize(
+    "shadow",
+    [
+        OriginCoverage(SHADOW, 0, 0, 0, trace_complete=True),
+        OriginCoverage(SHADOW, 1, 1, 0, trace_complete=True),
+        OriginCoverage(SHADOW, 1, 0, 1, trace_complete=True),
+        OriginCoverage(SHADOW, 1, 0, 0, trace_complete=False),
+    ],
+)
+def test_incomplete_coverage_cannot_be_replaced_by_old_observed_http(
+    shadow: OriginCoverage,
+) -> None:
+    coverage = (
+        OriginCoverage(PAPER, 1, 0, 0, trace_complete=True),
+        shadow,
+        OriginCoverage(CALIBRATION, 1, 0, 0, trace_complete=True),
+    )
+    audit = facts_module.audit_requests(_read_session(), WRITE_TABLE, coverage=coverage)
+    facts = _assemble(audit=audit)
+    assert _request_pair(facts) == (None, None)
+    assert facts.shadow_non_allowlisted_requests is None
+    denied = facts_module.audit_requests(
+        [_req(SHADOW, "POST", "/fapi/v1/order", policy_allowed=False)],
+        WRITE_TABLE,
+        coverage=coverage,
+    )
+    observed = _assemble(audit=denied)
+    assert _request_pair(observed) == (1, 1)
+    assert observed.shadow_non_allowlisted_requests == 1
 
 
 @pytest.mark.parametrize("value", [-1, True, 2])

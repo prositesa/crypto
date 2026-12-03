@@ -310,6 +310,18 @@ and its later amendments. Closed Phase 5 satisfies the formal dependency.
   case is UNRUN. This proves no native Source, SIM persistence, H-6 STRESS2 or
   cross-book identity before execution.
 
+- Measured observation coverage now distinguishes a completed actual role
+  operation with zero HTTP from an unbound role. The original request-only API
+  remains compatible; explicit pending/failed/lost coverage cannot attest zero,
+  while measured violations remain FAIL. The owned operation handle retains
+  completed results, original cleanup tasks/errors and the absolute deadline;
+  unused/expired cleanup grants no completed operation, and later explicit
+  cleanup retry cannot erase a failed interval. Recording loss stays scoped to
+  its actual origin. Same integrated review CLOSED0 and scoped static4 pass,
+  including actual local Shadow-engine zero-HTTP and cancellation/cleanup race
+  controls, all UNRUN. Original native observer attachment remains a P6 seam;
+  this source does not prove real-position SHADOW protection or native binding.
+
 - H-6 source reconciliation remains an actual financial prerequisite: the
   current queue STRESS flag does not implement paired T2 2x costs/worse-of,
   adverse-only funding over +/-15 seconds, whole-margin/profile-window

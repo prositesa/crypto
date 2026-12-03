@@ -17,16 +17,12 @@ record from observed DATA:
 A source given as ``None`` (not measured) gives a ``None`` fact, which ``evaluate_exit`` judges
 UNKNOWN; it never becomes 0, and a soak scan that did not run never becomes "absent".
 
-Unobserved origins. An origin whose ``OriginCounts.requests`` is 0 recorded nothing, so it was
-not observed: its zero is no measurement (analogous to ``phase13_exit`` NO_PAPER_ROWS; surfaced
-as NOT_MEASURED, because the key is ``None``).
-``paper_non_get_requests`` is therefore ``None`` while it would be 0 and any origin recorded no
-request, and ``shadow_order_creating_requests`` is ``None`` when SHADOW recorded no request. A
-non-GET that WAS observed stays a measured count even then: an unobserved origin can only add
-requests, never remove one (as ``phase13_exit`` fails a measured unlabelled row whose total was
-not measured), so a recorded write is never hidden as UNKNOWN. The accepted reading (r4b review):
-an observed non-GET stays FAIL beside an unobserved origin; a zero with an unobserved origin is
-UNKNOWN.
+Observation is independent of positive HTTP traffic. Explicit ``OriginCoverage`` describes
+actual operation execution and settled owned cleanup: a complete local operation can observe
+zero requests. Missing, pending, failed or recording-incomplete coverage cannot attest zero.
+For compatibility, request-only callers without coverage retain their original interpretation:
+a nonempty request observation covers that origin, an empty one does not. Observed writes and
+policy denials always remain measured failures beside missing or incomplete coverage.
 
 Order-creating. A request is order-creating when its method is not GET and its path equals, or
 lies under (``path + "/"``), the path of a ``WriteRow`` whose operation creates an order
@@ -153,7 +149,8 @@ class OriginCounts:
     """Recorded per-origin requests, writes, order creation and original policy denials.
 
     A missing policy observation stays None; a denial stays measured even beside
-    unknown decisions. Zero requires a nonempty fully known allowed observation.
+    unknown decisions. Zero requires complete operation coverage or the legacy nonempty
+    request-only observation, and no unknown policy decision.
     """
 
     origin: RequestOrigin
@@ -176,10 +173,45 @@ class OriginCounts:
 
 
 @dataclass(frozen=True, slots=True)
+class OriginCoverage:
+    """Observed operation lifecycle DATA, independent of whether HTTP was needed.
+
+    The runtime source counts actual executions and settled owned cleanup. This DATA grants no
+    phase, mode or financial authority. No operation, pending/failed work or lost recording
+    cannot attest zero violations.
+    """
+
+    origin: RequestOrigin
+    completed_operations: int
+    pending_operations: int
+    failed_operations: int
+    trace_complete: bool
+
+    def __post_init__(self) -> None:
+        for name in ("completed_operations", "pending_operations", "failed_operations"):
+            _count(getattr(self, name), name)
+        if type(self.trace_complete) is not bool:
+            raise ValueError("trace_complete must be a bool")
+
+
+def _origin_observed(
+    origin: RequestOrigin, requests: int, coverage: tuple[OriginCoverage, ...] | None
+) -> bool:
+    if coverage is None:
+        return requests > 0  # Preserve the original request-only API.
+    selected = tuple(row for row in coverage if row.origin == origin)
+    return sum(row.completed_operations for row in selected) > 0 and all(
+        row.pending_operations == 0 and row.failed_operations == 0 and row.trace_complete
+        for row in selected
+    )
+
+
+@dataclass(frozen=True, slots=True)
 class RequestAudit:
     """The per-origin counts of one session: every origin once, in ``RequestOrigin`` order."""
 
     counts: tuple[OriginCounts, ...]
+    coverage: tuple[OriginCoverage, ...] | None = None
 
     def __post_init__(self) -> None:
         if type(self.counts) is not tuple or any(
@@ -194,6 +226,9 @@ class RequestAudit:
         if type(origin) is not RequestOrigin:
             raise TypeError("origin must be a RequestOrigin")
         return self.counts[_ORIGINS.index(origin)]
+
+    def observed(self, origin: RequestOrigin) -> bool:
+        return _origin_observed(origin, self.for_origin(origin).requests, self.coverage)
 
 
 def _creating_bases(write_rows: Iterable[WriteRow]) -> frozenset[str]:
@@ -222,14 +257,22 @@ def _creating(request: SpyRequest, bases: frozenset[str]) -> bool:
     return any(path == base or path.startswith(base + _SEPARATOR) for base in bases)
 
 
-def _policy_denials(requests: int, denied: int, unknown: int) -> int | None:
+def _policy_denials(
+    requests: int, denied: int, unknown: int, *, observed: bool | None = None
+) -> int | None:
     # A real denial cannot be undone by an unknown request or an unobserved origin.
     if denied > 0:
         return denied
-    return 0 if requests > 0 and unknown == 0 else None
+    covered = requests > 0 if observed is None else observed
+    return 0 if covered and unknown == 0 else None
 
 
-def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow]) -> RequestAudit:
+def audit_requests(
+    requests: Iterable[SpyRequest],
+    write_rows: Iterable[WriteRow],
+    *,
+    coverage: Iterable[OriginCoverage] | None = None,
+) -> RequestAudit:
     """Count the recorded requests per origin; the result does not depend on any order.
 
     A request is non-GET when its method is not exactly ``GET``; it is order-creating when it is
@@ -244,6 +287,7 @@ def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow
             path is malformed, or a recorded request fails its own validation.
     """
     bases = _creating_bases(write_rows)
+    captured_coverage = None if coverage is None else tuple(coverage)
     totals = dict.fromkeys(_ORIGINS, 0)
     non_get = dict.fromkeys(_ORIGINS, 0)
     creating = dict.fromkeys(_ORIGINS, 0)
@@ -269,11 +313,15 @@ def audit_requests(requests: Iterable[SpyRequest], write_rows: Iterable[WriteRow
                 non_get=non_get[origin],
                 order_creating=creating[origin],
                 non_allowlisted=_policy_denials(
-                    totals[origin], denied[origin], unknown_policy[origin]
+                    totals[origin],
+                    denied[origin],
+                    unknown_policy[origin],
+                    observed=_origin_observed(origin, totals[origin], captured_coverage),
                 ),
             )
             for origin in _ORIGINS
-        )
+        ),
+        coverage=captured_coverage,
     )
 
 
@@ -338,22 +386,26 @@ def _non_get_fact(audit: RequestAudit) -> int | None:
     if total > 0:
         # Observed writes are a measured count: an unobserved origin cannot remove them.
         return total
-    if all(counts.requests > 0 for counts in audit.counts):
+    if all(audit.observed(counts.origin) for counts in audit.counts):
         return 0
-    # An origin recorded no request: its zero was not observed.
+    # At least one origin has no complete observation of its possible egress.
     return None
 
 
 def _shadow_creating_fact(audit: RequestAudit) -> int | None:
     shadow = audit.for_origin(RequestOrigin.SHADOW)
-    if shadow.requests == 0:
+    if shadow.order_creating > 0:
+        return shadow.order_creating
+    if not audit.observed(RequestOrigin.SHADOW):
         return None
     return shadow.order_creating
 
 
 def _shadow_non_allowlisted_fact(audit: RequestAudit) -> int | None:
     shadow = audit.for_origin(RequestOrigin.SHADOW)
-    if shadow.requests == 0:
+    if shadow.non_allowlisted is not None and shadow.non_allowlisted > 0:
+        return shadow.non_allowlisted
+    if not audit.observed(RequestOrigin.SHADOW):
         return None
     return shadow.non_allowlisted
 
@@ -381,10 +433,9 @@ def assemble_exit_facts(
     """The Phase 13 exit facts from their sources; a source given as ``None`` gives ``None``.
 
     * ``paper_non_get_requests``: the non-GET requests of every origin (PAPER, SHADOW and
-      CALIBRATION) of ``audit``; ``None`` when that total is 0 and an origin recorded no request
-      (unobserved, never a vacuous 0);
+      CALIBRATION) of ``audit``; ``None`` when that total is 0 and an origin is unobserved;
     * ``shadow_order_creating_requests``: the order-creating requests of SHADOW, as complete as
-      the rows ``audit`` was judged against; ``None`` when SHADOW recorded no request;
+      the rows ``audit`` was judged against; ``None`` when SHADOW is unobserved;
     * ``shadow_non_allowlisted_requests``: original SHADOW policy denials; unknown unless
       SHADOW was observed and every verdict was known, except that observed denials stay FAIL;
     * ``twin_collisions``: the existing client-ID evidence fact, not a new collision campaign;

@@ -619,6 +619,8 @@ def expected_args(workers: Workers, mode: str) -> list[str]:
             tape,
             "--output-root",
             tape,
+            "--live-config",
+            str(workers.live_config),
         ]
     if mode in {"deribit", "liquidations"}:
         return ["--root", tape]

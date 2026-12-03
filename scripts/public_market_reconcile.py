@@ -61,7 +61,7 @@ import threading
 import time
 import zipfile
 import zlib
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol, TypeGuard, cast
@@ -86,6 +86,7 @@ NIGHT_BEGIN = 21
 NIGHT_END = 3
 DEFAULT_POLL_SECONDS = 60
 EXTRA_RESERVE = 20 * 10**9
+PRUNE_AGE_LIMIT = 3_650
 CSV_FIELDS = 7
 SHA = re.compile(r"[0-9a-f]{64}\Z")
 SYMBOL = re.compile(r"[A-Z0-9_㐀-䶿一-鿿]+\Z")
@@ -1142,11 +1143,20 @@ def reconcile_day(request: Request) -> dict[str, Any]:  # noqa: PLR0915 -- Trans
 
 
 @dataclass(frozen=True)
+class PrunePolicy:
+    """Binance live receive-day removal. Off unless the live settings file turns it on."""
+
+    enabled: bool = False
+    min_age_days: int = 7
+
+
+@dataclass(frozen=True)
 class LoopConfig:
     live_root: Path
     archive_root: Path
     output_root: Path
     max_jobs: int = DEFAULT_MAX_JOBS  # reconcile jobs per poll, 1..MAX_FILES
+    prune: PrunePolicy = field(default_factory=PrunePolicy)
 
 
 def night(stamp: int) -> bool:
@@ -1246,7 +1256,8 @@ class Scheduler:
 
     A changed source is decoded once per poll, shared by every affected symbol/day.
     Unchanged polls read metadata only. Removed recorder chunks retire derived
-    cache rows after rediscovery; no original file is ever unlinked by this worker.
+    cache rows after rediscovery. The only unlink is a sealed Binance receive-day
+    after section 10: verified archive, ledger, then PRUNED. Bybit, OKX and Kraken stay.
     Jobs exist only for groups the plan covers; the table uncovered holds the other
     settled groups (unplanned or blocked) for the report, with no job row.
     archives returns the plan's usable rows; blocked, called right after it, the
@@ -1440,8 +1451,8 @@ class Scheduler:
         self.db.execute("DELETE FROM members WHERE file NOT IN (SELECT path FROM current_files)")
         self.db.execute("DELETE FROM files WHERE path NOT IN (SELECT path FROM current_files)")
         self.db.execute(
-            "DELETE FROM jobs WHERE NOT EXISTS(SELECT 1 FROM members m "
-            "WHERE m.symbol=jobs.symbol AND m.day=jobs.day)"
+            "DELETE FROM jobs WHERE status!='PRUNED' AND NOT EXISTS("
+            "SELECT 1 FROM members m WHERE m.symbol=jobs.symbol AND m.day=jobs.day)"
         )
         self.db.execute(
             "DELETE FROM uncovered WHERE NOT EXISTS(SELECT 1 FROM members m "
@@ -1513,7 +1524,10 @@ class Scheduler:
         ).fetchone()
         stored = old[0] if old else ""
         if reason:
-            self.db.execute("DELETE FROM jobs WHERE symbol=? AND day=?", (symbol, day))
+            self.db.execute(
+                "DELETE FROM jobs WHERE symbol=? AND day=? AND status!='PRUNED'",
+                (symbol, day),
+            )
             if stored != reason:
                 self.db.execute(
                     "INSERT OR REPLACE INTO uncovered VALUES(?,?,?)", (symbol, day, reason)
@@ -1653,6 +1667,8 @@ class Scheduler:
             old = self.db.execute(
                 "SELECT input,status,error FROM jobs WHERE symbol=? AND day=?", (symbol, day)
             ).fetchone()
+            if old and old[1] == "PRUNED":
+                continue
             # A mark of another archive version (sha256 None) could only reach source_sha's
             # RETRY in reconcile_day: the job is RETRY_PENDING at once, with no live decode and no
             # max_jobs slot, and an unchanged one is not rewritten (design 5).
@@ -1752,6 +1768,203 @@ class Scheduler:
             )
         ).hexdigest()
 
+    def _prune(self, catalogue: dict[tuple[str, str, str], Archive]) -> int:
+        """Delete at most one sealed Binance receive-day after LIVE-DESIGN section 10.
+
+        The new day keeps recording. Bybit, OKX, Kraken and reconcile outputs are untouched.
+        A ledger that survived a crash is finished before any newer day is considered.
+        """
+        policy = self.config.prune
+        if not policy.enabled or self.disk():
+            return 0
+        try:
+            if self._finish_pruned_ledger(catalogue):
+                return 1
+            found = self._oldest_prunable(catalogue, policy.min_age_days)
+            if found is None:
+                return 0
+            path, day, digest, groups = found
+            self._write_prune_ledger(path, day, digest, groups)
+            self._mark_pruned(groups)
+            self._unlink_live(path)
+        except RetryableError:
+            return 0
+        return 1
+
+    def _finish_pruned_ledger(self, catalogue: dict[tuple[str, str, str], Archive]) -> bool:
+        folder = self.config.output_root / "reconciliation" / "pruned" / "binance"
+        if not folder.is_dir() or folder.is_symlink():
+            return False
+        for ledger in sorted(folder.glob("*.json")):
+            if ledger.is_symlink():
+                continue
+            day = ledger.name.removesuffix(".json")
+            live = self.config.live_root / "trades" / "binance" / day / "sealed.jsonl.gz"
+            if not live.is_file() or live.is_symlink():
+                continue
+            found = self._prunable(live, day, catalogue, self.config.prune.min_age_days)
+            if found is None:
+                continue
+            self._mark_pruned(found[3])
+            self._unlink_live(live)
+            return True
+        return False
+
+    def _oldest_prunable(
+        self, catalogue: dict[tuple[str, str, str], Archive], min_age_days: int
+    ) -> tuple[Path, str, str, list[tuple[str, str, str]]] | None:
+        root = self.config.live_root / "trades" / "binance"
+        if not root.is_dir() or root.is_symlink():
+            return None
+        days: list[str] = []
+        for entry in root.iterdir():
+            if entry.is_symlink() or not entry.is_dir():
+                continue
+            try:
+                if dt.date.fromisoformat(entry.name).isoformat() != entry.name:
+                    continue
+            except ValueError:
+                continue
+            days.append(entry.name)
+        for day in sorted(days):
+            ledger = self.root / "pruned" / "binance" / f"{day}.json"
+            if ledger.exists():
+                continue
+            path = root / day / "sealed.jsonl.gz"
+            found = self._prunable(path, day, catalogue, min_age_days)
+            if found is not None:
+                return found
+        return None
+
+    def _sealed_stat(self, path: Path, day: str, min_age_days: int) -> list[int] | None:
+        expected = self.config.live_root / "trades" / "binance" / day / "sealed.jsonl.gz"
+        if path != expected or path.is_symlink() or not path.is_file():
+            return None
+        try:
+            received = dt.date.fromisoformat(day)
+            today = dt.date.fromisoformat(utc_day(self.clock()))
+            current = fingerprint(path)
+        except (ValueError, RefusedError, OSError):
+            return None
+        if received >= today - dt.timedelta(days=min_age_days):
+            return None
+        return current
+
+    def _prunable(
+        self,
+        path: Path,
+        day: str,
+        catalogue: dict[tuple[str, str, str], Archive],
+        min_age_days: int,
+    ) -> tuple[Path, str, str, list[tuple[str, str, str]]] | None:
+        current = self._sealed_stat(path, day, min_age_days)
+        if current is None:
+            return None
+        row = self.db.execute(
+            "SELECT stat,sha,error FROM files WHERE path=?", (str(path),)
+        ).fetchone()
+        if (
+            row is None
+            or row[2]
+            or not isinstance(row[0], str)
+            or not isinstance(row[1], str)
+            or json.loads(row[0]) != current
+            or not SHA.fullmatch(row[1])
+        ):
+            return None
+        members = self.db.execute(
+            "SELECT symbol,day FROM members WHERE file=? ORDER BY symbol,day", (str(path),)
+        ).fetchall()
+        if not members:
+            return None
+        groups: list[tuple[str, str, str]] = []
+        for symbol, business_day in members:
+            receipt = self._covered_receipt(path, current, symbol, business_day, catalogue)
+            if receipt is None:
+                return None
+            groups.append((symbol, business_day, receipt))
+        return path, day, row[1], groups
+
+    def _covered_receipt(
+        self,
+        path: Path,
+        current: list[int],
+        symbol: str,
+        business_day: str,
+        catalogue: dict[tuple[str, str, str], Archive],
+    ) -> str | None:
+        """The receipt name when this symbol-day is a sealed MATCHED, FILLED or PRUNED archive."""
+        uncovered = self.db.execute(
+            "SELECT 1 FROM uncovered WHERE symbol=? AND day=?", (symbol, business_day)
+        ).fetchone()
+        job = self.db.execute(
+            "SELECT status,receipt FROM jobs WHERE symbol=? AND day=?", (symbol, business_day)
+        ).fetchone()
+        if (
+            uncovered
+            or job is None
+            or job[0] not in {"MATCHED", "FILLED", "PRUNED"}
+            or not isinstance(job[1], str)
+        ):
+            return None
+        try:
+            receipt = read_json(Path(job[1]))
+            listed = [
+                item
+                for item in receipt.get("live_files", ())
+                if isinstance(item, dict) and item.get("path") == str(path)
+            ]
+            selected = self._source(symbol, business_day, catalogue)
+        except (RefusedError, OSError, ValueError):
+            return None
+        archive = selected[1] if selected is not None else None
+        proof = selected[2] if selected is not None else {}
+        if (
+            len(listed) != 1
+            or listed[0].get("stat") != current
+            or selected is None
+            or proof.get("sha256") is None
+            or not proof.get("verified_after_ctime_ns")
+            or archive is None
+            or not archive.is_relative_to(self.config.archive_root)
+        ):
+            return None
+        return Path(job[1]).name
+
+    def _write_prune_ledger(
+        self, path: Path, day: str, digest: str, groups: list[tuple[str, str, str]]
+    ) -> None:
+        body = {
+            "owner": OWNER,
+            "day": day,
+            "path": str(path),
+            "size": path.stat().st_size,
+            "sha256": digest,
+            "groups": [
+                {"symbol": symbol, "day": business_day, "receipt": receipt}
+                for symbol, business_day, receipt in groups
+            ],
+        }
+        publish(
+            self.root / "pruned" / "binance" / f"{day}.json",
+            canonical(body),
+            check=self._check,
+        )
+
+    def _mark_pruned(self, groups: list[tuple[str, str, str]]) -> None:
+        for symbol, business_day, _receipt in groups:
+            self.db.execute(
+                "UPDATE jobs SET status='PRUNED', error='' "
+                "WHERE symbol=? AND day=? AND status IN ('MATCHED','FILLED')",
+                (symbol, business_day),
+            )
+        self.db.commit()
+
+    def _unlink_live(self, path: Path) -> None:
+        self._check()
+        path.unlink(missing_ok=True)
+        fsync_dir(path.parent)
+
     def waiting(self, verdict: str) -> dict[str, Any]:
         """The report of a poll the history guard refused: printed, never published."""
         return {
@@ -1798,6 +2011,7 @@ class Scheduler:
                     raise RefusedError(f"live input index refused: {errors}")  # noqa: TRY301 -- Persist a visible poll refusal; unchanged invalid sources remain cached.
                 groups = self._covered(catalogue, blocked, settled)
                 processed = self._run_jobs(scratch, decoded, catalogue, groups)
+                self._prune(catalogue)
             status, error = "OK", ""
         except PausedError as exc:
             status, error = "PAUSED", str(exc)
@@ -1951,6 +2165,21 @@ def emit(report: dict[str, Any]) -> None:
     print(canonical(report).decode(), flush=True)
 
 
+def load_prune(path: Path | None) -> PrunePolicy:
+    """The live settings file's Binance prune switch. Absent means prune stays off."""
+    if path is None:
+        return PrunePolicy()
+    try:
+        body = json.loads(path.read_bytes())
+        item = body["prune"]["binance"]
+        enabled, age = item["enabled"], item["min_age_days"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError) as exc:
+        raise ConfigError("live prune settings refused") from exc
+    if enabled not in (True, False) or type(age) is not int or not 1 <= age <= PRUNE_AGE_LIMIT:
+        raise ConfigError("live prune settings refused")
+    return PrunePolicy(enabled=enabled, min_age_days=age)
+
+
 def loop_cli(args: argparse.Namespace, cfg: dict[str, Any], run_dir: Path) -> int:
     """The worker lock (run dir) first, then poll; a refused guard publishes nothing."""
     archive_root = Path(cfg["root"])
@@ -1975,7 +2204,14 @@ def loop_cli(args: argparse.Namespace, cfg: dict[str, Any], run_dir: Path) -> in
         except BlockingIOError:
             print(f"another reconcile worker holds {run_dir / WORKER_LOCK}", file=sys.stderr)
             return 1
-        config = LoopConfig(args.live_root, archive_root, args.output_root, args.max_jobs)
+        try:
+            prune = load_prune(args.live_config)
+        except ConfigError as exc:
+            print(f"config refused: {exc}", file=sys.stderr)
+            return 2
+        config = LoopConfig(
+            args.live_root, archive_root, args.output_root, args.max_jobs, prune
+        )
         with contextlib.closing(
             Scheduler(
                 config,
@@ -2025,6 +2261,7 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--live-root", type=Path)
     parser.add_argument("--output-root", type=Path, help="default: --live-root")
+    parser.add_argument("--live-config", type=Path, help="live.json; prune stays off when omitted")
     parser.add_argument("--poll-seconds", type=int, default=DEFAULT_POLL_SECONDS)
     parser.add_argument(
         "--max-jobs",

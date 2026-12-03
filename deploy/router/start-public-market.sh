@@ -724,7 +724,7 @@ launch_worker() {
         # symbol list: coverage comes from the history plan (LIVE-DESIGN 9.1).
         exec "$PY" -I "$RECORDER/public_market_reconcile.py" loop --config "$CONFIG" \
             --run-dir "$RUN" --live-root "$DATA/tape/public-market" \
-            --output-root "$DATA/tape/public-market"
+            --output-root "$DATA/tape/public-market" --live-config "$LIVE_CONFIG"
     elif [ "$mode" = deribit ]; then
         exec "$PY" -I "$RECORDER/public_deribit_recorder.py" --root "$DATA/tape/public-market"
     elif [ "$mode" = liquidations ]; then

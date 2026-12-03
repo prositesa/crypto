@@ -443,14 +443,16 @@ class StrategyRepository:
         This DATA projection makes no assertion about executable code.
         """
         self._deadline(deadline_ns)
-        self._owned(writer)
-        if not writer.transaction_active:
-            raise StrategyStoreError("STRATEGY_ORIGINAL_TRANSACTION_REQUIRED")
-        if type(audit_cut) is not int or not 0 <= audit_cut <= INT64_MAX:
-            raise StrategyStoreError("STRATEGY_AUDIT_CUT_REQUIRED")
-        if type(max_bytes) is not int or not 1 <= max_bytes <= INT64_MAX:
-            raise StrategyStoreError("STRATEGY_METADATA_READ_BOUND_REQUIRED")
+        if not self.owner.audit_connection_is_owned(writer) or self.owner.clock is not self.clock:
+            raise StrategyStoreError("STRATEGY_WRITER_NOT_OWNED")
         with self._read_budget(writer, deadline_ns):
+            self._owned(writer)
+            if not writer.transaction_active:
+                raise StrategyStoreError("STRATEGY_ORIGINAL_TRANSACTION_REQUIRED")
+            if type(audit_cut) is not int or not 0 <= audit_cut <= INT64_MAX:
+                raise StrategyStoreError("STRATEGY_AUDIT_CUT_REQUIRED")
+            if type(max_bytes) is not int or not 1 <= max_bytes <= INT64_MAX:
+                raise StrategyStoreError("STRATEGY_METADATA_READ_BOUND_REQUIRED")
             self._audit(writer, deadline_ns).verify_new()
             headers = writer.query(
                 "SELECT length(CAST(s.registration_json AS BLOB)),"

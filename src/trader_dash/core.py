@@ -35,8 +35,11 @@ if TYPE_CHECKING:
     from typing import Self
 
     from trader_dash.devices import DeviceCustody, PromotionRevocationTicket
+    from trader_dash.ollama_settings import OriginalSettingsPairingIssuer
     from trader_dash.promotion_revocation import PromotionDeviceRevoker
     from trader_domain import trade_display as td
+    from trader_domain.ollama_settings_session import SettingsReply, SettingsUnavailable
+    from trader_domain.ollama_settings_write import OllamaSettingsIntent
 
 _CORE_UID: Final = 1001
 _PORTAL_UID: Final = 1002
@@ -212,6 +215,42 @@ class PortalCoreClient:
         self._market_channel: _MarketChannel | None = None
         self._promotion_revocation_children: set[PortalCoreClient] = set()
         self._promotion_revoker: PromotionDeviceRevoker | None = None
+        self._ollama_settings_issuer: OriginalSettingsPairingIssuer | None = None
+
+    def bind_ollama_settings_issuer(self, owner: OriginalSettingsPairingIssuer) -> None:
+        """Register the SAME original reducing/custody owner before HTTP starts."""
+        revoker = self._promotion_revoker
+        _require(
+            condition=not self._closed
+            and not self._busy
+            and self._cleanup is None
+            and not self._promotion_revocation_children
+            and self._ollama_settings_issuer is None
+            and revoker is not None
+            and owner.client is self
+            and owner.revoker is revoker
+            and owner.custody is revoker.custody
+            and owner.custody.promotion_fencing_enabled()
+        )
+        owner.custody.enable_promotion_current_source()
+        self._ollama_settings_issuer = owner
+
+    async def write_ollama_settings(
+        self,
+        security: PortalSecurity,
+        facts: RequestFacts,
+        cookie: object,
+        intent: OllamaSettingsIntent,
+    ) -> SettingsReply | SettingsUnavailable:
+        from trader_dash.ollama_settings import write_settings  # noqa: PLC0415 -- Constructor binds this closed sibling after the original client exists.
+        from trader_domain.ollama_settings_session import SettingsUnavailable  # noqa: PLC0415
+
+        issuer = self._ollama_settings_issuer
+        if issuer is None:
+            return SettingsUnavailable(
+                action="settings.ollama.unavailable", reason="ORIGINAL_OWNER_UNAVAILABLE"
+            )
+        return await write_settings(self, issuer, security, facts, cookie, intent)
 
     def bind_promotion_revoker(self, owner: PromotionDeviceRevoker) -> None:
         """Explicit adapter composition enables its original custody before any issuer use."""
@@ -314,7 +353,6 @@ class PortalCoreClient:
                 self._promotion_revocation_children.discard(child)
         if failures:
             raise failures[0]
-
 
     async def _finish(self, writer: asyncio.StreamWriter | None, endpoint: _Endpoint) -> None:
         task = asyncio.create_task(_close_exchange(writer, endpoint))

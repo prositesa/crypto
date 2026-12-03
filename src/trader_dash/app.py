@@ -24,7 +24,10 @@ from trader_dash.core import PortalCoreClient, PortalCoreRefusedError, PortalPag
 from trader_dash.devices import CustodyHeldError, DeviceCustody, open_portal_devices
 from trader_dash.http_market_stream import PATH as STREAM_PATH
 from trader_dash.http_market_stream import HTTPMarketStream, StreamHeldError, stream_query
+from trader_dash.ollama_settings import PATH as OLLAMA_SETTINGS_PATH
+from trader_dash.ollama_settings import OriginalSettingsPairingIssuer
 from trader_dash.pairing import PortalPairingServer
+from trader_dash.promotion_revocation import PromotionDeviceRevoker
 from trader_dash.security import (
     MAX_BODY_BYTES,
     PAIR_PATH,
@@ -42,6 +45,8 @@ from trader_domain.brain_ids import MAX_INT64, SHA256_PATTERN
 from trader_domain.brain_portal_view import PortalRead, private_view_bytes
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import SystemClock
+from trader_domain.ollama_settings_session import SettingsUnavailable
+from trader_domain.ollama_settings_write import OllamaSettingsIntent
 from trader_domain.portal_devices import device_cookie_from_header
 from trader_domain.portal_http_prelude import WriteMethod
 
@@ -130,7 +135,7 @@ class _Input:
                     if path in _STATIC_ROUTES
                     else (
                         policy.RequestKind.WRITE
-                        if path == PAIR_PATH or _disable_route(path)
+                        if path in (PAIR_PATH, OLLAMA_SETTINGS_PATH) or _disable_route(path)
                         else (
                             policy.RequestKind.STREAM
                             if path == STREAM_PATH
@@ -326,6 +331,8 @@ class _HTTP:
             return _Reply(body)
 
     async def _request(self, value: _Input, receive: Receive) -> _Reply:
+        if value.path == OLLAMA_SETTINGS_PATH:
+            return await self._ollama_settings(value, receive)
         if value.path in _MARKET_READ_ROUTES:
             return await self._trade_get(value, receive)
         if value.path == "/healthz":
@@ -474,6 +481,25 @@ class _HTTP:
             if secondary is not primary:
                 raise primary from secondary
             raise
+
+    async def _ollama_settings(self, value: _Input, receive: Receive) -> _Reply:
+        with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
+            if value.query:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            body = await _body(receive, MAX_BODY_BYTES)
+            try:
+                intent = OllamaSettingsIntent.from_bytes(body)
+            except ValueError:
+                self._refuse(policy.RequestRefusal.MALFORMED)
+            self._check()
+            reply = await self._client.write_ollama_settings(
+                self._security, value.facts, value.cookie, intent
+            )
+            self._check()
+            status = 200
+            if isinstance(reply, SettingsUnavailable):
+                status = 409 if reply.reason == "VERSION_CONFLICT" else 503
+            return _Reply(canonical_bytes(reply.model_dump(mode="json")), status=status)
 
     async def _disable(self, value: _Input, receive: Receive) -> _Reply:
         with self._security.paired_write(value.facts, value.cookie, WriteMethod.POST):
@@ -785,6 +811,8 @@ class _Runtime:
         self._custody: DeviceCustody | None = None
         self._pair: PortalPairingServer | None = None
         self._client: PortalCoreClient | None = None
+        self._settings_revoker: PromotionDeviceRevoker | None = None
+        self._settings_issuer: OriginalSettingsPairingIssuer | None = None
         self._http: _HTTP | None = None
         self._owned: _Owned | None = None
         self._operation: asyncio.Task[object] | None = None
@@ -1004,6 +1032,10 @@ class _Runtime:
             security = PortalSecurity(self._custody, self._request_policy)
             self._pair = PortalPairingServer(self._custody)
             self._client = PortalCoreClient(self._path)
+            self._settings_revoker = PromotionDeviceRevoker(self._custody, self._client)
+            self._settings_issuer = OriginalSettingsPairingIssuer(
+                self._custody, self._client, self._settings_revoker
+            )
             self._http = _HTTP(security, self._client)
             self._seal(security)
             await self._pair.start()

@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING, Protocol
 
 from trader.admin.api.api import EFFECT_BUDGET_NS
 from trader.store.audit_db import AuditContext, AuditLog
+from trader.store.repos.ollama_settings import _OllamaSettingsConflictError
 from trader.sys.service.promotion_revocation import PromotionEffectScope, PromotionRevocationFence
 from trader_domain.admin_wire import PORTAL_UID
 from trader_domain.clock import NS_PER_MS
@@ -487,6 +488,7 @@ class NativeOllamaSettingsSession:
             await unavailable(writer)
             return
         exchange = _SettingsExchange(self, peer, reader, writer, start, shared_current)
+        publication_error: BaseException | None = None
         try:
             async with asyncio.timeout(EFFECT_BUDGET_NS / _NS_PER_SECOND):
                 exchange.require_transport_current()
@@ -524,7 +526,21 @@ class NativeOllamaSettingsSession:
                     exchange.deadline_ns,
                 )
                 source.recheck()
-                receipt = await self.publisher.publish(source)
+                try:
+                    receipt = await self.publisher.publish(source)
+                except _OllamaSettingsConflictError:
+                    writer.write(
+                        packet_bytes(
+                            SettingsUnavailable(
+                                action="settings.ollama.unavailable", reason="VERSION_CONFLICT"
+                            )
+                        )
+                    )
+                    await writer.drain()
+                    return
+                except BaseException as error:
+                    publication_error = error
+                    raise
                 # An actual committed result is not reclassified by later clock/device movement.
                 if writer.is_closing() or _credentials(peer) != exchange.credentials:
                     raise SettingsSessionRefusedError
@@ -533,7 +549,14 @@ class NativeOllamaSettingsSession:
                 else:
                     writer.write(packet_bytes(receipt))
                     await writer.drain()
-        except (SettingsSessionWireError, asyncio.IncompleteReadError, OSError, TimeoutError):
+        except (
+            SettingsSessionWireError,
+            asyncio.IncompleteReadError,
+            OSError,
+            TimeoutError,
+        ) as error:
+            if error is publication_error:
+                raise
             raise SettingsSessionRefusedError from None
         finally:
             # Original FULL is physically terminal before cancellation releases its fence lease.

@@ -19,6 +19,8 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Final, Literal, Protocol, cast
 
 if TYPE_CHECKING:
+    from trader.sys.service.ollama_settings_registration import NativeOllamaSettingsRegistration
+    from trader.sys.service.ollama_settings_session import NativePeer
     from trader.sys.service.tool_intake import ToolIntake
 
 from trader.agent.brain.runtime import RUNNER_UID_OF, BrainRuntime, RuntimeRefusedError, Session
@@ -181,6 +183,7 @@ class CoreServer:
         ):
             raise ValueError("peer UIDs must be a nonempty subset of 0/1002/1003")
         self._brain_admin: BrainAdmin | None = None
+        self._ollama_settings: NativeOllamaSettingsRegistration | None = None
         self._hub = hub
         self._health = health
         self._path = path
@@ -200,6 +203,70 @@ class CoreServer:
         self._close_complete = False
         self._before_disposal: Callable[[], Awaitable[None]] | None = None
         self._dependents_registered = False
+
+    def bind_ollama_settings(self, owner: "NativeOllamaSettingsRegistration") -> None:
+        """Root supplies the actual borrowed Writer/fence owner before listen."""
+        if (
+            type(self) is not CoreServer
+            or self._ollama_settings is not None
+            or self._start_attempted
+            or self._closing
+        ):
+            raise ValueError("OLLAMA_SETTINGS_ORIGINAL_REGISTRATION_REQUIRED")
+        owner.require_current()
+        self._ollama_settings = owner
+
+    async def _ollama_settings_frame(
+        self,
+        frame: bytes,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        reader: asyncio.StreamReader,
+        writer: asyncio.StreamWriter,
+    ) -> bool:
+        from trader.sys.service.ollama_settings_session import (  # noqa: PLC0415 -- Closed optional ingress; no startup import or owner is inferred.
+            SettingsSessionRefusedError,
+            unavailable,
+        )
+        from trader_domain.canonical_json import loads_strict  # noqa: PLC0415
+        from trader_domain.ollama_settings_session import (  # noqa: PLC0415
+            SettingsStart,
+            SettingsUnavailable,
+            decode_packet,
+            packet_bytes,
+        )
+
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+        if type(value) is not dict or value.get("action") != "settings.ollama.start":
+            return False
+        if identity.uid != PORTAL_PEER_UID or peer_identity(native) != identity:
+            return True
+        start = decode_packet(frame)
+        if not isinstance(start, SettingsStart):
+            raise TypeError("OLLAMA_SETTINGS_START_REQUIRED")
+        owner = self._ollama_settings
+        if owner is None:
+            await unavailable(writer)
+            return True
+
+        def current() -> None:
+            if self._closing or self._ollama_settings is not owner:
+                raise ValueError("OLLAMA_SETTINGS_CORE_LIFETIME_ENDED")
+
+        try:
+            await owner.serve(
+                cast("NativePeer", native), reader, writer, start, shared_current=current
+            )
+        except SettingsSessionRefusedError:
+            if not self._closing and peer_identity(native) == identity:
+                writer.write(
+                    packet_bytes(
+                        SettingsUnavailable(action="settings.ollama.unavailable", reason="REFUSED")
+                    )
+                )
+                async with asyncio.timeout(WRITE_TIMEOUT_S):
+                    await writer.drain()
+        return True
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
@@ -417,20 +484,35 @@ class CoreServer:
             task.exception()  # Retain task/error/debt without an unobserved-task warning.
 
     async def _finish_close(self) -> None:
-        before, self._before_shutdown = self._before_shutdown, None
-        if before is not None:
-            before()
-        await self._close_owned()
-        dependent, self._before_disposal = self._before_disposal, None
-        if dependent is not None:
-            await dependent()
-        callback, self._owned_shutdown = self._owned_shutdown, None
-        if callback is not None:
-            callback()
-        after, self._after_quiescence = self._after_quiescence, None
-        if after is not None:
-            await after()
-        self._close_complete = True
+        settings = self._ollama_settings
+        if settings is not None:
+            settings.stop_admission()
+        try:
+            before, self._before_shutdown = self._before_shutdown, None
+            if before is not None:
+                before()
+            await self._close_owned()
+            if settings is not None:
+                settings.require_quiescent()
+            dependent, self._before_disposal = self._before_disposal, None
+            if dependent is not None:
+                await dependent()
+            callback, self._owned_shutdown = self._owned_shutdown, None
+            if callback is not None:
+                callback()
+            after, self._after_quiescence = self._after_quiescence, None
+            if after is not None:
+                await after()
+            self._close_complete = True
+        except BaseException as primary:
+            if settings is not None:
+                try:
+                    settings.raise_retained_failure()
+                except BaseException as secondary:
+                    raise primary from secondary
+            raise
+        if settings is not None:
+            settings.raise_retained_failure()
 
     async def _close_owned(self) -> None:
         self._closing = True
@@ -493,6 +575,8 @@ class CoreServer:
                 header = await reader.readexactly(FRAME_HEADER_BYTES)
                 size = frame_length(header)
                 frame = header + await reader.readexactly(size)
+            if await self._ollama_settings_frame(frame, identity, native, reader, writer):
+                return
             if await self._admin_frame(frame, identity, native, writer):
                 return
             try:

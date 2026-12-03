@@ -33,6 +33,7 @@ from trader_dash._device_state import (
     _State,
 )
 from trader_domain.clock import NS_PER_MS
+from trader_domain.ollama_settings_session import SettingsPairingEnvelope
 from trader_domain.portal_devices import (
     DEFAULT_DEVICE_POLICY,
     DEVICE_TOKEN_BYTES,
@@ -377,6 +378,38 @@ class DeviceCustody(_DeviceFiles):
             ):
                 return None
             return NativePairingSnapshot(
+                record=found.record,
+                policy=snapshot.state.policy,
+                custody_revision=snapshot.state.revision,
+                observed_ms=now,
+            )
+
+    def settings_pairing(self, token: str) -> SettingsPairingEnvelope | None:
+        """Original device facts for SETTINGS only, never a PROMO admission.
+
+        The existing reducing adapter must already own revocation and rotation.
+        Its persistent mode/debt is shared by every original custody object.
+        The actual HTTP issuer separately authenticates this same POST and binds
+        these facts to Core's one nonce/body/session before any FULL.
+        """
+        try:
+            digest = token_digest(token)
+        except ValueError:
+            return None
+        with self._guard():
+            snapshot = self._load()
+            now = self._now()
+            found = self._active(snapshot.state, digest, now)
+            if (
+                not snapshot.state.promotion_fencing
+                or not snapshot.state.promotion_current_source
+                or found is None
+                or found.promotion_rotation_revision is not None
+            ):
+                return None
+            return SettingsPairingEnvelope(
+                purpose="SETTINGS",
+                method="POST",
                 record=found.record,
                 policy=snapshot.state.policy,
                 custody_revision=snapshot.state.revision,

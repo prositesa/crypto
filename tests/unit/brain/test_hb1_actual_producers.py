@@ -41,7 +41,7 @@ from trader.agent.brain.pool import ForecastPool
 from trader.agent.brain.prompts import compile_discussion_call, compile_forecast_call
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.readviews import BrainReadProjection
-from trader.agent.brain.runtime import BrainJob, BrainRuntime
+from trader.agent.brain.runtime import BrainJob, BrainRuntime, CoreInvocationProducer
 from trader.config.brain_keys import AI_BOOK, MIN_GAP_KEYS, MODEL_KEYS, RAMP_KEYS, AiBook
 from trader.config.secret_scan import brain_output_has_secret, looks_like_prompt_secret
 from trader.config.settings import build_settings
@@ -51,6 +51,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain.brain_catalog import ProviderId, Role
 from trader_domain.brain_ensemble import EnsemblePolicy, OutcomeKind, RoleRouting
 from trader_domain.brain_ids import episode_id_of, request_id_of
+from trader_domain.brain_invocation import InvocationIntent
 from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
     AdminVerb,
@@ -69,6 +70,7 @@ from trader_domain.brain_specs import CLAUDE_SPEC, CODEX_SPEC
 from trader_domain.brain_wire import (
     BrainCallRequest,
     BrainCallResult,
+    BrainInvocationV1,
     BrainReason,
     LinkFrame,
     LinkVerb,
@@ -164,7 +166,12 @@ def native_answer(
     )
 
 
-async def activate_probes(given: ProducerWorld, accounts: dict[ProviderId, str]) -> None:
+async def activate_probes(
+    given: ProducerWorld,
+    accounts: dict[ProviderId, str],
+    *,
+    native_invocations: bool = False,
+) -> None:
     for provider, account in accounts.items():
         original = probe(given.clock, account=account)
         fields = original.request.model_dump(mode="python")
@@ -174,8 +181,14 @@ async def activate_probes(given: ProducerWorld, accounts: dict[ProviderId, str])
         )
         request = BrainCallRequest.model_validate(fields, strict=True)
         job = BrainJob(provider, request, None, None, 0, 0, None, "unit-echo")
+        if native_invocations:
+            job = replace(job, invocation=InvocationIntent.probe())
         future = given.runtime.submit(job)
-        await asyncio.wait_for(given.channels[provider].sent.get(), WAIT_S)
+        frame = await asyncio.wait_for(given.channels[provider].sent.get(), WAIT_S)
+        if native_invocations:
+            assert frame.verb is LinkVerb.CALL_INVOKE
+            assert isinstance(frame.body, BrainInvocationV1)
+            assert frame.body.request == request
         receipt = given.runtime.receive(
             given.sessions[provider],
             native_answer(given, provider, request, json.dumps({"ok": True, "echo": "unit-echo"})),
@@ -184,7 +197,7 @@ async def activate_probes(given: ProducerWorld, accounts: dict[ProviderId, str])
 
 
 @asynccontextmanager
-async def world(
+async def world(  # noqa: PLR0913, PLR0915 -- Optional clock/native opt-in shares this existing fixture's one owner and cleanup lifetime.
     tmp_path: Path,
     root: Path,
     *,
@@ -193,6 +206,8 @@ async def world(
     extra_rows: tuple[ConfigRow, ...] = (),
     initial_snapshots: bool = True,
     bind_paper_origin: bool = False,
+    clock: ManualClock | None = None,
+    native_invocations: bool = False,
 ) -> AsyncIterator[ProducerWorld]:
     providers = (P, Q) if mixed else (P,)
     model_rows = [
@@ -217,7 +232,7 @@ async def world(
         + extra_rows,
     )
     settings, models = snapshot(base)
-    clock = ManualClock(old.AT_NS)
+    clock = ManualClock(old.AT_NS) if clock is None else clock
     directory, settings_dir, pack_dir = (
         tmp_path / "journal",
         tmp_path / "settings",
@@ -249,6 +264,10 @@ async def world(
         if bind_paper_origin:
             runtime.bind_paper_origin_reader(files.current_paper_origin)
         owner, admin = status_data.bind_owner(runtime, base, files, root)
+        if native_invocations:
+            runtime.bind_invocations(
+                CoreInvocationProducer(journal, clock, publisher=owner.publisher)
+            )
         channels = {provider: Channel(journal) for provider in providers}
         cycle: BrainCycleEngine | None = None
         try:
@@ -294,7 +313,7 @@ async def world(
                 owner,
                 files,
             )
-            await activate_probes(given, accounts)
+            await activate_probes(given, accounts, native_invocations=native_invocations)
             if initial_snapshots:
                 snapshots(journal, clock, pack, old.MODEL)
             assert {route.provider_id for route in runtime.forecast_routes()} == set(providers)

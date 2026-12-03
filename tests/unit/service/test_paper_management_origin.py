@@ -18,7 +18,7 @@ import re
 from contextlib import ExitStack, contextmanager
 from dataclasses import dataclass, replace
 from decimal import Decimal
-from threading import Event
+from threading import Event, get_ident
 from traceback import extract_tb
 from types import SimpleNamespace
 from typing import TYPE_CHECKING, Any, cast
@@ -542,6 +542,46 @@ def _record_actual_configuration_observation(
     store = owner._origin.store
     core = store.core_writer
     original = store.observe_configuration
+    original_core_observation = core.observe_configuration
+    original_worker_observation = core._observe_configuration
+
+    def observed_worker(started: Event) -> tuple[int, int, int, int] | None:
+        writer = core._writer
+        note = {
+            "writer_missing": writer is None,
+            "on_writer_thread": get_ident() == core._owner,
+            "transaction_active": None if writer is None else writer.transaction_active,
+        }
+        actual = original_worker_observation(started)
+        if actual is None:
+            print(  # noqa: T201 -- Availability booleans only; forward the actual metadata job unchanged.
+                "P11-NORMAL-CONFIGURATION-WORKER " + json.dumps(note, sort_keys=True),
+                flush=True,
+            )
+        return actual
+
+    def observed_core(deadline_ns: int) -> tuple[int, int, int, int] | None:
+        # Snapshot only; do not wait, log or call the original operation under this lock.
+        with core._audit_metadata_lock:
+            before = {
+                "on_writer_thread": get_ident() == core._owner,
+                "closed": core._closed,
+                "write_jobs": core._write_jobs,
+                "scheduling_unknown": core._audit_scheduling_unknown,
+                "configuration_pending": (
+                    core._config_future is not None and not core._config_future.done()
+                ),
+                "configuration_started": (
+                    core._config_started is not None and core._config_started.is_set()
+                ),
+            }
+        actual = original_core_observation(deadline_ns)
+        if actual is None:
+            print(  # noqa: T201 -- Original scheduling facts only, not approval or a substituted result.
+                "P11-NORMAL-CONFIGURATION-CORE " + json.dumps(before, sort_keys=True),
+                flush=True,
+            )
+        return actual
 
     def observed(
         baseline: ConfigurationGeneration, *, deadline_ns: int
@@ -564,6 +604,8 @@ def _record_actual_configuration_observation(
             )
         return actual
 
+    monkeypatch.setattr(core, "_observe_configuration", observed_worker)
+    monkeypatch.setattr(core, "observe_configuration", observed_core)
     monkeypatch.setattr(store, "observe_configuration", observed)
 
 

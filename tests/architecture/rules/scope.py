@@ -143,7 +143,7 @@ NETWORK_CALL_NAMES = frozenset(
     }
 )  # fmt: skip
 # Modules that only the Phase 3 packages may not import (other packages of src/ use them for good
-# reasons: ``ctypes`` reads the console mode in the Vault and the volume flags in the Store). The
+# reasons: ``ctypes`` sets the Core process guard and reads the volume flags in the Store). The
 # import contract AR-D-06-WS bars the same module from ``trader.adapters.binance`` as well.
 PHASE_3_BARRED_MODULES = frozenset({"ctypes"})
 PHASE_3_PATH_PREFIXES = (
@@ -555,7 +555,6 @@ _PHASE_2 = "ARCHITECTURE AR-P-02"
 _TRANSPORT = "src/trader/adapters/base/transport"
 _ADAPTERS_BASE = "src/trader/adapters/base"
 _BINANCE = "src/trader/adapters/binance"
-_VAULT = "src/trader/admin/vault"
 
 # Phase 2 (AR-P-02, READ SIDE ONLY), approved by the user on 2026-10-09 (RD-Q-01). Every entry is
 # a capability the phase is documented to own; nothing here allows a way to place, cancel or
@@ -625,19 +624,8 @@ PHASE_2_GRANTS: tuple[Grant, ...] = (
         f"{_PHASE_2}; BX-DC-14, SECURITY SC-T13",
         "a property that reads the withdrawal flags an API key reports (no withdrawal exists)",
     ),
-    # --- the Vault and its commands: the only place a secret is read or a key is made ---
-    Grant(
-        f"{_VAULT}/keypairs.py", "SCOPE-CRED", "imports cryptography",
-        f"{_PHASE_2}; SECURITY SC-D03, RD-Q-28", "local Ed25519 key generation (public key only)",
-    ),
-    Grant(
-        f"{_VAULT}/console.py", "SCOPE-CRED", "imports getpass",
-        f"{_PHASE_2}; SECURITY SC-D03", "the hidden prompt: the only way a secret is typed in",
-    ),
-    Grant(
-        f"{_VAULT}/vault.py", "SCOPE-LATER", "class Vault",
-        f"{_PHASE_2}; GLOSSARY 2.2", "the Vault interface is a Phase 2 deliverable",
-    ),
+    # P6R-08 (SI9 single key custody) retired the Core Vault and its key and secret commands:
+    # their three rows are gone with the package; the keys live only in the SafeBox.
     # --- the command line: the production hosts, fixed in code, no option to change them ---
     Grant(
         "src/trader/admin/ctl/public_settings.py", "SCOPE-URL", "literal 'https://fapi.binance.com'",
@@ -661,7 +649,6 @@ PHASE_2_PACKAGES = frozenset(
         "trader.adapters.base",
         "trader.adapters.binance",
         "trader.admin.ctl",
-        "trader.admin.vault",
         "trader.sys.preflight",
     }
 )
@@ -1257,20 +1244,6 @@ RUNTIME_GRANTS: tuple[Grant, ...] = (
 )
 
 
-# L6 owns exactly one credential import. Q-SI3-1/A3 retains the CORE Linux vault
-# until SI9; this grants no SAFE_BOX import or other credential capability.
-LINUX_PORT_GRANTS: tuple[Grant, ...] = (
-    Grant(
-        "src/trader/admin/vault/fileformat.py",
-        "SCOPE-CRED",
-        "imports cryptography",
-        "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
-        "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02",
-        "AES-256-GCM sealing of the encrypted local vault",
-    ),
-)
-
-
 def apply_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[Violation]:
     """The findings that no grant names exactly. Order is kept."""
     return [finding for finding in findings if not any(grant.matches(finding) for grant in grants)]
@@ -1283,7 +1256,7 @@ def unused_grants(findings: list[Violation], grants: tuple[Grant, ...]) -> list[
 
 # Rules whose findings Phase 3 never grants: an order or position name, a credential or key
 # library, another process, a component of a later phase, and the private side of the exchange.
-# The Phase 2 rows of these rules (read of working orders, the Vault, the signer, the interfaces)
+# The Phase 2 rows of these rules (read of working orders, the signer, the interfaces)
 # are the only ones that exist; a test pins them one by one (tests/architecture/test_tripwires.py).
 RESTRICTED_GRANT_RULES = frozenset(
     {"SCOPE-TRADE", "SCOPE-CRED", "SCOPE-PROC", "SCOPE-LATER", "SCOPE-STREAM"}

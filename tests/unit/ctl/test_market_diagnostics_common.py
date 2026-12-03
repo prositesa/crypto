@@ -10,9 +10,9 @@ from dataclasses import replace
 
 import pytest
 
+from tests.unit.ctl.leak_support import canary
 from tests.unit.ctl.market_support import make_wiring, run_market_ctl
 from tests.unit.ctl.test_market_checks import bootstrap_facts, good_cross, history_report
-from tests.unit.vault.support import canary
 from trader.admin.ctl import market_history, market_observe
 from trader.admin.ctl.exit_codes import (
     EXIT_CHECK_FAILED,

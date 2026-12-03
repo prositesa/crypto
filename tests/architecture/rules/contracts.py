@@ -84,13 +84,13 @@ SEAM_FORBIDDEN = HTTP_LIBRARIES | TRANSPORT_IMPLEMENTATIONS
 WS_FORBIDDEN = WEBSOCKET_LIBRARIES | {WEBSOCKET_IMPLEMENTATION}
 # The safe box (.cache/si-design/PLAN.md conflict C28, section 4.9 TW3, task SI0): trader_safebox
 # imports no other project package (AR-SB-01), no other project package imports it (AR-SB-02), and
-# outside it nothing imports a signing or AEAD library or smtplib (AR-SB-03). The legacy signer and
-# vault of the core are not sources of AR-SB-03 until Phase 5 and LX L6 move them into the safe box
-# (NOT_YET_ENFORCED "AR-SB-03 legacy holders").
+# outside it nothing imports a signing or AEAD library or smtplib (AR-SB-03). The legacy signer of
+# the core is not a source of AR-SB-03 until Phase 5 moves it into the safe box (NOT_YET_ENFORCED
+# "AR-SB-03 legacy holders"); the legacy Core vault is gone (P6R-08, SI9 single key custody).
 SAFEBOX_PACKAGE = "trader_safebox"
 TRADER_PACKAGES = ROOT_PACKAGES - {SAFEBOX_PACKAGE}
 SIGNING_AND_MAIL_LIBRARIES = frozenset({"cryptography", "smtplib"})
-LEGACY_SIGNING_HOLDERS = frozenset({"trader.adapters.base.transport", "trader.admin.vault"})
+LEGACY_SIGNING_HOLDERS = frozenset({"trader.adapters.base.transport"})
 SB03_SOURCES = (
     (SATELLITES | {"trader_domain"})
     | (CORE_PACKAGES - {"trader.adapters", "trader.admin"})
@@ -694,12 +694,11 @@ NOT_YET_ENFORCED: tuple[Deferred, ...] = (
         "AR-SB-03 legacy holders",
         "SAFE BOX plan (.cache/si-design/PLAN.md) 4.9 TW3, C29; P5 AMENDMENT 5 E0",
         "Outside trader_safebox no module signs or seals: the legacy request signer "
-        "(trader.adapters.base.transport.signing) and the legacy vault (trader.admin.vault) "
-        "become sources of AR-SB-03 (with indirect imports checked) once they are gone.",
-        "Phase 5 (AR-P-05; P5 AMENDMENT 5: every signature moves into the safe box) and LX L6 "
-        "(the vault is built as trader_safebox/vault)",
-        "Both hold cryptography today (the Phase 2 read signer and vault); enforcing the rule on "
-        "them now would break the real tree, and the plans move them rather than the contract.",
+        "(trader.adapters.base.transport.signing) becomes a source of AR-SB-03 (with indirect "
+        "imports checked) once it is gone. The legacy Core vault is already gone (P6R-08).",
+        "Phase 5 (AR-P-05; P5 AMENDMENT 5: every signature moves into the safe box)",
+        "The Phase 2 read signer holds cryptography today; enforcing the rule on it now would "
+        "break the real tree, and the plan moves it rather than the contract.",
     ),
     Deferred(
         "PRV-02 provider credential files",

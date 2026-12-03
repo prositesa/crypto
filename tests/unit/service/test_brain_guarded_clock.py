@@ -24,8 +24,8 @@ if TYPE_CHECKING:
 
 from deploy.router import brain_startup_coordinator as image
 
-from trader.admin.vault.process_guard import guard_process
 from trader.sys.service import brain_installation as core
+from trader.sys.service.process_guard import guard_process
 
 _CHILD_TIMEOUT_S = 20.0
 _REPORT_CAP = 4096

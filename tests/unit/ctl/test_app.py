@@ -1,40 +1,27 @@
-"""The dispatcher: which words reach which handler, the usage text, and the key flow end to end.
+"""The dispatcher: which words reach which handler and the usage text.
 
-The ``key`` and ``secret`` handlers belong to the Vault package and are tested there; here the
-tests show that the dispatcher routes to them, never to the exchange, and that the whole path a
-user takes (make a key, store its id, read it back as a ready key) works through one command line.
+P6R-08 (SI9 single key custody): Core holds no key, vault or signing path, so the ``key`` and
+``secret`` groups and the signed ``exchange status`` are retired. Asking for any of them gets the
+usage (exit 2) and never reaches the wiring, the adapter or a key.
 """
-
-import io
 
 import pytest
 
-from tests.unit.ctl.support import LABEL, clean_wiring, run_ctl
-from tests.unit.vault.support import FakeConsole, canary
+from tests.unit.ctl.leak_support import canary
+from tests.unit.ctl.support import clean_wiring, run_ctl
 from trader.admin.ctl import app
-from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_USAGE
-from trader.admin.ctl.real_wiring import BinanceWiring, production_settings
-from trader.admin.vault.commands import CommandContext, command_registry
-from trader.admin.vault.keypairs import KeyManager
-from trader.admin.vault.memory import InMemoryVault
-from trader.admin.vault.scrub import Masker
-from trader_domain.clock import ManualClock
-from trader_domain.key_model import ExchangeKeyModel
-
-API_KEY_ID = "Z" * 40
-START_NS = 1_791_504_000 * 1_000_000_000
+from trader.admin.ctl.exit_codes import EXIT_USAGE
 
 
-def test_the_usage_lists_every_command_of_every_group() -> None:
+def test_the_usage_lists_every_keyless_command_and_no_retired_one() -> None:
     text = "\n".join(app.usage_lines())
-    for group, name in command_registry():
-        assert f"{group} {name}" in text
     assert "exchange ping" in text
-    assert "exchange status" in text
-    assert "--symbols" in text
     assert "--clock-samples" in text
-    assert "hidden prompt" in text
+    assert "market " in text
+    assert "risk " in text
     assert "exit codes: 0 all checks passed" in text
+    for retired in ("exchange status", "key generate", "key set-id", "secret set", "hidden prompt"):
+        assert retired not in text
 
 
 @pytest.mark.parametrize(
@@ -44,89 +31,34 @@ def test_the_usage_lists_every_command_of_every_group() -> None:
         ["unknown"],
         ["unknown", "command"],
         ["key"],
-        ["key", "frobnicate"],
+        ["key", "list"],
+        ["key", "generate", "binance_read"],
+        ["key", "set-id", "binance_read"],
         ["secret"],
+        ["secret", "list"],
+        ["secret", "set", "name"],
         ["exchange"],
         ["exchange", "frobnicate"],
         ["exchange", "ping", "extra"],
+        ["exchange", "status"],
+        ["exchange", "status", "--symbols", "BTCUSDT"],
+        ["--vault-key-fd", "3", "exchange", "ping"],
     ],
 )
-def test_an_unknown_command_line_prints_the_usage_and_exits_with_two(argv: list[str]) -> None:
-    wiring = clean_wiring(API_KEY_ID)
+def test_an_unknown_or_retired_command_line_prints_the_usage_and_exits_with_two(
+    argv: list[str],
+) -> None:
+    wiring = clean_wiring()
     result = run_ctl(argv, wiring)
     assert result.code == EXIT_USAGE
     assert result.stdout == ""
-    assert "exchange status" in result.stderr
-    assert wiring.events == []
-
-
-def test_the_usage_never_echoes_what_was_typed() -> None:
-    typed = canary("TYPED")
-    result = run_ctl([typed, typed], clean_wiring(API_KEY_ID))
-    assert result.code == EXIT_USAGE
-    assert typed not in result.everything
-
-
-def test_key_and_secret_commands_reach_the_vault_and_never_the_exchange() -> None:
-    wiring = clean_wiring(API_KEY_ID)
-    empty = run_ctl(["key", "list"], wiring)
-    assert (empty.code, empty.stdout.strip()) == (EXIT_OK, "No key pairs are stored.")
-    assert run_ctl(["secret", "list"], wiring).code == EXIT_OK
+    assert "exchange ping" in result.stderr
     assert wiring.events == []
     assert wiring.adapter.calls == []
 
 
-def _real(vault: InMemoryVault, clock: ManualClock) -> BinanceWiring:
-    return BinanceWiring(
-        keys=KeyManager(vault, clock),
-        vault=vault,
-        clock=clock,
-        masker=Masker(),
-        settings=production_settings(),
-        key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
-    )
-
-
-def test_the_user_path_from_a_new_key_to_a_ready_key() -> None:
-    vault = InMemoryVault()
-    clock = ManualClock(START_NS)
-    wiring = clean_wiring(API_KEY_ID)
-
-    generated = run_ctl(["key", "generate", LABEL], wiring, vault=vault, clock=clock)
-    assert generated.code == EXIT_OK
-    assert "BEGIN PUBLIC KEY" in generated.stdout
-    assert "BEGIN PRIVATE KEY" not in generated.everything
-    assert "not set" in run_ctl(["key", "list"], wiring, vault=vault, clock=clock).stdout
-
-    stored = run_ctl(
-        ["key", "set-id", LABEL], wiring, vault=vault, clock=clock, hidden=[API_KEY_ID, API_KEY_ID]
-    )
-    assert stored.code == EXIT_OK
-    assert API_KEY_ID not in stored.everything
-
-    listed = run_ctl(["key", "list"], wiring, vault=vault, clock=clock)
-    assert LABEL in listed.stdout
-    assert "not set" not in listed.stdout
-    assert API_KEY_ID not in listed.everything
-
-    info = _real(vault, clock).read_key(LABEL)
-    assert info.api_key_id == API_KEY_ID
-    assert info.fingerprint_sha256 in generated.stdout
-
-
-def test_status_through_the_real_wiring_stops_at_a_pair_without_an_id_and_builds_no_transport(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    def forbidden(*_args: object, **_kwargs: object) -> object:
-        raise AssertionError("a transport was created for a key that is not ready")
-
-    monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)
-    vault = InMemoryVault()
-    clock = ManualClock(START_NS)
-    run_ctl(["key", "generate", LABEL], clean_wiring(API_KEY_ID), vault=vault, clock=clock)
-    out, err = io.StringIO(), io.StringIO()
-    context = CommandContext.create(vault, clock, FakeConsole(), out, err)
-    code = app.run(context, _real(vault, clock), ["exchange", "status"])
-    assert code == EXIT_NOT_RUN
-    assert out.getvalue() == ""
-    assert f"key set-id {LABEL}" in err.getvalue()
+def test_the_usage_never_echoes_what_was_typed() -> None:
+    typed = canary("TYPED")
+    result = run_ctl([typed, typed], clean_wiring())
+    assert result.code == EXIT_USAGE
+    assert typed not in result.everything

@@ -721,8 +721,8 @@ class ProductionExecutionBootstrap:
                         ),
                         wait_for_dead_holder=True,
                     )
-                # Revocation cannot consume a fresh key descriptor after the
-                # original Store open has physically completed.
+                # A revoked owner reports UNKNOWN, never the keyless vault state,
+                # once the original Store open has physically completed.
                 state = "UNKNOWN" if self.closed_now() else vault.state()
                 return NativePreflight(schema, grade, state)
 

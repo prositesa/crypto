@@ -77,7 +77,7 @@ def test_production_factory_binds_actual_runtime_with_validated_registered_wait_
         return SimpleNamespace(gr_gid=os.getegid())
 
     monkeypatch.setattr(grp, "getgrnam", group)
-    ports = app.production_ports(settings, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+    ports = app.production_ports(settings, app.JsonLog(io.StringIO()))
     try:
         assert type(ports.store) is ExecutionStoreRuntime
         assert ports.store.journal_timeout_ms == 777
@@ -108,11 +108,11 @@ def test_missing_or_unchecked_configuration_is_refused_before_external_owners(
     with pytest.raises(
         (ConfigError, ValueError), match=r"exec.journal.db_timeout_ms|execution journal"
     ):
-        app.production_ports(malformed, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+        app.production_ports(malformed, app.JsonLog(io.StringIO()))
     assert not (base.bootstrap.data_path() / "core.db").exists()
 
 
-def test_main_missing_journal_configuration_is_78_and_closes_owned_descriptor(
+def test_main_missing_journal_configuration_is_78(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     base = configured(tmp_path)
@@ -120,14 +120,8 @@ def test_main_missing_journal_configuration_is_78_and_closes_owned_descriptor(
     values.pop("exec.journal.db_timeout_ms")
     malformed = Settings(base.bootstrap, MappingProxyType(values), base.versions)
     monkeypatch.setattr(app, "_load_configuration", lambda _arguments: malformed)
-    reader, writer = os.pipe()
-    try:
-        assert app.main(("--bootstrap", "synthetic", "--vault-key-fd", str(reader))) == 78
-        with pytest.raises(OSError, match="Bad file descriptor"):
-            os.fstat(reader)
-        assert json.loads(capsys.readouterr().out)["state"] == "CONFIGURATION_REFUSED"
-    finally:
-        os.close(writer)
+    assert app.main(("--bootstrap", "synthetic")) == 78
+    assert json.loads(capsys.readouterr().out)["state"] == "CONFIGURATION_REFUSED"
 
 
 def test_service_native_startup_logs_observed_schema_and_closes_writer_on_early_stop(

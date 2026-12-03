@@ -804,20 +804,6 @@ def test_a_near_prefix_is_not_a_forbidden_primitive(module: str, tmp_path: Path)
     assert set(run.verdicts.values()) == {KEPT}
 
 
-@pytest.mark.parametrize("module", ["ciphers.aead", "kdf.hkdf"])
-def test_the_primitive_contract_does_not_forbid_the_owned_admin_vault(
-    module: str, tmp_path: Path
-) -> None:
-    run = run_import_linter(
-        build_fixture_project(
-            tmp_path,
-            {"trader/admin/vault/owned.py": f"import cryptography.hazmat.primitives.{module}\n"},
-        )
-    )
-    assert run.returncode == 0, run.output
-    assert run.broken() == set()
-
-
 def test_the_legacy_signer_is_not_caught_by_a_broader_crypto_root_ban(tmp_path: Path) -> None:
     run = run_import_linter(
         build_fixture_project(

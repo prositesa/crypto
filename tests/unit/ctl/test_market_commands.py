@@ -13,6 +13,7 @@ from decimal import Decimal
 
 import pytest
 
+from tests.unit.ctl.leak_support import canary
 from tests.unit.ctl.market_support import (
     ScenarioMarketWiring,
     make_wiring,
@@ -22,7 +23,6 @@ from tests.unit.ctl.support import clean_wiring, run_ctl
 from tests.unit.domain.market_support import FETCHED_UTC_NS
 from tests.unit.marketcheck.support import healthy_facts, input_verdict, scored_verdict
 from tests.unit.marketdata.support import full_universe
-from tests.unit.vault.support import canary
 from trader.admin.ctl import app, market
 from trader.admin.ctl.exit_codes import (
     EXIT_CHECK_FAILED,
@@ -101,8 +101,8 @@ def test_the_usage_never_echoes_what_was_typed() -> None:
     assert wiring.events == []
 
 
-def test_the_vault_dispatcher_does_not_run_the_market_group() -> None:
-    wiring = clean_wiring("K" * 40)
+def test_the_exchange_dispatcher_does_not_run_the_market_group() -> None:
+    wiring = clean_wiring()
     result = run_ctl(["market", "universe"], wiring)
     assert result.code == EXIT_USAGE
     assert result.stdout == ""

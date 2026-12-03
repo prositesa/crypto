@@ -9,11 +9,11 @@ exchange host; only the SafeBox signs). Written by a non-author of the code unde
 Each producer runs the way the product runs it (its public entry or the service composition)
 with the spies of ``tests.hardening.h3.spies`` at every egress seam; the verdict is
 ``assert_contained``: zero non-GET, zero signed or keyed request, zero socket, zero frame on
-sbox.sock. The ctl ``exchange status`` preflight is the one producer that still signs GET reads
-with the program's own vault key: Q-SI3-1 (readme-answers 2026-10-23) keeps that vault until SI9,
-so its signed GET reads are stated explicitly (``signed_gets=True``), never a write.
+sbox.sock. P6R-08 (SI9 single key custody) retired the ctl ``exchange status`` preflight, the one
+producer that signed GET reads with the program's own vault key: Core holds no key, so asking for
+it now sends nothing at all.
 
-Driven here: ctl (exchange ping and the status preflight, market universe and the market check
+Driven here: ctl (exchange ping and the retired status, market universe and the market check
 runner, risk check with its public composition, every core.sock word), the portal's AdminApi as
 compose_admin builds it, Recon (the judge, and its E13 RepairExecutor's S7 PROTECT FIRST and S8
 ENTRY_GATE_CANCEL plus own-id cancels), Guard directly (KILL), the ordinary LIVE entry path with
@@ -42,7 +42,6 @@ from typing import TYPE_CHECKING, Final, cast
 
 import pytest
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
-from cryptography.hazmat.primitives.serialization import load_pem_public_key
 from pydantic import ValidationError
 
 from tests.architecture.rules.sources import label_of, parse_source, python_files
@@ -55,7 +54,6 @@ from tests.hardening.h3.spies import (
     EgressLog,
     assert_contained,
     install_tripwire,
-    is_signed,
     json_response,
     not_found,
 )
@@ -73,12 +71,11 @@ from tests.unit.ctl.fake_exchange import (
     COIN_M,
     FUTURES,
     PUBLIC_PATHS,
-    SIGNED_PATHS,
     SPOT,
     FakeExchange,
 )
+from tests.unit.ctl.leak_support import canary
 from tests.unit.ctl.risk_support import scenario_intent
-from tests.unit.ctl.support import LABEL
 from tests.unit.execution import test_plan as plan_cases
 from tests.unit.execution.e11_support import (
     TIMING,
@@ -117,7 +114,6 @@ from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_paper_brain_authority import published_authorities
 from tests.unit.service.test_tool_sock import NoDispatch
 from tests.unit.service.test_tool_sock import frame as tool_frame
-from tests.unit.vault.support import FakeConsole, canary
 from trader.adapters.base import license as base_license
 from trader.adapters.base.face_context import (
     BeforeSend,
@@ -146,12 +142,6 @@ from trader.adapters.base.transport import (
     TransportKind,
     TransportSettings,
 )
-from trader.adapters.base.transport.faults import (
-    FaultClass,
-    FaultPhase,
-    FaultReason,
-    TransportFault,
-)
 from trader.adapters.binance.budget import WeightBudget
 from trader.adapters.binance.license import SoftwareLiveLock
 from trader.adapters.binance.recon_reads import BinanceReconReads
@@ -159,7 +149,8 @@ from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.binance.trade_face import BinanceTradeFace
 from trader.admin.api.api import AdminApi, AdminPorts, ReadResult
 from trader.admin.ctl import app, core, risk_wiring
-from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED
+from trader.admin.ctl.exchange import ExchangeContext
+from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
 from trader.admin.ctl.market_real_wiring import PRODUCTION_STREAM_ORIGINS, BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketContext
 from trader.admin.ctl.marketcheck import runner as ctl_marketcheck
@@ -172,8 +163,6 @@ from trader.admin.ctl.real_wiring import (
     production_settings,
 )
 from trader.admin.ctl.risk import OfflineLimitsWiring, StreamConsole, run_risk
-from trader.admin.vault.commands import CommandContext
-from trader.admin.vault.memory import InMemoryVault
 from trader.config import phase_gate
 from trader.config.settings import Settings, build_settings
 from trader.execution.emergency import EmergencyProcedures
@@ -198,7 +187,6 @@ from trader_domain.exec_ids import ClientIdRole, Ownership, classify_client_id
 from trader_domain.exec_machine import TradeRecord, TradeState
 from trader_domain.exec_plan import DispatchPlan, plan_dispatch
 from trader_domain.guard_wire import GateEffect, GateOutcome, WriteRequest
-from trader_domain.key_model import ExchangeKeyModel
 from trader_domain.outcomes import OutcomeClass
 from trader_domain.recon_model import ReadSet, ReconVerdicts, RepairAction, RepairKind
 from trader_domain.risk_intent import IntentOrigin, RiskBook
@@ -505,7 +493,7 @@ def test_the_get_only_seam_refuses_a_method_override_header(header: str) -> None
         )
 
 
-# --- ctl exchange: ping and the status preflight on the PRODUCTION origins --------------------
+# --- ctl exchange: ping and the retired status on the PRODUCTION origins -----------------------
 
 
 def fake_exchange_answer(exchange: FakeExchange) -> Answer:
@@ -524,50 +512,23 @@ def fake_exchange_answer(exchange: FakeExchange) -> Answer:
     return answer
 
 
-def faulting_signed(answer: Answer) -> Answer:
-    """The signed reads end in a READ fault (the connection reset after the request left)."""
-
-    def faulted(request: HttpRequest) -> HttpResponse:
-        if is_signed(request):
-            raise TransportFault(
-                FaultPhase.READ,
-                FaultClass.RESET,
-                FaultReason.CONNECTION_RESET,
-                request.describe(),
-                "ConnectionResetError",
-            )
-        return answer(request)
-
-    return faulted
-
-
 class CtlWorld:
-    """The real ``BinanceWiring`` on the production settings, an in-memory Vault and key pair."""
+    """The real keyless ``BinanceWiring`` on the production settings (P6R-08: no key exists)."""
 
-    def __init__(self, monkeypatch: pytest.MonkeyPatch, *, fault_signed: bool = False) -> None:
+    def __init__(self, monkeypatch: pytest.MonkeyPatch) -> None:
         clock = SystemClock()
-        vault = InMemoryVault()
-        self.vault = vault  # the canary test reads the generated private key back from it
         self.out, self.err = io.StringIO(), io.StringIO()
-        self.context = CommandContext.create(vault, clock, FakeConsole(), self.out, self.err)
-        self.api_key_id = canary("KEYID")
-        generated = self.context.keys.generate(LABEL)
-        public_key = load_pem_public_key(generated.public_key_pem.encode("ascii"))
-        assert isinstance(public_key, Ed25519PublicKey)
-        self.context.keys.set_api_key_id(LABEL, self.api_key_id)
-        self.exchange = FakeExchange(clock=clock, public_key=public_key, api_key_id=self.api_key_id)
-        answer = fake_exchange_answer(self.exchange)
-        self.log = install_tripwire(
-            monkeypatch, faulting_signed(answer) if fault_signed else answer
+        self.context = ExchangeContext(
+            clock=clock, out=StreamSink(self.out), err=StreamSink(self.err)
         )
-        self.wiring = BinanceWiring(
-            keys=self.context.keys,
-            vault=vault,
+        self.exchange = FakeExchange(
             clock=clock,
-            masker=self.context.masker,
-            settings=production_settings(),
-            key_model=ExchangeKeyModel.SEPARATE_READ_TRADE,
-            transport_kind=TransportKind.STDLIB,
+            public_key=Ed25519PublicKey.from_public_bytes(bytes(32)),
+            api_key_id=canary("UNUSED"),
+        )
+        self.log = install_tripwire(monkeypatch, fake_exchange_answer(self.exchange))
+        self.wiring = BinanceWiring(
+            clock=clock, settings=production_settings(), transport_kind=TransportKind.STDLIB
         )
 
     def run(self, *argv: str) -> int:
@@ -589,22 +550,15 @@ def test_ctl_exchange_ping_sends_only_unsigned_gets_to_the_futures_origin(
     assert_contained(world.log)
 
 
-def test_ctl_exchange_status_preflight_signs_only_get_reads_and_writes_nothing(
+def test_ctl_exchange_status_is_retired_and_sends_nothing_signed_or_not(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     world = CtlWorld(monkeypatch)
-    code = world.run(*STATUS)
-    sent = world.log.sent_http()
-    signed = [row for row in sent if row.signed]
-    assert code in RAN
-    assert signed  # the Q-SI3-1 interim signed reads exist and are judged below
-    assert {row.method for row in sent} == {"GET"}
-    assert {row.origin for row in sent} <= set(ORIGIN_HOSTS)
-    assert {row.path for row in signed} <= SIGNED_PATHS
-    assert world.exchange.methods() == {"GET"}
-    assert all(record.signature_ok for record in world.exchange.signed_requests())
-    assert world.api_key_id not in world.out.getvalue() + world.err.getvalue()
-    assert_contained(world.log, signed_gets=True)
+    assert world.run(*STATUS) == EXIT_USAGE
+    assert world.log.sent_http() == []
+    assert world.exchange.requests == []
+    assert world.out.getvalue() == ""
+    assert_contained(world.log)
 
 
 # --- ctl market: the marketcheck listing checks over the real market composition --------------

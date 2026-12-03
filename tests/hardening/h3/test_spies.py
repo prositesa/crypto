@@ -13,6 +13,7 @@ spy that stopped installing never lets a self-test reach a venue.
 
 import asyncio
 import http.client
+import inspect
 import os
 import re
 import socket
@@ -31,6 +32,7 @@ from tests.hardening.h3.spies import (
     EgressLog,
     assert_contained,
     install_tripwire,
+    violations,
 )
 from trader.adapters.base.transport import TransportKind, factory
 from trader.adapters.base.transport.factory import create_transport as real_create_transport
@@ -272,7 +274,6 @@ def test_every_key_or_signature_header_marks_a_get_signed(header: str) -> None:
         assert log.rows[0].signed
         with pytest.raises(AssertionError, match="signed sent"):
             assert_contained(log)
-        assert_contained(log, signed_gets=True)
 
 
 @pytest.mark.parametrize("name", ["signature", "sign", "Signature"])
@@ -298,11 +299,16 @@ def test_through_the_spy_transport_only_the_unsigned_get_is_contained(
     assert [row.signed for row in log.rows] == [False, True]
     with pytest.raises(AssertionError, match="HTTP GET " + re.escape(FAPI)):
         assert_contained(log)
-    assert_contained(log, signed_gets=True)
 
 
-def test_a_non_get_row_is_a_violation_even_with_signed_gets_stated() -> None:
+def test_a_non_get_row_is_a_violation() -> None:
     log = EgressLog()
     log.http(_get(method="POST"), refused=False)
     with pytest.raises(AssertionError, match="HTTP POST"):
-        assert_contained(log, signed_gets=True)
+        assert_contained(log)
+
+
+def test_no_caller_can_state_signed_reads_any_more() -> None:
+    """P6R-08 (SI9 single key custody): Core signs nothing, so no signed GET is ever allowed."""
+    assert "signed_gets" not in inspect.signature(assert_contained).parameters
+    assert "signed_gets" not in inspect.signature(violations).parameters

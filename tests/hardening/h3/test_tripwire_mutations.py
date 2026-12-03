@@ -269,10 +269,6 @@ def test_m02_the_whole_src_guards_fail_on_a_write_in_recon(monkeypatch: pytest.M
         ("KR_GRANTS", "test_the_kraken_build_adds_exactly_its_pinned_restricted_grants"),
         ("EARLY_BRAIN_GRANTS", "test_the_early_brain_adds_exactly_its_pinned_restricted_grants"),
         (
-            "LINUX_PORT_GRANTS",
-            "test_linux_port_grants_are_exactly_the_single_literal_file_vault_import",
-        ),
-        (
             "RUNTIME_GRANTS",
             "test_linux_runtime_has_exact_local_network_grants_and_no_other_capability",
         ),

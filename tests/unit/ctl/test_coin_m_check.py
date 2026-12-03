@@ -22,24 +22,25 @@ grows a line past what a report may hold breaks one of them. The numbers are SYN
 
 import asyncio
 import re
-from collections.abc import Callable, Mapping
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
 from tests.unit.ctl import fake_exchange as fakes
-from tests.unit.ctl.fake_exchange import COIN_M, FUTURES, SIGNATURE_PARAM
+from tests.unit.ctl.fake_exchange import COIN_M, FUTURES
 from tests.unit.ctl.support import (
     COIN_M_CHECK,
     LEVERAGE_CHECK,
+    STATUS_KEY_ID,
     ScenarioAdapter,
     clean_facts,
     clean_wiring,
     new_clock,
     run_ctl,
     sqlite_record,
+    status_report,
     unknown_check_ids,
 )
 from tests.unit.ctl.world import World, world
@@ -50,7 +51,6 @@ from tests.unit.exchange_core.support import (
     make_coin_m_order,
     make_coin_m_position,
 )
-from tests.unit.vault.support import leaked_fragments
 from trader.adapters.base.transport import TransportKind
 from trader.admin.ctl import render
 from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_OK, EXIT_UNVERIFIED, exit_code_for
@@ -69,15 +69,16 @@ from trader_domain.outcomes import (
     classify_read_outcome,
 )
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 OP = "coin_m_holdings"
 NAMED = StatusOptions(symbols=("BTCUSDT", "ETHUSDT"))
-STATUS = ["exchange", "status", "--symbols", "BTCUSDT,ETHUSDT"]
 SEPARATE = ExchangeKeyModel.SEPARATE_READ_TRADE
 KINDS = [TransportKind.HTTPX2, TransportKind.STDLIB]
 FAIL_LINE = f"[FAIL]    {COIN_M_CHECK}"
 PASS_LINE = f"[PASS]    {COIN_M_CHECK}"
 UNKNOWN_LINE = f"[UNKNOWN] {COIN_M_CHECK}"
-KEY_ID = "CANARY-KEY-ID-7f3a9c1e"
 ASKED = "Whether the key's Enable Futures permission covers COIN-M is answered by this very read"
 
 
@@ -457,7 +458,7 @@ def test_the_check_sits_where_it_sat_before_and_the_ping_has_neither_check_nor_p
     )
     ids = [c.check_id for c in report.checks]
     assert ids.index(COIN_M_CHECK) == ids.index("BX-DC-13.foreign_state") + 1
-    wiring = clean_wiring(KEY_ID)
+    wiring = clean_wiring()
     ping = run_ctl(["exchange", "ping"], wiring)
     assert COIN_M_CHECK not in ping.stdout
     assert "BX-PROBE-23" not in ping.stdout
@@ -583,12 +584,10 @@ def test_with_a_cap_and_a_flat_coin_m_side_the_clean_report_passes() -> None:
     assert exit_code_for(run.report) == EXIT_OK
 
 
-def test_the_command_fails_with_exit_one_on_a_coin_m_position_and_lists_it() -> None:
-    wiring = clean_wiring(KEY_ID)
-    wiring.adapter.coin_m = make_coin_m_holdings(
-        positions=(make_coin_m_position("BTCUSD_PERP", "-3"),)
-    )
-    result = run_ctl(STATUS, wiring)
+def test_the_report_fails_with_exit_one_on_a_coin_m_position_and_lists_it() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.coin_m = make_coin_m_holdings(positions=(make_coin_m_position("BTCUSD_PERP", "-3"),))
+    result = status_report(adapter)
     flat = " ".join(result.stdout.split())
     assert result.code == EXIT_CHECK_FAILED
     assert FAIL_LINE in result.stdout
@@ -598,25 +597,25 @@ def test_the_command_fails_with_exit_one_on_a_coin_m_position_and_lists_it() -> 
     assert "1 position rows, 1 with a quantity; 0 working orders" in flat
     assert "BTCUSD_PERP" in result.stdout
     assert "PASSED" not in result.stdout
-    assert KEY_ID not in result.everything
+    assert STATUS_KEY_ID not in result.everything
 
 
-def test_the_command_fails_with_exit_one_on_a_coin_m_working_order() -> None:
-    wiring = clean_wiring(KEY_ID)
-    wiring.adapter.coin_m = make_coin_m_holdings(orders=(make_coin_m_order("ETHUSD_PERP", 9),))
-    result = run_ctl(STATUS, wiring)
+def test_the_report_fails_with_exit_one_on_a_coin_m_working_order() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.coin_m = make_coin_m_holdings(orders=(make_coin_m_order("ETHUSD_PERP", 9),))
+    result = status_report(adapter)
     assert result.code == EXIT_CHECK_FAILED
     assert FAIL_LINE in result.stdout
     assert "working orders: ETHUSD_PERP 1" in " ".join(result.stdout.split())
     assert "ETHUSD_PERP working order BOTH order 9" in " ".join(result.stdout.split())
 
 
-def test_the_command_ends_unknown_and_not_zero_when_the_coin_m_host_refuses_the_key() -> None:
-    wiring = clean_wiring(KEY_ID)
-    wiring.adapter.errors[OP] = ExchangeReadError(
+def test_the_report_ends_unknown_and_not_zero_when_the_coin_m_host_refuses_the_key() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.errors[OP] = ExchangeReadError(
         OP, classify_read_outcome(http_status=401, exchange_code=-2015)
     )
-    result = run_ctl([*STATUS, "--max-leverage", "3"], wiring)
+    result = status_report(adapter, max_leverage=3)
     assert result.code == EXIT_UNVERIFIED  # even with a cap, so nothing else is unknown
     assert unknown_check_ids(result.stdout) == {COIN_M_CHECK}
     assert UNKNOWN_LINE in result.stdout
@@ -658,148 +657,11 @@ def test_the_coin_m_section_cuts_a_long_list_with_a_count_and_prints_ascii_only(
 
 
 # --- through the whole program: real adapter, real transport, a fake exchange --------------------
-
-
-def _signatures(w: World) -> list[str]:
-    return [value for r in w.exchange.requests for key, value in r.query if key == SIGNATURE_PARAM]
+# P6R-08 retired the signed ``exchange status``; only the keyless ping still runs over sockets.
 
 
 def _coin_m_requests(w: World) -> list[fakes.Recorded]:
     return [r for r in w.exchange.requests if r.host == COIN_M]
-
-
-@pytest.mark.parametrize("kind", KINDS)
-def test_over_sockets_the_flat_side_is_read_signed_and_passes(kind: TransportKind) -> None:
-    with world(kind=kind) as w:
-        result = w.run(*STATUS)
-        assert result.code == EXIT_OK, result.stdout + result.stderr  # the cap is judged (R13)
-        assert PASS_LINE in result.stdout
-        assert "BX-PROBE-23 [ANSWERED]" in result.stdout
-        assert "ACCEPTED: the COIN-M host answered signed reads" in " ".join(result.stdout.split())
-        sent = _coin_m_requests(w)
-        assert [r.path for r in sent] == ["/dapi/v1/openOrders", "/dapi/v1/positionRisk"]
-        for record in sent:
-            assert record.method == "GET"
-            assert record.signature_ok  # the fake verified the Ed25519 signature of the query
-            assert record.timestamp_ok
-            assert record.has_key_header
-            assert [name for name, _ in record.query] == ["recvWindow", "timestamp", "signature"]
-        assert not [
-            r for r in w.exchange.requests if r.path.startswith("/dapi/") and r.host != COIN_M
-        ]
-        assert w.exchange.methods() == {"GET"}
-
-
-@pytest.mark.parametrize("kind", KINDS)
-def test_over_sockets_no_signature_and_no_key_id_reaches_the_output(kind: TransportKind) -> None:
-    with world(kind=kind) as w:
-        result = w.run(*STATUS)
-        coin_m_signatures = [
-            value for r in _coin_m_requests(w) for key, value in r.query if key == SIGNATURE_PARAM
-        ]
-        assert len(coin_m_signatures) == 2
-        everything = result.stdout + result.stderr
-        for signature in coin_m_signatures:
-            assert signature not in everything
-        assert w.api_key_id not in everything
-        assert not leaked_fragments(everything, [w.api_key_id, *_signatures(w)])
-
-
-def test_over_sockets_a_coin_m_position_fails_the_command_and_is_listed() -> None:
-    bodies = {"/dapi/v1/positionRisk": [fakes.coin_m_position_row("BTCUSD_PERP", "4")]}
-    with world(bodies=bodies) as w:
-        result = w.run(*STATUS)
-        assert result.code == EXIT_CHECK_FAILED
-        assert FAIL_LINE in result.stdout
-        assert "positions: BTCUSD_PERP BOTH 4" in " ".join(result.stdout.split())
-
-
-def test_over_sockets_a_hedge_mode_position_hides_in_no_row() -> None:
-    rows = [
-        fakes.coin_m_position_row("BTCUSD_PERP", "0", "BOTH"),
-        fakes.coin_m_position_row("BTCUSD_PERP", "0", "LONG"),
-        fakes.coin_m_position_row("BTCUSD_PERP", "-1", "SHORT"),
-    ]
-    with world(bodies={"/dapi/v1/positionRisk": rows}) as w:
-        result = w.run(*STATUS)
-        assert result.code == EXIT_CHECK_FAILED
-        assert "positions: BTCUSD_PERP SHORT -1" in " ".join(result.stdout.split())
-
-
-def test_over_sockets_a_coin_m_working_order_fails_the_command() -> None:
-    bodies = {"/dapi/v1/openOrders": [fakes.coin_m_order_row("ETHUSD_PERP", 77)]}
-    with world(bodies=bodies) as w:
-        result = w.run(*STATUS)
-        assert result.code == EXIT_CHECK_FAILED
-        assert "working orders: ETHUSD_PERP 1" in " ".join(result.stdout.split())
-
-
-def test_over_sockets_empty_answers_of_both_calls_pass() -> None:
-    bodies: dict[str, object] = {"/dapi/v1/openOrders": [], "/dapi/v1/positionRisk": []}
-    with world(bodies=bodies) as w:
-        result = w.run(*STATUS, "--max-leverage", "3")
-        assert result.code == EXIT_OK, result.stdout
-        assert "0 position rows, none with a quantity; no working order" in result.stdout
-
-
-def test_over_sockets_a_malformed_answer_is_unknown_and_the_probe_says_the_key_was_accepted() -> (
-    None
-):
-    with world(bodies={"/dapi/v1/positionRisk": [{"symbol": "BTCUSD_PERP"}]}) as w:
-        result = w.run(*STATUS, "--max-leverage", "3")
-        assert result.code == EXIT_UNVERIFIED
-        assert unknown_check_ids(result.stdout) == {COIN_M_CHECK}
-        flat = " ".join(result.stdout.split())
-        assert "BX-PROBE-23 [ANSWERED]" in result.stdout
-        assert "ACCEPTED at the HTTP level" in flat
-
-
-def _refuse_coin_m(
-    status: int, body: object
-) -> Callable[[str, str], tuple[int, object, dict[str, str]] | None]:
-    def responder(host: str, path: str) -> tuple[int, object, dict[str, str]] | None:
-        if host == COIN_M and path.startswith("/dapi/"):
-            return status, body, {}
-        return None
-
-    return responder
-
-
-def test_over_sockets_a_host_that_refuses_the_key_is_unknown_with_the_probe_refused() -> None:
-    refuse = _refuse_coin_m(401, {"code": -2015, "msg": "Invalid API-key, IP, or permissions."})
-    with world(responder=refuse) as w:
-        result = w.run(*STATUS, "--max-leverage", "3")
-        flat = " ".join(result.stdout.split())
-        assert result.code == EXIT_UNVERIFIED
-        assert unknown_check_ids(result.stdout) == {COIN_M_CHECK}
-        assert "BX-PROBE-23 [NOT_ACCEPTED]" in result.stdout
-        assert "REFUSED (code -2015)" in flat
-        assert ASKED in flat
-        assert [r.path for r in _coin_m_requests(w)] == [
-            "/dapi/v1/openOrders"
-        ]  # the second is spared
-        assert "[PASS]    BX-DC-13.api_trading_status" in result.stdout
-        assert "BX-PROBE-14 [ANSWERED]" in result.stdout  # the futures host accepted the key
-        assert w.api_key_id not in result.stdout + result.stderr
-
-
-def test_over_sockets_a_403_of_the_coin_m_host_is_unknown_and_never_flat() -> None:
-    with world(responder=_refuse_coin_m(403, {})) as w:
-        result = w.run(*STATUS, "--max-leverage", "3")
-        assert result.code == EXIT_UNVERIFIED
-        assert UNKNOWN_LINE in result.stdout
-        assert "BX-PROBE-23 [NOT_ACCEPTED]" in result.stdout
-        assert "WAF limit" in " ".join(result.stdout.split())
-
-
-def test_over_sockets_without_a_coin_m_host_configured_nothing_is_sent_there() -> None:
-    with world(coin_m=False) as w:
-        result = w.run(*STATUS, "--max-leverage", "3")
-        assert result.code == EXIT_UNVERIFIED
-        assert unknown_check_ids(result.stdout) == {COIN_M_CHECK}
-        assert "local:coin_m_origin_not_configured" in result.stdout
-        assert "BX-PROBE-23 [NOT_RUN]" in result.stdout
-        assert _coin_m_requests(w) == []
 
 
 def test_over_sockets_a_ping_never_asks_the_coin_m_host() -> None:

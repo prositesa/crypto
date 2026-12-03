@@ -16,7 +16,7 @@ import resource
 import sys
 
 sys.path.insert(0, sys.argv[1])
-from trader.admin.vault.process_guard import ProcessGuardError, guard_process
+from trader.sys.service.process_guard import ProcessGuardError, guard_process
 
 mode = sys.argv[2]
 canary = "guard-foreign-error-canary"

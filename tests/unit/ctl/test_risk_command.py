@@ -1210,13 +1210,13 @@ def test_main_reads_the_words_of_the_process_when_given_none(
     assert json.loads(capsys.readouterr().out)["status"] == "REGISTRY_DEFAULT"
 
 
-class _VaultBuiltError(AssertionError):
-    """The live forbidden secret-capable route was called."""
+class _ExchangeRouteError(AssertionError):
+    """The live forbidden ``exchange`` route was called."""
 
 
 def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
     """``main`` of ``trader.admin.ctl.entry``, run from its own source with the real ``risk`` and
-    ``market`` modules and live forbidden stand-ins for the secret-capable and market routes.
+    ``market`` modules and live forbidden stand-ins for the ``exchange`` and market routes.
     The separate native cold-process tests also run the actual entry/module paths."""
     tree = ast.parse(ENTRY.read_text(encoding="utf-8"))
     body: list[ast.stmt] = [
@@ -1224,9 +1224,9 @@ def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
     ]
     called: list[str] = []
 
-    def vault(_arguments: Sequence[str]) -> None:
-        called.append("_main_private")
-        raise _VaultBuiltError
+    def exchange_route(_arguments: Sequence[str]) -> None:
+        called.append("_main_exchange")
+        raise _ExchangeRouteError
 
     def market_route(_arguments: Sequence[str]) -> int:
         called.append("_main_market")
@@ -1237,7 +1237,7 @@ def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
         "Sequence": Sequence,
         "market": market,
         "risk": risk,
-        "_main_private": vault,
+        "_main_exchange": exchange_route,
         "EXIT_USAGE": EXIT_USAGE,
         "_main_market": market_route,
     }
@@ -1245,7 +1245,7 @@ def _entry_main() -> tuple[Callable[[list[str]], int], list[str]]:
     return cast("Callable[[list[str]], int]", namespace["main"]), called
 
 
-def test_entry_routes_the_risk_group_to_its_route_before_any_vault(
+def test_entry_routes_the_risk_group_to_its_route_before_the_exchange_route(
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     main, called = _entry_main()
@@ -1254,11 +1254,11 @@ def test_entry_routes_the_risk_group_to_its_route_before_any_vault(
     assert main(["risk", "bogus"]) == EXIT_USAGE
     assert "  risk limits [--limits FILE] [--json]" in capsys.readouterr().err.splitlines()
     assert called == []
-    # the stand-ins are live: the market group takes its route, any other group builds the Vault
+    # the stand-ins are live: the market group takes its route, any other group the exchange one
     assert main(["market", "universe"]) == EXIT_NOT_RUN
-    with pytest.raises(_VaultBuiltError):
+    with pytest.raises(_ExchangeRouteError):
         main(["key", "list"])
-    assert called == ["_main_market", "_main_private"]
+    assert called == ["_main_market", "_main_exchange"]
 
 
 def test_the_route_loads_no_vault_key_store_or_signing_code() -> None:

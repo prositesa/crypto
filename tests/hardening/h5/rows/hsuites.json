@@ -457,7 +457,7 @@
     "killing": [
       "tests/hardening/h3/test_tripwire_mutations.py::test_m03_a_trade_grant_row_in_any_table_fails_that_tables_pin"
     ],
-    "note": "In-suite: the mutant text is answered to the guard in memory (Path reads or an attribute patch, nothing on disk; MutantNotAppliedError on a missing anchor) and _assert_bites credits only an AssertionError of the named guard. Guard: each grant table's own pin (14 params), shown passing on the real table first."
+    "note": "In-suite: the mutant text is answered to the guard in memory (Path reads or an attribute patch, nothing on disk; MutantNotAppliedError on a missing anchor) and _assert_bites credits only an AssertionError of the named guard. Guard: each grant table's own pin (13 params; the L6 vault table retired at P6R-08), shown passing on the real table first."
   },
   {
     "id": "H3-M04",

@@ -14,7 +14,7 @@ import pytest
 from tests.unit.binance_read import fixtures
 from tests.unit.binance_read.rig import ScriptedRig, scripted_rig
 from tests.unit.binance_read.scripted import response
-from tests.unit.vault.support import STEP_1B_NS
+from tests.unit.ctl.leak_support import STEP_1B_NS
 from trader.adapters.binance import BinanceAdapter
 from trader.admin.ctl import render
 from trader.sys.preflight.facts import ReadFailure, describe_outcome

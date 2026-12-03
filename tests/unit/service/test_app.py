@@ -11,7 +11,7 @@ import sys
 import weakref
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
-from dataclasses import replace
+from dataclasses import fields, replace
 from pathlib import Path
 from threading import Event, get_ident
 from types import FrameType, SimpleNamespace
@@ -43,7 +43,6 @@ from trader.adapters.base.transport import PatternScrubber
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.admin.ctl.market_real_wiring import BinanceMarketWiring
 from trader.admin.ctl.market_wiring import MarketConfig, MarketRuntime
-from trader.admin.vault.scrub import Masker
 from trader.config.keys import PHASE_5_JOURNAL_KEYS, RUNTIME_HEARTBEAT_INTERVAL_S
 from trader.config.settings import Settings, build_settings, load_settings
 from trader.execution.engine import ExecEngine
@@ -457,6 +456,9 @@ def test_heartbeat_refuses_replacement_and_removes_only_own_partial(
         ("--bootstrap", "x", "--oops", "hidden"),
         ("--bootstrap", "x", "--vault-key-fd", "-1"),
         ("--bootstrap", "x", "--vault-key-fd", "True"),
+        ("--bootstrap", "x", "--vault-key-fd", "3"),
+        ("--vault-key-fd", "3", "--bootstrap", "x"),
+        ("--bootstrap", "x", "--bootstrap", "y"),
     ],
 )
 def test_cli_bad_arguments_are_config_refusals_without_echo(
@@ -468,19 +470,38 @@ def test_cli_bad_arguments_are_config_refusals_without_echo(
     assert "hidden" not in output
 
 
-def test_bad_bootstrap_closes_owned_descriptor(
-    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+def test_core_argv_accepts_the_bootstrap_alone() -> None:
+    """P6R-08 (SI9 single key custody): Core takes ``--bootstrap PATH`` and nothing else."""
+    assert app.parse_arguments(("--bootstrap", "/etc/trader/bootstrap.toml")) == app.Arguments(
+        Path("/etc/trader/bootstrap.toml")
+    )
+    assert [field.name for field in fields(app.Arguments)] == ["bootstrap"]
+    for words in (
+        ("--bootstrap", "x", "--vault-key-fd", "3"),
+        ("--vault-key-fd", "3", "--bootstrap", "x"),
+        ("--vault-key-fd", "3"),
+    ):
+        with pytest.raises(ValueError, match="invalid service arguments"):
+            app.parse_arguments(words)
+
+
+def test_a_key_descriptor_is_refused_before_composition_and_never_touched(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    settings_at(tmp_path)
+
+    def forbidden(*_args: object, **_kwargs: object) -> app.ServicePorts:
+        raise AssertionError("a key descriptor argument reached the composition")
+
+    monkeypatch.setattr(app, "production_ports", forbidden)
     reader, writer = os.pipe()
     try:
-        assert (
-            app.main(("--bootstrap", str(tmp_path / "missing"), "--vault-key-fd", str(reader)))
-            == 78
-        )
-        with pytest.raises(OSError, match="Bad file descriptor"):
-            os.fstat(reader)
+        bootstrap = str(tmp_path / "bootstrap.toml")
+        assert app.main(("--bootstrap", bootstrap, "--vault-key-fd", str(reader))) == 78
         assert "CONFIGURATION_REFUSED" in capsys.readouterr().out
+        os.fstat(reader)  # Core neither read nor closed a descriptor it does not own
     finally:
+        os.close(reader)
         os.close(writer)
 
 
@@ -490,7 +511,7 @@ def test_runtime_exception_is_75_and_never_prints_foreign_text(
     settings_at(tmp_path)
     events: list[str] = []
     ports = make_ports(events, fail_start=True, clock=SystemClock())
-    monkeypatch.setattr(app, "production_ports", lambda _settings, _descriptor, _log: ports)
+    monkeypatch.setattr(app, "production_ports", lambda _settings, _log: ports)
     assert app.main(("--bootstrap", str(tmp_path / "bootstrap.toml"))) == 75
     output = capsys.readouterr().out
     assert "TEMPORARY_REFUSAL" in output
@@ -538,31 +559,47 @@ def test_actual_public_factory_receives_same_settings_and_resolves_real_group(
     monkeypatch.setattr(BinanceMarketWiring, "production", production)
     # grp is an existing Linux owner, not a bootstrap numeric group override.
     monkeypatch.setattr(grp, "getgrnam", group)
-    ports = app.production_ports(settings, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+    ports = app.production_ports(settings, app.JsonLog(io.StringIO()))
     try:
         assert seen == [settings]
         assert ports.socket_gid == os.getegid()
         assert type(ports.wiring) is ProductionExecutionBootstrap
         assert isinstance(ports.wiring._public, BinanceMarketWiring)
         assert ports.bootstrap is ports.wiring
-        assert repr(ports.vault) == "<NativeVault>"
+        assert type(ports.vault) is app.KeylessVault
+        assert ports.vault.state() == app.KEYLESS_VAULT_STATE == "ABSENT"
     finally:
         ports.store.close()
         ports.vault.close()
 
 
-@pytest.mark.parametrize(
-    "marker", ["synthetic-private-sentinel-123456", "-----BEGIN PRIVATE KEY----- synthetic"]
-)
-def test_json_logs_use_the_existing_registered_custody_masker(marker: str) -> None:
+def test_json_logs_scrub_a_private_key_header_and_bind_no_custody_masker() -> None:
+    marker = "-----BEGIN PRIVATE KEY----- synthetic"
     stream = io.StringIO()
     log = app.JsonLog(stream)
-    masker = Masker()
-    masker.add(marker)
-    log.bind_masker(masker.mask)
+    assert not hasattr(log, "bind_masker")
     log.emit("unit", value=marker)
     assert marker not in stream.getvalue()
-    assert json.loads(stream.getvalue())["value"] == "***"
+    assert "synthetic" not in json.loads(stream.getvalue())["value"]
+
+
+def test_the_keyless_vault_reports_one_fixed_state_and_holds_nothing() -> None:
+    vault = app.KeylessVault()
+    assert vault.state() == vault.state() == "ABSENT"
+    vault.close()
+    assert vault.state() == "ABSENT"
+    assert repr(vault) == "<KeylessVault>"
+    assert not hasattr(app, "KeyDescriptor")
+    assert not hasattr(app, "NativeVault")
+
+
+def test_native_health_reports_the_same_keyless_vault_state_as_the_preflight() -> None:
+    """With the native bootstrap the Store grade stays UNKNOWN; the keyless vault does not."""
+    native = cast("ProductionExecutionBootstrap", object())
+    ports = replace(make_ports([]), vault=app.KeylessVault(), bootstrap=native)
+    health = app.HealthState(ports).read()
+    assert health.vault_state == app.KEYLESS_VAULT_STATE == "ABSENT"
+    assert health.store_state == "UNKNOWN"
 
 
 def test_heartbeat_directory_permission_change_refuses_before_replacing_record(
@@ -1206,8 +1243,8 @@ def test_native_default_public_reads_survive_missing_execution_without_effect_au
     monkeypatch.setattr(execution_bootstrap, "create_transport", http_factory)
     monkeypatch.setattr(execution_bootstrap, "create_stream_transport", stream_factory)
     monkeypatch.setattr(grp, "getgrnam", lambda _name: SimpleNamespace(gr_gid=os.getegid()))
-    ports = app.production_ports(settings, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
-    # Never open real credentials: the actual production vault is not assessed.
+    ports = app.production_ports(settings, app.JsonLog(io.StringIO()))
+    # The keyless vault port is replaced only to observe its assessment and close in the events.
     ports = replace(ports, vault=FakeVault(events, "KEY_MISSING"), brain_factory=None)
     assert type(ports.store) is ExecutionStoreRuntime
     assert type(ports.bootstrap) is ProductionExecutionBootstrap

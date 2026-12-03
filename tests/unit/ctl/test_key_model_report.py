@@ -1,12 +1,15 @@
-"""The status report, its exit code and the ctl output under each key model.
+"""The status report, its exit code and its rendered text under each key model.
 
 Rules under test (answer "Key model 2026-10-10"):
 
 * Under a single-key model the report carries ``BX-DC-14.key_model``, a WARN, always; under
   SEPARATE_READ_TRADE the check is absent and the report is the committed one.
-* Nothing silences the WARN: no fact, no option, no SQLite grade, no command-line flag.
+* Nothing silences the WARN: no fact, no option, no SQLite grade.
 * A WARN does not change the exit code: 0 only when every check passed, 1 on any FAIL, 3 on any
   UNKNOWN.
+
+P6R-08 (SI9 single key custody) retired the signed ``exchange status`` command; the report and its
+renderer are driven directly through ``support.status_report``.
 """
 
 import asyncio
@@ -16,27 +19,27 @@ from collections.abc import Mapping
 import pytest
 from pydantic import ValidationError
 
+from tests.unit.ctl.leak_support import STEP_1B_NS
 from tests.unit.ctl.support import (
+    STATUS_KEY_ID,
+    CtlResult,
     ScenarioAdapter,
-    ScenarioWiring,
     clean_facts,
-    clean_wiring,
     new_clock,
-    run_ctl,
     sqlite_record,
+    status_report,
     unknown_check_ids,
 )
 from tests.unit.exchange_core.support import make_position, restrictions_fields
-from tests.unit.vault.support import STEP_1B_NS, canary
-from trader.admin.ctl import exchange, render
+from trader.admin.ctl import render
 from trader.admin.ctl.exit_codes import (
     EXIT_CHECK_FAILED,
     EXIT_OK,
     EXIT_UNVERIFIED,
     exit_code_for,
 )
-from trader.admin.ctl.real_wiring import production_key_model
-from trader.admin.vault.commands import UsageError
+from trader.admin.ctl.public_settings import RegistryDefaults
+from trader.config.keys import SEC_EXCHANGE_KEY_MODEL
 from trader.store.grade import SqliteGrade
 from trader.sys.preflight import StatusOptions, run_exchange_status
 from trader.sys.preflight.model import CheckResult, CheckStatus, PreflightReport
@@ -53,8 +56,9 @@ FUTURES_ONLY = ExchangeKeyModel.SINGLE_KEY_FUTURES
 FULL = ExchangeKeyModel.SINGLE_KEY_FULL_TRADING
 SINGLE_KEY_MODELS = (FUTURES_ONLY, FULL)
 MODEL_CHECK = "BX-DC-14.key_model"
-STATUS = ["exchange", "status", "--symbols", "BTCUSDT,ETHUSDT"]
-API_KEY_ID = canary("KEYID")
+LEVERAGE_CAP = 5
+"""The cap that judges the leverage check of every report run here, so a clean account passes it
+(the retired command judged it against the limit set's caps, Phase 4 plan R13)."""
 
 COMMITTED_IDS = [
     "DP-HC05",
@@ -239,31 +243,6 @@ def test_the_options_of_a_status_run_offer_no_way_to_silence_anything() -> None:
             StatusOptions(**{name: True})  # type: ignore[arg-type]
 
 
-@pytest.mark.parametrize(
-    "arguments",
-    [
-        ["--silence-key-model"],
-        ["--no-warn"],
-        ["--quiet"],
-        ["--ignore-key-model"],
-        ["--accept-key-model"],
-        ["--accept-risk"],
-        ["--yes"],
-        ["--key-model", "SEPARATE_READ_TRADE"],
-        ["--key-model=SINGLE_KEY_FULL_TRADING"],
-        ["--key-model"],
-    ],
-)
-def test_the_command_line_has_no_flag_that_silences_or_changes_the_key_model(
-    arguments: list[str],
-) -> None:
-    with pytest.raises(UsageError):
-        exchange.parse_status_arguments(arguments)
-    result = run_ctl(["exchange", "status", *arguments], clean_wiring(API_KEY_ID))
-    assert result.code == 2
-    assert result.stdout == ""
-
-
 def test_the_runner_carries_the_model_into_the_run_and_the_report() -> None:
     for model in ExchangeKeyModel:
         adapter = ScenarioAdapter(new_clock())
@@ -328,18 +307,17 @@ def test_the_warns_of_a_single_key_report_do_not_hide_the_unknowns() -> None:
     assert {c.check_id for c in report.unknown} == UNREADABLE
 
 
-# --- the whole command, through ctl --------------------------------------------------------------
+# --- the whole rendered report ------------------------------------------------------------------
 
 
-def _wiring(model: ExchangeKeyModel, **flags: bool | None) -> ScenarioWiring:
-    wiring = clean_wiring(API_KEY_ID)
-    wiring.model = model
-    wiring.adapter.restrictions = _restrictions(**flags)
-    return wiring
+def _status(model: ExchangeKeyModel, **flags: bool | None) -> CtlResult:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.restrictions = _restrictions(**flags)
+    return status_report(adapter, model=model, max_leverage=LEVERAGE_CAP)
 
 
 def test_the_full_model_prints_its_section_its_warns_and_exits_zero() -> None:
-    result = run_ctl(STATUS, _wiring(FULL))
+    result = _status(FULL)
     out = result.stdout
     assert result.code == EXIT_OK  # a WARN passes; R13 judges the leverage cap
     assert "[FAIL]" not in out
@@ -361,11 +339,11 @@ def test_the_full_model_prints_its_section_its_warns_and_exits_zero() -> None:
     assert "Binance USD-M single-key status" in out
     assert "PASSED with WARN: 17 of 17 checks passed (13 PASS, 4 WARN)." in out
     assert unknown_check_ids(out) == frozenset()
-    assert API_KEY_ID not in result.everything
+    assert STATUS_KEY_ID not in result.everything
 
 
 def test_the_full_model_says_the_consequence_in_plain_words_in_the_report() -> None:
-    out = " ".join(run_ctl(STATUS, _wiring(FULL)).stdout.split())
+    out = " ".join(_status(FULL).stdout.split())
     assert "any process that can read the Vault can place orders at the exchange" in out
     assert "The software live lock (RD-Q-03) still refuses every order" in out
     assert "cannot be silenced" in out
@@ -429,7 +407,7 @@ def _section(out: str) -> str:
 
 @pytest.mark.parametrize("model", ExchangeKeyModel, ids=lambda model: model.value)
 def test_the_key_model_section_is_exactly_these_words(model: ExchangeKeyModel) -> None:
-    out = run_ctl(STATUS, _wiring(model)).stdout
+    out = _status(model).stdout
     assert _section(out) == SECTION[model]
 
 
@@ -438,7 +416,7 @@ def test_the_vault_and_live_lock_paragraph_is_in_the_section_of_a_single_key_mod
     model: ExchangeKeyModel,
 ) -> None:
     """Inside the section, not merely somewhere in the output (the check detail says it too)."""
-    section = _section(run_ctl(STATUS, _wiring(model)).stdout)
+    section = _section(_status(model).stdout)
     assert (VAULT_AND_LOCK in section) is model.is_single_key
     assert "Enable everything" not in section
     assert "is a PASS" not in section
@@ -448,9 +426,10 @@ def test_the_vault_and_live_lock_paragraph_is_in_the_section_of_a_single_key_mod
 def test_the_section_says_which_model_is_in_force_until_phase_5_and_that_no_switch_exists(
     model: ExchangeKeyModel,
 ) -> None:
-    section = _section(run_ctl(STATUS, _wiring(model)).stdout)
+    section = _section(_status(model).stdout)
     assert MODEL_IN_FORCE in section
-    assert production_key_model().value in MODEL_IN_FORCE  # the default named is the real default
+    default = RegistryDefaults().get(SEC_EXCHANGE_KEY_MODEL)
+    assert default.value in MODEL_IN_FORCE  # the default named is the real default
 
 
 @pytest.mark.parametrize(
@@ -459,20 +438,20 @@ def test_the_section_says_which_model_is_in_force_until_phase_5_and_that_no_swit
 def test_the_full_model_still_fails_withdrawals_internal_transfer_and_portfolio_margin(
     flag: str,
 ) -> None:
-    result = run_ctl(STATUS, _wiring(FULL, **{flag: True}))
+    result = _status(FULL, **{flag: True})
     assert result.code == EXIT_CHECK_FAILED
     assert result.stdout.count("[FAIL]") == 1
     assert f"[WARN]    {MODEL_CHECK}" in result.stdout
 
 
 def test_the_full_model_with_a_flag_the_exchange_did_not_send_is_unknown() -> None:
-    result = run_ctl(STATUS, _wiring(FULL, enable_margin=None))
+    result = _status(FULL, enable_margin=None)
     assert result.code == EXIT_UNVERIFIED
     assert "BX-DC-14.trading_scope" in unknown_check_ids(result.stdout)
 
 
 def test_the_futures_only_model_fails_what_it_does_not_allow_and_passes_futures() -> None:
-    result = run_ctl(STATUS, _wiring(FUTURES_ONLY))
+    result = _status(FUTURES_ONLY)
     assert result.code == EXIT_CHECK_FAILED
     failed = {line.split()[1] for line in result.stdout.splitlines() if line.startswith("  [FAIL]")}
     assert failed == {"BX-DC-14.no_withdrawal_or_transfer", "BX-DC-14.trading_scope"}
@@ -481,7 +460,7 @@ def test_the_futures_only_model_fails_what_it_does_not_allow_and_passes_futures(
 
 
 def test_the_full_model_with_futures_off_is_a_warn_not_information_and_exits_zero() -> None:
-    result = run_ctl(STATUS, _wiring(FULL, enable_futures=False))
+    result = _status(FULL, enable_futures=False)
     flat = " ".join(result.stdout.split())
     assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
@@ -494,8 +473,8 @@ def test_the_full_model_with_futures_off_is_a_warn_not_information_and_exits_zer
 
 
 def test_an_open_ip_rule_is_said_in_the_key_model_warning_and_changes_no_verdict() -> None:
-    closed = run_ctl(STATUS, _wiring(FULL, ip_restrict=True))
-    opened = run_ctl(STATUS, _wiring(FULL, ip_restrict=False))
+    closed = _status(FULL, ip_restrict=True)
+    opened = _status(FULL, ip_restrict=False)
     sentence = (
         "ipRestrict is false: the key works from any IP address. The private key stays in the "
         "Vault; an IP allow-list is optional."
@@ -512,7 +491,7 @@ def test_an_open_ip_rule_is_said_in_the_key_model_warning_and_changes_no_verdict
 def test_options_or_fix_trading_on_is_a_fail_with_exit_one(
     model: ExchangeKeyModel, flag: str
 ) -> None:
-    result = run_ctl(STATUS, _wiring(model, **{flag: True}))
+    result = _status(model, **{flag: True})
     assert result.code == EXIT_CHECK_FAILED
     assert "[FAIL]    BX-DC-14.other_trading_permissions" in result.stdout
 
@@ -521,7 +500,7 @@ def test_options_or_fix_trading_on_is_a_fail_with_exit_one(
 def test_options_or_fix_trading_on_under_the_full_model_is_a_warn_that_never_fails(
     flag: str,
 ) -> None:
-    result = run_ctl(STATUS, _wiring(FULL, **{flag: True}))
+    result = _status(FULL, **{flag: True})
     flat = " ".join(result.stdout.split())
     assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
@@ -536,8 +515,7 @@ def test_options_and_fix_flags_the_exchange_did_not_send_never_make_the_exit_cod
 ) -> None:
     """With the leverage cap named, nothing else is unread: an UNKNOWN here would show as exit 3."""
     flags = dict.fromkeys(USERS_KEY, False)
-    wiring = _wiring(model, **flags, enable_vanilla_options=None, enable_fix_api_trade=None)
-    result = run_ctl([*STATUS, "--max-leverage", "5"], wiring)
+    result = _status(model, **flags, enable_vanilla_options=None, enable_fix_api_trade=None)
     assert unknown_check_ids(result.stdout) == set()
     assert "[PASS]    BX-DC-14.other_trading_permissions" in result.stdout
     assert "enableVanillaOptions not reported (info: outside the core set)" in " ".join(
@@ -547,15 +525,12 @@ def test_options_and_fix_flags_the_exchange_did_not_send_never_make_the_exit_cod
 
 
 def test_the_futures_only_model_with_futures_off_is_a_warn_not_a_fail() -> None:
-    result = run_ctl(
-        STATUS,
-        _wiring(
-            FUTURES_ONLY,
-            enable_futures=False,
-            enable_spot_and_margin_trading=False,
-            enable_margin=False,
-            permits_universal_transfer=False,
-        ),
+    result = _status(
+        FUTURES_ONLY,
+        enable_futures=False,
+        enable_spot_and_margin_trading=False,
+        enable_margin=False,
+        permits_universal_transfer=False,
     )
     assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
@@ -564,7 +539,7 @@ def test_the_futures_only_model_with_futures_off_is_a_warn_not_a_fail() -> None:
 
 def test_the_separate_design_prints_its_section_and_no_key_model_check() -> None:
     clean = dict.fromkeys(USERS_KEY, False)
-    result = run_ctl(STATUS, _wiring(SEPARATE, **clean))
+    result = _status(SEPARATE, **clean)
     out = result.stdout
     assert result.code == EXIT_OK
     assert "KEY MODEL (sec.exchange_key.model)" in out
@@ -577,7 +552,7 @@ def test_the_separate_design_prints_its_section_and_no_key_model_check() -> None
 
 
 def test_the_separate_design_still_fails_the_users_key_on_all_three_checks() -> None:
-    result = run_ctl(STATUS, _wiring(SEPARATE))
+    result = _status(SEPARATE)
     assert result.code == EXIT_CHECK_FAILED
     assert result.stdout.count("  [FAIL]") == 3
     assert MODEL_CHECK not in result.stdout
@@ -591,7 +566,7 @@ def test_a_single_key_report_does_not_tell_the_user_to_use_a_reading_only_key(
     model: ExchangeKeyModel,
 ) -> None:
     for flags in ({}, dict.fromkeys(USERS_KEY, False), {"enable_futures": False}):
-        report = run_ctl(STATUS, _wiring(model, **flags)).stdout
+        report = _status(model, **flags).stdout
         # The whole output, probe answers included: the probe question no longer says "read key".
         out = " ".join(report.split()).lower()
         assert "read key" not in out

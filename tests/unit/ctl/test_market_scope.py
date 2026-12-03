@@ -299,20 +299,12 @@ def test_a_market_module_reads_no_environment_prints_nothing_and_asks_nothing(na
 
 
 @pytest.mark.parametrize("name", MARKET_MODULES)
-def test_a_market_module_never_names_the_vault_a_key_or_the_exchange_commands(name: str) -> None:
+def test_a_market_module_never_names_a_vault_a_key_or_the_exchange_commands(name: str) -> None:
     modules = imported(name)
-    vault = {item for item in modules if item.startswith("trader.admin.vault")}
-    assert vault <= {
-        "trader.admin.vault.scrub",
-        "trader.admin.vault.scrub.Emitter",
-        "trader.admin.vault.scrub.Masker",
-    }
+    assert not {item for item in modules if item.startswith("trader.admin.vault")}
     for forbidden in (
         "trader.admin.ctl.exchange",
         "trader.admin.ctl.wiring",
-        "trader.admin.vault.commands",
-        "trader.admin.vault.windows",
-        "trader.admin.vault.keypairs",
         "trader.adapters.base.interface",
         "trader.adapters.base.readonly",
     ):

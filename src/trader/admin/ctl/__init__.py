@@ -1,4 +1,4 @@
-"""The command line: key and secret commands, the read-only ``exchange`` and ``market`` commands.
+"""The command line: the keyless ``exchange``, ``market`` and ``risk`` commands.
 
 Owner document: ARCHITECTURE.md AR-P-02 and AR-R-01 (the satellite ``trader_ctl`` may import
     neither ``trader`` nor ``cryptography`` nor any vault module, AR-B-01-NOCRED, so until
@@ -8,17 +8,19 @@ Owner document: ARCHITECTURE.md AR-P-02 and AR-R-01 (the satellite ``trader_ctl`
     health check prints the name, the measured value and the fix), MARKET_INTELLIGENCE.md
     section 3 (the market data hub that the ``market`` commands run as diagnostic clients).
 Filled in: Phase 2 (AR-P-02). Phase 3 (AR-P-03) adds the ``market`` group, public data only. Phase 5
-    (AR-P-05) adds the minimal ``trader_ctl`` that forwards the same verbs over AdminApi.
+    (AR-P-05) adds the minimal ``trader_ctl`` that forwards the same verbs over AdminApi. Phase 6
+    (P6R-08, SI9 single key custody) retires the ``key`` and ``secret`` groups and the signed
+    ``exchange status``: Core holds no key, vault or signing path; the keys live in the SafeBox.
 
 Layout:
 
 * ``wiring``   the interface to the outside world (``ExchangeWiring``) that the commands use;
 * ``render``   plain-text rendering of the preflight reports (ASCII only, no secret);
-* ``exchange`` the ``exchange ping`` and ``exchange status`` commands and their exit codes;
-* ``app``      the dispatcher over the ``key``, ``secret`` and ``exchange`` groups (``run``) and
-               over the ``market`` group (``run_market``, a context with no Vault);
-* ``real_wiring`` and ``entry`` the composition root: the Vault, transport, Binance adapter (the
-               Linux port replaces the Windows vault by the encrypted file vault, task L6);
+* ``exchange`` the ``exchange ping`` command and its exit codes;
+* ``app``      the dispatcher over the ``exchange`` group (``run``) and over the ``market`` group
+               (``run_market``), both with a keyless context;
+* ``real_wiring`` and ``entry`` the composition root: the transport and the keyless Binance
+               adapter;
 * ``__main__`` runs ``python -I -m trader.admin.ctl <group> <command> ...`` (on the router through
                the root-only wrapper ``trader-ctl``, Linux port task L9).
 

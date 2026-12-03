@@ -2,8 +2,8 @@
 
 Owner document: the task of Phase 2 (AR-P-02: "exit code 0 only when every mandatory check
     passed; any failure or UNKNOWN is non-zero"), DEPLOYMENT_DESKTOP.md 8.3 (BLOCKER lines stop,
-    WARN lines allow), trader.admin.vault.commands (0 done, 1 refused or failed, 2 usage); the
-    Phase 4 plan of 2026-10-15, task R12 (the exit codes of ``risk check``).
+    WARN lines allow); the Phase 4 plan of 2026-10-15, task R12 (the exit codes of
+    ``risk check``).
 Filled in: Phase 2 (AR-P-02). Phase 4 (AR-P-04), task R12, added ``exit_code_for_verdict``.
 
 ========  ==============================================================================
@@ -14,9 +14,8 @@ Code      Meaning
 2         usage error: the arguments do not fit the command (nothing was done)
 3         nothing failed, but at least one check is UNKNOWN (a fact could not be read or
           the exchange did not say): not verified is never a pass
-4         the command could not run: no interactive console for ``exchange status``, the
-          read key is not ready, the Vault is unavailable or the adapter could not be built
-          (nothing was read)
+4         the command could not run: the adapter could not be built or an unexpected fault
+          stopped it (nothing was read)
 ========  ==============================================================================
 
 A script that wants "everything is fine" tests for 0 and nothing else. That is safe because every

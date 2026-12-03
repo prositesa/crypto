@@ -1,9 +1,9 @@
-"""``main`` routes the ``market`` group before the Windows Vault exists (Phase 3, task T16).
+"""``main`` routes the ``market`` group before the ``exchange`` route (Phase 3, task T16).
 
-Public market data needs no key, so the command line must not open the Credential Manager, build a
-key manager or ask for a console for it. Every door that could is replaced here by one that fails
-the test, and the transports of the real wiring are replaced too, so that nothing can reach the
-real exchange either.
+Public market data needs no key, and since P6R-08 (SI9 single key custody) the command line holds
+no key at all. The market route must not build the exchange dispatcher or its wiring: every door
+that could is replaced here by one that fails the test, and the transports of the real wiring are
+replaced too, so that nothing can reach the real exchange either.
 """
 
 import ast
@@ -18,7 +18,6 @@ from tests.unit.ctl.market_support import ScenarioMarketWiring, make_wiring
 from trader.admin.ctl import entry
 from trader.admin.ctl.exit_codes import EXIT_NOT_RUN, EXIT_OK, EXIT_UNVERIFIED, EXIT_USAGE
 from trader.admin.ctl.market_plan import universe_plan
-from trader.admin.vault.commands import CommandContext
 
 SUBPROCESS_TIMEOUT_S = 120
 
@@ -28,13 +27,10 @@ def forbidden(*_args: object, **_kwargs: object) -> object:
 
 
 @pytest.fixture(autouse=True)
-def no_vault_no_console_no_exchange(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Every door to the Vault, the console, the key and the real exchange fails the test."""
-    monkeypatch.setattr(entry, "production_vault", forbidden)
-    monkeypatch.setattr(entry, "production_console", forbidden)
+def no_exchange_route_and_no_exchange(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Every door to the exchange route and the real exchange fails the test."""
+    monkeypatch.setattr(entry, "_main_exchange", forbidden)
     monkeypatch.setattr(entry, "production_exchange_wiring", forbidden)
-    monkeypatch.setattr(entry, "guard_process", forbidden)
-    monkeypatch.setattr(CommandContext, "create", forbidden)
     monkeypatch.setattr("trader.admin.ctl.real_wiring.create_transport", forbidden)
     monkeypatch.setattr("trader.admin.ctl.market_real_wiring.create_transport", forbidden)
     monkeypatch.setattr("trader.admin.ctl.market_real_wiring.create_stream_transport", forbidden)
@@ -46,7 +42,7 @@ def use_scenario(monkeypatch: pytest.MonkeyPatch, **kwargs: object) -> ScenarioM
     return wiring
 
 
-def test_a_market_command_runs_without_the_vault_the_key_or_the_console(
+def test_a_market_command_runs_without_the_exchange_route(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     wiring = use_scenario(monkeypatch, candles=False)
@@ -68,7 +64,7 @@ def test_the_check_runs_the_same_way(
     assert wiring.events[:2] == ["market_settings", "runtime"]
 
 
-def test_a_usage_error_never_reaches_the_vault_either(
+def test_a_usage_error_never_reaches_the_exchange_route_either(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     use_scenario(monkeypatch)
@@ -114,7 +110,7 @@ def test_a_bad_configuration_is_exit_four_before_anything_is_printed_or_sent(
     assert captured.err == "error: bad configuration (ValueError); nothing was sent\n"
 
 
-def test_the_market_group_is_routed_before_the_vault_is_built_in_the_source() -> None:
+def test_the_market_group_is_routed_before_the_exchange_route_in_the_source() -> None:
     tree = ast.parse(Path(entry.__file__).read_text(encoding="utf-8"))
     main = next(
         node for node in ast.walk(tree) if isinstance(node, ast.FunctionDef) and node.name == "main"
@@ -126,15 +122,15 @@ def test_the_market_group_is_routed_before_the_vault_is_built_in_the_source() ->
         and isinstance(node.value, ast.Call)
         and getattr(node.value.func, "id", "") == "_main_market"
     )
-    vault = next(
+    exchange = next(
         node.lineno
         for node in ast.walk(main)
-        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_main_private"
+        if isinstance(node, ast.Call) and getattr(node.func, "id", "") == "_main_exchange"
     )
-    assert routed < vault
+    assert routed < exchange
 
 
-def test_python_dash_m_ctl_market_with_a_bad_word_prints_the_usage_and_builds_no_vault() -> None:
+def test_python_dash_m_ctl_market_with_a_bad_word_prints_the_usage() -> None:
     env = {key: value for key, value in os.environ.items() if key != "PYTHONUTF8"}
     result = subprocess.run(
         [sys.executable, "-m", "trader.admin.ctl", "market", "bogus"],
@@ -167,7 +163,7 @@ def test_python_dash_m_ctl_market_with_a_bad_word_prints_the_usage_and_builds_no
         (["market", "bootstrap"], "MARKET BOOTSTRAP"),
     ],
 )
-def test_the_new_market_commands_run_without_the_vault_the_key_or_the_console(
+def test_the_new_market_commands_run_without_the_exchange_route(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     argv: list[str],
@@ -191,7 +187,7 @@ def test_the_new_market_commands_run_without_the_vault_the_key_or_the_console(
         ["market", "bootstrap", "--scope", "everything"],
     ],
 )
-def test_a_usage_error_of_the_new_commands_never_reaches_the_vault_either(
+def test_a_usage_error_of_the_new_commands_never_reaches_the_exchange_route_either(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str], argv: list[str]
 ) -> None:
     wiring = use_scenario(monkeypatch)

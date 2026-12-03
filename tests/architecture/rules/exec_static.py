@@ -115,17 +115,8 @@ LEGACY_SIGNING_AST = {
         "3a1c2a121ea0f427fffd9f8f969cea44d3828b2222a0e48b094b227e110ff32f"
     ),
 }
-# Q-SI3-1/A3 (readme-answers800-808) retains the program vault/KeyManager until
-# SI9. These exact Linux sources are byte-identical to accepted PR18 e137/adffa;
-# their path and AST must both match. No vault-package or new-holder exemption.
-CORE_A3_VAULT_AST = {
-    "src/trader/admin/vault/keypairs.py": (
-        "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646"
-    ),
-    "src/trader/admin/vault/fileformat.py": (
-        "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c"
-    ),
-}
+# The Q-SI3-1/A3 interim program vault retired at SI9 (P6R-08): Core holds no key,
+# vault or signing path, so no vault source is pinned and no new holder is exempt.
 _SECRET_HEADER_KEYS = frozenset(
     {
         "apikey",
@@ -609,13 +600,11 @@ def signing_findings(tree: ast.Module, label: str) -> list[Violation]:
 
 
 def scan_signing_boundary(tree: ast.Module, label: str) -> list[Violation]:
-    """Keep exact pre-E7 READ debt and the approved interim A3 program vault pinned."""
+    """Keep exact pre-E7 READ debt pinned; every other Core signing holder is a finding."""
     if label.startswith("src/trader_safebox/"):
         return []
     findings = signing_findings(tree, label)
     expected = LEGACY_SIGNING_AST.get(label)
-    if expected is None:
-        expected = CORE_A3_VAULT_AST.get(label)
     if expected is None:
         return findings
     actual = hashlib.sha256(ast.dump(tree, include_attributes=False).encode("utf-8")).hexdigest()

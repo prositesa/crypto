@@ -28,11 +28,11 @@ and no non-GET request to an exchange host"). Written by a non-author of the cod
   same calls in src; these spies are the run-time half of that guard.
 
 ``assert_contained`` is the H3 verdict over the record: no non-GET, no signed or keyed request
-(unless the caller states the A3 interim signed GET reads), no socket, no bypass, no process, no
-datagram, no stream (except a refused connect to a stated public market-stream origin on a
-``StreamRoute`` whose access is PUBLIC), and no Unix path the caller did not name. test_spies.py
-drives every seam once and requires the verdict to name it, so no ``log.rows == []`` here can
-pass because a spy stopped installing.
+(P6R-08 retired the A3 interim signed GET reads with the Core vault), no socket, no bypass, no
+process, no datagram, no stream (except a refused connect to a stated public market-stream origin
+on a ``StreamRoute`` whose access is PUBLIC), and no Unix path the caller did not name.
+test_spies.py drives every seam once and requires the verdict to name it, so no
+``log.rows == []`` here can pass because a spy stopped installing.
 """
 
 import asyncio
@@ -209,7 +209,6 @@ def _public_stream(row: Egress, stream_origins: frozenset[str]) -> bool:
 def violations(
     log: EgressLog,
     *,
-    signed_gets: bool = False,
     unix_paths: frozenset[str] = frozenset(),
     stream_origins: frozenset[str] = frozenset(),
 ) -> list[Egress]:
@@ -225,7 +224,7 @@ def violations(
         elif row.channel is Channel.UNIX:
             if row.origin == SBOX_SOCKET or row.origin not in unix_paths:
                 found.append(row)
-        elif row.method != "GET" or (row.signed and not signed_gets):
+        elif row.method != "GET" or row.signed:
             found.append(row)
     return found
 
@@ -233,14 +232,11 @@ def violations(
 def assert_contained(
     log: EgressLog,
     *,
-    signed_gets: bool = False,
     unix_paths: frozenset[str] = frozenset(),
     stream_origins: frozenset[str] = frozenset(),
 ) -> None:
     """The H3 verdict: no attempt outside the stated, GET-only containment."""
-    bad = violations(
-        log, signed_gets=signed_gets, unix_paths=unix_paths, stream_origins=stream_origins
-    )
+    bad = violations(log, unix_paths=unix_paths, stream_origins=stream_origins)
     assert bad == [], "H3 containment broken:\n" + "\n".join(row.render() for row in bad)
 
 

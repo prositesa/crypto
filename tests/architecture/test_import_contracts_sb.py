@@ -4,8 +4,8 @@ tests/architecture/test_import_contracts.py proves, for every contract of
 tests/architecture/rules/contracts.py, that its options are the documented ones and that its own
 fixture breaks it alone. This file adds what is particular to AR-SB-01, AR-SB-02 and AR-SB-03:
 the doors each one closes (directly and through a third module), and that the sources of AR-SB-03
-together with its two documented legacy holders cover every package of the tree, so a new package
-cannot escape the rule unnoticed.
+together with its one documented legacy holder (the Core vault retired at P6R-08) cover every
+package of the tree, so a new package cannot escape the rule unnoticed.
 """
 
 import ast
@@ -81,7 +81,7 @@ def test_the_own_modules_of_the_containers_import_no_signing_or_mail_library() -
 
 def test_the_legacy_holders_really_hold_cryptography_and_are_deferred() -> None:
     """The exemption is not vacuous: each holder imports cryptography today, and the deferral
-    names the phase that moves it (Phase 5, LX L6)."""
+    names the phase that moves it (Phase 5)."""
     for holder in sorted(LEGACY_SIGNING_HOLDERS):
         directory = SRC_ROOT / holder.replace(".", "/")
         modules = {

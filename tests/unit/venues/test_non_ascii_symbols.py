@@ -26,7 +26,7 @@ from tests.unit.domain.market_support import make_record
 from trader.adapters.base.transport.encoding import encode_query
 from trader.adapters.binance.market_client import _checked_symbol
 from trader.adapters.binance.stream_names import BinanceStreamCatalog
-from trader.admin.ctl.exchange import parse_status_arguments
+from trader.admin.ctl.preflight import StatusOptions
 from trader.config import ConfigError, IssueKind, build_settings
 from trader.config import keys as k
 from trader_domain.contract_family import ContractFamily, ContractVenue
@@ -95,9 +95,10 @@ def test_a_stream_name_lower_cases_only_the_ascii_part() -> None:
     assert catalog.build_book_ticker("哈基米USDT") == "哈基米usdt@bookTicker"
 
 
-def test_the_exchange_status_command_accepts_both_names() -> None:
-    parsed = parse_status_arguments(["--symbols", ",".join(NAMES)])
-    assert parsed.options.symbols == NAMES
+def test_the_status_preflight_options_accept_both_names() -> None:
+    # The signed ctl ``exchange status`` retired with the Core vault (P6R-08); its options model
+    # remains the typed reader of a traded-symbol scope.
+    assert StatusOptions(symbols=NAMES).symbols == NAMES
 
 
 # --- refused, by name: the configuration key universe.active_set ---------------------------------

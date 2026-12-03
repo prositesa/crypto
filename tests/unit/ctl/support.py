@@ -2,14 +2,16 @@
 
 Every exchange value is SYNTHETIC: it reuses the hand-typed builders of
 ``tests.unit.exchange_core.support`` (shaped after research/binance.md, no number captured from an
-exchange). Nothing here talks to a network, a Vault of the user or the host clock.
+exchange). Nothing here talks to a network, a key of the user or the host clock.
 """
 
+import asyncio
 import io
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
+from tests.unit.ctl.leak_support import STEP_1B_NS
 from tests.unit.exchange_core.support import (
     AS_OF_NS,
     SYNTHETIC_TIME_MS,
@@ -24,14 +26,16 @@ from tests.unit.exchange_core.support import (
     restrictions_fields,
     symbol_config_fields,
 )
-from tests.unit.vault.support import STEP_1B_NS, FakeConsole
 from trader.adapters.base.capabilities import AdapterCapabilities
+from trader.adapters.base.readonly import ReadOnlyAdapterView
 from trader.admin.ctl import app
-from trader.admin.ctl.wiring import KeyNotReadyError, ReadKeyInfo
-from trader.admin.vault.commands import CommandContext
-from trader.admin.vault.memory import InMemoryVault
-from trader.admin.vault.vault import Vault
+from trader.admin.ctl.exchange import ExchangeContext
+from trader.admin.ctl.exit_codes import exit_code_for
+from trader.admin.ctl.output import StreamSink
+from trader.admin.ctl.render import status_report_lines
+from trader.admin.ctl.wiring import ReadKeyInfo
 from trader.store.grade import SqliteGrade, SqliteGradeRecord
+from trader.sys.preflight import StatusOptions, run_exchange_status
 from trader.sys.preflight.facts import ExchangeFacts, ReadFailure
 from trader_domain.clock import (
     NS_PER_MS,
@@ -68,8 +72,8 @@ NO_READ_IN_PHASE_2: frozenset[str] = frozenset()
 and the COIN-M side were such checks until their reads existed (``BX-DC-13.api_trading_status``,
 ``BX-DC-13.coinm_flat``); the name stays so that a test says "nothing is unread" in one place."""
 LEVERAGE_CHECK = "BX-DC-13.leverage_cap"
-"""Judged against the limit set's caps by ``exchange status`` (Phase 4 plan R13), or against
-``--max-leverage``; UNKNOWN only in a report built with neither (``StatusOptions()`` alone)."""
+"""Judged against the caps a status report is handed (Phase 4 plan R13); UNKNOWN only in a report
+built with none (``StatusOptions()`` alone)."""
 COIN_M_CHECK = "BX-DC-13.coinm_flat"
 """The COIN-M side is flat (two signed reads on the COIN-M host, BX-ACC-01)."""
 _UNKNOWN_LINE = re.compile(r"^\s*\[UNKNOWN\]\s+(\S+)", re.MULTILINE)
@@ -243,31 +247,13 @@ def key_info(api_key_id: str, *, label: str = LABEL) -> ReadKeyInfo:
 
 @dataclass
 class ScenarioWiring:
-    """A synthetic ``ExchangeWiring``. ``events`` is the order in which the commands used it."""
+    """A synthetic keyless ``ExchangeWiring``. ``events`` is the order in which it was used."""
 
     adapter: ScenarioAdapter
-    api_key_id: str
     public: ScenarioAdapter | None = None
-    key_error: BaseException | None = None
     adapter_error: BaseException | None = None
-    grade: SqliteGradeRecord | BaseException = field(default_factory=sqlite_record)
     events: list[str] = field(default_factory=list)
     clock_samples: list[int | None] = field(default_factory=list)
-    model: ExchangeKeyModel = ExchangeKeyModel.SEPARATE_READ_TRADE
-    """The key model in force. The original design is the default here on purpose: it keeps every
-    pre-existing command test a regression test of SEPARATE_READ_TRADE; a test of another model
-    names it."""
-
-    def key_model(self) -> ExchangeKeyModel:
-        """The key model in force."""
-        return self.model
-
-    def read_key(self, label: str) -> ReadKeyInfo:
-        """The read key's public facts, or the injected refusal."""
-        self.events.append(f"read_key:{label}")
-        if self.key_error is not None:
-            raise self.key_error
-        return key_info(self.api_key_id, label=label)
 
     def public_adapter(self, *, clock_samples: int | None = None) -> ScenarioAdapter:
         """The keyless adapter."""
@@ -277,25 +263,6 @@ class ScenarioWiring:
             raise self.adapter_error
         return self.public if self.public is not None else self.adapter
 
-    def read_adapter(self, label: str) -> ScenarioAdapter:
-        """The keyed adapter."""
-        self.events.append(f"read_adapter:{label}")
-        if self.adapter_error is not None:
-            raise self.adapter_error
-        return self.adapter
-
-    def sqlite_grade(self) -> SqliteGradeRecord:
-        """The injected grade, or raise the injected error."""
-        self.events.append("sqlite_grade")
-        if isinstance(self.grade, BaseException):
-            raise self.grade
-        return self.grade
-
-
-def not_ready(text: str = "no key pair labelled binance_read") -> KeyNotReadyError:
-    """A refusal like the real wiring raises."""
-    return KeyNotReadyError(text)
-
 
 @dataclass
 class CtlResult:
@@ -304,8 +271,6 @@ class CtlResult:
     code: int
     stdout: str
     stderr: str
-    context: CommandContext
-    console: FakeConsole
 
     @property
     def everything(self) -> str:
@@ -314,27 +279,47 @@ class CtlResult:
 
 
 def run_ctl(
-    argv: Sequence[str],
-    wiring: ScenarioWiring,
-    *,
-    vault: Vault | None = None,
-    hidden: Sequence[str] = (),
-    visible: Sequence[str] = (),
-    clock: ManualClock | None = None,
-    interactive: bool = True,
+    argv: Sequence[str], wiring: ScenarioWiring, *, clock: ManualClock | None = None
 ) -> CtlResult:
     """Run one command line of the ctl through ``app.run`` with the given wiring."""
-    console = FakeConsole(hidden=list(hidden), visible=list(visible), interactive=interactive)
     out, err = io.StringIO(), io.StringIO()
-    context = CommandContext.create(
-        vault if vault is not None else InMemoryVault(),
-        clock if clock is not None else wiring.adapter.clock,
-        console,
-        out,
-        err,
+    context = ExchangeContext(
+        clock=clock if clock is not None else wiring.adapter.clock,
+        out=StreamSink(out),
+        err=StreamSink(err),
     )
     code = app.run(context, wiring, list(argv))
-    return CtlResult(code, out.getvalue(), err.getvalue(), context, console)
+    return CtlResult(code, out.getvalue(), err.getvalue())
+
+
+STATUS_SYMBOLS = ("BTCUSDT", "ETHUSDT")
+"""The traded symbols of the status report runs (the former ``--symbols BTCUSDT,ETHUSDT``)."""
+STATUS_KEY_ID = "SYNTHETIC-READ-KEY-ID"
+
+
+def status_report(
+    adapter: ScenarioAdapter,
+    *,
+    model: ExchangeKeyModel = ExchangeKeyModel.SEPARATE_READ_TRADE,
+    symbols: tuple[str, ...] = STATUS_SYMBOLS,
+    max_leverage: int | None = None,
+) -> CtlResult:
+    """Run and render the status preflight library over ``adapter``; no command is involved.
+
+    P6R-08 (SI9 single key custody) retired the signed ``exchange status`` command; the library's
+    runner, report and renderer remain, and these tests drive them directly: the adapter in the
+    read-only view, a passing SQLite grade, ``max_leverage`` as the one cap of every family (None:
+    no cap, the leverage check is UNKNOWN), the exit code of ``exit_code_for``.
+    """
+    record = sqlite_record()
+    options = StatusOptions(symbols=symbols, max_leverage=max_leverage)
+    run = asyncio.run(
+        run_exchange_status(
+            ReadOnlyAdapterView(adapter), adapter.clock, options, lambda: record, model
+        )
+    )
+    lines = status_report_lines(run, key_info(STATUS_KEY_ID))
+    return CtlResult(exit_code_for(run.report), "\n".join(lines) + "\n", "")
 
 
 def new_clock() -> ManualClock:
@@ -342,9 +327,9 @@ def new_clock() -> ManualClock:
     return ManualClock(STEP_1B_NS, start_monotonic_ns=MONOTONIC_START_NS)
 
 
-def clean_wiring(api_key_id: str) -> ScenarioWiring:
+def clean_wiring() -> ScenarioWiring:
     """A wiring over a clean account on a fresh clock."""
-    return ScenarioWiring(adapter=ScenarioAdapter(new_clock()), api_key_id=api_key_id)
+    return ScenarioWiring(adapter=ScenarioAdapter(new_clock()))
 
 
 def ok_offset(**overrides: object) -> OffsetEstimate:

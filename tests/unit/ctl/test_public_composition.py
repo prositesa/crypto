@@ -17,6 +17,7 @@ from tests.conftest import PROJECT_ROOT
 from trader.admin.ctl.output import StreamSink
 from trader.admin.ctl.public_settings import RegistryDefaults, production_read_settings
 from trader.config import keys
+from trader.config.secret_scan import REDACTED
 
 
 def _fresh(code: str) -> Any:
@@ -62,6 +63,9 @@ def test_public_dependency_imports_load_no_credentials_in_a_fresh_interpreter(mo
         (["risk", "limits"], 0),
         (["risk", "bogus"], 2),
         (["market", "--vault-key-fd", "3"], 2),
+        (["--vault-key-fd", "3", "exchange", "ping"], 2),
+        (["key", "list"], 2),
+        (["exchange", "status"], 2),
     ],
 )
 def test_actual_public_entry_and_module_routes_load_no_custody_or_read_a_key_fd(
@@ -71,8 +75,7 @@ def test_actual_public_entry_and_module_routes_load_no_custody_or_read_a_key_fd(
         "import io,json,os,runpy,sys\n"
         "from trader.admin.ctl import entry\n"
         "def forbidden(*args,**kwargs): raise AssertionError('public custody operation')\n"
-        "entry.guard_process=forbidden\n"
-        "entry.production_vault=forbidden\n"
+        "assert not hasattr(entry,'guard_process') and not hasattr(entry,'production_vault')\n"
         "os.read=forbidden\n"
         "out,err=io.StringIO(),io.StringIO()\n"
         "sys.stdout,sys.stderr=out,err\n"
@@ -195,16 +198,17 @@ def test_former_composition_roots_reexport_the_same_public_helpers() -> None:
 
 
 @pytest.mark.parametrize(
-    "line",
-    ["ordinary public line", "-----BEGIN PUBLIC KEY-----", "-----BEGIN RSA PRIVATE KEY-----"],
+    ("line", "printed"),
+    [
+        ("ordinary public line", "ordinary public line"),
+        ("-----BEGIN PUBLIC KEY-----", "-----BEGIN PUBLIC KEY-----"),
+        ("-----BEGIN RSA PRIVATE KEY-----", REDACTED),
+    ],
 )
-def test_public_output_keeps_the_empty_masker_behavior(line: str) -> None:
-    from trader.admin.vault.scrub import Emitter, Masker  # noqa: PLC0415 - compatibility oracle only
-
-    old, new = io.StringIO(), io.StringIO()
-    Emitter(old, Masker()).line(line)
+def test_public_output_redacts_only_a_private_pem_header(line: str, printed: str) -> None:
+    new = io.StringIO()
     StreamSink(new).line(line)
-    assert new.getvalue() == old.getvalue()
+    assert new.getvalue() == printed + "\n"
 
 
 def test_native_static_positions_are_seeded_by_the_same_native_owner_before_genesis() -> None:

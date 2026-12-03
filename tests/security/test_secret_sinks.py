@@ -10,8 +10,8 @@ import pytest
 
 from tests.conftest import PROJECT_ROOT
 from trader.adapters.base.transport.scrub import SECRET_FIELD_NAMES, SECRET_HEADER_NAMES
-from trader.admin.vault.vaultkey import VaultKey
 from trader.obs.sink_scanner import REDACTED, SecretFinding, SecretKind, redact_text, scan_text
+from trader_safebox.vault.vaultkey import VaultKey
 
 _RAW = bytes([255]) * 32
 _B64 = base64.b64encode(_RAW).decode("ascii")
@@ -25,7 +25,7 @@ def _base64url(value: bytes) -> str:
 
 
 def _tvk1_text(value: bytes) -> str:
-    """The documented key text: tvk1.<43 base64url>.<6-character check> (vaultkey.py)."""
+    """The documented key text: tvk1.<43 base64url>.<6-character check> (SafeBox vaultkey.py)."""
     check = hashlib.sha256(b"trader-vault/1/check" + value).digest()[:4]
     return "tvk1." + _base64url(value) + "." + _base64url(check)
 
@@ -78,7 +78,7 @@ CANARIES = (
 
 
 def test_the_tvk1_canary_is_the_documented_key_text() -> None:
-    """The canary is a key the vault itself accepts, so the scanner is tested on the real shape."""
+    """The canary is a key the SafeBox vault accepts, so the scanner is tested on the real shape."""
     assert len(_TVK1) == 55
     assert _TVK1.count(".") == 2
     with VaultKey.parse(_TVK1) as key:

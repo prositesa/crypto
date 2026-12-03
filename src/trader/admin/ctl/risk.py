@@ -37,8 +37,8 @@ verified is never a pass); 4 the command could not run (the limit set of the reg
 be built, or an unexpected fault; only its type name is shown).
 
 The group builds no Vault, reads no key, signs nothing and sends nothing. ``main`` is its route:
-two masked output streams of its own (``StreamConsole``; nothing of ``trader.admin.vault`` is
-imported) and the offline wiring, then ``run_risk``. A test runs it in a fresh interpreter and
+two masked output streams of its own (``StreamConsole``; no credential module is imported) and
+the offline wiring, then ``run_risk``. A test runs it in a fresh interpreter and
 lists what it loaded: no Vault, key, store, adapter or signing module. ``trader.admin.ctl.entry``
 routes the group there before it builds a Vault. The limits come from
 ``LimitsWiring.limit_values`` (the registry defaults, the values in force until Phase 5 stores

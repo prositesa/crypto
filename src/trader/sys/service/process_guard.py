@@ -1,8 +1,9 @@
-"""Protect a secret-capable Linux process before it takes custody of any key.
+"""Harden the Linux Core process before it imports its production composition.
 
-Owner: Linux port L6, SECURITY and Q-SI3-1/A3. Public market/risk routes remain
-outside the vault package. Both protected composition roots call this guard
-before importing their credential backend or reading a delivered key.
+Owner: Linux port L6/L8 and SECURITY; P6R-08 (SI9 single key custody) moved this guard here from
+the retired Core vault package, behaviour unchanged. Core holds no exchange key; the guard still
+keeps its memory out of core dumps and ptrace-style reads. The guarded Core entry and its selfcheck
+call it first.
 """
 
 import ctypes

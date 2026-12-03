@@ -347,11 +347,11 @@ def test_recv_window_inside_the_documented_range_is_written_into_the_query(windo
     assert f"recvWindow={window}&" in signer.sign(read_request()).target()
 
 
-# --- adapting the Vault's signer -----------------------------------------------------------------
+# --- adapting a raw signer -----------------------------------------------------------------------
 
 
 class RawVaultLikeSigner:
-    """The shape of ``trader.admin.vault.Ed25519Signer``: bytes in, raw signature bytes out."""
+    """The shape of a key owner's raw signer (``RawSigner``): bytes in, raw signature bytes out."""
 
     def __init__(self, key: Ed25519PrivateKey) -> None:
         self._key = key

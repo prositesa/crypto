@@ -1,48 +1,21 @@
-"""Linux L8 metadata selfcheck: registry, bootstrap, public schema and vault modes only.
+"""Linux L8 metadata selfcheck: process guard, registry, bootstrap and its Unix IPC path only.
 
-No vault content is opened, no delivered descriptor is accepted and no key is
-requested. Presence/mode success does not prove decryption or account readiness.
+Core holds no exchange key, vault or signing path (P6R-08, SI9 single key custody: the keys live
+only in the SafeBox), so nothing here looks for a vault. No delivered descriptor is accepted and no
+key is requested. Success does not prove account readiness.
 """
 
-import os
-import stat
 import sys
 from collections.abc import Sequence
-from pathlib import Path
-from typing import Final
 
 from trader.config.settings import Settings
-
-_DIRECTORY_MODE: Final = 0o700
-_FILE_MODE: Final = 0o600
+from trader.sys.service.process_guard import guard_process
 
 
-def _vault_metadata(directory: Path) -> bool:
-    if directory.resolve(strict=True) != directory:
-        return False
-    uid = os.geteuid()
-    for parent in (*reversed(directory.parents), directory):
-        info = parent.lstat()
-        if not stat.S_ISDIR(info.st_mode) or info.st_uid not in (0, uid) or info.st_mode & 0o022:
-            return False
-    info = directory.lstat()
-    if info.st_uid != uid or stat.S_IMODE(info.st_mode) != _DIRECTORY_MODE:
-        return False
-    primary = (directory / "vault.tv1").lstat()
-    return (
-        stat.S_ISREG(primary.st_mode)
-        and primary.st_uid == uid
-        and stat.S_IMODE(primary.st_mode) == _FILE_MODE
-        and primary.st_nlink == 1
-    )
-
-
-def check(settings: Settings, *, vault_directory: Path) -> bool:
-    """Observe metadata without touching a key or claiming native decryption success."""
+def check(settings: Settings) -> bool:
+    """Observe the bootstrap's Unix IPC path without touching a key."""
     try:
-        if settings.bootstrap.ipc_socket_path() is None:
-            return False
-        return _vault_metadata(vault_directory)
+        return settings.bootstrap.ipc_socket_path() is not None
     except (OSError, ValueError):
         return False
 
@@ -57,15 +30,12 @@ def _configuration(words: tuple[str, ...]) -> Settings:
 
 
 def main(arguments: Sequence[str] | None = None) -> int:
-    from trader.admin.vault.process_guard import guard_process  # noqa: PLC0415 -- Before custody imports.
-
     try:
         guard_process()
-        from trader.admin.vault.production import VAULT_DIRECTORY  # noqa: PLC0415
         from trader.sys.service.app import JsonLog  # noqa: PLC0415
 
         words = tuple(sys.argv[1:]) if arguments is None else tuple(arguments)
-        good = check(_configuration(words), vault_directory=Path(VAULT_DIRECTORY))
+        good = check(_configuration(words))
     except Exception:  # noqa: BLE001 -- Selfcheck emits no foreign exception or argument text.
         sys.stdout.write('{"event":"selfcheck","state":"REFUSED"}\n')
         return 1

@@ -67,7 +67,7 @@ def test_actual_app_paper_ioc_and_same_store_reopen_with_original_brain_health( 
     monkeypatch.setattr(grp, "getgrnam", lambda _name: SimpleNamespace(gr_gid=os.getegid()))
     monkeypatch.setattr(type(settings.bootstrap), "tool_socket_path", lambda _config: None)
     log = app.JsonLog(io.StringIO())
-    ports = app.production_ports(settings, app.KeyDescriptor(None), log)
+    ports = app.production_ports(settings, log)
     assert isinstance(ports.bootstrap, ProductionExecutionBootstrap)
     assert isinstance(ports.clock, SystemClock)
     assert isinstance(ports.store, ExecutionStoreRuntime)

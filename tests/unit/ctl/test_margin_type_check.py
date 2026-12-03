@@ -16,20 +16,18 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from tests.unit.ctl.leak_support import STEP_1B_NS
 from tests.unit.ctl.support import (
     NO_READ_IN_PHASE_2,
     ScenarioAdapter,
-    ScenarioWiring,
     clean_facts,
-    clean_wiring,
     new_clock,
     read_failure,
-    run_ctl,
     sqlite_record,
+    status_report,
     unknown_check_ids,
 )
 from tests.unit.exchange_core.support import account_config_fields, symbol_config_fields
-from tests.unit.vault.support import STEP_1B_NS, canary
 from trader.adapters.base.interface import ReadDiagnostics, UnknownValue
 from trader.admin.ctl.exit_codes import (
     EXIT_CHECK_FAILED,
@@ -53,7 +51,8 @@ from trader_domain.key_model import ExchangeKeyModel
 BTC = "BTCUSDT"
 ETH = "ETHUSDT"
 SEPARATE = ExchangeKeyModel.SEPARATE_READ_TRADE
-STATUS = ["exchange", "status", "--symbols", f"{BTC},{ETH}"]
+LEVERAGE_CAP = 5
+"""The cap that judges the leverage check of the rendered reports, so a clean account passes it."""
 MARGIN_LINE_PASS = f"[PASS]    {CHECK_MARGIN_TYPE}"
 MARGIN_LINE_UNKNOWN = f"[UNKNOWN] {CHECK_MARGIN_TYPE}"
 ADVICE = (
@@ -351,10 +350,10 @@ def test_crossed_changes_no_verdict_of_the_status_report() -> None:
     assert margin.status is CheckStatus.PASS
 
 
-def test_a_crossed_account_gives_exit_zero_through_the_command_and_prints_the_values() -> None:
-    wiring = clean_wiring(canary("KEYID"))
-    wiring.adapter.symbol_rows = _configs({BTC: "CROSSED", ETH: "CROSSED"})
-    result = run_ctl(STATUS, wiring)
+def test_a_crossed_account_gives_exit_zero_in_the_rendered_report_and_prints_the_values() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.symbol_rows = _configs({BTC: "CROSSED", ETH: "CROSSED"})
+    result = status_report(adapter, symbols=(BTC, ETH), max_leverage=LEVERAGE_CAP)
     assert result.code == EXIT_OK
     assert "[FAIL]" not in result.stdout
     assert MARGIN_LINE_PASS in result.stdout
@@ -364,10 +363,10 @@ def test_a_crossed_account_gives_exit_zero_through_the_command_and_prints_the_va
 
 
 def test_a_crossed_account_with_a_real_failure_exits_one_for_that_failure_only() -> None:
-    wiring = clean_wiring(canary("KEYID"))
-    wiring.adapter.symbol_rows = _configs({BTC: "CROSSED", ETH: "CROSSED"})
-    wiring.adapter.config = AccountConfig(**account_config_fields(dual_side_position=True))
-    result = run_ctl(STATUS, wiring)
+    adapter = ScenarioAdapter(new_clock())
+    adapter.symbol_rows = _configs({BTC: "CROSSED", ETH: "CROSSED"})
+    adapter.config = AccountConfig(**account_config_fields(dual_side_position=True))
+    result = status_report(adapter, symbols=(BTC, ETH), max_leverage=LEVERAGE_CAP)
     assert result.code == EXIT_CHECK_FAILED
     assert "[FAIL]    BX-DC-13.position_mode" in result.stdout
     assert f"[FAIL]    {CHECK_MARGIN_TYPE}" not in result.stdout
@@ -375,10 +374,10 @@ def test_a_crossed_account_with_a_real_failure_exits_one_for_that_failure_only()
     assert "FAILED: 1 of 16 checks failed" in result.stdout
 
 
-def test_a_symbol_missing_from_the_answer_gives_exit_three_through_the_command() -> None:
-    wiring = clean_wiring(canary("KEYID"))
-    wiring.adapter.symbol_rows = _configs({BTC: "CROSSED"})
-    result = run_ctl(STATUS, wiring)
+def test_a_symbol_missing_from_the_answer_gives_exit_three_in_the_rendered_report() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.symbol_rows = _configs({BTC: "CROSSED"})
+    result = status_report(adapter, symbols=(BTC, ETH), max_leverage=LEVERAGE_CAP)
     assert result.code == EXIT_UNVERIFIED
     assert CHECK_MARGIN_TYPE in unknown_check_ids(result.stdout)
     assert "not listed by the exchange: ETHUSDT" in " ".join(result.stdout.split())
@@ -397,8 +396,9 @@ class _NotingAdapter(ScenarioAdapter):
 
 
 def test_a_margin_type_the_code_does_not_know_is_a_read_note_and_unknown_end_to_end() -> None:
-    wiring = ScenarioWiring(adapter=_NotingAdapter("SOMETHING_NEW"), api_key_id=canary("KEYID"))
-    result = run_ctl(STATUS, wiring)
+    result = status_report(
+        _NotingAdapter("SOMETHING_NEW"), symbols=(BTC, ETH), max_leverage=LEVERAGE_CAP
+    )
     flat = " ".join(result.stdout.split())
     assert result.code == EXIT_UNVERIFIED
     assert CHECK_MARGIN_TYPE in unknown_check_ids(result.stdout)

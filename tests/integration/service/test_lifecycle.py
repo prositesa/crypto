@@ -102,12 +102,12 @@ def test_actual_guard_precedes_production_imports_and_bad_bootstrap_exits_78(
 ) -> None:
     code = r"""
 import ctypes, json, os, resource, sys
-from trader.admin.vault import process_guard
+from trader.sys.service import process_guard
 native = process_guard.guard_process
 observed = []
 def checked():
-    assert 'trader.admin.vault.production' not in sys.modules
-    assert 'trader.admin.vault.fileformat' not in sys.modules
+    assert 'trader.sys.service.app' not in sys.modules
+    assert not [name for name in sys.modules if name.startswith('trader.admin.vault')]
     native()
     assert resource.getrlimit(resource.RLIMIT_CORE) == (0, 0)
     assert os.umask(0o077) == 0o077
@@ -135,13 +135,13 @@ raise SystemExit(status)
 def test_protection_refusal_takes_no_key_and_imports_no_production_owner() -> None:
     code = r"""
 import sys
-from trader.admin.vault import process_guard
+from trader.sys.service import process_guard
 def refused():
     raise RuntimeError('private-source-error')
 process_guard.guard_process = refused
 from trader.sys.service.__main__ import main
-result = main(('--bootstrap', '/not/read', '--vault-key-fd', '3'))
-assert 'trader.admin.vault.production' not in sys.modules
+result = main(('--bootstrap', '/not/read'))
+assert not [name for name in sys.modules if name.startswith('trader.admin.vault')]
 assert 'trader.sys.service.app' not in sys.modules
 raise SystemExit(result)
 """
@@ -157,3 +157,35 @@ raise SystemExit(result)
     assert "private-source-error" not in result.stdout + result.stderr
     assert json.loads(result.stdout)["state"] == "PROTECTION_REFUSED"
     assert not result.stderr
+
+
+def test_core_entry_refuses_a_key_descriptor_even_with_a_valid_bootstrap(tmp_path: Path) -> None:
+    """P6R-08 (SI9 single key custody): Core argv is ``--bootstrap PATH`` only."""
+    code = r"""
+import os, sys
+from pathlib import Path
+sys.path.insert(0, sys.argv[1])
+from tests.unit.service.test_app import settings_at
+settings_at(Path(sys.argv[2]))
+reader, writer = os.pipe()
+from trader.sys.service.__main__ import main
+status = main(('--bootstrap', str(Path(sys.argv[2]) / 'bootstrap.toml'),
+               '--vault-key-fd', str(reader)))
+os.fstat(reader)
+assert 'trader.sys.service.app' in sys.modules
+assert not [name for name in sys.modules if name.startswith('trader.admin.vault')]
+raise SystemExit(status)
+"""
+    root = Path(__file__).resolve().parents[3]
+    result = subprocess.run(
+        [sys.executable, "-I", "-B", "-c", code, str(root), str(tmp_path)],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 78, result.stderr
+    assert json.loads(result.stdout.strip().splitlines()[-1])["state"] == "CONFIGURATION_REFUSED"
+    assert "Traceback" not in result.stderr

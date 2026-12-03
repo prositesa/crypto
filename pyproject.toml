@@ -42,7 +42,7 @@ dependencies = [
 # deliberately small (runtime.md RT-D13, RT-R03). The union of the process groups is
 # requirements.lock; each group has its own hash-pinned subset in deps/locks/.
 [project.optional-dependencies]
-# process core (also runs "core --emergency"): Store, adapters, Vault, Audit.
+# process core (also runs "core --emergency"): Store, adapters, Audit (no key: SafeBox custody).
 core = [
   "SQLAlchemy==2.1.3",
   "alembic==1.20.0",
@@ -383,7 +383,7 @@ name = "AR-B-01: satellite processes and the shared domain hold no credentials"
 type = "forbidden"
 source_modules = ["trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader_domain"]
 forbidden_modules = ["win32cred", "win32crypt", "keyring", "cryptography"]
-broken_contract_guidance = "GLOSSARY 1.1 / SECURITY 3-4 and Q-SI3-1/A3: exchange-key custody stays within the approved native Linux CORE vault/KeyManager until SI9; satellites and trader_domain receive no secret-backend imports. Legacy Windows credential modules remain prohibited; they are not runtime dependencies."
+broken_contract_guidance = "GLOSSARY 1.1 / SECURITY 3-4 and SI9 single key custody (P6R-08): exchange keys live only in the SafeBox; Core holds no key, vault or signing path; satellites and trader_domain receive no secret-backend imports. Legacy Windows credential modules remain prohibited; they are not runtime dependencies."
 
 # --- inside the process core: AR-D-01, AR-R-01, AR-D-07 (SW-1), SECURITY section 4 ---
 
@@ -411,7 +411,7 @@ type = "forbidden"
 source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.adapters", "trader.agent", "trader.tools", "trader.learn", "trader.plans", "trader.obs"]
 forbidden_modules = ["win32cred", "win32crypt"]
 allow_indirect_imports = true
-broken_contract_guidance = "GLOSSARY 2.2 / SECURITY 4 and the Linux/router amendment: native vault custody belongs in trader.admin. This contract retains the legacy win32cred/win32crypt prohibition outside admin; it grants no permission to use a Windows backend. Linux cryptography boundaries are reviewed separately under L6/L7."
+broken_contract_guidance = "GLOSSARY 2.2 / SECURITY 4 and SI9 single key custody (P6R-08): Core holds no vault (the keys live only in the SafeBox). This contract retains the legacy win32cred/win32crypt prohibition; it grants no permission to use a Windows backend. Linux cryptography boundaries are AR-SB-03 and tests/architecture/test_core_keyless.py."
 
 [[tool.importlinter.contracts]]
 id = "AR-D-01-ACYC"
@@ -480,7 +480,7 @@ source_modules = [
   "trader_lab", "trader_safebox",
 ]
 forbidden_modules = ["keyring"]
-broken_contract_guidance = "ARCHITECTURE section 7 'Not used': keyring (CRED-04). Current product custody targets the encrypted native Linux vault under Q-SI3-1/A3; the old Windows credential backend is retired platform work, not a runtime requirement."
+broken_contract_guidance = "ARCHITECTURE section 7 'Not used': keyring (CRED-04). Exchange keys live only in the SafeBox vault (SI9 single key custody, P6R-08); the old Windows credential backend is retired platform work, not a runtime requirement."
 
 # --- the risk engine: ARCHITECTURE.md AR-P-04, AR-R-01, AR-D-01 (added in Phase 4, task R0) ---
 
@@ -574,9 +574,9 @@ broken_contract_guidance = "AR-D-06 / AR-T-05 (Kraken plan, task KR0): websocket
 
 # --- the safe box: .cache/si-design/PLAN.md conflict C28, section 4.9 (TW3), task SI0 ---
 # trader_safebox stands alone and nothing in trader* reaches it; outside it, no signing or AEAD
-# primitive and no SMTP. The legacy signer (trader.adapters.base.transport) and the legacy vault
-# (trader.admin.vault) are not sources of AR-SB-03 yet: Phase 5 and LX L6 move them into the safe
-# box (NOT_YET_ENFORCED "AR-SB-03 legacy holders", tests/architecture/rules/contracts.py).
+# primitive and no SMTP. The legacy signer (trader.adapters.base.transport) is not a source of
+# AR-SB-03 yet: Phase 5 moves it into the safe box (NOT_YET_ENFORCED "AR-SB-03 legacy holders",
+# tests/architecture/rules/contracts.py). The legacy Core vault is gone (P6R-08, SI9).
 
 [[tool.importlinter.contracts]]
 id = "AR-SB-01"
@@ -603,11 +603,11 @@ name = "AR-SB-03: outside the safe box nothing signs, seals or mails"
 type = "forbidden"
 source_modules = ["trader_domain", "trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab", "trader.config", "trader.store", "trader.bus", "trader.sys", "trader.marketdata", "trader.intel", "trader.risk", "trader.execution", "trader.recon", "trader.agent", "trader.tools", "trader.learn", "trader.adapters.binance", "trader.adapters.bybit", "trader.adapters.okx", "trader.adapters.kraken", "trader.adapters.paper", "trader.adapters.sim", "trader.admin.ctl", "trader.obs", "trader.plans", "trader.admin.audit", "trader.admin.api"]
 forbidden_modules = ["cryptography", "smtplib"]
-# Direct imports only: trader.admin.ctl reaches the legacy vault, which imports cryptography until
-# LX L6 moves it into the safe box. import-linter cannot forbid a sub-package of an external
+# Direct imports only: the legacy signer (trader.adapters.base.transport) imports cryptography until
+# Phase 5 moves it into the safe box. import-linter cannot forbid a sub-package of an external
 # package, so the whole of cryptography is forbidden (a superset of its signing and AEAD parts).
 allow_indirect_imports = true
-broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holders trader.adapters.base.transport and trader.admin.vault are not sources until Phase 5 and LX L6 move them."
+broken_contract_guidance = "AR-SB-03 (si-design 4.9 TW3; P5 AMENDMENT 5 E0): outside trader_safebox no module imports cryptography (signing or AEAD primitives) or smtplib; only the safe box signs, seals and sends mail. The legacy holder trader.adapters.base.transport is not a source until Phase 5 moves it; the Core vault is gone (P6R-08)."
 [[tool.importlinter.contracts]]
 id = "AR-B-01-VAULT-PRIMITIVES"
 name = "AR-B-01: cipher and KDF primitives stay in admin"
@@ -616,7 +616,7 @@ source_modules = ["trader.config", "trader.store", "trader.bus", "trader.sys", "
 forbidden_modules = [
   "cryptography.hazmat.primitives.ciphers", "cryptography.hazmat.primitives.kdf",
 ]
-broken_contract_guidance = "Q-SI3-1/A3 and Linux L6/L7: direct cipher and KDF primitive imports belong in trader.admin; the sole credential importer is separately pinned by the scope rule. Original Win32 and SAFE_BOX graph contracts remain in force."
+broken_contract_guidance = "Linux L6/L7 and SI9 single key custody (P6R-08): no core package outside trader.admin imports a cipher or KDF primitive; the Core vault that held them in trader.admin is gone, so AR-SB-03 and tests/architecture/test_core_keyless.py cover admin. Original Win32 and SAFE_BOX graph contracts remain in force."
 
 # P5 E0: only six exact absent future source leaves may be omitted by the custom contract;
 # present sources use ForbiddenContract unchanged. Independent pins/fixtures reject vacuity.

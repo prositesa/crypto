@@ -18,7 +18,6 @@ from tests.architecture.rules.encoding import open_call_count, scan_encodings
 from tests.architecture.rules.hygiene import scan_import_time_state, scan_suppressions
 from tests.architecture.rules.money import scan_money_floats
 from tests.architecture.rules.scope import (
-    LINUX_PORT_GRANTS,
     LINUX_RUNTIME_PACKAGES,
     PHASE_2_GRANTS,
     PHASE_2_PACKAGES,
@@ -170,8 +169,7 @@ ALL_GRANTS += PORTAL_DISABLE_GRANTS
 ALL_GRANTS += PORTAL_APP_GRANTS
 ALL_GRANTS += PORTAL_LISTENER_GRANTS
 ALL_GRANTS += PORTAL_MARKET_HTTP_GRANTS
-# L6: one separately pinned Linux file-vault credential import, no generic rule change.
-ALL_GRANTS += LINUX_PORT_GRANTS
+# L6's one Linux file-vault credential grant retired with the Core vault (P6R-08, SI9).
 # L8: exact local Unix networking only; no signer, private stream or process grant.
 BEFORE_LINUX_RUNTIME_PACKAGES = CODE_PACKAGES
 BEFORE_LINUX_RUNTIME_GRANTS = ALL_GRANTS
@@ -494,15 +492,15 @@ def test_phase_3_grants_name_a_file_that_exists_and_a_document() -> None:
 
 
 def test_no_phase_3_grant_names_a_trade_credential_process_later_or_stream_finding() -> None:
-    """G12 stays read only; only original Phase 2/L6 rows count as earlier identities."""
-    assert new_restricted_grants(PHASE_2_GRANTS + LINUX_PORT_GRANTS, PHASE_3_GRANTS) == []
+    """G12 stays read only; only original Phase 2 rows count as earlier identities."""
+    assert new_restricted_grants(PHASE_2_GRANTS, PHASE_3_GRANTS) == []
 
 
 def test_phase_2_grants_hold_no_process_and_no_stream_grant() -> None:
     assert not {grant.rule for grant in PHASE_2_GRANTS} & {"SCOPE-PROC", "SCOPE-STREAM"}
 
 
-def test_the_phase_2_later_phase_grants_are_the_four_interfaces_it_delivers() -> None:
+def test_the_phase_2_later_phase_grants_are_the_three_interfaces_it_still_holds() -> None:
     """Pins the SCOPE-LATER rows, so that none can be appended to the Phase 2 table unnoticed.
 
     The identity test above lets a row of PHASE_2_GRANTS pass by definition; the SCOPE-TRADE and
@@ -517,7 +515,6 @@ def test_the_phase_2_later_phase_grants_are_the_four_interfaces_it_delivers() ->
         ("protocol.py", "class HttpTransport"),
         ("interface.py", "class ExchangeAdapter"),
         ("adapter.py", "class BinanceAdapter"),
-        ("vault.py", "class Vault"),
     }
 
 
@@ -1924,33 +1921,10 @@ def test_e1_expiry_stream_rows_cannot_be_copied_to_another_file() -> None:
     assert apply_grants(stream, rows) == stream
 
 
-def test_linux_port_grants_are_exactly_the_single_literal_file_vault_import() -> None:
-    """Independent literal: a second row or a changed capability is a failure."""
-    assert len(LINUX_PORT_GRANTS) == 1
-    assert [
-        (row.path, row.rule, row.detail, row.document, row.reason) for row in LINUX_PORT_GRANTS
-    ] == [
-        (
-            "src/trader/admin/vault/fileformat.py",
-            "SCOPE-CRED",
-            "imports cryptography",
-            (
-                "readme-answers 2026-10-15 'Windows dropped' and 'Linux port approvals'; "
-                "RULES-PRECEDENCE M§56 amendment; ARCHITECTURE AR-P-02"
-            ),
-            "AES-256-GCM sealing of the encrypted local vault",
-        )
-    ]
-
-
-def test_linux_port_grant_is_live_and_used_once_by_the_real_scope_tables() -> None:
-    row = LINUX_PORT_GRANTS[0]
-    assert (PROJECT_ROOT / row.path).is_file()
-    assert sum(grant is row for grant in ALL_GRANTS) == 1
-    assert tuple(grant for grant in ALL_GRANTS if grant.path == row.path) == (row,)
-    assert all(grant is not row for grant in PHASE_2_GRANTS + PHASE_3_GRANTS)
-    assert row.document.strip()
-    assert row.reason.strip()
+def test_the_retired_core_vault_holds_no_scope_grant() -> None:
+    """P6R-08 (SI9 single key custody): no grant names the retired Core vault package."""
+    assert not [grant for grant in ALL_GRANTS if grant.path.startswith("src/trader/admin/vault")]
+    assert not (PROJECT_ROOT / "src/trader/admin/vault").exists()
 
 
 def _e2_journal_source() -> str:

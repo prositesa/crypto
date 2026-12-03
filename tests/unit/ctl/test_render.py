@@ -24,7 +24,7 @@ from tests.unit.exchange_core.support import (
     make_position,
     restrictions_fields,
 )
-from trader.admin.ctl import exchange, render
+from trader.admin.ctl import render
 from trader.sys.preflight import (
     PublicRun,
     StatusOptions,
@@ -32,6 +32,7 @@ from trader.sys.preflight import (
     run_exchange_status,
     run_public_probe,
 )
+from trader.sys.preflight.checks import LeverageCaps
 from trader.sys.preflight.report import ConfiguredStatusOptions
 from trader_domain.exchange_models import ApiRestrictions
 from trader_domain.key_model import ExchangeKeyModel
@@ -127,11 +128,13 @@ def test_a_report_built_without_leverage_caps_cannot_say_passed() -> None:
     assert "only reads" in flat
 
 
+LIMIT_SET_CAPS = LeverageCaps(global_cap=5, family_caps={}, source="the limit set (SYNTHETIC)")
+"""Caps a caller hands in with ``ConfiguredStatusOptions`` (P4 R13); the numbers are SYNTHETIC."""
+
+
 def test_a_clean_report_with_the_caps_of_the_limit_set_passes() -> None:
-    """P4 R13: the caps that exchange status hands in judge the leverage; a clean account passes."""
-    options = ConfiguredStatusOptions(
-        symbols=NAMED.symbols, leverage_caps=exchange.effective_leverage_caps()
-    )
+    """P4 R13: caps handed in judge the leverage; a clean account passes."""
+    options = ConfiguredStatusOptions(symbols=NAMED.symbols, leverage_caps=LIMIT_SET_CAPS)
     text = _text(ScenarioAdapter(new_clock()), options)
     flat = _flat(text)
     assert "[PASS]    BX-DC-13.leverage_cap" in text

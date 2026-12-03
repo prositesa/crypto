@@ -9,9 +9,9 @@ from collections.abc import Mapping
 import pytest
 from pydantic import ValidationError
 
+from tests.unit.ctl.leak_support import STEP_1B_NS
 from tests.unit.ctl.support import clean_facts, read_failure, sqlite_record
 from tests.unit.exchange_core.support import make_position, restrictions_fields
-from tests.unit.vault.support import STEP_1B_NS
 from trader.admin.ctl.exit_codes import EXIT_CHECK_FAILED, EXIT_UNVERIFIED, exit_code_for
 from trader.store.grade import SqliteGrade
 from trader.sys.preflight import StatusOptions

@@ -27,8 +27,8 @@ from hypothesis import strategies as st
 from tests.unit.ctl.support import (
     LEVERAGE_CHECK,
     NO_READ_IN_PHASE_2,
+    STATUS_KEY_ID,
     ScenarioAdapter,
-    ScenarioWiring,
     clean_facts,
     clean_wiring,
     key_info,
@@ -36,6 +36,7 @@ from tests.unit.ctl.support import (
     read_failure,
     run_ctl,
     sqlite_record,
+    status_report,
     unknown_check_ids,
 )
 from tests.unit.exchange_core.support import (
@@ -70,7 +71,8 @@ BEHIND_MS = NOW_MS - HOUR_MS
 BEHIND_TEXT = "2026-10-08 23:00:00 UTC"
 LINE_ID = f"[FAIL]    {CHECK_TRADING_STATUS}"
 NAMED = StatusOptions(symbols=("BTCUSDT", "ETHUSDT"))
-STATUS = ["exchange", "status", "--symbols", "BTCUSDT,ETHUSDT"]
+LEVERAGE_CAP = 5
+"""The cap that judges the leverage check of the rendered reports, so a clean account passes it."""
 SEPARATE = ExchangeKeyModel.SEPARATE_READ_TRADE
 
 
@@ -598,30 +600,25 @@ def test_a_symbol_that_is_not_ascii_is_printed_as_an_escape() -> None:
     assert "\\u5e01" in text
 
 
-# --- through the command --------------------------------------------------------------------------
+# --- the rendered report (P6R-08 retired the signed ``exchange status`` command) ----------------
 
 
-def _wiring() -> ScenarioWiring:
-    return clean_wiring("CANARY-KEY-ID-7f3a")
-
-
-def test_the_command_reads_it_signed_in_the_documented_place_and_a_clean_account_passes() -> None:
-    wiring = _wiring()
-    result = run_ctl(STATUS, wiring)
+def test_the_report_reads_it_in_the_documented_place_and_a_clean_account_passes() -> None:
+    result = status_report(ScenarioAdapter(new_clock()), max_leverage=LEVERAGE_CAP)
     assert result.code == EXIT_OK
     assert "[PASS]    BX-DC-13.api_trading_status" in result.stdout
     assert unknown_check_ids(result.stdout) == NO_READ_IN_PHASE_2
     assert "TRADING STATUS (apiTradingStatus, as the exchange reports it)" in result.stdout
 
 
-def test_a_locked_account_ends_the_command_with_exit_one_and_names_everything() -> None:
-    wiring = _wiring()
-    wiring.adapter.trading_status = make_trading_status(
+def test_a_locked_account_ends_the_report_with_exit_one_and_names_everything() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.trading_status = make_trading_status(
         make_indicator(
             scope="BTCUSDT", indicator="UFR", is_locked=True, planned_recover_time_ms=AHEAD_MS
         )
     )
-    result = run_ctl(STATUS, wiring)
+    result = status_report(adapter, max_leverage=LEVERAGE_CAP)
     flat = " ".join(result.stdout.split())
     assert result.code == EXIT_CHECK_FAILED
     assert LINE_ID in result.stdout
@@ -630,13 +627,13 @@ def test_a_locked_account_ends_the_command_with_exit_one_and_names_everything() 
     assert "Trading is blocked by the exchange" in flat
     assert "FAILED: 1 of 16 checks failed" in flat
     assert "PASSED" not in result.stdout
-    assert "CANARY-KEY-ID" not in result.everything
+    assert STATUS_KEY_ID not in result.everything
 
 
-def test_a_failed_read_ends_the_command_with_unknown_and_never_with_pass() -> None:
-    wiring = _wiring()
-    wiring.adapter.errors["api_trading_status"] = _error(http_status=429)
-    result = run_ctl(STATUS, wiring)
+def test_a_failed_read_ends_the_report_with_unknown_and_never_with_pass() -> None:
+    adapter = ScenarioAdapter(new_clock())
+    adapter.errors["api_trading_status"] = _error(http_status=429)
+    result = status_report(adapter, max_leverage=LEVERAGE_CAP)
     assert result.code == EXIT_UNVERIFIED
     assert "[UNKNOWN] BX-DC-13.api_trading_status" in result.stdout
     assert "[PASS]    BX-DC-13.api_trading_status" not in result.stdout
@@ -644,7 +641,7 @@ def test_a_failed_read_ends_the_command_with_unknown_and_never_with_pass() -> No
 
 
 def test_ping_has_no_trading_status_check_and_does_not_read_it() -> None:
-    wiring = _wiring()
+    wiring = clean_wiring()
     result = run_ctl(["exchange", "ping"], wiring)
     assert "api_trading_status" not in result.stdout
     assert "TRADING STATUS" not in result.stdout

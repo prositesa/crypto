@@ -210,7 +210,7 @@ def test_original_reply_and_close_remain_owned_when_caller_is_cancelled(  # noqa
         settings = settings_at(tmp_path / "service")
         monkeypatch.setattr(type(settings.bootstrap), "tool_socket_path", lambda _config: None)
         monkeypatch.setattr(grp, "getgrnam", lambda _name: SimpleNamespace(gr_gid=os.getegid()))
-        actual = app.production_ports(settings, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+        actual = app.production_ports(settings, app.JsonLog(io.StringIO()))
         events: list[str] = []
 
         def server_factory(

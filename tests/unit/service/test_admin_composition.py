@@ -194,7 +194,7 @@ def test_production_ports_bind_same_unopened_runtime_to_deferred_factory(
         return SimpleNamespace(gr_gid=os.getegid())
 
     monkeypatch.setattr(grp, "getgrnam", group)  # DATA group lookup, not UID proof.
-    ports = app.production_ports(settings, app.KeyDescriptor(None), app.JsonLog(io.StringIO()))
+    ports = app.production_ports(settings, app.JsonLog(io.StringIO()))
     try:
         assert type(ports.server_factory) is composition.AdminServerFactory
         assert type(ports.store) is ExecutionStoreRuntime

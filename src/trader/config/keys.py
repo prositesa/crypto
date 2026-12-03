@@ -652,7 +652,8 @@ RUNTIME_HEARTBEAT_INTERVAL_S: Final = int_key(
 LINUX_SERVICE_KEYS: Final = (RUNTIME_HEARTBEAT_INTERVAL_S,)
 
 # The harness (the AI command-line tools) runs under its own Linux account on the router, never as
-# root and never as an account of the program: core holds the vault key, portal serves the web
+# root and never as an account of the program: core runs the keyless service (P6R-08: the keys
+# live only in the SafeBox), portal serves the web
 # page, deploy installs releases (Linux port plan, section 0: trader 1000, core 1001, portal 1002,
 # deploy 1003). The portable user name of useradd(8): a lower-case letter or "_", then lower-case
 # letters, digits, "_" or "-"; at most 32 characters, the user field of utmp (UT_NAMESIZE of glibc).

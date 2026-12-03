@@ -27,20 +27,14 @@ What is driven, vault-free:
 * core's legacy READ signer (frozen pre-E7 debt) with its product Ed25519 key type, whose private
   bytes are derived from ``CANARY_SECRET`` and are canaries too: the signed request's text forms
   and refusals;
-* the Q-SI3-1/A3 interim keyed path: ctl ``exchange status`` signing its GET reads with the
-  program's own vault key, through a -2015 answer that echoes the key id, a signature rejection
-  and a READ transport fault (stdout, stderr, the fd-level output, caplog DEBUG). Its canaries are
-  the API key id AND the signing secret itself: the Ed25519 private key ctl generated into the
-  in-memory vault, read back from it as PKCS8 DER, raw 32 bytes and PEM, each in every encoded
-  form;
 * Recon over gate.read answers that echo the API key (the ReconPass and every row it adopts);
 * emergency mode with the canaries in its environment (its JsonLog lines and every file it
   writes, the EmergencyJournal included).
 
 Output is captured at the file-descriptor level (capfd), so a handler holding a stream opened
 before the test is still seen. Core's durable audit rows hold no key input on these paths (core is
-keyless apart from the A3 interim vault, which only ctl reads); the vault-backed KeyManager itself
-is the SI4 suite's.
+keyless: P6R-08 retired the A3 interim Core vault and the ctl reads it signed); the vault-backed
+key holder itself is the SI4 suite's.
 
 Product finding, fixed by PR119 (signing.py ``_timestamp_ms``): core's legacy RequestSigner used
 to raise SigningRefusedError ``from None`` INSIDE its ``except`` block, so ``__suppress_context__``
@@ -65,22 +59,10 @@ from typing import Final
 from urllib.parse import quote
 
 import pytest
-from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
-from cryptography.hazmat.primitives.serialization import (
-    Encoding,
-    NoEncryption,
-    PrivateFormat,
-    load_der_private_key,
-)
 from pydantic import ValidationError
 
 from tests.contract.venue.fixtures import world as fake_binance_world
-from tests.hardening.h3.test_write_paths import (
-    STATUS,
-    CtlWorld,
-    emergency_bootstrap,
-    run_emergency,
-)
+from tests.hardening.h3.test_write_paths import emergency_bootstrap, run_emergency
 from tests.safebox.allowlist_samples import SAMPLES
 from tests.safebox.gate.fakes import (
     BOOT_A,
@@ -105,9 +87,9 @@ from tests.safebox.gate.loopback import (
 from tests.unit.adapters.binance.test_recon_reads import LISTING
 from tests.unit.adapters.binance.test_recon_reads import sent as sent_answer
 from tests.unit.adapters.binance.test_trade_face import GateData, declared, expected_order, rig
-from tests.unit.ctl.support import LABEL
 from tests.unit.execution.test_venue_models import order
 from tests.unit.recon.test_recon_fakebinance import Belief, Corrected, ReadOnlyGate
+from trader.adapters.base.face_context import BeforeSend, OutcomeObserver
 from trader.adapters.base.sbox_client import ChannelFailureError, ChannelPhase, request_frame
 from trader.adapters.base.sbox_verbs import GateReadRequest
 from trader.adapters.base.transport.model import HttpRequest
@@ -115,7 +97,6 @@ from trader.adapters.base.transport.secret import Secret as CoreSecret
 from trader.adapters.base.transport.signing import Ed25519SigningKey, RequestSigner
 from trader.adapters.base.transport.signing import SigningRefusedError as CoreSigningRefusedError
 from trader.adapters.binance.recon_reads import BinanceReconReads
-from trader.admin.vault.keypairs import private_entry
 from trader.recon.recon import Recon, ReconKeys
 from trader_domain.contract_family import ContractVenue
 from trader_domain.guard_wire import (
@@ -553,8 +534,15 @@ class _EchoGate(GateData):
     """The gate answers SENT 401 whose venue text quotes the canary API key."""
 
     async def write(
-        self, proposed: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        proposed: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
+        del before_send, on_outcome  # The echo reply needs neither consumption nor suspension.
         assert 0 < send_by_ns <= deadline_ns
         self.calls.append(proposed)
         return GateOutcome(
@@ -676,45 +664,6 @@ def test_core_legacy_read_signer_never_renders_the_canary(
     for text in _exception_texts(injected.value):
         _assert_absent("a refused header value", text, CORE_READ_CANARIES)
     _assert_logs_and_output_clean(caplog, capfd, CORE_READ_CANARIES)
-
-
-# --- the A3 interim keyed path: ctl exchange status signs GET reads with its own vault key -----
-
-
-def _vault_private_key_canaries(world: CtlWorld) -> tuple[str, ...]:
-    """The A3 signing secret itself: the Ed25519 private key ctl generated into the in-memory
-    vault (read back from it), as its PKCS8 DER, raw 32 bytes and PEM, each in every form."""
-    der = world.vault.fetch(private_entry(LABEL)).reveal()
-    key = load_der_private_key(der, password=None)
-    assert isinstance(key, Ed25519PrivateKey)
-    pem = key.private_bytes(Encoding.PEM, PrivateFormat.PKCS8, NoEncryption())
-    values = (der, key.private_bytes_raw(), pem)
-    return tuple(form for value in values for form in encoded_forms(value))
-
-
-@pytest.mark.parametrize("answer", ["venue-echo", "signature-rejected", "read-fault"])
-def test_ctl_status_keyed_reads_never_print_the_key_id_on_any_failure(
-    answer: str,
-    monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture,
-    capfd: pytest.CaptureFixture[str],
-) -> None:
-    caplog.set_level(logging.DEBUG)
-    world = CtlWorld(monkeypatch, fault_signed=answer == "read-fault")
-    key_id = world.api_key_id
-    if answer == "venue-echo":
-        message = f"Invalid API-key, IP, or permissions for action: {key_id}"
-        world.exchange.refuse_signed = (401, {"code": -2015, "msg": message})
-    elif answer == "signature-rejected":
-        world.exchange.refuse_signed = (401, {"code": -1022, "msg": "Signature is not valid."})
-    code = world.run(*STATUS)
-    assert isinstance(code, int)
-    assert [row for row in world.log.rows if row.signed]  # the keyed reads were attempted
-    private = _vault_private_key_canaries(world)
-    canaries = (*encoded_forms(key_id.encode("utf-8")), *private, *ALL_CANARIES)
-    _assert_absent("ctl stdout", world.out.getvalue(), canaries)
-    _assert_absent("ctl stderr", world.err.getvalue(), canaries)
-    _assert_logs_and_output_clean(caplog, capfd, canaries)
 
 
 # --- Recon over gate.read answers that echo the API key -------------------------------------

@@ -1,7 +1,6 @@
 """Independent breaking fixtures for the first P5 E0 static guardrail component."""
 
 import ast
-import hashlib
 from inspect import getsourcefile
 from pathlib import Path
 
@@ -9,7 +8,6 @@ import pytest
 
 from tests.architecture.rules.exec_static import (
     AUTHORITY,
-    CORE_A3_VAULT_AST,
     DISPATCH,
     EXECUTION_ROOTS,
     LEGACY_SIGNING_AST,
@@ -412,58 +410,22 @@ def test_inherited_read_signers_are_explicit_frozen_migration_debt() -> None:
         assert scan_signing_boundary(changed, label), label
 
 
-def test_a3_program_vault_pins_are_exact_and_separate_from_read_signing_debt() -> None:
-    """Independent literals bind the two Linux sources accepted in PR18 under user A3."""
-    assert CORE_A3_VAULT_AST == {
-        "src/trader/admin/vault/keypairs.py": (
-            "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646"
-        ),
-        "src/trader/admin/vault/fileformat.py": (
-            "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c"
-        ),
-    }
-    assert not CORE_A3_VAULT_AST.keys() & LEGACY_SIGNING_AST.keys()
-
-
 @pytest.mark.parametrize(
-    ("label", "accepted_ast"),
-    [
-        (
-            "src/trader/admin/vault/keypairs.py",
-            "aa740cd94fd70590172f24d1f4af698fb6e95eb9b2db10af36f1fd46fba76646",
-        ),
-        (
-            "src/trader/admin/vault/fileformat.py",
-            "f606699cadf5d4b38a15d6dc86c64c35547d8decd31ae6bce6115dac1a6d771c",
-        ),
-    ],
+    "label", ["src/trader/admin/vault/keypairs.py", "src/trader/admin/vault/fileformat.py"]
 )
-def test_a3_program_vault_allows_only_its_accepted_source_at_its_exact_path(
-    label: str, accepted_ast: str
+def test_the_retired_a3_program_vault_sources_have_no_pin_and_a_holder_there_is_a_finding(
+    label: str,
 ) -> None:
-    path = SRC_ROOT.parent / label
-    assert path.is_file()
-    tree = parse_source(path.read_bytes(), label)
-    actual_ast = hashlib.sha256(
-        ast.dump(tree, include_attributes=False).encode("utf-8")
-    ).hexdigest()
-    assert actual_ast == accepted_ast, label
-    assert signing_findings(tree, label), label
-    assert scan_signing_boundary(tree, label) == [], label
-    copied = "src/trader/execution/copied.py"
-    assert scan_signing_boundary(tree, copied), label
-    for lookalike in (label.removesuffix(".py") + "_copy.py", label + ".backup.py"):
-        assert scan_signing_boundary(tree, lookalike), lookalike
-    changed = parse_source(path.read_bytes() + b"\nunused = 1\n", label)
-    assert scan_signing_boundary(changed, label), label
-    other_holder = parse_source("import cryptography\n", label)
-    assert signing_findings(other_holder, label), label
-    assert scan_signing_boundary(other_holder, label), label
+    """P6R-08 (SI9 single key custody): the A3 vault pins are gone with the Core vault."""
+    assert not (SRC_ROOT.parent / label).exists()
+    assert label not in LEGACY_SIGNING_AST
+    holder = parse_source("import cryptography\n", label)
+    assert scan_signing_boundary(holder, label), label
 
 
 def test_the_real_core_has_no_new_signer_or_secret_header_builder() -> None:
     paths = python_files("src")
-    assert len(paths) > len(LEGACY_SIGNING_AST) + len(CORE_A3_VAULT_AST)
+    assert len(paths) > len(LEGACY_SIGNING_AST)
     findings = []
     for path in paths:
         label = label_of(path)

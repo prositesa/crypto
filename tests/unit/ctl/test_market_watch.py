@@ -17,6 +17,7 @@ from typing import cast
 
 import pytest
 
+from tests.unit.ctl.leak_support import canary
 from tests.unit.ctl.market_support import MarketResult, make_wiring, run_market_ctl
 from tests.unit.domain.market_support import FETCHED_UTC_NS
 from tests.unit.marketcheck.support import (
@@ -27,7 +28,6 @@ from tests.unit.marketcheck.support import (
     scored_verdict,
 )
 from tests.unit.marketdata.hubrig import make_hub, run_hub
-from tests.unit.vault.support import canary
 from trader.admin.ctl import market_observe
 from trader.admin.ctl.exit_codes import (
     EXIT_CHECK_FAILED,

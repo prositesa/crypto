@@ -48,6 +48,7 @@ from trader_domain.brain_ensemble import (
 from trader_domain.brain_ids import (
     CurrentStatusOperationData,
     current_status_operation_id_of,
+    decision_id_of,
     episode_id_of,
     request_id_of,
 )
@@ -111,6 +112,7 @@ from trader_domain.brain_records import (
     ProviderBookState,
     ProviderStateRecord,
     RecordKind,
+    RiskRefRecordV1,
     RoutingSnapshotV1,
     ScorePolicySnapshotV1,
     ScoreRecord,
@@ -154,7 +156,11 @@ from trader_domain.clock import (
     OffsetSample,
 )
 from trader_domain.clock_service import OwnedExchangeObservation
+from trader_domain.contract_family import ContractVenue
 from trader_domain.market_quality import VerdictStatus
+from trader_domain.risk_codes import RiskCode
+from trader_domain.risk_intent import RiskBook
+from trader_domain.risk_verdict import AiRiskView, VerdictDecision
 from trader_domain.venues import VenueId
 
 AT_NS: Final = AS_OF_MS * 1_000_000 + 400_000_000_000
@@ -455,7 +461,37 @@ def sample_records() -> dict[RecordKind, JournalRecord]:
     records.append(daily_snapshot_plan())
     records.extend(baseline_records(at=AT_NS).values())
     records.append(work_record_samples()[0])
+    records.append(risk_reference_sample())
     return {record.kind: record for record in records}
+
+
+def risk_reference_sample() -> RiskRefRecordV1:
+    """Codec DATA only; these sample refs claim no actual Risk or FINAL admission."""
+    return RiskRefRecordV1(
+        at_utc_ns=AT_NS,
+        decision_id=decision_id_of(episode_id_of(CYCLE, SYMBOL)),
+        decision_record_hash=OTHER_SHA,
+        final_call_record_hash=EMPTY_SHA,
+        intent_id="ti_00000000000000000000000000",
+        book=RiskBook.PAPER,
+        venue=ContractVenue.USD_M,
+        verdict_hash=OTHER_SHA,
+        limit_set_hash=None,
+        inputs_hash=EMPTY_SHA,
+        engine_version="p4-r10",
+        dry_run=True,
+        view=AiRiskView(
+            decision=VerdictDecision.REJECTED,
+            reason_codes=(RiskCode.NO_BRAIN_AUTHORITY,),
+            binding_constraint=None,
+            approved_risk_fraction=None,
+            approved_notional_fraction=None,
+            worst_case_loss_r=None,
+            effective_leverage=None,
+            liq_distance_fraction=None,
+            headroom=(),
+        ),
+    )
 
 
 def ordinary_plan_samples(

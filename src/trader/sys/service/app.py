@@ -773,8 +773,11 @@ async def run_service(  # noqa: C901, PLR0912, PLR0915 -- One consumed startup/I
                 )
                 if type(server) is CoreServer:
                     brain_owned = AsyncExitStack()
+                    brain: BrainService | None = None
 
                     async def close_brain_dependents() -> None:
+                        if brain is not None:
+                            brain.begin_close_orders()
                         if resources.tool is not None:
                             await resources.tool.close()
                         if ports.bootstrap is not None:

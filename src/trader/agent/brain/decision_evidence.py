@@ -40,6 +40,7 @@ from trader_domain.brain_wire import CallPurpose
 if TYPE_CHECKING:
     from trader.agent.brain.journal import BrainJournal
     from trader.agent.brain.labels import PackLoader
+    from trader_domain.brain_outputs import DecisionV1, DecisionV2
     from trader_domain.brain_pack import EvidencePack
 
 
@@ -72,6 +73,8 @@ class OriginalDecisionEvidence:
     snapshots: tuple[JournalEntry, ...] | None
     snapshot_cut_exch_ms: int | None
     snapshot_reason: str | None
+    answer: DecisionV1 | DecisionV2
+    final_call: JournalEntry
 
 
 @dataclass(frozen=True, slots=True)
@@ -337,4 +340,6 @@ class OriginalDecisionEvidenceReader:
             snapshots,
             cut,
             reason,
+            subject.answer,
+            by_hash[subject.final_call_record_hash],
         )

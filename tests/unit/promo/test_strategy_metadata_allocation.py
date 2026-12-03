@@ -6,6 +6,7 @@ FULL. Component CodeRuleDefinition DATA grants no native caller or trading PASS.
 
 from __future__ import annotations
 
+import asyncio
 from typing import TYPE_CHECKING
 
 import pytest
@@ -51,8 +52,7 @@ def metadata(
     return repository.owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
-@pytest.mark.asyncio
-async def test_original_metadata_does_not_consume_the_full_definition_read_grant(
+async def _metadata_allocation_case(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rule, manifest = original._rule(), genesis()
@@ -144,3 +144,13 @@ async def test_original_metadata_does_not_consume_the_full_definition_read_grant
         == receipt
     )
     assert original._counts(runtime) == before
+
+
+def test_original_metadata_does_not_consume_the_full_definition_read_grant(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def bounded_case() -> None:
+        async with asyncio.timeout(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+            await _metadata_allocation_case(runtime, monkeypatch)
+
+    asyncio.run(bounded_case())

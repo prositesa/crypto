@@ -1703,6 +1703,9 @@ class _ContainerCapture:
     handle: IO[bytes] | None = None
     exit_code: int | None = None
     result: dict[str, Any] | None = None
+    result_complete: bool = False
+    result_span: tuple[int, int] | None = None
+    spool_size: int | None = None
     timed_out: bool = False
     retired: bool = False
     client_forced: bool = False
@@ -1773,6 +1776,9 @@ def _container_note(handle: IO[bytes], capture: _ContainerCapture, stage: str) -
         "timed_out": capture.timed_out,
         "retired": capture.retired,
         "output_complete": capture.output_complete,
+        "result_complete": capture.result_complete,
+        "result_span": capture.result_span,
+        "spool_size": capture.spool_size,
         "client_forced": capture.client_forced,
         "physical": capture.physical,
         "errors": [
@@ -1967,7 +1973,6 @@ def _container_finish(capture: _ContainerCapture, handle: IO[bytes] | None) -> N
                 capture.failures.append(error)
             if handle.closed:
                 capture.handle = None
-    _container_read_result(capture, echo=False)
     capture.output_complete = (
         client_reaped
         and capture.handle is None
@@ -2005,21 +2010,102 @@ def _container_cleanup(capture: _ContainerCapture, handle: IO[bytes] | None) -> 
                 capture.handle = None
 
 
-def _container_read_result(capture: _ContainerCapture, *, echo: bool) -> None:
+def _container_result_span(
+    stream: IO[bytes], capture: _ContainerCapture, size: int
+) -> tuple[int, int] | None:
+    """Locate the last printed result with fixed-size reads, without copying whole lines/logs."""
+    marker = RESULT_MARKER.encode("ascii")
+    prefix = b""
+    line_start = 0
+    position = 0
+    span: tuple[int, int] | None = None
+    while position < size:
+        _container_remaining(capture.cleanup_deadline)
+        block = stream.readline(min(65536, size - position))
+        if not block:
+            raise InfraError("closed container spool ended before its observed size")
+        position += len(block)
+        _container_remaining(capture.cleanup_deadline)
+        if len(prefix) < len(marker):
+            prefix += block[: len(marker) - len(prefix)]
+        if block.endswith(b"\n") or position == size:
+            if prefix == marker:
+                span = (line_start + len(marker), position)
+            line_start, prefix = position, b""
+    return span
+
+
+def _container_load_result(capture: _ContainerCapture) -> None:
+    _container_remaining(capture.cleanup_deadline)
+    with capture.log.open("rb") as output:
+        before = os.fstat(output.fileno())
+        if not stat.S_ISREG(before.st_mode):
+            raise InfraError("container spool is not a closed regular file")
+        capture.spool_size = before.st_size
+        capture.result_span = _container_result_span(output, capture, before.st_size)
+        if capture.result_span is None:
+            return
+        start, end = capture.result_span
+        if not 0 <= start <= end <= before.st_size:
+            raise InfraError("container result span exceeds its observed spool")
+        output.seek(start)
+        record = bytearray()
+        while len(record) < end - start:
+            _container_remaining(capture.cleanup_deadline)
+            block = output.read(min(65536, end - start - len(record)))
+            if not block:
+                raise InfraError("container result span ended before its observed bound")
+            record.extend(block)
+            _container_remaining(capture.cleanup_deadline)
+        after = os.fstat(output.fileno())
+        if (before.st_dev, before.st_ino, before.st_size, before.st_mtime_ns) != (
+            after.st_dev,
+            after.st_ino,
+            after.st_size,
+            after.st_mtime_ns,
+        ):
+            raise InfraError("closed container spool changed during result capture")
+    _container_remaining(capture.cleanup_deadline)
+    loaded = json.loads(record)
+    capture.result = loaded if isinstance(loaded, dict) else None
+    capture.result_complete = isinstance(loaded, dict)
+    _container_remaining(capture.cleanup_deadline)
+
+
+def _container_read_result(capture: _ContainerCapture) -> None:
+    """Post-retirement capture, with original H and the complete spool retained.
+
+    The old arbitrary-dict ABI has no fixed JSON allocation bound. The measured
+    last span alone is decoded after retirement; stdlib decode is not hard-preemptible.
+    Its completed value is retained before the expired-H recheck.
+    """
+    if not capture.retired:
+        return
     try:
-        text = capture.log.read_text(encoding="utf-8", errors="replace")
-        try:
-            capture.result = find_result(text)
-        except ValueError:
-            capture.result = None
-        if echo:
-            with capture.log.open("rb") as output:
-                for chunk in output:
-                    if not _echo_output(chunk):
-                        break
-    except BaseException as error:  # noqa: BLE001 -- Completed output and observer failure coexist.
+        _container_load_result(capture)
+    except BaseException as error:  # noqa: BLE001 -- Retired fact and capture debt coexist.
         capture.output_failure = error
         capture.failures.append(error)
+        if not isinstance(error, Exception) and capture.original is None:
+            capture.original = error
+
+
+def _container_error_capture(error: BaseException) -> _ContainerCapture | None:
+    """The retained resource handle from the SAME original exception, never supplied IDs."""
+    if isinstance(error, ContainerOwnershipError):
+        return error.capture
+    captured = getattr(error, "_linux_gate_container_capture", None)
+    return captured if isinstance(captured, _ContainerCapture) else None
+
+
+def _container_echo_pointer(capture: _ContainerCapture) -> None:
+    """Echo only the retained log pointer; observer failure cannot erase original cancellation."""
+    try:
+        _echo_output(f"container output retained at {capture.log}\n".encode())
+    except BaseException as error:  # noqa: BLE001 -- Observer failure and actual completion coexist.
+        capture.failures.append(error)
+        if not isinstance(error, Exception) and capture.original is None:
+            capture.original = error
 
 
 def run_container(
@@ -2061,15 +2147,22 @@ def run_container(
         stop_container()
     finally:
         _container_cleanup(capture, handle)
+    _container_read_result(capture)
     if echo:
-        _container_read_result(capture, echo=True)
-    if not capture.retired or capture.failures:
-        raise ContainerOwnershipError(capture) from capture.original
+        _container_echo_pointer(capture)
     if capture.original is not None:
+        capture.original.__dict__["_linux_gate_container_capture"] = capture
         capture.original.add_note(
-            f"owned container {lease.container_id} retired; output retained at {log}"
+            f"owned container {lease.container_id}: retired={capture.retired}; "
+            f"result_complete={capture.result_complete}; full output retained at {log}"
         )
         raise capture.original
+    if capture.process is not None and not capture.result_complete and not capture.failures:
+        capture.failures.append(
+            InfraError("container result capture is incomplete; full spool retained")
+        )
+    if not capture.retired or capture.failures:
+        raise ContainerOwnershipError(capture)
     if capture.exit_code is None:
         capture.failures.append(InfraError("actual Docker client exit is unproven"))
         raise ContainerOwnershipError(capture)
@@ -3000,6 +3093,62 @@ def _dependency_pack(
     return {**counts, "dependency_plan": plan}, document
 
 
+def _dependency_x86_document(
+    label: str,
+    plan: Mapping[str, Any],
+    public: Path,
+    outcome: ContainerOutcome | None,
+    captured: _ContainerCapture | None,
+    failure: BaseException | None,
+    *,
+    input_removed: bool,
+) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    ident: str | None = None
+    name: str | None = None
+    actual_exit: int | None = None
+    removed, timed_out = False, False
+    if captured is not None:
+        result = captured.result or {}
+        ident, name = captured.lease.container_id, captured.lease.name
+        actual_exit, timed_out, removed = captured.exit_code, captured.timed_out, captured.retired
+    elif outcome is not None:
+        result = outcome.result or {}
+        ident, name = outcome.container_id, outcome.name
+        actual_exit, timed_out = outcome.exit_code, outcome.timed_out
+        removed = bool(ident) and outcome.retired is True
+    problems = dependency_findings(result, plan)
+    if not removed:
+        problems.append("dependency original x86 container retirement is unproven")
+    if failure is not None:
+        problems.append(f"{type(failure).__name__}: {str(failure)[:512]}")
+    if actual_exit is None or actual_exit != 0 or timed_out:
+        problems.append("dependency x86 container did not complete successfully")
+    return {
+        **result,
+        "head": plan["source_head"],
+        "label": label,
+        "verdict": "RED" if problems else "GREEN",
+        "findings": problems,
+        "qualification": DEPENDENCY_QUALIFICATION,
+        "pytest_leg_accepted": False,
+        "phase_accepted": False,
+        "container": {"name": name, "id": ident, "exit": actual_exit, "removed": removed},
+        "input_directory": {"path": str(public), "retained": not input_removed},
+        "original_error": None
+        if failure is None
+        else {"kind": type(failure).__name__, "detail": str(failure)[:512]},
+    }
+
+
+def _dependency_x86_resolution(run_dir: Path, outcome: ContainerOutcome | None) -> None:
+    result = outcome.result if outcome is not None else None
+    if result is None:
+        raise InfraError("dependency result absent after actual completion")
+    with (run_dir / "resolution.json").open("xb") as output:
+        output.write(dependency_resolution_bytes(result))
+
+
 def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
     source, plan = _dependency_capture(image, cutoff, "x86")
     observed = _docker(
@@ -3009,12 +3158,19 @@ def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
         raise InfraError("dependency resolver requires the actual qualified Linux x86 image")
     run_dir = new_run_directory(label)
     _write_json(run_dir / "dependency-plan.json", plan)
-    # A held actual instance still owns its input mount; retain this exact source directory.
     public_owner = tempfile.TemporaryDirectory(prefix="linux-gate-dependency-", delete=False)
-    custody_error: ContainerOwnershipError | None = None
+    public = Path(public_owner.name)
     outcome: ContainerOutcome | None = None
+    captured: _ContainerCapture | None = None
+    failure: BaseException | None = None
+    input_removed = False
     try:
-        public = Path(public_owner.name)
+        # Durable run metadata before materialisation/create: even pre-birth failure has a pointer.
+        initial = _dependency_x86_document(
+            label, plan, public, None, None, None, input_removed=False
+        )
+        initial.update(verdict="UNKNOWN", stage="INPUT_OWNED_BEFORE_CONTAINER_BIRTH")
+        _write_json(run_dir / "summary.json", initial)
         _dependency_materialize(public, source, plan)
         spec = ContainerSpec(
             image=image,
@@ -3027,60 +3183,46 @@ def dependency_x86_main(label: str, image: str, cutoff: str) -> int:
             mounts=(Mount("/input", str(public), "bind", readonly=True),),
             labels=_labels(label, DEPENDENCY_MODE),
         )
-        try:
-            outcome = run_container(
-                spec, run_dir / "dependency-resolve.log", DEPENDENCY_TIMEOUT_S, echo=True
-            )
-        except ContainerOwnershipError as error:
-            custody_error = error
-            captured = error.capture
-            outcome = None
+        outcome = run_container(
+            spec, run_dir / "dependency-resolve.log", DEPENDENCY_TIMEOUT_S, echo=True
+        )
+    except BaseException as error:  # noqa: BLE001 -- Publish the original exception's actual custody.
+        failure, captured = error, _container_error_capture(error)
     finally:
-        if (
+        if (captured is not None and captured.retired) or (
             outcome is not None and outcome.container_id is not None and outcome.retired is True
-        ) or (custody_error is not None and custody_error.capture.retired):
-            public_owner.cleanup()
-    ident: str | None
-    if outcome is None:
-        if custody_error is None:
-            raise InfraError("original container result is absent")
-        captured = custody_error.capture
-        result = captured.result or {}
-        ident, name = captured.lease.container_id, captured.lease.name
-        actual_exit, timed_out, removed = captured.exit_code, captured.timed_out, captured.retired
-    else:
-        result = outcome.result or {}
-        ident, name = outcome.container_id, outcome.name
-        actual_exit, timed_out = outcome.exit_code, outcome.timed_out
-        removed = bool(ident) and outcome.retired is True
-    problems = dependency_findings(result, plan)
-    if not removed:
-        problems.append("dependency original x86 container retirement is unproven")
-    if custody_error is not None:
-        problems.append(str(custody_error))
-    if actual_exit is None or actual_exit != 0 or timed_out:
-        problems.append("dependency x86 container did not complete successfully")
-    if not problems:
-        with (run_dir / "resolution.json").open("xb") as output:
-            output.write(dependency_resolution_bytes(result))
-    verdict = "RED" if problems else "GREEN"
-    _write_json(
-        run_dir / "summary.json",
-        {
-            **result,
-            "head": plan["source_head"],
-            "label": label,
-            "verdict": verdict,
-            "findings": problems,
-            "qualification": DEPENDENCY_QUALIFICATION,
-            "pytest_leg_accepted": False,
-            "phase_accepted": False,
-            "container": {"name": name, "id": ident, "exit": actual_exit, "removed": removed},
-            "input_directory": {"path": public_owner.name, "retained": not removed},
-        },
+        ):
+            try:
+                public_owner.cleanup()
+                input_removed = True
+            except BaseException as error:  # noqa: BLE001 -- Cleanup debt cannot erase first cause.
+                if failure is None:
+                    failure = error
+                else:
+                    failure.add_note(
+                        f"input directory cleanup failed: {type(error).__name__}: {error}"
+                    )
+    document = _dependency_x86_document(
+        label, plan, public, outcome, captured, failure, input_removed=input_removed
     )
-    print(f"{verdict} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")
-    return EXIT_RED if problems else EXIT_GREEN
+    try:
+        if document["verdict"] == "GREEN":
+            _dependency_x86_resolution(run_dir, outcome)
+        _write_json(run_dir / "summary.json", {**document, "stage": "CONTAINER_ATTEMPT_ENDED"})
+    except BaseException as error:  # noqa: BLE001 -- Keep actual source pointer and primary error.
+        if failure is None:
+            failure = error
+        else:
+            failure.add_note(f"result publication failed: {type(error).__name__}: {error}")
+    if failure is not None and not isinstance(failure, ContainerOwnershipError):
+        failure.add_note(
+            f"dependency input directory {public}; retained={not input_removed}; "
+            f"actual retirement={document['container']['removed']}; "
+            f"receipt={run_dir / 'summary.json'}"
+        )
+        raise failure
+    print(f"{document['verdict']} {label}: dependency-resolve BUILD_DATA_ONLY; {shown(run_dir)}")
+    return EXIT_RED if document["verdict"] != "GREEN" else EXIT_GREEN
 
 
 @dataclass(frozen=True, slots=True)

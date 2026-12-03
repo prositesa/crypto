@@ -20,7 +20,7 @@ from scripts import linux_gate as gate
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Sequence
-    from typing import IO
+    from typing import IO, Self
 
 _OWN = "a" * 64
 _FOREIGN = "b" * 64
@@ -70,7 +70,8 @@ class _Client:
         self.killed = False
         self.waits: list[float | None] = []
         assert argv == ["docker", "start", "--attach", _OWN]
-        output.write((gate.RESULT_MARKER + json.dumps(_PAYLOAD) + "\n").encode())
+        output.write(driver.leading_output)
+        output.write((gate.RESULT_MARKER + json.dumps(driver.payload) + "\n").encode())
         output.flush()
         driver.running = True
 
@@ -113,6 +114,12 @@ class _Client:
 class _Driver:
     log: Path
     mode: str = "normal"
+    leading_output: bytes = b""
+    payload: dict[str, Any] = field(default_factory=lambda: _PAYLOAD)
+    acquisition_error: OSError = field(
+        default_factory=lambda: OSError("actual create transport error")
+    )
+    before_birth: dict[str, Any] | None = None
     clock: _Clock = field(default_factory=_Clock)
     interruption: KeyboardInterrupt = field(default_factory=lambda: KeyboardInterrupt("original"))
     startup_error: OSError = field(default_factory=lambda: OSError("actual client launch error"))
@@ -146,6 +153,13 @@ class _Driver:
 
     def _create_reply(self, args: tuple[str, ...]) -> subprocess.CompletedProcess[str]:
         assert "--rm" not in args
+        if self.mode == "create-error":
+            self.before_birth = json.loads(
+                (self.log.parent / "summary.json").read_text(encoding="utf-8")
+            )
+            assert self.before_birth["stage"] == "INPUT_OWNED_BEFORE_CONTAINER_BIRTH"
+            assert Path(self.before_birth["input_directory"]["path"]).is_dir()
+            raise self.acquisition_error
         if self.busy:
             self.busy -= 1
             return subprocess.CompletedProcess(args, 1, "", "name already in use")
@@ -345,12 +359,15 @@ def test_cleanup_failure_retains_the_completed_result_original_error_and_owned_i
 ) -> None:
     driver = _Driver(tmp_path / "held.log", mode="interrupt-remove-error")
     driver.bind(monkeypatch)
-    with pytest.raises(gate.ContainerOwnershipError) as caught:
+    with pytest.raises(KeyboardInterrupt) as caught:
         _run(driver)
-    captured = caught.value.capture
+    assert caught.value is driver.interruption
+    captured = gate._container_error_capture(caught.value)
+    assert captured is not None
     assert captured.original is driver.interruption
     assert captured.lease.container_id == _OWN
-    assert captured.result == _PAYLOAD
+    assert captured.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert captured.exit_code == 0
     assert not captured.retired
     assert captured.failures
@@ -368,7 +385,8 @@ def test_cleanup_expiry_inside_the_driver_does_not_create_a_fresh_budget_or_rele
     captured = caught.value.capture
     assert captured.cleanup_deadline == captured.processing_deadline + gate.QUICK_TIMEOUT_S
     assert captured.cleanup_deadline == driver.admitted["cleanup_deadline"]
-    assert captured.result == _PAYLOAD
+    assert captured.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert not captured.retired
     assert not any(args[1] == "rm" for args, _timeout, _now in driver.commands)
 
@@ -379,11 +397,13 @@ def test_unknown_local_custody_keeps_the_created_instance_and_completed_data(
 ) -> None:
     driver = _Driver(tmp_path / "unknown.log", mode=mode)
     driver.bind(monkeypatch)
-    with pytest.raises(gate.ContainerOwnershipError) as caught:
+    with pytest.raises((gate.ContainerOwnershipError, KeyboardInterrupt)) as caught:
         _run(driver)
-    captured = caught.value.capture
+    captured = gate._container_error_capture(caught.value)
+    assert captured is not None
     assert captured.lease.container_id == _OWN
-    assert captured.result == _PAYLOAD
+    assert captured.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert cast("object", captured.process) is driver.client
     assert cast("object", captured.timer) is driver.timer
     assert driver.client is not None
@@ -460,7 +480,8 @@ def test_failed_post_removal_proof_stays_unknown_without_inspecting_reused_name(
     assert driver.removed
     assert driver.foreign_at_name
     assert not caught.value.capture.retired
-    assert caught.value.capture.result == _PAYLOAD
+    assert caught.value.capture.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert driver.name_probes == 0
     observation = caught.value.capture.physical[-1]
     assert observation["exit"] == 1
@@ -478,7 +499,8 @@ def test_client_exit_does_not_discard_unobserved_output_of_a_still_running_conta
     assert not driver.removed
     assert not caught.value.capture.output_complete
     assert not caught.value.capture.retired
-    assert caught.value.capture.result == _PAYLOAD
+    assert caught.value.capture.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert any(args[1] == "wait" for args, _timeout, _now in driver.commands)
 
 
@@ -515,7 +537,8 @@ def test_spool_close_failure_preserves_output_and_keeps_container_custody(
     with pytest.raises(gate.ContainerOwnershipError) as caught:
         _run(driver)
     captured = caught.value.capture
-    assert captured.result == _PAYLOAD
+    assert captured.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert captured.output_failure is not None
     assert not captured.output_complete
     assert not captured.retired
@@ -527,12 +550,15 @@ def test_repeated_interrupt_during_stop_keeps_first_cause_and_quiesces_only_the_
 ) -> None:
     driver = _Driver(tmp_path / "repeat-interrupt.log", mode="interrupt-stop")
     driver.bind(monkeypatch)
-    with pytest.raises(gate.ContainerOwnershipError) as caught:
+    with pytest.raises(KeyboardInterrupt) as caught:
         _run(driver)
-    captured = caught.value.capture
+    assert caught.value is driver.interruption
+    captured = gate._container_error_capture(caught.value)
+    assert captured is not None
     assert captured.original is driver.interruption
     assert captured.stop_failures == [driver.repeated_interruption]
-    assert captured.result == _PAYLOAD
+    assert captured.result is None
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
     assert not driver.running
     assert not driver.removed
     assert not captured.retired
@@ -576,3 +602,208 @@ def test_dependency_holds_its_actual_input_mount_until_the_same_instance_is_reti
     assert Path(retained["path"]).is_dir()
     assert Path(retained["path"]).parent == tmp_path
     assert not driver.removed
+
+
+class _ObservedSpool:
+    """Real owned regular file; declared per-read fault/clock ports, no process attestation."""
+
+    def __init__(
+        self,
+        raw: IO[bytes],
+        driver: _Driver,
+        reads: list[int],
+        effect: Callable[[], bool | None] | None,
+    ) -> None:
+        self.raw, self.driver, self.reads, self.effect = raw, driver, reads, effect
+
+    def __enter__(self) -> Self:
+        return self
+
+    def __exit__(self, *_error: object) -> None:
+        self.raw.close()
+
+    def fileno(self) -> int:
+        return self.raw.fileno()
+
+    def seek(self, offset: int) -> int:
+        return self.raw.seek(offset)
+
+    def _observed(self, size: int, *, line: bool) -> bytes:
+        assert self.driver.removed  # Causal ordering: actual retirement before the first read.
+        assert 0 < size <= 65536
+        self.reads.append(size)
+        block = self.raw.readline(size) if line else self.raw.read(size)
+        if self.effect is not None and self.effect() is False:
+            return b""
+        return block
+
+    def readline(self, size: int = -1) -> bytes:
+        return self._observed(size, line=True)
+
+    def read(self, size: int = -1) -> bytes:
+        return self._observed(size, line=False)
+
+
+def _observe_spool(
+    monkeypatch: pytest.MonkeyPatch,
+    driver: _Driver,
+    effect: Callable[[], bool | None] | None = None,
+) -> list[int]:
+    original_open = Path.open
+    reads: list[int] = []
+
+    def opened(path: Path, mode: str = "r", *args: Any, **kwargs: Any) -> Any:
+        raw = original_open(path, mode, *args, **kwargs)
+        return (
+            _ObservedSpool(raw, driver, reads, effect)
+            if path == driver.log and mode == "rb"
+            else raw
+        )
+
+    monkeypatch.setattr(Path, "open", opened)
+    return reads
+
+
+def test_large_output_and_large_valid_result_are_captured_after_retirement_without_a_log_cap(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    payload = {**_PAYLOAD, "legitimate-result": "r" * (65536 * 3)}
+    driver = _Driver(
+        tmp_path / "large.log",
+        leading_output=b"unbroken-output " + b"x" * (65536 * 6) + b"\n",
+        payload=payload,
+    )
+    driver.bind(monkeypatch)
+    with monkeypatch.context() as capture_ports:
+        reads = _observe_spool(capture_ports, driver)
+        outcome = _run(driver)
+    assert outcome.result == payload
+    assert outcome.retired is True
+    assert len(reads) > 6
+    assert driver.log.stat().st_size > 65536 * 9
+    assert driver.log.read_bytes().startswith(driver.leading_output)
+
+
+@pytest.mark.parametrize("fault", ["deadline", "read-error", "short-read"])
+def test_post_retirement_scan_failure_keeps_full_spool_and_cannot_be_a_normal_outcome(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, fault: str
+) -> None:
+    driver = _Driver(tmp_path / "capture-debt.log", leading_output=b"x" * (65536 * 2) + b"\n")
+    driver.bind(monkeypatch)
+    failure = OSError("actual spool read error")
+
+    def effect() -> bool | None:
+        if fault == "read-error":
+            raise failure
+        if fault == "short-read":
+            return False
+        driver.clock.reading = driver.admitted["cleanup_deadline"]
+        return None
+
+    with monkeypatch.context() as capture_ports:
+        _observe_spool(capture_ports, driver, effect)
+        with pytest.raises(gate.ContainerOwnershipError) as caught:
+            _run(driver)
+    captured = caught.value.capture
+    assert captured.retired
+    assert captured.result is None
+    assert not captured.result_complete
+    assert captured.output_failure is not None
+    assert driver.log.read_bytes().startswith(driver.leading_output)
+    assert gate.find_result(driver.log.read_text(encoding="utf-8")) == _PAYLOAD
+    assert captured.cleanup_deadline == driver.admitted["cleanup_deadline"]
+    if fault == "read-error":
+        assert captured.output_failure is failure
+
+
+def test_completed_json_decode_after_original_h_keeps_actual_result_and_retirement_but_fails(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    driver = _Driver(tmp_path / "decode-completed-late.log")
+    driver.bind(monkeypatch)
+
+    def decode(raw: bytes | bytearray) -> object:
+        assert driver.removed
+        completed = json.loads(raw)
+        driver.clock.reading = driver.admitted["cleanup_deadline"]
+        return completed
+
+    monkeypatch.setattr(gate, "json", SimpleNamespace(loads=decode, dumps=json.dumps))
+    with pytest.raises(gate.ContainerOwnershipError) as caught:
+        _run(driver)
+    captured = caught.value.capture
+    assert captured.retired
+    assert captured.result == _PAYLOAD
+    assert captured.result_complete
+    assert captured.result_span is not None
+    assert captured.spool_size is not None
+    assert captured.result_span[1] <= captured.spool_size
+    assert captured.failures
+    assert captured.cleanup_deadline == driver.admitted["cleanup_deadline"]
+
+
+def _bind_dependency_inputs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, driver: _Driver
+) -> None:
+    monkeypatch.setattr(gate, "_dependency_capture", lambda *_args: ({}, {"source_head": "1" * 40}))
+    monkeypatch.setattr(gate, "_dependency_materialize", lambda *_args: None)
+    monkeypatch.setattr(gate, "new_run_directory", lambda _label: driver.log.parent)
+
+    def directory(*, prefix: str, delete: bool) -> tempfile.TemporaryDirectory[str]:
+        return tempfile.TemporaryDirectory(prefix=prefix, dir=tmp_path, delete=delete)
+
+    monkeypatch.setattr(gate, "tempfile", SimpleNamespace(TemporaryDirectory=directory))
+
+
+@pytest.mark.parametrize("mode", ["interrupt", "interrupt-remove-error", "start-error"])
+def test_dependency_publishes_same_original_exception_with_actual_retired_or_unknown_input_custody(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, mode: str
+) -> None:
+    run = tmp_path / "original-error"
+    run.mkdir()
+    driver = _Driver(run / "dependency-resolve.log", mode=mode)
+    driver.bind(monkeypatch)
+    _bind_dependency_inputs(monkeypatch, tmp_path, driver)
+    original = driver.startup_error if mode == "start-error" else driver.interruption
+    with pytest.raises(type(original)) as caught:
+        gate.dependency_x86_main(
+            "MODEL-ORIGINAL-ERROR", "sha256:" + "c" * 64, "2026-11-09T00:00:00Z"
+        )
+    assert caught.value is original
+    capture = gate._container_error_capture(caught.value)
+    assert capture is not None
+    summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
+    assert summary["container"]["id"] == _OWN
+    assert summary["container"]["removed"] is capture.retired
+    assert summary["original_error"]["kind"] == type(original).__name__
+    assert summary["verdict"] == "RED"
+    retained = summary["input_directory"]
+    assert retained["retained"] is (not capture.retired)
+    assert Path(retained["path"]).exists() is retained["retained"]
+    assert driver.name_probes == 0
+    assert not (run / "resolution.json").exists()
+
+
+def test_dependency_prebirth_pointer_survives_create_failure_without_an_invented_id_or_cleanup(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run = tmp_path / "prebirth"
+    run.mkdir()
+    driver = _Driver(run / "dependency-resolve.log", mode="create-error")
+    driver.bind(monkeypatch)
+    _bind_dependency_inputs(monkeypatch, tmp_path, driver)
+    with pytest.raises(OSError, match="actual create transport error") as caught:
+        gate.dependency_x86_main("MODEL-CREATE-ERROR", "sha256:" + "c" * 64, "2026-11-09T00:00:00Z")
+    assert caught.value is driver.acquisition_error
+    assert gate._container_error_capture(caught.value) is None
+    assert driver.before_birth is not None
+    summary = json.loads((run / "summary.json").read_text(encoding="utf-8"))
+    assert summary["container"] == {"name": None, "id": None, "exit": None, "removed": False}
+    assert summary["input_directory"] == driver.before_birth["input_directory"]
+    assert summary["input_directory"]["retained"] is True
+    assert Path(summary["input_directory"]["path"]).is_dir()
+    assert summary["original_error"]["kind"] == "OSError"
+    assert summary["verdict"] == "RED"
+    assert not driver.created
+    assert not driver.removed
+    assert driver.name_probes == 0

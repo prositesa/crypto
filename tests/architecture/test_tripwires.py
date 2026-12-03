@@ -294,6 +294,10 @@ def test_no_host_clock_read_outside_the_clock_module() -> None:
     # Each named helper must still contain exactly its one approved native read;
     # a read elsewhere in either file remains a finding, like every trading read.
     public_clocks = {
+        # Original Docker ownership/cleanup deadlines, never a trading fact timestamp.
+        "scripts/linux_gate.py": {
+            "_container_now": "time.monotonic reads the host clock",
+        },
         "scripts/public_market_recorder.py": {
             "now_ms": "time.time_ns reads the host clock",
             "monotonic_s": "time.monotonic reads the host clock",

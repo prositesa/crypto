@@ -42,7 +42,9 @@
 # Do not show/export the real container envs or send transcript/config/backup contents.
 # Remove only the verified, specifically owned throwaway artifacts after retaining the result.
 
-# Primary references (syntax facts only; not execution evidence):
+# Primary references (documentation facts only; actual 7.25 device syntax remains USER ONLY):
 # https://manual.mikrotik.com/docs/7.25/cli-reference/console/inspect/
-# https://manual.mikrotik.com/docs/cli-reference/container/envs/
-# https://manual.mikrotik.com/docs/getting-started/configuration-management/backup/
+# https://manual.mikrotik.com/docs/7.25/cli-reference/container/
+# The unversioned manual currently selects 7.26; it is not 7.25 execution evidence.
+# Never print container env/env-current/config-json/cmd fields; they may hold credentials.
+# https://manual.mikrotik.com/docs/7.25/getting-started/configuration-management/backup/

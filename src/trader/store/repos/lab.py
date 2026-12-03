@@ -8,7 +8,6 @@ the coordinator after these calls return, so no database transaction spans file/
 from __future__ import annotations
 
 import hashlib
-from contextlib import nullcontext
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Annotated, Literal, Self, cast
 
@@ -1083,7 +1082,7 @@ class LabRepository:
 
             check()
             budget = (
-                nullcontext()
+                writer.narrow_read_budget(physical_check)
                 if writer._active_read_budget() is not None  # noqa: SLF001 -- Retain the actual physical caller lease.
                 else writer.read_budget(physical_check)
             )
@@ -1324,7 +1323,7 @@ class LabRepository:
         if not writer.transaction_active:
             raise RepositoryError("LAB_ORIGIN_CALLER_FULL_TRANSACTION_REQUIRED")
         budget = (
-            nullcontext()
+            writer.narrow_read_budget(deadline_check)
             if writer._active_read_budget() is not None  # noqa: SLF001 -- Retain the caller's actual physical read lease.
             else writer.read_budget(deadline_check)
         )

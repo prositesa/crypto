@@ -168,10 +168,10 @@ class ManagementExitCase:
     decisions: tuple[ManagementRiskDecision, ...]
 
 
-def _composer() -> ComposerCase:
+def _composer(*, s_atr: Decimal) -> ComposerCase:
     """Declare M15 volume inputs before replay; never relabel H1 setup operands."""
     original = selected_case(
-        composer_case(timeframe=FRAME, warm=False), n_x=D(5), hold_max_bars=D(20)
+        composer_case(timeframe=FRAME, warm=False), n_x=D(5), hold_max_bars=D(20), s_atr=s_atr
     )
     events: list[ReplayEvent] = []
     for event in original.events:
@@ -313,6 +313,7 @@ def _kernel_facts(
     economic: Crp3Economics,
     *,
     publication_ns: int,
+    remainder_policy: RemainderPolicy,
 ) -> FreshKernelFacts:
     """No captured sample is retimed: every changing native operand is constructed here."""
     now, mono = source.clock.now_utc_ns(), source.clock.monotonic_ns()
@@ -466,7 +467,7 @@ def _kernel_facts(
         gtd_s=900,
         gtx_ttl_s=900,
         resting_allowed=True,
-        remainder_policy=RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
+        remainder_policy=remainder_policy,
         protection_deadline_mono_ns=mono + NS_PER_S,
     )
     observation = RiskObservation(
@@ -634,10 +635,6 @@ def _execute_entry(
     for event in ReplayLoop(((filled_at,),), source.clock):
         source.step(event)
     assert bounded.finance is not None
-    for profile in (Profile.BASE, Profile.STRESS):
-        held = bounded.finance.management_state(profile)
-        assert held is not None
-        assert held.intent_state() is not None
     return bounded, addressed, tuple(completed)
 
 
@@ -646,11 +643,15 @@ def management_entry_case(
     additional_financial_boundaries: int = 0,
     future_events: tuple[ReplayEvent, ...] = (),
     future_books: tuple[ReferenceBook, ...] = (),
+    s_atr: Decimal = Decimal(2),
+    entry_print_price: Decimal = Decimal("102.99"),
+    entry_print_quantity: Decimal = Decimal(100),
+    remainder_policy: RemainderPolicy = RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
 ) -> ManagementEntryCase:
     """Actual M15 generated entry, retained at its first native fill and STOP ACK."""
     if type(additional_financial_boundaries) is not int or additional_financial_boundaries < 0:
         raise ValueError("additional caller financial allocation is a nonnegative count")
-    composer = _composer()
+    composer = _composer(s_atr=s_atr)
     definition, version = composer.definition, composer.version
     setup_ns = composer.events[-1].available_ns
     setup_ms = setup_ns // NS_PER_MS
@@ -694,12 +695,11 @@ def management_entry_case(
         source_ref="synthetic-original-management-maker-print",
         seq=MINUTES + 3,
         trade_id="synthetic-original-management-maker-print",
-        # Original FM2 Rule A: a real through-price print fills both BASE and
-        # STRESS. At-price prints may fill only BASE; they cannot supply a
-        # fabricated STRESS first fill. VenueCore retains the original GTX
-        # limit as the execution price, distinct from this native trade DATA.
-        price=D("102.99"),
-        quantity=D(100),
+        # The default through-price evidence fills both worlds by original
+        # Rule A. Explicit at-price DATA can instead produce BASE partials
+        # while leaving STRESS genuinely unfilled. The engine owns fills.
+        price=entry_print_price,
+        quantity=entry_print_quantity,
         buyer_maker=True,
     )
     prefix = (*composer.events, *crossings)
@@ -856,7 +856,12 @@ def management_entry_case(
         ids=ids,
     )
     facts = _kernel_facts(
-        source, composer, produced, economic, publication_ns=crossings[0].available_ns
+        source,
+        composer,
+        produced,
+        economic,
+        publication_ns=crossings[0].available_ns,
+        remainder_policy=remainder_policy,
     )
     bounded, addressed, completed = _execute_entry(
         source,
@@ -882,20 +887,18 @@ def management_entry_case(
     )
 
 
-def management_exit_events() -> tuple[ReplayEvent, ...]:
-    """Declare seven original M15 frames as native M1 DATA before the job exists.
-
-    The last close lies below five preceding lows. The first forming minute
-    contains the declared entry prints, including their volume and high. These
-    are new synthetic captures, never a shifted historical source or TRUE fact.
-    """
+def _exit_minutes(
+    shapes: tuple[tuple[Decimal, Decimal, Decimal], ...],
+    *,
+    source_ref: str,
+    first_volume: Decimal,
+    first_quote_volume: Decimal,
+    first_taker_volume: Decimal,
+    first_taker_quote: Decimal,
+) -> tuple[ReplayEvent, ...]:
+    """Construct declared native M1 DATA; the caller supplies every frame's OHLC."""
     events: list[ReplayEvent] = []
-    shapes = (
-        (D("99.25"), D(104), D(102)),
-        *((D(100), D(103), D(102)),) * 5,
-        (D("99.25"), D(102), D("99.50")),
-    )
-    for index in range(EXIT_MINUTES):
+    for index in range(len(shapes) * FRAME.one_minute_bars):
         low, high, close = shapes[index // FRAME.one_minute_bars]
         opening = (MINUTES + index) * Timeframe.M1.milliseconds
         first = index == 0
@@ -906,10 +909,10 @@ def management_exit_events() -> tuple[ReplayEvent, ...]:
             low=low,
             high=high,
             close=close,
-            volume=D(200) if first else D(2),
-            quote_volume=D(20200) if first else D(201),
-            taker_buy_volume=D(100) if first else D(1),
-            taker_buy_quote_volume=D(10100) if first else D(100),
+            volume=first_volume if first else D(2),
+            quote_volume=first_quote_volume if first else D(201),
+            taker_buy_volume=first_taker_volume if first else D(1),
+            taker_buy_quote_volume=first_taker_quote if first else D(100),
         )
         events.append(
             BarClosed(
@@ -918,12 +921,33 @@ def management_exit_events() -> tuple[ReplayEvent, ...]:
                 key=KEY,
                 family=FAMILY,
                 epoch_id="synthetic-original-epoch",
-                source_ref="synthetic-original-management-exit-minute-captures",
+                source_ref=source_ref,
                 seq=MINUTES + 4 + index,
                 candle=CandleData.from_candle(candle),
             )
         )
     return tuple(events)
+
+
+def management_exit_events() -> tuple[ReplayEvent, ...]:
+    """Declare seven original M15 frames as native M1 DATA before the job exists.
+
+    The last close lies below five preceding lows. The first forming minute
+    contains the declared entry prints, including their volume and high. These
+    are new synthetic captures, never a shifted historical source or TRUE fact.
+    """
+    return _exit_minutes(
+        (
+            (D("99.25"), D(104), D(102)),
+            *((D(100), D(103), D(102)),) * 5,
+            (D("99.25"), D(102), D("99.50")),
+        ),
+        source_ref="synthetic-original-management-exit-minute-captures",
+        first_volume=D(200),
+        first_quote_volume=D(20200),
+        first_taker_volume=D(100),
+        first_taker_quote=D(10100),
+    )
 
 
 def management_risk_source(entry: ManagementEntryCase) -> CausalRiskSource:
@@ -997,10 +1021,10 @@ def management_risk_source(entry: ManagementEntryCase) -> CausalRiskSource:
         scope=capabilities.scope,
         capabilities=capabilities,
         max_slippage_bps=entry.facts.policy.entry_slippage_bps,
-        gtd_s=900,
-        gtx_ttl_s=900,
-        resting_allowed=True,
-        remainder_policy=RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
+        gtd_s=entry.facts.execution.gtd_s,
+        gtx_ttl_s=entry.facts.execution.gtx_ttl_s,
+        resting_allowed=entry.facts.execution.resting_allowed,
+        remainder_policy=entry.facts.execution.remainder_policy,
         protection_window_ns=NS_PER_S,
         attempt=0,
         slice=0,
@@ -1093,3 +1117,73 @@ def management_exit_case() -> ManagementExitCase:
     return ManagementExitCase(
         entry, events, boundary, source, tuple(observations), tuple(produced), tuple(decisions)
     )
+
+
+def management_partial_exit_case() -> ManagementExitCase:
+    """An original BASE queue partial emits CLOSE then CANCEL_ENTRY before GTX TTL.
+
+    STRESS has no at-price fill or management state. The original registered
+    s_atr=2.5 is selected before the full definition/job/namespace is produced;
+    KEEP_UNTIL_EXPIRY is an original execution input before the first decision.
+    No existing approval, stop, intent, state or timing fact is mutated.
+    """
+    events = _exit_minutes(
+        ((D("98.25"), D(104), D("98.50")),),
+        source_ref="synthetic-original-partial-management-exit-minutes",
+        first_volume=D(20),
+        first_quote_volume=D(2020),
+        first_taker_volume=D(10),
+        first_taker_quote=D(1010),
+    )
+    boundary = events[-1]
+    book = ReferenceBook(
+        event_order_key(boundary),
+        MarketFrame(
+            2,
+            boundary.available_ns,
+            D("98.75"),
+            D("98.50"),
+            (LiquidityLevel(D("98.74"), D(100)),),
+            (LiquidityLevel(D("98.76"), D(100)),),
+        ),
+        501,
+    )
+    entry = management_entry_case(
+        future_events=events,
+        future_books=(book,),
+        s_atr=D("2.5"),
+        entry_print_price=D("103.00"),
+        entry_print_quantity=D("10.001"),
+        remainder_policy=RemainderPolicy.KEEP_UNTIL_EXPIRY,
+        additional_financial_boundaries=2 * len(events) + 2,
+    )
+    assert entry.runner.finance is not None
+    state = entry.runner.finance.management_state(Profile.BASE)
+    assert state is not None
+    assert state.quantity == D(".001")
+    assert state.quantity < state.entry.approval.quantity
+    assert state.stop == D(98)
+    assert all(isinstance(event, BarClosed) and event.candle.low > state.stop for event in events)
+    assert book.frame.mark_price > state.stop
+    source = management_risk_source(entry)
+    for event in ReplayLoop((events,), entry.runner.clock):
+        entry.runner.ingest_replay_event(event, entry.completed)
+    state = entry.runner.finance.management_state(Profile.BASE)
+    assert state is not None
+    assert state.entry_working
+    assert state.quantity == D(".001")
+    assert entry.runner.finance.management_state(Profile.STRESS) is None
+    observation = entry.economics.exit_condition.observe(
+        facts=entry.runner.facts,
+        clock=entry.runner.clock,
+        initial_fill_ref=state.first_fill_sha256,
+        initial_fill_ns=state.first_fill.utc_ns,
+    )
+    assert observation.channel is Tri.TRUE
+    assert not observation.time_reached
+    produced = management_intents_of_exit(state, observation, trigger_ref=boundary.digest())
+    decisions = tuple(
+        evaluate_management(original, source, entry.runner, boundary, completed=entry.completed)
+        for original in produced
+    )
+    return ManagementExitCase(entry, events, boundary, source, (observation,), produced, decisions)

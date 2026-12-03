@@ -106,6 +106,7 @@ from trader_domain.exec_plan import (
     Refusal,
     RemainderPolicy,
     plan_protection,
+    system_envelope as system_envelope,
 )
 from trader_domain.guard_wire import GateEffect, GateEnvelope, GateOrigin, GuardCode
 from trader_domain.outcomes import ClassifiedWriteOutcome, OutcomeClass
@@ -390,20 +391,6 @@ def book_letter(book: RiskBook) -> BookLetter:
     if letter is None:
         raise ProtectionError("PROTECTION_BOOK_REFUSED")
     return letter
-
-
-def system_envelope(envelope: GateEnvelope) -> GateEnvelope:
-    """The envelope of a SYSTEM safety write: reducing, no authority, no declared entry."""
-    return replace(
-        envelope,
-        origin=GateOrigin.SYSTEM,
-        effect=GateEffect.RISK_REDUCING,
-        authority_ref=None,
-        authority_kind=None,
-        worst_entry_price=None,
-        target_leverage=None,
-        margin_type=None,
-    )
 
 
 def stop_breached(*, long: bool, trigger: Decimal, mark: Decimal) -> bool:

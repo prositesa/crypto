@@ -22,8 +22,6 @@ from trader.execution.protection import (
     ProtectionDesk,
     ProtectionKeys,
     ProtectionStatus,
-    book_letter,
-    system_envelope,
 )
 from trader.risk.memory_store import InvalidCommit
 from trader.sys.power.boot import read_boot_id
@@ -31,11 +29,10 @@ from trader.sys.service import paper_financial_source
 from trader.sys.service import paper_protection_records as records_module
 from trader.sys.service import paper_protection_source as source_module
 from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
-from trader_domain.exchange_models import Side
-from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose, client_id
+from trader_domain.exec_ids import DispatchKey, DispatchPurpose
+from trader_domain.exec_plan import plan_management_order
 from trader_domain.guard_wire import GateOrigin
 from trader_domain.manage_vocab import ManageAction
-from trader_domain.venue_models import OrderRequest, OrderType, RespType, StpMode
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
@@ -340,29 +337,13 @@ class NativePaperProtection:
                 or origin.request.envelope is None
             ):
                 raise InvalidCommit("PAPER_MANAGEMENT_NATIVE_ACTION_FACTS_UNAVAILABLE")  # noqa: TRY301 -- Retain failure and finish the original child cleanup.
-            purpose, role = (
-                (DispatchPurpose.MANAGEMENT_CLOSE, ClientIdRole.CLS)
-                if command.step.action is ManageAction.CLOSE
-                else (DispatchPurpose.MANAGEMENT_REDUCE, ClientIdRole.RED)
-            )
-            key = DispatchKey(command.intent.intent_id, purpose, 0, 0)
-            request = OrderRequest(
+            request = plan_management_order(
+                original_request=origin.request,
+                intent=command.intent,
+                step=command.step,
                 scope=cover.trade.scope,
                 key=cover.trade.key,
-                dispatch_key=key,
-                envelope=system_envelope(origin.request.envelope),
-                client_id=client_id(
-                    key, role, book_letter(cover.trade.scope.book), cover.trade.key.segment, 0
-                ),
-                side=Side.SELL if cover.trade.entry_side is Side.BUY else Side.BUY,
-                stp=StpMode.EXPIRE_MAKER,
-                resp_type=RespType.RESULT,
-                order_type=OrderType.MARKET,
-                quantity=quantity,
-                price=None,
-                tif=None,
-                good_till_date_ms=None,
-                reduce_only=True,
+                entry_side=cover.trade.entry_side,
             )
             report = await owner.writer.submit_system(
                 request,

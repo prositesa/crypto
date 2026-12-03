@@ -7,7 +7,7 @@ by a callback. The original kernels must produce each of those results.
 """
 
 from collections.abc import Callable
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 from decimal import Decimal
 from hashlib import sha256
 
@@ -17,6 +17,7 @@ from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_crp3_plan import MINUTES, ComposerCase, composer_case
 from tests.unit.lab.test_generated_driver import source_manifest
 from tests.unit.lab.test_generated_intent import declared_strategy, family_bytes
+from tests.unit.lab.test_generated_worker import generated_batch
 from tests.unit.learn.test_adapt import changed
 from tests.unit.plans.test_crp3_economics import selected_case
 from tests.unit.plans.test_plan_intent import fresh_intent_case
@@ -30,13 +31,18 @@ from trader_domain.candles import CandleKind, Timeframe
 from trader_domain.canonical_json import canonical_sha256
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
 from trader_domain.crp3_economics import Crp3Economics, Crp3ExitObservation, build_crp3_economics
+from trader_domain.crp3_entry import Crp3EntryQuote, select_crp3_maker_entry
 from trader_domain.crp3_plan import Crp3Setup, compose_crp3_plan
 from trader_domain.data_manifest import DataManifest
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_plan import PlanFacts, RemainderPolicy
 from trader_domain.guard_wire import GuardFacts
-from trader_domain.lab_input import GeneratedExecutionSeed, RiskSourcePublication
-from trader_domain.lab_spec import TimeWindow
+from trader_domain.lab_input import (
+    GeneratedExecutionSeed,
+    GeneratedStrategyNamespace,
+    RiskSourcePublication,
+)
+from trader_domain.lab_spec import RegistrationSource, TimeWindow
 from trader_domain.lab_vocab import DataTier, LabLabel
 from trader_domain.latency_model import Profile
 from trader_domain.market_quality import GlobalState
@@ -109,6 +115,7 @@ from trader_domain.virtual_account import (
     paper_account_of,
     virtual_account_state,
 )
+from trader_lab.episode_source import EpisodeSourceRegistration, capture_episode_decision
 from trader_lab.finance import ReferenceBook, ReferenceFinanceInput
 from trader_lab.generate import (
     FreshKernelFacts,
@@ -129,7 +136,7 @@ from trader_lab.plan_source import (
     PreparedCrp3Binding,
     RawPlanSource,
 )
-from trader_lab.risk_source import CausalRiskSource, decode_risk_publications
+from trader_lab.risk_source import CausalRiskSource, NativeRiskSnapshot, decode_risk_publications
 from trader_lab.runner import AddressedCase, BacktestMode, BacktestRunner, KernelResult
 
 D = Decimal
@@ -311,12 +318,12 @@ def _market(now: int, composer: ComposerCase, global_quality: GlobalQuality) -> 
 
 def _kernel_facts(
     source: RawPlanSource,
-    composer: ComposerCase,
     produced: ProducedPlanIntent,
     economic: Crp3Economics,
     *,
     publication_ns: int,
     remainder_policy: RemainderPolicy,
+    entry_market: MarketFacts,
 ) -> FreshKernelFacts:
     """No captured sample is retimed: every changing native operand is constructed here."""
     now, mono = source.clock.now_utc_ns(), source.clock.monotonic_ns()
@@ -398,7 +405,7 @@ def _kernel_facts(
                 as_of_utc_ns=publication_ns,
             ),
         ),
-        markets=(_market(publication_ns, composer, global_quality),),
+        markets=(entry_market,),
         reservations=(),
         outcomes=(),
         live_authorization=None,
@@ -610,6 +617,10 @@ def _execute_entry(  # noqa: PLR0913 -- Actual original inputs, allocation and c
     future_books: tuple[ReferenceBook, ...],
     cancelled: Callable[[], bool] | None,
     native_latency_ns: int,
+    setup: Crp3Setup,
+    episode_registration: EpisodeSourceRegistration | None,
+    episode_source_bytes: int | None,
+    processing_clock: ManualClock | None,
 ) -> tuple[BacktestRunner, AddressedCase, tuple[KernelResult, ...]]:
     addressed = address_generated_intent(source, produced, facts)
     fired_at = prefix[-1]
@@ -628,7 +639,7 @@ def _execute_entry(  # noqa: PLR0913 -- Actual original inputs, allocation and c
     bounded = BacktestRunner(
         source.job,
         BacktestMode.REFERENCE,
-        ManualClock(0),
+        ManualClock(0) if processing_clock is None else processing_clock,
         bar_capacity=BAR_CAPACITY,
         reference_risk_fraction=D(".001"),
         deadline_mono_ns=PROCESSING_DEADLINE,
@@ -640,7 +651,44 @@ def _execute_entry(  # noqa: PLR0913 -- Actual original inputs, allocation and c
     for event in ReplayLoop((prefix,), bounded.clock):
         bounded.ingest_replay_event(event, ())
     completed: list[KernelResult] = []
+    if episode_registration is not None and episode_source_bytes is not None:
+        assert bounded.finance is not None
+        bounded.finance.configure_episode_sources(
+            episode_source_bytes, lambda: bounded.checkpoint(tuple(completed))
+        )
     for profile in (Profile.BASE, Profile.STRESS):
+        if episode_registration is not None and episode_source_bytes is not None:
+            assert bounded.finance is not None
+            publication = RiskSourcePublication.capture(
+                before_event=event_order_key(fired_at),
+                source_ref="synthetic-original-entry-risk-publication",
+                available_ns=fired_at.available_ns,
+                inputs=facts.inputs,
+                policy=facts.policy,
+                observation=facts.observation,
+                derived=facts.derived,
+                aggregate=facts.aggregate,
+            )
+            risk = NativeRiskSnapshot(
+                publication=publication,
+                inputs=facts.inputs,
+                policy=facts.policy,
+                observation=facts.observation,
+                derived=facts.derived,
+                aggregate=facts.aggregate,
+            )
+            captured = capture_episode_decision(
+                episode_registration,
+                profile,
+                produced,
+                setup,
+                context_publication=None,
+                risk=risk,
+                pairing_ref=None,
+                max_source_bytes=bounded.finance.remaining_episode_source_bytes(),
+                checkpoint=lambda: bounded.checkpoint(tuple(completed)),
+            )
+            bounded.finance.retain_episode_decision(captured)
         result = bounded.execute_profile_case(fired_at, addressed, profile, tuple(completed))
         assert result.answer.approval is not None
         completed.append(result)
@@ -663,6 +711,8 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     remainder_policy: RemainderPolicy = RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
     cancelled: Callable[[], bool] | None = None,
     native_latency_ns: int = 0,
+    episode_source_bytes: int | None = None,
+    processing_clock: ManualClock | None = None,
 ) -> ManagementEntryCase:
     """Actual M15 generated entry, retained at its first native fill and STOP ACK."""
     if type(additional_financial_boundaries) is not int or additional_financial_boundaries < 0:
@@ -828,11 +878,23 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     assert len(fires) == 1
     fire = fires[0]
     assert fire.decision.kind is DecisionKind.FIRE
+    publication_ns = crossings[0].available_ns
+    entry_quality = GlobalQuality.of(make_global(now=publication_ns), as_of_utc_ns=publication_ns)
+    entry_market = _market(publication_ns, composer, entry_quality)
+    _, _, _, _, _, entry_policy = entry_case()
+    selected = select_crp3_maker_entry(
+        entry_market,
+        instrument=KEY,
+        fire_available_ns=fired_at.available_ns,
+        max_price_age_ns=entry_policy.book_terms.max_price_age_ns,
+        source_ref="synthetic-original-management-measured-bbo",
+    )
+    assert isinstance(selected, Crp3EntryQuote)
     economic = build_crp3_economics(
         setup,
         facts=source.facts,
         clock=source.clock,
-        entry_anchor=D("103.00"),
+        entry_anchor=selected.entry_price,
         tick=D(".01"),
         sizing=SizingSpec.model_validate({"basis": SizingBasis.RISK_FRACTION, "value": "0.001"}),
         stop_working_type=WorkingType.MARK_PRICE,
@@ -846,7 +908,7 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
         economics={
             **original_seed.economics,
             **economic.economic_fields(),
-            "entry_price": "103.00",
+            "entry_price": format(selected.entry_price, "f"),
             "invalidation_price": None,
             "timeframe": FRAME.value,
         },
@@ -873,11 +935,11 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     )
     facts = _kernel_facts(
         source,
-        composer,
         produced,
         economic,
-        publication_ns=crossings[0].available_ns,
+        publication_ns=publication_ns,
         remainder_policy=remainder_policy,
+        entry_market=entry_market,
     )
     bounded, addressed, completed = _execute_entry(
         source,
@@ -889,6 +951,22 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
         future_books=future_books,
         cancelled=cancelled,
         native_latency_ns=native_latency_ns,
+        setup=setup,
+        episode_registration=None
+        if episode_source_bytes is None
+        else EpisodeSourceRegistration(
+            job=source.job,
+            batch_id=generated_batch(source.job).batch_id,
+            strategy=GeneratedStrategyNamespace(
+                strategy_version_id=strategy.strategy_version_id,
+                definition_sha256=strategy.definition_sha256,
+                job_sha256=strategy.job_sha256,
+                registration=RegistrationSource(**asdict(strategy.registration)),
+            ),
+            definition=definition,
+        ),
+        episode_source_bytes=episode_source_bytes,
+        processing_clock=processing_clock,
     )
     return ManagementEntryCase(
         source,
@@ -1064,6 +1142,7 @@ def management_exit_case(
     *,
     additional_financial_boundaries: int = 0,
     cancelled: Callable[[], bool] | None = None,
+    episode_source_bytes: int | None = None,
 ) -> ManagementExitCase:
     """Real entry -> original channel exit -> original management factory -> P4.
 
@@ -1093,6 +1172,7 @@ def management_exit_case(
         future_books=(book,),
         additional_financial_boundaries=2 * len(events) + 2 + additional_financial_boundaries,
         cancelled=cancelled,
+        episode_source_bytes=episode_source_bytes,
     )
     assert entry.runner.finance is not None
     for snapshot in entry.runner.finance.snapshots():

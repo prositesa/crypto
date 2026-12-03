@@ -23,7 +23,11 @@ from trader_domain.replay_events import event_order_key
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_core import CoreFill, CoreIncome
-from trader_lab.finance import ReferenceEpisodeManagementSource, ReferenceFinanceSnapshot
+from trader_lab.finance import (
+    ReferenceEpisodeCaptureSource,
+    ReferenceEpisodeManagementSource,
+    ReferenceFinanceSnapshot,
+)
 from trader_lab.lifecycle import BoundReferenceClosureCandidate, reference_lifecycle_prefix
 
 
@@ -186,6 +190,38 @@ def financial_management_source(
     )
 
 
+def _episode_capture_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeCaptureSource | None:
+    source = closure.source
+    decisions = tuple(
+        row
+        for row in snapshot.episode_decisions
+        if row.registration.job == job
+        and row.registration.batch_id == closure.original_risk.original.batch_id
+        and row.profile is snapshot.profile
+        and row.intent == source.accepted.intent
+    )
+    if not decisions:
+        return None
+    return ReferenceEpisodeCaptureSource(
+        decisions,
+        tuple(
+            row
+            for row in snapshot.episode_entries
+            if row.decision in decisions and row.native_order_id == source.entry_order_id
+        ),
+    )
+
+
+def financial_episode_capture_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeCaptureSource | None:
+    """Copy only the actual job/profile/entry's original captured native source prefixes."""
+    _require_closure(job, closure, snapshot)
+    return _episode_capture_source(job, closure, snapshot)
+
+
 def financial_episode_document(
     job: JobSpec,
     closure: BoundReferenceClosureCandidate,
@@ -194,6 +230,7 @@ def financial_episode_document(
 ) -> LabFinancialEpisodeDocument:
     """Copy the existing candidate's exact financial outputs; missing metadata stays missing."""
     management = financial_management_source(job, closure, snapshot)
+    episode = _episode_capture_source(job, closure, snapshot)
     source, profile = closure.source, snapshot.engine.profile
     ending_wallet = source.ending_wallet
     if ending_wallet is None:
@@ -243,6 +280,9 @@ def financial_episode_document(
         management_source_wire=None
         if management is None
         else native_wire(TypeAdapter(ReferenceEpisodeManagementSource), management),
+        episode_source_wire=None
+        if episode is None
+        else native_wire(TypeAdapter(ReferenceEpisodeCaptureSource), episode),
     )
 
 

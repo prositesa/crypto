@@ -134,8 +134,9 @@ class GeneratedCase:
     strategy: DeclaredStrategy
 
 
-def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
+def generated_case(*, rule_hash: str | None = None, second_plan: bool = False) -> GeneratedCase:
     original = composer_case()
+    plan_count = 2 if second_plan else 1
     definition, version = original.definition, original.version
     available_ns = original.events[-1].available_ns
     available_ms = available_ns // NS_PER_MS
@@ -238,11 +239,11 @@ def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
             for event in features
         ),
         max_events=len(original.events) + len(raw),
-        # Native minutes + closed hours + explicit features + admission clock + native prints.
-        max_projections=MINUTES + HOURS + len(features) + 1 + len(raw),
+        # Native minutes + closed hours + features + each admission clock + native prints.
+        max_projections=MINUTES + HOURS + len(features) + plan_count + len(raw),
         checkpoint=lambda: None,
-        max_rule_observations=1,
-        max_plans=1,
+        max_rule_observations=plan_count,
+        max_plans=plan_count,
     )
     for event in ReplayLoop((original.events,), source.clock):
         source.step(event)
@@ -267,7 +268,7 @@ def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
         registrations=definition.param_specs,
         existing=None,
         records=(),
-        max_records=1,
+        max_records=plan_count,
     )
     assert prepared.stored is not None
     record = prepared.stored
@@ -298,10 +299,51 @@ def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
         ),
         context,
     )
+    if second_plan:
+        other_setup = compose_crp3_plan(
+            definition,
+            version,
+            key=KEY,
+            facts=source.facts,
+            clock=source.clock,
+            origin_id="synthetic-original-second-generated-setup",
+            cell=original.adaptation.cells[0].cell,
+            family="CRYPTO",
+            cluster="L1",
+            valid_until_ms=until_ms - 1,
+            params=TriggerParams(),
+        )
+        assert other_setup.request is not None
+        other_prepared = prepare_rule(
+            other_setup.request,
+            manifest=original.adaptation,
+            now_exch_ms=available_ms,
+            registrations=definition.param_specs,
+            existing=None,
+            records=(record,),
+            max_records=plan_count,
+        )
+        other_record = other_prepared.stored
+        assert other_record is not None
+        assert other_record.admitted.plan_id != record.admitted.plan_id
+        source.add_prepared_rule(
+            PreparedCrp3Binding(
+                KEY,
+                other_record,
+                Crp3RuleSpec(
+                    plan=other_record.admitted.spec,
+                    version=version,
+                    registration=next(spec for spec in definition.param_specs if spec.name == K_F),
+                    timeframe=Timeframe.H1,
+                    tick=Decimal("0.01"),
+                ),
+            ),
+            context,
+        )
     observed: list[GeneratedPlanFire] = []
     for event in ReplayLoop((raw[:2],), source.clock):
         observed.extend(source.step(event))
-    assert len(observed) == 1
+    assert len(observed) == plan_count
     fire = observed[0]
     assert fire.decision.kind is DecisionKind.FIRE
     assert source.fire(fire.plan.plan_id, fire.decision.seq, fire.occurrence) == fire
@@ -329,6 +371,8 @@ def generated_case(*, rule_hash: str | None = None) -> GeneratedCase:
             **prior_ids.model_dump(),
             "occurrence": fire.occurrence,
             "strategy_version_id": strategy.strategy_version_id,
+            "decision_id": authority.reference,
+            "opportunity_id": None,
         }
     )
     return GeneratedCase(
@@ -472,6 +516,33 @@ def test_completed_raw_fire_constructs_original_intent_and_concrete_case() -> No
     assert addressed.operands.policy.guard is not None
     assert addressed.operands.policy.guard.total_latch
     assert addressed.operands.policy.fast
+
+
+def test_two_actual_plans_fire_on_one_event_with_distinct_native_intents_and_dispatch_keys() -> (
+    None
+):
+    case = generated_case(second_plan=True)
+    fires = case.source.snapshot().fires
+    assert len(fires) == 2
+    assert len({fire.plan.plan_id for fire in fires}) == 2
+    assert fires[0].projection.replay_boundary == fires[1].projection.replay_boundary
+    assert fires[0].decision.seq == fires[1].decision.seq
+    assert tuple(fire.occurrence for fire in fires) == (1, 1)
+    produced = tuple(produce(replace(case, fire=fire)) for fire in fires)
+    for fire, result in zip(fires, produced, strict=True):
+        assert case.source.fire(fire.plan.plan_id, fire.decision.seq, fire.occurrence) == fire
+        assert result.intent == intent_of_plan(fire.plan, case.authority, case.seed, case.ids)
+        assert result.intent.plan_id == fire.plan.plan_id
+        assert result.intent.trigger_ref == f"{fire.plan.plan_id}#1"
+        assert result.intent.opportunity_id is None
+        assert result.intent.decision_id == case.authority.reference
+        assert result.intent.strategy_version_id == case.strategy.strategy_version_id
+        assert case.ids.occurrence == fire.occurrence == 1
+    assert produced[0].intent.intent_id != produced[1].intent.intent_id
+    keys = tuple(
+        DispatchKey(row.intent.intent_id, DispatchPurpose.PRIMARY, 0, 0) for row in produced
+    )
+    assert keys[0] != keys[1]
 
 
 def test_job_semantic_hash_mismatch_does_not_rebind_an_actual_completed_fire() -> None:

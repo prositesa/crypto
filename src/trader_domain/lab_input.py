@@ -12,18 +12,16 @@ from typing import Annotated, Literal, Self
 from pydantic import Field, StrictBool, StrictInt, StrictStr, TypeAdapter, model_validator
 
 from trader_domain.candles import Timeframe
-from trader_domain.canonical_json import canonical_bytes, content_id, loads_strict
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.data_manifest import DataManifest, ManifestFile
 from trader_domain.exec_plan import RemainderPolicy
 from trader_domain.lab_spec import JobSpec, RegistrationSource
 from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
-from trader_domain.latency_model import Profile
 from trader_domain.learn_adapt import AdaptationSet, CellKey, RuleVersion
 from trader_domain.native_wire import native_wire
 from trader_domain.plan_eval import PlanContext, TriggerEvent
 from trader_domain.plan_intent import PLAN_ECONOMIC_FIELDS, PlanAuthority, PlanIntentIds
 from trader_domain.plan_vocab import BarFrame
-from trader_domain.replay_events import ReplayEvent, event_order_key
 from trader_domain.replay_merge import OrderKey
 from trader_domain.risk_evaluate import AggregateContext, DerivedInputs, EvaluationPolicy
 from trader_domain.risk_inputs import RiskInputs
@@ -123,12 +121,14 @@ class GeneratedContextPublication(LabModel):
 
 
 class GeneratedEconomicPublication(LabModel):
-    """Original Core entry selection and policy terms at a native market boundary."""
+    """Original Core policy terms and an optional captured legacy entry price."""
 
     before_event: OrderKey
     source_ref: Ref
     available_ns: Nanoseconds
-    entry_anchor: Annotated[ExactDecimal, Field(gt=0)]
+    entry_anchor: Annotated[ExactDecimal, Field(gt=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     economics_json: StrictStr
 
     def economic_fields(self) -> dict[str, object]:
@@ -243,6 +243,9 @@ def _event_streams(streams: tuple[tuple[str, ...], ...], files: tuple[ManifestFi
 class GeneratedJobInput(LabModel):
     format: Literal["P12_GENERATED_V1"] = "P12_GENERATED_V1"
     registered_batch_id: Sha256Hex
+    registered_batch_source: RegistrationSource | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     job: JobSpec
     definition: CodeRuleDefinition
     family_rule_spec: RegistrationSource
@@ -264,6 +267,9 @@ class GeneratedJobInput(LabModel):
     max_setups: Annotated[StrictInt, Field(gt=0)]
     max_risk_publications: Annotated[StrictInt, Field(gt=0)]
     max_risk_publication_bytes: Annotated[StrictInt, Field(gt=0)]
+    max_episode_source_bytes: Annotated[StrictInt, Field(gt=0)] | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     markets: tuple[GeneratedMarketBinding, ...]
     authority: PlanAuthority
     economics_json: StrictStr
@@ -343,29 +349,12 @@ class GeneratedJobInput(LabModel):
         return _economic_fields(self.economics_json)
 
 
-def generated_plan_intent_ids(
-    packet: GeneratedJobInput, *, profile: Profile, event: ReplayEvent, occurrence: int
-) -> PlanIntentIds:
-    """Name one virtual opportunity after an actual FIRE, without a registry or clock claim."""
-    namespace = packet.strategy
-    opportunity = content_id(
-        "opp_",
-        plain_object(
-            {
-                "strategy_version_id": namespace.strategy_version_id,
-                "definition_sha256": namespace.definition_sha256,
-                "job_sha256": namespace.job_sha256,
-                "profile": profile.value,
-                "event_order_key": event_order_key(event),
-                "source_ref": event.source_ref,
-                "occurrence": occurrence,
-            }
-        ),
-    )
+def generated_plan_intent_ids(packet: GeneratedJobInput, *, occurrence: int) -> PlanIntentIds:
+    """Retain original FIRE identities without inventing an OppEngine opportunity."""
     return PlanIntentIds(
-        strategy_version_id=namespace.strategy_version_id,
+        strategy_version_id=packet.strategy.strategy_version_id,
         decision_id=packet.authority.reference,
-        opportunity_id=opportunity,
+        opportunity_id=None,
         occurrence=occurrence,
     )
 

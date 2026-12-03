@@ -16,6 +16,34 @@ Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
 
 Current measured repair checkpoint (2026-12-03), still OPEN and diagnostic only:
 
+The original shared-owner read repair7008e159fb7ac6138a023bf3d9661ef135269840
+is now received with SAME Source C0 and actual29PASS/0FAIL in129.1s, no skips or
+deselection. This executes all three archived-native read cases, four new owner
+controls, parent narrowing and the relevant real SQL/authorizer/rollback guards.
+The owner lease covers native FULL preamble, payload and metadata retirement.
+A genuine primary SQL error and later cleanup deadline both remain visible;
+normal VM timeout translation and legacy financial call/run behavior are intact.
+Original archive3890B/7members/SHAe3c2e3ff5258d8baf0fec4496347873206ee28ec1ee6654c333667e351534eb6
+has verified clean exact source, CRC/raw bytes and ownedDocker0. The older a7
+2PASS/1FAIL below is historical and only this failed/affected scope supersedes it.
+
+The original retained ENTRY coordinator3a2baa129aee65235abf458655e55934291edf05
+also executed11PASS/0FAIL in18.3s on an owned immutable detached source checkout.
+Actual Core/PAPER Store writes, contiguous progress/PAPER ACK, generation and
+lifetime controls passed in their explicitly declared metadata-actor scope.
+This does not prove a native admitted order or the default production caller.
+Archive3178B/7members/SHAa98ea7f467284f9637dfc9f92c799bd86265488d7787e660502ea08cba39c639
+is verified source-clean/CRC/raw/ownedDocker0. The required five actual resource
+allocations, pre-first-ENTRY injection and Root factory remain implementation
+work, not values inferred from this fixture. Every result remains diagnostic.
+
+The coupled original secret-admission/knowledge source is saved atf8ac562d338a5ca3a1ffad04c9d701ac5763e222.
+It replaces the false-positive sink-scanner OR with the corrected original
+config predicate used at both boundaries; raw lint/hash/caps/FLAG remain intact.
+The actual synthetic native canary helper and P17's original minimal token/cookie
+codec close its real imports. Seven-file static checks passed; source review and
+Linux behavior remain OPEN, with no HUMAN supplier/Store/prompt attachment claim.
+
 The received original linear-risk delegation on exact90eb3fa6a56882b56dbbea176caeed7ec84a8ec6
 now executed111PASS/0FAIL in4.6s (six direct kernel cases and the existing record
 scope), without skips/deselection. The interval reopen repair on exactd946a5d03483807afa7d1cf656cf7686fe84181a

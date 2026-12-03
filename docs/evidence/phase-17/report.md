@@ -539,3 +539,11 @@ asked for the original reader/budget primitive and P14 owns the Learning fix;
 no second reader, timing increment or parallel owner edit is introduced.
 The retained PAPER reader was checked and is unaffected: it restores the
 first budget and gives both public reads the exact same caller deadline.
+
+The private Library publication is now built from the nine original metadata
+inputs:2,874,503 bytes/SHA23f95d4a, measured538 cards and190 methods. Its pure
+publisher source and direct controls pass compile/Ruff/format/mypy2; behavior
+remains UNRUN. The SAME integrated review covers the paired Dash consumers.
+Two absent frontend leaves and bounded owned integration are claimed after
+checking all35 current open heads. The private asset never enters dist; actual
+runtime citations remain MISSING, separate from original static canon links.

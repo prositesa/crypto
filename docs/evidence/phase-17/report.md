@@ -441,3 +441,12 @@ are corrected before checking the actual receiver. The six model bodies
 remain the owner's originals. No journal map/version or clock producer is
 changed. One new P17 direct DTO control file is claimed before writing it;
 all behavior and actual native V3 production remain UNRUN.
+
+The new direct DTO controls are authored in
+tests/unit/domain/test_private_discussion_timed_data.py, source0b64f4f8:
+seven functions/19 parameterized cases exercise original native codec bytes,
+signed unbounded timing, unavailable facts and original reference/origin
+joins, including legacy request/reply goldens. Compile/Ruff/format/mypy1 pass;
+all19 behaviors remain UNRUN. The original legacy control file is unchanged.
+The pure public portal-schema build is still byte-identical:92,075 bytes,
+SHA8153092b. Timed discussion models do not widen that separate schema export.

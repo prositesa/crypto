@@ -209,7 +209,7 @@ M77 BLOCK (what the LIVE TRADING CONFIRMATION shows)
   maximum exposure            1.5 (150%) of equity, gross
   leverage                    50x
   daily loss limit            0.20 (20%)
-  withdrawal permission       from exchange status (trader-ctl exchange status)
+  withdrawal permission       from the SafeBox WITHDRAW_PERMISSION check (keyed session)
 
 LIMITS (every risk.limits.* key; a fraction is also shown as a percent)
   risk.limits.max_risk_per_trade_fraction                 0.10 (10%)
@@ -376,7 +376,7 @@ def test_the_json_render_is_pinned_and_says_the_same() -> None:
         "max_exposure": {"value": "1.5", "percent": "150"},
         "leverage_cap": 50,
         "daily_loss": {"value": "0.20", "percent": "20"},
-        "withdrawal_permission": "from exchange status",
+        "withdrawal_permission": "from the SafeBox WITHDRAW_PERMISSION check",
     }
     assert [entry["key"] for entry in document["limits"]] == list(LIMIT_KEYS)
     assert document["limits"][0] == {
@@ -453,7 +453,8 @@ def test_the_report_names_the_m77_block_validity_and_the_safe_box() -> None:
         "daily loss limit",
         "withdrawal permission",
     ]
-    assert "from exchange status" in block[5]
+    assert "from the SafeBox WITHDRAW_PERMISSION check" in block[5]
+    assert "exchange status" not in "\n".join(lines)  # P6R-08: that command is retired.
     assert "  enforced by the safe box; no ctl command writes a ceiling" in lines
 
 

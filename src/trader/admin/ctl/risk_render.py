@@ -2,10 +2,11 @@
 
 Owner document: the Phase 4 plan of 2026-10-15 (.cache/p4-design/PLAN.md, task R12: the label,
     the status and the hash, every key with fractions also shown as percent, the M§77 block with
-    the withdrawal permission "from exchange status", the line "valid for SIMULATION and PAPER
-    only", ASCII output; AMENDMENT 8 section 6 R12: the ceilings and steps with their sha256 and
-    the line "enforced by the safe box"), master-prompt M§77, SECURITY.md section 12 (nothing
-    secret is printed: a refusal names the key, never the value).
+    the withdrawal permission, since P6R-08 "from the SafeBox WITHDRAW_PERMISSION check" (the
+    signed ``exchange status`` retired with the Core vault), the line "valid for SIMULATION and
+    PAPER only", ASCII output; AMENDMENT 8 section 6 R12: the ceilings and steps with their
+    sha256 and the line "enforced by the safe box"), master-prompt M§77, SECURITY.md section 12
+    (nothing secret is printed: a refusal names the key, never the value).
 Filled in: Phase 4 (AR-P-04), task R12 part 1. Part 2 adds the verdict lines of ``risk check``.
 
 Rules of this module:
@@ -53,9 +54,10 @@ VALIDITY_LINE: Final = "valid for SIMULATION and PAPER only"
 confirmation binds its hash (decision D-15)."""
 ENFORCED_LINE: Final = "enforced by the safe box"
 """P4 AMENDMENT 8 R12: his ceilings are enforced by the safe box, not by this program."""
-WITHDRAWAL_SOURCE: Final = "from exchange status"
-"""M77: the withdrawal permission is a fact of the exchange status, never of the limit set."""
-_EXCHANGE_STATUS_COMMAND: Final = "trader-ctl exchange status"
+WITHDRAWAL_SOURCE: Final = "from the SafeBox WITHDRAW_PERMISSION check"
+"""M77: the withdrawal permission is the SafeBox's own apiRestrictions fact, never of the limit
+set. Core holds no key (P6R-08); the SafeBox trips WITHDRAW_PERMISSION when withdrawals are on."""
+_WITHDRAWAL_WHEN: Final = "keyed session"
 _REPLACEMENT: Final = "?"
 _FRACTION_SUFFIX: Final = "_fraction"
 _SHARE_WORD: Final = "_share_"
@@ -239,7 +241,7 @@ def limits_lines(report: LimitsReport) -> list[str]:
     )
     lines += _row("leverage", f"{summary.leverage_cap}x")
     lines += _row("daily loss limit", fraction_text(summary.daily_loss_fraction))
-    lines += _row("withdrawal permission", f"{WITHDRAWAL_SOURCE} ({_EXCHANGE_STATUS_COMMAND})")
+    lines += _row("withdrawal permission", f"{WITHDRAWAL_SOURCE} ({_WITHDRAWAL_WHEN})")
     lines += ["", "LIMITS (every risk.limits.* key; a fraction is also shown as a percent)"]
     for key, value in limits.to_values().items():
         lines += _row(key, _key_text(key, value), KEY_COLUMN)

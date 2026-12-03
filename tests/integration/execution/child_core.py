@@ -44,7 +44,13 @@ from tests.unit.execution.test_reservations_handoff import (  # noqa: E402
     live_world,
 )
 from tests.unit.risk.test_engine_evaluate import RELEASE  # noqa: E402
-from trader.adapters.base.face_context import RegistryBinding, RegistryInput  # noqa: E402
+from trader.adapters.base.face_context import (  # noqa: E402
+    BeforeSend,
+    OutcomeObserver,
+    RegistryBinding,
+    RegistryInput,
+)
+from trader.adapters.base.sbox_client import request_frame  # noqa: E402
 from trader.adapters.base.sbox_verbs import GateReadRequest  # noqa: E402
 from trader.adapters.binance.budget import WeightBudget  # noqa: E402
 from trader.adapters.binance.recon_reads import BinanceReconReads  # noqa: E402
@@ -340,9 +346,19 @@ class LoopbackGate:
         )
 
     async def write(
-        self, request: WriteRequest, *, send_by_ns: int, deadline_ns: int
+        self,
+        request: WriteRequest,
+        *,
+        send_by_ns: int,
+        deadline_ns: int,
+        before_send: BeforeSend | None = None,
+        on_outcome: OutcomeObserver | None = None,
     ) -> GateOutcome:
+        del on_outcome  # The reply is built after the exchange with no further suspension.
         assert self.clock.monotonic_ns() < send_by_ns <= deadline_ns
+        if before_send is not None:
+            # The face's rate permit is consumed (and rechecked) at the first frame byte.
+            before_send.consume(request_frame(request)[0])
         row = next(item for item in WRITE_TABLE if item.endpoint_id == request.endpoint_id)
         return await self.exchange(
             request.request_id,

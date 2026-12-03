@@ -4,35 +4,17 @@ These are DATA reducers. They open no writer, acknowledge no effect and grant
 no source authority. A missing source is explicit and never an observed CLEAR.
 """
 
-from typing import Annotated, Literal
+from typing import Literal
 
-from pydantic import Field
-
-from trader.learn.gate.models import PendingGateAction
-from trader_domain.lab_vocab import LabModel, Nanoseconds, Ref
+from trader_domain.learn_monitor import MonitorObservation as MonitorObservation  # noqa: PLC0414
+from trader_domain.learn_monitor import (
+    MonitorObservationResult as MonitorObservationResult,  # noqa: PLC0414
+)
+from trader_domain.learn_monitor import MonitorUnavailable as MonitorUnavailable  # noqa: PLC0414
+from trader_domain.learn_monitor import PendingGateAction as PendingGateAction  # noqa: PLC0414
 from trader_domain.learn_rollback import RollbackAction, RollbackDecision
-from trader_domain.risk_records import Sha256Hex
 
 type MonitorStatus = Literal["ROLLBACK_REQUIRED", "SAFE_HOLD", "WAITING"]
-
-
-class MonitorObservation(LabModel):
-    """A source owner's original decision and input coordinates, not an effect ACK."""
-
-    input_id: Ref
-    source_event_id: Ref
-    source_sha256: Sha256Hex
-    recorded_ns: Nanoseconds
-    decision: RollbackDecision
-
-
-class MonitorUnavailable(LabModel):
-    """Missing native inputs; no event, zero timestamp or clear decision is invented."""
-
-    missing_sources: Annotated[tuple[Ref, ...], Field(min_length=1)]
-
-
-type MonitorObservationResult = MonitorObservation | MonitorUnavailable
 
 
 def monitor_action_key(decision: RollbackDecision) -> tuple[object, ...]:

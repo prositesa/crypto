@@ -22,6 +22,7 @@ from trader_domain.learn_gate import (
     SlippageEvidence,
     StudyVerdict,
 )
+from trader_domain.learn_monitor import PendingGateAction as PendingGateAction  # noqa: PLC0414
 from trader_domain.learn_queue import QueueEntry
 from trader_domain.learn_records import LearningRawDecimal
 from trader_domain.learn_rollback import ProbationFacts, RollbackDecision, RollbackPolicy
@@ -204,16 +205,6 @@ class GateInput(LabModel):
     source: EvidenceBook
     original_refs: Annotated[tuple[Ref, ...], Field(min_length=1)]
     payload: GatePayload
-
-
-class PendingGateAction(LabModel):
-    """An unacknowledged measured effect and the original immutable input that requested it."""
-
-    input_id: Ref
-    source_event_id: Ref
-    source_sha256: Sha256Hex
-    recorded_ns: Nanoseconds
-    decision: RollbackDecision
 
 
 class GateRun(LabModel):

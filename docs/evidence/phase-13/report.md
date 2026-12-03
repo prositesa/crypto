@@ -725,6 +725,33 @@ are not implemented or accepted here; no cache bypass or whole-DB-size gate
 replaces the original verification. The interface construction proceeds under
 its own owner without inventing balance/coverage/readiness facts.
 
+## Measured test/data-layout repairs
+
+Fourteen test/text paths now repair the measured fixture and obsolete inventory
+failures. Native Hub tests name their actual finite BTC/ETH fixture symbols;
+the production finite-subscription guard is unchanged. The wrapper uses the
+original TradeIntent JSON serializer before validated leverage override rather
+than feeding native Decimal back to the external money-text parser. Risk
+records now include the original CAPITAL_ALLOCATION_CHANGED payload; the
+verifier permits only the original RiskScope DATA type, not sizing calculators.
+The migration test names the approved Core12 registry while preserving original
+SQL/checksum/audit bytes and future-version refusal.
+
+The user-canceled closed field/package/default census clauses were retired,
+including the one obsolete later-phase-emptiness test. No live allocation is
+inferred from missing DATA; actual frozen/no-float/strict/legacy omission,
+risk isolation, protected roots, plugins, primitive/DB/Binance restrictions,
+boundary leak and numeric/replay/journal/hash-chain checks remain. Three
+marketdata modules received honest P10 documentation only; all executable AST
+is unchanged after stripping docstrings. No fabricated Phase3 ownership label.
+
+Compile14, Ruff14 and strict mypy14 passed; the formatter's three changes have
+exact AST equality. Linux execution remains UNRUN. Source scanner repairs for
+valid cleanup propagation and explicit unsupported-venue refusal, canceled
+WLW3 origin fence retirement, and the NativeAuditPrefix exact-class-only
+refusal are separately proposed and not yet adopted. Their actual resource,
+money, hash, WAL, schema, ownership and cancellation protections remain required.
+
 ## Remaining work and exit evidence
 
 This is the single remaining-work list. Each row remains OPEN until its actual

@@ -1299,16 +1299,6 @@ def test_phase18_obs_package_exists_and_names_its_plan() -> None:
         assert not names_phase(text, 1), name
 
 
-def test_packages_that_a_later_phase_owns_are_empty() -> None:
-    findings: list[Violation] = []
-    for name, directory in _packages().items():
-        if not _may_hold_code(name):
-            findings += package_content_findings(
-                directory, SRC_ROOT, module_homes=PHASE_5_MODULE_HOMES
-            )
-    assert _render(findings) == []
-
-
 def test_native_configuration_home_is_one_module_and_opens_no_admin_package(tmp_path: Path) -> None:
     assert frozenset({"trader/admin/native_configuration.py"}) == PHASE_5_MODULE_HOMES
     assert not _may_hold_code("trader.admin")

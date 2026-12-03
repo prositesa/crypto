@@ -97,6 +97,7 @@ class NativeDataKey:
     symbol: str
 
     def __post_init__(self) -> None:
+        """Validate the explicit kind and nonempty native symbol."""
         if not isinstance(self.kind, NativeDataKind):
             raise TypeError("native key needs a NativeDataKind")
         if not isinstance(self.symbol, str):
@@ -121,6 +122,7 @@ class NativeFrameOrigin:
     clock: ClockOffsetSnapshot | None
 
     def __post_init__(self) -> None:
+        """Require the original frame receipt and positive connection generation."""
         if self.receipt != Receipt.from_frame(self.frame):
             raise ValueError("native receipt must be the original seam receipt")
         if not self.connection or type(self.generation) is not int or self.generation < 1:
@@ -137,6 +139,7 @@ class NativeData:
     origin: NativeFrameOrigin
 
     def __post_init__(self) -> None:
+        """Require the original value type and symbol to match its series key."""
         expected = {
             NativeDataKind.BOOK_TOP: BookTop,
             NativeDataKind.MARK: MarkPriceTick,
@@ -181,6 +184,7 @@ class NativeGap:
     outcome: PublishOutcome | None = None
 
     def __post_init__(self) -> None:
+        """Validate the observed reason and nonnegative monotonic coordinate."""
         if not isinstance(self.reason, NativeGapReason):
             raise TypeError("gap reason must be NativeGapReason")
         if type(self.at_mono_ns) is not int or self.at_mono_ns < 0:

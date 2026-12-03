@@ -35,6 +35,7 @@ from trader_domain.risk_limits import LimitSetStatus, limit_set_record
 from trader_domain.risk_records import (
     GENESIS_HASH,
     UNSEALED,
+    CapitalAllocationChanged,
     ChainedRecord,
     EventKind,
     JsonObject,
@@ -56,6 +57,7 @@ from trader_domain.risk_records import (
     plain,
     verify_chain,
 )
+from trader_domain.risk_state import LiveCapitalState
 from trader_domain.risk_verdict import (
     AiRiskView,
     ApprovedOrderIntent,
@@ -65,6 +67,7 @@ from trader_domain.risk_verdict import (
     VerdictDecision,
     check_record,
 )
+from trader_domain.venues import VenueId
 
 D = Decimal
 SCENARIOS: Final[JsonObject] = {"days": 2, "symbols": ["BTCUSDT"], "losses": ["0.012", "-0.004"]}
@@ -386,6 +389,26 @@ def test_every_event_kind_has_a_payload_that_chains() -> None:
             book=RiskBook.LIVE,
             trip_id="trip-1",
             cause=ReleaseCause.USER_RESUME,
+        ),
+        CapitalAllocationChanged(
+            event_kind=EventKind.CAPITAL_ALLOCATION_CHANGED,
+            book=RiskBook.LIVE,
+            actor="SYSTEM",
+            venue=VenueId.BINANCE,
+            prior_unit_ref=None,
+            prior_revision=0,
+            capital=LiveCapitalState(
+                mode="LADDER",
+                rung=D("0.10"),
+                ai_share=None,
+                source_ref="capital-unit-1",
+                revision=1,
+                ai_source_ref=None,
+                step_started_exchange_ms=0,
+                drawdown_trip_id=None,
+                drawdown_resume_ref=None,
+                step_facts_ref=None,
+            ).model_dump(mode="json"),
         ),
     ]
     assert {event.event_kind for event in events} == set(EventKind)

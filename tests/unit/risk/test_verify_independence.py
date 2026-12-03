@@ -451,6 +451,7 @@ def test_verifier_uses_no_risk_calculation_imports() -> None:
     # P4 PLAN R9: risk_verify.py "imports only TYPES from the other risk modules" (P5 E15 adds
     # the native PAPER types; the verifier computes their amounts and guard hash itself)
     permitted = {
+        "risk_book": {"RiskScope"},
         "risk_ceilings": {"PaperNativeGuardFacts"},
         "risk_evaluate": {"DerivedInputs", "EvaluationPolicy"},
         "risk_inputs": {

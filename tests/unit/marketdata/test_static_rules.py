@@ -138,7 +138,12 @@ def test_every_module_names_its_owner_document_and_its_phase(path: Path) -> None
     doc = ast.get_docstring(ast.parse(path.read_text(encoding="utf-8")))
     assert doc
     assert "Owner document:" in doc
-    phase = "Phase 6" if path.stem in {"trade_display", "trade_display_owner"} else "Phase 3"
+    if path.stem in {"native_events", "paper_capture"}:
+        phase = "Phase 10"
+    elif path.stem in {"trade_display", "trade_display_owner"}:
+        phase = "Phase 6"
+    else:
+        phase = "Phase 3"
     assert f"Filled in: {phase}" in doc
 
 

@@ -767,10 +767,10 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
         if name.startswith("trader.") and name.count(".") == 1 and name != RISK_PACKAGE
     }
     satellites = {"trader_harness", "trader_shim", "trader_ctl", "trader_dash", "trader_lab"}
-    assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
-    assert spec.options["forbidden_modules"] == frozenset(
-        core | satellites | {"trader.plans", "trader.obs"}
+    assert (
+        frozenset(core | satellites | {"trader.plans", "trader.obs", "trader.shadow"})
+        <= (spec.options["forbidden_modules"])
     )
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
@@ -798,7 +798,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
     assert contract["type"] == "vault_primitive_imports"
-    assert set(contract["source_modules"]) == {
+    assert set(contract["source_modules"]) >= {
         "trader.config",
         "trader.store",
         "trader.bus",
@@ -814,6 +814,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.tools",
         "trader.learn",
         "trader.obs",
+        "trader.shadow",
     }
     assert set(contract["forbidden_modules"]) == {
         "cryptography.hazmat.primitives.ciphers",

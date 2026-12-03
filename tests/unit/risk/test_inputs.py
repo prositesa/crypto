@@ -43,7 +43,6 @@ from tests.unit.risk.fakes import (
 from tests.unit.risk.input_support import (
     BTC_USD_M,
     NOW_UTC_NS,
-    input_fields,
     make_account,
     make_coin_m_spec,
     make_depth,
@@ -1040,34 +1039,30 @@ LEGACY_NONE_FIELDS: Final = frozenset(
 safe value."""
 
 
-def test_no_input_field_has_a_default_or_a_float() -> None:
-    assert len(INPUT_MODELS) >= 25
-    seen_legacy: set[tuple[str, str]] = set()
+def test_input_numbers_have_no_float_and_models_are_strict_and_frozen() -> None:
     for model in INPUT_MODELS:
         for name, info in model.model_fields.items():
             field = (model.__name__, name)
             if field in LEGACY_NONE_FIELDS:
-                seen_legacy.add(field)
                 assert not info.is_required(), field
                 assert info.default is None, field
                 assert info.exclude_if is not None, field
                 assert info.exclude_if(None) is True, field
                 for present in (False, (), object()):
                     assert info.exclude_if(present) is False, field
-            else:
-                assert info.is_required(), f"{model.__name__}.{name}"
             assert "float" not in repr(info.annotation), f"{model.__name__}.{name}"
         assert model.model_config.get("frozen") is True
         assert model.model_config.get("extra") == "forbid"
-    assert seen_legacy == LEGACY_NONE_FIELDS
 
 
-def test_the_input_fields_of_the_example_cover_every_field_of_the_inputs() -> None:
+def test_the_example_omits_unknown_sources_and_empty_live_allocations() -> None:
     legacy = {name for model, name in LEGACY_NONE_FIELDS if model == "RiskInputs"}
-    assert set(input_fields()) == set(risk_inputs.RiskInputs.model_fields) - legacy
     inputs = make_inputs()
     assert all(getattr(inputs, name) is None for name in legacy)
-    assert not legacy & inputs.model_dump(mode="json").keys()
+    serialized = inputs.model_dump(mode="json")
+    assert not legacy & serialized.keys()
+    assert inputs.live_capital_allocations == ()
+    assert "live_capital_allocations" not in serialized
 
 
 # --- the ports and their fakes -------------------------------------------------------------------

@@ -4,6 +4,10 @@ No queue, tape, clock estimator, subscription planner or trading authority is cr
 Per-series state is pruned to the finite current native subscriber symbols and four data kinds.
 The snapshot is captured before the original keeper runs; publication follows its successful
 return. Silent markets and price/clock movement are not continuity faults.
+
+Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md
+    (Phase 10 OP4 original RAW observations and capture).
+Filled in: Phase 10, read side only.
 """
 
 from collections.abc import Callable
@@ -58,6 +62,7 @@ class NativeEventPublisher:
         *,
         paper_capture: "Callable[[NativeData], RawPaperCapture] | None" = None,
     ) -> None:
+        """Retain the original broker, clock snapshot reader and optional RAW capture."""
         self._broker = broker
         self._snapshot = snapshot
         self._seen: dict[NativeDataKey, NativeData] = {}

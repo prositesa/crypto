@@ -6,6 +6,10 @@ BookView, so its actual receipt and serving-visible coordinate are required.
 Quality assessment time is preserved, not treated as market-fact availability.
 The service owner must inject the original finite all-engine key provider and
 readers; the existing broker/caller hooks remain a separate composition duty.
+
+Owner document: docs/spec/master-prompt.md and docs/spec/readme-answers.md
+    (Phase 10 OP4 original RAW observations and capture).
+Filled in: Phase 10, read side only.
 """
 
 from __future__ import annotations
@@ -65,15 +69,23 @@ class BookOrigin:
 class PaperCaptureOrigins(Protocol):
     """Borrow originals from the existing keeper/publisher; never fetch or wait."""
 
-    def book_origin(self, key: InstrumentKey, book: BookView) -> BookOrigin | None: ...
+    def book_origin(self, key: InstrumentKey, book: BookView) -> BookOrigin | None:
+        """Return the existing book origin without fetching or waiting."""
+        ...
 
-    def native_origin(self, key: InstrumentKey, kind: NativeDataKind) -> NativeData | None: ...
+    def native_origin(self, key: InstrumentKey, kind: NativeDataKind) -> NativeData | None:
+        """Return the existing native series origin without fetching or waiting."""
+        ...
 
-    def contract_origin(self, key: InstrumentKey) -> OwnedContractPrice | None: ...
+    def contract_origin(self, key: InstrumentKey) -> OwnedContractPrice | None:
+        """Return the existing contract-price origin without fetching or waiting."""
+        ...
 
 
 @dataclass(frozen=True, slots=True)
 class InputOrigins:
+    """Optional original book, mark, top and contract facts retained with one capture."""
+
     book: BookOrigin | None
     mark: NativeData | None
     top: NativeData | None
@@ -82,6 +94,8 @@ class InputOrigins:
 
 @dataclass(frozen=True, slots=True)
 class CaptureReadError:
+    """An original reader failure and the affected capture coordinate."""
+
     key: InstrumentKey | None
     read: CaptureRead
     error: Exception
@@ -181,6 +195,7 @@ class RawPaperCollector:
         max_keys: int,
         origins: PaperCaptureOrigins | None,
     ) -> None:
+        """Retain explicit original readers and the finite key allocation."""
         if type(max_keys) is not int or max_keys < 1:
             raise ValueError("an explicit positive key allocation is required")
         self._view = view
@@ -274,6 +289,7 @@ class RawPaperCollector:
         return (snapshot, book, contract, verdict), metadata
 
     def capture(self, raw: NativeData) -> RawPaperCapture:
+        """Capture per-key original operands and read errors beside the aggregate RAW event."""
         if raw.key.kind is not NativeDataKind.AGGREGATE_TRADE:
             raise ValueError("capture requires the original aggregate-trade RAW event")
         errors: list[CaptureReadError] = []

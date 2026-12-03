@@ -357,7 +357,7 @@ def configured_profile(book: RiskBook, selected: QueueProfile) -> VenueProfile:
 def risk_case(book: RiskBook) -> EngineCase:
     intent, inputs, limits, state, derived, policy = on_book(entry_case(), book)
     # Explicit original caller request; actual risk still selects/refuses it.
-    intent = TradeIntent.model_validate({**dict(intent), "leverage_request": 2})
+    intent = TradeIntent.model_validate({**intent.model_dump(mode="json"), "leverage_request": 2})
     return intent, inputs, limits, state, derived, policy
 
 

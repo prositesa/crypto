@@ -12,7 +12,7 @@ from decimal import Context, Decimal, localcontext
 from hashlib import sha256
 from typing import TYPE_CHECKING, Literal, Protocol, cast, overload
 
-from trader.adapters.paper.market import PaperMarket
+from trader.adapters.paper.market import PaperMarket, PaperMarketUnavailableError
 from trader.adapters.paper.settings import PaperSettings
 from trader.adapters.paper.state import (
     PaperOperationClock,
@@ -98,11 +98,12 @@ from trader_domain.venue_ports import DispatchToken
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
-    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable
+    from collections.abc import AsyncGenerator, AsyncIterator, Callable, Iterable, Mapping
     from types import FunctionType
 
     from pydantic import BaseModel
 
+    from trader.adapters.paper.market import CapturedMarketInputs
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.market_ports import Waiter
     from trader_domain.paper_financial import PaperFinancialStore
@@ -682,7 +683,12 @@ class PaperVenue:
         return saved
 
     def _prepare(
-        self, before: PaperState, clock: PaperOperationClock, plan: WirePlan
+        self,
+        before: PaperState,
+        clock: PaperOperationClock,
+        plan: WirePlan,
+        *,
+        captured: Mapping[InstrumentKey, CapturedMarketInputs] | None = None,
     ) -> tuple[dict[InstrumentKey, VenueCore], dict[InstrumentKey, PaperEngineRecord]]:
         cores = self._cores(before, clock)
         records = {row.profile.key: row for row in before.engines}
@@ -691,8 +697,16 @@ class PaperVenue:
             values["key"] = core.profile.key
             values["latency_ns"] = plan.rtt_ns
             core.profile = type(core.profile).model_validate(values, strict=True)
+            if captured is not None and (key not in captured or captured[key] is None):
+                raise PaperMarketUnavailableError(
+                    "captured market is unavailable for configured key"
+                )
             observation = self.market.observation(
-                core.profile, records[key], clock, max_age_ns=self.settings.market_max_age_ns
+                core.profile,
+                records[key],
+                clock,
+                max_age_ns=self.settings.market_max_age_ns,
+                captured=None if captured is None else captured[key],
             )
             apply_observation(
                 core,
@@ -783,15 +797,25 @@ class PaperVenue:
                 ),
             )
 
-    async def observe_trade(self, key: InstrumentKey, trade: CoreTrade) -> PaperSaved:
+    async def observe_trade(
+        self,
+        key: InstrumentKey,
+        trade: CoreTrade,
+        *,
+        captured: Mapping[InstrumentKey, CapturedMarketInputs] | None = None,
+    ) -> PaperSaved:
         """Consume one original ordered print through the existing durable PAPER path.
 
         The market owner supplies original sequence/provenance in delivery order. This
         boundary does not subscribe to or reconstruct a coalesced display stream.
+        Explicit captured inputs replace latest reads for every prepared key. The
+        mapping is detached before Store/lock awaits; the original DTOs are frozen.
+        Receipt capture and attribution remain the original producer's job.
         """
         profile = self._profile(key)
         if type(trade) is not CoreTrade or profile.maker_queue is None:
             raise ValueError("original typed trade and explicit FM2 policy required")
+        captured_inputs = None if captured is None else dict(captured)
         identity = f"MARKET_TRADE:{key.text}:{trade.sequence}"
         digest = sha256(
             canonical_json(
@@ -817,7 +841,7 @@ class PaperVenue:
                 return duplicate
             clock = self._clock()
             plan = self._plan(before, clock)
-            cores, records = self._prepare(before, clock, plan)
+            cores, records = self._prepare(before, clock, plan, captured=captured_inputs)
             cores[key].observe_trade(trade)
             return await self._persist(
                 before,

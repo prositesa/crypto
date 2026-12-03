@@ -13,7 +13,8 @@ external evidence stay unknown in the original facts kernel; this is no mode or 
 
 import asyncio
 from collections.abc import Awaitable, Callable, Iterable
-from typing import TYPE_CHECKING
+from contextvars import ContextVar
+from typing import TYPE_CHECKING, Protocol, cast
 
 from trader.adapters.base.transport import (
     Deadlines,
@@ -22,6 +23,11 @@ from trader.adapters.base.transport import (
     HttpTransport,
     RequestRefusedError,
     TransportSettings,
+)
+from trader.adapters.base.transport.protocol import (
+    HttpAttemptObservation,
+    HttpAttemptObserver,
+    HttpObservationError,
 )
 from trader.adapters.base.transport.wire import session_origin
 from trader_domain.clock import NS_PER_S
@@ -132,21 +138,30 @@ class TransportSpy:
             operation,
         )
 
+    def observe_native(self, transport: "ObservedHttpTransport") -> "NativeSpySession":
+        return NativeSpySession(self, transport)
+
     def record(self, origin: RequestOrigin, request: HttpRequest, *, allowed: bool) -> None:
         """Observe the three public routing fields without touching query/header values."""
+        self._record_metadata(origin, request.method.value, request.path, allowed=allowed)
+
+    def _record_metadata(
+        self, origin: RequestOrigin, method: str, path: str, *, allowed: bool | None
+    ) -> bool:
         if len(self._requests) >= self._max_requests:
             self._complete = False
             self._lost_origins.add(origin)
-            return
+            return False
         try:
-            row = SpyRequest(origin, request.method.value, request.path, policy_allowed=allowed)
+            row = SpyRequest(origin, method, path, policy_allowed=allowed)
         except ValueError:
             # SpyRequest is deliberately narrower than the original wire path grammar.
             # Missing DATA is visible to the audit, never a new wire refusal.
             self._complete = False
             self._lost_origins.add(origin)
-            return
+            return False
         self._requests.append(row)
+        return True
 
     def audit_requests(self, write_rows: Iterable[WriteRow]) -> RequestAudit:
         """Judge the complete trace with the caller's actual venue write rows."""
@@ -370,3 +385,156 @@ class SpyTransport:
     async def aclose(self) -> None:
         """Delegate the owned original lifecycle, including cancellation and visible errors."""
         await self._owned_transport.aclose()
+
+
+class ObservedHttpTransport(HttpTransport, Protocol):
+    def observe_attempts(self, observer: HttpAttemptObserver) -> HttpAttemptObservation: ...
+
+
+class NativeSpySession:
+    """Observe the shared original resource; role scopes never close or replace it.
+
+    One observer is installed. Attribution is a ContextVar of the actual operation's context,
+    inherited by the original NativePaperClockBundle loan task, not a mutable global role.
+    Requests outside an active scope remain unattributed and invalidate the trace.
+    """
+
+    def __init__(self, spy: TransportSpy, transport: ObservedHttpTransport) -> None:
+        self._spy = spy
+        self._scope: ContextVar[_NativeScope | None] = ContextVar(
+            "native_http_observation", default=None
+        )
+        self._error: HttpObservationError | None = None
+        self._active = 0
+        self._observation = transport.observe_attempts(self)
+        self._sync_error()
+
+    @property
+    def error(self) -> HttpObservationError | None:
+        return self._observation.error if self._observation.error is not None else self._error
+
+    def _lose(self, scope: "_NativeScope | None", event: str) -> None:
+        self._spy._complete = False  # noqa: SLF001 -- Same-module measured recording loss.
+        origins = tuple(RequestOrigin) if scope is None else (scope.origin,)
+        self._spy._lost_origins.update(origins)  # noqa: SLF001
+        if self._error is None:
+            self._error = HttpObservationError("IncompleteTraceError", event)
+
+    def _sync_error(self) -> None:
+        if self._observation.error is not None:
+            self._lose(None, "OBSERVER_FAILURE")
+
+    def attempt_started(self) -> None:
+        scope = self._scope.get()
+        if scope is None or not scope.active:
+            self._lose(None, "UNATTRIBUTED_ATTEMPT")
+        else:
+            scope.pending += 1
+
+    def observe_attempt(self, *, method: str, path: str, policy_allowed: bool | None) -> None:
+        scope = self._scope.get()
+        if scope is None or not scope.active:
+            self._lose(None, "UNATTRIBUTED_ATTEMPT")
+            return
+        retained = self._spy._record_metadata(  # noqa: SLF001 -- Actual original hook DATA only.
+            scope.origin, method, path, allowed=policy_allowed
+        )
+        if not retained:
+            self._lose(scope, "RECORD_LIMIT_OR_PATH")
+
+    def attempt_finished(self) -> None:
+        scope = self._scope.get()
+        if scope is not None and scope.pending > 0:
+            scope.pending -= 1
+
+    def operation[T](
+        self,
+        origin: RequestOrigin,
+        *,
+        clock: "Clock",
+        deadline_ns: int,
+        operation: Callable[[int], Awaitable[T]],
+    ) -> "NativeSpyOperation[T]":
+        return NativeSpyOperation(self, origin, clock, deadline_ns, operation)
+
+    def close(self) -> None:
+        """Retire observation only, after the original source has settled its operations."""
+        if self._active:
+            self._lose(None, "RETIRED_ACTIVE_SCOPE")
+        self._observation.close()
+        self._sync_error()
+
+
+class _NativeScope:
+    def __init__(self, origin: RequestOrigin) -> None:
+        self.origin, self.pending, self.active = origin, 0, True
+
+
+class NativeSpyOperation[T]:
+    """Actual operation in the SAME caller context; no lease/task/resource substitution."""
+
+    def __init__(
+        self,
+        session: NativeSpySession,
+        origin: RequestOrigin,
+        clock: "Clock",
+        deadline_ns: int,
+        operation: Callable[[int], Awaitable[T]],
+    ) -> None:
+        self._session, self._origin, self._clock = session, origin, clock
+        self._deadline, self._operation = deadline_ns, operation
+        self.result: T | None = None
+        self.error: BaseException | None = None
+        self._started = False
+
+    async def run(self) -> T:
+        if self._started:
+            raise RuntimeError("native observed operation already started")
+        self._started = True
+        session, origin = self._session, self._origin
+        spy = session._spy  # noqa: SLF001 -- Same-module source lifecycle.
+        spy._operation_scopes.add(origin)  # noqa: SLF001
+        if self._clock.monotonic_ns() >= self._deadline:
+            raise TimeoutError("original native operation deadline expired before admission")
+        counts = spy._operations[origin]  # noqa: SLF001
+        counts[1] += 1
+        scope = _NativeScope(origin)
+        token = session._scope.set(scope)  # noqa: SLF001
+        session._active += 1  # noqa: SLF001
+        completed = False
+        try:
+            self.result = await self._operation(self._deadline)
+            completed = True
+        except BaseException as error:  # noqa: BLE001 -- Keep actual source failure visible.
+            self.error = error
+        finally:
+            scope.active = False
+            session._scope.reset(token)  # noqa: SLF001
+            session._active -= 1  # noqa: SLF001
+            session._sync_error()  # noqa: SLF001
+            if scope.pending or session._observation.closed:  # noqa: SLF001
+                session._lose(scope, "UNSETTLED_EGRESS")  # noqa: SLF001
+            counts[1] -= 1
+            counts[0 if completed and not scope.pending else 2] += 1
+        diagnostic = session.error if origin in spy._lost_origins else None  # noqa: SLF001
+        recording_error = (
+            None
+            if diagnostic is None
+            else IncompleteTraceError(
+                "native observation incomplete: "
+                + diagnostic.exception_type
+                + "/"
+                + diagnostic.event
+            )
+        )
+        if self.error is not None and recording_error is not None:
+            self.error = BaseExceptionGroup(
+                "original operation and native observation", [self.error, recording_error]
+            )
+            raise self.error
+        if self.error is not None:
+            raise self.error
+        if recording_error is not None:
+            self.error = recording_error
+            raise self.error
+        return cast("T", self.result)

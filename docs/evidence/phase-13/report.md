@@ -45,11 +45,49 @@ archives; preserve that refusal and the local archive, without encoding or
 renaming it to bypass the filter. Eligible source/workflow/text evidence was published and read back through
 the sole sync coordinator; the exact97-file result above completes that saved cut.
 
-Both current proposals are saved canonically under owner-proposals: original
+At the historical stop, both proposals were saved canonically under owner-proposals: original
 narrow-read-budget is PROPOSAL_CLOSED0/UNAPPLIED; native-observer is STOPPED_WIP,
 UNAPPLIED/NOT CLOSED0 with the late-attach coverage P2 unmodified. Their manifests,
 afterimages, validation and stop metadata remain together. The single remaining
 work list below is resumed; no component or pause becomes GREEN.
+
+## Current built source after resume
+
+Ten actual source/test paths now compose the reviewed capture v4, observer v2
+and original P14/P15 narrow-budget source under Claude P6 release on main
+`88f9e3877461e0eed2655bef89bf1e113bd68de8`.
+
+- PaperVenue accepts original immutable SymbolSnapshot/BookView/contract/verdict
+  inputs, copied before its first await; explicit missing inputs never read latest.
+  Existing listing, quality, time, lineage and regression validation remains.
+  A completed economic trade returns its original FULL result before asking for
+  current capture facts, preserving first metadata and preventing duplicate booking.
+- The same original Httpx2 transport exposes bounded metadata observation. Attaching
+  during an original in-flight request immediately retains UNKNOWN, including before
+  any operation and after that old request finishes. Observer diagnostics retain
+  exception type/event only; original wire, loan, deadline and resource ownership
+  stay unchanged. The actual native bootstrap attachment is the next source hunk.
+- WriterConnection.narrow_read_budget and the three LearnRealism read contexts are
+  byte-exact original c220 source. Nested reads keep the original child deadline;
+  no SQL, migration, writer, receipt or financial math changes.
+
+The same integrated reviewer closed capture v4 and observer v2 findings. Exact
+production bytes match their reviewed manifests and the prior CLOSED0 narrow
+proposal. The observer test received only a lifecycle-helper extraction, equivalent
+assertion grouping and formatting after Ruff exposed its excessive statement count;
+its actual loopback/Shadow/cleanup actions and refusal checks remain.
+Ruff10, format10, compile10 and strict mypy10 passed on the actual author tree.
+All new functional/SQLite/native controls remain UNRUN. This is construction and
+static evidence, not runtime or phase acceptance.
+
+Local build evidence: `.cache/integration/p13-built-source-20261203/static10.json`.
+Capture patch `ace1f41173d898576736d11728b8ecaaa666e83900127714f31fa91ca4459107`;
+observer source patch `81a672567b5deab05260d21767f1d3f340c34ec4c82e21beb0e5563381b54240`;
+narrow original patch `1330aad1b0068f484e9d4e3875079ead8b17e7170dfa115a8cc52c0a8da2e78e`.
+The actual observer test SHA is
+`b0ddae3b59439ad59702cd551f2da3212a4774db5f1b515c5486e614415d0b19`.
+RAW-time capture production, native source/lifetime binding, genuine paired H6,
+mode/twin and the retained remaining rows stay OPEN.
 
 ## Proven source and existing evidence
 
@@ -421,7 +459,7 @@ producer, test, exact source and accepted evidence are linked here.
 
 | Scope | Required remaining result |
 |---|---|
-| BT17 latency/feed | Original OP4 RAW/GAP producer and PAPER data reader are built, source C0/static only. Bind immutable full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
+| BT17 latency/feed | Original OP4 RAW/GAP producer, PAPER reader and immutable-input consumer are built, source C0/static only. Bind actual producer full L2/mark/contract context at original RAW receipt plus WatchControl pin/unpin/service with cap50. Measure original cold/reused RestRttWindow under native recorded load, reuse LagMonitor and only measured missing SafeBox hop. |
 | BT18 FM2 | Queue/FillAudit/native booking ports are built, not full H-6. Consume original BT10 same-engine 2x/worse-of, adverse funding +/-15s, whole-margin/profile-window and delivery/delist; then bind native v2 cost/BASE-STRESS latency, paired PAPER FULL outcomes and the required adverse-funding test. No second funding/liquidation engine. |
 | BT18 durability/parity | Original snapshot/codec and Store restart cases plus recorded USD-M/USDT single-day ModelR financial wrapper comparison are built, source C0/static only. The comparison uses genuine BACKTEST Risk and original P5 synthetic PAPER API with FULL/reopen/GET spy. Qualify controls, then bind native PAPER Source/Risk positive and qualify the now-built actual SimExchange FM2 comparison; full BT18 remains OPEN. Reuse unaffected P5 recovery. |
 | Outage reconstruction | Catch up/reconstruct on the same PaperVenue. Never clear INCOMPLETE without complete proved replay; unknown/incomplete stays ineligible for learning and promotion. |

@@ -36,6 +36,9 @@ one: EX-41 depends on a CONNECT fault meaning "nothing was sent", which a reused
 promise.
 """
 
+from collections.abc import Callable, Iterator
+from contextlib import contextmanager
+from dataclasses import dataclass
 from typing import Protocol, runtime_checkable
 
 from trader.adapters.base.transport.model import Deadlines, HttpRequest, HttpResponse
@@ -95,3 +98,84 @@ class SessionTransport(Protocol):
             TransportClosedError: the transport was closed.
         """
         ...
+
+
+class HttpAttemptObserver(Protocol):
+    """Append-only metadata/lifetime observer; no request, response or permission is exposed.
+
+    Lifecycle callbacks delimit an actual send, including its existing retirement. They are
+    synchronous and bounded. None of their return values controls the original wire operation.
+    """
+
+    def attempt_started(self) -> None: ...
+    def observe_attempt(self, *, method: str, path: str, policy_allowed: bool | None) -> None: ...
+    def attempt_finished(self) -> None: ...
+
+
+@dataclass(frozen=True, slots=True)
+class HttpObservationError:
+    """Narrow diagnostic DATA: no exception object, args, context or traceback."""
+
+    exception_type: str
+    event: str
+
+
+class HttpAttemptObservation:
+    """One installed metadata observation, with a retained visible observer failure."""
+
+    def __init__(self, observer: HttpAttemptObserver) -> None:
+        self._observer = observer
+        self._error: HttpObservationError | None = None
+        self._closed = False
+
+    @property
+    def error(self) -> HttpObservationError | None:
+        return self._error
+
+    @property
+    def closed(self) -> bool:
+        return self._closed
+
+    def close(self) -> None:
+        """Retire only this observation; never close the physical transport."""
+        self._closed = True
+
+    def mark_incomplete_start(self) -> None:
+        """Retain the missing metadata of sends already active at installation."""
+        if self._error is None:
+            self._error = HttpObservationError(
+                "IncompleteTraceError", "ATTACHED_DURING_ACTIVE_ATTEMPT"
+            )
+
+    def _call(self, event: str, call: Callable[[], None]) -> None:
+        try:
+            call()
+        except Exception as error:  # noqa: BLE001 -- DATA failure cannot replace a wire outcome.
+            if self._error is None:
+                self._error = HttpObservationError(type(error).__name__, event)
+
+    @contextmanager
+    def attempt(self, method: str, path: str) -> Iterator["_AttemptPolicy"]:
+        self._call("ATTEMPT_STARTED", self._observer.attempt_started)
+        policy = _AttemptPolicy(self, method, path)
+        try:
+            yield policy
+        finally:
+            if not policy.recorded:
+                policy.policy(allowed=None)
+            self._call("ATTEMPT_FINISHED", self._observer.attempt_finished)
+
+
+class _AttemptPolicy:
+    def __init__(self, owner: HttpAttemptObservation, method: str, path: str) -> None:
+        self._owner, self._method, self._path = owner, method, path
+        self.recorded = False
+
+    def policy(self, *, allowed: bool | None) -> None:
+        self.recorded = True
+        self._owner._call(  # noqa: SLF001 -- Same-module metadata delivery, no wire authority.
+            "POLICY_VERDICT",
+            lambda: self._owner._observer.observe_attempt(  # noqa: SLF001
+                method=self._method, path=self._path, policy_allowed=allowed
+            ),
+        )

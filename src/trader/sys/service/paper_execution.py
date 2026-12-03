@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from contextlib import asynccontextmanager
 from fractions import Fraction
 from functools import partial
 from typing import TYPE_CHECKING, Never
@@ -53,7 +54,7 @@ from trader_domain.venue_models import VenueScope
 from trader_domain.venues import VenueId
 
 if TYPE_CHECKING:
-    from collections.abc import Coroutine
+    from collections.abc import AsyncIterator, Coroutine
 
     from trader.config.settings import Settings
     from trader.execution.engine import ExecutionReport
@@ -290,6 +291,7 @@ class NativePaperExecution:
         self._wait_ns = paper_processing_wait_ms(report_wait) * NS_PER_MS
         self._facts_max_age_ns = observation_facts_max_age_ns(parts.settings)
         self._lock = asyncio.Lock()
+        self._operation_tail: asyncio.Future[None] | None = None
         self._wake = asyncio.Event()
         self._subscription: EventSubscription | None = None
         self._startup = self._recovery = None
@@ -470,7 +472,7 @@ class NativePaperExecution:
         await self._wait_public_keys(deadline)
         if self._is_closed():
             return
-        async with self._lock:
+        async with self._operation_turn():
             if self._is_closed():
                 return
             await self._observe_market(deadline)
@@ -533,7 +535,7 @@ class NativePaperExecution:
             self._wake.clear()
             if self._is_closed():
                 return
-            async with self._lock:
+            async with self._operation_turn():
                 if self._is_closed():
                     return
                 if self._dirty == self._observed_dirty:
@@ -617,6 +619,30 @@ class NativePaperExecution:
         ):
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE")
 
+    @asynccontextmanager
+    async def _operation_turn(self) -> AsyncIterator[None]:
+        """Reserve FIFO ownership briefly; wait and perform original work outside the lock."""
+        async with self._lock:
+            previous = self._operation_tail
+            finished: asyncio.Future[None] = self._loop.create_future()
+            self._operation_tail = finished
+
+        def retire(_previous: asyncio.Future[None] | None = None) -> None:
+            if not finished.done():
+                finished.set_result(None)
+            if self._operation_tail is finished:
+                self._operation_tail = None
+
+        try:
+            if previous is not None:
+                await asyncio.shield(previous)
+            yield
+        finally:
+            if previous is not None and not previous.done():
+                previous.add_done_callback(retire)
+            else:
+                retire()
+
     async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:
         requests = self._requests
         task = self._loop.create_task(operation)
@@ -654,7 +680,7 @@ class NativePaperExecution:
     async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
         from trader.sys.service.tool_intake import ToolSubmission  # noqa: PLC0415 -- DATA return avoids a composition import cycle.
 
-        async with self._lock:
+        async with self._operation_turn():
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
             # FRESH-FACTS-AT-RECHECK-20261121: every read the risk engine must take again (a
@@ -680,7 +706,7 @@ class NativePaperExecution:
         return await self._retain(self._evaluate(intent, deadline_ns))
 
     async def _evaluate(self, intent: TradeIntent, deadline_ns: int) -> IntakeResult:
-        async with self._lock:
+        async with self._operation_turn():
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
             return await self._intake.evaluate(intent, self._occupancy.occupied(intent))
@@ -690,7 +716,7 @@ class NativePaperExecution:
         return await self._retain(self._prepare_settings(intent, deadline_ns))
 
     async def _prepare_settings(self, intent: TradeIntent, deadline_ns: int) -> SettingsOutcome:
-        async with self._lock:
+        async with self._operation_turn():
             self._admit(intent, deadline_ns)
             await self._observe_market(deadline_ns)
             await self._intake.evaluate(intent, self._occupancy.occupied(intent))

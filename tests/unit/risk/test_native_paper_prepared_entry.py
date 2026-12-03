@@ -1,8 +1,8 @@
 """Real native PAPER retained-refusal leases; not executable ENTRY/TX1 proof.
 
-The economic fixture declares its original component input. A real audited refusal
-is issued by RiskEngine, never an invented approval or prepared decision. Genuine
-G1/S9 approved-entry integration remains a separate prerequisite.
+Local controls use the original public/Core/PAPER service startup. A real audited
+refusal is issued by RiskEngine, never an invented approval or prepared decision.
+Approved-entry integration remains a separate prerequisite.
 """
 
 import asyncio
@@ -21,6 +21,7 @@ from tests.unit.risk.engine_support import entry_case, on_book
 from tests.unit.service.test_app import settings_at
 from tests.unit.service.test_paper_runtime import (
     _existing_financial_store,
+    _native_source_runtime,
     _physical_reaped,
     _started,
     _UnavailablePreview,
@@ -34,6 +35,7 @@ from trader.risk.native_paper import NativePaperRiskRepository
 from trader.risk.paper_prepared import NativePaperPreparedEntry
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service.paper_runtime import NativePaperRuntime
+from trader.sys.service.paper_service import NativePaperService
 from trader_domain.paper_financial import PaperFinancialPolicy, PaperFinancialSource
 from trader_domain.risk_intent import RiskBook, TradeIntent
 
@@ -89,11 +91,33 @@ async def _native_case(
     assert _physical_reaped(runtime)
 
 
+@asynccontextmanager
+async def _genuine_native_case(
+    directory: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> AsyncIterator[tuple[NativePaperService, NativePaperRiskRepository, RiskEngine, TradeIntent]]:
+    async with _native_source_runtime(directory, monkeypatch) as service:
+        runtime = service.runtime
+        assert runtime is not None
+        try:
+            repository = await _started(runtime)
+            yield (
+                service,
+                repository,
+                RiskEngine(repository, _UnavailablePreview()),
+                on_book(entry_case(), RiskBook.PAPER)[0],
+            )
+        finally:
+            await service.close()
+        assert _physical_reaped(runtime)
+
+
 def test_paper_preparation_requires_actual_retained_committed_receipt(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, repository, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
             before = repository._capture_root()
             with pytest.raises(InvalidCommit, match="RETAINED_COMMITTED_RECEIPT_REQUIRED"):
                 async with engine.prepare_paper_entry(intent):
@@ -105,10 +129,11 @@ def test_paper_preparation_requires_actual_retained_committed_receipt(
 
 
 def test_paper_preparation_retains_actual_audited_refusal_without_new_publication(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, repository, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
             answer = await engine.evaluate(intent)
             receipt = repository.lookup(EvaluationRequest(intent))
             assert receipt is not None
@@ -130,7 +155,7 @@ def test_paper_preparation_retains_actual_audited_refusal_without_new_publicatio
 
 
 def test_paper_prepared_historical_data_is_distinct_from_current_root(
-    financial_case: _FinancialCase, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     """The lease is judged by content (PRICE-MOVES-LIMIT-ORDERS-20261119): a clock-only
     successor of the same financial Root keeps it, an invalidated clock still refuses.
@@ -140,7 +165,7 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(
     """
 
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, repository, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
             answer = await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
                 before = repository._capture_root()
@@ -159,10 +184,11 @@ def test_paper_prepared_historical_data_is_distinct_from_current_root(
 
 
 def test_paper_prepared_foreign_task_has_no_lease(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, _, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, _, engine, intent):
             answer = await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
 
@@ -177,13 +203,16 @@ def test_paper_prepared_foreign_task_has_no_lease(
 
 
 def test_paper_prepared_closed_runtime_withdraws_retained_lease(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (runtime, _, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (service, _, engine, intent):
+            runtime = service.runtime
+            assert runtime is not None
             await engine.evaluate(intent)
             async with engine.prepare_paper_entry(intent) as prepared:
-                await runtime.close()
+                await service.close()
                 with pytest.raises(
                     (InvalidCommit, RuntimeError), match=r"LEASE_CHANGED|LIFETIME_CHANGED"
                 ):
@@ -194,10 +223,11 @@ def test_paper_prepared_closed_runtime_withdraws_retained_lease(
 
 
 def test_paper_prepared_observer_cancellation_retires_exact_lease(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, _, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, _, engine, intent):
             await engine.evaluate(intent)
             entered = asyncio.Event()
             observed: list[weakref.ReferenceType[NativePaperPreparedEntry]] = []
@@ -228,10 +258,11 @@ def test_paper_prepared_observer_cancellation_retires_exact_lease(
 
 
 def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, repository, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
             await engine.evaluate(intent)
             before = repository._capture_root()
             lock = repository._admissions[RiskBook.PAPER]
@@ -259,10 +290,11 @@ def test_paper_preparation_cancel_during_admission_does_not_create_a_lease(
 
 
 def test_paper_preparation_cancel_retires_the_lease_and_preserves_the_exception(
-    financial_case: _FinancialCase,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     async def scenario() -> None:
-        async with _native_case(financial_case) as (_, repository, engine, intent):
+        async with _genuine_native_case(tmp_path, monkeypatch) as (_, repository, engine, intent):
             answer = await engine.evaluate(intent)
             before = repository._capture_root()
             entered = asyncio.Event()

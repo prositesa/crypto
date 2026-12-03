@@ -48,6 +48,7 @@ from trader_domain.brain_calibration import calibrate_cell, calibration_snapshot
 from trader_domain.brain_catalog import UID_OF, ProviderId, Role, VendorPlan
 from trader_domain.brain_ensemble import OutcomeKind, RoleRouting
 from trader_domain.brain_ids import episode_id_of, request_id_of
+from trader_domain.brain_invocation import InvocationIntent
 from trader_domain.brain_outputs import Abstain, Parsed
 from trader_domain.brain_records import (
     AdminVerb,
@@ -74,6 +75,7 @@ from trader_domain.brain_wire import (
     AccountStatusReportV1,
     BrainCallRequest,
     BrainCallResult,
+    BrainInvocationV1,
     BrainReason,
     CallOutcome,
     CallPurpose,
@@ -122,7 +124,12 @@ def applied(reply: aw.AdminReply) -> aw.AdminActionStateV2:
 
 
 async def accepted_probe(
-    given: ProducerWorld, provider: ProviderId, account: str, *, index: int
+    given: ProducerWorld,
+    provider: ProviderId,
+    account: str,
+    *,
+    index: int,
+    native_invocations: bool = False,
 ) -> None:
     original = probe(given.clock, index, account=account)
     model = original.request.model_id if provider is P else CODEX_MODEL if provider is Q else MODEL
@@ -134,10 +141,18 @@ async def accepted_probe(
         },
         strict=True,
     )
-    future = given.runtime.submit(BrainJob(provider, request, None, None, 0, 0, None, "unit-echo"))
+    job = BrainJob(provider, request, None, None, 0, 0, None, "unit-echo")
+    if native_invocations:
+        job = replace(job, invocation=InvocationIntent.probe())
+    future = given.runtime.submit(job)
     sent = await asyncio.wait_for(given.channels[provider].sent.get(), WAIT_S)
-    assert sent.verb is LinkVerb.PROBE_CANARY
-    assert sent.body == request
+    if native_invocations:
+        assert sent.verb is LinkVerb.CALL_INVOKE
+        assert isinstance(sent.body, BrainInvocationV1)
+        assert sent.body.request == request
+    else:
+        assert sent.verb is LinkVerb.PROBE_CANARY
+        assert sent.body == request
     receipt = given.runtime.receive(
         given.sessions[provider],
         native_answer(given, provider, request, json.dumps({"ok": True, "echo": "unit-echo"})),
@@ -229,7 +244,9 @@ def snapshots_for_routes(given: ProducerWorld) -> None:
         given.journal.append(record)
 
 
-async def connect_grok(given: ProducerWorld, root: Path) -> None:
+async def connect_grok(
+    given: ProducerWorld, root: Path, *, native_invocations: bool = False
+) -> None:
     owner = given.status_owner
     channel = Channel(given.journal)
     session = given.runtime.attach(
@@ -331,11 +348,13 @@ async def connect_grok(given: ProducerWorld, root: Path) -> None:
 
     # PROVIDER_ENABLE calls configure(), which clears every provider's canaries.
     # Refresh only through fresh actual PROBEs after this last settings write.
-    await accepted_probe(given, R, account, index=0)
+    await accepted_probe(given, R, account, index=0, native_invocations=native_invocations)
     for provider in (P, Q):
         active = AccountBook.of(given.journal).current(provider, given.clock.now_utc_ns())
         assert active is not None
-        await accepted_probe(given, provider, active.account_id, index=1)
+        await accepted_probe(
+            given, provider, active.account_id, index=1, native_invocations=native_invocations
+        )
     assert {route.provider_id for route in given.runtime.forecast_routes()} == {P, Q, R}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.FINAL)} >= {P, Q}
     assert {route.provider_id for route in given.runtime.decision_routes(Role.RISK)} >= {R}

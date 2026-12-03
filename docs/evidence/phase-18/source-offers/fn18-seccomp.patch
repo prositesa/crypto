@@ -1,0 +1,778 @@
+diff --git a/deploy/router/seccomp_profiles.py b/deploy/router/seccomp_profiles.py
+new file mode 100644
+--- /dev/null
++++ b/deploy/router/seccomp_profiles.py
+@@ -0,0 +1,435 @@
++# ruff: noqa: INP001 -- Existing standalone IMAGE build namespace.
++"""FN18 native enosys profile build DATA; no IMAGE activation or profile widening.
++
++The original image-build owner supplies two absolute deadlines and cancellation.
++This process-only builder owns each native utility, its pipes and validation file
++until physical retirement. Unknown retirement retains that owner and blocks birth.
++The returned bytes need the original IMAGE publisher and same-architecture tests.
++
++enosys creates raw BPF; setpriv asks the kernel to validate/load it. This module
++has no BPF assembler/interpreter or fallback. It never installs a syscall filter
++in its own process. svc/ai share the original deny policy; no extra AI restriction
++or a claim that every namespace/compat-ABI path is blocked is introduced.
++"""
++
++from __future__ import annotations
++
++import hashlib
++import json
++import os
++import selectors
++import struct
++import subprocess
++import tempfile
++from dataclasses import dataclass
++from typing import IO, TYPE_CHECKING, Final, Protocol
++
++if TYPE_CHECKING:
++    from collections.abc import Callable, Sequence
++    from pathlib import Path
++
++# Linux UAPI BPF_MAXINSNS and the native sock_filter ABI; no instruction decoding.
++MAX_BPF_INSTRUCTIONS: Final = 4096
++INSTRUCTION_BYTES: Final = struct.calcsize("=HBBI")
++OUTPUT_LIMIT: Final = MAX_BPF_INSTRUCTIONS * INSTRUCTION_BYTES
++_READ_BYTES: Final = 4096
++_TABLE_FIELDS: Final = 2
++_NS: Final = 1_000_000_000
++_ARCHITECTURES: Final = frozenset({"aarch64", "x86_64"})
++_ENV: Final = {"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"}
++
++# P17 PLAN1321 / approved FN18-b: every reported closed alternative is blocked.
++# A required group without a native name fails; arbitrary unknown names never
++# disappear from a requested policy. The manifest records unavailable variants.
++SYSCALL_GROUPS: Final = (
++    ("namespace_unshare", ("unshare",)),
++    ("namespace_setns", ("setns",)),
++    ("mount", ("mount",)),
++    ("unmount", ("umount2", "umount")),
++    ("pivot_root", ("pivot_root",)),
++    ("mount_open_tree", ("open_tree",)),
++    ("mount_move", ("move_mount",)),
++    ("mount_fsopen", ("fsopen",)),
++    ("mount_fsconfig", ("fsconfig",)),
++    ("mount_fsmount", ("fsmount",)),
++    ("mount_fspick", ("fspick",)),
++    ("mount_attributes", ("mount_setattr",)),
++    ("bpf", ("bpf",)),
++    ("performance_events", ("perf_event_open",)),
++    ("userfaultfd", ("userfaultfd",)),
++    ("io_uring_setup", ("io_uring_setup",)),
++    ("io_uring_enter", ("io_uring_enter",)),
++    ("io_uring_register", ("io_uring_register",)),
++    ("key_add", ("add_key",)),
++    ("key_request", ("request_key",)),
++    ("key_control", ("keyctl",)),
++    ("ptrace", ("ptrace",)),
++    ("process_memory_read", ("process_vm_readv",)),
++    ("process_memory_write", ("process_vm_writev",)),
++    ("kexec", ("kexec_load",)),
++    ("kexec_file", ("kexec_file_load",)),
++    ("module_init", ("init_module",)),
++    ("module_finit", ("finit_module",)),
++    ("module_delete", ("delete_module",)),
++    ("open_by_handle", ("open_by_handle_at",)),
++    ("swap_on", ("swapon",)),
++    ("swap_off", ("swapoff",)),
++    ("reboot", ("reboot",)),
++    ("accounting", ("acct",)),
++    ("quota_control", ("quotactl",)),
++    ("quota_control_fd", ("quotactl_fd",)),
++    ("kernel_log", ("syslog",)),
++    ("chroot", ("chroot",)),
++    ("wall_clock", ("settimeofday", "stime")),
++    ("clock_set", ("clock_settime", "clock_settime64")),
++    ("clock_adjust", ("adjtimex",)),
++    ("clock_adjust_by_id", ("clock_adjtime", "clock_adjtime64")),
++)
++
++
++class BuildError(ValueError):
++    """A fixed refusal with at most a known policy-family label."""
++
++    def __init__(self, code: str, family: str = "") -> None:
++        self.code, self.family = code, family
++        super().__init__("SECCOMP_" + code + (":" + family if family else ""))
++
++
++class Clock(Protocol):
++    def mono_ns(self) -> int: ...
++
++
++@dataclass
++class _Budget:
++    clock: Clock
++    operation: int
++    retirement: int
++    cancelled: Callable[[], bool]
++    previous: int
++
++    def remaining(self, *, retirement: bool = False) -> float:
++        now = self.clock.mono_ns()
++        if type(now) is not int or now < self.previous:
++            raise BuildError("BUDGET")
++        self.previous = now
++        deadline = self.retirement if retirement else self.operation
++        if now >= deadline:
++            raise BuildError("RETIREMENT_PENDING" if retirement else "BUDGET")
++        if not retirement and self.cancelled():
++            raise BuildError("CANCELLED")
++        return (deadline - now) / _NS
++
++
++@dataclass(frozen=True, slots=True)
++class NativeProfiles:
++    """Public native build artifacts, not installed/qualified IMAGE readiness."""
++
++    architecture: str
++    syscalls: tuple[tuple[str, int], ...]
++    absent_alternatives: tuple[str, ...]
++    files: tuple[tuple[str, bytes], ...]
++
++    def manifest_bytes(self) -> bytes:
++        record = {
++            "format": "trader.seccomp-profiles.v1",
++            "architecture": self.architecture,
++            "syscalls": [list(row) for row in self.syscalls],
++            "absent_alternatives": list(self.absent_alternatives),
++            "files": {
++                name: {"bytes": len(raw), "sha256": hashlib.sha256(raw).hexdigest()}
++                for name, raw in self.files
++            },
++            "scope": "native ABI; clone namespace flags and compat ABI remain native proof",
++        }
++        return (json.dumps(record, sort_keys=True, separators=(",", ":")) + "\n").encode("ascii")
++
++
++class _Command:
++    """One actual Popen and all its owned resources, retained if retirement is unknown."""
++
++    def __init__(self, extra: IO[bytes] | None = None) -> None:
++        self.process: subprocess.Popen[bytes] | None = None
++        self.selector: selectors.BaseSelector | None = None
++        self.pidfd: int | None = None
++        self.pidfd_close_unknown = False
++        self.extra = extra
++
++    def start(self, argv: Sequence[str], budget: _Budget) -> None:
++        budget.remaining()
++        inherited = () if self.extra is None else (self.extra.fileno(),)
++        try:
++            self.process = subprocess.Popen(  # noqa: S603 -- Only the two caller-selected native build utilities; no shell.
++                argv,
++                stdin=subprocess.DEVNULL,
++                stdout=subprocess.PIPE,
++                stderr=subprocess.PIPE,
++                env=_ENV,
++                close_fds=True,
++                pass_fds=inherited,
++                start_new_session=True,
++            )
++        except FileNotFoundError:
++            raise BuildError("TOOL_UNAVAILABLE") from None
++        except OSError:
++            raise BuildError("CHILD_IO") from None
++
++    def collect(self, budget: _Budget) -> bytes:
++        process = self.process
++        if process is None or process.stdout is None or process.stderr is None:
++            raise BuildError("CHILD_IO")
++        self.selector = selectors.DefaultSelector()
++        self.pidfd = os.pidfd_open(process.pid, 0)
++        streams = {"out": bytearray(), "err": bytearray()}
++        for label, pipe in (("out", process.stdout), ("err", process.stderr)):
++            os.set_blocking(pipe.fileno(), False)
++            self.selector.register(pipe, selectors.EVENT_READ, label)
++        self.selector.register(self.pidfd, selectors.EVENT_READ, "exit")
++        open_streams = set(streams)
++        while open_streams or process.poll() is None:
++            events = self.selector.select(budget.remaining())
++            for key, _event in events:
++                if key.data == "exit":
++                    self.selector.unregister(key.fileobj)
++                    process.poll()
++                    continue
++                label = str(key.data)
++                data = os.read(key.fd, min(_READ_BYTES, OUTPUT_LIMIT + 1 - len(streams[label])))
++                if not data:
++                    self.selector.unregister(key.fileobj)
++                    open_streams.remove(label)
++                    continue
++                streams[label].extend(data)
++                if len(streams[label]) > OUTPUT_LIMIT:
++                    raise BuildError("OUTPUT_LIMIT")
++        budget.remaining()
++        if process.returncode != 0 or streams["err"]:
++            raise BuildError("TOOL_FAILED")
++        return bytes(streams["out"])
++
++    def _finish_child(self, budget: _Budget) -> None:
++        process = self.process
++        if process is not None and process.poll() is None:
++            budget.remaining(retirement=True)
++            try:
++                process.kill()
++                process.wait(timeout=budget.remaining(retirement=True))
++            except (subprocess.TimeoutExpired, OSError):
++                raise BuildError("RETIREMENT_PENDING") from None
++
++    def _close_selector(self) -> None:
++        if self.selector is not None:
++            self.selector.close()
++            self.selector = None
++
++    def _close_pidfd(self) -> None:
++        if self.pidfd_close_unknown:
++            raise BuildError("RETIREMENT_PENDING")
++        if self.pidfd is not None:
++            try:
++                os.close(self.pidfd)
++            except OSError:
++                # An uncertain numeric FD may already have retired and been
++                # reused. Preserve this debt; never retry its numeric close.
++                self.pidfd_close_unknown = True
++                raise
++            else:
++                self.pidfd = None
++
++    def _close_pipes(self) -> None:
++        process = self.process
++        pipes = () if process is None else (process.stdout, process.stderr)
++        failed = False
++        for pipe in (*pipes, self.extra):
++            if pipe is not None:
++                try:
++                    pipe.close()
++                except OSError:
++                    failed = True
++        if failed:
++            raise BuildError("RETIREMENT_PENDING")
++        self.extra = None
++
++    def retire(self, budget: _Budget) -> None:
++        self._finish_child(budget)
++        # No pipe/file closes while the original process may still use them.
++        # Every independent close is attempted; debt retains its actual owner.
++        failure: BaseException | None = None
++        for action in (self._close_selector, self._close_pidfd, self._close_pipes):
++            try:
++                action()
++            except (OSError, BuildError):
++                if failure is None:
++                    failure = BuildError("RETIREMENT_PENDING")
++        if failure is not None:
++            raise failure
++        self.process = None
++
++
++def _native_table(raw: bytes) -> dict[str, int]:
++    try:
++        lines = raw.decode("ascii").splitlines()
++        if not lines:
++            raise BuildError("NATIVE_TABLE")
++        result: dict[str, int] = {}
++        for line in lines:
++            fields = line.split()
++            if len(fields) != _TABLE_FIELDS or not fields[0].isdigit():
++                raise BuildError("NATIVE_TABLE")
++            number, name = fields
++            if (
++                not name
++                or name[0] not in "_abcdefghijklmnopqrstuvwxyz"
++                or any(char not in "_abcdefghijklmnopqrstuvwxyz0123456789" for char in name)
++            ):
++                raise BuildError("NATIVE_TABLE")
++            if name in result:
++                raise BuildError("NATIVE_TABLE")
++            result[name] = int(number)
++    except (UnicodeError, ValueError):
++        raise BuildError("NATIVE_TABLE") from None
++    return result
++
++
++def _selection(table: dict[str, int]) -> tuple[tuple[tuple[str, int], ...], tuple[str, ...]]:
++    selected: dict[str, int] = {}
++    absent: list[str] = []
++    for family, alternatives in SYSCALL_GROUPS:
++        present = tuple(name for name in alternatives if name in table)
++        if not present:
++            raise BuildError("SYSCALL_UNAVAILABLE", family)
++        selected.update((name, table[name]) for name in present)
++        absent.extend(name for name in alternatives if name not in table)
++    return tuple(sorted(selected.items())), tuple(sorted(absent))
++
++
++class NativeProfileBuilder:
++    """A single original build-job owner; no production wait or deadline defaults.
++
++    The build owner keeps this instance until retire succeeds. A failed retire
++    retains the actual Popen/pipes/temporary file and prevents another birth.
++    retire never accepts a new cleanup deadline.
++    """
++
++    def __init__(
++        self,
++        enosys: Path,
++        setpriv: Path,
++        clock: Clock,
++        cancelled: Callable[[], bool],
++    ) -> None:
++        self._enosys, self._setpriv = enosys, setpriv
++        self._clock, self._cancelled = clock, cancelled
++        self._command: _Command | None = None
++        self._budget: _Budget | None = None
++        self._temporary: IO[bytes] | None = None
++        self._closed = False
++
++    def retire(self) -> None:
++        if self._command is not None:
++            if self._budget is None:
++                raise BuildError("RETIREMENT_PENDING")
++            self._command.retire(self._budget)
++            self._command = None
++        if self._temporary is not None:
++            self._temporary.close()
++            self._temporary = None
++
++    def close(self) -> None:
++        self._closed = True
++        self.retire()
++
++    def _run(self, argv: Sequence[str], *, extra: IO[bytes] | None = None) -> bytes:
++        if self._command is not None or self._budget is None:
++            raise BuildError("RETIREMENT_PENDING")
++        command = _Command(extra)
++        self._command = command  # Retain the owner before any child/resource birth.
++        if extra is not None:
++            self._temporary = None  # This command now owns the prepared validation file.
++        try:
++            command.start(argv, self._budget)
++            result = command.collect(self._budget)
++        except BaseException as primary:
++            try:
++                self.retire()
++            except BaseException as cleanup:
++                raise primary from cleanup
++            raise
++        else:
++            self.retire()
++            return result
++
++    def _validation_file(self, raw: bytes) -> IO[bytes]:
++        temporary = tempfile.TemporaryFile(mode="w+b")  # noqa: SIM115 -- The command owner must retain it across unknown physical retirement.
++        self._temporary = temporary
++        if temporary.write(raw) != len(raw):
++            raise BuildError("CHILD_IO")
++        temporary.flush()
++        temporary.seek(0)
++        return temporary
++
++    def build(
++        self,
++        *,
++        operation_deadline_ns: int | None,
++        retirement_deadline_ns: int | None,
++    ) -> NativeProfiles:
++        if self._closed:
++            raise BuildError("CLOSED")
++        # An old pending command keeps its old cleanup deadline, never these inputs.
++        self.retire()
++        now = self._clock.mono_ns()
++        if (
++            type(now) is not int
++            or now < 0
++            or type(operation_deadline_ns) is not int
++            or type(retirement_deadline_ns) is not int
++            or not now < operation_deadline_ns < retirement_deadline_ns
++        ):
++            raise BuildError("BUDGET")
++        self._budget = _Budget(
++            self._clock, operation_deadline_ns, retirement_deadline_ns, self._cancelled, now
++        )
++        self._budget.remaining()
++        for tool in (self._enosys, self._setpriv):
++            if not tool.is_absolute() or not tool.is_file() or not os.access(tool, os.X_OK):
++                raise BuildError("TOOL_UNAVAILABLE")
++        self._budget.remaining()
++        architecture = os.uname().machine
++        if architecture not in _ARCHITECTURES:
++            raise BuildError("ARCHITECTURE")
++        table = _native_table(self._run((str(self._enosys), "--list")))
++        selected, absent = _selection(table)
++        argv = [str(self._enosys)]
++        for name, _number in selected:
++            argv.extend(("--syscall", name + ":ENOSYS"))
++        argv.append("--dump")
++        raw = self._run(argv)
++        if not raw or len(raw) > OUTPUT_LIMIT or len(raw) % INSTRUCTION_BYTES:
++            raise BuildError("BYTECODE")
++        self._budget.remaining()
++        try:
++            temporary = self._validation_file(raw)
++            self._budget.remaining()
++            self._run(
++                (
++                    str(self._setpriv),
++                    "--no-new-privs",
++                    "--seccomp-filter",
++                    f"/proc/self/fd/{temporary.fileno()}",
++                    "/bin/true",
++                ),
++                extra=temporary,
++            )
++        except BaseException as primary:
++            try:
++                self.retire()
++            except BaseException as cleanup:
++                raise primary from cleanup
++            raise
++        self._budget.remaining()
++        return NativeProfiles(
++            architecture,
++            selected,
++            absent,
++            tuple((f"{profile}-{architecture}.bpf", raw) for profile in ("svc", "ai")),
++        )
+diff --git a/tests/unit/deploy/test_seccomp_profiles.py b/tests/unit/deploy/test_seccomp_profiles.py
+new file mode 100644
+--- /dev/null
++++ b/tests/unit/deploy/test_seccomp_profiles.py
+@@ -0,0 +1,333 @@
++# ruff: noqa: INP001 -- Existing deployment test namespace.
++"""FN18 native enosys/setpriv component controls; no installed IMAGE/phase witness.
++
++Real kernel enforcement and retained Core/GateWrite useful-work nodes are tested.
++The Core node keeps its original unit peer seam; this supplies no native UID,
++root/HUMAN authority, provider canary or full Core-under-filter acceptance.
++"""
++
++from __future__ import annotations
++
++import errno
++import fcntl
++import json
++import os
++import shutil
++import subprocess
++import sys
++from dataclasses import dataclass
++from pathlib import Path
++from typing import TYPE_CHECKING, Any
++from unittest.mock import patch
++
++import pytest
++from deploy.router import seccomp_profiles as subject
++from tests.conftest import PROJECT_ROOT
++from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
++from tests.support.owned_subprocess import run_owned
++
++from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
++
++if TYPE_CHECKING:
++    from collections.abc import Iterator
++
++pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual native Linux filters")
++_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
++_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
++_NODES = (
++    (
++        "tests/safebox/gate/test_gate_write.py::"
++        "test_a_reducing_close_is_journaled_then_signed_with_the_corrected_clock"
++    ),
++    (
++        "tests/unit/service/test_server.py::"
++        "test_authorized_unit_seam_reads_only_actual_public_native_values[market.snapshot]"
++    ),
++)
++_CONTROL = """import ctypes,json,sys,threading
++from pathlib import Path
++result={}
++if sys.argv[1]=='mount':
++    libc=ctypes.CDLL(None,use_errno=True)
++    call=libc.mount
++    call.argtypes=(ctypes.c_char_p,ctypes.c_char_p,ctypes.c_char_p,ctypes.c_ulong,ctypes.c_void_p)
++    call.restype=ctypes.c_int
++    ctypes.set_errno(0)
++    result['returncode']=call(None,None,None,0,None)
++    result['errno']=ctypes.get_errno()
++elif sys.argv[1]=='thread':
++    values=[]
++    worker=threading.Thread(target=lambda:values.append(sum(range(1000))))
++    worker.start()
++    worker.join(float(sys.argv[2]))
++    assert not worker.is_alive()
++    assert values==[499500]
++    result['thread_result']=values[0]
++else:
++    raise AssertionError('unknown component control')
++for line in Path('/proc/self/status').read_text(encoding='ascii').splitlines():
++    name,separator,value=line.partition(':')
++    if separator and name in {'Seccomp','NoNewPrivs'}:
++        result[name]=int(value.strip())
++assert {'Seccomp','NoNewPrivs'} <= result.keys()
++print(json.dumps(result,sort_keys=True))
++"""
++
++
++class _Clock:
++    def __init__(self) -> None:
++        self.actual = SystemClock()
++
++    def mono_ns(self) -> int:
++        return self.actual.monotonic_ns()
++
++
++class _DataClock:
++    """Only deadline DATA; it never supplies native child/terminal state."""
++
++    def __init__(self) -> None:
++        self.now = 0
++
++    def mono_ns(self) -> int:
++        return self.now
++
++
++def _deadlines(clock: _Clock) -> tuple[int, int]:
++    operation = clock.mono_ns() + _WAIT_NS
++    return operation, operation + _WAIT_NS
++
++
++def _tool(name: str) -> Path:
++    path = shutil.which(name)
++    assert path is not None, f"required native tool unavailable: {name}"
++    return Path(path)
++
++
++@dataclass(frozen=True)
++class _Native:
++    enosys: Path
++    setpriv: Path
++    profiles: subject.NativeProfiles
++    profile: Path
++
++
++@pytest.fixture(scope="module")
++def native(tmp_path_factory: pytest.TempPathFactory) -> Iterator[_Native]:
++    enosys, setpriv = _tool("enosys"), _tool("setpriv")
++    clock = _Clock()
++    builder = subject.NativeProfileBuilder(enosys, setpriv, clock, lambda: False)
++    try:
++        operation, retirement = _deadlines(clock)
++        profiles = builder.build(operation_deadline_ns=operation, retirement_deadline_ns=retirement)
++        assert profiles.architecture in {"aarch64", "x86_64"}
++        files = dict(profiles.files)
++        svc, ai = (f"{role}-{profiles.architecture}.bpf" for role in ("svc", "ai"))
++        assert set(files) == {svc, ai}
++        assert files[svc]
++        assert files[svc] == files[ai]
++        manifest = json.loads(profiles.manifest_bytes())
++        assert manifest["architecture"] == profiles.architecture
++        assert "clone" not in dict(profiles.syscalls)
++        assert "clone3" not in dict(profiles.syscalls)
++        profile = tmp_path_factory.mktemp("fn18-native-filter") / svc
++        profile.write_bytes(files[svc])
++        yield _Native(enosys, setpriv, profiles, profile)
++    finally:
++        builder.close()
++
++
++def _control(native: _Native, mode: str, *, filtered: bool) -> dict[str, int]:
++    compile(_CONTROL, "<fn18-native-filter-control>", "exec", dont_inherit=True)
++    argv = [sys.executable, "-I", "-B", "-c", _CONTROL, mode, str(_WAIT_S)]
++    if filtered:
++        argv = [str(native.setpriv), "--no-new-privs", f"--seccomp-filter={native.profile}", *argv]
++    result = run_owned(argv, timeout_s=_WAIT_S)
++    assert result.returncode == 0
++    value = json.loads(result.stdout)
++    assert isinstance(value, dict)
++    assert all(type(key) is str and type(item) is int for key, item in value.items())
++    return value
++
++
++def test_filter_causes_safe_mount_enosys_and_keeps_ordinary_threads(native: _Native) -> None:
++    baseline = _control(native, "mount", filtered=False)
++    assert baseline["returncode"] == -1
++    assert baseline["errno"] != errno.ENOSYS
++    filtered = _control(native, "mount", filtered=True)
++    assert filtered["returncode"] == -1
++    assert filtered["errno"] == errno.ENOSYS
++    assert filtered["Seccomp"] == 2
++    assert filtered["NoNewPrivs"] == 1
++    thread = _control(native, "thread", filtered=True)
++    assert thread["thread_result"] == 499500
++    assert thread["Seccomp"] == 2
++    assert thread["NoNewPrivs"] == 1
++
++
++def test_filter_retains_original_gate_and_core_components(native: _Native, tmp_path: Path) -> None:
++    result = run_owned(
++        [
++            str(native.setpriv),
++            "--no-new-privs",
++            f"--seccomp-filter={native.profile}",
++            sys.executable,
++            "-B",
++            "-m",
++            "pytest",
++            "-q",
++            "-p",
++            "no:cacheprovider",
++            "-o",
++            "addopts=",
++            f"--basetemp={tmp_path / 'original-components'}",
++            *_NODES,
++        ],
++        cwd=PROJECT_ROOT,
++        timeout_s=_WAIT_S,
++    )
++    assert result.returncode == 0
++    assert "2 passed" in result.stdout
++
++
++def test_actual_kernel_rejects_truncated_original_dump(native: _Native, tmp_path: Path) -> None:
++    damaged = tmp_path / "truncated-native.bpf"
++    raw = native.profile.read_bytes()
++    damaged.write_bytes(raw[:-1])
++    result = run_owned(
++        [str(native.setpriv), "--no-new-privs", f"--seccomp-filter={damaged}", "/bin/true"],
++        timeout_s=_WAIT_S,
++    )
++    assert result.returncode != 0
++
++
++@pytest.mark.parametrize("raw", [b"", b"not a native table", b"1 same\n2 same\n", b"1 \xff\n"])
++def test_malformed_native_table_is_refused(raw: bytes) -> None:
++    with pytest.raises(subject.BuildError, match="SECCOMP_NATIVE_TABLE"):
++        subject._native_table(raw)
++
++
++def test_missing_required_native_group_is_not_silently_dropped(native: _Native) -> None:
++    table = dict(native.profiles.syscalls)
++    del table["unshare"]
++    with pytest.raises(subject.BuildError) as caught:
++        subject._selection(table)
++    assert caught.value.code == "SYSCALL_UNAVAILABLE"
++    assert caught.value.family == "namespace_unshare"
++
++
++def test_missing_tool_stops_build(native: _Native, tmp_path: Path) -> None:
++    clock = _Clock()
++    builder = subject.NativeProfileBuilder(
++        tmp_path / "absent-enosys", native.setpriv, clock, lambda: False
++    )
++    try:
++        operation, retirement = _deadlines(clock)
++        with pytest.raises(subject.BuildError, match="SECCOMP_TOOL_UNAVAILABLE"):
++            builder.build(operation_deadline_ns=operation, retirement_deadline_ns=retirement)
++    finally:
++        builder.close()
++
++
++@pytest.mark.parametrize(
++    "case", ["missing_op", "missing_ret", "equal", "reversed", "expired", "cancelled"]
++)
++def test_invalid_entry_budget_or_cancellation_births_no_child(native: _Native, case: str) -> None:
++    clock = _Clock()
++    builder = subject.NativeProfileBuilder(
++        native.enosys, native.setpriv, clock, lambda: case == "cancelled"
++    )
++    operation, retirement = _deadlines(clock)
++    op: int | None = operation
++    ret: int | None = retirement
++    if case == "missing_op":
++        op = None
++    elif case == "missing_ret":
++        ret = None
++    elif case == "equal":
++        ret = operation
++    elif case == "reversed":
++        ret = operation - 1
++    elif case == "expired":
++        op, ret = clock.mono_ns() - _WAIT_NS, clock.mono_ns() - 1
++    actual = subprocess.Popen
++    try:
++        with patch("subprocess.Popen", wraps=actual) as births:
++            with pytest.raises(subject.BuildError) as caught:
++                builder.build(operation_deadline_ns=op, retirement_deadline_ns=ret)
++            assert caught.value.code == ("CANCELLED" if case == "cancelled" else "BUDGET")
++            births.assert_not_called()
++    finally:
++        builder.close()
++
++
++def _pending(
++    builder: subject.NativeProfileBuilder,
++    process: subprocess.Popen[bytes],
++    page_size: int,
++) -> subject._Command:
++    command = builder._command
++    assert command is not None
++    assert command.process is process
++    assert process.stdout is not None
++    assert process.stderr is not None
++    assert not process.stdout.closed
++    assert not process.stderr.closed
++    assert fcntl.fcntl(process.stdout.fileno(), fcntl.F_GETPIPE_SZ) == page_size
++    assert process.poll() is None
++    return command
++
++
++def test_actual_full_pipe_keeps_pending_child_and_original_deadlines(native: _Native) -> None:
++    real_clock = SystemClock()
++    owner_deadline = real_clock.monotonic_ns() + _WAIT_NS
++
++    def remaining_s() -> float:
++        return max(0.0, (owner_deadline - real_clock.monotonic_ns()) / NS_PER_S)
++
++    observed = run_owned([str(native.enosys), "--list"], timeout_s=remaining_s())
++    assert observed.returncode == 0
++    page_size = int(os.sysconf("SC_PAGESIZE"))
++    if len(observed.stdout.encode("utf-8")) <= page_size:
++        pytest.fail("causal pipe-pressure prerequisite unavailable: native table fits one page")
++    clock = _DataClock()
++    operation, retirement = _WAIT_NS, _WAIT_NS + _WAIT_NS
++    builder = subject.NativeProfileBuilder(native.enosys, native.setpriv, clock, lambda: False)
++    actual = subprocess.Popen
++    launched: list[subprocess.Popen[bytes]] = []
++
++    def launch(*args: Any, **kwargs: Any) -> subprocess.Popen[bytes]:
++        kwargs["pipesize"] = page_size
++        process = actual(*args, **kwargs)
++        launched.append(process)
++        clock.now = retirement + 1
++        return process
++
++    try:
++        with patch("subprocess.Popen", side_effect=launch) as births:
++            with pytest.raises(subject.BuildError) as first:
++                builder.build(operation_deadline_ns=operation, retirement_deadline_ns=retirement)
++            assert first.value.code == "BUDGET"
++            assert isinstance(first.value.__cause__, subject.BuildError)
++            assert first.value.__cause__.code == "RETIREMENT_PENDING"
++            assert births.call_count == 1
++            assert len(launched) == 1
++            process = launched[0]
++            command = _pending(builder, process, page_size)
++            with pytest.raises(subject.BuildError, match="SECCOMP_RETIREMENT_PENDING"):
++                builder.build(
++                    operation_deadline_ns=clock.mono_ns() + _WAIT_NS,
++                    retirement_deadline_ns=clock.mono_ns() + _WAIT_NS + _WAIT_NS,
++                )
++            assert births.call_count == 1
++            assert _pending(builder, process, page_size) is command
++    finally:
++        for process in launched:
++            if process.poll() is None:
++                process.kill()
++        for process in launched:
++            process.wait(timeout=remaining_s())
++        try:
++            builder.retire()
++            assert builder._command is None
++        finally:
++            builder.close()

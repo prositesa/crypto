@@ -1,0 +1,81 @@
+{
+  "status": "SOURCE_PROPOSAL_ONLY_PENDING_P6_NAMED_LEASE_AND_REVIEW",
+  "base_commit": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "preserved_inventory_commit": "ed769546127aeb2b112d0c4dd367eeb0aa8f404a",
+  "scope": {
+    "existing_path": "src/trader_safebox/vault/keys.py",
+    "new_methods": [
+      "KeyManager.exchange_next",
+      "KeyManager.discard_next"
+    ],
+    "new_test": "tests/safebox/vault/test_key_exchange.py",
+    "existing_methods_unchanged": [
+      "activate_next",
+      "generate",
+      "signer",
+      "custody_metadata",
+      "hmac_signer"
+    ],
+    "filevault_changes": false,
+    "physical_writes": false
+  },
+  "preimage": {
+    "sha256": "49ec82d180a305d33d2075bf0cd2923729b20547fa0287120bfd453d1a8a5a02",
+    "blob_oid": "6a934ac5f9b6a7b85bb4ba51efc471a52e46f17f"
+  },
+  "postimage": {
+    "sha256": "909ccf8956982dfae7fad3030a29b53cba54a0db1b5386090ea93c14d334c146",
+    "bytes": 30396
+  },
+  "patch_sha256": "22d43ff6f9b3eab5700ca1799a853fdaf7fb35babb9bf4e9e22bb9124e6ab3f8",
+  "test": {
+    "sha256": "1fc1920553ec0c1c278d2aa0a36a095cfb9ccc2078683ce631f02eb1c79c5073",
+    "bytes": 7918,
+    "definitions": 7,
+    "parametrized_executions": 9
+  },
+  "api": {
+    "exchange_next": "(label: str, *, expected_generation: int) -> GeneratedKey",
+    "discard_next": "(label: str, *, expected_generation: int) -> GeneratedKey",
+    "cas": "expected_generation is ONLY original authenticated FileVault.batch/activate_next CAS; no new generation, nonce, HUMAN renewal condition or authority. Copying the correct scalar does not remove valid DATA rights.",
+    "exchange": "Both existing asymmetric pairs are privately verified and exchanged in ONE four-store native batch; old pair remains in original _next names. Re-exchange at returned native generation reverses actual data.",
+    "discard": "After a genuine owner durable ACK, authenticate current active pair and delete ONLY original staged names by native CAS. This method cannot prove that ACK.",
+    "outcomes": "Original VaultCommitUncertainError and VaultCommittedCleanupError propagate. No automatic reverse, retry, blind deletion or conversion to a prepublication refusal."
+  },
+  "controls": [
+    "Actual original FileVault synthetic World/KeyManager crypto: exchange, retained old signature and actual reverse",
+    "Final retained-pair discard preserves other venue",
+    "Stale original native CAS preserves every pair",
+    "Private/public mismatch refuses before publication",
+    "Batch refusal wipes all four loaded/encoded Secret temporaries",
+    "Injected errors AFTER original native batch publication remain visible and do not reverse",
+    "Later private fetch refusal wipes earlier actual loaded Secret"
+  ],
+  "validation": {
+    "compile": "PASS source and new test, no product execution",
+    "ruff_check": "PASS source and new test --no-cache stdin",
+    "ruff_format_check": "PASS source and new test stdin",
+    "mypy": "UNRUN",
+    "pytest": "UNRUN",
+    "Linux_native": "UNRUN",
+    "earlier_static": "Sandbox-context Ruff stdin timed out; owned children bounded/retired. Correct-user read-only invocation succeeded. One test union-type lint fixed and only affected test rechecked."
+  },
+  "open_owner_seams": [
+    "Original Consent.KeyActivation protocol requires swap-raises=>unchanged, but real native publication has committed/uncertain outcomes. Do NOT wrap activate_next or these data methods as a complete three-method adapter.",
+    "Consent.key_activated and native KeyActivation need explicit durable ACK/finalize/recovery linkage before data discard. Current renewal adds no VENUE_SWITCH row and masked Outbox receipt cannot identify exact old/new private pairs after crash.",
+    "Provisional _next state cannot itself distinguish ordinary staging from pending activation after crash; owner needs an authenticated original durable transition relation, not caller boolean/pseudo approval.",
+    "Physical sender/read retirement and private-stream switch remain original owner obligations; no drop or close of active cached holder occurs here.",
+    "First connect, unsaved HMAC install, full signed-read/privateStream/recon/schema check and actual paired HUMAN ingress remain outside this asymmetric data-only slice."
+  ],
+  "forbidden_changes": [
+    "No FileVault internal/ledger schema/closed LedgerKind mutation",
+    "No new Book/signer/service/authority/nonce/counter",
+    "No credential read/hash/export or installed runtime/prod operation",
+    "No whole-file receiver replacement; source postimage is association only"
+  ],
+  "needed_next_named_hunks": [
+    "keys.py new two methods plus new direct test only for this source tranche",
+    "For real activation, original consent/live.py::KeyActivation and Consent.key_activated durable outcome/finalize/recovery seams require owner design/release",
+    "Original sbx/ConsentActs actual native lease and checked MV22 supplier, original VaultKeys physical drain/privateStream switch remain unimplemented dependencies"
+  ]
+}

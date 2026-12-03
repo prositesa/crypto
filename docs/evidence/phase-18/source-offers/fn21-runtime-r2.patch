@@ -1,0 +1,376 @@
+diff --git a/src/trader/sys/service/admin_reads.py b/src/trader/sys/service/admin_reads.py
+--- a/src/trader/sys/service/admin_reads.py
++++ b/src/trader/sys/service/admin_reads.py
+@@ -505,19 +505,23 @@
+                 and checked.book is not RiskBook.LIVE
+             ):
+                 return None
+-            async with asyncio.timeout(self._timeout_ms / 1000):
+-                result = await self._read(checked)
+-                if result is None:
+-                    return None
+-                encode_reply(
+-                    ReadReply(
+-                        v=1,
+-                        request_id=checked.request_id,
+-                        verb=checked.verb,
+-                        as_of_utc_ns=result.as_of_utc_ns,
+-                        rows=result.rows,
+-                    )
++            if isinstance(checked, AuditVerifyRequest):
++                # The same verifier owns its explicit native read deadline and cancellation drain.
++                result = await self._audit_status()
++            else:
++                async with asyncio.timeout(self._timeout_ms / 1000):
++                    result = await self._read(checked)
++            if result is None:
++                return None
++            encode_reply(
++                ReadReply(
++                    v=1,
++                    request_id=checked.request_id,
++                    verb=checked.verb,
++                    as_of_utc_ns=result.as_of_utc_ns,
++                    rows=result.rows,
+                 )
++            )
+         except BaseExceptionGroup as failure:
+             if verb == "audit.verify" and failure.subgroup(AuditIntegrityError) is not None:
+                 self._integrity_failed(verb)
+diff --git a/src/trader/sys/service/admin_composition.py b/src/trader/sys/service/admin_composition.py
+--- a/src/trader/sys/service/admin_composition.py
++++ b/src/trader/sys/service/admin_composition.py
+@@ -236,6 +236,7 @@
+                 publication=self._publication,
+                 integrity=self.integrity_failed,
+                 schemas=self._schemas,
++                audit=self._bootstrap.metadata_audit(),
+             )
+ 
+         result = await self._native(initial_snapshot)
+@@ -284,6 +285,7 @@
+                         publication=self._publication,
+                         integrity=self.integrity_failed,
+                         schemas=self._schemas,
++                        audit=self._bootstrap.metadata_audit(),
+                     )
+                     return _SafetySnapshot(safety, authority, api)
+ 
+diff --git a/src/trader/sys/service/execution_bootstrap.py b/src/trader/sys/service/execution_bootstrap.py
+--- a/src/trader/sys/service/execution_bootstrap.py
++++ b/src/trader/sys/service/execution_bootstrap.py
+@@ -11,6 +11,7 @@
+ from contextlib import asynccontextmanager
+ from dataclasses import dataclass
+ from functools import partial
++from pathlib import Path
+ from typing import TYPE_CHECKING, Protocol, cast
+ 
+ from trader.adapters.base.sbox_verbs import SboxGateReader, StreamHub
+@@ -26,6 +27,8 @@
+ from trader.adapters.binance.endpoints import HostKind
+ from trader.adapters.binance.parse_stream import BinanceStreamDecoder
+ from trader.adapters.binance.stream_names import BinanceStreamCatalog
++from trader.admin.audit.anchor import Anchor, AnchorReceipt
++from trader.admin.audit.verification import AuditVerification, VerificationBusyError
+ from trader.admin.ctl.clock_service import (
+     BinanceClockBundle,
+     BinanceNativeClockParts,
+@@ -103,6 +106,7 @@
+     from trader.adapters.base.face_context import RegistryInput
+     from trader.adapters.binance.budget import WeightBudget
+     from trader.adapters.binance.settings import BinanceReadSettings
++    from trader.admin.audit.verification import VerificationReceipt
+     from trader.execution.engine import ExecutionReport
+     from trader.execution.intake import IntakeResult
+     from trader.execution.settings_writes import SettingsOutcome
+@@ -280,6 +284,15 @@
+         self._preflight_job: RetainedJob[NativePreflight] | None = None
+         self._preflight_result: NativePreflight | None = None
+         self._preflight_vault: _VaultState | None = None
++        self._audit_config: tuple[int, Path, int] | None = None
++        self._audit_verifier: AuditVerification | None = None
++        self._audit_anchor: Anchor | None = None
++        self._audit_task: asyncio.Task[None] | None = None
++        self._audit_anchor_job: RetainedJob[AnchorReceipt] | None = None
++        self._audit_verified: VerificationReceipt | None = None
++        self._audit_anchored: AnchorReceipt | None = None
++        self._audit_emitted = False
++        self._audit_report_failure: BaseException | None = None
+         self._restore: RetainedJob[DurableBinanceClockBundle | None] | None = None
+         self._inputs_job: RetainedJob[RuntimeInputs] | None = None
+         self.inputs: RuntimeInputs | None = None
+@@ -315,6 +328,117 @@
+         self._tool_authorities: AuthoritySource | None = None
+         self._tool_simulation: ConfiguredSimulationJob | None = None
+         self._tool_closed = False
++
++    def configure_audit(
++        self, *, verify_timeout_ms: int, anchor_directory: Path, anchor_wait_ms: int
++    ) -> None:
++        """Bind actual budgets and an installed directory before original S1; absent stays HOLD."""
++        if (
++            self._closed
++            or self._preflight_vault is not None
++            or self._audit_config is not None
++            or type(verify_timeout_ms) is not int
++            or verify_timeout_ms <= 0
++            or type(anchor_wait_ms) is not int
++            or anchor_wait_ms <= 0
++            or not isinstance(anchor_directory, Path)
++            or not anchor_directory.is_absolute()
++            or ".." in anchor_directory.parts
++        ):
++            raise ValueError("AUDIT_RUNTIME_INPUTS_REQUIRED")
++        self._audit_config = verify_timeout_ms, anchor_directory, anchor_wait_ms
++
++    def metadata_audit(self) -> AuditVerification | None:
++        """The cached same-Store owner only after original preflight completes; no writer call."""
++        preflight = self._preflight_result
++        if self._closed or preflight is None or preflight.grade.grade.value == "BLOCKER":
++            return None
++        return self._audit_verifier
++
++    def _audit_observed(self, task: asyncio.Task[None]) -> None:
++        if task.cancelled():
++            return
++        failure = task.exception()
++        if failure is not None:
++            handler = self._runtime_failure_port
++            if handler is not None:
++                try:
++                    handler(failure)
++                except BaseException as error:  # noqa: BLE001 -- Keep the real reporting failure through retirement.
++                    self._audit_report_failure = error
++
++    def audit_tick(self, emit: Callable[[VerificationReceipt, AnchorReceipt], object]) -> None:
++        """One nonblocking admission from the existing heartbeat; no second polling loop."""
++        if self.metadata_audit() is None:
++            return
++        if self._runtime_failure_port is None or not callable(emit):
++            raise RuntimeInputsUnavailableError("AUDIT_RUNTIME_OUTPUT_OWNER_REQUIRED")
++        task = self._audit_task
++        if task is not None:
++            if not task.done():
++                return
++            task.result()  # A failed anchor or output cannot start another append.
++            self._audit_task = None
++            job = self._audit_anchor_job
++            if job is not None:
++                if not job.physical_reaped:
++                    raise RuntimeInputsUnavailableError("AUDIT_ANCHOR_RETIREMENT_UNCONFIRMED")
++                self._audit_anchor_job = None
++        self._audit_task = asyncio.create_task(self._run_audit(emit))
++        self._audit_task.add_done_callback(self._audit_observed)
++
++    async def _run_audit(
++        self, emit: Callable[[VerificationReceipt, AnchorReceipt], object]
++    ) -> None:
++        verifier, anchor, config = self.metadata_audit(), self._audit_anchor, self._audit_config
++        if verifier is None or anchor is None or config is None:
++            return
++        try:
++            verified = await verifier.run_due()
++        except VerificationBusyError:
++            return  # The same original manual reader still owns this verifier.
++        if verified is None:
++            return
++        self._audit_verified, self._audit_anchored, self._audit_emitted = verified, None, False
++        job = RetainedJob[AnchorReceipt](self._clock, wait_ms=config[2])
++        self._audit_anchor_job = job
++
++        def save_and_emit() -> AnchorReceipt:
++            receipt = anchor.save(full=False)
++            self._audit_anchored = receipt  # Actual SQL/FULL receipt survives output failure.
++            emit(verified, receipt)
++            self._audit_emitted = True
++            return receipt
++
++        deadline = self._clock.monotonic_ns() + config[2] * 1_000_000
++        job.start(save_and_emit, deadline_ns=deadline)
++        receipt = await job.collect(deadline_ns=deadline)
++        if receipt is None:
++            raise RuntimeInputsUnavailableError("AUDIT_ANCHOR_RECEIPT_UNAVAILABLE")
++        await job.reap()  # Callback completion is separate from physical pool retirement.
++
++    async def _reap_audit(self) -> None:
++        failures: list[BaseException] = []
++        if self._audit_task is not None:
++            try:
++                await asyncio.shield(self._audit_task)
++            except asyncio.CancelledError:
++                if not self._audit_task.cancelled():
++                    raise
++            except BaseException as error:  # noqa: BLE001 -- Preserve daily failure while retiring its actual worker.
++                failures.append(error)
++        if self._audit_anchor_job is not None:
++            try:
++                await self._audit_anchor_job.reap()
++            except BaseException as error:  # noqa: BLE001 -- Timeout never proves physical anchor retirement.
++                failures.append(error)
++        verifier = self._audit_verifier
++        retained = None if verifier is None else verifier.retained_failure
++        for error in (retained, self._audit_report_failure):
++            if error is not None and all(previous is not error for previous in failures):
++                failures.append(error)
++        if failures:
++            raise BaseExceptionGroup("AUDIT_RUNTIME_RETIREMENT_UNCONFIRMED", failures)
+ 
+     def bind_runtime_failure(self, handler: Callable[[BaseException], None]) -> None:
+         """Bind the service halt owner once before the native runtime starts."""
+@@ -699,6 +823,11 @@
+                         ),
+                         wait_for_dead_holder=True,
+                     )
++                config = self._audit_config
++                if grade.grade.value != "BLOCKER" and not self.closed_now() and config is not None:
++                    owner = self._store.core_writer  # Actual S1 worker, never the event loop.
++                    self._audit_verifier = AuditVerification(owner, timeout_ms=config[0])
++                    self._audit_anchor = Anchor(owner, config[1])
+                 # Revocation cannot consume a fresh key descriptor after the
+                 # original Store open has physically completed.
+                 state = "UNKNOWN" if self.closed_now() else vault.state()
+@@ -1019,6 +1148,10 @@
+     async def _reap(self) -> None:  # noqa: C901, PLR0912 -- One owned SIM/PAPER/native retirement retains each independent physical failure.
+         self.revoke()
+         failures: list[BaseException] = []
++        try:
++            await self._reap_audit()
++        except BaseException as error:  # noqa: BLE001 -- Preserve audit retirement while joining independent workers.
++            failures.append(error)
+         if self._tool_simulation is not None:
+             try:
+                 await self._tool_simulation.close()
+@@ -1091,6 +1224,8 @@
+         )
+         return (
+             paper_retired
++            and (self._audit_task is None or self._audit_task.done())
++            and (self._audit_anchor_job is None or self._audit_anchor_job.physical_reaped)
+             and (self._tool_simulation is None or self._tool_simulation.retired)
+             and all(
+                 job is None or job.physical_reaped
+diff --git a/src/trader/sys/service/app.py b/src/trader/sys/service/app.py
+--- a/src/trader/sys/service/app.py
++++ b/src/trader/sys/service/app.py
+@@ -393,10 +393,17 @@
+ 
+ 
+ async def _pulse(
+-    stop: asyncio.Event, heartbeat: Heartbeat, health: HealthState, interval_s: int
++    stop: asyncio.Event,
++    heartbeat: Heartbeat,
++    health: HealthState,
++    interval_s: int,
++    *,
++    ports: ServicePorts | None = None,
+ ) -> None:
+     while not stop.is_set():
+         heartbeat.write(health.read())
++        if ports is not None and ports.bootstrap is not None:
++            ports.bootstrap.audit_tick(ports.log.emit_chain_anchor)
+         try:
+             async with asyncio.timeout(interval_s):
+                 await stop.wait()
+@@ -956,7 +963,9 @@
+                     ports.log.emit("execution", state="PENDING", reason="NATIVE_STARTUP_RETAINED")
+             heartbeat = Heartbeat(Path(settings.bootstrap.paths.run_dir))
+             shutdown.callback(heartbeat.close)
+-            await _pulse(halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S))
++            await _pulse(
++                halted, heartbeat, health, settings.get(RUNTIME_HEARTBEAT_INTERVAL_S), ports=ports
++            )
+             _raise_runtime_failures(runtime_failures)
+             return EXIT_OK
+     finally:
+diff --git a/src/trader/admin/audit/verification.py b/src/trader/admin/audit/verification.py
+--- a/src/trader/admin/audit/verification.py
++++ b/src/trader/admin/audit/verification.py
+@@ -35,7 +35,7 @@
+ 
+ 
+ class VerificationBusyError(RuntimeError):
+-    """This verifier still owns an actual admitted read, including its cleanup."""
++    """This verifier owns an active read or a retained failure awaiting retirement."""
+ 
+ 
+ def _monotonic(owner: WriterThread) -> int:
+@@ -99,12 +99,19 @@
+         self._state = Lock()
+         self._active = False
+         self._last_completed: VerificationReceipt | None = None
++        self._retained_failure: BaseExceptionGroup[BaseException] | None = None
+         self._last_daily_day: int | None = None
+ 
+     @property
+     def core_owner(self) -> WriterThread:
+         """Original retained Store owner; identity only, no I/O or new custody."""
+         return self._owner
++
++    @property
++    def retained_failure(self) -> BaseExceptionGroup[BaseException] | None:
++        """Actual read failure plus cancellation retained across the original client barrier."""
++        with self._state:
++            return self._retained_failure
+ 
+     @property
+     def last_completed(self) -> VerificationReceipt | None:
+@@ -138,6 +145,8 @@
+         return await self._run(full=full, daily_day=None)
+ 
+     def _admit(self) -> None:
++        if self._retained_failure is not None:
++            raise VerificationBusyError("AUDIT_VERIFICATION_RETIREMENT_REQUIRED")
+         if self._active:
+             raise VerificationBusyError("AUDIT_VERIFICATION_BUSY")
+         self._active = True
+@@ -160,10 +169,14 @@
+                     head = await _finish(task)
+                 except BaseException as failure:  # noqa: BLE001 -- Retain, never suppress, both failures.
+                     # Both the cancellation and actual failed verification stay visible.
+-                    raise BaseExceptionGroup(
+-                        "audit verification failed while cancellation was pending",
+-                        [error, failure],
+-                    ) from None
++                    combined = BaseExceptionGroup(
++                        "audit verification failed while cancellation was pending", [error, failure]
++                    )
++                    with self._state:
++                        # The first unobserved failure holds admission until owner retirement.
++                        if self._retained_failure is None:
++                            self._retained_failure = combined
++                    raise combined from None
+             finished = _monotonic(self._owner)
+             receipt = VerificationReceipt(head, now(self._owner.clock), finished - started, full)
+             with self._state:
+diff --git a/tests/security/test_audit_verification.py b/tests/security/test_audit_verification.py
+--- a/tests/security/test_audit_verification.py
++++ b/tests/security/test_audit_verification.py
+@@ -174,6 +174,7 @@
+     completed = verifier.last_completed
+     assert completed is not None
+     assert completed.head == expected
++    assert verifier.retained_failure is None
+     assert (await verifier.verify()).head == expected
+ 
+ 
+@@ -207,7 +208,19 @@
+             await task
+     assert any(isinstance(error, asyncio.CancelledError) for error in observed.value.exceptions)
+     assert failure in observed.value.exceptions
++    assert verifier.retained_failure is observed.value
+     assert verifier.last_completed is None
++    # Repeated requests cannot create another read or grow the retained exception tree.
++    for _ in range(3):
++        with pytest.raises(VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"):
++            await verifier.verify(full=True)
++        clock = owner.clock
++        assert type(clock) is ManualClock
++        clock.advance_ns(DAY_NS)
++        with pytest.raises(VerificationBusyError, match="AUDIT_VERIFICATION_RETIREMENT_REQUIRED"):
++            await verifier.run_due()
++        assert verifier.retained_failure is observed.value
++        assert observed.value.exceptions == (observed.value.exceptions[0], failure)
+ 
+ 
+ @pytest.mark.asyncio

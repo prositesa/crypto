@@ -1,0 +1,71 @@
+{
+  "status": "RAM_SOURCE_PROPOSAL_ONLY_PENDING_P18_CLAIM_AND_P6_BINDING",
+  "base_commit": "2b8f2b10bad05c0a96b9827b72418de1a891bc8e",
+  "compared_owner_ref": "59bc69d966b87423e4309b12adab32f5f13cad97",
+  "paths_absent_in_both": true,
+  "files": [
+    {
+      "path": "deploy/router/seccomp_profiles.py",
+      "sha256": "2feee0ca183ffca940dbbfed10d159c2d29297af1ff31b47717f03d26b085b87",
+      "bytes": 16782,
+      "lines": 435
+    },
+    {
+      "path": "tests/unit/deploy/test_seccomp_profiles.py",
+      "sha256": "903b6862c9789f3509dbb4ace99fa181a3fdfbfcd531bc2529f1e89585bd31cf",
+      "bytes": 12089,
+      "lines": 333
+    }
+  ],
+  "patch_sha256": "b7760e4587fe858f7baf537afd5eddc8b638a846877f28d47c396fbb754de3db",
+  "patch_bytes": 30018,
+  "contract_sources": [
+    ".cache/p17-design/PLAN.md:1312-1327 and AMENDMENT3:1943",
+    ".cache/si-design/PLAN.md:2091,2095,2127",
+    ".cache/p17-design/SIMPLIFY-PROPOSAL-20261126.md:550-554 (enosys only, no assembler), :648-649 (IMAGE/Core positive)",
+    "https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux/+/refs/tags/v2.41.1/misc-utils/enosys.c",
+    "https://kernel.googlesource.com/pub/scm/utils/util-linux/util-linux/+/refs/tags/v2.41.1/sys-utils/setpriv.1.adoc"
+  ],
+  "api": {
+    "constructor": "NativeProfileBuilder(enosys: Path, setpriv: Path, clock: Clock[mono_ns], cancelled: Callable[[], bool])",
+    "build": "build(*, operation_deadline_ns: int|None, retirement_deadline_ns: int|None) -> NativeProfiles",
+    "retire": "retire() uses only original stored retirement deadline",
+    "close": "close() refuses later builds and retains unresolved native ownership",
+    "result": "NativeProfiles(architecture, syscalls, absent_alternatives, files); manifest_bytes()",
+    "output": "svc-{actual-native-architecture}.bpf and ai-{actual-native-architecture}.bpf; same retained deny policy, no persistent publisher"
+  },
+  "implementation_scope": [
+    "Native aarch64/x86_64 only, actual uname; no foreign architecture input/emulation.",
+    "enosys --list selects all reported members of each closed syscall group; no member for a required group stops build.",
+    "enosys --syscall NAME:ENOSYS --dump makes raw BPF; no assembler/interpreter or numeric syscall input.",
+    "Both pipes capped before continued reading at Linux BPF_MAXINSNS4096 * native sock_filter8 bytes.",
+    "Kernel admission via original setpriv --no-new-privs --seccomp-filter on retained anonymous temporary file, /bin/true.",
+    "Two caller absolute deadlines fixed at entry; missing/reversed/expired/cancelled inputs stop before birth.",
+    "Actual Popen/pipes/pidfd/temp owner is retained on unknown physical retirement; blocks next birth; first failure preserved.",
+    "No shared Dockerfile/ServiceSpec/sbweb/runner/IMAGE/manifest source edits."
+  ],
+  "tests_scope": [
+    "Actual native tools built once; safe invalid libc.mount baseline non-ENOSYS then filtered ENOSYS, /proc Seccomp2/NoNewPrivs1, ordinary thread positive.",
+    "Same filtered pytest child consumes original reducing-close GateWrite node and original CoreServer market.snapshot node; useful component work only, existing unit peer seam retained.",
+    "Real truncated native dump refused by setpriv kernel path; malformed table and missing required native group refuse.",
+    "Missing tool and invalid budgets/cancellation before any Popen attempt.",
+    "Real enosys stdout pipe pressure and nondecreasing deadline DATA retain actual live Popen/pipes; new inputs cannot renew old deadline. Requires observed --list larger than actual SC_PAGESIZE, otherwise explicit failure."
+  ],
+  "validation": {
+    "compile": "PASS",
+    "embedded_child_compile": "PASS",
+    "ruff_check": "PASS --no-cache stdin",
+    "ruff_format_check": "PASS byte stdin",
+    "mypy": "UNRUN",
+    "source_imports": "UNRUN",
+    "tests_children_syscalls": "UNRUN",
+    "Linux_x86_native": "UNRUN",
+    "filesystem_cache_writes": "NONE"
+  },
+  "remaining_original_facts": [
+    "clone/clone3 namespace flags and compat/x32 ABI containment require original native owner proof; no all-namespaces claim.",
+    "RootP6 must supply original build/retirement deadlines and native tool/package admission; no measured maximum or production budget is asserted.",
+    "Original IMAGE profile binding, all service/brain/sbweb/workshop UID coverage, full native Core-under-filter and Q15 provider canaries remain OPEN.",
+    "Q15: a failing CLI remains DISABLED; no profile widening or alternate runtime is supplied."
+  ]
+}

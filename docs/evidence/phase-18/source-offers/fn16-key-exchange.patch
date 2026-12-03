@@ -1,0 +1,93 @@
+--- a/src/trader_safebox/vault/keys.py
++++ b/src/trader_safebox/vault/keys.py
+@@ -575,6 +575,90 @@
+             receipt.generation,
+         )
+ 
++    def exchange_next(self, label: str, *, expected_generation: int) -> GeneratedKey:
++        """Exchange two existing asymmetric pairs in one native CAS publication.
++
++        expected_generation is the original authenticated FileVault CAS value,
++        never a new nonce, counter or HUMAN approval condition. Both active and
++        staged pairs must already exist. The old pair remains
++        under the original staged names until the owner has a durable consent
++        ACK. Calling the same exchange against the returned generation reverses
++        the data exchange. This does not stop senders, switch cached holders,
++        prove HUMAN consent or resolve an uncertain native publication.
++        """
++        if type(expected_generation) is not int:
++            raise VaultGenerationChangedError
++        observed = self._vault.generation()
++        if expected_generation != observed:
++            raise VaultGenerationChangedError
++        active = self._read_record(label)
++        candidate = self._read_record(label, staged=True)
++        old_private = next_private = old_metadata = next_metadata = None
++        try:
++            old_private = self._vault.fetch(_name(label, "private", staged=False))
++            next_private = self._vault.fetch(_name(label, "private", staged=True))
++            _signature(old_private, active, b"trader-sbox/key-pair-check/1")
++            _signature(next_private, candidate, b"trader-sbox/key-pair-check/1")
++            public = _public_pem(
++                base64.b64decode(candidate.public_key_spki_der_b64, validate=True),
++                candidate.algorithm,
++            )
++            old_metadata = Secret(active.encode())
++            next_metadata = Secret(candidate.encode())
++            receipt = self._vault.batch(
++                expected_generation=observed,
++                stores=(
++                    (_name(label, "private", staged=False), next_private),
++                    (_name(label, "meta", staged=False), next_metadata),
++                    (_name(label, "private", staged=True), old_private),
++                    (_name(label, "meta", staged=True), old_metadata),
++                ),
++                deletes=(),
++            )
++        finally:
++            for holder in (old_private, next_private, old_metadata, next_metadata):
++                if holder is not None:
++                    holder.wipe()
++        return GeneratedKey(
++            label,
++            candidate.algorithm,
++            public,
++            candidate.fingerprint_sha256,
++            receipt.generation,
++        )
++
++    def discard_next(self, label: str, *, expected_generation: int) -> GeneratedKey:
++        """Delete only the retained staged pair after the owner's durable ACK.
++
++        The caller owns that ACK, physical read/send retirement and crash
++        reconciliation. This operation authenticates the active pair and uses
++        the actual native CAS; no supplied boolean or return value is approval.
++        Native committed-cleanup and uncertain-publication errors stay visible.
++        """
++        if type(expected_generation) is not int:
++            raise VaultGenerationChangedError
++        observed = self._vault.generation()
++        if expected_generation != observed:
++            raise VaultGenerationChangedError
++        active = self._read_record(label)
++        with self._vault.fetch(_name(label, "private", staged=False)) as private:
++            _signature(private, active, b"trader-sbox/key-pair-check/1")
++            public = _public_pem(
++                base64.b64decode(active.public_key_spki_der_b64, validate=True), active.algorithm
++            )
++            receipt = self._vault.batch(
++                expected_generation=observed,
++                stores=(),
++                deletes=(_name(label, "private", staged=True), _name(label, "meta", staged=True)),
++            )
++        return GeneratedKey(
++            label,
++            active.algorithm,
++            public,
++            active.fingerprint_sha256,
++            receipt.generation,
++        )
++
+     def hmac_signer(
+         self, label: str, *, base64_secret: bool = False, require_passphrase: bool = False
+     ) -> HmacSigningKey:

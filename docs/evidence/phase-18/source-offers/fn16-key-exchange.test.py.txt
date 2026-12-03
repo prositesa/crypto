@@ -1,0 +1,192 @@
+"""Data-only staged exchange on the original synthetic isolated FileVault."""
+
+from __future__ import annotations
+
+from typing import TYPE_CHECKING
+
+import pytest
+from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
+from cryptography.hazmat.primitives.serialization import load_pem_public_key
+
+from tests.safebox.vault.test_writer_runtime import World, world
+from trader_safebox.vault.errors import (
+    KeyMismatchError,
+    KeyNotFoundError,
+    VaultCommittedCleanupError,
+    VaultCommitUncertainError,
+    VaultGenerationChangedError,
+)
+from trader_safebox.vault.filevault import CommitReceipt, FileVault
+from trader_safebox.vault.keys import GeneratedKey, KeyManager
+
+if TYPE_CHECKING:
+    from trader_safebox.vault.secret import Secret
+
+__all__ = ("world",)
+API_ID = "PUBLIC_TEST_API_ID_26"
+MESSAGE = b"synthetic staged exchange"
+
+
+def _pairs(world: World) -> tuple[KeyManager, GeneratedKey, GeneratedKey]:
+    manager = KeyManager(world.vault, world.clock)
+    active = manager.generate("venue")
+    manager.set_api_key_id("venue", API_ID)
+    candidate = manager.generate("venue", staged=True)
+    manager.set_api_key_id("venue", API_ID, staged=True)
+    return manager, active, candidate
+
+
+def _signed(manager: KeyManager, pair: GeneratedKey, *, staged: bool = False) -> None:
+    public = load_pem_public_key(pair.public_key_pem.encode("ascii"))
+    assert isinstance(public, Ed25519PublicKey)
+    with_key = manager.signer("venue", staged=staged)
+    try:
+        public.verify(with_key.sign(MESSAGE), MESSAGE)
+        assert with_key.load_generation == pair.generation
+    finally:
+        with_key.close()
+
+
+def test_exchange_and_actual_reverse_preserve_both_pairs(world: World) -> None:
+    manager, active, candidate = _pairs(world)
+    names = world.vault.names()
+    before = world.vault.generation()
+    exchanged = manager.exchange_next("venue", expected_generation=before)
+    assert exchanged.generation == before + 1
+    assert exchanged.fingerprint_sha256 == candidate.fingerprint_sha256
+    assert world.vault.names() == names
+    _signed(manager, exchanged)
+    retained = manager.public_key("venue", staged=True)
+    assert retained.fingerprint_sha256 == active.fingerprint_sha256
+    _signed(manager, retained, staged=True)
+    restored = manager.exchange_next("venue", expected_generation=exchanged.generation)
+    assert restored.generation == exchanged.generation + 1
+    assert restored.fingerprint_sha256 == active.fingerprint_sha256
+    _signed(manager, restored)
+    staged = manager.public_key("venue", staged=True)
+    assert staged.fingerprint_sha256 == candidate.fingerprint_sha256
+    _signed(manager, staged, staged=True)
+
+
+def test_final_discard_preserves_active_and_other_venue(world: World) -> None:
+    manager, _active, candidate = _pairs(world)
+    manager.generate("other")
+    manager.set_api_key_id("other", API_ID)
+    other = world.fetch("key_other_private"), world.fetch("key_other_meta")
+    exchanged = manager.exchange_next("venue", expected_generation=world.vault.generation())
+    final = manager.discard_next("venue", expected_generation=exchanged.generation)
+    assert final.generation == exchanged.generation + 1
+    assert final.fingerprint_sha256 == candidate.fingerprint_sha256
+    assert "key_venue_private_next" not in world.vault.names()
+    assert "key_venue_meta_next" not in world.vault.names()
+    assert (world.fetch("key_other_private"), world.fetch("key_other_meta")) == other
+    _signed(manager, final)
+
+
+@pytest.mark.parametrize("operation", ["exchange_next", "discard_next"])
+def test_stale_native_generation_preserves_every_pair(world: World, operation: str) -> None:
+    manager, _active, _candidate = _pairs(world)
+    before = {name: world.fetch(name) for name in world.vault.names()}
+    generation = world.vault.generation()
+    with pytest.raises(VaultGenerationChangedError):
+        getattr(manager, operation)("venue", expected_generation=generation - 1)
+    assert world.vault.generation() == generation
+    assert {name: world.fetch(name) for name in world.vault.names()} == before
+
+
+def test_mismatched_candidate_private_pair_refuses_before_exchange(world: World) -> None:
+    manager, _active, _candidate = _pairs(world)
+    world.store("key_venue_private_next", world.fetch("key_venue_private"))
+    generation = world.vault.generation()
+    before = {name: world.fetch(name) for name in world.vault.names()}
+    with pytest.raises(KeyMismatchError):
+        manager.exchange_next("venue", expected_generation=generation)
+    assert world.vault.generation() == generation
+    assert {name: world.fetch(name) for name in world.vault.names()} == before
+
+
+def test_batch_refusal_wipes_every_loaded_temporary(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager, _active, _candidate = _pairs(world)
+    generation = world.vault.generation()
+    before = {name: world.fetch(name) for name in world.vault.names()}
+    held: list[Secret] = []
+
+    def refused(
+        self: FileVault,
+        expected_generation: int,
+        *,
+        stores: tuple[tuple[str, Secret], ...],
+        deletes: tuple[str, ...],
+    ) -> CommitReceipt:
+        del self, expected_generation, deletes
+        held.extend(value for _name, value in stores)
+        raise VaultGenerationChangedError
+
+    monkeypatch.setattr(FileVault, "batch", refused)
+    with pytest.raises(VaultGenerationChangedError):
+        manager.exchange_next("venue", expected_generation=generation)
+    assert len(held) == 4
+    assert all(value.is_wiped for value in held)
+    assert world.vault.generation() == generation
+    assert {name: world.fetch(name) for name in world.vault.names()} == before
+
+
+@pytest.mark.parametrize("error", [VaultCommitUncertainError, VaultCommittedCleanupError])
+def test_published_native_outcome_is_visible_without_blind_compensation(
+    world: World,
+    monkeypatch: pytest.MonkeyPatch,
+    error: type[VaultCommitUncertainError | VaultCommittedCleanupError],
+) -> None:
+    manager, active, candidate = _pairs(world)
+    native = FileVault.batch
+    held: list[Secret] = []
+    generation = world.vault.generation()
+
+    def published(
+        self: FileVault,
+        expected_generation: int,
+        *,
+        stores: tuple[tuple[str, Secret], ...],
+        deletes: tuple[str, ...],
+    ) -> CommitReceipt:
+        held.extend(value for _name, value in stores)
+        native(self, expected_generation, stores=stores, deletes=deletes)
+        raise error
+
+    monkeypatch.setattr(FileVault, "batch", published)
+    with pytest.raises(error):
+        manager.exchange_next("venue", expected_generation=generation)
+    assert world.vault.generation() == generation + 1
+    assert all(value.is_wiped for value in held)
+    current = manager.public_key("venue")
+    retained = manager.public_key("venue", staged=True)
+    assert current.fingerprint_sha256 == candidate.fingerprint_sha256
+    assert retained.fingerprint_sha256 == active.fingerprint_sha256
+    _signed(manager, current)
+    _signed(manager, retained, staged=True)
+
+
+def test_later_fetch_failure_wipes_the_already_loaded_original_holder(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    manager, _active, _candidate = _pairs(world)
+    generation = world.vault.generation()
+    native = FileVault.fetch
+    held: list[Secret] = []
+
+    def fetch(self: FileVault, name: str) -> Secret:
+        if name == "key_venue_private_next":
+            raise KeyNotFoundError("declared synthetic missing candidate")
+        answer = native(self, name)
+        if name == "key_venue_private":
+            held.append(answer)
+        return answer
+
+    monkeypatch.setattr(FileVault, "fetch", fetch)
+    with pytest.raises(KeyNotFoundError):
+        manager.exchange_next("venue", expected_generation=generation)
+    assert len(held) == 1
+    assert held[0].is_wiped
+    assert world.vault.generation() == generation

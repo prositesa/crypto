@@ -1,0 +1,114 @@
+{
+  "state": "SOURCE_ONLY_R2_SUCCESSOR_READY_FOR_SAME_REVIEW_UNAPPLIED_UNTESTED",
+  "base": "bf9c6210a922935e97ed08c1e6445a1a3208f2e8",
+  "supersedes_only_as_candidate": {
+    "path": "audit-runtime-bf9/p6-audit-runtime-bf9-candidate.patch",
+    "sha256": "870dd0c3c4a9733ea8d1cc6fdfe06bcdfcfa5e8aa1bc6697d920a68813642b3b",
+    "state": "IMMUTABLE_HOLD_TWO_MEASURED_SOURCE_FAILURES"
+  },
+  "artifacts": {
+    "audit-runtime-bf9-R2/p6-audit-runtime-bf9-R2.patch": {
+      "kind": "fn21_runtime_bf9_r2_source_patch",
+      "sha256": "62dac653cd67f48435d26c636dea58d6296d8d74f88d0763e523f0b5ac35edf6"
+    },
+    "audit-runtime-bf9-R2/p18-audit-runtime-lifetime-R2-tests.patch": {
+      "kind": "fn21_runtime_bf9_r2_lifetime_tests_patch",
+      "sha256": "2d486f51c7b2dfb82e8c3ee3ad149781ca3181677ac702ff1ec83418a8bea268"
+    }
+  },
+  "prerequisites_once": {
+    "p6-incremental-audit-anchor.patch": "6908c5ce246dc996d83a36bef789d056237642af87e322a6eb412909f77bf843",
+    "p6-audit-public-output-mail.patch": "25fbc92a396bdb06986c698196d6eac41b078f73bc1075c782428da3e4d80765",
+    "p6-manual-audit-9949-h3-paired-source.patch": "7a451de9c491000b405ac6e9dc00be19b588c2e588ae54fa4b921a934e1d9d3c",
+    "src/trader/admin/audit/verification.py@a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede",
+    "audit-runtime-bf9/test_audit_runtime_binding.py.txt": "46e7bc26ba6cd7755643e819d7923585175db6158f4a133a808791de5fb1d09a",
+    "audit-runtime-bf9/test_audit_runtime_calibration.py.txt": "afc39387a5af14a47a1d503ea8b0037242cc073998957b7b099cad874446ca90"
+  },
+  "helper_owner_api_alternative_only": {
+    "path": "p18-audit-verification-owner-api.patch",
+    "sha256": "2c8456f6128936cd470e2529b3e561023de252c3661656325ec6457c09d81e18",
+    "applies_to": "Original helper lacking core_owner ONLY; alternative to the full published a5 helper. Never apply together with a5/dc93."
+  },
+  "prerequisite_composition": "P6 bf9 product app/bootstrapping; manual7a first for admin_reads/admin_composition/wire/ctl/paired fixtures; published original full helper a5cd0abdd9e03243c1d4ebefbff2f46d3c158e3a (SHA256 dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede) already includes core_owner; tiny API patch2c845 is an alternative ONLY for the original helper lacking core_owner and MUST NOT be applied with a5; original Anchor6908 and typed output25fb dependencies as needed, never duplicate already-adopted hunks. R2 supersedes runtime870d; do not apply870d first.",
+  "declared_preimages_sha256": {
+    "src/trader/sys/service/admin_reads.py": "08d53d32522fd92d99a2e6844f1530555f56debb03a9fe895cf22cd39d4854fc",
+    "src/trader/sys/service/admin_composition.py": "07d728db157cfa808cc6a0a101b5b7dc7b23f702ecbef83dec76d1612f83c61b",
+    "src/trader/sys/service/execution_bootstrap.py": "0b07d19bb7358bd701ffcd484b9dd1ed3cd793a58357d840df83300d1a971665",
+    "src/trader/sys/service/app.py": "67169f9a4b0ae52f7ca880218a3c659f3e91b49d4beb96bcd3e42206bb9f5cf3",
+    "src/trader/admin/audit/verification.py": "dc93b90bbec2f1af46f30d77ce34a65660595c09fce13767ab44462866e82ede",
+    "tests/security/test_audit_verification.py": "ab7d41c46e0dcbf060aceb0cf0178486303ab5388ca88049a6776032af319e79"
+  },
+  "proposed_postimages_sha256": {
+    "src/trader/sys/service/admin_reads.py": "117171a9c3970d2fba2bc1095fc094e66c9670f078c0a0107b7f01e0933e91a5",
+    "src/trader/sys/service/admin_composition.py": "eeff822230ccb2e1fe348d83b83727af957aeb0137d7d598c8b50b410f1ba9a8",
+    "src/trader/sys/service/execution_bootstrap.py": "8f749293d046b541643c1f704d1e3145d79d65c0f218d33abb2ae2ee31f2c6ab",
+    "src/trader/sys/service/app.py": "ffd286b31596c250bf3999d8bf72aeb3a5521794618b648b8778b6cd17eb4954",
+    "src/trader/admin/audit/verification.py": "1658fccbbb7c6c138b130ad2db58adddc7de3ec9dfba3ed88016b06d7485e941",
+    "tests/security/test_audit_verification.py": "072c51bc5a7681c341020246cc15d71df6998ca87344ebca3b325dc4da4391ca",
+    "tests/security/test_audit_runtime_lifetime_r2.py": "b3a4b953def43b431b693d3b489cd0bb4dea770411fd1d54eda064f96c5f7637"
+  },
+  "staging_map": {
+    "src/trader/sys/service/admin_reads.py": "R2 source patch; exact post-manual7a preimage08d53",
+    "src/trader/sys/service/admin_composition.py": "R2 source patch; exact post-manual7a preimage07d728",
+    "src/trader/sys/service/execution_bootstrap.py": "R2 source patch; exact bf9 preimage0b07d",
+    "src/trader/sys/service/app.py": "R2 source patch; exact bf9 preimage67169",
+    "src/trader/admin/audit/verification.py": "R2 source patch; exact published a5 helper preimagedc93b",
+    "tests/security/test_audit_verification.py": "R2 source patch; exact primary preimageab7d",
+    "tests/security/test_audit_runtime_lifetime_r2.py": "R2 lifetime tests patch; NEW",
+    "tests/security/test_audit_runtime_binding.py": "reuse unchanged original audit-runtime-bf9/test_audit_runtime_binding.py.txt SHA46e7bc",
+    "tests/security/test_audit_runtime_calibration.py": "reuse unchanged original audit-runtime-bf9/test_audit_runtime_calibration.py.txt SHAafc393",
+    "tests/security/test_manual_audit_verify.py": "manual7a original NEW source; SHA b57e8b46b583ff76849498c33fe03c8da268423cfd8b4dec3219b5fcab0e3639"
+  },
+  "same_pointer_binding": {
+    "original_store": "ProductionExecutionBootstrap._store original ExecutionStoreRuntime",
+    "publication": "original S1 worker constructs AuditVerification once on _store.core_writer; metadata_audit returns cached _audit_verifier only after actual successful preflight",
+    "manual": "_AdminLifetime passes metadata_audit pointer -> compose_admin(audit=...) -> StoreAdminReads._audit; exact helper/core_owner identity validation unchanged",
+    "read": "same helper _owner.read_snapshot, full=True for manual, timeout_ms=explicit configure_audit verify_timeout_ms V",
+    "daily": "same helper.run_due + original Anchor/RetainedJob; unchanged R1 receipt-before-output behavior",
+    "retirement": "original CoreServer client gather then before_disposal owner bootstrap.reap -> _reap_audit reads same verifier.retained_failure; physical reader already drained"
+  },
+  "repairs": {
+    "bounded_failure": "Retain first cancel+actual failed-read group once; _admit refuses subsequent reads with existing VerificationBusyError/AUDIT_VERIFICATION_RETIREMENT_REQUIRED until original owner retirement. No retained error history or automatic clearing/ack authority.",
+    "manual_deadline": "Only AuditVerifyRequest awaits original _audit_status outside SQL J timeout. Same verifier owns native explicit finite V and original shield/_finish drain; result validator and error observer unchanged. Every other READ retains original SQL J timeout.",
+    "unaffected_protection": "No new writer/parser/chain/table/executor/scheduler/server/SMTP/auth grant; no locks across output or Store I/O; original anchor receipt retained before output and failure never causes another append."
+  },
+  "paired_controls": {
+    "sticky_unit": "Original genuine Writer fixture: cancel+actual error identity retained; three subsequent full and next-day requests refuse without growing group; successful cancellation path retains completion and stays reusable.",
+    "J_not_V": "Genuine original runtime constructor uses dynamic J from original settings_at/settings.get; the control observes actual store.journal_timeout_ms, with J<V, helper configure_audit V=FUNCTIONAL_JOURNAL_WAIT_MS TEST input. Original private _answer_admin and original MemoryWriter response path; event timer at exact J while real checker is held; release yields exact full ReadReply. Old outer J yields UNAVAILABLE. No production budget calibrated.",
+    "cancelled_integrity": "Owned real SQLite history mutation + original checked-row algorithm. Original server close cancels its explicitly registered DATA client, unmodified gather physically drains it; original bootstrap.reap exposes exact retained cancellation+AuditIntegrityError. Further manual requests are UNAVAILABLE without another checked row/history node.",
+    "lifecycle_scope": "Direct UID1002/private handler/client-set fixture DATA only. No _accept/transport/SO_PEERCRED/native peer/HUMAN/IMAGE proof. Existing original uid1000 Unix-peer refusal control remains unchanged in manual7a.",
+    "waits": "Only original FUNCTIONAL_JOURNAL_WAIT_MS for functional bounds; causal J timer uses original settings fixture value, no guessed sleep/margin/increment. Exactly two zero-duration scheduler yields are fixed close-task ordering, no polling loop."
+  },
+  "checks": {
+    "syntax_compile": "PASS 7 affected buffers; no product imports/execution",
+    "ruff": "PASS 7 affected buffers --no-cache with original primary pyproject",
+    "format": "PASS 7 affected buffers; only new test formatting changed",
+    "exact_source_apply": "PASS whole source patch reconstructed at every declared exact hunk line and postimage SHA; NEW test patch reconstructed from empty source; source-text-only, no filesystem mutation",
+    "git_apply_checks": [
+      {
+        "scope": "published-helper-and-direct-unit",
+        "cwd": "C:\\Users\\NSDAA\\.codex\\worktrees\\phase18-closure\\CRYPTO",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      },
+      {
+        "scope": "manual7a-read-deadline",
+        "cwd": "C:\\Users\\NSDAA\\CRYPTO\\.cache\\integration\\p18-resume-20261202\\owner-proposals\\manual-audit-candidate",
+        "exit_code": 0,
+        "stdout": "",
+        "stderr": ""
+      }
+    ],
+    "full_composed_worktree_apply": "UNRUN; no composite filesystem written; owner must apply-check against exact current receiver and preserve declared preimages",
+    "strict_mypy": "NOT RUN here; parent may shadow-file/typecheck composed source after approved cache staging",
+    "behavior_linux_native_paper": "UNRUN; no test, child, SSH, Linux/native or product execution",
+    "review": "PENDING same integrated reviewer; no acceptance inferred from static checks"
+  },
+  "remaining_actual_owner_inputs_HOLD": [
+    "Actual production verification/anchor wait budgets and load/history calibration; 12-row calibration protocol remains observation only.",
+    "Canonical installed external anchor directory and owner constructor supplying configure_audit; no production default/path guessed.",
+    "Authenticated original Core mail transport and acknowledgement; no Core SMTP/new channel or fake delivery receipt.",
+    "Native transport/authentication/PAPER/restart/recovery/phase qualification remains original owner train."
+  ]
+}

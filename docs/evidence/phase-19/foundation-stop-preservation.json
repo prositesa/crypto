@@ -1,0 +1,164 @@
+{
+  "save_only": true,
+  "phase_acceptance": false,
+  "source_buildable": false,
+  "original_branch": "codex/p19-current-core-foundation-20261203",
+  "original_head": "a74f2d6049d49208989f812c177e44e52136e120",
+  "original_cherry_pick_head": "2ae20d8cb9fdb52a7b666e7023b47d4a042e2b96",
+  "original_index_sha256": "1d56cb9471583db4efc8cd1b269b59b03008c5f25bca3bdaec787fc4f1612fd3",
+  "original_status": [
+    {
+      "status": "M ",
+      "path": "src/trader/store/connection.py",
+      "sha256": "bdb250820d60ed3c61cd042883deeb0ff4020abf7454d249e740886f4f697718",
+      "bytes": 64929
+    },
+    {
+      "status": "M ",
+      "path": "src/trader/store/reader_thread.py",
+      "sha256": "e489d8586998021bb792b39e8b248f06a88eea925fb4481d7b5033e98d4f95e8",
+      "bytes": 14424
+    },
+    {
+      "status": "M ",
+      "path": "src/trader/store/runtime.py",
+      "sha256": "635f384a2043d55b8165b59678b5aa1376b6e93c5e2d18620695b8889602ab50",
+      "bytes": 35050
+    },
+    {
+      "status": "M ",
+      "path": "src/trader/store/store.py",
+      "sha256": "2a448f808b9552f3bb3b9085e34790d974b7b96f404e7e89bb1c08f3530e2c5c",
+      "bytes": 27436
+    },
+    {
+      "status": "M ",
+      "path": "src/trader/store/writer_lock.py",
+      "sha256": "4ede13ef8aba415507fd57193aa1e02012187f3e888153d083538ad22e16a3b4",
+      "bytes": 28647
+    },
+    {
+      "status": "M ",
+      "path": "src/trader/store/writer_thread.py",
+      "sha256": "bc003bcfe79c98f75f19f81ac91f4e165b2a4116173b570f6245f5037ff654d1",
+      "bytes": 22220
+    },
+    {
+      "status": "UU",
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "sha256": "cf8c0f72fb1f42fde8b48a8cfe219fd7f32d28e719bd763089d845060db051e8",
+      "bytes": 53275
+    },
+    {
+      "status": "DU",
+      "path": "tests/unit/service/test_existing_core_startup.py",
+      "sha256": "529bbc522b330a23106f62356b42f948e3adeb567aee9a2c417e12c7599c60c2",
+      "bytes": 18522
+    },
+    {
+      "status": "A ",
+      "path": "tests/unit/store/test_existing_core_open.py",
+      "sha256": "915b169a4caa1890072257bc60eb388466da77c25aa28bad8581f369d22b0a2a",
+      "bytes": 9073
+    },
+    {
+      "status": "A ",
+      "path": "tests/unit/store/test_existing_core_reader_retirement.py",
+      "sha256": "cedeb120247be58684941364d7528491d688bf97026a105396b8ff217a05935a",
+      "bytes": 17164
+    },
+    {
+      "status": "A ",
+      "path": "tests/unit/store/test_existing_core_terminal_io.py",
+      "sha256": "6f2806b52e7cf7e9642de4caf13c542053fa97d843888d86424d98b4401ef1a0",
+      "bytes": 15422
+    }
+  ],
+  "index_entries_for_changed_paths": [
+    {
+      "path": "src/trader/store/connection.py",
+      "mode": "100644",
+      "blob": "9a6e5a793516ceb20978c42902f8b45c41e00d3b",
+      "stage": 0
+    },
+    {
+      "path": "src/trader/store/reader_thread.py",
+      "mode": "100644",
+      "blob": "f0d2c8d60f92ea013f066936eca861f6884bb785",
+      "stage": 0
+    },
+    {
+      "path": "src/trader/store/runtime.py",
+      "mode": "100644",
+      "blob": "1c4c14455134ad72acb5f4dfa273d7098962227b",
+      "stage": 0
+    },
+    {
+      "path": "src/trader/store/store.py",
+      "mode": "100644",
+      "blob": "84ab40131df46133c0a26509bd723805163cc637",
+      "stage": 0
+    },
+    {
+      "path": "src/trader/store/writer_lock.py",
+      "mode": "100644",
+      "blob": "240c9d35b28dd7baa07b300e41f6a2523fd48751",
+      "stage": 0
+    },
+    {
+      "path": "src/trader/store/writer_thread.py",
+      "mode": "100644",
+      "blob": "346a928ea5b22fa1465f26693dd5c98575485212",
+      "stage": 0
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "mode": "100644",
+      "blob": "5203844c5e40c8b949a438f2cd66035463d3c8b5",
+      "stage": 1
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "mode": "100644",
+      "blob": "303c966593f4031f85a60292f6c103feb0cd8224",
+      "stage": 2
+    },
+    {
+      "path": "src/trader/sys/service/execution_bootstrap.py",
+      "mode": "100644",
+      "blob": "547a8aaf0d3b767e7265a68043295cddea91bfe9",
+      "stage": 3
+    },
+    {
+      "path": "tests/unit/service/test_existing_core_startup.py",
+      "mode": "100644",
+      "blob": "3a79458dced278f13f092f67f71c2a5d95858267",
+      "stage": 1
+    },
+    {
+      "path": "tests/unit/service/test_existing_core_startup.py",
+      "mode": "100644",
+      "blob": "82de62b1ac91fcf8c8b6b153784b1f084413ee55",
+      "stage": 3
+    },
+    {
+      "path": "tests/unit/store/test_existing_core_open.py",
+      "mode": "100644",
+      "blob": "9802cc7e6d59f50e72a23aaf61519b8dbff19b68",
+      "stage": 0
+    },
+    {
+      "path": "tests/unit/store/test_existing_core_reader_retirement.py",
+      "mode": "100644",
+      "blob": "5e71d9dc91883c77785d348ee768469c6d709551",
+      "stage": 0
+    },
+    {
+      "path": "tests/unit/store/test_existing_core_terminal_io.py",
+      "mode": "100644",
+      "blob": "d931610a621ef77e43a0f4ba8c57d252e47b5e25",
+      "stage": 0
+    }
+  ],
+  "meaning": "Raw unmerged worktree saved without resolution. Original branch, index and CHERRY_PICK_HEAD are untouched; conflict markers and complete stage metadata retained. Incoming source also exists in normal published Core history."
+}

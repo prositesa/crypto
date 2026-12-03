@@ -691,13 +691,19 @@ class ProductionExecutionBootstrap:
         self._preflight_vault = vault
         if self._preflight_job is None:
             wait = _startup_wait(self._settings)
+            deadline_ns = self._clock.monotonic_ns() + wait * 1_000_000
             job = RetainedJob[NativePreflight](self._clock, wait_ms=wait)
             self._preflight_job = job
 
-            def original_preflight() -> NativePreflight:
+            def check_preflight() -> None:
                 if self._closed:
                     raise RuntimeInputsUnavailableError("NATIVE_PREFLIGHT_REVOKED")
-                schema = self._store.open_writer(
+                if self._clock.monotonic_ns() >= deadline_ns:
+                    raise TimeoutError("NATIVE_PREFLIGHT_DEADLINE_EXPIRED")
+
+            def original_preflight() -> NativePreflight:
+                check_preflight()
+                schema = self._store.open_existing_core(
                     core_database_settings(
                         self._settings.bootstrap.data_path(),
                         busy_timeout_ms=self._settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
@@ -706,7 +712,10 @@ class ProductionExecutionBootstrap:
                         ),
                     ),
                     wait_for_dead_holder=True,
+                    check=check_preflight,
+                    deadline_ns=deadline_ns,
                 )
+                check_preflight()
                 grade = self._store.grade()
                 # Metadata shares this same retained S1 worker and actual Store.
                 # A later release read never provisions a missing owner.
@@ -721,14 +730,20 @@ class ProductionExecutionBootstrap:
                         ),
                         wait_for_dead_holder=True,
                     )
+<<<<<<< HEAD
                 # A revoked owner reports UNKNOWN, never the keyless vault state,
                 # once the original Store open has physically completed.
+=======
+                check_preflight()
+                # Revocation cannot consume a fresh key descriptor after the
+                # original Store open has physically completed.
+>>>>>>> 2ae20d8cb9 (fix(core): open existing state with retained native startup and read custody)
                 state = "UNKNOWN" if self.closed_now() else vault.state()
                 return NativePreflight(schema, grade, state)
 
             job.start(
                 original_preflight,
-                deadline_ns=self._clock.monotonic_ns() + wait * 1_000_000,
+                deadline_ns=deadline_ns,
             )
         result = await self._preflight_job.quiesce()
         if result is None:

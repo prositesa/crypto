@@ -70,6 +70,7 @@ import json
 import os
 import stat
 import threading
+from collections.abc import Callable
 from pathlib import Path
 from types import TracebackType
 from typing import Protocol, Self
@@ -108,6 +109,17 @@ class LockWaiter(Protocol):
     def wait_ns(self, duration_ns: int) -> None:
         """Return after ``duration_ns`` nanoseconds (a test double may return at once)."""
         ...
+
+
+class ExistingCoreFailure(Protocol):
+    """One-way physical failure evidence owned by the existing-Core opener."""
+
+    @property
+    def failed(self) -> bool: ...
+
+    def record(self, error: BaseException) -> None: ...
+
+    def poison(self, error: BaseException) -> None: ...
 
 
 class EventLockWaiter:
@@ -254,6 +266,10 @@ class WriterLock:
         self._waiter: LockWaiter = EventLockWaiter() if waiter is None else waiter
         self._fd: int | None = None
         self._database: DatabaseFile | None = None
+        self._existing_core_failure: ExistingCoreFailure | None = None
+        self._existing_core_kernel_owned = False
+        self._existing_core_release_attempted = False
+        self._existing_core_release_errors: list[BaseException] = []
 
     @property
     def path(self) -> Path:
@@ -347,6 +363,168 @@ class WriterLock:
             f"{path} is locked by another handle (holder record: {holder})", holder
         ) from contention
 
+    def acquire_existing_core(
+        self,
+        *,
+        wait_for_dead_holder: bool,
+        check: Callable[[], None],
+        deadline_ns: int,
+        failure: ExistingCoreFailure,
+    ) -> LockAcquisition:
+        """Guard a proven existing Core; missing Core never opens a sidecar.
+
+        A valid existing Core may need its original diagnostic sidecar created.
+        The emergency opener's missing-database allowance is not used here.
+        """
+        if self._fd is not None or self._existing_core_release_errors:
+            raise StoreError(StoreRefusal.WRITER_ALREADY_OPEN, "existing Core lock has custody")
+        if self._database_path.name != "core.db" or type(deadline_ns) is not int:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "existing Core deadline required")
+        self._existing_core_failure = failure
+
+        def current() -> None:
+            check()
+            if self._clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("existing Core startup deadline expired")
+
+        current()
+        database = resolve_database_file(self._database_path, create=False)
+        self._require_file_unchanged(database)
+        current()
+        path = lock_path_for(database.path)
+        try:
+            # The descriptor becomes owned before fstat/flock or a diagnostic write.
+            fd = os.open(path, _SIDECAR_FLAGS, WRITER_LOCK_FILE_MODE)
+            self._fd, self._path, self._database = fd, path, database
+            self._check_existing_core_sidecar(fd, database)
+            self._lock_existing_core(
+                fd, path, current, deadline_ns, wait_for_dead_holder=wait_for_dead_holder
+            )
+            current()
+            _require_name_leads_to(fd, path)
+            self._require_file_unchanged(database)
+            previous = self._take_over_existing_core_record(fd, current, failure)
+            current()
+            self._require_file_unchanged(database)
+        except BaseException as error:
+            failure.record(error)
+            try:
+                self.release_existing_core(durability_failed=failure.failed)
+            except BaseException as cleanup:  # noqa: BLE001 -- Retain the primary and the actual close error.
+                raise BaseExceptionGroup(
+                    "existing Core lock acquisition and cleanup failed", [error, cleanup]
+                ) from None
+            raise
+        else:
+            return previous
+
+    @staticmethod
+    def _check_existing_core_sidecar(fd: int, database: DatabaseFile) -> None:
+        status = os.fstat(fd)
+        if (
+            _sidecar_problem(status) is not None
+            or status.st_uid != os.geteuid()
+            or status.st_dev != database.device
+        ):
+            raise StoreError(StoreRefusal.PATH_INVALID, "existing Core sidecar identity refused")
+
+    def _lock_existing_core(
+        self,
+        fd: int,
+        path: Path,
+        check: Callable[[], None],
+        deadline_ns: int,
+        *,
+        wait_for_dead_holder: bool,
+    ) -> None:
+        attempts = WRITER_LOCK_ATTEMPTS if wait_for_dead_holder else 1
+        contention: OSError | None = None
+        for attempt in range(attempts):
+            check()
+            if attempt:
+                remaining = deadline_ns - self._clock.monotonic_ns()
+                if remaining <= 0:
+                    check()
+                self._waiter.wait_ns(min(WRITER_LOCK_RETRY_INTERVAL_NS, remaining))
+                check()
+            try:
+                fcntl.flock(fd, _EXCLUSIVE)
+            except OSError as error:
+                if error.errno not in _CONTENTION_ERRNOS:
+                    raise
+                contention = error
+            else:
+                self._existing_core_kernel_owned = True
+                return
+        raise WriterLockHeldError(
+            "existing Core writer lock held", _read_holder(path)
+        ) from contention
+
+    def _take_over_existing_core_record(
+        self, fd: int, check: Callable[[], None], failure: ExistingCoreFailure
+    ) -> LockAcquisition:
+        os.lseek(fd, 0, os.SEEK_SET)
+        raw = os.read(fd, HOLDER_RECORD_MAX_BYTES)
+        previous = _parse_record(raw)
+        record = HolderInfo(pid=os.getpid(), acquired_ts_utc_ns=self._clock.now_utc_ns())
+        body = record.model_dump_json().encode("utf-8")
+        check()
+        os.lseek(fd, 0, os.SEEK_SET)
+        os.ftruncate(fd, 0)
+        check()
+        if os.write(fd, body) != len(body):
+            raise OSError(errno.EIO, "short existing Core lock record write")
+        check()
+        try:
+            os.fsync(fd)
+        except BaseException as error:
+            failure.poison(error)
+            raise
+        return LockAcquisition(
+            previous_exit_unclean=bool(raw.strip(_BLANK_RECORD_BYTES)), previous_holder=previous
+        )
+
+    @property
+    def existing_core_debt(self) -> bool:
+        """An actual held or uncertain descriptor, never a retirement grant."""
+        return self._fd is not None
+
+    def release_existing_core(self, *, durability_failed: bool) -> None:
+        """Retire this descriptor once; a failed sync never permits record mutation."""
+        failure = self._existing_core_failure
+        fd = self._fd
+        if fd is None:
+            return
+        if self._existing_core_release_attempted:
+            raise BaseExceptionGroup(
+                "existing Core lock close remains uncertain", self._existing_core_release_errors
+            )
+        self._existing_core_release_attempted = True
+        errors: list[BaseException] = []
+        if self._existing_core_kernel_owned and not durability_failed:
+            try:
+                if os.fstat(fd).st_nlink == 1:
+                    os.ftruncate(fd, 0)
+            except BaseException as error:  # noqa: BLE001 -- Do not skip descriptor retirement after a record failure.
+                errors.append(error)
+                if failure is not None:
+                    failure.record(error)
+        # Closing the original descriptor releases its flock. Never unlock first
+        # and then leave an ambiguous live descriptor available to another writer.
+        try:
+            os.close(fd)
+        except BaseException as error:  # noqa: BLE001 -- Preserve uncertain physical descriptor ownership.
+            errors.append(error)
+            if failure is not None:
+                failure.record(error)
+        else:
+            self._fd = None
+            self._database = None
+            self._existing_core_kernel_owned = False
+        self._existing_core_release_errors.extend(errors)
+        if errors:
+            raise BaseExceptionGroup("existing Core lock retirement failed", errors)
+
     @staticmethod
     def _require_file_unchanged(database: DatabaseFile) -> None:
         """With the lock held: the file must still be the one that was resolved (no race)."""
@@ -439,6 +617,9 @@ class WriterLock:
         another name is never truncated (module docstring); its record then stays, which the next
         start reads as an unclean exit (diagnostic only).
         """
+        if self._existing_core_failure is not None:
+            self.release_existing_core(durability_failed=self._existing_core_failure.failed)
+            return
         fd, self._fd = self._fd, None
         if fd is None:
             return

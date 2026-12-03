@@ -1,11 +1,10 @@
 #!/bin/sh
 # Installed twice as root:root0700; no key is read by this shell.
 set -eu
-# Root ciphertext import needs no key in the wrapper environment.
+# No wrapper needs a key in its environment; the SafeBox owner reads its own input.
 unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
 [ "$(id -u)" -eq 0 ] || { printf '%s\n' 'root wrapper required' >&2; exit 77; }
 case ${0##*/} in
-    trader-vault) mode=--wrapper-vault ;;
     trader-ctl) mode=--wrapper-ctl ;;
     trader-safebox) mode=--wrapper-safebox ;;
     trader-brain) mode=--brain-control ;;

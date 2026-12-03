@@ -70,9 +70,9 @@ if [ "$ROLE" = brain ]; then
     IFS=$brain_old_ifs
     unset brain_export brain_name brain_old_ifs
 fi
-unset _trader_current _trader_next
-_trader_current=${TRADER_VAULT_KEY-}
-_trader_next=${TRADER_VAULT_KEY_NEXT-}
+# Core is keyless (P6R-08, SI9 single key custody): the VPS and brain roles copy no key.
+# A stray RouterOS key name is still dropped before any external command, so no child
+# inherits it; trader-vps-check-nokey reports its PID1 presence (C-SB2).
 unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT
 env -i PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin HOME=/ \
     /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
@@ -392,8 +392,8 @@ else
         done
     done
     unset brain_provider brain_uid brain_runner
-    # The shared image's vps root wrappers are absent from a running brain.
-    rm -f /usr/local/sbin/trader-vault /usr/local/sbin/trader-ctl
+    # The shared image's vps root wrapper is absent from a running brain.
+    rm -f /usr/local/sbin/trader-ctl
 fi
 
 # First start on an empty home: copy the Debian skeleton files AS trader, so a link planted in
@@ -653,7 +653,6 @@ if ! sshd_test=$(/usr/sbin/sshd -t $SSHD_OPTS 2>&1); then
     fail "the sshd configuration test failed"
 fi
 if [ -n "$STOP_SIGNAL" ]; then
-    unset _trader_current _trader_next
     info "stopped before supervisor started"
     exit 0
 fi
@@ -662,7 +661,8 @@ mkdir -m 750 "$WORK_DIR"
 set_owner_mode "$WORK_DIR" 0:1005 750 || fail "$REASON"
 # Product preparation is best-effort only after the actual Root control exists.
 if [ "$ROLE" = vps ]; then
-for name in state vault backups; do
+# Core is keyless (P6R-08): no /data/vault is ever created; trader-vps-check-nokey needs it absent.
+for name in state backups; do
     path=$DATA_DIR/$name
     if [ -L "$path" ]; then
         warn "product data path refused; product stays HELD"
@@ -692,21 +692,10 @@ if [ "$ROLE" = brain ]; then
     printf '%s\n' brain > /run/brain/role
     chmod 0600 /run/brain/role
 fi
-# Keep malformed transport bounded so SSH can stay up; native L6 authenticates keys.
-for key_slot in current next; do
-    case $key_slot in current) candidate=$_trader_current ;; next) candidate=$_trader_next ;; esac
-    case $candidate in
-        *"$NL"* | *"$CR"*) candidate=invalid-key ;;
-    esac
-    if [ "${#candidate}" -gt 55 ]; then candidate=invalid-key; fi
-    case $key_slot in current) _trader_current=$candidate ;; next) _trader_next=$candidate ;; esac
-done
-unset candidate
 supervisor_option=
 [ -z "$SSHD_OPTS" ] || supervisor_option=--strict-modes-no
 info "starting supervised SSH; Core only from an activated release, portal HELD"
-# The payload is <128bytes. Debian dash supplies this here-document as a pipe.
-# No secret is an environment value, argv element or disk file of the child.
+# Core is keyless: the VPS supervisor gets no key descriptor (fd 3 stays closed).
 # shellcheck disable=SC2086  # One fixed, non-secret option or empty.
 if [ "$ROLE" = brain ]; then
     env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
@@ -714,13 +703,9 @@ if [ "$ROLE" = brain ]; then
 else
 env --default-signal=INT,QUIT -i PATH="$PATH" LANG=C.UTF-8 TZ=UTC PYTHONUTF8=1 HOME=/ \
     /usr/local/bin/python3 -I -B /usr/local/lib/trader-vps/supervisor_image.py \
-    --serve $supervisor_option 3<<VAULT_PAYLOAD &
-current=${_trader_current}
-next=${_trader_next}
-VAULT_PAYLOAD
+    --serve $supervisor_option 3<&- &
 fi
 SUPERVISOR_PID=$!
-unset _trader_current _trader_next
 supervisor_rc=
 while [ -z "$STOP_SIGNAL" ]; do
     if wait "$SUPERVISOR_PID"; then supervisor_rc=0; else supervisor_rc=$?; fi

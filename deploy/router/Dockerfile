@@ -132,7 +132,7 @@ RUN set -eux; \
     find /opt/sbox-bootstrap -type f -exec chmod 0444 {} +; \
     chmod 0555 /opt/sbox-bootstrap/venv/bin/python*
 COPY --chmod=0644 bootstrap.example.toml /etc/trader/bootstrap.toml
-COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault
+# Core is keyless (P6R-08, SI9 single key custody): no trader-vault wrapper is installed.
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl
 COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-brain
 # SI9 explicit Root init (supplement 1c5aa56b C4): the same forwarding-only root wrapper.

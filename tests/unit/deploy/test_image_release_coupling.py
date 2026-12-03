@@ -286,8 +286,6 @@ def test_release_declares_ssh_first_then_actual_l8_core_entry(
         "trader.sys.service",
         "--bootstrap",
         "/etc/trader/bootstrap.toml",
-        "--vault-key-fd",
-        "3",
     )
     assert [spec.name for spec in declared.specs] == ["sshd", "core", "portal"]
     assert declared.watchdog_poll_s == 5
@@ -430,14 +428,14 @@ def test_run_services_rejects_an_unknown_held_state(monkeypatch: pytest.MonkeyPa
         image.run_services(fake, None, strict_modes_no=False, held="READY")
 
 
-@pytest.mark.parametrize(("mode", "kind"), [("--wrapper-vault", "vault"), ("--wrapper-ctl", "ctl")])
+@pytest.mark.parametrize(("mode", "kind"), [("--wrapper-ctl", "ctl")])
 @pytest.mark.usefixtures("role_input_data")
 def test_wrapper_executes_only_the_selected_release(
     installed: Path,
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     mode: str,
-    kind: Literal["vault", "ctl"],
+    kind: Literal["ctl"],
 ) -> None:
     executed: list[tuple[object, ...]] = []
     monkeypatch.setattr(image, "load_kernel", lambda: K)
@@ -453,7 +451,7 @@ def test_wrapper_executes_only_the_selected_release(
     assert capsys.readouterr().err == "IMAGE operation refused\n"
 
 
-@pytest.mark.parametrize("mode", ["--wrapper-vault", "--wrapper-ctl"])
+@pytest.mark.parametrize("mode", ["--wrapper-ctl"])
 def test_wrapper_refuses_an_inconsistent_release_before_credentials(
     installed: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -465,7 +463,6 @@ def test_wrapper_refuses_an_inconsistent_release_before_credentials(
 
     monkeypatch.setattr(image, "load_kernel", lambda: K)
     monkeypatch.setattr(image, "execute_wrapper", forbidden)
-    monkeypatch.setattr(image, "read_pid1_payload", forbidden)
     _rewrite(installed / image.RECEIPT, {"state": "STAGED", "reason": "FACTS_UNKNOWN"})
     _activate(installed)
     assert image.main((mode, "synthetic-untrusted-word")) == 78

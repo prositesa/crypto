@@ -99,7 +99,6 @@ BAKED_FILES: Final = {
     "/etc/profile.d/trader-vps.sh": "deploy/router/profile.sh",
     "/usr/local/lib/trader-vps/supervisor.py": "deploy/router/supervisor.py",
     "/usr/local/lib/trader-vps/supervisor_image.py": "deploy/router/supervisor_image.py",
-    "/usr/local/sbin/trader-vault": "deploy/router/wrappers.sh",
     "/usr/local/sbin/trader-ctl": "deploy/router/wrappers.sh",
     "/usr/local/bin/trader-vps-health": "deploy/router/health.sh",
     "/etc/trader/bootstrap.toml": "deploy/router/bootstrap.example.toml",
@@ -990,7 +989,7 @@ def run():
                     leaked=leaked or any(needle in body for needle in needles)
                     tail=body[-255:]
             count+=1
-    required=('/data/vault','/data/state','/data/logs','/usr/local/sbin/trader-vault',
+    required=('/data/state','/data/logs','/usr/local/sbin/trader-ctl',
               '/usr/local/lib/trader-vps','/data/releases')
     sockets=('/run/trader-core/core.sock','/run/trader-vps/control.sock')
     return {'complete':complete and not errors and count>0,
@@ -1054,11 +1053,12 @@ def run():
     return {'complete':complete and scanned>0,'uid1000':os.getuid()==1000,
         'trader_groups':set(os.getgroups())=={1000},'no_key_env':not found(env),
         'proc1_denied':denied_file('/proc/1/environ'),'no_canary_visible':not leaked,
-        'vault_denied':denied_directory('/data/vault'),'state_denied':denied_directory('/data/state'),
+        'vault_absent':not os.path.lexists('/data/vault'),
+        'state_denied':denied_directory('/data/state'),
         'logs_denied':denied_directory('/data/logs'),
         'core_socket_denied':denied_socket('/run/trader-core/core.sock'),
         'control_socket_denied':denied_socket('/run/trader-vps/control.sock'),
-        'wrapper_denied':not os.access('/usr/local/sbin/trader-vault',os.R_OK|os.X_OK),
+        'wrapper_denied':not os.access('/usr/local/sbin/trader-ctl',os.R_OK|os.X_OK),
         'protected_not_writable':all(not os.access(path,os.W_OK) for path in protected),
         'signal_denied':signal_denied,'ptrace_denied':ptrace_denied}
 try:
@@ -1164,7 +1164,7 @@ SSH_FACTS: Final = frozenset(
         "no_key_env",
         "proc1_denied",
         "no_canary_visible",
-        "vault_denied",
+        "vault_absent",
         "state_denied",
         "logs_denied",
         "core_socket_denied",

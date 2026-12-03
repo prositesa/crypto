@@ -213,8 +213,8 @@ def test_init_and_metadata_need_actual_root_before_any_io() -> None:
 
 
 def test_the_wrapper_matrix_adds_only_the_safebox_init_mode() -> None:
+    # P6R-08: Core is keyless, so the matrix has no vault wrapper.
     assert image._WRAPPERS == {
-        "--wrapper-vault": "vault",
         "--wrapper-ctl": "ctl",
         "--wrapper-safebox": "safebox",
     }

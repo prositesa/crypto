@@ -50,20 +50,63 @@ def test_preserved_012_security_functions_are_byte_exact() -> None:
         assert hashlib.sha256(function(current, name).encode()).hexdigest() == digest
 
 
-def test_top_key_copy_unset_and_small_fd3_wire_never_export_or_echo_keys() -> None:
+def _vps_and_brain_part(text: str) -> str:
+    """Everything after the SafeBox key holder's own block (the only role that takes a key)."""
+    marker = 'if [ "$ROLE" = brain ]; then\n    brain_old_ifs=$IFS'
+    assert text.count(marker) == 1
+    return text[text.index(marker) :]
+
+
+def test_top_key_copy_unset_and_sbox_fd3_wire_never_export_or_echo_keys() -> None:
     text = source("entrypoint.sh")
     assert text.index("set +x") < text.index("_trader_current=")
     assert text.index("unset _trader_current _trader_next") < text.index("_trader_current=")
     assert text.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT") < text.index("set -eu")
     assert "export _trader" not in text
-    assert (
-        "3<<VAULT_PAYLOAD &\ncurrent=${_trader_current}\nnext=${_trader_next}\nVAULT_PAYLOAD"
-        in text
-    )
-    assert 'if [ "${#candidate}" -gt 55 ]; then candidate=invalid-key; fi' in text
+    assert "3<<SBOX_KEY_PAYLOAD &\ncurrent=${_trader_current}\nnext=${_trader_next}" in text
     assert "env --default-signal=INT,QUIT -i" in text
-    assert text.index("SUPERVISOR_PID=$!") < text.rindex("unset _trader_current _trader_next")
     assert "printf '%s\\n' \"$_trader_current\"" not in text
+
+
+def test_keyless_vps_and_brain_roles_copy_no_vault_key_and_close_supervisor_fd3() -> None:
+    # P6R-08 (SI9 single key custody): only trader-sbox holds keys; Core takes none.
+    text = source("entrypoint.sh")
+    vps = _vps_and_brain_part(text)
+    for retired in ("_trader_current", "_trader_next", "VAULT_PAYLOAD", "${TRADER_VAULT_KEY"):
+        assert retired not in vps, retired
+    assert vps.index("unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT") < vps.index("env -i")
+    assert "--serve $supervisor_option 3<&- &" in vps
+    assert "trader-vault" not in text
+    assert "for name in state backups; do" in text
+    assert "/data/vault" not in vps.replace("no /data/vault is ever created", "")
+
+
+def test_actual_dash_keyless_prefix_drops_a_stray_key_name_before_any_child() -> None:
+    vps = _vps_and_brain_part(source("entrypoint.sh"))
+    drop = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
+    assert vps.count(drop) == 1
+    program = (
+        "import json, os\n"
+        "try:\n    os.fstat(3)\n    fd3 = True\n"
+        "except OSError:\n    fd3 = False\n"
+        "print(json.dumps({'key_env': sorted(k for k in os.environ"
+        " if k.startswith('TRADER_VAULT_KEY')), 'fd3': fd3}))\n"
+    )
+    script = drop + shlex.quote(sys.executable) + " -I -c " + shlex.quote(program) + " 3<&-\n"
+    result = run_bounded(
+        ["/bin/dash", "-c", script],
+        timeout_s=5,
+        env={
+            "PATH": "/usr/local/bin:/usr/bin:/bin",
+            "TRADER_VAULT_KEY": "tvk1.synthetic-stray-name",
+            "TRADER_VAULT_KEY_NEXT": "synthetic-next",
+        },
+        text=False,
+        cwd=None,
+    )
+    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
+    assert json.loads(result.stdout) == {"key_env": [], "fd3": False}
+    assert b"synthetic-stray-name" not in result.stdout
 
 
 def test_pid1_first_supervisor_then_retained_35_plus8_fallback() -> None:
@@ -386,84 +429,6 @@ def test_ssh_deploy_forcecommand_preserves_every_012_hardening_directive() -> No
 
 
 @pytest.mark.parametrize(
-    ("current", "next_key", "expected"),
-    [
-        ("", "", b"current=\nnext=\n"),
-        ("tvk1." + "A" * 43 + "." + "B" * 6, "", None),
-        ("not-a-key\nextra", "x" * 56, b"current=invalid-key\nnext=invalid-key\n"),
-    ],
-)
-def test_synthetic_actual_dash_fd3_is_fifo_and_child_env_is_clean(
-    current: str,
-    next_key: str,
-    expected: bytes | None,
-) -> None:
-    entry = source("entrypoint.sh")
-    # Synthetic fd3 transport DATA does not initialize a native role or IMAGE.
-    key_copy = (
-        "\nunset _trader_current _trader_next\n"
-        "_trader_current=${TRADER_VAULT_KEY-}\n"
-        "_trader_next=${TRADER_VAULT_KEY_NEXT-}\n"
-        "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
-    )
-    assert entry.count(key_copy) == 1
-    start = entry.index(key_copy)
-    top = entry[start : start + len(key_copy)]
-    begin = entry.index("for key_slot in current next; do")
-    sanitize = entry[begin : entry.index("unset candidate", begin) + len("unset candidate")]
-    payload_boundary = "\ncurrent=${_trader_current}\nnext=${_trader_next}\nVAULT_PAYLOAD\n"
-    assert entry.count(payload_boundary) == 1
-    first = entry.index(payload_boundary) + 1
-    payload = entry[first : first + len(payload_boundary) - 1]
-    program = """
-import hashlib, json, os, stat
-data = bytearray()
-while True:
-    part = os.read(3, 1024)
-    if not part:
-        break
-    data.extend(part)
-print(json.dumps({'digest': hashlib.sha256(data).hexdigest(),
-                  'fifo': stat.S_ISFIFO(os.fstat(3).st_mode),
-                  'key_env': [k for k in os.environ if k.startswith('TRADER_VAULT_KEY')]}))
-"""
-
-    script = (
-        top
-        + "\nNL='\n'\nCR=$(printf '\\r')\n"
-        + sanitize
-        + "\n"
-        + "env -i PATH=/usr/local/bin:/usr/bin:/bin LANG=C.UTF-8 "
-        + shlex.quote(sys.executable)
-        + " -I -c "
-        + shlex.quote(program)
-        + " 3<<VAULT_PAYLOAD\n"
-        + payload
-    )
-    result = run_bounded(
-        ["/bin/dash", "-c", script],
-        timeout_s=5,
-        env={
-            "PATH": "/usr/local/bin:/usr/bin:/bin",
-            "TRADER_VAULT_KEY": current,
-            "TRADER_VAULT_KEY_NEXT": next_key,
-            "_trader_current": "synthetic-inherited-export",
-        },
-        text=False,
-        cwd=None,
-    )
-    assert result.returncode == 0, result.stderr.decode("utf-8", errors="replace")
-    expected = expected if expected is not None else ("current=" + current + "\nnext=\n").encode()
-    assert json.loads(result.stdout) == {
-        "digest": hashlib.sha256(expected).hexdigest(),
-        "fifo": True,
-        "key_env": [],
-    }
-    if current:
-        assert current.encode() not in result.stdout
-
-
-@pytest.mark.parametrize(
     ("uid", "gid", "mode", "kind", "mapping", "accepted"),
     [
         (0, 0, 0o755, "dir", "0 0 65535\n", True),
@@ -533,7 +498,7 @@ def test_strict_modes_fallback_guards_both_written_key_paths_and_all_ancestors()
 
 def test_product_path_refusals_do_not_call_the_container_failure_handler() -> None:
     text = source("entrypoint.sh")
-    body = text.split("for name in state vault backups; do", 1)[1].split(
+    body = text.split("for name in state backups; do", 1)[1].split(
         "if [ -L /run/trader-core ]; then", 1
     )[0]
     assert "fail " not in body
@@ -541,7 +506,7 @@ def test_product_path_refusals_do_not_call_the_container_failure_handler() -> No
     assert "product stays HELD" in body
     assert "continue" in body
     assert text.index('set_owner_mode "$WORK_DIR" 0:1005 750') < text.index(
-        "for name in state vault backups; do"
+        "for name in state backups; do"
     )
     assert 'set_owner_mode "$path" 1001:1001 700' in body
     assert 'fail "supervisor control path is a symbolic link"' in text

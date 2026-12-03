@@ -25,57 +25,18 @@ from trader.sys.service import admin_reads
 from trader_domain import admin_wire
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
+    from collections.abc import Callable
 
 
-def test_initial_environment_projection_exact_l6_current_next() -> None:
-    current = b"tvk1." + b"A" * 43 + b"." + b"B" * 6
-    next_key = b"tvk1." + b"C" * 43 + b"." + b"D" * 6
-    block = bytearray(
-        b"UNRELATED=synthetic\0TRADER_VAULT_KEY="
-        + current
-        + b"\0TRADER_VAULT_KEY_NEXT="
-        + next_key
-        + b"\0"
-    )
-    assert image.payload_from_initial_environment(block) == (
-        b"current=" + current + b"\nnext=" + next_key + b"\n"
-    )
-    assert image.payload_from_initial_environment(bytearray()) == b"current=\nnext=\n"
-
-
-@pytest.mark.parametrize(
-    "block",
-    [
-        b"TRADER_VAULT_KEY=x\0TRADER_VAULT_KEY=y\0",
-        b"TRADER_VAULT_KEY=" + b"x" * 56 + b"\0",
-        b"TRADER_VAULT_KEY=wrong\nline\0",
-        b"TRADER_VAULT_KEY_NEXT=wrong\rline\0",
-        b"x" * (1024 * 1024 + 1),
-    ],
-)
-def test_malformed_transport_is_fixed_bounded_and_never_echoes_value(block: bytes) -> None:
-    assert (
-        image.payload_from_initial_environment(bytearray(block)) == b"current=invalid-key\nnext=\n"
-    )
-
-
-@pytest.mark.parametrize("kind", ["vault", "ctl"])
-def test_trusted_wrapper_api_uses_actual_native_leading_fd_option(
-    tmp_path: Path,
-    kind: str,
+@pytest.mark.parametrize("words", [("list",), ("exchange", "ping"), ("market", "status")])
+def test_trusted_ctl_wrapper_api_is_keyless_for_every_command(
+    tmp_path: Path, words: tuple[str, ...]
 ) -> None:
+    # P6R-08: Core holds no key, so no ctl command is declared with a key descriptor.
     k = cast("image.Kernel", kernel)
-    spec = image.wrapper_command(k, cast("Literal['vault', 'ctl']", kind), tmp_path, ("list",))
-    assert spec.argv == (
-        str(tmp_path / "venv/bin/python"),
-        "-I",
-        "-m",
-        "trader.admin." + kind,
-        "--vault-key-fd",
-        "3",
-        "list",
-    )
+    spec = image.wrapper_command(k, "ctl", tmp_path, words)
+    assert spec.argv == (str(tmp_path / "venv/bin/python"), "-I", "-m", "trader.admin.ctl", *words)
+    assert "--vault-key-fd" not in spec.argv
     assert spec.supplementary_groups == (1004,)
     command = spec.command()
     assert command[0] == "/usr/bin/setpriv"
@@ -85,40 +46,79 @@ def test_trusted_wrapper_api_uses_actual_native_leading_fd_option(
     assert all(not name.startswith("TRADER_VAULT_KEY") for name in spec.environment())
 
 
-def test_wrapper_rejects_second_key_fd_and_no_native_routes_are_called() -> None:
+@pytest.mark.parametrize("kind", ["vault", "safebox"])
+def test_retired_vault_or_foreign_wrapper_kind_is_refused(kind: str) -> None:
     with pytest.raises(image.ImageError, match="arguments"):
         image.wrapper_command(
-            cast("image.Kernel", kernel), "vault", Path("/release"), ("--vault-key-fd=9",)
+            cast("image.Kernel", kernel), cast("Literal['ctl']", kind), Path("/release"), ()
         )
 
 
-@pytest.mark.parametrize("mode", ["--wrapper-vault", "--wrapper-ctl"])
-def test_cli_wrapper_is_honestly_held_before_credentials_or_release_exec(
+def test_wrapper_rejects_second_key_fd_and_no_native_routes_are_called() -> None:
+    with pytest.raises(image.ImageError, match="arguments"):
+        image.wrapper_command(
+            cast("image.Kernel", kernel), "ctl", Path("/release"), ("--vault-key-fd=9",)
+        )
+
+
+def test_retired_vault_import_and_source_preparation_routes_are_absent() -> None:
+    # P6R-08 keyless route (V0: no legacy vault): no trader-vault wrapper, PID1 key read,
+    # legacy import or interim source preparation remains in the IMAGE composition.
+    assert set(image._WRAPPERS) == {"--wrapper-ctl", "--wrapper-safebox"}
+    for retired in (
+        "read_pid1_payload",
+        "payload_from_initial_environment",
+        "_import_legacy",
+        "_source_control",
+        "_source_inputs",
+        "_bind_source",
+    ):
+        assert not hasattr(image, retired), retired
+    assert not hasattr(kernel, "bind_sbox_source")
+    assert not hasattr(kernel, "_SourceMigration")
+
+
+def test_cli_wrapper_is_honestly_held_before_release_exec(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
-    mode: str,
 ) -> None:
     monkeypatch.setattr(image, "require_root", lambda: None)
 
     def forbidden() -> None:
-        raise AssertionError("held wrapper must not read credentials or load a release")
+        raise AssertionError("held wrapper must not load a release")
 
-    monkeypatch.setattr(image, "read_pid1_payload", forbidden)
     monkeypatch.setattr(image, "load_kernel", forbidden)
-    assert image.main((mode, "synthetic-untrusted-word")) == 78
+    assert image.main(("--wrapper-ctl", "synthetic-untrusted-word")) == 78
     output = capsys.readouterr()
     assert output.out == ""
     assert output.err == "verified release declaration unavailable; wrapper held\n"
     assert "synthetic-untrusted-word" not in output.err
 
 
-def test_nonroot_is_refused_before_pid1_or_files(
+def test_retired_vault_wrapper_mode_is_refused_before_any_wrapper_or_release(
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr(image, "require_root", lambda: None)
+
+    def refused() -> None:
+        raise image.ImageError("IMAGE kernel DATA refusal")
+
+    def forbidden(*_args: object, **_kwargs: object) -> None:
+        raise AssertionError("the retired vault wrapper has no wrapper or release path")
+
+    monkeypatch.setattr(image, "load_kernel", refused)
+    monkeypatch.setattr(image, "_wrapper", forbidden)
+    monkeypatch.setattr(image, "execute_wrapper", forbidden)
+    assert image.main(("--wrapper-vault", "import-legacy", "/mnt/oldvault")) == 78
+    assert capsys.readouterr().err == "IMAGE operation refused\n"
+
+
+def test_nonroot_is_refused_before_files(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     monkeypatch.setattr(os, "geteuid", lambda: 1000)
-    with pytest.raises(image.ImageError, match="root"):
-        image.read_pid1_payload()
     assert image.main(("--health",)) == 78
     assert capsys.readouterr().err == "IMAGE operation refused\n"
 
@@ -313,11 +313,12 @@ sys.stdin.readline()
 
 
 @pytest.mark.parametrize("occupied_fd3", [False, True])
-def test_wrapper_owned_fifo_survives_native_exec_when_fd3_is_free_or_occupied(
+def test_keyless_ctl_wrapper_exec_never_passes_a_descriptor_on_fd3(
     tmp_path: Path, occupied_fd3: bool
 ) -> None:
+    # P6R-08: an inheritable fd3 is closed before the keyless ctl exec, and no key is read.
     code = r"""
-import os, sys
+import errno, os, sys
 from pathlib import Path
 from types import SimpleNamespace
 sys.path.insert(0, sys.argv[1])
@@ -326,41 +327,29 @@ from deploy.router import supervisor_image as image
 release = Path(sys.argv[2])
 (release / 'venv/bin').mkdir(parents=True, mode=0o755)
 if sys.argv[3] == 'occupied':
-    assert os.open('/dev/null', os.O_RDONLY | os.O_CLOEXEC) == 3
+    assert os.open('/dev/null', os.O_RDONLY) == 3
+    os.set_inheritable(3, True)
 image.require_root = lambda: None
 image.RELEASES = release.parent
 image.DEPLOY_UID = os.geteuid()
 image.CORE_UID = os.geteuid()
-# This port is DATA only; the old oracle proves native FIFO exec, not Root registration.
-order = []
-def register_data(_kernel, verb):
-    assert verb == 'core-key-borrow'
-    order.append('registered-DATA')
-    return {'format':'trader.vps.sbox-source.v1','operation_id':None,
-            'stage':'UNARMED','generation':None,'accepted':True}
-def key_data():
-    assert order == ['registered-DATA']
-    order.append('key-DATA')
-    return bytearray(b'current=innocent-native-fixture\nnext=\n')
-image._source_control = register_data
-image.read_pid1_payload = key_data
-k = SimpleNamespace(
-    harden_root=lambda: None, KeyPayload=kernel.KeyPayload, ServiceSpec=kernel.ServiceSpec
-)
+k = SimpleNamespace(harden_root=lambda: None, ServiceSpec=kernel.ServiceSpec)
 original_exec = os.execve
 def native_exec(_path, argv, env):
-    assert order == ['registered-DATA', 'key-DATA']
     assert argv[:3] == ('/usr/bin/setpriv', '--reuid=1001', '--regid=1001')
     assert '--no-new-privs' in argv and '--bounding-set=-all' in argv
-    assert '--vault-key-fd' in argv and argv[-4:] == ('--vault-key-fd', '3', 'vault', 'status')
+    assert '--vault-key-fd' not in argv
+    assert argv[-4:] == ('-m', 'trader.admin.ctl', 'exchange', 'ping')
     check = (
-        'import os; assert os.read(3, 128) == '
-        "b'current=innocent-native-fixture\\nnext=\\n'; "
-        "print('NATIVE_FIFO_TRANSFERRED')"
+        'import errno, os\n'
+        'try:\n    os.fstat(3)\n'
+        'except OSError as error:\n'
+        '    assert error.errno == errno.EBADF\n'
+        "    print('NO_KEY_DESCRIPTOR')\n"
     )
     original_exec(sys.executable, (sys.executable, '-I', '-c', check), env)
 os.execve = native_exec
-image.execute_wrapper(k, 'vault', release, ('vault', 'status'))
+image.execute_wrapper(k, 'ctl', release, ('exchange', 'ping'))
 """
     result = subprocess.run(  # guard-ok: same-process exec/FIFO; no fork
         (
@@ -377,7 +366,7 @@ image.execute_wrapper(k, 'vault', release, ('vault', 'status'))
         timeout=30,
     )
     assert result.returncode == 0, result.stderr.decode("utf-8")
-    assert result.stdout == b"NATIVE_FIFO_TRANSFERRED\n"
+    assert result.stdout == b"NO_KEY_DESCRIPTOR\n"
 
 
 @pytest.mark.parametrize("fault", ["state", "heartbeat", "core", "core-logs", "logs", "pid"])
@@ -445,26 +434,31 @@ def test_product_data_or_pid_io_refusal_selects_only_maintenance(  # noqa: C901 
         def close(self) -> None:
             calls.append("closed")
 
-    def source_unavailable_data() -> bool:
-        calls.append("source-unavailable-DATA")
-        return False  # Explicit missing private mount; never a native Root approval.
-
     key_data = SimpleNamespace(close=lambda: calls.append("keys-closed"))
+
+    def empty_payload_data(payload: bytearray) -> SimpleNamespace:
+        assert payload == bytearray()  # P6R-08: the VPS role carries no key material.
+        calls.append("empty-keys")
+        return key_data
+
+    def forbidden_fd3(_fd: int) -> None:
+        raise AssertionError("the keyless VPS role never takes FD3")
+
     api = SimpleNamespace(
-        take_root_key=lambda _fd: key_data,
+        take_root_key=forbidden_fd3,
+        KeyPayload=empty_payload_data,
         SafeDirectory=DirectoryData,
         ServiceSpec=kernel.ServiceSpec,
         Supervisor=SupervisorData,
         LogSink=SinkData,
         NativeClock=object,
-        source_private_mount=source_unavailable_data,
     )
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
     monkeypatch.setattr(image, "_proc", lambda _pid: ("S", 1, 2))
     image.run_services(cast("image.Kernel", api), None, strict_modes_no=False)
     assert "ordinary" not in calls
-    assert calls.index("source-unavailable-DATA") < calls.index("pid-retired")
+    assert calls.index("empty-keys") < calls.index("pid-retired")
     assert calls.count("maintenance") == calls.count("serve") == 1
     assert calls.index("pid-retired") < calls.index("pid-write") < calls.index("maintenance")
     assert ("unpersisted" in calls) == (fault == "logs")
@@ -529,12 +523,11 @@ def test_unavailable_root_control_never_uses_a_maintenance_fallback(
             pytest.fail("no maintenance before genuine Root control")
 
     api = SimpleNamespace(
-        take_root_key=lambda _fd: SimpleNamespace(close=lambda: closed.append(True)),
+        KeyPayload=lambda _payload: SimpleNamespace(close=lambda: closed.append(True)),
         SafeDirectory=DirectoryData,
         LogSink=lambda *_args: object(),
         ServiceSpec=kernel.ServiceSpec,
         Supervisor=SupervisorData,
-        source_private_mount=lambda: False,  # DATA prerequisite only; original Root failure stays.
     )
     monkeypatch.setattr(image, "require_root", lambda: None)
     monkeypatch.setattr(image, "ensure_tls", lambda _api: "DATA")
@@ -633,7 +626,7 @@ def test_role_uncertain_native_observation_never_becomes_dead_or_approved() -> N
         image._role_owner_live(cast("image.Kernel", api), role_data())
 
 
-def test_legacy_wrapper_stops_at_role_refusal_before_any_core_or_key_io(
+def test_ctl_wrapper_stops_at_role_refusal_before_any_core_release_io(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     """Required Root-control port DATA, not an authenticated native marker."""
@@ -652,10 +645,9 @@ def test_legacy_wrapper_stops_at_role_refusal_before_any_core_or_key_io(
 
     monkeypatch.setattr(image, "_require_live_role", refused)
     monkeypatch.setattr(image, "active_release", forbidden)
-    monkeypatch.setattr(image, "read_pid1_payload", forbidden)
     monkeypatch.setattr(image, "execute_wrapper", forbidden)
     with pytest.raises(image.ImageError, match="IMAGE role unavailable"):
-        image._wrapper("vault", ("status",))
+        image._wrapper("ctl", ("status",))
     assert called == ["role-refused"]
 
 
@@ -695,97 +687,6 @@ def test_main_role_retirement_refuses_without_finally_return_or_suppressing_clea
     assert output.out == ""
     assert output.err == ("IMAGE role retirement unconfirmed\n" if retirement_fails else "")
     assert "PUBLIC_ERROR_SENTINEL" not in output.err
-
-
-def test_sbox_import_wrapper_routes_only_literal_command_without_core_release_or_key_io(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    """Route DATA only; a stubbed return does not prove Root role or import authority."""
-    observed: list[tuple[str, ...]] = []
-
-    def import_data(arguments: Sequence[str]) -> int:
-        observed.append(tuple(arguments))
-        return 78
-
-    def forbidden_release() -> bool:
-        raise AssertionError("Core activation must not be consulted for sbox import")
-
-    monkeypatch.setattr(image, "_import_legacy", import_data)
-    monkeypatch.setattr(image, "release_declared", forbidden_release)
-    assert image._wrapper("vault", ("import-legacy", "/mnt/oldvault")) == 78
-    assert observed == [("import-legacy", "/mnt/oldvault")]
-
-
-@pytest.mark.parametrize(
-    "arguments",
-    [
-        ("import-legacy",),
-        ("import-legacy", "/another/source"),
-        ("import-legacy", "/mnt/oldvault", "extra"),
-    ],
-)
-def test_sbox_import_wrapper_refuses_alternate_shapes_before_core_or_import_io(
-    monkeypatch: pytest.MonkeyPatch, arguments: tuple[str, ...]
-) -> None:
-    def forbidden(*_args: object) -> bool:
-        raise AssertionError("malformed sbox import must have no effect path")
-
-    monkeypatch.setattr(image, "_import_legacy", forbidden)
-    monkeypatch.setattr(image, "release_declared", forbidden)
-    with pytest.raises(image.ImageError, match=r"^IMAGE sbox import command refused$"):
-        image._wrapper("vault", arguments)
-
-
-# These are closed DATA codec witnesses, not native Root admission or deployment proof.
-def _source_response_data() -> dict[str, object]:
-    return {
-        "format": "trader.vps.sbox-source.v1",
-        "operation_id": "a" * 32,
-        "stage": "UNKNOWN_HELD",
-        "generation": None,
-        "accepted": True,
-    }
-
-
-def test_source_response_unknown_is_metadata_not_prepared_success() -> None:
-    value = _source_response_data()
-    assert image._source_reply(json.dumps(value).encode()) == value
-    value.update(stage="PREPARED", generation=2**64 - 1)
-    assert image._source_reply(json.dumps(value).encode()) == value
-
-
-@pytest.mark.parametrize(
-    ("field", "value"),
-    [
-        ("accepted", 1),
-        ("accepted", False),
-        ("generation", True),
-        ("generation", -1),
-        ("generation", 2**64),
-        ("operation_id", "A" * 32),
-        ("operation_id", "a" * 31),
-        ("stage", "READY"),
-        ("stage", []),
-        ("format", "helper.account-operation.ready.v1"),
-        ("caller_ready", True),
-    ],
-)
-def test_source_response_closed_data_rejects_wrong_types_and_authority_fields(
-    field: str,
-    value: object,
-) -> None:
-    data = _source_response_data()
-    data[field] = value
-    with pytest.raises(image.ImageError, match="response refused"):
-        image._source_reply(json.dumps(data).encode())
-
-
-@pytest.mark.parametrize("field", ["format", "operation_id", "stage", "generation", "accepted"])
-def test_source_response_all_fields_are_required(field: str) -> None:
-    data = _source_response_data()
-    del data[field]
-    with pytest.raises(image.ImageError, match="response refused"):
-        image._source_reply(json.dumps(data).encode())
 
 
 @pytest.mark.parametrize("role", ["workshop", "bench", "sbgk", "workshop2"])

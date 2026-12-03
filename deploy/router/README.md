@@ -19,8 +19,8 @@ A refused release keeps SSH up with state HELD_RELEASE_DECLARATION_REFUSED. Port
 is never declared: no portal listener exists. The watchdog polls at the selected
 release's registry heartbeat interval (runtime.heartbeat.interval_s), read under
 the Core identity exactly as Core reads it; the stale age stays the plan's 60 s and
-an interval above 30 s is refused. The root-only wrappers execute only that selected
-release through the stdlib FD3/setpriv API and stay held without it. These selectors
+an interval above 30 s is refused. The root-only ctl wrapper executes only that selected
+release through the stdlib setpriv API, with no key descriptor, and stays held without it. These selectors
 check consistency of deploy-written records; they do not authenticate the producer.
 
 UIDs: trader1000, core1001, portal1002, deploy1003; groups coresock1004 and
@@ -28,21 +28,24 @@ supctl1005. Core belongs to coresock because its actual native server must chgrp
 core.sock; portal/deploy consume that socket. Deploy has ForceCommand only,
 without PTY/forwarding; its L10 command currently returns a fixed refusal.
 
-The entrypoint copies/unsets TRADER_VAULT_KEY and TRADER_VAULT_KEY_NEXT before
-external commands, sends the bounded two-line L6 payload only on a small dash
-here-document fd3, then unsets the private shell copies. Missing/wrong/malformed
-keys must not stop SSH. Malformed oversized/newline transport is represented by
+Core is keyless (P6R-08, SI9 single key custody; V0 found no product vault): the
+exchange keys live only in trader-sbox. For ROLE=vps and ROLE=brain the entrypoint
+copies no key: it only unsets a stray TRADER_VAULT_KEY/TRADER_VAULT_KEY_NEXT before
+external commands and gives the supervisor no fd3. No trader-vault wrapper and no
+/data/vault exist; `trader-vps-check-nokey` reports OK only while both hold.
+Only ROLE=sbox copies the bounded two-line L6 payload onto its own dash
+here-document fd3. Malformed oversized/newline transport is represented by
 a fixed malformed envelope, never logged or put on disk/argv/environment.
 
 C3 remains OPEN: configuring a master key as a Docker/RouterOS environment input
 can retain it in runtime metadata/Config.Env, and shell unset cannot erase the
 initial /proc/1/environ block. This source does not waive that contradiction.
 Root-only wrapper reads of PID1's original block must remain inaccessible to the
-trader identity. The later Q-SI3-1/A3 decision keeps the program vault until SI9;
-this does not open safe-box locks or import safe-box code.
+trader identity. The later Q-SI3-1/A3 program vault ended at SI9 (P6R-08): Core
+holds no vault; this does not open safe-box locks or import safe-box code.
 
 The root run directory is root:supctl0750; core.run is core:coresock0750.
-Data/state, vault and backups are core0700; central logs root:deploy0750,
+Data/state and backups are core0700 (no vault); central logs root:deploy0750,
 portal portal0700, releases deploy0755 and inbox deploy0700. Existing data is
 never recursively re-owned or migrated here. A real migration/release is separate.
 Bootstrap uses disjoint native core data/log paths under state, not overlapping
@@ -65,8 +68,8 @@ The same image accepts only ROLE=vps (default) or ROLE=brain. Brain rejects
 forbidden environment names before copying the PID1 bootstrap values or starting
 an external command, including an empty exported value. DEPLOY_KEY is a public
 SSH key; AUTHORIZED_KEY and all vault/API/token/loader/proxy inputs are refused.
-Each child receives a new constant environment. The brain role removes the vault
-and Core-control wrappers and creates no vault, Core or portal data directories.
+Each child receives a new constant environment. The brain role removes the
+Core-control wrapper and creates no vault, Core or portal data directories.
 Constrained SSH accepts deploy only. The retained PID1 shell and ordered shutdown
 remain the same in both roles.
 

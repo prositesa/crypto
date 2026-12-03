@@ -15,7 +15,7 @@ def test_wrappers_root_only_env_i_and_no_secret_shell_handling() -> None:
     text = (DEPLOY / "wrappers.sh").read_text(encoding="utf-8")
     assert '[ "$(id -u)" -eq 0 ]' in text
     assert "exec env -i" in text
-    assert "--wrapper-vault" in text
+    assert "--wrapper-vault" not in text  # P6R-08: Core is keyless; no vault wrapper.
     assert "--wrapper-ctl" in text
     assert '"$mode" "$@"' in text
     unset_keys = "unset TRADER_VAULT_KEY TRADER_VAULT_KEY_NEXT\n"
@@ -23,7 +23,7 @@ def test_wrappers_root_only_env_i_and_no_secret_shell_handling() -> None:
     assert "TRADER_VAULT_KEY" not in text.replace(unset_keys, "", 1)
     assert "/proc/1/environ" not in text
     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
-    assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-vault" in docker
+    assert "/usr/local/sbin/trader-vault" not in docker
     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-ctl" in docker
 
 
@@ -31,7 +31,7 @@ def test_safebox_init_wrapper_is_the_same_forwarding_only_root_wrapper() -> None
     text = (DEPLOY / "wrappers.sh").read_text(encoding="utf-8")
     assert "    trader-safebox) mode=--wrapper-safebox ;;" in text
     names = [line.split(")", 1)[0].strip() for line in text.splitlines() if ") mode=" in line]
-    assert names == ["trader-vault", "trader-ctl", "trader-safebox", "trader-brain"]
+    assert names == ["trader-ctl", "trader-safebox", "trader-brain"]
     assert "    *) printf '%s\\n' 'wrapper name refused' >&2; exit 78 ;;" in text
     docker = (DEPLOY / "Dockerfile").read_text(encoding="utf-8")
     assert "COPY --chmod=0700 wrappers.sh /usr/local/sbin/trader-safebox" in docker

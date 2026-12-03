@@ -17,11 +17,14 @@ import sys
 import tomllib
 from pathlib import Path
 from types import SimpleNamespace
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 import pytest
 from deploy.router import supervisor as kernel
 from deploy.router import supervisor_image as image
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 EXPECTED = {
     "format": "trader.sbox-channel.policy.v4",
@@ -94,7 +97,7 @@ def test_actual_nonroot_cannot_reach_publication_filesystem(
 class CompositionData:
     """Actual run_services ordering, with explicit non-authoritative API ports."""
 
-    def __init__(  # noqa: C901, PLR0913 -- Explicit isolated DATA failure schedules; no native authority.
+    def __init__(  # noqa: C901 -- Explicit isolated DATA failure schedules; no native authority.
         self,
         monkeypatch: pytest.MonkeyPatch,
         *,
@@ -104,7 +107,6 @@ class CompositionData:
         policy_failure: str | None = None,
         lifetime_failure: str | None = None,
         close_failure: bool = False,
-        source_held: bool = False,
     ) -> None:
         self.events: list[str] = []
         self.keys_closed = False
@@ -117,14 +119,6 @@ class CompositionData:
                 outer.keys_closed = True
 
         class DirectoryData:
-            def read(self, name: str, limit: int, *, mode: int) -> bytes | None:
-                assert (name, limit, mode) == ("intent.json", 1024, 0o400)
-                outer.events.append("source.read")
-                return b"DATA interrupted transition" if source_held else None
-
-            def close(self) -> None:
-                outer.events.append("source.close")
-
             def retire_supervisor_pid(self) -> None:
                 outer.events.append("pid.retire")
 
@@ -157,18 +151,6 @@ class CompositionData:
                     raise image.ImageError("DATA channel retirement refusal")
 
         class SupervisorData:
-            def bind_sbox_source(
-                self, directory: object, prepare: kernel.ServiceSpec | None
-            ) -> None:
-                assert directory is run
-                outer.events.append("source.bind")
-                if prepare is not None:
-                    assert prepare.name == "core"
-                    assert prepare.cwd == Path("/public-DATA/release")
-                    assert prepare.argv[-3:] == ("vault", "backup", "--prepare-sbox-import")
-                    assert prepare.supplementary_groups == (image.CORESOCK_GID,)
-                    outer.events.append("source.prepare")
-
             def refuse_pid_receipt(self) -> None:
                 outer.events.append("pid.refused")
 
@@ -205,9 +187,6 @@ class CompositionData:
             "_vps_directory_inputs",
             lambda *_args: (run, object(), object(), object(), maintenance),
         )
-        # Explicit eligible DATA port; run_services still executes actual _source_inputs
-        # and _bind_source. No native directory or Root approval is asserted.
-        monkeypatch.setattr(image, "_source_directory", lambda _kernel: run)
         monkeypatch.setattr(image, "_vps_supervisor", construct)
         monkeypatch.setattr(image, "_ImageChannelPolicy", ChannelData)
         self.kernel = cast(
@@ -215,7 +194,7 @@ class CompositionData:
             SimpleNamespace(
                 ServiceSpec=kernel.ServiceSpec,
                 SupervisorError=kernel.SupervisorError,
-                take_root_key=lambda _fd: keys,
+                KeyPayload=self._empty_keys(keys),
             ),
         )
         ssh = kernel.ServiceSpec("sshd", image._ssh_argv(strict_modes_no=False), Path("/"))
@@ -230,6 +209,14 @@ class CompositionData:
             else (ssh,)
         )
         self.declarations = image.Services(specs, 0, 1 if core else None)
+
+    def _empty_keys(self, keys: object) -> Callable[[bytearray], object]:
+        def construct(payload: bytearray) -> object:
+            assert payload == bytearray()  # P6R-08: the VPS role never carries key material.
+            self.events.append("keys.empty")
+            return keys
+
+        return construct
 
     def run(self, *, declared: bool = True) -> None:
         image.run_services(
@@ -632,29 +619,13 @@ def test_directory_identity_keeps_type_mode_uid_gid_and_device_inode() -> None:
         )
 
 
-def test_data_source_intent_holds_metadata_before_admission_and_keeps_real_binding(
+def test_data_vps_composition_takes_an_empty_key_payload_and_binds_no_source(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    data = CompositionData(monkeypatch, source_held=True)
-    data.run()
-    assert data.constructors == [True]
-    assert not any(event.startswith("channel.") for event in data.events)
-    assert data.events.index("source.read") < data.events.index("constructor.maintenance")
-    assert data.events.index("source.bind") < data.events.index("serve")
-    assert "source.prepare" not in data.events
-    assert data.events.count("source.close") == 1
-    assert data.events.count("keys.close") == 1
-
-
-def test_data_normal_source_and_metadata_share_one_constructor_and_independent_retirement(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
+    # P6R-08 keyless route: no FD3 key read and no interim source preparation binding.
     data = CompositionData(monkeypatch)
     data.run()
     assert data.constructors == [False]
-    assert data.events.index("source.read") < data.events.index("channel.acquire")
-    assert data.events.index("source.prepare") < data.events.index("serve")
-    assert data.events.index("supervisor.close") < data.events.index("source.close")
-    assert data.events.index("source.close") < data.events.index("channel.close")
-    assert data.events.count("source.close") == 1
+    assert data.events[0] == "keys.empty"
+    assert not any(event.startswith("source.") for event in data.events)
     assert data.events.count("keys.close") == 1

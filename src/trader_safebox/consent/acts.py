@@ -76,9 +76,18 @@ def _venue(value: object, *, all_ok: bool) -> str | None:
 def numbers_answer(consent: Consent) -> dict[str, object]:
     """His numbers in force (the read-only mirror; never a write)."""
     view = consent.ceilings.current()
+    effective: dict[str, object] = {"brain_charter_max_bytes": consent.ceilings.charter_max_bytes()}
+    policy = consent.ceilings.venue_key_intake()
+    if policy is not None:
+        effective["venue_key_intake"] = {
+            "ttl_s": policy.ttl_s,
+            "max_per_10min": policy.max_per_10min,
+            "max_failures": policy.max_failures,
+            "lockout_s": policy.lockout_s,
+        }
     return {
         "numbers": document_of(consent.ceilings.numbers()),
-        "effective": {"brain_charter_max_bytes": consent.ceilings.charter_max_bytes()},
+        "effective": effective,
         "sha256": view.sha256,
         "version": view.version,
     }
@@ -102,13 +111,13 @@ class ConsentActs:
         self._keys: KeyActivation = activate or NoKeys()
         self._devices = devices
 
-    def handlers(self) -> Mapping[str, WebHandler]:
+    def handlers(self, *, native_keys: bool = False) -> Mapping[str, WebHandler]:
         return MappingProxyType(
             {
                 "ceilings.save": self.ceilings_save,
                 "golive": self.golive,
                 "start": self.start,
-                "key.activate": self.key_activate,
+                **({} if native_keys else {"key.activate": self.key_activate}),
                 "mail.recipient.save": self.recipient_save,
                 "sb.approve": lambda args: self.decide(args, approve=True),
                 "sb.reject": lambda args: self.decide(args, approve=False),

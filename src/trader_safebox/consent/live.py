@@ -74,12 +74,14 @@ from trader_safebox.consent.venues import (
 )
 from trader_safebox.gate.admission import AcceptedConnection
 from trader_safebox.gate.web import Devices, require_web_lease
-from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerTx
+from trader_safebox.ledger import Ledger, LedgerError, LedgerKind, LedgerRow, LedgerTx
 from trader_safebox.mail.budget import DAY_NS
 from trader_safebox.mail.identity import Identity, MailIdentity
 from trader_safebox.mail.queue import Outbox
 from trader_safebox.mail.risk_notices import queue_total_loss_notice as queue_total_loss_alert
 from trader_safebox.vault.clock import Clock
+from trader_safebox.vault.filevault import CommitReceipt
+from trader_safebox.vault.keys import NativePublication
 from trader_safebox.wire import Venue, VenueSwitchState
 
 CONSENT_PREFIX: Final = "cns_"
@@ -186,8 +188,12 @@ class AccountPermits(Protocol):
     def baseline(self, venue: Venue, fingerprint: str) -> None: ...
 
 
+def _native_bool(value: object) -> bool:
+    return type(value) is bool
+
+
 class KeyActivation(Protocol):
-    """MV22's two-phase activation of a staged key that passed the full read-only check (SI4/SI8).
+    """Legacy in-memory activation seam; native MV22 uses durable intent/ACK below.
 
     ``checked`` has no effect. ``swap`` runs as the LAST step of the consent transaction (after
     the switch row and the receipt are written; it must not write the ledger): when it raises,
@@ -503,6 +509,230 @@ class Consent:
                 self._permits.started(venue)
             self._commit(venues=changes)
             return len(changes)
+
+    def identity_approved(self, venue: Venue, identity: str) -> bool:
+        """Read the original durable HUMAN baseline; observation alone never approves."""
+        with self._act:
+            return self._account_baselines.get(venue) == identity
+
+    def _key_row(self, seq: int) -> LedgerRow:
+        rows = self._ledger.read(
+            "SELECT seq, at_ns, kind, fields, sha FROM ledger WHERE seq = ?", (seq,)
+        )
+        if len(rows) != 1:
+            raise LedgerError("key activation row unavailable")
+        number, at_ns, kind, raw, sha = rows[0]
+        if (
+            type(number) is not int
+            or type(at_ns) is not int
+            or type(kind) is not str
+            or type(raw) is not str
+            or type(sha) is not str
+            or RELEASE_SHA256.fullmatch(sha) is None
+        ):
+            raise LedgerError("key activation row unavailable")
+        try:
+            fields = json.loads(raw)
+        except ValueError:
+            raise LedgerError("key activation row unavailable") from None
+        if type(fields) is not dict:
+            raise LedgerError("key activation row unavailable")
+        return LedgerRow(number, at_ns, kind, fields, sha)
+
+    def key_activation_latest(self, venue: Venue) -> LedgerRow | None:
+        """Actual newest native intent for restart uncertainty, including no-marker failures."""
+        rows = self._ledger.read(
+            "SELECT seq FROM ledger WHERE kind = ? AND instr(fields, ?) > 0 "
+            "AND instr(fields, ?) > 0 ORDER BY seq DESC LIMIT 1",
+            (
+                LedgerKind.SECURITY_EVENT.value,
+                '"reason":"KEY_ACTIVATION_PENDING"',
+                '"venue":"' + venue.value + '"',
+            ),
+        )
+        if not rows:
+            return None
+        if type(rows[0][0]) is not int:
+            raise LedgerError("key activation intent unavailable")
+        row = self._key_row(rows[0][0])
+        if row.fields.get("venue") != venue.value:
+            raise LedgerError("key activation intent unavailable")
+        return row
+
+    def key_activation_row(self, relation: str) -> LedgerRow | None:
+        """Locate only the exact native row; copied DATA is not a separate issuer."""
+        if type(relation) is not str or RELEASE_SHA256.fullmatch(relation) is None:
+            raise LedgerError("key activation relation unavailable")
+        rows = self._ledger.read("SELECT seq FROM ledger WHERE sha = ? LIMIT 2", (relation,))
+        if not rows:
+            return None
+        if len(rows) != 1 or type(rows[0][0]) is not int:
+            raise LedgerError("key activation relation unavailable")
+        row = self._key_row(rows[0][0])
+        if (
+            row.kind != LedgerKind.SECURITY_EVENT
+            or row.fields.get("reason") != "KEY_ACTIVATION_PENDING"
+        ):
+            raise LedgerError("key activation relation unavailable")
+        return row
+
+    def key_activation_acknowledged(self, intent: LedgerRow) -> LedgerRow | None:
+        """Read ACK from the same original Ledger; never from a cached last result."""
+        token = '"intent_sha256":"' + intent.sha256 + '"'
+        rows = self._ledger.read(
+            "SELECT seq FROM ledger WHERE seq > ? AND kind = ? AND instr(fields, ?) > 0 "
+            "ORDER BY seq LIMIT 2",
+            (intent.seq, LedgerKind.SECURITY_EVENT.value, token),
+        )
+        found: list[LedgerRow] = []
+        for result in rows:
+            if type(result[0]) is not int:
+                raise LedgerError("key activation ACK unavailable")
+            row = self._key_row(result[0])
+            if row.fields.get("reason") == "KEY_ACTIVATION_ACK":
+                if row.fields.get("intent_seq") != intent.seq or row.fields.get(
+                    "venue"
+                ) != intent.fields.get("venue"):
+                    raise LedgerError("key activation ACK unavailable")
+                found.append(row)
+        if len(found) > 1:
+            raise LedgerError("key activation ACK ambiguous")
+        return found[0] if found else None
+
+    def key_activation_intent(  # noqa: PLR0913 -- Every native actor and original receipt input explicit.
+        self,
+        venue: Venue,
+        *,
+        identity: str,
+        first: bool,
+        masked_key: str,
+        expected_generation: int,
+        lease: AcceptedConnection,
+        cookie: str,
+        devices: Devices,
+    ) -> LedgerRow:
+        """Commit his actual paired request, without claiming a Vault effect or success mail."""
+        require_web_lease(lease, "key.activate")
+        if (
+            type(identity) is not str
+            or not identity
+            or not _native_bool(first)
+            or type(masked_key) is not str
+            or type(expected_generation) is not int
+            or expected_generation < 0
+        ):
+            raise ActRefusedError("KEY_NOT_CHECKED", (venue,))
+        with self._act:
+            accounts = self._accounts
+            if (
+                accounts is None
+                or accounts.observed_identity(venue) != identity
+                or self._account_baselines.get(venue) != identity
+            ):
+                raise ActRefusedError("IDENTITY", (venue,))
+            with self._ledger.transaction() as tx:
+                device = devices.require_in(tx, cookie, self._clock.now_utc_ns())
+                require_web_lease(lease, "key.activate")
+                seq = tx.record(
+                    LedgerKind.SECURITY_EVENT,
+                    {
+                        "reason": "KEY_ACTIVATION_PENDING",
+                        "venue": venue.value,
+                        "identity": identity,
+                        "first": first,
+                        "masked_key": masked_key,
+                        "expected_generation": expected_generation,
+                        "device_sha256": device.sha256,
+                    },
+                )
+                row = self._key_row(seq)
+                devices.require_in(tx, cookie, self._clock.now_utc_ns())
+                require_web_lease(lease, "key.activate")
+                if accounts.observed_identity(venue) != identity:
+                    raise ActRefusedError("IDENTITY", (venue,))
+            return row
+
+    def key_activation_ack(
+        self,
+        venue: Venue,
+        intent: LedgerRow,
+        publication: CommitReceipt | NativePublication,
+        *,
+        lease: AcceptedConnection,
+        cookie: str,
+        devices: Devices,
+    ) -> LedgerRow:
+        """ACK a real returned native publication; no Vault I/O holds this SQL transaction."""
+        require_web_lease(lease, "key.activate")
+        reconciled = isinstance(publication, NativePublication)
+        if isinstance(publication, NativePublication):
+            receipt = publication.receipt
+            if (
+                publication.relation_sha256 != intent.sha256
+                or publication.generation != receipt.generation
+            ):
+                raise ActRefusedError("KEY_PUBLICATION_UNKNOWN", (venue,))
+        else:
+            receipt = publication
+        if (
+            type(receipt) is not CommitReceipt
+            or not _native_bool(receipt.committed)
+            or (not reconciled and not receipt.committed)
+            or type(receipt.generation) is not int
+            or receipt.generation < 0
+        ):
+            raise ActRefusedError("KEY_PUBLICATION_UNKNOWN", (venue,))
+        with self._act:
+            actual = self.key_activation_row(intent.sha256)
+            if actual != intent or intent.fields.get("venue") != venue.value:
+                raise ActRefusedError("KEY_PUBLICATION_UNKNOWN", (venue,))
+            identity, first, masked = (
+                intent.fields.get("identity"),
+                intent.fields.get("first"),
+                intent.fields.get("masked_key"),
+            )
+            if type(identity) is not str or type(first) is not bool or type(masked) is not str:
+                raise LedgerError("key activation intent unavailable")
+            accounts = self._accounts
+            if (
+                accounts is None
+                or accounts.observed_identity(venue) != identity
+                or self._account_baselines.get(venue) != identity
+            ):
+                raise ActRefusedError("IDENTITY", (venue,))
+            if self.key_activation_acknowledged(intent) is not None:
+                raise ActRefusedError("KEY_ALREADY_ACKNOWLEDGED", (venue,))
+            with self._ledger.transaction() as tx:
+                devices.require_in(tx, cookie, self._clock.now_utc_ns())
+                require_web_lease(lease, "key.activate")
+                changes = self.venues.key_activated(tx, venue, first=first, peer=WEB_PEER)
+                self.outbox.queue(
+                    tx,
+                    "RECEIPT_KEY",
+                    {
+                        "venue": venue.value,
+                        "key_act": "CONNECT" if first else "RENEW",
+                        "masked_key": masked,
+                    },
+                )
+                seq = tx.record(
+                    LedgerKind.SECURITY_EVENT,
+                    {
+                        "reason": "KEY_ACTIVATION_ACK",
+                        "venue": venue.value,
+                        "intent_seq": intent.seq,
+                        "intent_sha256": intent.sha256,
+                        "published_generation": receipt.generation,
+                        "mode": "RECONCILED" if reconciled else "PUBLISHED",
+                    },
+                )
+                row = self._key_row(seq)
+                devices.require_in(tx, cookie, self._clock.now_utc_ns())
+                require_web_lease(lease, "key.activate")
+                if accounts.observed_identity(venue) != identity:
+                    raise ActRefusedError("IDENTITY", (venue,))
+            self._commit(venues=changes)
+            return row
 
     def key_activated(
         self,

@@ -36,10 +36,17 @@ from decimal import Decimal, InvalidOperation
 from fractions import Fraction
 from pathlib import Path
 from types import MappingProxyType
-from typing import Final, Protocol
+from typing import TYPE_CHECKING, Final, Protocol
 
 from trader_safebox import venues, wire
-from trader_safebox.consent.permissions import PermissionBook, classify
+from trader_safebox.consent.permissions import (
+    HTTP_OK,
+    Outcome,
+    PermissionBook,
+    PermissionRead,
+    check_activation_permissions,
+    classify,
+)
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.decoder import DecodeError, decode_object
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
@@ -138,6 +145,7 @@ from trader_safebox.guard.view import (
     MapGapError,
     NoticeKind,
     OrderRecord,
+    PositionRead,
     ReadKind,
     ReadSchedule,
     Switches,
@@ -152,6 +160,9 @@ from trader_safebox.guard.view import (
 from trader_safebox.ledger import Ledger
 from trader_safebox.vault.clock import Clock
 from trader_safebox.wire import CeilingKey, CeilingView, Family, Ladder, Venue
+
+if TYPE_CHECKING:
+    from trader_safebox.vault.keys import HmacSigningKey, SigningKey
 
 NS_PER_MS: Final = 1_000_000
 NS_PER_SECOND: Final = 1_000_000_000
@@ -266,6 +277,103 @@ PERMISSION_READS: Final[Mapping[Venue, ReadRow | None]] = MappingProxyType(
 """G2's key-permission read per venue (None: a path the allow-list does not admit, so the read
 fails to send and the permission state machine fails closed)."""
 
+BINANCE_UID_READ: Final = _row("USD_M", "BN-R-ACCOUNT-UID", omitZeroBalances="true")
+
+KEY_OPEN_READS: Final[Mapping[Venue, ReadRow]] = MappingProxyType(
+    {
+        Venue.BINANCE: _row("USD_M", "/fapi/v1/openOrders"),
+        Venue.BYBIT: _row(
+            "BYBIT_LINEAR",
+            "/v5/order/realtime",
+            category="linear",
+            settleCoin="USDT",
+        ),
+        Venue.OKX: _row("OKX_SWAP", "/api/v5/trade/orders-pending", instType="SWAP"),
+        Venue.KRAKEN: _row("KRAKEN_PF", "/derivatives/api/v3/openorders"),
+    }
+)
+"""Connect-time only; private candidate reads use the same original signed GUARD lane."""
+
+
+def _key_open_rows(
+    venue: Venue, body: bytes
+) -> tuple[tuple[Mapping[str, object], ...], str | None]:
+    document = _economic_json(body)
+    rows: object
+    cursor: str | None = None
+    if venue is Venue.BINANCE:
+        rows = document
+    elif venue is Venue.BYBIT:
+        if (
+            not isinstance(document, dict)
+            or type(document.get("retCode")) is not int
+            or document.get("retCode") != 0
+        ):
+            raise ViewError("candidate open orders unavailable")
+        result = document.get("result")
+        if not isinstance(result, dict) or type(result.get("nextPageCursor")) is not str:
+            raise ViewError("candidate open orders page incomplete")
+        cursor = result["nextPageCursor"] or None
+        rows = _economic_list(result, "list")
+    elif venue is Venue.OKX:
+        if not isinstance(document, dict) or document.get("code") != "0":
+            raise ViewError("candidate open orders unavailable")
+        rows = _economic_list(document, "data")
+    else:
+        if not isinstance(document, dict) or document.get("result") != "success":
+            raise ViewError("candidate open orders unavailable")
+        rows = _economic_list(document, "openOrders")
+    if not isinstance(rows, list) or any(not isinstance(row, dict) for row in rows):
+        raise ViewError("candidate open orders unavailable")
+    if venue is Venue.OKX and rows:
+        native_cursor = rows[-1].get("ordId")
+        if type(native_cursor) is not str or not native_cursor:
+            raise ViewError("candidate open orders cursor unavailable")
+        cursor = native_cursor
+    return tuple(rows), cursor
+
+
+def _key_reducing_order(
+    venue: Venue, row: Mapping[str, object], positions: tuple[PositionRead, ...]
+) -> bool:
+    flag = row.get("reduceOnly")
+    if flag is True or (venue is Venue.OKX and type(flag) is str and flag == "true"):
+        return True
+    if venue is not Venue.BINANCE or row.get("closePosition") is not True:
+        return False
+    form = ROW_FORMS["BN-ALGO"]
+    native_type, side, symbol = row.get("type"), row.get("side"), row.get("symbol")
+    if (
+        type(native_type) is not str
+        or native_type not in ((form.stop_types | form.tp_types) & form.market_exec)
+        or side not in {"BUY", "SELL"}
+        or type(symbol) is not str
+        or not symbol
+        or row.get("positionSide") != "BOTH"
+    ):
+        return False
+    params = {
+        target: text
+        for source, target in PROTECT_FIELDS[Venue.BINANCE].params.items()
+        if (text := _text(row.get(source))) is not None
+    }
+    # Legacy regular reads name these two fields differently; use the SAME original codec.
+    params["triggerPrice"] = _text(row.get("stopPrice")) or ""
+    params["clientAlgoId"] = _text(row.get("clientOrderId")) or ""
+    try:
+        conditional = conditional_of("BN-ALGO", params, Side.LONG if side == "BUY" else Side.SHORT)
+    except (MapGapError, GuardInputError):
+        return False
+    held = next((position for position in positions if position.symbol == symbol), None)
+    return (
+        conditional.whole
+        and conditional.one_way
+        and conditional.trigger is not None
+        and conditional.trigger > 0
+        and (held is None or conditional.closes is held.side)
+    )
+
+
 KRAKEN_EXTRA_READS: Final[Mapping[str, ReadRow]] = MappingProxyType(
     {
         "executions": _row("KRAKEN_PF", "/api/history/v3/executions"),
@@ -281,6 +389,35 @@ class ReadAnswer:
     body: bytes
     headers: Mapping[str, str] = field(default_factory=dict)
     signing_fingerprint_sha256: str | None = None
+    signing_load_generation: int | None = field(default=None, repr=False, compare=False)
+    signing_source: "SigningKey | HmacSigningKey | None" = field(
+        default=None, repr=False, compare=False
+    )
+
+
+def _signed_binance_uid(
+    read: PermissionRead, permission: ReadAnswer, answer: ReadAnswer | None
+) -> PermissionRead | None:
+    """Bind the actual account UID without changing a single permission observation."""
+    if (
+        answer is None
+        or answer.status != HTTP_OK
+        or read.signing_fingerprint_sha256 is None
+        or answer.signing_fingerprint_sha256 != permission.signing_fingerprint_sha256
+    ):
+        return None
+    try:
+        document = decode_object(answer.body)
+    except DecodeError:
+        return None
+    if "code" in document:
+        code = document["code"]
+        if type(code) is not int or code != 0:
+            return None
+    uid = document.get("uid")
+    if type(uid) is not int or not 0 < uid <= (1 << 63) - 1:
+        return None
+    return replace(read, fingerprint=f"account:{uid}")
 
 
 def _economic_bad_number(_text: str) -> object:
@@ -773,6 +910,8 @@ class SignedGuardReader:
             body=result.body,
             headers=result.headers,
             signing_fingerprint_sha256=result.signing_fingerprint_sha256,
+            signing_load_generation=result.signing_load_generation,
+            signing_source=result.signing_source,
         )
 
 
@@ -1526,6 +1665,17 @@ class ShellState:
     published: Published | None = None
     reads: int = 0
     failed_reads: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class KeyReadCheck:
+    """Actual signed observations; neither this DATA nor an empty problem list grants activation."""
+
+    permission: PermissionRead | None
+    positions: tuple[PositionRead, ...]
+    problems: tuple[str, ...]
+    observed_at_ns: int
+    reported_expiry: str | None = None
 
 
 class GuardShell:
@@ -3278,6 +3428,207 @@ class GuardShell:
                 raise ValueError("guard facts relay already bound")
             self._facts_relay = relay
 
+    def key_safe_point(self, venue: Venue) -> tuple[str, ...]:
+        """Inspect the original financial owners after the native IO hold drained.
+
+        No IO occurs while the runtime lock is held. Existing risk reduction and
+        old private-stream ownership continue throughout candidate checking.
+        """
+        problems: list[str] = []
+        if self.ownership is None:
+            problems.append("OWNERSHIP_UNAVAILABLE")
+        elif any(key.venue == venue.value for key in self.ownership.unresolved()):
+            problems.append("PLACEMENT_UNRESOLVED")
+        with self.runtime.locked():
+            item = self.runtime.venues[venue]
+            if item.pending:
+                problems.append("ENTRY_PENDING")
+            if any(
+                order.risk_increasing_entry and order.state in OPEN_ORDER_STATES
+                for order in item.orders.values()
+            ):
+                problems.append("ENTRY_OPEN")
+            if item.uncertain_protect:
+                problems.append("PROTECTION_UNRESOLVED")
+            held = self.held_positions(venue)
+            shape = {(row.symbol, row.side, row.qty) for row in item.positions.values()}
+        # covered() may read the original SQLite star owner; no runtime lock spans it.
+        if any(
+            not self.covered((venue, symbol), self.now_ns(), position)
+            for symbol, position in held.items()
+        ):
+            problems.append("PROTECTION_UNPROVEN")
+        with self.runtime.locked():
+            current = self.runtime.venues[venue]
+            if shape != {(row.symbol, row.side, row.qty) for row in current.positions.values()}:
+                problems.append("POSITION_RECONCILIATION")
+            if current.pending or any(
+                order.risk_increasing_entry and order.state in OPEN_ORDER_STATES
+                for order in current.orders.values()
+            ):
+                problems.append("ENTRY_PENDING")
+            if current.uncertain_protect:
+                problems.append("PROTECTION_UNRESOLVED")
+        return tuple(dict.fromkeys(problems))
+
+    def _candidate_orders(  # noqa: PLR0911 -- Keep each native incomplete/read/deadline/risk refusal distinct.
+        self,
+        venue: Venue,
+        reader: GuardReader,
+        *,
+        clock: Clock,
+        deadline_ns: int,
+        protect_answer: ReadAnswer | None,
+        positions: tuple[PositionRead, ...],
+    ) -> tuple[str, ...]:
+        request = KEY_OPEN_READS[venue]
+        cursors: set[str] = set()
+        while True:
+            if clock.monotonic_ns() >= deadline_ns:
+                return ("CHECK_DEADLINE",)
+            # Kraken's original protect read already returns every native open order.
+            answer = protect_answer if venue is Venue.KRAKEN else reader.read(venue, request)
+            if answer is None or answer.status not in _OK:
+                return ("OPEN_ORDERS_READ_FAILED",)
+            if clock.monotonic_ns() >= deadline_ns:
+                return ("CHECK_DEADLINE",)
+            try:
+                rows, cursor = _key_open_rows(venue, answer.body)
+            except ViewError:
+                return ("OPEN_ORDERS_UNPROVEN",)
+            # Native reduce-only orders remain in force, independent of bot client IDs.
+            if any(not _key_reducing_order(venue, row, positions) for row in rows):
+                return ("CANDIDATE_ENTRY_OPEN",)
+            if cursor is None:
+                return ()
+            if cursor in cursors:
+                return ("OPEN_ORDERS_UNPROVEN",)
+            cursors.add(cursor)
+            field = "cursor" if venue is Venue.BYBIT else "after"
+            request = replace(request, params={**request.params, field: cursor})
+
+    def check_key_candidate(  # noqa: C901, PLR0912, PLR0915 -- Collect every original read problem in the one bounded read-only check.
+        self, venue: Venue, reader: GuardReader, *, clock: Clock, deadline_ns: int
+    ) -> KeyReadCheck:
+        """Read through the original signed GUARD lane without mutating active facts."""
+        from trader_safebox.guard.key_modes import check_account_modes  # noqa: PLC0415 -- One connect-time native checker; avoid the reader type cycle.
+
+        problems: list[str] = []
+        observed: dict[ReadKind, ReadAnswer] = {}
+        permission: PermissionRead | None = None
+        permission_answer: ReadAnswer | None = None
+        reported_expiry: str | None = None
+        positions: tuple[PositionRead, ...] = ()
+        candidate_stops: dict[str, tuple[Conditional, ...]] = {}
+        row = PERMISSION_READS.get(venue)
+        if row is not None and clock.monotonic_ns() < deadline_ns:
+            permission_answer = reader.read(venue, row)
+        if permission_answer is None:
+            problems.append("PERMISSION_READ_FAILED")
+        else:
+            permission = classify(
+                venue,
+                permission_answer.status,
+                permission_answer.body,
+                key_fingerprint_sha256=permission_answer.signing_fingerprint_sha256,
+            )
+            if venue is Venue.BINANCE and permission.outcome in {Outcome.ON, Outcome.OFF}:
+                uid_answer = None
+                if clock.monotonic_ns() < deadline_ns:
+                    uid_answer = reader.read(venue, BINANCE_UID_READ)
+                if clock.monotonic_ns() >= deadline_ns:
+                    problems.append("CHECK_DEADLINE")
+                    uid_answer = None
+                # A candidate is always a fresh full operation, never an active-resource cache.
+                permission = _signed_binance_uid(
+                    permission, permission_answer, uid_answer
+                ) or replace(permission, fingerprint=None)
+            if permission.outcome is not Outcome.OFF:
+                problems.append("PERMISSIONS_NOT_OFF")
+            if not permission.ip_bound:
+                problems.append("FIXED_IP_REQUIRED")
+            if permission.fingerprint is None:
+                problems.append("ACCOUNT_IDENTITY_UNPROVEN")
+            extra = check_activation_permissions(
+                venue, permission_answer.status, permission_answer.body, now_ns=self.now_ns()
+            )
+            problems.extend(extra.problems)
+            reported_expiry = extra.reported_expiry
+        for kind in (ReadKind.EQUITY, ReadKind.POSITIONS, ReadKind.PROTECT, ReadKind.LEVERAGE):
+            if clock.monotonic_ns() >= deadline_ns:
+                problems.append("CHECK_DEADLINE")
+                continue
+            answer = reader.read(venue, GUARD_READS[venue][kind])
+            if answer is None or answer.status not in _OK:
+                problems.append(kind.value + "_READ_FAILED")
+                continue
+            observed[kind] = answer
+            try:
+                if kind is ReadKind.EQUITY:
+                    parse_equity(venue, answer.body)
+                elif kind is ReadKind.POSITIONS:
+                    positions = parse_positions(venue, answer.body)
+                elif kind is ReadKind.PROTECT:
+                    uncertain: set[str] = set()
+                    candidate_stops = parse_protect(venue, answer.body, uncertain=uncertain)
+                    if any(
+                        not (order.reduce_only or order.whole)
+                        for orders in candidate_stops.values()
+                        for order in orders
+                    ):
+                        problems.append("CANDIDATE_ENTRY_OPEN")
+                    if uncertain:
+                        problems.append("CANDIDATE_PROTECTION_UNPROVEN")
+                else:
+                    parse_leverage(venue, answer.body)
+            except ViewError:
+                problems.append(kind.value + "_SCHEMA")
+        problems.extend(
+            self._candidate_orders(
+                venue,
+                reader,
+                clock=clock,
+                deadline_ns=deadline_ns,
+                protect_answer=observed.get(ReadKind.PROTECT),
+                positions=positions,
+            )
+        )
+        with self.runtime.locked():
+            mode_symbols = tuple(sorted(self.runtime.venues[venue].meta))
+        problems.extend(
+            check_account_modes(
+                venue,
+                reader,
+                permission_answer=permission_answer,
+                positions_answer=observed.get(ReadKind.POSITIONS),
+                clock=clock,
+                deadline_ns=deadline_ns,
+                symbols=mode_symbols,
+            )
+        )
+        with self.runtime.locked():
+            item = self.runtime.venues[venue]
+            active = {(row.symbol, row.side, row.qty) for row in item.positions.values()}
+            candidate = {(row.symbol, row.side, row.qty) for row in positions}
+            if candidate != active or any(row.symbol not in item.ours for row in positions):
+                problems.append("POSITION_RECONCILIATION")
+            held = self.held_positions(venue)
+        # The native star store can perform IO. Candidate coverage stays outside the lock.
+        if any(
+            self.b1.get((venue, symbol)) is None
+            or not has_whole_cover(
+                position, self.b1.star((venue, symbol)), candidate_stops.get(symbol, ())
+            )
+            for symbol, position in held.items()
+        ):
+            problems.append("CANDIDATE_PROTECTION_UNPROVEN")
+        problems.extend(self.key_safe_point(venue))
+        if clock.monotonic_ns() >= deadline_ns:
+            problems.append("CHECK_DEADLINE")
+        return KeyReadCheck(
+            permission, positions, tuple(dict.fromkeys(problems)), self.now_ns(), reported_expiry
+        )
+
     # --- time ----------------------------------------------------------------------------------
 
     def now_ns(self) -> int:
@@ -3428,6 +3779,50 @@ class GuardShell:
         except ViewError:
             self._record("VENUE_SCHEMA_DRIFT", Venue.KRAKEN)
 
+    def _active_permission_identity(
+        self, venue: Venue, answer: ReadAnswer, read: PermissionRead
+    ) -> PermissionRead:
+        if venue is not Venue.BINANCE or read.outcome not in {Outcome.ON, Outcome.OFF}:
+            return read
+        book = self.runtime.permissions
+        with self.runtime.locked():
+            baseline = book.baseline_identity(venue)
+            cached = book.cached_account_uid(
+                venue,
+                source=answer.signing_source,
+                generation=answer.signing_load_generation,
+                signing_fingerprint=answer.signing_fingerprint_sha256,
+            )
+        original_spki = (
+            baseline is not None
+            and baseline.startswith("key:sha256:")
+            and baseline == read.fingerprint
+        )
+        if cached is not None:
+            return read if original_spki else replace(read, fingerprint=cached)
+        # Exactly one fresh observation for a first/new actual loaded signer.
+        uid_answer = self.reader.read(venue, BINANCE_UID_READ)
+        bound = _signed_binance_uid(read, answer, uid_answer)
+        if bound is None or uid_answer is None:
+            with self.runtime.locked():
+                baseline = book.baseline_identity(venue)
+            # Preserve the original explicit public-SPKI alternative. A known account
+            # identity cannot be relabeled as a different account when this GET failed.
+            return (
+                replace(read, fingerprint=None)
+                if (baseline is not None and baseline.startswith("account:"))
+                else read
+            )
+        with self.runtime.locked():
+            book.remember_account_uid(
+                venue,
+                bound.fingerprint or "",
+                source=uid_answer.signing_source,
+                generation=uid_answer.signing_load_generation,
+                signing_fingerprint=uid_answer.signing_fingerprint_sha256,
+            )
+        return read if original_spki else bound
+
     def _permissions(self, venue: Venue, now: int) -> None:
         book = self.runtime.permissions
         with self.runtime.locked():
@@ -3435,22 +3830,27 @@ class GuardShell:
                 return
         row = PERMISSION_READS.get(venue)
         answer = None if row is None else self.reader.read(venue, row)
-        # Network I/O is outside the runtime lock. His approval can race this read;
+        # Both signed GETs stay outside the runtime lock. Approval can race them;
         # observe recomputes the match against the baseline actually committed.
-        with self.runtime.locked():
-            if answer is None:
-                book.failed_to_send(venue, now)
-                return
-            book.observe(
+        read = (
+            None
+            if answer is None
+            else self._active_permission_identity(
                 venue,
+                answer,
                 classify(
                     venue,
                     answer.status,
                     answer.body,
                     key_fingerprint_sha256=answer.signing_fingerprint_sha256,
                 ),
-                now,
             )
+        )
+        with self.runtime.locked():
+            if read is None:
+                book.failed_to_send(venue, now)
+                return
+            book.observe(venue, read, now)
 
     # --- B1 ------------------------------------------------------------------------------------
 

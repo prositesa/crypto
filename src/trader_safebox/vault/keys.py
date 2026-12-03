@@ -14,11 +14,12 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import re
 from dataclasses import dataclass
 from enum import StrEnum
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, Literal, NoReturn
 
 from trader_safebox.vault.errors import (
     InvalidApiKeyIdError,
@@ -30,7 +31,7 @@ from trader_safebox.vault.errors import (
     SecretNotFoundError,
     VaultGenerationChangedError,
 )
-from trader_safebox.vault.filevault import FileVault
+from trader_safebox.vault.filevault import CommitReceipt, FileVault
 from trader_safebox.vault.secret import Secret
 
 if TYPE_CHECKING:
@@ -384,6 +385,15 @@ class SigningKey(_NoExport):
         self._private.wipe()
 
 
+@dataclass(frozen=True, slots=True)
+class NativePublication:
+    """Observed original native publication DATA, including its verbatim no-op CAS receipt."""
+
+    relation_sha256: str
+    generation: int
+    receipt: CommitReceipt
+
+
 class KeyManager:
     """Actual isolated FileVault consumer; all creation/swap writes are atomic batches."""
 
@@ -573,6 +583,228 @@ class KeyManager:
             ),
             candidate.fingerprint_sha256,
             receipt.generation,
+        )
+
+    def generation(self) -> int:
+        """The original authenticated Vault CAS value, never approval."""
+        return self._vault.generation()
+
+    def active_kind(self, label: str) -> Literal["ASYMMETRIC", "HMAC"] | None:
+        """Observe only fixed active record names; signers still validate material."""
+        prefix = "key_" + validate_label(label) + "_"
+        names = set(self._vault.names(prefix))
+        active = {name for name in names if not name.endswith(_NEXT)}
+        active.discard(_name(label, "act", staged=False))
+        asymmetric = {_name(label, part, staged=False) for part in ("private", "meta")}
+        hmac_names = {_name(label, part, staged=False) for part in ("keyid", "secret")}
+        if not active:
+            return None
+        if active == asymmetric:
+            return "ASYMMETRIC"
+        if active in (hmac_names, hmac_names | {_name(label, "passphrase", staged=False)}):
+            return "HMAC"
+        raise KeyMismatchError("active key shape unavailable")
+
+    def pending_activation(self, label: str) -> str | None:
+        """Read the nonsecret original ledger-row SHA relation, not key material."""
+        name = _name(label, "act", staged=False)
+        try:
+            with self._vault.fetch(name) as value:
+                raw = value.reveal()
+        except SecretNotFoundError:
+            return None
+        try:
+            relation = raw.decode("ascii")
+        except UnicodeError:
+            raise KeyMismatchError("key activation relation unavailable") from None
+        if _FINGERPRINT.fullmatch(relation) is None:
+            raise KeyMismatchError("key activation relation unavailable")
+        return relation
+
+    def publish_activation(  # noqa: C901, PLR0912, PLR0915 -- One native CAS and its complete owned-buffer cleanup.
+        self,
+        label: str,
+        source: SigningKey | HmacSigningKey,
+        *,
+        intent_sha256: str,
+        expected_generation: int,
+    ) -> CommitReceipt:
+        """Publish checked material, retained old slots and a native-row relation together.
+
+        The relation is public consistency DATA, not a credential hash or authority.
+        The original Consent owner must supply the actual durable paired intent.
+        Native publication/cleanup uncertainty propagates without compensation.
+        """
+        if type(intent_sha256) is not str or _FINGERPRINT.fullmatch(intent_sha256) is None:
+            raise KeyMismatchError("key activation relation unavailable")
+        if type(expected_generation) is not int or self._vault.generation() != expected_generation:
+            raise VaultGenerationChangedError
+        if self.pending_activation(label) is not None:
+            raise KeyMismatchError("key activation pending")
+        prefix = "key_" + validate_label(label) + "_"
+        parts = ("private", "meta", "keyid", "secret", "passphrase")
+        known = {_name(label, part, staged=staged) for part in parts for staged in (False, True)}
+        names = set(self._vault.names(prefix))
+        if names - known:
+            raise KeyMismatchError("key activation shape unavailable")
+        old_kind = self.active_kind(label)
+        old_parts = (
+            ("private", "meta")
+            if old_kind == "ASYMMETRIC"
+            else tuple(
+                part
+                for part in ("keyid", "secret", "passphrase")
+                if _name(label, part, staged=False) in names
+            )
+        )
+        temporary: list[Secret] = []
+        stores: list[tuple[str, Secret]] = []
+        try:
+            old: dict[str, Secret] = {}
+            for part in old_parts:
+                value = self._vault.fetch(_name(label, part, staged=False))
+                temporary.append(value)
+                old[part] = value
+            if old_kind == "ASYMMETRIC":
+                _signature(
+                    old["private"], _record(old["meta"].reveal()), b"trader-sbox/key-pair-check/1"
+                )
+            candidate: dict[str, Secret]
+            if isinstance(source, SigningKey):
+                record = self._read_record(label, staged=True)
+                if (
+                    source.load_generation != expected_generation
+                    or record.fingerprint_sha256 != source.fingerprint_sha256
+                    or record.api_key_id != source.api_key_id
+                ):
+                    raise KeyMismatchError("checked key changed")
+                private = self._vault.fetch(_name(label, "private", staged=True))
+                temporary.append(private)
+                _signature(private, record, b"trader-sbox/key-pair-check/1")
+                metadata = Secret(record.encode())
+                temporary.append(metadata)
+                candidate = {"private": private, "meta": metadata}
+                allowed_next = {_name(label, part, staged=True) for part in candidate}
+            elif isinstance(source, HmacSigningKey):
+                source.sign(b"trader-sbox/key-pair-check/1")
+                key_id = Secret(source.api_key_id.encode("ascii"))
+                temporary.append(key_id)
+                secret = source._secret  # noqa: SLF001 -- Same native custody; borrow until physical retirement.
+                if label == "kraken":
+                    # The original native slot stores base64; its loader decodes exactly once.
+                    with secret.view() as window:
+                        encoded = base64.b64encode(window)
+                    secret = Secret(encoded)
+                    del encoded
+                    temporary.append(secret)
+                candidate = {"keyid": key_id, "secret": secret}
+                if source._passphrase is not None:  # noqa: SLF001 -- Same native vault custody.
+                    candidate["passphrase"] = source._passphrase  # noqa: SLF001 -- Same native vault custody.
+                allowed_next = set()
+            else:
+                raise KeyMismatchError("checked key unavailable")
+            if {name for name in names if name.endswith(_NEXT)} != allowed_next:
+                raise KeyMismatchError("key activation staged shape unavailable")
+            for part, value in candidate.items():
+                stores.append((_name(label, part, staged=False), value))
+            for part, value in old.items():
+                stores.append((_name(label, part, staged=True), value))
+            relation = Secret(intent_sha256.encode("ascii"))
+            temporary.append(relation)
+            stores.append((_name(label, "act", staged=False), relation))
+            retained = {name for name, _value in stores}
+            deletes = tuple(sorted(name for name in names if name not in retained))
+            return self._vault.batch(
+                expected_generation=expected_generation, stores=tuple(stores), deletes=deletes
+            )
+        finally:
+            for value in temporary:
+                value.wipe()
+
+    def reconcile_activation(
+        self,
+        label: str,
+        source: SigningKey | HmacSigningKey,
+        *,
+        intent_sha256: str,
+        expected_generation: int,
+    ) -> NativePublication:
+        """Confirm the checked current pair and exact relation through the original CAS.
+
+        A successful unchanged batch is an observation, never a fabricated
+        committed=True receipt. Fixed-probe signatures compare native held
+        material only; they are not stored, logged or used as account identity.
+        """
+        if (
+            type(intent_sha256) is not str
+            or _FINGERPRINT.fullmatch(intent_sha256) is None
+            or self.pending_activation(label) != intent_sha256
+        ):
+            raise KeyMismatchError("key activation relation unavailable")
+        if type(expected_generation) is not int or self.generation() != expected_generation:
+            raise VaultGenerationChangedError
+        native: SigningKey | HmacSigningKey
+        if isinstance(source, SigningKey):
+            native = self.signer(label)
+        elif isinstance(source, HmacSigningKey):
+            native = self.hmac_signer(
+                label, base64_secret=label == "kraken", require_passphrase=label == "okx"
+            )
+        else:
+            raise KeyMismatchError("checked key unavailable")
+        try:
+            if (
+                native.load_generation != expected_generation
+                or native.api_key_id != source.api_key_id
+            ):
+                raise KeyMismatchError("checked key changed")
+            if isinstance(native, SigningKey) and isinstance(source, SigningKey):
+                if native.fingerprint_sha256 != source.fingerprint_sha256:
+                    raise KeyMismatchError("checked key changed")
+            elif not hmac.compare_digest(
+                native.sign(b"trader-sbox/key-reconcile/1"),
+                source.sign(b"trader-sbox/key-reconcile/1"),
+            ):
+                raise KeyMismatchError("checked key changed")
+            # Original native empty batch validates generation under its own flock
+            # before the no-change return. Re-storing equal bytes would create a new
+            # native generation, so no stores/deletes belong to this observation.
+            receipt = self._vault.batch(
+                expected_generation=expected_generation, stores=(), deletes=()
+            )
+            return NativePublication(intent_sha256, receipt.generation, receipt)
+        finally:
+            native.close()
+
+    def finish_activation(
+        self, label: str, *, intent_sha256: str, expected_generation: int
+    ) -> CommitReceipt:
+        """Delete retained encrypted slots only after the owner's genuine durable ACK.
+
+        Cached native holders are not touched or relabelled. Their physical retirement
+        remains with the original IO owner. A relation alone is never an ACK.
+        """
+        if type(intent_sha256) is not str or _FINGERPRINT.fullmatch(intent_sha256) is None:
+            raise KeyMismatchError("key activation relation unavailable")
+        if self.pending_activation(label) != intent_sha256:
+            raise KeyMismatchError("key activation relation unavailable")
+        parts = ("private", "meta", "keyid", "secret", "passphrase")
+        deletes = tuple(_name(label, part, staged=True) for part in parts)
+        return self._vault.batch(
+            expected_generation=expected_generation,
+            stores=(),
+            deletes=(*deletes, _name(label, "act", staged=False)),
+        )
+
+    def discard_candidate(self, label: str, *, expected_generation: int) -> CommitReceipt:
+        """Cancel only staged names after physical candidate use has retired."""
+        if self.pending_activation(label) is not None:
+            raise KeyMismatchError("key activation pending")
+        parts = ("private", "meta", "keyid", "secret", "passphrase")
+        return self._vault.batch(
+            expected_generation=expected_generation,
+            stores=(),
+            deletes=tuple(_name(label, part, staged=True) for part in parts),
         )
 
     def hmac_signer(

@@ -56,6 +56,36 @@ sys.modules[spec.name] = module
 spec.loader.exec_module(module)
 module.e18_core_endpoints(socket.socket(fileno=int(sys.argv[1])), int(sys.argv[2]))
 """
+# One closed original SboxLink case at the existing real sbweb UID, never a role grant.
+FN16_CASE = "fn16-native-sbox-link"
+FN16_COOKIE = "synthetic-fn16-device-cookie"
+FN16_KEY_ID = "synthetic-candidate-bybit-key-id"
+_FN16_ACTIONS = frozenset(
+    {
+        "generate",
+        "submit",
+        "check",
+        "view",
+        "approve",
+        "activate",
+        "activate_timeout",
+        "cancel",
+    }
+)
+_FN16_CHILD_BOOTSTRAP = """import importlib.util, socket, sys
+from pathlib import Path
+root = Path('/run/si5-e18-tool-fixture/inputs')
+sys.path[:0] = [
+    str(root / 'code/src'), str(root / 'code'),
+    str(root / 'venv/lib/python3.14/site-packages'),
+]
+path = root / 'code/scripts/linux_uid_peer_fixture.py'
+spec = importlib.util.spec_from_file_location('_fn16_original_uid_fixture', path)
+module = importlib.util.module_from_spec(spec)
+sys.modules[spec.name] = module
+spec.loader.exec_module(module)
+module.fn16_sbox_link_child(socket.socket(fileno=int(sys.argv[1])), sys.argv[2])
+"""
 UIDS = frozenset(
     {
         0,
@@ -432,6 +462,169 @@ def start_sender(
         return Sender(stream)
 
 
+def validate_fn16_plan(value: Mapping[str, object]) -> str:
+    """Only the declared abstract native test endpoint; no caller code, cookie or UID."""
+    _require(set(value) == {"case", "address"} and value["case"] == FN16_CASE)
+    address = value["address"]
+    _require(type(address) is str)
+    address = cast("str", address)
+    _require(_TARGET.fullmatch(address) is not None)
+    return address
+
+
+class Fn16SboxLink:
+    """Owned control only; every action uses actual SboxLink and an actual UID1012 socket."""
+
+    def __init__(self, stream: socket.socket) -> None:
+        self.stream = stream
+        self.pid: int | None = None
+
+    def ready(self) -> int:
+        value = _receive(self.stream)
+        _require(set(value) == {"case", "pid", "ready"} and value["case"] == FN16_CASE)
+        _require(value["ready"] is True)
+        pid = _integer(value["pid"], 2**31 - 1)
+        _require(pid > 0)
+        self.pid = pid
+        return pid
+
+    def action(self, name: str) -> Mapping[str, object] | None:
+        _require(name in _FN16_ACTIONS and self.pid is not None)
+        _send(self.stream, {"action": name})
+        value = _receive(self.stream)
+        _require(set(value) == {"action", "answer"} and value["action"] == name)
+        answer = value["answer"]
+        _require(answer is None or isinstance(answer, dict))
+        return cast("dict[str, object] | None", answer)
+
+    def close(self) -> None:
+        try:
+            if self.pid is not None:
+                _send(self.stream, {"action": "stop"})
+                value = _receive(self.stream)
+                _require(value == {"pid": self.pid, "exit": 0})
+                self.pid = None
+        finally:
+            self.stream.close()
+
+
+def start_fn16_sbox_link(address: str) -> Fn16SboxLink:
+    """The existing Root broker, fixed caller UID1000 and fixed sbweb child case."""
+    directory = CONTROL_DIR.lstat()
+    endpoint = CONTROL_PATH.lstat()
+    _require(stat.S_ISDIR(directory.st_mode) and not CONTROL_DIR.is_symlink())
+    _require(
+        (directory.st_uid, directory.st_gid, stat.S_IMODE(directory.st_mode)) == (0, 1000, 0o710)
+    )
+    _require(
+        stat.S_ISSOCK(endpoint.st_mode) and not CONTROL_PATH.is_symlink() and endpoint.st_nlink == 1
+    )
+    _require(
+        (endpoint.st_uid, endpoint.st_gid, stat.S_IMODE(endpoint.st_mode)) == (1000, 1000, 0o600)
+    )
+    plan = {"case": FN16_CASE, "address": address}
+    validate_fn16_plan(plan)
+    stream = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    stream.settimeout(MAX_CHILD_SECONDS)
+    try:
+        stream.connect(str(CONTROL_PATH))
+        pid, uid, gid = _credentials(stream)
+        _require(pid > 0 and uid == gid == 0)
+        _send(stream, plan)
+    except BaseException:
+        stream.close()
+        raise
+    return Fn16SboxLink(stream)
+
+
+def fn16_sbox_link_child(control: socket.socket, address: str) -> None:
+    """Fixed immutable fixture entry after the actual UID1012 transition."""
+    import asyncio  # noqa: PLC0415 -- No product import in the Root broker.
+
+    from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS  # noqa: PLC0415 -- Immutable captured test wait.
+
+    from trader_safebox.approve.web import CALL_S, SboxLink, unix_connector  # noqa: PLC0415 -- Actual original client only in this fixed unprivileged child.
+
+    _require(_TARGET.fullmatch(address) is not None)
+    _require(os.getresuid() == os.getresgid() == (1012, 1012, 1012) and not os.getgroups())
+    # Rebind Python timeout after the original exec FD transfer.
+    control.settimeout(MAX_CHILD_SECONDS)
+    _send(control, {"case": FN16_CASE, "pid": os.getpid(), "ready": True})
+    requests: dict[str, tuple[str, dict[str, object]]] = {
+        "generate": ("key.generate", {"v": "BYBIT"}),
+        "submit": ("key.submit", {"v": "BYBIT", "key_id": FN16_KEY_ID}),
+        "check": ("key.check", {"v": "BYBIT"}),
+        "view": ("view", {"section": "venue", "v": "BYBIT"}),
+        "approve": ("account.approve", {"v": "BYBIT", "fingerprint": "account:12345"}),
+        "activate": ("key.activate", {"v": "BYBIT"}),
+        "activate_timeout": ("key.activate", {"v": "BYBIT"}),
+        "cancel": ("key.cancel", {"v": "BYBIT"}),
+    }
+    while True:
+        value = _receive(control)
+        _require(set(value) == {"action"} and type(value["action"]) is str)
+        action = cast("str", value["action"])
+        if action == "stop":
+            return
+        _require(action in _FN16_ACTIONS)
+        verb, args = requests[action]
+        # The short wait is the timeout subject; the functional wait is canonical DATA.
+        wait = CALL_S if action == "activate_timeout" else FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+        client = SboxLink(unix_connector(address), deadline_s=wait, key_operation_wait_s=wait)
+        answer = asyncio.run(client.ask(verb, {"args": args, "cookie": FN16_COOKIE}))
+        _send(control, {"action": action, "answer": None if answer is None else dict(answer)})
+
+
+def _fn16_child(control: socket.socket, address: str) -> None:
+    code = 31
+    try:
+        for signum in (signal.SIGTERM, signal.SIGINT, signal.SIGALRM):
+            signal.signal(signum, signal.SIG_DFL)
+        signal.alarm(MAX_CHILD_SECONDS)
+        _close_inherited(control.fileno())
+        os.setgroups([])
+        os.setresgid(1012, 1012, 1012)
+        os.setresuid(1012, 1012, 1012)
+        _require(os.getresuid() == os.getresgid() == (1012, 1012, 1012) and not os.getgroups())
+        os.set_inheritable(control.fileno(), True)  # noqa: FBT003 -- Original positional FD API.
+        os.execve(  # noqa: S606 -- Fixed Root system Python and fixed immutable fixture source.
+            "/usr/local/bin/python3.14",
+            [
+                "/usr/local/bin/python3.14",
+                "-I",
+                "-S",
+                "-B",
+                "-c",
+                _FN16_CHILD_BOOTSTRAP,
+                str(control.fileno()),
+                address,
+            ],
+            {"PATH": "/usr/local/bin:/usr/bin:/bin", "HOME": "/", "LANG": "C.UTF-8"},
+        )
+    finally:
+        os._exit(code)
+
+
+def _start_fn16_child(
+    stream: socket.socket, address: str, children: dict[int, socket.socket]
+) -> None:
+    stopped = {signal.SIGTERM, signal.SIGINT, signal.SIGALRM}
+    previous = signal.pthread_sigmask(signal.SIG_BLOCK, stopped)
+    child: int | None = None
+    try:
+        child = os.fork()
+        if child == 0:
+            for signum in stopped:
+                signal.signal(signum, signal.SIG_DFL)
+            signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+            _fn16_child(stream, address)
+        # Same original fork-to-registration interval; broker still owns actual waitpid.
+        children[child] = stream
+    finally:
+        if child != 0:
+            signal.pthread_sigmask(signal.SIG_SETMASK, previous)
+
+
 def _close_inherited(control_fd: int) -> None:
     for entry in Path("/proc/self/fd").iterdir():
         fd = int(entry.name)
@@ -804,6 +997,9 @@ def _start_child(
         document = _receive(stream)
         if document == {"case": E18_CASE}:
             _start_e18_child(stream, children, namespaces)
+            return
+        if document.get("case") == FN16_CASE:
+            _start_fn16_child(stream, validate_fn16_plan(document), children)
             return
         plan = validate_plan(document)
         if _FILESYSTEM_TARGET.fullmatch(plan.address) is not None:

@@ -44,6 +44,7 @@ from trader.sys.service.admin_reads import IntegrityObserver, SchemaReads, Store
 from trader.sys.service.admin_wiring import StoreControlAudit
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.native_risk_reads import NativeRiskReads
+from trader.sys.service.promotion_reads import original_promotion_catalogue
 from trader.sys.service.retained_job import RetainedJob
 from trader.sys.service.risk_wiring import DurableRiskPublication
 from trader.sys.service.runtime_inputs import RuntimeInputsPendingError
@@ -582,7 +583,8 @@ class AdminServerFactory:
         *,
         settings: Settings | None = None,
         bootstrap: ProductionExecutionBootstrap | None = None,
-        promotion_catalogue_factory: PromotionCatalogueFactory | None = None,
+        promotion_catalogue_factory: PromotionCatalogueFactory
+        | None = original_promotion_catalogue,
     ) -> None:
         if type(store) is not ExecutionStoreRuntime:
             raise ValueError("Admin server factory needs the actual execution Store runtime")

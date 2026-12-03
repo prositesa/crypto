@@ -2657,17 +2657,25 @@ def _installed_registry(k: Kernel) -> bytes:  # noqa: C901, PLR0912, PLR0915 -- 
 
 
 def _channel_bytes(
-    *, write_status: bool, extended: bool = False, session_liveness: bool = False
+    *,
+    write_status: bool,
+    extended: bool = False,
+    session_liveness: bool = False,
+    mail: bool = False,
 ) -> bytes:
     if extended and not write_status:
         raise ValueError("extended policy requires write.status")
     if session_liveness and not extended:
         raise ValueError("session liveness requires extended policy")
+    if mail and not extended:
+        raise ValueError("mail requires extended policy")
     return (
         json.dumps(
             {
                 "format": (
-                    "trader.sbox-channel.policy.v4"
+                    "trader.sbox-channel.policy.v5"
+                    if mail
+                    else "trader.sbox-channel.policy.v4"
                     if session_liveness
                     else "trader.sbox-channel.policy.v3"
                     if extended
@@ -2692,6 +2700,7 @@ def _channel_bytes(
                         "ceilings.get",
                     ]
                     + (["stream.session"] if session_liveness else [])
+                    + (["mail.send"] if mail else [])
                     if extended
                     else ["gate.read", "stream.attach", "write.status"]
                     if write_status
@@ -2711,7 +2720,12 @@ _STATUS_CHANNEL_BYTES: Final = _channel_bytes(write_status=True)
 _SESSION_CHANNEL_BYTES: Final = _channel_bytes(
     write_status=True, extended=True, session_liveness=True
 )
-_CHANNEL_BYTES: Final = _EXTENDED_CHANNEL_BYTES
+_MAIL_CHANNEL_BYTES: Final = _channel_bytes(write_status=True, extended=True, mail=True)
+_SESSION_MAIL_CHANNEL_BYTES: Final = _channel_bytes(
+    write_status=True, extended=True, session_liveness=True, mail=True
+)
+# This carrier publishes its supported v3 purposes plus mail, without stream.session.
+_CHANNEL_BYTES: Final = _MAIL_CHANNEL_BYTES
 _LEGACY_CHANNEL_BYTES: Final = _channel_bytes(write_status=False)
 
 
@@ -3087,7 +3101,9 @@ class _ImageChannelPolicy:
                 or raw
                 not in (
                     _CHANNEL_BYTES,
+                    _SESSION_MAIL_CHANNEL_BYTES,
                     _SESSION_CHANNEL_BYTES,
+                    _EXTENDED_CHANNEL_BYTES,
                     _STATUS_CHANNEL_BYTES,
                     _LEGACY_CHANNEL_BYTES,
                 )

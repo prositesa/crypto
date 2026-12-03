@@ -62,7 +62,9 @@ def native_account_factory(
         parent.mkdir(mode=0o700)
         monkeypatch.setattr(composition, "EMERGENCY_DIRECTORY", parent / "absent")
         bootstrap = ProductionExecutionBootstrap(settings, store)
-        factory = composition.AdminServerFactory(store, settings=settings, bootstrap=bootstrap)
+        factory = composition.AdminServerFactory(
+            store, settings=settings, bootstrap=bootstrap, promotion_catalogue_factory=None
+        )
         yield store, bootstrap, factory
     finally:
         store.close()

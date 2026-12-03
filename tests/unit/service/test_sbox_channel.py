@@ -617,3 +617,107 @@ def test_registry_codec_does_not_coerce_proof_hash_or_row_fields(mutation: str) 
     else:
         rows[0]["endpoint_id"] = True
     assert sbox_channel._registry_bytes(canonical_bytes(document) + b"\n") is None
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        sbox_channel._LEGACY_POLICY,
+        sbox_channel._STATUS_POLICY,
+        sbox_channel._EXTENDED_POLICY,
+        sbox_channel._SESSION_POLICY,
+    ],
+)
+def test_mail_cannot_borrow_an_original_read_publication(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, raw: bytes
+) -> None:
+    """Public callback DATA exercises the real profile owner, not installed IMAGE custody."""
+    clock = SystemClock()
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda: raw)
+    metadata = NativeImageChannelProfile(settings_at(tmp_path), clock)
+    read_opener = NativeReadOpener(clock, profile_source=metadata, purpose="gate.read")
+    reader = SboxGateReader(read_opener, clock)
+    opener = NativeReadOpener(
+        clock, profile_source=metadata, purpose="mail.send", nonprotective_reader=reader
+    )
+
+    async def scenario() -> None:
+        try:
+            horizon = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            assert await metadata.channel_profile(deadline_ns=horizon) is not None
+            assert await metadata.channel_profile(deadline_ns=horizon, purpose="mail.send") is None
+            with pytest.raises(VerbRefusedError, match="SBOX_IMAGE_PROFILE_UNAVAILABLE"):
+                await opener.open(deadline_ns=horizon)
+            assert not opener._links
+            assert not opener._opening
+        finally:
+            await opener.close()
+            await read_opener.close()
+            await metadata.close()
+        assert opener.release_ready
+        assert metadata.release_ready
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("session_liveness", [False, True])
+def test_mail_profile_consumes_only_its_exact_published_purpose(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, *, session_liveness: bool
+) -> None:
+    clock = SystemClock()
+    raw = (
+        canonical_bytes(
+            sbox_channel._policy_body(extended=True, session_liveness=session_liveness, mail=True)
+        )
+        + b"\n"
+    )
+    monkeypatch.setattr(sbox_channel, "_fixed_policy_read", lambda: raw)
+    metadata = NativeImageChannelProfile(settings_at(tmp_path), clock)
+
+    async def scenario() -> None:
+        try:
+            horizon = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+            current = await metadata.channel_profile(deadline_ns=horizon, purpose="mail.send")
+            assert current is not None
+            assert current.peer_pin == ImagePeerPin(PeerMode.UID, 1010)
+            assert current.limits is not None
+            assert current.limits.reply_cap_bytes == 65_536
+            assert not sbox_channel._policy_bytes(raw, purpose="gate.write")
+            assert not sbox_channel._policy_bytes(raw + b" ", purpose="mail.send")
+        finally:
+            await metadata.close()
+        assert metadata.release_ready
+
+    asyncio.run(scenario())
+
+
+def test_mail_opener_refuses_a_caller_created_profile_before_connecting() -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        entered, release = asyncio.Event(), asyncio.Event()
+        data = ProfileData(entered, release)
+        read_opener = NativeReadOpener(clock, profile_source=data, purpose="gate.read")
+        reader = SboxGateReader(read_opener, clock)
+        opener = NativeReadOpener(
+            clock, profile_source=data, purpose="mail.send", nonprotective_reader=reader
+        )
+        try:
+            with pytest.raises(VerbRefusedError, match="SBOX_IMAGE_PROFILE_UNAVAILABLE"):
+                await opener.open(
+                    deadline_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                )
+            assert data.calls == 0
+            assert not entered.is_set()
+            assert not opener._links
+        finally:
+            await opener.close()
+            await read_opener.close()
+        assert opener.release_ready
+        assert reader.connections == 0
+
+    asyncio.run(scenario())
+
+
+def test_mail_opener_requires_the_services_actual_nonprotective_reader() -> None:
+    with pytest.raises(VerbRefusedError, match="SBOX_MAIL_ADMISSION_REQUIRED"):
+        NativeReadOpener(SystemClock(), profile_source=None, purpose="mail.send")

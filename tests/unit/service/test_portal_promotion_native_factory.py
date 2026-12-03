@@ -1,8 +1,9 @@
 """Real native catalogue registration, factory, Unix read and paired HTTP DATA.
 
-Original RuleVersion/set publication and strategy registration use their Core
-FULL repositories. The explicit frame-sized TEST allocation grants no production
-resource, current promotion stage, HUMAN approval, PAPER effect or installed UID.
+Original RuleVersion/set publication and strategy registration are fixture DATA
+through their Core FULL repositories. Metadata reads use the real Core default
+factory and its same-owner repositories. Registration's explicit allocation is
+TEST DATA; no current stage, HUMAN approval, PAPER effect or installed UID is proven.
 Kernel peer checks and paired admission remain the original implementations.
 """
 
@@ -33,6 +34,7 @@ from trader.store.repos.promotion import PromotionRepository
 from trader.store.repos.strategy import StrategyRepository
 from trader.sys.service import admin_composition as composition
 from trader.sys.service import server
+from trader.sys.service.promotion_reads import original_promotion_catalogue
 from trader_domain import admin_wire
 from trader_domain.candles import Timeframe
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256
@@ -111,18 +113,6 @@ def test_original_native_factory_registration_reaches_unix_and_paired_http(  # n
     )
     manifest = genesis()
     _publish(owner, manifest, (rule,))
-    constructed: list[OriginalPromotionCatalogue] = []
-    captured: list[WriterThread] = []
-
-    def native_catalogue(writer: WriterThread) -> OriginalPromotionCatalogue:
-        assert writer is owner is store.core_writer
-        assert writer.clock is store.clock
-        # Explicit functional TEST memory allocation, never a production H/default.
-        registrar = StrategyRepository(writer, max_definition_bytes=MAX_FRAME_BYTES)
-        source = OriginalPromotionCatalogue(PromotionRepository(writer, strategies=registrar))
-        captured.append(writer)
-        constructed.append(source)
-        return source
 
     async def scenario() -> None:  # noqa: PLR0915 -- Hold actual concrete owners through transport and retirement.
         definition = _definition(rule)
@@ -140,8 +130,8 @@ def test_original_native_factory_registration_reaches_unix_and_paired_http(  # n
             store,
             settings=template._settings,
             bootstrap=bootstrap,
-            promotion_catalogue_factory=native_catalogue,
         )
+        assert factory._promotion_catalogue_factory is original_promotion_catalogue
         async with reads.http_data(tmp_path, monkeypatch) as value:
             await value.native.service.close()
             uid = os.geteuid()
@@ -174,11 +164,18 @@ def test_original_native_factory_registration_reaches_unix_and_paired_http(  # n
                 assert type(lifetime) is composition._AdminLifetime
                 try:
                     await asyncio.shield(lifetime._startup)
-                    assert captured == [owner]
-                    (source,) = constructed
                     dispatcher = lifetime._promotion
                     assert type(dispatcher) is promotion_api.PortalPromotionDispatcher
-                    assert dispatcher._api._port is source
+                    source = dispatcher._api._port
+                    assert type(source) is OriginalPromotionCatalogue
+                    assert lifetime._promotion_factory is original_promotion_catalogue
+                    assert type(source.repository) is PromotionRepository
+                    assert source.repository.owner is owner is store.core_writer
+                    registrar = source.repository.strategies
+                    assert type(registrar) is StrategyRepository
+                    assert registrar.owner is owner
+                    assert registrar.clock is source.repository.clock
+                    assert registrar.max_definition_bytes == MAX_FRAME_BYTES
                     assert source.repository.clock is dispatcher._api.clock is store.clock
                     assert dispatcher._wait_ns == FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
                     assert lifetime._writer is owner

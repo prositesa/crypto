@@ -62,6 +62,7 @@ from trader.store.repos.risk_publication import RiskPublicationRepository
 from trader.store.runtime import ExecutionStoreRuntime
 from trader.sys.service import paper_service
 from trader.sys.service.gate_timeouts import GateTimeouts
+from trader.sys.service.native_mail import MailResult, MailSubmissionError, NativeMailClient
 from trader.sys.service.oms_runtime import AsyncOmsRuntime, ExecutionFactory, ExecutionInputs
 from trader.sys.service.operating_reader import NativeOperatingReader
 from trader.sys.service.paper_processing_waits import paper_startup_wait_ms
@@ -227,7 +228,7 @@ class ProductionExecutionBootstrap:
     retained jobs keep borrowed Store/transports until actual worker completion.
     """
 
-    def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:
+    def __init__(self, settings: Settings, store: ExecutionStoreRuntime) -> None:  # noqa: PLR0915 -- One production owner retains its actual ports.
         if type(settings) is not Settings or type(store) is not ExecutionStoreRuntime:
             raise TypeError("NATIVE_EXECUTION_BOOTSTRAP_OWNERS_REQUIRED")
         self._settings, self._store, self._clock = settings, store, store.clock
@@ -262,6 +263,14 @@ class ProductionExecutionBootstrap:
             status_opener=self._status_opener,
             charter_opener=self._charter_opener,
         )
+        self._mail_opener = NativeReadOpener(
+            store.clock,
+            profile_source=self._profile,
+            purpose="mail.send",
+            nonprotective_reader=self.reads,
+        )
+        self.mail = NativeMailClient(self._mail_opener, store.clock)
+        self._mail_retirement_result: MailResult | None = None
         self.streams = StreamHub(self._stream_opener, store.clock)
         self._preflight_job: RetainedJob[NativePreflight] | None = None
         self._preflight_result: NativePreflight | None = None
@@ -958,13 +967,19 @@ class ProductionExecutionBootstrap:
     def revoke(self) -> None:
         self._tool_closed = True
         self._closed = True
+        self.mail.revoke()
         self._wake_paper_passive_wait()
         if self._configuration is not None:
             self._configuration.close()
         if self.inputs is not None:
             self.inputs.revoke()
 
-    async def _reap(self) -> None:  # noqa: C901 -- One owned SIM/PAPER/native retirement retains each independent physical failure.
+    @property
+    def mail_retirement_result(self) -> MailResult | None:
+        """The exact queue observation collected at retirement; never SMTP delivery."""
+        return self._mail_retirement_result
+
+    async def _reap(self) -> None:  # noqa: C901, PLR0912 -- One owned SIM/PAPER/mail/native retirement retains each independent physical failure.
         self.revoke()
         failures: list[BaseException] = []
         if self._tool_simulation is not None:
@@ -980,6 +995,13 @@ class ProductionExecutionBootstrap:
         except BaseException as error:  # noqa: BLE001 -- Retain native lane debt while retiring independent channels.
             failures.append(error)
         self.streams.close()
+        try:
+            self._mail_retirement_result = await self.mail.close()
+        except MailSubmissionError as error:
+            self._mail_retirement_result = error.result
+            failures.append(error)
+        except BaseException as error:  # noqa: BLE001 -- Keep the exact mail result and physical cleanup debt.
+            failures.append(error)
         for owner in self._registries.values():
             try:
                 await owner.close()
@@ -990,6 +1012,7 @@ class ProductionExecutionBootstrap:
             self._read_opener,
             self._status_opener,
             self._charter_opener,
+            self._mail_opener,
         ):
             try:
                 await channel.close()
@@ -1036,6 +1059,8 @@ class ProductionExecutionBootstrap:
                 job is None or job.physical_reaped
                 for job in (self._restore, self._inputs_job, self._preflight_job)
             )
+            and self.mail.release_ready
+            and self._mail_opener.release_ready
             and self._read_opener.release_ready
             and self._status_opener.release_ready
             and self._charter_opener.release_ready

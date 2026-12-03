@@ -185,14 +185,14 @@ def test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash(
         assert original.publication.packet.major.quorum_max_hours == Decimal(72)
         assert await repo.current(member=member, deadline_ns=_deadline(runtime)) == updated
         # The real native storage/pin fixture exercises the original LR44
-        # reducer. Its integer pin must win over the raw Decimal active value.
+        # reducer. Its original WHOLE Decimal pin wins over the raw active value.
         await _hold(
             runtime,
             member,
             "storage:monitor-major:pin",
             pin=DemotionPin(
                 "policy:monitor-major-pin",
-                {"promo.demote.aal.max_hours": 48},
+                {"promo.demote.aal.max_hours": Decimal(48)},
                 100,
                 10_000,
             ),
@@ -208,7 +208,7 @@ def test_actual_p16_policy_change_is_not_replaced_with_old_registered_hash(
         active = {entry.key: entry.native() for entry in current.active_values}
         producer = {entry.key: entry.native() for entry in current.producer_values}
         assert active["promo.demote.aal.max_hours"] == Decimal(96)
-        assert type(producer["promo.demote.aal.max_hours"]) is int
+        assert type(producer["promo.demote.aal.max_hours"]) is Decimal
         assert producer["promo.demote.aal.max_hours"] == 48
         pinned = await publish(runtime, repo, pinned_policy, member, "source:monitor-policy:pinned")
         assert pinned.publication.packet.major.quorum_max_hours == Decimal(48)
@@ -606,7 +606,7 @@ def test_expired_completed_replay_preserves_parent_callback_and_native_resource_
     ("execution", "quorum", "quality", "exponents"),
     [
         (30, 72, 12, (0, 0, 0)),
-        (Decimal("30.000"), Decimal("72.00"), Decimal("12.0000"), (-3, -2, -4)),
+        (Decimal("30.000"), Decimal("72.00"), Decimal("12.0000"), (0, 0, 0)),
     ],
 )
 def test_explicit_native_major_duration_data_retains_exact_values_and_quantum(
@@ -615,15 +615,17 @@ def test_explicit_native_major_duration_data_retains_exact_values_and_quantum(
     quality: int | Decimal,
     exponents: tuple[int, int, int],
 ) -> None:
-    """UNITDATA projection only; this publishes no native current-policy source."""
-    policy = major_policy_from_native_entries(
-        (
-            PolicyEntry.of("promo.demote.exec_incidents.window_days", execution),
-            PolicyEntry.of("promo.demote.aal.max_hours", quorum),
-            PolicyEntry.of("promo.demote.dq.max_hours", quality),
-        ),
-        policy_hash="a" * 64,
+    """UNITDATA; the original PolicyEntry canonicalizes presentation quantum first."""
+    entries = (
+        PolicyEntry.of("promo.demote.exec_incidents.window_days", execution),
+        PolicyEntry.of("promo.demote.aal.max_hours", quorum),
+        PolicyEntry.of("promo.demote.dq.max_hours", quality),
     )
+    if type(execution) is Decimal:
+        # This is the original canonical JSON boundary, before the adapter.
+        assert tuple(entry.value for entry in entries) == ("30", "72", "12")
+        assert tuple(entry.native() for entry in entries) == (Decimal(30), Decimal(72), Decimal(12))
+    policy = major_policy_from_native_entries(entries, policy_hash="a" * 64)
     assert policy.execution_window_days == Decimal(30)
     assert policy.quorum_max_hours == Decimal(72)
     assert policy.dq_max_hours == Decimal(12)

@@ -12,6 +12,7 @@ import pytest
 
 from tests.safebox.test_unrestored_root_runtime import maintenance
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from trader_safebox.gate.server import ListenerRetirementError
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -69,9 +70,9 @@ def test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt(  # noq
         assert entered.wait(_WAIT)
         listener._socket = CloseAfterEffect(original_socket)  # type: ignore[assignment]  # One test-owned fault after real close.
 
-        with pytest.raises(OSError, match="public retained socket close debt") as first:
+        with pytest.raises(ListenerRetirementError) as first:
             listener.stop()
-        assert first.value is primary
+        assert first.value.exceptions == (primary,)  # The original leaf object (identity).
         assert calls == [1]
         assert original_socket.fileno() == -1
         assert not worker.is_alive()
@@ -79,9 +80,9 @@ def test_maintenance_repeated_stop_retains_the_same_uncertain_close_debt(  # noq
         assert path.stat().st_ino == inode
         os.fstat(owner.lock)
 
-        with pytest.raises(OSError, match="public retained socket close debt") as second:
+        with pytest.raises(ListenerRetirementError) as second:
             listener.stop()
-        assert second.value is primary
+        assert second.value.exceptions == (primary,)  # The same retained leaf, never re-closed.
         assert calls == [1]
         assert original_fd >= 0
         assert path.stat().st_ino == inode

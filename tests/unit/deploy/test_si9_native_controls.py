@@ -1188,7 +1188,8 @@ def _module_literal(path: Path, name: str) -> object:
 
 
 def test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bound() -> None:
-    """Static DATA: the oracle's uids/FD7/words follow the IMAGE literals; no native fact."""
+    """Static DATA: the oracle's FD7/words follow the IMAGE literals and the kernel keeps no Part B
+    service row; no native fact."""
     owner = ROOT / "deploy/router/adv12_keyowner.py"
     assert _module_literal(owner, "SBGK_UID") == 1011
     assert _module_literal(owner, "BENCH_UID") == 1210
@@ -1209,7 +1210,12 @@ def test_native_literals_follow_the_kernel_and_owner_rows_and_fit_the_receipt_bo
         for key, value in zip(rows.keys, rows.values, strict=True)
         if isinstance(key, ast.Constant) and isinstance(value, ast.Constant)
     }
-    assert (literal["sbox"], literal["sbgk"], literal["bench"]) == (1010, 1011, 1210)
+    # P6S-16 (1a2c2d1983) removed Part B: the kernel declares no sbgk 1011 or bench 1210 row and
+    # the IMAGE has no such user. The oracle's 1011/1210 observers below therefore follow no IMAGE
+    # row; the ADV-12 native case retires with route B (P6S-18, after P6S-27).
+    assert literal["sbox"] == 1010
+    assert "sbgk" not in literal
+    assert "bench" not in literal
     observations = _oracle_literals()
     assert tuple(sorted(observations)) == _CONTROLS
     assert observations["C-SB-ADV12-1"]["observers"]["1011"] == ["OK", "OK", "EACCES", "EACCES"]

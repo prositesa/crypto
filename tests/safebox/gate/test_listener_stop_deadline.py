@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 from tests.safebox.gate.fakes import Events
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from trader_safebox.gate.server import Listener, ServerError
+from trader_safebox.gate.server import Listener, ListenerRetirementError, ServerError
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -89,7 +89,12 @@ def test_second_actual_worker_does_not_renew_original_stop_deadline(  # noqa: C9
         stopper.join(_WAIT)
         assert not stopper.is_alive()
         assert len(stop_errors) == 1
-        assert isinstance(stop_errors[0], ServerError)
+        retirement = stop_errors[0]
+        assert isinstance(retirement, ListenerRetirementError)
+        # The original leaf: both live workers outlived the one original deadline.
+        assert [(type(leaf), str(leaf)) for leaf in retirement.exceptions] == [
+            (ServerError, "listener retirement unconfirmed")
+        ]
         assert len(deadline) == 1
         assert second_timeouts == [0.0]
         assert all(worker.is_alive() for worker in workers)

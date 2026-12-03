@@ -25,7 +25,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader_safebox import wire
 from trader_safebox.gate.attest import AttestStore, Receiver
 from trader_safebox.gate.rootsock import serve_table
-from trader_safebox.gate.server import Listener, ServerError
+from trader_safebox.gate.server import Listener, ListenerRetirementError, ServerError
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -323,8 +323,12 @@ def test_stop_refuses_live_worker_after_its_original_join_budget() -> None:
         listener._spawn(lease)
         thread = listener._live[lease]
         assert entered.wait(_WAIT)
-        with pytest.raises(ServerError, match="listener retirement unconfirmed"):
+        with pytest.raises(ListenerRetirementError) as caught:
             listener.stop()
+        # The original leaf: the live worker outlived its join budget.
+        assert [(type(leaf), str(leaf)) for leaf in caught.value.exceptions] == [
+            (ServerError, "listener retirement unconfirmed")
+        ]
         assert lease.stopped
         assert not lease.closed
         assert thread.is_alive()

@@ -15,7 +15,12 @@ import pytest
 
 from tests.safebox.gate.fakes import Events
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
-from trader_safebox.gate.server import HANDSHAKE_SLOTS, Listener, ServerError
+from trader_safebox.gate.server import (
+    HANDSHAKE_SLOTS,
+    Listener,
+    ListenerRetirementError,
+    ServerError,
+)
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -25,6 +30,13 @@ if TYPE_CHECKING:
     from trader_safebox.gate.admission import AcceptedConnection
 
 _WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+_UNCONFIRMED = (ServerError, "listener retirement unconfirmed")
+
+
+def retirement_leaves(error: BaseException | None) -> list[tuple[type[BaseException], str]]:
+    """The exact type and text of each original leaf a listener stop wrapped."""
+    assert isinstance(error, ListenerRetirementError)
+    return [(type(leaf), str(leaf)) for leaf in error.exceptions]
 
 
 def join(thread: threading.Thread) -> None:
@@ -91,7 +103,7 @@ def test_stop_cannot_report_clean_while_a_handshake_can_still_spawn(
         stopper = stopping(listener, results)
         join(stopper)
         assert len(results) == 1
-        assert isinstance(results[0], ServerError)
+        assert retirement_leaves(results[0]) == [_UNCONFIRMED]
         assert handshakes[0].is_alive()
     finally:
         release.set()
@@ -111,7 +123,7 @@ def test_stop_cannot_report_clean_while_a_handshake_can_still_spawn(
     assert listener.connection_count == 0
 
 
-def test_stop_handles_worker_registered_before_its_real_start(  # noqa: PLR0915 -- Own both real worker/start lifetimes.
+def test_stop_handles_worker_registered_before_its_real_start(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     entered, release, handled = threading.Event(), threading.Event(), threading.Event()
@@ -149,8 +161,8 @@ def test_stop_handles_worker_registered_before_its_real_start(  # noqa: PLR0915 
         stopper = stopping(listener, results)
         join(stopper)
         assert len(results) == 1
-        assert isinstance(results[0], ServerError)
-        assert not isinstance(results[0], RuntimeError)
+        # Exactly the unconfirmed leaf: never a RuntimeError of joining the unstarted worker.
+        assert retirement_leaves(results[0]) == [_UNCONFIRMED]
     finally:
         release.set()
         if spawner.ident is not None:
@@ -192,8 +204,9 @@ def test_root_maintenance_retains_owner_while_worker_is_unretired(tmp_path: Path
         listener._spawn(lease)
         worker = listener._live[lease]
         assert entered.wait(_WAIT)
-        with pytest.raises(ServerError, match="listener retirement unconfirmed"):
+        with pytest.raises(ListenerRetirementError) as caught:
             listener.stop()
+        assert retirement_leaves(caught.value) == [_UNCONFIRMED]
         assert path.stat().st_ino == original.st_ino
         os.fstat(owner.lock)
         assert worker.is_alive()
@@ -413,9 +426,9 @@ def test_maintenance_socket_close_failure_still_retires_its_worker(
         if not lease.closed:
             lease.close()
         if listener._listener_close_error is primary:
-            with pytest.raises(OSError, match="public close uncertainty") as repeated:
+            with pytest.raises(ListenerRetirementError) as repeated:
                 listener.stop()
-            assert repeated.value is primary
+            assert repeated.value.exceptions == (primary,)  # The same retained leaf (identity).
             # This fixture injected the error only after its real socket close.
             assert original_socket.fileno() == -1
             listener._maintenance_owner.close()
@@ -466,8 +479,10 @@ def test_concurrent_stops_keep_one_actual_maintenance_owner(tmp_path: Path) -> N
             join(thread)
         assert calls == [1]
         assert len(first) == len(second) == 1
-        assert isinstance(first[0], ServerError)
-        assert isinstance(second[0], ServerError)
+        assert retirement_leaves(first[0]) == [_UNCONFIRMED]
+        # The waiting stop re-raises the owner's retained retirement, or refuses at its own
+        # deadline ("listener stop still running"); either way its one leaf is a ServerError.
+        assert [kind for kind, _text in retirement_leaves(second[0])] == [ServerError]
         assert worker.is_alive()
         assert path.is_socket()
         os.fstat(listener._maintenance_owner.lock)

@@ -1369,6 +1369,8 @@ P5_USD_M_READS = {
     "/fapi/v1/leverageBracket": (1, None),
     "/fapi/v1/commissionRate": (20, None),
     "/fapi/v1/orderAmendment": (1, None),
+    # BN-R-UM-EXCHANGE-INFO (0fca0dfdc6): per-venue guard economics; no trading authority.
+    "/fapi/v1/exchangeInfo": (1, None),
     "/fapi/v3/positionRisk": (5, None),
     "/fapi/v3/balance": (5, None),
     "/fapi/v3/account": (5, None),

@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.scaffold.test_hypothesis import run_bounded
 from trader_domain.clock import NS_PER_S, SystemClock
 from trader_domain.health_wire import CoreHealth
 
@@ -177,14 +179,11 @@ assert not [name for name in sys.modules if name.startswith('trader.admin.vault'
 raise SystemExit(status)
 """
     root = Path(__file__).resolve().parents[3]
-    result = subprocess.run(
+    result = run_bounded(
         [sys.executable, "-I", "-B", "-c", code, str(root), str(tmp_path)],
         cwd=root,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        timeout=30,
-        check=False,
+        env=None,
+        timeout_s=FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
     )
     assert result.returncode == 78, result.stderr
     assert json.loads(result.stdout.strip().splitlines()[-1])["state"] == "CONFIGURATION_REFUSED"

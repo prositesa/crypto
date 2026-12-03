@@ -64,6 +64,7 @@ def test_environment_names_return_names_only_and_wipe_the_block() -> None:
 
 
 def test_an_oversized_environment_is_refused_and_still_wiped() -> None:
+    assert image.MAX_ENV == 1048576  # The existing 1 MiB environ bound, pinned independently.
     block = bytearray(b"A" * (image.MAX_ENV + 1))
     with pytest.raises(image.ImageError, match="limit"):
         image.environment_names(block)

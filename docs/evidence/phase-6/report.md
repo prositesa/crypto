@@ -144,7 +144,7 @@ for the keyless acceptance visit only.
 | C3 runtime, data and public outputs | `C3_RUNTIME` and `C3_DATA` define the synthetic controls. Use public test sentinels on the installed `test` image. C-SB2 checks the actual keyless VPS at visit A. | Final runtime/data/log evidence. P5's retained canary proved a narrower path. The current `container_checks.py run` requires local ARM64 Docker. The x86 laptop and RouterOS do not supply that executor. |
 | C4 immutable image and runtime roles | Inspect file modes, setuid and file capabilities on the final archive. Map `container_checks.py` cases `C4`, `C4_ROLES` and `L9_CORE_PROBE` to installed `sbox-installed-role` and `sbox-installed-metadata` on `test`. | Actual Core/trader/tool identities and permissions, private state/log access, process isolation and release-directory writes. The retained 18 role assertions cover only their named observations. P6S-30 also requires the installed C3/C4 result at visit A. |
 | C-SB1, 3 | The installed role and metadata cases plus `tests/unit/deploy/test_safebox_role.py` cover role declarations and selected process observations. | Actual denial of access to the SafeBox data mount for all other applicable identities, and the real sbox/sbweb privilege and dumpability facts. The workshop/sbgk role belongs to Part B. Seccomp belongs to P17 FN18. |
-| C-SB2, 21 | User's keyless visit A on the recreated VPS, including the V6 `trader-vps-check-nokey` observation and CA custody after restart. V0 is already recorded. | The final-image OK/FAIL witness and the restart witness. V0 records pre-deploy metadata only. The tracked source at this revision has no command registered under the planned nokey name. |
+| C-SB2, 21 | User's keyless visit A on the recreated VPS, including the V6 `trader-vps-check-nokey` observation and CA custody after restart. V0 is already recorded. | The final-image OK/FAIL witness and the restart witness. V0 records pre-deploy metadata only. `trader-vps-check-nokey` is registered (P6R-08, root wrapper to `supervisor_image --check-nokey`: OK only with /data/vault absent and allowed PID1 environment names); its installed run is the witness. |
 | C-SB4, 7, 8, 8b, 9 | Reconcile P5 receipts `FORMAL206-armA-ba89f2ecc`, `FORMAL206-armB-41a7dcedf` and `DIAG-P5-H3-KEYED-69A5FD-NATIVE` with the final gate source. These cover egress, envelope refusal, outcome after interruption and UNKNOWN across boot. | Record source association. P6S-29 and visit A still require the gate-egress observations. C-SB9's installed routing obligation follows FN22-b/C-S7. |
 | C-SB5, 24 | `deploy/router/sbox_release.py` owns IMAGE confirmation, pending/tries and fallback. `tests/unit/deploy/test_sbox_release.py` covers selected state and ownership cases. Use the first-slot activation on `test`. | Every service identity denied writes to the installed slot, and old/new slot recovery across the applicable supervisor/container interruptions. The P5 CSB5 source offer was blocked. P6S-22 retains IMAGE-slot checks while Part B bundle intake remains deferred. |
 | C-SB6, 11, 12, 13, 14 and H3-G06 | `sbox-installed-gate-read` checks the installed, unkeyed Core-to-SafeBox read. `tests/safebox/gate/test_peers.py`, `test_server.py` and `test_websock.py` exercise component behavior. P6S-28 assigns the actual peer and shared-mount observations to the real VPS/SafeBox pair at visit A. | Requalify changed CSB6. Record PA-1 identities, refusal and backstop availability, separation of human acts and the web endpoint, and actual mount behavior. PA-2 is conditional on the real PA-1 result. |
@@ -180,8 +180,13 @@ V0 on 2026-11-30 found the product vault absent and recorded only the environmen
 `AUTHORIZED_KEY`. The keyless route covers this installation. On 2026-12-01 the canonical
 sync-router manifest still listed 24 data-tool entries. The Core, Portal and SafeBox
 release entries and the standalone, RouterOS-checked installation/rollback kit are outstanding.
-The intake documents its activation hold. The release requires the measured P6S-21
-budgets and an installed first-slot witness on `test`.
+P6R-08 source: Core is keyless (no core vault, trader-vault wrapper, /data/vault or VPS
+fd3 key transport); the P6 entrypoint starts the AUTOSTART services itself; and
+`trader-release activate/rollback` create and flip /data/releases/current under the
+install hash checks and Root's facts, held while any P6S-21 value is None. The supervisor
+selects current at its next start; a restart verb, measured health wait and automatic
+rollback are not built. The release requires the measured P6S-21 budgets and an installed
+first-slot witness on `test`.
 
 Visit A verifies the retained data services after V6, the real container pair, Core in
 PAPER, HTTP 200 on `/healthz`, SafeBox READY with KEY_MISSING, and the HUMAN5000 read.

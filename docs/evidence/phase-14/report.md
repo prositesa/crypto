@@ -108,6 +108,19 @@ refusal and reverse ordering to use original audited event sequence; the six-pat
 and 15 direct cases are Linux UNRUN. The P16 additive MAJOR reducer and P15 bounded original-event
 reader are composed by their original commits, without claiming their producer/consumer joins.
 
+The shared monitor-policy packet now binds all original rollback and MAJOR operands
+plus their specific Core source references in one canonical content identity, excluding
+both nested policy_hash fields before assigning the common digest. It preserves an
+optional legacy gate reference independently, supplies no policy values and grants no
+source or HUMAN authority. The integrated review closed a nested-serialization defect:
+both policy fields retain their original JSON Decimal text inside parent models, so
+the parent cannot normalize quantum/exponents while keeping the old content hash.
+Exact successor 4377d9e20 is source-C0/static-pass; 38 cases, including the actual
+LabModel parent roundtrip, remain Linux UNRUN. The old source witness 89060dddd3
+is retained without any before/after runtime claim. The native immutable policy
+publisher/effective H configuration capture, P16 enrollment and actual restriction
+effects remain missing or owner integrations; a packet cannot replace those facts.
+
 The corrected P18 selected-card loader and original shared lint are composed from 088f644e2e.
 Raw original bytes/hash, secret scanners and lint run before the existing strip/fence model.
 Their bounded prior source review and static checks passed. A later P18 positive control
@@ -198,7 +211,11 @@ COMMIT barrier after the final check, are Linux UNRUN; no runtime before/after r
 P6 explicitly released candidate-only P13 consumption of the exact Core9/10/11/12 tuples
 and original owner DDL. This removes the source assembly hold, without runtime acceptance.
 The two historical pre-gate pin rows are source-reviewed C0 and routed, by P6 instruction,
-to P12's next isolated tool successor; the loaded canonical tools remain unchanged.
+to P12's isolated R3 successor. P12 now reports frozen READY85e404c533, subject
+SHA8ff51d878c88a54c7768ded64bfd84551561e19f7b53f4019228487cbde216aa,
+source-C0 and official isolated static session24178 EXIT0/B4-A4. Behavioral Linux
+qualification and adoption remain with P6; the loaded canonical tools stay unchanged.
+This is no current-carrier whole-static or runtime acceptance.
 
 The repository now exposes steps_page for actual persisted calibration batches at a fixed
 physical exec_step cut. It reads only sequence/length metadata before the caller byte budget,

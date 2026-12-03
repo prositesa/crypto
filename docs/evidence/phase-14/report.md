@@ -1,14 +1,43 @@
 # Phase 14: learning engine
 
-RESUMED 2026-12-03 by the explicit user instruction to continue until full closure.
-The saved product d0ee58063d and pause c0f390f82e remain historical boundaries;
-the native completion/training and policy bindings, failed/affected Linux checks
-and full final-train obligations below are active work. Previous source-only and
-UNRUN limits remain truthful. The fixed save cut matched19/19 at sync-state
-7365784a10079defb169a89b7f6c83581a8c1e29; eight ZIP archives stayed local under
-the original excluded-suffix policy. Source/helpers may resume; tests still need
-official qualification and capacity, and native work uses test4 only.
+STOPPED 2026-12-03 by the user's explicit stop/save/sync instruction. All owned
+source work, helpers, reviews and tests are halted until explicit resumption.
+Phase remains OPEN; the one remaining-work list below and every RED/UNKNOWN/
+UNRUN/native/final obligation are preserved. No product answer is pending.
 
+Root product3e136e9991e3e887504792e4e3690a038853f0c0 is saved/pushed. The policy
+candidate4ca8ef268c9a62864e7f5154a0fd25c78d73e4da is clean and remote-matched.
+Entry native integration WIP is saved/pushed as
+ffc88911d0093773abbbb7f52e9b704ad10c79c3, tree
+9476c68f9acae79764863e663f55ef51e76fca5c, SOURCE_UNREVIEWED/runtime UNRUN;
+manifest e5f7cc57ac760b51582b15d8da460c266da64fbfff3469b69c2b9bc5e08e1476
+is unchanged. Native learning factory423acd03cd7a685240b9e11c245de1e25d4a2a0b
+remains saved WIP. Saving a candidate grants no source or runtime acceptance.
+
+Latest policy4ca nonqualifying x86 diagnostic ended35PASS/20FAIL in61.8s:
+19 failures are unexecuted async test-driver bodies in the registration harness;
+one control expected the previous parent error but received the real nested
+child deadline error at the same immutable horizon. Subsequent assertions were
+not reached. No production deadline behavior was weakened to satisfy a regex.
+Archive b02c00657db97f13261adba592feb2e756f28a8f8df3a8ad786e4a7cb600ce81
+is preserved (7836B/7members); failed/affected repairs remain suspended.
+
+The coupled R2 source3e136 has integrated Source C0 and affected static passes.
+Its diagnostic was interrupted by the user STOP: outer session39876 exit1;
+the original diagnostic has no terminal test result. Partial failures remain
+partial evidence, with no passed or completed grade. Recorded host PID351716
+and exact-owned Docker label are now absent. Truthful cleanup metadata and the
+unchanged partial logs are archived as
+00860beab20ebb7ee864addf58f2124207c8872457946a1411a23de7f0201f56 (1846B).
+
+Source is saved by Git; canonical cache/memory publication still requires the
+sole original sync coordinator's actual immutable ref and named readback.
+P8 handed that coordination to RootP6; P14 starts no competing sync/watch and
+preserves locks, deletion refusals and original suffix/size exclusions. ZIP
+archives and oversized raw stdout stay local under that policy. Earlier19/19
+readback at7365784a10079defb169a89b7f6c83581a8c1e29 is historical only.
+
+The following resume context and measured results precede the current STOP.
 RESUMED under P14-RESUME-TEST4-20261202. Continue actual implementation on the same
 PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 and
 specific shared-capacity allocation; historical evidence keeps its original target.

@@ -38,7 +38,10 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exec_ids import DispatchPurpose, Ownership
 from trader_domain.exec_journal import DispatchRecord
 from trader_domain.exec_machine import AlgoState, EvidenceSource, apply_algo_evidence
-from trader_domain.risk_intent import RiskBook
+from trader_domain.manage_vocab import ManageAction
+from trader_domain.paper_ports import PaperIntentContext
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_verdict import RiskVerdict, VerdictDecision
 from trader_domain.user_events import AlgoEvent, OrderEvent
 from trader_domain.venue_models import AlgoRequest, CancelRequest, OrderRequest, VenueResult
 from trader_domain.venue_ports import DispatchToken
@@ -56,7 +59,12 @@ if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader.risk.memory_store import _Root
     from trader.risk.native_paper import NativePaperRiskRepository
+    from trader.risk.paper_config import NativePaperConfigurationOwner
     from trader.store.connection import WriterConnection
+    from trader.sys.service.management_runtime import (
+        NativeManagementAdmission,
+        NativeManagementJournalOwner,
+    )
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -69,8 +77,11 @@ if TYPE_CHECKING:
     from trader.sys.service.paper_protection import NativePaperProtection
     from trader.sys.service.paper_protection_records import NativePaperProtectionRecords
     from trader.sys.service.paper_runtime import NativePaperRuntime
+    from trader_domain.exec_ids import DispatchKey
+    from trader_domain.exec_machine import TradeRecord
+    from trader_domain.management_command import ManagementRequest
     from trader_domain.paper_ports import PaperSaved, PaperTransition
-    from trader_domain.risk_inputs import BracketTable
+    from trader_domain.risk_inputs import BracketTable, NativePaperSourceV2
     from trader_domain.venue_models import (
         VenueAlgo,
         VenueBalance,
@@ -122,6 +133,9 @@ class _ProtectionStage:
     reads: int = 0
     outcome: _ProtectionOutcome | None = None
     delivery: ProtectionCheckpointDeliveryData | None = None
+    management_core: NativeManagementJournalOwner | None = None
+    management_admission: NativeManagementAdmission | None = None
+    journal_deadline_ns: int | None = None
 
 
 @dataclass(frozen=True, slots=True, eq=False, weakref_slot=True)
@@ -378,12 +392,18 @@ def actor_operations(
     )
 
 
-async def read_origin(
+async def read_origin(  # noqa: PLR0913 -- Original Core row metadata and immutable Risk predecessor are explicit, without a parallel DTO.
     binding: _ProtectionBinding,
-    publication_id: str,
-    event_ordinal: int,
+    publication_id: str | None,
+    event_ordinal: int | None,
     *,
     deadline_ns: int,
+    management_command: ManagementRequest | None = None,
+    risk_record_hash: str | None = None,
+    core_record_ref: str | None = None,
+    core_record_revision: int | None = None,
+    core_record_sha256: str | None = None,
+    replacement_deadline_mono_ns: int | None = None,
 ) -> PaperProtectionOrigin:
     """Real same-Writer observation; the parent retained task must survive its waiter."""
     source = binding.source
@@ -404,14 +424,37 @@ async def read_origin(
     ):
         raise InvalidCommit("PAPER_PROTECTION_EXCLUSIVE_ORIGINAL_READ_REQUIRED")
     paper = source_module._paper(runtime_binding)
-    method = source_module._economic_store_method(paper, "_read_native_protection_origin")
+    management = management_command is not None
+    if management and any(
+        value is None
+        for value in (risk_record_hash, core_record_ref, core_record_revision, core_record_sha256)
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_CORE_RISK_CAPTURE_REQUIRED")
+    method = source_module._economic_store_method(
+        paper,
+        "_read_native_management_origin" if management else "_read_native_protection_origin",
+    )
     root, machine = owner.repository._capture_root(), owner.repository.machine_snapshot()
     pending[caller] = (binding, root, machine, deadline_ns)
     try:
         async with owner.repository.admission(RiskBook.PAPER):
             result = await paper.owner.run(
-                lambda writer: method(
-                    paper, writer, publication_id, event_ordinal, deadline_ns=deadline_ns
+                lambda writer: (
+                    method(
+                        paper,
+                        writer,
+                        management_command,
+                        risk_record_hash=risk_record_hash,
+                        core_record_ref=core_record_ref,
+                        core_record_revision=core_record_revision,
+                        core_record_sha256=core_record_sha256,
+                        replacement_deadline_mono_ns=replacement_deadline_mono_ns,
+                        deadline_ns=deadline_ns,
+                    )
+                    if management
+                    else method(
+                        paper, writer, publication_id, event_ordinal, deadline_ns=deadline_ns
+                    )
                 )
             )
         if (
@@ -533,6 +576,35 @@ def check_economic_stage(source: NativePaperFinancialSource, operation: _Economi
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ECONOMIC_REQUEST_CHANGED")
     records_module.check_reducing_dispatch(record, request, stage.origin)
+    require_management_admission(stage, caller=operation.caller)
+
+
+def require_management_admission(stage: _ProtectionStage, *, caller: asyncio.Task[object]) -> None:
+    """Check only new management action authority, including on the PAPER Writer."""
+    if stage.origin.management_command is None:
+        return
+    admission = stage.management_admission
+    if admission is None or caller is not stage.caller:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADMISSION_REQUIRED")
+    admission.require_current(caller=caller)
+
+
+def claim_economic_stage(source: NativePaperFinancialSource, operation: _EconomicOperation) -> None:
+    """Accept this retained attempt after its actual final PAPER pre-effect checks.
+
+    The caller is the existing economic_predecessor Writer callback immediately
+    before the original PAPER transaction. This short metadata claim performs
+    no I/O and cannot turn a later FULL/error into a NOT_SENT or ACK.
+    """
+    stage = operation.protection
+    if type(stage) is not _ProtectionStage or stage.binding.source is not source:
+        raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_ECONOMIC_STAGE_REQUIRED")
+    if stage.origin.management_command is not None:
+        require_management_admission(stage, caller=operation.caller)
+        admission = stage.management_admission
+        if admission is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_ADMISSION_REQUIRED")
+        admission.claim(operation, caller=operation.caller)
 
 
 async def dispatch_economic(operation: _EconomicOperation) -> object:
@@ -665,7 +737,84 @@ async def _observe_protection_operation(
     return cast("VenueResult[VenueAlgo | VenueOrder]", outcome.value)
 
 
-async def submit_protection(
+def management_position_matches(
+    command: ManagementRequest,
+    previous: tuple[TradeRecord, ...],
+    current: tuple[TradeRecord, ...],
+) -> bool:
+    """Compare only this native position's actual governing ownership/cover facts."""
+    key = command.intent.instrument_key
+    before = tuple(trade for trade in previous if trade.key == key)
+    after = tuple(trade for trade in current if trade.key == key)
+    if len(before) != 1 or len(after) != 1:
+        return False
+    left, right = before[0], after[0]
+    quantity = command.step.quantity
+    if (
+        quantity is None
+        or quantity > right.open_quantity
+        or (command.step.action is ManageAction.CLOSE and quantity != right.open_quantity)
+        or (command.step.action is ManageAction.REDUCE and quantity >= right.open_quantity)
+    ):
+        return False
+    return (
+        left.trade_id == right.trade_id == command.intent.trade_ref
+        and left.scope == right.scope
+        and right.scope.book is command.intent.book
+        and left.family is right.family
+        and left.entry_side is right.entry_side
+        and left.entry_client_ids == right.entry_client_ids
+        and left.open_quantity == right.open_quantity
+        and left.stop == right.stop
+    )
+
+
+async def _recapture_management_handoff(  # noqa: PLR0913 -- Existing exact request/claim/read budget and Source observations stay explicit.
+    stage: _ProtectionStage,
+    record: DispatchRecord,
+    body: str,
+    caller: asyncio.Task[object],
+    lease: object,
+    read_deadline: int,
+    *,
+    resources: AsyncExitStack,
+    previous_source: NativePaperSourceV2,
+    previous_configured: NativePaperConfigurationOwner,
+) -> tuple[Any, ...]:
+    command = stage.origin.management_command
+    if command is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_COMMAND_REQUIRED")
+    owner = records_module._owned(stage.binding.records)
+    prior_epoch = owner.repository._configuration
+    prior_inputs = previous_configured._inputs
+    # No foreign Paper admission/venue lock spans Core's actual Writer I/O.
+    await resources.aclose()
+    await recheck_management(stage)
+    await resources.enter_async_context(owner.repository.admission(RiskBook.PAPER))
+    fresh = await _capture_send_read(stage, record, body, caller, lease, read_deadline)
+    _before, _machine, current_source, configured, _known = fresh
+    if (
+        configured is not previous_configured
+        or owner.repository._configuration is not prior_epoch
+        or configured._inputs != prior_inputs
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_HANDOFF_CONFIGURATION_CHANGED")
+    receipt = records_module.management_risk_receipt(owner.repository, command)
+    verdict = receipt.answer.verdict
+    if (
+        receipt.records[-1] != stage.origin.management_risk_check
+        or verdict.decision is not VerdictDecision.APPROVED
+        or verdict.effect is not IntentEffect.RISK_REDUCING
+        or verdict.dry_run
+        or not management_position_matches(
+            command, previous_source.owned_trades, current_source.owned_trades
+        )
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_HANDOFF_GOVERNING_FACTS_CHANGED")
+    return fresh
+
+
+async def submit_protection(  # noqa: PLR0915 -- Keep original send cap and exact retained-resource transfer together.
     source: NativePaperFinancialSource,
     venue: PaperVenue,
     token: DispatchToken,
@@ -723,12 +872,17 @@ async def submit_protection(
     _handoff, sign = send_window(record, engine.bounds)
     deadline = min(deadline_ns, sign, stage.deadline_ns)
     if record.key.purpose is DispatchPurpose.PROTECT_STOP:
-        deadline = min(
-            deadline,
-            stage.origin.first_fill_mono_ns
-            + stage.origin.facts.protection_deadline_mono_ns
-            - stage.origin.facts.now_mono_ns,
-        )
+        if stage.origin.management_command is None:
+            deadline = min(
+                deadline,
+                stage.origin.first_fill_mono_ns
+                + stage.origin.facts.protection_deadline_mono_ns
+                - stage.origin.facts.now_mono_ns,
+            )
+        elif stage.origin.replacement_deadline_mono_ns is None:
+            raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
+        else:
+            deadline = min(deadline, stage.origin.replacement_deadline_mono_ns)
     read_deadline = min(deadline, origin.clock.monotonic_ns() + origin.read_wait_ns)
     resources, transferred = AsyncExitStack(), False
     try:
@@ -742,6 +896,19 @@ async def submit_protection(
             lease,
             read_deadline,
         )
+        command = stage.origin.management_command
+        if command is not None:
+            before, machine, read_source, configured, known = await _recapture_management_handoff(
+                stage,
+                record,
+                body,
+                caller,
+                lease,
+                read_deadline,
+                resources=resources,
+                previous_source=read_source,
+                previous_configured=configured,
+            )
         await resources.enter_async_context(venue._lock)
         _stage_current(stage)
         phase = source_module._EconomicPhase(resources=resources)
@@ -778,13 +945,16 @@ async def submit_protection(
             await resources.aclose()
 
 
-async def begin_stage(
+async def begin_stage(  # noqa: PLR0913 -- Existing owned command/Core admission and original bounds remain explicit.
     binding: _ProtectionBinding,
     origin: PaperProtectionOrigin,
     desk: ProtectionDesk,
     *,
     deadline_ns: int,
     verify_deadline_ms: int,
+    management_core: NativeManagementJournalOwner | None = None,
+    management_admission: NativeManagementAdmission | None = None,
+    journal_deadline_ns: int | None = None,
 ) -> _ProtectionStage:
     caller = asyncio.current_task()
     if (
@@ -795,22 +965,45 @@ async def begin_stage(
     ):
         raise InvalidCommit("PAPER_PROTECTION_ORIGINAL_OBSERVED_ORIGIN_REQUIRED")
     _require_receiver_idle(binding.source)
-    stage = _ProtectionStage(binding, caller, origin, deadline_ns, None, desk)
+    if origin.management_command is not None and (
+        management_core is None or management_admission is None or journal_deadline_ns is None
+    ):
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_CALL_REQUIRED")
+    stage = _ProtectionStage(
+        binding,
+        caller,
+        origin,
+        deadline_ns,
+        None,
+        desk,
+        management_core=management_core,
+        management_admission=management_admission,
+        journal_deadline_ns=journal_deadline_ns,
+    )
     binding.stages[caller] = stage
     del binding.origins[caller]
     paper = source_module._paper(source_module._CHECK_SOURCE(binding.source).bound[0])
     method = source_module._economic_store_method(paper, "_read_native_protection_checkpoint")
     previous = await paper.owner.run(
-        lambda writer: method(paper, writer, origin, deadline_ns=deadline_ns)
+        lambda writer: method(
+            paper,
+            writer,
+            origin,
+            deadline_ns=deadline_ns if journal_deadline_ns is None else journal_deadline_ns,
+        )
     )
     if previous is not None:
         actor = records_module._owned(binding.records)
         engine = records_module._engine(binding.records, actor)
-        cover = records_module.decode_cover(
-            previous[1],
-            origin,
-            current_boot_id=engine._boot_id,
-            verify_deadline_ms=verify_deadline_ms,
+        cover = (
+            records_module.decode_management_cover(previous[1], origin)
+            if origin.management_command is not None
+            else records_module.decode_cover(
+                previous[1],
+                origin,
+                current_boot_id=engine._boot_id,
+                verify_deadline_ms=verify_deadline_ms,
+            )
         )
         if (
             desk._covers.get(origin.trade_id) is not None
@@ -821,6 +1014,58 @@ async def begin_stage(
         stage.cover = cover
     _stage_current(stage)
     return stage
+
+
+async def recheck_management(stage: _ProtectionStage) -> None:
+    """Same Core owner checks its original row outside every Paper Writer wait."""
+    command = stage.origin.management_command
+    if command is None:
+        return
+    _stage_current(stage)
+    require_management_admission(stage, caller=stage.caller)
+    core, reference, bound = (
+        stage.management_core,
+        stage.origin.core_record_ref,
+        stage.journal_deadline_ns,
+    )
+    if core is None or reference is None or bound is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ORIGINAL_LOGICAL_CALL_REQUIRED")
+    await core.recheck_pending(command, reference, journal_deadline_ns=bound)
+    _stage_current(stage)
+    require_management_admission(stage, caller=stage.caller)
+
+
+def management_intent_context(
+    stage: _ProtectionStage, key: DispatchKey
+) -> PaperIntentContext | None:
+    command, check = stage.origin.management_command, stage.origin.management_risk_check
+    if command is None:
+        return None
+    _stage_current(stage)
+    if check is None or key.intent_id != command.intent.intent_id:
+        raise InvalidCommit("PAPER_MANAGEMENT_EXACT_RISK_CONTEXT_REQUIRED")
+    verdict = RiskVerdict.from_record(check.verdict)
+    return PaperIntentContext(
+        dispatch_key=key,
+        origin="SYSTEM",
+        limit_set_hash=verdict.limit_set_hash,
+        verdict_id=verdict.verdict_hash,
+        reservation_id=None,
+        strategy_version_id=command.intent.strategy_version_id,
+        decision_id=command.intent.decision_id,
+    )
+
+
+def management_sequence(stage: _ProtectionStage) -> int:
+    """The actual same-Writer publication coordinate, never a manufactured ACK."""
+    _stage_current(stage, cleanup=True)
+    paper = source_module._paper(
+        source_module._CHECK_SOURCE(stage.binding.source, allow_closed=True).bound[0]
+    )
+    current = paper._risk_publication
+    if current is None:
+        raise InvalidCommit("PAPER_MANAGEMENT_ACTUAL_PUBLICATION_REQUIRED")
+    return current.audit_sequence
 
 
 async def checkpoint_protection(
@@ -1235,7 +1480,10 @@ def outcome_payload(
 
 
 async def finish_dispatch(stage: _ProtectionStage, report: object) -> None:
-    _stage_current(stage)
+    _stage_current(
+        stage,
+        cleanup=stage.origin.management_command is not None and stage.outcome is not None,
+    )
     if stage.outcome is not None:
         if (
             type(report) is not SystemReport

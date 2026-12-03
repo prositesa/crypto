@@ -66,6 +66,7 @@ if TYPE_CHECKING:
     from collections.abc import AsyncIterator, Awaitable, Callable
     from pathlib import Path
 
+    from trader.risk.engine import PreviewSource
     from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.risk_inputs import InstrumentRiskSpec
@@ -135,7 +136,7 @@ class Plans:
 
 
 @asynccontextmanager
-async def simulation_case(
+async def simulation_case(  # noqa: PLR0913 -- Existing explicit scenarios plus the optional source injection.
     tmp_path: Path,
     *,
     lost_response: bool = False,
@@ -144,6 +145,7 @@ async def simulation_case(
     risk_fraction: str = "0.001",
     planning_hook: Callable[[], Awaitable[None]] | None = None,
     remainder_policy: RemainderPolicy = RemainderPolicy.CANCEL_AFTER_FIRST_FILL,
+    source_factory: Callable[[Source, MemoryRiskRepository], PreviewSource] | None = None,
 ) -> AsyncIterator[tuple[ConfiguredSimulationJob, TradeIntent, Source]]:
     world = _world(on_book(entry_case(), RiskBook.SIMULATION))
     clock = ManualClock(world.inputs.now_utc_ns, 10_000_000_000)
@@ -196,7 +198,8 @@ async def simulation_case(
         )
         await repository.clock_source().probe_once()
         source = Source(world, repository)
-        risk = RiskEngine(repository, source, release_sha256=RELEASE)
+        selected_source = source if source_factory is None else source_factory(source, repository)
+        risk = RiskEngine(repository, selected_source, release_sha256=RELEASE)
         p = profile()
         exchange = SimExchange(
             SimSettings(

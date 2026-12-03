@@ -28,6 +28,7 @@ from trader.agent.brain.accounts import AccountBook
 from trader.agent.brain.journal import BrainJournal
 from trader.agent.brain.providers_state import provider_state_digest
 from trader.agent.brain.runtime import BrainRuntime, RuntimeRefusedError
+from trader.config.secret_scan import brain_output_has_secret
 from trader.sys.service import brain_account_context as native_files
 from trader.sys.service import brain_account_operation as operations
 from trader.sys.service import brain_status_rpc as account_rpc
@@ -987,6 +988,7 @@ def test_actual_closed_journal_reopen_and_fresh_core_owner_reconstruct_original_
             specs,
             models,
             prompt_guard=lambda _text: False,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         contexts = AccountContextPublisher(reopened, clock, _CoreContextIdentityReader())

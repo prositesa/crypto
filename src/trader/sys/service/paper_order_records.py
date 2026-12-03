@@ -43,6 +43,7 @@ from trader_domain.exec_machine import (
     OrderState,
 )
 from trader_domain.risk_intent import RiskBook, TradeIntent
+from trader_domain.risk_records import canonical_json
 from trader_domain.risk_reservations import schedule_view
 
 if TYPE_CHECKING:
@@ -1071,7 +1072,7 @@ def _system_origin(
         {
             "format": "trader.native-setting-origin.v1",
             "phase": phase.value,
-            "intent_json": _json(TradeIntent, held.intent),
+            "intent_json": canonical_json(held.intent),
             "answer_json": _json(GateAnswer, held.answer),
             "inputs_json": _json(RiskInputs, stage.inputs.inputs.inputs),
             "limits_json": _json(RiskLimitSet, stage.inputs.inputs.limits),

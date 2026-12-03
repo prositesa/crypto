@@ -94,6 +94,8 @@ from trader_domain.venues import InstrumentKey, VenueId
 
 if TYPE_CHECKING:
     from trader_domain.clock import Clock
+    from trader_domain.exec_machine import TradeRecord
+    from trader_domain.risk_inputs import HeldPosition
 
 PaperCashScalarUnavailableError = _CashScalarUnavailableError
 
@@ -2125,6 +2127,22 @@ def _native_paper_instrument(
     return positions, working
 
 
+def _owned_paper_trade_ref(
+    venue: VenueId, position: "HeldPosition", trades: "tuple[TradeRecord, ...]"
+) -> str | None:
+    matches = tuple(
+        trade.trade_id
+        for trade in trades
+        if trade.scope.book is RiskBook.PAPER
+        and trade.key.venue is venue
+        and trade.key.segment is position.venue
+        and trade.key.symbol == position.symbol
+        and trade.open_quantity == position.quantity
+        and (trade.entry_side is Side.BUY) == (position.direction is PositionDirection.LONG)
+    )
+    return matches[0] if len(matches) == 1 else None
+
+
 def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProjection:
     """Project the original native PAPER state without a scalar money fallback.
 
@@ -2136,9 +2154,24 @@ def native_paper_projection(source: NativePaperDataSource) -> PaperNativeProject
     if type(source) is NativePaperSourceV2:
         checked_v2 = source
         economic = native_paper_projection(checked_v2.economic_source)
+        trades = checked_v2.owned_trades
         accounts_v2 = tuple(
             PaperAccountState.model_validate_json(
-                account.model_copy(update={"source_sha256": checked_v2.sha256}).model_dump_json(),
+                account.model_copy(
+                    update={
+                        "source_sha256": checked_v2.sha256,
+                        "positions": tuple(
+                            position.model_copy(
+                                update={
+                                    "trade_ref": _owned_paper_trade_ref(
+                                        account.venue_id, position, trades
+                                    )
+                                }
+                            )
+                            for position in account.positions
+                        ),
+                    }
+                ).model_dump_json(),
                 strict=True,
             )
             for account in economic.accounts

@@ -40,7 +40,7 @@ from decimal import Decimal
 from functools import partial
 from hashlib import sha256
 from threading import Lock
-from typing import TYPE_CHECKING, Any, Final, Protocol, cast
+from typing import TYPE_CHECKING, Any, Final, Literal, Protocol, cast, overload
 
 from pydantic import TypeAdapter
 
@@ -156,6 +156,7 @@ from trader_domain.exec_machine import (
     LocalAction,
     OrderRecord,
     PendingOp,
+    TradeRecord,
 )
 from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
 from trader_domain.paper_config import native_paper_configuration_bytes
@@ -195,6 +196,7 @@ if TYPE_CHECKING:
         NativePaperProtectionCensus,
         ProtectionCheckpointDeliveryData,
     )
+    from trader_domain.management_command import ManagementRequest
     from trader_domain.paper_financial import (
         PaperFinancialCut,
         PaperFinancialInputs,
@@ -1804,7 +1806,7 @@ class PaperRepository:
                 chain is None
                 or record.key.purpose is not DispatchPurpose.PRIMARY
                 or current.event_id != machine.publication_id
-                or source != repository._source
+                or not _primary_query_source_matches(source, repository._source)
                 or source.risk_audit_head != root.head
                 or source.risk_revision != root.books[RiskBook.PAPER].revision
                 or source.reservation_ledger != root.books[RiskBook.PAPER].ledger
@@ -2076,7 +2078,7 @@ class PaperRepository:
             ):
                 raise RepositoryConflictError("PAPER_SYSTEM_ORIGINAL_CALCULATION_ORIGIN_CHANGED")
             protection_checkpoint: tuple[paper_protection.PaperProtectionOrigin, str] | None = None
-            if origin.get("format") == "trader.native-paper-protection-origin.v1":
+            if paper_protection.system_origin_is_protection(origin_json):
                 with writer.read_budget(
                     paper_protection.read_check(self, writer, captured.deadline_ns)
                 ):
@@ -2639,6 +2641,7 @@ class PaperRepository:
                 raise RepositoryError("PAPER_NATIVE_RISK_JOURNAL_ALREADY_BOUND")
             self._risk = repository
             repository._protection_completion = self._check_protection_completion
+            repository._owned_trade_records = self._capture_owned_trade_records
             # The next original sync replays the complete actual audit/outbox.
             # No previously ignored combined event can become a trusted prefix.
             self._trust = None
@@ -2649,6 +2652,11 @@ class PaperRepository:
         self, writer: WriterConnection, row: OutboxEvent, debt: OutboxEvent
     ) -> object:
         return paper_protection.completion_proof(self, writer, row, debt)
+
+    def _capture_owned_trade_records(
+        self, writer: WriterConnection, cut: PaperFinancialCut
+    ) -> tuple[TradeRecord, ...]:
+        return paper_protection.capture_owned_trade_records(self, writer, cut)
 
     def risk_publication(self) -> PaperRiskPublication | None:
         """Verified journal coordinates/graph DATA, never an installed Risk owner."""
@@ -2848,6 +2856,96 @@ class PaperRepository:
                 self, writer, publication_id, event_ordinal
             )
 
+    def _read_native_management_entry(
+        self,
+        writer: WriterConnection,
+        publication_id: str,
+        event_ordinal: int,
+        *,
+        deadline_ns: int,
+    ) -> tuple[paper_protection.PaperProtectionOrigin, str, bytes] | None:
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.read_verified_primary_origin(
+                self, writer, publication_id, event_ordinal
+            )
+
+    @overload
+    def _read_native_management_entry_for_trade(
+        self,
+        writer: WriterConnection,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        current_cut: Literal[True],
+    ) -> paper_protection.PaperManagementCurrentCut | None: ...
+
+    @overload
+    def _read_native_management_entry_for_trade(
+        self,
+        writer: WriterConnection,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        current_cut: Literal[False] = False,
+    ) -> tuple[paper_protection.PaperProtectionOrigin, str, bytes] | None: ...
+
+    def _read_native_management_entry_for_trade(
+        self,
+        writer: WriterConnection,
+        trade_ref: str,
+        *,
+        deadline_ns: int,
+        current_cut: bool = False,
+    ) -> (
+        tuple[paper_protection.PaperProtectionOrigin, str, bytes]
+        | paper_protection.PaperManagementCurrentCut
+        | None
+    ):
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            if type(current_cut) is not bool:
+                raise RepositoryConflictError("PAPER_MANAGEMENT_NATIVE_READ_VARIANT_REQUIRED")
+            if type(trade_ref) is not str or not trade_ref or trade_ref == "NEW":
+                raise RepositoryConflictError("PAPER_MANAGEMENT_ACTUAL_TRADE_REQUIRED")
+            if self._risk is None:
+                return None
+            rows = writer.query(
+                "SELECT event_id FROM event_outbox WHERE kind=? AND "
+                "json_extract(payload_json,'$.trade_id')=? ORDER BY seq DESC LIMIT 1",
+                (paper_protection.PROTECTION_CHECKPOINT_KIND, trade_ref),
+            )
+            if not rows:
+                return None
+            if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ACTUAL_CHECKPOINT_REQUIRED")
+            checkpoint = self._risk._event(writer, rows[0][0])
+            publication, ordinal = (
+                checkpoint.payload.get("primary_publication_id"),
+                checkpoint.payload.get("event_ordinal"),
+            )
+            if type(publication) is not str or type(ordinal) is not int:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_COORDINATES_REQUIRED")
+            if current_cut:
+                captured = paper_protection.read_management_current_cut(
+                    self, writer, publication, ordinal, checkpoint
+                )
+                if captured is not None and captured.trade.trade_id != trade_ref:
+                    raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_TRADE_CHANGED")
+                return captured
+            result = paper_protection.read_verified_primary_origin(
+                self, writer, publication, ordinal
+            )
+            if result is not None and result[0].trade_id != trade_ref:
+                raise AuditIntegrityError("PAPER_MANAGEMENT_ORIGINAL_TRADE_CHANGED")
+            return result
+
     def _read_native_protection_checkpoint(
         self, writer: WriterConnection, origin: object, *, deadline_ns: int
     ) -> object:
@@ -2862,6 +2960,57 @@ class PaperRepository:
             if not isinstance(origin, paper_protection.PaperProtectionOrigin):
                 raise RepositoryConflictError("PAPER_PROTECTION_ORIGIN_REQUIRED")
             return paper_protection.latest_checkpoint(self, writer, origin)
+
+    def _read_native_management_origin(  # noqa: PLR0913 -- Captured original Core row DATA and exact Risk record remain explicit.
+        self,
+        writer: WriterConnection,
+        command: ManagementRequest,
+        *,
+        risk_record_hash: str,
+        core_record_ref: str,
+        core_record_revision: int,
+        core_record_sha256: str,
+        replacement_deadline_mono_ns: int | None,
+        deadline_ns: int,
+    ) -> paper_protection.PaperProtectionOrigin:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.capture_management_origin(
+                self,
+                writer,
+                command,
+                risk_record_hash=risk_record_hash,
+                core_record_ref=core_record_ref,
+                core_record_revision=core_record_revision,
+                core_record_sha256=core_record_sha256,
+                replacement_deadline_mono_ns=replacement_deadline_mono_ns,
+            )
+
+    def _read_native_management_status(
+        self,
+        writer: WriterConnection,
+        command: ManagementRequest,
+        operation_id: str,
+        *,
+        deadline_ns: int,
+    ) -> tuple[str | None, int, DispatchRecord | None, PaperSaved | None]:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_MANAGEMENT_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with (
+            writer.read_budget(paper_protection.read_check(self, writer, deadline_ns)),
+            _publish_job_replay_scope(),
+        ):
+            self._sync(writer, self._financial_scopes)
+            return paper_protection.read_management_status(
+                self, writer, command, operation_id, deadline_ns=deadline_ns
+            )
 
     def _read_native_protection_delivery(
         self, writer: WriterConnection, captured: object
@@ -2956,10 +3105,10 @@ class PaperRepository:
                             protection_text = event.payload.get("plan_origin_json")
                             if type(protection_text) is str:
                                 protection_origin = loads_strict(protection_text.encode("ascii"))
-                                if (
-                                    type(protection_origin) is dict
-                                    and protection_origin.get("format")
-                                    == "trader.native-paper-protection-origin.v1"
+                                if type(
+                                    protection_origin
+                                ) is dict and paper_protection.system_origin_is_protection(
+                                    protection_text
                                 ):
                                     paper_protection.check_system_origin(
                                         self, writer, protection_text, checkpoint=event
@@ -4496,7 +4645,9 @@ class PaperRepository:
                                     writer, {"plan_origin_json": captured.origin_json}
                                 )
                                 is not captured.served
-                                or captured.repository._source != captured.source_before
+                                or not _primary_query_source_matches(
+                                    captured.source_before, captured.repository._source
+                                )
                             ):
                                 raise RepositoryConflictError(  # noqa: TRY301 -- Preserve original FULL/post-FULL failure and physical accounting.
                                     "PAPER_PRIMARY_QUERY_CAPTURE_CHANGED_BEFORE_EFFECT"
@@ -4694,6 +4845,22 @@ def _native_journal_source(
         source, previous, publication_id = observed_source
         return journal.capture_source_after_observed(writer, cut, source, previous, publication_id)
     return journal.capture_source(writer, cut)
+
+
+def _primary_query_source_matches(current: NativePaperSourceV2, retained: object) -> bool:
+    """Match all original V2 facts while returning fresh checkpoint ownership DATA.
+
+    The caller already recaptures ownership on this actual Writer/current cut.
+    Its retained TradeRecord may evolve at a checkpoint without a financial or
+    Risk publication. The query must keep that fresh DATA, rather than restore
+    its old JSON or reject an unchanged economic/risk predecessor.
+    """
+    return (
+        type(current) is NativePaperSourceV2
+        and type(retained) is NativePaperSourceV2
+        and current.model_dump(mode="json", exclude={"owned_trades_json"})
+        == retained.model_dump(mode="json", exclude={"owned_trades_json"})
+    )
 
 
 # Existing consumers use these ordinary startup read operations directly.

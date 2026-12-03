@@ -40,8 +40,6 @@ from trader_domain.manage_vocab import (
     REASON_CATEGORY,
     STYLE_OF,
     BreakEvenSpec,
-    ClusterMember,
-    ClusterPolicy,
     ExitCategory,
     ExitStyle,
     FundingFacts,
@@ -119,7 +117,6 @@ def test_the_op3_group_b_rows_keep_their_m23_category() -> None:
         ManageReason.TIME_STOP_HIT: ExitCategory.MOMENTUM_EXHAUSTION,
         ManageReason.PLAN_INVALIDATED: ExitCategory.THESIS_INVALIDATED,
         ManageReason.FUNDING_AVOIDANCE: ExitCategory.RISK_INCREASE,
-        ManageReason.CLUSTER_DRIFT_REDUCE: ExitCategory.PORTFOLIO_RISK,
         ManageReason.TRADFI_SESSION_CLOSE: ExitCategory.LIQUIDITY_CHANGE,
         ManageReason.BTC_SHOCK_TIGHTEN: ExitCategory.RISK_INCREASE,
     }
@@ -142,7 +139,6 @@ def test_manage_reason_precedence_is_pinned() -> None:
         "TIME_STOP_HIT",
         "TRADFI_SESSION_CLOSE",
         "FUNDING_AVOIDANCE",
-        "CLUSTER_DRIFT_REDUCE",
         "INVALIDATION_TIGHTEN",
         "BTC_SHOCK_TIGHTEN",
         "CLUSTER_DRIFT_TIGHTEN",
@@ -178,7 +174,6 @@ def test_parameter_defaults_are_the_plans() -> None:
     assert TrailSpec().start_r == DEFAULT_TRAIL_START_R
     assert TrailSpec().exchange_trail is True
     assert FundingPolicy().lead_s == DEFAULT_FUNDING_LEAD_S
-    assert ClusterPolicy().auto_reduce is False
     assert SessionPolicy(pre_close_s=300).weekend_hold is False
 
 
@@ -302,16 +297,12 @@ def test_filters_and_facts_check_their_ranges() -> None:
         make_filters(contract_size=Decimal(0))
     with pytest.raises(ValueError, match="round-trip cost"):
         make_facts(cost_rt=Decimal(1))
-    with pytest.raises(ValueError, match="cluster reduction"):
-        make_facts(cluster_reduce=Decimal("1.1"))
     with pytest.raises(TypeError, match="bar_closed"):
         make_facts(bar_closed=1)
     with pytest.raises(ValueError, match="following funding time"):
         FundingFacts(rate=Decimal(0), funding_time_ns=10, following_time_ns=10)
     with pytest.raises(ValueError, match="liquidation buffer"):
         LiquidationFacts(price=Decimal(90), buffer=Decimal(-1))
-    with pytest.raises(ValueError, match="key"):
-        ClusterMember(key="", remaining_r=Decimal(0), contribution=Decimal(1))
 
 
 def test_the_state_keeps_its_times_ordered() -> None:

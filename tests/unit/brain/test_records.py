@@ -77,12 +77,32 @@ from trader_domain.canonical_json import canonical_bytes
 
 SAMPLES: Final = sample_records()
 LEGACY_KIND_COUNT: Final = 17  # Accepted B4v1 corpus/order/hashes remain the original17.
+LEGACY_KINDS: Final = (
+    RecordKind.CYCLE_STARTED,
+    RecordKind.CYCLE_SKIPPED,
+    RecordKind.CYCLE_ABORTED,
+    RecordKind.AI_CALL,
+    RecordKind.POOL,
+    RecordKind.CANDIDATE,
+    RecordKind.DECISION,
+    RecordKind.PREDICTION,
+    RecordKind.OUTCOME_LABEL,
+    RecordKind.SCORE,
+    RecordKind.WEIGHT_SNAPSHOT,
+    RecordKind.CALIBRATION_SNAPSHOT,
+    RecordKind.PROVIDER_STATE,
+    RecordKind.BRAIN_ADMIN,
+    RecordKind.SECURITY_EVENT,
+    RecordKind.DAY_ANCHOR,
+    RecordKind.CHECKPOINT,
+)
 
 
 def entries() -> list[JournalEntry]:
     chained: list[JournalEntry] = []
     previous = GENESIS_HASH
-    for record in list(SAMPLES.values())[:LEGACY_KIND_COUNT]:
+    for kind in LEGACY_KINDS:
+        record = SAMPLES[kind]
         entry = JournalEntry.seal(previous, record)
         chained.append(entry)
         previous = entry.record_hash
@@ -398,7 +418,8 @@ def test_the_record_hash_is_the_sha256_of_prev_hash_and_record() -> None:
 def test_a_whole_journal_verifies_from_genesis() -> None:
     chained = verify_chain(LINES)
     # The legacy corpus is the original 17 kinds in order; AI_DISPATCH/CYCLE_FINISHED are additive.
-    assert [entry.record.kind for entry in chained] == list(RecordKind)[:LEGACY_KIND_COUNT]
+    assert [entry.record.kind for entry in chained] == list(LEGACY_KINDS)
+    assert tuple(kind for kind in RecordKind if kind in LEGACY_KINDS) == LEGACY_KINDS
     assert chained[0].prev_hash == GENESIS_HASH
     with pytest.raises(ChainError) as start:
         verify_chain(LINES, start=EMPTY_SHA)
@@ -498,16 +519,30 @@ GOLDEN_TIP: Final = "7e51f24378bc21a6e10fef32a4c516c93512ca41f22443f42998bb1fa46
 
 
 def test_dispatch_kind_is_appended_without_replacing_old_v1_corpus() -> None:
-    legacy_kinds = tuple(RecordKind)[: LEGACY_KIND_COUNT + 1]
+    legacy_kinds = (*LEGACY_KINDS, RecordKind.AI_DISPATCH)
     assert legacy_kinds[-1] is RecordKind.AI_DISPATCH
-    assert tuple(RecordKind)[LEGACY_KIND_COUNT + 1 :] == (
+    assert tuple(kind for kind in RecordKind if kind in legacy_kinds) == legacy_kinds
+    later_kinds = (
         RecordKind.CYCLE_FINISHED,
         RecordKind.AI_INVOCATION,
         RecordKind.ACCOUNT_OPERATION,
+        RecordKind.CANARY_VERDICT,
+        RecordKind.INSTALLATION_OBSERVATION,
+        RecordKind.VERSION_STATUS_CONSUMPTION,
+        RecordKind.MANAGEMENT_REVIEW,
     )
-    assert tuple(kind for kind, version in RECORD_PAIRS if version == 1) == (
+    assert tuple(kind for kind in RecordKind if kind in later_kinds) == later_kinds
+    original_v1_kinds = (
         *legacy_kinds,
         RecordKind.ACCOUNT_OPERATION,
+        RecordKind.CANARY_VERDICT,
+        RecordKind.INSTALLATION_OBSERVATION,
+        RecordKind.VERSION_STATUS_CONSUMPTION,
+        RecordKind.MANAGEMENT_REVIEW,
+    )
+    assert (
+        tuple(kind for kind, version in RECORD_PAIRS if version == 1 and kind in original_v1_kinds)
+        == original_v1_kinds
     )
     assert len(entries()) == LEGACY_KIND_COUNT
     assert len(legacy_kinds) == LEGACY_KIND_COUNT + 1

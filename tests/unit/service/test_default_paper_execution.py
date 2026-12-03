@@ -28,6 +28,7 @@ from tests.unit.service.test_default_paper_bootstrap import _join_startup_witnes
 from trader.config.settings import Settings
 from trader.execution import dispatch as original_dispatch
 from trader.execution.engine import ExecEngine, ExecStatus
+from trader.execution.intake import IntakeResult
 from trader.execution.settings_writes import SettingsVerdict
 from trader.marketdata.session import MarketHub
 from trader.risk.native_paper import NativePaperRiskRepository
@@ -1573,3 +1574,126 @@ async def _retire_request_observer[T](
         if primary is not None:
             secondary.insert(0, primary)
         raise BaseExceptionGroup("request observer cleanup", secondary) from None
+
+
+def test_actual_market_writer_wait_does_not_hold_execution_lock(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The original Writer pause must not retain a facade lock across I/O."""
+
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+            await service.start_execution()
+            with _pause_request_market(owner) as (entered, release):
+                intent = _actual_new_intent(owner)
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                observer = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    assert not owner._lock.locked()
+                finally:
+                    release.set()
+                    await observer
+
+    run_async(scenario())
+
+
+def test_actual_requests_keep_fifo_after_waiting_observer_is_cancelled(  # noqa: PLR0915 -- One genuine owner lifecycle.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Preserve order and physical release in one lifetime.
+        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+            await service.start_execution()
+            original = type(owner._intake).evaluate
+            code = original.__code__
+            monitor = sys.monitoring
+            tool = next(index for index in range(6) if monitor.get_tool(index) is None)
+            seen: list[asyncio.Task[object]] = []
+
+            def entered_intake(actual: object, _offset: int) -> None:
+                task = asyncio.current_task()
+                if actual is code and task in owner._requests:
+                    assert task is not None
+                    seen.append(task)
+
+            monitor.use_tool_id(tool, "actual-paper-intake-order")
+            previous = monitor.register_callback(tool, monitor.events.PY_START, entered_intake)
+            local = monitor.get_local_events(tool, code)
+            monitor.set_local_events(tool, code, monitor.events.PY_START)
+            try:
+                with _pause_request_market(owner) as (entered, release):
+                    intent = _actual_new_intent(owner)
+                    deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                    first = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                    second = third = None
+                    try:
+                        assert await asyncio.to_thread(
+                            entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000
+                        )
+                        (first_owned,) = owner._requests
+                        second = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                        await asyncio.sleep(0)
+                        await asyncio.sleep(0)
+                        (second_owned,) = owner._requests - {first_owned}
+                        second.cancel()
+                        with pytest.raises(asyncio.CancelledError):
+                            await second
+                        third = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                        await asyncio.sleep(0)
+                        await asyncio.sleep(0)
+                        (third_owned,) = owner._requests - {first_owned, second_owned}
+                        assert not second_owned.done()
+                        assert not third_owned.done()
+                    finally:
+                        release.set()
+                        first_result = await first
+                        if third is not None:
+                            third_result = await third
+                    second_result = await asyncio.shield(second_owned)
+                    assert isinstance(second_result, IntakeResult)
+                    assert seen == [first_owned, second_owned, third_owned]
+                    assert not first_result.replayed
+                    assert second_result.replayed
+                    assert third_result.replayed
+                    assert first_result.answer is not None
+                    assert first_result.answer is second_result.answer is third_result.answer
+            finally:
+                monitor.set_local_events(tool, code, local)
+                monitor.register_callback(tool, monitor.events.PY_START, previous)
+                monitor.free_tool_id(tool)
+                assert type(owner._intake).evaluate is original
+
+    run_async(scenario())
+
+
+def test_cancelled_waiting_operation_does_not_release_live_predecessor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        async with _owner_case(tmp_path, monkeypatch, declared=True) as (service, owner):
+            await service.start_execution()
+            with _pause_request_market(owner) as (entered, release):
+                intent = _actual_new_intent(owner)
+                deadline = owner._clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * 1_000_000
+                first = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                waiting = third = None
+                try:
+                    assert await asyncio.to_thread(entered.wait, FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                    waiting = asyncio.create_task(owner._evaluate(intent, deadline))
+                    await asyncio.sleep(0)
+                    third = asyncio.create_task(service.evaluate(intent, deadline_ns=deadline))
+                    await asyncio.sleep(0)
+                    await asyncio.sleep(0)
+                    waiting.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await waiting
+                    await asyncio.sleep(0)
+                    assert not third.done()
+                    assert owner.pending == 2
+                finally:
+                    release.set()
+                    await first
+                    if third is not None:
+                        await third
+
+    run_async(scenario())

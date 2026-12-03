@@ -161,6 +161,7 @@ from trader_domain.venues import (
 )
 
 if TYPE_CHECKING:
+    from trader_domain.exec_machine import TradeRecord
     from trader_domain.paper_financial import PaperFinancialCut as _OriginalCut
     from trader_domain.paper_financial import PaperFinancialPolicy as _OriginalPolicy
     from trader_domain.risk_ports import GateAnswer
@@ -2313,6 +2314,7 @@ class NativePaperSourceV2(_Input):
     risk_audit_head: Sha256Hex
     risk_ledger_json: StrictStr
     recheck: NativePaperRecheckData | None = Field(default=None, exclude_if=_absent)
+    owned_trades_json: StrictStr | None = Field(default=None, exclude_if=_absent)
     # VALIDATE-AT-BOUNDARY-20261121: the ledger this exact risk_ledger_json was validated into
     # when the source entered; every later read of the same text uses it.
     _ledger: _ValidatedLedger | None = PrivateAttr(default=None)
@@ -2360,7 +2362,35 @@ class NativePaperSourceV2(_Input):
         cut, _policy = self.economic_source.validated_originals()
         _reservation_prefix(cut.inputs.reservation_ledger, self.reservation_ledger)
         _ = self.evaluation_ledger
+        _ = self.owned_trades
         return self
+
+    @property
+    def owned_trades(self) -> "tuple[TradeRecord, ...]":
+        """Actual retained trade DATA; native same-Writer custody remains separate."""
+        if self.owned_trades_json is None:
+            return ()
+        from trader_domain.canonical_json import canonical_bytes, loads_strict  # noqa: PLC0415 -- Pure original codec.
+        from trader_domain.exec_machine import TradeRecord, TradeState  # noqa: PLC0415 -- exec_machine/venue_models/input model cycle.
+
+        raw = self.owned_trades_json.encode("ascii")
+        adapter = TypeAdapter(tuple[TradeRecord, ...])
+        trades = adapter.validate_json(raw, strict=True)
+        if (
+            not trades
+            or canonical_bytes(loads_strict(adapter.dump_json(trades))) != raw
+            or tuple(trade.trade_id for trade in trades)
+            != tuple(sorted({trade.trade_id for trade in trades}))
+            or len({trade.key for trade in trades}) != len(trades)
+            or any(
+                trade.scope.book is not RiskBook.PAPER
+                or trade.state is TradeState.CLOSED
+                or trade.open_quantity <= 0
+                for trade in trades
+            )
+        ):
+            raise ValueError("native PAPER requires canonical unique actual open trades")
+        return trades
 
     @property
     def evaluation_ledger(self) -> "ReservationLedger":

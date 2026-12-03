@@ -26,7 +26,7 @@ from trader.agent.brain.runtime import (
     RuntimeRefusedError,
 )
 from trader.config.brain_keys import PACK_BAR_KEYS
-from trader.config.secret_scan import looks_like_secret
+from trader.config.secret_scan import brain_output_has_secret, looks_like_secret
 from trader.marketdata.events import MarketEventKind
 from trader.marketdata.feeds import FeedClosedError, FeedPolicy
 from trader.marketdata.session import MarketHub
@@ -534,6 +534,7 @@ def production_brain(settings: Settings, clock: Clock, log: BrainLog) -> BrainSe
             specs,
             models,
             prompt_guard=looks_like_secret,
+            output_guard=brain_output_has_secret,
             charter_hash=None,
         )
         contexts = AccountContextPublisher(journal, clock, _CoreContextIdentityReader())

@@ -22,6 +22,7 @@ from trader_domain.exec_ids import (
 )
 from trader_domain.exec_machine import TradeRecord
 from trader_domain.guard_wire import AuthorityKind, GateEffect, GateEnvelope, GateOrigin, MarginMode
+from trader_domain.manage_vocab import INTENT_ACTION_OF, ManageAction, ManageStep
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_inputs import DepthLevel, InstrumentRiskSpec
 from trader_domain.risk_intent import (
@@ -30,6 +31,7 @@ from trader_domain.risk_intent import (
     OrderKind,
     RiskBook,
     TimeInForce,
+    TradeIntent,
     WorkingType,
     trade_intent_id,
 )
@@ -41,6 +43,8 @@ from trader_domain.venue_models import (
     CancelRequest,
     CapabilityStatus,
     OrderRequest,
+    OrderStore,
+    OrderType,
     RespType,
     StpMode,
     Tif,
@@ -79,6 +83,112 @@ class RemainderPolicy(StrEnum):
 @dataclass(frozen=True, slots=True)
 class Refusal:
     code: RiskCode
+
+
+def system_envelope(envelope: GateEnvelope) -> GateEnvelope:
+    """The envelope of a SYSTEM safety write: reducing, no authority, no declared entry."""
+    return replace(
+        envelope,
+        origin=GateOrigin.SYSTEM,
+        effect=GateEffect.RISK_REDUCING,
+        authority_ref=None,
+        authority_kind=None,
+        worst_entry_price=None,
+        target_leverage=None,
+        margin_type=None,
+    )
+
+
+def plan_management_order(
+    *,
+    original_request: OrderRequest,
+    intent: TradeIntent,
+    step: ManageStep,
+    scope: VenueScope,
+    key: InstrumentKey,
+    entry_side: Side,
+) -> OrderRequest:
+    """Plan an ordinary reducing order; no admission, approval or new deadline."""
+    quantity = step.quantity
+    if (
+        quantity is None
+        or step.action not in {ManageAction.CLOSE, ManageAction.REDUCE}
+        or original_request.envelope is None
+        or (entry_side is not Side.BUY and entry_side is not Side.SELL)
+    ):
+        raise ValueError("MANAGEMENT_ORDER_FACTS_REQUIRED")
+    if intent.action is not INTENT_ACTION_OF[step.action]:
+        raise ValueError("MANAGEMENT_ORDER_ACTION_MISMATCH")
+    purpose, role = (
+        (DispatchPurpose.MANAGEMENT_CLOSE, ClientIdRole.CLS)
+        if step.action is ManageAction.CLOSE
+        else (DispatchPurpose.MANAGEMENT_REDUCE, ClientIdRole.RED)
+    )
+    dispatch = DispatchKey(intent.intent_id, purpose, 0, 0)
+    return OrderRequest(
+        scope=scope,
+        key=key,
+        dispatch_key=dispatch,
+        envelope=system_envelope(original_request.envelope),
+        client_id=client_id(dispatch, role, _BOOKS[scope.book], key.segment, 0),
+        side=Side.SELL if entry_side is Side.BUY else Side.BUY,
+        stp=StpMode.EXPIRE_MAKER,
+        resp_type=RespType.RESULT,
+        order_type=OrderType.MARKET,
+        quantity=quantity,
+        price=None,
+        tif=None,
+        good_till_date_ms=None,
+        reduce_only=True,
+    )
+
+
+def plan_entry_cancel(
+    *,
+    scope: VenueScope,
+    key: InstrumentKey,
+    dispatch_key: DispatchKey,
+    entry_client_id: str,
+) -> CancelRequest:
+    """Original single-entry cancellation DATA; actual ownership stays with its caller."""
+    if dispatch_key.purpose is not DispatchPurpose.CANCEL_ENTRY:
+        raise ValueError("ENTRY_CANCEL_PURPOSE_REQUIRED")
+    return CancelRequest(
+        scope=scope,
+        key=key,
+        dispatch_key=dispatch_key,
+        client_id=entry_client_id,
+        venue_order_id=None,
+        store=OrderStore.ORDER,
+    )
+
+
+def plan_management_entry_cancel(
+    *, original_request: OrderRequest, intent: TradeIntent, step: ManageStep
+) -> CancelRequest:
+    """Cancel the same original PRIMARY entry, without creating dispatch authority."""
+    if (
+        step.action is not ManageAction.CANCEL_ENTRY
+        or step.quantity is not None
+        or original_request.envelope is None
+        or original_request.dispatch_key.purpose is not DispatchPurpose.PRIMARY
+        or original_request.reduce_only
+    ):
+        raise ValueError("MANAGEMENT_CANCEL_ENTRY_FACTS_REQUIRED")
+    if intent.action is not INTENT_ACTION_OF[step.action]:
+        raise ValueError("MANAGEMENT_CANCEL_ENTRY_ACTION_MISMATCH")
+    if (
+        intent.book is not original_request.scope.book
+        or intent.instrument_key != original_request.key
+        or intent.target_ref != original_request.client_id
+    ):
+        raise ValueError("MANAGEMENT_CANCEL_ENTRY_TARGET_MISMATCH")
+    return plan_entry_cancel(
+        scope=original_request.scope,
+        key=original_request.key,
+        dispatch_key=DispatchKey(intent.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0),
+        entry_client_id=original_request.client_id,
+    )
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

@@ -21,7 +21,12 @@ from pydantic_core import PydanticSerializationError
 from trader_domain.brain_cli import classify_attestd_tool_fault
 from trader_domain.brain_ids import AccountId
 from trader_domain.brain_specs import PromptVia, ProviderSpec, model_accepted
-from trader_domain.brain_wire import BrainCallRequest, BrainCallResult, BrainReason
+from trader_domain.brain_wire import (
+    BrainCallRequest,
+    BrainCallResult,
+    BrainReason,
+    NativeBrainRequest,
+)
 from trader_domain.clock import Clock
 from trader_harness.supervisor.attest_client import AuthenticatedCallFault
 from trader_harness.supervisor.attest_output import ADMISSION_CODES, PreSpawnCode, PreSpawnFault
@@ -69,7 +74,7 @@ class CallPort(Protocol):
     ) -> BrainCallResult | AuthenticatedCallFault | PreSpawnFault: ...
 
 
-def _native_request(value: BrainCallRequest) -> BrainCallRequest | AdmissionRefusal:
+def _native_request(value: NativeBrainRequest) -> BrainCallRequest | AdmissionRefusal:
     if type(value) is not BrainCallRequest:
         return AdmissionRefusal(BrainReason.INVALID_OUTPUT, "request_type")
     try:
@@ -190,7 +195,7 @@ class BrainRunner:
         return None
 
     async def run(
-        self, request: BrainCallRequest, *, run_dir: Path
+        self, request: NativeBrainRequest, *, run_dir: Path
     ) -> BrainCallResult | AdmissionRefusal:
         """Admit once, await the port once, validate and correlate; never retry.
 
@@ -260,6 +265,10 @@ class BrainRunner:
                 "prespawn_prompt_too_large",
             ),
             PreSpawnCode.SETTINGS_REFUSED: (BrainReason.DISABLED, "settings_refused"),
+            PreSpawnCode.CHARTER_BINDING_REFUSED: (
+                BrainReason.SANDBOX_UNAVAILABLE,
+                "charter_binding_refused",
+            ),
             PreSpawnCode.SIGN_IN_IN_PROGRESS: (
                 BrainReason.SIGN_IN_IN_PROGRESS,
                 "sign_in_in_progress",

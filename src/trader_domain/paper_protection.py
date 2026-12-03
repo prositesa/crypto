@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 from pydantic import TypeAdapter
 
 from trader_domain.binance_write import build_write_request, frame_sha256
+from trader_domain.brain_ids import EvidenceRef
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.exchange_models import OrderKind as JournalOrderKind
 from trader_domain.exec_ids import DispatchPurpose
@@ -20,11 +21,16 @@ from trader_domain.exec_machine import TradeRecord
 from trader_domain.exec_plan import PlanFacts
 from trader_domain.financial_job_scope import once_by_bytes
 from trader_domain.guard_wire import GateEffect, GateOrigin, WriteRequest, decode, encode
+from trader_domain.manage_vocab import ManageAction
+from trader_domain.management_command import ManagementRequest
+from trader_domain.plan_fire import split_plan_origin
 from trader_domain.risk_inputs import InstrumentRiskSpec
-from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_verdict import ApprovedOrderIntent
+from trader_domain.risk_intent import IntentEffect, RiskBook
+from trader_domain.risk_records import RiskCheckRecord, plain_object
+from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
 from trader_domain.venue_models import (
     AlgoRequest,
+    AlgoType,
     CancelRequest,
     OrderRequest,
     OrderStore,
@@ -46,6 +52,7 @@ class PrimaryPlanFields:
     spec: InstrumentRiskSpec
     facts: PlanFacts
     request: OrderRequest
+    management_entry_json: str | None = None
 
 
 @dataclass(slots=True)
@@ -80,6 +87,78 @@ class ProtectionJournalData:
     request: AlgoRequest | OrderRequest | CancelRequest
     record: DispatchRecord
     outcome_json: str | None
+    management_command: ManagementRequest | None = None
+    management_risk_check: RiskCheckRecord | None = None
+    management_risk_prior_record_hash: str | None = None
+    core_record_ref: str | None = None
+    core_record_revision: int | None = None
+    core_record_sha256: str | None = None
+    replacement_deadline_mono_ns: int | None = None
+
+
+_MANAGEMENT_FIELDS = frozenset(
+    {
+        "management_command_json",
+        "management_risk_check_json",
+        "management_risk_prior_record_hash",
+        "core_record_ref",
+        "core_record_revision",
+        "core_record_sha256",
+        "replacement_deadline_mono_ns",
+    }
+)
+
+
+def _management_header(data: dict[str, Any]) -> tuple[ManagementRequest, RiskCheckRecord]:
+    """Decode existing command/check families; these DATA never issue an action."""
+    command_json, check_json = data["management_command_json"], data["management_risk_check_json"]
+    if type(command_json) is not str or type(check_json) is not str:
+        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_COMMAND_CHECK_REQUIRED")
+    adapter = TypeAdapter(ManagementRequest)
+    command = adapter.validate_json(command_json, strict=True)
+    check = RiskCheckRecord.from_json(check_json)
+    if (
+        canonical_bytes(loads_strict(adapter.dump_json(command))) != command_json.encode("ascii")
+        or check.to_json() != check_json
+        or command.operation_horizon is None
+        or command.intent.book is not RiskBook.PAPER
+        or check.book is not RiskBook.PAPER
+        or canonical_bytes(check.intent) != canonical_bytes(plain_object(command.intent))
+    ):
+        raise ValueError("PAPER_MANAGEMENT_CANONICAL_ORIGINAL_COMMAND_REQUIRED")
+    verdict = RiskVerdict.from_record(check.verdict)
+    if (
+        verdict.intent_id != command.intent.intent_id
+        or verdict.book is not RiskBook.PAPER
+        or verdict.venue is not command.intent.venue
+        or verdict.dry_run
+        or verdict.effect is not IntentEffect.RISK_REDUCING
+        or verdict.decision is not VerdictDecision.APPROVED
+    ):
+        raise ValueError("PAPER_MANAGEMENT_ACTUAL_REDUCING_CHECK_REQUIRED")
+    TypeAdapter(EvidenceRef).validate_python(data["core_record_ref"], strict=True)
+    if type(data["core_record_revision"]) is not int or data["core_record_revision"] < 0:
+        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_CORE_REVISION_REQUIRED")
+    for name in ("core_record_sha256", "management_risk_prior_record_hash"):
+        value = data[name]
+        if value is None and name == "management_risk_prior_record_hash":
+            continue
+        if (
+            type(value) is not str
+            or len(value) != _PUBLICATION_HEX_LENGTH
+            or any(c not in "0123456789abcdef" for c in value)
+        ):
+            raise ValueError("PAPER_MANAGEMENT_ORIGINAL_RECORD_HASH_REQUIRED")
+    cap = data["replacement_deadline_mono_ns"]
+    if cap is not None and (
+        type(cap) is not int
+        or cap <= command.operation_horizon.issued_mono_ns
+        or cap > command.operation_horizon.deadline_mono_ns
+    ):
+        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
+    if command.step.action is ManageAction.TIGHTEN_STOP and cap is None:
+        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_REPLACEMENT_CAP_REQUIRED")
+    return command, check
 
 
 def _document(raw: str) -> dict[str, Any]:
@@ -89,6 +168,38 @@ def _document(raw: str) -> dict[str, Any]:
     if type(data) is not dict or canonical_bytes(data) != raw.encode("ascii"):
         raise ValueError("PAPER_PROTECTION_CANONICAL_OBJECT_REQUIRED")
     return data
+
+
+def primary_plan_document(text: str) -> dict[str, Any]:
+    """Lossless reader view of v1/v2 inside an unchanged original v3 envelope.
+
+    This only checks the original closed wire shape. Original financial models,
+    seals, currentness and same-Writer admission remain with their validators.
+    Callers keep text as their stored/cache/history coordinate, never this view.
+    """
+    legacy, _pending_fire = split_plan_origin(text.encode("ascii"))
+    plan = _document(legacy.decode("ascii"))
+    plan_fields = {
+        "format",
+        "approval_json",
+        "spec_json",
+        "facts_json",
+        "request_json",
+        "record_json",
+    }
+    if plan.get("format") == "trader.native-plan-origin.v2":
+        plan_fields.add("management_entry_json")
+        management_entry_json = plan.get("management_entry_json")
+        if type(management_entry_json) is not str:
+            raise ValueError("PAPER_PROTECTION_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
+        _document(management_entry_json)
+    if set(plan) != plan_fields or plan.get("format") not in {
+        "trader.native-plan-origin.v1",
+        "trader.native-plan-origin.v2",
+    }:
+        raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+
+    return plan
 
 
 def protection_journal_data(text: str) -> ProtectionJournalData:
@@ -114,13 +225,23 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         "record_json",
         "outcome_json",
     }
+    management = data.get("format") == "trader.native-paper-protection-origin.v2"
+    base_fields = fields.copy()
+    if management:
+        fields.update(_MANAGEMENT_FIELDS)
     if (
         set(data) != fields
-        or data["format"] != "trader.native-paper-protection-origin.v1"
+        or data["format"]
+        not in {
+            "trader.native-paper-protection-origin.v1",
+            "trader.native-paper-protection-origin.v2",
+        }
         or data["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
         or type(data["event_ordinal"]) is not int
         or data["event_ordinal"] < 0
-        or any(type(data[name]) is not str for name in fields - {"event_ordinal", "outcome_json"})
+        or any(
+            type(data[name]) is not str for name in base_fields - {"event_ordinal", "outcome_json"}
+        )
         or len(data["primary_publication_id"]) != _PUBLICATION_HEX_LENGTH
         or any(c not in "0123456789abcdef" for c in data["primary_publication_id"])
         or not data["boot_id"]
@@ -128,20 +249,10 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         or (data["outcome_json"] is not None and type(data["outcome_json"]) is not str)
     ):
         raise ValueError("PAPER_PROTECTION_CLOSED_ORIGIN_FIELDS_REQUIRED")
-    plan, cover = _document(data["plan_json"]), _document(data["cover_json"])
-    if (
-        set(plan)
-        != {
-            "format",
-            "approval_json",
-            "spec_json",
-            "facts_json",
-            "request_json",
-            "record_json",
-        }
-        or plan["format"] != "trader.native-plan-origin.v1"
-    ):
-        raise ValueError("PAPER_PROTECTION_ORIGINAL_PLAN_REQUIRED")
+    command, management_check = _management_header(data) if management else (None, None)
+    plan = primary_plan_document(data["plan_json"])
+    cover = _document(data["cover_json"])
+    management_entry_json = plan.get("management_entry_json")
 
     def build_plan() -> PrimaryPlanFields:
         approval = TypeAdapter(ApprovedOrderIntent).validate_json(
@@ -151,7 +262,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         facts = TypeAdapter(PlanFacts).validate_json(plan["facts_json"], strict=True)
         entry = TypeAdapter(OrderRequest).validate_json(plan["request_json"], strict=True)
         approval.verify()
-        return PrimaryPlanFields(approval, spec, facts, entry)
+        return PrimaryPlanFields(approval, spec, facts, entry, management_entry_json)
 
     decoded_plan = primary_plan_fields(data["plan_json"], build_plan)
     approval, spec, facts, entry = (
@@ -176,20 +287,26 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         or record.scope != primary.scope
         or record.instrument != primary.instrument
         or record.family != primary.family
-        or record.key.intent_id != primary.key.intent_id
+        or record.key.intent_id
+        != (primary.key.intent_id if command is None else command.intent.intent_id)
         or record.origin is not GateOrigin.SYSTEM
         or record.trade_id != trade.trade_id
         or trade.trade_id != "trd_" + primary.key.intent_id.removeprefix("ti_")
         or trade.scope != primary.scope
         or trade.key != primary.instrument
         or trade.family != primary.family
-        or trade.stop != approval.stop
+        or (command is None and trade.stop != approval.stop)
         or original_trade.stop != approval.stop
         or trade.entry_client_ids != (primary.client_id,)
         or original_trade.entry_client_ids != trade.entry_client_ids
         or trade.first_fill_mono_ns != original_trade.first_fill_mono_ns
-        or trade.protection_deadline_mono_ns != original_trade.protection_deadline_mono_ns
-        or cover["deadline_mono_ns"] != original_trade.protection_deadline_mono_ns
+        or (
+            command is None
+            and (
+                trade.protection_deadline_mono_ns != original_trade.protection_deadline_mono_ns
+                or cover["deadline_mono_ns"] != original_trade.protection_deadline_mono_ns
+            )
+        )
         or binding["intent_id"] != primary.key.intent_id
         or canonical_bytes(binding["spec"])
         != canonical_bytes(loads_strict(TypeAdapter(InstrumentRiskSpec).dump_json(spec)))
@@ -200,6 +317,12 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         or trade.reference_price != facts.reference_price
     ):
         raise ValueError("PAPER_PROTECTION_IMMUTABLE_PLAN_TRADE_CHANGED")
+    if command is not None and (
+        command.intent.trade_ref != trade.trade_id
+        or command.intent.instrument_key != trade.key
+        or command.intent.venue is not trade.scope.segment
+    ):
+        raise ValueError("PAPER_MANAGEMENT_ORIGINAL_TRADE_SCOPE_REQUIRED")
     envelope = replace(
         entry.envelope,
         origin=GateOrigin.SYSTEM,
@@ -220,9 +343,81 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
             or request.envelope != envelope
             or record.kind is not JournalOrderKind.ALGO
             or not (request.reduce_only or request.close_position)
+            or (
+                command is not None
+                and (
+                    command.step.action is not ManageAction.TIGHTEN_STOP
+                    or record.safety_exit
+                    or command.step.stop is None
+                    or request.trigger_price != command.step.stop
+                    or (
+                        data["phase"] == "TX1"
+                        and (
+                            trade.stop.trigger_price != command.step.stop
+                            or trade.protection_deadline_mono_ns
+                            != data["replacement_deadline_mono_ns"]
+                            or cover["deadline_mono_ns"] != data["replacement_deadline_mono_ns"]
+                        )
+                    )
+                )
+            )
         ):
             raise ValueError("PAPER_PROTECTION_ORIGINAL_STOP_REQUEST_REQUIRED")
         verb = WriteOperation.ALGO_NEW
+    elif command is not None and record.key.purpose is DispatchPurpose.PROTECT_TRAIL:
+        request = TypeAdapter(AlgoRequest).validate_json(data["request_json"], strict=True)
+        if (
+            command.step.action is not ManageAction.ADD_TRAIL
+            or record.kind is not JournalOrderKind.ALGO
+            or request.algo_type is not AlgoType.TRAILING_STOP_MARKET
+            or record.safety_exit
+            or not request.reduce_only
+            or request.envelope != envelope
+            or command.step.quantity is None
+            or request.quantity != command.step.quantity
+            or command.step.callback_rate is None
+            or request.callback_rate != command.step.callback_rate * 100
+            or request.activation_price != command.step.activate_price
+        ):
+            raise ValueError("PAPER_MANAGEMENT_EXACT_ADDITIVE_TRAIL_REQUIRED")
+        verb = WriteOperation.ALGO_NEW
+    elif command is not None and record.key.purpose in {
+        DispatchPurpose.MANAGEMENT_CLOSE,
+        DispatchPurpose.MANAGEMENT_REDUCE,
+    }:
+        request = TypeAdapter(OrderRequest).validate_json(data["request_json"], strict=True)
+        expected_action = (
+            ManageAction.CLOSE
+            if record.key.purpose is DispatchPurpose.MANAGEMENT_CLOSE
+            else ManageAction.REDUCE
+        )
+        if (
+            command.step.action is not expected_action
+            or record.kind is not JournalOrderKind.ORDER
+            or record.safety_exit
+            or not request.reduce_only
+            or request.order_type is not OrderType.MARKET
+            or request.envelope != envelope
+            or request.side == entry.side
+            or command.step.quantity is None
+            or request.quantity != command.step.quantity
+            or (
+                data["phase"] == "TX1"
+                and (
+                    request.quantity > trade.open_quantity
+                    or (
+                        expected_action is ManageAction.CLOSE
+                        and request.quantity != trade.open_quantity
+                    )
+                    or (
+                        expected_action is ManageAction.REDUCE
+                        and request.quantity >= trade.open_quantity
+                    )
+                )
+            )
+        ):
+            raise ValueError("PAPER_MANAGEMENT_EXACT_ORDINARY_EXIT_REQUIRED")
+        verb = WriteOperation.ORDER_NEW
     elif record.key.purpose in {
         DispatchPurpose.EMERGENCY,
         DispatchPurpose.OUTAGE_CLOSE,
@@ -232,7 +427,8 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
     }:
         request = TypeAdapter(OrderRequest).validate_json(data["request_json"], strict=True)
         if (
-            record.kind is not JournalOrderKind.ORDER
+            command is not None
+            or record.kind is not JournalOrderKind.ORDER
             or not record.safety_exit
             or not request.reduce_only
             or request.order_type is not OrderType.MARKET
@@ -251,8 +447,17 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         if (
             record.kind is not None
             or record.reduce_only
+            or (command is not None and record.safety_exit)
             or request.client_id not in own
             or request.venue_order_id is not None
+            or (
+                command is not None
+                and record.key.purpose is DispatchPurpose.CANCEL_ENTRY
+                and (
+                    command.step.action is not ManageAction.CANCEL_ENTRY
+                    or request.client_id != trade.entry_client_id
+                )
+            )
         ):
             raise ValueError("PAPER_PROTECTION_OWN_CANCEL_TARGET_REQUIRED")
         verb = (
@@ -296,7 +501,7 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         )
     ):
         raise ValueError("PAPER_PROTECTION_ORIGINAL_CANONICAL_FRAME_REQUIRED")
-    return ProtectionJournalData(
+    result = ProtectionJournalData(
         data["phase"],
         data["primary_publication_id"],
         data["event_ordinal"],
@@ -307,3 +512,15 @@ def _protection_journal_data_full(text: str) -> ProtectionJournalData:  # noqa: 
         record,
         data["outcome_json"],
     )
+    if command is not None:
+        result = replace(
+            result,
+            management_command=command,
+            management_risk_check=management_check,
+            management_risk_prior_record_hash=data["management_risk_prior_record_hash"],
+            core_record_ref=data["core_record_ref"],
+            core_record_revision=data["core_record_revision"],
+            core_record_sha256=data["core_record_sha256"],
+            replacement_deadline_mono_ns=data["replacement_deadline_mono_ns"],
+        )
+    return result

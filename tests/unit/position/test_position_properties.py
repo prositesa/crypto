@@ -64,7 +64,6 @@ from trader_domain.manage_eval import (
 from trader_domain.manage_vocab import (
     INTENT_ACTION_OF,
     BreakEvenSpec,
-    ClusterPolicy,
     EvidenceKind,
     ExitCategory,
     ExitProfile,
@@ -130,7 +129,6 @@ def scenarios(draw: st.DrawFn, *, liquidation: bool | None = None) -> Scenario:
         quantity=Decimal(draw(st.integers(1, 100_000))) * _STEP,
         break_even=BreakEvenSpec(trigger_r=be_r),
         trail=TrailSpec(start_r=start_r, atr_multiple=multiple),
-        cluster=ClusterPolicy(auto_reduce=_bit(flags, 1)),
     )
     mark_ticks = stop0_ticks + sign * draw(st.integers(1, 8 * risk_ticks))
     better = max(entry_ticks, mark_ticks) if long else min(entry_ticks, mark_ticks)
@@ -175,7 +173,6 @@ def scenarios(draw: st.DrawFn, *, liquidation: bool | None = None) -> Scenario:
         btc_shock_down=_bit(flags, 8),
         cluster_longs=draw(st.integers(0, 3)),
         cluster_cap_drift=_bit(flags, 9),
-        cluster_reduce=draw(st.sampled_from([None, Decimal("0.25"), Decimal("0.5"), Decimal(1)])),
         liquidation=liq,
         entry_working=_bit(flags, 10),
     )
@@ -235,6 +232,7 @@ def test_pp1_the_stop_is_never_left_inside_the_liquidation_buffer(scenario: Scen
         return
     assert ManageAction.CLOSE in decision.action_set()
     mark = Fraction(facts.mark)
+    assert facts.atr is not None
     floor = oracle.gap_floor(mark, Fraction(facts.atr), Fraction(facts.spread))
     assert restore <= 0 or not oracle.admissible(restore, mark, floor, long=long)
 
@@ -262,6 +260,7 @@ def _assert_within_the_rules(
         assert merged.stop_after == code.stop_after
         return
     tick = Fraction(TICK)
+    assert facts.atr is not None
     atr = Fraction(facts.atr)
     ceiling = oracle.break_even(entry, Fraction(facts.cost_rt), atr, tick, long=long)
     if mfe >= Fraction(profile.trail.start_r):

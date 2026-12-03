@@ -11,7 +11,6 @@ from trader_domain.exchange_models import PositionDirection
 from trader_domain.manage_eval import start_state
 from trader_domain.manage_vocab import (
     BreakEvenSpec,
-    ClusterPolicy,
     EvidenceKind,
     ExitProfile,
     FundingFacts,
@@ -68,7 +67,6 @@ def make_profile(**changes: Any) -> ExitProfile:
             expiry_close_ns=None,
         ),
         funding=FundingPolicy(),
-        cluster=ClusterPolicy(),
         session=None,
     )
     return replace(base, **changes)
@@ -102,7 +100,6 @@ def make_facts(**changes: Any) -> ManageFacts:
         btc_shock_down=False,
         cluster_longs=1,
         cluster_cap_drift=False,
-        cluster_reduce=None,
         liquidation=None,
         entry_working=False,
     )

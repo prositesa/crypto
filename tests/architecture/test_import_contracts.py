@@ -13,12 +13,18 @@ if the contracts were weakened:
 
 import hashlib
 import json
+import os
+import sys
 import tomllib
+from collections.abc import Callable, Iterator
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, cast
 
+import importlinter.configuration as importlinter_configuration
+import importlinter.contracts.forbidden as importlinter_forbidden
 import pytest
 from grimp import ImportGraph
+from importlinter.contracts.forbidden import ForbiddenContract
 from importlinter.domain.contract import InvalidContractOptions
 
 from tests.architecture.rules.contracts import (
@@ -30,10 +36,13 @@ from tests.architecture.rules.contracts import (
     P5_TRADE_FACE_SOURCES,
     P10_ENGINE_PACKAGES,
     P10_ROOT_ONLY_SOURCES,
+    P11_FRONTIER_SOURCES,
+    P11_POSITIONS_FORBIDDEN,
     RISK_PACKAGE,
     ROOT_PACKAGES,
     SATELLITES,
     ContractSpec,
+    PureUrlCodecForbiddenContract,
 )
 from tests.architecture.rules.exec_static import ExactOptionalSourcesForbiddenContract
 from tests.architecture.rules.linter import (
@@ -41,6 +50,7 @@ from tests.architecture.rules.linter import (
     KEPT,
     LinterRun,
     build_fixture_project,
+    parse_output,
     run_import_linter,
 )
 from tests.architecture.rules.sources import python_files
@@ -51,7 +61,11 @@ from tests.architecture.rules.vault_crypto import (
     scan_primitive_packages,
 )
 from tests.conftest import PROJECT_ROOT
+from tests.support.owned_subprocess import run_owned
 from tests.unit.scaffold.test_layout import EXPECTED_PACKAGES
+
+if TYPE_CHECKING:
+    from importlinter.application.app_config import Settings
 
 # The ids of the enforced contracts, typed in again (never derived from CONTRACTS): the second,
 # independent pin of the set. A contract is added or removed here, in rules/contracts.py and in
@@ -90,6 +104,7 @@ ENFORCED_CONTRACT_IDS = frozenset(
         "AR-P-10-INTEL",
         "AR-P-10-PLANS",
         "AR-P-10-ROOT-ONLY",
+        "AR-P-11-POSITIONS",
     }
 )
 
@@ -369,6 +384,10 @@ def test_the_exact_optional_contract_names_only_the_six_owned_future_leaves() ->
             "exact_optional_forbidden: "
             "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
         ),
+        (
+            "pure_url_codec_forbidden: "
+            "tests.architecture.rules.contracts.PureUrlCodecForbiddenContract"
+        ),
     ]
     custom = {
         name
@@ -431,9 +450,10 @@ def test_phase_5_trade_face_frontier_covers_every_core_module_except_the_service
         module = ".".join(parts)
         if module == "trader.sys.service" or module.startswith("trader.sys.service."):
             continue
-        assert any(_phase_5_pattern_covers(module, pattern) for pattern in P5_TRADE_FACE_SOURCES), (
-            module
-        )
+        assert any(
+            _phase_5_pattern_covers(module, pattern)
+            for pattern in P5_TRADE_FACE_SOURCES | P11_FRONTIER_SOURCES
+        ), module
 
 
 def test_internal_contract_modules_exist_or_are_exact_future_phase_5_targets() -> None:
@@ -659,7 +679,7 @@ def test_the_risk_contract_forbids_every_other_core_package_of_the_layout() -> N
     assert len(core) == 13
     spec = next(spec for spec in CONTRACTS if spec.contract_id == "AR-P-04-RISK")
     assert spec.options["forbidden_modules"] == frozenset(
-        core | satellites | {"trader.plans", "trader.obs"}
+        core | satellites | {"trader.plans", "trader.positions", "trader.obs"}
     )
     assert spec.options["source_modules"] == frozenset({RISK_PACKAGE})
     assert spec.scalars["allow_indirect_imports"] is False
@@ -684,6 +704,10 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
             "exact_optional_forbidden: "
             "tests.architecture.rules.exec_static.ExactOptionalSourcesForbiddenContract"
         ),
+        (
+            "pure_url_codec_forbidden: "
+            "tests.architecture.rules.contracts.PureUrlCodecForbiddenContract"
+        ),
     ]
     contract = _configured_contracts()[PRIMITIVE_CONTRACT_ID]
     assert contract["type"] == "vault_primitive_imports"
@@ -695,6 +719,7 @@ def test_the_primitive_contract_has_exact_scope_and_a_supported_registered_plugi
         "trader.marketdata",
         "trader.intel",
         "trader.plans",
+        "trader.positions",
         "trader.risk",
         "trader.execution",
         "trader.recon",
@@ -990,11 +1015,13 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
         item = configured[f"AR-P-10-{leaf}"]
         assert item["type"] == "forbidden"
         assert set(item["source_modules"]) == {home}
-        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES
+        assert set(item["forbidden_modules"]) == (CORE_PACKAGES - {home}) | SATELLITES | {
+            "trader.positions"
+        }
         assert item["allow_indirect_imports"] is False
         assert not item.get("ignore_imports")
     item = configured["AR-P-10-ROOT-ONLY"]
-    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES
+    assert set(item["source_modules"]) == P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
     assert set(item["forbidden_modules"]) == {
         "trader.intel",
         "trader.intel.**",
@@ -1020,7 +1047,264 @@ def test_phase_10_contracts_pin_the_two_pure_homes_and_service_frontier() -> Non
             for home in ("trader.intel", "trader.plans", "trader.sys.service")
         ):
             continue
-        assert any(_phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES), module
+        assert any(
+            _phase_5_pattern_covers(module, p) for p in P10_ROOT_ONLY_SOURCES | P11_FRONTIER_SOURCES
+        ), module
+
+
+def test_positions_contract_is_exactly_own_and_l0_without_capability_exemptions() -> None:
+    item = _configured_contracts()["AR-P-11-POSITIONS"]
+    assert item["type"] == "pure_url_codec_forbidden"
+    assert set(item["source_modules"]) == {"trader.positions"}
+    assert set(item["forbidden_modules"]) == P11_POSITIONS_FORBIDDEN
+    assert CORE_PACKAGES <= P11_POSITIONS_FORBIDDEN
+    assert SATELLITES <= P11_POSITIONS_FORBIDDEN
+    assert "trader_safebox" in P11_POSITIONS_FORBIDDEN
+    assert {"trader.obs", "urllib", "http", "socket", "subprocess", "sqlite3"} <= (
+        P11_POSITIONS_FORBIDDEN
+    )
+    assert "trader_domain" not in P11_POSITIONS_FORBIDDEN
+    assert "trader.positions" not in P11_POSITIONS_FORBIDDEN
+    assert item["allow_indirect_imports"] is False
+    assert "ignore_imports" not in item
+    assert {"trader.positions", "trader.positions.**"} == P11_FRONTIER_SOURCES
+
+
+def test_positions_indirect_core_import_breaks_the_new_contract(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/leak.py": "from trader_domain import position_bridge\n",
+            "trader_domain/position_bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert _contract_name("AR-P-11-POSITIONS") in run.broken()
+    assert _contract_name("AR-D-01-L0") in run.broken()
+
+
+def test_positions_cannot_import_another_core_through_its_own_helper(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/leak.py": "from trader.positions import bridge\n",
+            "trader/positions/bridge.py": "import trader.tools\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+def test_positions_http_root_forbids_the_native_http_client(tmp_path: Path) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/leak.py": "import http.client\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+@pytest.mark.parametrize("through_l0", [False, True])
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "from urllib.parse import urlsplit as split\n",
+        "import urllib.parse as codec\n",
+        "from urllib import parse\n",
+    ],
+)
+def test_positions_accept_only_the_pure_url_codec_directly_or_through_l0(
+    tmp_path: Path, statement: str, through_l0: bool
+) -> None:
+    files = (
+        {
+            "trader/positions/codec.py": "from trader_domain import url_codec\n",
+            "trader_domain/url_codec.py": statement,
+        }
+        if through_l0
+        else {"trader/positions/codec.py": statement}
+    )
+    run = run_import_linter(build_fixture_project(tmp_path, files))
+    assert run.returncode == 0, run.output
+    assert run.verdicts[_contract_name("AR-P-11-POSITIONS")] == KEPT
+    assert run.files > 0
+    assert run.edges > 0
+
+
+@pytest.mark.parametrize(
+    "statement",
+    [
+        "import urllib.request\n",
+        "import urllib.error\n",
+        "from urllib.request import urlopen\n",
+        "from urllib import request\n",
+        "import urllib\n",
+        "from urllib.parse import urlsplit\nimport urllib.request\n",
+        "import urllib.parse, urllib.request\n",
+    ],
+)
+def test_positions_still_refuse_network_bare_and_mixed_url_imports_through_l0(
+    tmp_path: Path, statement: str
+) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/codec.py": "from trader_domain import url_codec\n",
+            "trader_domain/url_codec.py": statement,
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1, run.output
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+def _positions_codec_graph(*statements: str | None) -> ImportGraph:
+    graph = ImportGraph()
+    for module in (
+        "trader",
+        "trader.positions",
+        "trader.positions.codec",
+        "trader_domain",
+        "trader_domain.url_codec",
+    ):
+        graph.add_module(module)
+    graph.add_module("urllib", is_squashed=True)
+    graph.add_import(
+        importer="trader.positions.codec",
+        imported="trader_domain.url_codec",
+        line_number=1,
+        line_contents="from trader_domain import url_codec",
+    )
+    for line, statement in enumerate(statements, start=1):
+        if statement is None:
+            graph.add_import(importer="trader_domain.url_codec", imported="urllib")
+        else:
+            graph.add_import(
+                importer="trader_domain.url_codec",
+                imported="urllib",
+                line_number=line,
+                line_contents=statement,
+            )
+    return graph
+
+
+def _positions_codec_contract() -> PureUrlCodecForbiddenContract:
+    return PureUrlCodecForbiddenContract(
+        "url codec distinction",
+        {"root_packages": sorted(ROOT_PACKAGES), "include_external_packages": True},
+        {
+            "source_modules": ["trader.positions"],
+            "forbidden_modules": sorted(P11_POSITIONS_FORBIDDEN),
+            # Direct constructor fields consume raw text, before TOML normalization.
+            "allow_indirect_imports": "false",
+        },
+    )
+
+
+@pytest.fixture
+def _positions_native_contract_application(monkeypatch: pytest.MonkeyPatch) -> Iterator[None]:
+    original_configuration_settings = cast("Settings", vars(importlinter_configuration)["settings"])
+    original_forbidden_settings = cast("Settings", vars(importlinter_forbidden)["settings"])
+    configuration_before = dict(vars(original_configuration_settings)["_config"])
+    forbidden_before = dict(vars(original_forbidden_settings)["_config"])
+    # Settings.copy constructs a new Settings and configures its separate table.
+    isolated_settings = original_configuration_settings.copy()
+    assert (
+        vars(isolated_settings)["_config"] is not vars(original_configuration_settings)["_config"]
+    )
+    try:
+        with monkeypatch.context() as application_context:
+            application_context.setattr(importlinter_configuration, "settings", isolated_settings)
+            application_context.setattr(importlinter_forbidden, "settings", isolated_settings)
+            # Match the real CLI/API bootstrap, including the native check's timer.
+            cast("Callable[[], None]", importlinter_configuration.configure)()
+            yield
+    finally:
+        assert vars(importlinter_configuration)["settings"] is original_configuration_settings
+        assert vars(importlinter_forbidden)["settings"] is original_forbidden_settings
+        assert vars(original_configuration_settings)["_config"] == configuration_before
+        assert vars(original_forbidden_settings)["_config"] == forbidden_before
+
+
+@pytest.mark.usefixtures("_positions_native_contract_application")
+@pytest.mark.parametrize(
+    "statement", [None, "", "from urllib.parse import (", "from urllib.parse import *"]
+)
+def test_positions_keep_unknown_or_incomplete_url_edges_forbidden(statement: str | None) -> None:
+    graph = _positions_codec_graph(statement)
+    assert not _positions_codec_contract().check(graph, verbose=False).kept
+
+
+@pytest.mark.usefixtures("_positions_native_contract_application")
+def test_positions_codec_filter_does_not_mutate_the_shared_graph() -> None:
+    graph = _positions_codec_graph("from urllib.parse import urlsplit")
+    details = graph.get_import_details(importer="trader_domain.url_codec", imported="urllib")
+    modules = set(graph.modules)
+    count = graph.count_imports()
+    assert _positions_codec_contract().check(graph, verbose=False).kept
+    assert graph.modules == modules
+    assert graph.count_imports() == count
+    assert (
+        graph.get_import_details(importer="trader_domain.url_codec", imported="urllib") == details
+    )
+    assert graph.direct_import_exists(importer="trader_domain.url_codec", imported="urllib")
+    native = ForbiddenContract(
+        "unfiltered root",
+        {"root_packages": sorted(ROOT_PACKAGES), "include_external_packages": True},
+        {"source_modules": ["trader.positions"], "forbidden_modules": ["urllib"]},
+    )
+    assert not native.check(graph, verbose=False).kept
+
+
+def test_positions_observation_package_stays_forbidden_through_an_owned_helper(
+    tmp_path: Path,
+) -> None:
+    project = build_fixture_project(
+        tmp_path,
+        {
+            "trader/positions/codec.py": "from trader.positions import bridge\n",
+            "trader/positions/bridge.py": "import trader.obs\n",
+        },
+    )
+    run = run_import_linter(project)
+    assert run.returncode == 1, run.output
+    assert run.broken() == {_contract_name("AR-P-11-POSITIONS")}
+
+
+def test_positions_new_contract_preflights_actual_native_source(tmp_path: Path) -> None:
+    # One real selected contract before the wider fixture batch; malformed
+    # configuration must fail here before multiplying the same diagnostic.
+    done = run_owned(
+        [
+            str(Path(sys.executable).with_name("lint-imports")),
+            "--config",
+            str(PROJECT_ROOT / "pyproject.toml"),
+            "--contract",
+            "AR-P-11-POSITIONS",
+            "--cache-dir",
+            str(tmp_path / "cache"),
+        ],
+        cwd=PROJECT_ROOT,
+        env={
+            **os.environ,
+            "PYTHONPATH": os.pathsep.join((str(PROJECT_ROOT / "src"), str(PROJECT_ROOT))),
+            "PYTHONIOENCODING": "utf-8",
+            "NO_COLOR": "1",
+            "COLUMNS": "1000",
+        },
+        encoding="utf-8",
+        timeout_s=120,
+    )
+    run = parse_output(done.stdout + done.stderr, done.returncode)
+    assert run.returncode == 0, run.output
+    assert run.verdicts == {_contract_name("AR-P-11-POSITIONS"): KEPT}, run.output
+    assert run.files > 0
+    assert run.edges > 0
 
 
 # Review of PR #27, pinned by value (not derived from CORE_PACKAGES): trader.obs is bound by every

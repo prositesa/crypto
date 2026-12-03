@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- CLAIM P10-FINBERT-LICENCE-DOC 2026-12-03 (Root Codex e4de / helper p10_learn_reuse / win-naji): codex/p10-finbert-license-doc-e4de owns only the current selected-FinBERT rows/paragraphs in docs/evidence/phase-10/external-references.md. Reuse verified public 9mark9/MiniLM718ce card/LICENSE and exact maintained asset profile; preserve historical Prosus evidence. No model/source/package/default change, legal clearance, execution result or helper sync.
+
 - P10 RESUMED / CLAIM 2026-12-03 (Root e4de / win-naji), PR45: latest explicit user instruction resumes Phase10 through full closure; native test5 follows official x86/admission/shared target lock. Preserve saved source/product0b75, codeaaf971, CoreWIPec91 and stageclaimb6; prior f120 save-sync4/4 proof remains valid. Root owns existing P10 composition, CPU dependency/controller and released Lab/model/OP4/ARMING source seams, preserving P6/P8/P9 leases and frozen packets. Helper p10_sync_handoff resumes only Core4 receiving source and retention-deadline P1; helper p10_learn_reuse owns optional StageUse pure DTO/carrier/book-_prepare_fire/record field and direct tests; helper p10_reconcile reads original restart/rearm cause before named source release. One integrated reviewer will assess actual new source. Missing facts stay unavailable; no extra Risk/FULL/launcher or authority. Actual P10 Linux/SSH/model/native jobs0, x86 controller queued pending current owner admission. One remaining list: phase-10/report.md; no component/native/phase GREEN or deployment inferred.
 
 

@@ -200,3 +200,12 @@ lines = ["ملخص الأسبوع."]
 link = ""
 condition = []
 fields = { proposals = "INT", deployed = "INT", rollbacks = "INT", summary = "AI_TEXT" }
+
+[template.CORE_AUDIT_ANCHOR]
+source = "CORE"
+urgent = false
+subject = "[البوت] مرساة تدقيق السجل"
+lines = ["رأس سجل البوت بعد التحقق، للمقارنة عند الحاجة."]
+link = ""
+condition = []
+fields = { database_name = "ENUM:core.db,paper.db", verified_sequence = "INT", verified_hash = "SHA256", anchored_sequence = "INT", anchored_hash = "SHA256", anchor_file_sha256 = "SHA256", verified_utc_ns = "UTC_NS", verification_full = "BOOL" }

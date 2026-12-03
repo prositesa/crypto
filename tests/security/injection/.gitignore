@@ -1,0 +1,4 @@
+# The root .gitignore ignores *.jsonl (runtime journals and transcripts). These two files are
+# tracked synthetic test corpora (Phase 18 FN17/FN20); only their exact names are re-included.
+!/corpus.jsonl
+!/xss_corpus.jsonl

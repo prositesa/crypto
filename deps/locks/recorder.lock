@@ -1,0 +1,9 @@
+# FN19 worker-only subset of the existing core/SafeBox locks; no resolution or version change.
+# The recorder/history environment uses the stdlib plus websockets, never the Core package.
+# Copy the same two existing CPython 3.14 Linux wheel hashes when refreshing the parent lock.
+--only-binary=:all:
+--require-hashes
+
+websockets==17.2 \
+    --hash=sha256:42cbca10f82a8b2fb1536e8a0830ca6ceeb6bb3d8d64b766e0795369135654a8 \
+    --hash=sha256:c63ff5a21f26bd0e6a8464b53fadbe174825c8718ac14180df45665eaacdb6af

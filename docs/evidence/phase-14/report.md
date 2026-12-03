@@ -16,6 +16,30 @@ Phase remains OPEN; formal dependency is closed P5, not formal P13 acceptance.
 
 Current measured repair checkpoint (2026-12-03), still OPEN and diagnostic only:
 
+The received original linear-risk delegation on exact90eb3fa6a56882b56dbbea176caeed7ec84a8ec6
+now executed111PASS/0FAIL in4.6s (six direct kernel cases and the existing record
+scope), without skips/deselection. The interval reopen repair on exactd946a5d03483807afa7d1cf656cf7686fe84181a
+also executed1PASS in11.3s. Together with the15 unchanged publisher successes,
+all16 logical publisher controls pass by explicit old/new association, not as a
+single new-head qualifying run. Verified original archives respectively3213B/7
+members/SHAe4676fea24a5d8acbd8584196ef8b5cb7b9fb4888abea18f7c57ead4146e3081
+and3251B/7members/SHA7ad09723ccd861935beea8de40065d5a6547ab392689baf31a2d3b715c0b3c58;
+clean exact source, CRC/raw bytes and ownedDocker0 were proved for each.
+
+Archived-reader a7b3 executed2PASS/1FAIL, pytest step149.0s. The strict observer
+identified a real shared-owner gap: WriterThread._work runs native FULL PRAGMA
+checks before the reader callback, and audit-prefix metadata SQL after its inner
+lease exits. Thus wrapping only reader SQL is insufficient. The existing native
+resource/cancellation cases passed, while the first case stopped at this lease
+assertion before cash assertions. Archive7101B/7members/SHA9db4ac47b4d2f9d580e2366ec240c3d45549f9fd4bf0ba7c96196571bf5002c2
+is verified/source-clean/ownedDocker0. The additive readonly run_read proposal
+uses the same original executor/admission/retirement and read/narrow lease around
+unchanged _work; old financial call/run behavior and FULL/health guards remain.
+P19 confirmed no active overlap in its named spans; its fixed-snapshot hooks are
+preserved by direct preimage comparison. Candidate source/review/controls remain
+OPEN. No observer restriction, new connection or deadline renewal substitutes
+for the real first/last SQL bound.
+
 - Exact a203c2194bc5f290f866fcb07590a3d104b74a4e passed75/76 selected cases
   in492.98s. The two former terminal post-COMMIT debt controls and complete-fill
   proof now pass: the decoder carries the original checked reduction projection,

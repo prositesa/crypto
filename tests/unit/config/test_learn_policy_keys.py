@@ -172,21 +172,19 @@ def test_decimal_keys_use_the_original_plain_string_parser(raw: str) -> None:
 
 
 @pytest.mark.parametrize(("throttle", "rollback"), [("2", "2"), ("3", "2"), ("10", "3")])
-def test_frequency_relation_is_reported_and_the_original_policy_refuses_it(
+def test_frequency_relation_is_reported_by_the_original_loader(
     throttle: str, rollback: str
 ) -> None:
     keys, registry = definitions()
-    settings = build_settings(
-        valid_bootstrap(),
-        (row(keys.freq_throttle, f'"{throttle}"'), row(keys.freq_rollback, f'"{rollback}"')),
-        registry=registry,
-    )
-    issues = rollback_frequency_issues(settings.values)
-    assert [(issue.kind, issue.key) for issue in issues] == [
+    with pytest.raises(ConfigError) as caught:
+        build_settings(
+            valid_bootstrap(),
+            (row(keys.freq_throttle, f'"{throttle}"'), row(keys.freq_rollback, f'"{rollback}"')),
+            registry=registry,
+        )
+    assert [(issue.kind, issue.key) for issue in caught.value.issues] == [
         (IssueKind.CONTRADICTION, "learn.rb.freq_rollback")
     ]
-    with pytest.raises(ValueError, match="1 <= throttle < rollback"):
-        keys.project(settings, policy_hash=POLICY_HASH)
 
 
 @pytest.mark.parametrize(("name", "raw"), [("freq_throttle", '"0.99"'), ("freq_rollback", '"1"')])

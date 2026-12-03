@@ -41,6 +41,7 @@ from typing import Final
 
 from trader.config import keys
 from trader.config.errors import ConfigError, ConfigIssue, IssueKind
+from trader.config.learn_policy_keys import rollback_frequency_issues
 from trader_domain.guard_wire import CeilingView
 from trader_domain.market_ports import (
     DEPTH_SNAPSHOT_WEIGHTS,
@@ -99,6 +100,7 @@ def check_consistency(values: Mapping[str, object]) -> list[ConfigIssue]:
     issues += _hard_limits(values)
     issues += _settlement(values)
     issues += _execution_windows(values)
+    issues += rollback_frequency_issues(values)
     return issues
 
 

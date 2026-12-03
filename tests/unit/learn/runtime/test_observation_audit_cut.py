@@ -33,7 +33,6 @@ from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_S, ManualClock
 from trader_domain.learn_observations import project_paper_observation
 from trader_domain.risk_intent import RiskBook
-from trader_domain.risk_records import GENESIS_HASH
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -307,7 +306,7 @@ def test_actual_genesis_cut_and_empty_raw_tail_preserve_zero_membership(
 ) -> None:
     repo = LearnTrainingRepository(owner)
     genesis = head(owner)
-    assert genesis == AuditHead("core.db", 0, GENESIS_HASH)
+    assert genesis == AuditHead("core.db", 0, "0" * 64)
     stored = _record(repo, 1)
     empty = repo.training_page_at_audit_cut(
         book=RiskBook.PAPER,

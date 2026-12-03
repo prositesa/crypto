@@ -20,7 +20,10 @@ def test_getter_preserves_original_view_and_hash_inputs(tmp_path: Path) -> None:
             answer = getter(lease, {"view": True})
             assert answer is not None
             assert old is not None
-            assert set(old) == {"numbers", "sha256", "version"}
+            assert set(old) == {"numbers", "effective", "sha256", "version"}
+            assert old["effective"] == {
+                "brain_charter_max_bytes": state.consent.ceilings.charter_max_bytes()
+            }
             assert set(answer) == {"view", "numbers", "constants"}
             assert answer["view"] == json.loads(wire.encode(original))
             canonical = json.dumps(

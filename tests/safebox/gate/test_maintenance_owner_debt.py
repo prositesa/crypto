@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.safebox.test_unrestored_root_runtime import maintenance
+from trader_safebox.gate.server import ListenerRetirementError
 from trader_safebox.vault.clock import SystemClock
 
 if TYPE_CHECKING:
@@ -42,12 +43,12 @@ def test_owner_retains_actual_close_failure_across_repeated_stop(
 
     monkeypatch.setattr(os, "close", close)
     try:
-        with pytest.raises(OSError, match="owner node close debt") as first:
+        with pytest.raises(ListenerRetirementError) as first:
             listener.stop()
-        assert first.value is failure
-        with pytest.raises(OSError, match="owner node close debt") as second:
+        assert first.value.exceptions == (failure,)  # The original leaf object (identity).
+        with pytest.raises(ListenerRetirementError) as second:
             listener.stop()
-        assert second.value is failure
+        assert second.value.exceptions == (failure,)  # The same retained debt, never re-closed.
         assert calls == [node]
     finally:
         monkeypatch.setattr(os, "close", actual_close)
@@ -117,9 +118,9 @@ def test_start_primary_and_actual_owner_close_error_are_both_retained(
         with pytest.raises(BaseExceptionGroup) as caught:
             listener.start_root_maintenance(SystemClock())
         assert leaves(caught.value) == (primary, cleanup)
-        with pytest.raises(OSError, match="maintenance node close failed") as repeated:
+        with pytest.raises(ListenerRetirementError) as repeated:
             listener.stop()
-        assert repeated.value is cleanup
+        assert repeated.value.exceptions == (cleanup,)  # The retained start cleanup leaf.
     finally:
         monkeypatch.setattr(threading.Thread, "start", actual_start)
         monkeypatch.setattr(os, "close", actual_close)

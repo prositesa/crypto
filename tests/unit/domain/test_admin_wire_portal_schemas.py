@@ -263,8 +263,13 @@ def check_verb_sets(m: ModuleType) -> None:
     recovery = {v.value for v in m.PORTAL_RECOVERY_VERBS}
     assert recovery == {"recovery.observations"}
     assert not recovery & (schema | set(deferred) | learning)
-    assert schema | set(deferred) | learning | recovery == {v.value for v in m.PortalVerb}
-    assert len(m.PortalVerb) == 36
+    promotion = {v.value for v in m.PORTAL_PROMOTION_VERBS}
+    assert promotion == {"promotion.catalogue"}
+    assert not promotion & (schema | set(deferred) | learning | recovery)
+    assert schema | set(deferred) | learning | recovery | promotion == {
+        v.value for v in m.PortalVerb
+    }
+    assert len(m.PortalVerb) == 37
     reads = {v.value for v in m.PORTAL_READ_VERBS}
     done = {v.value for v in m.PORTAL_DONE_VERBS}
     stream = {v.value for v in m.PORTAL_STREAM_VERBS}

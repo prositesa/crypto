@@ -1,6 +1,6 @@
 """Real paired HTTP and original client transport; promotion replies are TEST DATA.
 
-The existing CoreServer has no promotion producer registered. The scripted bridge
+The existing CoreServer has no native promotion catalogue bound. The scripted bridge
 supplies only correlated unavailable protocol DATA. It claims no native producer,
 production role admission, factory adoption or promotion acceptance.
 """
@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from starlette.types import Message
 
     from tests.unit.dash.test_core_promotion import PromotionBridge
+    from trader_domain.portal_promotion_wire import PromotionReadRequestV2, PromotionReadResponseV2
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="original Linux HTTP/Core IPC")
 
@@ -52,16 +53,33 @@ async def promotion_http(
             yield value, bridge
 
 
-def test_original_core_without_promotion_registration_is_unavailable(
+def test_original_core_without_native_source_has_bound_typed_unavailable(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def run() -> None:
         async with reads.http_data(tmp_path, monkeypatch) as value:
+            original = value.native.client.read_promotion
+            observed: list[PromotionReadRequestV2] = []
+
+            async def capture(request: PromotionReadRequestV2) -> PromotionReadResponseV2:
+                observed.append(request)
+                return await original(request)
+
+            monkeypatch.setattr(value.native.client, "read_promotion", capture)
             cookie, _csrf = await value.pair()
             before = value.observation()
-            reply = await reads.exchange(value.application, PROMOTION_READ_PATH, cookie=cookie)
+            reply = await reads.exchange(
+                value.application, PROMOTION_READ_PATH + "?limit=1", cookie=cookie
+            )
             assert reply.status == 503
-            assert reply.body == b'{"code":"PORTAL_REQUEST_REFUSED"}'
+            decoded = PromotionReadRefusedV2.model_validate_json(reply.body, strict=True)
+            assert len(observed) == 1
+            assert observed[0].query == PromotionQueryV2(limit=1, cursor=None)
+            assert decoded.request_id == observed[0].request_id
+            assert decoded.request_verb == observed[0].verb
+            assert decoded.code is PortalRefusalCode.UNAVAILABLE
+            assert decoded.detail == "SOURCE_UNAVAILABLE"
+            assert b'"page_base64url"' not in reply.body
             assert reply.headers[b"cache-control"] == b"no-store"
             client_quiescent(value.native.client)
             assert value.observation() == before

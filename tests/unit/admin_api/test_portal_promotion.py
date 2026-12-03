@@ -65,15 +65,17 @@ def _read(
     )
 
 
-def test_public_handler_fails_closed_on_actual_absent_registration_without_source_call() -> None:
-    with pytest.raises(ValueError, match="not a valid PortalVerb"):
-        PortalVerb("promotion.catalogue")
-    port = ComponentPort(payload=_page())
-    api = PortalPromotionReadApi(port, clock=ManualClock(0))
-    reply = asyncio.run(api.handle(0, _request(), deadline_ns=100))
+@pytest.mark.parametrize("uid", [0, 1002, 1000, 1001, 1003, -1, True])
+def test_public_handler_uses_actual_registered_peers_and_missing_source_fails_closed(
+    uid: int,
+) -> None:
+    assert PortalVerb("promotion.catalogue") is PortalVerb.PROMOTION_CATALOGUE
+    api = PortalPromotionReadApi(None, clock=ManualClock(0))
+    reply = asyncio.run(api.handle(uid, _request(), deadline_ns=100))
     assert isinstance(reply, PromotionReadRefusedV2)
-    assert reply.detail == "SOURCE_UNAVAILABLE"
-    assert port.calls == []
+    assert reply.detail == (
+        "SOURCE_UNAVAILABLE" if type(uid) is int and uid in (0, 1002) else "PEER_REFUSED"
+    )
 
 
 @pytest.mark.parametrize(("admitted", "deadline"), [(7, 91), (0, 2**63), (2**80, 2**80 + 1)])

@@ -79,6 +79,11 @@ class PortalPromotionReadApi:
             raise TypeError("the original integrity observer must be callable")
         self._port, self._clock, self._integrity = port, clock, integrity
 
+    @property
+    def clock(self) -> Clock:
+        """The original Core Clock supplied by the native composition owner."""
+        return self._clock
+
     def _within(self, admitted: int, deadline_ns: int) -> bool:
         finished = self._clock.monotonic_ns()
         return type(finished) is int and admitted <= finished < deadline_ns
@@ -153,3 +158,32 @@ class PortalPromotionReadApi:
             if self._within(admitted, deadline_ns)
             else _refused(request, "SOURCE_UNAVAILABLE")
         )
+
+
+class PortalPromotionDispatcher:
+    """One original-clock read horizon; closure cannot republish an old result."""
+
+    def __init__(self, api: PortalPromotionReadApi, *, request_wait_ns: int) -> None:
+        if type(request_wait_ns) is not int or request_wait_ns <= 0:
+            raise ValueError("the original registered finite promotion read wait is required")
+        self._api, self._clock = api, api.clock
+        self._wait_ns = request_wait_ns
+        self._closed = False
+
+    def close(self) -> None:
+        self._closed = True
+
+    async def handle_promotion_v2(
+        self, uid: int, request: PromotionReadRequestV2
+    ) -> PromotionReadResponseV2:
+        if self._closed:
+            return _refused(request, "SOURCE_UNAVAILABLE")
+        admitted = self._clock.monotonic_ns()
+        if type(admitted) is not int or admitted < 0:
+            return _refused(request, "SOURCE_UNAVAILABLE")
+        deadline = admitted + self._wait_ns
+        reply = await self._api.handle(uid, request, deadline_ns=deadline)
+        finished = self._clock.monotonic_ns()
+        if type(finished) is int and admitted <= finished < deadline and not self._closed:
+            return reply
+        return _refused(request, "SOURCE_UNAVAILABLE")

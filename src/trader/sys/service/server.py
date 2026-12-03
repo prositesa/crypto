@@ -34,6 +34,7 @@ from trader_domain import brain_adminwire as aw
 from trader_domain import brain_wire as bw
 from trader_domain import portal_account_wire as paw
 from trader_domain import portal_learning_wire as plw
+from trader_domain import portal_promotion_wire as ppw
 from trader_domain import portal_recovery_wire as prw
 from trader_domain import trade_display as td
 from trader_domain.brain_catalog import ProviderId
@@ -138,6 +139,36 @@ class PortalRecoveryHandler(Protocol):
     async def handle_recovery_v2(
         self, uid: int, request: prw.RecoveryReadRequestV2
     ) -> prw.RecoveryReadResponseV2: ...
+
+
+class PortalPromotionHandler(Protocol):
+    async def handle_promotion_v2(
+        self, uid: int, request: ppw.PromotionReadRequestV2
+    ) -> ppw.PromotionReadResponseV2: ...
+
+
+def _promotion_unavailable(request: ppw.PromotionReadRequestV2) -> ppw.PromotionReadRefusedV2:
+    return ppw.PromotionReadRefusedV2(
+        v=2,
+        request_id=request.request_id,
+        verb="refused",
+        request_verb="promotion.catalogue",
+        code=admin_wire.PortalRefusalCode.UNAVAILABLE,
+        detail="SOURCE_UNAVAILABLE",
+    )
+
+
+def _promotion_request(frame: bytes) -> ppw.PromotionReadRequestV2 | None:
+    """Select only the closed catalogue verb, preserving other promotion families."""
+    try:
+        value = loads_strict(frame[FRAME_HEADER_BYTES:])
+    except (CanonicalJsonError, ValueError, TypeError):
+        raise WireError("invalid promotion discriminator") from None
+    if type(value) is not dict or type(value.get("verb")) is not str:
+        raise WireError("invalid promotion discriminator")
+    if value["verb"] == "promotion.catalogue":
+        return ppw.decode_promotion_request(frame)
+    return None
 
 
 def _recovery_unavailable(request: prw.RecoveryReadRequestV2) -> prw.RecoveryReadRefusedV2:
@@ -312,6 +343,7 @@ class CoreServer:
         portal_accounts: PortalAccountHandler | None = None,
         portal_learning: PortalLearningHandler | None = None,
         portal_recovery: PortalRecoveryHandler | None = None,
+        portal_promotion: PortalPromotionHandler | None = None,
     ) -> None:
         if not path.is_absolute() or path.name in {"", ".", ".."}:
             raise ValueError("public endpoint must be an absolute public socket path")
@@ -334,6 +366,7 @@ class CoreServer:
         self._portal_accounts = portal_accounts
         self._portal_learning = portal_learning
         self._portal_recovery = portal_recovery
+        self._portal_promotion = portal_promotion
         self._server: asyncio.Server | None = None
         self._tasks: set[asyncio.Task[None]] = set()
         self._writers: set[asyncio.StreamWriter] = set()
@@ -362,6 +395,11 @@ class CoreServer:
         if self._portal_recovery is not None or self._closing or self._start_attempted:
             raise ValueError("the recovery read owner must bind once before start")
         self._portal_recovery = handler
+
+    def bind_portal_promotion(self, handler: PortalPromotionHandler) -> None:
+        if self._portal_promotion is not None or self._closing or self._start_attempted:
+            raise ValueError("the promotion read owner must bind once before start")
+        self._portal_promotion = handler
 
     def bind_brain_admin(self, admin: BrainAdmin) -> None:
         if (
@@ -870,6 +908,10 @@ class CoreServer:
         if recovery is not None:
             await self._answer_portal_recovery(writer, identity, native, recovery)
             return True
+        promotion = _promotion_request(frame)
+        if promotion is not None:
+            await self._answer_portal_promotion(writer, identity, native, promotion)
+            return True
         return False
 
     async def _public_request(
@@ -1043,6 +1085,38 @@ class CoreServer:
             reply = await handler.handle_recovery_v2(identity.uid, request)
         prw.validate_recovery_response(request, reply)
         encoded = prw.encode_recovery_reply(reply)
+        if not self._account_current(native, identity):
+            return
+        writer.write(encoded)
+        async with asyncio.timeout(WRITE_TIMEOUT_S):
+            await writer.drain()
+
+    async def _answer_portal_promotion(
+        self,
+        writer: asyncio.StreamWriter,
+        identity: PeerIdentity,
+        native: PeerSocket,
+        request: ppw.PromotionReadRequestV2,
+    ) -> None:
+        if not self._account_current(native, identity):
+            return
+        peers = admin_wire.PORTAL_VERB_SPECS[admin_wire.PortalVerb.PROMOTION_CATALOGUE].peers
+        handler = self._portal_promotion
+        if identity.uid not in peers:
+            reply: ppw.PromotionReadResponseV2 = ppw.PromotionReadRefusedV2(
+                v=2,
+                request_id=request.request_id,
+                verb="refused",
+                request_verb="promotion.catalogue",
+                code=admin_wire.PortalRefusalCode.PEER_REFUSED,
+                detail="PEER_REFUSED",
+            )
+        elif handler is None:
+            reply = _promotion_unavailable(request)
+        else:
+            reply = await handler.handle_promotion_v2(identity.uid, request)
+        ppw.validate_promotion_response(request, reply)
+        encoded = ppw.encode_promotion_reply(reply)
         if not self._account_current(native, identity):
             return
         writer.write(encoded)

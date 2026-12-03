@@ -1,0 +1,607 @@
+"""Original MailSend/Outbox and frame-link controls; never SMTP or installed-role proof.
+
+The socketpair lease names a matrix role as TESTDATA. Native kernel-peer and
+purpose publication acceptance remain with the real image-owned opener.
+"""
+
+from __future__ import annotations
+
+import asyncio
+import sys
+import threading
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from threading import Event
+from typing import TYPE_CHECKING
+
+import pytest
+
+from tests.safebox.consent.support import Book, book
+from tests.safebox.gate.wirepeer import lease_for
+from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from trader.adapters.base.sbox_verbs import FrameLink, StreamLink, VerbRefusedError
+from trader.sys.service.native_mail import (
+    MailBusyError,
+    MailRequestError,
+    MailState,
+    MailSubmissionError,
+    NativeMailClient,
+    mail_request_body,
+)
+from trader_domain.canonical_json import canonical_bytes
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
+from trader_safebox.consent.acts import MailSend
+from trader_safebox.gate.rootsock import serve_table
+from trader_safebox.ledger import LedgerKind
+
+if TYPE_CHECKING:
+    import socket
+    from collections.abc import AsyncIterator, Callable, Mapping
+    from pathlib import Path
+
+    from trader_domain.clock import Clock
+    from trader_safebox.gate.admission import AcceptedConnection
+
+pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Unix framed connection")
+_WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
+_WAIT_NS = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+_BODY = mail_request_body("AUTO_ROLLBACK", {"trigger": "S1", "pause_min": 5})
+
+
+def deadline(clock: Clock) -> int:
+    return clock.monotonic_ns() + _WAIT_NS
+
+
+class PairOpener:
+    """Real StreamLink over one admitted socketpair, ordinary role TESTDATA only."""
+
+    def __init__(
+        self, stream: socket.socket, wrap: Callable[[FrameLink], FrameLink] | None
+    ) -> None:
+        self.stream, self.wrap = stream, wrap
+        self.calls = 0
+        self.deadlines: list[int] = []
+        self.raw_link: StreamLink | None = None
+
+    async def open(self, *, deadline_ns: int) -> FrameLink:
+        self.calls += 1
+        self.deadlines.append(deadline_ns)
+        assert self.calls == 1, "the client retried a submission"
+        reader, writer = await asyncio.open_connection(sock=self.stream)
+        self.raw_link = StreamLink(reader, writer)
+        return self.raw_link if self.wrap is None else self.wrap(self.raw_link)
+
+
+@dataclass
+class Served:
+    native: Book
+    opener: PairOpener
+
+
+@asynccontextmanager
+async def actual_mail(
+    tmp_path: Path,
+    *,
+    wrap: Callable[[FrameLink], FrameLink] | None = None,
+    after_queue: Callable[[], None] | None = None,
+) -> AsyncIterator[Served]:
+    with book(tmp_path) as native:
+        peer, lease = lease_for("sbox.sock", "core")
+        sender = MailSend(native.consent, native.ledger)
+        errors: list[BaseException] = []
+
+        def send(
+            current: AcceptedConnection, payload: Mapping[str, object]
+        ) -> Mapping[str, object] | None:
+            answer = sender(current, payload)
+            if after_queue is not None:
+                after_queue()
+            return answer
+
+        handler = serve_table("sbox.sock", {"mail.send": send}, native.clock)
+
+        def run() -> None:
+            try:
+                handler(lease)
+            except BaseException as error:  # noqa: BLE001 -- Test thread failures must remain visible.
+                errors.append(error)
+            finally:
+                if not lease.closed:
+                    lease.close()
+
+        thread = threading.Thread(target=run, name="native-mail-test")
+        thread.start()
+        opener = PairOpener(peer, wrap)
+        try:
+            yield Served(native, opener)
+        finally:
+            if opener.raw_link is not None:
+                await opener.raw_link.close()
+            peer.close()
+            await asyncio.to_thread(thread.join, _WAIT_S)
+            assert not thread.is_alive(), "original MailSend server did not retire"
+            if errors:
+                raise BaseExceptionGroup("original mail test server failures", errors)
+
+
+def test_original_mail_send_queue_ack_is_not_delivery(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with actual_mail(tmp_path) as served:
+            clock = SystemClock()
+            client = NativeMailClient(served.opener, clock)
+            horizon = deadline(clock)
+            result = await client.submit(_BODY, deadline_ns=horizon)
+            rows = served.native.consent.outbox.rows()
+            assert result.state is MailState.QUEUED
+            assert result.queued_id == rows[0].id
+            assert len(rows) == 1
+            assert rows[0].template_id == "AUTO_ROLLBACK"
+            assert rows[0].fields == {"trigger": "S1", "pause_min": "5"}
+            assert served.native.transport.sent == []
+            assert served.opener.calls == 1
+            assert served.opener.deadlines == [horizon]
+            assert client.pending_result is None
+            assert await client.close() is None
+            assert client.release_ready
+
+    asyncio.run(scenario())
+
+
+def test_original_schema_refusal_never_claims_a_queue_entry(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with actual_mail(tmp_path) as served:
+            clock = SystemClock()
+            client = NativeMailClient(served.opener, clock)
+            body = mail_request_body(
+                "AUTO_ROLLBACK",
+                {
+                    "trigger": "S1",
+                    "pause_min": 5,
+                    "to": "reserved@example.com",
+                    "unknown": "synthetic-mail-canary",
+                },
+            )
+            result = await client.submit(body, deadline_ns=deadline(clock))
+            assert result.state is MailState.REFUSED
+            assert result.queued_id is None
+            assert served.native.consent.outbox.rows() == []
+            events = [v for _, v in served.native.ledger.rows(LedgerKind.SECURITY_EVENT)]
+            assert events == [{"reason": "MAIL_SCHEMA", "socket": "sbox.sock", "verb": "mail.send"}]
+            assert served.native.transport.sent == []
+            assert "synthetic-mail-canary" not in repr((result, events))
+            assert "reserved@example.com" not in repr((result, events))
+            await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_missing_opener_has_no_delivery_and_no_retry() -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        client = NativeMailClient(None, clock)
+        result = await client.submit(_BODY, deadline_ns=deadline(clock))
+        assert result.state is MailState.UNAVAILABLE
+        assert result.queued_id is None
+        await client.close()
+        assert client.release_ready
+
+    asyncio.run(scenario())
+
+
+class RefusingOpener:
+    def __init__(self, failure: BaseException) -> None:
+        self.failure = failure
+        self.calls = 0
+
+    async def open(self, *, deadline_ns: int) -> FrameLink:
+        assert type(deadline_ns) is int
+        self.calls += 1
+        raise self.failure
+
+
+def test_actual_opener_refusal_remains_unavailable_with_original_cause() -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        failure = VerbRefusedError("synthetic missing actual purpose publication")
+        opener = RefusingOpener(failure)
+        client = NativeMailClient(opener, clock)
+        with pytest.raises(MailSubmissionError) as refused:
+            await client.submit(_BODY, deadline_ns=deadline(clock))
+        assert refused.value.result.state is MailState.UNAVAILABLE
+        assert refused.value.__cause__ is failure
+        assert opener.calls == 1
+        await client.close()
+        assert client.release_ready
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        b"",
+        b"x" * (65_536 + 1),
+        b"{}",
+        b"[]",
+        canonical_bytes({"v": True, "verb": "mail.send", "payload": {}}),
+        canonical_bytes({"v": 1, "verb": "gate.write", "payload": {}}),
+        canonical_bytes({"v": 1, "verb": "mail.send", "payload": {"template_id": "X"}}),
+        canonical_bytes(
+            {"v": 1, "verb": "mail.send", "payload": {"template_id": "X", "fields": []}}
+        ),
+        b'{"payload":{"fields":{},"template_id":"X"},"v":1, "verb":"mail.send"}',
+    ],
+)
+def test_bad_envelope_is_refused_before_opening(body: bytes) -> None:
+    async def scenario() -> None:
+        clock = SystemClock()
+        opener = RefusingOpener(AssertionError("an invalid frame opened a connection"))
+        client = NativeMailClient(opener, clock)
+        with pytest.raises(MailRequestError):
+            await client.submit(body, deadline_ns=deadline(clock))
+        assert opener.calls == 0
+        assert client.pending_result is None
+        await client.close()
+
+    asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("bad", [True, False, -1, 1.0, "1"])
+def test_bad_or_expired_horizon_opens_nothing(bad: int) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1)
+        opener = RefusingOpener(AssertionError("invalid deadline opened a connection"))
+        client = NativeMailClient(opener, clock)
+        with pytest.raises((MailRequestError, TimeoutError)):
+            await client.submit(_BODY, deadline_ns=bad)
+        assert opener.calls == 0
+        await client.close()
+
+    asyncio.run(scenario())
+
+
+class WrappedLink:
+    def __init__(self, link: FrameLink) -> None:
+        self.link = link
+        self.closed = 0
+
+    async def send(self, body: bytes) -> None:
+        await self.link.send(body)
+
+    async def receive(self) -> bytes:
+        return await self.link.receive()
+
+    async def close(self) -> None:
+        self.closed += 1
+        await self.link.close()
+
+
+class ChangedAnswer(WrappedLink):
+    def __init__(self, link: FrameLink, answer: bytes) -> None:
+        super().__init__(link)
+        self.answer = answer
+
+    async def receive(self) -> bytes:
+        await super().receive()
+        return self.answer
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        b"",
+        b"x" * (65_536 + 1),
+        canonical_bytes({"v": 1, "verb": "other.verb", "payload": {"queued": 1}}),
+        canonical_bytes({"v": 1, "verb": "mail.send", "payload": {"queued": True}}),
+        canonical_bytes({"v": 1, "verb": "mail.send", "payload": {"queued": 0}}),
+        canonical_bytes({"v": 1, "verb": "mail.send", "payload": {"queued": 1, "sent": True}}),
+        canonical_bytes({"v": 1, "verb": "mail.send", "payload": {"refused": "OTHER"}}),
+        b'{"payload":{"queued":1},"v":1, "verb":"mail.send"}',
+    ],
+)
+def test_changed_answer_after_real_queue_is_unknown_not_retried(
+    tmp_path: Path, answer: bytes
+) -> None:
+    async def scenario() -> None:
+        links: list[ChangedAnswer] = []
+
+        def wrap(link: FrameLink) -> FrameLink:
+            result = ChangedAnswer(link, answer)
+            links.append(result)
+            return result
+
+        async with actual_mail(tmp_path, wrap=wrap) as served:
+            clock = SystemClock()
+            client = NativeMailClient(served.opener, clock)
+            with pytest.raises(MailSubmissionError) as failure:
+                await client.submit(_BODY, deadline_ns=deadline(clock))
+            assert failure.value.result.state is MailState.UNKNOWN
+            assert isinstance(failure.value.__cause__, MailRequestError)
+            assert len(served.native.consent.outbox.rows()) == 1
+            assert served.opener.calls == 1
+            assert links[0].closed == 1
+            await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_observer_cancel_after_real_queue_retains_the_exact_ack(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        entered, release = Event(), Event()
+
+        def held() -> None:
+            entered.set()
+            assert release.wait(_WAIT_S), "original queue ACK was not released"
+
+        async with actual_mail(tmp_path, after_queue=held) as served:
+            clock = SystemClock()
+            client = NativeMailClient(served.opener, clock)
+            pending = asyncio.create_task(client.submit(_BODY, deadline_ns=deadline(clock)))
+            try:
+                assert await asyncio.to_thread(entered.wait, _WAIT_S)
+                assert client.pending_result is not None
+                assert client.pending_result.state is MailState.UNKNOWN
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                with pytest.raises(MailBusyError):
+                    await client.submit(_BODY, deadline_ns=deadline(clock))
+                assert served.opener.calls == 1
+                release.set()
+                result = await client.collect()
+                assert result.state is MailState.QUEUED
+                assert result.queued_id == served.native.consent.outbox.rows()[0].id
+                assert len(served.native.consent.outbox.rows()) == 1
+                await client.close()
+                assert client.release_ready
+            finally:
+                release.set()
+                await asyncio.gather(pending, return_exceptions=True)
+
+    asyncio.run(scenario())
+
+
+class HeldClose(WrappedLink):
+    def __init__(self, link: FrameLink, entered: asyncio.Event, release: asyncio.Event) -> None:
+        super().__init__(link)
+        self.entered, self.release = entered, release
+
+    async def close(self) -> None:
+        self.closed += 1
+        self.entered.set()
+        await self.release.wait()
+        await self.link.close()
+
+
+def test_cancel_during_close_cannot_discard_a_completed_ack(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+        links: list[HeldClose] = []
+
+        def wrap(link: FrameLink) -> FrameLink:
+            result = HeldClose(link, entered, release)
+            links.append(result)
+            return result
+
+        async with actual_mail(tmp_path, wrap=wrap) as served:
+            clock = SystemClock()
+            client = NativeMailClient(served.opener, clock)
+            pending = asyncio.create_task(client.submit(_BODY, deadline_ns=deadline(clock)))
+            closing = None
+            try:
+                async with asyncio.timeout(_WAIT_S):
+                    await entered.wait()
+                captured = client.pending_result
+                assert captured is not None
+                assert captured.state is MailState.QUEUED
+                pending.cancel()
+                with pytest.raises(asyncio.CancelledError):
+                    await pending
+                closing = asyncio.create_task(client.close())
+                turn = asyncio.Event()
+                asyncio.get_running_loop().call_soon(turn.set)
+                await turn.wait()
+                assert not closing.done()
+                assert not client.release_ready
+                release.set()
+                assert await closing is captured
+                assert links[0].closed == 1
+                assert served.opener.calls == 1
+                assert client.release_ready
+            finally:
+                release.set()
+                await asyncio.gather(pending, return_exceptions=True)
+                if closing is not None:
+                    await closing
+
+    asyncio.run(scenario())
+
+
+class FailedLink(WrappedLink):
+    def __init__(
+        self, link: FrameLink, primary: BaseException | None, cleanup: BaseException
+    ) -> None:
+        super().__init__(link)
+        self.primary, self.cleanup = primary, cleanup
+
+    async def receive(self) -> bytes:
+        answer = await super().receive()
+        if self.primary is not None:
+            raise self.primary
+        return answer
+
+    async def close(self) -> None:
+        await super().close()
+        raise self.cleanup
+
+
+@pytest.mark.parametrize("transport_fails", [False, True])
+def test_close_failure_preserves_ack_or_unknown_and_both_original_errors(
+    tmp_path: Path, transport_fails: bool
+) -> None:
+    async def scenario() -> None:
+        primary = OSError("synthetic receive uncertainty") if transport_fails else None
+        cleanup = LookupError("synthetic original close failure")
+        links: list[FailedLink] = []
+
+        def wrap(link: FrameLink) -> FrameLink:
+            result = FailedLink(link, primary, cleanup)
+            links.append(result)
+            return result
+
+        async with actual_mail(tmp_path, wrap=wrap) as served:
+            clock = SystemClock()
+            client = NativeMailClient(served.opener, clock)
+            with pytest.raises(MailSubmissionError) as failure:
+                await client.submit(_BODY, deadline_ns=deadline(clock))
+            result = failure.value.result
+            assert result.state is (MailState.UNKNOWN if transport_fails else MailState.QUEUED)
+            assert client.pending_result is result
+            if primary is None:
+                assert failure.value.__cause__ is cleanup
+                assert result.queued_id == served.native.consent.outbox.rows()[0].id
+            else:
+                cause = failure.value.__cause__
+                assert isinstance(cause, BaseExceptionGroup)
+                assert cause.exceptions == (primary, cleanup)
+            with pytest.raises(MailBusyError):
+                await client.submit(_BODY, deadline_ns=deadline(clock))
+            with pytest.raises(MailSubmissionError) as closing:
+                await client.close()
+            assert closing.value is failure.value
+            assert not client.release_ready
+            assert links[0].closed == 1
+            assert served.opener.calls == 1
+
+    asyncio.run(scenario())
+
+
+class AdvancingLink(WrappedLink):
+    def __init__(
+        self, link: FrameLink, clock: ManualClock, horizon: int, *, on_receive: bool
+    ) -> None:
+        super().__init__(link)
+        self.clock, self.horizon, self.on_receive = clock, horizon, on_receive
+        self.receives = 0
+
+    async def send(self, body: bytes) -> None:
+        await super().send(body)
+        if not self.on_receive:
+            self.clock.advance_ns(self.horizon - self.clock.monotonic_ns())
+
+    async def receive(self) -> bytes:
+        self.receives += 1
+        answer = await super().receive()
+        if self.on_receive:
+            self.clock.advance_ns(self.horizon - self.clock.monotonic_ns())
+        return answer
+
+
+@pytest.mark.parametrize("on_receive", [False, True])
+def test_original_horizon_stops_new_io_but_preserves_an_actual_received_ack(
+    tmp_path: Path, on_receive: bool
+) -> None:
+    async def scenario() -> None:
+        clock = ManualClock(1, 2**80)
+        horizon = deadline(clock)
+        links: list[AdvancingLink] = []
+
+        def wrap(link: FrameLink) -> FrameLink:
+            result = AdvancingLink(link, clock, horizon, on_receive=on_receive)
+            links.append(result)
+            return result
+
+        async with actual_mail(tmp_path, wrap=wrap) as served:
+            client = NativeMailClient(served.opener, clock)
+            if on_receive:
+                result = await client.submit(_BODY, deadline_ns=horizon)
+                assert result.state is MailState.QUEUED
+                assert result.queued_id == served.native.consent.outbox.rows()[0].id
+                assert links[0].receives == 1
+            else:
+                with pytest.raises(MailSubmissionError) as expired:
+                    await client.submit(_BODY, deadline_ns=horizon)
+                assert expired.value.result.state is MailState.UNKNOWN
+                assert isinstance(expired.value.__cause__, TimeoutError)
+                assert links[0].receives == 0
+            assert served.opener.deadlines == [horizon]
+            assert served.opener.calls == 1
+            await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_collected_ack_is_not_donated_to_the_next_explicit_submission(tmp_path: Path) -> None:
+    async def scenario() -> None:
+        async with actual_mail(tmp_path) as served:
+            second_peer, second_lease = lease_for("sbox.sock", "core")
+            sender = MailSend(served.native.consent, served.native.ledger)
+            handler = serve_table("sbox.sock", {"mail.send": sender}, served.native.clock)
+            errors: list[BaseException] = []
+
+            def run() -> None:
+                try:
+                    handler(second_lease)
+                except BaseException as error:  # noqa: BLE001 -- Preserve the real test server's failures.
+                    errors.append(error)
+                finally:
+                    if not second_lease.closed:
+                        second_lease.close()
+
+            thread = threading.Thread(target=run, name="native-mail-second-test")
+            thread.start()
+
+            class TwoConnections:
+                def __init__(self) -> None:
+                    self.calls = 0
+                    self.second: StreamLink | None = None
+                    self.deadlines: list[int] = []
+
+                async def open(self, *, deadline_ns: int) -> FrameLink:
+                    self.calls += 1
+                    self.deadlines.append(deadline_ns)
+                    if self.calls == 1:
+                        return await served.opener.open(deadline_ns=deadline_ns)
+                    assert self.calls == 2, "a submission was automatically retried"
+                    reader, writer = await asyncio.open_connection(sock=second_peer)
+                    self.second = StreamLink(reader, writer)
+                    return self.second
+
+            clock = SystemClock()
+            opener = TwoConnections()
+            client = NativeMailClient(opener, clock)
+            try:
+                first_horizon = deadline(clock)
+                first = await client.submit(_BODY, deadline_ns=first_horizon)
+                assert first.state is MailState.QUEUED
+                assert client.pending_result is None
+                assert len(served.native.consent.outbox.rows()) == 1
+                second_horizon = deadline(clock)
+                second = await client.submit(_BODY, deadline_ns=second_horizon)
+                rows = served.native.consent.outbox.rows()
+                assert second.state is MailState.QUEUED
+                assert len(rows) == 2
+                assert first.queued_id == rows[0].id
+                assert second.queued_id == rows[1].id
+                assert first.queued_id != second.queued_id
+                assert served.opener.raw_link is not None
+                assert opener.second is not None
+                assert served.opener.raw_link is not opener.second
+                assert opener.calls == 2
+                assert opener.deadlines == [first_horizon, second_horizon]
+                assert served.native.transport.sent == []
+                assert client.pending_result is None
+            finally:
+                try:
+                    await client.close()
+                finally:
+                    if opener.second is not None:
+                        await opener.second.close()
+                    second_peer.close()
+                    await asyncio.to_thread(thread.join, _WAIT_S)
+                    assert not thread.is_alive(), "second original MailSend server did not retire"
+                    if errors:
+                        raise BaseExceptionGroup("second original mail server failures", errors)
+            assert client.release_ready
+
+    asyncio.run(scenario())

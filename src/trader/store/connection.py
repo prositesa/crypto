@@ -17,7 +17,10 @@ opens a transaction on its own. ``WriterConnection.transaction`` issues ``BEGIN 
 stays on): the single writer task owns its thread.
 """
 
+import errno
+import os
 import sqlite3
+import stat
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from contextlib import contextmanager
 from enum import StrEnum
@@ -38,6 +41,7 @@ from trader.store.constants import (
     SYNCHRONOUS_FULL_CODE,
     SYNCHRONOUS_NORMAL_CODE,
 )
+from trader.store.database_file import DatabaseFile
 from trader.store.errors import (
     ReadOnlyViolationError,
     StatementRefusedError,
@@ -46,6 +50,7 @@ from trader.store.errors import (
 )
 from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.writer_lock import LockAcquisition, WriterLock
+from trader_domain.clock import Clock
 
 SqlValue = int | float | str | bytes | None
 Row = tuple[SqlValue, ...]
@@ -219,6 +224,335 @@ def _configure_reader(conn: sqlite3.Connection, settings: DatabaseSettings) -> N
         raise StoreError(StoreRefusal.PRAGMA_MISMATCH, f"{settings.path}: " + "; ".join(problems))
 
 
+class _ExistingCoreOpen:
+    """Actual new-path SQLite/file/lock custody; errors never imply retirement."""
+
+    def __init__(self, clock: Clock, check: Callable[[], None], deadline_ns: int) -> None:
+        if type(deadline_ns) is not int:
+            raise StoreError(
+                StoreRefusal.INVALID_ARGUMENT, "existing Core absolute deadline required"
+            )
+        self.clock, self.current, self.deadline_ns = clock, check, deadline_ns
+        self.database: DatabaseFile | None = None
+        self.pin_fd: int | None = None
+        self.pin_close_attempted = False
+        self.lock: WriterLock | None = None
+        self.raw: sqlite3.Connection | None = None
+        self.raw_close_attempted = False
+        self.writer: WriterConnection | None = None
+        self.borrowers: list[ReaderConnection | WriterConnection] = []
+        self.readers: list[ReaderConnection] = []
+        self.failed = False
+        self.errors: list[BaseException] = []
+        self.active = False
+        self.progress_installed = False
+        self.progress_failed = False
+        self.rollback_failed = False
+        self.callback_error: BaseException | None = None
+        self.close_attempted = False
+        self.close_errors: list[BaseException] = []
+
+    def record(self, error: BaseException) -> None:
+        self.storage_error(error, set())
+        if isinstance(error, BaseExceptionGroup):
+            for child in error.exceptions:
+                self.record(child)
+        elif all(previous is not error for previous in self.errors):
+            self.errors.append(error)
+
+    def poison(self, error: BaseException) -> None:
+        self.failed = True
+        self.record(error)
+
+    def storage_error(self, error: BaseException, seen: set[int]) -> None:
+        if id(error) in seen:
+            return
+        seen.add(id(error))
+        if isinstance(error, BaseExceptionGroup):
+            for child in error.exceptions:
+                self.storage_error(child, seen)
+        if isinstance(error, sqlite3.Error):
+            code = getattr(error, "sqlite_errorcode", None)
+            if type(code) is int and code & 0xFF in {sqlite3.SQLITE_IOERR, sqlite3.SQLITE_FULL}:
+                self.failed = True
+        elif isinstance(error, OSError) and error.errno in {
+            errno.EIO,
+            errno.ENOSPC,
+            errno.EDQUOT,
+            errno.EROFS,
+        }:
+            self.failed = True
+        if error.__cause__ is not None:
+            self.storage_error(error.__cause__, seen)
+
+    def check(self) -> None:
+        if self.failed:
+            raise StoreError(
+                StoreRefusal.HANDLE_CLOSED, "existing Core stopped after storage failure"
+            )
+        self.current()
+        if self.clock.monotonic_ns() >= self.deadline_ns:
+            raise TimeoutError("existing Core startup deadline expired")
+
+    def pin(self, database: DatabaseFile) -> None:
+        self.check()
+        if self.pin_fd is not None:
+            self.verify_file()
+            return
+        self.database = database
+        self.pin_fd = os.open(database.path, os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC)
+        self.pin_close_attempted = False
+        self.verify_file()
+
+    def verify_file(self) -> None:
+        database, fd = self.database, self.pin_fd
+        if database is None or fd is None:
+            raise StoreError(StoreRefusal.PATH_INVALID, "existing Core file custody missing")
+        status = os.fstat(fd)
+        if (
+            not stat.S_ISREG(status.st_mode)
+            or status.st_uid != os.geteuid()
+            or status.st_nlink != 1
+            or (status.st_dev, status.st_ino) != database.key
+            or database.problems()
+        ):
+            raise StoreError(StoreRefusal.PATH_INVALID, "existing Core file identity changed")
+
+    def _progress(self) -> int:
+        try:
+            self.check()
+        except BaseException as error:  # noqa: BLE001 -- Preserve the original callback cancellation outside SQLite.
+            self.callback_error = error
+            return 1
+        return 0
+
+    def attach(self, connection: sqlite3.Connection) -> None:
+        if self.raw is not None:
+            raise StoreError(
+                StoreRefusal.WRITER_ALREADY_OPEN, "existing Core raw connection retained"
+            )
+        self.raw = connection
+        self.raw_close_attempted = False
+        if self.active:
+            connection.set_progress_handler(self._progress, 1000)
+            self.progress_installed = True
+
+    def retire_progress(self) -> None:
+        if self.failed:
+            return  # Retain the native borrower without another mutable SQLite call.
+        if self.raw is not None and self.progress_installed:
+            self.progress_installed = False
+            try:
+                self.raw.set_progress_handler(None, 0)
+            except BaseException:
+                self.progress_failed = True
+                raise
+
+    def operation_error(self, error: BaseException) -> BaseException:
+        # A distinct SQL failure is retained and poisoned before any close attempt.
+        self.storage_error(error, set())
+        callback = self.callback_error if self.active else None
+        if callback is not None and callback is not error and isinstance(error, sqlite3.Error):
+            code = getattr(error, "sqlite_errorcode", None)
+            if type(code) is int and code & 0xFF == sqlite3.SQLITE_INTERRUPT:
+                return callback
+            return BaseExceptionGroup(
+                "existing Core callback and SQLite operation failed", [callback, error]
+            )
+        return error
+
+    @property
+    def terminal(self) -> bool:
+        """Actual unusable state; historical propagated errors are not physical debt."""
+        return (
+            self.failed
+            or self.progress_failed
+            or self.rollback_failed
+            or self.close_attempted
+            or bool(self.borrowers)
+            or any(reader.existing_core_retirement_failed for reader in self.readers)
+            or (self.raw_close_attempted and self.raw is not None)
+            or (self.pin_close_attempted and self.pin_fd is not None)
+        )
+
+    def require_usable(self) -> None:
+        """Recheck actual terminal custody without renewing or reusing startup time."""
+        if self.terminal:
+            self.raise_errors()
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core retains terminal debt")
+
+    @contextmanager
+    def startup_scope(self) -> Iterator[None]:
+        if self.active or self.terminal:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core startup scope unavailable")
+        failures: list[BaseException] = []
+        self.active = True
+        self.callback_error = None
+        try:
+            self.check()
+            if self.database is not None:
+                self.pin(self.database)
+            if self.raw is not None:
+                self.raw.set_progress_handler(self._progress, 1000)
+                self.progress_installed = True
+            yield
+            self.check()
+            self.verify_file()
+        except BaseException as error:  # noqa: BLE001 -- Cleanup must retain cancellation and independent SQLite errors.
+            primary = self.operation_error(error)
+            self.record(primary)
+            failures.append(primary)
+        finally:
+            try:
+                self.retire_progress()
+            except BaseException as error:  # noqa: BLE001 -- Retain progress-retirement debt with the primary.
+                self.record(error)
+                failures.append(error)
+            self.active = False
+            self.callback_error = None
+            if self.raw is None and not self.borrowers:
+                cleanup = self.close_pin()
+                if cleanup is not None:
+                    failures.append(cleanup)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("existing Core startup and cleanup failed", failures)
+
+    def close_pin(self) -> BaseException | None:
+        fd = self.pin_fd
+        if fd is None or self.pin_close_attempted:
+            return None
+        self.pin_close_attempted = True
+        try:
+            os.close(fd)
+        except BaseException as error:  # noqa: BLE001 -- A reported close failure retains this exact descriptor.
+            self.record(error)
+            return error
+        else:
+            self.pin_fd = None
+            return None
+
+    def close_raw(self) -> BaseException | None:
+        connection = self.raw
+        if connection is None or self.raw_close_attempted:
+            return None
+        if any(not reader.closed for reader in self.readers):
+            return None
+        if self.failed or self.progress_failed or self.rollback_failed:
+            return None  # Retain the actual SQLite borrower and its kernel lock.
+        self.retire_progress()
+        self.raw_close_attempted = True
+        try:
+            connection.close()
+        except BaseException as error:  # noqa: BLE001 -- An uncertain native close is never retried or called retired.
+            self.record(error)
+            return error
+        else:
+            self.raw = None
+            if self.writer is not None:
+                self.writer._conn = None  # noqa: SLF001 -- The same original raw connection has physically closed.
+            return None
+
+    @property
+    def has_debt(self) -> bool:
+        return (
+            bool(self.borrowers)
+            or any(not reader.closed for reader in self.readers)
+            or self.raw is not None
+            or self.pin_fd is not None
+            or (self.lock is not None and self.lock.existing_core_debt)
+        )
+
+    def _close_owned(self) -> None:
+        if not self.borrowers:
+            try:
+                cleanup = self.close_raw()
+                if cleanup is not None:
+                    self.close_errors.append(cleanup)
+            except BaseException as error:  # noqa: BLE001 -- Keep all actual close/progress failures.
+                self.record(error)
+                self.close_errors.append(error)
+        if self.raw is None and not self.borrowers:
+            cleanup = self.close_pin()
+            if cleanup is not None:
+                self.close_errors.append(cleanup)
+        if (
+            not self.borrowers
+            and self.raw is None
+            and self.pin_fd is None
+            and self.lock is not None
+        ):
+            try:
+                self.lock.release_existing_core(durability_failed=self.failed)
+            except BaseException as error:  # noqa: BLE001 -- Preserve sidecar retirement errors with the primary.
+                self.record(error)
+                self.close_errors.append(error)
+
+    def close(self) -> None:
+        if not self.close_attempted:
+            self.close_attempted = True
+            self._close_owned()
+        if self.has_debt and not self.errors:
+            self.record(
+                StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core retains physical close debt")
+            )
+        if self.has_debt or self.failed or self.progress_failed or self.rollback_failed:
+            self.raise_errors()
+        if len(self.close_errors) == 1:
+            raise self.close_errors[0]
+        if self.close_errors:
+            raise BaseExceptionGroup("existing Core retirement failed", self.close_errors)
+
+    def raise_errors(self) -> None:
+        if len(self.errors) == 1:
+            raise self.errors[0]
+        if self.errors:
+            raise BaseExceptionGroup("existing Core operation and cleanup failed", self.errors)
+
+
+def _inspect_existing_core_schema(settings: DatabaseSettings, operation: _ExistingCoreOpen) -> None:
+    """Closed read-only probe; normal ReaderConnection remains strict WAL."""
+    from trader.store.migrate import observe_schema  # noqa: PLC0415 -- Original migration observer depends on this handle module.
+
+    operation.check()
+    operation.verify_file()
+    connection = sqlite3.connect(
+        _database_uri(settings.path, "ro"),
+        uri=True,
+        timeout=settings.busy_timeout_ms / MS_PER_S,
+        autocommit=True,
+    )
+    operation.attach(connection)
+    _require_config_api(connection)
+    connection.execute(f"PRAGMA query_only={QUERY_ONLY_ON}").close()
+    _apply_hardening(connection)
+    connection.execute(f"PRAGMA foreign_keys={FOREIGN_KEYS_ON}").close()
+    connection.execute(f"PRAGMA busy_timeout={settings.busy_timeout_ms}").close()
+    connection.set_authorizer(read_only_authorizer)
+    if (
+        _scalar(connection, "journal_mode") not in {"delete", JOURNAL_MODE_WAL}
+        or _scalar(connection, "query_only") != QUERY_ONLY_ON
+        or _scalar(connection, "foreign_keys") != FOREIGN_KEYS_ON
+        or _hardening_problems(connection)
+    ):
+        raise StoreError(StoreRefusal.PRAGMA_MISMATCH, "existing Core read-only probe refused")
+    reader = ReaderConnection(settings, connection)
+    try:
+        fact = observe_schema(reader, operation.clock)
+        operation.check()
+        operation.verify_file()
+        if fact is None:
+            raise StoreError(StoreRefusal.DATABASE_MISSING, "existing versioned Core required")
+    finally:
+        # The attempt owns the same raw connection until a confirmed physical close.
+        reader._conn = None  # noqa: SLF001 -- Custody stays with the attempt, never this temporary read wrapper.
+    operation.close_raw()
+    operation.raise_errors()
+    if operation.raw is not None:
+        raise StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core probe retains SQLite debt")
+
+
 def _wrap_open_error(path: Path, exc: sqlite3.Error) -> StoreError:
     """Translate a SQLite error during open into a refusal."""
     return StoreError(StoreRefusal.OPEN_FAILED, f"cannot open {path}: {exc}")
@@ -319,6 +653,7 @@ class WriterConnection:
         self._health_audit: bool | None = None
         self._health_chain_failed = False
         self._health_audit_pending = False
+        self._existing_core_open: _ExistingCoreOpen | None = None
 
     def _health_snapshot(self) -> tuple[bool | None, bool | None]:
         """Only this opened connection's observed outcomes; no future-write guarantee.
@@ -331,6 +666,11 @@ class WriterConnection:
             return self._health_integrity, self._health_audit
 
     def _health_error(self, error: sqlite3.Error) -> None:
+        operation = self._existing_core_open
+        if operation is not None:
+            operation.storage_error(error, set())
+            if operation.failed:
+                operation.record(error)
         code = getattr(error, "sqlite_errorcode", None)
         if type(code) is int and code & 0xFF in {sqlite3.SQLITE_CORRUPT, sqlite3.SQLITE_NOTADB}:
             with self._health_lock:
@@ -523,6 +863,60 @@ class WriterConnection:
         else:
             return handle
 
+    @classmethod
+    def open_existing_core(
+        cls,
+        settings: DatabaseSettings,
+        lock: WriterLock,
+        acquisition: LockAcquisition,
+        *,
+        operation: _ExistingCoreOpen,
+    ) -> Self:
+        """One fixed rw Core connection, after the original registered-schema probe."""
+        if settings.path.name != "core.db" or settings.synchronous is not SynchronousMode.FULL:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "existing FULL Core required")
+        operation.check()
+        operation.verify_file()
+        connection = sqlite3.connect(
+            _database_uri(settings.path, "rw"),
+            uri=True,
+            timeout=settings.busy_timeout_ms / MS_PER_S,
+            autocommit=True,
+        )
+        operation.attach(connection)
+        authorizer = _configure_writer(connection, settings)
+        operation.check()
+        operation.verify_file()
+        handle = cls(settings, connection, lock, acquisition, authorizer)
+        handle._existing_core_open = operation
+        operation.writer = handle
+        observer = handle._observe_authorization
+        connection.set_authorizer(observer)
+        handle._audit_observer = observer
+        return handle
+
+    @contextmanager
+    def existing_core_startup(
+        self, check: Callable[[], None], *, deadline_ns: int
+    ) -> Iterator[None]:
+        """Bound original migrate/audit transactions by the same startup deadline."""
+        operation = self._existing_core_open
+        if operation is None:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "existing Core handle required")
+        if type(deadline_ns) is not int or deadline_ns != operation.deadline_ns:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "original Core deadline required")
+        # The callback is caller-owned lifetime/revocation metadata, not authority DATA.
+        operation.current = check
+        with operation.startup_scope():
+            yield
+
+    def record_existing_core_failure(self, error: BaseException) -> None:
+        """Retain an actual original-owner error before dependent cleanup; never grant use."""
+        operation = self._existing_core_open
+        if operation is None:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "existing Core handle required")
+        operation.record(error)
+
     @property
     def settings(self) -> DatabaseSettings:
         """The settings this handle was opened with."""
@@ -548,6 +942,11 @@ class WriterConnection:
         return self._conn is None
 
     def _connection(self) -> sqlite3.Connection:
+        operation = self._existing_core_open
+        if operation is not None:
+            operation.require_usable()
+            if operation.active:
+                operation.check()
         if self._conn is None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
         return self._conn
@@ -698,6 +1097,43 @@ class WriterConnection:
             self._health_error(error)
             raise
 
+    def _existing_core_transaction_error(
+        self, conn: sqlite3.Connection, error: BaseException
+    ) -> None:
+        operation = self._existing_core_open
+        if operation is None:
+            return
+        # COMMIT can fail after startup scopes have ended. Poison BEFORE any
+        # native transaction-state read, rollback, checkpoint or mutable close.
+        primary = operation.operation_error(error)
+        operation.record(primary)
+        failures = [primary]
+        if operation.active:
+            try:
+                operation.retire_progress()
+            except BaseException as cleanup:  # noqa: BLE001 -- Retain the primary and progress retirement failure.
+                operation.record(cleanup)
+                failures.append(cleanup)
+        if not operation.failed and not operation.progress_failed and not operation.rollback_failed:
+            try:
+                if _in_transaction(conn):
+                    conn.execute("ROLLBACK").close()
+            except BaseException as cleanup:  # noqa: BLE001 -- Failed rollback retains actual transaction debt.
+                operation.rollback_failed = True
+                operation.record(cleanup)
+                failures.append(cleanup)
+        if len(failures) == 1:
+            raise primary
+        raise BaseExceptionGroup("existing Core transaction and cleanup failed", failures)
+
+    def _check_existing_core_commit(self) -> None:
+        operation = self._existing_core_open
+        if operation is not None:
+            operation.require_usable()
+            if operation.active:
+                operation.check()
+                operation.verify_file()
+
     @contextmanager
     def transaction(self) -> Iterator[None]:  # noqa: C901, PLR0912 -- Preserve original health/rollback structure with an explicit leaked read-lease refusal.
         """``BEGIN IMMEDIATE`` ... ``COMMIT``; any exception rolls back and propagates.
@@ -712,6 +1148,9 @@ class WriterConnection:
         if self._in_transaction or _in_transaction(conn):
             raise StoreError(StoreRefusal.TRANSACTION_STATE, "a transaction is already open")
         try:
+            operation = self._existing_core_open
+            if operation is not None:
+                operation.require_usable()
             conn.execute("BEGIN IMMEDIATE").close()
         except sqlite3.Error as error:
             self._health_error(error)
@@ -724,12 +1163,14 @@ class WriterConnection:
             if current_budget is not None:
                 self._restore_read_budget(current_budget, conn)
                 raise StoreError(StoreRefusal.TRANSACTION_STATE, "WRITER_READ_BUDGET_NOT_RETIRED")  # noqa: TRY301 -- Original transaction catches and rolls back this leaked-scope refusal.
+            self._check_existing_core_commit()
             conn.execute("COMMIT").close()
             if self._health_audit_pending:
                 with self._health_lock:
                     if self._health_integrity is not False and not self._health_chain_failed:
                         self._health_audit = True
         except BaseException as error:
+            self._existing_core_transaction_error(conn, error)
             retained_budget = self._active_read_budget()
             if retained_budget is not None:
                 self._restore_read_budget(retained_budget, conn)
@@ -762,6 +1203,9 @@ class WriterConnection:
 
     def close(self) -> None:
         """Close the connection (the last one checkpoints and removes the WAL), then unlock."""
+        if self._existing_core_open is not None:
+            self._existing_core_open.close()
+            return
         conn, self._conn = self._conn, None
         try:
             if conn is not None:
@@ -793,6 +1237,95 @@ class ReaderConnection:
         self._abort: Callable[[], None] | None = None
         self._progress_error: Exception | None = None
         self.audit_prefix_owner: object | None = None
+        self._existing_core_open: _ExistingCoreOpen | None = None
+        self._existing_core_check: Callable[[], None] | None = None
+        self._existing_core_progress_error: BaseException | None = None
+        self._existing_core_cleanup_failed = False
+        self._existing_core_close_attempted = False
+        self._existing_core_errors: list[BaseException] = []
+        self._existing_core_cursors: list[sqlite3.Cursor] = []
+
+    @classmethod
+    def _open_existing_core(
+        cls,
+        settings: DatabaseSettings,
+        operation: _ExistingCoreOpen,
+        check: Callable[[], None],
+        retain: Callable[[Self], None],
+    ) -> Self:
+        """Fixed original-owner reader; retain the raw handle before configuration."""
+        check()
+        conn = sqlite3.connect(
+            _database_uri(settings.path, "ro"),
+            uri=True,
+            timeout=settings.busy_timeout_ms / MS_PER_S,
+            autocommit=True,
+        )
+        handle = cls(settings, conn)
+        handle._existing_core_open = operation
+        handle._existing_core_check = check
+        operation.readers.append(handle)
+        retain(handle)
+        try:
+            _configure_reader(conn, settings)
+            check()
+            operation.verify_file()
+        except BaseException as error:
+            handle._record_existing_core_error(error)
+            raise
+        return handle
+
+    @property
+    def existing_core_debt(self) -> bool:
+        """Only this bound reader's actual raw/cursor custody, never the writer's."""
+        return self._existing_core_open is not None and (
+            self._conn is not None or bool(self._existing_core_cursors)
+        )
+
+    @property
+    def existing_core_retirement_failed(self) -> bool:
+        """An actual failed cleanup or unconfirmed raw close, not ordinary history."""
+        return self._conn is not None and (
+            self._existing_core_cleanup_failed or self._existing_core_close_attempted
+        )
+
+    def _record_existing_core_error(self, error: BaseException) -> BaseException:
+        operation = self._existing_core_open
+        if operation is None:
+            return error
+        operation.record(error)  # Irreversible storage latch BEFORE any native cleanup.
+        callback = self._existing_core_progress_error
+        if callback is not None and callback is not error and isinstance(error, sqlite3.Error):
+            code = _sqlite_error_code(error)
+            if type(code) is int and code & 0xFF == sqlite3.SQLITE_INTERRUPT:
+                error = callback
+            else:
+                error = BaseExceptionGroup("reader callback and SQLite failed", [callback, error])
+            operation.record(error)
+        if all(previous is not error for previous in self._existing_core_errors):
+            self._existing_core_errors.append(error)
+        return error
+
+    def _existing_core_blocked(self) -> bool:
+        operation = self._existing_core_open
+        return operation is not None and (
+            operation.failed
+            or self._existing_core_cleanup_failed
+            or self._existing_core_close_attempted
+        )
+
+    def _check_existing_core(self) -> None:
+        if self._existing_core_blocked():
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core reader retains debt")
+        if self._existing_core_check is not None:
+            self._existing_core_check()
+
+    def _raise_existing_core_errors(self) -> None:
+        if len(self._existing_core_errors) == 1:
+            raise self._existing_core_errors[0]
+        if self._existing_core_errors:
+            raise BaseExceptionGroup("existing Core reader failed", self._existing_core_errors)
+        raise StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core reader retains raw custody")
 
     @classmethod
     def open(cls, settings: DatabaseSettings) -> Self:
@@ -836,6 +1369,8 @@ class ReaderConnection:
         return self._conn is None
 
     def _connection(self) -> sqlite3.Connection:
+        if self._existing_core_blocked():
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "existing Core reader retains debt")
         if self._conn is None:
             raise StoreError(StoreRefusal.HANDLE_CLOSED, f"{self._settings.path} is closed")
         return self._conn
@@ -856,6 +1391,10 @@ class ReaderConnection:
     @contextmanager
     def snapshot(self, check: Callable[[], None]) -> Iterator[None]:
         """One cancellable read transaction; rollback bypasses the expired read check."""
+        if self._existing_core_open is not None:
+            with self._existing_core_snapshot(check):
+                yield
+            return
         conn = self._connection()
         if self._abort is not None or _in_transaction(conn):
             raise ValueError("READER_SNAPSHOT_NESTED")
@@ -893,12 +1432,66 @@ class ReaderConnection:
                             raise rollback_error from close_error
                         raise
 
+    @contextmanager
+    def _existing_core_snapshot(self, check: Callable[[], None]) -> Iterator[None]:
+        conn = self._connection()
+        if self._abort is not None or _in_transaction(conn):
+            raise ValueError("READER_SNAPSHOT_NESTED")
+        failures: list[BaseException] = []
+        progress_installed = False
+
+        def progress() -> int:
+            try:
+                self._check_existing_core()
+                check()
+            except BaseException as error:  # noqa: BLE001 -- Preserve the original callback, including cancellation.
+                self._existing_core_progress_error = error
+                return 1
+            return 0
+
+        try:
+            self._check_existing_core()
+            check()
+            conn.execute("BEGIN").close()
+            self._abort = check
+            progress_installed = True
+            conn.set_progress_handler(progress, 1000)
+            yield
+        except BaseException as error:  # noqa: BLE001 -- Poison actual native failure before any cleanup.
+            failures.append(self._record_existing_core_error(error))
+        finally:
+            self._cleanup_existing_core_snapshot(
+                conn, failures, progress_installed=progress_installed
+            )
+            self._abort = None
+            self._existing_core_progress_error = None
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("existing Core reader snapshot failed", failures)
+
+    def _cleanup_existing_core_snapshot(
+        self, conn: sqlite3.Connection, failures: list[BaseException], *, progress_installed: bool
+    ) -> None:
+        if self._existing_core_blocked():
+            return
+        try:
+            if progress_installed:
+                conn.set_progress_handler(None, 0)
+            if _in_transaction(conn):
+                conn.execute("ROLLBACK").close()
+        except BaseException as error:  # noqa: BLE001 -- An uncertain progress/rollback cleanup retains the raw handle.
+            self._existing_core_cleanup_failed = True
+            failures.append(self._record_existing_core_error(error))
+
     def query(self, sql: str, params: Params = ()) -> list[Row]:
         """Run a read statement and return all rows.
 
         Raises:
             ReadOnlyViolationError: the statement is denied by the read-only authorizer.
         """
+        if self._existing_core_open is not None:
+            return self._query_existing_core(sql, params)
         if self._abort is not None:
             self._abort()
         self._progress_error = None
@@ -924,11 +1517,67 @@ class ReaderConnection:
         finally:
             cursor.close()
 
+    def _query_existing_core(self, sql: str, params: Params) -> list[Row]:
+        conn = self._connection()
+        self._check_existing_core()
+        if self._abort is not None:
+            self._abort()
+        self._existing_core_progress_error = None
+        cursor: sqlite3.Cursor | None = None
+        failures: list[BaseException] = []
+        rows: list[Row] = []
+        try:
+            cursor = conn.execute(sql, params)
+            self._existing_core_cursors.append(cursor)
+            rows = [tuple(row) for row in cursor.fetchall()]
+            self._check_existing_core()
+            if self._abort is not None:
+                self._abort()
+        except BaseException as error:  # noqa: BLE001 -- Record native failure before cursor/progress/transaction cleanup.
+            primary = self._record_existing_core_error(error)
+            if isinstance(primary, sqlite3.DatabaseError) and _is_authorization_error(primary):
+                primary = ReadOnlyViolationError(f"read-only connection refused: {sql!r}")
+                primary.__cause__ = error
+            failures.append(primary)
+        finally:
+            if cursor is not None and not self._existing_core_blocked():
+                try:
+                    cursor.close()
+                except BaseException as error:  # noqa: BLE001 -- Keep uncertain cursor and raw ownership; no retry.
+                    self._existing_core_cleanup_failed = True
+                    failures.append(self._record_existing_core_error(error))
+                else:
+                    self._existing_core_cursors.remove(cursor)
+        if len(failures) == 1:
+            raise failures[0]
+        if failures:
+            raise BaseExceptionGroup("existing Core reader query and cleanup failed", failures)
+        return rows
+
     def close(self) -> None:
         """Close the connection. A read-only connection never checkpoints."""
+        if self._existing_core_open is not None:
+            self._close_existing_core()
+            return
         conn, self._conn = self._conn, None
         if conn is not None:
             conn.close()
+
+    def _close_existing_core(self) -> None:
+        conn = self._conn
+        if conn is None:
+            return
+        if self._existing_core_blocked():
+            self._raise_existing_core_errors()
+        self._existing_core_close_attempted = True
+        try:
+            conn.close()
+        except BaseException as error:
+            self._record_existing_core_error(error)
+            raise
+        else:
+            self._conn = None
+            self._existing_core_cursors.clear()
 
     def __enter__(self) -> Self:
         """Context manager entry."""

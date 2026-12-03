@@ -9,9 +9,10 @@ from __future__ import annotations
 
 import asyncio
 import sqlite3
+from concurrent.futures import Future
 from contextlib import contextmanager
-from dataclasses import dataclass
-from threading import RLock
+from dataclasses import dataclass, field
+from threading import Event, RLock, get_ident
 from typing import TYPE_CHECKING
 
 from trader.store import Store
@@ -83,6 +84,19 @@ class ConfigurationGeneration:
     config_epoch: int
 
 
+@dataclass(slots=True)
+class _CoreOpening:
+    """Actual pending native owner, outcome and joined retirement; never readiness."""
+
+    caller_thread: int = field(default_factory=get_ident)
+    done: Event = field(default_factory=Event)
+    owner: WriterThread | None = None
+    fact: SchemaFact | None = None
+    failure: BaseException | None = None
+    cleanup_error: BaseException | None = None
+    retirement_failure: BaseException | None = None
+
+
 type NativeStoreHealth = tuple[
     Clock,
     WriterThread,
@@ -133,6 +147,8 @@ class ExecutionStoreRuntime:
         self._market_retirement_failure: BaseException | None = None
         self._generation: object | None = None
         self._paper_repository_claimed = False
+        self._existing_core_opening: _CoreOpening | None = None
+        self._existing_core_close: Future[None] | None = None
 
     def _core_owner(self) -> WriterThread:
         if self._closed or self._core is None:
@@ -346,7 +362,7 @@ class ExecutionStoreRuntime:
         if wait_for_dead_holder is not True:
             raise ValueError("WRITER_RECOVERY_WAIT_REQUIRED")
         with self._lock:
-            if self._closed or self._core is not None:
+            if self._closed or self._core is not None or self._existing_core_opening is not None:
                 raise WriterClosedError("EXECUTION_STORE_ALREADY_OPEN_OR_CLOSED")
             owner = WriterThread(checked, self.clock, store_factory=self._make_store)
             retained = False
@@ -370,6 +386,120 @@ class ExecutionStoreRuntime:
                     owner.close()
                     with self._lifetime:
                         self._store = None
+
+    def open_existing_core(
+        self,
+        settings: DatabaseSettings,
+        *,
+        wait_for_dead_holder: bool,
+        check: Callable[[], None],
+        deadline_ns: int,
+    ) -> SchemaFact:
+        """Normal startup: one retained existing Core opening, with the caller's fixed budget."""
+        checked = _settings(settings, "core.db")
+        if wait_for_dead_holder is not True:
+            raise ValueError("WRITER_RECOVERY_WAIT_REQUIRED")
+        if type(deadline_ns) is not int:
+            raise ValueError("EXISTING_CORE_STARTUP_CONTEXT_REQUIRED")
+        _require_off_loop("EXISTING_CORE_OPEN_ON_EVENT_LOOP_REFUSED")
+        # Serialize only admission with legacy openers; no constructor or I/O under either lock.
+        with self._lock, self._lifetime:
+            if self._closed or self._core is not None or self._existing_core_opening is not None:
+                raise WriterClosedError("EXECUTION_STORE_ALREADY_OPEN_OR_CLOSED")
+            opening = self._existing_core_opening = _CoreOpening()
+
+        current = self._existing_core_check(opening, check, deadline_ns)
+
+        owner: WriterThread | None = None
+        try:
+            current()
+            owner = WriterThread.prepare_existing_core(
+                checked,
+                self.clock,
+                store_factory=self._make_store,
+                deadline_ns=deadline_ns,
+            )
+            with self._lifetime:
+                opening.owner = owner
+            owner.start_existing_core(check=current)
+
+            fact = owner.call(
+                lambda writer: self._record_existing_core_startup(writer, current, deadline_ns)
+            )
+            with self._lifetime:
+                opening.fact = fact
+            current()
+            self._publish_existing_core(opening, owner)
+        except BaseException as primary:
+            self._retire_failed_core_opening(opening, owner, primary)
+            raise
+        else:
+            return fact
+        finally:
+            # Includes the real late result and all native cleanup before close may dispose.
+            opening.done.set()
+
+    def _existing_core_check(
+        self, opening: _CoreOpening, check: Callable[[], None], deadline_ns: int
+    ) -> Callable[[], None]:
+        def current() -> None:
+            check()
+            with self._lifetime:
+                revoked = self._closed or self._existing_core_opening is not opening
+            if revoked:
+                raise WriterClosedError("EXISTING_CORE_OPEN_REVOKED")
+            now = self.clock.monotonic_ns()
+            if type(now) is not int or now < 0 or now >= deadline_ns:
+                raise TimeoutError("EXISTING_CORE_OPEN_DEADLINE_EXPIRED")
+
+        return current
+
+    def _record_existing_core_startup(
+        self, writer: WriterConnection, check: Callable[[], None], deadline_ns: int
+    ) -> SchemaFact:
+        with writer.existing_core_startup(check, deadline_ns=deadline_ns):
+            record = self._grade()
+            check()
+            # The original FULL transaction and audit append keep the same row contract.
+            with writer.transaction():
+                AuditLog(writer, self.clock).append_pending(
+                    "SQLITE_STARTUP_GRADE",
+                    record.to_audit_payload(),
+                    AuditContext("SYSTEM", "execution.store.startup", RiskBook.LIVE),
+                )
+                check()
+            fact = observe_schema(writer, self.clock)
+            if fact is None:
+                raise StoreError(StoreRefusal.DATABASE_MISSING, "existing Core schema lost")
+            return fact
+
+    def _publish_existing_core(self, opening: _CoreOpening, owner: WriterThread) -> None:
+        with self._lifetime:
+            if self._closed or self._existing_core_opening is not opening:
+                raise WriterClosedError("EXISTING_CORE_OPEN_REVOKED")
+            self._core = owner
+            self._generation = object()
+
+    def _retire_failed_core_opening(
+        self, opening: _CoreOpening, owner: WriterThread | None, primary: BaseException
+    ) -> None:
+        with self._lifetime:
+            opening.failure = primary
+        if owner is not None:
+            try:
+                owner.close()
+            except BaseException as cleanup:
+                with self._lifetime:
+                    opening.cleanup_error = cleanup
+                    if owner.existing_core_debt:
+                        opening.retirement_failure = cleanup
+                    else:
+                        self._store = None
+                if cleanup is not primary:
+                    raise primary from cleanup
+            else:
+                with self._lifetime:
+                    self._store = None
 
     def open_paper(self, settings: DatabaseSettings) -> SchemaFact:
         checked = _settings(settings, "paper.db")
@@ -569,6 +699,21 @@ class ExecutionStoreRuntime:
             return Outbox(self._core_owner())
 
     def close(self) -> None:
+        with self._lifetime:
+            opening = self._existing_core_opening
+        if opening is None:
+            # Confirm under the new opening's admission lock. Otherwise close
+            # could miss a ticket installed immediately after its first snapshot.
+            with self._lock:
+                with self._lifetime:
+                    opening = self._existing_core_opening
+                if opening is None:
+                    self._close_legacy()
+                    return
+        # Existing-Core revocation precedes waiting on any legacy admission.
+        self._close_existing_core(opening)
+
+    def _close_legacy(self) -> None:
         with self._lock:
             with self._lifetime:
                 if self._closed:
@@ -597,6 +742,66 @@ class ExecutionStoreRuntime:
                 self._generation = None
                 self._close_failure = failures.primary
             failures.finish()
+
+    def _refuse_existing_core_self_join(self, opening: _CoreOpening) -> None:
+        with self._lifetime:
+            native_owners = (opening.owner, self._core, self._paper)
+            market = self._market
+            own_opening = not opening.done.is_set() and opening.caller_thread == get_ident()
+        if own_opening:
+            raise WriterClosedError("CANNOT_JOIN_OWN_CORE_OPENING")
+        if any(owner is not None and owner.owns_current_thread() for owner in native_owners):
+            raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
+        if market is not None and market._owner == get_ident():  # noqa: SLF001 -- Preserve the original Market native-worker self-join refusal before any coalesced wait.
+            raise WriterClosedError("CANNOT_JOIN_OWN_MARKET")
+
+    def _close_existing_core(self, opening: _CoreOpening) -> None:
+        self._refuse_existing_core_self_join(opening)
+        with self._lifetime:
+            closing = self._existing_core_close
+            first = closing is None
+            if closing is None:
+                closing = self._existing_core_close = Future()
+                self._closed = True
+        if not first:
+            closing.result()
+            return
+        failures = _MarketCloseFailures()
+        try:
+            opening.done.wait()
+            if opening.retirement_failure is not None:
+                failures.record("existing Core opening retirement debt", opening.retirement_failure)
+            # An already-admitted legacy PAPER/Market opener may still own _lock.
+            # Join that admission, snapshot its actual owners, then release before all I/O.
+            with self._lock, self._lifetime:
+                owners = tuple(
+                    (name, getattr(self, name)) for name in ("_paper", "_market", "_core")
+                )
+            for name, owner in owners:
+                if owner is None:
+                    continue
+                if name == "_market" and self._market_retirement_failure is not None:
+                    failures.record("prior market retirement debt", self._market_retirement_failure)
+                    continue
+                attempt = failures.capture("execution Store " + name)
+                with attempt:
+                    owner.close()
+                if attempt.error is None:
+                    with self._lifetime:
+                        setattr(self, name, None)
+            with self._lifetime:
+                if self._core is None and opening.retirement_failure is None:
+                    self._store = None
+                self._generation = None
+                self._close_failure = failures.primary
+            failures.finish()
+        except BaseException as error:
+            with self._lifetime:
+                self._close_failure = error
+            closing.set_exception(error)
+            raise
+        else:
+            closing.set_result(None)
 
 
 # SHIM-UNTIL-S17: paper_configuration and paper_financial_source still import these operations.

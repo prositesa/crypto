@@ -37,14 +37,21 @@ AR-D-07. Both openers re-grade after registering the new handle and refuse (clos
 the grade is BLOCKER, so a process never keeps a handle it should not have.
 """
 
+import os
 import sqlite3
+from collections.abc import Callable
 from pathlib import Path
 from types import TracebackType
 from typing import Self
 
 from pydantic import ValidationError
 
-from trader.store.connection import ReaderConnection, WriterConnection
+from trader.store.connection import (
+    ReaderConnection,
+    WriterConnection,
+    _ExistingCoreOpen,
+    _inspect_existing_core_schema,
+)
 from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
 from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
 from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
@@ -56,7 +63,7 @@ from trader.store.grade import (
     grade_release,
     parse_sqlite_version,
 )
-from trader.store.settings import DatabaseSettings
+from trader.store.settings import DatabaseSettings, SynchronousMode
 from trader.store.volume import (
     MountSource,
     SystemMounts,
@@ -99,6 +106,16 @@ def _bound_settings(settings: DatabaseSettings, database: DatabaseFile) -> Datab
         ) from exc
 
 
+def _require_existing_core_metadata(database: DatabaseFile) -> None:
+    named = database.path.lstat()
+    if (
+        named.st_uid != os.geteuid()
+        or (named.st_dev, named.st_ino) != database.key
+        or database.problems()
+    ):
+        raise StoreError(StoreRefusal.PATH_INVALID, "existing Core metadata identity changed")
+
+
 class Store:
     """Owner of every database handle of one process. Use from the thread that opens handles."""
 
@@ -131,6 +148,11 @@ class Store:
         self._volumes: dict[tuple[int, int], VolumeAssessment] = {}
         self._closed = False
         self._latest_grade: SqliteGradeRecord | None = None
+        self._existing_core_open: _ExistingCoreOpen | None = None
+        self._existing_core_close_attempted = False
+        self._existing_core_reader_owner: _ExistingCoreOpen | None = None
+        self._existing_core_reader_close_attempted = False
+        self._existing_core_reader_close_errors: list[BaseException] = []
 
     @property
     def latest_grade(self) -> SqliteGradeRecord | None:
@@ -222,6 +244,134 @@ class Store:
         self._volumes[database.key] = volume
         return reader
 
+    def open_existing_core(
+        self,
+        settings: DatabaseSettings,
+        *,
+        wait_for_dead_holder: bool,
+        check: Callable[[], None],
+        deadline_ns: int,
+    ) -> WriterConnection:
+        """Open a versioned Core without any database-creation fallback.
+
+        Missing Core is resolved before descriptors, lock sidecars or SQLite.
+        The original creating opener and explicit commissioning remain unchanged.
+        """
+        self._require_open()
+        if settings.path.name != "core.db" or settings.synchronous is not SynchronousMode.FULL:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "existing FULL Core required")
+        check()
+        database = resolve_database_file(settings.path, create=False)
+        volume = self._precheck(settings)
+        if self._existing_core_open is not None or database.key in self._writers:
+            raise StoreError(StoreRefusal.WRITER_ALREADY_OPEN, "existing Core already has an owner")
+        operation = _ExistingCoreOpen(self._clock, check, deadline_ns)
+        self._existing_core_open = operation
+        try:
+            with operation.startup_scope():
+                # Metadata only before kernel exclusion: closing any extra Core
+                # FD could release another same-process SQLite owner's locks.
+                _require_existing_core_metadata(database)
+                operation.check()
+                self._require_no_mounted_sqlite_file(database.path)
+                bound = _bound_settings(settings, database)
+                lock = WriterLock(bound.path, self._clock, self._lock_waiter)
+                operation.lock = lock
+                acquisition = lock.acquire_existing_core(
+                    wait_for_dead_holder=wait_for_dead_holder,
+                    check=operation.check,
+                    deadline_ns=deadline_ns,
+                    failure=operation,
+                )
+                # The exclusive native sidecar is held before the first Core FD.
+                operation.pin(database)
+                operation.check()
+                operation.verify_file()
+                self._require_no_mounted_sqlite_file(database.path)
+                _inspect_existing_core_schema(bound, operation)
+                operation.check()
+                writer = WriterConnection.open_existing_core(
+                    bound, lock, acquisition, operation=operation
+                )
+                self._writers[database.key] = writer
+                self._enforce_grade()
+                operation.check()
+                operation.verify_file()
+        except BaseException as error:
+            operation.record(error)
+            operation.close()
+            raise
+        else:
+            self._volumes[database.key] = volume
+            return writer
+
+    def open_existing_core_reader(
+        self,
+        settings: DatabaseSettings,
+        *,
+        writer: WriterConnection,
+        check: Callable[[], None],
+        deadline_ns: int,
+    ) -> ReaderConnection:
+        """An actual original Core writer's read-only borrower, with its own read budget."""
+        self._require_open()
+        if self._existing_core_open is not None or self._writers or self._readers:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "dedicated Core reader Store required")
+        operation = writer._existing_core_open  # noqa: SLF001 -- Original Store/connection custody, never a caller permission flag.
+        if operation is None or operation.writer is not writer:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "original existing Core owner required")
+        if type(deadline_ns) is not int:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "original read deadline required")
+
+        def read_check() -> None:
+            check()
+            if self._clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("existing Core read deadline expired")
+            if operation.terminal or writer.closed:
+                raise StoreError(StoreRefusal.HANDLE_CLOSED, "original Core owner unavailable")
+
+        read_check()
+        volume = self._precheck(settings)
+        database = resolve_database_file(settings.path, create=False)
+        if (
+            operation.database is None
+            or database != operation.database
+            or settings.path.name != "core.db"
+            or settings.synchronous is not SynchronousMode.FULL
+        ):
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "same original FULL Core required")
+        self._existing_core_reader_owner = operation
+        try:
+            operation.verify_file()
+            self._require_no_mounted_sqlite_file(database.path)
+            reader = ReaderConnection._open_existing_core(  # noqa: SLF001 -- Fixed original-owner reader, retained before configuration.
+                _bound_settings(settings, database), operation, read_check, self._readers.append
+            )
+            self._enforce_grade()
+            read_check()
+            operation.verify_file()
+        except BaseException as error:
+            operation.record(error)
+            try:
+                self._close_existing_core_readers()
+            except BaseException as cleanup:
+                if cleanup is error:
+                    raise
+                raise BaseExceptionGroup(
+                    "Core reader open and cleanup failed", [error, cleanup]
+                ) from None
+            raise
+        else:
+            self._volumes[database.key] = volume
+            return reader
+
+    @property
+    def existing_core_debt(self) -> bool:
+        """Physical existing-Core custody, including unknown close outcomes."""
+        if self._existing_core_reader_owner is not None:
+            return any(reader.existing_core_debt for reader in self._readers)
+        return self._existing_core_open is not None and self._existing_core_open.has_debt
+
     def verify_handles(self) -> tuple[InvariantResult, ...]:
         """Re-check SW-1..SW-5 against this process's own open handles."""
         writer_problems, lock_problems = self._writer_problems()
@@ -251,6 +401,12 @@ class Store:
 
     def close(self) -> None:
         """Close every reader, then every writer (the last connection removes the WAL)."""
+        if self._existing_core_reader_owner is not None:
+            self._close_existing_core_readers()
+            return
+        if self._existing_core_open is not None:
+            self._close_existing_core()
+            return
         if self._closed:
             return
         self._closed = True
@@ -269,6 +425,56 @@ class Store:
         self._writers.clear()
         if first_error is not None:
             raise first_error
+
+    def _close_existing_core_readers(self) -> None:
+        operation = self._existing_core_reader_owner
+        if operation is None:
+            return
+        self._closed = True
+        errors = self._existing_core_reader_close_errors
+        if not self._existing_core_reader_close_attempted:
+            self._existing_core_reader_close_attempted = True
+            for reader in self._readers:
+                try:
+                    reader.close()
+                except BaseException as error:  # noqa: BLE001 -- Retain every actual read borrower without retiring the parent writer.
+                    operation.record(error)
+                    errors.append(error)
+        if len(errors) == 1:
+            raise errors[0]
+        if errors:
+            raise BaseExceptionGroup("Core read borrower retirement failed", errors)
+        if self.existing_core_debt:
+            raise StoreError(StoreRefusal.HANDLE_CLOSED, "Core read borrower retains raw custody")
+        self._readers.clear()
+
+    def _close_existing_core(self) -> None:
+        operation = self._existing_core_open
+        if operation is None:
+            return
+        self._closed = True
+        if not self._existing_core_close_attempted:
+            self._existing_core_close_attempted = True
+            handles: list[ReaderConnection | WriterConnection] = [
+                *self._readers,
+                *(writer for writer in self._writers.values() if writer is not operation.writer),
+            ]
+            for index, handle in enumerate(handles):
+                if operation.failed:
+                    operation.borrowers.extend(handles[index:])
+                    break
+                try:
+                    handle.close()
+                except BaseException as error:  # noqa: BLE001 -- Keep the actual borrower and stop before dependent close.
+                    operation.record(error)
+                    operation.borrowers.extend(handles[index:])
+                    break
+        try:
+            operation.close()
+        finally:
+            if not operation.has_debt:
+                self._readers.clear()
+                self._writers.clear()
 
     def __enter__(self) -> Self:
         """Context manager entry."""

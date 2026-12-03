@@ -11,7 +11,7 @@ import asyncio
 import sqlite3
 import threading
 from concurrent.futures import ThreadPoolExecutor
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 from trader.store import Store
 from trader.store.audit_db import AuditIntegrityError, NativeAuditPrefix
@@ -35,12 +35,28 @@ class WriterClosedError(RuntimeError):
 
 
 class WriterThread:
+    _opening: Future[SchemaFact] | None
+
     def __init__(
         self,
         settings: DatabaseSettings,
         clock: Clock,
         *,
         store_factory: Callable[[], Store] | None = None,
+    ) -> None:
+        self._initialize(settings, clock, store_factory)
+        try:
+            self._opening = self._executor.submit(self._open)
+            self._finish_opening()
+        except BaseException:
+            try:
+                self._executor.submit(self._close).result()
+            finally:
+                self._executor.shutdown(wait=True, cancel_futures=True)
+            raise
+
+    def _initialize(
+        self, settings: DatabaseSettings, clock: Clock, store_factory: Callable[[], Store] | None
     ) -> None:
         self.settings = settings
         self.clock = clock
@@ -50,7 +66,13 @@ class WriterThread:
         self._writer: WriterConnection | None = None
         self._health_writer: WriterConnection | None = None
         self._owner: int | None = None
+        self._owner_thread: threading.Thread | None = None
         self._closed = False
+        self._reader: ReaderThread | None = None
+        self._opening = None
+        self._existing_core_deadline: int | None = None
+        self._existing_close_failure: BaseException | None = None
+        self._existing_core_joined = threading.Event()
         self._audit_metadata_lock = threading.Lock()
         self._audit_future: Future[object | None] | None = None
         self._audit_started: threading.Event | None = None
@@ -59,15 +81,37 @@ class WriterThread:
         self._write_jobs = 0
         self._work_depth = 0
         self._audit_scheduling_unknown = False
-        try:
-            self.schema = self._executor.submit(self._open).result()
+
+    @classmethod
+    def prepare_existing_core(
+        cls,
+        settings: DatabaseSettings,
+        clock: Clock,
+        *,
+        store_factory: Callable[[], Store],
+        deadline_ns: int,
+    ) -> Self:
+        """Initialize the original owner without admitting native opening work."""
+        self = cls.__new__(cls)
+        self._initialize(settings, clock, store_factory)
+        self._existing_core_deadline = deadline_ns
+        return self
+
+    def start_existing_core(self, *, check: Callable[[], None]) -> SchemaFact:
+        """Admit only after Runtime retains this exact partial owner, then join its result."""
+        deadline_ns = self._existing_core_deadline
+        if self._closed or self._opening is not None or deadline_ns is None:
+            raise WriterClosedError("EXISTING_CORE_OPENING_UNAVAILABLE")
+        self._opening = self._executor.submit(self._open_existing_core, check, deadline_ns)
+        return self._finish_opening()
+
+    def _finish_opening(self) -> SchemaFact:
+        if self._closed or self._opening is None:
+            raise WriterClosedError("WRITER_OPENING_UNAVAILABLE")
+        self.schema = self._opening.result()
+        if self._reader is None:
             self._reader = self._make_reader()
-        except BaseException:
-            try:
-                self._executor.submit(self._close).result()
-            finally:
-                self._executor.shutdown(wait=True, cancel_futures=True)
-            raise
+        return self.schema
 
     def _make_reader(self) -> ReaderThread:
         settings, clock, schema = self.settings, self.clock, self.schema
@@ -92,11 +136,18 @@ class WriterThread:
             )
 
         return ReaderThread(
-            settings, clock, schema, database, same_owner, audit_prefix=self._audit_prefix
+            settings,
+            clock,
+            schema,
+            database,
+            same_owner,
+            audit_prefix=self._audit_prefix,
+            existing_core_writer=writer if self._existing_core_deadline is not None else None,
         )
 
     def _open(self) -> SchemaFact:
         self._owner = threading.get_ident()
+        self._owner_thread = threading.current_thread()
         store = Store(self.clock) if self._factory is None else self._factory()
         try:
             writer = store.open_writer(self.settings, wait_for_dead_holder=True)
@@ -110,6 +161,29 @@ class WriterThread:
             store.close()
             raise
         self._store, self._writer = store, writer
+        return observed
+
+    def _open_existing_core(self, check: Callable[[], None], deadline_ns: int) -> SchemaFact:
+        self._owner = threading.get_ident()
+        self._owner_thread = threading.current_thread()
+        check()
+        store = Store(self.clock) if self._factory is None else self._factory()
+        # Keep the real partial owner reachable even if native open/startup fails.
+        self._store = store
+        writer = store.open_existing_core(
+            self.settings, wait_for_dead_holder=True, check=check, deadline_ns=deadline_ns
+        )
+        self._writer = writer
+        with writer.existing_core_startup(check, deadline_ns=deadline_ns):
+            writer._quick_check()  # noqa: SLF001 -- Original S1, on its own native thread.
+            if observe_schema(writer, self.clock) is None:
+                raise StoreError(StoreRefusal.DATABASE_MISSING, "registered existing Core required")
+            # Older registered schemas still use the original FULL migration transaction.
+            observed = migrate(writer, self.clock)
+            self._database = resolve_database_file(self.settings.path, create=False)
+            self._audit_prefix = NativeAuditPrefix(writer, self)
+            self._health_writer = writer
+            check()
         return observed
 
     def _work[T](self, operation: Callable[[WriterConnection], T]) -> T:
@@ -330,7 +404,7 @@ class WriterThread:
     async def read_snapshot[T](
         self, operation: Callable[[ReaderConnection, Callable[[], None]], T], *, timeout_ms: int
     ) -> T:
-        if self._closed:
+        if self._closed or self._reader is None:
             raise WriterClosedError("WRITER_CLOSED")
         return await self._reader.run(operation, timeout_ms=timeout_ms)
 
@@ -346,16 +420,91 @@ class WriterThread:
         self._store = None
         self._writer = None
 
+    def owns_current_thread(self) -> bool:
+        """Actual native worker identity, including a worker currently being joined."""
+        reader = self._reader
+        return self._owner_thread is threading.current_thread() or (
+            reader is not None and reader.owns_current_thread()
+        )
+
+    @property
+    def existing_core_debt(self) -> bool:
+        """Actual raw/FD/borrower custody or a native pool whose join is unconfirmed."""
+        if self._existing_core_deadline is None:
+            return False
+        store = self._store
+        reader = self._reader
+        return (
+            not self._existing_core_joined.is_set()
+            or (reader is not None and reader.existing_core_debt)
+            or (store is not None and store.existing_core_debt)
+        )
+
     def close(self) -> None:
+        if self._existing_core_deadline is not None:
+            self._close_existing_core()
+            return
         if self._closed:
             return
-        if threading.get_ident() == self._owner or self._reader.owns_current_thread():
+        reader = self._reader
+        if self.owns_current_thread():
             raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
         self._closed = True
         try:
             try:
-                self._reader.close()
+                if reader is not None:
+                    reader.close()
             finally:
                 self._executor.submit(self._close).result()
         finally:
             self._executor.shutdown(wait=True, cancel_futures=False)
+
+    def _close_existing_core(self) -> None:
+        if self._closed:
+            if self._existing_close_failure is not None:
+                raise self._existing_close_failure
+            return
+        if self.owns_current_thread():
+            raise WriterClosedError("CANNOT_JOIN_OWN_WRITER")
+        self._closed = True
+        failures: list[BaseException] = []
+        reader_joined = self._retire_existing_reader(failures)
+        # An unjoined/uncertain read borrower keeps the mutable Store/raw/pin/lock untouched.
+        if reader_joined:
+            try:
+                self._executor.submit(self._close).result()
+            except BaseException as error:  # noqa: BLE001 -- Failed Store ownership stays on this object.
+                failures.append(error)
+        elif not failures:
+            failures.append(WriterClosedError("ORIGINAL_READER_RETAINS_PHYSICAL_DEBT"))
+        try:
+            self._executor.shutdown(wait=True, cancel_futures=False)
+        except BaseException as error:  # noqa: BLE001 -- Pool exit is part of physical retirement.
+            failures.append(error)
+        else:
+            store = self._store
+            if reader_joined and (store is None or not store.existing_core_debt):
+                self._existing_core_joined.set()
+        self._remember_existing_close_failures(failures)
+
+    def _retire_existing_reader(self, failures: list[BaseException]) -> bool:
+        reader = self._reader
+        if reader is None:
+            return True
+        try:
+            reader.close()
+        except BaseException as error:  # noqa: BLE001 -- Preserve actual reader outcome before dependent mutable close.
+            failures.append(error)
+            writer = self._writer
+            if writer is not None:
+                writer.record_existing_core_failure(error)
+        return not reader.existing_core_debt
+
+    def _remember_existing_close_failures(self, failures: list[BaseException]) -> None:
+        if not failures:
+            return
+        primary = self._existing_close_failure = failures[0]
+        for secondary in failures[1:]:
+            primary.add_note("independent native writer retirement failure: " + repr(secondary))
+        self._existing_close_errors = tuple(failures)
+        raise primary

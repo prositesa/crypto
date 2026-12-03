@@ -51,6 +51,7 @@ def metadata(
     return repository.owner.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
+@pytest.mark.asyncio
 async def test_original_metadata_does_not_consume_the_full_definition_read_grant(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:

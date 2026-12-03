@@ -21,8 +21,12 @@ from pydantic import (
     model_validator,
 )
 
+from trader.learn.gate.actions import MonitorObservation
+from trader.learn.gate.models import PendingGateAction
 from trader_domain.canonical_json import canonical_bytes, canonical_sha256, content_id, loads_strict
 from trader_domain.lab_retune_grid import RETUNE_GRID_POLICY
+from trader_domain.lab_vocab import Ref as LearnRef
+from trader_domain.learn_monitor_policy import MonitorPolicyPacket
 from trader_domain.promo_alloc import AllocPolicy
 from trader_domain.promo_criteria import Gate
 from trader_domain.promo_desk import DeskVerdict, EvaluationTrigger
@@ -238,6 +242,83 @@ class PolicyPin(PromotionModel):
         return self
 
 
+class CoreAuditOwnerSource(PromotionModel):
+    kind: Literal["CORE_AUDIT"] = "CORE_AUDIT"
+    reference: SourceReference
+
+
+class NativeOwnerSource(PromotionModel):
+    """An original native receipt; its coordinate is never invented as a Core audit row."""
+
+    kind: Literal["NATIVE_OWNER"] = "NATIVE_OWNER"
+    namespace: StrictStr
+    source_kind: StrictStr
+    receipt_json: StrictStr
+    receipt_sha256: Sha256
+
+    @model_validator(mode="after")
+    def _receipt(self) -> Self:
+        if not self.namespace or not self.source_kind:
+            raise ValueError("PROMOTION_NATIVE_OWNER_COORDINATE_REQUIRED")
+        raw = self.receipt_json.encode("ascii")
+        if not 0 < len(raw) <= MAX_DOCUMENT_BYTES:
+            raise ValueError("PROMOTION_NATIVE_RECEIPT_SIZE_REFUSED")
+        decoded = loads_strict(raw)
+        if type(decoded) is not dict or canonical_bytes(decoded) != raw:
+            raise ValueError("PROMOTION_NATIVE_RECEIPT_CANONICAL_REQUIRED")
+        if canonical_sha256(decoded) != self.receipt_sha256:
+            raise ValueError("PROMOTION_NATIVE_RECEIPT_HASH_MISMATCH")
+        return self
+
+
+class PromotionMonitorRegistration(PromotionModel):
+    """Actual published PROMOTE and owner-published effective monitor policy DATA."""
+
+    operation_id: Ref
+    promotion_operation_id: Ref
+    promotion_input_id: Ref
+    prm_record_id: Ref
+    version_id: StrategyVersionId
+    niche_id: Ref
+    promotion_policy_ref: Ref
+    registered_version_revision: Sequence
+    registered_niche_revision: Sequence
+    audit_sequence: Sequence
+    payload_sha256: Sha256
+    audit_record_hash: Sha256
+    promoted_utc_ns: Count
+    policy_packet: MonitorPolicyPacket
+    pins: Annotated[tuple[PolicyPin, ...], Field(max_length=MAX_PINS)]
+
+
+class PromotionPendingEffect(PromotionModel):
+    """Exact native action and original operations; no state write is an effect ACK."""
+
+    monitor_operation_id: Ref
+    registration_operation_id: Ref
+    policy_packet_sha256: Sha256
+    source: CoreAuditOwnerSource | NativeOwnerSource
+    action: PendingGateAction
+
+
+class PromotionMonitorMetadata(PromotionModel):
+    operation: Literal["REGISTER", "OBSERVE", "ACK"]
+    missing_owners: Annotated[tuple[LearnRef, ...], Field(max_length=MAX_SOURCES)] = ()
+    policy_packet: MonitorPolicyPacket | None = Field(default=None, exclude_if=lambda v: v is None)
+    observation: MonitorObservation | None = Field(default=None, exclude_if=lambda v: v is None)
+    source: CoreAuditOwnerSource | NativeOwnerSource | None = Field(
+        default=None, exclude_if=lambda v: v is None
+    )
+
+    @model_validator(mode="after")
+    def _missing(self) -> Self:
+        if self.missing_owners != tuple(sorted(set(self.missing_owners))):
+            raise ValueError("PROMOTION_MONITOR_MISSING_OWNERS_REFUSED")
+        if (self.observation is None) != (self.source is None):
+            raise ValueError("PROMOTION_MONITOR_ORIGINAL_SOURCE_REQUIRED")
+        return self
+
+
 class PromotionState(PromotionModel):
     version_id: StrategyVersionId
     niche_id: Ref
@@ -254,6 +335,12 @@ class PromotionState(PromotionModel):
     last_demotion_ns: Count | None = None
     sub_state: LiveSubState | None = None
     pins: Annotated[tuple[PolicyPin, ...], Field(max_length=MAX_PINS)] = ()
+    monitor_registration: PromotionMonitorRegistration | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+    pending_effects: tuple[PromotionPendingEffect, ...] = Field(
+        default=(), exclude_if=lambda value: not value
+    )
 
     @model_validator(mode="after")
     def _state(self) -> Self:
@@ -269,6 +356,15 @@ class PromotionState(PromotionModel):
             (pin.demoted_at_ns for pin in self.pins), default=0
         ):
             raise ValueError("PROMOTION_LAST_DEMOTION_MISMATCH")
+        registration = self.monitor_registration
+        if registration is not None and (registration.version_id, registration.niche_id) != (
+            self.version_id,
+            self.niche_id,
+        ):
+            raise ValueError("PROMOTION_MONITOR_REGISTRATION_IDENTITY_MISMATCH")
+        inputs = tuple(item.action.input_id for item in self.pending_effects)
+        if len(set(inputs)) != len(inputs):
+            raise ValueError("PROMOTION_MONITOR_PENDING_INPUT_REPEATED")
         return self
 
 
@@ -389,6 +485,49 @@ class ObserveStartInput(PromotionModel):
         return content_id("evs_", self.model_dump(mode="python"))
 
 
+class PromotionMonitorInput(PromotionModel):
+    """A native monitor request identifies sources, never supplies policy or a decision."""
+
+    kind: Literal["PROMOTION_MONITOR_V1"] = "PROMOTION_MONITOR_V1"
+    operation: Literal["REGISTER", "OBSERVE", "ACK"]
+    version_id: StrategyVersionId
+    niche_id: Ref
+    policy_ref: Ref
+    recorded_ns: Count
+    promotion_operation_id: Ref
+    observation_ref: LearnRef | None = Field(default=None, exclude_if=lambda value: value is None)
+    pending_input_id: LearnRef | None = Field(default=None, exclude_if=lambda value: value is None)
+
+    @model_validator(mode="after")
+    def _operation(self) -> Self:
+        if (self.operation == "OBSERVE") != (self.observation_ref is not None):
+            raise ValueError("PROMOTION_MONITOR_OBSERVATION_REFERENCE_REQUIRED")
+        if (self.operation == "ACK") != (self.pending_input_id is not None):
+            raise ValueError("PROMOTION_MONITOR_PENDING_REFERENCE_REQUIRED")
+        return self
+
+    @property
+    def candidate_ids(self) -> tuple[str, ...]:
+        return (self.version_id,)
+
+    @property
+    def sources(self) -> tuple[SourceReference, ...]:
+        # Actual owner ports independently load the original policy/observation.
+        return ()
+
+    @property
+    def trigger(self) -> EvaluationTrigger:
+        return EvaluationTrigger.STRATEGY_EVALUATION
+
+    @property
+    def input_id(self) -> str:
+        return content_id("pmi_", self.model_dump(mode="python"))
+
+    @property
+    def evidence_snapshot_id(self) -> str:
+        return content_id("evs_", self.model_dump(mode="python"))
+
+
 class CriterionRecord(PromotionModel):
     name: Ref
     required: StrictBool
@@ -396,35 +535,6 @@ class CriterionRecord(PromotionModel):
     observed: Decimal | None
     bound: Decimal | None
     outcome: RowOutcome
-
-
-class CoreAuditOwnerSource(PromotionModel):
-    kind: Literal["CORE_AUDIT"] = "CORE_AUDIT"
-    reference: SourceReference
-
-
-class NativeOwnerSource(PromotionModel):
-    """An original native receipt; its coordinate is never invented as a Core audit row."""
-
-    kind: Literal["NATIVE_OWNER"] = "NATIVE_OWNER"
-    namespace: StrictStr
-    source_kind: StrictStr
-    receipt_json: StrictStr
-    receipt_sha256: Sha256
-
-    @model_validator(mode="after")
-    def _receipt(self) -> Self:
-        if not self.namespace or not self.source_kind:
-            raise ValueError("PROMOTION_NATIVE_OWNER_COORDINATE_REQUIRED")
-        raw = self.receipt_json.encode("ascii")
-        if not 0 < len(raw) <= MAX_DOCUMENT_BYTES:
-            raise ValueError("PROMOTION_NATIVE_RECEIPT_SIZE_REFUSED")
-        decoded = loads_strict(raw)
-        if type(decoded) is not dict or canonical_bytes(decoded) != raw:
-            raise ValueError("PROMOTION_NATIVE_RECEIPT_CANONICAL_REQUIRED")
-        if canonical_sha256(decoded) != self.receipt_sha256:
-            raise ValueError("PROMOTION_NATIVE_RECEIPT_HASH_MISMATCH")
-        return self
 
 
 class CurrentOwnerEvidence(PromotionModel):
@@ -519,6 +629,9 @@ class PromotionEvaluation(PromotionModel):
     pins_used: tuple[Ref, ...] = ()
     overridden_keys: tuple[Ref, ...] = ()
     waivers: tuple[Ref, ...] = ()
+    monitor: PromotionMonitorMetadata | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @property
     def record_id(self) -> str:
@@ -658,6 +771,10 @@ class PromotionResult(PromotionModel):
     audit_sequence: Sequence
 
 
+class PromotionMonitorResult(PromotionResult):
+    kind: Literal["PROMOTION_MONITOR_V1"] = "PROMOTION_MONITOR_V1"
+
+
 class ObserveStartResult(PromotionResult):
     """The original stored result of START_OBSERVE, including a held LAB assignment."""
 
@@ -721,9 +838,16 @@ class CoreUninitializedPromotionResult(PromotionUninitializedResult):
     context: CoreEvaluationContext
 
 
+class PromotionMonitorUninitializedResult(PromotionUninitializedResult):
+    kind: Literal["PROMOTION_MONITOR_UNINITIALIZED_V1"] = "PROMOTION_MONITOR_UNINITIALIZED_V1"
+
+
 type PromotionCommand = PromotionInput | ObserveStartInput
+type StoredPromotionCommand = PromotionCommand | PromotionMonitorInput
 type StoredPromotionResult = (
     PromotionResult
+    | PromotionMonitorResult
+    | PromotionMonitorUninitializedResult
     | ObserveStartResult
     | PromotionBundleResult
     | UninitializedPromotionResult
@@ -755,6 +879,8 @@ def decode_promotion_result(raw: bytes) -> StoredPromotionResult:
     kind = _stored_kind(raw)
     if kind is None:
         return PromotionResult.from_bytes(raw)
+    if kind in ("PROMOTION_MONITOR_V1", "PROMOTION_MONITOR_UNINITIALIZED_V1"):
+        return _monitor_result(raw, kind)
     if kind == "START_OBSERVE":
         return ObserveStartResult.from_bytes(raw)
     if kind == "PARTICIPANT_BUNDLE":
@@ -764,3 +890,11 @@ def decode_promotion_result(raw: bytes) -> StoredPromotionResult:
     if kind == "CORE_UNINITIALIZED_HOLD_V2":
         return CoreUninitializedPromotionResult.from_bytes(raw)
     raise ValueError("PROMOTION_RESULT_KIND_REFUSED")
+
+
+def _monitor_result(
+    raw: bytes, kind: object
+) -> PromotionMonitorResult | PromotionMonitorUninitializedResult:
+    if kind == "PROMOTION_MONITOR_V1":
+        return PromotionMonitorResult.from_bytes(raw)
+    return PromotionMonitorUninitializedResult.from_bytes(raw)

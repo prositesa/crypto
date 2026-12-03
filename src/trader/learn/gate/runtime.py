@@ -8,6 +8,7 @@ Activation and rollback effects belong to AdaptActivator, which reads the commit
 
 import hashlib
 
+from trader.learn.gate.actions import merge_pending_actions, monitor_action_key, monitor_status
 from trader.learn.gate.models import (
     AdmissionInput,
     BudgetState,
@@ -38,7 +39,6 @@ from trader_domain.learn_gate import (
     evaluate_study,
 )
 from trader_domain.learn_rollback import (
-    RollbackAction,
     RollbackDecision,
     TriggerStatus,
     rollback_triggers,
@@ -355,30 +355,19 @@ class ChangeGate:
         if facts.change_ref not in source.original_refs:
             raise ValueError("rollback facts bind their original committed change")
         decision = rollback_triggers(facts, policy=run.policies.rollback)
-        status = (
-            "ROLLBACK_REQUIRED"
-            if decision.component_action is not RollbackAction.NONE
-            or decision.rollback_refs
-            or decision.revert_refs
-            or decision.raise_cost_model
-            else "SAFE_HOLD"
-            if decision.missing or decision.pause_clock
-            else "WAITING"
-        )
-        pending = run.pending_actions
-        if status == "ROLLBACK_REQUIRED" and all(
-            self._action(item.decision) != self._action(decision) for item in pending
-        ):
-            pending = (
-                *pending,
-                PendingGateAction(
-                    input_id=source.input_id,
-                    source_event_id=source.source_event_id,
-                    source_sha256=source.source_sha256,
-                    recorded_ns=source.recorded_ns,
-                    decision=decision,
-                ),
+        status = monitor_status(decision)
+        candidate = (
+            PendingGateAction(
+                input_id=source.input_id,
+                source_event_id=source.source_event_id,
+                source_sha256=source.source_sha256,
+                recorded_ns=source.recorded_ns,
+                decision=decision,
             )
+            if status == "ROLLBACK_REQUIRED"
+            else None
+        )
+        pending = merge_pending_actions(run.pending_actions, candidate)
         if pending:
             # A new observation is no acknowledgment of an applied effect. Keep the original
             # request/source until the Store supplies its real publication event and audit.
@@ -403,13 +392,7 @@ class ChangeGate:
 
     @staticmethod
     def _action(decision: RollbackDecision) -> tuple[object, ...]:
-        return (
-            decision.component_action,
-            decision.rollback_refs,
-            decision.revert_refs,
-            decision.raise_cost_model,
-            decision.pause_clock,
-        )
+        return monitor_action_key(decision)
 
     def _admit(
         self,

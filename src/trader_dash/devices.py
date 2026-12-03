@@ -14,7 +14,7 @@ import os
 import sys
 from dataclasses import dataclass, field, replace
 from pathlib import Path
-from typing import TYPE_CHECKING, Final, Self
+from typing import TYPE_CHECKING, Final, Protocol, Self
 
 from trader_dash._device_files import (
     _STATE_NAME,
@@ -51,6 +51,7 @@ from trader_domain.portal_devices import (
     pair_code_from_bytes,
     token_digest,
 )
+from trader_domain.promotion_pairing import NativePairingSnapshot
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -106,6 +107,39 @@ class DeviceCredentials:
 
     token: str = field(repr=False)
     csrf: str = field(repr=False)
+
+
+@dataclass(frozen=True, slots=True)
+class PromotionRevocationTicket:
+    """Original durable pending revision; DATA only, never a drain acknowledgement."""
+
+    device_digest: str
+    custody_revision: int
+    changed: bool
+
+
+class OriginalPromotionDrain(Protocol):
+    def require_drained(self, ticket: PromotionRevocationTicket) -> None:
+        """Re-enter the actual native Core ACK exchange, never a browser/boolean grant."""
+        ...
+
+
+@dataclass(frozen=True, slots=True)
+class PromotionRotationTicket:
+    """Original pending cutoff; no raw CSRF or successful drain is represented."""
+
+    device_digest: str
+    custody_revision: int
+
+
+class OriginalRotationDrain(Protocol):
+    def require_drained(self, ticket: PromotionRotationTicket) -> None:
+        """Local completed-ACK/deadline recheck only; no I/O or renewed deadline.
+
+        Custody calls this again inside its original guard at the write cut.
+        Native exchange and cleanup must already be physically complete.
+        """
+        ...
 
 
 class DeviceCustody(_DeviceFiles):
@@ -292,6 +326,11 @@ class DeviceCustody(_DeviceFiles):
             return None
         with self._guard():
             snapshot = self._load()
+            if snapshot.state.promotion_current_source:
+                ticket = self._begin_promotion_rotation(snapshot, digest)
+                if ticket is not None:
+                    raise CustodyHeldError("PROMOTION_ROTATION_DRAIN_REQUIRED")
+                return None
             found = self._active(snapshot.state, digest, self._now())
             if found is None:
                 return None
@@ -304,13 +343,23 @@ class DeviceCustody(_DeviceFiles):
             return csrf
 
     def revoke(self, digest: str) -> bool:
-        """Persist revocation; operator authentication and SSE cancellation belong to adapters."""
+        """Persist the block; fenced custody never returns success before native drain.
+
+        Every original synchronous entry shares the durable mode/debt, including
+        objects opened before another process enabled it. Async adapters finish
+        the pending ticket outside this file guard. Legacy v1 custody is unchanged.
+        """
         try:
             digest = _digest(digest)
         except ValueError:
             return False
         with self._guard():
             snapshot = self._load()
+            if snapshot.state.promotion_fencing:
+                ticket = self._begin_promotion_revocation(snapshot, digest)
+                if ticket is not None:
+                    raise CustodyHeldError("PROMOTION_REVOCATION_DRAIN_REQUIRED")
+                return False
             devices = tuple(
                 replace(device, record=replace(device.record, revoked=True))
                 if hmac.compare_digest(device.record.token_digest, digest)
@@ -331,6 +380,203 @@ class DeviceCustody(_DeviceFiles):
         """Current durable lifecycle signal for a later SSE owner; no polling task is started."""
         with self._guard():
             return self._load().state.revision
+
+    @property
+    def clock(self) -> Clock:
+        """The original owner's clock, not a caller-supplied freshness verdict."""
+        self._current()
+        return self._clock
+
+    def enable_promotion_current_source(self) -> None:
+        """Explicit original issuer composition only; never enabled by a POST."""
+        with self._guard():
+            snapshot = self._load()
+            if not snapshot.state.promotion_fencing:
+                raise CustodyHeldError("PROMOTION_REVOCATION_ADAPTER_REQUIRED")
+            if not snapshot.state.promotion_current_source:
+                self._commit(
+                    snapshot, replace(self._next(snapshot.state), promotion_current_source=True)
+                )
+
+    def promotion_pairing(self, token: str) -> NativePairingSnapshot | None:
+        """Read the original immutable lifetime fields; DATA until native binding."""
+        try:
+            digest = token_digest(token)
+        except ValueError:
+            return None
+        with self._guard():
+            snapshot = self._load()
+            now = self._now()
+            found = self._active(snapshot.state, digest, now)
+            if (
+                not snapshot.state.promotion_current_source
+                or found is None
+                or found.promotion_rotation_revision is not None
+            ):
+                return None
+            return NativePairingSnapshot(
+                record=found.record,
+                policy=snapshot.state.policy,
+                custody_revision=snapshot.state.revision,
+                observed_ms=now,
+            )
+
+    def _begin_promotion_rotation(
+        self, snapshot: _Snapshot, digest: str
+    ) -> PromotionRotationTicket | None:
+        if not snapshot.state.promotion_current_source:
+            raise CustodyHeldError("PROMOTION_CURRENT_SOURCE_REQUIRED")
+        found = self._active(snapshot.state, digest, self._now())
+        if found is None:
+            return None
+        revision = found.promotion_rotation_revision
+        if revision is None:
+            state = self._next(snapshot.state)
+            revision = state.revision
+            changed = replace(found, promotion_rotation_revision=revision)
+            devices = tuple(changed if device is found else device for device in state.devices)
+            self._commit(snapshot, replace(state, devices=devices))
+        return PromotionRotationTicket(digest, revision)
+
+    def begin_promotion_rotation(self, token: str) -> PromotionRotationTicket | None:
+        try:
+            digest = token_digest(token)
+        except ValueError:
+            return None
+        with self._guard():
+            return self._begin_promotion_rotation(self._load(), digest)
+
+    def finish_promotion_rotation(
+        self, token: str, ticket: PromotionRotationTicket, source: OriginalRotationDrain
+    ) -> str:
+        source.require_drained(ticket)  # Native I/O has already ended, outside the file guard.
+        digest = token_digest(token)
+        with self._guard():
+            snapshot = self._load()
+            found = self._active(snapshot.state, digest, self._now())
+            if (
+                not snapshot.state.promotion_current_source
+                or found is None
+                or digest != ticket.device_digest
+                or found.promotion_rotation_revision != ticket.custody_revision
+            ):
+                raise CustodyHeldError("PROMOTION_ROTATION_SOURCE_CHANGED")
+            # Generate only after ACK and original current-device recheck. Raw
+            # material is never retained in a ticket, pending file or native frame.
+            csrf = device_token_from_bytes(self._random(DEVICE_TOKEN_BYTES))
+            changed = replace(
+                found, csrf_digest=_csrf_digest(csrf), promotion_rotation_revision=None
+            )
+            devices = tuple(
+                changed if device is found else device for device in snapshot.state.devices
+            )
+            source.require_drained(ticket)  # Local live ACK/deadline check at the actual write cut.
+            self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+            return csrf
+
+    def pending_promotion_rotations(self) -> tuple[PromotionRotationTicket, ...]:
+        with self._guard():
+            return tuple(
+                PromotionRotationTicket(
+                    device.record.token_digest, device.promotion_rotation_revision
+                )
+                for device in self._load().state.devices
+                if device.promotion_rotation_revision is not None
+            )
+
+    def enable_promotion_fencing(self) -> None:
+        """One-way original custody mode, persisted before a native PROMO issuer is used."""
+        with self._guard():
+            snapshot = self._load()
+            if snapshot.state.promotion_fencing:
+                return
+            state = self._next(snapshot.state)
+            devices = tuple(
+                replace(device, promotion_revocation_revision=state.revision)
+                if device.record.revoked
+                else device
+                for device in state.devices
+            )
+            self._commit(snapshot, replace(state, devices=devices, promotion_fencing=True))
+
+    def _begin_promotion_revocation(
+        self, snapshot: _Snapshot, digest: str
+    ) -> PromotionRevocationTicket | None:
+        for device in snapshot.state.devices:
+            if not hmac.compare_digest(device.record.token_digest, digest):
+                continue
+            if device.record.revoked:
+                revision = device.promotion_revocation_revision
+                return (
+                    None
+                    if revision is None
+                    else PromotionRevocationTicket(digest, revision, changed=False)
+                )
+            state = self._next(snapshot.state)
+            changed = replace(
+                device,
+                record=replace(device.record, revoked=True),
+                promotion_revocation_revision=state.revision,
+                promotion_rotation_revision=None,
+            )
+            devices = tuple(
+                changed if existing is device else existing for existing in state.devices
+            )
+            self._commit(snapshot, replace(state, devices=devices))
+            return PromotionRevocationTicket(digest, state.revision, changed=True)
+        return None
+
+    def begin_promotion_revocation(self, digest: str) -> PromotionRevocationTicket | None:
+        digest = _digest(digest)
+        with self._guard():
+            snapshot = self._load()
+            if not snapshot.state.promotion_fencing:
+                raise CustodyHeldError("PROMOTION_FENCING_REQUIRED")
+            return self._begin_promotion_revocation(snapshot, digest)
+
+    def finish_promotion_revocation(
+        self, ticket: PromotionRevocationTicket, source: OriginalPromotionDrain
+    ) -> bool:
+        # Native transport/peer/deadline checks happen before the custody lock.
+        source.require_drained(ticket)
+        digest = _digest(ticket.device_digest)
+        with self._guard():
+            snapshot = self._load()
+            found = next(
+                (
+                    device
+                    for device in snapshot.state.devices
+                    if hmac.compare_digest(device.record.token_digest, digest)
+                ),
+                None,
+            )
+            if not snapshot.state.promotion_fencing or found is None or not found.record.revoked:
+                raise CustodyHeldError("PROMOTION_REVOCATION_SOURCE_CHANGED")
+            if found.promotion_revocation_revision is None:
+                return False  # Another actual ACK already finished this same monotone block.
+            if found.promotion_revocation_revision != ticket.custody_revision:
+                raise CustodyHeldError("PROMOTION_REVOCATION_SOURCE_CHANGED")
+            cleared = replace(found, promotion_revocation_revision=None)
+            devices = tuple(
+                cleared if device is found else device for device in snapshot.state.devices
+            )
+            self._commit(snapshot, replace(self._next(snapshot.state), devices=devices))
+        return ticket.changed
+
+    def pending_promotion_revocations(self) -> tuple[PromotionRevocationTicket, ...]:
+        """Durable visible debt, including after native custody reopen."""
+        with self._guard():
+            return tuple(
+                PromotionRevocationTicket(
+                    device.record.token_digest, device.promotion_revocation_revision, changed=False
+                )
+                for device in self._load().state.devices
+                if device.promotion_revocation_revision is not None
+            )
+
+    def promotion_fencing_enabled(self) -> bool:
+        with self._guard():
+            return self._load().state.promotion_fencing
 
 
 def _production(clock: Clock) -> None:

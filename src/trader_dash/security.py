@@ -32,6 +32,9 @@ from trader_domain.portal_http_prelude import PreludeStage, WriteMethod
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
+    from trader_dash.devices import OriginalRotationDrain, PromotionRotationTicket
+    from trader_dash.promotion_revocation import PromotionDeviceRevoker
+
 PAIR_PATH: Final = "/api/v1/devices/pair"
 CSRF_PATH: Final = "/api/v1/device/csrf"
 MAX_BODY_BYTES: Final = 1024
@@ -439,3 +442,57 @@ class PortalSecurity:
         except _EXPECTED_SOURCE:
             self._refuse(AdmissionReason.OWNER_HELD)
         raise AssertionError("unreachable")
+
+    def _begin_promotion_rotation(
+        self,
+        facts: retained.RequestFacts,
+        path: str,
+        cookie: object,
+        body: bytes,
+    ) -> PromotionRotationTicket:
+        self._initial_metadata(facts, path, CSRF_PATH)
+        self._read_body(body, frozenset())
+        try:
+            self._ordinary(facts, cookie, WriteMethod.POST)
+            token = self._cookie(cookie)
+            ticket = self._custody.begin_promotion_rotation(token)
+            if ticket is None:
+                self._refuse(retained.RequestRefusal.CSRF_UNPAIRED)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        else:
+            return ticket
+
+    def _finish_promotion_rotation(
+        self,
+        facts: retained.RequestFacts,
+        path: str,
+        cookie: object,
+        body: bytes,
+        ticket: PromotionRotationTicket,
+        source: OriginalRotationDrain,
+    ) -> PrivateDeviceReply:
+        self._initial_metadata(facts, path, CSRF_PATH)
+        self._read_body(body, frozenset())
+        try:
+            self._ordinary(facts, cookie, WriteMethod.POST)
+            token = self._cookie(cookie)
+            csrf = self._custody.finish_promotion_rotation(token, ticket, source)
+            self._metadata(facts, WriteMethod.POST)
+            return self._private(token, csrf, include_cookie=False)
+        except _EXPECTED_SOURCE:
+            self._refuse(AdmissionReason.OWNER_HELD)
+        raise AssertionError("unreachable")
+
+    async def rotate_csrf_async(
+        self,
+        facts: retained.RequestFacts,
+        path: str,
+        cookie: object,
+        body: bytes,
+        *,
+        revoker: PromotionDeviceRevoker,
+        deadline_ns: int,
+    ) -> PrivateDeviceReply:
+        """Internal original rotation capability; no HTTP route is installed here."""
+        return await revoker.rotate_csrf(self, facts, path, cookie, body, deadline_ns=deadline_ns)

@@ -385,13 +385,18 @@ new product bundle. Its exact input/profile child association is still needed.
 Latest ONE P12 classifierR3 85e404/subject8ff51d passed full static; actual
 owner adoption and all Linux/native qualifications remain OPEN.
 
-P19's exact new integration test is consumed alone fromc5377e3b/blob6339a081,
-SHA25620357eb566b047edba848799e35fd1840c69476f9803340a5bf1d2450d5d25e1.
-It replaces the original CoreServer/factory/bootstrap/Runtime/Writer over the
-same DB while preserving the portal/client, then checks the retained cut and
-a fresh cut, gap refusal, paired revocation and cleanup. This is owner-lifecycle
-replacement within one pytest process, not a Core OS-process restart or a
-PAPER/S12/S11/epoch proof. Compile/Ruff/format/mypy1 pass; behavior is UNRUN.
+P19's same integration case is upgraded alone from0c817606/blob b6aa205e,
+SHA2563405015597812b85e78e1d60bd7690c634571bec98534136f7eac31348c386ce.
+Two real original CoreServer/factory/bootstrap/Runtime/Writer child processes
+use the same DB while the parent portal/client survives. Original SO_PEERCRED,
+DescendantOwner pidfds and run_owned bind actual ownership; the first process
+must terminate and join before the second starts. The case checks retained
+and fresh cuts, gap refusal, paired revocation and physical cleanup. This is
+an authored Core-process component test, with no app.main, PAPER order, S12,
+S11, epoch, PID1, installed UID or TLS acceptance. Source and embedded-child
+compile/Ruff/format/actual-receiver strictmypy1 pass; behavior is UNRUN. The
+earlier20357 owner-only version is superseded in this same case and remains
+in Git history; no extra test campaign is added.
 The official static source fence on exact19de againstmain81222 is GREEN,
 net_new0/real13 over701 changed Python files (fence-19de-static.log9bf50b04).
 No full pre-gate or runtime result is inferred from that one source check.

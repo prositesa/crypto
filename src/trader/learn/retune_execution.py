@@ -11,10 +11,11 @@ from __future__ import annotations
 import asyncio
 import os
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from typing import TYPE_CHECKING
 
 from trader.learn.lab.process import immutable_recipe
-from trader.learn.lab.runtime import LabBacktestRuntime
+from trader.learn.lab.runtime import LabBacktestRecovery, LabBacktestRuntime
 from trader_domain.lab_vocab import INT64_MAX
 
 if TYPE_CHECKING:
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.learn.lab.model_channel import ChannelBudget
-    from trader.learn.lab.process import FileLabDiagnostics
+    from trader.learn.lab.process import FailedBacktestRun, FileLabDiagnostics
     from trader.learn.lab.spool import FileLabSpool
     from trader.learn.lab.study_produce import (
         ExistingGeneratedStudyCandidate,
@@ -35,6 +36,7 @@ if TYPE_CHECKING:
     from trader.learn.retune import RetuneRun, RetuneStudyRuntime
     from trader.store.repos.lab import RegisteredBatch
     from trader_domain.clock import Clock
+    from trader_domain.lab_spec import JobSpec
     from trader_domain.lab_worker import WorkerRequest
 
 
@@ -43,6 +45,138 @@ def _deadline(clock: Clock, deadline_ns: int) -> None:
         raise ValueError("RETUNE_EXECUTION_ORIGINAL_DEADLINE_REQUIRED")
     if clock.monotonic_ns() >= deadline_ns:
         raise TimeoutError("RETUNE_EXECUTION_ORIGINAL_DEADLINE_ENDED")
+
+
+class RetuneRecoveryError(RuntimeError):
+    """Original reader, late DATA and independent failures remain caller-owned."""
+
+    def __init__(
+        self,
+        reader: LabBacktestRecovery,
+        result: FailedBacktestRun | None,
+        causes: tuple[BaseException, ...],
+    ) -> None:
+        super().__init__("RETUNE_RECOVERY_READER_OR_PUBLICATION_FAILED")
+        self.reader, self._result, self.causes = reader, result, causes
+
+    @property
+    def result(self) -> FailedBacktestRun | None:
+        return self.reader.result if self._result is None else self._result
+
+
+class RetuneRecoveryCancelledError(asyncio.CancelledError):
+    """Cancellation retains its original reader and any independently durable result."""
+
+    def __init__(
+        self,
+        reader: LabBacktestRecovery,
+        result: FailedBacktestRun | None,
+        causes: tuple[BaseException, ...],
+    ) -> None:
+        super().__init__("RETUNE_RECOVERY_CANCELLED_WITH_RETAINED_CUSTODY")
+        self.reader, self._result, self.causes = reader, result, causes
+
+    @property
+    def result(self) -> FailedBacktestRun | None:
+        return self.reader.result if self._result is None else self._result
+
+
+def _retain_recovery_cause(causes: list[BaseException], error: BaseException) -> None:
+    if all(existing is not error for existing in causes):
+        causes.append(error)
+
+
+def _recovery_job(run: RetuneRun, request: WorkerRequest) -> JobSpec:
+    job = next((job for job in run.batch.jobs if job.digest() == request.job_sha256), None)
+    if job is None or run.batch.deadline_utc_ns != request.deadline_utc_ns:
+        raise ValueError("RETUNE_RECOVERY_ORIGINAL_REGISTERED_REQUEST_REQUIRED")
+    return job
+
+
+def _require_recovery_result(
+    run: RetuneRun, request: WorkerRequest, result: FailedBacktestRun
+) -> None:
+    if (
+        result.failure.job != _recovery_job(run, request)
+        or result.before.batch_id != run.batch.batch_id
+        or result.before.deadline_utc_ns != request.deadline_utc_ns
+        or result.before.recipe_sha256 != request.recipe_sha256
+        or result.before.deadline_ns != request.deadline_mono_ns
+        or result.before.delivery_deadline_ns != request.delivery_deadline_mono_ns
+    ):
+        raise ValueError("RETUNE_RECOVERY_ORIGINAL_DIAGNOSTIC_REQUEST_BINDING_REQUIRED")
+
+
+async def _settle_recovery_reader(reader: LabBacktestRecovery, causes: list[BaseException]) -> None:
+    closing = asyncio.create_task(reader.close())
+    while True:
+        try:
+            await asyncio.shield(closing)
+        except asyncio.CancelledError as error:
+            _retain_recovery_cause(causes, error)
+            if closing.cancelled():
+                return
+        except BaseException as error:  # noqa: BLE001 -- Retain original cleanup failure alongside observer cancellation.
+            _retain_recovery_cause(causes, error)
+            return
+        else:
+            return
+
+
+async def recover_generated_retune(
+    run: RetuneRun,
+    spool: FileLabSpool,
+    diagnostics: FileLabDiagnostics,
+    clock: Clock,
+    *,
+    request: WorkerRequest,
+    read_deadline_ns: int,
+    wait_ms: int,
+) -> FailedBacktestRun | None:
+    """Recover before recipe/worker admission using the caller's unchanged read budget.
+
+    Execution, delivery, cleanup and UTC deadlines remain original saved DATA.
+    Only an actual spool durability ACK changes the returned failure_durable flag.
+    A missing lifecycle is distinct from HELD, unjoined custody or any read error.
+    """
+    reader = LabBacktestRecovery(
+        diagnostics,
+        clock,
+        batch_id=run.batch.batch_id,
+        job_sha256=request.job_sha256,
+        deadline_ns=read_deadline_ns,
+        wait_ms=wait_ms,
+    )
+    causes: list[BaseException] = []
+    try:
+        _recovery_job(run, request)
+        await reader.run()
+    except BaseException as error:  # noqa: BLE001 -- Settle the same reader before propagating any operation or cancellation.
+        _retain_recovery_cause(causes, error)
+    await _settle_recovery_reader(reader, causes)
+    result = reader.result
+    if reader.error is not None:
+        _retain_recovery_cause(causes, reader.error)
+    if not reader.reader_released:
+        _retain_recovery_cause(
+            causes, RuntimeError("RETUNE_RECOVERY_ORIGINAL_READER_CUSTODY_UNKNOWN")
+        )
+    elif result is not None:
+        try:
+            _require_recovery_result(run, request, result)
+            spool.record_failure(run.batch.batch_id, result.failure)
+            result = replace(result, failure_durable=True)
+        except BaseException as error:  # noqa: BLE001 -- Preserve result and independent publication/binding failure.
+            _retain_recovery_cause(causes, error)
+    if not reader.release_ready and not causes:
+        _retain_recovery_cause(
+            causes, RuntimeError("RETUNE_RECOVERY_ORIGINAL_READER_NOT_AVAILABLE")
+        )
+    if causes:
+        if any(isinstance(error, asyncio.CancelledError) for error in causes):
+            raise RetuneRecoveryCancelledError(reader, result, tuple(causes)) from None
+        raise RetuneRecoveryError(reader, result, tuple(causes)) from None
+    return result
 
 
 async def stage_generated_retune(  # noqa: PLR0913 -- Original producer, owner and independent admitted operands.

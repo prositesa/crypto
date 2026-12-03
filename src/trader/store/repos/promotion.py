@@ -14,7 +14,7 @@ from contextlib import nullcontext
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Literal
 
-from trader.learn.promote.models import (
+from trader_domain.promotion_models import (
     INT64_MAX,
     MAX_DOCUMENT_BYTES,
     CoreAuditOwnerSource,

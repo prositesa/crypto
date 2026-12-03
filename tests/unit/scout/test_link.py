@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.unit.intel.test_scan_projection import T0, observation, offset, receipt
-from tests.unit.scout.test_engine import BINANCE, BYBIT, coordinates, push, state
+from tests.unit.scout.test_engine import BINANCE, BYBIT, coordinates, push, state, warm
 from trader.sys.scout.engine import ScoutCoordinates
 from trader.sys.scout.link import (
     CoreFeed,
@@ -25,8 +25,11 @@ from trader_domain.scan_vocab import ScanFamily
 LIMITS = FrameLimits(max_frame_bytes=1_000_000, max_symbols=100)
 
 
-def frame(*, seq: int = 7, at_ms: int = T0) -> ScoutFrame:
+def frame(*, seq: int = 7, at_ms: int = T0, with_history: bool = False) -> ScoutFrame:
     scout = state({BINANCE: ScanFamily.CRYPTO, BYBIT: ScanFamily.CRYPTO}, top_n=2)
+    if with_history:
+        warm(scout, BINANCE)
+        warm(scout, BYBIT)
     push(scout, BINANCE, price="1.000000000123456789", at_ms=at_ms)
     push(scout, BYBIT, price="2", at_ms=at_ms)
     return ScoutFrame(
@@ -47,7 +50,7 @@ def document(original: ScoutFrame) -> dict[str, object]:
 
 
 def test_original_projection_roundtrips_in_one_canonical_big_endian_frame() -> None:
-    original = frame()
+    original = frame(with_history=True)
     encoded = encode_frame(original, limits=LIMITS)
     assert int.from_bytes(encoded[:4], "big") == len(encoded) - 4
     assert encoded[4:] == original.canonical_bytes()
@@ -62,7 +65,7 @@ def test_original_projection_roundtrips_in_one_canonical_big_endian_frame() -> N
 
 @pytest.mark.parametrize("where", ["envelope", "body", "row"])
 def test_core_refuses_unknown_fields_at_every_transport_layer(where: str) -> None:
-    value = document(frame())
+    value = document(frame(with_history=where == "row"))
     if where == "envelope":
         value["unknown"] = True
     else:
@@ -101,7 +104,7 @@ def test_noncanonical_or_duplicate_json_is_refused_at_core() -> None:
     with pytest.raises(ValueError, match="canonical"):
         decode_frame(len(payload).to_bytes(4, "big") + payload, limits=LIMITS)
     payload = original.canonical_bytes().replace(b'"seq":7', b'"seq":7,"seq":7')
-    with pytest.raises(ValueError, match=r"duplicate|Duplicate"):
+    with pytest.raises(ValueError, match="a key occurs twice"):
         decode_frame(len(payload).to_bytes(4, "big") + payload, limits=LIMITS)
 
 
@@ -160,7 +163,7 @@ def test_missing_clock_health_roundtrips_with_null_not_a_zero_snapshot() -> None
 
 @pytest.mark.parametrize("change", ["kind", "null", "venue", "duplicate"])
 def test_real_payload_variant_and_instrument_joins_are_validated(change: str) -> None:
-    value = document(frame())
+    value = document(frame(with_history=change in {"venue", "duplicate"}))
     if change == "kind":
         value["kind"] = "SURGE_ALARM"
     elif change == "null":

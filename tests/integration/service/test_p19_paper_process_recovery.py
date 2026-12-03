@@ -17,12 +17,14 @@ import struct
 import sys
 import traceback
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from subprocess import TimeoutExpired
 from types import CodeType
 from typing import TYPE_CHECKING
 
 import pytest
+from pydantic import TypeAdapter
 
 from tests.integration.service import test_p5_recorded_outage_recovery as filled
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
@@ -47,7 +49,7 @@ from trader.sys.service import paper_financial_source
 from trader_domain.canonical_json import CanonicalJsonError, loads_strict
 from trader_domain.clock import NS_PER_MS, NS_PER_S, SystemClock
 from trader_domain.exec_ids import DispatchPurpose
-from trader_domain.exec_machine import OrderState
+from trader_domain.exec_machine import OrderRecord, OrderState
 from trader_domain.paper_financial import encode_financial
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_state import StateStatus
@@ -343,6 +345,52 @@ def _database_identities(settings: Settings) -> dict[str, list[int]]:
     }
 
 
+def _assert_recovered_orders(
+    current: object,
+    expected: object,
+    *,
+    lifetime_started_ns: int,
+    observed_ns: int,
+    horizon_ns: int,
+) -> None:
+    """Keep every order field exact except a genuine, nonregressing QUERY watermark."""
+    assert 0 <= lifetime_started_ns <= observed_ns < horizon_ns
+    if not isinstance(current, list) or not isinstance(expected, list):
+        raise TypeError("native order rows must remain lists")
+    assert len(current) == len(expected)
+    decoder = TypeAdapter(OrderRecord)
+    for index, (actual_row, previous_row) in enumerate(zip(current, expected, strict=True)):
+        if (
+            not isinstance(actual_row, list)
+            or not isinstance(previous_row, list)
+            or len(actual_row) != 2
+            or len(previous_row) != 2
+            or not isinstance(actual_row[0], str)
+            or not isinstance(previous_row[0], str)
+            or not isinstance(actual_row[1], str)
+            or not isinstance(previous_row[1], str)
+        ):
+            raise AssertionError(f"native order row {index} shape changed")
+        same_key = actual_row[0] == previous_row[0]
+        assert same_key, {"row": index, "changed_field": "dispatch_key"}
+        actual = decoder.validate_json(actual_row[1], strict=True)
+        previous = decoder.validate_json(previous_row[1], strict=True)
+        previous_ns, actual_ns = previous.last_observed_mono_ns, actual.last_observed_mono_ns
+        # Original terminal-step preserves the native facts and advances only
+        # max(old, QUERY.observed_mono_ns), sampled after the actual venue read.
+        same_native_facts = replace(actual, last_observed_mono_ns=previous_ns) == previous
+        assert same_native_facts, _machine_row_diagnostic(
+            {"orders": [actual_row]}, {"orders": [previous_row]}
+        )
+        times = {"row": index, "before_mono_ns": previous_ns, "after_mono_ns": actual_ns}
+        if previous_ns is not None:
+            nonregressing = actual_ns is not None and actual_ns >= previous_ns
+            assert nonregressing, times
+        if actual_ns != previous_ns:
+            fresh = actual_ns is not None and lifetime_started_ns <= actual_ns <= observed_ns
+            assert fresh, times
+
+
 def _audit_cut(
     writer: WriterConnection,
     clock: SystemClock,
@@ -390,6 +438,7 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
         peer_book.revision = peer_book.previous_depth = 0
     clock = rig.clock
     assert isinstance(clock, SystemClock)
+    lifetime_started_ns = clock.monotonic_ns()
     with (
         pytest.MonkeyPatch.context() as patch,
         original._one_listed_contract(rig),
@@ -613,15 +662,25 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                 ]
                 assert stops == expected["protection_clients"]
                 machine = runtime.require_started_repository().machine_snapshot()
+                machine_observed_ns = clock.monotonic_ns()
                 machine_rows = {
                     "orders": _machine_rows(machine.orders),
                     "dispatches": _machine_rows(machine.dispatches),
                     "dispatch_states": _machine_rows(machine.dispatch_states),
                 }
-                assert machine_rows == {name: expected[name] for name in machine_rows}, {
+                assert {name: machine_rows[name] for name in ("dispatches", "dispatch_states")} == {
+                    name: expected[name] for name in ("dispatches", "dispatch_states")
+                }, {
                     "machine": _machine_row_diagnostic(machine_rows, expected),
                     "submissions": _submission_diagnostic(observed_submissions),
                 }
+                _assert_recovered_orders(
+                    machine_rows["orders"],
+                    expected["orders"],
+                    lifetime_started_ns=lifetime_started_ns,
+                    observed_ns=machine_observed_ns,
+                    horizon_ns=horizon_ns,
+                )
                 assert submissions == [], _submission_diagnostic(observed_submissions)
                 assert protective == [], _submission_diagnostic(observed_submissions)
                 assert observed_submissions["public_order"] == [], _submission_diagnostic(
@@ -652,6 +711,8 @@ async def _paper_lifetime(  # noqa: PLR0913, PLR0917, PLR0915 -- Distinct origin
                     "position_quantity": str(engine.quantity),
                     "protection_clients": stops,
                     "protection_status": covers[0].status.value,
+                    "lifetime_started_mono_ns": lifetime_started_ns,
+                    "machine_observed_mono_ns": machine_observed_ns,
                     **machine_rows,
                 }
     result["submissions"] = len(submissions)
@@ -928,8 +989,19 @@ def test_filled_protected_paper_survives_actual_backend_kill_without_resend(tmp_
             assert restored["position_quantity"] == seed["position_quantity"]
             assert restored["protection_clients"] == seed["protection_clients"]
             assert restored["protection_status"] == "VERIFIED"
-            for name in ("orders", "dispatches", "dispatch_states"):
+            for name in ("dispatches", "dispatch_states"):
                 assert restored[name] == seed[name]
+            started_ns = restored["lifetime_started_mono_ns"]
+            observed_ns = restored["machine_observed_mono_ns"]
+            assert type(started_ns) is int
+            assert type(observed_ns) is int
+            _assert_recovered_orders(
+                restored["orders"],
+                seed["orders"],
+                lifetime_started_ns=started_ns,
+                observed_ns=observed_ns,
+                horizon_ns=second.horizon_ns,
+            )
             await second.finish(kill=False)
             await second.retire()
             assert second.joined

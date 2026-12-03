@@ -43,6 +43,7 @@ from trader.config.brain_keys import (
     AI_EARLY_FORECAST_DEADLINE_S,
     AI_EARLY_HORIZONS_S,
     AI_EARLY_SYMBOLS,
+    AI_EV_MIN_R,
     AI_MAX_CONCURRENT_CALLS,
     CALL_CAP_KEYS,
     ENSEMBLE_POOL_MIN_OK,
@@ -414,8 +415,8 @@ def _effective(
     merged = _merged(base, values, registry=registry)
     result: dict[str, aw.SettingValueV2] = {}
     for name, key in allowed.items():
-        if key is AI_BOOK and not any(row.key == name for row in values):
-            continue  # An unset book preserves every historical settings digest.
+        if key in (AI_BOOK, AI_EV_MIN_R) and not any(row.key == name for row in values):
+            continue  # Additive unpersisted settings preserve historical digests.
         value = merged.get_optional(key)
         if value is not None:
             value = registry.parse_value(key, _value_json(key, value, registry=registry))
@@ -581,6 +582,12 @@ class SettingsFile:
             settings_record_hash=self.record_hash,
             settings_sha256=self.current_digest,
         )
+
+    def minimum_net_expectancy_r(self) -> Decimal:
+        """Read the checked HUMAN threshold; this is no expectancy or entry grant."""
+        self.check()
+        current = _merged(self._base, self.values, registry=self._registry)
+        return _value(current, AI_EV_MIN_R, registry=self._registry)
 
     def preview(
         self, values: tuple[aw.SettingChange | aw.SettingChangeV2, ...]

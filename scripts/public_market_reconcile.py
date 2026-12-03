@@ -2209,9 +2209,7 @@ def loop_cli(args: argparse.Namespace, cfg: dict[str, Any], run_dir: Path) -> in
         except ConfigError as exc:
             print(f"config refused: {exc}", file=sys.stderr)
             return 2
-        config = LoopConfig(
-            args.live_root, archive_root, args.output_root, args.max_jobs, prune
-        )
+        config = LoopConfig(args.live_root, archive_root, args.output_root, args.max_jobs, prune)
         with contextlib.closing(
             Scheduler(
                 config,

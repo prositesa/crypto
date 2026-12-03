@@ -73,9 +73,7 @@ def _world(tmp_path: Path, *, enabled: bool = True, day: str = DAY) -> World:
         "INSERT INTO files VALUES(?,?,?,?,?)",
         (str(sealed), reconcile.canonical(live_stat).decode(), DIGEST, "", live_stat[-1] + 1),
     )
-    scheduler.db.execute(
-        "INSERT INTO members VALUES(?,?,?,?)", (str(sealed), "BTCUSDT", day, 1)
-    )
+    scheduler.db.execute("INSERT INTO members VALUES(?,?,?,?)", (str(sealed), "BTCUSDT", day, 1))
     scheduler.db.execute(
         "INSERT INTO jobs VALUES(?,?,?,?,?,?)",
         ("BTCUSDT", day, "job", "MATCHED", str(receipt), ""),
@@ -136,7 +134,7 @@ def test_verified_archive_prunes_one_day_and_a_crash_finishes(tmp_path: Path) ->
     def stop_before_unlink(_path: Path) -> None:
         raise OSError("crash between ledger and unlink")
 
-    scheduler._unlink_live = stop_before_unlink  # type: ignore[method-assign]
+    scheduler._unlink_live = stop_before_unlink  # type: ignore[method-assign,assignment]
     try:
         scheduler._prune(ready.catalogue)
     except OSError:
@@ -148,7 +146,8 @@ def test_verified_archive_prunes_one_day_and_a_crash_finishes(tmp_path: Path) ->
     assert ledger.is_file()
     assert scheduler.db.execute("SELECT status FROM jobs").fetchone()[0] == "PRUNED"
 
-    scheduler._unlink_live = reconcile.Scheduler._unlink_live.__get__(scheduler)
+    bound = reconcile.Scheduler._unlink_live.__get__(scheduler)
+    scheduler._unlink_live = bound  # type: ignore[method-assign]
     assert scheduler._prune(ready.catalogue) == 1
     assert not ready.sealed.exists()
     assert scheduler._prune(ready.catalogue) == 0

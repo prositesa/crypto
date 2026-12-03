@@ -18,6 +18,7 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from trader.intel.chronos_cycle import (
+    ChronosCycle,
     ChronosCycleBudget,
     ChronosSeries,
     RetainedChronosCycle,
@@ -243,6 +244,8 @@ class Source:
         self.rows = tuple(observation(index) for index in range(3))
         self.calls: list[tuple[ChronosSeries, int, int, int, int]] = []
         self.on_read: Callable[[], None] | None = None
+        self.block: asyncio.Event | None = None
+        self.entered = asyncio.Event()
 
     async def observations(
         self,
@@ -256,6 +259,9 @@ class Source:
         self.calls.append((series, as_of_exch_ms, cutoff_utc_ns, deadline_ns, max_observations))
         if self.on_read is not None:
             self.on_read()
+        if self.block is not None:
+            self.entered.set()
+            await self.block.wait()
         return self.rows
 
 
@@ -607,6 +613,7 @@ def test_cancellation_keeps_the_completed_pipe_response_and_same_session_cleanup
         # the actual response task must survive cancellation of its caller.
         def cancel_waiter() -> None:
             operation.cancel()
+            asyncio.get_running_loop().call_soon(operation.cancel)
 
         root.on_response = cancel_waiter
         try:
@@ -633,4 +640,147 @@ def test_cancellation_keeps_the_completed_pipe_response_and_same_session_cleanup
                 await asyncio.gather(root_task, return_exceptions=True)
 
     monkeypatch.setattr(subject, "_root_peer", admit_fixture_peer)
+    run(scenario())
+
+
+def test_none_finish_during_actual_source_collection_does_not_release_the_owner(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        clock, source = ManualClock(CUTOFF), Source()
+        source.block = asyncio.Event()
+        root = RootScript(tmp_path / "model.sock", clock)
+        kept: list[RetainedChronosCycle] = []
+
+        async def retain(record: RetainedChronosCycle) -> None:
+            kept.append(record)
+
+        consumer = owner(root.path, clock, source, retain)
+        root_task = asyncio.create_task(root.serve())
+        operation = asyncio.create_task(process(consumer))
+        try:
+            await source.entered.wait()
+            assert await consumer._cycle.quiesce() is None
+            assert consumer._process_task is not None
+            assert not consumer._process_task.done()
+            active_disposal = consumer.disposal_ready
+            assert not active_disposal
+            assert root.request is None
+            source.block.set()
+            record = await operation
+            await root_task
+            assert kept == [record]
+            assert len(record.completed) == 1
+            assert consumer.disposal_ready
+            await consumer.close(deadline_ns=CLEANUP)
+        finally:
+            source.block.set()
+            if not operation.done():
+                operation.cancel()
+                await asyncio.gather(operation, return_exceptions=True)
+            if not root_task.done():
+                root_task.cancel()
+                await asyncio.gather(root_task, return_exceptions=True)
+
+    monkeypatch.setattr(subject, "_root_peer", admit_fixture_peer)
+    run(scenario())
+
+
+def test_public_quiesce_observes_the_same_finish_after_waiter_cancellation() -> None:
+    async def scenario() -> None:
+        entered, release = asyncio.Event(), asyncio.Event()
+        kept: list[RetainedChronosCycle] = []
+
+        async def retain(record: RetainedChronosCycle) -> None:
+            entered.set()
+            await release.wait()
+            kept.append(record)
+
+        cycle = ChronosCycle(
+            None,
+            None,
+            ManualClock(CUTOFF),
+            budget=ChronosCycleBudget(max_series=2, max_source_observations=3, retained_cycles=2),
+            retain=retain,
+        )
+        assert await cycle.quiesce() is None
+        operation = asyncio.create_task(
+            cycle.process(
+                (series(),),
+                cycle_ref="original-finish",
+                as_of_exch_ms=AS_OF,
+                cutoff_utc_ns=CUTOFF,
+                deadline_ns=DEADLINE,
+                cleanup_deadline_ns=CLEANUP,
+            )
+        )
+        waiter: asyncio.Task[RetainedChronosCycle | None] | None = None
+        try:
+            await entered.wait()
+            operation.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await operation
+            observing = asyncio.Event()
+
+            async def observe() -> RetainedChronosCycle | None:
+                observing.set()
+                return await cycle.quiesce()
+
+            waiter = asyncio.create_task(observe())
+            await observing.wait()
+            waiter.cancel()
+            with pytest.raises(asyncio.CancelledError):
+                await waiter
+            assert kept == []
+            release.set()
+            actual = await cycle.quiesce()
+            assert actual is not None
+            assert actual is cycle.retained("original-finish")
+            assert kept == [actual]
+            assert actual.connected is False
+            cycle.acknowledge("original-finish")
+            assert cycle.retained("original-finish") is None
+        finally:
+            release.set()
+            if not operation.done():
+                operation.cancel()
+                await asyncio.gather(operation, return_exceptions=True)
+            if waiter is not None and not waiter.done():
+                waiter.cancel()
+                await asyncio.gather(waiter, return_exceptions=True)
+
+    run(scenario())
+
+
+def test_public_quiesce_preserves_the_original_finish_failure() -> None:
+    async def scenario() -> None:
+        original = OSError("scripted original finish failure")
+
+        async def retain(_record: RetainedChronosCycle) -> None:
+            raise original
+
+        cycle = ChronosCycle(
+            None,
+            None,
+            ManualClock(CUTOFF),
+            budget=ChronosCycleBudget(max_series=2, max_source_observations=3, retained_cycles=2),
+            retain=retain,
+        )
+        with pytest.raises(OSError, match="original finish failure") as first:
+            await cycle.process(
+                (series(),),
+                cycle_ref="failed-finish",
+                as_of_exch_ms=AS_OF,
+                cutoff_utc_ns=CUTOFF,
+                deadline_ns=DEADLINE,
+                cleanup_deadline_ns=CLEANUP,
+            )
+        with pytest.raises(OSError, match="original finish failure") as second:
+            await cycle.quiesce()
+        assert first.value is original
+        assert second.value is original
+        assert cycle.retained("failed-finish") is not None
+        with pytest.raises(RuntimeError, match="retention"):
+            cycle.acknowledge("failed-finish")
+
     run(scenario())

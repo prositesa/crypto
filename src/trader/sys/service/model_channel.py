@@ -109,6 +109,7 @@ if TYPE_CHECKING:
     from pathlib import Path
     from typing import BinaryIO
 
+    from trader_domain.chronos_forecast import ChronosResultAudit
     from trader_domain.lab_worker import WorkerRequest
 
 
@@ -1239,6 +1240,32 @@ class ModelChannelOwner(_ModelResources):
             raise failure
 
 
+async def _process_done(
+    task: asyncio.Task[RetainedChronosCycle],
+) -> RetainedChronosCycle:
+    """Settle the actual operation before consulting its finish task; no new deadline."""
+    while not task.done():
+        try:
+            return await asyncio.shield(task)
+        except asyncio.CancelledError:
+            if not task.done():
+                task.cancel()
+    return task.result()
+
+
+def _together(
+    original: BaseException | None, failure: BaseException, message: str
+) -> BaseException:
+    if original is None or original is failure:
+        return failure
+    return BaseExceptionGroup(message, [original, failure])
+
+
+def _observe_cycle(task: asyncio.Task[RetainedChronosCycle]) -> None:
+    if not task.cancelled():
+        task.exception()
+
+
 class _ChronosSession(_ProcessSession):
     client: ChronosClient | None
 
@@ -1300,6 +1327,8 @@ class ChronosChannelOwner(_ModelResources):
         self._control: _Control | None = None
         self._descriptors: list[int] = []
         self._task: asyncio.Task[RetainedChronosCycle] | None = None
+        self._process_task: asyncio.Task[RetainedChronosCycle] | None = None
+        self._operation_error: BaseException | None = None
         self._cleanup: asyncio.Task[None] | None = None
         self._record: RetainedChronosCycle | None = None
         self._cleanup_deadline_ns: int | None = None
@@ -1319,6 +1348,22 @@ class ChronosChannelOwner(_ModelResources):
     def retention_pending(self) -> bool:
         """In-memory completed DATA has not received its mandatory persistence ACK."""
         return self._unretained
+
+    @property
+    def error(self) -> BaseException | None:
+        return self._operation_error
+
+    @property
+    def unretained_completed(self) -> tuple[ChronosResultAudit, ...]:
+        """Actual client DATA if completion failed before a cycle record could be retained."""
+        session = self._session
+        if session is None or session.client is None:
+            return ()
+        return tuple(
+            audit
+            for reference in session.client.retained_request_refs
+            if (audit := session.client.completed(reference)) is not None
+        )
 
     @property
     def disposal_ready(self) -> bool:
@@ -1413,40 +1458,39 @@ class ChronosChannelOwner(_ModelResources):
         if cleanup_error is not None:
             raise cleanup_error
 
-    async def _process(
+    async def _finish_cycle(
         self,
-        series: tuple[ChronosSeries, ...],
+        process: asyncio.Task[RetainedChronosCycle],
         *,
         cycle_ref: str,
-        as_of_exch_ms: int,
-        cutoff_utc_ns: int,
-        deadline_ns: int,
         cleanup_deadline_ns: int,
     ) -> RetainedChronosCycle:
         record: RetainedChronosCycle | None = None
         failure: BaseException | None = None
         try:
-            record = await self._cycle.process(
-                series,
-                cycle_ref=cycle_ref,
-                as_of_exch_ms=as_of_exch_ms,
-                cutoff_utc_ns=cutoff_utc_ns,
-                deadline_ns=deadline_ns,
-                cleanup_deadline_ns=cleanup_deadline_ns,
-            )
-        except BaseException as error:  # noqa: BLE001 -- Keep original source/request failure while settling independent custody.
+            # This is the SAME actual process task, not a caller's timed-out
+            # observation. Collection must finish before None can mean anything.
+            record = await _process_done(process)
+        except BaseException as error:  # noqa: BLE001 -- The actual process/source error remains visible through cleanup.
             failure = error
+        try:
+            await self._cycle.quiesce()
+        except BaseException as finish:  # noqa: BLE001 -- Observe the original retained finish result/error, never replace its lifetime.
+            failure = _together(failure, finish, "numeric process and finish failed")
         saved = self._cycle.retained(cycle_ref)
         if saved is not None and (self._record is None or self._record.cycle_ref != cycle_ref):
-            # An expired cleanup deadline can stop ChronosCycle before it calls
-            # retention. Preserve actual completed DATA and the real error only.
-            self._record = saved if failure is None else replace(saved, error=failure)
+            self._record = saved
+            self._unretained = True
+        if saved is None and self._session is not None:
+            # A process failure before record construction cannot erase actual
+            # client completions or authorize reuse without their retention.
             self._unretained = True
         try:
-            await _settle(
-                self._begin_cleanup(cleanup_deadline_ns), self._clock, cleanup_deadline_ns
-            )
-        except BaseException as cleanup:
+            # The original cycle finish/client.close is now settled. Its retain
+            # bridge may already have disposed this SAME session; otherwise this
+            # retained task still closes it even after observer deadline expiry.
+            await asyncio.shield(self._begin_cleanup(cleanup_deadline_ns))
+        except BaseException as cleanup:  # noqa: BLE001 -- Retain independent local debt and the original process/finish failure.
             actual = self.retained(cycle_ref)
             if actual is not None and actual.cleanup_error is not cleanup:
                 debt = (
@@ -1457,11 +1501,8 @@ class ChronosChannelOwner(_ModelResources):
                     )
                 )
                 self._record = replace(actual, cleanup_error=debt)
-            if failure is not None and failure is not cleanup:
-                raise BaseExceptionGroup(
-                    "numeric operation and local cleanup failed", [failure, cleanup]
-                ) from None
-            raise
+            failure = _together(failure, cleanup, "numeric operation and local cleanup failed")
+        self._operation_error = failure
         if failure is not None:
             raise failure
         if record is None:
@@ -1480,6 +1521,8 @@ class ChronosChannelOwner(_ModelResources):
     ) -> RetainedChronosCycle:
         if self._closed or not self.disposal_ready:
             raise ModelChannelError("previous numeric cycle has retained operation or cleanup debt")
+        if self._cycle.retained(cycle_ref) is not None:
+            raise ValueError("numeric cycle already has its original retained record")
         _remaining(self._clock, deadline_ns)
         _positive(cleanup_deadline_ns)
         if cleanup_deadline_ns < deadline_ns:
@@ -1488,8 +1531,9 @@ class ChronosChannelOwner(_ModelResources):
         self._descriptors = []
         self._cleanup = None
         self._cleanup_deadline_ns = cleanup_deadline_ns
-        task = asyncio.create_task(
-            self._process(
+        self._operation_error = None
+        operation = asyncio.create_task(
+            self._cycle.process(
                 series,
                 cycle_ref=cycle_ref,
                 as_of_exch_ms=as_of_exch_ms,
@@ -1498,12 +1542,30 @@ class ChronosChannelOwner(_ModelResources):
                 cleanup_deadline_ns=cleanup_deadline_ns,
             )
         )
+        self._process_task = operation
+        task = asyncio.create_task(
+            self._finish_cycle(
+                operation, cycle_ref=cycle_ref, cleanup_deadline_ns=cleanup_deadline_ns
+            )
+        )
         self._task = task
+        task.add_done_callback(_observe_cycle)
         try:
-            return await asyncio.shield(task)
-        except asyncio.CancelledError:
-            task.cancel()
-            await _settle(task, self._clock, cleanup_deadline_ns)
+            async with asyncio.timeout(_remaining(self._clock, cleanup_deadline_ns)):
+                return await asyncio.shield(task)
+        except TimeoutError:
+            operation.cancel()
+            raise
+        except asyncio.CancelledError as cancellation:
+            operation.cancel()
+            try:
+                await _settle(task, self._clock, cleanup_deadline_ns)
+            except asyncio.CancelledError:
+                pass
+            except BaseException as finish:  # noqa: BLE001 -- Preserve caller cancellation and independent original cleanup debt together.
+                raise BaseExceptionGroup(
+                    "numeric cancellation and finish failed", [cancellation, finish]
+                ) from None
             raise
 
     async def close(self, *, deadline_ns: int) -> None:
@@ -1513,7 +1575,9 @@ class ChronosChannelOwner(_ModelResources):
         failure: BaseException | None = None
         task = self._task
         if task is not None and not task.done():
-            task.cancel()
+            operation = self._process_task
+            if operation is not None and not operation.done():
+                operation.cancel()
             try:
                 await _settle(task, self._clock, effective)
             except BaseException as error:  # noqa: BLE001 -- Keep original numeric/source failures while closing independent custody.

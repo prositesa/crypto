@@ -339,10 +339,14 @@ class ServiceSpec:
         self._lab_fields()
 
     def _lab_fields(self) -> None:
-        if (self.lab_job_fds is None) != (self.lab_sandbox is None):
-            raise SupervisorError("Lab syscall policy requires the actual four owned job FDs")
-        if self.lab_sandbox is not None and not callable(self.lab_sandbox):
+        model = self.name == "lab" and self.model_io_fds is not None
+        channel = self.lab_job_fds is not None or model
+        if channel and not callable(self.lab_sandbox):
             raise SupervisorError("trusted Lab syscall callable required")
+        if self.lab_sandbox is not None and (self.name != "lab" or not channel):
+            raise SupervisorError("Lab syscall policy requires its actual owned channel")
+        if model:
+            _lab_model_io(self.model_io_fds)
         if self.lab_limits is not None and (
             self.name != "lab" or self.nproc != self.lab_limits.processes
         ):
@@ -1009,6 +1013,19 @@ def _model_io(descriptors: object) -> None:
             raise SupervisorError("model descriptor direction refused")
 
 
+def _lab_model_io(descriptors: tuple[int, int] | None) -> None:
+    """Inference inherits exactly its two directional FIFOs, never a live socket."""
+    _model_io(descriptors)
+    if descriptors is None:
+        raise SupervisorError("actual model FIFO descriptors required")
+    for fd, expected in zip(descriptors, (os.O_RDONLY, os.O_WRONLY), strict=True):
+        if (
+            not stat.S_ISFIFO(os.fstat(fd).st_mode)
+            or fcntl.fcntl(fd, fcntl.F_GETFL) & os.O_ACCMODE != expected
+        ):
+            raise SupervisorError("Lab model requires read-only/write-only FIFO descriptors")
+
+
 def _lab_job_io(descriptors: object) -> None:
     """Job/recipe are actual read-only regular inputs; result/stderr are write-only FIFOs.
 
@@ -1130,13 +1147,14 @@ def _child_exec(  # noqa: C901, PLR0912, PLR0913 -- Separate fixed inherited cha
             if descriptor > KEY_FD and descriptor not in kept:
                 with suppress(OSError):
                     os.close(descriptor)
-        if lab_job:
+        if lab_job or (model_io and lab_sandbox is not None):
             _restrict_lab_child(lab_sandbox)
         os.execve(argv[0], argv, env)  # noqa: S606 -- Explicit trusted IMAGE declaration.
     except BaseException as error:  # noqa: BLE001 -- Fork child renders only a public type, never payloads/tracebacks.
-        if lab_job:
+        if lab_job or (model_io and lab_sandbox is not None):
+            prefix = "LAB_JOB_START_FAILED " if lab_job else "LAB_MODEL_START_FAILED "
             with suppress(OSError):
-                os.write(2, ("LAB_JOB_START_FAILED " + type(error).__name__ + "\n").encode("ascii"))
+                os.write(2, (prefix + type(error).__name__ + "\n").encode("ascii"))
         os._exit(_CHILD_FAILURE)
 
 
@@ -2037,7 +2055,9 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
             raise SupervisorError("model channel mixed with privileged metadata")
         _model_io(model_io_fds)
     if lab_job_fds is None and lab_sandbox is not None:
-        raise SupervisorError("Lab syscall policy requires owned job descriptors")
+        if model_io_fds is None or incoming is not None or not callable(lab_sandbox):
+            raise SupervisorError("Lab syscall policy requires its owned FIFO channel")
+        _lab_model_io(model_io_fds)
     if lab_job_fds is not None:
         if not callable(lab_sandbox):
             raise SupervisorError("trusted Lab syscall callable required")
@@ -2109,7 +2129,19 @@ def _fork_exec(  # noqa: C901, PLR0912, PLR0913, PLR0915 -- One actual fork/FD o
                     lab_sandbox=lab_sandbox,
                 )
             elif model_io:
-                _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
+                if lab_sandbox is not None:
+                    _child_exec(
+                        argv,
+                        cwd,
+                        env,
+                        tuple(safe),
+                        tuple(held),
+                        private,
+                        tuple(model_io),
+                        lab_sandbox=lab_sandbox,
+                    )
+                else:
+                    _child_exec(argv, cwd, env, tuple(safe), tuple(held), private, tuple(model_io))
             else:
                 _child_exec(argv, cwd, env, tuple(safe), tuple(held), private)
             os._exit(_CHILD_FAILURE)
@@ -2169,7 +2201,17 @@ def _service_child(  # noqa: PLR0913 -- Preserve the original birth ABI plus the
             lab_sandbox=lab_sandbox,
         )
     if lab_sandbox is not None:
-        raise SupervisorError("Lab syscall policy cannot target another service channel")
+        if model_io_fds is None or incoming is not None:
+            raise SupervisorError("Lab syscall policy requires its owned FIFO channel")
+        return _fork_exec(
+            argv,
+            cwd,
+            env,
+            incoming,
+            track_pidfd=True,
+            model_io_fds=model_io_fds,
+            lab_sandbox=lab_sandbox,
+        )
     if track_pidfd:
         if model_io_fds is None:
             return _fork_exec(argv, cwd, env, incoming, track_pidfd=True)
@@ -2597,6 +2639,45 @@ class ModelJobHooks(Protocol):
     ) -> LabJobLaunch: ...
 
 
+class ModelWorkload(StrEnum):
+    FINBERT = "FINBERT"
+    CHRONOS_BOLT = "CHRONOS_BOLT"
+
+
+@dataclass(frozen=True, slots=True)
+class ChronosModel:
+    """The one additional fixed IMAGE declaration, not a socket-supplied profile."""
+
+    spec: ServiceSpec
+    metadata: bytes
+
+    def __post_init__(self) -> None:
+        if (
+            self.spec.name != "lab"
+            or self.spec.model_io_fds is not None
+            or self.spec.lab_job_fds is not None
+            or self.spec.lab_sandbox is not None
+        ):
+            raise SupervisorError("Chronos requires its dormant trusted Lab declaration")
+        row = _model_object(self.metadata)
+        if set(row) != {
+            "model_id",
+            "model_revision",
+            "runtime_sha256",
+            "max_request_bytes",
+            "max_response_bytes",
+            "retained_results",
+        }:
+            raise SupervisorError("Chronos metadata fields refused")
+        for name in ("model_id", "model_revision", "runtime_sha256"):
+            if type(row[name]) is not str or not row[name]:
+                raise SupervisorError("explicit Chronos identity required")
+        for name in ("max_request_bytes", "max_response_bytes", "retained_results"):
+            value = row[name]
+            if type(value) is not int or value <= 0:
+                raise SupervisorError("explicit positive Chronos allocations required")
+
+
 @dataclass(frozen=True, slots=True)
 class ModelPolicy:
     """IMAGE-supplied public model coordinates and explicit control allocations."""
@@ -2605,6 +2686,8 @@ class ModelPolicy:
     control_max_bytes: int
     frame_timeout_ms: int
     jobs: ModelJobHooks | None = None
+    chronos: ChronosModel | None = None
+    model_sandbox: Callable[[], None] | None = None
 
     def __post_init__(self) -> None:
         if any(
@@ -2615,8 +2698,14 @@ class ModelPolicy:
             )
         ):
             raise SupervisorError("explicit positive model control allocations required")
+        if (self.metadata is not None or self.chronos is not None) and not callable(
+            self.model_sandbox
+        ):
+            raise SupervisorError("trusted model syscall callable required")
+        if self.chronos is not None and len(self.chronos.metadata) > self.control_max_bytes:
+            raise SupervisorError("bounded Chronos metadata required")
         if self.metadata is None:
-            if self.jobs is None:
+            if self.jobs is None and self.chronos is None:
                 raise SupervisorError("an installed model or job policy is required")
             return
         if type(self.metadata) is not bytes or len(self.metadata) > self.control_max_bytes:
@@ -2661,6 +2750,8 @@ class _ModelSession:
     descriptors: list[int] = field(default_factory=list)
     incoming_fds: list[int] = field(default_factory=list)
     public_metadata: bytes | None = None
+    model_metadata: bytes | None = None
+    model_workload: ModelWorkload | None = None
     child: Child | None = None
     deadline: int = 0
     cleanup_deadline: int = 0
@@ -2766,14 +2857,32 @@ class _ModelChannel:
             raise SupervisorError("original model deadline required")
         return value
 
-    def _open(self, session: _ModelSession, request: dict[str, object], now: int) -> None:
-        if set(request) != {"op", "deadline_ns", "cleanup_deadline_ns"}:
+    def _model_selection(
+        self,
+        request: dict[str, object],
+        original: ServiceSpec,
+    ) -> tuple[ServiceSpec, bytes, ModelWorkload]:
+        fields = {"op", "deadline_ns", "cleanup_deadline_ns"}
+        if set(request) not in (fields, fields | {"workload"}):
             raise SupervisorError("model open fields refused")
-        if self.policy.metadata is None or session.incoming_fds:
-            raise SupervisorError("model open requires its installed profile without input rights")
+        value = request.get("workload", ModelWorkload.FINBERT.value)
+        if type(value) is not str:
+            raise SupervisorError("closed model workload required")
+        workload = ModelWorkload(value)
+        if workload is ModelWorkload.FINBERT and self.policy.metadata is not None:
+            return original, self.policy.metadata, workload
+        if workload is ModelWorkload.CHRONOS_BOLT and self.policy.chronos is not None:
+            return self.policy.chronos.spec, self.policy.chronos.metadata, workload
+        raise SupervisorError("requested model profile is unavailable")
+
+    def _open(self, session: _ModelSession, request: dict[str, object], now: int) -> None:
+        if session.incoming_fds:
+            raise SupervisorError("model open refuses input rights")
+        row = self.owner.services["lab"]
+        original = row.spec
+        selected, metadata, workload = self._model_selection(request, original)
         deadline = self._deadline(request["deadline_ns"])
         cleanup = self._deadline(request["cleanup_deadline_ns"])
-        row = self.owner.services["lab"]
         if (
             not now < deadline <= cleanup
             or row.child is not None
@@ -2784,8 +2893,8 @@ class _ModelChannel:
         ):
             raise SupervisorError("model owner is not ready for one new batch")
         session.deadline, session.cleanup_deadline = deadline, cleanup
+        session.model_metadata, session.model_workload = metadata, workload
         owned: list[int] = []
-        original = row.spec
         try:
             lab_read, core_write = os.pipe2(os.O_CLOEXEC)
             owned.extend((lab_read, core_write))
@@ -2794,7 +2903,9 @@ class _ModelChannel:
             session.descriptors.extend((core_read, core_write))
             owned.remove(core_read)
             owned.remove(core_write)
-            row.spec = replace(original, model_io_fds=(lab_read, lab_write))
+            row.spec = replace(
+                selected, model_io_fds=(lab_read, lab_write), lab_sandbox=self.policy.model_sandbox
+            )
             self.owner.start(row, now)
         finally:
             session.child = self.owner.services["lab"].child
@@ -3164,9 +3275,15 @@ class _ModelChannel:
                 self._retire(session, now)
 
     def _publish_opened(self, session: _ModelSession) -> None:
-        if self.policy.metadata is None or session.child is None:
+        if (
+            session.model_metadata is None
+            or session.model_workload is None
+            or session.child is None
+        ):
             raise SupervisorError("actual model publication metadata is missing")
-        record = _model_object(self.policy.metadata)
+        record = _model_object(session.model_metadata)
+        if session.model_workload is ModelWorkload.CHRONOS_BOLT:
+            record["workload"] = session.model_workload.value
         record.update(
             op="opened",
             generation=session.generation,
@@ -4274,7 +4391,9 @@ class Supervisor:
                 self._require_installation(runtime.spec.name, now)
             if barrier_enabled and runtime.spec.name == "brain-helper":
                 child = self._start_helper(*arguments)
-            elif runtime.spec.lab_job_fds is not None:
+            elif runtime.spec.lab_job_fds is not None or (
+                runtime.spec.name == "lab" and runtime.spec.model_io_fds is not None
+            ):
                 child = _service_child(
                     *arguments,
                     runtime.spec.model_io_fds,

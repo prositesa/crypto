@@ -20,6 +20,7 @@ from dataclasses import replace
 from typing import TYPE_CHECKING
 
 import pytest
+from deploy.router import lab_sandbox as sandbox
 from deploy.router import supervisor as sup
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 
@@ -39,6 +40,10 @@ _PROGRAM = (
 
 def _fixture_command(spec: sup.ServiceSpec) -> tuple[str, ...]:
     return spec.argv
+
+
+def restrict_model() -> None:
+    sandbox.apply_lab_sandbox(sandbox.LabSandboxPolicy(workload="MODEL_INFERENCE"))
 
 
 def _finish_children(owner: sup.Supervisor) -> None:
@@ -85,18 +90,24 @@ def model_owner(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[sup
     monkeypatch.setattr(sup.ServiceSpec, "command", _fixture_command)
     monkeypatch.setattr(sup, "CORE_UID", uid)
     monkeypatch.setattr(os, "geteuid", lambda: 0)
-    reader, writer = socket.socketpair()
-    with reader, writer:
-        # Full-duplex sockets are accepted by the same production FD validator.
-        row = owner.services["lab"]
-        row.spec = replace(row.spec, model_io_fds=(reader.fileno(), writer.fileno()))
+    input_read, input_write = os.pipe2(os.O_CLOEXEC)
+    output_read, output_write = os.pipe2(os.O_CLOEXEC)
+    descriptors = (input_read, input_write, output_read, output_write)
+    row = owner.services["lab"]
+    row.spec = replace(
+        row.spec, model_io_fds=(input_read, output_write), lab_sandbox=restrict_model
+    )
+    try:
+        yield owner
+    finally:
         try:
-            yield owner
-        finally:
             owner._source_migration = None
             owner._model_channel = None
             _finish_children(owner)
             owner.close()
+        finally:
+            for descriptor in descriptors:
+                os.close(descriptor)
             for directory in handles:
                 directory.close()
 

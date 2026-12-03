@@ -50,7 +50,7 @@ if TYPE_CHECKING:
 
 LIB: Final = Path("/usr/local/lib/trader-vps")
 KERNEL: Final = LIB / "supervisor.py"
-KERNEL_SHA: Final = "858a6892b6772aac9ab03078d411850997b589c55fb42b409be5881b485b815a"
+KERNEL_SHA: Final = "33c8ce7d31be65d62d1221cc3ae2cbc1d4ee3d1066a7a5ae91bb0fdc6afaade0"
 _SAFEBOX_PAIR_DISPLAY: Final = re.compile(
     r"[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}-[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{3}\Z"
 )
@@ -194,6 +194,7 @@ class OperationSpawn(Protocol):
 class Kernel(Protocol):
     ServiceSpec: type[kernel_types.ServiceSpec]
     ModelPolicy: type[kernel_types.ModelPolicy]
+    ChronosModel: type[kernel_types.ChronosModel]
     LabLimits: type[kernel_types.LabLimits]
     LabJobLaunch: type[kernel_types.LabJobLaunch]
     LAB_UID: int
@@ -754,6 +755,7 @@ class Services:
 
 
 MODEL_PROFILE: Final = LIB / "model-worker.json"
+CHRONOS_PROFILE: Final = LIB / "chronos-worker.json"
 LAB_JOB_PROFILE: Final = LIB / "lab-worker.json"
 LAB_JOB_MODULE: Final = LIB / "lab_job.py"
 LAB_SANDBOX_MODULE: Final = LIB / "lab_sandbox.py"
@@ -1009,23 +1011,11 @@ def _lab_unavailable(event: str, failure: BaseException) -> None:
     )
 
 
-def lab_service(
-    k: Kernel,
-    release: ActiveRelease,
+def _base_lab_service(
+    model: tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None,
+    job: tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None,
 ) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
-    """The same one-child Lab owner supports either explicitly installed workload."""
-    model = job = None
-    try:
-        model = model_service(k, release)
-    except (OSError, ValueError) as failure:
-        _lab_unavailable("MODEL_UNAVAILABLE", failure)
-    try:
-        job = _lab_job_service(k, release)
-    except (OSError, ValueError) as failure:
-        _lab_unavailable("LAB_JOB_UNAVAILABLE", failure)
-    if model is None and job is None:
-        return None
-    _lab_role(k)
+    """Preserve the existing Fin/BACKTEST control-allocation precedence."""
     if model is None:
         return job
     if job is None:
@@ -1041,21 +1031,141 @@ def lab_service(
     return spec, replace(model_policy, jobs=job_policy.jobs)
 
 
-def model_service(
+def lab_service(
     k: Kernel,
     release: ActiveRelease,
 ) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
-    """Actual optional Lab declaration from one Root-installed explicit profile.
-
-    This is public metadata, never provider credentials or a deployment action.
-    The model mount must already be read-only; installation and native runtime
-    acceptance are separate. Missing/invalid assets do not stop Core or Portal.
-    """
+    """Compose closed optional workloads on the same original one-child Lab owner."""
+    model = job = chronos = None
     try:
-        MODEL_PROFILE.lstat()
+        model = model_service(k, release)
+    except (OSError, ValueError) as failure:
+        _lab_unavailable("MODEL_UNAVAILABLE", failure)
+    try:
+        job = _lab_job_service(k, release)
+    except (OSError, ValueError) as failure:
+        _lab_unavailable("LAB_JOB_UNAVAILABLE", failure)
+    try:
+        chronos = _chronos_service(k, release)
+    except (OSError, ValueError) as failure:
+        _lab_unavailable("CHRONOS_UNAVAILABLE", failure)
+    base = _base_lab_service(model, job)
+    if base is None and chronos is None:
+        return None
+    _lab_role(k)
+    if chronos is None:
+        return base
+    if base is None:
+        return chronos
+    base_spec, base_policy = base
+    chronos_spec, chronos_policy = chronos
+    if (base_policy.control_max_bytes, base_policy.frame_timeout_ms) != (
+        chronos_policy.control_max_bytes,
+        chronos_policy.frame_timeout_ms,
+    ):
+        # An optional Chronos declaration cannot disable valid Fin/BACKTEST.
+        _lab_unavailable("CHRONOS_UNAVAILABLE", ImageError("one Lab endpoint allocation required"))
+        return base
+    if model is None:
+        return chronos_spec, replace(chronos_policy, jobs=base_policy.jobs)
+    return base_spec, replace(base_policy, chronos=chronos_policy.chronos)
+
+
+@dataclass(frozen=True, slots=True)
+class _ModelDeclaration:
+    spec: kernel_types.ServiceSpec
+    metadata: bytes
+    control_max_bytes: int
+    frame_timeout_ms: int
+    sandbox: Callable[[], None]
+
+
+def _model_metadata(
+    value: dict[str, object],
+    allocations: dict[str, int],
+    workload: Literal["FINBERT", "CHRONOS_BOLT"],
+) -> bytes:
+    if workload == "FINBERT":
+        if set(value) != {"model", "files", "runtime_wheels"}:
+            raise ImageError("IMAGE model manifest differs from its existing native record")
+        identity = {"model": value["model"]}
+    else:
+        if set(value) != {
+            "model_id",
+            "revision",
+            "weights_sha256",
+            "weights_bytes",
+            "config_sha256",
+            "config_bytes",
+            "runtime_wheels",
+        }:
+            raise ImageError("IMAGE Chronos manifest differs from its existing native record")
+        _chronos_manifest_fields(value)
+        identity = {"model_id": value["model_id"], "model_revision": value["revision"]}
+    # The JSON-native manifest shapes above are the existing canonical SHA inputs.
+    # This is a configured identity, never an asset/runtime/READY qualification.
+    runtime = hashlib.sha256(
+        json.dumps(
+            value, sort_keys=True, separators=(",", ":"), ensure_ascii=True, allow_nan=False
+        ).encode("ascii")
+    ).hexdigest()
+    return json.dumps(
+        identity
+        | {
+            "runtime_sha256": runtime,
+            "max_request_bytes": allocations["max_request_bytes"],
+            "max_response_bytes": allocations["max_response_bytes"],
+            "retained_results": allocations["retained_results"],
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+        allow_nan=False,
+    ).encode()
+
+
+def _chronos_manifest_fields(value: dict[str, object]) -> None:
+    # Validate the original seven-field JSON shape without importing a model or
+    # duplicating the worker's artifact/package admission and model semantics.
+    for name in ("model_id", "revision", "weights_sha256", "config_sha256"):
+        item = value[name]
+        if type(item) is not str or not item:
+            raise ImageError("IMAGE Chronos identity must be native text")
+    for name in ("weights_sha256", "config_sha256"):
+        if _RELEASE_DIGEST.fullmatch(cast("str", value[name])) is None:
+            raise ImageError("IMAGE Chronos payload identity must be a SHA256")
+    for name in ("weights_bytes", "config_bytes"):
+        item = value[name]
+        if type(item) is not int or item <= 0:
+            raise ImageError("IMAGE Chronos sizes must be positive native integers")
+    wheels = value["runtime_wheels"]
+    if type(wheels) is not list:
+        raise ImageError("IMAGE Chronos wheel rows must be an array")
+    for row in wheels:
+        if (
+            type(row) is not list
+            or len(row) != _MANIFEST_WHEEL_FIELDS
+            or any(type(item) is not str or not item for item in row)
+        ):
+            raise ImageError("IMAGE Chronos wheels must preserve three native text fields")
+
+
+_MANIFEST_WHEEL_FIELDS: Final = 3
+
+
+def _model_declaration(
+    k: Kernel,
+    release: ActiveRelease,
+    workload: Literal["FINBERT", "CHRONOS_BOLT"],
+) -> _ModelDeclaration | None:
+    """One fixed-profile reader/argv builder; no path or module comes from a request."""
+    if workload not in {"FINBERT", "CHRONOS_BOLT"}:
+        raise ImageError("closed IMAGE model workload required")
+    path = MODEL_PROFILE if workload == "FINBERT" else CHRONOS_PROFILE
+    try:
+        path.lstat()
     except FileNotFoundError:
         return None
-    profile = _object(_regular(MODEL_PROFILE, 0))
+    profile = _object(_regular(path, 0))
     if set(profile) != _MODEL_PROFILE_FIELDS:
         raise ImageError("IMAGE model profile fields refused")
     allocations: dict[str, int] = {}
@@ -1071,48 +1181,21 @@ def model_service(
         raise ImageError("IMAGE model manifest must belong to its read-only asset mount")
     if not read_only_mount(directory, Path("/proc/self/mountinfo").read_text(encoding="utf-8")):
         raise ImageError("IMAGE model asset mount is not actually read-only")
-    # Root chooses the installed Lab interpreter; no runtime or UID is fabricated.
     _regular(_model_path(str(python.resolve(strict=True))), 0, read=False)
     if not os.access(python, os.X_OK):
         raise ImageError("IMAGE model interpreter is not executable")
     raw = _regular(manifest, 0)
     if len(raw) > allocations["max_manifest_bytes"]:
         raise ImageError("IMAGE model manifest exceeds its explicit bound")
-    value = _object(raw)
-    if set(value) != {"model", "files", "runtime_wheels"}:
-        raise ImageError("IMAGE model manifest differs from its existing native record")
-    runtime = hashlib.sha256(
-        json.dumps(
-            value,
-            sort_keys=True,
-            separators=(",", ":"),
-            ensure_ascii=True,
-            allow_nan=False,
-        ).encode("ascii")
-    ).hexdigest()
-    public = json.dumps(
-        {
-            "model": value["model"],
-            "runtime_sha256": runtime,
-            "max_request_bytes": allocations["max_request_bytes"],
-            "max_response_bytes": allocations["max_response_bytes"],
-            "retained_results": allocations["retained_results"],
-        },
-        sort_keys=True,
-        separators=(",", ":"),
-        allow_nan=False,
-    ).encode()
-    policy = k.ModelPolicy(
-        public,
-        allocations["control_max_bytes"],
-        allocations["frame_timeout_ms"],
-    )
+    public = _model_metadata(_object(raw), allocations, workload)
+    variant = () if workload == "FINBERT" else ("--workload", "CHRONOS_BOLT")
     argv = (
         str(python),
         "-I",
         "-B",
         "-m",
         "trader_lab.model_worker",
+        *variant,
         "--model-directory",
         str(directory),
         "--manifest",
@@ -1132,7 +1215,50 @@ def model_service(
         "--max-response-bytes",
         str(allocations["max_response_bytes"]),
     )
-    return k.ServiceSpec("lab", argv, release.path, nproc=allocations["nproc"]), policy
+    sandbox = cast("LabSandboxModule", _image_module(LAB_SANDBOX_MODULE, "_lab_sandbox"))
+    restrict = partial(
+        sandbox.apply_lab_sandbox, sandbox.LabSandboxPolicy(workload="MODEL_INFERENCE")
+    )
+    return _ModelDeclaration(
+        k.ServiceSpec("lab", argv, release.path, nproc=allocations["nproc"]),
+        public,
+        allocations["control_max_bytes"],
+        allocations["frame_timeout_ms"],
+        restrict,
+    )
+
+
+def model_service(
+    k: Kernel,
+    release: ActiveRelease,
+) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
+    """The existing optional Fin profile and command; actual worker READY stays separate."""
+    declaration = _model_declaration(k, release, "FINBERT")
+    if declaration is None:
+        return None
+    return declaration.spec, k.ModelPolicy(
+        declaration.metadata,
+        declaration.control_max_bytes,
+        declaration.frame_timeout_ms,
+        model_sandbox=declaration.sandbox,
+    )
+
+
+def _chronos_service(
+    k: Kernel,
+    release: ActiveRelease,
+) -> tuple[kernel_types.ServiceSpec, kernel_types.ModelPolicy] | None:
+    """An optional fixed numeric driver; absence/refusal never substitutes FinBERT."""
+    declaration = _model_declaration(k, release, "CHRONOS_BOLT")
+    if declaration is None:
+        return None
+    return declaration.spec, k.ModelPolicy(
+        None,
+        declaration.control_max_bytes,
+        declaration.frame_timeout_ms,
+        chronos=k.ChronosModel(declaration.spec, declaration.metadata),
+        model_sandbox=declaration.sandbox,
+    )
 
 
 @dataclass(frozen=True, slots=True)

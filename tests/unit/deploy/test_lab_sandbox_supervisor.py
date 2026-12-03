@@ -65,10 +65,26 @@ assert (a.st_dev,a.st_ino)==(b.st_dev,b.st_ino)
 os.write(10,(json.dumps({'actual_nnp':True,'denied':denied,'inherited_io':True})+'\n').encode())
 os.write(2,b'ACTUAL_SANDBOX_STDERR\n')
 """
-FIN_EXEC = (
-    "import os,socket; a,b=socket.socketpair();a.close();b.close();"
-    "os.write(1,b'FIN_SOCKETPAIR_OK\\n')"
-)
+MODEL_EXEC = r"""
+import ctypes,errno,fcntl,os,socket,stat
+libc=ctypes.CDLL(None,use_errno=True)
+libc.prctl.restype=ctypes.c_int
+assert libc.prctl(ctypes.c_int(39),ctypes.c_ulong(0),ctypes.c_ulong(0),
+                  ctypes.c_ulong(0),ctypes.c_ulong(0)) == 1
+for fd,direction in ((8,os.O_RDONLY),(9,os.O_WRONLY)):
+    assert stat.S_ISFIFO(os.fstat(fd).st_mode)
+    assert fcntl.fcntl(fd,fcntl.F_GETFL)&os.O_ACCMODE == direction
+for family in (socket.AF_INET,socket.AF_INET6,socket.AF_UNIX):
+    try: item=socket.socket(family,socket.SOCK_STREAM)
+    except OSError as error: assert error.errno == errno.EPERM
+    else: item.close();raise AssertionError('socket permitted')
+try: pair=socket.socketpair()
+except OSError as error: assert error.errno == errno.EPERM
+else:
+    for item in pair:item.close()
+    raise AssertionError('socketpair permitted')
+os.write(1,b'MODEL_NNP_AND_NONET_OK\n')
+"""
 
 
 def deny_install_then_apply() -> None:
@@ -160,17 +176,17 @@ def test_actual_install_failure_reaches_original_stderr_and_never_executes(
     assert not select.select([job_io.output], [], [], 0)[0]
 
 
-def test_fin_two_fd_path_keeps_socketpair_available(
+def test_two_fifo_model_start_requires_real_nnp_and_denies_all_socket_families(
     model_owner: sup.Supervisor,
 ) -> None:
-    compile(FIN_EXEC, "<actual Fin unchanged syscall control>", "exec")
+    compile(MODEL_EXEC, "<actual two-FIFO model syscall control>", "exec")
     row = model_owner.services["lab"]
-    row.spec = replace(row.spec, argv=(sys.executable, "-I", "-B", "-c", FIN_EXEC))
+    row.spec = replace(row.spec, argv=(sys.executable, "-I", "-B", "-c", MODEL_EXEC))
     model_owner.start(row, model_owner.clock.mono_ns())
     child = row.child
     assert child is not None
     assert child.pid_fd is not None
-    assert line(child.log_fd) == b"FIN_SOCKETPAIR_OK\n"
+    assert line(child.log_fd) == b"MODEL_NNP_AND_NONET_OK\n"
     assert terminal(model_owner, child) == 0
 
 

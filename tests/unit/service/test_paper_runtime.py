@@ -30,7 +30,6 @@ from trader.config.keys import (
     EXEC_REPORT_WAIT_MS,
     PAPER_FEE_MAKER_RATE,
     PHASE_5_JOURNAL_KEYS,
-    RUNTIME_DB_BUSY_TIMEOUT_MS,
 )
 from trader.config.registry import Key
 from trader.config.rows import ConfigRow
@@ -69,7 +68,8 @@ from trader.store.runtime import ExecutionStoreRuntime
 from trader.store.writer_thread import WriterThread
 from trader.sys.service.paper_configuration import NativePaperConfiguration
 from trader.sys.service.paper_runtime import NativePaperRuntime
-from trader_domain.clock import NS_PER_MS, ClockOffsetPolicy, SystemClock
+from trader.sys.service.paper_service import NativePaperService
+from trader_domain.clock import ClockOffsetPolicy, SystemClock
 from trader_domain.paper_config import PaperConfigAvailability
 from trader_domain.paper_financial import (
     PaperFinancialPolicy,
@@ -428,76 +428,39 @@ def test_paper_runtime_foreign_book_source_refuses_before_native_read(tmp_path: 
 
 @asynccontextmanager
 async def _native_source_runtime(
-    directory: Path, monkeypatch: pytest.MonkeyPatch, *, declared_clock: bool = False
-) -> AsyncIterator[NativePaperRuntime]:
-    from tests.unit.binance_read.rig import loopback_rig  # noqa: PLC0415 -- Original positive constructors; avoid the existing test-fixture import cycle.
-    from tests.unit.ctl import test_market_loopback_hub as peer  # noqa: PLC0415
-    from tests.unit.service.test_native_paper_inputs import (  # noqa: PLC0415
-        _join_actual_core_worker,
-        _offloop_actual_core,
-    )
-    from tests.unit.service.test_native_paper_service import BTC, _public  # noqa: PLC0415
-    from trader.sys.service.paper_financial_source import (  # noqa: PLC0415
-        NativePaperFinancialSource,
-        load_native_flat_financial_source,
+    directory: Path, monkeypatch: pytest.MonkeyPatch
+) -> AsyncIterator[NativePaperService]:
+    from tests.unit.service.test_native_paper_inputs import (  # noqa: PLC0415 -- Original positive startup; avoid the existing test-fixture import cycle.
+        _factory_case,
     )
 
-    with loopback_rig() as rig, peer.LoopbackStreams() as streams:
-        clock = rig.clock
-        assert isinstance(clock, SystemClock)
-        async with (
-            _offloop_actual_core(directory, clock) as (settings, store, _core),
-            _public(rig, streams, monkeypatch) as (public, parts, _wiring),
-        ):
-            deadline = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-
-            def prepare() -> NativePaperFinancialSource:
-                store.open_paper(
-                    paper_database_settings(
-                        settings.bootstrap.data_path(),
-                        busy_timeout_ms=settings.get(RUNTIME_DB_BUSY_TIMEOUT_MS),
-                    )
-                )
-                return load_native_flat_financial_source(
-                    settings, store, public, (BTC,), deadline_ns=deadline
-                )
-
-            preparing = asyncio.create_task(asyncio.to_thread(prepare))
-            cancellations: list[asyncio.CancelledError] = []
-            financial = await _join_actual_core_worker(preparing, cancellations)
-            runtime = None
-            try:
-                if cancellations:
-                    raise cancellations[0]
-                configured = parts.clock_config
-                if declared_clock:
-                    configured = replace(configured, time_source=_DeclaredPublicClock(clock))
-                runtime = NativePaperRuntime(
-                    settings,
-                    store,
-                    configured,
-                    financial_policy=financial.policy,
-                    financial_source=financial,
-                )
-                yield runtime
-            finally:
-                if runtime is None:
-                    financial.close()
-                else:
-                    await runtime.close()
+    async with _factory_case(directory, monkeypatch) as service:
+        yield service
 
 
 def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_alias(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     async def scenario() -> None:
-        async with _native_source_runtime(tmp_path, monkeypatch) as runtime:
+        async with _native_source_runtime(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert runtime is not None
             try:
                 owner = await _started(runtime)
                 assert owner is not None
                 paper = runtime._opened_paper
                 assert paper is not None
                 predecessor = await asyncio.to_thread(paper.restore_native_risk)
+                before = owner.read(RiskBook.PAPER)
+                assert before is not None
+                assert owner.read(RiskBook.LIVE) is None
+                publications = await paper.owner.run(
+                    lambda writer: writer.query(
+                        "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
+                    )
+                )
+                publication_count = publications[0][0]
+                assert isinstance(publication_count, int)
                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
                 engine = RiskEngine(owner, _UnavailablePreview())
                 answer = await engine.evaluate(intent)
@@ -506,21 +469,25 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
                 receipt = owner.lookup(EvaluationRequest(intent))
                 assert receipt is not None
                 assert receipt.answer == answer
-                assert receipt.after.revision == receipt.before.revision + 1 == 1
+                # Native STATE observation precedes this distinct DECISION FULL.
+                assert receipt.before.revision == before.stamp.revision + 1
+                assert receipt.after.revision == receipt.before.revision + 1
                 assert len(receipt.records) == 1
                 assert engine.audit_failures == 0
                 snapshot = owner.read(RiskBook.PAPER)
                 assert snapshot is not None
                 source = await owner.capture_source_async(snapshot.stamp)
-                assert source.risk_revision == 1
+                assert source.risk_revision == receipt.after.revision
                 assert source.risk_audit_head == receipt.records[-1].record_hash
                 assert source.economic_source == predecessor.source.economic_source
-                assert all(row.status is StateStatus.UNRESTORED for row in snapshot.states)
+                assert all(row.status is StateStatus.RESTORED for row in before.states)
+                assert all(row.status is StateStatus.RESTORED for row in snapshot.states)
+                assert owner.read(RiskBook.LIVE) is None
                 # Original idempotence: no second publication/record for the same intent.
                 assert await engine.evaluate(intent) == answer
                 assert owner.read(RiskBook.PAPER) == snapshot
             finally:
-                await runtime.close()
+                await service.close()
             assert _physical_reaped(runtime)
             assert await asyncio.to_thread(
                 paper.owner.call,
@@ -528,7 +495,7 @@ def test_actual_risk_engine_refusal_waits_one_native_full_step_without_a_live_al
                     "SELECT COUNT(*) FROM event_outbox WHERE kind='PAPER_RISK_PUBLICATION_V2'",
                 ),
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-            ) == [(2,)]
+            ) == [(publication_count + 2,)]
 
     asyncio.run(scenario())
 
@@ -549,10 +516,14 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
         original_reset(self)
 
     async def scenario() -> None:
-        async with _native_source_runtime(tmp_path, monkeypatch) as runtime:
+        async with _native_source_runtime(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert runtime is not None
             try:
                 owner = await _started(runtime)
                 assert owner is not None
+                before = owner.read(RiskBook.PAPER)
+                assert before is not None
                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
                 engine = RiskEngine(owner, _UnavailablePreview())
                 monkeypatch.setattr(PaperRepository, "_reset", counted_reset)
@@ -562,15 +533,17 @@ def test_a_decision_full_extends_the_verified_replay_instead_of_replaying_it_all
                 receipt = owner.lookup(EvaluationRequest(intent))
                 assert receipt is not None
                 assert receipt.answer == answer
-                assert receipt.after.revision == receipt.before.revision + 1 == 1
+                # Native STATE observation precedes this distinct DECISION FULL.
+                assert receipt.before.revision == before.stamp.revision + 1
+                assert receipt.after.revision == receipt.before.revision + 1
                 snapshot = owner.read(RiskBook.PAPER)
                 assert snapshot is not None
                 source = await owner.capture_source_async(snapshot.stamp)
-                assert source.risk_revision == 1
+                assert source.risk_revision == receipt.after.revision
                 assert source.risk_audit_head == receipt.records[-1].record_hash
                 assert await engine.evaluate(intent) == answer
             finally:
-                await runtime.close()
+                await service.close()
             assert _physical_reaped(runtime)
 
     asyncio.run(scenario())
@@ -587,20 +560,34 @@ def test_the_order_path_refuses_a_financial_change_not_a_volatile_root_replaceme
     from trader.sys.service import paper_plans as plans_module  # noqa: PLC0415
 
     async def scenario() -> None:
-        async with _native_source_runtime(tmp_path, monkeypatch, declared_clock=True) as runtime:
+        async with _native_source_runtime(tmp_path, monkeypatch) as service:
+            runtime = service.runtime
+            assert runtime is not None
             try:
                 owner = await _started(runtime)
                 assert owner is not None
                 root, coordinate = owner._root_and_coordinate()
                 assert plans_module._financially_unmoved(owner, root, coordinate)
-                await owner.clock_source().probe_once()
+                native_clock = service.clock_bundle
+                assert native_clock is not None
+                await native_clock.service.refresh_round()
+                assert native_clock.service.estimate().usable_for_signing
                 assert owner._capture_root() is not root  # a real volatile replacement
                 assert plans_module._financially_unmoved(owner, root, coordinate)
                 intent = on_book(entry_case(), RiskBook.PAPER)[0]
-                await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+                answer = await RiskEngine(owner, _UnavailablePreview()).evaluate(intent)
+                assert answer.approval is None
+                assert answer.protection_approval is None
+                receipt = owner.lookup(EvaluationRequest(intent))
+                assert receipt is not None
+                assert receipt.answer == answer
+                assert receipt.after.revision == receipt.before.revision + 1
+                source = await owner.capture_source_async(receipt.after)
+                assert source.risk_revision == receipt.after.revision
+                assert source.risk_audit_head == receipt.records[-1].record_hash
                 assert not plans_module._financially_unmoved(owner, root, coordinate)
             finally:
-                await runtime.close()
+                await service.close()
             assert _physical_reaped(runtime)
 
     asyncio.run(scenario())

@@ -74,6 +74,7 @@ from trader.config.keys import (
     DATA_CLEAR_HOLD_S,
     EXEC_GATE_READ_TIMEOUT_MS,
     EXEC_GATE_WRITE_TIMEOUT_MS,
+    EXEC_INTENT_TTL_S,
 )
 from trader.config.rows import ConfigRow as OriginalConfigRow
 from trader.config.settings import build_settings
@@ -2362,6 +2363,12 @@ async def _live_actual_manual_canaries(
     symbol = None
     overall = None
     published_global = None
+    # DIAG-ONLY (non-qualifying): where this bounded wait spends its time.
+    wait_started = case.paper.owner.clock.monotonic_ns()
+    waits = {"not_arrived": 0, "symbol_gate_closed": 0, "entries_blocked": 0}
+    first_ns: dict[str, int] = {}
+    blocked_symbol: quality_data.SymbolVerdict | None = None
+    blocked_global: quality_data.GlobalVerdict | None = None
     try:
         while True:
             now = case.paper.owner.clock.monotonic_ns()
@@ -2378,14 +2385,42 @@ async def _live_actual_manual_canaries(
                 for name, previous in before.items()
             )
             if arrived:
+                first_ns.setdefault("arrived", now - wait_started)
                 published = hub._publisher.run_pass()
                 published_global = published.global_verdict
                 symbol = hub.view.verdict(original.intent.symbol)
                 if symbol.gate_open:
+                    first_ns.setdefault("symbol_gate_open", now - wait_started)
                     overall = hub.view.global_verdict()
                     if overall.allows_entries:
                         break
+                    waits["entries_blocked"] += 1
+                    blocked_global = overall
+                else:
+                    waits["symbol_gate_closed"] += 1
+                    blocked_symbol = symbol
+            else:
+                waits["not_arrived"] += 1
             await asyncio.sleep(0.02)
+        sys.stdout.write(
+            "DIAG_MANUAL_CANARY_WAIT "
+            + json.dumps(
+                {
+                    "elapsed_ns": case.paper.owner.clock.monotonic_ns() - wait_started,
+                    "waits": waits,
+                    "first_ns": first_ns,
+                    "last_blocked_symbol": None
+                    if blocked_symbol is None
+                    else _actual_manual_symbol_quality(blocked_symbol),
+                    "last_blocked_global": None
+                    if blocked_global is None
+                    else _actual_manual_global_quality(blocked_global),
+                },
+                sort_keys=True,
+                default=str,
+            )
+            + "\n"
+        )
         yield
     finally:
         case.peer_quiet[0], case.peer_emitting[0] = previous_flags
@@ -2414,7 +2449,18 @@ def _assert_original_positive_decision(
     assert work._physical_commit is None
     assert work._unit_json is not None
     prepared = cast("dict[str, Any]", loads_strict(work._unit_json))
-    assert prepared["answer"]["approval"] is not None, prepared["answer"]["verdict"]
+    verdict = prepared["answer"]["verdict"]
+    assert prepared["answer"]["approval"] is not None, json.dumps(
+        {
+            "decision": verdict.get("decision"),
+            "reason_codes": verdict.get("reason_codes"),
+            "binding_constraint": verdict.get("binding_constraint"),
+            "binding_scope": verdict.get("binding_scope"),
+            "limit_set_status": verdict.get("limit_set_status"),
+        },
+        sort_keys=True,
+        default=str,
+    )
 
 
 @asynccontextmanager
@@ -2525,7 +2571,7 @@ async def _first_decision_return(
 
 
 @pytest.mark.parametrize("metadata_change", ["quality", "probe", "invalidate"])
-def test_genuine_volatile_publication_before_full_is_judged_by_content(
+def test_genuine_volatile_publication_before_full_is_judged_by_content(  # noqa: PLR0915
     initial_inputs: InitialInputs, monkeypatch: pytest.MonkeyPatch, metadata_change: str
 ) -> None:
     """PRICE-MOVES-LIMIT-ORDERS-20261119 on the real Writer: a volatile publication between
@@ -2544,7 +2590,7 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
 
     initial_inputs = _functional_volatile_inputs(initial_inputs, metadata_change)
 
-    async def scenario() -> None:
+    async def scenario() -> None:  # noqa: PLR0915
         errors: list[BaseException] = []
         with (
             _functional_volatile_market(initial_inputs, monkeypatch, metadata_change),
@@ -2568,7 +2614,14 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                     await _fresh_actual_manual_funding(actual, case, timeline=timeline)
                     timeline.mark("fresh_helper_return")
                     async with system_cases._live_setting_peer(actual):
-                        await _positive_actual_manual_census(actual, deadline)
+                        # DIAG-ONLY split of _positive_actual_manual_census (same order).
+                        timeline.mark("live_peer_resumed")
+                        async with _live_actual_manual_canaries(actual, deadline):
+                            timeline.mark("canaries_ready")
+                            await actor_cases._observe_market_as_production(original, deadline)
+                            timeline.mark("market_observed")
+                        await physical_census(case)
+                        timeline.mark("census_return")
                         with (
                             _observe_original_evaluate_fault(timeline=timeline),
                             _genuine_decision_stale_gates() as gates,
@@ -2599,6 +2652,27 @@ def test_genuine_volatile_publication_before_full_is_judged_by_content(
                             try:
                                 await read_cases._stage(case, entered, subject)
                                 (work,) = selected
+                                try:
+                                    owned_now: int | None = original.reads.now()
+                                except ValueError:
+                                    owned_now = None
+                                sys.stdout.write(
+                                    "DIAG_ORIGINAL_INTENT_AGE "
+                                    + json.dumps(
+                                        {
+                                            "created_utc_ns": original.intent.created_utc_ns,
+                                            "owned_now_utc_ns": owned_now,
+                                            "age_ns": None
+                                            if owned_now is None
+                                            else owned_now - original.intent.created_utc_ns,
+                                            "intent_ttl_s": case.runtime._settings.get(
+                                                EXEC_INTENT_TTL_S
+                                            ),
+                                        },
+                                        sort_keys=True,
+                                    )
+                                    + "\n"
+                                )
                                 _assert_original_positive_decision(case, work, subject)
                                 # _decide first expires due reservations in its own LIFECYCLE
                                 # FULL. Measure this DECISION after that completed work, while

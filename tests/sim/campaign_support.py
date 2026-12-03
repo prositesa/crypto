@@ -265,7 +265,17 @@ async def assert_flat_and_audited(case: Campaign) -> _NativeFlatHistory:
     debts = await case.execution._financial.primary_effect_debts(
         case.execution._records, deadline_ns=case.deadline()
     )
-    assert debts == ()
+    tail = case.execution._operation_tail
+    sys.stdout.write(f"DIAG_T18_DEBTS_FIRST {tail is not None and not tail.done()} {debts!r}\n")
+    if debts:
+        # DIAG only: join the actual FIFO turn (f756672d8e), then read the same debts again.
+        async with case.execution._operation_turn():
+            pass
+        joined = await case.execution._financial.primary_effect_debts(
+            case.execution._records, deadline_ns=case.deadline()
+        )
+        sys.stdout.write(f"DIAG_T18_DEBTS_AFTER_TURN_JOIN {joined!r}\n")
+    assert debts == (), debts
     assert not case.execution._requests
     return history
 
@@ -495,7 +505,14 @@ async def wait_entry_canceled(
             if order.state is OrderState.CANCELED:
                 # CANCELED is visible before this owner's terminal QUERY/FULL.
                 # Join its original operation; perform no I/O while holding the lock.
+                tail = case.execution._operation_tail
+                pending = tail is not None and not tail.done()
+                locked = case.execution._lock.locked()
+                sys.stdout.write(f"DIAG_T18_CANCELED_SEEN {locked} {pending}\n")
                 async with case.execution._lock:
                     pass
+                tail = case.execution._operation_tail
+                pending = tail is not None and not tail.done()
+                sys.stdout.write(f"DIAG_T18_AFTER_LOCK_JOIN {pending}\n")
                 return order
             await events.get()

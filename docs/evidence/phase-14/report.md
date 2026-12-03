@@ -55,9 +55,12 @@ original constructor through P15 8b3cd87189. Research version/set identities now
 the original pre-issue source, parent/spec/full parameter vector and actual study/candidate
 identities, excluding current clocks. LAB manifests reuse the original incumbent/cell
 transition and preserve OFF/THROTTLED cells and all unrelated references. P12 released
-the minimal original RegistrationSource class under its same qualified name; direct
-fixtures replace missing retune-only dependencies. This four-path composition from
-698d0b0422 is source-C0/static-pass, with 18 test functions UNRUN. These DATA factories
+the minimal original RegistrationSource class; the single class and unchanged validator
+now live in source_document.py from original successor ab33c46215, with legacy lab_spec
+imports re-exporting the same object. Direct fixtures replace missing retune-only
+dependencies, without adding S8 or JobSpec to this source closure. The research
+composition and bounded shared-type move are source-C0/static-pass; 18 test functions
+remain UNRUN. These DATA factories
 supply no automatic version class/label, activation or installed-code authority.
 
 NativeRegisteredRules now reads the original P16 registration and the specific P14

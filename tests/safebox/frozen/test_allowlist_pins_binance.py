@@ -19,7 +19,7 @@ from typing import Any
 
 BOUND = Path(__file__).resolve().parents[3] / "src" / "trader_safebox" / "data" / "allowlist"
 BOUND_FILE = BOUND / "binance.json"
-PINNED_SHA256 = "2a8245521e4d9a8fef97807a7dba60a1d35ed967016aa423692e3e3471646d4a"
+PINNED_SHA256 = "dd978c49b27519bcc9d792f616b429b014390a20c5220384cf1ac13ece8f9dc1"
 PROSE = ("why", "weight_source")
 
 
@@ -123,6 +123,9 @@ PINNED: dict[str, Any] = {
     },
     "row_hosts": {
         "BN-R-API-RESTRICTIONS": [
+            "api.binance.com",
+        ],
+        "BN-R-ACCOUNT-UID": [
             "api.binance.com",
         ],
     },
@@ -2567,6 +2570,32 @@ PINNED: dict[str, Any] = {
             "protect_forms": [],
         },
         {
+            "id": "BN-R-ACCOUNT-UID",
+            "kind": "READ",
+            "method": "GET",
+            "segments": [
+                "USD_M",
+            ],
+            "path": "/api/v3/account",
+            "families": [
+                "CRYPTO_PERPETUAL",
+                "QUARTERLY_DELIVERY",
+                "TRADIFI_PERPETUAL",
+            ],
+            "slot": "MAIN",
+            "licensed": True,
+            "enabled": True,
+            "minter": "ANY",
+            "pool": "IP",
+            "weight": 20,
+            "weight_without_symbol": None,
+            "body": "DEFAULT",
+            "params": None,
+            "headers": {},
+            "rules": [],
+            "protect_forms": [],
+        },
+        {
             "id": "BN-R-UM-EXCHANGE-INFO",
             "kind": "READ",
             "method": "GET",
@@ -2868,6 +2897,12 @@ PINNED: dict[str, Any] = {
         },
     ],
     "selectors": [
+        {
+            "segment": "USD_M",
+            "host": "api.binance.com",
+            "prefix": "/api/v3/account",
+            "when": [],
+        },
         {
             "segment": "BINANCE_SPOT",
             "host": "api.binance.com",

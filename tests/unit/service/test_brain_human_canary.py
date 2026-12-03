@@ -224,5 +224,6 @@ def test_failed_future_does_not_retire_original_uncertain_delivery_debt(
             assert len(_human_tests(rig)) == 1
             assert len([e for e in rig.journal.replay() if type(e.record) is AiDispatchRecord]) == 1
             assert not any(type(e.record) is AiCallRecord for e in rig.journal.replay())
+            rig.channel.fail = False
 
     asyncio.run(run())

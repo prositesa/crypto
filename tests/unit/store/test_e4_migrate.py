@@ -92,10 +92,10 @@ def test_actual_schema_is_strict_full_checksummed_and_idempotent(
         assert observed == first
 
 
-def test_unknown_database_schema_is_not_assumed_zero(data_dir: Path, clock: ManualClock) -> None:
+def test_unknown_market_schema_is_not_assumed_zero(data_dir: Path, clock: ManualClock) -> None:
     with Store(clock) as store:
         writer = store.open_writer(
-            DatabaseSettings(path=data_dir / "unknown.db", synchronous=SynchronousMode.FULL)
+            DatabaseSettings(path=data_dir / "market.db", synchronous=SynchronousMode.FULL)
         )
         assert observe_schema(writer, clock) is None
         actual = migrate(writer, clock)

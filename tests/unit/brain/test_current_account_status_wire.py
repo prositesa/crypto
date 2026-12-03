@@ -226,4 +226,5 @@ def test_current_account_status_wire_pins_its_subject_constants() -> None:
         "account.check",
         "probe.canary",
         "call.invoke.v1",
+        "call.invoke.v2",
     }

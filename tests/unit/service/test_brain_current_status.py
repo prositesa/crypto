@@ -169,6 +169,7 @@ class StartupData:
     root: Path
     listener: BrainStatusListener
     server: BrainServer
+    close_error: BaseException | None = None  # The retained failure every close re-raises.
 
     @property
     def path(self) -> Path:
@@ -281,7 +282,7 @@ async def _native_history_data(
 
 
 @asynccontextmanager
-async def startup_data(
+async def startup_data(  # noqa: PLR0915 -- One rig lifetime: genuine startup, then its one owned close outcome.
     tmp_path: Path,
     root: Path,
     patch: pytest.MonkeyPatch,
@@ -348,8 +349,9 @@ async def startup_data(
         )
         await runtime.start()
         owner.start()
+        value: StartupData | None = None
         try:
-            yield StartupData(
+            value = StartupData(
                 clock,
                 journal,
                 runtime,
@@ -366,13 +368,27 @@ async def startup_data(
                 listener,
                 server,
             )
+            yield value
         finally:
             owner.begin_close()
             native_owner.begin_close()
             # This rig never starts native owner tasks or a BrainServer listener;
             # direct Runtime Channel DATA is not physical retirement/cohort proof.
             try:
-                if cleanup_debt:
+                close_error = None if value is None else value.close_error
+                if close_error is not None:
+                    # Close retains one outcome: it re-raises the same error object.
+                    with pytest.raises(type(close_error)) as closed:
+                        await runtime.close()
+                    assert closed.value is close_error
+                    if cleanup_debt:
+                        cause = close_error.__cause__
+                        assert isinstance(cause, RuntimeRefusedError)
+                        assert cause.code in {
+                            "STATUS_CLEANUP_UNCONFIRMED",
+                            "STATUS_CONTEXT_RETIREMENT_UNCONFIRMED",
+                        }
+                elif cleanup_debt:
                     with pytest.raises(
                         RuntimeRefusedError,
                         match=r"STATUS_(?:CLEANUP|CONTEXT_RETIREMENT)_UNCONFIRMED",
@@ -827,6 +843,7 @@ def test_queued_permit_cleanup_unknown_primary_still_runs_original_runtime_clean
                 with pytest.raises(LookupError) as raised:
                     await value.runtime.close()
             assert raised.value is primary
+            value.close_error = primary  # The owned repeated close must re-raise this object.
             assert hits == [status_stamp]
             assert task.done()
             assert value.runtime._task is None
@@ -1334,6 +1351,7 @@ def install_forward_then_raise(
         raise primary
 
     patch.setattr(value.channel, "send", forward)
+    value.close_error = primary  # The failed pump's original error is surfaced by close.
     return primary
 
 

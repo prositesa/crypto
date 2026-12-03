@@ -755,6 +755,7 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
             "p6-native-capabilities",
             "p6-native-engine-prerequisite",
             "p6-native-image-build",
+            control.CALIBRATION_CASE,
             gate.BRAIN_COMPOSED_NATIVE_CASE,
             gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         }
@@ -780,6 +781,15 @@ def test_declarations_are_closed_literals_read_from_the_packed_bytes() -> None:
     }
     for case in ("p6-native-engine-prerequisite", "p6-native-image-build"):
         assert loaded[case] == {"container": {"TRADER_TEST"}, "credentials": {"ROOT"}}
+    assert loaded[control.CALIBRATION_CASE] == {
+        "caps_drop": {"PRESENT"},
+        "caps_required": {"PRESENT"},
+        "container": {"TRADER_TEST"},
+        "credentials": {"ROOT"},
+        "prefix_parents": {"ROOT_SAFE"},
+        "prefixes": {"ABSENT"},
+        "uids_role": {"ABSENT"},
+    }
     assert gate._precondition_declaration_sha256(packed) == gate._precondition_declaration_sha256(
         loaded
     )
@@ -835,6 +845,7 @@ def test_every_dispatched_root_case_is_declared_or_refused_before_its_effects() 
         "p6-native-capabilities",
         "p6-native-engine-prerequisite",
         "p6-native-image-build",
+        control.CALIBRATION_CASE,
         gate.BRAIN_COMPOSED_NATIVE_CASE,
         gate.BRAIN_SIGNIN_TTL_NATIVE_CASE,
         gate.RELEASE_NATIVE_CASE,
@@ -887,6 +898,10 @@ def test_control_module_top_level_is_definitions_only() -> None:
     tree = ast.parse(Path(control.__file__).read_text(encoding="utf-8"))
     for node in tree.body:
         if isinstance(node, ast.If):
+            if ast.unparse(node.test) == "TYPE_CHECKING":  # typing-only imports, never run
+                assert not node.orelse
+                assert all(isinstance(item, (ast.Import, ast.ImportFrom)) for item in node.body)
+                continue
             assert ast.unparse(node.test) == "__name__ == '__main__'"
             continue
         if isinstance(node, ast.Expr):

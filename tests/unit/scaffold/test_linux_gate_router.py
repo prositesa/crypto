@@ -2331,12 +2331,19 @@ def test_installed_role_initial_unpack_is_hash_bound_before_fixed_exec() -> None
             isinstance(target, ast.Name) and target.id == "role_seconds" for target in node.targets
         )
     )
-    assert ast.dump(selected) == ast.dump(ast.parse("1200 if ttl_case else 180", mode="eval").body)
+    assert ast.dump(selected) == ast.dump(
+        ast.parse("5400 if image_case else (1200 if ttl_case else 180)", mode="eval").body
+    )
     ttl_argv = shlex.split(
         gate.root_role_start_command(run, "e" * 64, 1, 2, case=gate.BRAIN_SIGNIN_TTL_NATIVE_CASE)
     )
     assert ttl_argv[6:-1] == argv[6:]
     assert ttl_argv[-1] == "brain-b6-signin-ttl"
+    image_argv = shlex.split(
+        gate.root_role_start_command(run, "e" * 64, 1, 2, case="p6-native-image-build")
+    )
+    assert image_argv[6:-1] == argv[6:]
+    assert image_argv[-1] == "p6-native-image-build"
     strings = {
         node.value
         for node in ast.walk(tree)

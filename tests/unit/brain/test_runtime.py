@@ -339,6 +339,7 @@ def test_cancel_before_dispatch_is_removed_without_debit_and_uncertain_delivery_
                 rows = [e.record for e in journal.replay() if type(e.record) is AiDispatchRecord]
                 assert len(rows) == 1
                 assert rows[0].request_id == job.request.request_id
+                channel.fail = False
                 await runtime.close()
                 assert runtime.budget.view(P).in_flight == 1
 

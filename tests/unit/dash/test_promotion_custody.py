@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import sys
 from typing import TYPE_CHECKING
 
@@ -147,7 +148,10 @@ def test_cancelled_actual_rotation_keeps_old_csrf_and_durable_unknown_drain(
 
 def test_legacy_missing_native_owner_returns_hold_without_enabling_durable_modes(
     tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    # Only the expected role is fixture DATA; the original os/UID check remains real.
+    monkeypatch.setattr(core, "_PORTAL_UID", os.geteuid())
     with original.owners(tmp_path) as (custody, security, _clock, _entropy):
         cookie, csrf, token = original.paired(custody, security)
         with custody._guard():

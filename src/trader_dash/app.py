@@ -1275,14 +1275,13 @@ class _Runtime:
 
 
 def _framework(owner: _HTTP | _Runtime) -> FastAPI:
-    _held(condition=type(owner) in (_HTTP, _Runtime))
     application = FastAPI(
         debug=False,
         docs_url=None,
         redoc_url=None,
         openapi_url=None,
         redirect_slashes=False,
-        lifespan=owner.lifespan if type(owner) is _Runtime else None,
+        lifespan=owner.lifespan if isinstance(owner, _Runtime) else None,
     )
     application.mount("/", owner)
     return application

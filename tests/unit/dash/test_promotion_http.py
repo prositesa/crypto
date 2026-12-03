@@ -146,7 +146,7 @@ class Ingress:
         with writer.transaction():
             return (
                 AuditLog(writer, self.clock)
-                .append(
+                .append_pending(
                     ACTION,
                     value.model_dump(mode="python"),
                     AuditContext("SYSTEM", "portal.component"),

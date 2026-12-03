@@ -470,7 +470,16 @@ def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
             at_utc_ns=clock.now_utc_ns(),
             policy=POLICY,
         )
-        never_forecast = forecast_roster_cells(inputs.A, "zz-never-forecast", CLI)
+        unknown_models = {"aa-never-forecast", "zz-never-forecast"}
+        retained_unobserved = forecast_roster_cells(inputs.A, "zz-never-forecast", CLI)
+        never_forecast = (
+            *forecast_roster_cells(inputs.A, "aa-never-forecast", CLI),
+            *retained_unobserved,
+        )
+        assert not any(
+            isinstance(entry.record, PredictionRecord) and entry.record.model_id in unknown_models
+            for entry in prefix
+        )
         actual = score_books(
             prefix,
             load_pack=packs.get,
@@ -480,7 +489,7 @@ def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
             forecasts=ForecastCells(
                 current=forecast_roster_cells(inputs.A, SONNET, CLI),
                 known=never_forecast,
-                retained=never_forecast,
+                retained=retained_unobserved,
             ),
         )
         # The current Sonnet has a real received FORECAST but no outcome. Its
@@ -490,10 +499,17 @@ def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
             assert len(observed.snapshot.members) == 1
             assert observed.snapshot.members[0].model_id == SONNET
         assert actual.calibration is not None
+        assert expected.calibration is not None
+        actual_maps = {cell.cell: cell for cell in actual.calibration.snapshot.cells}
+        # Compare complete original maps, including source/row/prior metadata:
+        # an unknown retained membership must not rewrite a known cell's lineage.
+        assert tuple(actual_maps[cell.cell] for cell in expected.calibration.snapshot.cells) == (
+            expected.calibration.snapshot.cells
+        )
         neutral = tuple(
             cell
             for cell in actual.calibration.snapshot.cells
-            if cell.cell.model_id == "zz-never-forecast"
+            if cell.cell.model_id in unknown_models
         )
         assert {cell.cell for cell in neutral} == set(never_forecast)
         assert all(
@@ -505,8 +521,8 @@ def test_retained_unobserved_cells_are_neutral_before_the_real_predecessor(
             and cell.gain_nats is None
             for cell in neutral
         )
-        assert not any(row.score.cell.model_id == "zz-never-forecast" for row in actual.scores)
+        assert not any(row.score.cell.model_id in unknown_models for row in actual.scores)
         joined = scored_join(prefix, load_pack=packs.get, as_of_ms=as_of_ms)
         assert all(isinstance(age, int) for _, age in joined.seen)
-        assert not any(cell.model_id == "zz-never-forecast" for cell, _ in joined.seen)
+        assert not any(cell.model_id in unknown_models for cell, _ in joined.seen)
         assert journal.replay() == prefix

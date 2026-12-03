@@ -33,7 +33,9 @@ from dataclasses import dataclass, is_dataclass
 from decimal import Decimal, InvalidOperation
 from enum import Enum, StrEnum
 from functools import cache
-from typing import Final
+from typing import Annotated, Final
+
+from pydantic import SerializerFunctionWrapHandler, WrapSerializer
 
 from trader_domain.canonical_json import (
     MAX_NESTING,
@@ -94,6 +96,7 @@ __all__ = [
     "WriteRequest",
     "decode",
     "encode",
+    "frozen_mapping_wire",
     "kind_of",
 ]
 
@@ -101,6 +104,13 @@ MAX_ANSWER_BYTES: Final = 64 * 1024
 """si-design 4.7: the attest frame carries ``answer_bytes`` of at most 64 KiB."""
 
 _NONE_TYPE: Final = type(None)
+
+
+def frozen_mapping_wire[Key, Value](
+    value: Mapping[Key, Value], handler: SerializerFunctionWrapHandler
+) -> object:
+    """Serialize a frozen map through its original declared key/value handler."""
+    return handler(dict(value))
 
 
 class WireError(ValueError):
@@ -514,7 +524,7 @@ class VenueGuardFacts:
     b3_steps: B3Steps
     positions: tuple[PositionFact, ...]
     funding_reserve_usd: Decimal
-    leverage_in_force: Mapping[str, int]
+    leverage_in_force: Annotated[Mapping[str, int], WrapSerializer(frozen_mapping_wire)]
     canary: CanaryFacts
     state_age_ms: int
 
@@ -564,7 +574,7 @@ class ReleaseSuspect:
 class GuardFacts:
     """Everything the guard publishes every 1 s and on every change (6.A section 2)."""
 
-    venues: Mapping[VenueId, VenueGuardFacts]
+    venues: Annotated[Mapping[VenueId, VenueGuardFacts], WrapSerializer(frozen_mapping_wire)]
     live_on: bool
     halt: bool
     total_latch: bool
@@ -576,7 +586,9 @@ class GuardFacts:
     open_count_max: int
     steps: GlobalSteps
     human_resumes: tuple[HumanResume, ...]
-    registered_authorities: Mapping[str, RegisteredAuthority]
+    registered_authorities: Annotated[
+        Mapping[str, RegisteredAuthority], WrapSerializer(frozen_mapping_wire)
+    ]
     gap_exposure_usd: Decimal
     headroom_gap_usd: Decimal
     gap_budget_on: bool

@@ -11,7 +11,7 @@ import asyncio
 import hashlib
 from contextlib import suppress
 from threading import Event
-from typing import TYPE_CHECKING, NoReturn
+from typing import TYPE_CHECKING, NoReturn, cast
 
 import pytest
 
@@ -25,7 +25,6 @@ from tests.unit.lab.test_lab_process import (
 )
 from tests.unit.lab.test_lab_runtime import run
 from tests.unit.lab.test_lab_spool import registered
-from trader.learn.lab import runtime as runtime_module
 from trader.learn.lab.process import (
     AdmissionRequest,
     BacktestDeadlines,
@@ -36,13 +35,16 @@ from trader.learn.lab.process import (
     LabBacktestTransport,
     immutable_recipe,
 )
-from trader.learn.lab.runtime import LabBacktestRecovery
+from trader.sys.service import lab_runtime as factory_module
+from trader.sys.service.lab_runtime import make_backtest_recovery
 from trader_domain.clock import ManualClock
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from trader.learn.lab.process import DiagnosticArtifact
+    from trader.learn.lab.runtime import LabBacktestRecovery
+    from trader.sys.service.retained_job import RetainedJob
 
 WAIT = FUNCTIONAL_JOURNAL_WAIT_MS / 1000
 
@@ -103,7 +105,7 @@ def expire_all_execution_deadlines(clock: ManualClock, original: FailedBacktestR
 def recovery_for(
     evidence: FileLabDiagnostics, clock: ManualClock, original: FailedBacktestRun
 ) -> LabBacktestRecovery:
-    return LabBacktestRecovery(
+    return make_backtest_recovery(
         evidence,
         clock,
         batch_id=original.before.batch_id,
@@ -114,7 +116,7 @@ def recovery_for(
 
 
 def assert_reader_joined(reader: LabBacktestRecovery) -> None:
-    job = reader._job
+    job = cast("RetainedJob[FailedBacktestRun | None] | None", reader._job)
     assert job is not None
     assert job.physical_reaped
     assert not job.uncollected
@@ -142,7 +144,7 @@ def test_original_completed_lifecycle_survives_all_execution_deadlines_without_n
     paths = tuple(evidence.directory.iterdir())
     original_bytes = {path: path.read_bytes() for path in paths}
     expire_all_execution_deadlines(clock, original)
-    monkeypatch.setattr(runtime_module, "ModelChannelBacktestOwner", no_root_owner)
+    monkeypatch.setattr(factory_module, "ModelChannelBacktestOwner", no_root_owner)
 
     async def scenario() -> None:
         reader = recovery_for(evidence, clock, original)
@@ -183,10 +185,10 @@ def test_admission_without_original_cleanup_stays_held_after_expiry_and_reader_j
     )
     assert evidence.claim_admission(admission)
     clock.advance_ns(batch.deadline_utc_ns + 1)
-    monkeypatch.setattr(runtime_module, "ModelChannelBacktestOwner", no_root_owner)
+    monkeypatch.setattr(factory_module, "ModelChannelBacktestOwner", no_root_owner)
 
     async def scenario() -> None:
-        reader = LabBacktestRecovery(
+        reader = make_backtest_recovery(
             evidence,
             clock,
             batch_id=batch.batch_id,
@@ -194,7 +196,7 @@ def test_admission_without_original_cleanup_stays_held_after_expiry_and_reader_j
             deadline_ns=clock.monotonic_ns() + WAIT_NS,
             wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
         )
-        unread = LabBacktestRecovery(
+        unread = make_backtest_recovery(
             evidence,
             clock,
             batch_id=batch.batch_id,
@@ -243,7 +245,7 @@ def test_observer_can_leave_while_original_recovery_and_cleanup_are_retained(
         original_publish(self, artifact)
 
     monkeypatch.setattr(FileLabDiagnostics, "publish", held_publish)
-    monkeypatch.setattr(runtime_module, "ModelChannelBacktestOwner", no_root_owner)
+    monkeypatch.setattr(factory_module, "ModelChannelBacktestOwner", no_root_owner)
 
     async def scenario() -> None:
         reader = recovery_for(evidence, clock, original)
@@ -286,7 +288,7 @@ def test_completed_original_result_survives_same_quantum_caller_cancellation(
     evidence, clock, original = saved_lifecycle(tmp_path)
     expire_all_execution_deadlines(clock, original)
     original_recover = FileLabDiagnostics.recover
-    monkeypatch.setattr(runtime_module, "ModelChannelBacktestOwner", no_root_owner)
+    monkeypatch.setattr(factory_module, "ModelChannelBacktestOwner", no_root_owner)
 
     async def scenario() -> None:
         loop = asyncio.get_running_loop()
@@ -333,7 +335,7 @@ def test_failed_identical_publication_barrier_remains_visible_and_can_be_retried
         original_publish(self, artifact)
 
     monkeypatch.setattr(FileLabDiagnostics, "publish", fail_once)
-    monkeypatch.setattr(runtime_module, "ModelChannelBacktestOwner", no_root_owner)
+    monkeypatch.setattr(factory_module, "ModelChannelBacktestOwner", no_root_owner)
 
     async def scenario() -> None:
         failed = recovery_for(evidence, clock, original)
@@ -364,10 +366,10 @@ def test_missing_lifecycle_is_not_execution_and_reader_budget_is_independent(
     _spool, evidence = transport_storage(tmp_path)
     batch, clock = registered(), ManualClock(0)
     clock.advance_ns(batch.deadline_utc_ns + 1)
-    monkeypatch.setattr(runtime_module, "ModelChannelBacktestOwner", no_root_owner)
+    monkeypatch.setattr(factory_module, "ModelChannelBacktestOwner", no_root_owner)
 
     async def scenario() -> None:
-        reader = LabBacktestRecovery(
+        reader = make_backtest_recovery(
             evidence,
             clock,
             batch_id=batch.batch_id,

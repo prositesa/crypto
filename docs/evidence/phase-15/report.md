@@ -103,3 +103,6 @@ Independent source-building carrier codex/p15-trigger-2a0d: dc501685a1019fa85b90
 
 
 Shared study source now implements the distinct original RegisteredBatch subject, bounded sealed input and light result delivery on the existing BACKTEST task design. Exact native parser/DATA extractions preserve all Store/FULL/numerical algorithms. LAB compiles each original financial source once, then runs the existing measurements; completed source caches and numerical prefixes survive cancellation. SAME source review C0 and scoped static7 PASS; runtime and the real producer/Root transport join remain OPEN.
+
+
+The original Core model family is now composed with required runtime/recovery factory injection:15 owner files match a479 exactly and the two caller paths preserve all unrelated logic. SAME receiving source C0/static17 and101-module closure PASS; changed shared FD lifetimes still need actual Fin/Chronos/Backtest runtime safety. RetainedJob is unchanged and no LAB-to-sys imports remain. Higher Core production service attachment is still OPEN. Source605 receiving review separately found projection-cap bypasses on missing-source/exception paths; that wire remains CHANGES_REQUIRED during the single-owner bounded-prefix repair.

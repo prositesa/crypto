@@ -129,6 +129,13 @@ class OfficialBacktestOwner(Protocol):
     def close(self) -> ModelRetired | None: ...
 
 
+class RuntimeBacktestOwner(OfficialBacktestOwner, Protocol):
+    """Original transport port plus the runtime's actual local cleanup observation."""
+
+    @property
+    def disposal_ready(self) -> bool: ...
+
+
 @dataclass(frozen=True, slots=True)
 class BacktestDeadlines:
     deadline_ns: int

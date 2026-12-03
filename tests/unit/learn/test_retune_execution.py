@@ -36,7 +36,6 @@ from tests.unit.sys.service.test_backtest_channel import (
     ScriptedRoot,
     fixture_request,
 )
-from trader.learn.lab import runtime as runtime_module
 from trader.learn.lab.jobs import LabCoordinator
 from trader.learn.lab.model_channel import ChannelBudget
 from trader.learn.lab.process import (
@@ -64,6 +63,7 @@ from trader.learn.retune_execution import (
     stage_generated_retune,
 )
 from trader.store.repos.lab import LabRepository
+from trader.sys.service import lab_runtime as runtime_module
 from trader.sys.service import model_channel as channel
 from trader.sys.service.retained_job import RetainedJob
 from trader_domain.clock import NS_PER_MS, ManualClock
@@ -291,6 +291,7 @@ async def test_missing_persisted_recipe_refuses_before_runtime_admission(
             request=request,
             budget=ChannelBudget(CONTROL, STDERR, 3 * _WAIT_NS),
             wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            make_runtime=runtime_module.make_backtest_runtime,
         ):
             pytest.fail("missing original bytes must not admit a runtime")
     assert diagnostics.read_admission(run.batch.batch_id, request.job_sha256) is None
@@ -349,6 +350,7 @@ async def test_original_runtime_returns_durable_partial_and_preserves_unknown(
                 request=request,
                 budget=ChannelBudget(CONTROL, STDERR, 3 * _WAIT_NS),
                 wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                make_runtime=runtime_module.make_backtest_runtime,
             ) as native:
                 await native.run()
         await serving
@@ -377,6 +379,7 @@ async def test_original_runtime_returns_durable_partial_and_preserves_unknown(
                 request=request,
                 budget=ChannelBudget(CONTROL, STDERR, 3 * _WAIT_NS),
                 wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                make_runtime=runtime_module.make_backtest_runtime,
             ) as reopened:
                 recovered = await reopened.run()
             assert recovered.recovered
@@ -442,6 +445,7 @@ async def test_cancellation_settles_original_close_before_recipe_lifetime_ends(
             request=request,
             budget=ChannelBudget(CONTROL, STDERR, 3 * _WAIT_NS),
             wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            make_runtime=runtime_module.make_backtest_runtime,
         ) as native:
             observed.append(native)
             await native.run()
@@ -562,6 +566,7 @@ async def test_recovery_after_all_worker_deadlines_joins_before_actual_failure_a
         request=case.request,
         read_deadline_ns=read_deadline,
         wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        make_recovery=runtime_module.make_backtest_recovery,
     )
     assert result is not None
     assert result.failure_durable
@@ -601,6 +606,7 @@ async def test_recovery_none_requires_an_observed_empty_lifecycle(
                 request=request,
                 read_deadline_ns=deadline_ns,
                 wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                make_recovery=runtime_module.make_backtest_recovery,
             )
         assert any(isinstance(error, TimeoutError) for error in caught.value.causes)
         assert caught.value.result is None
@@ -617,6 +623,7 @@ async def test_recovery_none_requires_an_observed_empty_lifecycle(
                 request=request,
                 read_deadline_ns=deadline_ns,
                 wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                make_recovery=runtime_module.make_backtest_recovery,
             )
             is None
         )
@@ -652,6 +659,7 @@ async def test_recovery_held_admission_remains_unknown_after_the_original_reader
             request=request,
             read_deadline_ns=clock.monotonic_ns() + _WAIT_NS,
             wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            make_recovery=runtime_module.make_backtest_recovery,
         )
     held = [error for error in caught.value.causes if isinstance(error, LabAdmissionHeldError)]
     assert len(held) == 1
@@ -682,6 +690,7 @@ async def test_recovery_retains_original_data_when_the_supplied_recipe_binding_d
             request=external_request,
             read_deadline_ns=case.clock.monotonic_ns() + _WAIT_NS,
             wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            make_recovery=runtime_module.make_backtest_recovery,
         )
     assert any(isinstance(error, ValueError) for error in caught.value.causes)
     assert caught.value.result is not None
@@ -717,6 +726,7 @@ async def test_recovery_retries_the_original_failure_directory_barrier_before_cl
                 request=case.request,
                 read_deadline_ns=case.clock.monotonic_ns() + _WAIT_NS,
                 wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                make_recovery=runtime_module.make_backtest_recovery,
             )
     assert failure in caught.value.causes
     assert caught.value.result is not None
@@ -730,6 +740,7 @@ async def test_recovery_retries_the_original_failure_directory_barrier_before_cl
         request=case.request,
         read_deadline_ns=case.clock.monotonic_ns() + _WAIT_NS,
         wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+        make_recovery=runtime_module.make_backtest_recovery,
     )
     assert recovered is not None
     assert recovered.failure_durable
@@ -772,6 +783,7 @@ async def test_repeated_cancellation_retains_the_late_completed_result_after_act
             request=case.request,
             read_deadline_ns=read_deadline,
             wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            make_recovery=runtime_module.make_backtest_recovery,
         )
     )
     try:
@@ -828,6 +840,7 @@ async def test_recovery_keeps_independent_pool_cleanup_and_failure_publication_e
                 request=case.request,
                 read_deadline_ns=case.clock.monotonic_ns() + _WAIT_NS,
                 wait_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                make_recovery=runtime_module.make_backtest_recovery,
             )
     assert cleanup in caught.value.causes
     assert publication in caught.value.causes

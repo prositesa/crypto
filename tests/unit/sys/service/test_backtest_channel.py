@@ -32,8 +32,7 @@ from tests.unit.lab.test_lab_process import (
 )
 from tests.unit.lab.test_lab_spool import registered
 
-from trader.learn.lab import model_channel as core_channel
-from trader.learn.lab.model_channel import ChannelBudget, ModelChannelBacktestOwner
+from trader.learn.lab.model_channel import ChannelBudget
 from trader.learn.lab.process import (
     BacktestDeadlines,
     BacktestOwnerCloseError,
@@ -47,7 +46,9 @@ from trader.learn.lab.process import (
     immutable_recipe,
     open_registered_inputs,
 )
+from trader.sys.service import backtest_channel as core_channel
 from trader.sys.service import model_channel as channel
+from trader.sys.service.backtest_channel import ModelChannelBacktestOwner
 from trader_domain.clock import ManualClock
 from trader_domain.lab_worker import ResourceAdmission, WorkerRequest
 from trader_domain.news_sentiment import SentimentLabel, SentimentModel

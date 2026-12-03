@@ -1306,3 +1306,121 @@ def test_passive_public_report_copies_bounded_records_without_exception_payload(
     assert owner._timing_call(k, "operation", observer, "RETIRE_DATA", lambda: 8) == 8
     assert report == expected
     assert len(observer.records) == 2
+
+
+# --- P6S-22: the lead-only IMAGE update route before the first Part B release ----------------
+
+CONFIRMED_SV = "a" * 40
+IMAGE_SV = "b" * 40
+
+
+def _source_data(sv: str, record_format: str = "trader.sbox-bootstrap-release.v1") -> owner.Source:
+    """Closed record DATA only; the real hash checks run in --build-initial/--check-slot."""
+    record: dict[str, object] = {"format": record_format, "sv": sv, "source_head": sv}
+    return owner.Source(record, b"{}", b"archive", b"manifest")
+
+
+class _UpdateRoute:
+    """Synthetic STATE/IMAGE/slot DATA around the real _initial_state transitions."""
+
+    def __init__(
+        self,
+        monkeypatch: pytest.MonkeyPatch,
+        root: Path,
+        state: dict[str, object],
+        **origin: object,
+    ) -> None:
+        self.builds: list[tuple[str, ...]] = []
+        self.published: list[dict[str, object]] = []
+        self.image = origin.get("image", IMAGE_SV)
+        self.parent = origin.get("parent", "image")
+
+        def source(folder: Path) -> owner.Source:
+            if folder == owner.IMAGE:
+                return _source_data(str(self.image))
+            assert folder == root / CONFIRMED_SV
+            if self.parent == "missing":
+                raise FileNotFoundError("DATA slot record absent")
+            if self.parent == "part-b":
+                raise owner.SboxReleaseError("SBOX_ACTIVATION_SOURCE_REFUSED")
+            if self.parent == "damaged":
+                raise owner.SboxReleaseError("SBOX_ACTIVATION_SOURCE_DIFFERS")
+            return _source_data(CONFIRMED_SV)
+
+        def build(_kernel: object, argv: tuple[str, ...], *_args: object, **_kw: object) -> None:
+            self.builds.append(argv)
+            assert (root / argv[-1]).is_dir()
+
+        def publish(name: str, raw: bytes, mode: int = 0o400) -> None:
+            assert (name, mode) == ("STATE", 0o400)
+            self.published.append(json.loads(raw))
+
+        monkeypatch.setattr(owner, "ROOT", root)
+        monkeypatch.setattr(owner, "_read", lambda *_args: owner._canonical(state))
+        monkeypatch.setattr(owner, "_source", source)
+        monkeypatch.setattr(owner, "_owned_job", build)
+        monkeypatch.setattr(owner, "_atomic", publish)
+        self.transaction = owner.prepare(kernel(), timing=owner.Timing(1, 1, 1, 1))
+
+    def run(self) -> dict[str, object]:
+        self.transaction._initial_state()
+        return self.transaction.state
+
+
+def _confirmed_state(**changes: object) -> dict[str, object]:
+    return {"confirmed": CONFIRMED_SV, "previous": None, "pending": None, "tries": 0, **changes}
+
+
+def test_p6s22_newer_image_seeds_pending_through_the_existing_flip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    route = _UpdateRoute(monkeypatch, tmp_path, _confirmed_state())
+    expected = _confirmed_state(pending=IMAGE_SV)
+    assert route.run() == expected
+    assert route.published == [expected]
+    assert len(route.builds) == 1
+    assert route.builds[0][-2] == "--build-initial"
+    assert route.builds[0][-1].startswith(".staging-" + IMAGE_SV + "-")
+    assert (tmp_path / IMAGE_SV).is_dir()
+    assert not any(path.name.startswith(".staging-") for path in tmp_path.iterdir())
+
+
+def test_p6s22_an_existing_image_slot_is_reused_and_still_checked_by_select(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    (tmp_path / IMAGE_SV).mkdir()
+    route = _UpdateRoute(monkeypatch, tmp_path, _confirmed_state(previous="c" * 40))
+    assert route.run() == _confirmed_state(previous="c" * 40, pending=IMAGE_SV)
+    assert route.builds == []
+
+
+@pytest.mark.parametrize(
+    ("state", "origin"),
+    [
+        (_confirmed_state(), {"image": CONFIRMED_SV}),
+        (_confirmed_state(pending="c" * 40, tries=1), {}),
+        (_confirmed_state(confirmed=None, pending="c" * 40), {}),
+        (_confirmed_state(), {"parent": "missing"}),
+        (_confirmed_state(), {"parent": "part-b"}),
+    ],
+)
+def test_p6s22_route_leaves_state_alone_when_it_does_not_apply(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    state: dict[str, object],
+    origin: dict[str, object],
+) -> None:
+    route = _UpdateRoute(monkeypatch, tmp_path, state, **origin)
+    assert route.run() == state
+    assert route.published == []
+    assert route.builds == []
+
+
+def test_p6s22_a_damaged_confirmed_record_is_refused_not_bypassed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    route = _UpdateRoute(monkeypatch, tmp_path, _confirmed_state(), parent="damaged")
+    with pytest.raises(owner.SboxReleaseError, match="SBOX_ACTIVATION_SOURCE_DIFFERS"):
+        route.run()
+    assert route.published == []
+    assert route.builds == []

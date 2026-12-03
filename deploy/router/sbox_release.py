@@ -4,8 +4,12 @@
 
 The protected IMAGE archive is initial source eligibility, never confirmation.
 Only actual installed runtime, native owned SBOX_UID health and actual WEB_UID TLS health
-can confirm STATE. Existing confirmed releases are not auto-upgraded by an IMAGE
-change: later install/manual rollback stays with the SI4.13 token/judge owner.
+can confirm STATE. P6S-22 (the lead-only update route before GO LIVE): while the confirmed
+slot is itself IMAGE-seeded, a newer read-only IMAGE whose sv differs seeds pending through
+the same pending/tries flip, with the same hash-checked build, slot check, start check and
+fallback to the confirmed slot. A failed newer IMAGE falls back and is tried again only at
+the next container start. A confirmed slot of another origin (the first Part B release) ends
+this route; later install/manual rollback stays with the SI4.13 token/judge owner.
 """
 
 from __future__ import annotations
@@ -1334,33 +1338,62 @@ class Activation:
             if (ROOT / "current").exists() or (ROOT / "current").is_symlink():
                 raise SboxReleaseError("SBOX_ACTIVATION_STATE_MISSING") from None
             source = _source(IMAGE)
-            target = ROOT / source.sv
-            if not target.exists():
-                stage = ".staging-" + source.sv + "-" + secrets.token_hex(16)
-                (ROOT / stage).mkdir(mode=0o755)
-                _owned_job(
-                    self.kernel,
-                    (
-                        str(PYTHON),
-                        "-I",
-                        "-B",
-                        str(LIB / "sbox_release.py"),
-                        "--build-initial",
-                        stage,
-                    ),
-                    self._operation_deadline(
-                        "build", (build_started := self.kernel.NativeClock.mono_ns())
-                    ),
-                    self._retire_budget_ms,
-                    owner=self,
-                    timing_stage="BUILD_INITIAL",
-                    timing_started=build_started,
-                    cancelled=self.is_cancelled,
-                )
-                Path(ROOT / stage).rename(target)
-                _sync(ROOT)
+            self._image_slot(source)
             self.state = {"confirmed": None, "previous": None, "pending": source.sv, "tries": 0}
             _atomic("STATE", _canonical(self.state))
+        else:
+            self._image_update()
+
+    def _image_slot(self, source: Source) -> None:
+        """Build the IMAGE source's slot once (the hash-checked --build-initial job)."""
+        target = ROOT / source.sv
+        if target.exists():
+            return
+        stage = ".staging-" + source.sv + "-" + secrets.token_hex(16)
+        (ROOT / stage).mkdir(mode=0o755)
+        _owned_job(
+            self.kernel,
+            (
+                str(PYTHON),
+                "-I",
+                "-B",
+                str(LIB / "sbox_release.py"),
+                "--build-initial",
+                stage,
+            ),
+            self._operation_deadline("build", (build_started := self.kernel.NativeClock.mono_ns())),
+            self._retire_budget_ms,
+            owner=self,
+            timing_stage="BUILD_INITIAL",
+            timing_started=build_started,
+            cancelled=self.is_cancelled,
+        )
+        Path(ROOT / stage).rename(target)
+        _sync(ROOT)
+
+    def _image_update(self) -> None:
+        """P6S-22: a newer IMAGE seeds pending while the confirmed slot is IMAGE-seeded."""
+        confirmed = self.state["confirmed"]
+        if self.state["pending"] is not None or type(confirmed) is not str:
+            return
+        source = _source(IMAGE)
+        if source.sv == confirmed:
+            return
+        try:
+            parent = _source(ROOT / confirmed)
+        except FileNotFoundError:
+            return  # The confirmed slot carries no IMAGE record: the route has ended.
+        except SboxReleaseError as error:
+            if str(error) != "SBOX_ACTIVATION_SOURCE_REFUSED":
+                raise
+            return  # Another release format (Part B) is confirmed: the route has ended.
+        if parent.sv != confirmed:
+            raise SboxReleaseError("SBOX_ACTIVATION_SLOT_SOURCE_DIFFERS")
+        self._image_slot(source)
+        # The existing flip: _select_slot checks and starts pending once (tries=1); only a
+        # confirmed start replaces confirmed, otherwise the next start falls back to it.
+        self.state = {**self.state, "pending": source.sv, "tries": 0}
+        _atomic("STATE", _canonical(self.state))
 
     def _select_slot(self) -> None:
         pending = self.state["pending"]

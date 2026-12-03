@@ -381,3 +381,70 @@ def test_factory_failure_or_original_immutable_deadline_rolls_back_without_censu
             assert audit_head(restarted, clock) == before
     finally:
         restarted.close()
+
+
+def test_actual_document_validation_expiring_original_budget_rolls_back_and_reopens(
+    lab_owner: WriterThread,
+    data_dir: Path,
+    clock: ManualClock,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deadline = clock.monotonic_ns() + 1
+
+    def check_budget() -> None:
+        if clock.monotonic_ns() >= deadline:
+            raise TimeoutError("original document validation deadline")
+
+    repository = LabRepository(lab_owner, check_budget=check_budget)
+    registered = repository.register(with_source())
+    add_original_research(repository, registered)
+    original_keys = repository.trial_keys()
+    before = audit_head(lab_owner, clock)
+    require_inputs = BatchResultDocument.require_inputs
+    validated: list[BatchResultDocument] = []
+    produced: list[BatchResultDocument] = []
+
+    def actual_validation(
+        self: BatchResultDocument,
+        *,
+        batch_id: str,
+        source: RegistrationSource | None,
+        outcomes: tuple[TrialOutcome, ...],
+    ) -> None:
+        require_inputs(self, batch_id=batch_id, source=source, outcomes=outcomes)
+        validated.append(self)
+        clock.advance_ns(deadline - clock.monotonic_ns())
+
+    def complete(
+        *,
+        batch: RegisteredBatch,
+        outcomes: tuple[TrialOutcome, ...],
+        metrics: tuple[CoreMetric, ...],
+        reports: tuple[ReportRecord, ...],
+        pbo: PboEstimate | None,
+    ) -> BatchResultDocument:
+        assert len(reports) == 1
+        assert pbo is None
+        document = result_document(batch, outcomes, metrics)
+        produced.append(document)
+        return document
+
+    monkeypatch.setattr(BatchResultDocument, "require_inputs", actual_validation)
+    with pytest.raises(TimeoutError, match="original document validation deadline"):
+        repository.ingest(registered.batch_id, outcomes(), result_completion=complete)
+    assert len(validated) == 1
+    assert produced == validated
+    assert repository.get(registered.batch_id).result is None
+    assert repository.trial_keys() == original_keys
+    assert audit_head(lab_owner, clock) == before
+    lab_owner.close()
+    restarted = WriterThread(
+        core_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        recovered = LabRepository(restarted, check_budget=check_budget)
+        assert recovered.get(registered.batch_id).result is None
+        assert recovered.trial_keys() == original_keys
+        assert audit_head(restarted, clock) == before
+    finally:
+        restarted.close()

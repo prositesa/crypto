@@ -795,6 +795,7 @@ class LabRepository:
                     )
                     self._check_budget()
                     _require_result_document(batch_id, batch.source, ordered, document)
+                    self._check_budget()
                 total = metrics[0].global_trials
                 result = IngestResult(
                     batch_id=batch_id,

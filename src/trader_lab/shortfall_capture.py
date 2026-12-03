@@ -21,6 +21,8 @@ from trader_domain.replay_merge import OrderKey
 from trader_domain.risk_intent import TradeIntent
 from trader_domain.risk_records import content_hash
 from trader_domain.venue_core import CoreAlgo, CoreOrder
+from trader_domain.venue_data import core_request_data
+from trader_domain.venue_models import OrderRequest
 from trader_domain.venues import margin_model_of
 from trader_lab.episode_source import EpisodeAcceptedSource
 from trader_lab.finance import ReferenceFinanceSnapshot
@@ -122,7 +124,8 @@ def _exit_price(
         if row.error_type is None
         and row.native_order is not None
         and row.native_order.order_id == order.order_id
-        and row.request == order.request
+        and isinstance(row.request, OrderRequest)
+        and core_request_data(row.request) == order.request
         and row.decision.produced.state.profile is snapshot.profile
         and row.decision.produced.state.entry_order_id == original.order_id
         and row.decision.produced.state.entry.intent.intent_id == original.original.intent_id

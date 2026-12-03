@@ -22,6 +22,27 @@ from trader_lab.runner import RunnerCancelledError, RunnerDeadlineError
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from trader_lab.finance import ReferenceFinanceSnapshot
+    from trader_lab.runner import KernelResult
+
+
+def _assert_completed_native_prefix(
+    result: KernelResult, original: ReferenceFinanceSnapshot
+) -> None:
+    assert result.answer.verdict == original.accepted[0].verdict
+    assert result.answer.approval == original.accepted[0].approval
+    assert result.execution_gap is not None
+    assert result.financial is not None
+    assert result.financial.engine.orders == original.engine.orders
+    assert result.financial.engine.fills == ()
+    assert result.financial.engine.quantity == 0
+    assert result.financial.episode_entries == original.episode_entries
+    assert original.accepted[0].dispatch is result.dispatch
+    assert original.accepted[0].dispatch is not None
+    assert original.accepted[0].dispatch.request.envelope is not None
+    assert original.engine.orders[0].request.envelope is None
+    assert original.engine.orders[0].status is OrderStatus.NEW
+
 
 @pytest.mark.parametrize("stop", ["cancel", "deadline"])
 @pytest.mark.parametrize("boundary", ["before-base", "after-base", "after-stress"])
@@ -80,15 +101,7 @@ def test_source_checkpoint_keeps_real_stop_current_kernel_and_native_prefix(
     assert tuple(result.profile for result in caught.value.completed) == expected
     for result in caught.value.completed:
         original = next(row for row in snapshots if row.profile is result.profile)
-        assert result.answer.verdict == original.accepted[0].verdict
-        assert result.answer.approval == original.accepted[0].approval
-        assert result.execution_gap is not None
-        assert result.financial is not None
-        assert result.financial.engine.orders == original.engine.orders
-        assert result.financial.engine.fills == ()
-        assert result.financial.engine.quantity == 0
-        assert result.financial.episode_entries == original.episode_entries
-        assert original.engine.orders[0].status is OrderStatus.NEW
+        _assert_completed_native_prefix(result, original)
     if boundary == "before-base":
         assert snapshots[0].accepted == ()
         assert snapshots[0].engine.orders == ()

@@ -121,6 +121,7 @@ from trader_domain.venue_core import (
     MarketFrame,
     VenueCore,
 )
+from trader_domain.venue_data import core_request_data
 from trader_domain.venue_models import AlgoType, CancelRequest, OrderRequest, OrderStore
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey, VenueId
@@ -290,6 +291,7 @@ class AcceptedRiskOriginal:
     instrument: Annotated[
         InstrumentRiskSpec | None, Field(exclude_if=lambda value: value is None)
     ] = None
+    dispatch: Annotated[DispatchPlan | None, Field(exclude_if=lambda value: value is None)] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -1273,7 +1275,7 @@ class ReferenceFinance:
             self._engine_call(
                 row,
                 "CONDITIONAL",
-                partial(row.engine.conditional, plan.protection.stop),
+                partial(row.engine.conditional, core_request_data(plan.protection.stop)),
                 source_ref=plan.protection.stop.client_id,
                 ready_cut_ns=self.clock.now_utc_ns(),
             )
@@ -1539,7 +1541,7 @@ class ReferenceFinance:
                 self._engine_call(
                     row,
                     "MATCHED_FILL",
-                    partial(row.engine.book_matched, pending.request, matched),
+                    partial(row.engine.book_matched, core_request_data(pending.request), matched),
                     source_ref=matched.match_ref,
                     original_time_ns=matched.match_ns,
                     modeled=True,
@@ -1549,7 +1551,9 @@ class ReferenceFinance:
                 self._engine_call(
                     row,
                     "MATCHED_TERMINAL",
-                    partial(row.engine.book_matched_terminal, pending.request, ended),
+                    partial(
+                        row.engine.book_matched_terminal, core_request_data(pending.request), ended
+                    ),
                     source_ref=ended.end_ref,
                     original_time_ns=ended.end_ns,
                     modeled=True,
@@ -1572,7 +1576,8 @@ class ReferenceFinance:
             if execution.native_order is not None
             and execution.native_order.order_id == order.order_id
             and execution.native_order.request == order.request
-            and execution.request == order.request
+            and isinstance(execution.request, OrderRequest)
+            and core_request_data(execution.request) == order.request
         )
         if len(entries) + len(managed) != 1:
             raise ValueError("ORIGINAL_NATIVE_ORDER_FINANCIAL_SOURCE_UNAVAILABLE")
@@ -1647,7 +1652,9 @@ class ReferenceFinance:
                 state=WorkingEntryState.WORKING,
             )
             for item in row.pending_matches
-            if not any(order.request == item.request for order in core.orders.values())
+            if not any(
+                order.request == core_request_data(item.request) for order in core.orders.values()
+            )
         )
         posted = max(Decimal(0), core.collateral) if positions or pending else Decimal(0)
         margin = _amount(Fraction(core.wallet) + Fraction(core.unrealized(mark)))
@@ -2017,10 +2024,17 @@ class ReferenceFinance:
             raise ValueError("ORIGINAL_MANAGEMENT_HELD_STATE_JOIN_UNAVAILABLE")
         return row, entry
 
+    @staticmethod
+    def _entry_request(source: AcceptedRiskOriginal) -> OrderRequest:
+        """Read actual accepted authority; native DATA cannot reconstruct it."""
+        if source.dispatch is None:
+            raise ValueError("ORIGINAL_MANAGEMENT_ENTRY_DISPATCH_UNAVAILABLE")
+        return source.dispatch.request
+
     def management_order(self, decision: ManagementRiskDecision) -> OrderRequest:
         """Use the one owner planner with the actual original native entry operands."""
         source = decision.produced.state
-        original = self._branches[source.profile].engine.orders[source.entry_order_id].request
+        original = self._entry_request(source.entry)
         return plan_management_order(
             original_request=original,
             intent=decision.produced.intent,
@@ -2033,7 +2047,7 @@ class ReferenceFinance:
     def management_entry_cancel(self, decision: ManagementRiskDecision) -> CancelRequest:
         """Use the owner planner; CancelRequest has no envelope or synthetic authority."""
         source = decision.produced.state
-        original = self._branches[source.profile].engine.orders[source.entry_order_id].request
+        original = self._entry_request(source.entry)
         return plan_management_entry_cancel(
             original_request=original,
             intent=decision.produced.intent,
@@ -2067,16 +2081,20 @@ class ReferenceFinance:
             )
         )
         native, error_type, entry = None, None, None
+        data_request: OrderRequest | None = None
         try:
             checkpoint()
             row, entry = self._management_target(decision, request)
+            if isinstance(request, CancelRequest):
+                operation = partial(row.engine.cancel, entry.order_id)
+            else:
+                data_request = core_request_data(request)
+                operation = partial(row.engine.accept, data_request)
             row.current_event = decision.event
             native = self._engine_call(
                 row,
                 "MANAGEMENT",
-                partial(row.engine.cancel, entry.order_id)
-                if isinstance(request, CancelRequest)
-                else partial(row.engine.accept, request),
+                operation,
                 source_ref=decision.produced.intent.trigger_ref,
                 ready_cut_ns=None
                 if isinstance(request, CancelRequest)
@@ -2092,7 +2110,8 @@ class ReferenceFinance:
                     for order in row.engine.own_orders()
                     if (
                         isinstance(request, OrderRequest)
-                        and order.request == request
+                        and data_request is not None
+                        and order.request == data_request
                         and order.request.client_id == request.client_id
                     )
                     or (
@@ -2137,6 +2156,7 @@ class ReferenceFinance:
             answer.verdict,
             approval,
             instruments[0],
+            dispatch,
         )
         row.accepted.append(source)
         row.active_day = inputs.now_utc_ns // _DAY_NS
@@ -2148,7 +2168,7 @@ class ReferenceFinance:
         order = self._engine_call(
             row,
             "ENTRY_ACCEPT",
-            partial(row.engine.accept, dispatch.request),
+            partial(row.engine.accept, core_request_data(dispatch.request)),
             source_ref=dispatch.request.client_id,
             ready_cut_ns=self.clock.now_utc_ns(),
         )

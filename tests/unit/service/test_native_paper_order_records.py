@@ -3252,6 +3252,9 @@ async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
     case.peer_emitting[0] = True
     clock = case.paper.owner.clock
     cutoff = clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    # DIAG-ONLY (non-qualifying): which resumed reception this bounded wait spends its time on.
+    resume_started = clock.monotonic_ns()
+    missing = {"mark": 0, "top": 0, "canaries": 0}
     while True:
         mark, top = _published_receptions(chain, source)
         current_links = links.link_facts()
@@ -3260,6 +3263,11 @@ async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
             and (previous is None or received > previous)
             for name, previous in before_canaries.items()
         )
+        mark_new = mark is not None and (mark_before is None or mark > mark_before)
+        top_new = top is not None and (top_before is None or top > top_before)
+        missing["mark"] += not mark_new
+        missing["top"] += not top_new
+        missing["canaries"] += not canaries_arrived
         if (
             mark is not None
             and top is not None
@@ -3267,6 +3275,14 @@ async def _resume_declared_peer(chain: _ControlledManualChain) -> None:
             and (top_before is None or top > top_before)
             and canaries_arrived
         ):
+            sys.stdout.write(
+                "DIAG_RESUMED_PEER_WAIT "
+                + json.dumps(
+                    {"elapsed_ns": clock.monotonic_ns() - resume_started, "missing": missing},
+                    sort_keys=True,
+                )
+                + "\n"
+            )
             return
         assert clock.monotonic_ns() < cutoff, (
             "the resumed peer published no new mark, top and canaries"

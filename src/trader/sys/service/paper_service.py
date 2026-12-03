@@ -68,6 +68,7 @@ if TYPE_CHECKING:
     from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
     from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_entry_used import EntryUsedReceiver, EntryUsedReplayNeeded
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
@@ -100,6 +101,7 @@ class _Inputs:
     loop: asyncio.AbstractEventLoop
     ai_health: AiHealthPort
     authorities: AuthoritySource | None
+    entry_used_receiver: EntryUsedReceiver[object] | None = None
 
 
 def _transport_current(transport: HttpTransport, clock: SystemClock) -> None:
@@ -163,6 +165,7 @@ class NativePaperService:
         keys: tuple[InstrumentKey, ...],
         ai_health: AiHealthPort | None = None,
         authorities: AuthoritySource | None = None,
+        entry_used_receiver: EntryUsedReceiver[object] | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -198,6 +201,7 @@ class NativePaperService:
             asyncio.get_running_loop(),
             UnknownAiHealth() if ai_health is None else ai_health,
             authorities,
+            entry_used_receiver,
         )
         self._configuration = _borrowed_configuration(self._inputs)
         self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
@@ -434,6 +438,11 @@ class NativePaperService:
             return None
         return owner.state()
 
+    @property
+    def entry_used_replay_needed(self) -> EntryUsedReplayNeeded | None:
+        """SAME active actor's recovery DATA; absence/disablement is no Core FULL proof."""
+        return _required_service_execution(self).entry_used_replay_needed
+
     async def start_execution(self) -> None:
         """Start the SAME native Hub and actual paired MARKET before admission."""
         owner = _required_service_execution(self)
@@ -613,6 +622,7 @@ def _service_quote_inputs(
         market.hub,
         authorities=inputs.authorities,
         management=management,
+        entry_used_receiver=inputs.entry_used_receiver,
     )
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
     return runtime

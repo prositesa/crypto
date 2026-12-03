@@ -17,6 +17,7 @@ from typing import TYPE_CHECKING
 from trader.risk.memory_store import InvalidCommit, _model
 from trader.risk.paper_prepared import NativePaperPreparedEntry, _prepared_capture
 from trader.risk.prepared import EntryCommitted
+from trader.sys.service.paper_entry_used import current_entry_used
 from trader_domain.risk_codes import RiskCode
 from trader_domain.risk_verdict import ApprovedOrderIntent
 
@@ -27,6 +28,7 @@ if TYPE_CHECKING:
     from trader.risk.engine import RiskEngine
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+    from trader.sys.service.paper_entry_used import EntryUsedCompletion
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.risk_intent import TradeIntent
@@ -54,6 +56,12 @@ class NativePaperAdmittedEntry:
 
     def __init__(self, lease: _AdmissionLease) -> None:
         self._lease: _AdmissionLease | None = lease
+        self._completion: EntryUsedCompletion | None = None
+
+    @property
+    def completion(self) -> EntryUsedCompletion | None:
+        """Immutable returned ENTRY DATA; valid after the admission view retires."""
+        return self._completion
 
     @property
     def approval(self) -> ApprovedOrderIntent | None:
@@ -93,6 +101,7 @@ class NativePaperAdmittedEntry:
         )
         if type(result) is not EntryCommitted:
             raise InvalidCommit("PAPER_ADMISSION_ORIGINAL_ENTRY_RESULT_REQUIRED")
+        self._completion = current_entry_used()
         return None
 
 

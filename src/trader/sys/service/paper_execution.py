@@ -34,6 +34,13 @@ from trader.sys.service.management_runtime import NativeManagementBusyError
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+from trader.sys.service.paper_entry_used import (
+    EntryUsedCell,
+    EntryUsedReplayNeeded,
+    observe_entry_used_task,
+    observe_financial,
+    run_entry_used_request,
+)
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -64,6 +71,7 @@ if TYPE_CHECKING:
     from trader.risk.inputs import AuthoritySource
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_entry_used import EntryUsedReceiver
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
@@ -201,7 +209,7 @@ class NativePaperExecution:
     _startup: asyncio.Task[None] | None
     _recovery: asyncio.Task[tuple[ExecutionReport, ...]] | None
 
-    def __init__(
+    def __init__(  # noqa: PLR0913 -- Original owner graph plus optional actual auxiliary receiver.
         self,
         runtime: NativePaperRuntime,
         preview: NativePaperInputs,
@@ -211,6 +219,7 @@ class NativePaperExecution:
         *,
         authorities: AuthoritySource | None = None,
         management: NativeManagementRuntime | None = None,
+        entry_used_receiver: EntryUsedReceiver[object] | None = None,
     ) -> None:
         parts = _selected_parts(preview)
         # Composition joins, checked once: the SAME runtime, Source, clock and Hub.
@@ -235,7 +244,7 @@ class NativePaperExecution:
             or management._manager._risk is not preview.risk  # noqa: SLF001 -- Same actual Risk, never a substitute.
         ):
             raise NativePaperExecutionUnavailable("PAPER_MANAGEMENT_SAME_NATIVE_OWNERS_REQUIRED")
-        self._management = management
+        self._management, self._entry_used_receiver = management, entry_used_receiver
         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
         self._loop = asyncio.get_running_loop()
         self._clock, self._keys = parts.clock, parts.keys
@@ -271,8 +280,19 @@ class NativePaperExecution:
             authorities=authorities,
             retained_requests=self._requests,
         )
+        self._entry_used_replay_needed: EntryUsedReplayNeeded | None = (
+            None
+            if entry_used_receiver is None
+            else EntryUsedReplayNeeded(
+                self._plans._owned().scope,  # noqa: SLF001 -- SAME original PAPER namespace.
+                None,
+            )
+        )
         publication = NativePaperEntryPublication(
-            runtime=runtime, risk=preview.risk, plans=self._plans
+            runtime=runtime,
+            risk=preview.risk,
+            plans=self._plans,
+            entry_used_receiver=entry_used_receiver,
         )
         self._admission = NativePaperEntryAdmission(
             runtime=runtime, risk=preview.risk, publication=publication
@@ -624,6 +644,9 @@ class NativePaperExecution:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE")
 
     async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:
+        receiver = self._entry_used_receiver
+        if receiver is not None:
+            return await self._retain_entry_used(operation, receiver)
         requests = self._requests
         task = self._loop.create_task(operation)
         requests.add(task)
@@ -641,6 +664,48 @@ class NativePaperExecution:
         else:
             requests.discard(task)
             return result
+
+    async def _retain_entry_used[T](
+        self, operation: Coroutine[object, object, T], receiver: EntryUsedReceiver[object]
+    ) -> T:
+        # This is the existing request Task creation point, BEFORE admission.
+        # There is no child Task around a prepared loan or repository commit.
+        requests = self._requests
+        financial: asyncio.Future[T] = self._loop.create_future()
+        financial.add_done_callback(observe_financial)
+        cell = EntryUsedCell(financial, receiver, self._clock)
+        task = self._loop.create_task(run_entry_used_request(operation, cell))
+        requests.add(task)
+        task.add_done_callback(
+            lambda done: observe_entry_used_task(
+                done, cell, requests, operation, self._record_entry_used_debt
+            )
+        )
+        try:
+            result = await asyncio.shield(financial)
+        except asyncio.CancelledError:
+            # The SAME request/cell owns financial and auxiliary completion.
+            raise
+        except BaseException:
+            cell.observed = True
+            if task.done():
+                requests.discard(task)
+            raise
+        else:
+            cell.observed = True
+            if task.done():
+                requests.discard(task)
+            return result
+
+    @property
+    def entry_used_replay_needed(self) -> EntryUsedReplayNeeded | None:
+        """Detached recovery DATA, never readiness or a CoreAudit acknowledgment."""
+        return self._entry_used_replay_needed
+
+    def _record_entry_used_debt(self, error: BaseException) -> None:
+        frontier = self._entry_used_replay_needed
+        if frontier is not None:
+            self._entry_used_replay_needed = EntryUsedReplayNeeded(frontier.scope, error)
 
     async def submit(
         self,
@@ -803,7 +868,18 @@ class NativePaperExecution:
             outcomes = await asyncio.gather(
                 *(asyncio.shield(task) for task in tasks), return_exceptions=True
             )
-            errors.extend(value for value in outcomes if isinstance(value, BaseException))
+            for value in outcomes:
+                if isinstance(value, EntryUsedCell):
+                    # Idempotent original receiver replay uses the SAME deadline;
+                    # only its actual receipt permits releasing this cell.
+                    if value.debt and not value.observed:
+                        await value.deliver()
+                    errors.extend(value.errors)
+                    debt_error = value.retry_error or value.error
+                    if debt_error is not None:
+                        self._record_entry_used_debt(debt_error)
+                elif isinstance(value, BaseException):
+                    errors.append(value)
         # A request observer can finish while its Source still owns a retained
         # MARKET/receiver child. Drain the physical owner even with no request
         # Tasks left in this facade.
@@ -815,6 +891,13 @@ class NativePaperExecution:
                     "PAPER execution physical retirement held", [*errors, failure]
                 ) from None
             raise
+        frontier = self._entry_used_replay_needed
+        if (
+            frontier is not None
+            and frontier.last_error is not None
+            and all(frontier.last_error is not error for error in errors)
+        ):
+            errors.append(frontier.last_error)
         requests.clear()
         self._admission.close()
         self._settings.close()

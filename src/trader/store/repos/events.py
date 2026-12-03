@@ -15,6 +15,8 @@ from trader_domain.financial_job_scope import once_by_bytes_detached
 from trader_domain.risk_records import JsonObject, canonical_json, plain_object
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from trader.store.connection import ReaderConnection, WriterConnection
     from trader.store.writer_thread import WriterThread
 
@@ -112,7 +114,12 @@ class Outbox:
         return self.owner.call(read)
 
     def acknowledge(
-        self, consumer: str, *, through: int, expected_revision: int | None
+        self,
+        consumer: str,
+        *,
+        through: int,
+        expected_revision: int | None,
+        before_commit: Callable[[], None] | None = None,
     ) -> tuple[int, int]:
         if type(consumer) is not str or not consumer or len(consumer) > MAX_CONSUMER_LENGTH:
             raise ValueError("consumer identity refused")
@@ -126,10 +133,18 @@ class Outbox:
         ):
             raise ValueError("cursor bounds refused")
 
+        def checkpoint() -> None:
+            # Optional pure synchronous owner check. None preserves the legacy
+            # transaction/CAS/replay semantics for every existing consumer.
+            if before_commit is not None:
+                before_commit()
+
         def write(writer: WriterConnection) -> tuple[int, int]:
+            checkpoint()
             with writer.transaction():
                 previous = self.cursor(consumer)
                 if previous is not None and previous[0] == through:
+                    checkpoint()
                     return previous
                 if (previous is None and expected_revision is not None) or (
                     previous is not None and previous[1] != expected_revision
@@ -174,6 +189,7 @@ class Outbox:
                     )
                     if result.rowcount != 1:
                         raise RepositoryConflictError("CURSOR_CAS_LOST")
+                checkpoint()
                 return through, revision
 
         return self.owner.call(write)

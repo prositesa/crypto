@@ -128,6 +128,7 @@ from trader.store.repos.base import (
 )
 from trader.store.repos.events import Outbox, OutboxEvent, read_events
 from trader.store.repos.models import PaperFillRow, PaperOrderRow
+from trader.store.repos.paper_entry_used import EntryUsedSourcePage, read_entry_used_page
 from trader.store.repos.paper_financial import FINANCIAL_EVENT_KIND, PaperFinancialRepository
 from trader.store.repos.paper_risk import (
     PAPER_CONFIGURATION_EVENT_KIND,
@@ -694,6 +695,9 @@ def _native_primary_query_value(
     )
 
 
+_ENTRY_USED_CONSUMER: Final = "learn.entry-used.v1"
+
+
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
@@ -800,6 +804,68 @@ class PaperRepository:
                 )
 
         return check
+
+    async def entry_used_cursor(self, *, deadline_ns: int) -> tuple[int, int] | None:
+        """Read the original consumer cursor off-loop under its immutable read horizon."""
+        owner, outbox = self.owner, self.outbox
+
+        def read(writer: WriterConnection) -> tuple[int, int] | None:
+            with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+                if (
+                    self.owner is not owner
+                    or self.outbox is not outbox
+                    or outbox.owner is not owner
+                    or writer.transaction_active
+                ):
+                    raise RepositoryConflictError("PAPER_ENTRY_USED_ORIGINAL_OUTBOX_REQUIRED")
+                return outbox.cursor(_ENTRY_USED_CONSUMER)
+
+        return await owner.run(read)
+
+    async def entry_used_acknowledge(
+        self, *, through: int, expected_revision: int | None, deadline_ns: int
+    ) -> tuple[int, int]:
+        """ONE original metadata ACK FULL; cancellation can leave a committed cursor.
+
+        Recovery reads that cursor under a fresh recovery operation's horizon.
+        No post-COMMIT time check turns an actual completed ACK into refusal.
+        This is source-consumption metadata, never financial/Core FULL proof.
+        """
+        owner, outbox = self.owner, self.outbox
+
+        def write(writer: WriterConnection) -> tuple[int, int]:
+            check = self._primary_read_check(writer, deadline_ns)
+            if (
+                self.owner is not owner
+                or self.outbox is not outbox
+                or outbox.owner is not owner
+                or writer.transaction_active
+            ):
+                raise RepositoryConflictError("PAPER_ENTRY_USED_ORIGINAL_OUTBOX_REQUIRED")
+            # read_budget is deliberately absent: it denies every transaction
+            # and write. The original ACK owns its sole FULL/CAS/rollback.
+            return outbox.acknowledge(
+                _ENTRY_USED_CONSUMER,
+                through=through,
+                expected_revision=expected_revision,
+                before_commit=check,
+            )
+
+        return await owner.run(write)
+
+    async def entry_used_page(
+        self, *, after_sequence: int, limit: int, deadline_ns: int
+    ) -> EntryUsedSourcePage:
+        """One bounded original PAPER prefix; no Core cursor/receipt or financial permission."""
+        owner = self.owner
+
+        def read(writer: WriterConnection) -> EntryUsedSourcePage:
+            with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+                if self.owner is not owner or writer.transaction_active:
+                    raise RepositoryConflictError("PAPER_ENTRY_USED_COMMITTED_SOURCE_REQUIRED")
+                return read_entry_used_page(writer, after_sequence=after_sequence, limit=limit)
+
+        return await owner.run(read)
 
     async def native_flat_history(self, *, deadline_ns: int | None = None) -> _NativeFlatHistory:
         """ONE actual same-Writer startup census, without blocking the caller loop."""
@@ -2432,6 +2498,11 @@ class PaperRepository:
                     risk_json=raw.decode("ascii"),
                     risk_payload_sha256=sha256(raw).hexdigest(),
                     risk_audit_sequences=(),
+                    entry_risk_record_hash=(
+                        work.entry(caller=False).capture.known.records[-1].record_hash
+                        if work._kind is NativePaperWorkKind.ENTRY
+                        else None
+                    ),
                     dispatch_previous_sha256=None,
                     dispatch_json=(
                         canonical_bytes(work.entry(caller=False).data.record.body()).decode("ascii")

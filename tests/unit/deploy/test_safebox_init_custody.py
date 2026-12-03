@@ -34,11 +34,8 @@ def canonical(value: object) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":")).encode("ascii")
 
 
-GENUINE = {
-    "bench": {"container": "trader-workshop", "key": "2b" * 32},
-    "sbgk": {"container": "trader-sbox", "key": "1a" * 32},
-}
-PINS = canonical({"format": 1, "pins": GENUINE, "seq": 1})
+# The fixed PA-1 table Root's publish_init_pins writes; sbgk/bench rows are Part B (refused).
+PINS = canonical({"format": 1, "pins": {}, "seq": 1})
 BASIS = canonical(
     {"files": {}, "format": "trader.sbox-bootstrap-source.v1", "source_bytes": 0, "source_files": 0}
 )

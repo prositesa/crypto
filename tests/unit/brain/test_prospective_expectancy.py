@@ -12,7 +12,7 @@ from decimal import Decimal
 from fractions import Fraction
 
 import pytest
-from pydantic import ValidationError
+from pydantic import BaseModel, ValidationError
 
 from tests.unit.lab import make_job
 from tests.unit.lab.test_lab_financial_document import episode
@@ -181,17 +181,22 @@ def closure(
     )
 
 
+def _native_fields(value: BaseModel) -> dict[str, object]:
+    """Preserve original strict dataclass values during validated fixture construction."""
+    return {name: getattr(value, name) for name in type(value).model_fields}
+
+
 def filled_record(original: OriginalCaseJob) -> FinancialEpisodeRecord:
     base = episode()
     risk = OriginalRiskUnitCandidate.model_validate(
         {
-            **base.original_risk.original.model_dump(),
+            **_native_fields(base.original_risk.original),
             "job_sha256": original.job.digest(),
             "approved_quantity": D(2),
         }
     )
     filled = FilledOriginalRiskUnitCandidate.model_validate(
-        {**base.original_risk.model_dump(), "original": risk}
+        {**_native_fields(base.original_risk), "original": risk}
     )
     newly_known = {
         FinancialEpisodeMissing.FEE_SOURCE_REFERENCE,
@@ -202,7 +207,7 @@ def filled_record(original: OriginalCaseJob) -> FinancialEpisodeRecord:
     }
     document = LabFinancialEpisodeDocument.model_validate(
         {
-            **base.model_dump(),
+            **_native_fields(base),
             "job": original.job,
             "original_risk": filled,
             "fee_source_ref": "fee:posted-original",

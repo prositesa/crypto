@@ -115,7 +115,89 @@ def _is_none(node: ast.expr | None) -> bool:
     return isinstance(node, ast.Constant) and node.value is None
 
 
-def _mode_is_text(call: ast.Call, api: OpenApi) -> bool | None:
+def _enclosing_function(
+    call: ast.Call, parents: dict[ast.AST, ast.AST]
+) -> ast.FunctionDef | ast.AsyncFunctionDef | None:
+    node: ast.AST = call
+    while node in parents:
+        child, node = node, parents[node]
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef):
+            return node if child in node.body else None
+        if isinstance(node, ast.ClassDef | ast.Lambda):
+            return None
+    return None
+
+
+def _annotation_modes(annotation: ast.expr | None, resolver: Resolver) -> tuple[str, ...] | None:
+    if isinstance(annotation, ast.Constant) and isinstance(annotation.value, str):
+        try:
+            annotation = ast.parse(annotation.value, mode="eval").body
+        except SyntaxError:
+            return None
+    if not isinstance(annotation, ast.Subscript) or resolver.qualified(annotation.value) not in {
+        "typing.Literal",
+        "typing_extensions.Literal",
+    }:
+        return None
+    values = (
+        annotation.slice.elts if isinstance(annotation.slice, ast.Tuple) else [annotation.slice]
+    )
+    modes = tuple(_literal_string(value) for value in values)
+    if not modes or any(value is None or not _MODE_LITERAL.fullmatch(value) for value in modes):
+        return None
+    return tuple(value for value in modes if value is not None)
+
+
+def _literal_parameter_modes(
+    call: ast.Call, api: OpenApi, parents: dict[ast.AST, ast.AST], resolver: Resolver
+) -> tuple[str, ...] | None:
+    """Read one unchanged local parameter's finite Literal string contract."""
+    mode = argument(call, api.mode_position, "mode")
+    if not isinstance(mode, ast.Name) or has_star_expansion(call):
+        return None
+    function = _enclosing_function(call, parents)
+    if function is None or _parameter_rebound(function, mode.id):
+        return None
+    parameters = (*function.args.posonlyargs, *function.args.args, *function.args.kwonlyargs)
+    parameter = next((arg for arg in parameters if arg.arg == mode.id), None)
+    return _annotation_modes(None if parameter is None else parameter.annotation, resolver)
+
+
+def _parameter_rebound(function: ast.FunctionDef | ast.AsyncFunctionDef, name: str) -> bool:
+    """Keep unknown/reassigned modes conservative without reading nested local scopes."""
+    pending: list[ast.AST] = list(function.body)
+    while pending:
+        node = pending.pop()
+        if isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            if node.name == name:
+                return True
+            continue
+        if isinstance(node, ast.Lambda):
+            continue
+        stored = (
+            isinstance(node, ast.Name)
+            and node.id == name
+            and isinstance(node.ctx, ast.Store | ast.Del)
+        )
+        handled = isinstance(node, ast.ExceptHandler) and node.name == name
+        imported = isinstance(node, ast.Import | ast.ImportFrom) and any(
+            (alias.asname or alias.name.split(".")[0]) == name for alias in node.names
+        )
+        external = isinstance(node, ast.Global | ast.Nonlocal) and name in node.names
+        dynamic = (
+            isinstance(node, ast.Call)
+            and isinstance(node.func, ast.Name)
+            and node.func.id in {"exec", "eval"}
+        )
+        if stored or handled or imported or external or dynamic:
+            return True
+        pending.extend(ast.iter_child_nodes(node))
+    return False
+
+
+def _mode_is_text(
+    call: ast.Call, api: OpenApi, modes: tuple[str, ...] | None = None
+) -> bool | None:
     """True for text mode, False for binary mode, None if the mode is not a literal."""
     if api.mode_position is None:
         return True
@@ -123,15 +205,21 @@ def _mode_is_text(call: ast.Call, api: OpenApi) -> bool | None:
     if mode_node is None:
         return not api.binary_default
     mode = _literal_string(mode_node)
-    if mode is None:
+    if mode is not None:
+        modes = (mode,)
+    if modes is None:
         return None
-    if api.text_needs_t:
-        return "t" in mode and "b" not in mode
-    return "b" not in mode
+    text_modes = {
+        "t" in value and "b" not in value if api.text_needs_t else "b" not in value
+        for value in modes
+    }
+    return next(iter(text_modes)) if len(text_modes) == 1 else None
 
 
-def _check_open(call: ast.Call, api: OpenApi, name: str, label: str) -> list[Violation]:
-    text = _mode_is_text(call, api)
+def _check_open(
+    call: ast.Call, api: OpenApi, name: str, label: str, modes: tuple[str, ...] | None = None
+) -> list[Violation]:
+    text = _mode_is_text(call, api, modes)
     if text is False:
         return []
     encoding = argument(call, api.encoding_position, "encoding")
@@ -222,6 +310,7 @@ def scan_encodings(tree: ast.Module, label: str) -> list[Violation]:
     """Flag text opens and subprocess decodes without UTF-8 or strict ASCII."""
     resolver = Resolver(tree)
     findings: list[Violation] = []
+    parents = {child: parent for parent in ast.walk(tree) for child in ast.iter_child_nodes(parent)}
     for node in ast.walk(tree):
         if not isinstance(node, ast.Call):
             continue
@@ -230,5 +319,6 @@ def scan_encodings(tree: ast.Module, label: str) -> list[Violation]:
             findings.extend(_check_subprocess(node, name, label))
         found = _api_for(node, resolver)
         if found is not None:
-            findings.extend(_check_open(node, found[1], found[0], label))
+            modes = _literal_parameter_modes(node, found[1], parents, resolver)
+            findings.extend(_check_open(node, found[1], found[0], label, modes))
     return sorted(findings)

@@ -2953,6 +2953,6 @@ Naji explicitly resumes Phase16 through whole final closure, superseding P16-STO
 
 ## 2026-12-03 - P12-STRESS-FUNDING-MAX-PER-SIDE-20261203
 
-Naji resolved the STRESS funding quantity rule by selecting: «ÃßÈÑ ßãíÉ ãİÊæÍÉ áßá ÇÊÌÇå ãÑÉ æÇÍÏÉ (ãæÕì Èå)». For each original funding time T, use the largest actual open quantity separately for LONG and SHORT within the inclusive window [T-15 seconds, T+15 seconds], once per direction for that funding event. Do not sum entries, fills, repeated position samples or multiple occurrences of the same directional exposure.
+Naji resolved the STRESS funding quantity rule by selecting: Â«Ø£ÙƒØ¨Ø± ÙƒÙ…ÙŠØ© Ù…ÙØªÙˆØ­Ø© Ù„ÙƒÙ„ Ø§ØªØ¬Ø§Ù‡ Ù…Ø±Ø© ÙˆØ§Ø­Ø¯Ø© (Ù…ÙˆØµÙ‰ Ø¨Ù‡)Â». For each original funding time T, use the largest actual open quantity separately for LONG and SHORT within the inclusive window [T-15 seconds, T+15 seconds], once per direction for that funding event. Do not sum entries, fills, repeated position samples or multiple occurrences of the same directional exposure.
 
 This amends only the previously unspecified quantity selection for STRESS. BASE funding at T remains unchanged. Preserve the existing adverse one-times/no-credit STRESS funding policy and original rate, historical mark/fallback, provenance and data-availability requirements. Retain economic time, availability and actual posting time in their original domains; this decision supplies no missing source facts, new authority or extended lifetime. It is not implementation, runtime or phase acceptance.

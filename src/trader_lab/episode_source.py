@@ -6,7 +6,6 @@ codecs retain the setup/FIRE/order rather than rebuilding them from a close.
 """
 
 from collections.abc import Callable
-from dataclasses import asdict
 from enum import StrEnum
 from typing import TYPE_CHECKING, Literal
 
@@ -33,6 +32,7 @@ from trader_domain.risk_intent import RiskBook, TradeIntent
 from trader_domain.risk_records import Sha256Hex, content_hash
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict, VerdictDecision
 from trader_domain.strategy_definition import CodeRuleDefinition
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreOrder
 from trader_lab.plan_source import GeneratedPlanFire
 
@@ -312,7 +312,7 @@ def bind_episode_order(
             native_order_id=order.order_id,
             native_client_id=request.client_id,
             original_order_json=native_wire(_ORDER, order),
-            first_entry_fill_sha256=None if first is None else content_hash(asdict(first)),
+            first_entry_fill_sha256=None if first is None else content_hash(core_content(first)),
             first_entry_fill_ns=None if first is None else first.utc_ns,
             first_entry_fill_hour_ns=None if first is None else _hour(first.utc_ns),
             missing=(

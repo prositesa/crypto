@@ -28,6 +28,7 @@ from trader_domain.replay_events import event_order_key
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import LiquidityLevel, MarketFrame
 from trader_lab.finance import ReferenceBook, ReferenceFinanceSnapshot
 from trader_lab.financial_document import (
@@ -98,7 +99,7 @@ def test_actual_original_closure_values_and_global_native_rows_are_copied_verbat
         assert FinancialEpisodeMissing.MATCHED_STRATUM_REFERENCE in document.missing_facts
         for row in document.fills:
             native = snapshot.engine.fills[row.source_fill_index]
-            assert row.fill_sha256 == content_hash(asdict(native))
+            assert row.fill_sha256 == content_hash(core_content(native))
             assert (row.order_id, row.exchange_ns, row.quantity, row.price) == (
                 native.order_id,
                 native.utc_ns,

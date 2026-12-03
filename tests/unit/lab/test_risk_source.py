@@ -20,7 +20,7 @@ from tests.unit.lab import FAMILY, KEY, make_filters, make_job
 from tests.unit.lab.test_backtest_runner import PROCESSING_DEADLINE
 from tests.unit.lab.test_generated_intent import fresh_facts, generated_case, produce
 from tests.unit.risk.engine_support import entry_case
-from trader_domain.canonical_json import canonical_bytes
+from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.exec_ids import ClientIdRole, DispatchKey, DispatchPurpose
 from trader_domain.exec_plan import RemainderPolicy
@@ -61,6 +61,7 @@ from trader_lab.risk_source import (
     NativeRiskSnapshot,
     RiskSourceUnavailableError,
     decode_risk_publications,
+    require_aggregate,
 )
 
 if TYPE_CHECKING:
@@ -559,7 +560,7 @@ def original_wire_case() -> tuple[NativeRiskSnapshot, RiskSourcePublication]:
     return expected, publication
 
 
-def test_public_capture_and_native_decode_retain_original_types_fields_and_state_slots() -> None:
+def test_public_capture_retains_native_fields_and_defers_aggregate_state_to_its_owner() -> None:
     expected, publication = original_wire_case()
     (decoded,) = decode_risk_publications(
         (publication,),
@@ -572,7 +573,7 @@ def test_public_capture_and_native_decode_retain_original_types_fields_and_state
     assert isinstance(decoded.policy, EvaluationPolicy)
     assert isinstance(decoded.observation, RiskObservation)
     assert isinstance(decoded.derived, DerivedInputs)
-    assert isinstance(decoded.aggregate, AggregateContext)
+    assert decoded.aggregate is None
     assert decoded.inputs == expected.inputs
     assert decoded.policy == expected.policy
     assert decoded.observation == expected.observation
@@ -600,13 +601,19 @@ def test_public_capture_and_native_decode_retain_original_types_fields_and_state
     assert publication.aggregate_json.encode("ascii") == canonical_bytes(
         expected.aggregate.to_record()
     )
-    assert decoded.aggregate.to_record() == expected.aggregate.to_record()
-    assert tuple(slot.model_dump() for slot in decoded.aggregate.states) == tuple(
-        slot.model_dump() for slot in expected.aggregate.states
-    )
+    assert decoded.publication.aggregate_json == publication.aggregate_json
+    raw = loads_strict(decoded.publication.aggregate_json.encode("ascii"))
+    assert raw == loads_strict(canonical_bytes(expected.aggregate.to_record()))
+    assert isinstance(raw, dict)
+    states = raw["states"]
+    assert isinstance(states, list)
+    assert len(states) == 2
     assert all(
-        slot.last_observed_ns == expected.inputs.now_utc_ns for slot in decoded.aggregate.states
+        isinstance(slot, dict) and slot["last_observed_ns"] == expected.inputs.now_utc_ns
+        for slot in states
     )
+    with pytest.raises(RiskSourceUnavailableError, match="AGGREGATE_FINANCIAL_OWNER_UNAVAILABLE"):
+        require_aggregate(decoded)
 
 
 def test_noncanonical_original_operand_json_is_refused_at_its_external_boundary() -> None:
@@ -847,3 +854,85 @@ def test_entry_facts_reuse_the_same_query_snapshot_and_original_execution_builde
     assert facts.execution.dispatch_key == DispatchKey(
         produced.intent.intent_id, DispatchPurpose.PRIMARY, 1, 2
     )
+
+
+def test_selected_entry_aggregate_source_stays_unavailable_without_financial_owner() -> None:
+    case = generated_case()
+    produced = produce(case)
+    captured = original_snapshot(case, produced)
+    expected, _ = original_wire_case()
+    publication = RiskSourcePublication.capture(
+        before_event=captured.publication.before_event,
+        source_ref="synthetic-selected-original-aggregate-publication",
+        available_ns=captured.publication.available_ns,
+        inputs=captured.inputs,
+        policy=captured.policy,
+        observation=None,
+        derived=None,
+        aggregate=expected.aggregate,
+    )
+    (decoded,) = decode_risk_publications(
+        (publication,),
+        max_publications=1,
+        max_publication_bytes=1_048_576,
+        checkpoint=lambda: None,
+    )
+    original = source(case, (decoded,))
+    assert (
+        original.current_snapshot(
+            case.fire.projection.replay_boundary, case.source.clock
+        ).publication
+        == publication
+    )
+    with pytest.raises(RiskSourceUnavailableError, match="AGGREGATE_FINANCIAL_OWNER_UNAVAILABLE"):
+        current_facts(original, case, produced)
+    assert decoded.aggregate is None
+    assert decoded.publication.aggregate_json == publication.aggregate_json
+
+
+@pytest.mark.parametrize("future_coordinate", ["availability", "boundary"])
+def test_unselected_future_aggregate_does_not_refuse_the_current_entry_source(
+    future_coordinate: str,
+) -> None:
+    case = generated_case()
+    produced = produce(case)
+    captured = original_snapshot(case, produced)
+    expected, _ = original_wire_case()
+    now = case.source.clock.now_utc_ns()
+    earlier = RiskSourcePublication.capture(
+        before_event=captured.publication.before_event,
+        source_ref="synthetic-earlier-source-without-aggregate",
+        available_ns=captured.publication.available_ns,
+        inputs=captured.inputs,
+        policy=captured.policy,
+        observation=None,
+        derived=None,
+        aggregate=None,
+    )
+    future = RiskSourcePublication.capture(
+        before_event=case.fire.projection.replay_boundary
+        if future_coordinate == "availability"
+        else event_order_key(case.tail),
+        source_ref="synthetic-future-original-aggregate-publication",
+        available_ns=case.tail.available_ns if future_coordinate == "availability" else now,
+        inputs=captured_inputs(now),
+        policy=captured.policy,
+        observation=None,
+        derived=None,
+        aggregate=expected.aggregate,
+    )
+    earlier_snapshot, later_snapshot = decode_risk_publications(
+        (earlier, future),
+        max_publications=2,
+        max_publication_bytes=1_048_576,
+        checkpoint=lambda: None,
+    )
+    prefix = source(case, (earlier_snapshot,))
+    extended = source(case, (earlier_snapshot, later_snapshot))
+    assert current_facts(extended, case, produced) == current_facts(prefix, case, produced)
+    selected_later = extended.at(event_order_key(case.tail), case.tail.available_ns)
+    assert selected_later.publication == future
+    assert selected_later.publication.aggregate_json == future.aggregate_json
+    assert selected_later.aggregate is None
+    with pytest.raises(RiskSourceUnavailableError, match="AGGREGATE_FINANCIAL_OWNER_UNAVAILABLE"):
+        require_aggregate(selected_later)

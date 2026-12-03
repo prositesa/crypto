@@ -16,6 +16,7 @@ from tests.unit.lab.test_reference_finance import finance_case, next_case, runne
 from trader_domain.candles import CandleKind
 from trader_domain.clock import NS_PER_MS, NS_PER_S
 from trader_domain.exchange_models import OrderStatus, PositionDirection, Side
+from trader_domain.exec_plan import DispatchPlan
 from trader_domain.fill_model import marketable_arrival_ns
 from trader_domain.lab_spec import JobSpec
 from trader_domain.lab_vocab import DataTier
@@ -23,6 +24,7 @@ from trader_domain.latency_model import Profile
 from trader_domain.replay_events import AggTradePrint, BarClosed, FundingSettled, event_order_key
 from trader_domain.risk_money import FundingModel
 from trader_domain.venue_core import CoreMatchedEnd
+from trader_domain.venue_data import core_request_data
 from trader_domain.venue_profile import ExternalMatchPolicy
 from trader_lab.finance import (
     ReferenceFinanceInput,
@@ -130,6 +132,12 @@ def test_actual_fm2_prices_fees_and_original_arrival_are_booked_only_when_replay
         budget = operands.fill.policy.budget(selected)
         audit = final.engine.matched_fill_audits[0]
         actual = final.engine.fills[0]
+        assert isinstance(case.dispatch, DispatchPlan)
+        assert case.financial.accepted[0].dispatch is case.dispatch
+        assert case.financial.pending_matches[0].request is case.dispatch.request
+        assert case.dispatch.request.envelope is not None
+        assert final.engine.orders[0].request == core_request_data(case.dispatch.request)
+        assert final.engine.orders[0].request.envelope is None
         assert actual.price == expected.price
         assert actual.quantity == expected.quantity
         assert actual.utc_ns == expected.match_ns
@@ -314,6 +322,11 @@ def test_no_fill_books_the_original_terminal_without_quantity_fee_or_a_guessed_e
         assert not final.engine.fills
         assert not final.engine.income
         assert final.engine.wallet == finance.seed.starting_equity_usd
+        assert isinstance(case.dispatch, DispatchPlan)
+        assert case.financial.accepted[0].dispatch is case.dispatch
+        assert case.dispatch.request.envelope is not None
+        assert final.engine.orders[0].request == core_request_data(case.dispatch.request)
+        assert final.engine.orders[0].request.envelope is None
         assert final.engine.orders[0].status is OrderStatus.EXPIRED
         assert final.engine.orders[0].updated_ns == end_ns
         assert final.engine.matched_end_audits[0].ended == ended

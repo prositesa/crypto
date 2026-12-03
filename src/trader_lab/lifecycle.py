@@ -22,6 +22,8 @@ from trader_domain.learn_records import ExactRatio
 from trader_domain.risk_inputs import InstrumentRiskSpec
 from trader_domain.risk_intent import NEW_TRADE, NEW_TRADE_ACTIONS
 from trader_domain.venue_core import CoreFill, CoreOrder
+from trader_domain.venue_data import core_request_data
+from trader_domain.venue_models import OrderRequest
 from trader_lab.finance import (
     AcceptedRiskOriginal,
     ReferenceFinanceSnapshot,
@@ -132,7 +134,8 @@ def _exit_join(snapshot: ReferenceFinanceSnapshot, episode: _Episode, order: Cor
         and execution.native_order is not None
         and execution.native_order.order_id == order.order_id
         and execution.native_order.request == order.request
-        and execution.request == order.request
+        and isinstance(execution.request, OrderRequest)
+        and core_request_data(execution.request) == order.request
         and execution.decision.produced.state.entry == episode.accepted
         and execution.decision.produced.state.entry_order_id == episode.order.order_id
         and execution.decision.produced.state.profile is snapshot.profile

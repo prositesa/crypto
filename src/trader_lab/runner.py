@@ -288,6 +288,15 @@ class ReplayResult:
     financial: tuple[ReferenceFinanceSnapshot, ...] = ()
 
 
+def completed_with_prefix(
+    completed: tuple[KernelResult, ...], partial: tuple[KernelResult, ...]
+) -> tuple[KernelResult, ...]:
+    """Retain the original completed prefix exactly once across nested checkpoints."""
+    if partial[: len(completed)] == completed:
+        return partial
+    return (*completed, *partial)
+
+
 class BacktestRunner:
     """A single-use job replay with a separate real processing-clock deadline.
 
@@ -662,6 +671,19 @@ class BacktestRunner:
                     result.dispatch,
                     match=match,
                 )
+            except (RunnerDeadlineError, RunnerCancelledError) as error:
+                snapshots = finance.snapshots()
+                actual = replace(
+                    result,
+                    execution_gap="TRADE_R_PROTECTION_AND_MIDNIGHT_BINDINGS_MISSING",
+                    financial=next(row for row in snapshots if row.profile is selected),
+                )
+                raise type(error)(
+                    completed_with_prefix(error.completed, (actual,)),
+                    error.recorded,
+                    finance=snapshots,
+                    generated=error.generated,
+                ) from error
             except Exception as error:
                 raise RunnerExecutionError(
                     (result,), None, error, finance=finance.snapshots()
@@ -797,7 +819,23 @@ class BacktestRunner:
             or self.clock.now_utc_ns() != event.available_ns
         ):
             raise ValueError("generated execution retains the current original replay boundary")
-        return self._profile_case(event, case.operands, profile)
+        try:
+            return self._profile_case(event, case.operands, profile)
+        except (RunnerDeadlineError, RunnerCancelledError) as error:
+            raise type(error)(
+                completed_with_prefix(completed, error.completed),
+                error.recorded,
+                finance=error.finance,
+                generated=error.generated,
+            ) from error
+        except RunnerExecutionError as error:
+            raise RunnerExecutionError(
+                completed_with_prefix(completed, error.completed),
+                error.recorded,
+                error.cause,
+                finance=error.finance,
+                generated=error.generated,
+            ) from error.cause
 
     def _replay_checked(
         self,
@@ -829,11 +867,12 @@ class BacktestRunner:
                         )
                     except (RunnerDeadlineError, RunnerCancelledError) as error:
                         raise type(error)(
-                            (*completed, *error.completed), finance=error.finance
+                            completed_with_prefix(tuple(completed), error.completed),
+                            finance=error.finance,
                         ) from error
                     except RunnerExecutionError as error:
                         raise RunnerExecutionError(
-                            (*completed, *error.completed),
+                            completed_with_prefix(tuple(completed), error.completed),
                             None,
                             error.cause,
                             finance=error.finance,

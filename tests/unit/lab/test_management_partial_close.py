@@ -122,8 +122,10 @@ def test_exact_original_cancel_request_follows_the_small_close_and_precedes_stop
     assert close.error_type is None
     assert isinstance(cancel.request, CancelRequest)
     entry = next(row for row in closed.base.engine.orders if row.order_id == source.entry_order_id)
+    dispatch = source.entry.dispatch
+    assert dispatch is not None
     expected = plan_management_entry_cancel(
-        original_request=entry.request,
+        original_request=dispatch.request,
         intent=cancel.decision.produced.intent,
         step=cancel.decision.produced.step,
     )

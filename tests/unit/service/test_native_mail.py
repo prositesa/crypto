@@ -10,7 +10,7 @@ import asyncio
 import sys
 import threading
 from contextlib import asynccontextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from threading import Event
 from typing import TYPE_CHECKING
 
@@ -24,6 +24,7 @@ from trader.adapters.base.sbox_verbs import FrameLink, StreamLink, VerbRefusedEr
 from trader.sys.service.native_mail import (
     MailBusyError,
     MailRequestError,
+    MailResult,
     MailState,
     MailSubmissionError,
     NativeMailClient,
@@ -43,7 +44,7 @@ if TYPE_CHECKING:
     from tests.safebox.gate.fakes import Gate
     from trader_domain.clock import Clock
     from trader_safebox.gate.admission import AcceptedConnection
-    from trader_safebox.gate.server import GateWrite
+    from trader_safebox.gate.server import ConnectionHandler
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual Unix framed connection")
 _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
@@ -76,50 +77,172 @@ class PairOpener:
 
 
 @dataclass
+class _MailServer:
+    thread: threading.Thread
+    lease: AcceptedConnection
+    errors: list[BaseException]
+    join: asyncio.Task[None] | None = None
+    cleanup: list[BaseException] = field(default_factory=list)
+    reply: Mapping[str, object] | None = None
+
+
+class MailFixtureRetirementPendingError(RuntimeError):
+    """Actual server debt retains its Book/Journal owner until explicit finish."""
+
+    def __init__(self, owner: MailFixtureOwner) -> None:
+        self.owner = owner
+        super().__init__("ORIGINAL_MAIL_FIXTURE_RETIREMENT_PENDING")
+
+
+class MailFixtureOwner:
+    """At most the two original test connections; no background disposer or registry."""
+
+    def __init__(self, tmp_path: Path) -> None:
+        self._book_context = book(tmp_path)
+        self.native = self._book_context.__enter__()
+        try:
+            self.gate = make_gate(tmp_path / "gate", clock=self.native.clock)
+        except BaseException:
+            self._book_context.__exit__(*sys.exc_info())
+            raise
+        self._servers: tuple[_MailServer, ...] = ()
+        self._dispose_attempted = False
+        self._dispose_errors: tuple[BaseException, ...] = ()
+
+    @property
+    def servers(self) -> tuple[_MailServer, ...]:
+        return self._servers
+
+    @property
+    def terminal(self) -> bool:
+        return all(
+            not server.thread.is_alive() and (server.join is None or server.join.done())
+            for server in self._servers
+        )
+
+    @property
+    def resources_disposed(self) -> bool:
+        return self._dispose_attempted and not self._dispose_errors and self.terminal
+
+    def register(
+        self, thread: threading.Thread, lease: AcceptedConnection, errors: list[BaseException]
+    ) -> _MailServer:
+        if len(self._servers) >= 2:
+            raise RuntimeError("mail fixture owns only its two explicit connections")
+        server = _MailServer(thread, lease, errors)
+        self._servers += (server,)
+        return server
+
+    def serve(
+        self, handler: ConnectionHandler, lease: AcceptedConnection, errors: list[BaseException]
+    ) -> None:
+        # The bound Thread target retains this owner, including the original
+        # Book context, even if its observer leaves with retirement debt.
+        try:
+            handler(lease)
+        except BaseException as error:  # noqa: BLE001 -- Actual original server failures remain visible.
+            errors.append(error)
+        finally:
+            if not lease.closed:
+                try:
+                    lease.close()
+                except BaseException as error:  # noqa: BLE001 -- Retain the serving owner's physical close failure.
+                    errors.append(error)
+
+    async def join(self, server: _MailServer) -> None:
+        if server.thread.ident is None:
+            return
+        if server.join is None or (server.join.done() and server.thread.is_alive()):
+            server.join = asyncio.create_task(asyncio.to_thread(server.thread.join, _WAIT_S))
+        await asyncio.shield(server.join)
+        if server.thread.is_alive():
+            raise MailFixtureRetirementPendingError(self)
+
+    def _dispose(self) -> None:
+        if not self.terminal:
+            raise MailFixtureRetirementPendingError(self)
+        if not self._dispose_attempted:
+            self._dispose_attempted = True
+            errors: list[BaseException] = []
+            try:
+                self.gate.journal.close()
+            except BaseException as error:  # noqa: BLE001 -- Attempt the independent Book close after genuine terminal.
+                errors.append(error)
+            try:
+                self._book_context.__exit__(None, None, None)
+            except BaseException as error:  # noqa: BLE001 -- Never hide a failed original Ledger close.
+                errors.append(error)
+            self._dispose_errors = tuple(errors)
+        if self._dispose_errors:
+            raise BaseExceptionGroup(
+                "original mail fixture resource retirement failed", list(self._dispose_errors)
+            )
+
+    async def finish(self) -> None:
+        observed: list[BaseException] = []
+        for server in self._servers:
+            try:
+                await self.join(server)
+            except BaseException as error:  # noqa: BLE001 -- Retire both independent owned connections.
+                observed.append(error)
+        if not self.terminal:
+            debt = MailFixtureRetirementPendingError(self)
+            if observed:
+                raise debt from BaseExceptionGroup("original mail server retirement debt", observed)
+            raise debt
+        try:
+            self._dispose()
+        except BaseException as error:  # noqa: BLE001 -- Keep disposal and server failures together after physical terminal.
+            observed.append(error)
+        observed = [
+            error for error in observed if not isinstance(error, MailFixtureRetirementPendingError)
+        ]
+        for server in self._servers:
+            observed.extend(server.errors)
+            observed.extend(server.cleanup)
+        if observed:
+            raise BaseExceptionGroup("original mail test server failures", observed)
+
+
+@dataclass
 class Served:
     native: Book
     opener: PairOpener
     gate: Gate
+    owner: MailFixtureOwner
 
 
 @asynccontextmanager
-async def _mail_connection(  # noqa: C901, PLR0915 -- One original dispatcher/thread/socket lifetime, including setup failure.
-    native: Book,
-    pipeline: GateWrite,
+async def _mail_connection(
+    owner: MailFixtureOwner,
     *,
     wrap: Callable[[FrameLink], FrameLink] | None = None,
     after_queue: Callable[[], None] | None = None,
 ) -> AsyncIterator[PairOpener]:
+    native = owner.native
     sender = MailSend(native.consent, native.ledger)
     errors: list[BaseException] = []
+    server: _MailServer | None = None
 
     def send(
         current: AcceptedConnection, payload: Mapping[str, object]
     ) -> Mapping[str, object] | None:
         answer = sender(current, payload)
+        assert server is not None
+        server.reply = answer
         if after_queue is not None:
             after_queue()
         return answer
 
-    # Only relay.serve_sbox dispatches this socket. Construct it before opening
-    # either socketpair end, so a constructor failure cannot strand a lease.
-    handler = serve_sbox(pipeline, Relay(), native.clock, {"mail.send": send})
+    handler = serve_sbox(owner.gate.pipeline, Relay(), native.clock, {"mail.send": send})
     peer, lease = lease_for("sbox.sock", "core")
     opener: PairOpener | None = None
-    thread: threading.Thread | None = None
     try:
         opener = PairOpener(peer, wrap)
-
-        def run() -> None:
-            try:
-                handler(lease)
-            except BaseException as error:  # noqa: BLE001 -- Test thread failures must remain visible.
-                errors.append(error)
-            finally:
-                if not lease.closed:
-                    lease.close()
-
-        thread = threading.Thread(target=run, name="native-mail-test")
+        thread = threading.Thread(
+            target=owner.serve, args=(handler, lease, errors), name="native-mail-test"
+        )
+        server = owner.register(thread, lease, errors)
         thread.start()
         yield opener
     finally:
@@ -138,19 +261,15 @@ async def _mail_connection(  # noqa: C901, PLR0915 -- One original dispatcher/th
                 lease.shutdown()
             except BaseException as error:  # noqa: BLE001 -- Wake the original serving owner before joining it.
                 cleanup.append(error)
-        if thread is not None and thread.ident is not None:
-            try:
-                await asyncio.to_thread(thread.join, _WAIT_S)
-            except BaseException as error:  # noqa: BLE001 -- Join failure never suppresses the owned socket cleanup.
-                cleanup.append(error)
-            if thread.is_alive():
-                cleanup.append(AssertionError("original MailSend server did not retire"))
+        if server is not None:
+            server.cleanup = cleanup
+            await owner.join(server)
         if not lease.closed:
             try:
                 lease.close()
-            except BaseException as error:  # noqa: BLE001 -- Constructor/start failure still closes its original lease.
+            except BaseException as error:  # noqa: BLE001 -- A constructor/start failure has no serving borrower.
                 cleanup.append(error)
-        if errors or cleanup:
+        if server is None and (errors or cleanup):
             raise BaseExceptionGroup("original mail test server failures", [*errors, *cleanup])
 
 
@@ -161,15 +280,16 @@ async def actual_mail(
     wrap: Callable[[FrameLink], FrameLink] | None = None,
     after_queue: Callable[[], None] | None = None,
 ) -> AsyncIterator[Served]:
-    with book(tmp_path) as native:
-        gate = make_gate(tmp_path / "gate", clock=native.clock)
-        try:
-            async with _mail_connection(
-                native, gate.pipeline, wrap=wrap, after_queue=after_queue
-            ) as opener:
-                yield Served(native, opener, gate)
-        finally:
-            gate.journal.close()
+    owner = MailFixtureOwner(tmp_path)
+    try:
+        async with _mail_connection(owner, wrap=wrap, after_queue=after_queue) as opener:
+            yield Served(owner.native, opener, owner.gate, owner)
+    finally:
+        # A bounded join is an observation, not permission to dispose a live
+        # server's borrowed SQLite/Journal owners. Its real Thread retains owner.
+        if not owner.terminal:
+            raise MailFixtureRetirementPendingError(owner)
+        await owner.finish()
 
 
 def test_original_mail_send_queue_ack_is_not_delivery(tmp_path: Path) -> None:
@@ -601,7 +721,7 @@ class TwoConnections:
 
 @asynccontextmanager
 async def second_mail_connection(served: Served) -> AsyncIterator[TwoConnections]:
-    async with _mail_connection(served.native, served.gate.pipeline) as second:
+    async with _mail_connection(served.owner) as second:
         yield TwoConnections(served.opener, second)
 
 
@@ -669,5 +789,100 @@ def test_revoke_blocks_new_mail_synchronously_but_collects_the_original_ack(tmp_
                 release.set()
                 await asyncio.gather(pending, return_exceptions=True)
                 await client.close()
+
+    asyncio.run(scenario())
+
+
+def test_blocked_original_queue_retains_book_and_journal_until_real_server_terminal(  # noqa: PLR0915 -- One genuine queue-lock/retirement-debt/explicit-release schedule.
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:  # noqa: PLR0915 -- Keep the actual server and both borrowed stores in one causal lifetime.
+        context = actual_mail(tmp_path)
+        served = await context.__aenter__()
+        owner = served.owner
+        clock = SystemClock()
+        client = NativeMailClient(served.opener, clock)
+        locked, entered, release = Event(), Event(), Event()
+        locker_errors: list[BaseException] = []
+        close_calls: list[tuple[str, bool]] = []
+        queued_at_close: list[int] = []
+        original_submit = served.native.consent.outbox.submit
+        original_ledger_close = served.native.ledger.close
+        original_journal_close = served.gate.journal.close
+
+        def observed_submit(template_id: object, fields: object, *, role: str) -> int:
+            entered.set()
+            # The original method now waits on Ledger.atomic's real SQLite lock.
+            return original_submit(template_id, fields, role=role)
+
+        def close_journal() -> None:
+            close_calls.append(("journal", owner.servers[0].thread.is_alive()))
+            original_journal_close()
+
+        def close_ledger() -> None:
+            close_calls.append(("ledger", owner.servers[0].thread.is_alive()))
+            queued_at_close.extend(row.id for row in served.native.consent.outbox.rows())
+            original_ledger_close()
+
+        def hold_original_transaction() -> None:
+            try:
+                with served.native.ledger.atomic():
+                    locked.set()
+                    release.wait()
+            except BaseException as error:  # noqa: BLE001 -- The real transaction worker's failure must surface.
+                locker_errors.append(error)
+
+        monkeypatch.setattr(served.native.consent.outbox, "submit", observed_submit)
+        monkeypatch.setattr(served.native.ledger, "close", close_ledger)
+        monkeypatch.setattr(served.gate.journal, "close", close_journal)
+        locker = threading.Thread(
+            target=hold_original_transaction, name="native-mail-queue-lock-test"
+        )
+        pending: asyncio.Task[MailResult] | None = None
+        exit_attempted = False
+        debt_seen = False
+        results: list[MailResult | BaseException] = []
+        try:
+            locker.start()
+            assert await asyncio.to_thread(locked.wait, _WAIT_S)
+            pending = asyncio.create_task(client.submit(_BODY, deadline_ns=deadline(clock)))
+            assert await asyncio.to_thread(entered.wait, _WAIT_S)
+            exit_attempted = True
+            with pytest.raises(MailFixtureRetirementPendingError) as held:
+                await context.__aexit__(None, None, None)
+            debt_seen = True
+            assert held.value.owner is owner
+            assert owner.servers[0].thread.is_alive()
+            assert owner.servers[0].join is not None
+            assert owner.servers[0].join.done()
+            assert not bool(owner.terminal)
+            assert not bool(owner.resources_disposed)
+            assert close_calls == []
+            pending_reply = owner.servers[0].reply
+            assert pending_reply is None
+        finally:
+            # The actual queue I/O is released even if any observation failed.
+            release.set()
+            if locker.ident is not None:
+                await asyncio.to_thread(locker.join, _WAIT_S)
+            if not exit_attempted:
+                await context.__aexit__(None, None, None)
+            if pending is not None:
+                results.extend(await asyncio.gather(pending, return_exceptions=True))
+            await client.close()
+            await owner.finish()
+        assert not locker.is_alive()
+        assert not locker_errors
+        assert owner.terminal
+        assert owner.resources_disposed
+        assert close_calls == [("journal", False), ("ledger", False)]
+        assert len(queued_at_close) == 1
+        assert owner.servers[0].reply == {"queued": queued_at_close[0]}
+        assert served.opener.calls == 1
+        assert served.native.transport.sent == []
+        if debt_seen:
+            assert len(results) == 1
+            assert isinstance(results[0], MailSubmissionError)
+            assert results[0].result.state is MailState.UNKNOWN
 
     asyncio.run(scenario())

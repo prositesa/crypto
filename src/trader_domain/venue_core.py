@@ -7,7 +7,7 @@ an isolated SYNTHETIC_PAPER approximation, not an exchange risk engine.
 """
 
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from decimal import Context, Decimal, localcontext
@@ -41,6 +41,15 @@ from trader_domain.paper_queue import (
 from trader_domain.risk_inputs import BracketBasis
 from trader_domain.risk_intent import OrderKind, RiskBook, WorkingType
 from trader_domain.risk_money import LiquidationStatus
+from trader_domain.venue_funding_source import (
+    CoreFundingAppliedCut,
+    CoreFundingExposure,
+    CoreFundingSettlement,
+    CoreFundingSource,
+    FundingSourceUnavailableError,
+    booked_funding_source,
+    funding_coverage_contains,
+)
 from trader_domain.venue_models import AlgoRequest, AlgoType, CapabilityStatus, OrderRequest
 from trader_domain.venue_profile import VenueProfile
 from trader_domain.venues import InstrumentKey
@@ -236,6 +245,9 @@ class CoreIncome:
     calibration: Literal["UNCALIBRATED"] = "UNCALIBRATED"
     mark_state: Annotated["CoreMarkState | None", Field(exclude_if=_absent_mark)] = None
     fill_count_at_income: Annotated[int | None, Field(exclude_if=_absent_mark)] = None
+    funding_settlement: Annotated[CoreFundingSettlement | None, Field(exclude_if=_absent_mark)] = (
+        None
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -551,6 +563,7 @@ class CoreSnapshot:
     matched_fill_audits: tuple[CoreMatchedFillAudit, ...] = ()
     matched_end_audits: tuple[CoreMatchedEndAudit, ...] = ()
     external_mark: CoreMarkState | None = None
+    genesis_utc_ns: Annotated[int | None, Field(exclude_if=_absent_mark)] = None
 
     def __post_init__(self) -> None:
         self._position()
@@ -759,6 +772,10 @@ class CoreSnapshot:
             raise ValueError("native flat allocation/state linkage changed")
         _time(self.serial)
         _time(self.last_time_ns)
+        if self.genesis_utc_ns is not None:
+            _time(self.genesis_utc_ns)
+            if self.genesis_utc_ns > self.last_time_ns:
+                raise ValueError("original genesis cannot be later than native state")
         if self.frame is not None and (
             type(self.frame) is not MarketFrame or self.frame.utc_ns > self.last_time_ns
         ):
@@ -1060,6 +1077,7 @@ class VenueCore:
         self._funding_ids: set[str] = set()
         self._serial = 0
         self._last_time = self._now()
+        self._genesis_utc_ns = self._last_time if self.model_version == _FM2_MODEL_VERSION else None
         # Same switch as FakeBinance: False refuses every earlier own id with -4116; True
         # refuses only an id whose order is still working, so a resend after a terminal
         # order executes again (a duplicate-order defect stays visible).
@@ -2556,28 +2574,286 @@ class VenueCore:
             raise ValueError("funding needs an explicit mark observation")
         with self.funding_transaction():
             self._last_time = utc_ns
-            with localcontext(_MATH):
-                signed_value = self.margin_value(self.quantity, mark_price) * (
-                    _ONE if self.quantity >= 0 else -_ONE
-                )
-                amount = -signed_value * rate
-                self.wallet += amount
-                self.collateral += amount
-            row = CoreIncome(
-                transaction_id,
-                amount,
-                utc_ns,
-                "FUNDING_FEE",
-                model_version=self.model_version,
-                mark_state=self._observed_mark_state(),
-                fill_count_at_income=(
-                    len(self.fills) if self.model_version == _FM2_MODEL_VERSION else None
-                ),
+            amount = self._funding_amount(self.quantity, mark_price, rate)
+            return self._post_funding(transaction_id, amount, utc_ns, gap_replay=gap_replay)
+
+    def _funding_amount(self, quantity: Decimal, mark_price: Decimal, rate: Decimal) -> Decimal:
+        with localcontext(_MATH):
+            signed_value = self.margin_value(quantity, mark_price) * (
+                _ONE if quantity >= 0 else -_ONE
             )
-            self._funding_ids.add(transaction_id)
-            self.income.append(row)
-            self._check_liquidation(funding=True, gap_replay=gap_replay)
-            return row
+            return -signed_value * rate
+
+    def _post_funding(
+        self,
+        transaction_id: str,
+        amount: Decimal,
+        utc_ns: int,
+        *,
+        gap_replay: bool,
+        settlement: CoreFundingSettlement | None = None,
+    ) -> CoreIncome:
+        with localcontext(_MATH):
+            self.wallet += amount
+            self.collateral += amount
+        row = CoreIncome(
+            transaction_id,
+            amount,
+            utc_ns,
+            "FUNDING_FEE",
+            model_version=self.model_version,
+            mark_state=self._observed_mark_state(),
+            fill_count_at_income=(
+                len(self.fills) if self.model_version == _FM2_MODEL_VERSION else None
+            ),
+            funding_settlement=settlement,
+        )
+        self._funding_ids.add(transaction_id)
+        self.income.append(row)
+        self._check_liquidation(funding=True, gap_replay=gap_replay)
+        return row
+
+    def _funding_cut(
+        self,
+        source: CoreFundingSource,
+        applied: CoreFundingAppliedCut,
+        now: int,
+        checkpoint: Callable[[], None],
+    ) -> tuple[int, int]:
+        window = source.policy.window(source.funding_ns)
+        policy = self.profile.maker_queue or self.profile.external_match
+        if source.policy.profile != "STRESS" or policy is None or policy.profile != "STRESS":
+            raise ValueError("window funding uses the actual STRESS model; BASE uses funding")
+        if source.key != self.profile.key or applied.key != self.profile.key:
+            raise ValueError("funding source and native instrument must agree")
+        if (
+            applied.fill_count != len(self.fills)
+            or applied.income_count != len(self.income)
+            or applied.book_sequence != self._book_sequence
+            or applied.trade_sequence != self._trade_sequence
+        ):
+            raise ValueError("funding source differs from the actual native financial prefix")
+        if (
+            applied.processed_ns > now
+            or applied.processed_ns > self._last_time
+            or applied.source_available_ns > applied.processed_ns
+        ):
+            raise FundingSourceUnavailableError(
+                "funding needs the actual drained native financial prefix"
+            )
+        genesis = self._genesis_utc_ns
+        if genesis is None or genesis > window.first_exposure_ns:
+            raise FundingSourceUnavailableError("funding original position genesis is unavailable")
+        if applied.processed_ns < window.last_exposure_ns or not funding_coverage_contains(
+            applied.coverage,
+            self.profile.key,
+            genesis,
+            window.last_exposure_ns + 1,
+            applied.processed_ns,
+            checkpoint=checkpoint,
+        ):
+            raise FundingSourceUnavailableError(
+                "funding window source coverage and application are unavailable"
+            )
+        return window.first_exposure_ns, window.last_exposure_ns
+
+    def funding_exposure(
+        self,
+        source: CoreFundingSource,
+        applied: CoreFundingAppliedCut,
+        *,
+        checkpoint: Callable[[], None],
+    ) -> CoreFundingExposure:
+        """Read MAX quantity per direction from the same complete owned fill history."""
+        checkpoint()
+        first, last = self._funding_cut(source, applied, applied.processed_ns, checkpoint)
+        quantity, long_max, short_max = _ZERO, _ZERO, _ZERO
+        long_prefixes: list[int] = []
+        short_prefixes: list[int] = []
+        phase = 0
+        after_window = 2
+        with localcontext(_MATH):
+            for index, fill in enumerate(self.fills):
+                checkpoint()
+                timing = fill.execution_times
+                order = self.orders.get(fill.order_id)
+                if (
+                    timing is None
+                    or order is None
+                    or (
+                        timing.event_utc_ns < (self._genesis_utc_ns or 0)
+                        or timing.event_utc_ns > timing.available_utc_ns
+                        or timing.available_utc_ns > applied.processed_ns
+                        or timing.posted_utc_ns > applied.processed_ns
+                        or timing.posted_utc_ns != fill.utc_ns
+                        or timing.event_utc_ns < order.ready_ns
+                    )
+                ):
+                    raise FundingSourceUnavailableError(
+                        "funding original fill economic/availability facts are unavailable"
+                    )
+                event_ns = timing.event_utc_ns
+                current_phase = 0 if event_ns < first else 1 if event_ns <= last else after_window
+                if current_phase < phase:
+                    raise FundingSourceUnavailableError(
+                        "funding original economic window order is ambiguous"
+                    )
+                if current_phase == 1 or (phase == 0 and current_phase == after_window):
+                    long_max, long_prefixes = self._funding_peak(
+                        quantity, index, long_max, long_prefixes
+                    )
+                    short_max, short_prefixes = self._funding_peak(
+                        -quantity, index, short_max, short_prefixes
+                    )
+                phase = current_phase
+                signed = (
+                    fill.quantity if order.request.side is Side.BUY else fill.quantity.copy_negate()
+                )
+                quantity += signed
+                if phase == 1:
+                    long_max, long_prefixes = self._funding_peak(
+                        quantity, index + 1, long_max, long_prefixes
+                    )
+                    short_max, short_prefixes = self._funding_peak(
+                        -quantity, index + 1, short_max, short_prefixes
+                    )
+            if quantity != self.quantity:
+                raise FundingSourceUnavailableError(
+                    "funding complete original quantity history is unavailable"
+                )
+            if phase == 0:
+                long_max, long_prefixes = self._funding_peak(
+                    quantity, len(self.fills), long_max, long_prefixes
+                )
+                short_max, short_prefixes = self._funding_peak(
+                    -quantity, len(self.fills), short_max, short_prefixes
+                )
+        return CoreFundingExposure(
+            first_ns=first,
+            last_ns=last,
+            long_max=long_max,
+            short_max=short_max,
+            long_max_fill_prefixes=tuple(long_prefixes),
+            short_max_fill_prefixes=tuple(short_prefixes),
+            fill_count=len(self.fills),
+        )
+
+    @staticmethod
+    def _funding_peak(
+        quantity: Decimal, prefix: int, maximum: Decimal, prefixes: list[int]
+    ) -> tuple[Decimal, list[int]]:
+        if quantity > maximum:
+            return quantity, [prefix]
+        if quantity > 0 and quantity == maximum and (not prefixes or prefixes[-1] != prefix):
+            prefixes.append(prefix)
+        return maximum, prefixes
+
+    def _funding_rate(
+        self, source: CoreFundingSource, now: int, checkpoint: Callable[[], None]
+    ) -> Decimal | None:
+        if source.rate_available_ns > now:
+            raise FundingSourceUnavailableError("funding original rate is not yet available")
+        if source.history_rate is not None:
+            return None
+        history = source.gap_history
+        first = max(0, source.funding_ns - 30 * 86_400 * 1_000_000_000)
+        if history is None or not funding_coverage_contains(
+            history.coverage, self.profile.key, first, source.funding_ns, now, checkpoint=checkpoint
+        ):
+            raise FundingSourceUnavailableError(
+                "funding gap lacks actual trailing thirty-day coverage"
+            )
+        rates = []
+        for row in history.rows:
+            checkpoint()
+            if not first <= row.funding_ns < source.funding_ns or row.available_ns > now:
+                raise FundingSourceUnavailableError(
+                    "funding gap history contains unavailable or out-of-window rows"
+                )
+            rates.append(row.rate.copy_abs())
+        if not rates:
+            raise FundingSourceUnavailableError("funding gap maximum is unavailable")
+        return max(rates)
+
+    def funding_window(
+        self,
+        source: CoreFundingSource,
+        applied: CoreFundingAppliedCut,
+        *,
+        checkpoint: Callable[[], None],
+        gap_replay: bool = False,
+    ) -> CoreIncome:
+        """Post one adverse STRESS event after its original source/application cut.
+
+        The original rate/mark and economic time are retained separately from the
+        actual native posting clock. BASE remains on the unchanged funding port.
+        No future endpoint, archive EOF or caller completeness flag closes a cut.
+        """
+        _gap_flag(gap_replay, self.profile.capabilities.scope.book)
+        now = self._now()
+        if now < self._last_time:
+            raise ValueError("synthetic exchange time cannot move backwards")
+        if source.transaction_id in self._funding_ids:
+            raise ValueError("a funding transaction cannot be booked twice")
+        for previous in self.income:
+            checkpoint()
+            original = previous.funding_settlement
+            event_ns = previous.utc_ns if original is None else original.source.funding_ns
+            if event_ns == source.funding_ns:
+                raise ValueError("an original funding event cannot be booked twice")
+        exposure = self.funding_exposure(source, applied, checkpoint=checkpoint)
+        self._funding_cut(source, applied, now, checkpoint)
+        mark = source.mark_price
+        if (
+            mark is None
+            or source.mark_event_ns is None
+            or source.mark_available_ns is None
+            or (
+                source.mark_source is None
+                or source.mark_source_ref is None
+                or source.mark_available_ns > now
+                or mark <= 0
+            )
+        ):
+            raise FundingSourceUnavailableError("funding original historical mark is unavailable")
+        if source.mark_source == "HISTORY_ROW":
+            valid_mark = source.mark_event_ns == source.funding_ns
+        else:
+            valid_mark = (
+                source.mark_event_ns <= source.funding_ns < source.mark_event_ns + 60_000_000_000
+            )
+        if not valid_mark:
+            raise FundingSourceUnavailableError(
+                "funding original mark source time does not cover the event"
+            )
+        maximum = self._funding_rate(source, now, checkpoint)
+        long_rate = source.policy.rate_for(Side.BUY, source.history_rate, gap_max_abs_rate=maximum)
+        short_rate = source.policy.rate_for(
+            Side.SELL, source.history_rate, gap_max_abs_rate=maximum
+        )
+        if long_rate.effective_rate is None or short_rate.effective_rate is None:
+            raise FundingSourceUnavailableError("funding effective original rate is unavailable")
+        long_amount = self._funding_amount(exposure.long_max, mark, long_rate.effective_rate)
+        short_amount = self._funding_amount(
+            exposure.short_max.copy_negate(), mark, short_rate.effective_rate
+        )
+        with localcontext(_MATH):
+            amount = long_amount + short_amount
+        settlement = CoreFundingSettlement(
+            source=booked_funding_source(source, gap_max_abs_rate=maximum),
+            applied=applied,
+            exposure=exposure,
+            long_rate=long_rate.effective_rate,
+            short_rate=short_rate.effective_rate,
+            long_amount=long_amount,
+            short_amount=short_amount,
+        )
+        checkpoint()
+        with self.funding_transaction():
+            self._last_time = now
+            return self._post_funding(
+                source.transaction_id, amount, now, gap_replay=gap_replay, settlement=settlement
+            )
 
     def export_state(self) -> CoreSnapshot:
         """Own every mutable container/model before returning a native immutable state."""
@@ -2612,6 +2888,7 @@ class VenueCore:
             tuple(self.matched_fill_audits),
             tuple(self.matched_end_audits),
             self.external_mark,
+            self._genesis_utc_ns,
         ).detached()
 
     @classmethod
@@ -2651,6 +2928,7 @@ class VenueCore:
         core.matched_fill_audits = list(owned.matched_fill_audits)
         core.matched_end_audits = list(owned.matched_end_audits)
         core.external_mark = owned.external_mark
+        core._genesis_utc_ns = owned.genesis_utc_ns
         core.fill_audits = list(owned.fill_audits)
         core._book_sequence, core._trade_sequence = owned.book_sequence, owned.trade_sequence
         return core

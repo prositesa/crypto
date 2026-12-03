@@ -26,29 +26,43 @@ Ruff/format/compile/mypy PASS; behavioral evidence now has the diagnostic grade 
 with qualifying/native acceptance still open.
 
 Current measured runtime checkpoint: official Linux x86 DIAG on exact
-`c7055eb026be851e55a789ddff8672f86284eed4` completed **302PASS/54FAIL** in520.87s,
-without deselection. The ten original462a failures do not recur in this selected
-runtime scope. Exact-ratio projection, recorded Kelly references and original
-nested SQL-budget controls executed; the new LearningCenter deadline cases were
-blocked by typed-policy fixture construction. This is DIAGNOSTIC_NOT_QUALIFYING.
-The six failure groups are: six native publisher cases (first failures retain
-COMPLETE_POSITION_FILL_JOIN before terminal retention),24 typed dataclass-copy
-fixture failures,18 unexecuted async entrypoints,3 learning-service drain failures,
-2 restart-gap controls with no actual exposure, and1 MARKET input below minimum.
-The current repair keeps native guards: it fixes the per-component service drain,
-uses original typed fixture copies and synchronous asyncio drivers, and creates
-actual PAPER exposure for the two gap controls. A passive test observer records
-the original position/fill inputs before re-raising the native refusal. Required
-failed/affected follow-up remains UNRUN. The original normalizer NEW2 from017164
-is now composed byte-for-byte; it takes every mandatory original operand and
-mints no identity or context. Runtime source joins remain required.
+`53e96d1f056b0bcd9d581b909339ff0e81bd0b4c` completed **100PASS/3FAIL** in130.44s,
+with no deselection. The selected failed/affected scope includes all LearningCenter
+physical-deadline cases, original registered-rule cases, actual restart gaps,
+exact R/Kelly projections and the new normalization controls. These are diagnostic
+results, not qualification. The remaining failures are the original PAPER stop
+position/fill join, a service test waiting on an unrelated startup HOLD, and a
+soft-pin test supplying CUSUM score equal to its strict alarm boundary. The two
+fixtures are under isolated repair; the native guard remains intact. Its passive
+observation proved native quantity0 and a saved STOP SELL fill while Trade was
+CLOSING with reduced_quantity0 and only the entry fill ID. The missing original
+stop-child application must run before terminal retention. Candidate826ba carries
+that source, but its added parent query under a trade lock has review P1 and is
+not adopted until a retained-operation repair preserves original serialization,
+deadline, cancellation and fresh source/cover checks outside I/O.
 
-The original run is retained in canonical `run-logs/DIAG-P14-COMPOSED-C705-XB-20261203.zip`,
-33989B/SHA750012524163d6562c9136d9b08bd13b534e20f2db613b51886b5a9574e4a005.
-The official archive API verified every member/CRC/source byte. The exact owned
-Docker label query returned0/empty; source before/after remained clean and exact.
-No native/SSH work ran. Raw diagnostic records remain available for normal sync;
-the archive keeps the original suffix-policy exclusion.
+The exact terminal run archive is
+`DIAG-P14-REPAIR-48F-OBS-XB-20261203.zip`,11958B,
+SHA50c098ff3fe9b2f716244dcdb3a7783a99c25efa4051eed48f6ffe4b9cb0b945.
+The official archive API verified every member/CRC/source byte, clean before/after
+head53e96, exact owned Docker query0/empty and no native/SSH dispatch. Previous
+c705 diagnostic302PASS/54FAIL in520.87s is preserved in its original33989B archive
+SHA750012524163d6562c9136d9b08bd13b534e20f2db613b51886b5a9574e4a005.
+The first ten462a failures did not recur. Raw canonical records travel by normal
+sync; ZIPs retain the original suffix-policy exclusion.
+
+Owner Claude explicitly released H8 registration2fc099, additive selected-settings
+getter954e (test-only correction7a6), and independent-clock migration7ea7 with
+**0013 reserved for P14**. They are now composed by ordinary merge, alongside
+reviewed unique sealed m_learn projection347bdb. SQL7/checksums/raw timestamps and
+all prior native configuration helpers remain unchanged. The eight approved H
+keys enter the actual registry; selected_pending reads original row/default and
+specific audit under the caller FULL/H/resource bounds. The forward migration
+rebuilds training/autopsy custody atomically with foreign keys enabled; it removes
+only the invalid cross-clock inequality. Their actual Linux upgrade/configuration
+and new operand controls are pending. P6 carrier key/default deletions remain
+owned by P6 and will be preserved during actual carrier composition. These source
+joins create neither a HUMAN issuer nor an installed rule or native effect ACK.
 
 The current carrier adds executable TrainingRecorder and Core FULL/audit custody,
 Class S AdaptActivator/AdaptBook and recovery, durable ChangeGate/e-LOND/stages,
@@ -62,7 +76,7 @@ TRADE_COMPLETED publisher and exact failed-checkpoint reconciliation are now
 included from reviewed candidate30e4fa3d975d: only the six original source/test
 paths were integrated, without670 unrelated P6 ancestor paths. Actual TradeEffects
 are retained before await and published with original opening-plan/PaperSaved
-references in the same FULL and outbox. Six runtime cases are Linux UNRUN. It
+references in the same FULL and outbox. The six initial runtime cases failed upstream; the observed stop repair remains open. It
 still does not synthesize the missing normalized TrainingExample or establish
 service attachment or native acceptance.
 
@@ -76,7 +90,7 @@ its exact-source Docker count is zero, and its verified archive is
 `01616805407c65ec3944c81028cfd7501af0e60014a41f0742735d82cdce1a2e`.
 The separate publisher successor `6a4326f7f6` retains actual completion in the original
 checkpoint FULL and reconciles the same failed request against the original committed audit.
-Its delta review is C0; the before/after Linux witness is queued, and it is not integrated or accepted.
+Its bounded six-path source is now integrated through30e4; the actual stop-child prerequisite still blocks its positive runtime witness, with no acceptance inferred.
 
 The PAPER page reader now carries a fixed training-table audit cut and the raw continuation
 cursor even after all rows are filtered, while rechecking actual PAPER quality for every row.

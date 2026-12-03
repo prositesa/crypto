@@ -212,6 +212,7 @@ def check_pp1_after_funding(case: Case) -> None:
     assert ManageAction.CLOSE in decision.action_set()
     restore = oracle.restore(Fraction(truth.price), Fraction(buffer), Fraction(TICK), long=long)
     mark = Fraction(case.mark)
+    assert facts.atr is not None
     floor = oracle.gap_floor(mark, Fraction(facts.atr), Fraction(facts.spread))
     assert restore <= 0 or not oracle.admissible(restore, mark, floor, long=long)
 

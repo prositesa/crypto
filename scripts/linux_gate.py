@@ -33,10 +33,12 @@ data) over the Windows OpenSSH build; the laptop's native linux/amd64 Docker leg
 they are. ``--target`` chooses the container from the closed selector ``ROUTER_TEST_TARGETS``:
 ``test`` (the default, so every command without it means what it meant before: ``trader-test``
 at ``ROUTER_TEST_HOST``, or ``test_host`` and ``test_port`` in the deploy manifest), ``test2``
-(``trader-test2`` at root@172.31.0.4) or ``test3`` (``trader-test3`` at root@172.31.0.5); no
-other host, port or environment variable names a target (``router_target``). All three run the
-TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py: trader-vps 0.1.2 whose sshd also
-lets root in by key), and the runner logs in there as root (user decision of 2026-10-31: root for
+(``trader-test2`` at root@172.31.0.4), ``test3`` (``trader-test3`` at root@172.31.0.5),
+``test6`` (``trader-test6`` at root@172.31.0.8) or ``test7`` (``trader-test7`` at root@172.31.0.9).
+No other host, port or environment variable names a target (``router_target``). A configured
+literal is not a physical-readiness or capacity observation: each run still checks its target
+below. The runner expects the TEST-ONLY image trader-test 0.1.3 (scripts/router_test_image.py:
+trader-vps 0.1.2 whose sshd also lets root in by key), and logs in as root (2026-10-31: root for
 the test UID helper, so that every test, the UID-peer tests included, runs on the router). The
 product container is never a target: before every run the laptop asks the target for its host
 name, its login uid and its product data (``target_command``) and refuses one that does not
@@ -54,7 +56,6 @@ before it takes the lock (``this_target_problems``).
   they are given (the full suite when none).
 * ``arm64 --label L [--target T]``  the arm64 spot check, now native on the router: pip check, the
   VP-08 import check (runtime and dev), ruff check src, ``ARM64_SPOT_TESTS``.
-* ``lock``  withdrawn: its aarch64 resolution ran in an emulated container.
 
 A router run packs the tracked and untracked files git does not ignore (no secret-named file) into
 ``/data/test-runs/<label>-<utc>/``, installs the hash-pinned locks into a venv cached per lock
@@ -217,7 +218,6 @@ VENV_PYTHON: Final = "/opt/venv/bin/python"
 CONTAINER_HOME: Final = "/home/tester"
 CONTAINER_PATH: Final = "/opt/venv/bin:/usr/local/bin:/usr/local/sbin:/usr/sbin:/usr/bin:/sbin:/bin"
 CONTAINER_USER: Final = "1000:1000"
-CONTAINER_UID: Final = 1000
 # The test-only native UID broker of the UID-peer tests, around every Docker leg and every part of
 # a router job; it may live this much longer than the leg's budget.
 FIXTURE_SCRIPT: Final = "scripts/linux_uid_peer_fixture.py"
@@ -425,8 +425,8 @@ NS_PER_S: Final = 1_000_000_000
 ROUTER_MANIFEST: Final = ROOT / ".cache" / "sync-router" / "manifest.json"
 ROUTER_TEST_HOST: Final = "root@172.31.0.3"
 ROUTER_TEST_HOSTNAME: Final = "trader-test"
-# The closed target selector (Root's release of 2026-11-09: the user creates two more TEST-ONLY
-# containers from the same image trader-test 0.1.3). Each value names one fixed root login and
+# The closed target selector: the original 2026-11-09 targets plus the user-assigned test6/7
+# (P16/P18 test6 and P17/P19 test7, 2026-12-02). Each value names one fixed root login and
 # the host name that container must answer, on the laptop (``check_target``) and on the router
 # (``this_target_problems``). No other host, port, spelling, alias or environment variable names a
 # target (Root, 2026-11-09): the deploy manifest's test_host/test_port, when present, must equal the
@@ -437,6 +437,8 @@ ROUTER_TEST_TARGETS: Final[Mapping[str, tuple[str, str]]] = MappingProxyType(
         ROUTER_DEFAULT_TARGET: (ROUTER_TEST_HOST, ROUTER_TEST_HOSTNAME),
         "test2": ("root@172.31.0.4", "trader-test2"),
         "test3": ("root@172.31.0.5", "trader-test3"),
+        "test6": ("root@172.31.0.8", "trader-test6"),
+        "test7": ("root@172.31.0.9", "trader-test7"),
     }
 )
 # The product container trader-vps: never a target, whatever a manifest names (its host name and
@@ -1898,6 +1900,8 @@ def inner_main(args: argparse.Namespace) -> int:
         raise UsageError("inner: --router-run and --venv go together")
     if router and args.mode not in {"pytest", "arm64"}:
         raise UsageError(f"inner: mode {args.mode} does not run on the router")
+    if not router and args.mode == "arm64":
+        raise UsageError("inner: the arm64 spot check runs only natively on the router")
     if router:
         part = args.leg if args.mode == "pytest" else SPOT_PART
         paths = router_paths(args.router_run, args.venv, part)
@@ -4554,9 +4558,6 @@ def _target_process_witness_answer(output: str) -> dict[str, Any]:
     return cast("dict[str, Any]", value)
 
 
-_ROLE_REUSE_HEAD: Final = "9d6c2484cb98eb67ac12de05b250352c95a39416"
-_ROLE_PACKET_SHA: Final = "fda22f010203f5829cf5565b52506453b43ad1f044007bedb24552d2f0ec9fdd"
-_ROLE_REUSE_INPUT_COUNT: Final = 156
 _ROLE_ARM_WHEELS: Final = {
     "cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": (
         "58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1"
@@ -4917,52 +4918,6 @@ def _role_host_artifact(path: Path, limit: int) -> bytes:
     ):
         raise InfraError("installed-role artifact changed during capture")
     return data
-
-
-def _role_reused_artifacts(source: Mapping[str, bytes], cache: Path) -> dict[str, bytes]:
-    """Reuse the reviewed actual producer, without rebuild, resolution or native retest.
-
-    All 153 package inputs plus the builder, verifier and lock must still equal
-    the original immutable producer commit. A future package change refuses this
-    fixed retained cohort instead of laundering an old wheel onto new source.
-    """
-    inputs = {name for name in source if name.startswith("src/trader_safebox/")} | {
-        "scripts/deploy/build_sbox_bootstrap.py",
-        "deploy/router/release_manifest.py",
-        "deps/locks/safebox.lock",
-    }
-    if len(inputs) != _ROLE_REUSE_INPUT_COUNT:
-        raise InfraError("installed-role retained producer input cohort changed")
-    for name in sorted(inputs):
-        if source.get(name) != _role_git_bytes("show", _ROLE_REUSE_HEAD + ":" + name):
-            raise InfraError("installed-role retained producer input changed")
-    packet = cache / "p6-full-closure/sbox-role-installed-cohort-20261106/packet-9d6-actual-v1"
-    raw = _role_host_artifact(packet / "ARTIFACT_PACKET.json", 2 * 1024 * 1024)
-    if hashlib.sha256(raw).hexdigest() != _ROLE_PACKET_SHA:
-        raise InfraError("installed-role retained producer record changed")
-    record = json.loads(raw)
-    artifacts: dict[str, bytes] = {}
-    for name in ("safebox.lock", "source.json", "trader_safebox_bootstrap-0-py3-none-any.whl"):
-        data = _role_host_artifact(packet / name, 32 * 1024 * 1024)
-        row = record["files"][name]
-        if len(data) != row["size"] or hashlib.sha256(data).hexdigest() != row["sha256"]:
-            raise InfraError("installed-role retained producer artifact changed")
-        artifacts[name] = data
-    if artifacts["safebox.lock"] != source["deps/locks/safebox.lock"]:
-        raise InfraError("installed-role native dependency lock changed")
-    wheels = (
-        cache
-        / "p6-full-closure/image-context-v1/actual-arm-context-7b556-metadata32/safe-box-wheels"
-    )
-    for name, digest in _ROLE_ARM_WHEELS.items():
-        data = _role_host_artifact(wheels / name, 32 * 1024 * 1024)
-        if (
-            hashlib.sha256(data).hexdigest() != digest
-            or digest.encode("ascii") not in artifacts["safebox.lock"]
-        ):
-            raise InfraError("installed-role retained ARM wheel changed")
-        artifacts[name] = data
-    return artifacts
 
 
 def _role_packet_files(
@@ -14422,10 +14377,8 @@ def _parser() -> argparse.ArgumentParser:
             "--target",
             choices=tuple(ROUTER_TEST_TARGETS),
             default=ROUTER_DEFAULT_TARGET,
-            help="the test container: test (trader-test, the default), test2 or test3",
+            help="the test container: test (default trader-test), test2, test3, test6 or test7",
         )
-    lock = commands.add_parser("lock", help="withdrawn: its aarch64 resolution was emulated")
-    lock.add_argument("--uploaded-prior-to", metavar="UTC_INSTANT")
     run = commands.add_parser("run", help="one command with network, no secrets")
     run.add_argument("--label", default="run")
     run.add_argument("rest", nargs=argparse.REMAINDER)
@@ -14477,11 +14430,6 @@ def _dispatch(args: argparse.Namespace) -> int:
         ensure_image(args.arch, rebuild=args.rebuild)
         print(f"GREEN image: {runner_tag(args.arch)[0]}")
         return EXIT_GREEN
-    if args.command == "lock":
-        raise UsageError(
-            f"lock is withdrawn: its aarch64 resolution ran in an emulated container, and "
-            f"{EMULATION_WITHDRAWN}; the locks in the tree stay as they are"
-        )
     label = validate_label(args.label)
     if args.command == "gate":
         return gate_main(label, serial=True) if args.serial else gate_main(label)

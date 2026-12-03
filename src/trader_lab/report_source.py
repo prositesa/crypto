@@ -13,7 +13,7 @@ from fractions import Fraction
 from typing import Literal
 
 from trader_domain.exchange_models import PositionDirection, Side
-from trader_domain.lab_financial_document import LabFinancialEpisodeDocument
+from trader_domain.lab_financial_document import FinancialEpisodeFill, LabFinancialEpisodeDocument
 from trader_domain.lab_vocab import LabModel
 from trader_domain.learn_records import (
     CashEvent,
@@ -38,11 +38,20 @@ class ReportShortfallSource(LabModel):
     observed_cost_r: ExactRatio | None
 
 
+def native_fee_ref(fill: FinancialEpisodeFill) -> str:
+    """Reference one native occurrence in the original snapshot, not an exchange fee ID.
+
+    Equal clips may have identical fill content. Their original snapshot indices
+    still identify distinct postings and must not collapse into one fee event.
+    """
+    return f"{fill.source_fill_index}:{fill.fill_sha256}"
+
+
 def _cash_events(document: LabFinancialEpisodeDocument, execution: ShortfallInput) -> None:
     if execution.fees is not None:
         expected = tuple(
             CashEvent(
-                event_ref=row.fill_sha256,
+                event_ref=native_fee_ref(row),
                 asset=document.commission_asset,
                 amount=row.commission,
                 at_ns=row.exchange_ns,

@@ -437,6 +437,19 @@ def test_actual_core_full_reopen_replays_the_same_original_publication(
         reopened.open_writer(core_database_settings(tmp_path), wait_for_dead_holder=True)
 
         async def replay() -> None:
+            # Every original Core open records its real SQLITE_STARTUP_GRADE.
+            # Replay must add nothing to this POST-open prefix, while the
+            # interval keeps its own earlier specific audit identity unchanged.
+            # Read only the head here so replay still exercises a cold audit prefix.
+            reopened_head, startup = await reopened.core_writer.run(
+                lambda writer: (
+                    AuditLog(writer, clock).head(),
+                    writer.query(
+                        "SELECT action,actor,component FROM audit_log ORDER BY seq DESC LIMIT 1"
+                    ),
+                )
+            )
+            assert startup == [("SQLITE_STARTUP_GRADE", "SYSTEM", "execution.store.startup")]
             policies = PromotionPolicyRepository(
                 reopened.core_writer, max_definition_bytes=262_144, max_audit_rows=4096
             )
@@ -447,7 +460,7 @@ def test_actual_core_full_reopen_replays_the_same_original_publication(
             assert _events(reopened) == 1
             assert (
                 await reopened.core_writer.run(lambda writer: AuditLog(writer, clock).verify())
-                == saved.audit
+                == reopened_head
             )
 
         asyncio.run(replay())

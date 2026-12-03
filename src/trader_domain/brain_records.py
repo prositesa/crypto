@@ -211,6 +211,7 @@ from trader_domain.brain_wire import (
     Count,
     InvocationMetadataV1,
     InvocationMetadataV2,
+    NativeCallCompletionV1,
     SchemaId,
     UtcNs,
     WireCode,
@@ -815,10 +816,9 @@ class AiInvocationRecordV3(JournalRecord):
         if self.call_payload_sha256 is not None and (
             self.context.scope_record_hash is None
             or self.context.probe_only
-            or self.context.output_schema_id != "review.v2"
-            or self.context.kind is not InvocationKind.FINAL
+            or self.context.coordinator_declared_record_hash is not None
         ):
-            raise ValueError("original payload locator is MANAGEMENT only")
+            raise ValueError("original payload locator needs its ordinary or MANAGEMENT scope")
         return self
 
 
@@ -3333,6 +3333,9 @@ class AiCallRecordV4(JournalRecord):
     completion_receipt: ManagementCompletionReceiptV1 | None = Field(
         default=None, exclude_if=lambda value: value is None
     )
+    native_completion: NativeCallCompletionV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @field_validator("v", mode="before")
     @classmethod
@@ -3345,13 +3348,22 @@ class AiCallRecordV4(JournalRecord):
     def _consistent(self) -> Self:
         if self.request_id != self.dispatch.request_id:
             raise ValueError("Core refusal belongs to its original request")
-        if not (
+        if self.native_completion is None and not (
             self.dispatch.at_utc_ns <= self.result_started_utc_ns <= self.result_received_utc_ns
         ):
             raise ValueError("Core refusal keeps the original result receipt binding")
         receipt = self.completion_receipt
+        if self.native_completion is not None and (
+            not isinstance(self.dispatch, AiDispatchRecordV3)
+            or self.dispatch.coordinator_call_window is not None
+            or receipt is not None
+        ):
+            raise ValueError("ordinary completion differs from its original refusal")
         if receipt is None:
-            if self.result_received_utc_ns > self.core_received_utc_ns:
+            if (
+                self.native_completion is None
+                and self.result_received_utc_ns > self.core_received_utc_ns
+            ):
                 raise ValueError("Core refusal keeps the original result receipt binding")
         elif (
             not isinstance(self.dispatch, AiDispatchRecordV2)

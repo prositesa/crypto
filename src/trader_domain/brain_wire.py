@@ -458,6 +458,75 @@ class CallUsage(WireModel):
     cost_usd_estimate: UsdEstimate | None
 
 
+_WAIT_SIGNAL_MASK = 0x7F
+_WAIT_SIGNAL_STATUS_MAX = 0xFF
+_WAIT_EXIT_SHIFT = 8
+
+
+class NativeCallCompletionV1(WireModel):
+    """Original IMAGE terminal DATA after its owned close succeeded.
+
+    Actual authenticated transport and the original durable INV/Dispatch/Plan
+    are required. These fields and hashes alone prove no physical retirement.
+    Reasons and waitpid bounds are the existing helper terminal vocabulary.
+    """
+
+    call_payload_sha256: Sha256Hex
+    reason: Literal[
+        "EXITED", "RSS_LIMIT", "TIMEOUT", "CANCELLED", "DISCONNECTED", "INVALID_CONTROL"
+    ]
+    wait_status: Annotated[StrictInt, Field(ge=0, le=65535)]
+    peak_rss_bytes: Count
+    exit_code: ExitCode | None
+    signal: SignalNumber | None
+
+    @model_validator(mode="after")
+    def _terminal(self) -> Self:
+        status = self.wait_status
+        expected: tuple[int | None, int | None]
+        if status & _WAIT_SIGNAL_MASK == 0:
+            expected = (status >> _WAIT_EXIT_SHIFT, None)
+        elif status <= _WAIT_SIGNAL_STATUS_MAX and 1 <= status & _WAIT_SIGNAL_MASK <= MAX_SIGNAL:
+            expected = (None, status & _WAIT_SIGNAL_MASK)
+        else:
+            raise ValueError("native wait status is not terminal")
+        if (self.exit_code, self.signal) != expected:
+            raise ValueError("native terminal status differs from its exit")
+        return self
+
+
+class NativeCallOutputCompletionV1(WireModel):
+    """Bounded completion companion on the SAME original framed call reply."""
+
+    type: Literal["call.output"] = "call.output"
+    version: Literal["1"] = "1"
+    native_completion: NativeCallCompletionV1
+    output_document: Annotated[StrictStr, Field(max_length=MAX_FRAME_BYTES)] | None
+    output_sha256: Sha256Hex | None
+    unavailable_reason: (
+        Literal[BrainReason.SANDBOX_UNAVAILABLE, BrainReason.CLI_ERROR, BrainReason.CANCELLED]
+        | None
+    )
+    unavailable_code: Literal["native_output_unavailable", "attestation_unacknowledged"] | None
+
+    @model_validator(mode="after")
+    def _output(self) -> Self:
+        document = self.output_document
+        if document is None:
+            if self.output_sha256 is not None or self.unavailable_reason is None:
+                raise ValueError("completion without output keeps its actual refusal")
+            if self.unavailable_code is None:
+                raise ValueError("completion without output keeps its refusal code")
+        elif (
+            not document.isascii()
+            or self.output_sha256 != hashlib.sha256(document.encode("ascii")).hexdigest()
+            or self.unavailable_reason is not None
+            or self.unavailable_code is not None
+        ):
+            raise ValueError("completion output document binding differs")
+        return self
+
+
 class BrainCallResult(WireModel):
     """``call.result``: how one call ended. The runner never retries (brain plan C24)."""
 
@@ -482,6 +551,9 @@ class BrainCallResult(WireModel):
     stderr_sha256: Sha256Hex | None
     quota_until_utc_ns: UtcNs | None
     lockdown_ok: StrictBool
+    native_completion: NativeCallCompletionV1 | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

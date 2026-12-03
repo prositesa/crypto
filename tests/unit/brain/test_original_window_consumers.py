@@ -16,6 +16,7 @@ from tests.unit.brain import pack_builders as packs
 from tests.unit.brain import record_builders as old
 from tests.unit.brain import test_original_timing_runtime as timing
 from tests.unit.brain.test_budget import P
+from tests.unit.brain.test_native_completion_bridge import completion_data
 from tests.unit.brain.test_original_window_producer import BracketClock, cycle
 from tests.unit.service.brain_status_fixture import owned_status_files as owned_status_files  # noqa: PLC0414 -- Existing opt-in actual file/owner fixture.
 from trader.agent.brain.journal import BrainJournal
@@ -29,7 +30,7 @@ from trader_domain.brain_records import (
     AiInvocationRecordV3,
     CycleStartedRecordV3,
 )
-from trader_domain.brain_wire import BrainInvocationV2, LinkVerb
+from trader_domain.brain_wire import BrainCallResult, BrainInvocationV2, LinkVerb
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -130,6 +131,10 @@ def test_actual_cycle_window_precedes_native_dispatch_and_survives_reopen(
                     job,
                     output_json=text,
                     output_sha256=hashlib.sha256(text.encode()).hexdigest(),
+                )
+                # Direct unit response DATA, not authenticated Root retirement.
+                result = BrainCallResult.model_validate(
+                    {**dict(result), "native_completion": completion_data(frame.body)}, strict=True
                 )
                 receipt = rig.runtime.receive(rig.connected.session, result)
                 assert receipt is not None

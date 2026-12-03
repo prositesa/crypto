@@ -78,6 +78,7 @@ class AccountBinding:
     home: str
     context_ref: str | None = None
     context_sha256: str | None = None
+    context_format: str | None = None
 
 
 class AccountBindingPort(Protocol):
@@ -336,7 +337,15 @@ class HelperExecution:
             ):
                 raise HelperHeldError("successful CLI did not receive its complete input")  # noqa: TRY301 - close the owned confirmed session on refusal.
             return ExecutedCall(
-                rendered, drained, receipt.exit_code, receipt.signal, stop, start, now(self.clock)
+                rendered,
+                drained,
+                receipt.exit_code,
+                receipt.signal,
+                stop,
+                start,
+                now(self.clock),
+                terminal_receipt=receipt,
+                account_context_format=None if binding is None else binding.context_format,
             )
         except BaseException:
             cleanup = asyncio.create_task(session.close())

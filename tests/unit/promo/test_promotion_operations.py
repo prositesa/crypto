@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_original_bootstrap import counts, desk, effects, startup_baseline
 from tests.unit.promo.test_original_owners import WAIT_NS, case, runtime
 from trader.learn.promote.models import (
@@ -85,7 +86,7 @@ class ComponentSource:
         return self.value
 
 
-async def test_actual_bootstrap_and_replay_before_missing_source_after_restart(
+async def _case_test_actual_bootstrap_and_replay_before_missing_source_after_restart(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -125,7 +126,13 @@ async def test_actual_bootstrap_and_replay_before_missing_source_after_restart(
         reopened.close()
 
 
-async def test_trade_refresh_retains_original_hold_without_interval_count_or_new_source(
+def test_actual_bootstrap_and_replay_before_missing_source_after_restart(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_actual_bootstrap_and_replay_before_missing_source_after_restart(runtime))
+
+
+async def _case_test_trade_refresh_retains_original_hold_without_interval_count_or_new_source(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -166,8 +173,15 @@ async def test_trade_refresh_retains_original_hold_without_interval_count_or_new
     assert effects(runtime) == ((0,) * 9,)
 
 
-@pytest.mark.parametrize("kind", ["EVAL_INTERVAL", "LAB_INGESTED", "LAB_BATCH_FINISHED"])
-async def test_missing_interval_and_lab_finish_never_prepare_or_activate(
+def test_trade_refresh_retains_original_hold_without_interval_count_or_new_source(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_trade_refresh_retains_original_hold_without_interval_count_or_new_source(runtime)
+    )
+
+
+async def _case_test_missing_interval_and_lab_finish_never_prepare_or_activate(
     runtime: ExecutionStoreRuntime, kind: str
 ) -> None:
     original = await case(runtime)
@@ -185,7 +199,14 @@ async def test_missing_interval_and_lab_finish_never_prepare_or_activate(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_missing_join_and_contradictory_original_trigger_have_no_effect(
+@pytest.mark.parametrize("kind", ["EVAL_INTERVAL", "LAB_INGESTED", "LAB_BATCH_FINISHED"])
+def test_missing_interval_and_lab_finish_never_prepare_or_activate(
+    runtime: ExecutionStoreRuntime, kind: str
+) -> None:
+    run_case(_case_test_missing_interval_and_lab_finish_never_prepare_or_activate(runtime, kind))
+
+
+async def _case_test_missing_join_and_contradictory_original_trigger_have_no_effect(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -206,7 +227,13 @@ async def test_missing_join_and_contradictory_original_trigger_have_no_effect(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_expired_preparation_cannot_start_a_new_desk_operation(
+def test_missing_join_and_contradictory_original_trigger_have_no_effect(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_missing_join_and_contradictory_original_trigger_have_no_effect(runtime))
+
+
+async def _case_test_expired_preparation_cannot_start_a_new_desk_operation(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -235,7 +262,13 @@ async def test_expired_preparation_cannot_start_a_new_desk_operation(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_source_swallowing_cancellation_cannot_start_a_new_desk_operation(
+def test_expired_preparation_cannot_start_a_new_desk_operation(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_expired_preparation_cannot_start_a_new_desk_operation(runtime))
+
+
+async def _case_test_source_swallowing_cancellation_cannot_start_a_new_desk_operation(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -276,7 +309,13 @@ async def test_source_swallowing_cancellation_cannot_start_a_new_desk_operation(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_actual_committed_desk_result_survives_later_deadline_boundary(
+def test_source_swallowing_cancellation_cannot_start_a_new_desk_operation(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_source_swallowing_cancellation_cannot_start_a_new_desk_operation(runtime))
+
+
+async def _case_test_actual_committed_desk_result_survives_later_deadline_boundary(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     original = await case(runtime)
@@ -315,6 +354,16 @@ async def test_actual_committed_desk_result_survives_later_deadline_boundary(
         await consumer.repository.operation(result.operation_id, deadline_ns=2 * WAIT_NS) == result
     )
     assert effects(runtime) == ((0,) * 9,)
+
+
+def test_actual_committed_desk_result_survives_later_deadline_boundary(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_actual_committed_desk_result_survives_later_deadline_boundary(
+            runtime, monkeypatch
+        )
+    )
 
 
 def test_unavailable_cannot_be_an_empty_ack() -> None:

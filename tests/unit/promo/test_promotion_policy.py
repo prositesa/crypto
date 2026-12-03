@@ -20,6 +20,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.config.support import SYSTEM, row
 from tests.unit.learn.runtime.test_adapt_runtime import genesis
 from tests.unit.learn.runtime.test_rule_version_custody import _publish
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_promotion_repository import _source as storage_source
 from tests.unit.promo.test_strategy_registration import _definition, _rule
 from tests.unit.store.test_native_configuration import _seed_data
@@ -228,7 +229,7 @@ async def _hold(
     return result
 
 
-async def test_empty_config_uses_original_defaults_without_cap_or_permission_rows(
+async def _case_test_empty_config_uses_original_defaults_without_cap_or_permission_rows(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -253,7 +254,13 @@ async def test_empty_config_uses_original_defaults_without_cap_or_permission_row
     assert _counts(runtime) == (before[0] + 1, 0, 0)
 
 
-async def test_selected_original_row_changes_identity_and_invalidates_old_binding(
+def test_empty_config_uses_original_defaults_without_cap_or_permission_rows(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_empty_config_uses_original_defaults_without_cap_or_permission_rows(runtime))
+
+
+async def _case_test_selected_original_row_changes_identity_and_invalidates_old_binding(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -280,7 +287,13 @@ async def test_selected_original_row_changes_identity_and_invalidates_old_bindin
     )
 
 
-async def test_unrelated_original_s_update_does_not_invalidate_selected_policy(
+def test_selected_original_row_changes_identity_and_invalidates_old_binding(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_selected_original_row_changes_identity_and_invalidates_old_binding(runtime))
+
+
+async def _case_test_unrelated_original_s_update_does_not_invalidate_selected_policy(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -296,7 +309,13 @@ async def test_unrelated_original_s_update_does_not_invalidate_selected_policy(
     assert await _repo(runtime).publish(members=members, deadline_ns=_deadline(runtime)) == saved
 
 
-async def test_current_read_is_same_full_read_only_and_preserves_original_lease(
+def test_unrelated_original_s_update_does_not_invalidate_selected_policy(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_unrelated_original_s_update_does_not_invalidate_selected_policy(runtime))
+
+
+async def _case_test_current_read_is_same_full_read_only_and_preserves_original_lease(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -318,7 +337,13 @@ async def test_current_read_is_same_full_read_only_and_preserves_original_lease(
     assert _counts(runtime) == before
 
 
-async def test_same_semantic_retry_retains_original_snapshot_after_hold_and_wall_clock_move(
+def test_current_read_is_same_full_read_only_and_preserves_original_lease(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_current_read_is_same_full_read_only_and_preserves_original_lease(runtime))
+
+
+async def _case_test_same_semantic_retry_retains_original_snapshot_after_hold_and_wall_clock_move(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -335,7 +360,17 @@ async def test_same_semantic_retry_retains_original_snapshot_after_hold_and_wall
     assert current.observed_utc_ns > first.artifact.captured_utc_ns
 
 
-async def test_original_publication_is_available_before_request_with_later_current_recheck(
+def test_same_semantic_retry_retains_original_snapshot_after_hold_and_wall_clock_move(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_same_semantic_retry_retains_original_snapshot_after_hold_and_wall_clock_move(
+            runtime
+        )
+    )
+
+
+async def _case_test_original_publication_is_available_before_request_with_later_current_recheck(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -407,7 +442,17 @@ async def test_original_publication_is_available_before_request_with_later_curre
     assert _counts(runtime) == before
 
 
-async def test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes(
+def test_original_publication_is_available_before_request_with_later_current_recheck(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_original_publication_is_available_before_request_with_later_current_recheck(
+            runtime
+        )
+    )
+
+
+async def _case_test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime, count=2)
@@ -466,7 +511,15 @@ async def test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_l
     )
 
 
-async def test_actual_optional_relative_coefficient_is_semantic_without_account_binding(
+def test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_heterogeneous_original_pins_share_bundle_hash_and_keep_distinct_lanes(runtime)
+    )
+
+
+async def _case_test_actual_optional_relative_coefficient_is_semantic_without_account_binding(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -483,10 +536,15 @@ async def test_actual_optional_relative_coefficient_is_semantic_without_account_
     assert "promo.alloc.CONTROLLED_LIVE.cap_fraction" not in values
 
 
-@pytest.mark.parametrize(
-    ("name", "value"), [("inv.evidence.min_n_floor", "31"), ("promo.paper.min_trades", "120")]
-)
-async def test_floor_row_and_system_h_row_keep_original_settings_refusals(
+def test_actual_optional_relative_coefficient_is_semantic_without_account_binding(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_actual_optional_relative_coefficient_is_semantic_without_account_binding(runtime)
+    )
+
+
+async def _case_test_floor_row_and_system_h_row_keep_original_settings_refusals(
     runtime: ExecutionStoreRuntime, name: str, value: str
 ) -> None:
     members = await _members(runtime)
@@ -497,7 +555,18 @@ async def test_floor_row_and_system_h_row_keep_original_settings_refusals(
     assert _counts(runtime) == before
 
 
-async def test_reopen_recovers_original_snapshot_and_exact_codec(
+@pytest.mark.parametrize(
+    ("name", "value"), [("inv.evidence.min_n_floor", "31"), ("promo.paper.min_trades", "120")]
+)
+def test_floor_row_and_system_h_row_keep_original_settings_refusals(
+    runtime: ExecutionStoreRuntime, name: str, value: str
+) -> None:
+    run_case(
+        _case_test_floor_row_and_system_h_row_keep_original_settings_refusals(runtime, name, value)
+    )
+
+
+async def _case_test_reopen_recovers_original_snapshot_and_exact_codec(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     members = await _members(runtime)
@@ -528,7 +597,13 @@ async def test_reopen_recovers_original_snapshot_and_exact_codec(
         restarted.close()
 
 
-async def test_deadline_and_bounded_search_refuse_without_policy_publication(
+def test_reopen_recovers_original_snapshot_and_exact_codec(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    run_case(_case_test_reopen_recovers_original_snapshot_and_exact_codec(runtime, tmp_path))
+
+
+async def _case_test_deadline_and_bounded_search_refuse_without_policy_publication(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -540,7 +615,13 @@ async def test_deadline_and_bounded_search_refuse_without_policy_publication(
     assert _counts(runtime) == before
 
 
-async def test_original_deadline_is_rechecked_after_actual_selected_row_decode(
+def test_deadline_and_bounded_search_refuse_without_policy_publication(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_deadline_and_bounded_search_refuse_without_policy_publication(runtime))
+
+
+async def _case_test_original_deadline_is_rechecked_after_actual_selected_row_decode(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     members = await _members(runtime)
@@ -561,7 +642,17 @@ async def test_original_deadline_is_rechecked_after_actual_selected_row_decode(
     assert _counts(runtime) == before
 
 
-async def test_pending_publication_rollback_leaves_no_snapshot_then_retries_original_owner(
+def test_original_deadline_is_rechecked_after_actual_selected_row_decode(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_original_deadline_is_rechecked_after_actual_selected_row_decode(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_pending_publication_rollback_leaves_no_snapshot_then_retries_original_owner(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -580,7 +671,17 @@ async def test_pending_publication_rollback_leaves_no_snapshot_then_retries_orig
     assert saved.audit.sequence == before[0] + 1
 
 
-async def test_roster_change_changes_common_identity_without_claiming_family_completeness(
+def test_pending_publication_rollback_leaves_no_snapshot_then_retries_original_owner(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_pending_publication_rollback_leaves_no_snapshot_then_retries_original_owner(
+            runtime
+        )
+    )
+
+
+async def _case_test_roster_change_changes_common_identity_without_claiming_family_completeness(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime, count=2)
@@ -591,7 +692,17 @@ async def test_roster_change_changes_common_identity_without_claiming_family_com
     assert len(subset.artifact.semantic.lanes) == 1
 
 
-async def test_cancellation_drains_single_admitted_full_publication_and_replay(
+def test_roster_change_changes_common_identity_without_claiming_family_completeness(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_roster_change_changes_common_identity_without_claiming_family_completeness(
+            runtime
+        )
+    )
+
+
+async def _case_test_cancellation_drains_single_admitted_full_publication_and_replay(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     members = await _members(runtime)
@@ -627,7 +738,13 @@ async def test_cancellation_drains_single_admitted_full_publication_and_replay(
     )
 
 
-async def test_native_registration_and_original_receipt_are_mandatory(
+def test_cancellation_drains_single_admitted_full_publication_and_replay(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_cancellation_drains_single_admitted_full_publication_and_replay(runtime))
+
+
+async def _case_test_native_registration_and_original_receipt_are_mandatory(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     missing = PolicyMember(version_id="missing@v1.0#01234567", niche_id="niche:missing")
@@ -643,3 +760,9 @@ async def test_native_registration_and_original_receipt_are_mandatory(
             deadline_ns=_deadline(runtime),
         )
     assert replace(first, payload_sha256="0" * 64).reference != first.reference
+
+
+def test_native_registration_and_original_receipt_are_mandatory(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_native_registration_and_original_receipt_are_mandatory(runtime))

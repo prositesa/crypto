@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_promotion_repository import _hold, _source, runtime
 from trader.learn.promote.models import (
     PromotionDecision,
@@ -95,7 +96,7 @@ def _counts(runtime: ExecutionStoreRuntime) -> list[Row]:
     )
 
 
-async def test_assessment_reads_original_post_hold_cut_without_writing_or_approving(
+async def _case_test_assessment_reads_original_post_hold_cut_without_writing_or_approving(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request, original, digest = await _pending_hold(runtime)
@@ -124,7 +125,15 @@ async def test_assessment_reads_original_post_hold_cut_without_writing_or_approv
     assert _counts(runtime) == before
 
 
-async def test_file_restart_recovers_exact_assessment_despite_legitimate_new_startup_row(
+def test_assessment_reads_original_post_hold_cut_without_writing_or_approving(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_assessment_reads_original_post_hold_cut_without_writing_or_approving(runtime)
+    )
+
+
+async def _case_test_file_restart_recovers_exact_assessment_despite_legitimate_new_startup_row(
     runtime: ExecutionStoreRuntime,
     tmp_path: Path,
 ) -> None:
@@ -154,7 +163,18 @@ async def test_file_restart_recovers_exact_assessment_despite_legitimate_new_sta
         restarted.close()
 
 
-async def test_original_assessment_becomes_stale_after_a_real_store_stage_move(
+def test_file_restart_recovers_exact_assessment_despite_legitimate_new_startup_row(
+    runtime: ExecutionStoreRuntime,
+    tmp_path: Path,
+) -> None:
+    run_case(
+        _case_test_file_restart_recovers_exact_assessment_despite_legitimate_new_startup_row(
+            runtime, tmp_path
+        )
+    )
+
+
+async def _case_test_original_assessment_becomes_stale_after_a_real_store_stage_move(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request, original, digest = await _pending_hold(runtime)
@@ -200,7 +220,13 @@ async def test_original_assessment_becomes_stale_after_a_real_store_stage_move(
     assert _counts(runtime) == before
 
 
-async def test_niche_revision_change_by_another_version_invalidates_unchanged_version_cut(
+def test_original_assessment_becomes_stale_after_a_real_store_stage_move(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_original_assessment_becomes_stale_after_a_real_store_stage_move(runtime))
+
+
+async def _case_test_niche_revision_change_by_another_version_invalidates_unchanged_version_cut(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request, original, digest = await _pending_hold(runtime)
@@ -234,7 +260,17 @@ async def test_niche_revision_change_by_another_version_invalidates_unchanged_ve
     )
 
 
-async def test_missing_sequence_wrong_hash_and_nonapproval_hold_have_no_assessment(
+def test_niche_revision_change_by_another_version_invalidates_unchanged_version_cut(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_niche_revision_change_by_another_version_invalidates_unchanged_version_cut(
+            runtime
+        )
+    )
+
+
+async def _case_test_missing_sequence_wrong_hash_and_nonapproval_hold_have_no_assessment(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -275,7 +311,15 @@ async def test_missing_sequence_wrong_hash_and_nonapproval_hold_have_no_assessme
     assert _counts(runtime) == before
 
 
-async def test_uninitialized_approval_reason_never_invents_a_current_state(
+def test_missing_sequence_wrong_hash_and_nonapproval_hold_have_no_assessment(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_missing_sequence_wrong_hash_and_nonapproval_hold_have_no_assessment(runtime)
+    )
+
+
+async def _case_test_uninitialized_approval_reason_never_invents_a_current_state(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request = _source(runtime)
@@ -311,7 +355,13 @@ async def test_uninitialized_approval_reason_never_invents_a_current_state(
     )
 
 
-async def test_pending_assessment_preserves_same_full_and_existing_physical_read_lease(
+def test_uninitialized_approval_reason_never_invents_a_current_state(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_uninitialized_approval_reason_never_invents_a_current_state(runtime))
+
+
+async def _case_test_pending_assessment_preserves_same_full_and_existing_physical_read_lease(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, original, digest = await _pending_hold(runtime)
@@ -347,7 +397,15 @@ async def test_pending_assessment_preserves_same_full_and_existing_physical_read
         )
 
 
-async def test_pending_assessment_refuses_a_different_actual_core_writer(
+def test_pending_assessment_preserves_same_full_and_existing_physical_read_lease(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_pending_assessment_preserves_same_full_and_existing_physical_read_lease(runtime)
+    )
+
+
+async def _case_test_pending_assessment_refuses_a_different_actual_core_writer(
     runtime: ExecutionStoreRuntime,
     tmp_path: Path,
 ) -> None:
@@ -376,7 +434,16 @@ async def test_pending_assessment_refuses_a_different_actual_core_writer(
         foreign.close()
 
 
-async def test_original_deadline_is_not_renewed_inside_the_selected_original_read(
+def test_pending_assessment_refuses_a_different_actual_core_writer(
+    runtime: ExecutionStoreRuntime,
+    tmp_path: Path,
+) -> None:
+    run_case(
+        _case_test_pending_assessment_refuses_a_different_actual_core_writer(runtime, tmp_path)
+    )
+
+
+async def _case_test_original_deadline_is_not_renewed_inside_the_selected_original_read(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -403,7 +470,18 @@ async def test_original_deadline_is_not_renewed_inside_the_selected_original_rea
     assert _counts(runtime) == before
 
 
-async def test_original_input_and_result_are_decoded_once_and_reused_for_current_capture(
+def test_original_deadline_is_not_renewed_inside_the_selected_original_read(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_original_deadline_is_not_renewed_inside_the_selected_original_read(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_original_input_and_result_are_decoded_once_and_reused_for_current_capture(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -429,7 +507,18 @@ async def test_original_input_and_result_are_decoded_once_and_reused_for_current
     assert calls == ["result", "input"]
 
 
-async def test_valid_combined_audit_envelope_may_exceed_one_document_cap(
+def test_original_input_and_result_are_decoded_once_and_reused_for_current_capture(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_original_input_and_result_are_decoded_once_and_reused_for_current_capture(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_valid_combined_audit_envelope_may_exceed_one_document_cap(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     base = _source(runtime)
@@ -454,3 +543,9 @@ async def test_valid_combined_audit_envelope_may_exceed_one_document_cap(
     assert receipt is not None
     assert receipt.request.canonical_bytes() == input_bytes
     assert receipt.result.canonical_bytes() == result_bytes
+
+
+def test_valid_combined_audit_envelope_may_exceed_one_document_cap(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_valid_combined_audit_envelope_may_exceed_one_document_cap(runtime))

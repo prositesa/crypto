@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_approval_assessment import _counts
 from tests.unit.promo.test_promotion_policy import _config, _deadline, _members, _repo, runtime
 from trader.learn.promote.approval_proposal import ApprovalProposalSource
@@ -130,7 +131,7 @@ async def _assessment(
     return request, result, _payload_hash(store, result.audit_sequence), policy
 
 
-async def test_get_derives_original_binding_and_display_without_writes_or_approval(
+async def _case_test_get_derives_original_binding_and_display_without_writes_or_approval(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request, result, digest, policy = await _assessment(runtime)
@@ -173,7 +174,15 @@ async def test_get_derives_original_binding_and_display_without_writes_or_approv
     )
 
 
-async def test_native_pending_protocol_reuses_same_full_caller_lease_and_exact_intent(
+def test_get_derives_original_binding_and_display_without_writes_or_approval(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_get_derives_original_binding_and_display_without_writes_or_approval(runtime)
+    )
+
+
+async def _case_test_native_pending_protocol_reuses_same_full_caller_lease_and_exact_intent(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, result, digest, _ = await _assessment(runtime)
@@ -195,7 +204,15 @@ async def test_native_pending_protocol_reuses_same_full_caller_lease_and_exact_i
     assert _counts(runtime) == before
 
 
-async def test_recheck_clock_and_unrelated_hold_publication_do_not_change_derived_display(
+def test_native_pending_protocol_reuses_same_full_caller_lease_and_exact_intent(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_native_pending_protocol_reuses_same_full_caller_lease_and_exact_intent(runtime)
+    )
+
+
+async def _case_test_recheck_clock_and_unrelated_hold_publication_do_not_change_derived_display(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request, result, digest, _ = await _assessment(runtime)
@@ -227,7 +244,17 @@ async def test_recheck_clock_and_unrelated_hold_publication_do_not_change_derive
     )
 
 
-async def test_actual_selected_policy_change_refuses_old_proposal(
+def test_recheck_clock_and_unrelated_hold_publication_do_not_change_derived_display(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_recheck_clock_and_unrelated_hold_publication_do_not_change_derived_display(
+            runtime
+        )
+    )
+
+
+async def _case_test_actual_selected_policy_change_refuses_old_proposal(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, result, digest, _ = await _assessment(runtime)
@@ -248,7 +275,13 @@ async def test_actual_selected_policy_change_refuses_old_proposal(
     assert _counts(runtime) == before
 
 
-async def test_new_original_hold_revisions_and_evidence_refuse_old_intent(
+def test_actual_selected_policy_change_refuses_old_proposal(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_actual_selected_policy_change_refuses_old_proposal(runtime))
+
+
+async def _case_test_new_original_hold_revisions_and_evidence_refuse_old_intent(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     request, first_result, digest, _ = await _assessment(runtime)
@@ -302,8 +335,13 @@ async def test_new_original_hold_revisions_and_evidence_refuse_old_intent(
     assert new_proposal.artifact_id != first.artifact_id
 
 
-@pytest.mark.parametrize("field", ["proposal_id", "displayed_sha256", "assessment_payload_sha256"])
-async def test_browser_original_reference_or_display_mismatch_never_becomes_approval(
+def test_new_original_hold_revisions_and_evidence_refuse_old_intent(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_new_original_hold_revisions_and_evidence_refuse_old_intent(runtime))
+
+
+async def _case_test_browser_original_reference_or_display_mismatch_never_becomes_approval(
     runtime: ExecutionStoreRuntime, field: str
 ) -> None:
     _, result, digest, _ = await _assessment(runtime)
@@ -323,7 +361,18 @@ async def test_browser_original_reference_or_display_mismatch_never_becomes_appr
     assert _counts(runtime) == before
 
 
-async def test_missing_original_policy_source_stays_unavailable_without_get_write(
+@pytest.mark.parametrize("field", ["proposal_id", "displayed_sha256", "assessment_payload_sha256"])
+def test_browser_original_reference_or_display_mismatch_never_becomes_approval(
+    runtime: ExecutionStoreRuntime, field: str
+) -> None:
+    run_case(
+        _case_test_browser_original_reference_or_display_mismatch_never_becomes_approval(
+            runtime, field
+        )
+    )
+
+
+async def _case_test_missing_original_policy_source_stays_unavailable_without_get_write(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, result, digest, _ = await _assessment(runtime, include_policy=False)
@@ -339,7 +388,13 @@ async def test_missing_original_policy_source_stays_unavailable_without_get_writ
     assert _counts(runtime) == before
 
 
-async def test_actual_reopen_preserves_original_proposal_bytes_and_assessment_identity(
+def test_missing_original_policy_source_stays_unavailable_without_get_write(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_missing_original_policy_source_stays_unavailable_without_get_write(runtime))
+
+
+async def _case_test_actual_reopen_preserves_original_proposal_bytes_and_assessment_identity(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     _, result, digest, _ = await _assessment(runtime)
@@ -365,7 +420,17 @@ async def test_actual_reopen_preserves_original_proposal_bytes_and_assessment_id
         restarted.close()
 
 
-async def test_original_deadline_before_and_after_native_policy_read(
+def test_actual_reopen_preserves_original_proposal_bytes_and_assessment_identity(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    run_case(
+        _case_test_actual_reopen_preserves_original_proposal_bytes_and_assessment_identity(
+            runtime, tmp_path
+        )
+    )
+
+
+async def _case_test_original_deadline_before_and_after_native_policy_read(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _, result, digest, _ = await _assessment(runtime)
@@ -398,3 +463,9 @@ async def test_original_deadline_before_and_after_native_policy_read(
             deadline_ns=_deadline(runtime),
         )
     assert _counts(runtime) == before
+
+
+def test_original_deadline_before_and_after_native_policy_read(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(_case_test_original_deadline_before_and_after_native_policy_read(runtime, monkeypatch))

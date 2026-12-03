@@ -13,6 +13,7 @@ import pytest
 from pydantic import ValidationError
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_monitor_registration import gate_input, promoted
 from tests.unit.promo.test_original_bootstrap import counts, effects
 from tests.unit.promo.test_original_owners import WAIT_NS, case, runtime
@@ -50,7 +51,7 @@ async def _wait(event: asyncio.Event) -> None:
     await asyncio.wait_for(event.wait(), timeout=FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
 
 
-async def test_original_publication_capture_has_no_io_clock_or_default_mode(
+async def _case_test_original_publication_capture_has_no_io_clock_or_default_mode(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -89,7 +90,18 @@ async def test_original_publication_capture_has_no_io_clock_or_default_mode(
     assert effects(runtime) == financial
 
 
-async def test_actual_missing_stage_remains_missing_without_a_default(
+def test_original_publication_capture_has_no_io_clock_or_default_mode(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_original_publication_capture_has_no_io_clock_or_default_mode(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_actual_missing_stage_remains_missing_without_a_default(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -105,7 +117,13 @@ async def test_actual_missing_stage_remains_missing_without_a_default(
     assert counts(runtime) == before
 
 
-async def test_an_older_original_read_cannot_replace_a_newer_native_revision(
+def test_actual_missing_stage_remains_missing_without_a_default(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_actual_missing_stage_remains_missing_without_a_default(runtime))
+
+
+async def _case_test_an_older_original_read_cannot_replace_a_newer_native_revision(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -155,7 +173,18 @@ async def test_an_older_original_read_cannot_replace_a_newer_native_revision(
         await asyncio.gather(old, return_exceptions=True)
 
 
-async def test_late_original_missing_read_does_not_erase_a_new_publication(
+def test_an_older_original_read_cannot_replace_a_newer_native_revision(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_an_older_original_read_cannot_replace_a_newer_native_revision(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_late_original_missing_read_does_not_erase_a_new_publication(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -204,7 +233,16 @@ async def test_late_original_missing_read_does_not_erase_a_new_publication(
         await asyncio.gather(missing, return_exceptions=True)
 
 
-async def test_new_niche_revision_is_retained_without_relabeling_original_state_source(
+def test_late_original_missing_read_does_not_erase_a_new_publication(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_late_original_missing_read_does_not_erase_a_new_publication(runtime, monkeypatch)
+    )
+
+
+async def _case_test_new_niche_revision_is_retained_without_relabeling_original_state_source(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, source, repository = await promoted(runtime)
@@ -240,7 +278,15 @@ async def test_new_niche_revision_is_retained_without_relabeling_original_state_
     assert view.capture(original.request.version_id) is latest
 
 
-async def test_same_native_source_preserves_actual_utc_backstep_without_new_mode(
+def test_new_niche_revision_is_retained_without_relabeling_original_state_source(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_new_niche_revision_is_retained_without_relabeling_original_state_source(runtime)
+    )
+
+
+async def _case_test_same_native_source_preserves_actual_utc_backstep_without_new_mode(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _original, result, repository = await promoted(runtime)
@@ -264,7 +310,13 @@ async def test_same_native_source_preserves_actual_utc_backstep_without_new_mode
     assert view.capture(first.version_id) is second
 
 
-async def test_explicit_retirement_close_and_owner_close_invalidate_capture(
+def test_same_native_source_preserves_actual_utc_backstep_without_new_mode(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_same_native_source_preserves_actual_utc_backstep_without_new_mode(runtime))
+
+
+async def _case_test_explicit_retirement_close_and_owner_close_invalidate_capture(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _original, result, repository = await promoted(runtime)
@@ -286,7 +338,13 @@ async def test_explicit_retirement_close_and_owner_close_invalidate_capture(
         await other.refresh(version, niche, deadline_ns=WAIT_NS)
 
 
-async def test_close_during_original_refresh_cannot_publish_after_lifetime_end(
+def test_explicit_retirement_close_and_owner_close_invalidate_capture(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_explicit_retirement_close_and_owner_close_invalidate_capture(runtime))
+
+
+async def _case_test_close_during_original_refresh_cannot_publish_after_lifetime_end(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -320,7 +378,18 @@ async def test_close_during_original_refresh_cannot_publish_after_lifetime_end(
         await asyncio.gather(task, return_exceptions=True)
 
 
-async def test_actual_terminal_stage_data_invalidates_the_view(
+def test_close_during_original_refresh_cannot_publish_after_lifetime_end(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_close_during_original_refresh_cannot_publish_after_lifetime_end(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_actual_terminal_stage_data_invalidates_the_view(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, source, repository = await promoted(runtime)
@@ -378,7 +447,13 @@ async def test_actual_terminal_stage_data_invalidates_the_view(
     assert effects(runtime) == ((0,) * 9,)
 
 
-async def test_wrong_actual_niche_and_original_deadline_refuse_without_aliasing(
+def test_actual_terminal_stage_data_invalidates_the_view(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_actual_terminal_stage_data_invalidates_the_view(runtime))
+
+
+async def _case_test_wrong_actual_niche_and_original_deadline_refuse_without_aliasing(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, _source, repository = await promoted(runtime)
@@ -402,7 +477,13 @@ async def test_wrong_actual_niche_and_original_deadline_refuse_without_aliasing(
     assert view.capture(original.request.version_id) is None
 
 
-async def test_original_ten_fields_use_exact_native_coordinates_and_bounds(
+def test_wrong_actual_niche_and_original_deadline_refuse_without_aliasing(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_wrong_actual_niche_and_original_deadline_refuse_without_aliasing(runtime))
+
+
+async def _case_test_original_ten_fields_use_exact_native_coordinates_and_bounds(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _original, result, repository = await promoted(runtime)
@@ -437,3 +518,9 @@ async def test_original_ten_fields_use_exact_native_coordinates_and_bounds(
         StageUseSnapshot.from_bytes(b" " + canonical_bytes(parsed))
     with pytest.raises(ValueError, match="SIZE_REFUSED"):
         StageUseSnapshot.from_bytes(b"x" * (MAX_STAGE_USE_BYTES + 1))
+
+
+def test_original_ten_fields_use_exact_native_coordinates_and_bounds(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_original_ten_fields_use_exact_native_coordinates_and_bounds(runtime))

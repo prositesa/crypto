@@ -16,6 +16,7 @@ from tests.unit.lab.test_lab_ledger import policy as lab_policy
 from tests.unit.lab.test_lab_ledger import registration as lab_registration
 from tests.unit.learn import test_adapt as data
 from tests.unit.learn.runtime.test_adapt_runtime import genesis
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_forward_cohort import original_candidates, repository, runtime
 from tests.unit.promo.test_promotion_policy import _config
 from tests.unit.promo.test_strategy_registration import _definition, _rule
@@ -275,7 +276,7 @@ def read(
     return store.core_writer.call(admitted, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
-async def test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate(
+async def _case_test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -321,7 +322,18 @@ async def test_actual_native_registry_cohort_current_policy_join_without_jobs_or
         reopened.close()
 
 
-async def test_native_full81_survives_request_and_owner_projection_without_winner_filter(
+def test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    run_case(
+        _case_test_actual_native_registry_cohort_current_policy_join_without_jobs_or_paper_gate(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_native_full81_survives_request_and_owner_projection_without_winner_filter(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime, large=True)
@@ -337,7 +349,17 @@ async def test_native_full81_survives_request_and_owner_projection_without_winne
     assert isinstance(facts.risk, MissingOwner)
 
 
-async def test_missing_original_member_source_is_whole_family_missing_not_smaller_family(
+def test_native_full81_survives_request_and_owner_projection_without_winner_filter(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_native_full81_survives_request_and_owner_projection_without_winner_filter(
+            runtime
+        )
+    )
+
+
+async def _case_test_missing_original_member_source_is_whole_family_missing_not_smaller_family(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -357,7 +379,17 @@ async def test_missing_original_member_source_is_whole_family_missing_not_smalle
     assert facts.family.name == "FORWARD_FAMILY_MEMBER_OWNER"
 
 
-async def test_native_subset_policy_cannot_relabel_whole_cohort(
+def test_missing_original_member_source_is_whole_family_missing_not_smaller_family(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_missing_original_member_source_is_whole_family_missing_not_smaller_family(
+            runtime
+        )
+    )
+
+
+async def _case_test_native_subset_policy_cannot_relabel_whole_cohort(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime, subset_policy=True)
@@ -365,7 +397,13 @@ async def test_native_subset_policy_cannot_relabel_whole_cohort(
         read(runtime, original)
 
 
-async def test_current_settings_change_preserves_actual_registration_but_policy_is_missing(
+def test_native_subset_policy_cannot_relabel_whole_cohort(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_native_subset_policy_cannot_relabel_whole_cohort(runtime))
+
+
+async def _case_test_current_settings_change_preserves_actual_registration_but_policy_is_missing(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -377,7 +415,17 @@ async def test_current_settings_change_preserves_actual_registration_but_policy_
     assert isinstance(facts.readiness, MissingOwner)
 
 
-async def test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade(
+def test_current_settings_change_preserves_actual_registration_but_policy_is_missing(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_current_settings_change_preserves_actual_registration_but_policy_is_missing(
+            runtime
+        )
+    )
+
+
+async def _case_test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original = await case(runtime)
@@ -428,8 +476,15 @@ async def test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_r
     )
 
 
-@pytest.mark.parametrize("wrong_original_trial", [False, True])
-async def test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin(
+def test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_original_firstlive_unknown_publisher_remains_unknown_and_has_no_regrade(runtime)
+    )
+
+
+async def _case_test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
     wrong_original_trial: bool,
@@ -540,3 +595,16 @@ async def test_lab_from_another_research_study_keeps_native_unknown_and_independ
     assert facts.registry.lab_origin.job.context.hypothetical is True
     assert publication.document.status.value == "UNKNOWN"
     assert isinstance(facts.risk, MissingOwner)
+
+
+@pytest.mark.parametrize("wrong_original_trial", [False, True])
+def test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+    wrong_original_trial: bool,
+) -> None:
+    run_case(
+        _case_test_lab_from_another_research_study_keeps_native_unknown_and_independent_origin(
+            runtime, monkeypatch, wrong_original_trial
+        )
+    )

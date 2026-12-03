@@ -10,6 +10,7 @@ import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.promo import test_catalogue as native
+from tests.unit.promo.async_support import run_case
 from trader.learn.promote.catalogue import CatalogueBudgetError as CoreCatalogueBudgetError
 from trader.learn.promote.catalogue_port import CatalogueCursorError, OriginalPromotionCatalogue
 from trader.store.audit_db import AuditIntegrityError, AuditLog
@@ -40,8 +41,7 @@ def test_existing_core_error_paths_reexport_the_canonical_port_types() -> None:
     assert CatalogueCursorError is PortCatalogueCursorError
 
 
-@pytest.mark.asyncio
-async def test_port_returns_exact_native_page_and_fixed_cut_after_later_write(
+async def _case_test_port_returns_exact_native_page_and_fixed_cut_after_later_write(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, second = await native._registered(runtime)
@@ -77,20 +77,13 @@ async def test_port_returns_exact_native_page_and_fixed_cut_after_later_write(
     assert native._counts(runtime) == after_write
 
 
-@pytest.mark.parametrize(
-    "cursor",
-    [
-        b"",
-        b"{}",
-        b'{"cut":null,"after":null}',
-        b'{"cut":{},"after":null,"extra":1}',
-        b"not-json",
-        b"\xff",
-        b'{"cut":null,"cut":null,"after":null}',
-    ],
-)
-@pytest.mark.asyncio
-async def test_malformed_cursor_is_refused_without_store_effect(
+def test_port_returns_exact_native_page_and_fixed_cut_after_later_write(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_port_returns_exact_native_page_and_fixed_cut_after_later_write(runtime))
+
+
+async def _case_test_malformed_cursor_is_refused_without_store_effect(
     runtime: ExecutionStoreRuntime, cursor: bytes
 ) -> None:
     repository = native._repository(runtime)
@@ -105,8 +98,25 @@ async def test_malformed_cursor_is_refused_without_store_effect(
     assert native._counts(runtime) == before
 
 
-@pytest.mark.asyncio
-async def test_cursor_allocation_and_native_cut_proof_remain_required(
+@pytest.mark.parametrize(
+    "cursor",
+    [
+        b"",
+        b"{}",
+        b'{"cut":null,"after":null}',
+        b'{"cut":{},"after":null,"extra":1}',
+        b"not-json",
+        b"\xff",
+        b'{"cut":null,"cut":null,"after":null}',
+    ],
+)
+def test_malformed_cursor_is_refused_without_store_effect(
+    runtime: ExecutionStoreRuntime, cursor: bytes
+) -> None:
+    run_case(_case_test_malformed_cursor_is_refused_without_store_effect(runtime, cursor))
+
+
+async def _case_test_cursor_allocation_and_native_cut_proof_remain_required(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     await native._registered(runtime)
@@ -152,8 +162,13 @@ async def test_cursor_allocation_and_native_cut_proof_remain_required(
     )
 
 
-@pytest.mark.asyncio
-async def test_missing_native_registrar_does_not_become_empty_catalogue(
+def test_cursor_allocation_and_native_cut_proof_remain_required(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_cursor_allocation_and_native_cut_proof_remain_required(runtime))
+
+
+async def _case_test_missing_native_registrar_does_not_become_empty_catalogue(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository = PromotionRepository(runtime.core_writer)
@@ -170,9 +185,13 @@ async def test_missing_native_registrar_does_not_become_empty_catalogue(
     assert native._counts(runtime) == before
 
 
-@pytest.mark.parametrize("failure_type", [AuditIntegrityError, TimeoutError])
-@pytest.mark.asyncio
-async def test_original_prefix_failure_and_cause_propagate_unchanged(
+def test_missing_native_registrar_does_not_become_empty_catalogue(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_missing_native_registrar_does_not_become_empty_catalogue(runtime))
+
+
+async def _case_test_original_prefix_failure_and_cause_propagate_unchanged(
     runtime: ExecutionStoreRuntime,
     monkeypatch: pytest.MonkeyPatch,
     failure_type: type[AuditIntegrityError | TimeoutError],
@@ -198,8 +217,20 @@ async def test_original_prefix_failure_and_cause_propagate_unchanged(
     assert native._counts(runtime) == before
 
 
-@pytest.mark.asyncio
-async def test_actual_corrupt_audit_prefix_is_not_reclassified_as_bad_cursor(
+@pytest.mark.parametrize("failure_type", [AuditIntegrityError, TimeoutError])
+def test_original_prefix_failure_and_cause_propagate_unchanged(
+    runtime: ExecutionStoreRuntime,
+    monkeypatch: pytest.MonkeyPatch,
+    failure_type: type[AuditIntegrityError | TimeoutError],
+) -> None:
+    run_case(
+        _case_test_original_prefix_failure_and_cause_propagate_unchanged(
+            runtime, monkeypatch, failure_type
+        )
+    )
+
+
+async def _case_test_actual_corrupt_audit_prefix_is_not_reclassified_as_bad_cursor(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await native._registered(runtime)
@@ -238,8 +269,17 @@ async def test_actual_corrupt_audit_prefix_is_not_reclassified_as_bad_cursor(
     assert native._counts(runtime) == before
 
 
-@pytest.mark.asyncio
-async def test_original_deadline_expiring_inside_prefix_verification_propagates(
+def test_actual_corrupt_audit_prefix_is_not_reclassified_as_bad_cursor(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_actual_corrupt_audit_prefix_is_not_reclassified_as_bad_cursor(
+            runtime, monkeypatch
+        )
+    )
+
+
+async def _case_test_original_deadline_expiring_inside_prefix_verification_propagates(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     await native._registered(runtime)
@@ -266,3 +306,13 @@ async def test_original_deadline_expiring_inside_prefix_verification_propagates(
         )
     assert failures == [refused.value]
     assert native._counts(runtime) == before
+
+
+def test_original_deadline_expiring_inside_prefix_verification_propagates(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_original_deadline_expiring_inside_prefix_verification_propagates(
+            runtime, monkeypatch
+        )
+    )

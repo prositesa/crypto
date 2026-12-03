@@ -15,6 +15,7 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.promo import test_promotion_repository as stored
 from tests.unit.promo import test_strategy_registration as registrar
+from tests.unit.promo.async_support import run_case
 from trader.learn.promote.catalogue import AuditHead, CatalogueAfter, CatalogueBudgetError
 from trader.learn.promote.models import (
     CriterionRecord,
@@ -169,7 +170,7 @@ async def _hold(
     return result
 
 
-async def test_registry_roster_cold_none_fixed_cut_and_unrelated_append(
+async def _case_test_registry_roster_cold_none_fixed_cut_and_unrelated_append(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     parent, child = registrar._publish_parent_and_child(runtime)
@@ -208,7 +209,13 @@ async def test_registry_roster_cold_none_fixed_cut_and_unrelated_append(
     )
 
 
-async def test_native_state_criteria_and_niche_remain_asof_after_relevant_updates(
+def test_registry_roster_cold_none_fixed_cut_and_unrelated_append(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_registry_roster_cold_none_fixed_cut_and_unrelated_append(runtime))
+
+
+async def _case_test_native_state_criteria_and_niche_remain_asof_after_relevant_updates(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     first, _ = await _registered(runtime)
@@ -241,7 +248,13 @@ async def test_native_state_criteria_and_niche_remain_asof_after_relevant_update
     assert current.items[0].latest_primary_assessment.result == later
 
 
-async def test_actual_uninitialized_record_retains_no_state_and_unregistered_rows_are_excluded(
+def test_native_state_criteria_and_niche_remain_asof_after_relevant_updates(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_native_state_criteria_and_niche_remain_asof_after_relevant_updates(runtime))
+
+
+async def _case_actual_uninitialized_record_retains_no_state_and_unregistered_rows_are_excluded(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     first, _ = await _registered(runtime)
@@ -288,6 +301,16 @@ async def test_actual_uninitialized_record_retains_no_state_and_unregistered_row
     }
     assert all(
         item.registration.strategy_version_id != "strategy@v1.0#01234567" for item in page.items
+    )
+
+
+def test_actual_uninitialized_record_retains_no_state_and_unregistered_rows_are_excluded(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_actual_uninitialized_record_retains_no_state_and_unregistered_rows_are_excluded(
+            runtime
+        )
     )
 
 
@@ -415,7 +438,7 @@ async def _bundle(
     return repository, seeded, result
 
 
-async def test_bundle_state_origin_keeps_other_primary_identity_pins_and_full_participants(
+async def _case_test_bundle_state_origin_keeps_other_primary_identity_pins_and_full_participants(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository, seeded, bundle = await _bundle(runtime)
@@ -458,7 +481,17 @@ async def test_bundle_state_origin_keeps_other_primary_identity_pins_and_full_pa
     assert uninitialized_candidate.latest_primary_assessment is None
 
 
-async def test_page_shortening_never_clips_next_criteria_or_advances_unemitted_cursor(
+def test_bundle_state_origin_keeps_other_primary_identity_pins_and_full_participants(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_bundle_state_origin_keeps_other_primary_identity_pins_and_full_participants(
+            runtime
+        )
+    )
+
+
+async def _case_test_page_shortening_never_clips_next_criteria_or_advances_unemitted_cursor(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     first, second = await _registered(runtime)
@@ -498,7 +531,15 @@ async def test_page_shortening_never_clips_next_criteria_or_advances_unemitted_c
         await _page(repository, cut=short.cut, after=short.next_after, bound=bound)
 
 
-async def test_cursor_cut_and_missing_registrar_are_explicit_without_defaulting(
+def test_page_shortening_never_clips_next_criteria_or_advances_unemitted_cursor(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_page_shortening_never_clips_next_criteria_or_advances_unemitted_cursor(runtime)
+    )
+
+
+async def _case_test_cursor_cut_and_missing_registrar_are_explicit_without_defaulting(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     first, _ = await _registered(runtime)
@@ -523,7 +564,13 @@ async def test_cursor_cut_and_missing_registrar_are_explicit_without_defaulting(
     assert await _page(repository, cut=page.cut, limit=1) == page
 
 
-async def test_final_boolean_byte_boundary_returns_complete_shorter_page(
+def test_cursor_cut_and_missing_registrar_are_explicit_without_defaulting(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_cursor_cut_and_missing_registrar_are_explicit_without_defaulting(runtime))
+
+
+async def _case_test_final_boolean_byte_boundary_returns_complete_shorter_page(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     first, second = await _registered(runtime)
@@ -563,7 +610,13 @@ async def test_final_boolean_byte_boundary_returns_complete_shorter_page(
     assert _counts(runtime) == baseline
 
 
-async def test_file_reopen_preserves_exact_cut_and_native_registration_state(
+def test_final_boolean_byte_boundary_returns_complete_shorter_page(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_final_boolean_byte_boundary_returns_complete_shorter_page(runtime))
+
+
+async def _case_test_file_reopen_preserves_exact_cut_and_native_registration_state(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     repository, _, _ = await _bundle(runtime)
@@ -578,3 +631,9 @@ async def test_file_reopen_preserves_exact_cut_and_native_registration_state(
         assert _counts(reopened) == before
     finally:
         reopened.close()
+
+
+def test_file_reopen_preserves_exact_cut_and_native_registration_state(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_file_reopen_preserves_exact_cut_and_native_registration_state(runtime))

@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, cast
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_approval_assessment import _counts
 from tests.unit.promo.test_approval_proposal import _assessment, _hold, _intent, _source, runtime
 from tests.unit.promo.test_promotion_policy import _config, _deadline
@@ -140,7 +141,7 @@ def _read(
     return store.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
 
 
-async def test_controlled_published_data_binds_original_assessment_and_new_effect_without_writes(
+async def _case_controlled_published_data_binds_original_assessment_and_new_effect_without_writes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, held, artifact, native, effect = await _accepted_data(runtime)
@@ -186,7 +187,17 @@ async def test_controlled_published_data_binds_original_assessment_and_new_effec
     )
 
 
-async def test_controlled_applicability_matches_core_approval_with_other_owners_missing(
+def test_controlled_published_data_binds_original_assessment_and_new_effect_without_writes(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_controlled_published_data_binds_original_assessment_and_new_effect_without_writes(
+            runtime
+        )
+    )
+
+
+async def _case_test_controlled_applicability_matches_core_approval_with_other_owners_missing(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, held, _, native, effect = await _accepted_data(runtime)
@@ -227,8 +238,15 @@ async def test_controlled_applicability_matches_core_approval_with_other_owners_
     assert _counts(runtime) == before
 
 
-@pytest.mark.parametrize("old_operation", [True, False])
-async def test_only_exact_receipt_derived_effect_operation_can_consume_applicability(
+def test_controlled_applicability_matches_core_approval_with_other_owners_missing(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_controlled_applicability_matches_core_approval_with_other_owners_missing(runtime)
+    )
+
+
+async def _case_test_only_exact_receipt_derived_effect_operation_can_consume_applicability(
     runtime: ExecutionStoreRuntime, old_operation: bool
 ) -> None:
     _, held, _, _, effect = await _accepted_data(runtime)
@@ -238,8 +256,18 @@ async def test_only_exact_receipt_derived_effect_operation_can_consume_applicabi
     )
 
 
-@pytest.mark.parametrize("field", ["artifact_id", "payload_sha256", "audit_sequence"])
-async def test_current_command_must_reference_original_native_publication_coordinates(
+@pytest.mark.parametrize("old_operation", [True, False])
+def test_only_exact_receipt_derived_effect_operation_can_consume_applicability(
+    runtime: ExecutionStoreRuntime, old_operation: bool
+) -> None:
+    run_case(
+        _case_test_only_exact_receipt_derived_effect_operation_can_consume_applicability(
+            runtime, old_operation
+        )
+    )
+
+
+async def _case_test_current_command_must_reference_original_native_publication_coordinates(
     runtime: ExecutionStoreRuntime, field: str
 ) -> None:
     _, held, _, native, effect = await _accepted_data(runtime)
@@ -257,7 +285,18 @@ async def test_current_command_must_reference_original_native_publication_coordi
     assert isinstance(_read(runtime, changed, approved_effect_operation_id(native)), MissingOwner)
 
 
-async def test_current_selected_policy_change_refuses_recorded_approval_applicability(
+@pytest.mark.parametrize("field", ["artifact_id", "payload_sha256", "audit_sequence"])
+def test_current_command_must_reference_original_native_publication_coordinates(
+    runtime: ExecutionStoreRuntime, field: str
+) -> None:
+    run_case(
+        _case_test_current_command_must_reference_original_native_publication_coordinates(
+            runtime, field
+        )
+    )
+
+
+async def _case_test_current_selected_policy_change_refuses_recorded_approval_applicability(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, _, _, native, effect = await _accepted_data(runtime)
@@ -267,7 +306,15 @@ async def test_current_selected_policy_change_refuses_recorded_approval_applicab
     assert _counts(runtime) == before
 
 
-async def test_original_human_publication_must_be_available_at_immutable_effect_cut(
+def test_current_selected_policy_change_refuses_recorded_approval_applicability(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_current_selected_policy_change_refuses_recorded_approval_applicability(runtime)
+    )
+
+
+async def _case_test_original_human_publication_must_be_available_at_immutable_effect_cut(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, _, _, native, effect = await _accepted_data(runtime)
@@ -282,7 +329,15 @@ async def test_original_human_publication_must_be_available_at_immutable_effect_
     assert _counts(runtime) == before
 
 
-async def test_later_original_hold_revision_refuses_old_approval_without_rewriting_it(
+def test_original_human_publication_must_be_available_at_immutable_effect_cut(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_original_human_publication_must_be_available_at_immutable_effect_cut(runtime)
+    )
+
+
+async def _case_test_later_original_hold_revision_refuses_old_approval_without_rewriting_it(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, held, _, native, effect = await _accepted_data(runtime)
@@ -305,8 +360,15 @@ async def test_later_original_hold_revision_refuses_old_approval_without_rewriti
     )
 
 
-@pytest.mark.parametrize("kind", [SourceKind.RISK, SourceKind.LIVE_AUTHORITY, SourceKind.MONITOR])
-async def test_fresh_owner_refs_are_not_static_evidence_or_financial_permission(
+def test_later_original_hold_revision_refuses_old_approval_without_rewriting_it(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_later_original_hold_revision_refuses_old_approval_without_rewriting_it(runtime)
+    )
+
+
+async def _case_test_fresh_owner_refs_are_not_static_evidence_or_financial_permission(
     runtime: ExecutionStoreRuntime, kind: SourceKind
 ) -> None:
     _, _, _, native, effect = await _accepted_data(runtime)
@@ -328,7 +390,16 @@ async def test_fresh_owner_refs_are_not_static_evidence_or_financial_permission(
     )
 
 
-async def test_static_evidence_change_is_not_covered_by_recorded_approval(
+@pytest.mark.parametrize("kind", [SourceKind.RISK, SourceKind.LIVE_AUTHORITY, SourceKind.MONITOR])
+def test_fresh_owner_refs_are_not_static_evidence_or_financial_permission(
+    runtime: ExecutionStoreRuntime, kind: SourceKind
+) -> None:
+    run_case(
+        _case_test_fresh_owner_refs_are_not_static_evidence_or_financial_permission(runtime, kind)
+    )
+
+
+async def _case_test_static_evidence_change_is_not_covered_by_recorded_approval(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     _, _, _, native, effect = await _accepted_data(runtime)
@@ -348,7 +419,13 @@ async def test_static_evidence_change_is_not_covered_by_recorded_approval(
     assert isinstance(_read(runtime, changed, approved_effect_operation_id(native)), MissingOwner)
 
 
-async def test_original_pending_read_and_owner_recover_after_restart(
+def test_static_evidence_change_is_not_covered_by_recorded_approval(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_static_evidence_change_is_not_covered_by_recorded_approval(runtime))
+
+
+async def _case_test_original_pending_read_and_owner_recover_after_restart(
     runtime: ExecutionStoreRuntime, tmp_path: Path
 ) -> None:
     _, _, artifact, native, effect = await _accepted_data(runtime)
@@ -385,7 +462,13 @@ async def test_original_pending_read_and_owner_recover_after_restart(
         restarted.close()
 
 
-async def test_missing_source_and_missing_caller_full_never_return_applicable_approval(
+def test_original_pending_read_and_owner_recover_after_restart(
+    runtime: ExecutionStoreRuntime, tmp_path: Path
+) -> None:
+    run_case(_case_test_original_pending_read_and_owner_recover_after_restart(runtime, tmp_path))
+
+
+async def _case_test_missing_source_and_missing_caller_full_never_return_applicable_approval(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     original, _, _, native, effect = await _accepted_data(runtime)
@@ -402,7 +485,15 @@ async def test_missing_source_and_missing_caller_full_never_return_applicable_ap
         )
 
 
-async def test_deadline_is_retained_before_and_after_actual_native_proposal_read(
+def test_missing_source_and_missing_caller_full_never_return_applicable_approval(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_missing_source_and_missing_caller_full_never_return_applicable_approval(runtime)
+    )
+
+
+async def _case_test_deadline_is_retained_before_and_after_actual_native_proposal_read(
     runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     _, _, _, native, effect = await _accepted_data(runtime)
@@ -430,3 +521,13 @@ async def test_deadline_is_retained_before_and_after_actual_native_proposal_read
     with pytest.raises(TimeoutError, match="ORIGINAL_DEADLINE_ENDED"):
         _read(runtime, effect, approved_effect_operation_id(native), owner=owner)
     assert _counts(runtime) == before
+
+
+def test_deadline_is_retained_before_and_after_actual_native_proposal_read(
+    runtime: ExecutionStoreRuntime, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    run_case(
+        _case_test_deadline_is_retained_before_and_after_actual_native_proposal_read(
+            runtime, monkeypatch
+        )
+    )

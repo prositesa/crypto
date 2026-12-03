@@ -10,6 +10,7 @@ from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.learn import test_adapt as data
 from tests.unit.learn.runtime.test_adapt_runtime import genesis
 from tests.unit.learn.runtime.test_rule_version_custody import _publish
+from tests.unit.promo.async_support import run_case
 from tests.unit.promo.test_strategy_registration import (
     _counts,
     _definition,
@@ -50,7 +51,7 @@ def test_unpublished_prospective_definition_lookup_is_read_only_and_absent(
     assert _counts(runtime) == before
 
 
-async def test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published(
+async def _case_test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -84,7 +85,17 @@ async def test_same_semantics_returns_original_receipt_before_new_rule_metadata_
     assert _counts(runtime) == before
 
 
-async def test_lookup_keeps_real_short_id_collision_refusal_without_writes(
+def test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(
+        _case_test_same_semantics_returns_original_receipt_before_new_rule_metadata_is_published(
+            runtime
+        )
+    )
+
+
+async def _case_test_lookup_keeps_real_short_id_collision_refusal_without_writes(
     runtime: ExecutionStoreRuntime,
 ) -> None:
     rule = _rule()
@@ -107,6 +118,12 @@ async def test_lookup_keeps_real_short_id_collision_refusal_without_writes(
     with pytest.raises(StrategyCollisionError, match="SHORT_ID_FULL_HASH_COLLISION"):
         runtime.core_writer.call(read, wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS)
     assert _counts(runtime) == before
+
+
+def test_lookup_keeps_real_short_id_collision_refusal_without_writes(
+    runtime: ExecutionStoreRuntime,
+) -> None:
+    run_case(_case_test_lookup_keeps_real_short_id_collision_refusal_without_writes(runtime))
 
 
 def test_lookup_retains_original_full_transaction_and_deadline_requirements(

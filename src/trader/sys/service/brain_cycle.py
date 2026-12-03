@@ -20,6 +20,7 @@ from trader.agent.brain.prompts import (
     compile_discussion_call,
     compile_forecast_call,
 )
+from trader.agent.brain.risk_feedback import OriginalRiskFeedback
 from trader.agent.brain.self_review import build_self_review
 from trader.config.brain_keys import (
     AI_EARLY_CADENCE_S,
@@ -152,6 +153,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
         raise CycleRefusedError("NATIVE_PERSISTED_PACK_OWNER_REQUIRED")
 
     initial = ensemble_policy(files, cycle_policy(files))
+    risk_feedback = OriginalRiskFeedback(runtime.journal)
     candidates = CandidateBook(
         runtime.journal, runtime.clock, load_pack=packs.get, policy=initial[2]
     )
@@ -206,6 +208,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             attempt,
             repair_message,
             book=starts[0].original_final_book,
+            risk_feedback=risk_feedback.capture(pack),
         )
 
     discussion = (
@@ -385,6 +388,7 @@ def production_cycle(  # noqa: C901, PLR0915 -- Same native policy/capture/compi
             attempt,
             repair_message,
             self_review_omission=selected.omission,
+            risk_feedback=risk_feedback.capture(overlay),
         )
 
     engine = BrainCycleEngine(

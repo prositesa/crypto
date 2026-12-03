@@ -54,6 +54,7 @@ if TYPE_CHECKING:
     from trader.agent.brain.debate import Episode, RoleCall
     from trader.agent.brain.discussion import RoundMaterial
     from trader.agent.brain.discussion_engine import SeatRoute
+    from trader.agent.brain.risk_feedback import RiskFeedbackMaterial
     from trader.agent.brain.routing import ForecastRoute
     from trader_domain.brain_catalog import ProviderId
     from trader_domain.brain_context import PreparedGroundedContext
@@ -72,6 +73,7 @@ class CompiledBrainCall:
     original_material_document: bytes | None
     original_material_sha256: str | None
     coordinator_work: CoordinatorWorkEvidenceV1 | None = None
+    original_risk_feedback_document: bytes | None = None
 
     def plan(  # noqa: PLR0913 -- Explicit original lifecycle references, not caller authority.
         self,
@@ -164,6 +166,7 @@ def _user_text(
     *,
     self_review_omission: OmittedByBudgetV1 | None = None,
     work_evidence: CoordinatorWorkEvidenceV1 | None = None,
+    risk_feedback_document: bytes | None = None,
 ) -> str:
     if (attempt == 0 and repair_message is not None) or (
         attempt == 1 and (type(repair_message) is not str or not repair_message)
@@ -179,6 +182,8 @@ def _user_text(
         value["self_review_omission"] = self_review_omission.model_dump(mode="python")
     if work_evidence is not None:
         value["work_evidence"] = loads_strict(work_evidence.material_document.encode("ascii"))
+    if risk_feedback_document is not None:
+        value["risk_feedback"] = _document_object(risk_feedback_document)
     text = canonical_bytes(value).decode("ascii")
     # Existing preparers bind the original repair message by literal substring.
     # Keep that exact text in USER DATA too; never truncate or move it to SYSTEM.
@@ -197,6 +202,7 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
     *,
     self_review_omission: OmittedByBudgetV1 | None = None,
     work_evidence: CoordinatorWorkEvidenceV1 | None = None,
+    risk_feedback: RiskFeedbackMaterial | None = None,
 ) -> CompiledBrainCall:
     """Compile supplied facts without admission, dispatch, a clock or BP2 activation.
 
@@ -204,6 +210,11 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
     own the charter, retain this audit companion and supply its original deadline.
     """
     captured_pack, pack_document = _pack_capture(pack)
+    risk_document = (
+        None
+        if risk_feedback is None
+        else canonical_bytes(risk_feedback.to_record_for(captured_pack))
+    )
     if self_review_omission is not None and (
         captured_pack.self_review is not None
         or self_review_omission.reason != "EVIDENCE_PACK_BYTE_CAP"
@@ -226,6 +237,7 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
             repair_message,
             self_review_omission=self_review_omission,
             work_evidence=work_evidence,
+            risk_feedback_document=risk_document,
         ),
         model_id=route.model_id,
         account_id=route.account_id,
@@ -234,7 +246,7 @@ def compile_forecast_call(  # noqa: PLR0913 -- Existing facts plus optional orig
     prepared = prepare_grounded_context(
         route.provider_id, request, captured_pack, mode=SchemaMode.NATIVE, symbol=None
     )
-    return CompiledBrainCall(prepared, pack_document, None, None, work_evidence)
+    return CompiledBrainCall(prepared, pack_document, None, None, work_evidence, risk_document)
 
 
 def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPreparer contract.
@@ -249,6 +261,7 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
     *,
     book: RiskBook | None = None,
     work_evidence: CoordinatorWorkEvidenceV1 | None = None,
+    risk_feedback: RiskFeedbackMaterial | None = None,
 ) -> CompiledBrainCall:
     """Compile the issued role's material while retaining the unchanged originals.
 
@@ -257,6 +270,11 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
     independent caller facts, never converted or renewed by this compiler.
     """
     captured_pack, pack_document = _pack_capture(pack)
+    risk_document = (
+        None
+        if risk_feedback is None
+        else canonical_bytes(risk_feedback.to_record_for(captured_pack))
+    )
     original_id = request_id_of(
         episode.episode_id, call.role, call.provider, 0, round_no=call.round_no
     )
@@ -295,7 +313,12 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
         pack_ref=captured_pack.pack_ref,
         system_text=system,
         user_text=_user_text(
-            pack_document, material_document, attempt, repair_message, work_evidence=work_evidence
+            pack_document,
+            material_document,
+            attempt,
+            repair_message,
+            work_evidence=work_evidence,
+            risk_feedback_document=risk_document,
         ),
         model_id=route.model_id,
         account_id=route.account_id,
@@ -310,6 +333,7 @@ def compile_discussion_call(  # noqa: PLR0913, PLR0917 -- Existing DiscussionPre
         material_document,
         hashlib.sha256(material_document).hexdigest(),
         work_evidence,
+        risk_document,
     )
 
 

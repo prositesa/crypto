@@ -15,6 +15,8 @@ Rule: one short line per real state change, open work only. Finished lines are d
 
 ## Now
 
+- CLAIM P12 2026-12-03 helper p12_pattern_join / e4de / win-naji: Root released only the independent PatternDrawReader physical callback and one causal original-Store control after SAME finding P12-PATTERN-READ-RECURSION. Parent branch, original repository Python checks, immutable horizon, SQL/decoders and HOLD facts stay unchanged. Source/test paths only; no Store/Repo write, product import, pytest or runtime job. Canonical sync LOCK_HELD remains preserved.
+
 - SHARED P12 2026-12-03 Root e4de / win-naji: p12_source_inventory built NEW learn/lab/runtime.py and direct test_lab_runtime.py on codex/p12-core-runtime-e4de, returning integration to Root: actual ModelChannel/LabBacktestTransport via original RetainedJob, recipe FD custody, cancellation/drain/reap and retained partial/error. Ruff/format/mypy/AST GREEN; real Unix/thread/recovery controls remain runtime UNRUN, SAME review/official qualification pending. Existing process/channel/Store/coordinator bodies are unchanged; canonical sync LOCK_HELD is preserved.
 
 - SHARED P12 2026-12-03 Root e4de / win-naji: p12_source_inventory built the released lab_records.py financial-document row/union, NEW trader_lab/financial_document.py and direct controls on codex/p12-financial-document-e4de; returned hunks to Root integration. Original DTO cdf5 and trade_ref_of_intent reused, cash/R copied, native missing bindings retained; Ruff/format/mypy/AST GREEN, runtime UNRUN. Same review/qualification must include the finance owner's ordered-income lifecycle successor; worker/Store/seal/statistics bodies remain with their existing owners.

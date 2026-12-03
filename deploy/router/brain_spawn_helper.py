@@ -1571,7 +1571,7 @@ def _serve_connection(  # noqa: C901, PLR0912, PLR0915 -- Retain legacy supervis
             launch,
             paths,
             invocation,
-            _now(clock) + _status_launch_timeout(policy, launch, timeout) * _MILLISECONDS,
+            _launch_deadline(policy, launch, clock, timeout),
         )
         exchange.child = child
         _ready(child, connection, clock)
@@ -1614,6 +1614,11 @@ def _status_result(policy: RootPolicy, launch: Launch, result: Exit) -> Exit:
             raise HeldError("STATUS post-run custody owner unavailable")
         fence(launch)
     return result
+
+
+def _launch_deadline(policy: RootPolicy, launch: Launch, clock: ClockPort, ceiling_ms: int) -> int:
+    """Original integer-nanosecond launch deadline; no new clock or timeout."""
+    return _now(clock) + _status_launch_timeout(policy, launch, ceiling_ms) * _MILLISECONDS
 
 
 def _status_launch_timeout(policy: RootPolicy, launch: Launch, ceiling: int) -> int:

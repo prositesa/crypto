@@ -43,7 +43,7 @@ from tests.unit.deploy import test_brain_spawn_helper as native  # noqa: E402
 from trader_domain.clock import SystemClock  # noqa: E402
 
 _PINS = {
-    "brain_spawn_helper.py": "5b73edeac54c39e81d887bdaf482088a9c28ceb31f57070aa8a95f6ca2da21d8",
+    "brain_spawn_helper.py": "d7a8bb9006b4ce6d1a654dcff1eacb344709b38808bcb422319d5bcacf6c37b8",
     "brain_account_homes.py": "e17a5a6ca2617b51ab48783c7fd4e100118cceec5e5d44502a211818fdd6d4a7",
     "brain_root_policy.py": "23f70ffaa64ccb26c9d3450585b559b1e5bcade11d8808d13d71beabc41e794e",
     "brain_clock_probe.py": "591f89c453aaae165759a8f8b759b02efd4d6304f7db64e1a61c22ed996787b1",

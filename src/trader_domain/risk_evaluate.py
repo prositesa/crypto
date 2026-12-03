@@ -100,6 +100,7 @@ from trader_domain.risk_ceilings import (
 from trader_domain.risk_codes import RiskCode, catalogue_order
 from trader_domain.risk_inputs import (
     BracketSource,
+    BracketTable,
     FundingSample,
     GuardLeverageBound,
     GuardOrigin,
@@ -1949,6 +1950,16 @@ def _present[T](value: T | None) -> T:
     return value
 
 
+def _entry_tier_bound(table: BracketTable | None) -> int:
+    """The highest leverage any tier allows: the first tier's (BracketTable._contiguous).
+
+    A new entry above it can never size (every tier refuses it with LIMIT_LEVERAGE), so trying it
+    would only replace the measured refusal of the levels below, such as G7's
+    LIMIT_LIQUIDATION_BUFFER. check_setting_change applies the same bound to a setting.
+    """
+    return _present(table).tiers[0].max_leverage
+
+
 def _finite_ratio(value: object) -> bool:
     return isinstance(value, Decimal) and value.is_finite() and value >= 0
 
@@ -3675,6 +3686,7 @@ class _EntryCase:
             self.bound.max_leverage,
             self.intent.leverage_request or self.limits.max_leverage,
             50,
+            _entry_tier_bound(self.table),
         )
         failure, layer = RiskCode.SIZE_BELOW_MINIMUM, ScopeKind.VENUE
         for leverage in range(1, top + 1):
@@ -3705,13 +3717,14 @@ class _EntryCase:
             self.intent.leverage_request or self.limits.max_leverage,
             50,
         )
-        levels = range(1, top + 1)
         if self.management:
             return self._management_size(top)
         if self.intent.action is IntentAction.ADD:
             held = _present(self.held)
             _require(held.leverage <= top, RiskCode.LIMIT_LEVERAGE)
             levels = range(held.leverage, held.leverage + 1)
+        else:
+            levels = range(1, min(top, _entry_tier_bound(self.table)) + 1)
         best: _Sized | None = None
         failure, layer = RiskCode.SIZE_BELOW_MINIMUM, ScopeKind.VENUE
         for leverage in levels:
@@ -4159,7 +4172,7 @@ def check_setting_change(
     if table is None:
         codes.append(RiskCode.CALC_FAILURE)
     elif held is None:
-        maximum = min(maximum, table.tiers[0].max_leverage)
+        maximum = min(maximum, _entry_tier_bound(table))
     else:
         from trader_domain.risk_inputs import BracketBasis  # noqa: PLC0415
 

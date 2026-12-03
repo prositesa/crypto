@@ -2703,9 +2703,9 @@ class RiskInputs(_Input):
     markets: tuple[MarketFacts, ...]
     reservations: tuple[ReservationView, ...]
     outcomes: tuple[TradeOutcome, ...]
-    realized_results: tuple[RealizedResult, ...] = Field(
-        default=(), exclude_if=lambda value: not value
-    )
+    # Closed net results for the per-venue daily loss (RISK-LIMITS-USER-20261127). None is UNKNOWN
+    # and omitted (LEGACY BYTES), never "no closed result"; an empty tuple is a present fact.
+    realized_results: tuple[RealizedResult, ...] | None = Field(default=None, exclude_if=_absent)
     live_authorization: LiveAuthorization | None
     # Every input is explicit: an empty projection means UNKNOWN, never ACTIVE/MATCHED.
     venue_activations: tuple[VenueActivationFacts, ...]
@@ -2731,7 +2731,7 @@ class RiskInputs(_Input):
     )
     def _canonical_rows(
         self,
-        rows: tuple[object, ...],
+        rows: tuple[object, ...] | None,
         handler: SerializerFunctionWrapHandler,
         info: FieldSerializationInfo,
     ) -> object:
@@ -2776,10 +2776,15 @@ class RiskInputs(_Input):
                 "object", handler(tuple(sorted(reservations, key=lambda row: row.reservation_id)))
             )
         if info.field_name == "realized_results":
-            realized = cast("tuple[RealizedResult, ...]", rows)
+            # Only this LEGACY BYTES row field can be absent (None: UNKNOWN, left as it is).
+            realized = cast("tuple[RealizedResult, ...] | None", rows)
             return cast(
                 "object",
-                handler(tuple(sorted(realized, key=lambda row: (row.at_ns, row.event_id)))),
+                handler(
+                    None
+                    if realized is None
+                    else tuple(sorted(realized, key=lambda row: (row.at_ns, row.event_id)))
+                ),
             )
         outcomes = cast("tuple[TradeOutcome, ...]", rows)
         return cast(
@@ -2803,11 +2808,9 @@ class RiskInputs(_Input):
 
     @model_validator(mode="after")
     def _one_per_instrument_and_venue(self) -> Self:
-        _distinct((row.event_id for row in self.realized_results), "a realized result")
-        if any(
-            row.book is not self.book or row.at_ns > self.now_utc_ns
-            for row in self.realized_results
-        ):
+        realized = self.realized_results or ()
+        _distinct((row.event_id for row in realized), "a realized result")
+        if any(row.book is not self.book or row.at_ns > self.now_utc_ns for row in realized):
             raise ValueError("realized results belong to this book and are not from the future")
         _distinct((account.venue_id for account in self.accounts), "an account venue")
         _distinct((facts.venue_id for facts in self.venue_operating), "a venue's operating facts")

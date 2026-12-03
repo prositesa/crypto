@@ -330,7 +330,9 @@ class SettlementDriver:
             exchange_fault=TripKind.EXCHANGE_FAULT in held,
             active_conditions=held,
             outcomes=inputs.outcomes,
-            realized_results=inputs.realized_results,
+            # None is UNKNOWN: this read adds no closed result to the day (as before), never a
+            # claim that none closed. No collector supplies RiskInputs.realized_results yet.
+            realized_results=() if inputs.realized_results is None else inputs.realized_results,
             reconciled=reconciled,
             # This owner may automatically release a fresh drawdown. Fault/reconciliation/
             # liquidation own-check flags remain absent: a settlement read proves none of them.

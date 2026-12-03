@@ -1034,6 +1034,8 @@ LEGACY_NONE_FIELDS: Final = frozenset(
         ("RiskInputs", "native_paper"),
         # V2 omits absent recheck DATA; no original reservation is synthesized.
         ("NativePaperSourceV2", "recheck"),
+        # Per-venue daily loss input: absent closed results are UNKNOWN and keep the P4 bytes.
+        ("RiskInputs", "realized_results"),
     }
 )
 """KR1/KR12's and P5 E15's exact legacy-byte exceptions: absent is UNKNOWN and omitted, never a

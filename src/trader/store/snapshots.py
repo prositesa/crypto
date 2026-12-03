@@ -499,6 +499,23 @@ class SnapshotResult:
     marker: SnapshotMarker
 
 
+class SnapshotCompletion:
+    """One call's output at durable publication, before its directory is retired.
+
+    A result here does not turn a failed call into success. Retirement errors still propagate;
+    the original caller can retain the completed work alongside those errors without retrying it.
+    """
+
+    __slots__ = ("_result",)
+
+    def __init__(self) -> None:
+        self._result: SnapshotResult | None = None
+
+    @property
+    def result(self) -> SnapshotResult | None:
+        return self._result
+
+
 def _require_source(source: DatabaseFile, settings: DatabaseSettings, expected: SchemaFact) -> None:
     if source.path != settings.path or source.path.name != CORE_DB_FILENAME:
         raise SnapshotError("snapshot source must be the original core.db")
@@ -517,6 +534,7 @@ def create_snapshot(  # noqa: PLR0913 - explicit original source, schema, custod
     expected_schema: SchemaFact,
     budget: SnapshotBudget,
     sqlite_owner: SnapshotSQLiteOwner | None,
+    completion: SnapshotCompletion | None = None,
 ) -> SnapshotResult:
     """Copy and check the actual database; publish the bound COMPLETE marker last.
 
@@ -567,7 +585,11 @@ def create_snapshot(  # noqa: PLR0913 - explicit original source, schema, custod
             budget.check()
             _publish_new(marker_file, marker_name(name), io, budget)
         io.sync(destination.fd)
-        return SnapshotResult(directory / name, marker)
+        result = SnapshotResult(directory / name, marker)
+        if completion is not None:
+            # This original publisher alone records its output at the durable boundary.
+            completion._result = result  # noqa: SLF001 - closed per-call publication output
+        return result
 
 
 def _read_marker(directory: Directory, name: str, budget: SnapshotBudget) -> SnapshotMarker:

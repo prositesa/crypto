@@ -84,7 +84,11 @@ from trader.store.constants import (
     WRITER_LOCK_RETRY_INTERVAL_NS,
     WRITER_LOCK_SUFFIX,
 )
-from trader.store.database_file import DatabaseFile, resolve_database_file
+from trader.store.database_file import (
+    DatabaseFile,
+    require_initial_core_path,
+    resolve_database_file,
+)
 from trader.store.errors import StoreError, StoreRefusal, WriterLockHeldError
 from trader_domain.clock import NS_PER_S, Clock
 
@@ -268,6 +272,7 @@ class WriterLock:
         self._database: DatabaseFile | None = None
         self._existing_core_failure: ExistingCoreFailure | None = None
         self._existing_core_kernel_owned = False
+        self._existing_core_record_written = False
         self._existing_core_release_attempted = False
         self._existing_core_release_errors: list[BaseException] = []
 
@@ -396,7 +401,7 @@ class WriterLock:
             # The descriptor becomes owned before fstat/flock or a diagnostic write.
             fd = os.open(path, _SIDECAR_FLAGS, WRITER_LOCK_FILE_MODE)
             self._fd, self._path, self._database = fd, path, database
-            self._check_existing_core_sidecar(fd, database)
+            self._check_existing_core_sidecar(fd, database.device)
             self._lock_existing_core(
                 fd, path, current, deadline_ns, wait_for_dead_holder=wait_for_dead_holder
             )
@@ -419,14 +424,87 @@ class WriterLock:
             return previous
 
     @staticmethod
-    def _check_existing_core_sidecar(fd: int, database: DatabaseFile) -> None:
+    def _check_existing_core_sidecar(fd: int, device: int) -> None:
         status = os.fstat(fd)
         if (
             _sidecar_problem(status) is not None
             or status.st_uid != os.geteuid()
-            or status.st_dev != database.device
+            or status.st_dev != device
         ):
             raise StoreError(StoreRefusal.PATH_INVALID, "existing Core sidecar identity refused")
+
+    def acquire_initial_core(
+        self,
+        *,
+        wait_for_dead_holder: bool,
+        check: Callable[[], None],
+        deadline_ns: int,
+        failure: ExistingCoreFailure,
+    ) -> None:
+        """Exclude native writers of an absent Core without changing a holder record.
+
+        The Store's subsequent O_EXCL is the creation decision. Until it succeeds,
+        neither this operation nor its retirement truncates an existing sidecar.
+        """
+        if self._fd is not None or self._existing_core_release_errors:
+            raise StoreError(StoreRefusal.WRITER_ALREADY_OPEN, "initial Core lock has custody")
+        if type(deadline_ns) is not int:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "initial Core deadline required")
+        self._existing_core_failure = failure
+
+        def current() -> None:
+            check()
+            if self._clock.monotonic_ns() >= deadline_ns:
+                raise TimeoutError("initial Core deadline expired")
+
+        current()
+        path = require_initial_core_path(self._database_path)
+        device = path.parent.stat().st_dev
+        try:
+            self._fd = os.open(self._path, _SIDECAR_FLAGS, WRITER_LOCK_FILE_MODE)
+            self._check_existing_core_sidecar(self._fd, device)
+            self._lock_existing_core(
+                self._fd,
+                self._path,
+                current,
+                deadline_ns,
+                wait_for_dead_holder=wait_for_dead_holder,
+            )
+            current()
+            _require_name_leads_to(self._fd, self._path)
+            require_initial_core_path(path)
+        except BaseException as error:
+            failure.record(error)
+            try:
+                self.release_existing_core(durability_failed=failure.failed)
+            except BaseException as cleanup:  # noqa: BLE001 -- Keep original refusal and uncertain lock retirement.
+                raise BaseExceptionGroup(
+                    "initial Core exclusion and cleanup failed", [error, cleanup]
+                ) from None
+            raise
+
+    def bind_initial_core(
+        self, database: DatabaseFile, *, check: Callable[[], None]
+    ) -> LockAcquisition:
+        """Bind the actual exclusively created file before publishing our diagnostic record."""
+        fd, failure = self._fd, self._existing_core_failure
+        if (
+            fd is None
+            or failure is None
+            or not self._existing_core_kernel_owned
+            or self._database is not None
+            or database.path != self._database_path
+        ):
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "initial Core exclusion required")
+        check()
+        self._check_existing_core_sidecar(fd, database.device)
+        _require_name_leads_to(fd, self._path)
+        self._require_file_unchanged(database)
+        self._database = database
+        result = self._take_over_existing_core_record(fd, check, failure)
+        check()
+        self._require_file_unchanged(database)
+        return result
 
     def _lock_existing_core(
         self,
@@ -471,6 +549,7 @@ class WriterLock:
         check()
         os.lseek(fd, 0, os.SEEK_SET)
         os.ftruncate(fd, 0)
+        self._existing_core_record_written = True
         check()
         if os.write(fd, body) != len(body):
             raise OSError(errno.EIO, "short existing Core lock record write")
@@ -501,7 +580,11 @@ class WriterLock:
             )
         self._existing_core_release_attempted = True
         errors: list[BaseException] = []
-        if self._existing_core_kernel_owned and not durability_failed:
+        if (
+            self._existing_core_kernel_owned
+            and self._existing_core_record_written
+            and not durability_failed
+        ):
             try:
                 if os.fstat(fd).st_nlink == 1:
                     os.ftruncate(fd, 0)

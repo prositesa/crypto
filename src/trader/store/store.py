@@ -53,7 +53,13 @@ from trader.store.connection import (
     _inspect_existing_core_schema,
 )
 from trader.store.constants import MIN_STRICT_RELEASE, SINGLE_WRITER_COUNT
-from trader.store.database_file import DatabaseFile, resolve_database_file, sqlite_sidecar_paths
+from trader.store.database_file import (
+    DatabaseFile,
+    require_initial_core_path,
+    require_initial_core_sidecars_absent,
+    resolve_database_file,
+    sqlite_sidecar_paths,
+)
 from trader.store.errors import SqliteGradeBlockerError, StoreError, StoreRefusal
 from trader.store.grade import (
     InvariantResult,
@@ -300,6 +306,66 @@ class Store:
         except BaseException as error:
             operation.record(error)
             operation.close()
+            raise
+        else:
+            self._volumes[database.key] = volume
+            return writer
+
+    def open_initial_core(
+        self,
+        settings: DatabaseSettings,
+        *,
+        check: Callable[[], None],
+        deadline_ns: int,
+    ) -> WriterConnection:
+        """Exclusively create one absent FULL Core under the original writer lock.
+
+        Only explicit commissioning calls this fixed operation. Normal startup
+        continues to require an already versioned Core. The caller supplies its
+        actual immutable horizon; no journal, shutdown or SQLite wait is renewed.
+        Failed creation is never retried as opening or overwriting an existing file.
+        """
+        self._require_open()
+        if settings.path.name != "core.db" or settings.synchronous is not SynchronousMode.FULL:
+            raise StoreError(StoreRefusal.INVALID_ARGUMENT, "initial FULL Core required")
+        if self._existing_core_open is not None or self._writers or self._readers:
+            raise StoreError(
+                StoreRefusal.WRITER_ALREADY_OPEN, "dedicated initial Core owner required"
+            )
+        operation = _ExistingCoreOpen(self._clock, check, deadline_ns)
+        self._existing_core_open = operation
+        try:
+            operation.check()
+            path = require_initial_core_path(settings.path)
+            volume = self._precheck(settings)
+            self._require_no_mounted_sqlite_file(path)
+            with operation.startup_scope():
+                lock = WriterLock(path, self._clock, self._lock_waiter)
+                operation.lock = lock
+                lock.acquire_initial_core(
+                    wait_for_dead_holder=True,
+                    check=operation.check,
+                    deadline_ns=deadline_ns,
+                    failure=operation,
+                )
+                operation.check()
+                database = operation.create_initial_file(path)
+                bound = _bound_settings(settings, database)
+                acquisition = lock.bind_initial_core(database, check=operation.check)
+                operation.flush_initial_file()
+                self._require_no_mounted_sqlite_file(path)
+                require_initial_core_sidecars_absent(path)
+                operation.check()
+                writer = WriterConnection.open_existing_core(
+                    bound, lock, acquisition, operation=operation
+                )
+                self._writers[database.key] = writer
+                self._enforce_grade()
+                operation.check()
+                operation.verify_file()
+        except BaseException as error:
+            operation.record(error)
+            self._close_existing_core()
             raise
         else:
             self._volumes[database.key] = volume

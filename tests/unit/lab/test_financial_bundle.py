@@ -230,7 +230,7 @@ def test_actual_closed_financial_rows_use_registered_batch_and_original_accepted
         assert document.original_risk.original.instrument_sha256 == content_hash(
             snapshot.accepted[0].instrument
         )
-        assert document.registration_source == packet.strategy.registration
+        assert document.registration_source == packet.registered_batch_source
         assert document.profile is snapshot.profile
         assert document.paired_result_ref is None
         assert document.registered_pair_role_ref is None

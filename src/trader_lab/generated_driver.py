@@ -10,14 +10,19 @@ No recipe or alternate input grammar is defined here.
 from collections.abc import Iterable, Sequence
 from dataclasses import asdict, dataclass
 from decimal import Decimal
-from typing import Protocol
+from typing import Annotated, Protocol
+
+from pydantic import Field
 
 from trader_domain.candles import Candle, CandleKind
 from trader_domain.clock import NS_PER_MS
+from trader_domain.crp3_economics import Crp3Economics
 from trader_domain.crp3_plan import Crp3Setup, compose_crp3_plan
 from trader_domain.data_manifest import DataManifest
+from trader_domain.lab_input import GeneratedContextPublication
 from trader_domain.latency_model import Profile
 from trader_domain.learn_adapt import AdaptationSet, CellKey, RuleVersion
+from trader_domain.manage_vocab import ManageAction, ManageReason
 from trader_domain.plan_eval import GuardName, GuardUpdate, PlanContext
 from trader_domain.plan_intent import PlanIntentIds, PlanIntentSeed
 from trader_domain.plan_records import RuleRecord, RuleRefusal
@@ -25,12 +30,24 @@ from trader_domain.plan_vocab import AdmittedPlan
 from trader_domain.replay_events import BarClosed, ReplayEvent, event_order_key
 from trader_domain.replay_merge import ReplayLoop
 from trader_domain.risk_records import content_hash
+from trader_domain.risk_verdict import VerdictDecision
 from trader_domain.rule_materialize import prepare_rule
 from trader_domain.rule_specs import K_F, Crp3RuleSpec
 from trader_domain.scan_features import ATR_WINDOW_BARS
 from trader_domain.strategy_definition import CodeRuleDefinition
 from trader_domain.venues import InstrumentKey
-from trader_lab.finance import ReferenceFinance, ReferenceProfilePosition
+from trader_lab.episode_source import (
+    EpisodeDecisionSource,
+    EpisodeSourceRegistration,
+    capture_episode_decision,
+)
+from trader_lab.finance import (
+    ManagementRiskDecision,
+    ProducedManagementIntent,
+    ReferenceFinance,
+    ReferenceManagementExecution,
+    ReferenceProfilePosition,
+)
 from trader_lab.generate import (
     FreshKernelFacts,
     GeneratedStrategyBinding,
@@ -39,6 +56,7 @@ from trader_lab.generate import (
     produce_generated_intent,
     validate_generated_registration,
 )
+from trader_lab.management import evaluate_management, management_intents_of_exit
 from trader_lab.plan_source import (
     GeneratedPlanFire,
     NativeReferenceBinding,
@@ -47,6 +65,7 @@ from trader_lab.plan_source import (
     RawPlanReplay,
     RawPlanSource,
 )
+from trader_lab.risk_source import CausalRiskSource, RiskSourceUnavailableError
 from trader_lab.runner import (
     BacktestRunner,
     KernelResult,
@@ -55,6 +74,7 @@ from trader_lab.runner import (
     RunnerCancelledError,
     RunnerDeadlineError,
     RunnerExecutionError,
+    completed_with_prefix,
 )
 
 PROFILES = (Profile.BASE, Profile.STRESS)
@@ -119,6 +139,12 @@ class GeneratedInputBindings(Protocol):
     Missing facts remain missing/errors; this driver creates no healthy defaults.
     """
 
+    risk: CausalRiskSource
+
+    def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None: ...
+
+    def economics_for(self, profile: Profile, plan_id: str) -> Crp3Economics | None: ...
+
     def publications(
         self, profile: Profile, event: ReplayEvent, position: ReferenceProfilePosition
     ) -> tuple[OriginalFeatureAtBoundary, ...]: ...
@@ -170,6 +196,21 @@ class GeneratedDriverSnapshot:
     intents: tuple[tuple[Profile, ProducedPlanIntent], ...]
     decision_pairs: tuple[GeneratedDecisionPair, ...]
     events_consumed: int
+    management_intents: Annotated[
+        tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    management_decisions: Annotated[
+        tuple[ManagementRiskDecision, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    management_executions: Annotated[
+        tuple[ReferenceManagementExecution, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    management_pending_cancels: Annotated[
+        tuple[ProducedManagementIntent, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
+    episode_source_missing: Annotated[
+        tuple[str, ...], Field(exclude_if=lambda value: not value)
+    ] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -194,6 +235,8 @@ class GeneratedCaseDriver:
         allocation: GeneratedAllocation,
         family_rule_spec: bytes,
         strategy: GeneratedStrategyBinding,
+        episode_registration: EpisodeSourceRegistration | None = None,
+        max_episode_source_bytes: int | None = None,
     ) -> None:
         validate_generated_registration(
             runner.job, definition, family_rule_spec=family_rule_spec, strategy=strategy
@@ -222,6 +265,8 @@ class GeneratedCaseDriver:
             allocation,
         )
         self.family_rule_spec, self.strategy = family_rule_spec, strategy
+        self._episode_registration = episode_registration
+        self._max_episode_source_bytes = max_episode_source_bytes
         self._epochs = {row.epoch_id: row for row in manifest.epochs}
         self._completed: tuple[KernelResult, ...] = ()
         self._consumed, self._case_count = 0, 0
@@ -251,6 +296,12 @@ class GeneratedCaseDriver:
         self._intents: list[tuple[Profile, ProducedPlanIntent]] = []
         self._pairs: dict[str, set[Profile]] = {}
         self._financial_seq = dict.fromkeys(PROFILES, 0)
+        self._management_intents: list[ProducedManagementIntent] = []
+        self._management_decisions: list[ManagementRiskDecision] = []
+        self._management_seen: set[tuple[Profile, str, int, ManageReason, ManageAction]] = set()
+        self._management_pending_cancels: list[ProducedManagementIntent] = []
+        if episode_registration is not None and max_episode_source_bytes is not None:
+            runner.finance.configure_episode_sources(max_episode_source_bytes, self._checkpoint)
 
     def _checkpoint(self) -> None:
         self.runner.checkpoint(self._completed)
@@ -275,7 +326,81 @@ class GeneratedCaseDriver:
                 for key, profiles in self._pairs.items()
             ),
             self._consumed,
+            tuple(self._management_intents),
+            tuple(self._management_decisions),
+            tuple(
+                item
+                for profile in PROFILES
+                for item in (
+                    ()
+                    if self.runner.finance is None
+                    else self.runner.finance.management_executions(profile)
+                )
+            ),
+            tuple(self._management_pending_cancels),
+            ()
+            if not self._intents
+            else tuple(
+                reason
+                for reason, absent in (
+                    (
+                        "ORIGINAL_EPISODE_SOURCE_REGISTRATION_UNAVAILABLE",
+                        self._episode_registration is None,
+                    ),
+                    (
+                        "ORIGINAL_EPISODE_SOURCE_ALLOCATION_UNAVAILABLE",
+                        self._max_episode_source_bytes is None,
+                    ),
+                )
+                if absent
+            ),
         )
+
+    def capture_at(
+        self,
+        profile: Profile,
+        produced: ProducedPlanIntent,
+        setup: Crp3Setup,
+        *,
+        pairing_ref: str | None,
+    ) -> EpisodeDecisionSource | None:
+        """Capture the actual completed setup/FIRE before current risk input can fail."""
+        registration, finance = self._episode_registration, self.runner.finance
+        if registration is None or self._max_episode_source_bytes is None:
+            return None
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        event = produced.fire.projection.raw_event
+        if event.available_ns != self.runner.clock.now_utc_ns():
+            raise ValueError("episode capture retains the actual current FIRE boundary")
+        context = self.bindings.context_publication(event)
+        try:
+            risk = self.bindings.risk.at(
+                produced.fire.projection.replay_boundary, event.available_ns
+            )
+        except RiskSourceUnavailableError:
+            risk = None
+        source = capture_episode_decision(
+            registration,
+            profile,
+            produced,
+            setup,
+            context_publication=context,
+            risk=risk,
+            pairing_ref=pairing_ref,
+            max_source_bytes=finance.remaining_episode_source_bytes(),
+            checkpoint=self._checkpoint,
+        )
+        finance.retain_episode_decision(source)
+        if risk is not None:
+            finance.capture_report_decision(
+                profile,
+                produced.intent,
+                risk,
+                boundary=produced.fire.projection.replay_boundary,
+                query_utc_ns=event.available_ns,
+            )
+        return source
 
     def _position(self, profile: Profile, event: ReplayEvent) -> ReferenceProfilePosition:
         finance = self.runner.finance
@@ -380,6 +505,103 @@ class GeneratedCaseDriver:
             raise ValueError("actual original price tick is missing")
         return Decimal(filters.snapshot.filters.tick_size)
 
+    def _management_decision(
+        self, original: ProducedManagementIntent, event: ReplayEvent
+    ) -> ManagementRiskDecision:
+        self._checkpoint()
+        if self._case_count >= self.allocation.max_cases:
+            raise ValueError("generated cases reached their independently admitted allocation")
+        self._case_count += 1
+        decision = evaluate_management(
+            original,
+            self.bindings.risk,
+            self.runner,
+            event,
+            completed=self._completed,
+        )
+        self._management_decisions.append(decision)
+        finance = self.runner.finance
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        finance.retain_management_decision(decision)
+        return decision
+
+    def _cancel_management_entries(self, profile: Profile, event: ReplayEvent) -> None:
+        finance = self.runner.finance
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        if finance.working_management_orders(profile):
+            return
+        for original in tuple(self._management_pending_cancels):
+            if original.state.profile is not profile:
+                continue
+            # The original positive view was consumed before closing. P4 now
+            # reads this world's actual working entry, including after flat;
+            # no held position or new positive view is manufactured.
+            decision = self._management_decision(original, event)
+            if decision.answer.verdict.decision is VerdictDecision.REJECTED:
+                self._management_pending_cancels.remove(original)
+                self._checkpoint()
+                continue
+            self._checkpoint()
+            request = finance.management_entry_cancel(decision)
+            finance.apply_management(decision, request, checkpoint=self._checkpoint)
+            self._management_pending_cancels.remove(original)
+            self._checkpoint()
+
+    def manage_at(self, profile: Profile, event: ReplayEvent) -> None:
+        """Consume original held-entry exits at this actual replay boundary."""
+        self._checkpoint()
+        finance = self.runner.finance
+        if finance is None:
+            raise ValueError("original generated financial engines are missing")
+        if finance.working_management_orders(profile):
+            return
+        self._cancel_management_entries(profile, event)
+        state = finance.management_state(profile)
+        if state is None:
+            return
+        plan_id = state.entry.intent.plan_id
+        economic = None if plan_id is None else self.bindings.economics_for(profile, plan_id)
+        if economic is None:
+            raise ValueError("ORIGINAL_HELD_ENTRY_EXIT_ECONOMICS_UNAVAILABLE")
+        observation = economic.exit_condition.observe(
+            facts=self.runner.facts,
+            clock=self.runner.clock,
+            initial_fill_ref=state.first_fill_sha256,
+            initial_fill_ns=state.first_fill.utc_ns,
+        )
+        produced = management_intents_of_exit(state, observation, trigger_ref=event.digest())
+        closing: list[ProducedManagementIntent] = []
+        retained: list[ProducedManagementIntent] = []
+        for original in produced:
+            occurrence = (
+                profile,
+                state.entry_order_id,
+                state.state_ver,
+                original.step.reason,
+                original.step.action,
+            )
+            if occurrence in self._management_seen:
+                continue
+            self._management_seen.add(occurrence)
+            self._management_intents.append(original)
+            retained.append(original)
+            if original.step.action is ManageAction.CANCEL_ENTRY:
+                self._management_pending_cancels.append(original)
+            else:
+                closing.append(original)
+        finance.retain_management_intents(tuple(retained))
+        self._checkpoint()
+        for original in closing:
+            decision = self._management_decision(original, event)
+            self._checkpoint()
+            if decision.answer.verdict.decision is VerdictDecision.REJECTED:
+                continue
+            request = finance.management_order(decision)
+            finance.apply_management(decision, request, checkpoint=self._checkpoint)
+        self._cancel_management_entries(profile, event)
+
     def _profile(self, profile: Profile, event: ReplayEvent) -> None:
         source, position = self._sources[profile], self._position(profile, event)
         for bound in source.prepared_rules:
@@ -436,6 +658,7 @@ class GeneratedCaseDriver:
             if profile in profiles:
                 raise ValueError("one actual generated occurrence per profile and pairing key")
             profiles.add(profile)
+            self.capture_at(profile, produced, setup, pairing_ref=pair)
             self._checkpoint()
             facts = self.bindings.kernel(profile, produced, position)
             self._checkpoint()
@@ -469,6 +692,8 @@ class GeneratedCaseDriver:
             self._consumed += 1
             for profile in PROFILES:
                 self._checkpoint()
+                self.manage_at(profile, event)
+                self._checkpoint()
                 self._profile(profile, event)
         self._checkpoint()
         for source in self._sources.values():
@@ -497,9 +722,7 @@ class GeneratedCaseDriver:
     def _error_completed(self, partial: tuple[KernelResult, ...]) -> tuple[KernelResult, ...]:
         # Shared checkpoints already include the prior prefix; per-case failures
         # carry only their own just-completed results. Preserve either exactly once.
-        if partial[: len(self._completed)] == self._completed:
-            return partial
-        return (*self._completed, *partial)
+        return completed_with_prefix(self._completed, partial)
 
     def execute(self, streams: Sequence[Iterable[ReplayEvent]]) -> GeneratedExecution:
         """Keep actual completed outputs and independent source prefixes on every error."""

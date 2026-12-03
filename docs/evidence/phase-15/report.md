@@ -47,6 +47,8 @@ Archivef4ca78a2dd4e0d4bc59ee7ba46e798dab5c2ae0c9d4c39d7481f9ed687f0f88a has6 CRC
 
 The four-path architecture repair now has SAME independent source-C0 and AST/Ruff/format/strict3/TOML-frontier PASS. It adds the missing AR-P14 guidance metadata, removes the redundant handwritten primitive-module census and limits LAB3 financial-kernel name checks to functions rather than unrelated DATA class names. Configured source/forbidden/indirect/plugin frontiers and genuine function/no-Core/DB/network/determinism controls are unchanged. This addresses three measured D13 architecture causes; actual AR-D01 cycles and AR-P10 Root-only paths remain OPEN for original dependency inversion/neutral DATA factoring. Runtime is UNRUN; the old985PASS/7FAIL evidence is unchanged.
 
+Coherent financial construction is now composed from exact da3 Git bytes:19 production and17 original test/helper paths, with all16 current P15 protected paths unchanged. Full original authoritative DispatchPlan is retained while the five local Core ports receive the original approved DATA projection; actual decision/ready/trigger capture, native close, source retention and Shortfall compilation are joined. Original author scopedC0 is retained; the SAME receiving review remains in progress. Ruff/format/strict36 and AST37 PASS. The separate original composer availability repair is only its max-all-stamped line with current Replay port unchanged; affected static2 PASS. This source checkpoint grants no full Report/COMPLETE or phase pass. The actual original13marks failures, remaining native close/source controls and manager-consumer alignment require measured Linux evidence.
+
 ## Remaining work
 
 | Obligation | Required next evidence |

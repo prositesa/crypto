@@ -25,9 +25,11 @@ from tests.unit.trigger.support.bridge import PASSING_COST
 from trader.plans.catalogue import crp3_catalogue_genesis, rule_definition
 from trader_domain.candles import Candle, Timeframe
 from trader_domain.clock import NS_PER_MS, NS_PER_S, ManualClock
+from trader_domain.crp3_economics import Crp3Economics
 from trader_domain.crp3_plan import Crp3Setup
 from trader_domain.data_manifest import DataManifest, InstrumentEpoch, ManifestFile, UniverseRecord
 from trader_domain.exchange_models import PositionDirection
+from trader_domain.lab_input import GeneratedContextPublication
 from trader_domain.lab_spec import JobSpec, TimeWindow
 from trader_domain.latency_model import Profile
 from trader_domain.plan_eval import (
@@ -64,6 +66,7 @@ from trader_lab.generated_driver import (
     profile_position_publication,
 )
 from trader_lab.plan_source import GeneratedPlanFire, OriginalFeatureAtBoundary, RawPlanSource
+from trader_lab.risk_source import CausalRiskSource
 from trader_lab.runner import (
     AddressedCase,
     BacktestMode,
@@ -74,9 +77,20 @@ from trader_lab.runner import (
     RunnerExecutionError,
 )
 
+# Independent product-contract pins for the original fixture operands.
+assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
+
 
 class NoSignalInputs:
     """Factual-port control: a native print alone never needs setup/intent operands."""
+
+    risk: CausalRiskSource
+
+    def context_publication(self, event: ReplayEvent) -> GeneratedContextPublication | None:
+        return None
+
+    def economics_for(self, profile: Profile, plan_id: str) -> Crp3Economics | None:
+        raise AssertionError("no accepted entry needs original exit economics")
 
     def publications(
         self, profile: Profile, event: ReplayEvent, position: ReferenceProfilePosition

@@ -8,6 +8,8 @@ original missing bindings remain present, including any native trade-custody gap
 
 from dataclasses import asdict, dataclass
 
+from pydantic import TypeAdapter
+
 from trader_domain.lab_financial_document import (
     FinancialEpisodeFill,
     FinancialEpisodeFunding,
@@ -16,11 +18,19 @@ from trader_domain.lab_financial_document import (
 )
 from trader_domain.lab_records import FinancialEpisodeRecord
 from trader_domain.lab_spec import JobSpec, RegistrationSource
+from trader_domain.native_wire import native_wire
+from trader_domain.replay_events import event_order_key
 from trader_domain.risk_intent import trade_ref_of_intent
 from trader_domain.risk_records import content_hash
+from trader_domain.venue_content import core_content
 from trader_domain.venue_core import CoreFill, CoreIncome
-from trader_lab.finance import ReferenceFinanceSnapshot
+from trader_lab.finance import (
+    ReferenceEpisodeCaptureSource,
+    ReferenceEpisodeManagementSource,
+    ReferenceFinanceSnapshot,
+)
 from trader_lab.lifecycle import BoundReferenceClosureCandidate, reference_lifecycle_prefix
+from trader_lab.report_marks import ReportDecisionMark
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,7 +77,7 @@ def _require_closure(
         or policy is None
         or policy.profile != snapshot.profile.value
         or risk.engine_profile_ref != profile.profile_id
-        or risk.snapshot_sha256 != content_hash(asdict(snapshot.engine))
+        or risk.snapshot_sha256 != content_hash(core_content(snapshot.engine))
         or risk.original.key != profile.key
         or risk.original.settlement_asset != profile.margin_asset
         or risk.order_id != source.entry_order_id
@@ -82,7 +92,7 @@ def _require_closure(
 def _fill(index: int, original: CoreFill) -> FinancialEpisodeFill:
     return FinancialEpisodeFill(
         source_fill_index=index,
-        fill_sha256=content_hash(asdict(original)),
+        fill_sha256=content_hash(core_content(original)),
         order_id=original.order_id,
         exchange_ns=original.utc_ns,
         quantity=original.quantity,
@@ -104,6 +114,139 @@ def _funding(index: int, original: CoreIncome) -> FinancialEpisodeFunding:
     )
 
 
+def financial_management_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeManagementSource | None:
+    """Copy this original entry's actual source, including no-fill/error/cancel records."""
+    _require_closure(job, closure, snapshot)
+    source = closure.source
+    states = tuple(
+        row
+        for row in snapshot.management_states
+        if row.job_sha256 == job.digest()
+        and row.profile is snapshot.profile
+        and row.entry == source.accepted
+        and row.entry_order_id == source.entry_order_id
+    )
+    if not states:
+        return None
+    executions = tuple(
+        row for row in snapshot.management_executions if row.decision.produced.state in states
+    )
+    decisions = tuple(row for row in snapshot.management_decisions if row.produced.state in states)
+    exit_orders = {snapshot.engine.fills[index].order_id for index in source.exit_fill_indices}
+    native_orders = {row.order_id: row for row in snapshot.engine.orders}
+    for execution in executions:
+        # A submitted row remains its original immutable NEW/partial snapshot.
+        # Classification uses the actual later native outcome without replacing
+        # that source or applying any fill before its original matching boundary.
+        native = (
+            None
+            if execution.native_order is None
+            else native_orders.get(execution.native_order.order_id)
+        )
+        if (
+            execution.error_type is None
+            and native is not None
+            and native.request.reduce_only
+            and native.fills
+            and native.order_id not in exit_orders
+        ):
+            raise ValueError("original successful management close joins its actual episode exits")
+    algos = tuple(
+        row
+        for row in snapshot.engine.algos
+        if row.request.key == source.accepted.intent.instrument_key
+        and row.request.dispatch_key.intent_id == source.accepted.intent.intent_id
+    )
+    identities = {
+        source.entry_order_id,
+        *exit_orders,
+        *(row.native_order.order_id for row in executions if row.native_order is not None),
+        *(row.child_order_id for row in algos if row.child_order_id is not None),
+    }
+    orders = tuple(row for row in snapshot.engine.orders if row.order_id in identities)
+    decision_boundaries = {event_order_key(row.event) for row in decisions}
+    last = max(
+        source.last_boundary,
+        *(row.boundary_index for row in states),
+        *(row.boundary_index for row in executions),
+        *(
+            index
+            for index, row in enumerate(snapshot.boundaries)
+            if row.source_event_key in decision_boundaries
+        ),
+    )
+    return ReferenceEpisodeManagementSource(
+        states,
+        executions,
+        tuple(
+            (index, row)
+            for index, row in enumerate(snapshot.boundaries)
+            if source.first_boundary <= index <= last
+        ),
+        orders,
+        algos,
+        tuple(row for row in snapshot.management_prepared if row.state in states),
+        decisions,
+    )
+
+
+def _episode_capture_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeCaptureSource | None:
+    source = closure.source
+    decisions = tuple(
+        row
+        for row in snapshot.episode_decisions
+        if row.registration.job == job
+        and row.registration.batch_id == closure.original_risk.original.batch_id
+        and row.profile is snapshot.profile
+        and row.intent == source.accepted.intent
+    )
+    if not decisions:
+        return None
+    intent_ids = {
+        source.accepted.intent.intent_id,
+        *(
+            row.produced.intent.intent_id
+            for row in snapshot.management_decisions
+            if row.produced.state.entry == source.accepted
+            and row.produced.state.entry_order_id == source.entry_order_id
+        ),
+    }
+    order_ids = {
+        source.entry_order_id,
+        *(snapshot.engine.fills[index].order_id for index in source.exit_fill_indices),
+    }
+    return ReferenceEpisodeCaptureSource(
+        decisions,
+        tuple(
+            row
+            for row in snapshot.episode_entries
+            if row.decision in decisions and row.native_order_id == source.entry_order_id
+        ),
+        tuple(
+            row
+            for row in snapshot.report_marks
+            if row.profile is snapshot.profile
+            and (
+                row.intent.intent_id in intent_ids
+                if isinstance(row, ReportDecisionMark)
+                else row.order_id in order_ids
+            )
+        ),
+    )
+
+
+def financial_episode_capture_source(
+    job: JobSpec, closure: BoundReferenceClosureCandidate, snapshot: ReferenceFinanceSnapshot
+) -> ReferenceEpisodeCaptureSource | None:
+    """Copy only the actual job/profile/entry's original captured native source prefixes."""
+    _require_closure(job, closure, snapshot)
+    return _episode_capture_source(job, closure, snapshot)
+
+
 def financial_episode_document(
     job: JobSpec,
     closure: BoundReferenceClosureCandidate,
@@ -111,7 +254,8 @@ def financial_episode_document(
     references: FinancialEpisodeReferences,
 ) -> LabFinancialEpisodeDocument:
     """Copy the existing candidate's exact financial outputs; missing metadata stays missing."""
-    _require_closure(job, closure, snapshot)
+    management = financial_management_source(job, closure, snapshot)
+    episode = _episode_capture_source(job, closure, snapshot)
     source, profile = closure.source, snapshot.engine.profile
     ending_wallet = source.ending_wallet
     if ending_wallet is None:
@@ -158,6 +302,12 @@ def financial_episode_document(
         source_sha256=references.source_sha256,
         missing_bindings=closure.missing_bindings,
         missing_facts=references.missing_facts(),
+        management_source_wire=None
+        if management is None
+        else native_wire(TypeAdapter(ReferenceEpisodeManagementSource), management),
+        episode_source_wire=None
+        if episode is None
+        else native_wire(TypeAdapter(ReferenceEpisodeCaptureSource), episode),
     )
 
 

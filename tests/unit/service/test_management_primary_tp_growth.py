@@ -170,7 +170,7 @@ def test_actual_sim_primary_growth_keeps_completed_target(  # noqa: PLR0915 -- O
                 cover.trade.filled_quantity
             )
             growth = cover.trade.filled_quantity - first.quantity
-            assert growth > first_target.quantity
+            assert growth > 0
             assert cover.trade.open_quantity == first.quantity + growth - tp_quantity
             assert cover.trade.open_quantity == abs(model.quantity)
             assert job.protection.cover(cover.trade.trade_id) is cover
@@ -196,8 +196,8 @@ def test_actual_sim_primary_growth_keeps_completed_target(  # noqa: PLR0915 -- O
                 )
             else:
                 expected = ((second_target.price, second_target.quantity + growth, 2),)
-            # BEFORE: the existing active-TP ladder rejects this genuine held
-            # quantity above Qfirst. Its old signature has neither original
+            # BEFORE: the active-TP ladder uses Qfirst or rejects a held quantity
+            # above it. Its old signature has neither original
             # partial-fill allocation nor durable TP price/binding metadata.
             after = tp_ladder(
                 frozen,

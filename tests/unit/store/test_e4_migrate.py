@@ -98,14 +98,10 @@ def test_unknown_database_schema_is_not_assumed_zero(data_dir: Path, clock: Manu
             DatabaseSettings(path=data_dir / "unknown.db", synchronous=SynchronousMode.FULL)
         )
         assert observe_schema(writer, clock) is None
-        actual = migrate(writer, clock)
-        assert actual.database_name == "market.db"
-        assert actual.version == 5
-        assert actual.migration_name == "0005_market.sql"
-        assert writer.query(
-            "SELECT version,name,checksum,schema_sha256 FROM schema_migrations"
-        ) == [(actual.version, actual.migration_name, actual.checksum, actual.schema_sha256)]
-        assert migrate(writer, clock) == actual
+        with pytest.raises(MigrationError, match="NO_MIGRATION_FOR_DATABASE"):
+            migrate(writer, clock)
+        assert observe_schema(writer, clock) is None
+        assert writer.query("SELECT name FROM sqlite_schema WHERE name NOT LIKE 'sqlite_%'") == []
 
 
 def test_unversioned_nonempty_database_is_refused_without_touching_old_rows(

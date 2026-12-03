@@ -24,16 +24,20 @@ from typing import TYPE_CHECKING, Final, Protocol, TypeVar, cast
 from urllib.parse import urlsplit
 
 from trader.agent.brain.accounts import AccountBook
+from trader.agent.brain.budget import ArmingQuota
 from trader.agent.brain.budget import BudgetRefusedError, CallBudget, SlotLifetime
 from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
 from trader.agent.brain.check import OutputCheck
-from trader.agent.brain.completion import ordinary_native_binding
+from trader.agent.brain.completion import arming_plan_operation, ordinary_native_binding
 from trader.agent.brain.journal import BrainJournal, JournalBrokenError
 from trader.agent.brain.management import ManagementReviewResults
 from trader.agent.brain.providers_state import ProviderBook
 from trader.agent.brain.routing import DecisionRoute, ForecastRoute
 from trader.agent.brain.settings import BrainSettings
 from trader_domain.brain_canary import CANARY_SCHEMA_ID, canary_schema_bytes
+from trader_domain.arming_output import ArmingOutput
+from trader_domain.brain_arming import ArmingCall, validate_arming_call_binding
+from trader_domain.brain_arming_scope import ArmingBookSelection
 from trader_domain.brain_catalog import LOCAL_ROLES, UID_OF, ProviderId, Role
 from trader_domain.brain_ensemble import RoleRouting, SeatState
 from trader_domain.brain_ids import (
@@ -69,6 +73,7 @@ from trader_domain.brain_outputs import (
 from trader_domain.brain_pack import EvidencePack, pack_bytes
 from trader_domain.brain_records import (
     AiCallPlannedRecord,
+    ArmingOperationRecordV1,
     AiCallPlannedRecordV2,
     AiCallRecord,
     AiCallRecordV2,
@@ -340,12 +345,13 @@ class BrainJob:
     management: PreparedManagementContext | None = None
     plan: AiCallPlannedRecord | None = None
     work_plan: AiCallPlannedRecordV2 | None = None
+    arming: ArmingCall | None = None
 
 
 @dataclass(frozen=True, slots=True, repr=False)
 class CallReceipt:
     result: BrainCallResult
-    parsed: Parsed | Abstain | None
+    parsed: Parsed | ArmingOutput | Abstain | None
     journal_hash: str
 
 
@@ -548,6 +554,12 @@ class _CurrentCompletedStatus:
 def _saved_plan_window(
     entries: tuple[JournalEntry, ...], plan: AiCallPlannedRecord
 ) -> OriginalCallWindowV1:
+    if plan.arming is not None:
+        operation = arming_plan_operation(entries, plan)
+        if operation is None:
+            raise RuntimeRefusedError("ORIGINAL_ARMING_OPERATION_UNAVAILABLE")
+        _original_role_cap(plan, operation.original_call_window)
+        return operation.original_call_window
     starts = [
         e.record
         for e in entries
@@ -684,6 +696,12 @@ class CoreInvocationProducer:
             return matches[0].record_hash
         if type(request) is ManagementCallRequest:
             return self._management_scope(job, request, entries)
+        if job.arming is not None:
+            if job.plan is None or job.plan.arming is None:
+                raise RuntimeRefusedError("ARMING_PLAN_REQUIRED")
+            if arming_plan_operation(entries, job.plan) is None:
+                raise RuntimeRefusedError("DURABLE_ARMING_OPERATION_REQUIRED")
+            return job.plan.arming.operation_record_hash
         if intent.kind in PROBE_INVOCATION_KINDS:
             if job.episode_id is not None or job.symbol is not None or job.round_no:
                 raise RuntimeRefusedError("PROBE_SCOPE_REFUSED")
@@ -915,6 +933,10 @@ class CoreInvocationProducer:
                     "v": 2,
                     "expected_charter_sha256": debit.charter_sha256,
                     "original_call_window": self._ordinary_window(job, debit, entries),
+                    **(
+                        {"arming_operation_record_hash": job.plan.arming.operation_record_hash}
+                        if job.plan is not None and job.plan.arming is not None else {}
+                    ),
                     **(
                         {"work_declared_record_hash": request.declaration_record_hash}
                         if isinstance(request, WorkCallRequestV2)
@@ -1159,6 +1181,8 @@ class BrainRuntime:
         prompt_guard: Callable[[str], bool],
         charter_hash: Callable[[], str] | None,
         output_guard: Callable[[str], bool] | None = None,
+        arming_selection_reader: Callable[[], ArmingBookSelection | None] | None = None,
+        arming_budget: Mapping[ProviderId, ArmingQuota] | None = None,
     ) -> None:
         if (
             type(journal) is not BrainJournal
@@ -1171,11 +1195,13 @@ class BrainRuntime:
         self._invocations: CoreInvocationProducer | None = None
         self.book = ProviderBook(journal)
         self.budget = CallBudget(
-            journal, clock, settings, management_slot=self._management_slot_lifetime
+            journal, clock, settings, management_slot=self._management_slot_lifetime,
+            arming_budget=arming_budget,
         )
         self._specs, self._models = dict(specs), dict(models)
         self._prompt_guard, self._charter = prompt_guard, charter_hash
         self._output_guard = output_guard
+        self._arming_selection_reader = arming_selection_reader
         self._timing_observer: Callable[[], OwnedExchangeObservation] | None = None
         self._charter_reader: CharterDigestReader | None = None
         self._admitting: _Admitting | None = None
@@ -2627,6 +2653,41 @@ class BrainRuntime:
             if view is not None and view.state not in SIGNIN_FINAL_STATES:
                 self._finish_signin(view, SignInState.FAILED)
 
+    def _require_arming_selection(self, selected: ArmingBookSelection) -> None:
+        reader = self._arming_selection_reader
+        if reader is None:
+            raise RuntimeRefusedError("ARMING_HUMAN_SELECTION_UNAVAILABLE")
+        try:
+            current = reader()
+        except (OSError, RuntimeError, ValueError):
+            raise RuntimeRefusedError("ARMING_HUMAN_SELECTION_UNAVAILABLE") from None
+        if current is None or current != selected:
+            raise RuntimeRefusedError("ARMING_HUMAN_SELECTION_CHANGED")
+
+    def declare_arming_operation(self, operation: ArmingOperationRecordV1) -> JournalEntry:
+        """Persist actual Core ids, original windows and selected HUMAN book DATA."""
+        if self._invocations is None or not self.available:
+            raise RuntimeRefusedError("CORE_ARMING_OWNER_REQUIRED")
+        self._require_arming_selection(operation.selection)
+        if any(
+            isinstance(e.record, ArmingOperationRecordV1)
+            and e.record.operation_id == operation.operation_id
+            for e in self.journal.replay()
+        ):
+            raise RuntimeRefusedError("ARMING_OPERATION_ALREADY_EXISTS")
+        return self.journal.append(operation)
+
+    def submit_arming_job(self, job: BrainJob) -> asyncio.Future[CallReceipt]:
+        """One explicit ARMING role call through the original submit and budget."""
+        if job.arming is None or job.plan is None or job.plan.arming is None:
+            raise RuntimeRefusedError("ARMING_NATIVE_CONTEXT_REQUIRED")
+        kind = InvocationKind.RISK if job.request.role is Role.RISK else InvocationKind.ARMING
+        if job.invocation != InvocationIntent(kind, probe_only=False):
+            raise RuntimeRefusedError("ARMING_EXPLICIT_INVOCATION_REQUIRED")
+        self._require_arming_selection(job.plan.arming.selection)
+        self.budget.require_arming_policy(job.provider_id)
+        return self.submit(job)
+
     def submit_decision_job(self, job: BrainJob, *, book: RiskBook) -> asyncio.Future[CallReceipt]:
         """Request the explicit BR-AUTH version before the real debit and wire hashes.
 
@@ -2684,6 +2745,7 @@ class BrainRuntime:
             job.management,
             job.plan,
             job.work_plan,
+            job.arming,
         )
         horizon = (
             held.management.operation_horizon
@@ -2724,7 +2786,7 @@ class BrainRuntime:
             final_origin=final_origin,
             original_call_window=original_window,
         )
-        priority = 0 if request.role is Role.FORECASTER else 1
+        priority = -1 if held.arming is not None else (0 if request.role is Role.FORECASTER else 1)
         heapq.heappush(self._queue, (priority, request.deadline_utc_ns, request.request_id, queued))
         self._queued.add(request.request_id)
         self._wake.set()
@@ -3172,6 +3234,8 @@ class BrainRuntime:
         self._output_guard_owner()
         self._require_paper_origin(queued.final_origin)
         job, request = queued.job, queued.job.request
+        if job.plan is not None and job.plan.arming is not None:
+            self._require_arming_selection(job.plan.arming.selection)
         provider = job.provider_id
         self._installation_check(provider)
         session = self._sessions.get(provider)
@@ -3214,7 +3278,8 @@ class BrainRuntime:
                 raise RuntimeRefusedError("EVIDENCE_PACK_REQUIRED")
             charter_sha256 = self._charter_value(charter)
             check = OutputCheck(
-                request, check_pack, self.clock, provider=provider, symbol=job.symbol
+                request, check_pack, self.clock, provider=provider, symbol=job.symbol,
+                arming=job.arming,
             )
         elif type(job.probe_echo) is not str or not job.probe_echo:
             raise RuntimeRefusedError("CORE_CANARY_ECHO_REQUIRED")
@@ -3272,6 +3337,8 @@ class BrainRuntime:
             else {}
         )
         timing_fields.update(self._coordinator_debit_fields(job))
+        if job.plan is not None and job.plan.arming is not None:
+            timing_fields["arming"] = job.plan.arming
         debit = debit_type.model_validate(
             {
                 **management_fields,
@@ -3803,7 +3870,7 @@ class BrainRuntime:
 
     def _ordinary_checked_result(
         self, pending: _Pending, native: BrainCallResult, received: ExchangeTimingV1
-    ) -> Parsed | Abstain | None:
+    ) -> Parsed | ArmingOutput | Abstain | None:
         cap = self._ordinary_cap(pending)
         late = (
             pending.effect_closed
@@ -3943,7 +4010,7 @@ class BrainRuntime:
             CheckStatus.NOT_CHECKED
             if not answered
             else CheckStatus.PARSED
-            if type(parsed) is Parsed
+            if type(parsed) in (Parsed, ArmingOutput)
             else CheckStatus.ABSTAIN
         )
         reason = parsed.reason if type(parsed) is Abstain and answered else None
@@ -3970,6 +4037,8 @@ class BrainRuntime:
             if isinstance(debit, AiDispatchRecordV3)
             else {}
         )
+        if isinstance(debit, AiDispatchRecordV3) and debit.arming is not None:
+            timing_fields["arming"] = debit.arming
         record = record_type.model_validate(
             {
                 **management_fields,
@@ -4792,7 +4861,7 @@ class BrainRuntime:
         self,
         pending: _Pending,
         native: BrainCallResult,
-        parsed: Parsed | Abstain | None,
+        parsed: Parsed | ArmingOutput | Abstain | None,
         record: NativeAiCall,
     ) -> CallReceipt:
         entry = self.journal.append(record)
@@ -5525,7 +5594,7 @@ class BrainRuntime:
         pending: _Pending,
         result: BrainCallResult,
         completion_receipt: ManagementCompletionReceiptV1 | None = None,
-    ) -> Parsed | Abstain | None:
+    ) -> Parsed | ArmingOutput | Abstain | None:
         """The original retained cap remains authoritative over the semantic-only B2 clone."""
         if self._native_management_pending(pending):
             if completion_receipt is None or pending.check is None:
@@ -5771,6 +5840,11 @@ class BrainRuntime:
 
     def _plan_scope(self, plan: AiCallPlannedRecord) -> FinalDecisionOrigin | None:
         entries = self.journal.replay()
+        if plan.arming is not None:
+            if arming_plan_operation(entries, plan) is None:
+                raise RuntimeRefusedError("PLANNED_ARMING_OPERATION_REFUSED")
+            self._require_arming_selection(plan.arming.selection)
+            return None
         starts = [
             entry.record
             for entry in entries
@@ -5963,6 +6037,19 @@ class BrainRuntime:
             plan.attempt,
         ) != (job.request, job.provider_id, job.episode_id, job.symbol, job.round_no, job.attempt):
             raise RuntimeRefusedError("PLANNED_REQUEST_BINDING_REFUSED")
+        if (job.arming is None) != (plan.arming is None):
+            raise RuntimeRefusedError("ARMING_COMPANION_REQUIRED")
+        if job.arming is not None:
+            if job.pack is None or plan.arming is None:
+                raise RuntimeRefusedError("ARMING_PACK_REQUIRED")
+            validate_arming_call_binding(
+                job.arming, request=job.request, provider_id=job.provider_id,
+                book=plan.arming.selection.book, pack=job.pack,
+            )
+            if plan.arming.restore_call(
+                job.request, provider=job.provider_id, pack=job.pack
+            ) != job.arming:
+                raise RuntimeRefusedError("ARMING_COMPANION_DIFFERS")
         # The raw request/material must not reach a journal before this boundary.
         self._check_prompt(job)
         if self._invocations is not None and plan.coordinator_work is None:
@@ -6072,10 +6159,10 @@ class BrainRuntime:
     @staticmethod
     def _timed_answer(
         pending: _Pending,
-        parsed: Parsed | Abstain | None,
+        parsed: Parsed | ArmingOutput | Abstain | None,
         received: ExchangeTimingV1,
-    ) -> Parsed | Abstain | None:
-        if not isinstance(pending.debit, AiDispatchRecordV3) or not isinstance(parsed, Parsed):
+    ) -> Parsed | ArmingOutput | Abstain | None:
+        if not isinstance(pending.debit, AiDispatchRecordV3) or not isinstance(parsed, (Parsed, ArmingOutput)):
             return parsed
         plan = pending.queued.job.plan
         if plan is None:

@@ -81,6 +81,7 @@ from pydantic import (
     model_validator,
 )
 
+from trader_domain.brain_arming_scope import ArmingBookSelection, ArmingCallScope
 from trader_domain.brain_baseline_state import (
     BaselineLabelEvidenceV1,
     BaselinePolicyV1,
@@ -289,6 +290,7 @@ class RecordKind(StrEnum):
     CYCLE_STARTED = "CYCLE_STARTED"
     EPISODE_OPENED = "EPISODE_OPENED"
     AI_CALL_PLANNED = "AI_CALL_PLANNED"
+    ARMING_OPERATION = "ARMING_OPERATION"
     CYCLE_SKIPPED = "CYCLE_SKIPPED"
     CYCLE_ABORTED = "CYCLE_ABORTED"
     AI_CALL = "AI_CALL"
@@ -715,6 +717,10 @@ class AiDispatchRecord(BrainRecord):
     context_sha256: Sha256Hex
     deadline_utc_ns: UtcNs
 
+    arming: ArmingCallScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _dispatch_scope_rules(self)
@@ -723,10 +729,27 @@ class AiDispatchRecord(BrainRecord):
         return self
 
 
+def _arming_record_scope(record: "AiDispatchRecord | AiDispatchRecordV3 | AiCallRecord") -> None:
+    if (
+        record.purpose is not CallPurpose.DECISION
+        or record.episode_id is not None
+        or record.symbol is not None
+        or record.round_no != 0
+        or (record.role, record.output_schema_id)
+        not in ((Role.RISK, "brain.advisor.v1"), (Role.FINAL, "arming.v1"))
+    ):
+        raise ValueError("closed ARMING record scope differs")
+    assert record.arming is not None
+    if (record.role is Role.FINAL) != (record.arming.risk_call_record_hash is not None):
+        raise ValueError("ARMING FINAL requires its actual RISK record")
+
+
 def _dispatch_scope_rules(self: "AiDispatchRecord | AiDispatchRecordV3") -> None:
+    if self.arming is not None:
+        _arming_record_scope(self)
     if self.output_schema_id == "review.v2":
         raise ValueError("management dispatch requires its version2 codec")
-    in_episode = self.role in _DISCUSSION_ROLES
+    in_episode = self.role in _DISCUSSION_ROLES and self.arming is None
     if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
         raise ValueError("dispatch episode scope differs")
     if (
@@ -853,6 +876,10 @@ class AiCallRecord(BrainRecord):
     check_reason: BrainReason | None
     check_message: MessageText | None
 
+    arming: ArmingCallScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         if self.output_schema_id == "review.v2":
@@ -870,7 +897,9 @@ class AiCallRecord(BrainRecord):
         return self
 
     def _scope_holds(self) -> None:
-        in_episode = self.role in _DISCUSSION_ROLES
+        if self.arming is not None:
+            _arming_record_scope(self)
+        in_episode = self.role in _DISCUSSION_ROLES and self.arming is None
         if in_episode != (self.episode_id is not None) or in_episode != (self.symbol is not None):
             raise ValueError("a discussion call names its episode and symbol; a forecast none")
         if self.episode_id is not None and self.symbol is not None:
@@ -3113,6 +3142,29 @@ class CoordinatorWorkEvidenceV1(RecordModel):
         return self
 
 
+class ArmingOperationRecordV1(BrainRecord):
+    """Core's actual finite ARMING operation, before either original role call."""
+
+    kind: Literal[RecordKind.ARMING_OPERATION] = RecordKind.ARMING_OPERATION
+    operation_id: CycleId
+    selection: ArmingBookSelection
+    pack_sha256: Sha256Hex
+    pack_ref: PackRef
+    original_call_window: OriginalCallWindowV1
+    risk_deadline: OriginalDeadlineV1
+    final_deadline: OriginalDeadlineV1
+    original_routing: RoutingSnapshotV1
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.pack_ref != pack_ref_of(self.pack_sha256):
+            raise ValueError("ARMING operation pack differs")
+        chains = self.original_routing.to_routing().chains
+        if not chains.get(Role.RISK) or not chains.get(Role.FINAL):
+            raise ValueError("ARMING needs its actual RISK and FINAL fallback chains")
+        return self
+
+
 class AiCallPlannedRecord(JournalRecord):
     """Original guarded request DATA before queue insertion; never a debit or send."""
 
@@ -3139,6 +3191,10 @@ class AiCallPlannedRecord(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
 
+    arming: ArmingCallScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         request = self.request
@@ -3155,6 +3211,9 @@ class AiCallPlannedRecord(JournalRecord):
             scope, request.role, self.provider_id, self.attempt, round_no=self.round_no
         ):
             raise ValueError("planned request scope differs")
+        if self.arming is not None:
+            self._arming_holds()
+            return self
         in_episode = request.role in _DISCUSSION_ROLES
         if (
             in_episode != (self.episode_id is not None)
@@ -3187,6 +3246,29 @@ class AiCallPlannedRecord(JournalRecord):
             policy=GroundingPolicy(self.max_entry_deviation),
         )
         return self
+
+    def _arming_holds(self) -> None:
+        if (
+            self.episode_id is not None
+            or self.symbol is not None
+            or self.episode_opened_record_hash is not None
+            or self.round_no != 0
+            or self.material_document is not None
+            or self.material_sha256 is not None
+            or self.coordinator_work is not None
+            or self.arming is None
+            or self.started_record_hash != self.arming.operation_record_hash
+        ):
+            raise ValueError("planned ARMING operation scope differs")
+        if (self.request.role is Role.FINAL) != (
+            self.arming.risk_call_record_hash is not None
+        ):
+            raise ValueError("ARMING FINAL needs its actual RISK answer")
+        raw_pack = _canonical_document(self.pack_document, MAX_PACK_BYTES)
+        pack = EvidencePack.model_validate_json(raw_pack, strict=True)
+        if pack_bytes(pack) != raw_pack or self.pack_document_sha256 != sha256(raw_pack).hexdigest():
+            raise ValueError("planned ARMING original pack differs")
+        self.arming.restore_call(self.request, provider=self.provider_id, pack=pack)
 
     def _material_holds(self, pack: EvidencePack, *, in_episode: bool) -> None:
         if (self.material_document is None) != (self.material_sha256 is None) or in_episode != (
@@ -3239,6 +3321,10 @@ class AiDispatchRecordV3(JournalRecord):
         default=None, exclude_if=lambda value: value is None
     )
 
+    arming: ArmingCallScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
+
     @model_validator(mode="after")
     def _consistent(self) -> Self:
         _dispatch_scope_rules(self)
@@ -3273,6 +3359,10 @@ class AiCallRecordV3(JournalRecord):
     check_message: MessageText | None
     dispatch_record_hash: Sha256Hex
     received: ExchangeTimingV1
+
+    arming: ArmingCallScope | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -3937,6 +4027,7 @@ RECORD_MODELS: Final[Mapping[RecordKind, type[JournalRecord]]] = MappingProxyTyp
         RecordKind.MANAGEMENT_REVIEW: ManagementReviewRecord,
         RecordKind.EPISODE_OPENED: EpisodeOpenedRecord,
         RecordKind.AI_CALL_PLANNED: AiCallPlannedRecord,
+        RecordKind.ARMING_OPERATION: ArmingOperationRecordV1,
         RecordKind.DAILY_SNAPSHOT_PLANNED: DailySnapshotPlannedRecord,
         RecordKind.BASELINE_COHORT: BaselineCohortRecord,
         RecordKind.BASELINE_OUTCOME: BaselineOutcomeRecord,

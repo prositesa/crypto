@@ -40,6 +40,7 @@ from trader_domain.brain_invocation import (
     call_export_bytes,
     read_call_export,
 )
+from trader.agent.brain.completion import arming_plan_operation
 from trader_domain.brain_records import (
     GENESIS_HASH,
     AdminVerb,
@@ -1403,6 +1404,7 @@ class AccountContextPublisher:
                     horizon = original.operation_horizon
             work_fields: dict[str, object] = {}
             coordinator_fields: dict[str, object] = {}
+            arming_fields: dict[str, object] = {}
             if isinstance(frame, WorkInvocationV2):
                 issued, expires, identity, work_fields = self._work_export_context(
                     frame, dispatch, invocation, entries
@@ -1423,6 +1425,16 @@ class AccountContextPublisher:
                 identity = self._measured()
             else:
                 issued, expires, identity = self._management_window(horizon)
+            if (
+                isinstance(frame, BrainInvocationV2)
+                and frame.context.arming_operation_record_hash is not None
+            ):
+                _require(condition=isinstance(debit, AiDispatchRecordV3))
+                arming_fields = {
+                    "arming_operation_record_hash": frame.context.arming_operation_record_hash,
+                    "planned_record_hash": debit.planned_record_hash,
+                    "request_id": native.request_id,
+                }
             digest = hashlib.sha256(body).hexdigest()
             if horizon is not None or isinstance(native, WorkCallRequestV2):
                 _require(
@@ -1433,13 +1445,16 @@ class AccountContextPublisher:
                 "calls",
                 f"{context.call_id}.{digest}.json",
                 {
-                    "format": "brain.account-work-call-context.v1"
+                    "format": "brain.account-arming-call-context.v1"
+                    if arming_fields
+                    else "brain.account-work-call-context.v1"
                     if work_fields
                     else "brain.account-coordinator-call-context.v1"
                     if coordinator_fields
                     else "brain.account-call-context.v1",
                     **work_fields,
                     **coordinator_fields,
+                    **arming_fields,
                     "call_id": context.call_id,
                     "call_payload_sha256": digest,
                     "provider_id": context.provider_id.value,
@@ -1541,6 +1556,19 @@ class AccountContextPublisher:
         entries: tuple[JournalEntry, ...],
     ) -> OriginalCallWindowV1:
         """Read the same physically preceding START/opening already named by the plan."""
+        if plan.arming is not None:
+            operation = arming_plan_operation(entries, plan)
+            opened = [e for e in entries if e.record_hash == plan.started_record_hash]
+            _require(
+                condition=operation is not None
+                and len(opened) == 1
+                and entries.index(opened[0]) < entries.index(planned)
+                and frame.context.arming_operation_record_hash == plan.started_record_hash
+                and frame.context.scope_record_hash == plan.started_record_hash
+            )
+            if operation is None:
+                raise _held()
+            return operation.original_call_window
         starts = [e for e in entries if e.record_hash == plan.started_record_hash]
         if len(starts) != 1 or not isinstance(starts[0].record, CycleStartedRecordV3):
             raise _held()

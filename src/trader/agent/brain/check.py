@@ -18,6 +18,8 @@ from pydantic import BaseModel, ValidationError
 from pydantic_core import PydanticSerializationError
 
 from trader.agent.brain.call_timing import CallTimingState, assess_owned_call_timing
+from trader_domain.arming_output import ArmingOutput, ArmingOutputError, arming_output_of_bytes
+from trader_domain.brain_arming import ArmingCall, validate_arming_call_binding
 from trader_domain.brain_catalog import ProviderId
 from trader_domain.brain_ids import MAX_INT64
 from trader_domain.brain_management_context import PreparedManagementContext
@@ -88,6 +90,7 @@ class OutputCheck:
 
     __slots__ = (
         "_clock",
+        "_arming",
         "_mode",
         "_pack",
         "_policy",
@@ -108,12 +111,22 @@ class OutputCheck:
         symbol: str | None = None,
         mode: SchemaMode = SchemaMode.NATIVE,
         policy: GroundingPolicy = DEFAULT_GROUNDING,
+        arming: ArmingCall | None = None,
     ) -> None:
         if type(provider) is not ProviderId or type(mode) is not SchemaMode:
             raise ValueError("invalid output check context")
         if type(policy) is not GroundingPolicy:
             raise ValueError("invalid output check context")
         self._request = native_request(request)
+        self._arming = arming
+        if arming is not None:
+            if not isinstance(self._request, BrainCallRequest) or not isinstance(pack, EvidencePack):
+                raise ValueError("native ARMING request and pack required")
+            validate_arming_call_binding(
+                arming, request=self._request, provider_id=provider, book=arming.book, pack=pack
+            )
+            if symbol is not None:
+                raise ValueError("ARMING uses its original whole-pack context")
         self._pack: EvidencePack | PreparedManagementContext
         if isinstance(self._request, ManagementCallRequest):
             if type(pack) is not PreparedManagementContext or symbol is not None:
@@ -126,13 +139,17 @@ class OutputCheck:
             if type(pack) is not EvidencePack:
                 raise ValueError("native evidence pack required")
             self._pack = _native(pack, EvidencePack)
-            schema = OutputSchemaId(self._request.output_schema_id)
+            schema = (
+                None if arming is not None else OutputSchemaId(self._request.output_schema_id)
+            )
             if (
                 self._request.pack_sha256 != self._pack.content_sha256()
                 or self._request.pack_ref != self._pack.pack_ref
             ):
                 raise ValueError("request and evidence pack differ")
-            if schema is OutputSchemaId.FORECAST:
+            if arming is not None:
+                pass
+            elif schema is OutputSchemaId.FORECAST:
                 if symbol is not None:
                     raise ValueError("a forecast checks the whole pack")
             elif type(symbol) is not str or self._pack.facts_of(symbol) is None:
@@ -164,7 +181,7 @@ class OutputCheck:
             return Abstain(BrainReason.STALE_RESPONSE, "answer time is outside this call")
         return None
 
-    def check(self, result: BrainCallResult) -> Parsed | Abstain:
+    def check(self, result: BrainCallResult) -> Parsed | ArmingOutput | Abstain:
         """Capture Core receipt time, bind the native result, then apply unchanged B2 checks.
 
         Refusals never echo raw output, model text or a foreign exception. An
@@ -193,11 +210,18 @@ class OutputCheck:
             return refusal
         return self._semantic(native)
 
-    def _semantic(self, result: BrainCallResult) -> Parsed | Abstain:
+    def _semantic(self, result: BrainCallResult) -> Parsed | ArmingOutput | Abstain:
         if result.outcome is CallOutcome.ABSTAIN and result.reason is not None:
             return Abstain(result.reason, "provider returned no answer")
         if result.output_json is None:
             return Abstain(BrainReason.INVALID_OUTPUT, "answer text is absent")
+        if self._arming is not None and self._request.output_schema_id == "arming.v1":
+            try:
+                return arming_output_of_bytes(
+                    result.output_json.encode("utf-8"), context=self._arming.output_context
+                )
+            except (ArmingOutputError, UnicodeError):
+                return Abstain(BrainReason.INVALID_OUTPUT, "invalid grounded ArmingV1 answer")
         if isinstance(self._pack, PreparedManagementContext):
             return self._pack.validate_result(result.output_json, mode=self._mode)
         if not isinstance(self._request, BrainCallRequest | WorkCallRequestV2):
@@ -217,7 +241,7 @@ class OutputCheck:
 
     def check_management_completion(
         self, result: BrainCallResult, receipt: ManagementCompletionReceiptV1
-    ) -> Parsed | Abstain:
+    ) -> Parsed | ArmingOutput | Abstain:
         """Check a captured original receipt, never processing UTC or a renewed deadline.
 
         Runtime supplies the authenticated original-prefix binding. This checker
@@ -251,7 +275,7 @@ class OutputCheck:
         dispatched: ExchangeTimingV1,
         received: ExchangeTimingV1,
         window: OriginalCallWindowV1,
-    ) -> Parsed | Abstain:
+    ) -> Parsed | ArmingOutput | Abstain:
         """Semantic-only B2 after the owner binds actual INV, completion and native scope."""
         try:
             native = _native(result, BrainCallResult)
@@ -287,7 +311,7 @@ class OutputCheck:
 
     def check_work_completion(
         self, result: WorkCallResultV2, receipt: ManagementCompletionReceiptV1
-    ) -> Parsed | Abstain:
+    ) -> Parsed | ArmingOutput | Abstain:
         """Reuse B2 with the actual original WORK receipt, never current processing UTC."""
         request = self._request
         if not isinstance(request, WorkCallRequestV2):

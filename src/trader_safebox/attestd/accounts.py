@@ -80,6 +80,9 @@ _CALL_FIELDS: Final = _COMMON | {
     "dispatch_record_hash",
     "invocation_record_hash",
 }
+_ARMING_FIELDS: Final = _CALL_FIELDS | {
+    "arming_operation_record_hash", "planned_record_hash", "request_id",
+}
 _WORK_FIELDS: Final = _CALL_FIELDS | {
     "work_declared_record_hash",
     "work_id",
@@ -159,6 +162,11 @@ def _decode(
         )
     except (ValueError, UnicodeError, RecursionError):
         raise _refuse() from None
+    arming = (
+        call is not None
+        and type(value) is dict
+        and value.get("format") == "brain.account-arming-call-context.v1"
+    )
     work = (
         call is not None
         and type(value) is dict
@@ -172,6 +180,8 @@ def _decode(
     fields = (
         _LOGIN_FIELDS
         if call is None
+        else _ARMING_FIELDS
+        if arming
         else _WORK_FIELDS
         if work
         else _COORDINATOR_FIELDS
@@ -221,6 +231,17 @@ def _decode(
             raise _refuse()
         request = call.request
         payload_sha = hashlib.sha256(encode_call(request)).hexdigest()
+        if arming and (
+            not isinstance(request, CallRunV2)
+            or not _matches(row["arming_operation_record_hash"], _SHA)
+            or not _matches(row["planned_record_hash"], _SHA)
+            or not _matches(row["request_id"], re.compile(r"req_[0-9A-HJKMNP-TV-Z]{26}"))
+            or request.arming_operation_record_hash != row["arming_operation_record_hash"]
+            or request.episode_id is not None
+            or (request.kind.value, request.role, request.body.schema_id)
+            not in (("RISK", "RISK", "brain.advisor.v1"), ("ARMING", "FINAL", "arming.v1"))
+        ):
+            raise _refuse()
         if work and (
             not _matches(row["work_declared_record_hash"], _SHA)
             or not _matches(row["dispatch_binding_sha256"], _SHA)
@@ -240,7 +261,7 @@ def _decode(
         ):
             raise _refuse()
         if (
-            (not work and not coordinator and row["format"] != "brain.account-call-context.v1")
+            (not work and not coordinator and not arming and row["format"] != "brain.account-call-context.v1")
             or not _matches(row["call_id"], _CALL)
             or row["call_id"] != request.call_id
             or row["call_payload_sha256"] != payload_sha

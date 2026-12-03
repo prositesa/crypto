@@ -1522,6 +1522,10 @@ def schema_bytes(schema_id: str) -> bytes:
     Raises:
         ValueError: ``schema_id`` is not an output schema id.
     """
+    if schema_id == "arming.v1":
+        from trader_domain.brain_arming_scope import arming_schema_bytes  # noqa: PLC0415
+
+        return arming_schema_bytes()
     if schema_id == OutputSchemaId.MANAGEMENT_REVIEW:
         return review_schema_bytes(schema_id)
     return canonical_bytes(PORTABLE_SCHEMAS[OutputSchemaId(schema_id)])

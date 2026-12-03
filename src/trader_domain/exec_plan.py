@@ -8,8 +8,11 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from decimal import ROUND_CEILING, ROUND_FLOOR, Context, Decimal, localcontext
 from enum import StrEnum
-from typing import Final
+from typing import Annotated, Final
 
+from pydantic import Field
+
+from trader_domain.brain_entry_terms import CapturedEntryTerms
 from trader_domain.contract_family import ContractVenue
 from trader_domain.exchange_models import Side
 from trader_domain.exec_ids import (
@@ -213,6 +216,9 @@ class PlanFacts:
     # Supplemental planning DATA. The native producer must bind the status to
     # its original risk result; absent metadata never means a known absent root.
     liquidation_status: LiquidationStatus | None = None
+    original_entry_terms: Annotated[
+        CapturedEntryTerms | None, Field(exclude_if=lambda value: value is None)
+    ] = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -323,6 +329,37 @@ def cap_price(side: Side, reference: Decimal, bps: Decimal, spec: InstrumentRisk
     return _rounded(cap, spec.tick, up=side is Side.SELL)
 
 
+def entry_expiry_mono_ns(facts: PlanFacts) -> int | None:
+    """Original GTX due DATA; no clock, renewal, timer or send permission."""
+    terms = facts.original_entry_terms
+    if terms is None:
+        return None
+    if (
+        type(terms) is not CapturedEntryTerms
+        or any(
+            type(value) is not int or value < 0
+            for value in (
+                terms.entry_ttl_min,
+                terms.valid_for_min,
+                terms.max_hold_min,
+                terms.entry_expires_utc_ns,
+                terms.dispatch_deadline_mono_ns,
+                terms.entry_expires_mono_ns,
+            )
+        )
+        or terms.entry_expires_mono_ns is None
+        or type(terms.boot_id) is not str
+        or not terms.boot_id
+        or type(terms.time_namespace) is not str
+        or not terms.time_namespace
+    ):
+        raise ValueError("E2_ORIGINAL_ENTRY_TERMS_REQUIRED")
+    return min(
+        facts.now_mono_ns + facts.gtx_ttl_s * _NS,
+        terms.entry_expires_mono_ns,
+    )
+
+
 def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanFacts) -> None:
     if type(facts) is not PlanFacts or type(facts.scope) is not VenueScope:
         raise ValueError("E2_INVALID_PLAN_FACTS")
@@ -349,6 +386,13 @@ def _facts(approved: ApprovedOrderIntent, spec: InstrumentRiskSpec, facts: PlanF
         )
     ) or not all(type(value) is int and value > 0 for value in (facts.gtd_s, facts.gtx_ttl_s)):
         raise ValueError("E2_INVALID_PLAN_TIME")
+    expiry = entry_expiry_mono_ns(facts)
+    if facts.original_entry_terms is not None and (
+        expiry is None
+        or facts.now_mono_ns >= expiry
+        or facts.now_mono_ns >= facts.original_entry_terms.dispatch_deadline_mono_ns
+    ):
+        raise ValueError("E2_ORIGINAL_ENTRY_WINDOW_EXPIRED")
     if (
         facts.gtd_s <= _GTD_MIN_S
         or not _native_bool(facts.resting_allowed)
@@ -424,10 +468,19 @@ def _entry_tif(
         if tif is TimeInForce.GTX:
             if facts.capabilities.post_only_tif is not Tif.GTX:
                 raise ValueError("E2_UNVERIFIED_POST_ONLY")
-            return Tif.GTX, None, facts.now_mono_ns + facts.gtx_ttl_s * _NS
+            original_due = entry_expiry_mono_ns(facts)
+            return (
+                Tif.GTX,
+                None,
+                facts.now_mono_ns + facts.gtx_ttl_s * _NS if original_due is None else original_due,
+            )
         if not facts.capabilities.gtd:
             raise ValueError("E2_UNSUPPORTED_GTD")
-        return Tif.GTD, (facts.now_utc_ns // _NS + facts.gtd_s) * 1000, None
+        gtd = (facts.now_utc_ns // _NS + facts.gtd_s) * 1000
+        if facts.original_entry_terms is not None:
+            # Both values are on the original EXCHANGE_CORRECTED UTC axis.
+            gtd = min(gtd, facts.original_entry_terms.entry_expires_utc_ns // 1_000_000)
+        return Tif.GTD, gtd, None
     if tif is TimeInForce.IOC:
         return Tif.IOC, None, None
     if tif is TimeInForce.FOK:

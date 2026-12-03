@@ -228,6 +228,7 @@ if TYPE_CHECKING:
         _ReceiverQuery,
     )
     from trader.sys.service.retained_job import RetainedJob
+    from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
     from trader_domain.market_models import HubQuoteStatistics24hRead
     from trader_domain.paper_financial import PaperNativeProjection
     from trader_domain.risk_inputs import NativePaperSourceV2
@@ -512,7 +513,7 @@ class _OperatingRecoveryPending:
 
 @dataclass(frozen=True, slots=True)
 class _EconomicBinding:
-    # Do not create global weak-key value→Source→actor/plan/price-key cycles.
+    # Do not create global weak-key value -> Source -> actor/plan/price-key cycles.
     # Actual operation loans retain these owners strongly only through reap.
     records_ref: weakref.ReferenceType[object]
     plans_ref: weakref.ReferenceType[object]
@@ -2149,7 +2150,11 @@ class NativePaperFinancialSource:
 
     def check_economic_lock(self, venue: PaperVenue) -> None:
         operation = _physical_operation_current(self, venue)
-        if not venue._lock.locked() or operation.phase.task is not asyncio.current_task():
+        if operation.phase.task is not asyncio.current_task():
+            raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RETAINED_TASK_REQUIRED")
+        if isinstance(operation, _EconomicOperation) and operation.entry_cancel is not None:
+            paper_entry_cancel.require_retained_operation(operation)
+        elif not venue._lock.locked():
             raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_RETAINED_LOCK_REQUIRED")
 
     def market_operation_clock(self, venue: PaperVenue) -> PaperOperationClock | None:
@@ -3934,6 +3939,26 @@ class NativePaperFinancialSource:
                 operation.binding.failures.append(cleanup)
                 if failure is None:
                     raise
+
+    async def original_primary_plan(
+        self, actor: object, primary: DispatchRecord, *, deadline_ns: int
+    ) -> tuple[str, EntryPlanFacts, OrderRequest] | None:
+        """Bounded original ENTRY read; no refresh or financial admission."""
+        origin, binding = _economic_bound(self)
+        economic, task = binding.economic, asyncio.current_task()
+        if economic is None or actor is not economic.records or task is None:
+            raise NativePaperFinancialUnavailableError("PAPER_ENTRY_TTL_ORIGINAL_ACTOR_REQUIRED")
+        _economic_actor(economic, source=self)
+        now = origin.clock.monotonic_ns()
+        if type(deadline_ns) is not int or now >= deadline_ns:
+            raise NativePaperFinancialUnavailableError(
+                "PAPER_ENTRY_TTL_ORIGINAL_READ_BOUND_REQUIRED"
+            )
+        deadline = min(deadline_ns, now + origin.read_wait_ns)
+        paper = _paper(binding)
+        return await paper.owner.run(
+            lambda writer: paper._read_native_entry_plan(writer, primary, deadline_ns=deadline)
+        )
 
     async def management_current_cut(
         self,
@@ -6551,7 +6576,7 @@ def _economic_worker_current(
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OWNER_CHANGED")
     actor_owner, _engine, _methods = _economic_actor(operation.binding, source=source, worker=True)
     if operation.entry_cancel is not None:
-        paper_entry_cancel.check_operation(operation)
+        paper_entry_cancel.require_retained_operation(operation)
     if operation.protection is not None:
         _protection_operation("check_economic_stage")(source, operation)
     if operation.setting is not None:
@@ -6569,7 +6594,7 @@ def _economic_worker_current(
         or repository._digest != operation.previous_digest
         or repository._configuration is not operation.configuration_epoch
         or repository.paper_configuration(RiskBook.PAPER) is not operation.configuration
-        or not operation.binding.venue._lock.locked()
+        or (operation.entry_cancel is None and not operation.binding.venue._lock.locked())
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_PREEFFECT_CURRENTNESS_LOST")
     if (
@@ -6627,11 +6652,11 @@ def _economic_operation_current(
         or operation.caller.done()
         or operation.caller.cancelling()
         or origin.clock.monotonic_ns() >= operation.deadline_ns
-        or not venue._lock.locked()
+        or (operation.entry_cancel is None and not venue._lock.locked())
     ):
         raise NativePaperFinancialUnavailableError("PAPER_ECONOMIC_OPERATION_REVOKED")
     if operation.entry_cancel is not None:
-        paper_entry_cancel.check_operation(operation)
+        paper_entry_cancel.require_retained_operation(operation)
     if operation.protection is not None:
         _protection_operation("check_economic_stage")(source, operation)
     actor_owner, _engine, _methods = _economic_actor(economic, source=source)

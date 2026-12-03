@@ -120,6 +120,8 @@ from trader_domain.exec_machine import (
     OrderState,
     apply_evidence,
 )
+from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
+from trader_domain.exec_plan import entry_expiry_mono_ns
 from trader_domain.financial_job_scope import financial_job_scope, once_by_bytes
 from trader_domain.guard_wire import GateOrigin, WriteRequest, decode
 from trader_domain.outage_model import classify_boot
@@ -130,6 +132,8 @@ from trader_domain.paper_ports import (
     PaperSaved,
     encode_transition,
 )
+from trader_domain.plan_fire import ORIGIN_V3 as ENTRY_PLAN_V3
+from trader_domain.plan_fire import financial_plan_origin
 from trader_domain.risk_book import RiskScope, _down
 from trader_domain.risk_inputs import NativePaperSource, NativePaperSourceV2
 from trader_domain.risk_intent import IntentEffect, RiskBook
@@ -145,7 +149,14 @@ from trader_domain.risk_reservations import (
 )
 from trader_domain.risk_state import RiskState
 from trader_domain.user_events import OrderEvent
-from trader_domain.venue_models import CancelRequest, OrderStore, VenueOrder, VenueResult
+from trader_domain.venue_models import (
+    CancelRequest,
+    OrderRequest,
+    OrderStore,
+    VenueOrder,
+    VenueResult,
+)
+from trader_domain.venue_models import Tif as EntryTif
 from trader_domain.venues import InstrumentKey
 
 if TYPE_CHECKING:
@@ -1344,11 +1355,54 @@ def prepare_native_paper_system(  # noqa: C901, PLR0912 -- Keep original SETTING
     )
 
 
-def native_entry_cancel_data(
-    text: str,
-) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
-    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
+def _entry_cancel_expiry_data(value: dict[str, Any], primary: DispatchRecord) -> None:
+    """Closed original ENTRY/clock DATA; the native actor still issues it."""
+    text = value["primary_plan_json"]
+    raw = text.encode("ascii")
+    original = loads_strict(raw)
+    if type(original) is not dict or canonical_bytes(original) != raw:
+        raise InvalidCommit("PAPER_ENTRY_TTL_CANONICAL_PLAN_REQUIRED")
+    projected = (
+        loads_strict(financial_plan_origin(raw))
+        if original.get("format") == ENTRY_PLAN_V3
+        else original
+    )
+    if (
+        type(projected) is not dict
+        or projected.get("record_json") != canonical_bytes(primary.body()).decode("ascii")
+        or type(projected.get("facts_json")) is not str
+        or type(projected.get("request_json")) is not str
+    ):
+        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_PLAN_CHANGED")
+    facts = TypeAdapter(EntryPlanFacts).validate_json(projected["facts_json"], strict=True)
+    request = TypeAdapter(OrderRequest).validate_json(projected["request_json"], strict=True)
+    terms = facts.original_entry_terms
+    due = entry_expiry_mono_ns(facts)
+    observed = value["expiry_observed_mono_ns"]
+    if (
+        terms is None
+        or terms.entry_expires_mono_ns is None
+        or due is None
+        or request.tif is not EntryTif.GTX
+        or request.dispatch_key != primary.key
+        or facts.dispatch_key != primary.key
+        or request.scope != primary.scope
+        or request.key != primary.instrument
+        or request.client_id != primary.client_id
+        or type(observed) is not int
+        or observed < due
+        or (value["expiry_boot_id"], value["expiry_time_namespace"])
+        != (terms.boot_id, terms.time_namespace)
+    ):
+        raise InvalidCommit("PAPER_ENTRY_TTL_ORIGINAL_EXPIRED_DOMAIN_REQUIRED")
+
+
+def _entry_cancel_document(text: str) -> tuple[dict[str, Any], bool]:
     value = loads_strict(text.encode("ascii"))
+    expiry = (
+        isinstance(value, dict)
+        and value.get("format") == "trader.native-paper-entry-cancel-origin.v2"
+    )
     fields = {
         "format",
         "phase",
@@ -1359,21 +1413,52 @@ def native_entry_cancel_data(
         "record_json",
         "outcome_json",
     }
+    if expiry:
+        fields |= {
+            "primary_plan_json",
+            "expiry_observed_mono_ns",
+            "expiry_boot_id",
+            "expiry_time_namespace",
+        }
     if (
         not isinstance(value, dict)
         or set(value) != fields
         or canonical_bytes(value) != text.encode("ascii")
-        or value["format"] != "trader.native-paper-entry-cancel-origin.v1"
+        or value["format"]
+        not in {
+            "trader.native-paper-entry-cancel-origin.v1",
+            "trader.native-paper-entry-cancel-origin.v2",
+        }
         or value["phase"] not in {"TX1", "TX2", "O2", "PROTECTION_OUTCOME"}
-        or any(type(value[field]) is not str for field in fields - {"outcome_json"})
+        or any(
+            type(value[field]) is not str
+            for field in fields - {"outcome_json", "expiry_observed_mono_ns"}
+        )
         or ((value["phase"] == "PROTECTION_OUTCOME") != (value["outcome_json"] is not None))
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_CLOSED_ORIGIN_REQUIRED")
-    for field in fields - {"format", "phase", "outcome_json"}:
+    json_fields = {
+        "primary_json",
+        "initial_order_json",
+        "current_order_json",
+        "request_json",
+        "record_json",
+    }
+    if expiry:
+        json_fields.add("primary_plan_json")
+    for field in json_fields:
         if canonical_bytes(loads_strict(value[field].encode("ascii"))) != value[field].encode(
             "ascii"
         ):
             raise InvalidCommit("PAPER_ENTRY_CANCEL_CANONICAL_FIELDS_REQUIRED")
+    return value, expiry
+
+
+def native_entry_cancel_data(
+    text: str,
+) -> tuple[dict[str, Any], DispatchRecord, OrderRecord, OrderRecord, CancelRequest, DispatchRecord]:
+    """Closed zero-fill cancel DATA; no Task, caller, currentness or FULL authority."""
+    value, expiry = _entry_cancel_document(text)
     primary = DispatchRecord.from_body(loads_strict(value["primary_json"].encode("ascii")))
     initial = TypeAdapter(OrderRecord).validate_json(value["initial_order_json"], strict=True)
     current = TypeAdapter(OrderRecord).validate_json(value["current_order_json"], strict=True)
@@ -1398,12 +1483,18 @@ def native_entry_cancel_data(
         or initial.scope != primary.scope
         or initial.key != primary.instrument
         or initial.family != primary.family
-        or initial.state is not OrderState.ACKED
-        or initial.cumulative_quantity != 0
+        or initial.state
+        not in ({OrderState.ACKED, OrderState.PARTIALLY_FILLED} if expiry else {OrderState.ACKED})
+        or (not expiry and initial.cumulative_quantity != 0)
+        or (expiry and not 0 <= initial.cumulative_quantity < initial.quantity)
         or initial.order_id is None
         or identity(current) != identity(initial)
         or current.state
-        is not (OrderState.CANCELED if value["phase"] == "PROTECTION_OUTCOME" else OrderState.ACKED)
+        not in (
+            {OrderState.CANCELED}
+            if value["phase"] == "PROTECTION_OUTCOME"
+            else ({OrderState.ACKED, OrderState.PARTIALLY_FILLED} if expiry else {OrderState.ACKED})
+        )
         or record.key != DispatchKey(primary.key.intent_id, DispatchPurpose.CANCEL_ENTRY, 0, 0)
         or record.scope != primary.scope
         or record.instrument != primary.instrument
@@ -1424,6 +1515,8 @@ def native_entry_cancel_data(
         or request.venue_order_id is not None
     ):
         raise InvalidCommit("PAPER_ENTRY_CANCEL_EXACT_OWN_ZERO_FILL_TARGET_REQUIRED")
+    if expiry:
+        _entry_cancel_expiry_data(value, primary)
     wire = decode(WriteRequest, record.canonical_request)
     if (
         wire.params.get("origClientOrderId") != primary.client_id
@@ -4164,8 +4257,19 @@ class NativePaperRiskRepository:
         ):
             raise InvalidCommit("PAPER_SYSTEM_ACTUAL_PUBLISHER_UNAVAILABLE")
         now = self._clock_controller._clock.monotonic_ns()  # noqa: SLF001 -- Same captured original owner Clock.
-        if type(now) is not int or now < 0 or now >= captured.deadline_ns:
-            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_HORIZON_EXPIRED")
+        if type(now) is not int or now < 0:
+            raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_CLOCK_REQUIRED")
+        if now >= captured.deadline_ns:
+            document = loads_strict(captured.origin_json.encode("ascii"))
+            if not (
+                captured.phase is NativePaperSystemPhase.PROTECTION_OUTCOME
+                and isinstance(document, dict)
+                and document.get("format") == "trader.native-paper-entry-cancel-origin.v2"
+            ):
+                raise InvalidCommit("PAPER_SYSTEM_ORIGINAL_HORIZON_EXPIRED")
+            # _check_native_paper_system already checked the actual same-Source
+            # physical outcome; validate its closed v2 DATA again, never a new send.
+            native_entry_cancel_data(captured.origin_json)
         backend = self._store
         work = NativePaperWork(
             self,

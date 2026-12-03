@@ -67,11 +67,13 @@ if TYPE_CHECKING:
     from trader.risk.clock_source import OwnedClockConfig
     from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
     from trader_domain.ai_health import AiHealthPort
+    from trader_domain.brain_entry_terms import CapturedEntryTerms
     from trader_domain.risk_intent import TradeIntent
 
     class _ChildParent(Protocol):
@@ -443,9 +445,23 @@ class NativePaperService:
         owner = _required_service_execution(self)
         return await owner.submit(intent, deadline_ns=deadline_ns)
 
-    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+    def bind_entry_identity(self, reader: ContextIdentityReader) -> None:
+        """Bind the existing Core clock-domain reader before its first retained entry."""
+        _required_service_execution(self).bind_entry_identity(reader)
+
+    async def submit_tool(
+        self,
+        intent: TradeIntent,
+        *,
+        deadline_ns: int,
+        original_entry_terms: CapturedEntryTerms | None = None,
+    ) -> ToolSubmission:
         owner = _required_service_execution(self)
-        return await owner.submit_tool(intent, deadline_ns=deadline_ns)
+        if original_entry_terms is None:
+            return await owner.submit_tool(intent, deadline_ns=deadline_ns)
+        return await owner.submit_tool(
+            intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
+        )
 
     async def evaluate(self, intent: TradeIntent, *, deadline_ns: int) -> IntakeResult:
         """Collect through the owned intake after an actual paired MARKET observation."""
@@ -578,9 +594,8 @@ def _service_quote_inputs(
     require_native_paper_inputs(preview, runtime, quotes)
     from trader.sys.service.brain import _CoreContextIdentityReader  # noqa: PLC0415 -- Construct the existing native reader after the service graph is live.
 
-    journal = NativeManagementJournalOwner(
-        inputs.settings, inputs.store, identity=_CoreContextIdentityReader()
-    )
+    identity = _CoreContextIdentityReader()
+    journal = NativeManagementJournalOwner(inputs.settings, inputs.store, identity=identity)
     management_execution = NativePaperManagementExecution(
         core=journal, protection=runtime.require_native_protection(), risk=preview.risk
     )

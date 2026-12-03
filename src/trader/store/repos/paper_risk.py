@@ -61,6 +61,7 @@ from trader_domain.exec_machine import (
     apply_evidence,
 )
 from trader_domain.exec_plan import PlanFacts
+from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
 from trader_domain.financial_job_scope import once_by_bytes_detached
 from trader_domain.guard_wire import GateEffect, WriteRequest, decode
 from trader_domain.outcomes import ClassifiedOutcome, OutcomeClass
@@ -328,10 +329,10 @@ class PaperRiskEvent(BaseModel):
             ):
                 _native_primary_query_origin(self, origin)
                 return self
-            if (
-                isinstance(origin, dict)
-                and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
-            ):
+            if isinstance(origin, dict) and origin.get("format") in {
+                "trader.native-paper-entry-cancel-origin.v1",
+                "trader.native-paper-entry-cancel-origin.v2",
+            }:
                 _validate_entry_cancel_event(self)
                 return self
             origin = self.financial_origin_projection(origin)
@@ -796,10 +797,10 @@ def _entry_cancel_origin(value: PaperRiskEvent) -> bool:
     if value.plan_origin_json is None:
         return False
     origin = loads_strict(value.plan_origin_json.encode("ascii"))
-    return (
-        isinstance(origin, dict)
-        and origin.get("format") == "trader.native-paper-entry-cancel-origin.v1"
-    )
+    return isinstance(origin, dict) and origin.get("format") in {
+        "trader.native-paper-entry-cancel-origin.v1",
+        "trader.native-paper-entry-cancel-origin.v2",
+    }
 
 
 def _validate_entry_cancel_event(value: PaperRiskEvent) -> None:
@@ -867,7 +868,7 @@ def _check_entry_cancel_economic(value: PaperRiskEvent, saved: PaperSaved | None
         or actual.key != current.key
         or actual.client_id != current.client_id
         or actual.order_id != current.order_id
-        or actual.executed_quantity != 0
+        or actual.executed_quantity != current.cumulative_quantity
         or actual.status.value != "CANCELED"
     ):
         raise AuditIntegrityError("PAPER_ENTRY_CANCEL_SAVED_TARGET_OUTCOME_CHANGED")
@@ -1080,10 +1081,10 @@ def _native_system_journal_value(
     is_entry_cancel = False
     if type(origin_json) is str:
         document = loads_strict(origin_json.encode("ascii"))
-        is_entry_cancel = (
-            isinstance(document, dict)
-            and document.get("format") == "trader.native-paper-entry-cancel-origin.v1"
-        )
+        is_entry_cancel = isinstance(document, dict) and document.get("format") in {
+            "trader.native-paper-entry-cancel-origin.v1",
+            "trader.native-paper-entry-cancel-origin.v2",
+        }
         if is_entry_cancel:
             native_entry_cancel_data(origin_json)
     if not is_entry_cancel and (
@@ -2764,6 +2765,49 @@ class PaperRiskRepository:
             or economic.sequence >= setting_event.sequence
         ):
             raise AuditIntegrityError("PAPER_NATIVE_SETTING_ORIGINAL_OPERATION_RESULT_CHANGED")
+
+    def original_primary_plan(
+        self, writer: WriterConnection, primary: DispatchRecord
+    ) -> tuple[str, EntryPlanFacts, OrderRequest] | None:
+        """Original ENTRY provenance DATA from the same already-synced Writer."""
+        if primary.key.purpose is not DispatchPurpose.PRIMARY:
+            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_PRIMARY_REQUIRED")
+        body = canonical_bytes(primary.body()).decode("ascii")
+        rows = writer.query(
+            "SELECT event_id FROM event_outbox WHERE kind=? "
+            "AND json_extract(payload_json,'$.operation')='ENTRY' "
+            "AND json_extract(payload_json,'$.dispatch_json')=? ORDER BY seq DESC LIMIT 1",
+            (PAPER_RISK_EVENT_KIND, body),
+        )
+        writer.check_read_budget()
+        if not rows:
+            return None
+        if len(rows) != 1 or len(rows[0]) != 1 or type(rows[0][0]) is not str:
+            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_ENTRY_REQUIRED")
+        event = self._event(writer, rows[0][0])
+        value = PaperRiskEvent.from_bytes(canonical_bytes(event.payload))
+        text = value.plan_origin_json
+        if text is None:
+            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_PLAN_REQUIRED")
+        origin = PaperRiskEvent.financial_origin_projection(loads_strict(text.encode("ascii")))
+        if (
+            type(origin) is not dict
+            or origin.get("record_json") != body
+            or type(origin.get("facts_json")) is not str
+            or type(origin.get("request_json")) is not str
+        ):
+            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_PLAN_CHANGED")
+        facts = TypeAdapter(EntryPlanFacts).validate_json(origin["facts_json"], strict=True)
+        request = TypeAdapter(OrderRequest).validate_json(origin["request_json"], strict=True)
+        if (
+            facts.dispatch_key != primary.key
+            or request.dispatch_key != primary.key
+            or request.scope != primary.scope
+            or request.key != primary.instrument
+            or request.client_id != primary.client_id
+        ):
+            raise AuditIntegrityError("PAPER_ENTRY_TTL_ORIGINAL_REQUEST_CHANGED")
+        return text, facts, request
 
     def check_primary_core_projection(self, writer: WriterConnection, saved: PaperSaved) -> None:
         """Replay the exact Core DATA/full ENTRY wire join, never issue a send."""

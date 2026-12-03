@@ -196,6 +196,7 @@ if TYPE_CHECKING:
         NativePaperProtectionCensus,
         ProtectionCheckpointDeliveryData,
     )
+    from trader_domain.exec_plan import PlanFacts as EntryPlanFacts
     from trader_domain.management_command import ManagementRequest
     from trader_domain.paper_financial import (
         PaperFinancialCut,
@@ -206,6 +207,7 @@ if TYPE_CHECKING:
     from trader_domain.risk_ports import GateAnswer
     from trader_domain.risk_replay import DecisionContextV3
     from trader_domain.risk_reservations import ReservationItem, ReservationLedger
+    from trader_domain.venue_models import OrderRequest
 
     class _NativeEconomicVenue(Protocol):
         @property
@@ -2844,6 +2846,22 @@ class PaperRepository:
             self.financial.policy,
             self._configuration_publication,
         )
+
+    def _read_native_entry_plan(
+        self, writer: WriterConnection, primary: DispatchRecord, *, deadline_ns: int
+    ) -> tuple[str, EntryPlanFacts, OrderRequest] | None:
+        self._verify_native_owner()
+        if writer.transaction_active or not self.owner.audit_connection_is_owned(writer):
+            raise RepositoryConflictError("PAPER_ENTRY_TTL_ORIGINAL_COMMITTED_WRITER_REQUIRED")
+        with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+            self._sync(writer, self._financial_scopes)
+            repository, journal = self._native_owner, self._risk
+            if repository is None or journal is None:
+                return None
+            actual = dict(repository.machine_snapshot().dispatches).get(primary.key)
+            if actual != canonical_bytes(primary.body()).decode("ascii"):
+                raise RepositoryConflictError("PAPER_ENTRY_TTL_CURRENT_PRIMARY_CHANGED")
+            return journal.original_primary_plan(writer, primary)
 
     def _read_native_protection_origin(
         self, writer: WriterConnection, publication_id: str, event_ordinal: int, *, deadline_ns: int

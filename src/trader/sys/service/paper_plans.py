@@ -10,7 +10,7 @@ from __future__ import annotations
 import asyncio
 import weakref
 from contextlib import contextmanager
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING, cast
 
 from pydantic import TypeAdapter
@@ -42,6 +42,7 @@ from trader.sys.service.management_entry import (
     management_entry_bytes,
 )
 from trader.sys.service.paper_processing_waits import paper_processing_wait_ms
+from trader_domain.brain_entry_terms import CapturedEntryTerms
 from trader_domain.canonical_json import canonical_bytes, loads_strict
 from trader_domain.clock import NS_PER_MS
 from trader_domain.contract_family import ContractVenue
@@ -72,6 +73,7 @@ if TYPE_CHECKING:
     from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativePaperRiskRepository
     from trader.store.runtime import ConfigurationGeneration
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_financial_source import (
         NativePaperFinancialSource,
@@ -111,6 +113,7 @@ class _Owners:
     scope: VenueScope
     settings: Settings
     authorities: AuthoritySource | None
+    entry_identity: ContextIdentityReader | None
     retained_requests: set[asyncio.Task[object]] | None
     loop: asyncio.AbstractEventLoop
     state: _State
@@ -139,6 +142,7 @@ class _EntryCapture:
     deadline_ns: int
     management_entry_json: str | None
     generation: ConfigurationGeneration | None
+    original_entry_terms: CapturedEntryTerms | None = None
 
 
 @dataclass(slots=True)
@@ -180,6 +184,7 @@ class NativePaperPlans:
         scope: VenueScope,
         authorities: AuthoritySource | None = None,
         retained_requests: set[asyncio.Task[object]] | None = None,
+        entry_identity: ContextIdentityReader | None = None,
     ) -> None:
         if (
             type(scope) is not VenueScope
@@ -250,6 +255,7 @@ class NativePaperPlans:
             scope,
             source.settings,
             authorities,
+            entry_identity,
             retained_requests,
             asyncio.get_running_loop(),
             _State(weakref.WeakKeyDictionary(), weakref.WeakKeyDictionary()),
@@ -262,7 +268,30 @@ class NativePaperPlans:
         _check_owners(owner)
         return owner
 
-    async def capture_entry(self, intent: TradeIntent, *, deadline_ns: int) -> _EntryCapture:
+    def bind_entry_identity(self, reader: ContextIdentityReader) -> None:
+        """Bind the existing Core reader once before any retained entry operation."""
+        owner = self._owned()
+        if owner.entry_identity is reader:
+            return
+        if (
+            owner.entry_identity is not None
+            or owner.state.planned
+            or owner.state.final
+            or (
+                owner.retained_requests is not None
+                and any(not task.done() for task in owner.retained_requests)
+            )
+        ):
+            raise NativePaperPlanUnavailableError("PAPER_PLAN_ENTRY_IDENTITY_ALREADY_ACTIVE")
+        self._owner = replace(owner, entry_identity=reader)
+
+    async def capture_entry(
+        self,
+        intent: TradeIntent,
+        *,
+        deadline_ns: int,
+        original_entry_terms: CapturedEntryTerms | None = None,
+    ) -> _EntryCapture:
         """Capture once in the original retained submit Task, before its locks."""
         owner = self._owned()
         task = asyncio.current_task()
@@ -281,7 +310,10 @@ class NativePaperPlans:
             or owner.source.clock.monotonic_ns() >= deadline_ns
         ):
             raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_REQUIRED")
-        image, generation = await _capture_management_origin(owner, intent, deadline_ns=deadline_ns)
+        _capture_entry_domain(owner, intent, original_entry_terms)
+        image, generation = await _capture_management_origin(
+            owner, intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
+        )
         _check_owners(owner)
         if (
             asyncio.current_task() is not task
@@ -290,7 +322,7 @@ class NativePaperPlans:
             or owner.source.clock.monotonic_ns() >= deadline_ns
         ):
             raise NativePaperPlanUnavailableError("PAPER_PLAN_RETAINED_ENTRY_CHANGED")
-        captured = _EntryCapture(intent, deadline_ns, image, generation)
+        captured = _EntryCapture(intent, deadline_ns, image, generation, original_entry_terms)
         owner.state.planned[task] = _RequestPlan(captured)
         return captured
 
@@ -378,10 +410,7 @@ class NativePaperPlans:
             held,
             now_mono,
             deadline_ns,
-            management_capture=(
-                request.capture.management_entry_json,
-                request.capture.generation,
-            ),
+            management_capture=request.capture,
         )
         if planned is not None:
             owner.state.last_mono = planned.facts.now_mono_ns
@@ -668,8 +697,37 @@ def _entry_request(
     return request
 
 
+def _capture_entry_domain(
+    owner: _Owners, intent: TradeIntent, terms: CapturedEntryTerms | None
+) -> None:
+    """Measure the existing Core identity reader before any entry/venue lock."""
+    if terms is None:
+        return
+    reader = owner.entry_identity
+    if (
+        type(terms) is not CapturedEntryTerms
+        or reader is None
+        or intent.origin is not IntentOrigin.AI
+        or terms.decision_id != intent.decision_id
+        or terms.entry_expires_mono_ns is None
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_TERMS_REQUIRED")
+    current = reader.measure()
+    now = owner.source.clock.monotonic_ns()
+    if (
+        (current.boot_id, current.time_namespace) != (terms.boot_id, terms.time_namespace)
+        or now >= terms.dispatch_deadline_mono_ns
+        or now >= terms.entry_expires_mono_ns
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_WINDOW_UNAVAILABLE")
+
+
 async def _capture_management_origin(
-    owner: _Owners, intent: TradeIntent, *, deadline_ns: int
+    owner: _Owners,
+    intent: TradeIntent,
+    *,
+    deadline_ns: int,
+    original_entry_terms: CapturedEntryTerms | None = None,
 ) -> tuple[str | None, ConfigurationGeneration | None]:
     """Capture the original AI entry inside its retained operation, before TX1.
 
@@ -691,7 +749,13 @@ async def _capture_management_origin(
     accepted = authorities.accepted_entry(intent.decision_id)
     if accepted is None:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_MANAGEMENT_ENTRY_UNAVAILABLE")
-    captured = capture_management_entry(owner.source.settings, intent, accepted)
+    captured = (
+        capture_management_entry(owner.source.settings, intent, accepted)
+        if original_entry_terms is None
+        else capture_management_entry(
+            owner.source.settings, intent, accepted, original_entry_terms=original_entry_terms
+        )
+    )
     image = management_entry_bytes(captured).decode("ascii")
     after = await owner.source.core.run(owner.source.store.configuration_generation)
     _check_owners(owner)
@@ -712,7 +776,7 @@ def _build_planned(
     before: int,
     deadline_ns: int,
     *,
-    management_capture: tuple[str | None, ConfigurationGeneration | None],
+    management_capture: _EntryCapture,
 ) -> _Planned | None:
     active = _active(owner)
     if active is None:
@@ -765,6 +829,7 @@ def _build_planned(
         now_mono_ns=end,
         gtd_s=owner.settings.get(EXEC_ENTRY_GTD_S),
         gtx_ttl_s=owner.settings.get(EXEC_ENTRY_GTX_TTL_S),
+        original_entry_terms=management_capture.original_entry_terms,
         resting_allowed=owner.settings.get(EXEC_ENTRY_RESTING_ALLOWED),
         remainder_policy=RemainderPolicy(owner.settings.get(EXEC_ENTRY_REMAINDER_POLICY)),
         protection_deadline_mono_ns=end
@@ -779,7 +844,8 @@ def _build_planned(
         _json(InstrumentRiskSpec, spec),
         _json(PlanFacts, facts),
         *_root_with_coordinate(owner.repository, view, deadline_ns),
-        *management_capture,
+        management_capture.management_entry_json,
+        management_capture.generation,
     )
 
 
@@ -795,6 +861,13 @@ def _current_plan(owner: _Owners, planned: _Planned) -> None:
     if type(configuration) is not NativePaperConfigurationOwner:
         raise NativePaperPlanUnavailableError("PAPER_PLAN_CONFIGURATION_UNAVAILABLE")
     now = owner.source.clock.monotonic_ns()
+    terms = planned.facts.original_entry_terms
+    if terms is not None and (
+        terms.entry_expires_mono_ns is None
+        or now >= terms.dispatch_deadline_mono_ns
+        or now >= terms.entry_expires_mono_ns
+    ):
+        raise NativePaperPlanUnavailableError("PAPER_PLAN_ORIGINAL_ENTRY_WINDOW_EXPIRED")
     held = _held(owner, planned.approved)
     if (
         now < planned.facts.now_mono_ns

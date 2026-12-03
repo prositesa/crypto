@@ -67,11 +67,13 @@ if TYPE_CHECKING:
     from trader.marketdata.session import MarketHub
     from trader.risk.engine import RiskEngine
     from trader.risk.inputs import AuthoritySource
+    from trader.sys.service.brain_account_context import ContextIdentityReader
     from trader.sys.service.management_runtime import NativeManagementRuntime
     from trader.sys.service.paper_clock import NativePaperClockBundle
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
+    from trader_domain.brain_entry_terms import CapturedEntryTerms
     from trader_domain.exec_ids import DispatchKey
     from trader_domain.exec_machine import LocalEvidence, OrderEvidence, OrderRecord
     from trader_domain.paper_ports import PaperSaved
@@ -275,6 +277,9 @@ class NativePaperExecution:
             ),
             authorities=authorities,
             retained_requests=self._requests,
+            # The SAME native journal already owns the qualified Core reader.
+            # Bind it before Source.bind_entry borrows these plan owners.
+            entry_identity=None if management is None else management._owner._identity,  # noqa: SLF001 -- Same actual Core management owner, no second reader or authority.
         )
         publication = NativePaperEntryPublication(
             runtime=runtime, risk=preview.risk, plans=self._plans
@@ -440,8 +445,8 @@ class NativePaperExecution:
         self._started = True
         self._market = self._loop.create_task(self._market_events())
         self._market.add_done_callback(_task_finished)
-        if self._dirty != self._observed_dirty:
-            self._wake.set()
+        # Discover original resting ENTRY expiry after restart, even without a feed callback.
+        self._wake.set()
 
     async def _wait_public_keys(self, deadline_ns: int) -> None:
         while not self._is_closed():
@@ -489,9 +494,20 @@ class NativePaperExecution:
             self._wake.set()
 
     async def _market_events(self) -> None:
+        next_entry_due: int | None = None
         while not self._is_closed():
-            await self._wake.wait()
+            if next_entry_due is None:
+                await self._wake.wait()
+            else:
+                remaining = next_entry_due - self._clock.monotonic_ns()
+                if remaining > 0:
+                    try:
+                        async with asyncio.timeout(remaining / 1_000_000_000):
+                            await self._wake.wait()
+                    except TimeoutError:
+                        pass  # The unchanged absolute due wakes the SAME existing worker.
             self._wake.clear()
+            next_entry_due = None  # A failed operation never creates a zero-delay retry loop.
             if self._is_closed():
                 return
             deadline = self._clock.monotonic_ns() + self._wait_ns
@@ -499,10 +515,13 @@ class NativePaperExecution:
                 async with self._operation_turn():
                     if self._is_closed():
                         return
-                    if self._dirty == self._observed_dirty:
-                        continue
-                    await self._observe_market(deadline)
-                    dirty = self._last_market_dirty
+                    next_entry_due = await paper_entry_cancel.cancel_expired_entries(
+                        self._records, self._financial, self._plans, deadline_ns=deadline
+                    )
+                    dirty = self._observed_dirty
+                    if self._dirty != self._observed_dirty:
+                        await self._observe_market(deadline)
+                        dirty = self._last_market_dirty
                 await self._bind_management(deadline)
                 self._observed_dirty = max(self._observed_dirty, dirty)
             except (
@@ -684,29 +703,57 @@ class NativePaperExecution:
             requests.discard(task)
             return result
 
+    def bind_entry_identity(self, reader: ContextIdentityReader) -> None:
+        """Bind the existing Core reader before the first retained ENTRY call."""
+        self._current()
+        self._plans.bind_entry_identity(reader)
+
     async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
         self._admit(intent, deadline_ns)
         if intent.action not in NEW_TRADE_ACTIONS:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_REQUIRED")
         return await self._retain(self._submit(intent, deadline_ns))
 
-    async def submit_tool(self, intent: TradeIntent, *, deadline_ns: int) -> ToolSubmission:
+    async def submit_tool(
+        self,
+        intent: TradeIntent,
+        *,
+        deadline_ns: int,
+        original_entry_terms: CapturedEntryTerms | None = None,
+    ) -> ToolSubmission:
         self._admit(intent, deadline_ns)
         if intent.origin is not IntentOrigin.AI:
             raise NativePaperExecutionUnavailable("PAPER_TOOL_AI_ORIGIN_REQUIRED")
-        return await self._retain(self._submit_result(intent, deadline_ns))
+        return await self._retain(
+            self._submit_result(intent, deadline_ns, original_entry_terms=original_entry_terms)
+        )
 
     async def _submit(self, intent: TradeIntent, deadline_ns: int) -> ExecutionReport:
         return (await self._submit_result(intent, deadline_ns)).report
 
-    async def _submit_result(self, intent: TradeIntent, deadline_ns: int) -> ToolSubmission:
+    async def _submit_result(
+        self,
+        intent: TradeIntent,
+        deadline_ns: int,
+        *,
+        original_entry_terms: CapturedEntryTerms | None = None,
+    ) -> ToolSubmission:
         self._admit(intent, deadline_ns)
-        captured = await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
+        # Merge only this forwarding seam AFTER the native owner's status/result-first fix.
+        captured = (
+            await self._plans.capture_entry(intent, deadline_ns=deadline_ns)
+            if original_entry_terms is None
+            else await self._plans.capture_entry(
+                intent, deadline_ns=deadline_ns, original_entry_terms=original_entry_terms
+            )
+        )
         try:
             result = await self._submit_captured_result(intent, deadline_ns)
             dirty = self._last_market_dirty
             await self._bind_management(deadline_ns)
             self._observed_dirty = max(self._observed_dirty, dirty)
+            # This wake supplies no market DATA or completion. The existing worker reads FULL.
+            self._wake.set()
             return result
         finally:
             self._plans.retire_entry(captured)

@@ -598,3 +598,17 @@ all behavior remains UNRUN. Manifesta2cf63bd has55 inputs/26 payloads totaling
 Cataloga7ff60cc/directpina97606c4/proof49f57c52 bind the actual asset bytes.
 Private publication23f95d4a stays outside dist. Source workflow/input packets
 are not upgraded to qualify these new bytes; owner adoption remains OPEN.
+
+First resumed official x86 DIAG on exacte3f24b3c4 is terminal RED:88 passed,
+7 failed and2 collection errors. This is DIAGNOSTIC_NOT_QUALIFYING. All seven
+failures occur before deadline SQL in the original test_learning_view._register
+fixture: a model_dump roundtrip supplies rollback as dict to a strict native
+dataclass field. P14 owns that measured fixture repair; no production model is
+relaxed. The two new Reader modules used an unregistered asyncio marker;
+convert their eight test drivers to the existing asyncio.run pattern, with
+all coroutine-body ASTs and assertions identical. No plugin/dependency/marker
+is added. Reuse88 unaffected results only with their exactsource association;
+failed and genuinely affected scope still needs Linux repair verification.
+Root next owns the P7-released test-only resource_runtime optional catalogue
+forwarding and the SAME browser Library step/installed private fixture. No
+new browser campaign, fake response, static data leak or security change.

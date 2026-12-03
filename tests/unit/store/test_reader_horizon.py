@@ -7,6 +7,7 @@ Reader open/configuration and SQLite busy waiting are outside this obligation.
 
 from __future__ import annotations
 
+import asyncio
 import sqlite3
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, cast
@@ -78,183 +79,198 @@ def one(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
 
 
 @pytest.mark.parametrize("bound", ["caller", "parent", "none"])
-@pytest.mark.asyncio
-async def test_original_sqlite_progress_uses_earlier_h_before_terminal_sql(
+def test_original_sqlite_progress_uses_earlier_h_before_terminal_sql(
     owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch, bound: str
 ) -> None:
-    parent_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
-    start = clock.monotonic_ns()
-    horizon = start + (1 if bound == "caller" else 2 * parent_ns)
-    probe = install_probe(monkeypatch, clock, parent_ns if bound == "parent" else 1)
-    handles: list[ReaderConnection] = []
+    async def scenario() -> None:
+        parent_ns = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+        start = clock.monotonic_ns()
+        horizon = start + (1 if bound == "caller" else 2 * parent_ns)
+        probe = install_probe(monkeypatch, clock, parent_ns if bound == "parent" else 1)
+        handles: list[ReaderConnection] = []
 
-    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
-        handles.append(reader)
-        check()
-        return reader.query(LONG_READ)
+        def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+            handles.append(reader)
+            check()
+            return reader.query(LONG_READ)
 
-    if bound == "none":
-        assert await owner.read_snapshot(operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [
-            (2_096_128,)
-        ]
-        assert probe.completed
-        assert probe.ticks == 2048
-    else:
+        if bound == "none":
+            assert await owner.read_snapshot(operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [
+                (2_096_128,)
+            ]
+            assert probe.completed
+            assert probe.ticks == 2048
+        else:
+            with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
+                await owner.read_snapshot(
+                    operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
+                )
+            assert not probe.completed
+            assert 0 < probe.ticks < 2048
+        assert len(handles) == 1
+        assert handles[0].closed
+        assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
+
+    asyncio.run(scenario())
+
+
+def test_original_schema_sql_is_under_h_before_operation_callback(
+    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    async def scenario() -> None:
+        horizon = clock.monotonic_ns() + 1
+        probe = install_probe(monkeypatch, clock, 1)
+        original = observe_schema
+        callbacks: list[bool] = []
+        metadata_handles: list[ReaderConnection] = []
+
+        def observed(reader: ReaderConnection, source_clock: Clock) -> SchemaFact | None:
+            fact = original(reader, source_clock)
+            metadata_handles.append(reader)
+            reader.query(LONG_READ)
+            return fact
+
+        def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+            callbacks.append(True)
+            return one(reader, check)
+
+        monkeypatch.setattr(reader_thread, "observe_schema", observed)
         with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
             await owner.read_snapshot(
                 operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
             )
+        assert not callbacks
         assert not probe.completed
         assert 0 < probe.ticks < 2048
-    assert len(handles) == 1
-    assert handles[0].closed
-    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
+        assert len(metadata_handles) == 1
+        assert metadata_handles[0].closed
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_original_schema_sql_is_under_h_before_operation_callback(
+def test_original_prefix_confirmation_receives_h_before_callback_and_expiry_is_final(
     owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    horizon = clock.monotonic_ns() + 1
-    probe = install_probe(monkeypatch, clock, 1)
-    original = observe_schema
-    callbacks: list[bool] = []
-    metadata_handles: list[ReaderConnection] = []
+    async def scenario() -> None:
+        horizon = clock.monotonic_ns() + 1
+        original = NativeAuditPrefix.confirm
+        observed_deadlines: list[int] = []
+        callbacks: list[bool] = []
+        handles: list[ReaderConnection] = []
 
-    def observed(reader: ReaderConnection, source_clock: Clock) -> SchemaFact | None:
-        fact = original(reader, source_clock)
-        metadata_handles.append(reader)
-        reader.query(LONG_READ)
-        return fact
+        def confirm(
+            prefix: NativeAuditPrefix,
+            reader: ReaderConnection,
+            deadline_ns: int,
+            not_before_ns: int,
+        ) -> None:
+            observed_deadlines.append(deadline_ns)
+            handles.append(reader)
+            clock.advance_ns(1)
+            original(prefix, reader, deadline_ns, not_before_ns)
 
-    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
-        callbacks.append(True)
-        return one(reader, check)
+        def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+            callbacks.append(True)
+            return one(reader, check)
 
-    monkeypatch.setattr(reader_thread, "observe_schema", observed)
-    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
-        await owner.read_snapshot(
-            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
-        )
-    assert not callbacks
-    assert not probe.completed
-    assert 0 < probe.ticks < 2048
-    assert len(metadata_handles) == 1
-    assert metadata_handles[0].closed
+        monkeypatch.setattr(NativeAuditPrefix, "confirm", confirm)
+        with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
+            await owner.read_snapshot(
+                operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
+            )
+        assert observed_deadlines == [horizon]
+        assert not callbacks
+        assert len(handles) == 1
+        assert handles[0].closed
 
-
-@pytest.mark.asyncio
-async def test_original_prefix_confirmation_receives_h_before_callback_and_expiry_is_final(
-    owner: WriterThread, clock: ManualClock, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    horizon = clock.monotonic_ns() + 1
-    original = NativeAuditPrefix.confirm
-    observed_deadlines: list[int] = []
-    callbacks: list[bool] = []
-    handles: list[ReaderConnection] = []
-
-    def confirm(
-        prefix: NativeAuditPrefix, reader: ReaderConnection, deadline_ns: int, not_before_ns: int
-    ) -> None:
-        observed_deadlines.append(deadline_ns)
-        handles.append(reader)
-        clock.advance_ns(1)
-        original(prefix, reader, deadline_ns, not_before_ns)
-
-    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
-        callbacks.append(True)
-        return one(reader, check)
-
-    monkeypatch.setattr(NativeAuditPrefix, "confirm", confirm)
-    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
-        await owner.read_snapshot(
-            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=horizon
-        )
-    assert observed_deadlines == [horizon]
-    assert not callbacks
-    assert len(handles) == 1
-    assert handles[0].closed
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("bad", [True, False, -1, 1.0, "1"])
-@pytest.mark.asyncio
-async def test_invalid_absolute_h_does_not_admit_or_poison_parent(
+def test_invalid_absolute_h_does_not_admit_or_poison_parent(
     owner: WriterThread, bad: object
 ) -> None:
-    called: list[bool] = []
+    async def scenario() -> None:
+        called: list[bool] = []
 
-    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
-        called.append(True)
-        return one(reader, check)
+        def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+            called.append(True)
+            return one(reader, check)
 
-    with pytest.raises(TimeoutError, match="ADMIN_READER_BUDGET_REFUSED"):
-        await owner.read_snapshot(
-            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=cast("int", bad)
-        )
-    assert not called
-    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
+        with pytest.raises(TimeoutError, match="ADMIN_READER_BUDGET_REFUSED"):
+            await owner.read_snapshot(
+                operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=cast("int", bad)
+            )
+        assert not called
+        assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
+
+    asyncio.run(scenario())
 
 
-@pytest.mark.asyncio
-async def test_exact_h_refuses_just_inside_succeeds_and_no_new_int64_ceiling_is_added(
+def test_exact_h_refuses_just_inside_succeeds_and_no_new_int64_ceiling_is_added(
     owner: WriterThread, clock: ManualClock
 ) -> None:
-    start = clock.monotonic_ns()
-    called: list[bool] = []
+    async def scenario() -> None:
+        start = clock.monotonic_ns()
+        called: list[bool] = []
 
-    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
-        called.append(True)
-        return one(reader, check)
+        def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+            called.append(True)
+            return one(reader, check)
 
-    with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
-        await owner.read_snapshot(
-            operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=start
-        )
-    assert not called
-    assert await owner.read_snapshot(
-        one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=start + 1
-    ) == [(41,)]
-    assert await owner.read_snapshot(
-        one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=2**80 + 17
-    ) == [(41,)]
-    assert await owner.read_snapshot(
-        one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=None
-    ) == [(41,)]
+        with pytest.raises(TimeoutError, match="ADMIN_READER_EXPIRED"):
+            await owner.read_snapshot(
+                operation, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=start
+            )
+        assert not called
+        assert await owner.read_snapshot(
+            one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=start + 1
+        ) == [(41,)]
+        assert await owner.read_snapshot(
+            one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=2**80 + 17
+        ) == [(41,)]
+        assert await owner.read_snapshot(
+            one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS, not_after_ns=None
+        ) == [(41,)]
+
+    asyncio.run(scenario())
 
 
 @pytest.mark.parametrize("fault", ["callback", "sql", "readonly"])
-@pytest.mark.asyncio
-async def test_original_errors_and_reader_cleanup_survive_active_h(
+def test_original_errors_and_reader_cleanup_survive_active_h(
     owner: WriterThread, clock: ManualClock, fault: str
 ) -> None:
-    handles: list[ReaderConnection] = []
-    marker = ValueError("original callback error DATA")
+    async def scenario() -> None:
+        handles: list[ReaderConnection] = []
+        marker = ValueError("original callback error DATA")
 
-    def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
-        handles.append(reader)
-        check()
+        def operation(reader: ReaderConnection, check: Callable[[], None]) -> list[Row]:
+            handles.append(reader)
+            check()
+            if fault == "callback":
+                raise marker
+            return reader.query(
+                "SELECT * FROM absent_horizon_table"
+                if fault == "sql"
+                else "DELETE FROM schema_migrations"
+            )
+
+        expected = {
+            "callback": ValueError,
+            "sql": sqlite3.OperationalError,
+            "readonly": ReadOnlyViolationError,
+        }[fault]
+        with pytest.raises(expected) as raised:
+            await owner.read_snapshot(
+                operation,
+                timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+                not_after_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
+            )
+        assert type(raised.value) is expected
         if fault == "callback":
-            raise marker
-        return reader.query(
-            "SELECT * FROM absent_horizon_table"
-            if fault == "sql"
-            else "DELETE FROM schema_migrations"
-        )
+            assert raised.value is marker
+        assert len(handles) == 1
+        assert handles[0].closed
+        assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
 
-    expected = {
-        "callback": ValueError,
-        "sql": sqlite3.OperationalError,
-        "readonly": ReadOnlyViolationError,
-    }[fault]
-    with pytest.raises(expected) as raised:
-        await owner.read_snapshot(
-            operation,
-            timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
-            not_after_ns=clock.monotonic_ns() + FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS,
-        )
-    assert type(raised.value) is expected
-    if fault == "callback":
-        assert raised.value is marker
-    assert len(handles) == 1
-    assert handles[0].closed
-    assert await owner.read_snapshot(one, timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS) == [(41,)]
+    asyncio.run(scenario())

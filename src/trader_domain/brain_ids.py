@@ -252,3 +252,6 @@ def pack_ref_of(pack_sha256: str) -> str:
     """
     digest = _matching(pack_sha256, _SHA256, name="pack_sha256")
     return PACK_REF_PREFIX + digest[:PACK_REF_HEX_CHARS]
+
+
+EvidenceRef = Annotated[StrictStr, Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$")]

@@ -6,18 +6,24 @@ not an admitted native ENTRY, financial permission or a Core Audit receipt.
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import contextmanager
+from threading import Event as ThreadEvent
 from typing import TYPE_CHECKING
 
 import pytest
 
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.risk.support import CREATED_UTC_NS, make_intent, make_verdict
+from tests.unit.risk.test_paper_native_inputs import native_source
 from tests.unit.service.test_paper_entry_used import entry_event_data
+from tests.unit.store.test_e4_paper import _DeclaredFinancialData
 from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.connection import WriterConnection
 from trader.store.migrate import paper_database_settings
-from trader.store.repos.base import outbox_pending
+from trader.store.repos.base import RepositoryConflictError, outbox_pending
 from trader.store.repos.events import read_events
+from trader.store.repos.paper import PaperRepository
 from trader.store.repos.paper_entry_used import (
     EntryUsedMissingLocator,
     EntryUsedNonEntry,
@@ -32,7 +38,8 @@ from trader.store.repos.paper_risk import (
 )
 from trader.store.writer_thread import WriterThread
 from trader_domain.canonical_json import loads_strict
-from trader_domain.clock import NS_PER_MS, SystemClock
+from trader_domain.clock import NS_PER_MS, ManualClock, SystemClock
+from trader_domain.paper_financial import PaperFinancialPolicy, decode_financial
 from trader_domain.risk_intent import RiskBook
 from trader_domain.risk_records import GENESIS_HASH, RiskCheckRecord
 from trader_domain.risk_verdict import check_record
@@ -40,8 +47,7 @@ from trader_domain.risk_verdict import check_record
 if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
-
-    from trader.store.connection import WriterConnection
+    from typing import Any
 
 
 CONTEXT = AuditContext("SYSTEM", "paper.risk", RiskBook.PAPER)
@@ -234,3 +240,234 @@ def test_a_distinct_sealed_decision_cannot_be_joined_to_the_original_entry(data_
         owner.call(lambda writer: append_source(writer, owner, recorded_check=different))
         with pytest.raises(AuditIntegrityError, match="ORIGINAL_CHECK_BINDING_CHANGED"):
             page(owner, after=0, limit=3)
+
+
+@contextmanager
+def outbox_repository(
+    data_dir: Path, clock: ManualClock, *, seed: bool
+) -> Iterator[PaperRepository]:
+    """Original Store/financial DTO constructors only, no native owner/admission."""
+    owner = WriterThread(
+        paper_database_settings(data_dir, busy_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS), clock
+    )
+    try:
+        declared = native_source()
+        cut = decode_financial(declared.cut_json.encode("ascii"))
+        policy = PaperFinancialPolicy.model_validate_json(declared.policy_json, strict=True)
+        repository = PaperRepository(
+            owner, financial_policy=policy, financial_source=_DeclaredFinancialData(cut)
+        )
+        if seed:
+            owner.call(
+                lambda writer: append_source(writer, owner),
+                wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
+            )
+        yield repository
+    finally:
+        owner.close()
+
+
+async def ack_count(repository: PaperRepository) -> int:
+    rows = await repository.owner.run(
+        lambda writer: writer.query("SELECT COUNT(*) FROM audit_log WHERE action='OUTBOX_ACK'")
+    )
+    value = rows[0][0]
+    assert type(value) is int
+    return value
+
+
+def test_async_cursor_ack_keep_original_single_full_idempotence_and_cas(
+    data_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    clock = ManualClock(CREATED_UTC_NS)
+    deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    with outbox_repository(data_dir, clock, seed=True) as repository:
+        transaction = WriterConnection.transaction
+        fulls: list[Path] = []
+
+        @contextmanager
+        def observed(writer: WriterConnection) -> Iterator[None]:
+            fulls.append(writer.settings.path)
+            with transaction(writer):
+                yield
+
+        monkeypatch.setattr(WriterConnection, "transaction", observed)
+
+        async def scenario() -> None:
+            assert await repository.entry_used_cursor(deadline_ns=deadline) is None
+            assert fulls == []
+            assert await repository.entry_used_acknowledge(
+                through=2, expected_revision=None, deadline_ns=deadline
+            ) == (2, 1)
+            assert len(fulls) == 1
+            assert await ack_count(repository) == 1
+            assert await repository.entry_used_cursor(deadline_ns=deadline) == (2, 1)
+            # ORIGINAL same-through replay precedes stale expected-revision CAS,
+            # inside the ORIGINAL FULL. It adds no new audit/cursor effect.
+            assert await repository.entry_used_acknowledge(
+                through=2, expected_revision=99, deadline_ns=deadline
+            ) == (2, 1)
+            assert len(fulls) == 2
+            assert await ack_count(repository) == 1
+            with pytest.raises(RepositoryConflictError, match="CURSOR_CAS_LOST"):
+                await repository.entry_used_acknowledge(
+                    through=3, expected_revision=None, deadline_ns=deadline
+                )
+            with pytest.raises(RepositoryConflictError, match="CURSOR_CANNOT_SKIP_MISSING_EVENT"):
+                await repository.entry_used_acknowledge(
+                    through=4, expected_revision=1, deadline_ns=deadline
+                )
+            assert await ack_count(repository) == 1
+            assert await repository.entry_used_cursor(deadline_ns=deadline) == (2, 1)
+            # Existing consumers retain defaultNone behavior on the original
+            # sync API, called on its real Writer rather than the event loop.
+            assert await repository.owner.run(
+                lambda _writer: repository.outbox.acknowledge(
+                    "unit.legacy", through=1, expected_revision=None
+                )
+            ) == (1, 1)
+            assert await repository.entry_used_cursor(deadline_ns=deadline) == (2, 1)
+
+        asyncio.run(scenario())
+
+
+def test_expired_new_cursor_and_ack_do_not_open_a_full(
+    data_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    clock = ManualClock(CREATED_UTC_NS, start_monotonic_ns=deadline)
+    with outbox_repository(data_dir, clock, seed=True) as repository:
+        transaction = WriterConnection.transaction
+        fulls: list[Path] = []
+
+        @contextmanager
+        def observed(writer: WriterConnection) -> Iterator[None]:
+            fulls.append(writer.settings.path)
+            with transaction(writer):
+                yield
+
+        monkeypatch.setattr(WriterConnection, "transaction", observed)
+
+        async def scenario() -> None:
+            with pytest.raises(NativePaperPrimaryReadDeadlineError, match="DEADLINE_EXPIRED"):
+                await repository.entry_used_cursor(deadline_ns=deadline)
+            with pytest.raises(NativePaperPrimaryReadDeadlineError, match="DEADLINE_EXPIRED"):
+                await repository.entry_used_acknowledge(
+                    through=1, expected_revision=None, deadline_ns=deadline
+                )
+            assert fulls == []
+            assert await repository.entry_used_cursor(deadline_ns=deadline * 2) is None
+            assert await ack_count(repository) == 0
+
+        asyncio.run(scenario())
+
+
+def test_expiry_before_original_ack_commit_rolls_back_its_audit_and_cursor(
+    data_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    clock = ManualClock(CREATED_UTC_NS)
+    with outbox_repository(data_dir, clock, seed=True) as repository:
+        append = AuditLog.append_pending
+
+        def expire_after_audit(self: AuditLog, action: str, *args: Any, **kwargs: Any) -> object:
+            result = append(self, action, *args, **kwargs)
+            if action == "OUTBOX_ACK":
+                clock.advance_ns(deadline)
+            return result
+
+        monkeypatch.setattr(AuditLog, "append_pending", expire_after_audit)
+
+        async def scenario() -> None:
+            with pytest.raises(NativePaperPrimaryReadDeadlineError, match="DEADLINE_EXPIRED"):
+                await repository.entry_used_acknowledge(
+                    through=1, expected_revision=None, deadline_ns=deadline
+                )
+            assert await repository.entry_used_cursor(deadline_ns=deadline * 2) is None
+            assert await ack_count(repository) == 0
+
+        asyncio.run(scenario())
+
+
+@pytest.mark.parametrize("cancel_observer", [False, True])
+def test_actual_completed_ack_survives_late_return_or_cancelled_observer(
+    data_dir: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    cancel_observer: bool,
+) -> None:
+    deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    clock = ManualClock(CREATED_UTC_NS)
+    with outbox_repository(data_dir, clock, seed=True) as repository:
+        transaction = WriterConnection.transaction
+        release = ThreadEvent()
+        fulls: list[Path] = []
+
+        async def scenario() -> None:
+            loop, committed = asyncio.get_running_loop(), asyncio.Event()
+
+            @contextmanager
+            def held_return(writer: WriterConnection) -> Iterator[None]:
+                fulls.append(writer.settings.path)
+                with transaction(writer):
+                    yield
+                # The ORIGINAL physical FULL has actually completed. Hold only
+                # its return, not a transaction/lock across auxiliary I/O.
+                loop.call_soon_threadsafe(committed.set)
+                if not release.wait(FUNCTIONAL_JOURNAL_WAIT_MS / 1000):
+                    raise TimeoutError("UNIT_ACK_RETURN_RELEASE_MISSING")
+
+            monkeypatch.setattr(WriterConnection, "transaction", held_return)
+            observer = asyncio.create_task(
+                repository.entry_used_acknowledge(
+                    through=2, expected_revision=None, deadline_ns=deadline
+                )
+            )
+            try:
+                await asyncio.wait_for(committed.wait(), FUNCTIONAL_JOURNAL_WAIT_MS / 1000)
+                clock.advance_ns(deadline)
+                if cancel_observer:
+                    observer.cancel()
+                    with pytest.raises(asyncio.CancelledError):
+                        await observer
+                release.set()
+                if not cancel_observer:
+                    assert await asyncio.wait_for(observer, FUNCTIONAL_JOURNAL_WAIT_MS / 1000) == (
+                        2,
+                        1,
+                    )
+                # A genuinely fresh recovery operation reads the actual durable
+                # cursor. No new ACK/financial operation or expired query occurs.
+                assert await repository.entry_used_cursor(deadline_ns=deadline * 2) == (2, 1)
+                assert len(fulls) == 1
+                assert await ack_count(repository) == 1
+            finally:
+                release.set()
+                await asyncio.wait_for(
+                    asyncio.gather(observer, return_exceptions=True),
+                    FUNCTIONAL_JOURNAL_WAIT_MS / 1000,
+                )
+
+        asyncio.run(scenario())
+
+
+def test_actual_async_consumer_cursor_reopens_without_replaying_an_ack(data_dir: Path) -> None:
+    deadline = FUNCTIONAL_JOURNAL_WAIT_MS * NS_PER_MS
+    clock = ManualClock(CREATED_UTC_NS)
+    with outbox_repository(data_dir, clock, seed=True) as repository:
+
+        async def first() -> None:
+            assert await repository.entry_used_acknowledge(
+                through=2, expected_revision=None, deadline_ns=deadline
+            ) == (2, 1)
+
+        asyncio.run(first())
+    with outbox_repository(data_dir, clock, seed=False) as reopened:
+
+        async def second() -> None:
+            assert await reopened.entry_used_cursor(deadline_ns=deadline) == (2, 1)
+            assert await ack_count(reopened) == 1
+
+        asyncio.run(second())

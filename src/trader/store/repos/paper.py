@@ -695,6 +695,9 @@ def _native_primary_query_value(
     )
 
 
+_ENTRY_USED_CONSUMER: Final = "learn.entry-used.v1"
+
+
 class PaperRepository:
     """Actual schema2 paper file and original WriterThread, never a memory fallback."""
 
@@ -801,6 +804,54 @@ class PaperRepository:
                 )
 
         return check
+
+    async def entry_used_cursor(self, *, deadline_ns: int) -> tuple[int, int] | None:
+        """Read the original consumer cursor off-loop under its immutable read horizon."""
+        owner, outbox = self.owner, self.outbox
+
+        def read(writer: WriterConnection) -> tuple[int, int] | None:
+            with writer.read_budget(self._primary_read_check(writer, deadline_ns)):
+                if (
+                    self.owner is not owner
+                    or self.outbox is not outbox
+                    or outbox.owner is not owner
+                    or writer.transaction_active
+                ):
+                    raise RepositoryConflictError("PAPER_ENTRY_USED_ORIGINAL_OUTBOX_REQUIRED")
+                return outbox.cursor(_ENTRY_USED_CONSUMER)
+
+        return await owner.run(read)
+
+    async def entry_used_acknowledge(
+        self, *, through: int, expected_revision: int | None, deadline_ns: int
+    ) -> tuple[int, int]:
+        """ONE original metadata ACK FULL; cancellation can leave a committed cursor.
+
+        Recovery reads that cursor under a fresh recovery operation's horizon.
+        No post-COMMIT time check turns an actual completed ACK into refusal.
+        This is source-consumption metadata, never financial/Core FULL proof.
+        """
+        owner, outbox = self.owner, self.outbox
+
+        def write(writer: WriterConnection) -> tuple[int, int]:
+            check = self._primary_read_check(writer, deadline_ns)
+            if (
+                self.owner is not owner
+                or self.outbox is not outbox
+                or outbox.owner is not owner
+                or writer.transaction_active
+            ):
+                raise RepositoryConflictError("PAPER_ENTRY_USED_ORIGINAL_OUTBOX_REQUIRED")
+            # read_budget is deliberately absent: it denies every transaction
+            # and write. The original ACK owns its sole FULL/CAS/rollback.
+            return outbox.acknowledge(
+                _ENTRY_USED_CONSUMER,
+                through=through,
+                expected_revision=expected_revision,
+                before_commit=check,
+            )
+
+        return await owner.run(write)
 
     async def entry_used_page(
         self, *, after_sequence: int, limit: int, deadline_ns: int

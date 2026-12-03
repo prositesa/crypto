@@ -673,7 +673,7 @@ class NativePaperExecution:
         requests = self._requests
         financial: asyncio.Future[T] = self._loop.create_future()
         financial.add_done_callback(observe_financial)
-        cell = EntryUsedCell(financial, receiver)
+        cell = EntryUsedCell(financial, receiver, self._clock)
         task = self._loop.create_task(run_entry_used_request(operation, cell))
         requests.add(task)
         task.add_done_callback(

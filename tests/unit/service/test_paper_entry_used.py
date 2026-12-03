@@ -31,7 +31,7 @@ from trader.sys.service.paper_entry_used import (
 from trader.sys.service.paper_execution import NativePaperExecution
 from trader.sys.service.paper_service import NativePaperService, NativePaperServiceUnavailableError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
-from trader_domain.clock import NS_PER_MS
+from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.contract_family import ContractVenue
 from trader_domain.risk_intent import RiskBook
 from trader_domain.venue_models import VenueScope
@@ -126,6 +126,7 @@ def retained_owner(
     owner = NativePaperExecution.__new__(NativePaperExecution)
     values: dict[str, object] = {
         "_loop": asyncio.get_running_loop(),
+        "_clock": ManualClock(0),
         "_requests": set(),
         "_entry_used_receiver": receiver,
         "_entry_used_replay_needed": None
@@ -492,5 +493,85 @@ def test_public_service_debt_is_unavailable_without_actor_and_tracks_the_same_ac
         assert service.entry_used_replay_needed is not None
         assert service.entry_used_replay_needed.last_error is receiver.failure
         await owner._close(owner._requests)
+
+    asyncio.run(scenario())
+
+
+def test_owner_horizon_expires_a_cooperative_held_receiver_without_holding_financial_result(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        receiver = ControlledReceiver(hold=True)
+        owner, _financial = retained_owner(receiver, monkeypatch)
+        clock = ManualClock(0, start_monotonic_ns=OWNER_DEADLINE_NS - 1)
+        monkeypatch.setattr(owner, "_clock", clock)
+        committed, marker = completion_data(), object()
+        operations: list[asyncio.Task[object]] = []
+
+        async def operation() -> object:
+            task = asyncio.current_task()
+            assert task is not None
+            operations.append(task)
+            record_entry_used(ORIGIN, committed, deadline_ns=OWNER_DEADLINE_NS)
+            return marker
+
+        assert await asyncio.wait_for(owner._retain(operation()), WAIT_S) is marker
+        await asyncio.wait_for(receiver.entered.wait(), WAIT_S)
+        clock.advance_ns(1)  # Exact original deadline boundary, no new duration.
+        (task,) = operations
+        cell = await asyncio.wait_for(asyncio.shield(task), WAIT_S)
+        assert isinstance(cell, EntryUsedCell)
+        assert isinstance(cell.error, TimeoutError)
+        assert not receiver.release.is_set()
+        assert receiver.tasks == operations  # SAME financial request Task.
+        assert len(receiver.calls) == 1
+        assert receiver.calls[0]["deadline_ns"] == OWNER_DEADLINE_NS
+        assert cell.financial.result() is marker
+        assert cell.completion == EntryUsedCompletion(ORIGIN, committed, OWNER_DEADLINE_NS)
+        assert cell.debt
+        assert owner._requests == set()
+        assert owner.entry_used_replay_needed is not None
+        assert owner.entry_used_replay_needed.last_error is cell.error
+        errors = await asyncio.wait_for(owner._close(owner._requests), WAIT_S)
+        assert cell.error in errors
+        assert cell.financial.result() is marker
+
+    asyncio.run(scenario())
+
+
+def test_already_expired_owner_horizon_never_starts_the_auxiliary_receiver(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def scenario() -> None:
+        receiver = ControlledReceiver(hold=True)
+        owner, _financial = retained_owner(receiver, monkeypatch)
+        monkeypatch.setattr(owner, "_clock", ManualClock(0, start_monotonic_ns=OWNER_DEADLINE_NS))
+        committed, marker = completion_data(), object()
+        operations: list[asyncio.Task[object]] = []
+
+        async def operation() -> object:
+            task = asyncio.current_task()
+            assert task is not None
+            operations.append(task)
+            record_entry_used(ORIGIN, committed, deadline_ns=OWNER_DEADLINE_NS)
+            return marker
+
+        assert await asyncio.wait_for(owner._retain(operation()), WAIT_S) is marker
+        (task,) = operations
+        cell = await asyncio.wait_for(asyncio.shield(task), WAIT_S)
+        assert isinstance(cell, EntryUsedCell)
+        assert isinstance(cell.error, TimeoutError)
+        assert str(cell.error) == "ENTRY_USED_ORIGINAL_DEADLINE_EXPIRED"
+        assert receiver.calls == []
+        assert not receiver.entered.is_set()
+        assert cell.financial.result() is marker
+        assert cell.completion == EntryUsedCompletion(ORIGIN, committed, OWNER_DEADLINE_NS)
+        assert cell.debt
+        assert owner._requests == set()
+        assert owner.entry_used_replay_needed is not None
+        assert owner.entry_used_replay_needed.last_error is cell.error
+        errors = await asyncio.wait_for(owner._close(owner._requests), WAIT_S)
+        assert cell.error in errors
+        assert cell.financial.result() is marker
 
     asyncio.run(scenario())

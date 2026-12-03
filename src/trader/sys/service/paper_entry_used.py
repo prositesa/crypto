@@ -12,12 +12,14 @@ from contextvars import ContextVar
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Protocol
 
+from trader_domain.clock import NS_PER_S
 from trader_domain.risk_records import RiskCheckRecord
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Coroutine, MutableSet
 
     from trader.risk.prepared import EntryCommitted
+    from trader_domain.clock import Clock
     from trader_domain.exec_journal import DispatchRecord
     from trader_domain.risk_intent import TradeIntent
     from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
@@ -83,6 +85,7 @@ class _CompletionSlot(Protocol):
 class EntryUsedCell[T]:
     financial: asyncio.Future[T]
     receiver: EntryUsedReceiver[object]
+    clock: Clock
     completion: EntryUsedCompletion | None = None
     receipt: object | None = None
     financial_error: BaseException | None = None
@@ -107,7 +110,7 @@ class EntryUsedCell[T]:
         if original is None or self.receipt is not None:
             return
         try:
-            receipt = await _deliver_original(self.receiver, original)
+            receipt = await _deliver_original(self.receiver, original, self.clock)
         except BaseException as error:  # noqa: BLE001 -- Retain auxiliary/financial outcomes as DATA; never alter the financial result.
             # Financial success was published independently before this await.
             # Keep original and later close-observer errors, without a queue.
@@ -120,7 +123,7 @@ class EntryUsedCell[T]:
 
 
 async def _deliver_original(
-    receiver: EntryUsedReceiver[object], original: EntryUsedCompletion
+    receiver: EntryUsedReceiver[object], original: EntryUsedCompletion, clock: Clock
 ) -> object:
     dispatch = original.committed.dispatch
     answer = original.committed.receipt.answer
@@ -128,15 +131,25 @@ async def _deliver_original(
         raise EntryUsedUnavailableError("ENTRY_USED_DISPATCH_UNAVAILABLE")
     if answer.approval is None:
         raise EntryUsedUnavailableError("ENTRY_USED_APPROVAL_UNAVAILABLE")
-    receipt = await receiver.retain(
-        intent=original.committed.receipt.request.intent,
-        verdict=answer.verdict,
-        approval=answer.approval,
-        risk_record=original.risk_record,
-        dispatch=dispatch,
-        origin_json=original.origin_json,
-        deadline_ns=original.deadline_ns,
-    )
+    now = clock.monotonic_ns()
+    if type(now) is not int or now < 0 or type(original.deadline_ns) is not int:
+        raise EntryUsedUnavailableError("ENTRY_USED_OWNER_CLOCK_UNAVAILABLE")
+    remaining = original.deadline_ns - now
+    if remaining <= 0:
+        raise TimeoutError("ENTRY_USED_ORIGINAL_DEADLINE_EXPIRED")
+    # Only the auxiliary await is cancellable at the SAME original horizon.
+    # The financial operation and its Future are already terminal. No child
+    # Task is introduced around the loan/commit or this cooperative receiver.
+    async with asyncio.timeout(remaining / NS_PER_S):
+        receipt = await receiver.retain(
+            intent=original.committed.receipt.request.intent,
+            verdict=answer.verdict,
+            approval=answer.approval,
+            risk_record=original.risk_record,
+            dispatch=dispatch,
+            origin_json=original.origin_json,
+            deadline_ns=original.deadline_ns,
+        )
     if receipt is None:
         raise EntryUsedUnavailableError("ENTRY_USED_RETENTION_RECEIPT_UNAVAILABLE")
     return receipt

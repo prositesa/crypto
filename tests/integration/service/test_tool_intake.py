@@ -8,7 +8,9 @@ the genuine default owner, public TLS peers and native FULL publication graph.
 from __future__ import annotations
 
 import asyncio
+import json
 import os
+import sys
 from pathlib import Path
 from typing import TYPE_CHECKING, cast
 from uuid import uuid4
@@ -30,6 +32,7 @@ from tests.unit.service.test_paper_brain_authority import published_authorities
 from tests.unit.service.test_server import FakePublicHub, health
 from tests.unit.service.test_tool_sock import NoDispatch, frame
 from trader.execution.settings_writes import SettingsVerdict
+from trader.sys.service import tool_intake as tool_intake_module
 from trader.sys.service.execution_bootstrap import ProductionExecutionBootstrap
 from trader.sys.service.server import ToolServer
 from trader.sys.service.tool_intake import ToolIntake
@@ -43,6 +46,8 @@ if TYPE_CHECKING:
     from asyncio import StreamReader
 
     import pytest
+
+    from trader.sys.service.tool_intake import ToolSubmission
 
 
 async def reply_from(reader: StreamReader) -> bytes:
@@ -105,6 +110,48 @@ def test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
+    historical_hash = "fcc269fe6cc7f17d16e385c98828952b2f5fbd53d151cd2154b7a0588597fa5c"
+    observed: list[tuple[str, dict[str, object]]] = []
+    original_reply_of = tool_intake_module.reply_of
+
+    def capture_reply(request_id: str, result: ToolSubmission) -> ToolReply:
+        emitted = original_reply_of(request_id, result)
+        verdict, risk = result.verdict, emitted.risk
+        if request_id == "tool-1" and verdict is not None and risk is not None:
+            gates = verdict.gates
+            observed.append(
+                (
+                    risk.verdict_hash,
+                    {
+                        "decision": verdict.decision.value,
+                        "reason_codes": tuple(code.value for code in verdict.reason_codes),
+                        "gate_codes": (
+                            None if gates is None else tuple(code.value for code in gates.codes)
+                        ),
+                        "gate_notes": None if gates is None else gates.notes,
+                        "inputs_hash": verdict.inputs_hash,
+                        "derived_hash": verdict.derived_hash,
+                    },
+                )
+            )
+        return emitted
+
+    def report_original_reply(reply: ToolReply) -> None:
+        report: dict[str, object] = {
+            "wire_binding": "NOT_BOUND",
+            "b58113_binding": "NOT_BOUND",
+            "raw_input_verdict": "MISSING",
+        }
+        if len(observed) == 1 and reply.risk is not None:
+            captured_hash, fields = observed[0]
+            if captured_hash == reply.risk.verdict_hash:
+                report.update(fields)
+                report["wire_binding"] = "BOUND"
+                report["wire_verdict_hash"] = captured_hash
+                if captured_hash == historical_hash:
+                    report["b58113_binding"] = "BOUND"
+        sys.stdout.write("TOOL_RISK_BOUND_DIAG " + json.dumps(report, sort_keys=True) + "\n")
+
     async def scenario() -> None:  # noqa: PLR0915 -- One same-parent native PAPER lifetime and its exact original oracles.
         with loopback_rig() as rig, peer.LoopbackStreams() as streams:
             peer.serve_rest(rig)
@@ -204,14 +251,19 @@ def test_actual_default_ai_paper_intake_uses_original_risk_full_and_same_parent(
                                                 await writer.wait_closed()
 
                                         try:
-                                            reply = await send_request(frame(intent))
-                                            again = await send_request(
-                                                frame(intent, request_id="again")
-                                            )
+                                            with monkeypatch.context() as observation:
+                                                observation.setattr(
+                                                    tool_intake_module, "reply_of", capture_reply
+                                                )
+                                                reply = await send_request(frame(intent))
+                                                again = await send_request(
+                                                    frame(intent, request_id="again")
+                                                )
                                         finally:
                                             listener.close()
                                             await listener.wait_closed()
                                             await tool.close()
+                                        report_original_reply(reply)
                                         assert reply.error is None
                                         assert reply.risk is not None
                                         assert reply.risk.decision in {

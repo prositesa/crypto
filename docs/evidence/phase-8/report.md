@@ -5,22 +5,51 @@ P8-RESUME-TEST3-20261201. Phase 5 is closed. Under PHASE-EXIT-DEPENDENCY-ONLY-20
 (main PR257, merge a0025ce799), Phase 8 has no formal prior-phase exit dependency.
 Its own source, integration and acceptance evidence remains required. Native Phase 8 tests use `test3` when needed.
 
-The latest user instruction resumes implementation and acceptance from the saved
-cut. Grok composition ad77d8cfc18ab9ab3aca5490862febf5c7c0310e is pushed, with
-full static pre-gate EXIT0 and independent source review CLOSED0; its composed
-Linux scope remains UNRUN. The SETTINGS/FULL, current-settings DATA and
-Root-publication proposals remain saved at 4cec5ec75b. Authors are repairing the
-measured shared-close OPEN1, the independent UTC-backstep-only refusal OPEN2 and
-the Root proposal's three formatting failures and eleven Ruff findings in new
-successors. The saved before sources and pending 64-file publication cut remain
-unchanged. Actual trusted issuer registration, original Kernel lifetime wiring,
-current-H5 publication and runtime qualification still require completion.
-Original 94773 target files/locks/frozen source remain HELD; new native work
-requires the original ownership recovery and target admission. Native target is
-test3. Source integration is coordinated with the current P6 owner, Claude
-85437152, while P8 retains its existing bounded leases. Official publication
-f120e7b9 preserves the five verified canonical P8 records; later local artifacts
-are not claimed published. Synchronization keeps its existing locks and filters.
+Implementation is resumed. The new pushed integration branch
+`codex/p8-runtime-join-20261203` is at
+`2d2b24187a464d99e262ffe35ed4d953f3574468`: current saved Root1406 plus main,
+then the private installer/server/publication composition9db7, actual H5
+persistence/session/current-data leaves4c7, and the fixed IMAGE server packaging.
+The nine production composition files reproduce the reviewed donor/V4 inputs
+byte-for-byte while preserving Root's borrower/calibration code; the same
+independent review found no new issue in that bounded composition. Ruff/format
+passed27 files; strict mypy passed14 contained production files. The two H5
+session libraries and actual trusted Core/Portal registration still need their
+original shared dependencies and wiring. Packaging adds only the fixed server
+member to Docker, SOURCE_FILES/BAKED_FILES/ROUTER_FILES and the existing context
+expectation; compile/Ruff/format/mypy3 passed, with the legacy v1 table unchanged.
+
+The original CPU qualification is now running on clean frozen
+`5c74ff9c2072bf4c2734b8a21a4389ebcdbee1a5`, label
+`QUAL-P8-CPU-2A891-B-XB-20261203`, through original tools1c77/11b80/pregate5ff.
+Both original host and frozen pre-gates passed. Its actual derived B scope is14
+paths, including transitive deploy/service directories; it is not the earlier
+manual17-node proposal. Inherited VEN, Brain6 and PAPER/STORE failures have been
+observed; terminal counts/receipt/cleanup are pending and no A or partial GREEN
+is claimed. The dynamic workflow-fixture boundary remains UNRUN unless its own
+unchanged-input acceptance is proved.
+
+A concrete original Kernel/fork/reaper handoff offer and a Root4c7-specific
+LOCAL_RENDER consumer offer are built separately. Neither is adopted. Independent
+Kernel review found four actual lifecycle issues (post-worker observation budget,
+abort hook attempt-all cleanup, failed bind resource custody and original retry
+boundary); the author is repairing them in a new immutable successor with causal
+controls. The first offer remains SOURCE_OPEN/UNRUN. The local22-path code layer
+compiles; its original P9 typed-normalizer/context prerequisites are separate and
+functional/static closure is pending. No profile/model/SPECS promotion or HUMAN
+permission follows from source presence.
+
+Original94773 target namespace/files/locks/frozen source remain HELD. Only its
+global runtime was retired by proof5e111; no cleanup/execution credit is added.
+Current qualify.py --recover-native explicitly requires an ordinary SSH255 job
+and rejects native_case, so it is not applicable to that closed Grok case; no
+recovery/SSH or cleanup was attempted through it. The original scoped closed-case
+recovery remains required before fresh test3 native work. Phase8 has no formal
+Phase6 exit dependency; actual constructor, ownership and runtime facts remain
+necessary. Synchronization preserves the existing owner/locks/filters. Last
+verified scoped publication remains f120e7b9; the64 local cache-copy approval and
+the later byte-preserving HANDOFF publication approval remain pending separately.
+No Source or phase GREEN is claimed from these saves or pending proposals.
 
 ## Current work and exit evidence, 2026-12-03
 
@@ -77,10 +106,14 @@ e25b0a59e6c97c54cedcaf707bcdc7c8934c9294 now retains the same completed exceptio
 for the owner and all close joiners after cleanup; integrated review28 closes
 that source repair. Linux/runtime controls remain UNRUN. Current-producer or
 absent-profile assumptions do not replace protection of every legacy branch.
-Current remote P9e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a already composes this
-package:22/24 Python files and MF8 match; only P9 AiBook and normalizer additions
-differ. No further port/repin is needed. P9 confirms all new functional tests
-remain UNRUN, so source presence and static27 PASS are not runtime acceptance.
+Historical P9e4523cc0c66ee119f52968f8fb073c2ae2b6ac2a composed this
+package:22/24 Python files and MF8 matched, with P9 AiBook/normalizer additions.
+That containment proof is retained. The separate current Root2d2 receiver does
+not yet contain that caller/renderer closure; a bounded22-path code offer is now
+prepared against its actual constructors. Original P9 WORK54/context/normalizer
+prerequisites are kept as a distinct layer, without a req2-to-req1 conversion or
+an invented legacy normalizer. New functional tests remain UNRUN; neither source
+presence nor static checks count as runtime acceptance.
 
 Actual public profiles, Root publication/retirement and per-call protected-reader
 rechecks remain open. The canonical ollama-publication-proposal-b4df-20261202

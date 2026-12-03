@@ -76,6 +76,12 @@ from trader_domain.paper_financial import (
     encode_financial,
 )
 from trader_domain.paper_ports import PaperDelivery, PaperSaved, encode_transition
+from trader_domain.plan_fire import (
+    ORIGIN_V3,
+    financial_plan_origin,
+    split_plan_origin,
+    validate_plan_fire,
+)
 from trader_domain.risk_evaluate import (
     check_setting_change,
 )
@@ -169,6 +175,102 @@ def _dispatch_record_from_json(data: bytes) -> DispatchRecord:
     return once_by_bytes_detached("paper_risk.DispatchRecord.from_json", data, parse, deepcopy)
 
 
+def _canonical_plan_field(name: str, value: str) -> None:
+    encoded = _canonical_text(value)
+    if name == "management_entry_json" and type(loads_strict(encoded)) is not dict:
+        raise ValueError("PAPER_RISK_ORIGINAL_MANAGEMENT_ENTRY_REQUIRED")
+
+
+@dataclass(frozen=True, slots=True)
+class OriginalPaperPlanModels:
+    """Original model agreement DATA; no native custody or complete intent projection."""
+
+    approval: ApprovedOrderIntent
+    spec: InstrumentRiskSpec
+    facts: PlanFacts
+    request: OrderRequest
+    dispatch: DispatchRecord
+
+
+def original_paper_plan_models(origin: dict[str, object]) -> OriginalPaperPlanModels:
+    """Read an already validated legacy view from the original closed plan decoder.
+
+    Callers retain the full v1/v2/v3 plan bytes and their original native checks.
+    FIRE intent and management entry intent remain with their existing codecs;
+    a v1 dispatch record is not a TradeIntent.
+    """
+
+    # These original models/seals establish DATA agreement, never native custody.
+    def text(name: str) -> str:
+        value = origin[name]
+        if type(value) is not str:
+            raise ValueError("PAPER_RISK_ORIGINAL_PLAN_MODEL_REQUIRED")
+        return value
+
+    approval = TypeAdapter(ApprovedOrderIntent).validate_json(text("approval_json"), strict=True)
+    spec = TypeAdapter(InstrumentRiskSpec).validate_json(text("spec_json"), strict=True)
+    facts = TypeAdapter(PlanFacts).validate_json(text("facts_json"), strict=True)
+    request = TypeAdapter(OrderRequest).validate_json(text("request_json"), strict=True)
+    approval.verify()
+    for model, name in (
+        (approval, "approval_json"),
+        (spec, "spec_json"),
+        (facts, "facts_json"),
+        (request, "request_json"),
+    ):
+        if canonical_bytes(loads_strict(TypeAdapter(type(model)).dump_json(model))) != text(
+            name
+        ).encode("ascii"):
+            raise ValueError("PAPER_RISK_PLAN_MODEL_NONCANONICAL")
+    record = DispatchRecord.from_body(loads_strict(text("record_json").encode("ascii")))
+    wire = decode(WriteRequest, record.canonical_request)
+    if (
+        (
+            approval.intent_id,
+            approval.book,
+            approval.venue,
+            approval.symbol,
+            approval.family,
+            approval.side,
+        )
+        != (
+            record.key.intent_id,
+            record.scope.book,
+            record.instrument.segment,
+            record.instrument.symbol,
+            record.family,
+            record.side,
+        )
+        or (spec.key, spec.family) != (record.instrument, record.family)
+        or (facts.scope, facts.dispatch_key, facts.capabilities.scope)
+        != (record.scope, record.key, record.scope)
+        or (
+            request.scope,
+            request.key,
+            request.dispatch_key,
+            request.client_id,
+            request.quantity,
+            request.side,
+            request.reduce_only,
+        )
+        != (
+            record.scope,
+            record.instrument,
+            record.key,
+            record.client_id,
+            record.quantity,
+            record.side,
+            record.reduce_only,
+        )
+        or wire.envelope is None
+        or wire.envelope != request.envelope
+        or wire.client_id != record.client_id
+        or wire.intent_id != approval.intent_id
+    ):
+        raise ValueError("PAPER_RISK_PLAN_MODELS_DISAGREE")
+    return OriginalPaperPlanModels(approval, spec, facts, request, record)
+
+
 class PaperRiskEvent(BaseModel):
     """Exact original native publication references; never runtime authority."""
 
@@ -184,6 +286,9 @@ class PaperRiskEvent(BaseModel):
     risk_json: StrictStr | None
     risk_payload_sha256: Digest | None
     risk_audit_sequences: tuple[SequenceNumber, ...]
+    entry_risk_record_hash: Digest | None = Field(
+        default=None, exclude_if=lambda value: value is None
+    )
     dispatch_previous_sha256: Digest | None
     dispatch_json: StrictStr | None
     effects: dict[StrictStr, object] = Field(max_length=0)
@@ -225,6 +330,14 @@ class PaperRiskEvent(BaseModel):
                 raise ValueError("PAPER_RISK_ORIGINAL_PAPER_DISPATCH_REQUIRED")
             if genesis:
                 raise ValueError("PAPER_RISK_GENESIS_CANNOT_DISPATCH")
+        return self
+
+    @model_validator(mode="after")
+    def entry_check_binding(self) -> Self:
+        # The already-sealed decision precedes ENTRY. This is a replay locator,
+        # never a new check, financial permission or the publication's own hash.
+        if self.entry_risk_record_hash is not None and self.operation != "ENTRY":
+            raise ValueError("PAPER_RISK_ENTRY_CHECK_LOCATOR_ONLY_ON_ENTRY")
         return self
 
     @model_validator(mode="after")
@@ -321,6 +434,7 @@ class PaperRiskEvent(BaseModel):
             ):
                 _validate_entry_cancel_event(self)
                 return self
+            origin = self.financial_origin_projection(origin)
             expected = {
                 "format",
                 "approval_json",
@@ -329,90 +443,47 @@ class PaperRiskEvent(BaseModel):
                 "request_json",
                 "record_json",
             }
+            expected.update(
+                {"management_entry_json"}
+                if isinstance(origin, dict)
+                and origin.get("format") == "trader.native-plan-origin.v2"
+                else set()
+            )
             if (
                 not isinstance(origin, dict)
                 or set(origin) != expected
                 or any(type(value) is not str for value in origin.values())
-                or origin["format"] != "trader.native-plan-origin.v1"
+                or origin["format"]
+                not in {"trader.native-plan-origin.v1", "trader.native-plan-origin.v2"}
                 or origin["record_json"] != self.dispatch_json
             ):
                 raise ValueError("PAPER_RISK_ORIGINAL_PLAN_BINDING_REQUIRED")
             for name in expected - {"format"}:
-                _canonical_text(origin[name])
+                _canonical_plan_field(name, origin[name])
             self._original_plan_models(origin)
         return self
 
-    def _original_plan_models(self, origin: dict[str, object]) -> None:
-        # These original models/seals establish DATA agreement, never native custody.
-        def text(name: str) -> str:
-            value = origin[name]
-            if type(value) is not str:
-                raise ValueError("PAPER_RISK_ORIGINAL_PLAN_MODEL_REQUIRED")
-            return value
+    @staticmethod
+    def financial_origin_projection(origin: object) -> object:
+        if not isinstance(origin, dict) or origin.get("format") != ORIGIN_V3:
+            return origin
+        raw = canonical_bytes(origin)
+        _legacy, pending = split_plan_origin(raw)
+        management = origin.get("management_entry_json")
+        if isinstance(management, str):
+            _canonical_plan_field("management_entry_json", management)
+        base = loads_strict(financial_plan_origin(raw))
+        if not isinstance(base, dict) or pending is None:
+            raise ValueError("PAPER_CONDITIONAL_ORIGIN_REQUIRED")
+        record = base.get("record_json")
+        if not isinstance(record, str):
+            raise TypeError("PAPER_CONDITIONAL_DISPATCH_REQUIRED")
+        dispatch = DispatchRecord.from_body(loads_strict(record.encode("ascii")))
+        validate_plan_fire(pending, pending.intent, dispatch)
+        return base
 
-        approval = TypeAdapter(ApprovedOrderIntent).validate_json(
-            text("approval_json"), strict=True
-        )
-        spec = TypeAdapter(InstrumentRiskSpec).validate_json(text("spec_json"), strict=True)
-        facts = TypeAdapter(PlanFacts).validate_json(text("facts_json"), strict=True)
-        request = TypeAdapter(OrderRequest).validate_json(text("request_json"), strict=True)
-        approval.verify()
-        for model, name in (
-            (approval, "approval_json"),
-            (spec, "spec_json"),
-            (facts, "facts_json"),
-            (request, "request_json"),
-        ):
-            if canonical_bytes(loads_strict(TypeAdapter(type(model)).dump_json(model))) != text(
-                name
-            ).encode("ascii"):
-                raise ValueError("PAPER_RISK_PLAN_MODEL_NONCANONICAL")
-        record = DispatchRecord.from_body(loads_strict(text("record_json").encode("ascii")))
-        wire = decode(WriteRequest, record.canonical_request)
-        if (
-            (
-                approval.intent_id,
-                approval.book,
-                approval.venue,
-                approval.symbol,
-                approval.family,
-                approval.side,
-            )
-            != (
-                record.key.intent_id,
-                record.scope.book,
-                record.instrument.segment,
-                record.instrument.symbol,
-                record.family,
-                record.side,
-            )
-            or (spec.key, spec.family) != (record.instrument, record.family)
-            or (facts.scope, facts.dispatch_key, facts.capabilities.scope)
-            != (record.scope, record.key, record.scope)
-            or (
-                request.scope,
-                request.key,
-                request.dispatch_key,
-                request.client_id,
-                request.quantity,
-                request.side,
-                request.reduce_only,
-            )
-            != (
-                record.scope,
-                record.instrument,
-                record.key,
-                record.client_id,
-                record.quantity,
-                record.side,
-                record.reduce_only,
-            )
-            or wire.envelope is None
-            or wire.envelope != request.envelope
-            or wire.client_id != record.client_id
-            or wire.intent_id != approval.intent_id
-        ):
-            raise ValueError("PAPER_RISK_PLAN_MODELS_DISAGREE")
+    def _original_plan_models(self, origin: dict[str, object]) -> None:
+        original_paper_plan_models(origin)
 
     def to_bytes(self) -> bytes:
         data = canonical_bytes(self.model_dump(mode="json"))

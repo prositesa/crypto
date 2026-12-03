@@ -8,8 +8,10 @@ from __future__ import annotations
 
 import asyncio
 import weakref
+from dataclasses import replace
 from functools import partial
 from typing import TYPE_CHECKING, Never
+from uuid import uuid4
 
 from trader.adapters.binance.trade_endpoints import WRITE_TABLE
 from trader.adapters.paper.market import PaperMarketUnavailableError
@@ -32,6 +34,16 @@ from trader.sys.service import paper_entry_cancel, paper_inputs
 from trader.sys.service.paper_contract_prices import NativePaperContractPrices
 from trader.sys.service.paper_entry import NativePaperEntryAdmission
 from trader.sys.service.paper_entry_publication import NativePaperEntryPublication
+from trader.sys.service.paper_entry_used import (
+    EntryUsedCell,
+    EntryUsedGenerationSnapshot,
+    EntryUsedReplayNeeded,
+    EntryUsedUnavailableError,
+    joined_entry_used_recovery_cut,
+    observe_entry_used_task,
+    observe_financial,
+    run_entry_used_request,
+)
 from trader.sys.service.paper_financial_source import (
     NativePaperFinancialSource,
     NativePaperFinancialUnavailableError,
@@ -58,7 +70,13 @@ if TYPE_CHECKING:
     from trader.execution.settings_writes import SettingsOutcome
     from trader.marketdata.session import MarketHub
     from trader.risk.engine import RiskEngine
+    from trader.store.repos.paper_entry_used import EntryUsedSourcePage
     from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_entry_used import (
+        EntryUsedCoreProgressPort,
+        EntryUsedReceiver,
+        EntryUsedRecoveryCut,
+    )
     from trader.sys.service.paper_inputs import NativePaperInputs
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
@@ -184,6 +202,23 @@ def _entry_origin_allowed(origin: object) -> bool:
     return origin in (IntentOrigin.MANUAL, IntentOrigin.AI)
 
 
+def _new_entry_used_frontier(
+    runtime: NativePaperRuntime, scope: VenueScope, receiver: EntryUsedReceiver[object] | None
+) -> EntryUsedReplayNeeded | None:
+    if receiver is None:
+        return None
+    paper = runtime._paper  # noqa: SLF001 -- Original runtime owns the physical PAPER Store.
+    if paper is None:
+        raise NativePaperExecutionUnavailable("PAPER_EXECUTION_ENTRY_USED_STORE_REQUIRED")
+    # Kernel boot ID does not distinguish two actor lifetimes in the same boot.
+    # This technical epoch is minted once; snapshot/clear perform no I/O/clock read.
+    return EntryUsedReplayNeeded(
+        scope,
+        None,
+        EntryUsedGenerationSnapshot(uuid4().hex, 0, paper.owner.settings.path.as_posix()),
+    )
+
+
 class NativePaperExecution:
     """One actual service's actors, admission queue and original MARKET worker.
 
@@ -202,6 +237,8 @@ class NativePaperExecution:
         bundle: NativePaperClockBundle,
         financial: NativePaperFinancialSource,
         hub: MarketHub,
+        *,
+        entry_used_receiver: EntryUsedReceiver[object] | None = None,
     ) -> None:
         parts = _selected_parts(preview)
         # Composition joins, checked once: the SAME runtime, Source, clock and Hub.
@@ -221,6 +258,7 @@ class NativePaperExecution:
         self._runtime, self._preview = runtime, preview
         self._bundle, self._financial, self._hub = bundle, financial, hub
         self._origin = origin
+        self._entry_used_receiver = entry_used_receiver
         self._repository = preview.risk._repository  # noqa: SLF001 -- Exact original native owner association.
         self._loop = asyncio.get_running_loop()
         self._clock, self._keys = parts.clock, parts.keys
@@ -253,8 +291,16 @@ class NativePaperExecution:
                 book=RiskBook.PAPER, venue_id=VenueId.BINANCE, segment=ContractVenue.USD_M
             ),
         )
+        self._entry_used_replay_needed = _new_entry_used_frontier(
+            runtime,
+            self._plans._owned().scope,  # noqa: SLF001 -- SAME original PAPER namespace.
+            entry_used_receiver,
+        )
         publication = NativePaperEntryPublication(
-            runtime=runtime, risk=preview.risk, plans=self._plans
+            runtime=runtime,
+            risk=preview.risk,
+            plans=self._plans,
+            entry_used_receiver=entry_used_receiver,
         )
         self._admission = NativePaperEntryAdmission(
             runtime=runtime, risk=preview.risk, publication=publication
@@ -556,6 +602,9 @@ class NativePaperExecution:
             raise NativePaperExecutionUnavailable("PAPER_EXECUTION_PUBLIC_OBSERVATION_UNAVAILABLE")
 
     async def _retain[T](self, operation: Coroutine[object, object, T]) -> T:
+        receiver = self._entry_used_receiver
+        if receiver is not None:
+            return await self._retain_entry_used(operation, receiver)
         requests = self._requests
         task = self._loop.create_task(operation)
         requests.add(task)
@@ -573,6 +622,87 @@ class NativePaperExecution:
         else:
             requests.discard(task)
             return result
+
+    async def _retain_entry_used[T](
+        self, operation: Coroutine[object, object, T], receiver: EntryUsedReceiver[object]
+    ) -> T:
+        # This is the existing request Task creation point, BEFORE admission.
+        # There is no child Task around a prepared loan or repository commit.
+        requests = self._requests
+        financial: asyncio.Future[T] = self._loop.create_future()
+        financial.add_done_callback(observe_financial)
+        cell = EntryUsedCell(financial, receiver, self._clock, self._record_entry_used_completion)
+        task = self._loop.create_task(run_entry_used_request(operation, cell))
+        requests.add(task)
+        task.add_done_callback(
+            lambda done: observe_entry_used_task(
+                done, cell, requests, operation, self._record_entry_used_debt
+            )
+        )
+        try:
+            result = await asyncio.shield(financial)
+        except asyncio.CancelledError:
+            # The SAME request/cell owns financial and auxiliary completion.
+            raise
+        except BaseException:
+            cell.observed = True
+            if task.done():
+                requests.discard(task)
+            raise
+        else:
+            cell.observed = True
+            if task.done():
+                requests.discard(task)
+            return result
+
+    @property
+    def entry_used_replay_needed(self) -> EntryUsedReplayNeeded | None:
+        """Detached recovery DATA, never readiness or a CoreAudit acknowledgment."""
+        return self._entry_used_replay_needed
+
+    def entry_used_generation_snapshot(self) -> EntryUsedGenerationSnapshot:
+        self._current()
+        frontier = self._entry_used_replay_needed
+        if frontier is None:
+            raise EntryUsedUnavailableError("ENTRY_USED_RECOVERY_NOT_CONFIGURED")
+        return frontier.generation
+
+    def clear_entry_used_replay(
+        self,
+        snapshot: EntryUsedGenerationSnapshot,
+        *,
+        page: EntryUsedSourcePage,
+        progress: EntryUsedCoreProgressPort | None,
+        paper_ack: tuple[int, int] | None,
+    ) -> EntryUsedRecoveryCut:
+        self._current()
+        frontier = self._entry_used_replay_needed
+        if frontier is None:
+            raise EntryUsedUnavailableError("ENTRY_USED_RECOVERY_NOT_CONFIGURED")
+        cut = joined_entry_used_recovery_cut(
+            frontier.generation, snapshot, page=page, progress=progress, paper_ack=paper_ack
+        )
+        self._entry_used_replay_needed = replace(
+            frontier, last_error=None, full_replay_needed=False, last_clear=cut
+        )
+        return cut
+
+    def _record_entry_used_completion(self) -> None:
+        # This remains live during retirement of the SAME retained request; a
+        # close cannot erase a physical ENTRY's completed recovery obligation.
+        frontier = self._entry_used_replay_needed
+        if frontier is not None:
+            generation = replace(frontier.generation, revision=frontier.generation.revision + 1)
+            self._entry_used_replay_needed = replace(
+                frontier, generation=generation, full_replay_needed=True
+            )
+
+    def _record_entry_used_debt(self, error: BaseException) -> None:
+        frontier = self._entry_used_replay_needed
+        if frontier is not None:
+            self._entry_used_replay_needed = replace(
+                frontier, last_error=error, full_replay_needed=True
+            )
 
     async def submit(self, intent: TradeIntent, *, deadline_ns: int) -> ExecutionReport:
         self._admit(intent, deadline_ns)
@@ -695,7 +825,18 @@ class NativePaperExecution:
             outcomes = await asyncio.gather(
                 *(asyncio.shield(task) for task in tasks), return_exceptions=True
             )
-            errors.extend(value for value in outcomes if isinstance(value, BaseException))
+            for value in outcomes:
+                if isinstance(value, EntryUsedCell):
+                    # Idempotent original receiver replay uses the SAME deadline;
+                    # only its actual receipt permits releasing this cell.
+                    if value.debt and not value.observed:
+                        await value.deliver()
+                    errors.extend(value.errors)
+                    debt_error = value.retry_error or value.error
+                    if debt_error is not None:
+                        self._record_entry_used_debt(debt_error)
+                elif isinstance(value, BaseException):
+                    errors.append(value)
         # A request observer can finish while its Source still owns a retained
         # MARKET/receiver child. Drain the physical owner even with no request
         # Tasks left in this facade.
@@ -707,6 +848,13 @@ class NativePaperExecution:
                     "PAPER execution physical retirement held", [*errors, failure]
                 ) from None
             raise
+        frontier = self._entry_used_replay_needed
+        if (
+            frontier is not None
+            and frontier.last_error is not None
+            and all(frontier.last_error is not error for error in errors)
+        ):
+            errors.append(frontier.last_error)
         requests.clear()
         self._admission.close()
         self._settings.close()

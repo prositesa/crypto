@@ -116,8 +116,22 @@ class _DeadlineOutbox(Outbox):
         return self._call(lambda: self._source.read(after=after, limit=limit))
 
     def acknowledge(
-        self, consumer: str, *, through: int, expected_revision: int | None
+        self,
+        consumer: str,
+        *,
+        through: int,
+        expected_revision: int | None,
+        before_commit: Callable[[], None] | None = None,
     ) -> tuple[int, int]:
+        if before_commit is not None:
+            return self._call(
+                lambda: self._source.acknowledge(
+                    consumer,
+                    through=through,
+                    expected_revision=expected_revision,
+                    before_commit=before_commit,
+                )
+            )
         return self._call(
             lambda: self._source.acknowledge(
                 consumer, through=through, expected_revision=expected_revision

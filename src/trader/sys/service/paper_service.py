@@ -61,7 +61,16 @@ if TYPE_CHECKING:
     from trader.risk.clock_source import OwnedClockConfig
     from trader.risk.inputs import AuthoritySource
     from trader.risk.native_paper import NativeQuoteInputs
+    from trader.store.repos.paper_entry_used import EntryUsedSourcePage
     from trader.sys.service.paper_clock import NativePaperClockBundle
+    from trader.sys.service.paper_entry_recovery import NativePaperEntryUsed
+    from trader.sys.service.paper_entry_used import (
+        EntryUsedCoreProgressPort,
+        EntryUsedGenerationSnapshot,
+        EntryUsedReceiver,
+        EntryUsedRecoveryCut,
+        EntryUsedReplayNeeded,
+    )
     from trader.sys.service.paper_execution import NativePaperExecution
     from trader.sys.service.paper_runtime import NativePaperRuntime
     from trader.sys.service.tool_intake import ToolSubmission
@@ -93,6 +102,8 @@ class _Inputs:
     loop: asyncio.AbstractEventLoop
     ai_health: AiHealthPort
     authorities: AuthoritySource | None
+    entry_used_receiver: EntryUsedReceiver[object] | None = None
+    entry_used: NativePaperEntryUsed | None = None
 
 
 def _transport_current(transport: HttpTransport, clock: SystemClock) -> None:
@@ -156,6 +167,8 @@ class NativePaperService:
         keys: tuple[InstrumentKey, ...],
         ai_health: AiHealthPort | None = None,
         authorities: AuthoritySource | None = None,
+        entry_used_receiver: EntryUsedReceiver[object] | None = None,
+        entry_used: NativePaperEntryUsed | None = None,
     ) -> None:
         if (
             type(settings) is not Settings
@@ -180,6 +193,16 @@ class NativePaperService:
         clock = store.clock
         if type(clock) is not SystemClock:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_ORIGINAL_INPUTS_REQUIRED")
+        if entry_used is not None:
+            if entry_used_receiver is not None:
+                raise NativePaperServiceUnavailableError(
+                    "PAPER_SERVICE_ONE_ENTRY_USED_RECEIVER_REQUIRED"
+                )
+            if entry_used.core is not store._core_owner():  # noqa: SLF001 -- Pure SAME opened Core Writer metadata, never the blocking core_writer getter.
+                raise NativePaperServiceUnavailableError(
+                    "PAPER_SERVICE_SAME_ENTRY_USED_CORE_REQUIRED"
+                )
+            entry_used_receiver = entry_used.receiver
         self._inputs = _Inputs(
             settings,
             store,
@@ -191,6 +214,8 @@ class NativePaperService:
             asyncio.get_running_loop(),
             UnknownAiHealth() if ai_health is None else ai_health,
             authorities,
+            entry_used_receiver,
+            entry_used,
         )
         self._configuration = _borrowed_configuration(self._inputs)
         self._report_wait = settings.get(EXEC_REPORT_WAIT_MS)
@@ -216,6 +241,7 @@ class NativePaperService:
         self._retirement: asyncio.Task[None] | None = None
         self._closed = False
         self._preparation_deadline: int | None = None
+        self._entry_used_deadline: int | None = None
         self._runtime_job: object | None = None
 
     def _current(self) -> _Inputs:
@@ -350,10 +376,12 @@ class NativePaperService:
         self._current()
         if activated.availability is not PaperConfigAvailability.ACTIVE:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_CONFIGURATION_HELD")
+        await _recover_entry_used(self)
+        self._current()
         _publish_service_inputs(self)
         return runtime
 
-    async def start(self) -> NativePaperRuntime | None:
+    async def start(self, *, deadline_ns: int | None = None) -> NativePaperRuntime | None:
         """Observe one retained owner; None never means READY or another constructor."""
         self._current()
         task = self._startup
@@ -365,6 +393,13 @@ class NativePaperService:
             and task.result() is None
         )
         if task is None or observe_pending:
+            if self._inputs.entry_used is not None and self._entry_used_deadline is None:
+                now = self._inputs.clock.monotonic_ns()
+                if type(deadline_ns) is not int or deadline_ns <= now:
+                    raise NativePaperServiceUnavailableError(
+                        "PAPER_SERVICE_ENTRY_USED_ORIGINAL_H_REQUIRED"
+                    )
+                self._entry_used_deadline = deadline_ns
             task = asyncio.create_task(self._start())
             task.add_done_callback(_observed)
             self._startup = task
@@ -426,6 +461,26 @@ class NativePaperService:
             return None
         return owner.state()
 
+    @property
+    def entry_used_replay_needed(self) -> EntryUsedReplayNeeded | None:
+        """SAME active actor's recovery DATA; absence/disablement is no Core FULL proof."""
+        return _required_service_execution(self).entry_used_replay_needed
+
+    def entry_used_generation_snapshot(self) -> EntryUsedGenerationSnapshot:
+        return _required_service_execution(self).entry_used_generation_snapshot()
+
+    def clear_entry_used_replay(
+        self,
+        snapshot: EntryUsedGenerationSnapshot,
+        *,
+        page: EntryUsedSourcePage,
+        progress: EntryUsedCoreProgressPort | None,
+        paper_ack: tuple[int, int] | None,
+    ) -> EntryUsedRecoveryCut:
+        return _required_service_execution(self).clear_entry_used_replay(
+            snapshot, page=page, progress=progress, paper_ack=paper_ack
+        )
+
     async def start_execution(self) -> None:
         """Start the SAME native Hub and actual paired MARKET before admission."""
         owner = _required_service_execution(self)
@@ -479,6 +534,7 @@ class NativePaperService:
         except BaseException as failure:  # noqa: BLE001 -- Retire the real preparation even when its result failed.
             errors.append(failure)
         await self._preparation.reap()
+        await _quiesce_entry_used(self, errors)
         await _close_service_execution(self, errors)
         quotes = await _quiesce_service_preview_inputs(self)
         if self._financial is not None:
@@ -520,10 +576,36 @@ class NativePaperService:
         if asyncio.get_running_loop() is not inputs.loop:
             raise NativePaperServiceUnavailableError("PAPER_SERVICE_LOOP_CHANGED")
         self._closed = True
+        if inputs.entry_used is not None:
+            inputs.entry_used.stop()
         if self._retirement is None:
             self._retirement = asyncio.create_task(self._close())
             self._retirement.add_done_callback(_observed)
         await asyncio.shield(self._retirement)
+
+
+async def _recover_entry_used(owner: NativePaperService) -> None:
+    pipeline = owner._inputs.entry_used  # noqa: SLF001 -- Original startup owns its configured metadata borrower.
+    if pipeline is None:
+        return
+    deadline = owner._entry_used_deadline  # noqa: SLF001 -- The caller's SAME immutable operation H.
+    if deadline is None:
+        raise NativePaperServiceUnavailableError("PAPER_SERVICE_ENTRY_USED_ORIGINAL_H_REQUIRED")
+    try:
+        await pipeline.recover(deadline_ns=deadline)
+    except Exception as failure:  # noqa: BLE001 -- Auxiliary debt never changes the financial result.
+        pipeline.record_error(failure)
+
+
+async def _quiesce_entry_used(owner: NativePaperService, errors: list[BaseException]) -> None:
+    pipeline = owner._inputs.entry_used  # noqa: SLF001 -- Retire before original actor/Source/Store borrowers.
+    if pipeline is None:
+        return
+    try:
+        await pipeline.quiesce()
+    except BaseException as failure:
+        errors.append(failure)
+        raise BaseExceptionGroup("PAPER ENTRY recovery retirement unconfirmed", errors) from failure
 
 
 async def _quiesce_service_preview_inputs(owner: NativePaperService) -> NativeQuoteInputs | None:
@@ -569,8 +651,20 @@ def _service_quote_inputs(
         )
     )
     require_native_paper_inputs(preview, runtime, quotes)
-    execution = paper_execution.NativePaperExecution(runtime, preview, clock, financial, market.hub)
+    execution = paper_execution.NativePaperExecution(
+        runtime,
+        preview,
+        clock,
+        financial,
+        market.hub,
+        entry_used_receiver=inputs.entry_used_receiver,
+    )
     owner._staged_inputs = (quotes, preview, execution)  # noqa: SLF001 -- Private until S9 and activation finish.
+    if inputs.entry_used is not None:
+        paper = runtime._paper  # noqa: SLF001 -- SAME original runtime owns paper.db; no new repository/Writer.
+        if paper is None:
+            raise NativePaperServiceUnavailableError("PAPER_SERVICE_ENTRY_USED_SOURCE_REQUIRED")
+        inputs.entry_used.bind(execution, paper)
     return runtime
 
 

@@ -8,11 +8,12 @@ from __future__ import annotations
 
 # ruff: noqa: SLF001 -- Preserve the Store caller's original read lease, never replace it.
 import asyncio
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from hashlib import sha256
 from typing import TYPE_CHECKING, Final
 
-from trader.store.audit_db import AuditContext, AuditIntegrityError, AuditLog
+from trader.store.audit_db import AuditContext, AuditHead, AuditIntegrityError, AuditLog
 from trader.store.migrate import require_full
 from trader.store.repos.base import RepositoryConflictError, RepositoryError
 from trader_domain.canonical_json import canonical_bytes, loads_strict
@@ -25,9 +26,10 @@ from trader_domain.risk_records import RiskCheckRecord, canonical_json
 from trader_domain.risk_verdict import ApprovedOrderIntent, RiskVerdict
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Iterator
 
     from trader.store.connection import WriterConnection
+    from trader.store.repos.events import OutboxEvent
     from trader.store.writer_thread import WriterThread
     from trader_domain.risk_intent import TradeIntent
 
@@ -47,6 +49,171 @@ class StoredEntryUsed:
     audit_sequence: int
     audit_record_hash: str
     recorded_utc_ns: int
+
+
+_SOURCE_ACTION: Final = "LEARN_ENTRY_SOURCE_ADVANCED"
+_SOURCE_FORMAT: Final = "learn-entry-source.v1"
+
+
+@dataclass(frozen=True, slots=True)
+class EntrySourceAnchor:
+    """Original PAPER outbox coordinates, never Core Audit coordinates."""
+
+    sequence: int
+    event_id: str
+    kind: str
+    audit_sequence: int
+
+    def document(self) -> dict[str, object]:
+        return {
+            "sequence": self.sequence,
+            "event_id": self.event_id,
+            "kind": self.kind,
+            "audit_sequence": self.audit_sequence,
+        }
+
+
+@dataclass(frozen=True, slots=True)
+class EntrySourceHole:
+    event: EntrySourceAnchor
+    reason: str
+    risk_record_hash: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class EntrySourceReceipt:
+    event: EntrySourceAnchor
+    paper_risk_audit_sequence: int
+    entry: StoredEntryUsed
+
+
+@dataclass(frozen=True, slots=True)
+class StoredEntrySourceProgress:
+    source_path: str
+    previous: AuditHead | None
+    after: EntrySourceAnchor | None
+    captured_head: EntrySourceAnchor | None
+    through: EntrySourceAnchor | None
+    held: EntrySourceHole | None
+    entries: tuple[EntrySourceReceipt, ...]
+    request_sha256: str
+    audit: AuditHead
+    recorded_utc_ns: int
+    progress_json: bytes
+
+    @property
+    def through_sequence(self) -> int:
+        return 0 if self.through is None else self.through.sequence
+
+    @property
+    def exhausted(self) -> bool:
+        """Only this captured physical PAPER prefix; never future completeness or an ACK."""
+        head = 0 if self.captured_head is None else self.captured_head.sequence
+        return self.held is None and self.through_sequence == head
+
+
+def _source_hash(value: object) -> str:
+    if (
+        type(value) is not str
+        or len(value) != sha256().digest_size * 2
+        or any(c not in "0123456789abcdef" for c in value)
+    ):
+        raise AuditIntegrityError("ENTRY_SOURCE_HASH_REQUIRED")
+    return value
+
+
+def _source_positive(value: object) -> int:
+    if type(value) is not int or not 1 <= value <= INT64_MAX:
+        raise AuditIntegrityError("ENTRY_SOURCE_POSITIVE_COORDINATE_REQUIRED")
+    return value
+
+
+def entry_source_anchor(event: OutboxEvent | None) -> EntrySourceAnchor | None:
+    """Project the actual borrowed event; do not decode another PAPER row grammar."""
+    if event is None:
+        return None
+    if type(event.kind) is not str or not event.kind:
+        raise RepositoryError("ENTRY_SOURCE_EVENT_KIND_REQUIRED")
+    return EntrySourceAnchor(
+        _source_positive(event.sequence),
+        _source_hash(event.event_id),
+        event.kind,
+        _source_positive(event.audit_sequence),
+    )
+
+
+def _source_anchor(value: object) -> EntrySourceAnchor | None:
+    if value is None:
+        return None
+    if type(value) is not dict or set(value) != {"sequence", "event_id", "kind", "audit_sequence"}:
+        raise AuditIntegrityError("ENTRY_SOURCE_CORE_ANCHOR_CHANGED")
+    kind = value["kind"]
+    if type(kind) is not str or not kind:
+        raise AuditIntegrityError("ENTRY_SOURCE_EVENT_KIND_REQUIRED")
+    return EntrySourceAnchor(
+        _source_positive(value["sequence"]),
+        _source_hash(value["event_id"]),
+        kind,
+        _source_positive(value["audit_sequence"]),
+    )
+
+
+def _source_hole(value: object) -> EntrySourceHole | None:
+    if value is None:
+        return None
+    if type(value) is not dict or set(value) != {"event", "reason", "risk_record_hash"}:
+        raise AuditIntegrityError("ENTRY_SOURCE_HELD_DOCUMENT_CHANGED")
+    event, reason, risk_hash = (
+        _source_anchor(value["event"]),
+        value["reason"],
+        value["risk_record_hash"],
+    )
+    if event is None or type(reason) is not str or not reason:
+        raise AuditIntegrityError("ENTRY_SOURCE_HELD_ORIGINAL_REQUIRED")
+    return EntrySourceHole(event, reason, None if risk_hash is None else _source_hash(risk_hash))
+
+
+def _source_ref(value: object) -> AuditHead | None:
+    if value is None:
+        return None
+    if type(value) is not dict or set(value) != {"database_name", "sequence", "row_hash"}:
+        raise AuditIntegrityError("ENTRY_SOURCE_CORE_REFERENCE_CHANGED")
+    if value["database_name"] != "core.db":
+        raise AuditIntegrityError("ENTRY_SOURCE_CORE_DATABASE_REQUIRED")
+    return AuditHead(
+        "core.db", _source_positive(value["sequence"]), _source_hash(value["row_hash"])
+    )
+
+
+def _ref_document(value: AuditHead | None) -> dict[str, object] | None:
+    if value is None:
+        return None
+    return {
+        "database_name": value.database_name,
+        "sequence": value.sequence,
+        "row_hash": value.row_hash,
+    }
+
+
+def _anchor_document(value: EntrySourceAnchor | None) -> dict[str, object] | None:
+    return None if value is None else value.document()
+
+
+def _source_order(
+    after: EntrySourceAnchor | None,
+    head: EntrySourceAnchor | None,
+    through: EntrySourceAnchor | None,
+    held: EntrySourceHole | None,
+) -> None:
+    first, last, position = (
+        0 if after is None else after.sequence,
+        0 if head is None else head.sequence,
+        0 if through is None else through.sequence,
+    )
+    if not first <= position <= last or (position == first and through != after):
+        raise AuditIntegrityError("ENTRY_SOURCE_PREFIX_ORDER_CHANGED")
+    if held is not None and (held.event.sequence != position + 1 or held.event.sequence > last):
+        raise AuditIntegrityError("ENTRY_SOURCE_FIRST_HOLE_CHANGED")
 
 
 @dataclass(frozen=True, slots=True)
@@ -427,3 +594,309 @@ class LearnEntryRepository:
                     "ENTRY used cancellation and Store failure", [cancelled, error]
                 ) from None
             raise
+
+    def _source_path(self, value: str) -> str:
+        if (
+            type(value) is not str
+            or not value
+            or len(value.encode("utf-8")) > self.max_source_bytes
+        ):
+            raise RepositoryError("ENTRY_SOURCE_DATABASE_PATH_REQUIRED")
+        return value
+
+    @contextmanager
+    def _source_budget(
+        self, writer: WriterConnection, deadline_ns: int, *, completed: bool = False
+    ) -> Iterator[Callable[[], None] | None]:
+        _horizon(deadline_ns)
+        active = writer._active_read_budget() is not None
+        if completed and self.clock.monotonic_ns() >= deadline_ns:
+            with nullcontext():
+                yield writer.check_read_budget if active else None
+            return
+
+        def check() -> None:
+            self._deadline(deadline_ns)
+
+        budget = writer.narrow_read_budget(check) if active else writer.read_budget(check)
+        with budget:
+            yield writer.check_read_budget
+
+    def _source_progress_row(
+        self, writer: WriterConnection, sequence: int, *, check: Callable[[], None] | None
+    ) -> StoredEntrySourceProgress:
+        metadata = writer.query(
+            "SELECT action,input_ref,database_name,row_hash,ts_utc_ns,payload_hash,"
+            "typeof(payload_json),length(CAST(payload_json AS BLOB)) FROM audit_log WHERE seq=?",
+            (sequence,),
+        )
+        if len(metadata) != 1:
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_PROGRESS_UNAVAILABLE")
+        action, source, database, row_hash, recorded, digest, kind, size = metadata[0]
+        if (
+            action != _SOURCE_ACTION
+            or type(source) is not str
+            or database != "core.db"
+            or type(row_hash) is not str
+            or type(recorded) is not int
+            or recorded < 0
+            or type(digest) is not str
+            or kind != "text"
+            or type(size) is not int
+            or not 0 < size <= self.max_source_bytes
+        ):
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_PROGRESS_METADATA_CHANGED")
+        text = writer.query("SELECT payload_json FROM audit_log WHERE seq=?", (sequence,))[0][0]
+        if type(text) is not str:
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_PROGRESS_BYTES_REQUIRED")
+        raw = text.encode("ascii")
+        document = loads_strict(raw)
+        fields = {
+            "format",
+            "source_path",
+            "previous",
+            "after",
+            "captured_head",
+            "through",
+            "held",
+            "entries",
+            "request_sha256",
+        }
+        if (
+            type(document) is not dict
+            or set(document) != fields
+            or canonical_bytes(document) != raw
+            or sha256(raw).hexdigest() != digest
+            or document["format"] != _SOURCE_FORMAT
+            or document["source_path"] != source
+        ):
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_PROGRESS_DOCUMENT_CHANGED")
+        previous = _source_ref(document["previous"])
+        if previous is not None and previous.sequence >= sequence:
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_PARENT_ORDER_CHANGED")
+        after, head, through = (
+            _source_anchor(document[name]) for name in ("after", "captured_head", "through")
+        )
+        held = _source_hole(document["held"])
+        _source_order(after, head, through, held)
+        entries = self._source_progress_entries(
+            writer,
+            document["entries"],
+            after=after,
+            through=through,
+            sequence=sequence,
+            check=check,
+        )
+        if check is not None:
+            check()
+        return StoredEntrySourceProgress(
+            source,
+            previous,
+            after,
+            head,
+            through,
+            held,
+            tuple(entries),
+            _source_hash(document["request_sha256"]),
+            AuditHead("core.db", sequence, row_hash),
+            recorded,
+            raw,
+        )
+
+    def _source_progress_entries(
+        self,
+        writer: WriterConnection,
+        items: object,
+        *,
+        after: EntrySourceAnchor | None,
+        through: EntrySourceAnchor | None,
+        sequence: int,
+        check: Callable[[], None] | None,
+    ) -> tuple[EntrySourceReceipt, ...]:
+        if type(items) is not list:
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_RECEIPTS_REQUIRED")
+        entries = []
+        prior = 0 if after is None else after.sequence
+        for item in items:
+            if check is not None:
+                check()
+            if type(item) is not dict or set(item) != {
+                "event",
+                "paper_risk_audit_sequence",
+                "entry_audit_sequence",
+                "entry_audit_hash",
+                "source_sha256",
+                "risk_record_hash",
+            }:
+                raise AuditIntegrityError("ENTRY_SOURCE_CORE_RECEIPT_CHANGED")
+            event = _source_anchor(item["event"])
+            entry = self._stored(
+                writer, _source_positive(item["entry_audit_sequence"]), check=check
+            )
+            risk_sequence = _source_positive(item["paper_risk_audit_sequence"])
+            if (
+                event is None
+                or through is None
+                or not prior < event.sequence <= through.sequence
+                or risk_sequence >= event.audit_sequence
+                or entry is None
+                or entry.audit_sequence >= sequence
+                or entry.audit_record_hash != item["entry_audit_hash"]
+                or entry.source_sha256 != item["source_sha256"]
+                or entry.risk_record_hash != item["risk_record_hash"]
+            ):
+                raise AuditIntegrityError("ENTRY_SOURCE_ORIGINAL_CORE_RECEIPT_MISMATCH")
+            entries.append(EntrySourceReceipt(event, risk_sequence, entry))
+            prior = event.sequence
+        return tuple(entries)
+
+    def source_progress_pending(
+        self, writer: WriterConnection, *, source_path: str, deadline_ns: int
+    ) -> StoredEntrySourceProgress | None:
+        self._owned(writer)
+        source_path = self._source_path(source_path)
+        with self._source_budget(writer, deadline_ns) as check:
+            self._audit_bound(writer)
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            rows = writer.query(
+                "SELECT seq FROM audit_log WHERE action=? AND input_ref=? "
+                "ORDER BY seq DESC LIMIT 1",
+                (_SOURCE_ACTION, source_path),
+            )
+            return (
+                None
+                if not rows
+                else self._source_progress_row(writer, _source_positive(rows[0][0]), check=check)
+            )
+
+    async def source_progress(
+        self, *, source_path: str, deadline_ns: int
+    ) -> StoredEntrySourceProgress | None:
+        result = await self._run(
+            lambda writer: self.source_progress_pending(
+                writer, source_path=source_path, deadline_ns=deadline_ns
+            )
+        )
+        self._deadline(deadline_ns)
+        return result
+
+    def source_completed_pending(
+        self, writer: WriterConnection, *, source_path: str, request_sha256: str, deadline_ns: int
+    ) -> StoredEntrySourceProgress | None:
+        self._owned(writer)
+        source_path = self._source_path(source_path)
+        request_sha256 = _source_hash(request_sha256)
+        with self._source_budget(writer, deadline_ns, completed=True) as check:
+            self._audit_bound(writer)
+            AuditLog(writer, self.clock, abort_check=check).verify_new()
+            rows = writer.query(
+                "SELECT seq FROM audit_log WHERE action=? AND input_ref=? "
+                "AND json_extract(payload_json,'$.request_sha256')=? ORDER BY seq LIMIT 2",
+                (_SOURCE_ACTION, source_path, request_sha256),
+            )
+            if len(rows) > 1:
+                raise AuditIntegrityError("ENTRY_SOURCE_CORE_REQUEST_REPEATED")
+            return (
+                None
+                if not rows
+                else self._source_progress_row(writer, _source_positive(rows[0][0]), check=check)
+            )
+
+    def advance_source_pending(  # noqa: PLR0913 -- Exact native source anchors, Core CAS and receipts in one FULL.
+        self,
+        writer: WriterConnection,
+        *,
+        source_path: str,
+        expected: AuditHead | None,
+        request_sha256: str,
+        after: EntrySourceAnchor | None,
+        captured_head: EntrySourceAnchor | None,
+        through: EntrySourceAnchor | None,
+        held: EntrySourceHole | None,
+        entries: tuple[EntrySourceReceipt, ...],
+        deadline_ns: int,
+    ) -> StoredEntrySourceProgress:
+        self._owned(writer)
+        if not writer.transaction_active:
+            raise RepositoryError("ENTRY_SOURCE_CALLER_FULL_REQUIRED")
+        self._deadline(deadline_ns)
+        source_path = self._source_path(source_path)
+        request_sha256 = _source_hash(request_sha256)
+        current = self.source_progress_pending(
+            writer, source_path=source_path, deadline_ns=deadline_ns
+        )
+        actual = None if current is None else current.audit
+        if actual != expected:
+            raise RepositoryConflictError("ENTRY_SOURCE_CORE_PROGRESS_CAS_LOST")
+        if after != (None if current is None else current.through):
+            raise RepositoryConflictError("ENTRY_SOURCE_ORIGINAL_AFTER_ANCHOR_CHANGED")
+        _source_order(after, captured_head, through, held)
+        records = []
+        prior = 0 if after is None else after.sequence
+        with self._source_budget(writer, deadline_ns) as check:
+            for item in entries:
+                if check is not None:
+                    check()
+                original = self._stored(writer, item.entry.audit_sequence, check=check)
+                if (
+                    through is None
+                    or not prior < item.event.sequence <= through.sequence
+                    or not 0 < item.paper_risk_audit_sequence < item.event.audit_sequence
+                    or original is None
+                    or original != item.entry
+                ):
+                    raise AuditIntegrityError("ENTRY_SOURCE_ORIGINAL_ENTRY_RECEIPT_REQUIRED")
+                records.append(
+                    {
+                        "event": item.event.document(),
+                        "paper_risk_audit_sequence": item.paper_risk_audit_sequence,
+                        "entry_audit_sequence": original.audit_sequence,
+                        "entry_audit_hash": original.audit_record_hash,
+                        "source_sha256": original.source_sha256,
+                        "risk_record_hash": original.risk_record_hash,
+                    }
+                )
+                prior = item.event.sequence
+        document = {
+            "format": _SOURCE_FORMAT,
+            "source_path": source_path,
+            "previous": _ref_document(expected),
+            "after": _anchor_document(after),
+            "captured_head": _anchor_document(captured_head),
+            "through": _anchor_document(through),
+            "held": None
+            if held is None
+            else {
+                "event": held.event.document(),
+                "reason": held.reason,
+                "risk_record_hash": held.risk_record_hash,
+            },
+            "entries": records,
+            "request_sha256": request_sha256,
+        }
+        raw = canonical_bytes(document)
+        if len(raw) > self.max_source_bytes:
+            raise RepositoryError("ENTRY_SOURCE_PROGRESS_ALLOCATION_LIMIT")
+        self._deadline(deadline_ns)
+        audit = AuditLog(writer, self.clock).append_pending(
+            _SOURCE_ACTION, document, _CONTEXT, input_ref=source_path
+        )
+        timestamp = writer.query("SELECT ts_utc_ns FROM audit_log WHERE seq=?", (audit.sequence,))[
+            0
+        ][0]
+        if type(timestamp) is not int:
+            raise AuditIntegrityError("ENTRY_SOURCE_CORE_TIMESTAMP_REQUIRED")
+        self._deadline(deadline_ns)
+        return StoredEntrySourceProgress(
+            source_path,
+            expected,
+            after,
+            captured_head,
+            through,
+            held,
+            entries,
+            request_sha256,
+            audit,
+            timestamp,
+            raw,
+        )

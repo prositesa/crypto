@@ -33,7 +33,7 @@ if TYPE_CHECKING:
 pytestmark = pytest.mark.skipif(
     sys.platform != "linux", reason="actual Linux package/HTTP mechanics"
 )
-_MANIFEST_SHA = "a2cf63bd0e7abdf821e14b9b13d0131759ffa7fa365d3e2bd8803ec95c211468"
+_MANIFEST_SHA = "2a59e97a977b46694fc4c16fbece92617a5e0aeac9dd3fe307c043de18f92ced"
 _PAYLOAD_COUNT = 26
 _WAIT_S = FUNCTIONAL_JOURNAL_WAIT_MS / 1_000
 
@@ -44,7 +44,7 @@ def _dist() -> Path:
 
 @pytest.fixture
 def installed_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
-    """Stage exact public source bytes; only the module's package-location DATA changes."""
+    """Stage public/private source bytes; only package-location DATA changes."""
     original = Path(assets.__file__).parent / "static"
     package = tmp_path / "installed-package-DATA" / "trader_dash"
     legacy = package / "static"
@@ -58,6 +58,13 @@ def installed_bundle(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         target = bundle.joinpath(*spec.relative)
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(_dist().joinpath(*spec.relative).read_bytes())
+    private = package / "private"
+    private.mkdir()
+    library = (original.parent / "private" / "library.json").read_bytes()
+    assert sha256(library).hexdigest() == (
+        "23f95d4a744fa8839a221fd29596273d1b7efdb6828008f60a23d01f13036c3f"
+    )
+    (private / "library.json").write_bytes(library)
     monkeypatch.setattr(assets, "__file__", str(package / "assets.py"))
     return bundle
 

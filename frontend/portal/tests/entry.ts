@@ -7,7 +7,7 @@ export { accountQuery, accountQueryHash, accountPath, decodeAccount, accountObse
 export { learningQuery, learningPath, decodeLearning } from "../src/learning";
 export { recoveryQuery, recoveryPath, decodeRecovery } from "../src/recovery";
 export { systemStatusPath, decodeSystemStatus } from "../src/system_status";
-export { libraryQuery, libraryFilters, libraryFreshQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError } from "../src/library";
+export { libraryQuery, libraryFilters, libraryFreshQuery, libraryHistoryQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError } from "../src/library";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server.browser";
 import { LearningSourceValue } from "../src/LearningPanel";

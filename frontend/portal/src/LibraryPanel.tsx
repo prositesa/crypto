@@ -3,7 +3,7 @@ import { PortalReadError } from "./api";
 import type { PortalReadClient, ReadError } from "./api";
 import { dictionary } from "./i18n";
 import type { Locale } from "./i18n";
-import { LIBRARY_VERDICTS, libraryFilters, libraryFreshQuery, libraryQuery, libraryReferenceQuery, libraryRowId } from "./library";
+import { LIBRARY_VERDICTS, libraryFilters, libraryFreshQuery, libraryHistoryQuery, libraryQuery, libraryReferenceQuery, libraryRowId } from "./library";
 import type { LibraryCard, LibraryFilters, LibraryMethod, LibraryPage, LibraryQuery, LibraryResource, LibraryVerdict } from "./library";
 import { strip_untrusted } from "./untrusted_text";
 
@@ -115,7 +115,7 @@ export function LibraryPanel({ client, locale, available }: { client: PortalRead
       <div className="table-controls"><label>{t.libraryResource}<select value={form.resource} disabled={loading} onChange={event => setForm(previous => ({ ...initial(), resource: event.target.value === "methods" ? "methods" : "cards", q: previous.q }))}><option value="cards">{t.libraryCards}</option><option value="methods">{t.libraryMethods}</option></select></label>{field("q", t.librarySearch)}{field("id", t.libraryId)}<label>{t.libraryLimitLabel}<input type="number" min="1" max="128" step="1" value={limit} disabled={loading} onChange={event => setLimit(event.target.value)} /></label></div>
       <details className="library-filter-controls"><summary>{t.libraryCapturedFilters} · {t.libraryOptional}</summary><div className="table-controls">{field("kind", t.libraryKind)}<label>{t.libraryVerdict}<select value={form.verdict} disabled={loading} onChange={event => setForm(previous => ({ ...previous, verdict: event.target.value as LibraryVerdict | "" }))}><option value="">{t.all}</option>{LIBRARY_VERDICTS.map(verdict => <option key={verdict} value={verdict}>{verdict}</option>)}</select></label>{field("evidence_quality", t.libraryEvidence)}{form.resource === "cards" ? <>{field("batch", t.libraryBatch)}{field("document", t.libraryDocument)}</> : <>{field("family", t.libraryFamily)}{field("subfamily", t.librarySubfamily)}</>}</div></details>
       <div className="table-controls"><button type="submit" disabled={!available || loading}>{t.libraryRead}</button><button type="button" disabled={!available || loading} onClick={fresh}>{t.libraryFreshRead}</button>{loading && <button type="button" onClick={cancel}>{t.libraryCancel}</button>}
-        <button type="button" disabled={!available || loading || !bound || history.length === 0} onClick={() => { const query = history.at(-1); if (query) void read(query, history.slice(0, -1)); }}>{t.previous}</button>
+        <button type="button" disabled={!available || loading || !bound || history.length === 0} onClick={() => { const query = history.at(-1); if (query && page) void read(libraryHistoryQuery(page, query), history.slice(0, -1)); }}>{t.previous}</button>
         <button type="button" disabled={!available || loading || !bound || page?.next === null || page === null} onClick={() => { if (page?.next && current) void read(libraryQuery(page.resource, page.filters, current.limit, page.version, page.next.cursor), [...history, page.request]); }}>{t.libraryContinue}</button>
         <button type="button" disabled={!available || loading || !bound || page === null} onClick={() => { if (page && current) void read(libraryQuery(page.resource, page.filters, current.limit, page.version, page.request.cursor), history); }}>{t.libraryRetryPage}</button>
       </div>

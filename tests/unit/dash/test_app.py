@@ -31,17 +31,19 @@ if TYPE_CHECKING:
 
     from starlette.types import Message
 
+    from trader_dash.portal_library import PortalLibrary
+
 
 pytestmark = pytest.mark.skipif(sys.platform != "linux", reason="actual ordinary-UID Linux DATA")
 
 
-def resource_runtime(value: HTTPData) -> app._Runtime:
+def resource_runtime(value: HTTPData, *, catalogue: PortalLibrary | None = None) -> app._Runtime:
     """Resource phase DATA only: never call/bypass production PairUnix start."""
     runtime = app._Runtime(value.native.path)
     runtime._custody = value.custody
     runtime._client = value.native.client
     runtime._pair = PortalPairingServer(value.custody)
-    runtime._http = app._HTTP(value.security, value.native.client)
+    runtime._http = app._HTTP(value.security, value.native.client, catalogue=catalogue)
     runtime._seal(value.security)
     assert not runtime._pair._started
     return runtime

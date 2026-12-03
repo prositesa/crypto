@@ -10,7 +10,7 @@ import { learningSourceMarkup } from "../.build/contracts.mjs";
 import { recoveryQuery, recoveryPath, decodeRecovery, recoverySourceMarkup } from "../.build/contracts.mjs";
 import { latestDiscussion, discussionMarkup } from "../.build/contracts.mjs";
 import { systemStatusPath, decodeSystemStatus, systemStatusMarkup, systemStatusPanelMarkup } from "../.build/contracts.mjs";
-import { libraryQuery, libraryFilters, libraryFreshQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError, libraryMarkup, libraryPanelMarkup } from "../.build/contracts.mjs";
+import { libraryQuery, libraryFilters, libraryFreshQuery, libraryHistoryQuery, libraryReferenceQuery, libraryPath, libraryCursorToken, decodeLibrary, LibraryRequestLimitError, libraryMarkup, libraryPanelMarkup } from "../.build/contracts.mjs";
 
 const journalWaitSource = readFileSync(new URL("../../../tests/support/journal_wait.py", import.meta.url), "utf8");
 const journalWait = /FUNCTIONAL_JOURNAL_WAIT_MS:\s*Final\s*=\s*([0-9_]+)/.exec(journalWaitSource);
@@ -1270,6 +1270,29 @@ test("captured library references retain their publication until a separate expl
   assert.equal(current.value.version, newer); assert.equal(requests.length, 2); assert.equal(requests[1].searchParams.has("version"), false);
   const card = libraryReferenceQuery(current.value, "cards", "card-a", 1n, 1);
   assert.equal(card.version, newer); assert.equal(card.filters.batch, 1n); assert.equal(card.filters.id, "card-a");
+});
+
+test("Previous retains the captured publication when the first request had no version", async () => {
+  const initial = libraryQuery("cards", libraryFilters(), 1);
+  const next = { version: libraryVersion, resource: "cards", filters: initial.filters, after_id: "card-a" };
+  const first = libraryDecode(libraryFixture(initial, { total: 2, next }), initial);
+  const following = libraryQuery("cards", first.filters, 1, first.version, first.next.cursor);
+  const second = libraryDecode(libraryFixture(following, { rows: [libraryCardFixture("card-b")], total: 2 }), following);
+  const previous = libraryHistoryQuery(second, first.request);
+  assert.equal(first.request.version, null); assert.equal(previous.version, libraryVersion);
+  assert.equal(previous.cursor, null); assert.equal(previous.limit, initial.limit);
+  assert.deepEqual(previous.filters, initial.filters);
+  let calls = 0;
+  const client = new PortalReadClient(5_000, { now: () => 10, fetch: async input => {
+    calls++; assert.equal(new URL(String(input), "https://portal.invalid").searchParams.get("version"), libraryVersion);
+    return new Response(wire({ projection: "private-library/v1", code: "CURSOR_CHANGED" }), { status: 409, headers: { "content-type": "application/json" } });
+  } });
+  await assert.rejects(client.library(previous), error => error.code === "PAGE_CHANGED");
+  assert.equal(calls, 1);
+  assert.throws(() => libraryDecode(libraryFixture(previous, { version: "b".repeat(64) }), previous), PayloadRefused);
+  assert.throws(() => libraryHistoryQuery(second, libraryQuery("cards", initial.filters, 1, "b".repeat(64))), PayloadRefused);
+  assert.throws(() => libraryHistoryQuery(second, libraryQuery("methods")), PayloadRefused);
+  assert.throws(() => libraryHistoryQuery(second, libraryQuery("cards", libraryFilters({ id: "other" }))), PayloadRefused);
 });
 
 test("library success binding rejects foreign version, family, filters, order, size and fabricated runtime citation facts", () => {

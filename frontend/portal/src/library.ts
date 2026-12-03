@@ -101,6 +101,12 @@ export function libraryQuery(resource: LibraryResource = "cards", fields: Librar
 export function libraryReferenceQuery(page: LibraryPage, resource: LibraryResource, id: string, batch: bigint | null = null, limit = 64): LibraryQuery {
   return libraryQuery(resource, libraryFilters({ id: nativeText(id), batch }), limit, page.version);
 }
+/** Historical navigation remains in the publication that supplied the visible page. */
+export function libraryHistoryQuery(page: LibraryPage, previous: LibraryQuery): LibraryQuery {
+  const bound = libraryQuery(previous.resource, previous.filters, previous.limit, previous.version, previous.cursor);
+  if (bound.resource !== page.resource || !sameFilters(bound.filters, page.filters) || (bound.version !== null && bound.version !== page.version)) fail();
+  return libraryQuery(bound.resource, bound.filters, bound.limit, page.version, bound.cursor);
+}
 /** Only an explicit fresh-catalogue action drops the previous publication/cursor. */
 export function libraryFreshQuery(query: LibraryQuery): LibraryQuery {
   const bound = libraryQuery(query.resource, query.filters, query.limit, query.version, query.cursor);

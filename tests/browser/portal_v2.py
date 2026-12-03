@@ -17,6 +17,7 @@ import socket
 import sys
 from dataclasses import dataclass, replace
 from decimal import Decimal
+from hashlib import sha256
 from pathlib import Path
 from threading import Event
 from typing import TYPE_CHECKING, Any, cast
@@ -46,6 +47,7 @@ from trader.store.journal_db import DbJournal
 from trader.store.reader_thread import ReaderThread
 from trader.store.repos.portfolio import PortfolioRepository
 from trader_dash import app
+from trader_dash.portal_library import PortalLibrary
 from trader_dash.security import PortalSecurity
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.contract_family import ContractVenue
@@ -75,6 +77,8 @@ _FIRST_BOUNDARY_MS = 250
 _SECOND_BOUNDARY_MS = 500
 _ROOT = Path(__file__).resolve().parents[2]
 _RECOVERY = "/api/v2/recovery/observations"
+_LIBRARY_CARDS = "/api/v2/library/cards"
+_LIBRARY_METHODS = "/api/v2/library/methods"
 _PANEL = ".account-panel"
 _ROWS = ".account-panel tbody tr"
 _READ = ".account-form button[type=submit]"
@@ -194,6 +198,50 @@ class CorpusMatrix:
     native_refusals: tuple[tuple[str, str], ...]
 
 
+@dataclass(frozen=True)
+class LibraryExpected:
+    version: str
+    first_ids: tuple[str, ...]
+    next_ids: tuple[str, ...]
+    card_id: str
+    summary: str
+    document: str
+    pages: str
+    warnings: tuple[str, ...]
+    card_details: str
+    canon_details: str
+    link_ids: tuple[str, ...]
+    method_id: str
+    method_summary: str
+    method_details: str
+
+
+def _library_expected(bundle: Path) -> LibraryExpected:
+    """Read original publication DATA; never use a product query as an oracle."""
+    raw = (bundle.parent.parent / "private" / "library.json").read_bytes()
+    publication = json.loads(raw)
+    cards = sorted(publication["cards"], key=lambda row: row["id"])
+    card = cards[0]
+    method_id = card["canon"]["home"]
+    method = next(row for row in publication["methods"] if row["canonical_id"] == method_id)
+    return LibraryExpected(
+        sha256(raw).hexdigest(),
+        tuple(row["id"] for row in cards[:8]),
+        tuple(row["id"] for row in cards[8:16]),
+        card["id"],
+        card["summary_en"],
+        card["source"]["document"],
+        card["source"]["pages"],
+        tuple(card["warnings"]),
+        card["details_json"],
+        card["canon_details_json"],
+        (method_id, *card["canon"]["also_cited_in"]),
+        method_id,
+        method["brain_card"],
+        method["details_json"],
+    )
+
+
 def _corpus() -> tuple[CorpusRow, ...]:
     result = []
     for name in ("corpus.jsonl", "xss_corpus.jsonl"):
@@ -275,7 +323,9 @@ def test_real_chromium_portal_v2(
     assert installed_bundle.is_dir()
     cases = _corpus()
     matrix = _seed(owner, cases)
-    asyncio.run(_run(tmp_path, monkeypatch, owner, matrix.rendered))
+    asyncio.run(
+        _run(tmp_path, monkeypatch, owner, matrix.rendered, _library_expected(installed_bundle))
+    )
     print(  # noqa: T201 -- Separate native-refusal/DOM evidence; no source payloads or amounts.
         "PORTAL_V2_CORPUS_MATRIX "
         + json.dumps(
@@ -292,8 +342,12 @@ def test_real_chromium_portal_v2(
     )
 
 
-async def _run(
-    root: Path, patch: pytest.MonkeyPatch, writer: WriterThread, cases: tuple[CorpusRow, ...]
+async def _run(  # noqa: PLR0915 -- One original owned Chromium lifetime and Library sequence.
+    root: Path,
+    patch: pytest.MonkeyPatch,
+    writer: WriterThread,
+    cases: tuple[CorpusRow, ...],
+    library: LibraryExpected,
 ) -> None:
     tls = make_server_certificate(root, "portal-v2", make_ca(root, "portal-v2"), loopback_names())
     async with account_http(root, patch, writer, include_recovery=True) as original:
@@ -307,7 +361,7 @@ async def _run(
                 PortalRequestPolicy(host=f"127.0.0.1:{port}", allowed_clients=("127.0.0.1",)),
             )
             value = replace(original, security=security)
-            portal = resource_runtime(value)
+            portal = resource_runtime(value, catalogue=PortalLibrary())
             server = None
             try:
                 config = uvicorn.Config(
@@ -332,6 +386,7 @@ async def _run(
                         session = await _open(observer, origin, value)
                         await _system_status_unavailable_ui(observer, session)
                         await _recovery_ui(observer, session, writer)
+                        await _library_ui(observer, session, library)
                         as_of = await _balances_and_expiry(observer, session, writer)
                         await _localization(observer, session, as_of)
                         await _income_corpus(observer, session, writer, cases)
@@ -532,6 +587,223 @@ async def _system_status_unavailable_ui(  # noqa: PLR0915 -- One bounded genuine
     )
     await browser.observe("window.location.hash='accounts'", session)
     await browser.until("document.querySelector('.account-panel .account-form')", session)
+    assert tuple(browser.requests.count(route) for route in routes) == counts
+
+
+async def _library_ui(  # noqa: PLR0915 -- One original publication/navigation/offline sequence.
+    browser: ObservedCDP, session: str, expected: LibraryExpected
+) -> None:
+    panel = "document.querySelector('.library-panel')"
+    read = ".library-controls button[type=submit]"
+    buttons = ".library-controls > .table-controls:last-child > button"
+    routes = (_LIBRARY_CARDS, _LIBRARY_METHODS)
+    assert tuple(browser.requests.count(route) for route in routes) == (0, 0)
+    await browser.observe("window.location.hash='library'", session)
+    await browser.until(
+        panel + "?.querySelector('.library-read-status').textContent.includes('لم تُقرأ')",
+        session,
+    )
+    assert await browser.observe(
+        panel
+        + ".querySelector('input[type=number]').value==='8' && !"
+        + panel
+        + ".querySelector('.library-snapshot')",
+        session,
+    )
+    assert tuple(browser.requests.count(route) for route in routes) == (0, 0)
+    await browser.click(read, session)
+    await browser.until(
+        panel
+        + ".querySelectorAll('.library-record').length==="
+        + str(len(expected.first_ids))
+        + " && !"
+        + panel
+        + ".querySelector('button[type=submit]').disabled",
+        session,
+    )
+    assert await browser.observe(
+        "[..." + panel + ".querySelectorAll('.library-record')].map(e=>e.dataset.libraryId)",
+        session,
+    ) == list(expected.first_ids)
+    facts = await browser.observe(
+        "(()=>{const p=" + panel + ",r=p.querySelector('.library-record'),"
+        "f=r.querySelectorAll('.library-facts dd');return {"
+        "id:r.dataset.libraryId,summary:r.querySelector('.library-summary').textContent,"
+        "document:f[0].textContent,pages:f[1].textContent,"
+        "warnings:[...r.querySelectorAll('ul[lang=en] li')].map(e=>e.textContent),"
+        "details:r.querySelector('.library-details pre').textContent,"
+        "canon:r.querySelector('.library-canon-details pre').textContent,"
+        "links:[...r.querySelectorAll('.library-canon-links a')]"
+        ".map(e=>e.dataset.libraryReference),"
+        "citations:[...r.querySelectorAll('.library-runtime-missing dd')]"
+        ".map(e=>e.textContent),"
+        "missing:r.querySelector('.library-runtime-missing').textContent.includes('MISSING'),"
+        "english:r.querySelector('.library-source-english').textContent"
+        ".includes('محتوى المصدر الأصلي بالإنجليزية'),"
+        "version:p.querySelector('.library-snapshot code').textContent}})()",
+        session,
+    )
+    assert facts == {
+        "id": expected.card_id,
+        "summary": _expected_text(expected.summary),
+        "document": _expected_text(expected.document),
+        "pages": _expected_text(expected.pages),
+        "warnings": [_expected_text(value) for value in expected.warnings],
+        "details": expected.card_details,
+        "canon": expected.canon_details,
+        "links": list(expected.link_ids),
+        "citations": ["null", "null"],
+        "missing": True,
+        "english": True,
+        "version": expected.version,
+    }
+    await browser.click(buttons + ":nth-of-type(4)", session)
+    await browser.until(
+        panel
+        + ".querySelector('.library-record')?.dataset.libraryId==="
+        + json.dumps(expected.next_ids[0]),
+        session,
+    )
+    assert await browser.observe(
+        "[..." + panel + ".querySelectorAll('.library-record')].map(e=>e.dataset.libraryId)",
+        session,
+    ) == list(expected.next_ids)
+    await browser.click(buttons + ":nth-of-type(3)", session)
+    await browser.until(
+        panel
+        + ".querySelector('.library-record')?.dataset.libraryId==="
+        + json.dumps(expected.card_id),
+        session,
+    )
+    previous = await browser.observe(
+        "performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname==="
+        + json.dumps(_LIBRARY_CARDS)
+        + ").at(-1)?.name",
+        session,
+    )
+    assert isinstance(previous, str)
+    previous_query = parse_qs(urlsplit(previous).query, max_num_fields=12, strict_parsing=True)
+    assert previous_query.get("version") == [expected.version]
+    assert previous_query.get("limit") == ["8"]
+    assert tuple(browser.requests.count(route) for route in routes) == (3, 0)
+    await browser.click(".library-record .library-canon-links a", session)
+    await browser.until(
+        panel
+        + ".querySelector('.library-reference-version code')?.textContent==="
+        + json.dumps(expected.version)
+        + " && "
+        + panel
+        + ".querySelector('.library-controls select').value==='methods'",
+        session,
+    )
+    assert tuple(browser.requests.count(route) for route in routes) == (3, 0)
+    await browser.click(read, session)
+    await browser.until(
+        panel
+        + ".querySelector('.library-record')?.dataset.libraryId==="
+        + json.dumps(expected.method_id)
+        + " && !"
+        + panel
+        + ".querySelector('button[type=submit]').disabled",
+        session,
+    )
+    assert await browser.observe(
+        panel + ".querySelector('.library-summary').textContent",
+        session,
+    ) == _expected_text(expected.method_summary)
+    assert (
+        await browser.observe(
+            panel + ".querySelector('.library-details pre').textContent",
+            session,
+        )
+        == expected.method_details
+    )
+    method_request = await browser.observe(
+        "performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname==="
+        + json.dumps(_LIBRARY_METHODS)
+        + ").at(-1)?.name",
+        session,
+    )
+    assert isinstance(method_request, str)
+    query = parse_qs(urlsplit(method_request).query, max_num_fields=12, strict_parsing=True)
+    assert query.get("version") == [expected.version]
+    assert query.get("id") == [expected.method_id]
+    assert query.get("limit") == ["8"]
+    await browser.click(buttons + ":nth-of-type(2)", session)
+    await browser.until(
+        "!"
+        + panel
+        + ".querySelector('.library-reference-version') && !"
+        + panel
+        + ".querySelector('button[type=submit]').disabled",
+        session,
+    )
+    fresh_request = await browser.observe(
+        "performance.getEntriesByType('resource').filter(e=>new URL(e.name).pathname==="
+        + json.dumps(_LIBRARY_METHODS)
+        + ").at(-1)?.name",
+        session,
+    )
+    assert isinstance(fresh_request, str)
+    fresh_query = parse_qs(urlsplit(fresh_request).query, max_num_fields=12, strict_parsing=True)
+    assert "version" not in fresh_query
+    assert fresh_query.get("id") == [expected.method_id]
+    counts = tuple(browser.requests.count(route) for route in routes)
+    assert counts == (3, 2)
+    try:
+        await browser.call(
+            "Network.emulateNetworkConditions",
+            {"offline": True, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1},
+            session=session,
+        )
+        await browser.until(
+            "!navigator.onLine && "
+            + panel
+            + ".querySelector('button[type=submit]').disabled && "
+            + panel
+            + ".querySelector('.library-retained')",
+            session,
+        )
+        assert (
+            await browser.observe(
+                panel + ".querySelector('.library-record').dataset.libraryId",
+                session,
+            )
+            == expected.method_id
+        )
+        assert (
+            await browser.observe(
+                panel + ".querySelector('.library-snapshot code').textContent",
+                session,
+            )
+            == expected.version
+        )
+    finally:
+        primary = sys.exception()
+        try:
+            await browser.call(
+                "Network.emulateNetworkConditions",
+                {"offline": False, "latency": 0, "downloadThroughput": -1, "uploadThroughput": -1},
+                session=session,
+            )
+        except BaseException as secondary:
+            if primary is not None and primary is not secondary:
+                raise primary from secondary
+            raise
+    await browser.until(
+        "navigator.onLine && !" + panel + ".querySelector('button[type=submit]').disabled",
+        session,
+    )
+    assert tuple(browser.requests.count(route) for route in routes) == counts
+    for route in routes:
+        assert (route, 200) in browser.responses
+        assert browser.headers[route]["cache-control"] == "no-store"
+    await browser.observe("window.location.hash='accounts'", session)
+    await browser.until(
+        "document.querySelector('.account-panel .account-form') && "
+        "document.documentElement.lang==='ar' && document.documentElement.dir==='rtl'",
+        session,
+    )
     assert tuple(browser.requests.count(route) for route in routes) == counts
 
 

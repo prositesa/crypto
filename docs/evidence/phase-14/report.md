@@ -1,11 +1,13 @@
 # Phase 14: learning engine
 
-USER STOP 2026-12-03: product work and helpers are paused until an explicit resume.
-Only preserving and synchronizing the existing work is active. Product source d0ee58063d
-is pushed; the older uncommitted entry/report/Autopsy drafts are saved unchanged as
-161353120d, 7fb7dc38a7 and 8c5e796b96 on their own paused branches. All source-only
-and UNRUN limits below remain; none becomes phase acceptance. The user explicitly
-authorized waiting for the original sync lock to release, without breaking it.
+RESUMED 2026-12-03 by the explicit user instruction to continue until full closure.
+The saved product d0ee58063d and pause c0f390f82e remain historical boundaries;
+the native completion/training and policy bindings, failed/affected Linux checks
+and full final-train obligations below are active work. Previous source-only and
+UNRUN limits remain truthful. The fixed save cut matched19/19 at sync-state
+7365784a10079defb169a89b7f6c83581a8c1e29; eight ZIP archives stayed local under
+the original excluded-suffix policy. Source/helpers may resume; tests still need
+official qualification and capacity, and native work uses test4 only.
 
 RESUMED under P14-RESUME-TEST4-20261202. Continue actual implementation on the same
 PR260/claude/p14-lane. New native tests use test4 only after Linux Docker x86 and

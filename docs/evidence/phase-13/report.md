@@ -1,17 +1,34 @@
 # Phase 13 PAPER closure
 
-Status: USER-PAUSED / OPEN. Save/sync only until explicit user resume.
+Status: RESUMED / OPEN. Complete implementation, qualification and every retained exit.
 Owner: Root Codex e4de / win-naji, successor on `claude/p13-lane`.
 Native target: `test3`, shared with P7/P8 under the official one-job lock after Linux x86.
 Authority: P13-RESUME-TEST3-20261202, PHASE-EXIT-DEPENDENCY-ONLY-20261202,
 the closing SIMPLIFY-P12-P13 amendment in canonical `.cache/p12-design/PLAN.md`,
 and its later amendments. Closed Phase 5 satisfies the formal dependency.
 
-## User stop and saved state
+## Resume and preserved stop evidence
+
+Latest user instruction: continue Phase13 through full closure. The user stop
+below is historical and no longer pauses owned source construction. Current
+main636292117b is composed; its new P6 owner is Claude85437152. Actual owned
+Linux/SSH/native jobs are zero and no old allocation is reused. The saved
+eligible cut was read back at immutable sync-state
+`f120e7b9bf173efff4476740075c177191d63d5e`: 97/97 named files MATCH,
+zero pending/different. This excludes the retained large ZIP and generated DB.
+
+Current construction: repair the measured observer late-attach coverage P2;
+consume the original bounded read-budget seam after the current owner release;
+join original market capture/financial/stage sources and the genuine PAPER
+start/order/FULL/reopen composition. P12 keeps the passive Core writer; P10
+keeps the immutable L2 producer; no stopped P16 source work is resumed.
+The remaining list below stays the single closure list.
+
+### Historical user stop
 
 The user stopped all Phase13 work on 2026-12-03 and requested save/sync through
-actual publication, respecting the existing sync lock. Source, helpers and
-proposal review are stopped; no A/native/retry or source work is admitted.
+actual publication, respecting the existing sync lock. At that stop, source, helpers and
+proposal review were stopped; no A/native/retry or source work was admitted.
 
 Code head dde46a2dd2cd93e32942a7f833fb29f41920cb9c is pushed. Its full static
 pre-gate passed152 changed Python files with derived B85/A30. The admitted
@@ -25,14 +42,14 @@ Docker readback has zero containers. The archive remains local, SHA256
 42240742 bytes, one CRC check passed15 members. This is UNQUALIFIED interruption,
 not phase acceptance. The original sync policy excludes ZIP/large generated
 archives; preserve that refusal and the local archive, without encoding or
-renaming it to bypass the filter. Eligible source/workflow/text evidence is queued
-through sole coordinator P8, with actual immutable-ref readback still required.
+renaming it to bypass the filter. Eligible source/workflow/text evidence was published and read back through
+the sole sync coordinator; the exact97-file result above completes that saved cut.
 
 Both current proposals are saved canonically under owner-proposals: original
 narrow-read-budget is PROPOSAL_CLOSED0/UNAPPLIED; native-observer is STOPPED_WIP,
 UNAPPLIED/NOT CLOSED0 with the late-attach coverage P2 unmodified. Their manifests,
 afterimages, validation and stop metadata remain together. The single remaining
-work list below is retained for explicit resume; no component or pause becomes GREEN.
+work list below is resumed; no component or pause becomes GREEN.
 
 ## Proven source and existing evidence
 

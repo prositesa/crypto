@@ -42,7 +42,7 @@ from trader_safebox.gate.server import (
 )
 from trader_safebox.sign import SignedRequest, SigningRefusedError, binance, bybit, kraken, okx
 from trader_safebox.vault.clock import Clock
-from trader_safebox.vault.errors import VaultError
+from trader_safebox.vault.errors import KeyMismatchError, VaultBusyError, VaultError
 from trader_safebox.vault.keys import HmacSigningKey, KeyCustodyShape, KeyManager, SigningKey
 from trader_safebox.vault.prepared import PreparedKeySource
 from trader_safebox.venues import CanonicalRequest, Kind
@@ -93,6 +93,10 @@ class PoolStoppedError(RuntimeError):
     """The pool is stopping: the request was not run (nothing left)."""
 
 
+class PoolHeldError(PoolStoppedError):
+    """This venue admission is held: no new work was queued."""
+
+
 # ---------------------------------------------------------------------------------------------
 # Keys and signing
 # ---------------------------------------------------------------------------------------------
@@ -124,32 +128,93 @@ class VaultKeys:
         self._manager = manager
         self._hmac = hmac_venues | {Venue.OKX, Venue.KRAKEN}
         self._lock = threading.Lock()
+        self._condition = threading.Condition(self._lock)
         self._keys: dict[Venue, VenueKey] = {}
+        self._loading: set[Venue] = set()
+        self._held: set[Venue] = set()
 
     def _load(self, venue: Venue) -> VenueKey:
         label = KEY_LABELS[venue]
+        if self._manager.pending_activation(label) is not None:
+            raise KeyMismatchError("pending key activation requires native recovery")
         if venue is Venue.OKX:
             return self._manager.hmac_signer(label, require_passphrase=True)
         if venue is Venue.KRAKEN:
             return self._manager.hmac_signer(label, base64_secret=True)
         if venue in self._hmac:
             return self._manager.hmac_signer(label)
+        kind = self._manager.active_kind(label)
+        if kind == "HMAC":
+            return self._manager.hmac_signer(label)
+        if kind != "ASYMMETRIC":
+            raise KeyMismatchError("active key shape unavailable")
         return self._manager.signer(label)
 
     def key(self, venue: Venue) -> VenueKey | None:
-        with self._lock:
+        with self._condition:
             found = self._keys.get(venue)
             if found is not None:
                 return found
-            try:
-                found = self._load(venue)
-                _ = found.api_key_id  # a key pair with no API key id is not ready
-            except (VaultError, ValueError):
-                if found is not None:
-                    found.close()
+            if venue in self._held or venue in self._loading:
                 return None
-            self._keys[venue] = found
-            return found
+            self._loading.add(venue)
+        loaded: VenueKey | None = None
+        try:
+            try:
+                loaded = self._load(venue)
+                _ = loaded.api_key_id
+            except (VaultError, ValueError):
+                return None
+            with self._condition:
+                if venue not in self._held:
+                    self._keys[venue] = loaded
+                    found, loaded = loaded, None
+                    return found
+            return None
+        finally:
+            with self._condition:
+                self._loading.discard(venue)
+                self._condition.notify_all()
+            if loaded is not None:
+                loaded.close()
+
+    def begin_handoff(self, venue: Venue) -> VenueKey | None:
+        """Close native key-load admission before any publication or drain."""
+        with self._condition:
+            if venue in self._held:
+                raise VaultBusyError
+            self._held.add(venue)
+            return self._keys.get(venue)
+
+    def drain_handoff(self, venue: Venue, *, clock: Clock, deadline_ns: int) -> None:
+        with self._condition:
+            while venue in self._loading:
+                left = (deadline_ns - clock.monotonic_ns()) / _NS_PER_S
+                if left <= 0:
+                    raise VaultBusyError
+                self._condition.wait(left)
+
+    def replace_held(self, venue: Venue, previous: VenueKey | None, holder: VenueKey) -> None:
+        """Install only after the owner has physically drained old key use."""
+        with self._condition:
+            if venue not in self._held or self._keys.get(venue) is not previous:
+                raise VaultBusyError
+            self._keys[venue] = holder
+
+    def remove_held(
+        self, venue: Venue, previous: VenueKey | None, published: VenueKey | None
+    ) -> VenueKey | None:
+        """Detach only at the original IO owner's terminal physical drain."""
+        with self._condition:
+            found = self._keys.get(venue)
+            if venue not in self._held or (found is not previous and found is not published):
+                raise VaultBusyError
+            return self._keys.pop(venue, None)
+
+    def end_handoff(self, venue: Venue) -> None:
+        with self._condition:
+            self._held.discard(venue)
+            self._condition.notify_all()
 
     def prepare_staged(self, venue: Venue) -> PreparedKeySource | None:
         """Load an asymmetric candidate for private checks without changing active keys."""
@@ -171,6 +236,8 @@ class VaultKeys:
     def drop(self, venue: Venue) -> None:
         """Forget and wipe a venue's key (a rotation's safe point loads the new one)."""
         with self._lock:
+            if venue in self._held:
+                raise VaultBusyError
             found = self._keys.pop(venue, None)
         if found is not None:
             found.close()
@@ -183,7 +250,7 @@ class VaultKeys:
         metadata = {
             venue: self._manager.custody_metadata(
                 KEY_LABELS[venue],
-                hmac=venue in self._hmac,
+                hmac=venue in self._hmac or isinstance(held.get(venue), HmacSigningKey),
                 require_passphrase=venue is Venue.OKX,
             )
             for venue in _CUSTODY_VENUES
@@ -197,15 +264,14 @@ class VaultKeys:
                 original = held.get(venue)
                 current = self._keys.get(venue)
                 row = metadata[venue]
-                if original is not current:
+                if original is not current or venue in self._held:
                     continue
                 if row.shape is KeyCustodyShape.ABSENT:
                     if original is None:
                         result[venue.value] = "ABSENT"
                 elif row.shape is KeyCustodyShape.COMPLETE and (
                     (
-                        venue in self._hmac
-                        and type(original) is HmacSigningKey
+                        type(original) is HmacSigningKey
                         and original.load_generation == row.generation
                     )
                     or (
@@ -257,10 +323,13 @@ def sign_request(
 
 
 class _Job:
-    __slots__ = ("done", "error", "host", "protect", "result", "work")
+    __slots__ = ("done", "error", "host", "protect", "result", "venue", "work")
 
-    def __init__(self, host: str, protect: bool, work: Callable[[], object]) -> None:  # noqa: FBT001
+    def __init__(
+        self, host: str, *, protect: bool, work: Callable[[], object], venue: Venue | None
+    ) -> None:
         self.host = host
+        self.venue = venue
         self.protect = protect
         self.work = work
         self.done = threading.Event()
@@ -283,6 +352,8 @@ class SenderPool:
         self._busy_general = 0
         self._host_busy: dict[str, int] = {}
         self._stopping = False
+        self._held: set[Venue] = set()
+        self._running: set[_Job] = set()
         self._workers = tuple(
             threading.Thread(target=self._work, name=f"sbox-{name}-{index}", daemon=True)
             for index in range(threads)
@@ -298,18 +369,44 @@ class SenderPool:
         with self._cond:
             return self._host_busy.get(host, 0)
 
-    def run[T](self, host: str, *, protect: bool, work: Callable[[], T]) -> T:
+    def run[T](
+        self, host: str, *, protect: bool, work: Callable[[], T], venue: Venue | None = None
+    ) -> T:
         """Run ``work`` on a pool thread when the caps allow it; wait for its result."""
-        job = _Job(host, protect, work)
+        job = _Job(host, protect=protect, work=work, venue=venue)
         with self._cond:
             if self._stopping:
                 raise PoolStoppedError("sender pool stopped")
+            if venue in self._held:
+                raise PoolHeldError("venue IO admission held")
             (self._protect if protect else self._general).append(job)
             self._cond.notify_all()
         job.done.wait()
         if job.error is not None:
             raise job.error
         return cast("T", job.result)
+
+    def hold(self, venue: Venue) -> None:
+        with self._cond:
+            if self._stopping or venue in self._held:
+                raise PoolHeldError("venue IO hold unavailable")
+            self._held.add(venue)
+
+    def drain(self, venue: Venue, *, clock: Clock, deadline_ns: int) -> None:
+        """Drain already admitted work, including queued jobs and native key use."""
+        with self._cond:
+            while any(
+                job.venue is venue for job in (*self._protect, *self._general, *self._running)
+            ):
+                left = (deadline_ns - clock.monotonic_ns()) / _NS_PER_S
+                if left <= 0:
+                    raise PoolHeldError("venue IO retirement timed out")
+                self._cond.wait(left)
+
+    def release(self, venue: Venue) -> None:
+        with self._cond:
+            self._held.discard(venue)
+            self._cond.notify_all()
 
     def _take(self) -> _Job | None:
         for job in self._protect:
@@ -332,6 +429,7 @@ class SenderPool:
                         return
                     self._cond.wait()
                     job = self._take()
+                self._running.add(job)
                 self._host_busy[job.host] = self._host_busy.get(job.host, 0) + 1
                 if not job.protect:
                     self._busy_general += 1
@@ -341,6 +439,7 @@ class SenderPool:
                 job.error = error
             finally:
                 with self._cond:
+                    self._running.discard(job)
                     self._host_busy[job.host] -= 1
                     if not job.protect:
                         self._busy_general -= 1
@@ -548,6 +647,7 @@ class GateDispatcher:
                 request.host,
                 protect=protect,
                 work=lambda: self._send(venue, request, sign_basis_ms, protect=protect),
+                venue=venue,
             )
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)  # sbox is stopping: nothing left
@@ -566,6 +666,7 @@ class GateDispatcher:
                 request.host,
                 protect=True,
                 work=lambda: self._send(venue, request, sign_basis_ms, protect=True, permit=permit),
+                venue=venue,
             )
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)
@@ -634,7 +735,10 @@ class SignedReader:
             return Undelivered(FaultPhase.CONNECT)
         try:
             return self._pool.run(
-                request.host, protect=False, work=lambda: self._read(venue, request, sign_basis_ms)
+                request.host,
+                protect=False,
+                work=lambda: self._read(venue, request, sign_basis_ms),
+                venue=venue,
             )
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)
@@ -664,6 +768,7 @@ class SignedReader:
                 work=lambda: self._read(
                     venue, request, sign_basis_ms, body_cap_bytes=body_cap_bytes
                 ),
+                venue=venue,
             )
         except PoolStoppedError:
             return Undelivered(FaultPhase.CONNECT)

@@ -39,7 +39,7 @@ from types import MappingProxyType
 from typing import Final, Protocol
 
 from trader_safebox import venues, wire
-from trader_safebox.consent.permissions import PermissionBook, classify
+from trader_safebox.consent.permissions import Outcome, PermissionBook, PermissionRead, classify
 from trader_safebox.gate.clock import ClockError, ExchangeClocks
 from trader_safebox.gate.decoder import DecodeError, decode_object
 from trader_safebox.gate.journal import Journal, JournalError, WriteAction, WriteKey, WriteState
@@ -138,6 +138,7 @@ from trader_safebox.guard.view import (
     MapGapError,
     NoticeKind,
     OrderRecord,
+    PositionRead,
     ReadKind,
     ReadSchedule,
     Switches,
@@ -1526,6 +1527,16 @@ class ShellState:
     published: Published | None = None
     reads: int = 0
     failed_reads: int = 0
+
+
+@dataclass(frozen=True, slots=True)
+class KeyReadCheck:
+    """Actual signed observations; neither this DATA nor an empty problem list grants activation."""
+
+    permission: PermissionRead | None
+    positions: tuple[PositionRead, ...]
+    problems: tuple[str, ...]
+    observed_at_ns: int
 
 
 class GuardShell:
@@ -3277,6 +3288,112 @@ class GuardShell:
             if self._facts_relay is not None:
                 raise ValueError("guard facts relay already bound")
             self._facts_relay = relay
+
+    def key_safe_point(self, venue: Venue) -> tuple[str, ...]:
+        """Inspect the original financial owners after the native IO hold drained.
+
+        No IO occurs while the runtime lock is held. Existing risk reduction and
+        old private-stream ownership continue throughout candidate checking.
+        """
+        problems: list[str] = []
+        if self.ownership is None:
+            problems.append("OWNERSHIP_UNAVAILABLE")
+        elif any(key.venue == venue.value for key in self.ownership.unresolved()):
+            problems.append("PLACEMENT_UNRESOLVED")
+        with self.runtime.locked():
+            item = self.runtime.venues[venue]
+            if item.pending:
+                problems.append("ENTRY_PENDING")
+            if any(
+                order.risk_increasing_entry and order.state in OPEN_ORDER_STATES
+                for order in item.orders.values()
+            ):
+                problems.append("ENTRY_OPEN")
+            if item.uncertain_protect:
+                problems.append("PROTECTION_UNRESOLVED")
+            held = self.held_positions(venue)
+            if any(
+                not self.covered((venue, symbol), self.now_ns(), position)
+                for symbol, position in held.items()
+            ):
+                problems.append("PROTECTION_UNPROVEN")
+        return tuple(problems)
+
+    def check_key_candidate(  # noqa: C901, PLR0912, PLR0915 -- Collect every original read problem in the one bounded read-only check.
+        self, venue: Venue, reader: GuardReader, *, clock: Clock, deadline_ns: int
+    ) -> KeyReadCheck:
+        """Read through the original signed GUARD lane without mutating active facts."""
+        from trader_safebox.guard.key_modes import check_account_modes  # noqa: PLC0415 -- One connect-time native checker; avoid the reader type cycle.
+
+        problems: list[str] = []
+        observed: dict[ReadKind, ReadAnswer] = {}
+        permission: PermissionRead | None = None
+        permission_answer: ReadAnswer | None = None
+        positions: tuple[PositionRead, ...] = ()
+        row = PERMISSION_READS.get(venue)
+        if row is not None and clock.monotonic_ns() < deadline_ns:
+            permission_answer = reader.read(venue, row)
+        if permission_answer is None:
+            problems.append("PERMISSION_READ_FAILED")
+        else:
+            permission = classify(
+                venue,
+                permission_answer.status,
+                permission_answer.body,
+                key_fingerprint_sha256=permission_answer.signing_fingerprint_sha256,
+            )
+            if permission.outcome is not Outcome.OFF:
+                problems.append("PERMISSIONS_NOT_OFF")
+            if not permission.ip_bound:
+                problems.append("FIXED_IP_REQUIRED")
+            if permission.fingerprint is None:
+                problems.append("ACCOUNT_IDENTITY_UNPROVEN")
+        for kind in (ReadKind.EQUITY, ReadKind.POSITIONS, ReadKind.PROTECT, ReadKind.LEVERAGE):
+            if clock.monotonic_ns() >= deadline_ns:
+                problems.append("CHECK_DEADLINE")
+                continue
+            answer = reader.read(venue, GUARD_READS[venue][kind])
+            if answer is None or answer.status not in _OK:
+                problems.append(kind.value + "_READ_FAILED")
+                continue
+            observed[kind] = answer
+            try:
+                if kind is ReadKind.EQUITY:
+                    parse_equity(venue, answer.body)
+                elif kind is ReadKind.POSITIONS:
+                    positions = parse_positions(venue, answer.body)
+                elif kind is ReadKind.PROTECT:
+                    uncertain: set[str] = set()
+                    parse_protect(venue, answer.body, uncertain=uncertain)
+                    if uncertain:
+                        problems.append("CANDIDATE_PROTECTION_UNPROVEN")
+                else:
+                    parse_leverage(venue, answer.body)
+            except ViewError:
+                problems.append(kind.value + "_SCHEMA")
+        with self.runtime.locked():
+            mode_symbols = tuple(sorted(self.runtime.venues[venue].meta))
+        problems.extend(
+            check_account_modes(
+                venue,
+                reader,
+                permission_answer=permission_answer,
+                positions_answer=observed.get(ReadKind.POSITIONS),
+                clock=clock,
+                deadline_ns=deadline_ns,
+                symbols=mode_symbols,
+            )
+        )
+        with self.runtime.locked():
+            item = self.runtime.venues[venue]
+            active = {(row.symbol, row.side, row.qty) for row in item.positions.values()}
+            candidate = {(row.symbol, row.side, row.qty) for row in positions}
+            if candidate != active or any(row.symbol not in item.ours for row in positions):
+                problems.append("POSITION_RECONCILIATION")
+        problems.extend(self.key_safe_point(venue))
+        if clock.monotonic_ns() >= deadline_ns:
+            problems.append("CHECK_DEADLINE")
+        return KeyReadCheck(permission, positions, tuple(dict.fromkeys(problems)), self.now_ns())
 
     # --- time ----------------------------------------------------------------------------------
 

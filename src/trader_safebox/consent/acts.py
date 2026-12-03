@@ -102,13 +102,13 @@ class ConsentActs:
         self._keys: KeyActivation = activate or NoKeys()
         self._devices = devices
 
-    def handlers(self) -> Mapping[str, WebHandler]:
+    def handlers(self, *, native_keys: bool = False) -> Mapping[str, WebHandler]:
         return MappingProxyType(
             {
                 "ceilings.save": self.ceilings_save,
                 "golive": self.golive,
                 "start": self.start,
-                "key.activate": self.key_activate,
+                **({} if native_keys else {"key.activate": self.key_activate}),
                 "mail.recipient.save": self.recipient_save,
                 "sb.approve": lambda args: self.decide(args, approve=True),
                 "sb.reject": lambda args: self.decide(args, approve=False),

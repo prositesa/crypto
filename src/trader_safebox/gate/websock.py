@@ -63,8 +63,8 @@ from websockets.sync.client import ClientConnection, connect
 
 from trader_safebox.gate.http import EgressError, Origins, egress
 from trader_safebox.gate.listenkey import KEEPALIVE_S, ListenKey, ListenKeys
-from trader_safebox.gate.relay import Relay, SessionStatus
-from trader_safebox.gate.senders import KeySource, Opener, SenderPool, VenueKey
+from trader_safebox.gate.relay import Relay, SessionStatus, Subscription
+from trader_safebox.gate.senders import KeySource, Opener, PoolStoppedError, SenderPool, VenueKey
 from trader_safebox.gate.server import Events
 from trader_safebox.gate.weight import WeightBook
 from trader_safebox.sign import SigningRefusedError, wsauth
@@ -429,8 +429,11 @@ class Liveness:
     """Which sessions are live (every subscribe acknowledged). A core stream is live again only
     when EVERY session that feeds it is (the OKX swap account: private and business)."""
 
-    def __init__(self, specs: Iterable[StreamSpec]) -> None:
+    def __init__(self, specs: Iterable[StreamSpec], *, quarantined: bool = False) -> None:
         self._lock = threading.Lock()
+        self._condition = threading.Condition(self._lock)
+        self._quarantined = quarantined
+        self._failure: BaseException | None = None
         self._feeds: dict[tuple[Venue, str], set[tuple[Venue, str]]] = {}
         for spec in specs:
             self._feeds.setdefault(_consumer(spec), set()).add((spec.venue, spec.segment))
@@ -452,13 +455,15 @@ class Liveness:
         live = bool(self._feeds.get(scope)) and self._feeds[scope] <= self._live
         generation = self._generation.get(scope, 0) + 1
         self._generation[scope] = generation
-        return self._relay, SessionStatus(scope[1], "LIVE" if live else "DOWN", generation), live
+        relay = None if self._quarantined else self._relay
+        return relay, SessionStatus(scope[1], "LIVE" if live else "DOWN", generation), live
 
     def up(self, spec: StreamSpec) -> bool:
         """``spec``'s session is live; True when every session of its core stream now is."""
         with self._lock:
             self._live.add((spec.venue, spec.segment))
             relay, status, live = self._changed(spec)
+            self._condition.notify_all()
             notifications = (
                 () if relay is None else relay._stage_session_transition(spec.venue, status)  # noqa: SLF001 -- One atomic session/relay state change; no I/O.
             )
@@ -470,6 +475,7 @@ class Liveness:
         with self._lock:
             self._live.discard((spec.venue, spec.segment))
             relay, status, _ = self._changed(spec)
+            self._condition.notify_all()
             notifications = (
                 () if relay is None else relay._stage_session_transition(spec.venue, status)  # noqa: SLF001 -- One atomic session/relay state change; no I/O.
             )
@@ -479,6 +485,8 @@ class Liveness:
     def publish(self, spec: StreamSpec, frame: str) -> None:
         """Publish a frame with this actual session's lifecycle and consumer scope."""
         with self._lock:
+            if self._quarantined:
+                return
             relay = self._relay
             if relay is None:
                 raise ValueError("private session relay unavailable")
@@ -487,6 +495,81 @@ class Liveness:
                 venue, segment, frame, live=(spec.venue, spec.segment) in self._live
             )
         relay._notify_subscriptions(notifications)  # noqa: SLF001 -- No I/O under either lock.
+
+    def gap(self, venue: Venue) -> None:
+        with self._lock:
+            relay = None if self._quarantined else self._relay
+        if relay is not None:
+            relay.gap(venue)
+
+    def wait_authenticated(self, *, clock: Clock, deadline_ns: int) -> None:
+        """Wait for ALL original session ACK sets, observing current state under its lock."""
+        with self._condition:
+            required = {pair for feed in self._feeds.values() for pair in feed}
+            while not required or not required <= self._live:
+                if self._failure is not None:
+                    raise SessionError("candidate session worker failed")
+                left = (deadline_ns - clock.monotonic_ns()) / _NS_PER_S
+                if left <= 0:
+                    raise SessionError("candidate authentication incomplete")
+                self._condition.wait(left)
+            if self._failure is not None:
+                raise SessionError("candidate session worker failed")
+            if clock.monotonic_ns() >= deadline_ns:
+                raise SessionError("candidate authentication timed out")
+
+    def require_authenticated(self) -> None:
+        with self._lock:
+            required = {pair for feed in self._feeds.values() for pair in feed}
+            if self._failure is not None or not required or not required <= self._live:
+                raise SessionError("candidate authentication unavailable at handoff")
+
+    @property
+    def failure(self) -> BaseException | None:
+        with self._lock:
+            return self._failure
+
+    def failed(self, error: BaseException) -> None:
+        with self._condition:
+            if self._failure is None:
+                self._failure = error
+            self._condition.notify_all()
+
+    def generations(self) -> dict[tuple[Venue, str], int]:
+        with self._lock:
+            return dict(self._generation)
+
+    def promote(self, previous: Iterable["Liveness"]) -> None:
+        """Transfer the current authenticated sessions after old owners have joined."""
+        generations: dict[tuple[Venue, str], int] = {}
+        for prior in previous:
+            for scope, generation in prior.generations().items():
+                generations[scope] = max(generations.get(scope, 0), generation)
+        notifications: list[Subscription] = []
+        with self._condition:
+            required = {pair for feed in self._feeds.values() for pair in feed}
+            if (
+                not self._quarantined
+                or self._failure is not None
+                or not required
+                or not required <= self._live
+            ):
+                raise SessionError("candidate authentication unavailable at handoff")
+            relay = self._relay
+            if relay is None:
+                raise SessionError("candidate relay unavailable")
+            self._quarantined = False
+            for scope in self._feeds:
+                generation = max(self._generation.get(scope, 0), generations.get(scope, 0)) + 1
+                self._generation[scope] = generation
+                notifications.extend(
+                    relay._stage_session_transition(  # noqa: SLF001 -- Original ordered relay transaction.
+                        scope[0], SessionStatus(scope[1], "LIVE", generation)
+                    )
+                )
+        relay._notify_subscriptions(tuple(notifications))  # noqa: SLF001 -- No I/O under locks.
+        for venue, _segment in self._feeds:
+            relay.gap(venue)
 
 
 # ---------------------------------------------------------------------------------------------
@@ -599,6 +682,8 @@ class PrivateSession:
         listen_keys: ListenKeys | None = None,
         ping_s: float = PING_S,
         liveness: Liveness | None = None,
+        auth_pool: SenderPool | None = None,
+        operation_deadline_ns: int | None = None,
     ) -> None:
         try:
             allowed = egress().allowed(spec.venue, spec.host)
@@ -608,6 +693,9 @@ class PrivateSession:
             raise SessionError("stream refused")
         self._spec = spec
         self._keys = keys
+        self._auth_pool = auth_pool
+        self._operation_deadline_ns = operation_deadline_ns
+        self._stop: threading.Event | None = None
         self._relay = relay
         self._context = context
         self._origins = origins
@@ -633,6 +721,7 @@ class PrivateSession:
         """One session; returns when it ends, fails or ``stop`` is set (the relay gets a gap).
 
         True when it ran healthily: live (every subscribe acknowledged) for ``HEALTHY_S``."""
+        self._stop = stop
         try:
             with contextlib.suppress(
                 OSError,
@@ -645,7 +734,7 @@ class PrivateSession:
                 self._run(stop)
         finally:
             self._liveness.down(self._spec)
-            self._relay.gap(self._spec.venue)
+            self._liveness.gap(self._spec.venue)
         return self._healthy()
 
     def _healthy(self) -> bool:
@@ -657,13 +746,10 @@ class PrivateSession:
         (core's FULL run starts only now, with the stream buffering, L-F)."""
         self._live_ns = self._clock.monotonic_ns()
         if self._liveness.up(self._spec):
-            self._relay.gap(self._spec.venue)
+            self._liveness.gap(self._spec.venue)
 
     def _run(self, stop: threading.Event) -> None:
         venue = self._spec.venue
-        key = self._keys.key(venue)
-        if key is None:
-            raise SessionError("no key")
         listen: ListenKey | None = None
         path = self._spec.path
         if self._listen_keys is not None and venue is Venue.BINANCE:
@@ -672,7 +758,19 @@ class PrivateSession:
                 raise SessionError("no listenKey")
             path = listen.stream_path(self._spec.path)
         with self._open(path) as session:
-            secrets = self._logon(session, key)
+            try:
+                secrets = (
+                    self._authenticate(session)
+                    if self._auth_pool is None
+                    else self._auth_pool.run(
+                        self._spec.host,
+                        protect=False,
+                        work=lambda: self._authenticate(session),
+                        venue=venue,
+                    )
+                )
+            except PoolStoppedError:
+                raise SessionError("private authentication admission held") from None
             frames = _session_subscribe_frames(self._spec)  # Kraken: sent with its challenge
             for frame in frames:
                 self._send(session, frame)
@@ -719,7 +817,7 @@ class PrivateSession:
         if not relayable(venue, text):
             return
         if self._has_secret(text, listen, secrets):
-            self._relay.gap(venue)  # withheld: a secret of this session never reaches core
+            self._liveness.gap(venue)  # withheld: a secret never reaches core
             return
         self._liveness.publish(self._spec, text)
 
@@ -759,9 +857,34 @@ class PrivateSession:
                     return  # the key is gone: the next session creates a new one
                 next_keep = now + held_ms * _NS_PER_MS  # a G18 hold: keep it alive after its end
 
+    def bind_keys(self, keys: KeySource) -> None:
+        """After counted authentication drains, future logons use the published cache."""
+        self._keys = keys
+        self._operation_deadline_ns = None
+        if self._listen_keys is not None:
+            self._listen_keys.bind_keys(keys)
+
+    def _authenticate(self, session: ClientConnection) -> tuple[str, ...]:
+        key = self._keys.key(self._spec.venue)
+        if key is None:
+            raise SessionError("no key")
+        return self._logon(session, key)
+
+    def _remaining(self, bound_s: float) -> float:
+        if self._stop is not None and self._stop.is_set():
+            raise SessionError("private session stopped")
+        if self._operation_deadline_ns is None:
+            return bound_s
+        left = (self._operation_deadline_ns - self._clock.monotonic_ns()) / _NS_PER_S
+        if left <= 0:
+            raise SessionError("candidate operation timed out")
+        return min(bound_s, left)
+
     def _open(self, path: str) -> ClientConnection:
         host = self._spec.host
-        raw = socket.create_connection(self._origins.address(host), timeout=OPEN_TIMEOUT_S)
+        raw = socket.create_connection(
+            self._origins.address(host), timeout=self._remaining(OPEN_TIMEOUT_S)
+        )
         try:
             return connect(
                 f"wss://{host}{path}",
@@ -772,7 +895,7 @@ class PrivateSession:
                 compression=None,
                 origin=None,
                 user_agent_header=None,
-                open_timeout=OPEN_TIMEOUT_S,
+                open_timeout=self._remaining(OPEN_TIMEOUT_S),
                 ping_interval=PING_S,
                 ping_timeout=PING_S,
                 close_timeout=2.0,
@@ -804,7 +927,7 @@ class PrivateSession:
         frame goes to ``other`` (relayed while subscribe answers are awaited), else is dropped."""
         deadline = self._clock.monotonic_ns() + int(LOGON_TIMEOUT_S * _NS_PER_S)
         while True:
-            left = (deadline - self._clock.monotonic_ns()) / _NS_PER_S
+            left = self._remaining((deadline - self._clock.monotonic_ns()) / _NS_PER_S)
             if left <= 0:
                 raise SessionError("answer timed out")
             message = session.recv(timeout=left)
@@ -856,30 +979,58 @@ class Streams:
         self._sessions = tuple(sessions)
         self._pauses = pauses_s
         self._stop = threading.Event()
-        self._threads: list[threading.Thread] = []
+        self._threads: list[tuple[PrivateSession, threading.Event, threading.Thread]] = []
+        self.liveness: Liveness | None = None
 
     def start(self) -> None:
+        if self._threads:
+            raise SessionError("private streams already started")
         for session in self._sessions:
+            stop = threading.Event()
             thread = threading.Thread(
-                target=self._keep, args=(session,), name="sbox-stream", daemon=True
+                target=self._keep, args=(session, stop), name="sbox-stream", daemon=True
             )
-            self._threads.append(thread)
+            self._threads.append((session, stop, thread))
             thread.start()
 
-    def _keep(self, session: PrivateSession) -> None:
-        attempt = 0
-        while not self._stop.is_set():
-            if session.run(self._stop):
-                attempt = 0  # it ran healthily: the pauses start over
-            pause = self._pauses[min(attempt, len(self._pauses) - 1)]
-            attempt += 1
-            if self._stop.wait(max(pause, session.hold_s())):  # never during a G18 hold
-                return
+    def _keep(self, session: PrivateSession, stop: threading.Event) -> None:
+        try:
+            attempt = 0
+            while not stop.is_set():
+                if session.run(stop):
+                    attempt = 0
+                pause = self._pauses[min(attempt, len(self._pauses) - 1)]
+                attempt += 1
+                if stop.wait(max(pause, session.hold_s())):
+                    return
+        except BaseException as error:  # noqa: BLE001 -- Retain the actual terminated worker failure.
+            if self.liveness is not None:
+                self.liveness.failed(error)
 
     def stop(self, join_s: float = 5.0) -> None:
         self._stop.set()
-        for thread in self._threads:
+        for _session, stop, _thread in self._threads:
+            stop.set()
+        for _session, _stop, thread in self._threads:
             thread.join(join_s)
+        if any(thread.is_alive() for _session, _stop, thread in self._threads):
+            raise SessionError("private stream retirement incomplete")
+        if self.liveness is not None and self.liveness.failure is not None:
+            raise SessionError("private stream worker failed")
+
+    def retire(self, venue: Venue, *, clock: Clock, deadline_ns: int) -> None:
+        selected = [row for row in self._threads if row[0].spec.venue is venue]
+        for _session, stop, _thread in selected:
+            stop.set()
+        for _session, _stop, thread in selected:
+            left = max(0.0, (deadline_ns - clock.monotonic_ns()) / _NS_PER_S)
+            thread.join(left)
+        if any(thread.is_alive() for _session, _stop, thread in selected):
+            raise SessionError("private stream retirement incomplete")
+
+    def bind_keys(self, keys: KeySource) -> None:
+        for session in self._sessions:
+            session.bind_keys(keys)
 
 
 def private_streams(  # noqa: PLR0913 - every seam explicit
@@ -893,15 +1044,22 @@ def private_streams(  # noqa: PLR0913 - every seam explicit
     pool: SenderPool,
     weights: WeightBook,
     events: Events,
+    venue: Venue | None = None,
+    quarantined: bool = False,
+    operation_deadline_ns: int | None = None,
 ) -> Streams:
     """sbx's composition: sbox's own listenKeys and the private session of every venue whose key
     the vault holds, relayed to stream.attach (4.4)."""
     listen = ListenKeys(
         keys=keys, opener=opener, pool=pool, weights=weights, events=events, clock=clock
     )
-    specs = tuple(spec for spec in STREAMS if keys.key(spec.venue) is not None)
-    liveness = Liveness(specs)
-    return Streams(
+    specs = tuple(
+        spec
+        for spec in STREAMS
+        if (venue is None or spec.venue is venue) and keys.key(spec.venue) is not None
+    )
+    liveness = Liveness(specs, quarantined=quarantined)
+    streams = Streams(
         PrivateSession(
             spec,
             keys=keys,
@@ -912,6 +1070,10 @@ def private_streams(  # noqa: PLR0913 - every seam explicit
             clock=clock,
             listen_keys=listen,
             liveness=liveness,
+            auth_pool=pool,
+            operation_deadline_ns=operation_deadline_ns,
         )
         for spec in specs
     )
+    streams.liveness = liveness
+    return streams

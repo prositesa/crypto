@@ -13,6 +13,7 @@ from pydantic import TypeAdapter
 
 from tests.unit.lab import FAMILY, KEY
 from tests.unit.lab.management_case import (
+    MANAGEMENT_START_MS,
     ManagementExitCase,
     management_entry_case,
     management_exit_case,
@@ -354,8 +355,8 @@ def test_entry_request_cannot_submit_a_management_decision_without_native_mutati
 
 def test_actual_original_fixed_stop_terminal_has_no_positive_management_view() -> None:
     following = AggTradePrint(
-        exchange_ns=MINUTES * 60 * NS_PER_S + NS_PER_S,
-        available_ns=MINUTES * 60 * NS_PER_S + NS_PER_S,
+        exchange_ns=MANAGEMENT_START_MS * NS_PER_MS + MINUTES * 60 * NS_PER_S + NS_PER_S,
+        available_ns=MANAGEMENT_START_MS * NS_PER_MS + MINUTES * 60 * NS_PER_S + NS_PER_S,
         key=KEY,
         family=FAMILY,
         epoch_id="synthetic-original-epoch",

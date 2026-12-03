@@ -17,6 +17,7 @@ from pydantic import TypeAdapter
 from tests.unit.lab import FAMILY, KEY
 from tests.unit.lab.management_case import (
     FRAME,
+    MANAGEMENT_START_MS,
     ManagementEntryCase,
     management_entry_case,
     management_exit_case,
@@ -81,7 +82,11 @@ def prepared_entry(
     processing: ManualClock | None = None,
     cancelled: Callable[[], bool] | None = None,
 ) -> tuple[ManagementEntryCase, tuple[ReplayEvent, ...]]:
-    setup_ns = composer_case(timeframe=FRAME, warm=False).events[-1].available_ns
+    setup_ns = (
+        composer_case(timeframe=FRAME, warm=False, start_ms=MANAGEMENT_START_MS)
+        .events[-1]
+        .available_ns
+    )
     events = tuple(
         AggTradePrint(
             exchange_ns=setup_ns + offset * NS_PER_MS,

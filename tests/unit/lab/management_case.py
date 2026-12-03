@@ -24,7 +24,7 @@ from tests.unit.plans.test_plan_intent import fresh_intent_case
 from tests.unit.risk.engine_support import entry_case
 from tests.unit.risk.family_support import flat_table
 from tests.unit.risk.input_support import make_spec
-from tests.unit.risk.support import make_limits
+from tests.unit.risk.support import CREATED_UTC_NS, make_limits
 from tests.unit.sim import profile as sim_profile
 from tests.unit.trigger.support.bridge import PASSING_COST
 from trader_domain.candles import CandleKind, Timeframe
@@ -145,6 +145,8 @@ assert RULE_PLAN_MAX_LIFE_MS == 3_600_000
 D = Decimal
 CAPITAL = D(10_000)
 FRAME = Timeframe.M15
+# The existing P4 synthetic calendar origin; the native listing cooldown is unchanged.
+MANAGEMENT_START_MS = CREATED_UTC_NS // NS_PER_MS
 ORIGIN = "synthetic-original-management-crp3-setup"
 BAR_CAPACITY = (ATR_WINDOW_BARS + 1) * Timeframe.H1.one_minute_bars
 # Independent caller allocation for the later seven M15 exit observations. This
@@ -184,7 +186,10 @@ class ManagementExitCase:
 def _composer(*, s_atr: Decimal) -> ComposerCase:
     """Declare M15 volume inputs before replay; never relabel H1 setup operands."""
     original = selected_case(
-        composer_case(timeframe=FRAME, warm=False), n_x=D(5), hold_max_bars=D(20), s_atr=s_atr
+        composer_case(timeframe=FRAME, warm=False, start_ms=MANAGEMENT_START_MS),
+        n_x=D(5),
+        hold_max_bars=D(20),
+        s_atr=s_atr,
     )
     events: list[ReplayEvent] = []
     for event in original.events:
@@ -340,7 +345,9 @@ def _kernel_facts(
     assert original_policy.ceiling is not None
     assert isinstance(original_policy.guard, GuardFacts)
     genesis = build_flat_virtual_genesis(
-        book=RiskBook.BACKTEST, starting_equity_usd=CAPITAL, as_of_utc_ns=0
+        book=RiskBook.BACKTEST,
+        starting_equity_usd=CAPITAL,
+        as_of_utc_ns=source.job.experiment.window.start_ns,
     )
     steps = PaperSteps(
         venues={VenueId.BINANCE: original_policy.guard.venues[VenueId.BINANCE].steps},
@@ -531,6 +538,7 @@ def _finance(
     *,
     future_books: tuple[ReferenceBook, ...],
     native_latency_ns: int,
+    origin_ns: int,
 ) -> ReferenceFinanceInput:
     # Only the real original P4 answer selects leverage. The runner subsequently
     # computes the answer again on its own per-profile native account/guard.
@@ -579,7 +587,7 @@ def _finance(
         scope=facts.state.scope,
         equity=CAPITAL,
         durable=False,
-        now_ns=0,
+        now_ns=origin_ns,
     )
     return ReferenceFinanceInput(
         seed=VirtualAccountConfig(
@@ -589,7 +597,7 @@ def _finance(
                 key="synthetic.management.genesis",
                 version=1,
                 source="CONFIG_ROW",
-                row_timestamp_utc_ns=0,
+                row_timestamp_utc_ns=origin_ns,
                 actor_kind="SYSTEM",
             ),
         ),
@@ -649,6 +657,7 @@ def _execute_entry(  # noqa: PLR0913 -- Actual original inputs, allocation and c
         fired_at,
         future_books=future_books,
         native_latency_ns=native_latency_ns,
+        origin_ns=source.job.experiment.window.start_ns,
     )
     # Separate finite financial-call budget: each declared input reaches two
     # worlds; one original book/world, one submit/world and one STOP ACK/world
@@ -877,7 +886,9 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
             base.experiment,
             rule_spec_sha256=sha256(family_bytes(definition)).hexdigest(),
             param_spec_sha256=content_hash(definition.param_specs),
-            window=TimeWindow(start_ns=0, end_ns=setup_ns + 6 * 3600 * NS_PER_S),
+            window=TimeWindow(
+                start_ns=MANAGEMENT_START_MS * NS_PER_MS, end_ns=setup_ns + 6 * 3600 * NS_PER_S
+            ),
         ),
         context=changed(
             base.context,
@@ -896,7 +907,7 @@ def management_entry_case(  # noqa: PLR0913 -- Explicit synthetic native DATA an
     publications = _publications(crossings[0], setup_ms)
     source = RawPlanSource(
         job,
-        ReplayClock(0),
+        ReplayClock(job.experiment.window.start_ns),
         bar_capacity=BAR_CAPACITY,
         plans=(),
         contexts={},
@@ -1096,7 +1107,7 @@ def _exit_minutes(
     events: list[ReplayEvent] = []
     for index in range(len(shapes) * FRAME.one_minute_bars):
         low, high, close = shapes[index // FRAME.one_minute_bars]
-        opening = (MINUTES + index) * Timeframe.M1.milliseconds
+        opening = MANAGEMENT_START_MS + (MINUTES + index) * Timeframe.M1.milliseconds
         first = index == 0
         candle = replace(
             make_candle(),

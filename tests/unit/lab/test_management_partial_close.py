@@ -12,7 +12,11 @@ import pytest
 from pydantic import TypeAdapter
 
 from tests.unit.lab import FAMILY, KEY
-from tests.unit.lab.management_case import ManagementExitCase, management_partial_exit_case
+from tests.unit.lab.management_case import (
+    MANAGEMENT_START_MS,
+    ManagementExitCase,
+    management_partial_exit_case,
+)
 from tests.unit.lab.test_crp3_plan import MINUTES
 from tests.unit.lab.test_financial_document import references
 from tests.unit.lab.test_generated_worker import generated_batch
@@ -300,7 +304,9 @@ def asynchronous() -> AsyncPartialClosed:
     # This capture and the model latency are declared before the job/manifest,
     # namespace or FIRE exists. The later actual order must have this ready time.
     latency = NS_PER_MS
-    first_ns = (MINUTES + Timeframe.M15.one_minute_bars) * Timeframe.M1.milliseconds * NS_PER_MS
+    first_ns = (
+        MANAGEMENT_START_MS + (MINUTES + Timeframe.M15.one_minute_bars) * Timeframe.M1.milliseconds
+    ) * NS_PER_MS
     following = AggTradePrint(
         exchange_ns=first_ns + latency,
         available_ns=first_ns + latency,

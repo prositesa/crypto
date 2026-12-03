@@ -103,6 +103,7 @@ def composer_case(
     hold_last: bool = False,
     warm: bool = True,
     timeframe: Timeframe = Timeframe.H1,
+    start_ms: int = 0,
 ) -> ComposerCase:
     cell = CellKey(
         lineage_id=CRP3_LINEAGE,
@@ -128,12 +129,13 @@ def composer_case(
         timeframe=timeframe,
         side=PositionDirection.LONG,
     )
+    start_ns = start_ms * NS_PER_MS
     events: list[ReplayEvent] = []
     if filters:
         events.append(
             FilterSnapshot(
-                exchange_ns=0,
-                available_ns=0,
+                exchange_ns=start_ns,
+                available_ns=start_ns,
                 key=KEY,
                 family=FAMILY,
                 epoch_id="synthetic-original-epoch",
@@ -143,7 +145,7 @@ def composer_case(
             )
         )
     for index in range(MINUTES):
-        opening = index * Timeframe.M1.milliseconds
+        opening = start_ms + index * Timeframe.M1.milliseconds
         final = index == MINUTES - 1
         quote = last_volume if index >= MINUTES - Timeframe.H1.one_minute_bars else Decimal(1)
         candle = replace(
@@ -170,7 +172,7 @@ def composer_case(
                 candle=CandleData.from_candle(candle),
             )
         )
-    clock = ReplayClock(0)
+    clock = ReplayClock(start_ns)
     facts = ReplayMarketFacts(
         clock, bar_capacity=(ATR_WINDOW_BARS + 1) * Timeframe.H1.one_minute_bars
     )

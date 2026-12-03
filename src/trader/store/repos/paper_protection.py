@@ -104,10 +104,18 @@ class ProtectionCheckpointFills:
 
 
 @dataclass(frozen=True, slots=True)
+class _CheckedReductions:
+    projection: ProtectionCheckpointFills
+    saved: PaperSaved | None
+
+
+@dataclass(frozen=True, slots=True)
 class _CheckedCheckpoint:
     origin: PaperProtectionOrigin
     trade: TradeRecord
     fill_projection: ProtectionCheckpointFills | None
+    saved: PaperSaved | None = None
+    completion: _TradeCompletion | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -655,7 +663,7 @@ def _check_checkpoint_reductions(
     checkpoint: OutboxEvent,
     origin: PaperProtectionOrigin,
     trade: TradeRecord,
-) -> ProtectionCheckpointFills:
+) -> _CheckedReductions:
     """Replay the recorded reduction IDs against the checkpoint's historical Saved."""
     entry_ids = {(fill.order_id, fill.trade_id) for fill in origin.fills}
     if not entry_ids.issubset(trade.fill_ids):
@@ -663,8 +671,11 @@ def _check_checkpoint_reductions(
     reductions = set(trade.fill_ids) - entry_ids
     if not reductions and trade.reduced_quantity == 0:
         native_ids = tuple((fill.order_id, fill.trade_id) for fill in origin.fills)
-        return ProtectionCheckpointFills(
-            native_ids, tuple(sorted(native_ids)), trade.reduced_quantity, ()
+        return _CheckedReductions(
+            ProtectionCheckpointFills(
+                native_ids, tuple(sorted(native_ids)), trade.reduced_quantity, ()
+            ),
+            None,
         )
     saved = _checkpoint_saved(paper, writer, checkpoint, trade.scope)
     orders = {
@@ -714,8 +725,11 @@ def _check_checkpoint_reductions(
     canonical_ids = tuple(sorted(complete_ids))
     if canonical_ids != trade.fill_ids:
         raise AuditIntegrityError("PAPER_PROTECTION_CHECKPOINT_FILL_ORDER_CHANGED")
-    return ProtectionCheckpointFills(
-        tuple(complete_ids), canonical_ids, trade.reduced_quantity, tuple(verified_reductions)
+    return _CheckedReductions(
+        ProtectionCheckpointFills(
+            tuple(complete_ids), canonical_ids, trade.reduced_quantity, tuple(verified_reductions)
+        ),
+        saved,
     )
 
 
@@ -828,12 +842,15 @@ def _checked_checkpoint(
     ):
         raise AuditIntegrityError("PAPER_PROTECTION_ACTUAL_FILL_CHECKPOINT_CHANGED")
 
+    completion: _TradeCompletion | None = None
     if extended:
-        _retained_trade_completion(payload, trade)
+        completion = _retained_trade_completion(payload, trade)
     fill_projection = None
+    saved: PaperSaved | None = None
     if checkpoint is not None:
-        fill_projection = _check_checkpoint_reductions(paper, writer, checkpoint, origin, trade)
-    return _CheckedCheckpoint(origin, trade, fill_projection)
+        reductions = _check_checkpoint_reductions(paper, writer, checkpoint, origin, trade)
+        fill_projection, saved = reductions.projection, reductions.saved
+    return _CheckedCheckpoint(origin, trade, fill_projection, saved, completion)
 
 
 def _retained_trade_completion(payload: dict[str, Any], trade: TradeRecord) -> _TradeCompletion:
@@ -1598,7 +1615,20 @@ def latest_checkpoint(
 def _checkpoint_cut(
     paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
 ) -> ProtectionCheckpointCut:
+    return _checkpoint_cut_from_checked(event, _checkpoint_row(paper, writer, event))
+
+
+def checked_checkpoint_data(
+    paper: PaperRepository, writer: WriterConnection, event: OutboxEvent
+) -> tuple[ProtectionCheckpointCut, _CheckedCheckpoint]:
+    """One original historical check and its retained DATA; never an admission."""
     checked = _checkpoint_row(paper, writer, event)
+    return _checkpoint_cut_from_checked(event, checked), checked
+
+
+def _checkpoint_cut_from_checked(
+    event: OutboxEvent, checked: _CheckedCheckpoint
+) -> ProtectionCheckpointCut:
     image = _checkpoint_text(event, "cover_json").encode("ascii")
     digest = _checkpoint_text(event, "cover_sha256")
     if sha256(image).hexdigest() != digest:

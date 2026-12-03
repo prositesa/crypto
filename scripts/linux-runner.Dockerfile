@@ -20,8 +20,14 @@ FROM ${BASE}
 ARG PIP_COMPILE=--compile
 
 RUN apt-get update \
- && apt-get install -y --no-install-recommends git \
+ && apt-get install -y --no-install-recommends git util-linux util-linux-extra \
  && rm -rf /var/lib/apt/lists/*
+
+# Native FN18 controls load the original utility-generated BPF; missing tools fail the build.
+RUN enosys --version \
+ && setpriv --version \
+ && enosys --list >/dev/null \
+ && setpriv --help | grep -F -- --seccomp-filter >/dev/null
 
 # uid 1000 is the uid of the trader account on the router as well. The mount points of the gate's
 # volumes are created here, owned by that uid, so that a new docker volume starts with that owner.

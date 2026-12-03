@@ -959,15 +959,11 @@ class CoreSnapshot:
                 raise ValueError("snapshot liquidity outside observed book")
 
     def detached(self) -> Self:
-        profile = VenueProfile.model_validate_json(
-            self.profile.model_dump_json(warnings="error"), strict=True
-        )
+        profile = self.profile.model_copy(deep=True)
         orders = tuple(
             replace(
                 row,
-                request=OrderRequest.model_validate_json(
-                    row.request.model_dump_json(warnings="error"), strict=True
-                ),
+                request=row.request.model_copy(deep=True),
                 fills=tuple(replace(fill) for fill in row.fills),
             )
             for row in self.orders
@@ -975,9 +971,7 @@ class CoreSnapshot:
         algos = tuple(
             replace(
                 row,
-                request=AlgoRequest.model_validate_json(
-                    row.request.model_dump_json(warnings="error"), strict=True
-                ),
+                request=row.request.model_copy(deep=True),
             )
             for row in self.algos
         )

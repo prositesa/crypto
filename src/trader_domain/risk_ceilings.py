@@ -31,7 +31,7 @@ from hashlib import sha256
 from types import MappingProxyType
 from typing import Annotated, Final
 
-from pydantic import SerializerFunctionWrapHandler, WrapSerializer
+from pydantic import WrapSerializer
 
 from trader_domain.exchange_models import MarginType, PositionDirection
 from trader_domain.guard_wire import (
@@ -56,6 +56,9 @@ from trader_domain.guard_wire import (
     VenueSwitch,
     VenueSwitchState,
     encode,
+)
+from trader_domain.guard_wire import (
+    frozen_mapping_wire as _paper_steps_mapping,
 )
 from trader_domain.paper_cash import (
     USD,
@@ -820,13 +823,6 @@ class PaperAccount:
         )
         _boolean(self.total_latch, "total_latch")
         _boolean(self.fast_latch_total, "fast_latch_total")
-
-
-def _paper_steps_mapping(
-    value: Mapping[VenueId, object], handler: SerializerFunctionWrapHandler
-) -> object:
-    """Keep frozen step maps on their original declared serialization path."""
-    return handler(dict(value))
 
 
 @dataclass(frozen=True, slots=True, kw_only=True)

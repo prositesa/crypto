@@ -53,15 +53,65 @@ if TYPE_CHECKING:
 
 
 class StudyMeasurementCancelledError(CancelledError):
-    def __init__(self, result: StudyMeasurementsProjection) -> None:
+    def __init__(
+        self,
+        result: StudyMeasurementsProjection,
+        *,
+        admitted_result: StudyMeasurementsProjection | None = None,
+        pending_result: StudyMeasurementsProjection | None = None,
+    ) -> None:
         super().__init__("study measurement cancelled")
         self.result = result
+        self.admitted_result, self.pending_result = admitted_result, pending_result
 
 
 class StudyMeasurementStoppedError(RuntimeError):
-    def __init__(self, result: StudyMeasurementsProjection) -> None:
+    """Actual retained DATA and bounded publication eligibility remain distinct."""
+
+    def __init__(
+        self,
+        result: StudyMeasurementsProjection,
+        *,
+        admitted_result: StudyMeasurementsProjection | None = None,
+        pending_result: StudyMeasurementsProjection | None = None,
+    ) -> None:
         super().__init__("study measurement stopped")
         self.result = result
+        self.admitted_result, self.pending_result = admitted_result, pending_result
+
+
+@dataclass(slots=True)
+class _ProjectionAdmission:
+    maximum: int
+    result: StudyMeasurementsProjection | None = None
+    admitted_result: StudyMeasurementsProjection | None = None
+    pending_result: StudyMeasurementsProjection | None = None
+
+    def retain(self, result: StudyMeasurementsProjection) -> bool:
+        """Retain actual DATA before deciding whether these exact bytes may be published."""
+        self.result = result
+        if len(result.canonical_bytes()) <= self.maximum:
+            self.admitted_result, self.pending_result = result, None
+            return True
+        self.pending_result = result
+        return False
+
+    def admit(self, result: StudyMeasurementsProjection) -> None:
+        if not self.retain(result):
+            raise StudyMeasurementStoppedError(
+                result, admitted_result=self.admitted_result, pending_result=self.pending_result
+            )
+
+
+def _retained_error(
+    kind: type[StudyMeasurementCancelledError | StudyMeasurementStoppedError],
+    admission: _ProjectionAdmission,
+    result: StudyMeasurementsProjection,
+) -> StudyMeasurementCancelledError | StudyMeasurementStoppedError:
+    admission.retain(result)
+    return kind(
+        result, admitted_result=admission.admitted_result, pending_result=admission.pending_result
+    )
 
 
 def _key(ref: StudyEpisodeRef) -> tuple[str, int]:
@@ -101,6 +151,7 @@ class _Assembly:
     spec: StudyMeasurementSpec
     packet: StudyMeasurementInput
     checkpoint: Callable[[], None]
+    admission: _ProjectionAdmission
     records: dict[tuple[str, int], FinancialEpisodeRecord] = field(default_factory=dict)
     snapshots: dict[str, tuple[ReferenceFinanceSnapshot, ...]] = field(default_factory=dict)
     compiled: dict[tuple[str, int], ReportShortfallSource | None] = field(default_factory=dict)
@@ -108,11 +159,25 @@ class _Assembly:
     missing: list[StudySourceUnavailable] = field(default_factory=list)
 
     def unavailable(self, ref: StudyEpisodeRef, reason: str) -> None:
-        self.missing.append(
-            StudySourceUnavailable(
-                job=ref.job, sequence=ref.sequence, component="SHORTFALL", reason=reason
+        self.missing_rows(
+            (
+                StudySourceUnavailable(
+                    job=ref.job, sequence=ref.sequence, component="SHORTFALL", reason=reason
+                ),
             )
         )
+
+    def missing_rows(self, rows: tuple[StudySourceUnavailable, ...]) -> None:
+        """Already-completed missing facts are all retained, including overflow debt."""
+        overflow = False
+        for row in rows:
+            self.missing.append(row)
+            if not self.admission.retain(self.projection(None)):
+                overflow = True
+        if overflow:
+            raise _retained_error(
+                StudyMeasurementStoppedError, self.admission, self.projection(None)
+            )
 
     def load(self) -> tuple[SourceOutcome, ...]:
         allocation = self.packet.allocation
@@ -215,9 +280,16 @@ class _Assembly:
                         source_wire=completed.source.canonical_bytes().decode("ascii"),
                     )
                 )
+                self.admission.admit(self.projection(None))
             else:
-                for reason in completed.missing:
-                    self.unavailable(ref, reason)
+                self.missing_rows(
+                    tuple(
+                        StudySourceUnavailable(
+                            job=ref.job, sequence=ref.sequence, component="SHORTFALL", reason=reason
+                        )
+                        for reason in completed.missing
+                    )
+                )
 
     def candidate(self, source: StudyCandidateInput) -> RetuneCandidateSources | None:
         episodes = self.refs(source.episodes)
@@ -311,57 +383,76 @@ def execute_study_measurements(
     *,
     checkpoint: Callable[[], None],
 ) -> StudyMeasurementsProjection:
-    """Retain completed sources before any next observer; no trial or Core census is made."""
-    require_study_measurement_input(spec, packet, checkpoint=checkpoint)
-    assembly = _Assembly(spec, packet, checkpoint)
+    """Retain completed DATA and admit publication before another observer or work step."""
+    admission = _ProjectionAdmission(packet.allocation.max_projection_bytes)
+    admission.admit(
+        StudyMeasurementsProjection(
+            design=None, candidates=(), source_unavailable=(), compiled_sources=()
+        )
+    )
+    assembly = _Assembly(spec, packet, checkpoint, admission)
     measured = None
     try:
+        require_study_measurement_input(spec, packet, checkpoint=checkpoint)
         outcomes = assembly.load()
         assembly.validate_refs()
         if spec.batch.source is None:
-            assembly.missing.extend(
-                StudySourceUnavailable(
-                    job=job.digest(),
-                    sequence=None,
-                    component="CANDIDATE",
-                    reason="RETUNE_REGISTRATION_SOURCE_REQUIRED",
+            for job in spec.batch.jobs:
+                assembly.missing_rows(
+                    (
+                        StudySourceUnavailable(
+                            job=job.digest(),
+                            sequence=None,
+                            component="CANDIDATE",
+                            reason="RETUNE_REGISTRATION_SOURCE_REQUIRED",
+                        ),
+                    )
                 )
-                for job in spec.batch.jobs
+        else:
+            restored = restore_retune_source(spec.batch)
+            design = cpcv_design(spec.batch.registration.experiment.window, packet.cpcv_policy)
+            successful = sum(isinstance(row, JobBundle) for row in outcomes)
+            _require_work(packet, design, successful)
+            assembly.compile()
+            sources = tuple(
+                value for row in packet.sources if (value := assembly.candidate(row)) is not None
             )
-            return assembly.projection(None)
-        restored = restore_retune_source(spec.batch)
-        design = cpcv_design(spec.batch.registration.experiment.window, packet.cpcv_policy)
-        successful = sum(isinstance(row, JobBundle) for row in outcomes)
-        _require_work(packet, design, successful)
-        assembly.compile()
-        sources = tuple(
-            value for row in packet.sources if (value := assembly.candidate(row)) is not None
-        )
-        measured = measure_retune_study(
-            restored.plan,
-            restored.grid,
-            spec.batch.registration,
-            outcomes=outcomes,
-            sources=sources,
-            cpcv_policy=packet.cpcv_policy,
-            cscv_windows=packet.cscv_windows,
-            bootstrap_policy=packet.bootstrap_policy,
-            cost_policy=packet.cost_policy,
-            checkpoint=checkpoint,
-        )
+            measured = measure_retune_study(
+                restored.plan,
+                restored.grid,
+                spec.batch.registration,
+                outcomes=outcomes,
+                sources=sources,
+                cpcv_policy=packet.cpcv_policy,
+                cscv_windows=packet.cscv_windows,
+                bootstrap_policy=packet.bootstrap_policy,
+                cost_policy=packet.cost_policy,
+                checkpoint=checkpoint,
+            )
+    except (StudyMeasurementCancelledError, StudyMeasurementStoppedError):
+        raise
     except RetuneMeasurementCancelledError as error:
-        raise StudyMeasurementCancelledError(assembly.projection(error.result)) from error
+        raise _retained_error(
+            StudyMeasurementCancelledError, admission, assembly.projection(error.result)
+        ) from error
     except RetuneMeasurementStoppedError as error:
-        raise StudyMeasurementStoppedError(assembly.projection(error.result)) from error
+        raise _retained_error(
+            StudyMeasurementStoppedError, admission, assembly.projection(error.result)
+        ) from error
     except CancelledError as error:
-        raise StudyMeasurementCancelledError(assembly.projection(measured)) from error
+        raise _retained_error(
+            StudyMeasurementCancelledError, admission, assembly.projection(measured)
+        ) from error
     except (RetuneMeasurementError, RetuneRuntimeError) as error:
-        if assembly.cache:
-            raise StudyMeasurementStoppedError(assembly.projection(measured)) from error
+        if assembly.cache or assembly.missing:
+            raise _retained_error(
+                StudyMeasurementStoppedError, admission, assembly.projection(measured)
+            ) from error
         raise
     except Exception as error:
-        raise StudyMeasurementStoppedError(assembly.projection(measured)) from error
+        raise _retained_error(
+            StudyMeasurementStoppedError, admission, assembly.projection(measured)
+        ) from error
     result = assembly.projection(measured)
-    if len(result.canonical_bytes()) > packet.allocation.max_projection_bytes:
-        raise StudyMeasurementStoppedError(result)
+    admission.admit(result)
     return result

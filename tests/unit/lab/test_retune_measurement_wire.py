@@ -13,12 +13,18 @@ from typing import TYPE_CHECKING
 import pytest
 
 from tests.unit.domain.test_lab_study_measurements import admitted_allocation, study_inputs
+from trader_domain.lab_batch import RegisteredBatch
 from trader_domain.lab_ledger import FailedTrial
 from trader_domain.lab_result_document import FailedOutcomeBinding
 from trader_domain.lab_study_measurements import (
+    CompiledShortfallSource,
     RetuneMeasurementError,
     StudyCandidateMeasurement,
+    StudyEpisodeRef,
     StudyMeasurementInput,
+    StudyMeasurementSpec,
+    StudyMeasurementsProjection,
+    study_outcome_bindings,
 )
 from trader_lab import retune_measurement_wire as wire
 from trader_lab.retune_measurement_wire import (
@@ -175,6 +181,8 @@ def test_original_observer_stop_retains_completed_unavailable_candidate_and_sour
         execute_study_measurements(spec, packet, checkpoint=checkpoint)
     assert isinstance(caught.value, (StudyMeasurementCancelledError, StudyMeasurementStoppedError))
     partial = caught.value.result
+    assert caught.value.admitted_result is partial
+    assert caught.value.pending_result is None
     assert partial.design is not None
     assert len(partial.candidates) == 1
     first = partial.candidates[0]
@@ -190,14 +198,23 @@ def test_original_observer_stop_retains_completed_unavailable_candidate_and_sour
     assert caught.value.__cause__ is not None
 
 
-def test_projection_byte_cap_does_not_discard_actual_completed_unavailable_data() -> None:
+def test_minimum_projection_cap_retains_actual_data_before_any_work_or_observer(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     _, spec, packet = study_inputs(allocation=admitted_allocation(max_projection_bytes=1))
+    monkeypatch.setattr(wire, "decode_bundle", forbidden_work)
+    monkeypatch.setattr(wire, "compile_report_shortfall", forbidden_work)
+    monkeypatch.setattr(wire, "measure_retune_study", forbidden_work)
     with pytest.raises(StudyMeasurementStoppedError) as caught:
-        execute_study_measurements(spec, packet, checkpoint=lambda: None)
+        execute_study_measurements(spec, packet, checkpoint=forbidden_work)
     result = caught.value.result
-    assert len(result.candidates) == 3
-    assert result.source_unavailable
+    assert result.design is None
+    assert result.candidates == ()
+    assert result.source_unavailable == ()
     assert result.compiled_sources == ()
+    assert caught.value.admitted_result is None
+    assert caught.value.pending_result is result
+    assert len(result.canonical_bytes()) > 1
 
 
 def test_external_finance_array_count_is_bounded_before_native_snapshot_decoding(
@@ -211,3 +228,160 @@ def test_external_finance_array_count_is_bounded_before_native_snapshot_decoding
     monkeypatch.setattr(wire, "decode_native_wire", forbidden_work)
     with pytest.raises(RetuneMeasurementError, match="SNAPSHOT_ALLOCATION"):
         execute_study_measurements(spec, packet, checkpoint=lambda: None)
+
+
+@pytest.mark.parametrize("projection_bytes", [1, 400, 8_388_608])
+def test_missing_retune_source_preserves_full_failed_roster_and_same_output_cap(
+    projection_bytes: int, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _, original, packet = study_inputs()
+    batch = RegisteredBatch(
+        registration=original.batch.registration,
+        jobs=original.batch.jobs,
+        policy=original.batch.policy,
+        deadline_utc_ns=original.batch.deadline_utc_ns,
+        source=None,
+    )
+    spec = StudyMeasurementSpec(
+        batch=batch, measurement_code_version=original.measurement_code_version
+    )
+    failures = tuple(
+        FailedTrial(job=job, outcome="ABORTED", reason="DECLARED_ORIGINAL_ABORT")
+        for job in batch.jobs
+    )
+    admitted = StudyMeasurementInput(
+        subject_sha256=spec.digest(),
+        outcomes=failures,
+        sources=(),
+        cpcv_policy=packet.cpcv_policy,
+        cscv_windows=packet.cscv_windows,
+        bootstrap_policy=packet.bootstrap_policy,
+        cost_policy=packet.cost_policy,
+        allocation=admitted_allocation(max_projection_bytes=projection_bytes),
+    )
+    monkeypatch.setattr(wire, "compile_report_shortfall", forbidden_work)
+    monkeypatch.setattr(wire, "measure_retune_study", forbidden_work)
+    if projection_bytes in (1, 400):
+        with pytest.raises(StudyMeasurementStoppedError) as caught:
+            execute_study_measurements(spec, admitted, checkpoint=lambda: None)
+        result = caught.value.result
+        assert caught.value.pending_result is result
+        assert len(result.canonical_bytes()) > projection_bytes
+        bounded = caught.value.admitted_result
+        if projection_bytes == 1:
+            assert bounded is None
+            assert result.source_unavailable == ()
+        else:
+            assert bounded is not None
+            assert len(bounded.canonical_bytes()) <= projection_bytes
+            assert bounded.source_unavailable == result.source_unavailable[:-1]
+            assert bounded.source_unavailable
+    else:
+        result = execute_study_measurements(spec, admitted, checkpoint=lambda: None)
+        assert len(result.canonical_bytes()) <= projection_bytes
+    assert result.design is None
+    assert result.compiled_sources == ()
+    assert result.candidates == ()
+    assert study_outcome_bindings(admitted) == tuple(
+        FailedOutcomeBinding(job=row.job.digest(), outcome=row.outcome, reason=row.reason)
+        for row in failures
+    )
+    expected = tuple(
+        (job.digest(), "CANDIDATE", "RETUNE_REGISTRATION_SOURCE_REQUIRED") for job in batch.jobs
+    )
+    actual = tuple((row.job, row.component, row.reason) for row in result.source_unavailable)
+    assert actual == expected[: len(actual)]
+    if projection_bytes == 8_388_608:
+        assert actual == expected
+
+
+def test_projection_overflow_keeps_the_last_bounded_prefix_and_all_actual_debt(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, spec, packet = study_inputs(allocation=admitted_allocation(max_projection_bytes=400))
+    monkeypatch.setattr(wire, "compile_report_shortfall", forbidden_work)
+    monkeypatch.setattr(wire, "measure_retune_study", forbidden_work)
+    with pytest.raises(StudyMeasurementStoppedError) as caught:
+        execute_study_measurements(spec, packet, checkpoint=lambda: None)
+    result, bounded = caught.value.result, caught.value.admitted_result
+    assert caught.value.pending_result is result
+    assert bounded is not None
+    assert len(bounded.canonical_bytes()) <= 400 < len(result.canonical_bytes())
+    assert bounded.source_unavailable == result.source_unavailable[:-1]
+    assert bounded.source_unavailable
+    assert result.design is None
+    assert result.candidates == ()
+    assert result.compiled_sources == ()
+    assert all(
+        row.reason == "ORIGINAL_FINANCE_SNAPSHOT_UNAVAILABLE" for row in result.source_unavailable
+    )
+
+
+@pytest.mark.parametrize("stop", [CancelledError, TimeoutError])
+def test_observer_stop_after_real_admitted_missing_prefix_keeps_same_bounded_data(
+    stop: type[CancelledError | TimeoutError],
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    _, spec, packet = study_inputs()
+    retain = wire._ProjectionAdmission.retain
+    observed: list[StudyMeasurementsProjection] = []
+
+    def observe(admission: wire._ProjectionAdmission, result: StudyMeasurementsProjection) -> bool:
+        accepted = retain(admission, result)
+        if accepted:
+            assert admission.admitted_result is result
+            observed.append(result)
+        return accepted
+
+    def checkpoint() -> None:
+        if observed and observed[-1].source_unavailable:
+            raise stop("declared observer stop after real bounded admission")
+
+    monkeypatch.setattr(wire._ProjectionAdmission, "retain", observe)
+    monkeypatch.setattr(wire, "compile_report_shortfall", forbidden_work)
+    monkeypatch.setattr(wire, "measure_retune_study", forbidden_work)
+    expected = (
+        StudyMeasurementCancelledError if stop is CancelledError else StudyMeasurementStoppedError
+    )
+    with pytest.raises(expected) as caught:
+        execute_study_measurements(spec, packet, checkpoint=checkpoint)
+    assert isinstance(caught.value, (StudyMeasurementCancelledError, StudyMeasurementStoppedError))
+    result = caught.value.result
+    assert len(result.source_unavailable) == 1
+    assert result.source_unavailable[0].reason == "ORIGINAL_FINANCE_SNAPSHOT_UNAVAILABLE"
+    assert result.design is None
+    assert result.candidates == ()
+    assert result.compiled_sources == ()
+    assert caught.value.admitted_result is result
+    assert caught.value.pending_result is None
+    assert observed[-1] is result
+    assert len(result.canonical_bytes()) <= packet.allocation.max_projection_bytes
+    assert isinstance(caught.value.__cause__, stop)
+
+
+def test_unit_projection_admission_retains_original_math_source_wire_as_pending_debt() -> None:
+    """Synthetic economic DATA tests admission, without a native compiler/capture claim."""
+    value, _, _ = study_inputs()
+    original = value.sources[0].episodes[0]
+    cached = CompiledShortfallSource(
+        ref=StudyEpisodeRef(
+            job=original.record.document.job.digest(), sequence=original.record.sequence
+        ),
+        source_wire=original.shortfall.canonical_bytes().decode("ascii"),
+    )
+    initial = StudyMeasurementsProjection(
+        design=None, candidates=(), source_unavailable=(), compiled_sources=()
+    )
+    completed = StudyMeasurementsProjection(
+        design=None, candidates=(), source_unavailable=(), compiled_sources=(cached,)
+    )
+    admission = wire._ProjectionAdmission(400)
+    admission.admit(initial)
+    with pytest.raises(StudyMeasurementStoppedError) as caught:
+        admission.admit(completed)
+    assert caught.value.result is completed
+    assert caught.value.admitted_result is initial
+    assert caught.value.pending_result is completed
+    assert caught.value.pending_result.compiled_sources == (cached,)
+    assert cached.source_wire == original.shortfall.canonical_bytes().decode("ascii")
+    assert len(initial.canonical_bytes()) <= 400 < len(completed.canonical_bytes())

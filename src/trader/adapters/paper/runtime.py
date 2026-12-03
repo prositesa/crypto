@@ -7,13 +7,10 @@ durable ACK. No SourceDocument, sequence, STRESS outcome or family is invented.
 
 from __future__ import annotations
 
-import asyncio
 from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING
 
 from trader.adapters.paper.evidence import EvidenceReason, PaperEvidenceView
-from trader.store.audit_db import AuditContext, AuditLog
-from trader.store.settings import SynchronousMode
 from trader_domain.paper_evidence import PaperEvidence
 from trader_domain.paper_gate import PaperGateFacts, PaperGateThresholds, evaluate_paper_gate
 from trader_domain.paper_report import (
@@ -32,8 +29,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from trader.adapters.paper.evidence import PaperEvidenceReport
-    from trader.store.connection import WriterConnection
-    from trader.store.writer_thread import WriterThread
+    from trader_domain.paper_publication import PaperGatePublicationWriter
 
 
 @dataclass(frozen=True, slots=True)
@@ -82,32 +78,23 @@ def _sources(
 
 
 class PaperGatePublisher:
-    def __init__(self, view: PaperEvidenceView, owner: WriterThread, *, actor: str) -> None:
-        if (
-            owner.settings.path.name != "core.db"
-            or owner.settings.synchronous is not SynchronousMode.FULL
-        ):
-            raise ValueError("PAPER gate publication requires the original Core FULL writer")
-        self._view, self._owner = view, owner
-        self._context = AuditContext(actor, "PAPER_GATE", RiskBook.PAPER)
-        self._pending: asyncio.Task[PaperGateReceipt] | None = None
-        self._receipt: PaperGateReceipt | None = None
-        self._error: BaseException | None = None
+    def __init__(self, view: PaperEvidenceView, writer: PaperGatePublicationWriter) -> None:
+        self._view, self._writer = view, writer
 
     @property
     def pending(self) -> bool:
-        return self._pending is not None
+        return self._writer.pending
 
     @property
     def receipt(self) -> PaperGateReceipt | None:
-        return self._receipt
+        return self._writer.receipt
 
     @property
     def error(self) -> BaseException | None:
-        return self._error
+        return self._writer.error
 
     def _deadline(self, deadline_ns: int) -> None:
-        if type(deadline_ns) is not int or self._owner.clock.monotonic_ns() >= deadline_ns:
+        if type(deadline_ns) is not int or self._writer.clock.monotonic_ns() >= deadline_ns:
             raise TimeoutError("original PAPER report publication deadline expired")
 
     def build(self, request: PaperGatePublication, *, deadline_ns: int) -> PaperGateArtifact:
@@ -223,46 +210,4 @@ class PaperGatePublisher:
         if self.pending:
             raise RuntimeError("one original PAPER report append is already in flight")
         artifact = self.build(request, deadline_ns=deadline_ns)
-        payload = artifact.payload()
-
-        def operation(writer: WriterConnection) -> PaperGateReceipt:
-            self._deadline(deadline_ns)
-            audit = AuditLog(writer, self._owner.clock)
-            with writer.transaction():
-                self._deadline(deadline_ns)
-                head = audit.append_pending(PAPER_GATE_EVALUATED_V1, payload, self._context)
-                rows = writer.query(
-                    "SELECT payload_hash FROM audit_log WHERE seq=?", (head.sequence,)
-                )
-                digest = rows[0][0]
-                if type(digest) is not str:
-                    raise TypeError("original AuditLog did not retain its payload hash")
-                receipt = PaperGateReceipt(
-                    artifact_id=artifact.artifact_id,
-                    audit_sequence=head.sequence,
-                    payload_sha256=digest,
-                )
-                self._deadline(deadline_ns)
-            return receipt  # The ORIGINAL transaction has durably ACKed.
-
-        task = asyncio.create_task(self._owner.run(operation))
-        self._pending = task
-        cancelled = False
-        try:
-            while not task.done():
-                try:
-                    await asyncio.shield(task)
-                except asyncio.CancelledError:
-                    if task.cancelled():
-                        task.result()
-                    cancelled = True
-            result = task.result()
-            self._receipt = result
-        except BaseException as error:
-            self._error = error
-            raise
-        finally:
-            self._pending = None
-        if cancelled:
-            raise asyncio.CancelledError
-        return result
+        return await self._writer.append_paper_gate(artifact, deadline_ns=deadline_ns)

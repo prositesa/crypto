@@ -11,14 +11,16 @@ import pytest
 from tests.support.journal_wait import FUNCTIONAL_JOURNAL_WAIT_MS
 from tests.unit.domain.test_first_live_evidence import assignment, forward_batch, forward_window
 from trader.adapters.paper.first_live import (
-    FirstLiveEvidencePublisher,
     FirstLivePublication,
     OriginalP16Gate,
-    original_first_live_publisher,
 )
 from trader.store import core_database_settings
 from trader.store.audit_db import AuditContext, AuditHead, AuditLog
 from trader.store.writer_thread import WriterClosedError, WriterThread
+from trader.sys.service.paper_reports import (
+    first_live_evidence_publisher,
+    original_first_live_publisher,
+)
 from trader_domain.canonical_json import canonical_bytes
 from trader_domain.clock import NS_PER_MS, ManualClock
 from trader_domain.first_live_evidence import (
@@ -91,7 +93,7 @@ def test_missing_actual_mode_source_is_durable_unknown_with_real_core_receipt(
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
             kernel = CountedNative()
-            publisher = FirstLiveEvidencePublisher(
+            publisher = first_live_evidence_publisher(
                 owner, None, kernel, stage_source=None, actor="SYSTEM"
             )
             receipt = await publisher.publish(request(mode), deadline_ns=DEADLINE)
@@ -146,7 +148,7 @@ def test_paper_data_cannot_bypass_missing_original_stage_custody(
         )
         try:
             source, kernel = Source(forward_batch(FirstLiveMode.SHADOW)), CountedNative()
-            publisher = FirstLiveEvidencePublisher(
+            publisher = first_live_evidence_publisher(
                 owner, source, kernel, stage_source=None, actor="SYSTEM"
             )
             actual = await publisher.build(request(FirstLiveMode.SHADOW), deadline_ns=DEADLINE)
@@ -188,7 +190,7 @@ def test_expired_original_full_transaction_rolls_back_without_a_receipt(
                 lambda writer: AuditLog(writer, clock).head(),
                 wait_timeout_ms=FUNCTIONAL_JOURNAL_WAIT_MS,
             )
-            publisher = FirstLiveEvidencePublisher(
+            publisher = first_live_evidence_publisher(
                 owner, None, OriginalP16Gate(), stage_source=None, actor="SYSTEM"
             )
             with pytest.raises(TimeoutError, match="original first-LIVE evidence deadline expired"):

@@ -6,6 +6,7 @@ No control here substitutes DATA for actual Root/1010/1012 health or confirms a 
 from __future__ import annotations
 
 # ruff: noqa: INP001 -- Existing standalone deployment test namespace.
+import ast
 import errno
 import fcntl
 import hashlib
@@ -1440,6 +1441,7 @@ class _Selection:
         *,
         build: str | None = None,
         check: dict[str, str] | None = None,
+        image: BaseException | None = None,
     ) -> None:
         self.events: list[tuple[str, str]] = []
         self.published: list[dict[str, object]] = []
@@ -1448,9 +1450,18 @@ class _Selection:
 
         def source(folder: Path) -> owner.Source:
             if folder == owner.IMAGE:
+                if image is not None:
+                    raise image
                 return _source_data(IMAGE_SV)
             assert folder == root / CONFIRMED_SV
             return _source_data(CONFIRMED_SV)
+
+        def fail(failure: str) -> None:
+            if failure == "SBOX_ACTIVATION_CANCELLED":
+                self.transaction.cancelled = True
+            if failure == "UNRETIRED":
+                self.transaction.jobs.append(cast("owner._OwnedJob", object()))
+            raise owner.SboxReleaseError(failure)
 
         def job(_kernel: object, argv: tuple[str, ...], *_args: object, **_kw: object) -> None:
             verb, subject = argv[-2], argv[-1]
@@ -1458,13 +1469,9 @@ class _Selection:
             if verb == "--build-initial":
                 (root / subject / "venv").mkdir(parents=True)  # Partial build output.
                 if build is not None:
-                    raise owner.SboxReleaseError(build)
+                    fail(build)
             elif subject in failures:
-                if failures[subject] == "SBOX_ACTIVATION_CANCELLED":
-                    self.transaction.cancelled = True
-                if failures[subject] == "UNRETIRED":
-                    self.transaction.jobs.append(cast("owner._OwnedJob", object()))
-                raise owner.SboxReleaseError(failures[subject])
+                fail(failures[subject])
 
         def publish(name: str, raw: bytes, mode: int = 0o400) -> None:
             assert (name, mode) == ("STATE", 0o400)
@@ -1479,7 +1486,7 @@ class _Selection:
         self.transaction = owner.prepare(kernel(), timing=owner.Timing(1, 1, 1, 1))
 
     def start(self) -> None:
-        """The order of _prepare_active after its lock and prior-owner checks."""
+        """The order of _prepare_active after its lock and prior-owner checks (pinned below)."""
         owner._retire_stages()
         self.transaction._initial_state()
         self.transaction._select_slot()
@@ -1557,6 +1564,70 @@ def test_p6s22_a_stop_or_an_unretired_check_job_is_never_a_fallback(
     assert route.published[-1] == _confirmed_state(pending=IMAGE_SV, tries=1)
     assert ("--check-slot", CONFIRMED_SV) not in route.events
     assert route.current == []
+
+
+@pytest.mark.parametrize("failure", ["SBOX_ACTIVATION_CANCELLED", "UNRETIRED"])
+def test_p6s22_a_stop_or_an_unretired_build_job_keeps_its_stage_and_is_never_a_fallback(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    failure: str,
+) -> None:
+    # The build child may still own its stage: it is neither removed nor replaced by a fallback.
+    route = _Selection(monkeypatch, tmp_path, _confirmed_state(), build=failure)
+    with pytest.raises(owner.SboxReleaseError, match=failure):
+        route.start()
+    assert [verb for verb, _ in route.events] == ["--build-initial"]
+    assert len(_stages(tmp_path)) == 1
+    assert route.published == []
+    assert route.current == []
+    assert "SBOX_IMAGE_UPDATE_DEFERRED" not in capsys.readouterr().err
+
+
+@pytest.mark.parametrize(
+    ("error", "code"),
+    [
+        (
+            owner.SboxReleaseError("SBOX_ACTIVATION_SOURCE_REFUSED"),
+            "SBOX_ACTIVATION_SOURCE_REFUSED",
+        ),
+        (PermissionError(errno.EACCES, "IMAGE record"), "PermissionError"),
+    ],
+)
+def test_p6s22_a_refused_image_record_starts_the_confirmed_slot(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    error: BaseException,
+    code: str,
+) -> None:
+    route = _Selection(monkeypatch, tmp_path, _confirmed_state(), image=error)
+    route.start()
+    assert route.events == [("--check-slot", CONFIRMED_SV)]
+    assert route.current == [CONFIRMED_SV]
+    assert route.published == []
+    assert "SBOX_IMAGE_UPDATE_DEFERRED " + code + "\n" in capsys.readouterr().err
+
+
+def test_p6s22_every_start_retires_owned_stages_before_its_state_and_slot() -> None:
+    # _prepare_active needs the native /data/sb mount and a root lock, so _Selection.start()
+    # repeats its last three steps; this pins that the real start keeps them, in that order.
+    tree = ast.parse(Path(owner.__file__).read_text(encoding="utf-8"))
+    activation = next(
+        node for node in tree.body if isinstance(node, ast.ClassDef) and node.name == "Activation"
+    )
+    prepare = next(
+        node
+        for node in activation.body
+        if isinstance(node, ast.FunctionDef) and node.name == "_prepare_active"
+    )
+    calls = [
+        ast.unparse(statement.value)
+        for statement in prepare.body
+        if isinstance(statement, ast.Expr) and isinstance(statement.value, ast.Call)
+    ]
+    assert calls[-3:] == ["_retire_stages()", "self._initial_state()", "self._select_slot()"]
+    assert calls.count("_retire_stages()") == 1
 
 
 @pytest.mark.parametrize("passes", [True, False])

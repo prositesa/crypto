@@ -16,11 +16,13 @@ re-runs the install hash checks and Root's observed facts (no LIVE, compatible
 image/target/schemas, same interpreter) and atomically replaces the deploy-owned
 current link, keeping the old one as previous; `rollback` flips back under the same
 checks. Root's facts normally come from the running Core. For the first install and
-activation, when the native census shows no Core process and Core's data directory
-/data/state/core is empty, Root answers BOOTSTRAP_EMPTY_STORE instead: both schemas 0
-(no database yet, so the release must declare a range that starts at 0) and no LIVE
-authorization (no durable lva_ can exist without core.db). An existing store with no
-running Core keeps the facts unknown and activation HOLD.
+activation, when no current link exists (so no Core is declared or can start before the
+flip takes effect), the native census shows no Core process and Core's data_dir
+/data/state/core is empty, Root answers
+BOOTSTRAP_EMPTY_STORE instead: both schemas 0 (no database yet, so the release must
+declare a range that starts at 0) and no LIVE authorization (no durable lva_ can exist
+without core.db). An existing store, or a declared release, with no running Core keeps
+the facts unknown and activation or rollback HOLD.
 The supervisor selects current at its next start; this image creates or
 repairs nothing itself. Core and portal are not auto-discovered from a made-up
 manifest. When current exists, Core is declared from that release only if the

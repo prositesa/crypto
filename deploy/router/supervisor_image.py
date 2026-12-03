@@ -4461,9 +4461,12 @@ def _release_live(k: Kernel) -> bool | None:
     return _release_core_read(k, "live.status", _release_core_budget(k)).live
 
 
+# P6R-08 first activation. Core's bootstrap data_dir (core.db, market.db and everything else Core
+# keeps) is the managed STATE/core, disjoint from its logs_dir STATE/core-logs; a test pins it to
+# the image's /etc/trader/bootstrap.toml template.
 CORE_DATA: Final = STATE / "core"
-# P6R-08 first activation: the facts of a store that does not exist yet. With no core.db no
-# durable LIVE authorization (lva_) can exist to restore, and 0 names an absent database.
+# The facts of a store that does not exist yet. With no core.db no durable LIVE authorization
+# (lva_) can exist to restore, and 0 names an absent database.
 BOOTSTRAP_SCHEMAS: Final = (("core.db", 0), ("market.db", 0))
 
 
@@ -4479,13 +4482,17 @@ def _core_store_empty(k: Kernel) -> bool:
 
 
 def _bootstrap_facts(k: Kernel) -> tuple[bool, tuple[tuple[str, int], ...]] | None:
-    """Offline facts only while no Core runs and Core's data directory is empty.
+    """Offline facts only for a first activation: no release declared, no Core, no store.
 
-    Otherwise None: a running Core answers itself, and an existing store (a migrated schema or a
-    durable LIVE authorization) stays unknown, so activation holds. Both facts are rechecked.
+    With no ``current`` link the supervisor declared no Core row at its start and selects
+    ``current`` only at its next start, and trader_release replaces that link atomically under its
+    lock and never removes it; so no Core can start during or after this observation until the
+    flip takes effect. Otherwise None: a running Core answers itself, and an existing store or a
+    declared release (a migrated schema or a durable LIVE authorization) stays unknown, so
+    activation holds. Every fact is rechecked.
     """
-    for _observation in range(2):  # The same census and listing again after the first pass.
-        if not (k.core_process_absent() and _core_store_empty(k)):
+    for _observation in range(2):  # The same declaration, census and listing after the first pass.
+        if release_declared() or not (k.core_process_absent() and _core_store_empty(k)):
             return None
     return False, BOOTSTRAP_SCHEMAS
 
